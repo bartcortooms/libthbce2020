@@ -1,0 +1,109 @@
+id: ground-duct-bypass-by-indoor-air
+title: Bypass of a ground duct that the room temperature steers
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.10.3.2, Eqs. 750 to 752, and 6.11.3.2, Eqs. 754 and 755
+  sheet: 6.10 C_VEN_gestion_régulation_Puits_climatique, 6.11 S1_BAT_assemblage_puits_climatique
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Outdoor air can skip a ground duct through a bypass. In this control the air skips it when the rooms are warm and the air outside is cooler than the rooms, but not too cold. This component says for one hour whether the bypass is open.
+how_to_use: >
+  You probably do not need it. Annexe III has two controls for the same bypass, and we follow the other one, which is part of ground-duct. See the reading which-control there. Whoever follows this one passes delta_by_pass_PC to ground-duct.
+  Run it once per duct and per hour, before ground-duct, with all units that take their air from the duct. Nothing passes from one hour to the next, except the room temperatures.
+  Pass the flows of the run of ground-duct for which the result is meant.
+
+indexes:
+  unit: { meaning: a ventilation unit that takes its fresh air from the duct }
+
+inputs:
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: 'outdoor air temperature in this hour, printed θe and θext' }
+  q_m_air_neuf: { unit: kg/s, per: unit, meaning: 'mass of fresh air that the unit takes in (Table 74, p. 455), 0 or more. As in ground-duct' }
+  Aut_ch: { unit: '1', per: unit, from: season-of-a-network, meaning: '1 in the heating season of the unit, otherwise 0. Table 74 (p. 455) calls it isaison and gives it for the hour' }
+  type_gest_PC: { unit: choice, one_of: [no-bypass, indoor-and-outdoor], meaning: 'the kind of control (Table 73, p. 450): no bypass (0), or one that the temperatures indoors and outdoors steer (1). The heading of 6.10.3.2.2 (p. 452) calls the second one manual, with the same rules. The codes mean something else in ground-duct' }
+  theta_int_by_pass_PC_hiver: { unit: degC, meaning: 'the bypass can open only if the rooms are warmer than this, in the heating season (Table 73, p. 450). No default is given' }
+  theta_ext_by_pass_PC_hiver: { unit: degC, meaning: 'the bypass can open only if it is warmer than this outdoors, in the heating season' }
+  theta_int_by_pass_PC_ete: { unit: degC, meaning: 'the limit for the rooms in the rest of the year' }
+  theta_ext_by_pass_PC_ete: { unit: degC, meaning: 'the limit for the outdoor air in the rest of the year' }
+
+state:
+  theta_i_fin: { unit: degC, per: unit, meaning: 'air temperature of the rooms at the end of the previous hour, as the unit sees it (Table 74, p. 455). See the reading rooms-of-a-unit', initial: Not stated in these sheets. See the reading first-hour of zone-air-balance }
+
+equations:
+  qm_air: { unit: kg/s, eq: '753', page: 456, is: 'sum_over(unit, q_m_air_neuf)', meaning: 'air that enters the duct for all units together, printed mair' }
+  theta_i_fin_PC: { unit: degC, eq: '754', page: 456, is: 'sum_over(unit, theta_i_fin * q_m_air_neuf) / sum_over(unit, q_m_air_neuf)', meaning: 'temperature of the rooms as the duct sees it, weighted with the fresh air of each unit. See the reading no-air' }
+  en_chauffage: { unit: '1', eq: '755', page: 456, is: 'max_over(unit, Aut_ch)', meaning: '1 if at least one unit is in its heating season. The page gives no other case, so it is 0 otherwise. The name is ours' }
+  delta_by_pass_PC:
+    unit: '1'
+    eq: 750 to 752
+    page: '452, 453'
+    is: >
+      1 if type_gest_PC == 'indoor-and-outdoor' and theta_ext < theta_i_fin_PC
+      and theta_ext > (theta_ext_by_pass_PC_hiver if en_chauffage == 1 else theta_ext_by_pass_PC_ete)
+      and theta_i_fin_PC > (theta_int_by_pass_PC_hiver if en_chauffage == 1 else theta_int_by_pass_PC_ete) else 0
+    meaning: '1 if the bypass is open, so that the air skips the duct. It is 0 by default (p. 453), and also exactly at a limit'
+
+outputs: [delta_by_pass_PC, theta_i_fin_PC]
+
+readings:
+  no-air:
+    kind: gap
+    question: What does Eq. 754 give in an hour in which no unit takes air?
+    where: Eq. 754, p. 456
+    options:
+      as-printed:
+        says: It divides by the flow, which is 0, and has no value.
+      plain-mean:
+        says: The mean of the units, each counted once.
+        sets:
+          theta_i_fin_PC: 'sum_over(unit, theta_i_fin) / count(unit) if qm_air == 0 else sum_over(unit, theta_i_fin * q_m_air_neuf) / qm_air'
+    chosen: plain-mean
+    because: It is a convention of ours, so that such an hour has a value. No air passes the duct or the bypass then. With one unit it is the only value possible.
+    in_2012: Eq. 848, p. 475, has no value there either.
+    status: No official answer known.
+  rooms-of-a-unit:
+    kind: gap
+    question: Which room temperature does a unit with several groups give?
+    where: Table 74, p. 455, and Eq. 671, p. 410
+    options:
+      weighted-by-its-air:
+        says: >
+          The mean of its groups, weighted with the mass of air. For a unit that only blows air in, Eq. 671 prints it, with the air blown in. For a balanced unit, take the mean that steers the bypass of its own exchanger, theta_i_bypass in
+          balanced-ventilation-of-a-dwelling, which weighs with the air drawn out.
+      mean-of-the-groups:
+        says: Another mean, for example one weighted by floor area. No page seen has it.
+    chosen: weighted-by-its-air
+    because: Page 410 says that Eq. 671 is meant for the control of a ground duct. We found no such equation for a balanced unit. The mean of p. 377 serves a bypass with the same rules, and p. 449 says that this control is modelled on that one.
+    status: Printed for one kind of unit. No official answer known for the other.
+
+domain:
+  - { require: count(unit) >= 1, because: a duct serves at least one unit }
+  - { require: q_m_air_neuf >= 0, per: unit, because: fresh air enters the unit }
+  - { require: Aut_ch == 0 or Aut_ch == 1, per: unit, because: it is an indicator }
+
+properties:
+  - name: the duct sees a temperature between those of the units
+    true: min_over(unit, theta_i_fin) <= theta_i_fin_PC and theta_i_fin_PC <= max_over(unit, theta_i_fin)
+  - name: twice the air changes nothing
+    scale: { by: '2', of: [q_m_air_neuf] }
+  - name: the same amount on every temperature changes no decision
+    shift: { by: '4', of: [theta_ext, theta_i_fin, theta_int_by_pass_PC_hiver, theta_ext_by_pass_PC_hiver, theta_int_by_pass_PC_ete, theta_ext_by_pass_PC_ete], outputs: [theta_i_fin_PC] }
+  - name: outdoor air that is as warm as the rooms or warmer always takes the duct
+    when: theta_ext >= theta_i_fin_PC
+    zero: delta_by_pass_PC
+  - name: the bypass only opens to air that cools the rooms
+    when: delta_by_pass_PC == 1
+    true: theta_ext < max_over(unit, theta_i_fin)
+  - name: rooms that are not above their limit of the season keep the bypass shut
+    when: theta_i_fin_PC <= (theta_int_by_pass_PC_hiver if en_chauffage == 1 else theta_int_by_pass_PC_ete)
+    zero: delta_by_pass_PC
+  - name: higher limits never open the bypass
+    rises: { by: '-3', of: [theta_int_by_pass_PC_hiver, theta_ext_by_pass_PC_hiver, theta_int_by_pass_PC_ete, theta_ext_by_pass_PC_ete], outputs: [delta_by_pass_PC] }
+
+accuracy:
+  absolute: '1e-9'
+  basis: Rounding only.

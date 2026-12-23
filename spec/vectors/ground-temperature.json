@@ -1,0 +1,2285 @@
+{
+ "component": "ground-temperature",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "cases": [
+  {
+   "id": "reader-W1b",
+   "why": "The ground in that case: heating, type 1, both conditions met, one of two units heating",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 1.8,
+    "Type_sol": "moist-sand",
+    "JH": 700,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.68405068,
+    "VS": 412.6532352,
+    "theta_sol": 7.86499632257258
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-S1b",
+   "why": "The ground in that case: outside heating, type 1, both conditions met",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 1.8,
+    "Type_sol": "moist-sand",
+    "JH": 4900,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.68405068,
+    "VS": 412.6532352,
+    "theta_sol": 13.8753762262751
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-G0",
+   "why": "The ground in that case: soil type 0, other depth and year hour",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 2.6,
+    "Type_sol": "moist-soil",
+    "JH": 2200,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.56928764,
+    "VS": 603.5116032,
+    "theta_sol": 6.67496375681918
+   },
+   "intermediate": {
+    "gm": 1.0
+   }
+  },
+  {
+   "id": "reader-G1",
+   "why": "The ground in that case: soil type 1, other depth and year hour",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 2.6,
+    "Type_sol": "dry-sand",
+    "JH": 3700,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.56928764,
+    "VS": 603.5116032,
+    "theta_sol": 8.25767124336215
+   },
+   "intermediate": {
+    "gm": 0.9
+   }
+  },
+  {
+   "id": "reader-G3",
+   "why": "The ground in that case: soil type 3, other depth and year hour",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 2.6,
+    "Type_sol": "moist-clay",
+    "JH": 6700,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.56928764,
+    "VS": 603.5116032,
+    "theta_sol": 16.7498808215826
+   },
+   "intermediate": {
+    "gm": 1.04
+   }
+  },
+  {
+   "id": "reader-G4",
+   "why": "The ground in that case: soil type 4, other depth and year hour",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 2.6,
+    "Type_sol": "wet-clay",
+    "JH": 8200,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.56928764,
+    "VS": 603.5116032,
+    "theta_sol": 13.9211380535594
+   },
+   "intermediate": {
+    "gm": 1.05
+   }
+  },
+  {
+   "id": "reader-Z14",
+   "why": "The ground in that case: depth beyond the zero of AH: max acts, constant soil",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 14,
+    "Type_sol": "moist-sand",
+    "JH": 700,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.0,
+    "VS": 3000.6,
+    "theta_sol": 11.172
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-Z13_7",
+   "why": "The ground in that case: depth just before the zero of AH",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 13.7,
+    "Type_sol": "moist-sand",
+    "JH": 700,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.000185645,
+    "VS": 3218.6225412,
+    "theta_sol": 11.173481520676
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-Z0",
+   "why": "The ground in that case: depth zero: AH=1, VS=4.2864 h",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 0,
+    "Type_sol": "moist-sand",
+    "JH": 700,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 1.0,
+    "VS": 4.2864,
+    "theta_sol": 4.65472855251962
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-S4",
+   "why": "The ground in that case: outside heating, above both stops, colder than soil, type 1: bypass",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 1.8,
+    "Type_sol": "moist-sand",
+    "JH": 5900,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.68405068,
+    "VS": 412.6532352,
+    "theta_sol": 16.4059703601653
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-T1b",
+   "why": "The ground in that case: outside heating, between the stops (14 < 18 < 22)",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 1.8,
+    "Type_sol": "moist-sand",
+    "JH": 3600,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.68405068,
+    "VS": 412.6532352,
+    "theta_sol": 8.87738499129343
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-E1",
+   "why": "The ground in that case: outdoor exactly equal to the soil and thus to theta_air_out_actif, heating, type 1: strict, bypass, same temperature",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 14,
+    "Type_sol": "moist-soil",
+    "JH": 700,
+    "theta_AM": 11.5,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.0,
+    "VS": 3000.6,
+    "theta_sol": 11.5
+   },
+   "intermediate": {
+    "gm": 1.0
+   }
+  },
+  {
+   "id": "reader-E2",
+   "why": "The ground in that case: as E1 outside heating",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 14,
+    "Type_sol": "moist-soil",
+    "JH": 700,
+    "theta_AM": 23.5,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.0,
+    "VS": 3000.6,
+    "theta_sol": 23.5
+   },
+   "intermediate": {
+    "gm": 1.0
+   }
+  },
+  {
+   "id": "reader-H1-2",
+   "why": "Hour 2 of seven",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 1.8,
+    "Type_sol": "moist-sand",
+    "JH": 701,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.68405068,
+    "VS": 412.6532352,
+    "theta_sol": 7.86178768516839
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-H1-3",
+   "why": "Hour 3 of seven",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 1.8,
+    "Type_sol": "moist-sand",
+    "JH": 702,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.68405068,
+    "VS": 412.6532352,
+    "theta_sol": 7.8585807507356
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-H1-4",
+   "why": "Hour 4 of seven",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 1.8,
+    "Type_sol": "moist-sand",
+    "JH": 703,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.68405068,
+    "VS": 412.6532352,
+    "theta_sol": 7.85537552092406
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-H1-5",
+   "why": "Hour 5 of seven",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 1.8,
+    "Type_sol": "moist-sand",
+    "JH": 704,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.68405068,
+    "VS": 412.6532352,
+    "theta_sol": 7.85217199738273
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-H1-6",
+   "why": "Hour 6 of seven",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 1.8,
+    "Type_sol": "moist-sand",
+    "JH": 705,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.68405068,
+    "VS": 412.6532352,
+    "theta_sol": 7.84897018175969
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-H1-7",
+   "why": "Hour 7 of seven",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 1.8,
+    "Type_sol": "moist-sand",
+    "JH": 706,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.68405068,
+    "VS": 412.6532352,
+    "theta_sol": 7.84577007570214
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-H5-2",
+   "why": "Hour 2 of seven",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 1.8,
+    "Type_sol": "moist-sand",
+    "JH": 4901,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.68405068,
+    "VS": 412.6532352,
+    "theta_sol": 13.8788636950738
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-H5-3",
+   "why": "Hour 3 of seven",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 1.8,
+    "Type_sol": "moist-sand",
+    "JH": 4902,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.68405068,
+    "VS": 412.6532352,
+    "theta_sol": 13.8823497712998
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-H5-4",
+   "why": "Hour 4 of seven",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 1.8,
+    "Type_sol": "moist-sand",
+    "JH": 4903,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.68405068,
+    "VS": 412.6532352,
+    "theta_sol": 13.8858344531596
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-H5-5",
+   "why": "Hour 5 of seven",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 1.8,
+    "Type_sol": "moist-sand",
+    "JH": 4904,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.68405068,
+    "VS": 412.6532352,
+    "theta_sol": 13.8893177388605
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-H5-6",
+   "why": "Hour 6 of seven",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 1.8,
+    "Type_sol": "moist-sand",
+    "JH": 4905,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.68405068,
+    "VS": 412.6532352,
+    "theta_sol": 13.8927996266104
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-H5-7",
+   "why": "Hour 7 of seven",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 1.8,
+    "Type_sol": "moist-sand",
+    "JH": 4906,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.68405068,
+    "VS": 412.6532352,
+    "theta_sol": 13.8962801146182
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-Y1a",
+   "why": "Invented year given as 12 monthly means and day counts",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 1.8,
+    "Type_sol": "moist-sand",
+    "JH": 700,
+    "theta_AM": 10.975,
+    "dtheta_A": 9.1
+   },
+   "expect": {
+    "AH": 0.68405068,
+    "VS": 412.6532352,
+    "theta_sol": 7.12974898016993
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-Y1b",
+   "why": "Invented year given as 12 monthly means and day counts",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 1.8,
+    "Type_sol": "moist-sand",
+    "JH": 700,
+    "theta_AM": 11.02,
+    "dtheta_A": 9.1
+   },
+   "expect": {
+    "AH": 0.68405068,
+    "VS": 412.6532352,
+    "theta_sol": 7.17384898016993
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-J1a",
+   "why": "First hour of the year",
+   "origin": "independent-reading",
+   "readings": {
+    "number-of-the-hour": "zero"
+   },
+   "given": {
+    "Z": 1.8,
+    "Type_sol": "moist-sand",
+    "JH": 1,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.68405068,
+    "VS": 412.6532352,
+    "theta_sol": 10.4265704320913
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-J1b",
+   "why": "First hour of the year",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 1.8,
+    "Type_sol": "moist-sand",
+    "JH": 1,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.68405068,
+    "VS": 412.6532352,
+    "theta_sol": 10.4226157257029
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "reader-K3A",
+   "why": "The ground in that case: heating, 13 degC outside, warm room, type 1",
+   "origin": "independent-reading",
+   "given": {
+    "Z": 1.8,
+    "Type_sol": "moist-sand",
+    "JH": 6500,
+    "theta_AM": 11.4,
+    "dtheta_A": 8.3
+   },
+   "expect": {
+    "AH": 0.68405068,
+    "VS": 412.6532352,
+    "theta_sol": 16.7163712433757
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "winter-at-two-metres",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "moist-soil",
+    "JH": 600,
+    "theta_AM": 11.5,
+    "dtheta_A": 8
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 8.84719056270073
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "summer-in-moist-soil",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "moist-soil",
+    "JH": 4700,
+    "theta_AM": 11.5,
+    "dtheta_A": 8
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 13.19996788469073
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "summer-in-dry-sand",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "dry-sand",
+    "JH": 4700,
+    "theta_AM": 11.5,
+    "dtheta_A": 8
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 11.879971096221658
+   },
+   "intermediate": {
+    "gm": 0.9
+   }
+  },
+  {
+   "id": "summer-in-moist-sand",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "moist-sand",
+    "JH": 4700,
+    "theta_AM": 11.5,
+    "dtheta_A": 8
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 12.935968526996914
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "summer-in-moist-clay",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "moist-clay",
+    "JH": 4700,
+    "theta_AM": 11.5,
+    "dtheta_A": 8
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 13.727966600078359
+   },
+   "intermediate": {
+    "gm": 1.04
+   }
+  },
+  {
+   "id": "summer-in-wet-clay",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "wet-clay",
+    "JH": 4700,
+    "theta_AM": 11.5,
+    "dtheta_A": 8
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 13.859966278925267
+   },
+   "intermediate": {
+    "gm": 1.05
+   }
+  },
+  {
+   "id": "at-the-surface",
+   "origin": "evaluator",
+   "given": {
+    "Z": 0,
+    "Type_sol": "moist-soil",
+    "JH": 1594,
+    "theta_AM": 11.5,
+    "dtheta_A": 8
+   },
+   "expect": {
+    "AH": 1,
+    "VS": 4.2864,
+    "theta_sol": 3.5000001687942084
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "one-and-a-half-metres",
+   "origin": "evaluator",
+   "given": {
+    "Z": 1.5,
+    "Type_sol": "moist-soil",
+    "JH": 3000,
+    "theta_AM": 11.5,
+    "dtheta_A": 8
+   },
+   "expect": {
+    "AH": 0.730991875,
+    "VS": 345.22125,
+    "theta_sol": 7.276229358654557
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "five-metres",
+   "origin": "evaluator",
+   "given": {
+    "Z": 5,
+    "Type_sol": "moist-soil",
+    "JH": 3000,
+    "theta_AM": 11.5,
+    "dtheta_A": 8
+   },
+   "expect": {
+    "AH": 0.306875,
+    "VS": 1353.6864,
+    "theta_sol": 9.047002352632138
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "just-above-the-depth-without-seasons",
+   "origin": "evaluator",
+   "given": {
+    "Z": 13.7,
+    "Type_sol": "moist-soil",
+    "JH": 3000,
+    "theta_AM": 11.5,
+    "dtheta_A": 8
+   },
+   "expect": {
+    "AH": 0.000185645,
+    "VS": 3218.6225412,
+    "theta_sol": 11.499598787686347
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "below-the-depth-without-seasons",
+   "origin": "evaluator",
+   "given": {
+    "Z": 14,
+    "Type_sol": "moist-soil",
+    "JH": 3000,
+    "theta_AM": 11.5,
+    "dtheta_A": 8
+   },
+   "expect": {
+    "AH": 0,
+    "VS": 3000.6,
+    "theta_sol": 11.5
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "twenty-metres",
+   "origin": "evaluator",
+   "given": {
+    "Z": 20,
+    "Type_sol": "moist-soil",
+    "JH": 3000,
+    "theta_AM": 11.5,
+    "dtheta_A": 8
+   },
+   "expect": {
+    "AH": 0,
+    "VS": -14690.4336,
+    "theta_sol": 11.5
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "first-hour",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "moist-soil",
+    "JH": 1,
+    "theta_AM": 11.5,
+    "dtheta_A": 8
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 10.966565271877137
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "last-hour",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "moist-soil",
+    "JH": 8760,
+    "theta_AM": 11.5,
+    "dtheta_A": 8
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 10.970298319312132
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "no-seasons",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "dry-sand",
+    "JH": 600,
+    "theta_AM": 11.5,
+    "dtheta_A": 0
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 10.35
+   },
+   "intermediate": {
+    "gm": 0.9
+   }
+  },
+  {
+   "id": "mean-below-zero",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "wet-clay",
+    "JH": 600,
+    "theta_AM": -2,
+    "dtheta_A": 8
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": -4.885449909164233
+   },
+   "intermediate": {
+    "gm": 1.05
+   }
+  },
+  {
+   "id": "refused-negative-depth",
+   "origin": "evaluator",
+   "given": {
+    "Z": -0.1,
+    "Type_sol": "moist-soil",
+    "JH": 600,
+    "theta_AM": 11.5,
+    "dtheta_A": 8
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-hour-0",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "moist-soil",
+    "JH": 0,
+    "theta_AM": 11.5,
+    "dtheta_A": 8
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-hour-8761",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "moist-soil",
+    "JH": 8761,
+    "theta_AM": 11.5,
+    "dtheta_A": 8
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-an-hour",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "moist-soil",
+    "JH": 600.5,
+    "theta_AM": 11.5,
+    "dtheta_A": 8
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-swing",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "moist-soil",
+    "JH": 600,
+    "theta_AM": 11.5,
+    "dtheta_A": -0.1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "Z": 0,
+    "Type_sol": "moist-sand",
+    "JH": 7361,
+    "theta_AM": 13.6,
+    "dtheta_A": 7.7
+   },
+   "expect": {
+    "AH": 1,
+    "VS": 4.2864,
+    "theta_sol": 17.439146112289645
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "Z": 4.61,
+    "Type_sol": "moist-clay",
+    "JH": 3949,
+    "theta_AM": 6.1,
+    "dtheta_A": 9.1
+   },
+   "expect": {
+    "AH": 0.341897820365,
+    "VS": 1210.20291114012,
+    "theta_sol": 4.145966704894544
+   },
+   "intermediate": {
+    "gm": 1.04
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "Z": 1.5,
+    "Type_sol": "moist-soil",
+    "JH": 6508,
+    "theta_AM": 12,
+    "dtheta_A": 4.1
+   },
+   "expect": {
+    "AH": 0.730991875,
+    "VS": 345.22125,
+    "theta_sol": 14.968461539594013
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "moist-sand",
+    "JH": 6221,
+    "theta_AM": 10.8,
+    "dtheta_A": 7.8
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 15.527556612034182
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "Z": 0,
+    "Type_sol": "wet-clay",
+    "JH": 2216,
+    "theta_AM": 14.9,
+    "dtheta_A": 10.7
+   },
+   "expect": {
+    "AH": 1,
+    "VS": 4.2864,
+    "theta_sol": 5.508668430048649
+   },
+   "intermediate": {
+    "gm": 1.05
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "Z": 7.2,
+    "Type_sol": "moist-sand",
+    "JH": 4332,
+    "theta_AM": 16.5,
+    "dtheta_A": 8.4
+   },
+   "expect": {
+    "AH": 0.15591232,
+    "VS": 2294.7821952,
+    "theta_sol": 14.951996179125484
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "Z": 1.5,
+    "Type_sol": "moist-clay",
+    "JH": 4865,
+    "theta_AM": 6,
+    "dtheta_A": 8.6
+   },
+   "expect": {
+    "AH": 0.730991875,
+    "VS": 345.22125,
+    "theta_sol": 9.548628057452092
+   },
+   "intermediate": {
+    "gm": 1.04
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "Z": 6.7,
+    "Type_sol": "wet-clay",
+    "JH": 2856,
+    "theta_AM": 6.9,
+    "dtheta_A": 0
+   },
+   "expect": {
+    "AH": 0.183865295,
+    "VS": 2066.3641332,
+    "theta_sol": 7.245
+   },
+   "intermediate": {
+    "gm": 1.05
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "Z": 0.62,
+    "Type_sol": "moist-clay",
+    "JH": 6468,
+    "theta_AM": 15.2,
+    "dtheta_A": 7.8
+   },
+   "expect": {
+    "AH": 0.88166272412,
+    "VS": 150.01814405952,
+    "theta_sol": 22.738427794959257
+   },
+   "intermediate": {
+    "gm": 1.04
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "Z": 5.9,
+    "Type_sol": "moist-sand",
+    "JH": 3686,
+    "theta_AM": 7.1,
+    "dtheta_A": 7.7
+   },
+   "expect": {
+    "AH": 0.236054135,
+    "VS": 1715.4168372,
+    "theta_sol": 5.242690930361132
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "Z": 1.73,
+    "Type_sol": "wet-clay",
+    "JH": 7027,
+    "theta_AM": 12.1,
+    "dtheta_A": 9.6
+   },
+   "expect": {
+    "AH": 0.694808413805,
+    "VS": 396.78090435612,
+    "theta_sol": 18.937956523801315
+   },
+   "intermediate": {
+    "gm": 1.05
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "Z": 0.01,
+    "Type_sol": "moist-clay",
+    "JH": 2261,
+    "theta_AM": 15.7,
+    "dtheta_A": 7.9
+   },
+   "expect": {
+    "AH": 0.998008380665,
+    "VS": 6.75549067932,
+    "theta_sol": 9.04151171179494
+   },
+   "intermediate": {
+    "gm": 1.04
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2.15,
+    "Type_sol": "wet-clay",
+    "JH": 298,
+    "theta_AM": 15.4,
+    "dtheta_A": 7.6
+   },
+   "expect": {
+    "AH": 0.632012369375,
+    "VS": 493.731901575,
+    "theta_sol": 14.727982027980397
+   },
+   "intermediate": {
+    "gm": 1.05
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "dry-sand",
+    "JH": 1074,
+    "theta_AM": 10.8,
+    "dtheta_A": 5.6
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 7.197070364359284
+   },
+   "intermediate": {
+    "gm": 0.9
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Z": 1.5,
+    "Type_sol": "moist-soil",
+    "JH": 2507,
+    "theta_AM": 14.6,
+    "dtheta_A": 8
+   },
+   "expect": {
+    "AH": 0.730991875,
+    "VS": 345.22125,
+    "theta_sol": 9.237001004893747
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Z": 0,
+    "Type_sol": "moist-clay",
+    "JH": 737,
+    "theta_AM": 5.9,
+    "dtheta_A": 0
+   },
+   "expect": {
+    "AH": 1,
+    "VS": 4.2864,
+    "theta_sol": 6.136
+   },
+   "intermediate": {
+    "gm": 1.04
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "moist-sand",
+    "JH": 1395,
+    "theta_AM": 10.8,
+    "dtheta_A": 0
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 10.584
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "moist-sand",
+    "JH": 7959,
+    "theta_AM": 14.9,
+    "dtheta_A": 9.8
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 17.46376537369932
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Z": 14.9,
+    "Type_sol": "moist-soil",
+    "JH": 6323,
+    "theta_AM": 10.5,
+    "dtheta_A": 6.6
+   },
+   "expect": {
+    "AH": 0,
+    "VS": 2082.2783652,
+    "theta_sol": 10.5
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Z": 3.23,
+    "Type_sol": "moist-clay",
+    "JH": 7796,
+    "theta_AM": 14.8,
+    "dtheta_A": 5.1
+   },
+   "expect": {
+    "AH": 0.489050429555,
+    "VS": 771.11675502012,
+    "theta_sol": 17.278191229077496
+   },
+   "intermediate": {
+    "gm": 1.04
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Z": 1.25,
+    "Type_sol": "moist-clay",
+    "JH": 7711,
+    "theta_AM": 10.7,
+    "dtheta_A": 9.8
+   },
+   "expect": {
+    "AH": 0.771798828125,
+    "VS": 289.866009375,
+    "theta_sol": 15.104327973760883
+   },
+   "intermediate": {
+    "gm": 1.04
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Z": 14.1,
+    "Type_sol": "dry-sand",
+    "JH": 5101,
+    "theta_AM": 11.7,
+    "dtheta_A": 8.5
+   },
+   "expect": {
+    "AH": 0,
+    "VS": 2918.7278052,
+    "theta_sol": 10.53
+   },
+   "intermediate": {
+    "gm": 0.9
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "moist-soil",
+    "JH": 7377,
+    "theta_AM": 10.5,
+    "dtheta_A": 9.9
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 15.533145096605747
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Z": 0,
+    "Type_sol": "moist-clay",
+    "JH": 6868,
+    "theta_AM": 12,
+    "dtheta_A": 8.5
+   },
+   "expect": {
+    "AH": 1,
+    "VS": 4.2864,
+    "theta_sol": 19.56511812950228
+   },
+   "intermediate": {
+    "gm": 1.04
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2.61,
+    "Type_sol": "moist-soil",
+    "JH": 915,
+    "theta_AM": 12.4,
+    "dtheta_A": 5.5
+   },
+   "expect": {
+    "AH": 0.567945941365,
+    "VS": 606.03618320412,
+    "theta_sol": 10.504702005856434
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Z": 1.5,
+    "Type_sol": "dry-sand",
+    "JH": 8744,
+    "theta_AM": 12.6,
+    "dtheta_A": 6.3
+   },
+   "expect": {
+    "AH": 0.730991875,
+    "VS": 345.22125,
+    "theta_sol": 10.633614397862747
+   },
+   "intermediate": {
+    "gm": 0.9
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Z": 0,
+    "Type_sol": "moist-soil",
+    "JH": 2789,
+    "theta_AM": 8.5,
+    "dtheta_A": 9.7
+   },
+   "expect": {
+    "AH": 1,
+    "VS": 4.2864,
+    "theta_sol": 2.14873504554984
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "dry-sand",
+    "JH": 6986,
+    "theta_AM": 15.5,
+    "dtheta_A": 7.9
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 18.232974406682985
+   },
+   "intermediate": {
+    "gm": 0.9
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "dry-sand",
+    "JH": 7525,
+    "theta_AM": 12.2,
+    "dtheta_A": 0
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 10.98
+   },
+   "intermediate": {
+    "gm": 0.9
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "dry-sand",
+    "JH": 8756,
+    "theta_AM": 7.5,
+    "dtheta_A": 5.6
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 6.425696925416971
+   },
+   "intermediate": {
+    "gm": 0.9
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Z": 3.88,
+    "Type_sol": "dry-sand",
+    "JH": 7020,
+    "theta_AM": 6.5,
+    "dtheta_A": 9.6
+   },
+   "expect": {
+    "AH": 0.41504955488,
+    "VS": 964.76058058752,
+    "theta_sol": 9.429328060024579
+   },
+   "intermediate": {
+    "gm": 0.9
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Z": 9.1,
+    "Type_sol": "wet-clay",
+    "JH": 1001,
+    "theta_AM": 9.9,
+    "dtheta_A": 10.8
+   },
+   "expect": {
+    "AH": 0.077529815,
+    "VS": 3147.6281652,
+    "theta_sol": 11.182226439170174
+   },
+   "intermediate": {
+    "gm": 1.05
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Z": 3.78,
+    "Type_sol": "wet-clay",
+    "JH": 5080,
+    "theta_AM": 7.3,
+    "dtheta_A": 9.4
+   },
+   "expect": {
+    "AH": 0.42587540308,
+    "VS": 933.48213859392,
+    "theta_sol": 8.757337095669328
+   },
+   "intermediate": {
+    "gm": 1.05
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Z": 0,
+    "Type_sol": "moist-soil",
+    "JH": 6770,
+    "theta_AM": 13.6,
+    "dtheta_A": 9.7
+   },
+   "expect": {
+    "AH": 1,
+    "VS": 4.2864,
+    "theta_sol": 21.762603466534607
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Z": 0.53,
+    "Type_sol": "dry-sand",
+    "JH": 6518,
+    "theta_AM": 16.8,
+    "dtheta_A": 10.3
+   },
+   "expect": {
+    "AH": 0.898200355205,
+    "VS": 129.60274033692,
+    "theta_sol": 23.074191014792813
+   },
+   "intermediate": {
+    "gm": 0.9
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Z": 5,
+    "Type_sol": "dry-sand",
+    "JH": 2770,
+    "theta_AM": 15.8,
+    "dtheta_A": 9.1
+   },
+   "expect": {
+    "AH": 0.306875,
+    "VS": 1353.6864,
+    "theta_sol": 11.72617141168331
+   },
+   "intermediate": {
+    "gm": 0.9
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Z": 1.5,
+    "Type_sol": "dry-sand",
+    "JH": 4693,
+    "theta_AM": 14.8,
+    "dtheta_A": 7.4
+   },
+   "expect": {
+    "AH": 0.730991875,
+    "VS": 345.22125,
+    "theta_sol": 15.248280182163931
+   },
+   "intermediate": {
+    "gm": 0.9
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "dry-sand",
+    "JH": 693,
+    "theta_AM": 8.4,
+    "dtheta_A": 8.1
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 4.874113836704266
+   },
+   "intermediate": {
+    "gm": 0.9
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Z": 0,
+    "Type_sol": "moist-soil",
+    "JH": 8698,
+    "theta_AM": 10.6,
+    "dtheta_A": 9.9
+   },
+   "expect": {
+    "AH": 1,
+    "VS": 4.2864,
+    "theta_sol": 6.9020612304715465
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "moist-soil",
+    "JH": 4168,
+    "theta_AM": 8.6,
+    "dtheta_A": 7.6
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 8.348440947887672
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Z": 4.89,
+    "Type_sol": "moist-sand",
+    "JH": 7676,
+    "theta_AM": 16.1,
+    "dtheta_A": 4.1
+   },
+   "expect": {
+    "AH": 0.316477494385,
+    "VS": 1312.36025235612,
+    "theta_sol": 16.999258225186722
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Z": 3.1,
+    "Type_sol": "dry-sand",
+    "JH": 1058,
+    "theta_AM": 15,
+    "dtheta_A": 6.4
+   },
+   "expect": {
+    "AH": 0.504904115,
+    "VS": 735.0209172,
+    "theta_sol": 11.712279228478184
+   },
+   "intermediate": {
+    "gm": 0.9
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "dry-sand",
+    "JH": 4768,
+    "theta_AM": 13.6,
+    "dtheta_A": 6.2
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 13.592572382922437
+   },
+   "intermediate": {
+    "gm": 0.9
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Z": 0,
+    "Type_sol": "moist-soil",
+    "JH": 6033,
+    "theta_AM": 12.3,
+    "dtheta_A": 9.9
+   },
+   "expect": {
+    "AH": 1,
+    "VS": 4.2864,
+    "theta_sol": 22.19122251780553
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Z": 0.09,
+    "Type_sol": "moist-soil",
+    "JH": 3958,
+    "theta_AM": 11.9,
+    "dtheta_A": 0
+   },
+   "expect": {
+    "AH": 0.982174616785,
+    "VS": 26.33853905052,
+    "theta_sol": 11.9
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Z": 0,
+    "Type_sol": "wet-clay",
+    "JH": 7677,
+    "theta_AM": 15.6,
+    "dtheta_A": 4.4
+   },
+   "expect": {
+    "AH": 1,
+    "VS": 4.2864,
+    "theta_sol": 17.962062688699504
+   },
+   "intermediate": {
+    "gm": 1.05
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2.2,
+    "Type_sol": "wet-clay",
+    "JH": 3095,
+    "theta_AM": 10.5,
+    "dtheta_A": 7.9
+   },
+   "expect": {
+    "AH": 0.62481332,
+    "VS": 505.5898752,
+    "theta_sol": 7.117726288487663
+   },
+   "intermediate": {
+    "gm": 1.05
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "moist-clay",
+    "JH": 7710,
+    "theta_AM": 8.2,
+    "dtheta_A": 6.9
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 11.374371678375182
+   },
+   "intermediate": {
+    "gm": 1.04
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Z": 0,
+    "Type_sol": "moist-sand",
+    "JH": 201,
+    "theta_AM": 15.5,
+    "dtheta_A": 4.5
+   },
+   "expect": {
+    "AH": 1,
+    "VS": 4.2864,
+    "theta_sol": 12.804842824673427
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "wet-clay",
+    "JH": 6472,
+    "theta_AM": 15.8,
+    "dtheta_A": 7.5
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 21.737439648664978
+   },
+   "intermediate": {
+    "gm": 1.05
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Z": 0,
+    "Type_sol": "moist-clay",
+    "JH": 3654,
+    "theta_AM": 7.1,
+    "dtheta_A": 5.4
+   },
+   "expect": {
+    "AH": 1,
+    "VS": 4.2864,
+    "theta_sol": 6.859953691936278
+   },
+   "intermediate": {
+    "gm": 1.04
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Z": 1.5,
+    "Type_sol": "moist-sand",
+    "JH": 5954,
+    "theta_AM": 14.1,
+    "dtheta_A": 0
+   },
+   "expect": {
+    "AH": 0.730991875,
+    "VS": 345.22125,
+    "theta_sol": 13.818
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Z": 12,
+    "Type_sol": "moist-clay",
+    "JH": 8040,
+    "theta_AM": 16.4,
+    "dtheta_A": 8.8
+   },
+   "expect": {
+    "AH": 0.01816,
+    "VS": 3794.0208,
+    "theta_sol": 17.110520286019614
+   },
+   "intermediate": {
+    "gm": 1.04
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "moist-soil",
+    "JH": 4026,
+    "theta_AM": 5.8,
+    "dtheta_A": 7.7
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 5.035125758691945
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Z": 1.8,
+    "Type_sol": "moist-soil",
+    "JH": 7347,
+    "theta_AM": 13,
+    "dtheta_A": 8.7
+   },
+   "expect": {
+    "AH": 0.68405068,
+    "VS": 412.6532352,
+    "theta_sol": 17.583477410834863
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Z": 1.5,
+    "Type_sol": "dry-sand",
+    "JH": 8226,
+    "theta_AM": 10.5,
+    "dtheta_A": 0
+   },
+   "expect": {
+    "AH": 0.730991875,
+    "VS": 345.22125,
+    "theta_sol": 9.45
+   },
+   "intermediate": {
+    "gm": 0.9
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Z": 0,
+    "Type_sol": "wet-clay",
+    "JH": 7942,
+    "theta_AM": 8,
+    "dtheta_A": 7.7
+   },
+   "expect": {
+    "AH": 1,
+    "VS": 4.2864,
+    "theta_sol": 9.683592434738424
+   },
+   "intermediate": {
+    "gm": 1.05
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Z": 1.5,
+    "Type_sol": "moist-sand",
+    "JH": 1152,
+    "theta_AM": 7.4,
+    "dtheta_A": 10.9
+   },
+   "expect": {
+    "AH": 0.730991875,
+    "VS": 345.22125,
+    "theta_sol": 0.643607326427502
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Z": 0,
+    "Type_sol": "moist-sand",
+    "JH": 4637,
+    "theta_AM": 12.4,
+    "dtheta_A": 0
+   },
+   "expect": {
+    "AH": 1,
+    "VS": 4.2864,
+    "theta_sol": 12.152
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Z": 1.5,
+    "Type_sol": "moist-clay",
+    "JH": 7506,
+    "theta_AM": 10,
+    "dtheta_A": 7.4
+   },
+   "expect": {
+    "AH": 0.730991875,
+    "VS": 345.22125,
+    "theta_sol": 14.09553202809972
+   },
+   "intermediate": {
+    "gm": 1.04
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Z": 0,
+    "Type_sol": "wet-clay",
+    "JH": 8185,
+    "theta_AM": 14.4,
+    "dtheta_A": 7.1
+   },
+   "expect": {
+    "AH": 1,
+    "VS": 4.2864,
+    "theta_sol": 15.009245082435253
+   },
+   "intermediate": {
+    "gm": 1.05
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Z": 3,
+    "Type_sol": "moist-soil",
+    "JH": 7293,
+    "theta_AM": 9.9,
+    "dtheta_A": 8.5
+   },
+   "expect": {
+    "AH": 0.517345,
+    "VS": 707.8128,
+    "theta_sol": 13.876243138547487
+   },
+   "intermediate": {
+    "gm": 1
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Z": 1.5,
+    "Type_sol": "moist-sand",
+    "JH": 2202,
+    "theta_AM": 12.2,
+    "dtheta_A": 5.3
+   },
+   "expect": {
+    "AH": 0.730991875,
+    "VS": 345.22125,
+    "theta_sol": 8.228524966161427
+   },
+   "intermediate": {
+    "gm": 0.98
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Z": 3.2,
+    "Type_sol": "dry-sand",
+    "JH": 4479,
+    "theta_AM": 7.3,
+    "dtheta_A": 0
+   },
+   "expect": {
+    "AH": 0.49267712,
+    "VS": 762.7128192,
+    "theta_sol": 6.57
+   },
+   "intermediate": {
+    "gm": 0.9
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Z": 0.83,
+    "Type_sol": "wet-clay",
+    "JH": 8073,
+    "theta_AM": 14.2,
+    "dtheta_A": 9.5
+   },
+   "expect": {
+    "AH": 0.843903160355,
+    "VS": 197.05412848572,
+    "theta_sol": 16.61323124840232
+   },
+   "intermediate": {
+    "gm": 1.05
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Z": 0,
+    "Type_sol": "moist-clay",
+    "JH": 7296,
+    "theta_AM": 13.2,
+    "dtheta_A": 10.2
+   },
+   "expect": {
+    "AH": 1,
+    "VS": 4.2864,
+    "theta_sol": 19.915649311692214
+   },
+   "intermediate": {
+    "gm": 1.04
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Z": 5.7,
+    "Type_sol": "wet-clay",
+    "JH": 420,
+    "theta_AM": 7.8,
+    "dtheta_A": 4.4
+   },
+   "expect": {
+    "AH": 0.250637245,
+    "VS": 1631.6156292,
+    "theta_sol": 8.681837634024971
+   },
+   "intermediate": {
+    "gm": 1.05
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Z": 0.4,
+    "Type_sol": "wet-clay",
+    "JH": 355,
+    "theta_AM": 14.3,
+    "dtheta_A": 4.8
+   },
+   "expect": {
+    "AH": 0.92246816,
+    "VS": 99.7552512,
+    "theta_sol": 12.338540549559488
+   },
+   "intermediate": {
+    "gm": 1.05
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Z": 2,
+    "Type_sol": "dry-sand",
+    "JH": 115,
+    "theta_AM": 5.6,
+    "dtheta_A": 6.2
+   },
+   "expect": {
+    "AH": 0.65396,
+    "VS": 458.5968,
+    "theta_sol": 4.37268066501344
+   },
+   "intermediate": {
+    "gm": 0.9
+   }
+  }
+ ]
+}

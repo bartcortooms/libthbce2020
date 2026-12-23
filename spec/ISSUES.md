@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 94 |
-| Contradictions | Two places in the text disagree | 393 |
-| Gaps | The text does not say what to do, or leaves something undefined | 511 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 223 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 96 |
+| Contradictions | Two places in the text disagree | 403 |
+| Gaps | The text does not say what to do, or leaves something undefined | 522 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 229 |
 
 ## Errors
 
@@ -415,6 +415,29 @@ Status: Algebra, given Eq. 2179.
 - `flow-above-0` **(chosen)**: The formula of end-of-the-loop still holds. It gives the only solution with a flow above 0.
 
 Status: Algebra for the border. The choice is ours. No official answer known.
+
+### Does Eq. 726 multiply the volume flow by 3600?
+
+[Outdoor air that passes through a buried duct](components/ground-duct.yaml), `seconds-or-hours` · Eq. 726, p. 437, against Table 69, p. 435, and Eq. 727
+
+- `as-printed`: Yes. A flow in kg/s then becomes one in m³/h, Eq. 727 makes metres per hour of it, and Eq. 725 takes that number as the speed.
+- `per-second` **(chosen)**: No. The flow stays in m³/s and the speed is in m/s.
+
+In 2012: Eq. 840, p. 465, prints 3600 too. The table of p. 461 has m³/h for that flow, which fits, but m/s for the speed, which Eq. 841 then does not give. In 2020 the unit of the flow in the table has changed and the formula has not.
+
+Status: No official answer known. The previous official text prints the same factor.
+
+### Which temperature behind the duct does the control look at?
+
+[Outdoor air that passes through a buried duct](components/ground-duct.yaml), `outlet-that-steers-the-bypass` · Eqs. 729 and 730, pp. 438–439, against p. 432 and Eq. 731
+
+- `as-if-not-bypassed` **(chosen)**: The one that the air would have if it passed the duct, θair-out-actif.
+- `as-printed`: The result θair-out of Eq. 731. It depends on the answer that the control gives, so the equations go in a circle. With the bypass it equals the outdoor temperature, the test fails, and the bypass stays: that is always one solution. It cannot be calculated as it stands.
+- `previous-hour`: The result θair-out of the hour before. No page says so. After an hour with the bypass it is the outdoor temperature of that hour. This component does not have it.
+
+In 2012: The control of 2012 (pp. 470–471) does not look at this temperature.
+
+Status: Settled by p. 432.
 
 ### How much sunlight reaches the light walls?
 
@@ -2481,6 +2504,113 @@ Status: Algebra, given Eq. 2157. No official answer known.
 - `five-minutes`: 5 minutes, which is 1/12 h and gives 40 litres.
 
 Status: No official answer known.
+
+### Is h_i heat per m² of the inner face, or per metre of pipe?
+
+[Outdoor air that passes through a buried duct](components/ground-duct.yaml), `unit-of-h_i` · Table 69, p. 435, against Eq. 724, p. 437
+
+- `per-square-metre` **(chosen)**: Per m², as Eq. 724 uses it, which multiplies it by the circumference π × d_i.
+- `per-metre`: Per metre of pipe, as the table has it. Equation 724 would then have 1 / h_i without the circumference.
+
+In 2012: Eq. 838, p. 465, has 1 / h_i without the circumference, and the table of p. 461 has W/(m·K). The formula was changed in 2020 and the table was not.
+
+Status: Settled by Eq. 724.
+
+### Which density and specific heat does the air of the duct have?
+
+[Outdoor air that passes through a buried duct](components/ground-duct.yaml), `air-of-this-sheet` · Table 69, p. 436, against Table 61, p. 352
+
+- `of-sheet-6-8` **(chosen)**: 1.22 kg/m³ and 1008 J/(kg·K), as the sheet on the duct prints.
+- `of-sheet-6-3`: 1.2 kg/m³ at 20 °C and 1006 J/(kg·K), as the sheet of the unit has them. To calculate it, change the two constants.
+
+In 2012: Page 462 has 1.22 and 1006 for the duct.
+
+Status: Settled by Table 69.
+
+### Which limit applies outside the heating season?
+
+[Outdoor air that passes through a buried duct](components/ground-duct.yaml), `limit-outside-the-heating-season` · Eq. 730, p. 439, against the sentence above it and p. 438
+
+- `as-printed`: That of winter, as Eq. 730 prints it.
+- `summer` **(chosen)**: That of summer.
+
+In 2012: Eq. 846, p. 471, the control that this one replaces, takes the limits of summer there.
+
+Status: No official correction known. The text of p. 439 is clear.
+
+### Outside the heating season, does the air pass the duct above the limit or below it?
+
+[Outdoor air that passes through a buried duct](components/ground-duct.yaml), `side-of-the-summer-limit` · Table 69, p. 435, against Eq. 730 and the text of p. 439
+
+- `above` **(chosen)**: Above it. In cooler weather the building gets the outdoor air as it is.
+- `below`: Below it. The table calls it the temperature above which the duct may be out of use.
+
+In 2012: The table of p. 468 has the same words for a bypass that opens above its limit, where they are right for both.
+
+Status: Settled by p. 439.
+
+### Does the second kind of control compare the outdoor air with the air behind the duct, or with the air in the rooms?
+
+[Outdoor air that passes through a buried duct](components/ground-duct.yaml), `second-temperature-of-the-control` · Table 69, p. 434, against p. 438 and Eqs. 729 and 730
+
+- `behind-the-duct` **(chosen)**: With the air behind the duct.
+- `in-the-rooms`: With the air in the rooms, as the table says. The sheet has no formula for it. Sheet 6.10 has one. See the reading which-control.
+
+In 2012: The table of p. 468 has the rooms, for a control that does use them (Eqs. 845 and 846).
+
+Status: No official correction known. The text of p. 438 is clear.
+
+### Two sheets control the bypass in different ways. Which one counts?
+
+[Outdoor air that passes through a buried duct](components/ground-duct.yaml), `which-control` · §6.8.3.3, pp. 438–439, against §6.10, pp. 449–453, and §6.11, pp. 454–459
+
+- `sheet-6-8` **(chosen)**: That of sheet 6.8. The outdoor temperature and the air behind the duct decide.
+- `sheet-6-10`: That of sheet 6.10. The outdoor temperature and the air in the rooms decide. ground-duct-bypass-by-indoor-air calculates it.
+- `both`: Both. The air passes the duct only if neither sheet asks for the bypass.
+
+In 2012: Eq. 836, p. 465, takes the result of sheet 8.10, which is sheet 6.10 of 2020. In 2012 the sheet on the duct had no control of its own.
+
+Status: No official answer known.
+
+### Is the air flow in the duct that of this hour or that of the hour before?
+
+[Outdoor air that passes through a buried duct](components/ground-duct.yaml), `flow-of-which-hour` · Eq. 722, p. 437, which prints h, against pp. 364 and 409, and against p. 376
+
+- `as-the-unit-asks` **(chosen)**: Both, in the order of the sheet of the unit. For a balanced unit first the flow of the hour before (Eq. 414) and then that of this hour (Eq. 488). For a unit that only blows air in, the flow of the hour before (Eq. 658). The two runs do this.
+- `this-hour`: That of this hour, always. Use only the run flow-of-this-hour.
+
+Status: Settled by pp. 364, 376 and 409 for one unit, except for the first hour.
+
+### Does the duct use electricity of its own?
+
+[Outdoor air that passes through a buried duct](components/ground-duct.yaml), `fan-of-the-duct` · Table 64, p. 401, and p. 1390, against sheets 6.8 and 6.11
+
+- `none` **(chosen)**: No. The fans of the unit move the air through the duct, and their power has to include its resistance.
+- `own-fan`: Yes, a fan of its own, Cvent_pc in watts, which Table 64 lists. No page seen gives a formula or asks the project for it. This component does not have it.
+
+Status: No official answer known.
+
+### What is the unit of VS?
+
+[Temperature of the ground around a buried duct](components/ground-temperature.yaml), `unit-of-the-delay` · Table 69, p. 435, against Eqs. 720 and 721, pp. 436–437
+
+- `hours` **(chosen)**: Hours. The factor 24 turns the polynomial, in days, into hours.
+- `none`: None, as the table has it. The number stays the same.
+
+In 2012: The table of p. 461 has h for it.
+
+Status: Settled by Eq. 721. No result depends on it.
+
+### On which day is the ground coldest?
+
+[Temperature of the ground around a buried duct](components/ground-temperature.yaml), `phase-of-the-year` · Eq. 721, p. 437, against the assumptions on p. 433
+
+- `as-printed` **(chosen)**: On 8 March at the surface, where JH is 1594, and later further down. Near 2 m it is in the last week of March.
+- `as-the-outdoor-air`: At the surface in the coldest weather, some hours later. Page 433 says that the surface follows the outdoor air with a delay in hours. No page gives a formula for it, so it cannot be calculated here.
+
+In 2012: Eq. 835, p. 464, is the same formula.
+
+Status: No official answer known. The previous official text prints the same phase.
 
 ### Is the capacity of Table 53 per m² or times m²?
 
@@ -7115,6 +7245,93 @@ Status: Algebra.
 
 Status: No official answer known. The formula is ours.
 
+### What does the duct give in an hour in which no unit takes air?
+
+[Outdoor air that passes through a buried duct](components/ground-duct.yaml), `no-air` · Eqs. 723 and 724, p. 437
+
+- `as-printed`: They divide by the flow and by h_i, which are 0, and have no value.
+- `very-slow-air` **(chosen)**: The air becomes as warm as the ground. That is what the equations tend to as the flow goes to 0.
+- `no-exchange`: The air keeps the temperature outdoors, because nothing passes the duct.
+
+In 2012: Eqs. 837 and 838, p. 465, have no value there either.
+
+Status: Algebra, as a limit. No official answer known.
+
+### How is a duct without a bypass calculated?
+
+[Outdoor air that passes through a buried duct](components/ground-duct.yaml), `duct-without-a-bypass` · Page 432, which says that a bypass is generally planned, and Table 69, p. 434, which has two kinds of control and no value for none
+
+- `limits-that-never-act` **(chosen)**: With the control outdoor, a very high limit in winter and the lowest limit, 0 °C, in summer. All air then passes the duct, except outside the heating season at 0 °C or less.
+- `not-foreseen`: The method has no such duct. This component calculates every duct as if it had a bypass.
+
+In 2012: The table of p. 468 has the value 0 for no bypass.
+
+Status: No official answer known.
+
+### What do several units on one duct do, if each needs the air flow of the others?
+
+[Outdoor air that passes through a buried duct](components/ground-duct.yaml), `several-units` · Eq. 722, p. 437, with pp. 364, 376 and 409, against pp. 458 and 460
+
+- `all-flows-first` **(chosen)**: First the run flow-of-the-previous-hour, once for all. Then every unit finds its flow of this hour. Then the run flow-of-this-hour, once, with all these flows, for the balanced units. A unit that just blows air in keeps the result of the first run.
+- `one-temperature`: The same, but every unit takes the result of the second run.
+
+In 2012: Page 476 also says that the temperature is the same for all.
+
+Status: No official answer known.
+
+### Does the summer comfort calculation Th-D have the ground duct?
+
+[Outdoor air that passes through a buried duct](components/ground-duct.yaml), `duct-in-summer-comfort` · Eqs. 756 and 757, p. 458, and Table 74, p. 455, against Table 1, p. 28
+
+- `with-the-duct` **(chosen)**: Yes, like the calculation of energy use.
+- `without-the-duct`: No, like the Bbio.
+
+In 2012: Eqs. 850 and 851, p. 476, are the same, with the numbers 0 to 3 in the table of p. 473.
+
+Status: No official answer known.
+
+### What does Eq. 754 give in an hour in which no unit takes air?
+
+[Bypass of a ground duct that the room temperature steers](components/ground-duct-bypass-by-indoor-air.yaml), `no-air` · Eq. 754, p. 456
+
+- `as-printed`: It divides by the flow, which is 0, and has no value.
+- `plain-mean` **(chosen)**: The mean of the units, each counted once.
+
+In 2012: Eq. 848, p. 475, has no value there either.
+
+Status: No official answer known.
+
+### Which room temperature does a unit with several groups give?
+
+[Bypass of a ground duct that the room temperature steers](components/ground-duct-bypass-by-indoor-air.yaml), `rooms-of-a-unit` · Table 74, p. 455, and Eq. 671, p. 410
+
+- `weighted-by-its-air` **(chosen)**: The mean of its groups, weighted with the mass of air. For a unit that only blows air in, Eq. 671 prints it, with the air blown in. For a balanced unit, take the mean that steers the bypass of its own exchanger, theta_i_bypass in balanced-ventilation-of-a-dwelling, which weighs with the air drawn out.
+- `mean-of-the-groups`: Another mean, for example one weighted by floor area. No page seen has it.
+
+Status: Printed for one kind of unit. No official answer known for the other.
+
+### Is the first hour of the year number 1 or number 0 in Eq. 721?
+
+[Temperature of the ground around a buried duct](components/ground-temperature.yaml), `number-of-the-hour` · Table 69, p. 435, and Eq. 721, p. 437
+
+- `one` **(chosen)**: Number 1, so the number stands for the end of the hour.
+- `zero`: Number 0, for the start of the hour.
+
+In 2012: The table of p. 461 gives no range either.
+
+Status: No official answer known.
+
+### To which point of the duct does the depth Z run?
+
+[Temperature of the ground around a buried duct](components/ground-temperature.yaml), `depth-of-a-round-duct` · Table 69, p. 435
+
+- `axis` **(chosen)**: To its axis.
+- `top`: To its top. To calculate the ground at the axis, half of the outer diameter would have to be added. The page does not ask for that.
+
+In 2012: The table of p. 461 has the same words.
+
+Status: No official answer known.
+
 ### Is the month that of the calendar, or that of the scenarios of use?
 
 [Temperature of the ground, the ground water or the water loop in a month](components/ground-temperature-of-the-month.yaml), `which-month` · idmois(j) in Eqs. 1408, p. 920, 1437, p. 925, and 1461, p. 933
@@ -8559,6 +8776,39 @@ Status: No official answer known. The choice changes no result that both options
 - `local-correction`: They correct the weather for the place of the building. The text prints no formula for that, so this option cannot be calculated here.
 
 In 2012: Table 1, pp. 39–40, lists the same names, and pp. 41–42 use none of them.
+
+Status: No official answer known.
+
+### Are these the temperatures of the site, or those of the weather file at sea level?
+
+[Mean outdoor temperature of the year and its swing](components/outdoor-temperatures-of-the-year.yaml), `temperature-at-the-site` · Table 69, pp. 434–435, and p. 437
+
+- `site` **(chosen)**: Those of the site, after the correction for altitude.
+- `sea-level`: Those of the weather file. To calculate it, pass Te0 of the file as theta_ext.
+
+In 2012: Page 464 has a table of both numbers for the summer comfort calculation, by climate zone and by this class of altitude. From one class to the next the mean falls by 2 K, and the swing stays. That is the correction of outdoor-climate.
+
+Status: No official answer known for 2020. The previous official text lowers the mean with the altitude.
+
+### Which year gives these two numbers in the summer comfort calculation, Th-D?
+
+[Mean outdoor temperature of the year and its swing](components/outdoor-temperatures-of-the-year.yaml), `year-for-summer-comfort` · Page 437, which mentions no calculation
+
+- `weather-of-the-calculation` **(chosen)**: The year of weather that this calculation uses, as in every other calculation.
+- `table-of-2012`: Fixed values by climate zone and altitude. Only the previous method prints them. This component does not have them.
+
+In 2012: Page 464 says that summer comfort is calculated on a hot sequence of a few days, from which no monthly means can be taken, and prints a table instead. The 2020 sheet has neither.
+
+Status: No official answer known.
+
+### Are the months those of the calendar, or those of the scenarios?
+
+[Mean outdoor temperature of the year and its swing](components/outdoor-temperatures-of-the-year.yaml), `months-of-the-calendar` · Page 437
+
+- `calendar` **(chosen)**: Those of the calendar.
+- `scenarios`: Those of the scenarios, which have 4 or 5 whole weeks. To calculate it, pass the output m of legal-time as IMOIS. An hour for which m is 0 has to be left out.
+
+In 2012: Page 464 does not say either.
 
 Status: No official answer known.
 
@@ -11458,6 +11708,50 @@ Status: Settled by section 1.1.
 
 Status: The text itself.
 
+### Is L the length of each pipe, or of all pipes together?
+
+[Outdoor air that passes through a buried duct](components/ground-duct.yaml), `length-of-one-pipe` · Table 69, p. 434, and Eq. 723, p. 437
+
+- `each` **(chosen)**: Of each pipe.
+- `together`: Of all pipes together.
+
+In 2012: Eq. 837, p. 465, is the same.
+
+Status: Settled by Eq. 723.
+
+### Does the end of Eq. 721 add 24 times 25, or 24.25?
+
+[Temperature of the ground around a buried duct](components/ground-temperature.yaml), `twenty-five-days` · Eq. 721, p. 437, which prints "24 · 25". Equation 720 just above prints its decimals with a point
+
+- `product` **(chosen)**: 24 times 25, which is 600 hours or 25 days.
+- `decimal`: 24.25 hours.
+
+In 2012: Eq. 835, p. 464, prints the same dot.
+
+Status: No official answer known.
+
+### Does gm multiply the temperature in °C, or only its swing?
+
+[Temperature of the ground around a buried duct](components/ground-temperature.yaml), `factor-on-degrees-celsius` · Eq. 721, p. 437, and Table 70
+
+- `whole-temperature` **(chosen)**: The whole temperature in °C, the mean of the year and the swing, as the brackets have it.
+- `swing-only`: The swing only. The mean of the year then stays that of the outdoor air.
+
+In 2012: Eq. 835, p. 464, has the same brackets.
+
+Status: Settled by Eq. 721.
+
+### Can a project give its own gm?
+
+[Temperature of the ground around a buried duct](components/ground-temperature.yaml), `default-values-of-gm` · The sentence above Table 70, p. 437, which calls the values "par défaut", against Table 69
+
+- `table` **(chosen)**: No. The kind of ground gives it.
+- `own-value`: Yes, another value may replace that of the table. This component has no input for it.
+
+In 2012: Page 465 has the same sentence, and the title of its table calls the values proposals.
+
+Status: No official answer known.
+
 ### Whose lowest and highest temperature do the formulas for water sources use?
 
 [Temperature of the ground, the ground water or the water loop in a month](components/ground-temperature-of-the-month.yaml), `names-of-the-two-temperatures` · Eqs. 1409, p. 920, and 1438, p. 925, against Table 243, p. 916
@@ -12012,6 +12306,28 @@ Status: The text itself.
 In 2012: The same two pairs of names, pp. 39–40, and no formula on pp. 41–42.
 
 Status: No official answer known. No other reading was found.
+
+### Is the mean of the year the mean of its hours, or the mean of its twelve months?
+
+[Mean outdoor temperature of the year and its swing](components/outdoor-temperatures-of-the-year.yaml), `mean-of-the-months` · Table 69, p. 435, and the text of p. 436, against p. 437
+
+- `twelve-months` **(chosen)**: The mean of the twelve monthly means. Each month counts the same.
+- `all-hours`: The mean of all hours. A month of 31 days counts for more than February.
+
+In 2012: Page 464 has the same definition below Eq. 835.
+
+Status: Settled by p. 437.
+
+### Is the swing the whole distance from the coldest to the warmest month, or half of it?
+
+[Mean outdoor temperature of the year and its swing](components/outdoor-temperatures-of-the-year.yaml), `one-side-of-the-swing` · Table 69, p. 435, which calls it the "amplitude" of the yearly variation, against p. 437
+
+- `half` **(chosen)**: Half, from the mean to one side.
+- `whole`: The whole distance.
+
+In 2012: Page 464 prints the division by 2 as well.
+
+Status: Settled by p. 437.
 
 ### When the building makes more than it uses, which source does it use?
 

@@ -1,0 +1,163 @@
+id: outdoor-temperatures-of-the-year
+title: Mean outdoor temperature of the year and its swing
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.8.3.2.1, the two definitions below Eq. 721
+  sheet: 6.8 C_VEN_Puits climatique
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  The ground follows the seasons, but not the days. Its temperature is calculated from two numbers of the outdoor air: the mean of the year, and half of the difference between the
+  warmest and the coldest month. This component takes both from the hours of the year.
+how_to_use: >
+  Run it once per site, before the hourly calculation. It needs the weather only, with all hours of the year. Pass both results to ground-temperature.
+  The hours can come in any order, but every month must have at least one. Test cases have far fewer hours than a year.
+
+indexes:
+  hour: { meaning: an hour of the year }
+
+inputs:
+  theta_ext: { unit: degC, per: hour, from: outdoor-climate, meaning: 'outdoor air temperature at the site (Table 69, p. 434). See the reading temperature-at-the-site' }
+  IMOIS: { unit: '1', per: hour, from: legal-time, meaning: 'number of the month of the calendar in which the hour lies, 1 to 12 (Table 1, p. 28). It is not the output m of that component. The sheet does not say in which clock: see the reading clock-of-the-month of legal-time. That moves a few hours at the ends of a month. See the reading months-of-the-calendar' }
+
+equations:
+  theta_m_1: { unit: degC, basis: 'The monthly mean that p. 437 speaks of, without a formula. The name is ours', is: 'sum_over(hour, theta_ext if IMOIS == 1 else 0 * theta_ext) / sum_over(hour, 1 if IMOIS == 1 else 0)', meaning: mean outdoor temperature of January }
+  theta_m_2: { unit: degC, basis: 'The monthly mean that p. 437 speaks of, without a formula. The name is ours', is: 'sum_over(hour, theta_ext if IMOIS == 2 else 0 * theta_ext) / sum_over(hour, 1 if IMOIS == 2 else 0)', meaning: mean outdoor temperature of February }
+  theta_m_3: { unit: degC, basis: 'The monthly mean that p. 437 speaks of, without a formula. The name is ours', is: 'sum_over(hour, theta_ext if IMOIS == 3 else 0 * theta_ext) / sum_over(hour, 1 if IMOIS == 3 else 0)', meaning: mean outdoor temperature of March }
+  theta_m_4: { unit: degC, basis: 'The monthly mean that p. 437 speaks of, without a formula. The name is ours', is: 'sum_over(hour, theta_ext if IMOIS == 4 else 0 * theta_ext) / sum_over(hour, 1 if IMOIS == 4 else 0)', meaning: mean outdoor temperature of April }
+  theta_m_5: { unit: degC, basis: 'The monthly mean that p. 437 speaks of, without a formula. The name is ours', is: 'sum_over(hour, theta_ext if IMOIS == 5 else 0 * theta_ext) / sum_over(hour, 1 if IMOIS == 5 else 0)', meaning: mean outdoor temperature of May }
+  theta_m_6: { unit: degC, basis: 'The monthly mean that p. 437 speaks of, without a formula. The name is ours', is: 'sum_over(hour, theta_ext if IMOIS == 6 else 0 * theta_ext) / sum_over(hour, 1 if IMOIS == 6 else 0)', meaning: mean outdoor temperature of June }
+  theta_m_7: { unit: degC, basis: 'The monthly mean that p. 437 speaks of, without a formula. The name is ours', is: 'sum_over(hour, theta_ext if IMOIS == 7 else 0 * theta_ext) / sum_over(hour, 1 if IMOIS == 7 else 0)', meaning: mean outdoor temperature of July }
+  theta_m_8: { unit: degC, basis: 'The monthly mean that p. 437 speaks of, without a formula. The name is ours', is: 'sum_over(hour, theta_ext if IMOIS == 8 else 0 * theta_ext) / sum_over(hour, 1 if IMOIS == 8 else 0)', meaning: mean outdoor temperature of August }
+  theta_m_9: { unit: degC, basis: 'The monthly mean that p. 437 speaks of, without a formula. The name is ours', is: 'sum_over(hour, theta_ext if IMOIS == 9 else 0 * theta_ext) / sum_over(hour, 1 if IMOIS == 9 else 0)', meaning: mean outdoor temperature of September }
+  theta_m_10: { unit: degC, basis: 'The monthly mean that p. 437 speaks of, without a formula. The name is ours', is: 'sum_over(hour, theta_ext if IMOIS == 10 else 0 * theta_ext) / sum_over(hour, 1 if IMOIS == 10 else 0)', meaning: mean outdoor temperature of October }
+  theta_m_11: { unit: degC, basis: 'The monthly mean that p. 437 speaks of, without a formula. The name is ours', is: 'sum_over(hour, theta_ext if IMOIS == 11 else 0 * theta_ext) / sum_over(hour, 1 if IMOIS == 11 else 0)', meaning: mean outdoor temperature of November }
+  theta_m_12: { unit: degC, basis: 'The monthly mean that p. 437 speaks of, without a formula. The name is ours', is: 'sum_over(hour, theta_ext if IMOIS == 12 else 0 * theta_ext) / sum_over(hour, 1 if IMOIS == 12 else 0)', meaning: mean outdoor temperature of December }
+  theta_AM:
+    unit: degC
+    basis: 'The sentence below Eq. 721, p. 437: the mean of the monthly means'
+    is: (theta_m_1 + theta_m_2 + theta_m_3 + theta_m_4 + theta_m_5 + theta_m_6 + theta_m_7 + theta_m_8 + theta_m_9 + theta_m_10 + theta_m_11 + theta_m_12) / 12
+    meaning: 'mean outdoor temperature of the year. The text prints θam and θAM for it'
+  dtheta_A:
+    unit: K
+    basis: 'The line above Table 70, p. 437: half of the highest monthly mean less the lowest'
+    is: (max(theta_m_1, theta_m_2, theta_m_3, theta_m_4, theta_m_5, theta_m_6, theta_m_7, theta_m_8, theta_m_9, theta_m_10, theta_m_11, theta_m_12) - min(theta_m_1, theta_m_2, theta_m_3, theta_m_4, theta_m_5, theta_m_6, theta_m_7, theta_m_8, theta_m_9, theta_m_10, theta_m_11, theta_m_12)) / 2
+    meaning: 'swing of the outdoor temperature over the year, to one side of the mean. Printed Δθa and ΔθA'
+
+outputs: [theta_AM, dtheta_A]
+
+readings:
+  mean-of-the-months:
+    kind: wording
+    question: Is the mean of the year the mean of its hours, or the mean of its twelve months?
+    where: Table 69, p. 435, and the text of p. 436, against p. 437
+    options:
+      twelve-months:
+        says: The mean of the twelve monthly means. Each month counts the same.
+      all-hours:
+        says: The mean of all hours. A month of 31 days counts for more than February.
+        sets:
+          theta_AM: sum_over(hour, theta_ext) / count(hour)
+    chosen: twelve-months
+    because: The table and p. 436 only name an annual mean. Page 437 defines it, right below the formula that uses it.
+    in_2012: Page 464 has the same definition below Eq. 835.
+    status: Settled by p. 437.
+  one-side-of-the-swing:
+    kind: wording
+    question: Is the swing the whole distance from the coldest to the warmest month, or half of it?
+    where: Table 69, p. 435, which calls it the "amplitude" of the yearly variation, against p. 437
+    options:
+      half:
+        says: Half, from the mean to one side.
+      whole:
+        says: The whole distance.
+        sets:
+          dtheta_A: max(theta_m_1, theta_m_2, theta_m_3, theta_m_4, theta_m_5, theta_m_6, theta_m_7, theta_m_8, theta_m_9, theta_m_10, theta_m_11, theta_m_12) - min(theta_m_1, theta_m_2, theta_m_3, theta_m_4, theta_m_5, theta_m_6, theta_m_7, theta_m_8, theta_m_9, theta_m_10, theta_m_11, theta_m_12)
+    chosen: half
+    because: Page 437 prints the division by 2, and the sine of Eq. 721 goes that far to each side of the mean.
+    in_2012: Page 464 prints the division by 2 as well.
+    status: Settled by p. 437.
+  temperature-at-the-site:
+    kind: gap
+    question: Are these the temperatures of the site, or those of the weather file at sea level?
+    where: Table 69, pp. 434–435, and p. 437
+    options:
+      site:
+        says: Those of the site, after the correction for altitude.
+      sea-level:
+        says: Those of the weather file. To calculate it, pass Te0 of the file as theta_ext.
+    chosen: site
+    because: >
+      Table 69 has one outdoor temperature, θext(h), the one that the air of the duct has. The same table has a class of altitude, 0 to 2, that no formula of the sheet uses. It could mean that a
+      correction was intended here too. With θext of the site there is nothing left to correct. A site above 400 m and up to 800 m is 2 K colder than one below, so the choice matters.
+    in_2012: Page 464 has a table of both numbers for the summer comfort calculation, by climate zone and by this class of altitude. From one class to the next the mean falls by 2 K, and the swing stays. That is the correction of outdoor-climate.
+    status: No official answer known for 2020. The previous official text lowers the mean with the altitude.
+  year-for-summer-comfort:
+    kind: gap
+    question: Which year gives these two numbers in the summer comfort calculation, Th-D?
+    where: Page 437, which mentions no calculation
+    options:
+      weather-of-the-calculation:
+        says: The year of weather that this calculation uses, as in every other calculation.
+      table-of-2012:
+        says: Fixed values by climate zone and altitude. Only the previous method prints them. This component does not have them.
+    chosen: weather-of-the-calculation
+    because: The 2020 sheet prints no other source, and the discomfort of Th-D is counted over a year too (see summer-degree-hours).
+    in_2012: Page 464 says that summer comfort is calculated on a hot sequence of a few days, from which no monthly means can be taken, and prints a table instead. The 2020 sheet has neither.
+    status: No official answer known.
+  months-of-the-calendar:
+    kind: gap
+    question: Are the months those of the calendar, or those of the scenarios?
+    where: Page 437
+    options:
+      calendar:
+        says: Those of the calendar.
+      scenarios:
+        says: Those of the scenarios, which have 4 or 5 whole weeks. To calculate it, pass the output m of legal-time as IMOIS. An hour for which m is 0 has to be left out.
+    chosen: calendar
+    because: The page speaks of the weather. The months of the scenarios (p. 56) serve to look up what people do.
+    in_2012: Page 464 does not say either.
+    status: No official answer known.
+
+domain:
+  - { require: IMOIS >= 1 and IMOIS <= 12 and IMOIS == floor(IMOIS), per: hour, because: 'it is the number of a month (Table 1, p. 28)' }
+  - { require: 'sum_over(hour, 1 if IMOIS == 1 else 0) >= 1', because: 'the mean of January needs an hour of January' }
+  - { require: 'sum_over(hour, 1 if IMOIS == 2 else 0) >= 1', because: 'the mean of February needs an hour of February' }
+  - { require: 'sum_over(hour, 1 if IMOIS == 3 else 0) >= 1', because: 'the mean of March needs an hour of March' }
+  - { require: 'sum_over(hour, 1 if IMOIS == 4 else 0) >= 1', because: 'the mean of April needs an hour of April' }
+  - { require: 'sum_over(hour, 1 if IMOIS == 5 else 0) >= 1', because: 'the mean of May needs an hour of May' }
+  - { require: 'sum_over(hour, 1 if IMOIS == 6 else 0) >= 1', because: 'the mean of June needs an hour of June' }
+  - { require: 'sum_over(hour, 1 if IMOIS == 7 else 0) >= 1', because: 'the mean of July needs an hour of July' }
+  - { require: 'sum_over(hour, 1 if IMOIS == 8 else 0) >= 1', because: 'the mean of August needs an hour of August' }
+  - { require: 'sum_over(hour, 1 if IMOIS == 9 else 0) >= 1', because: 'the mean of September needs an hour of September' }
+  - { require: 'sum_over(hour, 1 if IMOIS == 10 else 0) >= 1', because: 'the mean of October needs an hour of October' }
+  - { require: 'sum_over(hour, 1 if IMOIS == 11 else 0) >= 1', because: 'the mean of November needs an hour of November' }
+  - { require: 'sum_over(hour, 1 if IMOIS == 12 else 0) >= 1', because: 'the mean of December needs an hour of December' }
+
+properties:
+  - name: a year that is warmer by the same amount in every hour has a mean that is warmer by that amount, and the same swing
+    shift: { by: '4', of: [theta_ext], outputs: [theta_AM] }
+  - name: temperatures twice as far from 0 °C double both results
+    scale: { by: '2', of: [theta_ext], grows: [theta_AM, dtheta_A] }
+  - name: a year with warm and cold turned around 0 °C has the opposite mean and the same swing
+    scale: { by: '-1', of: [theta_ext], grows: [theta_AM] }
+  - name: the swing is not negative
+    true: dtheta_A >= 0
+  - name: the mean lies between the coldest and the warmest hour
+    true: min_over(hour, theta_ext) <= theta_AM and theta_AM <= max_over(hour, theta_ext)
+  - name: the swing is at most half of the difference between the warmest and the coldest hour
+    true: 2 * dtheta_A <= max_over(hour, theta_ext) - min_over(hour, theta_ext)
+  - name: twelve months of one hour make a mean of all hours
+    when: count(hour) == 12
+    zero: 12 * theta_AM - sum_over(hour, theta_ext)
+  - name: with one hour in each month the swing runs from the coldest to the warmest hour
+    when: count(hour) == 12
+    zero: 2 * dtheta_A - (max_over(hour, theta_ext) - min_over(hour, theta_ext))
+
+accuracy:
+  absolute: '1e-9'
+  basis: Rounding of sums of up to 8760 terms.
