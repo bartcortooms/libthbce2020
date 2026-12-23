@@ -49,8 +49,18 @@ for (let hour = 1; hour <= 8760; hour++) {
   if (!hours.has(key)) hours.set(key, hour)
 }
 
+/** The library has no hot water for collective housing or for several houses. */
+const isOneHouse = (given, i) => given.Usage_zone === 'house' && given.Nb_lgt_e[i] === 1
+
+/** The emitter and the hour with which the library can calculate the hourly need of a case, if there are any. */
+function hourly (given, area, i) {
+  const emitter = isOneHouse(given, i) && withCorrection(area, given.corr_e[i])
+  const hour = hours.get(`${given.p_a_ECS} ${given.p_s_ECS}`)
+  return emitter && hour ? { emitter, input: at(emitter, hour, given.theta_cw) } : undefined
+}
+
 describe('the hot water that dwellings need', () => {
-  let compared = 0
+  const withHourlyNeed = []
   // The library follows the chosen reading of every ambiguity, so it is not compared with the others.
   for (const { id, given, expect: wanted } of cases.filter(item => !item.readings)) {
     // The library checks shares and areas where they are declared, so only the cases with a result are compared.
@@ -61,19 +71,18 @@ describe('the hot water that dwellings need', () => {
     const served = areas.map((_, i) => i).filter(i => areas[i] > 0 && Number.isInteger(given.Nb_lgt_e[i]))
     // It refuses an area of 0 and a part of a dwelling.
     if (!served.length) continue
+    if (served.some(i => hourly(given, areas[i], i))) withHourlyNeed.push(id)
     it(`agrees on ${id}`, () => {
       for (const i of served) {
         const area = areas[i]
         near(OccupancyCalculator.calculateNadeq(usage, area / given.Nb_lgt_e[i], given.Nb_lgt_e[i]), wanted.N_adeq_em?.[i], 'N_adeq_em')
-        // It has no hot water for collective housing or for several houses.
-        if (given.Usage_zone !== 'house' || given.Nb_lgt_e[i] !== 1) continue
+        if (!isOneHouse(given, i)) continue
         near(house(area, 'ordinary', 'STANDARD_OR_OTHER').nominalWeeklyMixed40Litres, wanted.V_uw_hebdo?.[i], 'V_uw_hebdo')
-        const emitter = withCorrection(area, given.corr_e[i])
-        if (!emitter) continue
-        near(emitter.correctedWeeklyMixed40Litres, wanted.V_uw_hebdo_corr?.[i], 'V_uw_hebdo_corr')
-        const hour = hours.get(`${given.p_a_ECS} ${given.p_s_ECS}`)
-        if (!hour) continue
-        const input = at(emitter, hour, given.theta_cw)
+        const corrected = withCorrection(area, given.corr_e[i])
+        if (corrected) near(corrected.correctedWeeklyMixed40Litres, wanted.V_uw_hebdo_corr?.[i], 'V_uw_hebdo_corr')
+        const found = hourly(given, area, i)
+        if (!found) continue
+        const { emitter, input } = found
         const result = emitter.evaluate(input)
         near(result.mixedWater40Litres, wanted.V_uw_em?.[i], 'V_uw_em')
         near(result.energyDemand, wanted.Q_w_em?.[i], 'Q_w_em')
@@ -81,9 +90,8 @@ describe('the hot water that dwellings need', () => {
           near(result.energyDemand, wanted.Q_w_gr, 'Q_w_gr')
           near(emitter.evaluateGrossPedagogicalEnergyDemand(input), wanted.Q_w_bruts_gr, 'Q_w_bruts_gr')
         }
-        compared++
       }
     })
   }
-  it('compared the hourly need, and not only the number of adults', () => expect(compared).toBeGreaterThan(10))
+  it('compares the hourly need of enough cases, and not only the number of adults', () => expect(withHourlyNeed.length).toBeGreaterThan(10))
 })
