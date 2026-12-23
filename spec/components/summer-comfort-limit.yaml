@@ -1,0 +1,332 @@
+id: summer-comfort-limit
+title: Summer comfort limit of one hour
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 13.5.3.3 to 13.5.3.5, Eqs. 2543 to 2547
+  sheet: 13.5, summer comfort
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  People accept a warmer room after some warm days. This component gives the temperature above which a room counts as too warm in
+  one hour. It follows the running mean of the outdoor temperature between the cooling setpoint and 2 °C above it. In homes it
+  does not adapt at night. Fans and the like raise it.
+how_to_use: >
+  Run it once per hour. The limit before the correction is the same for all groups of a zone (p. 1401). The correction, and so
+  theta_op_conf_ch_corr, belongs to a group. Pass theta_op_conf_ch_corr to summer-degree-hours. Pass dtheta_conf_adapt to the
+  opening of windows (Eqs. 242 and 243, p. 262) and to fans (Eqs. 1646 and 1647, p. 998). It uses the limit without the correction, so the fans do not
+  depend on themselves. Page 1400 asks for this sheet only in the modes 4 (Th-D) and 5 (Th-D, Th-B and Th-C together).
+  Every group is calculated, also one with cooling, which is then run as if the cooling were removed (p. 1399).
+
+constants:
+  a_rm: { unit: '1', value: '0.33', eq: '2543', page: 1401, meaning: how much of a rise of the running mean the limit follows. The name is ours }
+  theta_0: { unit: degC, value: '18.8', eq: '2543', page: 1401, meaning: limit at a running mean of 0 °C before the allowance of the category. The name is ours }
+  Dtheta_op_inc_C1: { unit: K, value: '2', table: '339', page: 1398, meaning: allowance above the comfort temperature in category 1 }
+  Dtheta_op_inc_C2: { unit: K, value: '3', table: '339', page: 1398, meaning: the same in category 2 }
+  Dtheta_op_inc_C3: { unit: K, value: '4', table: '339', page: 1398, meaning: the same in category 3 }
+  Dtheta_op_min_max: { unit: K, value: '2', table: '339', page: 1398, meaning: 'most that the limit may pass the cooling setpoint, also in words on p. 1401' }
+  h_reveil: { unit: h, value: '6', eq: '2544', page: 1401, meaning: 'legal time after which the limit adapts in homes. The name is ours' }
+  h_coucher: { unit: h, value: '22', eq: '2544', page: 1401, meaning: 'last legal time at which it does. The name is ours' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
+  one_day: { unit: h, value: '24', section: 3.1.3, page: 31, meaning: hours in a day }
+
+tables:
+  is_habitation:
+    unit: '1'
+    by: [Usage_number]
+    table: '4'
+    page: 57 and 1401
+    meaning: '1 for the three uses that p. 1401 names as homes: houses (1), flats (2) and health establishments with beds (19). The numbers are those of Table 4, the name is ours'
+    values: {
+      '1': '1', '2': '1', '3': '0', '4': '0', '5': '0', '6': '0', '7': '0', '8': '0', '9': '0', '10': '0', '11': '0', '12': '0', '13': '0', '14': '0',
+      '15': '0', '16': '0', '17': '0', '18': '0', '19': '1', '20': '0', '21': '0', '22': '0', '23': '0', '24': '0', '25': '0', '26': '0', '27': '0', '28': '0' }
+  i_hebergement:
+    unit: '1'
+    by: [Usage_number]
+    table: '4'
+    page: 57
+    meaning: '1 where people stay the night. Used by one option of the reading uses-with-a-night'
+    values: {
+      '1': '1', '2': '1', '3': '0', '4': '0', '5': '0', '6': '0', '7': '0', '8': '1', '9': '1', '10': '0', '11': '0', '12': '0', '13': '0', '14': '0',
+      '15': '0', '16': '0', '17': '0', '18': '0', '19': '1', '20': '1', '21': '0', '22': '0', '23': '0', '24': '0', '25': '0', '26': '0', '27': '0', '28': '0' }
+
+inputs:
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, printed Usage_zone, by its number in Table 4 (p. 57): 1 houses, 2 flats, 3 offices, 8 and 9 hotels (night part), 19 health establishments with beds, 20 health establishments (night part). Table 339 lets the number run to 32. No table gives a use above 28' }
+  calculation: { unit: choice, one_of: [Th-B, Th-C, Th-D], meaning: 'calculation that is being run. Table 339 numbers the choice of the user instead: 0 Th-B, 4 Th-D, 5 all three. In 5, give the one that this hour is calculated for' }
+  Hleg: { unit: h, from: legal-time, meaning: 'legal time at the end of the hour. 0 and 24 both mean midnight and give the same' }
+  Hleg_deb: { unit: h, from: legal-time, meaning: 'legal time at the start of the hour. Only one option of the reading start-or-end-of-the-hour uses it' }
+  theta_rm: { unit: degC, from: running-mean-outdoor-temperature, meaning: 'running mean of the outdoor temperature on this day (Eq. 1, p. 32)' }
+  is_confort_adaptatif: { unit: '1', from: adaptive-comfort-period, meaning: '1 on a day in the adaptive comfort period, otherwise 0. Only one option of the reading outside-the-period uses it' }
+  theta_iifr_plus: { unit: degC, meaning: 'cooling setpoint in normal occupation, from the scenarios of use. It holds in every hour, also when the zone is empty and the setpoint of the hour is another (Eq. 30, p. 59). Printed θiifr+' }
+  dtheta_corr_syst: { unit: K, meaning: 'how much warmer people accept it in this hour because of fans or other systems that change what they feel, 0 without them. A negative number says that they accept less, which damper air could cause. See the reading sign-of-the-correction. For fans it is the Δθop^BA of their sheet (Eq. 1661, p. 1001). See the reading what-the-correction-contains' }
+
+equations:
+  theta_op_inc_max_C1: { unit: degC, eq: '2543', page: 1401, is: 'max(theta_iifr_plus, a_rm * theta_rm + theta_0 + Dtheta_op_inc_C1)', meaning: 'adaptive limit of category 1, never below the setpoint' }
+  theta_op_inc_max_C2: { unit: degC, eq: '2543', page: 1401, is: 'max(theta_iifr_plus, a_rm * theta_rm + theta_0 + Dtheta_op_inc_C2)', meaning: 'the same for category 2. Nothing uses it: Table 340 puts all uses in category 1' }
+  theta_op_inc_max_C3: { unit: degC, eq: '2543', page: 1401, is: 'max(theta_iifr_plus, a_rm * theta_rm + theta_0 + Dtheta_op_inc_C3)', meaning: the same for category 3. Nothing uses it }
+  theta_op_conf_jour:
+    unit: degC
+    basis: Eqs. 2544 and 2545, p. 1401, are garbled and cannot be calculated as printed. This is the formula that the words above them describe. The name is ours
+    is: min(theta_iifr_plus + Dtheta_op_min_max, theta_op_inc_max_C1)
+    meaning: limit in the hours when it adapts. See the reading garbled-minimum
+  jour:
+    unit: '1'
+    basis: The condition of Eq. 2544, p. 1401. The name is ours
+    is: 1 if Hleg > h_reveil and Hleg <= h_coucher else 0
+    meaning: 1 outside the sleep period. See the reading start-or-end-of-the-hour
+  habitation: { unit: '1', basis: 'The sentence in bold on p. 1401, with the numbers of Table 4, p. 57', is: 'is_habitation[Usage_number]', meaning: 1 if the limit does not adapt at night. See the reading uses-with-a-night }
+  theta_op_conf_ch:
+    unit: degC
+    basis: The cases around Eqs. 2544 and 2545, p. 1401, put into one formula
+    is: theta_iifr_plus if habitation == 1 and jour == 0 else theta_op_conf_jour
+    meaning: temperature above which it is too warm, before the correction
+  ecart_2546: { unit: K, eq: '2546', page: 1402, is: 'max(0, theta_op_conf_ch - theta_iifr_plus)', meaning: 'the right side of the equation, named here' }
+  dtheta_conf_adapt:
+    unit: K
+    basis: The condition above Eq. 2546, p. 1402. The 0 is ours
+    is: ecart_2546 if calculation == 'Th-D' else 0
+    meaning: gap between the limit and the setpoint, for the sheets on windows and fans. See the readings gap-in-other-modes and outside-the-period
+  theta_op_conf_ch_corr: { unit: degC, eq: '2547', page: 1403, is: theta_op_conf_ch + dtheta_corr_syst, meaning: temperature above which it is too warm in this group }
+
+outputs: [theta_op_inc_max_C1, theta_op_inc_max_C2, theta_op_inc_max_C3, theta_op_conf_ch, dtheta_conf_adapt, theta_op_conf_ch_corr]
+
+readings:
+  garbled-minimum:
+    kind: error
+    question: What does the minimum in Eqs. 2544 and 2545 compare?
+    where: Eqs. 2544 and 2545, p. 1401, with the paragraph on the maximum above them and Table 339, p. 1398
+    options:
+      setpoint-plus-two-and-the-limit:
+        says: The setpoint plus Δθop_min_max, 2 °C, and the limit of category 1 from Eq. 2543.
+      no-maximum:
+        says: Nothing. The limit of category 1 holds as it is.
+        sets:
+          theta_op_conf_jour: theta_op_inc_max_C1
+      always-plus-two:
+        says: 'Nothing. What can still be read is the setpoint plus an allowance of category 1, 2 °C, whatever the weather.'
+        sets:
+          theta_op_conf_jour: theta_iifr_plus + Dtheta_op_inc_C1
+    chosen: setpoint-plus-two-and-the-limit
+    because: >
+      The page prints min(θiifr+ + Δθop_inc_max_C1 op_min_max()), one term where a minimum needs two. The names of a Δθ with the index min_max and of the limit of category 1 run into
+      each other, and an empty pair of brackets follows. The words above say that the limit is at most Δθop_min_max = 2 °C above the setpoint,
+      and Table 339 has that constant for no other use. Both names are in what is printed. The third option would make Eq. 2543 useless.
+      With a setpoint of 26 °C the maximum is reached at a running mean of 21.8 °C. The footnote gives 25 °C as the reason for a maximum, which
+      is another temperature, but it only explains and prints no condition.
+    in_2012: The method has Eq. 2543 with the setpoint of the hour (Eq. 50, p. 75) and no maximum.
+    status: The words of the page. No official answer known.
+  start-or-end-of-the-hour:
+    kind: gap
+    question: Is hleg in Eq. 2544 the legal time at the start or at the end of the hour?
+    where: Eq. 2544, p. 1401, and Table 339, p. 1397, with pp. 31, 56, 62, 462, 1000 and 1001
+    options:
+      end:
+        says: At the end. The limit of a home adapts from 6 to 22 h.
+      start:
+        says: At the start. It adapts from 7 to 23 h.
+        sets:
+          jour: 1 if Hleg_deb > h_reveil and Hleg_deb <= h_coucher else 0
+    chosen: end
+    because: >
+      Table 339 only says legal time. The formula of p. 31 gives the end of the hour, as the table of p. 56 shows. The form 6 < hleg ≤ 22
+      fits it: the hours that end after 6 and not after 22 are those between the two times. The sheet on fans has the same condition
+      (Eq. 1661, p. 1001). It holds a fan at night for hleg > 23 or ≤ 6, in the position that it had at 23 h (p. 1000). With the end the
+      last free hour ends at 23 h. Eq. 52 (p. 62) looks for absences by day in the hours numbered 7 to 22, and p. 56 numbers an hour by its end:
+      the same 6 to 22 h. Against it, p. 462 defines hleg at the start of the hour, and p. 31 wants it below 24. Neither page is about
+      this sheet. The choice moves the limit in two hours of each day, 6 to 7 and 22 to 23 h, by up to 2 °C.
+    in_2012: The limit does not depend on the hour of the day (Eq. 50, p. 75).
+    status: No official answer known.
+  uses-with-a-night:
+    kind: wording
+    question: In which uses does the limit stop adapting at night?
+    where: The sentence in bold and Table 340, p. 1401, with Table 4, p. 57
+    options:
+      three-named:
+        says: In the three that the sentence names, uses 1, 2 and 19.
+      all-lodging:
+        says: 'In all uses where people stay the night: also hotels (8 and 9) and the night part of health establishments (20).'
+        sets:
+          habitation: 'i_hebergement[Usage_number]'
+      dwellings-only:
+        says: In houses and flats. A health establishment is not a home.
+        sets:
+          habitation: 1 if Usage_number == '1' or Usage_number == '2' else 0
+    chosen: three-named
+    because: >
+      The sentence gives a list in brackets, and its three names are those of rows 1, 2 and 19 of Table 4, nearly word for word. Everything
+      else falls under the other uses, for which Eq. 2545 has no night. Against it, people sleep in uses 8, 9 and 20 too,
+      Table 4 marks them as lodging with 19, and the sheet on fans treats all six alike at night (p. 1000).
+      The paragraph on the minimum just above speaks only of homes.
+    in_2012: The limit does not depend on the use.
+    status: The list as printed. No official answer known.
+  same-as-the-comfort-indicators:
+    kind: contradiction
+    question: Is the limit that of sheet 4.5?
+    where: The note on p. 1400, against §13.5.3.3, p. 1401, and Eq. 58, p. 76
+    options:
+      this-sheet:
+        says: No. This sheet adds a maximum and a night to it.
+      sheet-4-5:
+        says: 'Yes, strictly, as the note says: the limit of Eq. 58, without maximum or night. That equation also takes the setpoint of the hour, θiifr(h), which is not an input here. In hours with the normal setpoint it is the same number.'
+        sets:
+          theta_op_conf_ch: theta_op_inc_max_C1
+    chosen: this-sheet
+    because: >
+      Eq. 2543 is Eq. 58 with another setpoint, and the note is true so far. The maximum and the night follow it with their own reasons and
+      equations, and p. 76 has neither. Figure 215 (p. 1399) still names the older standard NF EN 15251 and a limit θop_conf_fr that
+      no equation gives. The text names NF EN 16798-1. Nothing depends on this.
+    in_2012: 'Only the sheet on the comfort indicators has a limit (Eq. 50, p. 75).'
+    status: The more specific text. No official answer known.
+  gap-in-other-modes:
+    kind: gap
+    question: What is Δθconf_adapt outside the summer comfort calculation?
+    where: The condition above Eq. 2546, p. 1402, and Eq. 2542, p. 1400, with p. 262 and pp. 993 and 998
+    options:
+      zero:
+        says: 0. Windows and fans then follow the setpoint alone.
+      same-formula:
+        says: The same as in Th-D.
+        sets:
+          dtheta_conf_adapt: ecart_2546
+    chosen: zero
+    because: >
+      Eq. 2546 holds if the mode is Th-D, and nothing is printed for the others. The sheets on windows (Eq. 242, p. 262) and fans
+      (Eq. 1646, p. 998) add the gap without a condition on the mode, and p. 993 has fans in Th-C too, so a value is needed. With 0
+      nothing is added where the text defines nothing. It is our convention.
+    in_2012: The method has no such gap.
+    status: A convention. No official answer known.
+  outside-the-period:
+    kind: contradiction
+    question: Is the gap 0 outside the adaptive comfort period?
+    where: Eq. 2546 against the words beside it, p. 1402
+    options:
+      as-calculated:
+        says: Not always. The formula is used as it is on every day.
+      forced-to-zero:
+        says: Yes, as the page says. It is set to 0 there.
+        sets:
+          ecart_2546: 'max(0, theta_op_conf_ch - theta_iifr_plus) if is_confort_adaptatif == 1 else 0'
+    chosen: as-calculated
+    because: >
+      The page says that it is 0 by construction, so it describes the formula and does not ask for another step. The description is
+      nearly right for a setpoint of 26 °C: the formula gives up to 0.08 K for a running mean between 15.76 and 16 °C. It is wrong for a lower
+      setpoint: at 24 °C and a running mean of 15 °C, outside the period, the gap is 1.75 K. The degree-hours are not affected, since they count the period only. Windows
+      and fans are.
+    in_2012: The method has neither the gap nor the period.
+    status: The equation. No official answer known.
+  sign-of-the-correction:
+    kind: wording
+    question: Do fans raise the limit or lower the temperature that people feel?
+    where: Eq. 2547, p. 1403, and Table 339, p. 1397, against Table 256, p. 990, and the title of §8.32.3.4, p. 1000
+    options:
+      raise-the-limit:
+        says: They raise the limit. Their correction is a positive number and is added.
+      signed-effect:
+        says: 'They change the temperature felt. A cooling effect is a negative number, and the limit moves the other way.'
+        sets:
+          theta_op_conf_ch_corr: theta_op_conf_ch - dtheta_corr_syst
+    chosen: raise-the-limit
+    because: >
+      Eq. 2547 adds it, and Table 339 calls it an effect on the limit. The sheet on fans calls the same quantity an effect on the operative
+      temperature. Its formula (Eq. 1659, p. 1001) gives a positive number that grows with the speed of the air, which only makes sense if it
+      is added to the limit or taken off the temperature. The two come to the same gap. It must be done once: do not
+      also lower the operative temperature. No page seen does. Page 1403 also names systems that add or remove humidity and gives no sign for them.
+    in_2012: The method has no such correction.
+    status: The equation. No official answer known.
+  what-the-correction-contains:
+    kind: gap
+    question: Which effects make up the correction Δθcorr_syst?
+    where: Eq. 2547, p. 1403, Table 339, p. 1397, and Figure 215, p. 1399, with Eq. 1661, p. 1001
+    options:
+      fans-only:
+        says: That of the fans alone, Δθop^BA. It is a matter of which number is passed.
+      air-speed-and-humidity:
+        says: That of the fans and one of humidity together. No page gives the second or says how to join them, so this option is not calculated.
+    chosen: fans-only
+    because: >
+      Only the sheet on fans gives such a number, and Figure 215 sends it here. The figure also has a box for humidity that feeds the same
+      correction, and Table 339 names direct humidification with the fans. In no other sheet was a formula for its effect on
+      comfort found. A group with such humidification then gets no credit for the damper air, only for the cooler one. Without it both options agree.
+    in_2012: The method has no such correction.
+    status: Open for direct humidification. No official answer known.
+  maximum-and-correction:
+    kind: wording
+    question: Does the maximum of 2 °C above the setpoint hold for the limit after the correction too?
+    where: The paragraph on the maximum, p. 1401, with Eq. 2547, p. 1403
+    options:
+      before:
+        says: No. The maximum comes first, and fans can take the limit further.
+      after:
+        says: Yes. The corrected limit is never more than 2 °C above the setpoint.
+        sets:
+          theta_op_conf_ch_corr: min(theta_op_conf_ch + dtheta_corr_syst, theta_iifr_plus + Dtheta_op_min_max)
+    chosen: before
+    because: >
+      Eq. 2547 adds the correction to a limit that already has its maximum, and prints no other. The paragraph limits the discomfort
+      temperature without saying which of the two. With the other option fans would do nothing on the warmest days.
+    in_2012: The method has neither the maximum nor the correction.
+    status: The equation. No official answer known.
+  day-of-the-running-mean:
+    kind: gap
+    question: Whose running mean holds in the hour after midnight in legal time, when the day in UTC has not ended?
+    where: Eq. 2543, with the index j, and Eqs. 2544 and 2545, with h, p. 1401
+    options:
+      utc-day:
+        says: That of the day in UTC, for which running-mean-outdoor-temperature gives it.
+      legal-day:
+        says: That of the new legal day. It is only a matter of which number is passed as theta_rm, so this option is not calculated.
+    chosen: utc-day
+    because: >
+      Eq. 1 (p. 32) and Eq. 57 (p. 76) calculate the mean from the days of the weather file and hold it for the 24 hours. No page
+      moves it to legal time. The setpoint and occupancy do follow legal time (p. 56). It makes no difference in homes, where the limit is
+      the setpoint in those one or two hours.
+    in_2012: Eq. 49 and Eq. 50 (p. 75) leave the same question.
+    status: No official answer known.
+
+domain:
+  - { require: Hleg >= 0 and Hleg <= one_day and Hleg / one_hour == floor(Hleg / one_hour), because: the time step is one hour and legal time differs from UTC by whole hours }
+  - { require: Hleg_deb >= 0 and Hleg_deb < one_day and (Hleg == Hleg_deb + one_hour or Hleg == 0 and Hleg_deb == one_day - one_hour), because: the end of an hour is one hour after its start }
+  - { require: is_confort_adaptatif == 0 or is_confort_adaptatif == 1, because: it is an indicator }
+
+properties:
+  - name: the limit is never below the setpoint nor more than 2 °C above it
+    true: theta_op_conf_ch >= theta_iifr_plus and (theta_op_conf_ch - theta_iifr_plus) / Dtheta_op_min_max <= 1.000001
+  - name: between the two it is 0.33 times the running mean plus 20.8
+    when: theta_op_conf_ch > theta_iifr_plus and theta_op_conf_ch < theta_iifr_plus + Dtheta_op_min_max
+    zero: (theta_op_conf_ch - 0.33 * theta_rm) / Dtheta_op_min_max - 10.4
+  - name: above the setpoint, the three categories are 20.8, 21.8 and 22.8 plus 0.33 times the running mean
+    when: (theta_iifr_plus - 0.33 * theta_rm) / Dtheta_op_min_max < 10.4
+    true: >
+      abs((theta_op_inc_max_C1 - 0.33 * theta_rm) / Dtheta_op_min_max - 10.4) < 0.000001
+      and abs((theta_op_inc_max_C2 - 0.33 * theta_rm) / Dtheta_op_min_max - 10.9) < 0.000001
+      and abs((theta_op_inc_max_C3 - 0.33 * theta_rm) / Dtheta_op_min_max - 11.4) < 0.000001
+  - name: in a home the limit is the setpoint in the hours from 22 to 6 h, whatever the weather
+    when: (Usage_number == '1' or Usage_number == '2' or Usage_number == '19') and (Hleg_deb / one_hour >= 22 or Hleg_deb / one_hour < 6)
+    zero: theta_op_conf_ch - theta_iifr_plus
+  - name: from 6 to 22 h it follows the weather in every use
+    when: Hleg_deb / one_hour >= 6 and Hleg_deb / one_hour < 22 and theta_op_inc_max_C1 > theta_iifr_plus
+    true: theta_op_conf_ch > theta_iifr_plus
+  - name: in uses that are not homes it does so at night too
+    when: Usage_number != '1' and Usage_number != '2' and Usage_number != '19' and theta_op_inc_max_C1 > theta_iifr_plus
+    true: theta_op_conf_ch > theta_iifr_plus
+  - name: fans raise the limit of the group by their correction, and nothing else changes
+    shift: { by: '0.7', of: [dtheta_corr_syst], outputs: [theta_op_conf_ch_corr] }
+  - name: without a correction the two limits are the same
+    when: dtheta_corr_syst == 0
+    zero: theta_op_conf_ch_corr - theta_op_conf_ch
+  - name: a warmer running mean never lowers a limit
+    rises: { by: '1.5', of: [theta_rm], outputs: [theta_op_inc_max_C1, theta_op_conf_ch, theta_op_conf_ch_corr, dtheta_conf_adapt] }
+  - name: the categories are never in another order
+    true: theta_op_inc_max_C1 <= theta_op_inc_max_C2 and theta_op_inc_max_C2 <= theta_op_inc_max_C3
+  - name: in Th-D the gap added to the setpoint gives the limit back
+    when: calculation == 'Th-D'
+    zero: theta_iifr_plus + dtheta_conf_adapt - theta_op_conf_ch
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'no'
+  basis: >
+    A few sums of numbers below 100. Nothing is rounded. The limit jumps at 6 and 22 h, which are whole numbers and cannot be missed by rounding.

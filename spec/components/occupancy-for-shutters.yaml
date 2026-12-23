@@ -1,0 +1,154 @@
+id: occupancy-for-shutters
+title: Whether an empty zone counts as empty by day or by night
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 4.1.3.6.12, Eqs. 50 to 53
+  sheet: 4.1 C_EIN_Scénarios conventionnels
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  People who are out for a part of the day leave their shutters as they are in daytime. When they are away at night, for a whole day or on holiday
+  the shutters stand as they do at night. This component tells the two kinds of absence apart from the timetable of the day.
+how_to_use: >
+  Run it once per zone and per hour. Give the 24 values of the weekly occupancy table for the weekday jsem of legal-time, and the
+  hour h_jour of the same component. Pass i_occ_gpm to shutter-closing. It is 1 in exactly the hours in which i_occ_zone of zone-schedules is 1,
+  so the two never contradict each other. Whether an hour counts depends on later hours of the same day, so the whole day is needed.
+  In a use that is empty from the evening to the morning, such as an office, the empty hours before and after work count as night, also in daylight. See the reading
+  words-or-loops.
+
+indexes:
+  heure: { meaning: one hour of the legal day }
+
+constants:
+  h_deb_min: { unit: '1', value: '7', eq: '52', page: 62, meaning: 'first hour in which an absence by day can start. The names of these three are ours' }
+  h_fin_max: { unit: '1', value: '22', eq: '52', page: 62, meaning: last hour in which it can end }
+  hours_per_day: { unit: '1', value: '24', section: 4.1.3.1, page: 56, meaning: number of columns of the weekly tables }
+
+inputs:
+  p_a_occ: { unit: '1', meaning: '1 in a week in which the zone is used, 0 in holidays' }
+  h: { unit: '1', per: heure, meaning: 'number of the hour of the day, 1 to 24 (p. 56). Hour 1 runs from midnight to one o''clock' }
+  p_s_occ: { unit: '1', per: heure, meaning: '1 if people are there in that hour of this weekday, otherwise 0' }
+  h_jour: { unit: '1', from: legal-time, meaning: number of the hour that is calculated }
+
+equations:
+  present: { unit: '1', basis: 'p_occ^s(j, h) of the hour that is calculated. The name is ours', is: 'sum_over(heure, p_s_occ if h == h_jour else 0)', meaning: 1 if people are there in this hour of an ordinary week }
+  derniere: { unit: '1', basis: 'Eq. 52 looks for an empty hour h_deb after an occupied one. The formula is ours', is: 'max_over(heure, h if p_s_occ == 1 and h < h_jour else 0)', meaning: last occupied hour before this one. 0 if there is none }
+  prochaine: { unit: '1', basis: 'Eq. 52 looks for an empty hour h_fin before an occupied one. The formula is ours', is: 'min_over(heure, h if p_s_occ == 1 and h > h_jour else hours_per_day + 1)', meaning: next occupied hour after this one. 25 if there is none }
+  p_a_occ_gpm: { unit: '1', eq: '50', page: 62, is: 1 if p_a_occ == 1 else -1, meaning: '1 in a week in which the zone is used, −1 in holidays' }
+  p_s_occ_gpm:
+    unit: '1'
+    basis: >
+      Eqs. 51 and 52, p. 62. Eq. 51 gives 1 to an occupied hour and −1 to an empty one. Eq. 52 is a program of three nested loops that puts 0 in the place of −1
+      from h_deb to h_fin. For an empty hour the loops do that exactly when the absence to which it belongs starts in hour 7 or later and ends in hour 22 or earlier, which is written here for one hour. No page
+      prints this form
+    is: 1 if present == 1 else (0 if derniere + 1 >= h_deb_min and prochaine - 1 <= h_fin_max else -1)
+    meaning: '1 occupied, 0 empty during the day, −1 empty at night, for the weekday'
+  i_occ_gpm: { unit: '1', eq: '53', page: 62, is: 'min(p_a_occ_gpm, p_s_occ_gpm)', meaning: 'the same with the holidays. The page prints ⊗, of Table 5 (p. 58), whose cells are the smaller of the two values' }
+
+outputs: [p_s_occ_gpm, i_occ_gpm]
+
+readings:
+  words-or-loops:
+    kind: contradiction
+    question: Which empty hours count as an absence by day?
+    where: Table 3, p. 54, against Eq. 52, p. 62, with pp. 191 and 192
+    options:
+      loops:
+        says: Those of an absence that starts in hour 7 or later and ends in hour 22 or earlier, as the program finds them. All other empty hours are −1.
+      words:
+        says: >
+          All empty hours of the day, as Table 3 describes them. No page says when the day starts and ends, so this option takes the hours 7 to 22 of Eq. 52.
+        sets:
+          p_s_occ_gpm: 1 if present == 1 else (0 if h_jour >= h_deb_min and h_jour <= h_fin_max else -1)
+    chosen: loops
+    because: >
+      Table 3 calls −1 an absence by night or in holidays and 0 one by day. The program gives −1 also at noon on an empty Sunday, in an office from the end of
+      work, and at 10 h if people left before 6 h. For whole days that is intended: p. 192 says that weekends take the position of the night. Page 191 also wants the position to stay fixed during
+      an absence, and only the loops never split one. Against it, nothing explains why an early start or a late end turns the whole absence into night.
+    in_2012: 'Table 3 (p. 61), the loops of Eq. 44 (p. 68) and the sentence on weekends (p. 262) are the same.'
+    status: The program, supported by the sheet that uses it. No official answer known.
+  last-hour-of-a-loop:
+    kind: wording
+    question: Do the loops include their last hour?
+    where: Eq. 52, p. 62
+    options:
+      included:
+        says: Yes. "De 7 à 22" includes 22, and an absence is filled up to its last hour.
+      excluded:
+        says: 'No, as in some programming languages. An absence that ends in hour 22 would be night, and the last hour of others would stay −1. This option is not calculated.'
+    chosen: included
+    because: >
+      That is ordinary French. The loop tests that h_fin is an empty hour, so it belongs to the absence. Without the last hour an absence of one hour would never count.
+    in_2012: Eq. 44, p. 68, has the same words.
+    status: The words of the page.
+  product-with-the-holidays:
+    kind: wording
+    question: Which product joins the week and the holidays?
+    where: Eq. 53 and the sentence below it, p. 62, with Tables 5 and 6, p. 58
+    options:
+      table-5:
+        says: That of Table 5, whose cells are the smaller of the two values.
+      ordinary-product:
+        says: The product of two numbers.
+        sets:
+          i_occ_gpm: p_a_occ_gpm * p_s_occ_gpm
+    chosen: table-5
+    because: >
+      The sentence names Table 5 and the sign is the one of that table, although its title speaks of heating and cooling only. The product of two numbers would make 1, occupied, of an empty night in
+      the holidays. Table 6 has no −1.
+    in_2012: Eq. 45, p. 68, is the same.
+    status: The page settles it.
+  hours-7-and-22:
+    kind: gap
+    question: Are 7 and 22 numbers of hours in the table or times on the clock?
+    where: Eq. 52, p. 62, with the calendar on p. 56
+    options:
+      numbers:
+        says: Numbers of the table. An absence by day starts at 6 h or later and ends at 22 h or earlier.
+      start-of-the-hour:
+        says: Times at which the hour starts. It then starts at 7 h or later and ends at 23 h or earlier.
+        sets:
+          p_s_occ_gpm: 1 if present == 1 else (0 if derniere + 1 >= h_deb_min + 1 and prochaine - 1 <= h_fin_max + 1 else -1)
+    chosen: numbers
+    because: >
+      The two are values of h, which p. 56 numbers from 1 to 24 for all these tables. With the other option the loop could look at h_fin + 1 = 24,
+      which exists too, so the bounds prove nothing. The table of p. 56 numbers an hour by its end; the small drawing under it is garbled and settles nothing. It makes a difference only for an
+      absence that starts in the hour after 6 h or ends in the hour before 23 h. The timetables of the workbook have none, so both options give the same for all 28 uses.
+    in_2012: Eq. 44, p. 68, has the same loops.
+    status: The numbering of p. 56. No official answer known.
+
+domain:
+  - { require: p_a_occ == 0 or p_a_occ == 1, because: 'Eq. 50 covers these two values. The workbook has 0.5 in the last week of December for industry (uses 23 and 24), which is refused: see the reading half-a-week of zone-schedules, and pass 1 or 0' }
+  - { require: p_s_occ == 0 or p_s_occ == 1, per: heure, because: Eq. 51 covers these two values }
+  - { require: count(heure) == hours_per_day, because: a day of the table has 24 hours }
+  - { require: h >= 1 and h <= hours_per_day and h == floor(h), per: heure, because: 'hours are numbered from 1 to 24 (p. 56)' }
+  - { require: 'sum_over(heure, 2 ** (-h)) == 1 - 2 ** (-hours_per_day)', because: 'each hour must be there once. A program simply looks for a repeated number. 24 of these powers of two add up to 1/2 + 1/4 + ... + 2^-24 only if all are different' }
+  - { require: h_jour >= 1 and h_jour <= hours_per_day and h_jour == floor(h_jour), because: 'hours are numbered from 1 to 24 (p. 56)' }
+
+properties:
+  - name: it is 1 exactly when people are there
+    true: (i_occ_gpm == 1) == (p_a_occ * sum_over(heure, p_s_occ if h == h_jour else 0) == 1)
+  - name: in holidays it is always −1
+    when: p_a_occ == 0
+    zero: i_occ_gpm + 1
+  - name: an empty hour before 7 or after 22 is night
+    when: p_a_occ == 1 and (h_jour < 7 or h_jour > 22) and present == 0
+    zero: i_occ_gpm + 1
+  - name: an empty hour is day if people were there in hour 6 or later and come back by hour 23
+    when: p_a_occ == 1 and present == 0 and sum_over(heure, p_s_occ if h >= 6 and h < h_jour else 0) > 0 and sum_over(heure, p_s_occ if h <= 23 and h > h_jour else 0) > 0
+    zero: i_occ_gpm
+  - name: and night if one of the two is missing
+    when: p_a_occ == 1 and present == 0 and (sum_over(heure, p_s_occ if h >= 6 and h < h_jour else 0) == 0 or sum_over(heure, p_s_occ if h <= 23 and h > h_jour else 0) == 0)
+    zero: i_occ_gpm + 1
+  - name: the value for the weekday is that of a week without holidays
+    when: p_a_occ == 1
+    zero: i_occ_gpm - p_s_occ_gpm
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'no'
+  basis: The results are −1, 0 or 1.

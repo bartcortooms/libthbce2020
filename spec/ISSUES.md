@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 19 |
-| Contradictions | Two places in the text disagree | 70 |
-| Gaps | The text does not say what to do, or leaves something undefined | 67 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 24 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 20 |
+| Contradictions | Two places in the text disagree | 85 |
+| Gaps | The text does not say what to do, or leaves something undefined | 74 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 31 |
 
 ## Errors
 
@@ -172,6 +172,18 @@ Status: No official answer known for 2020. The previous official text prints the
 In 2012: Eq. 49, p. 75, prints j = 1. Sheet 5.1 on the weather has no running mean (pp. 41–42).
 
 Status: Read in another sheet of the same text (4.5). No official answer known.
+
+### What does the minimum in Eqs. 2544 and 2545 compare?
+
+[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `garbled-minimum` · Eqs. 2544 and 2545, p. 1401, with the paragraph on the maximum above them and Table 339, p. 1398
+
+- `setpoint-plus-two-and-the-limit` **(chosen)**: The setpoint plus Δθop_min_max, 2 °C, and the limit of category 1 from Eq. 2543.
+- `no-maximum`: Nothing. The limit of category 1 holds as it is.
+- `always-plus-two`: Nothing. What can still be read is the setpoint plus an allowance of category 1, 2 °C, whatever the weather.
+
+In 2012: The method has Eq. 2543 with the setpoint of the hour (Eq. 50, p. 75) and no maximum.
+
+Status: The words of the page. No official answer known.
 
 ### Is the height of the sun in radians or in degrees in the formula for the direct illuminance?
 
@@ -591,6 +603,83 @@ In 2012: Table 54, p. 353, gives the daily capacity in kJ/(K.m²).
 
 Status: Confirmed by the ministry's Th-Bat rules of 29 April 2026, pp. 309 and 367.
 
+### Which empty hours count as an absence by day?
+
+[Whether an empty zone counts as empty by day or by night](components/occupancy-for-shutters.yaml), `words-or-loops` · Table 3, p. 54, against Eq. 52, p. 62, with pp. 191 and 192
+
+- `loops` **(chosen)**: Those of an absence that starts in hour 7 or later and ends in hour 22 or earlier, as the program finds them. All other empty hours are −1.
+- `words`: All empty hours of the day, as Table 3 describes them. No page says when the day starts and ends, so this option takes the hours 7 to 22 of Eq. 52.
+
+In 2012: Table 3 (p. 61), the loops of Eq. 44 (p. 68) and the sentence on weekends (p. 262) are the same.
+
+Status: The program, supported by the sheet that uses it. No official answer known.
+
+### Do halls and stairs count in the area from which the adults in collective housing are calculated?
+
+[People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml), `circulation-in-collective-housing` · Eqs. 33 and 34, p. 60, against Eqs. 1682 and 1687, pp. 1055–1056
+
+- `dwelling-rooms` **(chosen)**: No. Only the area of the dwelling rooms counts.
+- `whole-zone`: Yes. The whole useful area counts, as in the sheet on hot water.
+
+In 2012: Eqs. 25 and 26, p. 66, are the same.
+
+Status: The equations of this sheet. No official answer known on why the two differ.
+
+### Which of the two formulas is for houses and which for collective housing?
+
+[People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml), `formula-of-houses-and-of-flats` · Eqs. 32 and 35, p. 60, against the legend of Figure 3, p. 19
+
+- `as-in-the-equations` **(chosen)**: Eq. 32, with 30 and 70 m², is for houses and Eq. 35, with 10 and 50 m², for collective housing.
+- `as-in-the-figure`: The other way round.
+
+In 2012: Eqs. 24 and 27, p. 66, are divided in the same way, and there the figure agrees with them: on p. 24 collective housing has the higher points.
+
+Status: The equations, supported by Figure 5 and by the figure of 2012. No official answer known.
+
+### Is the share of a kind of room taken of the zone or of the group?
+
+[People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml), `share-of-the-zone-or-of-the-group` · Table 3, p. 52, and Eqs. 29 and 42, pp. 58 and 61, against p. 69 and the workbook to which p. 1409 refers
+
+- `zone` **(chosen)**: Of the zone. All its groups then have the same mix of rooms.
+- `group`: Of the group, which can have its own mix. To calculate it, pass the shares of the group: in uses other than homes the zone's area cancels out, and the result is right for that group. In collective housing the number of adults would still need the share in the zone.
+
+In 2012: Eqs. 20 to 22, p. 64, and Eq. 34, p. 67, are the same.
+
+Status: The equations. No official answer known.
+
+### Do people count in a kind of room that has a rate above 0 while the zone is empty?
+
+[People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml), `rate-while-the-zone-is-empty` · Eqs. 37 and 38, pp. 60–61, against the workbook to which p. 1409 refers
+
+- `both-factors` **(chosen)**: No. The occupancy of the zone multiplies the rate, so an empty zone has nobody.
+- `rate-alone`: Yes. The rate of the kind of room says it all.
+
+In 2012: Eqs. 29 and 30, pp. 66 and 67, print both factors, and the figure on p. 25 shows 0 W too.
+
+Status: The equations. No official answer known on the purpose of those rates.
+
+### Can the factors of the week for people, heat and moisture lie between 0 and 1?
+
+[People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml), `weekly-factor-of-a-room` · Section 4.1.3.5, p. 59, against Table 3, p. 53, and the workbook
+
+- `any-value` **(chosen)**: Yes, any value from 0 to 1.
+- `zero-or-one`: No, only 0 or 1, as p. 59 says. A half would have to become one of them, and nothing says which. To calculate it, pass 0 or 1.
+
+In 2012: Page 65 has the same words.
+
+Status: The official workbook settles it.
+
+### Do the appliances in homes give heat in the week of holidays?
+
+[People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml), `appliances-in-holidays` · Pages 21 and 22, against the workbook, sheets of houses and of collective housing, last week of December
+
+- `none` **(chosen)**: No. The factor of the week is 0, as in the workbook.
+- `as-when-people-are-out`: Yes, 1.1 W/m² instead of 5.7, as when people are out. To calculate it, pass 1 for t_a_ch and 0.2 for t_s_ch.
+
+In 2012: Page 25 has the same 5.7 and 1.1 W/m². Its timetables were not looked at.
+
+Status: The official workbook. No official answer known on why it differs from the text.
+
 ### Does f_ce = 1 mean conditions c or conditions e?
 
 [Opaque walls of a group](components/opaque-walls.yaml), `direction-of-the-interpolation` · Eqs. 292 and 293, p. 291, against Table 48, p. 290
@@ -733,6 +822,50 @@ Status: No official answer known.
 In 2012: Table 1, p. 39, prints −π and +π as the limits for the sun, and Table 2, p. 44, 0 to 360 degrees for the surface.
 
 Status: No official answer known. The choice changes no result that both options give.
+
+### Is the limit that of sheet 4.5?
+
+[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `same-as-the-comfort-indicators` · The note on p. 1400, against §13.5.3.3, p. 1401, and Eq. 58, p. 76
+
+- `this-sheet` **(chosen)**: No. This sheet adds a maximum and a night to it.
+- `sheet-4-5`: Yes, strictly, as the note says: the limit of Eq. 58, without maximum or night. That equation also takes the setpoint of the hour, θiifr(h), which is not an input here. In hours with the normal setpoint it is the same number.
+
+In 2012: Only the sheet on the comfort indicators has a limit (Eq. 50, p. 75).
+
+Status: The more specific text. No official answer known.
+
+### Is the gap 0 outside the adaptive comfort period?
+
+[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `outside-the-period` · Eq. 2546 against the words beside it, p. 1402
+
+- `as-calculated` **(chosen)**: Not always. The formula is used as it is on every day.
+- `forced-to-zero`: Yes, as the page says. It is set to 0 there.
+
+In 2012: The method has neither the gap nor the period.
+
+Status: The equation. No official answer known.
+
+### Is the temperature that of the end of the hour or its mean over the hour?
+
+[Degree-hours of summer discomfort](components/summer-degree-hours.yaml), `end-or-mean` · Table 339, p. 1397, against the note on p. 1400 with Table 7, p. 72
+
+- `end` **(chosen)**: The end of the hour, as Table 339 says.
+- `mean`: The mean, as in sheet 4.5, to which the note calls these calculations strictly identical.
+
+In 2012: Table 7 (p. 71) has the same mean at zero power for the comfort indicators.
+
+Status: The table of this sheet. No official answer known.
+
+### Does an hour exactly at the limit count as too warm?
+
+[Degree-hours of summer discomfort](components/summer-degree-hours.yaml), `at-the-limit` · Eqs. 2548 to 2550, p. 1403, against the descriptions in Table 339, p. 1397, and Eq. 59, p. 77
+
+- `counts` **(chosen)**: Yes. The three equations print ≥.
+- `does-not-count`: No. The table says above the limit.
+
+In 2012: Eq. 51 (p. 76) has the strict sign. The three counts of this sheet do not exist.
+
+Status: The equations. No official answer known.
 
 ### What is the corrected height of the sun when it is behind a window?
 
@@ -991,6 +1124,52 @@ Status: No official answer known. The previous official text prints the same.
 In 2012: Page 172 has the same convention and Eqs. 240 to 243, p. 178, the same densities.
 
 Status: No official answer known. The previous official text prints the same.
+
+### Are the factors for lifts, ventilation and lighting 0 or 1, or can they lie between?
+
+[What a zone does in one hour](components/zone-schedules.yaml), `indicators-or-shares` · Table 3, pp. 52–53, and Table 6, p. 58, with Eqs. 31, 45 and 54, against the workbook to which p. 1409 refers
+
+- `shares` **(chosen)**: They can lie between. × is the ordinary product, which is also that of Table 6 for 0 and 1.
+- `logical-and`: They are 0 or 1, as Table 3 prints. A program that stores them so makes 1 of every value above 0.
+
+In 2012: Tables 5 and 6 and the products for ventilation and lighting are the same (Eqs. 37 and 46, pp. 67 and 69). There is no mobility.
+
+Status: The official workbook settles that there are fractions, not what they do in the other sheets.
+
+### What holds in a week whose factor for occupation, heating or cooling is one half?
+
+[What a zone does in one hour](components/zone-schedules.yaml), `half-a-week` · Tables 5 and 6, p. 58, and Eqs. 30, 49 and 50, pp. 59 and 62, against the workbook, sheets of the two industrial uses (23 and 24)
+
+- `undefined` **(chosen)**: Nothing that the text defines. The component refuses it.
+- `whole-week`: The week counts as an ordinary one. To calculate it, pass 1.
+- `holidays`: The week counts as one of holidays. To calculate it, pass 0 for the occupation and −1 for heating and cooling.
+
+In 2012: The tables are the same (p. 64). Its scenarios for industry were not looked at.
+
+Status: No official answer known. Open for industrial buildings.
+
+### Which value of the yearly factor for heating and cooling stands for holidays?
+
+[What a zone does in one hour](components/zone-schedules.yaml), `holidays-in-the-setpoints` · Table 3, p. 53, against Table 5, p. 58
+
+- `minus-one` **(chosen)**: −1, a row of Table 5. A 0 is then a week reduced for less than 48 hours, as the table gives it.
+- `zero-as-short`: 0, from Table 3, put through Table 5 as it is printed. The setpoint in holidays is then that of less than 48 hours. To calculate it, pass 0.
+- `zero`: 0, because Table 3 lets the factor run from 0 to 1 and calls it holidays or not. The setpoint is then that of more than 48 hours too.
+
+In 2012: The same table of truth (Table 5, p. 64).
+
+Status: The official workbook settles it.
+
+### Does a school draw hot water in a week in which its hot water circuit stops?
+
+[What a zone does in one hour](components/zone-schedules.yaml), `hot-water-while-the-circuit-stops` · Eqs. 46 and 47, p. 62, with the workbook, sheet of primary schools (use 4), third week of December
+
+- `as-given` **(chosen)**: Both results stand as the equations give them. The sheets that use them decide.
+- `none`: No. Without the circuit no water is drawn.
+
+In 2012: Eqs. 38 and 39, p. 68, are the same.
+
+Status: The equations. No official answer known.
 
 ## Gaps
 
@@ -1335,6 +1514,39 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### Are 7 and 22 numbers of hours in the table or times on the clock?
+
+[Whether an empty zone counts as empty by day or by night](components/occupancy-for-shutters.yaml), `hours-7-and-22` · Eq. 52, p. 62, with the calendar on p. 56
+
+- `numbers` **(chosen)**: Numbers of the table. An absence by day starts at 6 h or later and ends at 22 h or earlier.
+- `start-of-the-hour`: Times at which the hour starts. It then starts at 7 h or later and ends at 23 h or earlier.
+
+In 2012: Eq. 44, p. 68, has the same loops.
+
+Status: The numbering of p. 56. No official answer known.
+
+### How many dwellings has a zone of houses?
+
+[People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml), `dwellings-in-a-house` · Table 3, p. 53, and Eq. 32, p. 60, with Figure 11, p. 66
+
+- `as-many-as-there-are` **(chosen)**: All the dwellings in the zone.
+- `one-if-not-attached`: One, if the building counts as a detached house, even if it holds two dwellings. To calculate it, pass 1.
+
+In 2012: Eq. 24, p. 66, has no number of dwellings for houses.
+
+Status: The purpose of the formula. No official answer known.
+
+### How many of the people of a zone are in a group?
+
+[People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml), `people-of-a-group` · Table 3, p. 53, against Eqs. 37 and 38, pp. 60–61
+
+- `by-area` **(chosen)**: A part in proportion to its floor area.
+- `all`: All of them. The number is that of the zone.
+
+In 2012: Page 67 stops at the same point.
+
+Status: The rule of the next two equations. No official answer known.
+
 ### What happens with a declared transmittance of zero?
 
 [Opaque walls of a group](components/opaque-walls.yaml), `wall-without-transmission` · §5.17.3.4, p. 292, against Table 48, p. 289
@@ -1564,6 +1776,50 @@ Status: No official answer known.
 - `refuse`: Table 1 gives 0 as the minimum height. Refuse every negative one, so that the weather must give 0 at night.
 
 In 2012: Table 1, p. 39, has the same minimum, and Eqs. 14 and 16, pp. 52 and 54, have no test either.
+
+Status: No official answer known.
+
+### Is hleg in Eq. 2544 the legal time at the start or at the end of the hour?
+
+[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `start-or-end-of-the-hour` · Eq. 2544, p. 1401, and Table 339, p. 1397, with pp. 31, 56, 62, 462, 1000 and 1001
+
+- `end` **(chosen)**: At the end. The limit of a home adapts from 6 to 22 h.
+- `start`: At the start. It adapts from 7 to 23 h.
+
+In 2012: The limit does not depend on the hour of the day (Eq. 50, p. 75).
+
+Status: No official answer known.
+
+### What is Δθconf_adapt outside the summer comfort calculation?
+
+[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `gap-in-other-modes` · The condition above Eq. 2546, p. 1402, and Eq. 2542, p. 1400, with p. 262 and pp. 993 and 998
+
+- `zero` **(chosen)**: 0. Windows and fans then follow the setpoint alone.
+- `same-formula`: The same as in Th-D.
+
+In 2012: The method has no such gap.
+
+Status: A convention. No official answer known.
+
+### Which effects make up the correction Δθcorr_syst?
+
+[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `what-the-correction-contains` · Eq. 2547, p. 1403, Table 339, p. 1397, and Figure 215, p. 1399, with Eq. 1661, p. 1001
+
+- `fans-only` **(chosen)**: That of the fans alone, Δθop^BA. It is a matter of which number is passed.
+- `air-speed-and-humidity`: That of the fans and one of humidity together. No page gives the second or says how to join them, so this option is not calculated.
+
+In 2012: The method has no such correction.
+
+Status: Open for direct humidification. No official answer known.
+
+### Whose running mean holds in the hour after midnight in legal time, when the day in UTC has not ended?
+
+[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `day-of-the-running-mean` · Eq. 2543, with the index j, and Eqs. 2544 and 2545, with h, p. 1401
+
+- `utc-day` **(chosen)**: That of the day in UTC, for which running-mean-outdoor-temperature gives it.
+- `legal-day`: That of the new legal day. It is only a matter of which number is passed as theta_rm, so this option is not calculated.
+
+In 2012: Eq. 49 and Eq. 50 (p. 75) leave the same question.
 
 Status: No official answer known.
 
@@ -1854,6 +2110,39 @@ In 2012: Eq. 474, p. 358, prints Agr in this formula, for the one mass it has.
 
 Status: Confirmed by the ministry's Th-Bat rules of 29 April 2026, p. 309.
 
+### Do the loops include their last hour?
+
+[Whether an empty zone counts as empty by day or by night](components/occupancy-for-shutters.yaml), `last-hour-of-a-loop` · Eq. 52, p. 62
+
+- `included` **(chosen)**: Yes. "De 7 à 22" includes 22, and an absence is filled up to its last hour.
+- `excluded`: No, as in some programming languages. An absence that ends in hour 22 would be night, and the last hour of others would stay −1. This option is not calculated.
+
+In 2012: Eq. 44, p. 68, has the same words.
+
+Status: The words of the page.
+
+### Which product joins the week and the holidays?
+
+[Whether an empty zone counts as empty by day or by night](components/occupancy-for-shutters.yaml), `product-with-the-holidays` · Eq. 53 and the sentence below it, p. 62, with Tables 5 and 6, p. 58
+
+- `table-5` **(chosen)**: That of Table 5, whose cells are the smaller of the two values.
+- `ordinary-product`: The product of two numbers.
+
+In 2012: Eq. 45, p. 68, is the same.
+
+Status: The page settles it.
+
+### Which area of a house counts for the number of adults?
+
+[People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml), `useful-or-habitable-area-of-a-house` · The formula above Eq. 32, p. 60, against pp. 19 to 21
+
+- `useful` **(chosen)**: The useful area of the zone, with all its kinds of rooms.
+- `habitable`: The area of the dwelling rooms, as in collective housing.
+
+In 2012: Eq. 24, p. 66, takes the area of the group, which p. 64 calls useful.
+
+Status: The formula settles it.
+
 ### Which walls does the last case of Eq. 287 cover?
 
 [Opaque walls of a group](components/opaque-walls.yaml), `what-otherwise-covers` · Eq. 287, p. 287
@@ -1929,6 +2218,40 @@ In 2012: Eq. 13, p. 51, and Figure 1, p. 50, are the same.
 
 Status: No official answer known. It follows from the signs in the equation.
 
+### In which uses does the limit stop adapting at night?
+
+[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `uses-with-a-night` · The sentence in bold and Table 340, p. 1401, with Table 4, p. 57
+
+- `three-named` **(chosen)**: In the three that the sentence names, uses 1, 2 and 19.
+- `all-lodging`: In all uses where people stay the night: also hotels (8 and 9) and the night part of health establishments (20).
+- `dwellings-only`: In houses and flats. A health establishment is not a home.
+
+In 2012: The limit does not depend on the use.
+
+Status: The list as printed. No official answer known.
+
+### Do fans raise the limit or lower the temperature that people feel?
+
+[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `sign-of-the-correction` · Eq. 2547, p. 1403, and Table 339, p. 1397, against Table 256, p. 990, and the title of §8.32.3.4, p. 1000
+
+- `raise-the-limit` **(chosen)**: They raise the limit. Their correction is a positive number and is added.
+- `signed-effect`: They change the temperature felt. A cooling effect is a negative number, and the limit moves the other way.
+
+In 2012: The method has no such correction.
+
+Status: The equation. No official answer known.
+
+### Does the maximum of 2 °C above the setpoint hold for the limit after the correction too?
+
+[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `maximum-and-correction` · The paragraph on the maximum, p. 1401, with Eq. 2547, p. 1403
+
+- `before` **(chosen)**: No. The maximum comes first, and fans can take the limit further.
+- `after`: Yes. The corrected limit is never more than 2 °C above the setpoint.
+
+In 2012: The method has neither the maximum nor the correction.
+
+Status: The equation. No official answer known.
+
 ### Does "*l" after a name multiply by the length?
 
 [Thermal bridges of a group](components/thermal-bridges.yaml), `star-before-the-index` · Eq. 299, p. 301, and Eq. 306, p. 302, against Table 50, p. 299
@@ -1983,3 +2306,14 @@ Status: Read in other sheets of the same text (6.2 and 13.1). No official answer
 In 2012: Eq. 273, p. 191, is the same.
 
 Status: No official answer known. The previous official text prints the same.
+
+### Does the information for the restart after a reduction know about holidays?
+
+[What a zone does in one hour](components/zone-schedules.yaml), `restart-in-holidays` · Eq. 55 and the sentence above it, p. 63, with Table 41, p. 256
+
+- `week-only` **(chosen)**: No. It is the value of the weekly table, also in a week of holidays.
+- `with-the-year`: Yes. It is the value that chooses the setpoint, with the weeks of the year in it.
+
+In 2012: Eq. 47, p. 69, is the same.
+
+Status: The equation. No official answer known.

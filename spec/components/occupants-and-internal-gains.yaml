@@ -1,0 +1,288 @@
+id: occupants-and-internal-gains
+title: People, heat and moisture inside a group in one hour
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 4.1.3.3 and 4.1.3.6.3 to 4.1.3.6.6, Eqs. 27 to 29 and 32 to 44
+  sheet: 4.1 C_EIN_Scénarios conventionnels
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  People and appliances warm a building and add moisture to its air. In homes the number of people follows from the floor area, counted in adults of
+  whom a further one in a large home counts for less. In other uses each kind of room has its own number per m². A timetable says how many of them are there, awake or active. This component gives the heat
+  and moisture of one hour for one group of a zone.
+how_to_use: >
+  Run it once per group and per hour. A local is a kind of room, not a room: offices, meeting rooms, corridors. Each is a share of the whole zone, and every
+  group gets its part of the zone's total by its floor area, whatever rooms it really has. The shares, the densities, the heat per person and the factors come from the workbook to which p. 1409
+  refers, in legal time like those of zone-schedules. The t_a_ values belong to the week of the year and the t_s_ values to the hour of the week.
+  Pass the four phi_ results to group-gains. The heat of lighting is not included. N_adeq need not equal the number for hot water, see the reading circulation-in-collective-housing.
+
+indexes:
+  local: { meaning: 'a kind of room in the zone, for example dwelling rooms and circulation' }
+
+constants:
+  alpha_conv: { unit: '1', value: '0.5', table: '3', page: 53, meaning: 'convective share of the internal gains, a convention' }
+  A_house_1: { unit: m**2, value: '30', eq: '32', page: 60, meaning: 'house area below which one person is counted. The names of the areas and rates are those of hot-water-needs' }
+  A_house_2: { unit: m**2, value: '70', eq: '32', page: 60, meaning: house area from which the number of people is proportional to the area }
+  n_house: { unit: 1/m**2, value: '0.025', eq: '32', page: 60, meaning: people per m² in a house of that area or more }
+  A_flat_1: { unit: m**2, value: '10', eq: '35', page: 60, meaning: as A_house_1 for a dwelling in collective housing }
+  A_flat_2: { unit: m**2, value: '50', eq: '35', page: 60, meaning: as A_house_2 for a dwelling in collective housing }
+  n_flat: { unit: 1/m**2, value: '0.035', eq: '35', page: 60, meaning: as n_house for a dwelling in collective housing }
+  n_slope: { unit: 1/m**2, value: '0.01875', eq: '32, 35', page: 60, meaning: extra people per m² between the two areas }
+
+inputs:
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, by its number in Table 4 (p. 57): 1 houses, 2 collective housing, 3 offices and so on' }
+  A_z: { unit: m**2, meaning: 'useful floor area of the zone, the sum of those of its groups (Eq. 28, p. 58)' }
+  A_gr: { unit: m**2, meaning: useful floor area of the group }
+  Nb_lgt: { unit: '1', meaning: 'number of dwellings in the zone, for uses 1 and 2. No effect in other uses. Table 3 (p. 53) calls it an integer; the formulas do not need that, so a fraction is not refused. See the reading dwellings-in-a-house' }
+  i_occ_zone: { unit: '1', from: zone-schedules, meaning: '1 if the zone is occupied in this hour, otherwise 0. Eqs. 37 and 38 print the product that Eq. 49 calls so' }
+  Rat_loc: { unit: '1', per: local, meaning: 'share of the kind of room in the useful area of the zone. See the reading share-of-the-zone-or-of-the-group' }
+  is_hab: { unit: '1', per: local, meaning: '1 for the dwelling rooms and 0 for the circulation, for uses 1 and 2. No effect in other uses. The name is ours' }
+  N_occ_nom: { unit: 1/m**2, per: local, meaning: 'most people per m² of this kind of room. No effect in uses 1 and 2. Table 3 prints no unit' }
+  Q_max_occ: { unit: W, per: local, meaning: 'heat of one person, in homes of one adult equivalent. Page 20 gives 90 W for an adult at rest and 63 W asleep; sleep is in the factors' }
+  w_max_occ: { unit: kg/h, per: local, meaning: 'moisture of one person. Printed ω, like the next. Page 21 gives 0.055 kg/h for an adult at rest' }
+  Q_max_proc: { unit: W/m**2, per: local, meaning: most heat of appliances and other uses per m² of this kind of room }
+  w_max_proc: { unit: kg/(h*m**2), per: local, meaning: the same for moisture }
+  t_a_occ: { unit: '1', per: local, meaning: 'part of the people who are there, factor of the week, for this kind of room (Table 3, p. 53; Eqs. 37 and 38 print no index for it)' }
+  t_s_occ: { unit: '1', per: local, meaning: 'the same, factor of the hour. In homes 0.7 stands for sleep, since p. 20 gives 63 W instead of 90' }
+  t_a_ch: { unit: '1', per: local, meaning: 'part of the heat of appliances, factor of the week' }
+  t_s_ch: { unit: '1', per: local, meaning: 'the same, factor of the hour. In homes it is 0.2 when people sleep or are out' }
+  t_a_w: { unit: '1', per: local, meaning: 'part of the other moisture, factor of the week' }
+  t_s_w: { unit: '1', per: local, meaning: 'the same, factor of the hour' }
+
+equations:
+  Rat_gr: { unit: '1', eq: '27', page: 58, is: A_gr / A_z, meaning: 'share of the group in the zone. Table 3 (p. 55) prints m² for it, but it is a ratio' }
+  A_l: { unit: m**2, per: local, eq: '29', page: 58, is: A_z * Rat_loc, meaning: useful area of the kind of room in the zone }
+  logement: { unit: '1', basis: 'The two uses to which §4.1.3.6.3.1 applies, p. 60. The name is ours', is: 1 if Usage_number == '1' or Usage_number == '2' else 0, meaning: 1 for homes }
+  Rat_hab: { unit: '1', basis: 'The sentence below Eq. 33, p. 60. The formula is ours', is: 'sum_over(local, Rat_loc * is_hab)', meaning: share of the dwelling rooms in the zone }
+  A_hab: { unit: m**2, eq: '33', page: 60, is: Rat_hab * A_z, meaning: area of the dwelling rooms }
+  A_lgt_house: { unit: m**2, basis: 'Printed above Eq. 32, p. 60, as A_lgt', is: A_z / Nb_lgt if logement == 1 else 0 * A_z, meaning: 'average area of a house of the zone. See the reading useful-or-habitable-area-of-a-house' }
+  A_lgt_flat: { unit: m**2, eq: '34', page: 60, is: A_hab / Nb_lgt if logement == 1 else 0 * A_z, meaning: 'average area of a dwelling in collective housing. Printed A_lgt' }
+  N_max_house: { unit: '1', eq: '32', page: 60, is: 1 if A_lgt_house < A_house_1 else (1.75 - n_slope * (A_house_2 - A_lgt_house) if A_lgt_house <= A_house_2 else n_house * A_lgt_house), meaning: greatest number of people in a house of this area. Both lines hold at 70 m² and give 1.75 }
+  N_max_flat: { unit: '1', eq: '35', page: 60, is: 1 if A_lgt_flat < A_flat_1 else (1.75 - n_slope * (A_flat_2 - A_lgt_flat) if A_lgt_flat <= A_flat_2 else n_flat * A_lgt_flat), meaning: greatest number of people in a dwelling of this area in collective housing }
+  N_max: { unit: '1', basis: The text prints one name for both uses, is: N_max_house if Usage_number == '1' else N_max_flat, meaning: the one that applies. Table 3 describes it for a local. It is per dwelling }
+  N_adeq: { unit: '1', eq: '32, 36', page: 60, is: 'Nb_lgt * (N_max if N_max < 1.75 else 1.75 + 0.3 * (N_max - 1.75)) if logement == 1 else 0', meaning: 'number of adult equivalents in the dwellings of the zone. The 0 for other uses is ours. Dwellings of different sizes are averaged first. Figure 5 (p. 21) agrees: 1.9 adults of 90 W in a house of 90 m² make the 171 W that it shows' }
+  N_occ_l: { unit: '1', per: local, eq: '37, 38', page: '60, 61', is: (N_adeq * is_hab if logement == 1 else A_l * N_occ_nom) * i_occ_zone * (t_a_occ * t_s_occ), meaning: 'people in this kind of room in this hour, over the whole zone. In homes nobody is counted in the circulation (p. 61)' }
+  N_occ: { unit: '1', basis: 'Table 3, p. 53, lists the people of a group and no equation gives them. This follows Eqs. 39 and 40', is: 'Rat_gr * sum_over(local, N_occ_l)', meaning: people in the group in this hour. Not rounded. See the reading people-of-a-group }
+  phi_int_occ_conv: { unit: W, eq: '39', page: 61, is: 'Rat_gr * alpha_conv * sum_over(local, N_occ_l * Q_max_occ)', meaning: convective heat of the people in the group }
+  phi_int_occ_rad: { unit: W, eq: '39', page: 61, is: 'Rat_gr * (1 - alpha_conv) * sum_over(local, N_occ_l * Q_max_occ)', meaning: their radiant heat }
+  w_int_occ: { unit: kg/h, eq: '40', page: 61, is: 'Rat_gr * sum_over(local, N_occ_l * w_max_occ)', meaning: their moisture. Printed ω }
+  phi_int_conv_l: { unit: W, per: local, eq: '41', page: 61, is: A_l * alpha_conv * Q_max_proc * (t_a_ch * t_s_ch), meaning: convective heat of appliances and other uses in this kind of room. It does not ask whether people are there }
+  phi_int_rad_l: { unit: W, per: local, eq: '41', page: 61, is: A_l * (1 - alpha_conv) * Q_max_proc * (t_a_ch * t_s_ch), meaning: its radiant heat }
+  phi_int_conv: { unit: W, eq: '42', page: 61, is: 'Rat_gr * sum_over(local, phi_int_conv_l)', meaning: 'convective heat from appliances and other uses in the group, without the occupants and the lighting' }
+  phi_int_rad: { unit: W, eq: '42', page: 61, is: 'Rat_gr * sum_over(local, phi_int_rad_l)', meaning: the same for radiant heat }
+  w_int_l: { unit: kg/h, per: local, eq: '43', page: 61, is: A_l * w_max_proc * (t_a_w * t_s_w), meaning: other moisture in this kind of room. In print the letter h of the hour is a box }
+  w_int: { unit: kg/h, eq: '44', page: 61, is: 'Rat_gr * sum_over(local, w_int_l)', meaning: 'moisture in the group that does not come from people. Printed ω' }
+
+outputs: [N_adeq, N_occ, phi_int_occ_conv, phi_int_occ_rad, w_int_occ, phi_int_conv, phi_int_rad, w_int]
+
+readings:
+  circulation-in-collective-housing:
+    kind: contradiction
+    question: Do halls and stairs count in the area from which the adults in collective housing are calculated?
+    where: Eqs. 33 and 34, p. 60, against Eqs. 1682 and 1687, pp. 1055–1056
+    options:
+      dwelling-rooms:
+        says: No. Only the area of the dwelling rooms counts.
+      whole-zone:
+        says: Yes. The whole useful area counts, as in the sheet on hot water.
+        sets:
+          A_hab: A_z
+    chosen: dwelling-rooms
+    because: >
+      Eq. 33 multiplies by the share of the dwelling rooms, and the sentence above it calls the result the habitable area, to which p. 19 also ties the number of people. The sheet on hot water calls its own
+      calculation identical, but says that the area and the number of dwellings are those of its emitter, and it takes the useful area with the halls.
+      The two sheets then count different people in the same building: with 10 % circulation and flats of 60 m², 3.8 % more for hot water. hot-water-needs follows its
+      sheet and this component follows this one. In a house both agree if one emitter serves the whole zone.
+    in_2012: Eqs. 25 and 26, p. 66, are the same.
+    status: The equations of this sheet. No official answer known on why the two differ.
+  formula-of-houses-and-of-flats:
+    kind: contradiction
+    question: Which of the two formulas is for houses and which for collective housing?
+    where: Eqs. 32 and 35, p. 60, against the legend of Figure 3, p. 19
+    options:
+      as-in-the-equations:
+        says: Eq. 32, with 30 and 70 m², is for houses and Eq. 35, with 10 and 50 m², for collective housing.
+      as-in-the-figure:
+        says: The other way round.
+        sets:
+          N_max_house: 1 if A_lgt_house < A_flat_1 else (1.75 - n_slope * (A_flat_2 - A_lgt_house) if A_lgt_house <= A_flat_2 else n_flat * A_lgt_house)
+          N_max_flat: 1 if A_lgt_flat < A_house_1 else (1.75 - n_slope * (A_house_2 - A_lgt_flat) if A_lgt_flat <= A_house_2 else n_house * A_lgt_flat)
+    chosen: as-in-the-equations
+    because: >
+      In the figure the points named MI (houses) follow Eq. 35 and those named LC (collective) Eq. 32. The equations are printed twice (pp. 60 and 1055–1056), each under the name of
+      its use, and Figure 5 (p. 21) shows the 171 W of 1.9 adults for a house of 90 m². The figure would give 2.17 adults. Its legend is probably swapped.
+    in_2012: 'Eqs. 24 and 27, p. 66, are divided in the same way, and there the figure agrees with them: on p. 24 collective housing has the higher points.'
+    status: The equations, supported by Figure 5 and by the figure of 2012. No official answer known.
+  useful-or-habitable-area-of-a-house:
+    kind: wording
+    question: Which area of a house counts for the number of adults?
+    where: The formula above Eq. 32, p. 60, against pp. 19 to 21
+    options:
+      useful:
+        says: The useful area of the zone, with all its kinds of rooms.
+      habitable:
+        says: The area of the dwelling rooms, as in collective housing.
+        sets:
+          A_lgt_house: A_hab / Nb_lgt if logement == 1 else 0 * A_z
+    chosen: useful
+    because: >
+      The formula prints A_z, which Eq. 28 (p. 58) defines as the useful area. The introduction speaks of habitable area for houses too. The workbook gives a house one kind of room, and then both options
+      are the same.
+    in_2012: Eq. 24, p. 66, takes the area of the group, which p. 64 calls useful.
+    status: The formula settles it.
+  dwellings-in-a-house:
+    kind: gap
+    question: How many dwellings has a zone of houses?
+    where: Table 3, p. 53, and Eq. 32, p. 60, with Figure 11, p. 66
+    options:
+      as-many-as-there-are:
+        says: All the dwellings in the zone.
+      one-if-not-attached:
+        says: One, if the building counts as a detached house, even if it holds two dwellings. To calculate it, pass 1.
+    chosen: as-many-as-there-are
+    because: >
+      Eq. 32 divides the area of the zone by this number to get an average dwelling, and is for all houses. Against it, Table 3 defines the number only for collective
+      housing and attached houses, and in Figure 11 two dwellings one above the other make a detached house. For 120 m² with two dwellings it is 3.125 adults
+      or 2.125.
+    in_2012: Eq. 24, p. 66, has no number of dwellings for houses.
+    status: The purpose of the formula. No official answer known.
+  share-of-the-zone-or-of-the-group:
+    kind: contradiction
+    question: Is the share of a kind of room taken of the zone or of the group?
+    where: Table 3, p. 52, and Eqs. 29 and 42, pp. 58 and 61, against p. 69 and the workbook to which p. 1409 refers
+    options:
+      zone:
+        says: Of the zone. All its groups then have the same mix of rooms.
+      group:
+        says: >
+          Of the group, which can have its own mix. To calculate it, pass the shares of the group: in uses other than homes the zone's area cancels out,
+          and the result is right for that group. In collective housing the number of adults would still need the share in the zone.
+    chosen: zone
+    because: >
+      Table 3 defines it so, and Eq. 29 multiplies it by the area of the zone. Eq. 42 then gives each group its part of the zone's total.
+      Against it, p. 69 and the notes in the workbook speak of the useful area of the group, and the notes ask that the shares of a group add up to 1. If every group keeps the default shares, both agree.
+    in_2012: Eqs. 20 to 22, p. 64, and Eq. 34, p. 67, are the same.
+    status: The equations. No official answer known.
+  people-of-a-group:
+    kind: gap
+    question: How many of the people of a zone are in a group?
+    where: Table 3, p. 53, against Eqs. 37 and 38, pp. 60–61
+    options:
+      by-area:
+        says: A part in proportion to its floor area.
+      all:
+        says: All of them. The number is that of the zone.
+        sets:
+          N_occ: 'sum_over(local, N_occ_l)'
+    chosen: by-area
+    because: >
+      Table 3 promises the number for a group, and the equations stop at the kinds of rooms of the zone. Eqs. 39 and 40 divide the heat
+      and moisture of the same people by floor area. No other result depends on it.
+    in_2012: Page 67 stops at the same point.
+    status: The rule of the next two equations. No official answer known.
+  rate-while-the-zone-is-empty:
+    kind: contradiction
+    question: Do people count in a kind of room that has a rate above 0 while the zone is empty?
+    where: Eqs. 37 and 38, pp. 60–61, against the workbook to which p. 1409 refers
+    options:
+      both-factors:
+        says: No. The occupancy of the zone multiplies the rate, so an empty zone has nobody.
+      rate-alone:
+        says: Yes. The rate of the kind of room says it all.
+        sets:
+          N_occ_l: (N_adeq * is_hab if logement == 1 else A_l * N_occ_nom) * (t_a_occ * t_s_occ)
+    chosen: both-factors
+    because: >
+      Both equations print both factors, and in Figure 5 (p. 21) a house has 0 W from people in the middle of the day. Against it, the workbook gives houses rates of 0.05 to 0.15 in hours in which the zone
+      is empty, although its own note says 0 there, and nine other uses have such hours too. They would have no purpose.
+    in_2012: Eqs. 29 and 30, pp. 66 and 67, print both factors, and the figure on p. 25 shows 0 W too.
+    status: The equations. No official answer known on the purpose of those rates.
+  weekly-factor-of-a-room:
+    kind: contradiction
+    question: Can the factors of the week for people, heat and moisture lie between 0 and 1?
+    where: Section 4.1.3.5, p. 59, against Table 3, p. 53, and the workbook
+    options:
+      any-value:
+        says: Yes, any value from 0 to 1.
+      zero-or-one:
+        says: 'No, only 0 or 1, as p. 59 says. A half would have to become one of them, and nothing says which. To calculate it, pass 0 or 1.'
+    chosen: any-value
+    because: Table 3 calls them real numbers from 0 to 1, and the workbook has 0.5 in some weeks for half of the uses, for example offices.
+    in_2012: Page 65 has the same words.
+    status: The official workbook settles it.
+  appliances-in-holidays:
+    kind: contradiction
+    question: Do the appliances in homes give heat in the week of holidays?
+    where: Pages 21 and 22, against the workbook, sheets of houses and of collective housing, last week of December
+    options:
+      none:
+        says: No. The factor of the week is 0, as in the workbook.
+      as-when-people-are-out:
+        says: 'Yes, 1.1 W/m² instead of 5.7, as when people are out. To calculate it, pass 1 for t_a_ch and 0.2 for t_s_ch.'
+    chosen: none
+    because: >
+      The workbook is the data to which the text refers. Against it, p. 21 gives 1.1 W/m² when people sleep or are out, and p. 22 lists refrigeration as running all the time. Neither page
+      mentions holidays. The input decides, so no formula changes.
+    in_2012: Page 25 has the same 5.7 and 1.1 W/m². Its timetables were not looked at.
+    status: The official workbook. No official answer known on why it differs from the text.
+
+domain:
+  - { require: A_z > 0 * A_z and A_gr >= 0 * A_z and A_gr <= A_z, because: a group is a part of its zone }
+  - { require: Nb_lgt > 0 or logement == 0, because: 'the area is divided by the number of dwellings' }
+  - { require: i_occ_zone == 0 or i_occ_zone == 1, because: 'it is an indicator (Table 6, p. 58)' }
+  - { require: Rat_loc >= 0 and Rat_loc <= 1, per: local, because: 'Table 3 (p. 52) has the bounds 0 and 1' }
+  - { require: 'abs(sum_over(local, Rat_loc) - 1) <= 1 / 900', because: 'the kinds of rooms make up the zone. The text does not say so, the notes in the workbook do. The margin is ours, as in hot-water-needs. It admits shares that were rounded to 0.999' }
+  - { require: is_hab == 0 or is_hab == 1, per: local, because: it is a yes or no }
+  - { require: 'logement == 0 or sum_over(local, is_hab) == 1', because: 'a home has one kind of dwelling room (p. 60). With none nobody would live there, and with two everybody would count twice' }
+  - { require: "Usage_number != '2' or count(local) <= 2", because: 'collective housing has at most dwelling rooms and circulation (p. 60)' }
+  - { require: N_occ_nom >= 0 / A_z and w_max_occ >= 0 and w_max_proc >= 0, per: local, because: 'Table 3 (p. 52) starts them at 0. It lets heat be negative' }
+  - { require: t_a_occ >= 0 and t_a_occ <= 1 and t_s_occ >= 0 and t_s_occ <= 1, per: local, because: 'Table 3 (p. 53) has the bounds 0 and 1' }
+  - { require: t_a_ch >= 0 and t_a_ch <= 1 and t_s_ch >= 0 and t_s_ch <= 1, per: local, because: 'Table 3 (p. 53) has the bounds 0 and 1' }
+  - { require: t_a_w >= 0 and t_a_w <= 1 and t_s_w >= 0 and t_s_w <= 1, per: local, because: 'Table 3 (p. 53) has the bounds 0 and 1' }
+
+properties:
+  - name: a small house has one adult, and one of 30 to 70 m² has 1.75 less 0.01875 for each m² under 70
+    when: Usage_number == '1' and A_z <= Nb_lgt * A_house_2
+    zero: N_adeq / Nb_lgt - max(1, 0.4375 + 0.75 * (A_z / Nb_lgt) / (A_house_2 - A_house_1))
+  - name: a larger house gets 0.0075 for each further m²
+    when: Usage_number == '1' and A_z >= Nb_lgt * A_house_2
+    zero: N_adeq / Nb_lgt - 1.75 - 0.525 * ((A_z / Nb_lgt) / A_house_2 - 1)
+  - name: a small dwelling in collective housing has one adult, and then the number rises to 1.75 at 50 m²
+    when: "Usage_number == '2' and (A_z * sum_over(local, Rat_loc * is_hab)) <= Nb_lgt * A_flat_2"
+    zero: "N_adeq / Nb_lgt - max(1, 0.8125 + 0.1875 * ((A_z * sum_over(local, Rat_loc * is_hab)) / Nb_lgt) / A_flat_1)"
+  - name: a larger one gets 0.0105 for each further m²
+    when: "Usage_number == '2' and (A_z * sum_over(local, Rat_loc * is_hab)) >= Nb_lgt * A_flat_2"
+    zero: "N_adeq / Nb_lgt - 1.75 - 0.525 * (((A_z * sum_over(local, Rat_loc * is_hab)) / Nb_lgt) / A_flat_2 - 1)"
+  - name: half of the heat is convective
+    true: phi_int_conv == phi_int_rad and phi_int_occ_conv == phi_int_occ_rad
+  - name: the heat of the people in the group is their number times the heat of each, if that is the same in all rooms
+    when: max_over(local, Q_max_occ) == min_over(local, Q_max_occ)
+    zero: phi_int_occ_conv + phi_int_occ_rad - N_occ * max_over(local, Q_max_occ)
+  - name: and so for their moisture
+    when: max_over(local, w_max_occ) == min_over(local, w_max_occ)
+    zero: w_int_occ - N_occ * max_over(local, w_max_occ)
+  - name: the heat of appliances follows the area of the group, not that of the zone
+    zero: "phi_int_conv + phi_int_rad - A_gr * sum_over(local, Rat_loc * Q_max_proc * t_a_ch * t_s_ch)"
+  - name: so does the other moisture
+    zero: "w_int - A_gr * sum_over(local, Rat_loc * w_max_proc * t_a_w * t_s_w)"
+  - name: outside homes so do the people
+    when: Usage_number != '1' and Usage_number != '2'
+    zero: "N_occ - i_occ_zone * A_gr * sum_over(local, Rat_loc * N_occ_nom * t_a_occ * t_s_occ)"
+  - name: in homes the adults who are there are in the dwelling rooms
+    when: Usage_number == '1' or Usage_number == '2'
+    zero: "N_occ * A_z - i_occ_zone * A_gr * N_adeq * sum_over(local, is_hab * t_a_occ * t_s_occ)"
+  - name: an empty zone has nobody, and so no heat or moisture of people
+    when: i_occ_zone == 0
+    true: N_occ == 0 and phi_int_occ_conv + phi_int_occ_rad == 0 * phi_int_occ_conv and w_int_occ == 0 * w_int_occ
+  - name: other uses have no adult equivalents
+    when: Usage_number != '1' and Usage_number != '2'
+    true: N_adeq == 0
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: 'Sums and products of a few numbers. Nothing is rounded. The three pieces of Eqs. 32 and 35 meet at their ends, so an area just beside one makes no jump.'

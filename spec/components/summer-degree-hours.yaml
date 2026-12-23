@@ -1,0 +1,137 @@
+id: summer-degree-hours
+title: Degree-hours of summer discomfort
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 13.5.3.6 to 13.5.3.8, Eqs. 2548 to 2551
+  sheet: 13.5, summer comfort
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  The indicator DH says how much too warm a group of rooms gets in a year. Each hour in which the zone is occupied, in the
+  adaptive comfort period, adds the degrees by which the group passes its comfort limit. One degree too warm for ten hours and ten degrees for
+  one hour both make 10. Three more numbers count the hours above the limit, 1 °C above it and 2 °C above it.
+how_to_use: >
+  Run it once per group, at the end of the year, with one line per hour. Hours that do not count may be left out, and the results of parts of a
+  year add up. The component cannot tell a missing hour from one that was left out. The temperatures must come from the summer comfort
+  calculation, Th-D, in which a group with cooling is run without it (p. 1399).
+  The result is for a group (pp. 1396 and 1379). This sheet prints no formula for a zone or a building, and none is made up here. Three equations
+  only inform; DH is the indicator that p. 1379 compares with thresholds. Sheet 4.5 has degree-hours too (Eq. 65, p. 79). They are not this
+  indicator: they have other names, no maximum or night in their limit, and run over the whole year. The name DH and its unit °C.h are those of pp. 1396 and 1398.
+
+indexes:
+  hour: { meaning: one hour of the simulated year }
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Eqs. 2548 to 2550 add 1 per hour, and Eq. 2551 adds degrees and calls the sum °C.h' }
+  un_degre: { unit: K, value: '1', eq: '2549', page: 1403, meaning: the 1 °C above the limit. The name is ours }
+  deux_degres: { unit: K, value: '2', eq: '2550', page: 1403, meaning: the 2 °C above the limit. The name is ours }
+
+inputs:
+  theta_op_end: { unit: degC, per: hour, from: group-heat-balance, meaning: 'operative temperature of the group at the end of the hour, with the systems that run in Th-D and without cooling' }
+  theta_op_mean: { unit: degC, per: hour, from: group-heat-balance, meaning: 'its mean over the hour. Only one option of the reading end-or-mean uses it' }
+  theta_op_conf_ch_corr: { unit: degC, per: hour, from: summer-comfort-limit, meaning: temperature above which it is too warm in this group }
+  is_confort_adaptatif: { unit: '1', per: hour, from: adaptive-comfort-period, meaning: '1 in the hours of the adaptive comfort period, otherwise 0' }
+  i_occ_zone: { unit: '1', per: hour, from: zone-schedules, meaning: '1 if the zone is occupied in this hour, otherwise 0. It does not say how many people are there (p. 59). Printed Iocc_zone and Is_occ_zone' }
+
+equations:
+  compte: { unit: '1', per: hour, basis: 'The two conditions above Eq. 2548 and below the sum of Eq. 2551, p. 1403. The name is ours', is: 1 if i_occ_zone == 1 and is_confort_adaptatif == 1 else 0, meaning: 1 for an hour that counts }
+  theta_op: { unit: degC, per: hour, basis: 'Table 339, p. 1397, says at the end of the time step', is: theta_op_end, meaning: operative temperature that is compared. See the reading end-or-mean }
+  dtheta_op: { unit: K, per: hour, basis: 'Figure 215, p. 1399, where it is δθop', is: theta_op - theta_op_conf_ch_corr, meaning: 'how far the group is above its limit, negative below it' }
+  inconf_0: { unit: '1', per: hour, basis: 'The test of Eq. 2548, p. 1403. The name is ours', is: 1 if theta_op >= theta_op_conf_ch_corr else 0, meaning: 1 if it is too warm. See the reading at-the-limit }
+  inconf_1: { unit: '1', per: hour, basis: 'The test of Eq. 2549, p. 1403. The name is ours', is: 1 if theta_op >= theta_op_conf_ch_corr + un_degre else 0, meaning: 1 if it is at least 1 °C too warm }
+  inconf_2: { unit: '1', per: hour, basis: 'The test of Eq. 2550, p. 1403. The name is ours', is: 1 if theta_op >= theta_op_conf_ch_corr + deux_degres else 0, meaning: 1 if it is at least 2 °C too warm }
+  DH_h: { unit: K*h, per: hour, basis: 'One term of Eq. 2551, p. 1403. The name is ours', is: 'compte * max(0, dtheta_op) * one_hour', meaning: what this hour adds }
+  Nbh_inconf: { unit: h, eq: '2548', page: 1403, is: 'sum_over(hour, compte * inconf_0) * one_hour', meaning: 'hours in which it is too warm. The page prints a count that starts at 0' }
+  Nbh_inconf_1C: { unit: h, eq: '2549', page: 1403, is: 'sum_over(hour, compte * inconf_1) * one_hour', meaning: hours at least 1 °C above the limit. Printed Nbh_inconf+1C }
+  Nbh_inconf_2C: { unit: h, eq: '2550', page: 1403, is: 'sum_over(hour, compte * inconf_2) * one_hour', meaning: hours at least 2 °C above the limit. Printed Nbh_inconf+2C }
+  DH: { unit: K*h, eq: '2551', page: 1403, is: 'sum_over(hour, DH_h)', meaning: 'degree-hours of discomfort of the group in the year, in °C.h' }
+
+outputs: [DH_h, DH, Nbh_inconf, Nbh_inconf_1C, Nbh_inconf_2C]
+
+readings:
+  end-or-mean:
+    kind: contradiction
+    question: Is the temperature that of the end of the hour or its mean over the hour?
+    where: Table 339, p. 1397, against the note on p. 1400 with Table 7, p. 72
+    options:
+      end:
+        says: The end of the hour, as Table 339 says.
+      mean:
+        says: 'The mean, as in sheet 4.5, to which the note calls these calculations strictly identical.'
+        sets:
+          theta_op: theta_op_mean
+    chosen: end
+    because: >
+      Table 339 defines the variable of this sheet and says the end of the time step. The equations only print θop(h), which could be either.
+      Sheet 4.5 uses the mean and at zero power of the systems, for another indicator. The note cannot be meant to the letter: that sheet also
+      sums over the whole year. A sum over hours would suit a mean better. On a day that warms and cools again the two sums nearly
+      agree. They part where occupation or the period starts or stops, or where the temperature crosses the limit.
+    in_2012: 'Table 7 (p. 71) has the same mean at zero power for the comfort indicators.'
+    status: The table of this sheet. No official answer known.
+  at-the-limit:
+    kind: contradiction
+    question: Does an hour exactly at the limit count as too warm?
+    where: Eqs. 2548 to 2550, p. 1403, against the descriptions in Table 339, p. 1397, and Eq. 59, p. 77
+    options:
+      counts:
+        says: Yes. The three equations print ≥.
+      does-not-count:
+        says: No. The table says above the limit.
+        sets:
+          inconf_0: 1 if theta_op > theta_op_conf_ch_corr else 0
+          inconf_1: 1 if theta_op > theta_op_conf_ch_corr + un_degre else 0
+          inconf_2: 1 if theta_op > theta_op_conf_ch_corr + deux_degres else 0
+    chosen: counts
+    because: >
+      The equations print the sign three times and are more precise than the word in the table. Sheet 4.5 has the strict sign for a similar test.
+      DH does not change, since such an hour adds 0 to it. Only the three counts can, and seldom.
+    in_2012: Eq. 51 (p. 76) has the strict sign. The three counts of this sheet do not exist.
+    status: The equations. No official answer known.
+
+domain:
+  - { require: is_confort_adaptatif == 0 or is_confort_adaptatif == 1, per: hour, because: it is an indicator }
+  - { require: i_occ_zone == 0 or i_occ_zone == 1, per: hour, because: 'it is an indicator. The one for movable protections, which can be −1, is another' }
+  - { require: count(hour) <= 8760, because: a year has 8760 hours }
+
+properties:
+  - name: fewer hours are 2 °C above the limit than 1 °C, and fewer 1 °C than above it
+    true: Nbh_inconf_2C <= Nbh_inconf_1C and Nbh_inconf_1C <= Nbh_inconf
+  - name: an hour adds at least 1 to DH from 1 °C and at least 2 from 2 °C
+    true: (DH / un_degre - Nbh_inconf_1C - Nbh_inconf_2C) / one_hour >= -0.000001
+  - name: DH is at most the hours above the limit times the largest gap
+    when: count(hour) > 0
+    true: (DH - Nbh_inconf * max(0 * un_degre, max_over(hour, theta_op_end - theta_op_conf_ch_corr))) / one_hour / un_degre <= 0.000001
+  - name: a group that is as warm as its limit allows has no degree-hours
+    when: count(hour) > 0 and max_over(hour, theta_op_end - theta_op_conf_ch_corr) <= 0
+    zero: DH
+  - name: an hour that counts adds what the end temperature passes the limit by
+    per: hour
+    when: i_occ_zone == 1 and is_confort_adaptatif == 1 and theta_op_end > theta_op_conf_ch_corr
+    zero: DH_h / one_hour - (theta_op_end - theta_op_conf_ch_corr)
+  - name: the counts are the occupied hours of the period in which the end temperature reaches the limit, 1 °C more and 2 °C more
+    true: >
+      Nbh_inconf / one_hour == sum_over(hour, 1 if i_occ_zone * is_confort_adaptatif == 1 and theta_op_end >= theta_op_conf_ch_corr else 0)
+      and Nbh_inconf_1C / one_hour == sum_over(hour, 1 if i_occ_zone * is_confort_adaptatif == 1 and theta_op_end >= theta_op_conf_ch_corr + 1 * un_degre else 0)
+      and Nbh_inconf_2C / one_hour == sum_over(hour, 1 if i_occ_zone * is_confort_adaptatif == 1 and theta_op_end >= theta_op_conf_ch_corr + 2 * un_degre else 0)
+  - name: 1 °C is one degree, and 2 °C is two
+    true: un_degre + un_degre == deux_degres and Nbh_inconf_1C >= Nbh_inconf_2C
+  - name: only the difference with the limit matters
+    shift: { by: '3', of: [theta_op_end, theta_op_mean, theta_op_conf_ch_corr], outputs: [] }
+  - name: a warmer group never has less discomfort
+    rises: { by: '0.5', of: [theta_op_end], outputs: [DH, Nbh_inconf, Nbh_inconf_1C, Nbh_inconf_2C] }
+  - name: an empty zone adds nothing
+    per: hour
+    when: i_occ_zone == 0 or is_confort_adaptatif == 0
+    zero: DH_h
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    A sum of at most 8760 terms that are not negative. Added one by one in double precision it can lose about 1e-12 of itself, so the claim is relative.
+    Nothing is rounded. The three counts jump when the temperature passes the limit, so a rounding error in the temperature can move one of them
+    by an hour. DH does not jump. With no hour at all every result is 0.

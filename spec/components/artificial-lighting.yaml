@@ -1,6 +1,6 @@
 id: artificial-lighting
 title: Artificial lighting of a group of dwelling rooms
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -61,7 +61,7 @@ inputs:
   Flt1_2: { unit: lm, from: group-windows, meaning: 'direct light that enters through the windows (Eq. 264, p. 277). The 2 is the type of the windows, those of ordinary rooms. See the reading type-of-window. Without windows give 0' }
   Flt2_2: { unit: lm, from: group-windows, meaning: 'diffuse light that enters through the same windows (Eq. 267, p. 277)' }
   Flt3_2: { unit: lm, from: group-windows, meaning: 'light reflected by the ground that enters towards the ceiling through the same windows (Eq. 270, p. 278)' }
-  I_ecl: { unit: '1', meaning: '1 in an hour when lighting is allowed, because people are at home and awake, otherwise 0 (Eq. 54, p. 63, and p. 18). See the reading meaning-of-the-lighting-index' }
+  I_ecl: { unit: '1', from: zone-schedules, meaning: '1 in an hour when lighting is allowed, because people are at home and awake, otherwise 0 (Eq. 54, p. 63, and p. 18). See the reading meaning-of-the-lighting-index' }
 
 equations:
   A_eclnat2:
