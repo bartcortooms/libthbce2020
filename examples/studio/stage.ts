@@ -1,6 +1,7 @@
 // The large picture: the chosen figure seen as a year, as three days or as one hour. The sum under it leads to the
 // figure, and the band of the year under both says when.
 import { el, fill, h, tooltip } from './dom.ts'
+import { followSky, passWords, skyOver } from './sky.ts'
 import { L } from './i18n.ts'
 import { ahead, backToShown, change, go, houseBefore, reference, shown, stale, state } from './store.ts'
 import { backTo } from './houses.ts'
@@ -41,7 +42,6 @@ const chooseWeather = () =>
     L('Choisir vos années météo…', 'Choose your weather years…')
   )
 const waitingWords = () =>
-  state.notice ||
   L(
     '8 760 heures, trois calculs : le premier demande quelques secondes.',
     '8,760 hours, three calculations: the first one takes a few seconds.'
@@ -77,6 +77,7 @@ export function renderStage() {
       root,
       h(
         'div.absent.first',
+        { class: state.error || state.notice ? '' : 'firstYear' },
         h(
           'h2',
           state.error
@@ -85,8 +86,8 @@ export function renderStage() {
               ? L('Il manque un fichier météo', 'A weather file is missing')
               : L('L’année se calcule', 'The year is being calculated')
         ),
-        h('p', state.error || waitingWords()),
-        state.notice ? chooseWeather() : state.error ? null : h('progress', { max: 1, value: state.progress })
+        h('p', state.error || state.notice || passWords()),
+        state.notice ? chooseWeather() : state.error ? null : [skyOver('wide'), h('small', waitingWords())]
       )
     )
     return renderYear()
@@ -124,6 +125,9 @@ export function renderStage() {
 
 /** The strip over the picture while it does not match the settings beside it. */
 export function renderBusy() {
+  followSky()
+  const first = document.querySelector('.firstYear p')
+  if (first && state.busy) first.textContent = passWords()
   const root = el('busy'),
     late = stale(),
     known = Boolean(ahead())
@@ -143,7 +147,7 @@ export function renderBusy() {
             'L’image et les chiffres sont encore ceux d’avant.',
             'The picture and figures are still the previous ones.'
           ),
-      words = L('Calcul de l’année…', 'Calculating the year…') + (state.phase ? ' ' + state.phase : '')
+      words = passWords()
     if (bar) {
       bar.value = state.progress
       root.querySelector('b')!.textContent = words
