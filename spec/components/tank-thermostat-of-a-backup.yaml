@@ -1,6 +1,6 @@
 id: tank-thermostat-of-a-backup
 title: Thermostat of a backup heater inside a hot water tank
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -19,7 +19,7 @@ how_to_use: >
   Run it once per tank and per hour. The order of the hour (pp. 1159–1161): the draws, the heat of the base and the losses in the tank, this component, the backup heater, and its heat into zone z_ap of the tank. The heat of the base with the losses is the run base of tank-zones, and that of the backup the run heating. In that last step the losses are 0, because the tank has lost them already (note on p. 1097, and p. 1188).
   Give Q_req_sto_ap to joule-generator as Q_req, with hot-water as id_fougen and the power of the element of this one tank. Keep theta_reg for the next hour.
   The permitted hours and the hysteresis follow the same equations as in tank-thermostat. Its readings start-or-end-of-the-hour, hour-from-23-to-24, number-of-the-day-programme and temperature-before-the-first-hour hold here too.
-  Left out: the backup of a heat pump with an optimised control (pp. 1110–1113), a backup in a second tank (p. 1161), and a tank that also heats the rooms, whose setpoint differs (p. 1156). Also a tank whose hot water is heated by an exchanger inside it. Page 1108 speaks of a volume drawn there too, but the table on p. 1115 gives one only for an exchanger outside the tank, so the first condition of Eq. 1813 is not clear.
+  Left out: the backup of a heat pump with an optimised control (pp. 1110–1113), a backup in a second tank (p. 1161), and a tank whose water also goes to the networks for the rooms, whose setpoint differs (p. 1156). A solar tank with a coil for the rooms does belong here: its setpoint is 55 °C, and z_ap and z_reg_ap are both 3 (Eqs. 2130, 2131, 2144 and 2145, pp. 1223 and 1233). Also a tank whose hot water is heated by an exchanger inside it. Page 1108 speaks of a volume drawn there too, but the table on p. 1115 gives one only for an exchanger outside the tank, so the first condition of Eq. 1813 is not clear.
   The page prints the programme and the conditions for “all other cases” than a solar loop as the base (p. 1109). This component takes that as the solar loop itself needing no thermostat, and not its backup.
 
 constants:

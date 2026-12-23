@@ -85,6 +85,8 @@ pub struct World {
     pub members: HashMap<&'static str, Vec<&'static str>>, pub own: HashMap<&'static str, usize>, pub first: HashMap<&'static str, f64>,
     /// The hours of the month, and the hour in which the day from nine to nine began.
     pub month: (i64, i64), pub nine: i64,
+    /// Every input that came with the call, and every first value that has only a name, if this is asked: its first value, and whether it changed.
+    pub given: Option<std::collections::BTreeMap<String, (Val, bool)>>,
 }
 
 fn join(a: &str, b: &str) -> String { if a.is_empty() || a == b { b.into() } else if b.is_empty() { a.into() } else { format!("{a}/{b}") } }
@@ -107,7 +109,7 @@ impl World {
         World {
             parts: all.iter().map(|c| (c.name, *c)).collect(), data, slots: vec![], ids: HashMap::new(), plans: HashMap::new(), changed: vec![], slow: all.iter().filter(|c| c.often != "hour").map(|c| c.name).collect(),
             watched: all.iter().flat_map(|c| c.inputs).filter(|i| !i.window.is_empty() || i.step == "day").flat_map(|i| i.from).map(|l| l.to_string()).collect(),
-            order: 0, h: 0, options: HashMap::new(), reached: None, hourly: HashMap::new(), members: HashMap::new(), own: HashMap::new(), first: HashMap::new(), month: (0, 0), nine: 0,
+            order: 0, h: 0, options: HashMap::new(), reached: None, hourly: HashMap::new(), members: HashMap::new(), own: HashMap::new(), first: HashMap::new(), month: (0, 0), nine: 0, given: None,
         }
     }
     fn id(&mut self, key: &str) -> usize {
@@ -172,7 +174,7 @@ impl World {
         if self.hourly.contains_key(i.name) { return Source::Hourly; }
         if i.state && i.window.is_empty() && !i.first.is_empty() { return Source::First; }
         if let Some(v) = of("*") { return Source::Fixed(v); }
-        if !i.per.is_empty() && !i.from.is_empty() { return Source::Fixed(Val::V(vec![])); }     // nothing at any link: an empty list
+        if !i.window.is_empty() { return Source::Fixed(Val::V(vec![])); }     // a list over time before its first entry
         Source::Missing
     }
     /// The values of a list over time, the most recent first if it counts back from now.
@@ -247,10 +249,12 @@ impl World {
         let mut values = vec![];
         for (i, s) in c.inputs.iter().zip(&mut sources) {
             let g = given.iter().find(|g| g.0 == i.name).map(|g| &g.1);
+            if let (Some(v), Some(all)) = (g, &mut self.given) { all.entry(format!("{me}.{}", i.name)).and_modify(|e| e.1 |= e.0 != *v).or_insert((v.clone(), false)); }
             if let Some(v) = g { if !matches!(v, Val::From(_)) { values.push(v.clone()); continue; } }
             // a state has no source before the first hour has ended, a list over time none before its first entry
             let open = matches!(s, Source::Missing | Source::First) || !i.window.is_empty() && matches!(s, Source::Fixed(_));
             if let Some(Val::From(l)) = g { *s = self.resolve(c, tag, i, Some(l)); } else if open { *s = self.resolve(c, tag, i, None); }
+            if let (Source::First, Some(x), Some(all)) = (&*s, self.first.get(i.first), &mut self.given) { all.entry(i.first.into()).or_insert((Val::N(*x), false)); }
             values.push(self.value(i, s, &me).ok_or_else(|| format!("hour {}: {me} lacks {}", self.h, i.name))?);
         }
         self.plans.get_mut(&(name, tag)).unwrap().sources = sources;

@@ -6,7 +6,16 @@ def draw(rng):
     left = 0 if rng.random() < 0.4 else rng.randint(20, 3000)
     given = 0 if rng.random() < 0.15 else rng.randint(50, 5000)
     used = 0 if rng.random() < 0.3 else rng.randint(50, 3000)
+    use, energy = rng.choice(['heating', 'heating', 'hot-water', 'both', 'both']), rng.choice(['electricity', 'electricity', 'other'])
+    left_ch = 0 if rng.random() < 0.4 else rng.randint(20, 3000)
+    asked_ch = number * left_ch + (0 if rng.random() < 0.15 else rng.randint(50, 6000))
+    if use == 'heating' or rng.random() < 0.1:
+        left = given = 0
+    if use == 'hot-water' or rng.random() < 0.1:
+        left_ch = asked_ch = 0
     return {
+        'id_fou_sto': use, 'id_engen': energy, 'theta_c_base': rng.choice(['55', '55', '45', '60']),
+        'Q_req_CH': str(asked_ch), 'Q_w_sto_unit_report_ch': str(left_ch), 'phi_vc_base': str(rng.choice((0, 0, rng.randint(5, 300)))),
         'Q_req_ECS': str(number * left + given),
         'Nb_assembl': str(number),
         'Q_w_sto_unit_report': str(left),
@@ -20,10 +29,40 @@ def draw(rng):
     }
 
 
-ORDINARY = {'Q_req_ECS': '1500', 'Nb_assembl': '1', 'Q_w_sto_unit_report': '0', 'Q_cons': '1800', 'W_aux_pro': '0', 'phi_pertes': '56', 'Id_pos_gen': '1',
+ORDINARY = {'id_fou_sto': 'hot-water', 'id_engen': 'electricity', 'theta_c_base': '55', 'Q_req_CH': '0', 'Q_w_sto_unit_report_ch': '0', 'phi_vc_base': '0',
+            'Q_req_ECS': '1500', 'Nb_assembl': '1', 'Q_w_sto_unit_report': '0', 'Q_cons': '1800', 'W_aux_pro': '0', 'phi_pertes': '56', 'Id_pos_gen': '1',
             'theta_b4': '55', 'nbh_report_e_1': '3', 'nbh_temp_sto_insuff_1': '5'}
 
+BUFFER = {**ORDINARY, 'id_fou_sto': 'heating', 'theta_c_base': '45', 'Q_req_ECS': '0', 'Q_req_CH': '4000', 'theta_b4': '45', 'Q_cons': '1300', 'W_aux_pro': '30'}
+BOTH = {**ORDINARY, 'id_fou_sto': 'both', 'theta_c_base': '60', 'Q_req_ECS': '1000', 'Q_req_CH': '3000', 'theta_b4': '60', 'Q_cons': '1600'}
+BOILER = {'id_engen': 'other', 'Q_cons': '4800', 'W_aux_pro': '60', 'phi_vc_base': '150'}
+
 NAMED = {
+    'buffer-with-a-heat-pump': BUFFER,
+    'buffer-that-leaves-a-rest': {**BUFFER, 'Q_w_sto_unit_report_ch': '700', 'theta_b4': '36'},
+    'buffer-that-gives-nothing': {**BUFFER, 'Q_w_sto_unit_report_ch': '4000', 'theta_b4': '30'},
+    'buffer-in-summer': {**BUFFER, 'Q_req_CH': '0'},
+    'two-buffers-with-a-rest': {**BUFFER, 'Nb_assembl': '2', 'Q_w_sto_unit_report_ch': '600'},
+    'buffer-with-a-boiler': {**BUFFER, **BOILER},
+    'two-buffers-with-a-boiler-each': {**BUFFER, **BOILER, 'Nb_assembl': '2'},
+    'tank-for-both': BOTH,
+    'tank-for-both-with-two-rests': {**BOTH, 'Q_w_sto_unit_report': '200', 'Q_w_sto_unit_report_ch': '500'},
+    'tank-for-both-with-a-boiler': {**BOTH, **BOILER},
+    'tank-for-both-in-summer': {**BOTH, 'Q_req_CH': '0'},
+    'tank-for-both-without-hot-water': {**BOTH, 'Q_req_ECS': '0'},
+    'tank-for-both-without-any-demand': {**BOTH, 'Q_req_ECS': '0', 'Q_req_CH': '0'},
+    'hot-water-with-a-boiler': {**ORDINARY, **BOILER},
+    'fuel-heater-that-uses-less-fuel-than-electricity': {**BUFFER, 'id_engen': 'other', 'Q_cons': '0', 'W_aux_pro': '20'},
+    'buffer-warmer-than-its-setpoint-and-below-55': {**BUFFER, 'theta_b4': '46'},
+    'tank-for-both-below-its-setpoint': {**BOTH, 'theta_b4': '57'},
+    'refused-hot-water-from-a-buffer': {**BUFFER, 'Q_req_ECS': '10'},
+    'refused-heating-from-a-tank-for-hot-water': {**ORDINARY, 'Q_req_CH': '10'},
+    'refused-more-left-than-asked-for-the-heating': {**BUFFER, 'Q_w_sto_unit_report_ch': '4001'},
+    'refused-negative-rest-of-the-heating': {**BUFFER, 'Q_w_sto_unit_report_ch': '-1'},
+    'refused-negative-losses-of-the-heater': {**BUFFER, 'phi_vc_base': '-1'},
+    'refused-negative-fuel': {**BUFFER, 'id_engen': 'other', 'Q_cons': '-1', 'W_aux_pro': '0'},
+    'refused-negative-demand': {**BOTH, 'Q_req_ECS': '-1'},
+    'refused-negative-heating': {**BOTH, 'Q_req_CH': '-1'},
     'ordinary-hour': ORDINARY,
     'hour-without-demand': {**ORDINARY, 'Q_req_ECS': '0', 'Q_cons': '0', 'theta_b4': '54'},
     'part-of-the-demand-left': {**ORDINARY, 'Q_w_sto_unit_report': '400', 'theta_b4': '50'},

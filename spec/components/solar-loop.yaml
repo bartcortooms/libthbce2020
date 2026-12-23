@@ -1,6 +1,6 @@
 id: solar-loop
 title: Solar collectors that heat a tank of water
-version: 0.1.3
+version: 0.2.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -19,8 +19,8 @@ how_to_use: >
   For the text the loop is a generator without a demand: it works whenever it can warm the tank (p. 1109), and no thermostat or time of day stops it.
   Q_sol goes into the lowest zone of the tank (Eq. 1947, p. 1156): it is Q_inj_1 of tank-zones. With several tanks on one loop, theta_b_moy_ech is the average of the tanks, weighted by the volumes of their lowest zones (Eq. 2007, p. 1186), and Q_sol is shared by the same volumes (Eqs. 2008 and 2009).
   The loop does not see the highest temperature of the tank. See the reading tank-at-its-highest-temperature.
-  phi_vc is added over all generators (p. 1170), as generation-totals does. Q_cef_3_50 goes to energy-use-of-a-zone-or-building, with poste ecs and energie elec.
-  It covers a tank for hot water only (id_fousto = 3). If the tank also heats the rooms, everything but Q_cef_3_50 holds: P_p is then shared between heating and hot water by their demand (p. 1170, and Eq. 2135, p. 1228). See the reading other-uses-of-the-tank.
+  phi_vc is added over all generators (p. 1170), as generation-totals does. Q_cef_3_50 and Q_cef_1_50 go to energy-use-of-a-zone-or-building, with elec as energie and with ecs and ch as poste.
+  It covers a tank for hot water only (id_fousto = 3), and one for hot water and heating (4). The two uses then share the electricity of the pump by what is asked of the tank for each (p. 1170, and Eqs. 2135 and 2151, pp. 1228 and 1239). heating-from-a-solar-tank gives the heat for the rooms and the order of the hour. For a tank with another use, take P_p. See the reading other-uses-of-the-tank. All results are for one installation. Eqs. 2135 and 2139 (p. 1228) multiply them by the number of installations, which is 1 for these two (pp. 1223 and 1234).
   The links to solar-water-heater-data hold for a solar water heater that was tested as a whole. For any other installation, enter these inputs.
   The orientation and slope of the collectors count in I_sr. No formula of the sheet uses them, nor the primary energy factors that Table 292 lists.
 
@@ -36,7 +36,7 @@ inputs:
   I_sr: { unit: W/m**2, from: shading-by-masks, meaning: 'sunlight on the plane of the collectors, after shading, printed Isr*. Run that component for a surface with their orientation and slope' }
   theta_e: { unit: degC, from: outdoor-climate.theta_ext, meaning: 'temperature of the outdoor air. Table 292 does not list it. Table 294 (p. 1172) does, for shared collectors' }
   theta_amb: { unit: degC, from: air-around-the-generation, meaning: 'temperature of the air around the pipes in the building. Table 292 says only ambient temperature. That it is the air around the generation is our reading' }
-  theta_b_moy_ech: { unit: degC, from: [tank-temperature-at-the-exchanger, shared-solar-loop], take: one, run: { tank-temperature-at-the-exchanger: base, shared-solar-loop: before-the-loop }, meaning: 'average temperature of the tank at the exchanger, printed θb_moy_ech: average over the zones that the exchanger covers, from zone 1 up, each as the mean of its temperature at the end of the hour before and after the draw (p. 1097). See the reading tank-temperature-without-an-exchanger. With one tank it comes from the first component, with several tanks on one loop from the second' }
+  theta_b_moy_ech: { unit: degC, from: [tank-temperature-at-the-exchanger, shared-solar-loop], take: one, run: { tank-temperature-at-the-exchanger: base, shared-solar-loop: before-the-loop }, meaning: 'average temperature of the tank at the exchanger, printed θb_moy_ech: average over the zones that the exchanger covers, from zone 1 up, each as the mean of its temperature at the end of the hour before and after the draws and the heat taken for the rooms (p. 1097, and the notes on pp. 1225 and 1236). See the reading tank-temperature-without-an-exchanger. With one tank it comes from the first component, with several tanks on one loop from the second' }
   echangeur: { unit: choice, one_of: [with, without], meaning: 'whether an exchanger separates the liquid of the loop from the water of the tank (pp. 1167–1168)' }
   A: { unit: m**2, from: solar-water-heater-data, meaning: 'aperture area of the collectors (superficie d’entrée). The two loss coefficients and the efficiency must be for the same area' }
   type_capteur: { unit: choice, one_of: [unglazed, glazed, tubular], meaning: 'kind of collector (Table 293, p. 1167). It counts only with default' }
@@ -52,6 +52,8 @@ inputs:
   alpha_p: { unit: '1', meaning: 'share of the power of the pump that warms the liquid, 0.5 by convention (Table 292). The sheet does not say where the rest goes, and counts it nowhere as heat' }
   type_regul_BS: { unit: choice, one_of: [temperature, irradiance], from: solar-water-heater-data, meaning: 'what the control of the pump looks at (p. 1169): temperature (0) or sunlight (1). Table 292 calls the first the outdoor temperature. See the reading which-temperature' }
   installation: { unit: choice, one_of: [homes, other, kit], from: solar-water-heater-data, meaning: 'homes: the loop serves only houses or flats. other: it serves another use too. One other use is enough for that (p. 1169). kit: a solar water heater tested as a whole by NF EN 12976. For it pass 0 for a_2_saisi, UA_te and UA_ti, with certified (Eqs. 2268 to 2270, p. 1293). This is not checked. It counts only with temperature. See the reading control-value-of-a-kit' }
+  Q_req_ch: { unit: Wh, from: generation-control.Q_req, run: heating, meaning: 'heat that the heating asks of the tank in this hour, with what was left over from the hour before. It only shares the electricity of the pump. 0 for a tank for hot water only. See the reading demand-or-heat-given' }
+  Q_req_ecs: { unit: Wh, from: generation-control.Q_req, run: hot-water, meaning: 'the same for hot water. It has no effect if Q_req_ch is 0, so for shared collectors pass 0 for both' }
   I_sr_min: { unit: W/m**2, meaning: 'sunlight at which the pump starts, 200 W/m² by convention (Table 292). It counts only with irradiance, and is compared with I_sr without K_theta. With 0 the pump never stops' }
 
 tables:
@@ -118,12 +120,31 @@ equations:
   marche: { unit: '1', eq: '1970, 1971', page: 1169, is: '(0 if dtheta_ce < dtheta_reg else 1) if type_regul_BS == "temperature" else (0 if I_sr < I_sr_min else 1)', meaning: '1 if the pump runs, for the whole hour. The page prints the conditions for stopping it. The name is ours' }
   Q_sol: { unit: Wh, basis: 'Sentence under Eq. 1970, p. 1169', is: marche * Q_sol_int, meaning: 'heat that goes into the tank. See the reading loop-that-cools-the-tank' }
   P_p: { unit: W, basis: 'Sentence under Eq. 1970, p. 1169', is: marche * P_np, meaning: electric power of the pump in this hour }
-  Q_cef_3_50: { unit: Wh, eq: '1972', page: 1170, is: P_p * one_hour, meaning: 'electricity of the pump, counted for hot water, printed Qcef(3;50) with BS above it. The other cells are 0' }
+  part_ch: { unit: '1', eq: '2135, 2151', page: '1228, 1239', is: Q_req_ch / (Q_req_ch + Q_req_ecs) if Q_req_ch + Q_req_ecs > 0 else 0, meaning: 'share of the heating in the electricity of the pump. If nothing is asked, all counts for hot water (note 3 on p. 1228, note 2 on p. 1239). The name is ours' }
+  Q_cef_1_50: { unit: Wh, eq: '2135, 2151', page: '1228, 1239', is: P_p * one_hour * part_ch, meaning: 'electricity of the pump that counts for heating, printed Qcef(1;50)' }
+  Q_cef_3_50: { unit: Wh, eq: '1972, 2135, 2151', page: '1170, 1228, 1239', is: P_p * one_hour * (1 - part_ch), meaning: 'electricity of the pump that counts for hot water, printed Qcef(3;50) with BS above it. The other cells are 0' }
   phi_vc: { unit: Wh, eq: '1973', page: 1170, is: 'max(UA_ti * (theta_comp - theta_amb), 0 * P_np) * one_hour', meaning: 'heat that the pipes lose inside the building, printed Φvc with BS above it. See the readings losses-while-the-pump-stands-still and pipes-outside-the-heated-volume' }
 
-outputs: [theta_comp, Q_sol_int, dtheta_ce, Q_sol, P_p, Q_cef_3_50, phi_vc]
+outputs: [theta_comp, Q_sol_int, dtheta_ce, Q_sol, P_p, Q_cef_1_50, Q_cef_3_50, phi_vc]
 
 readings:
+  demand-or-heat-given:
+    kind: gap
+    question: Does the heating share the electricity of the pump in an hour in which the tank gives it nothing?
+    where: Eqs. 2135 and 2151, pp. 1228 and 1239
+    options:
+      by-the-demand:
+        says: Yes. What is asked counts, whatever the tank gives.
+      by-the-heat-given:
+        says: No. Pass the heat that the tank gave, Q_puise_ch_SSC of heating-from-a-solar-tank, as Q_req_ch.
+        effect: elsewhere
+        in: caller
+    chosen: by-the-demand
+    because: >
+      Both equations print the demand, and so does the sentence on p. 1170. In winter the heating asks far more than the tank can give, and then gets nearly all the electricity of the pump although another heater warms the rooms. The total does not change.
+      The demand is that of the generation, so heat that was left over from the hour before counts again.
+    in_2012: Eqs. 1732 and 1747 (PDF pp. 1111 and 1120) print the demand too.
+    status: No official answer known. The equations are clear.
   losses-while-the-pump-stands-still:
     kind: error
     question: Do the pipes warm the building in an hour in which the pump does not run?
@@ -233,14 +254,14 @@ readings:
     where: Eq. 1972 and the sentence below it, p. 1170, with id_fousto in Table 292, p. 1165
     options:
       use-of-the-tank:
-        says: For the use that the tank serves. Take P_p and count it for heating (1) or cooling (2). With heating and hot water (4), share it by the demand. For heating and cooling (5) do the same.
+        says: For the use that the tank serves. Take P_p and count it for heating (1) or cooling (2). For heating and cooling (5), share it by the demand, as this component does for heating and hot water (4).
       printed-uses-only:
         says: Only hot water (3) and heating with hot water (4) have a rule. For the others the electricity is counted nowhere.
         effect: elsewhere
         in: caller
     chosen: use-of-the-tank
     because: >
-      The page has a rule for 3 and 4 only, and Table 292 allows 1 to 5. The pump uses electricity whatever the tank serves, and the rule for 4 follows the use too. This component calculates 3 and returns P_p for the others, so no formula changes.
+      The sheet has a rule for 3 and 4 only, and Table 292 allows 1 to 5. The pump uses electricity whatever the tank serves, and the rule for 4 follows the use too. For the heaters of a tank, Eq. 1960 with note 2 (p. 1163) counts it for the heating if the tank serves only that. This component calculates 3 and 4 and returns P_p for the others, so no formula changes.
     in_2012: Page 1001 has the same two rules, and Table 221, p. 997, the same five uses.
     status: No official answer known.
   second-order-loss-of-a-cold-loop:
@@ -378,6 +399,7 @@ readings:
     status: The text itself settles it.
 
 domain:
+  - { require: Q_req_ch >= 0 and Q_req_ecs >= 0, because: a tank is asked for heat and not for cold }
   - { require: I_sr >= 0, because: it is sunlight }
   - { require: A > 0, because: 'Eq. 1966 divides by it' }
   - { require: eta_0_saisi >= 0 and eta_0_saisi <= 1, because: 'limits of Table 292, p. 1165' }
@@ -406,7 +428,15 @@ properties:
       - A * (eta_0 * I_sr * K_theta - a_1 * (theta_comp - theta_e) - a_2 * (theta_comp - theta_e)**2) * one_hour
   - name: a pump that stands still brings no heat, uses no electricity and warms no pipes
     when: marche == 0
-    true: Q_sol == 0 and P_p == 0 and Q_cef_3_50 == 0 and phi_vc == 0
+    true: Q_sol == 0 and P_p == 0 and Q_cef_1_50 == 0 and Q_cef_3_50 == 0 and phi_vc == 0
+  - name: the two uses together take all the electricity of the pump
+    zero: Q_cef_1_50 + Q_cef_3_50 - P_p * one_hour
+  - name: each use takes its share in the demand
+    when: Q_req_ch + Q_req_ecs > 0
+    zero: Q_cef_1_50 * Q_req_ecs - Q_cef_3_50 * Q_req_ch
+  - name: a tank that is asked nothing for the rooms counts all of it for hot water
+    when: Q_req_ch == 0
+    true: Q_cef_1_50 == 0 and Q_cef_3_50 == P_p * one_hour
   - name: a pump that runs brings all the heat and uses its full power
     when: marche == 1
     true: Q_sol == Q_sol_int and P_p == P_np
@@ -427,9 +457,9 @@ properties:
   - name: only differences in temperature count
     shift: { by: '4', of: [theta_e, theta_amb, theta_b_moy_ech], outputs: [theta_comp] }
   - name: twice the installation gives twice the heat at the same temperatures
-    scale: { by: '2', of: [A, UA_te, UA_ti, UA_hx, P_np], grows: [Q_sol_int, Q_sol, P_p, Q_cef_3_50, phi_vc] }
+    scale: { by: '2', of: [A, UA_te, UA_ti, UA_hx, P_np], grows: [Q_sol_int, Q_sol, P_p, Q_cef_1_50, Q_cef_3_50, phi_vc] }
   - name: more sunlight never cools the loop and never stops the pump
-    rises: { by: '70', of: [I_sr], outputs: [theta_comp, Q_sol_int, dtheta_ce, P_p, Q_cef_3_50, phi_vc] }
+    rises: { by: '70', of: [I_sr], outputs: [theta_comp, Q_sol_int, dtheta_ce, P_p, Q_cef_1_50, Q_cef_3_50, phi_vc] }
   - name: a colder tank takes more heat, as long as the loss of the loop grows with its temperature, also 3 K below all temperatures around it
     when: a_1 + 2 * a_2 * (theta_bas - 3 * dtheta_reg_logements - theta_e) + (UA_te + UA_ti) / A >= 0 * a_1
     rises: { by: '-3', of: [theta_b_moy_ech], outputs: [Q_sol_int] }

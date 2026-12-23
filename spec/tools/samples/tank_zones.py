@@ -12,7 +12,9 @@ def draw(rng):
     water = [pick(rng, 10, 65) for _ in BEFORE]
     if rng.random() < 0.5:
         water.sort(key=float)
-    given = {'V_z': zone, 'V_p': '0', 'theta_entrant': pick(rng, 4, 20), 'Q_inj_1': '0', 'Q_inj_ap': '0', 'z_ap': rng.choice('1233344'), **dict.fromkeys(LOSSES, '0'),
+    leaves = rng.choice('12344')
+    given = {'service': 'heating' if rng.random() < 0.5 else 'hot-water', 'z_p_ch': leaves, 'z_inj_ch': str(rng.randint(1, int(leaves))),
+             'V_z': zone, 'V_p': '0', 'theta_entrant': pick(rng, 4, 20) if rng.random() < 0.6 else pick(rng, 20, 45), 'Q_inj_1': '0', 'Q_inj_ap': '0', 'z_ap': rng.choice('1233344'), **dict.fromkeys(LOSSES, '0'),
              'theta_max': rng.choice(['90', '80', pick(rng, 65, 95, 0), pick(rng, 25, 60, 0)]), **dict(zip(BEFORE, water))}
     kind = rng.random()
     if kind < 0.4:
@@ -39,8 +41,9 @@ def lost(*zones):
     return dict(zip(LOSSES, map(str, zones)))
 
 
-ORDINARY = {'V_z': '50', 'V_p': '0', 'theta_entrant': '10', 'Q_inj_1': '0', 'Q_inj_ap': '0', 'z_ap': '3', **lost(0, 0, 0, 0), 'theta_max': '90', **water(20, 40, 52, 55)}
+ORDINARY = {'service': 'hot-water', 'z_p_ch': '4', 'z_inj_ch': '1', 'V_z': '50', 'V_p': '0', 'theta_entrant': '10', 'Q_inj_1': '0', 'Q_inj_ap': '0', 'z_ap': '3', **lost(0, 0, 0, 0), 'theta_max': '90', **water(20, 40, 52, 55)}
 HEATING = {**ORDINARY, 'Q_inj_1': '1163', **lost(0, 8, 13, 14)}
+ROOMS = {**ORDINARY, 'service': 'heating', 'V_p': '20', 'theta_entrant': '30', **water(32, 38, 42, 45)}
 # What cools a zone of 50 L by 1 K in an hour, in W. The heats above and below are multiples of it where it matters.
 KELVIN = '58.15'
 
@@ -81,6 +84,26 @@ NAMED = {
     'exactly-at-the-maximum': {**ORDINARY, 'theta_max': '55'},
     'maximum-of-0': {**ORDINARY, 'theta_max': '0'},
     'maximum-of-100': {**ORDINARY, 'theta_max': '100'},
+    'heating-through-the-whole-tank': ROOMS,
+    'heating-of-a-whole-zone': {**ROOMS, 'V_p': '50'},
+    'heating-that-comes-back-in-zone-2': {**ROOMS, 'z_inj_ch': '2', 'theta_entrant': '36'},
+    'heating-that-comes-back-in-zone-3': {**ROOMS, 'z_inj_ch': '3', 'theta_entrant': '39'},
+    'heating-that-comes-back-in-zone-4': {**ROOMS, 'z_inj_ch': '4', 'theta_entrant': '44'},
+    'heating-from-zone-3': {**ROOMS, 'z_p_ch': '3'},
+    'heating-from-zone-2': {**ROOMS, 'z_p_ch': '2'},
+    'heating-from-zone-1': {**ROOMS, 'z_p_ch': '1'},
+    'heating-from-zone-3-back-in-zone-2': {**ROOMS, 'z_p_ch': '3', 'z_inj_ch': '2', 'theta_entrant': '36'},
+    'heating-back-in-zone-3-cooler-than-the-water-below': {**ROOMS, 'z_inj_ch': '3', 'V_p': '40'},
+    'heating-back-at-the-bottom-warmer-than-the-water-there': {**ROOMS, 'theta_entrant': '40', 'V_p': '40'},
+    'heating-in-a-whole-zone-back-in-zone-2': {**ROOMS, 'z_inj_ch': '2', 'V_p': '50', 'theta_entrant': '36'},
+    'heating-that-asks-nothing': {**ROOMS, 'V_p': '0', 'theta_entrant': '20'},
+    'hot-water-with-the-heating-connected-higher': {**ORDINARY, 'V_p': '20', 'z_p_ch': '3', 'z_inj_ch': '2'},
+    'hot-water-ignores-the-connections-of-the-heating': {**ORDINARY, 'service': 'hot-water', 'z_p_ch': '3', 'z_inj_ch': '3', 'V_z': '50', 'V_p': '25', 'theta_entrant': '10', 'theta_max': '90',
+        **lost(0, 0, 0, 0), 'theta_b1_before': '20', 'theta_b2_before': '30', 'theta_b3_before': '40', 'theta_b4_before': '50'},
+    'refused-return-above-the-departure': {**ROOMS, 'z_p_ch': '2', 'z_inj_ch': '3'},
+    'refused-departure-in-zone-5': {**ROOMS, 'z_p_ch': '5'},
+    'refused-return-in-zone-0': {**ROOMS, 'z_inj_ch': '0'},
+    'refused-return-between-two-zones': {**ROOMS, 'z_inj_ch': '1.5'},
     'refused-no-volume': {**ORDINARY, 'V_z': '0'},
     'refused-draw-above-one-zone': {**ORDINARY, 'V_p': '50.1'},
     'refused-negative-draw': {**ORDINARY, 'V_p': '-1'},

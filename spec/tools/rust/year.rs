@@ -99,6 +99,7 @@ impl Year {
             if !w.chosen("heating-and-cooling-need", "emitter-in-summer-comfort", "as-in-bbio") { w.run("equivalent-emitter-of-a-group", "", vec![])?; }
             w.run("hot-water-taps", "", vec![])?;
         }
+        if run.systems() { w.run("setpoint-of-a-tank", HOT, vec![])?; }
         if run.pump() { w.run("heat-pump-water-heater-data", HOT, vec![])?; }
         if run.systems() {
             for s in if run.pump() { vec!["heating", HOT] } else { vec!["heating"] } {
@@ -127,7 +128,7 @@ impl Year {
             if w.nine > 0 { w.run("season-day-totals", "", if bbio { vec![("Q_req_gen_ch", none.clone()), ("Q_req_gen_fr", none)] } else { vec![] })?; }
             w.nine = h as i64;
             w.run("season-running-sums", "", vec![("age", count((j - 1).min(29)))])?;
-            for k in ["MG_dh_ch", "MG_dh_fr", "MG_bch", "MG_bfr"] { let k = format!("season-running-sums.{k}"); let x = w.get(&k).max(0.0); w.set(&k, x); }
+            for k in ["MG_dh_ch", "MG_dh_fr", "MG_bch", "MG_bfr"] { let k = format!("season-running-sums.{k}"); let x = w.get(&k); if x < 0.0 && x > -1e-9 { w.set(&k, 0.0); } }     // rounding
             w.run("season-of-the-day", "", vec![])?;
             w.run("season-dates", "", vec![])?;
             let [heat, cool, season] = ["Aut_ch_pro", "Aut_fr_pro", "Saison_gr"].map(|k| w.get(&format!("season-of-the-day.{k}")));
@@ -324,7 +325,7 @@ fn systems(w: &mut World, pump: bool) -> Go<()> {
     }
     w.run("tank-zones", "hot-water/heating", nothing(&["V_p", "Q_inj_ap"]))?;
     for z in 1..=4 { let k = format!("tank-zones@hot-water/heating.theta_b{z}"); if (w.get(&k) - 55.0).abs() < 1e-9 { w.set(&k, 55.0); } }     // rounding
-    w.run("tank-totals", HOT, vec![])?;
+    w.run("tank-totals", HOT, vec![("Q_req_CH", N(0.0))])?;     // the demand of the rooms belongs to the other generation
     let k = "tank-totals@hot-water.Q_fou_ECS";
     w.set(k, small(w.get(k)));
     w.run("generation-totals", HOT, vec![("Q_cef_1_50", N(0.0)), ("id_relance_ch", N(0.0))])?;

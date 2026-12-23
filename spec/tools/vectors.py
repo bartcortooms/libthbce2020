@@ -51,6 +51,8 @@ def write(component, count):
     path = ROOT / 'vectors' / f'{component.id}.json'
     old = json.loads(path.read_text(encoding='utf8'))['cases'] if path.exists() else []
     kept = [sorted_out(case, component) for case in old if case['origin'] != 'evaluator' or case.get('readings')]
+    if count is None:   # as many as the file has, so that writing it again never loses cases
+        count = max(24, sum(case['origin'] == 'evaluator' for case in old))
     rng, cases = random.Random(component.id), []
     for name, given in samples.of(component.id).NAMED.items():
         cases.append((name, given))
@@ -149,4 +151,4 @@ if __name__ == '__main__':
             bad += bool(found)
             print(f'{item.stem}: ' + ('ok' if not found else '; '.join(found[:10])))
         sys.exit(bool(bad))
-    write(Component.load(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 24)
+    write(Component.load(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else None)

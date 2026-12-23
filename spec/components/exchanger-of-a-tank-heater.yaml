@@ -11,7 +11,7 @@ source:
     edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
     pages: pages of the PDF
 summary: >
-  A heat pump or a boiler warms a hot water tank through an exchanger, for example a coil in the tank or a pipe wound around it. Heat only flows if the fluid of the heater is warmer than the water in the tank.
+  A heat pump or a boiler warms a storage tank through an exchanger, for example a coil in the tank or a pipe wound around it. Heat only flows if the fluid of the heater is warmer than the water in the tank.
   So the heater works at a higher temperature than that of the tank, and a heat pump then needs more electricity. This component finds that temperature for one hour. The heat that is asked does not change.
 how_often: { is: hour }
 how_to_use: >
@@ -19,6 +19,7 @@ how_to_use: >
   (1) tank-losses, and the draws with tank-draw and tank-zones. (2) tank-thermostat gives Q_req_sto_base. (3) tank-temperature-at-the-exchanger, run base, gives theta_b_moy_ech. (4) heat-pump-at-full-load, with theta_b_moy_ech as its theta_aval, gives the power for P_max.
   (5) This component gives theta_aval. (6) heat-pump-at-full-load again, with this theta_aval: only these results count from here on. (7) heat-pump-extract-air-limit, for extracted air only, then heat-pump-in-an-hour, with the same theta_aval and with Q_req.
   (8) tank-zones, run heating, with Q_fou of heat-pump-in-an-hour as Q_inj_1. (9) tank-totals, with its Q_cons. Equation 1946 (p. 1151) only gives Q_fou its name for the tank: Q_fou_sto_base, or Q_fou_sto_ap for a backup.
+  For a tank that only holds water for the heating the steps are the same, with the run heating of the heat pump.
   The exchanger loses no heat to the rooms (p. 1151). An electric element needs no exchanger, and that of a solar loop is part of solar-loop. Page 1161 speaks of the temperature of the zone and not of the mean along the exchanger: see the reading zone-or-mean-for-the-base of tank-temperature-at-the-exchanger. Left out: a heater connected to the tank by pipes without an exchanger (p. 1088).
   The links to heat-pump-water-heater-data hold for a heat pump water heater that was tested as a whole. For any other machine or tank, enter these inputs.
 

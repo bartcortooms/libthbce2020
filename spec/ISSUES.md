@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 125 |
-| Contradictions | Two places in the text disagree | 515 |
-| Gaps | The text does not say what to do, or leaves something undefined | 679 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 324 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 127 |
+| Contradictions | Two places in the text disagree | 520 |
+| Gaps | The text does not say what to do, or leaves something undefined | 693 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 329 |
 
 ## Errors
 
@@ -831,6 +831,17 @@ In 2012: Eq. 888, p. 526, prints all plus signs for the end of the hour and Eq. 
 
 Status: Shown from the equations.
 
+### With a backup heater that is connected to the tank, when does the coil stand still?
+
+[Heat that a solar tank gives to the heating of the rooms](components/heating-from-a-solar-tank.yaml), `condition-with-a-misprint` · Eq. 2123, p. 1218
+
+- `less-than-the-demand` **(chosen)**: If the most heat that it can take is less than the demand. The coil then gives nothing, and the backup heater gives all.
+- `as-printed`: The print has a sign < with nothing behind it, and a name that is not defined. It cannot be calculated.
+
+In 2012: Eq. 1721, p. 1102, prints this condition without the misprint.
+
+Status: The sentence on the page settles it.
+
 ### What does Eq. 1689 define for collective housing?
 
 [Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `adults-in-collective-housing` · Eq. 1689, p. 1056, against Eq. 1685 on the same page
@@ -1219,7 +1230,7 @@ Status: Geometry. No official answer known.
 
 ### Which number selects the day programme?
 
-[Thermostat and permitted hours of a hot water tank with an electric element or a heat pump](components/tank-thermostat.yaml), `number-of-the-day-programme` · Eqs. 1811 and 1812, p. 1109, against Table 284, p. 1101
+[Thermostat and permitted hours of a storage tank](components/tank-thermostat.yaml), `number-of-the-day-programme` · Eqs. 1811 and 1812, p. 1109, against Table 284, p. 1101
 
 - `two` **(chosen)**: 2, as the table says.
 - `one`: 1, as Eq. 1812 prints. It would then select the night programme as well.
@@ -1230,7 +1241,7 @@ Status: The table settles it.
 
 ### Is the energy that is left over that of one tank or of all of them?
 
-[What an electric hot water tank gave, used and lost](components/tank-totals.yaml), `several-tanks` · Eq. 1953 with Eqs. 1952 and 1954, p. 1159, against Eq. 2010, p. 1187
+[What a storage tank gave, used and lost](components/tank-totals.yaml), `several-tanks` · Eqs. 1952 to 1954, p. 1159, and Eqs. 1956 to 1958, p. 1160, against Eq. 2010, p. 1187
 
 - `all-of-them` **(chosen)**: Of all. Multiply what one tank left by their number.
 - `one`: Of one, as printed.
@@ -1238,6 +1249,15 @@ Status: The table settles it.
 In 2012: Eq. 1514 (p. 1006) divides the demand in the same way.
 
 Status: No official answer known.
+
+### Which equation cools the tank when a coil inside it takes heat for the rooms?
+
+[Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `heat-taken-by-a-coil` · Eq. 1777, p. 1094, against Eq. 1786, p. 1097, with step 3, pp. 1225 and 1236
+
+- `as-heat-given` **(chosen)**: Eq. 1786, with the heat taken as a negative heat of zone 2, and without losses.
+- `as-printed`: Eq. 1777. It divides by the volume times 1/3600, so the water would cool 3600 times too much. It is not calculated here.
+
+Status: Units and conservation of energy. No official answer known.
 
 ### Does Eq. 1009 set the temperature for hot water or for heating?
 
@@ -3976,6 +3996,38 @@ In 2012: Eq. 873, p. 521, and the sentences above it print the same.
 
 Status: Settled by p. 523 against as-printed. No effect in Th-B, where the setpoints cannot cross.
 
+### With a connected heater, can the tank give a part of the heat while the heater gives the rest?
+
+[Heat that a solar tank gives to the heating of the rooms](components/heating-from-a-solar-tank.yaml), `part-of-the-demand` · Eqs. 2123 to 2125, p. 1218, against pp. 1229, 1232 and 1235
+
+- `all-or-nothing` **(chosen)**: No. The tank gives the whole demand of the hour or nothing.
+- `a-part-too`: Yes. The tank gives what it can, as with another heating system, and the control value does not count.
+
+In 2012: Eqs. 1721 to 1723, p. 1102, are the same.
+
+Status: No official answer known. The equations are clear.
+
+### Does the control value count too if the heater is connected to the tank?
+
+[Heat that a solar tank gives to the heating of the rooms](components/heating-from-a-solar-tank.yaml), `control-value-with-a-connected-heater` · Figure 204, p. 1238, against Eq. 2123, p. 1218
+
+- `does-not-count` **(chosen)**: No. Only the heat in the tank decides.
+- `counts`: Yes. The coil also stands still if the tank is not warm enough compared with the air around it.
+
+Status: No official answer known. The equations are clear.
+
+### Does the control look at the tank as it was at the end of the hour before, or after the hot water of this hour was drawn?
+
+[Heat that a solar tank gives to the heating of the rooms](components/heating-from-a-solar-tank.yaml), `temperature-that-the-control-sees` · Eq. 2120, p. 1218, against Table 296, p. 1215, and Eq. 2116, p. 1217
+
+- `hour-before` **(chosen)**: At the end of the hour before, as Eq. 2120 prints.
+- `after-the-draws`: After the draws, as the heat available in the same condition.
+- `end-of-this-hour`: At the end of this hour, as Table 296 describes the input. That temperature depends on what the coil takes, so it is not known yet. It cannot be calculated.
+
+In 2012: Eq. 1718, p. 1102, is the same.
+
+Status: No official answer known. The equation is clear.
+
 ### Is the limit 392 or 500 litres per adult equivalent and per week?
 
 [Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `weekly-limit-per-adult` · Eqs. 1686 and 1690, p. 1056, against Eq. 2989, p. 1611, for collective housing
@@ -5415,6 +5467,17 @@ In 2012: The same table (p. 82) and the same sums (pp. 84 and 89).
 
 Status: The equations.
 
+### Must the setpoint reach the departure temperature of the heating, or the mean of departure and return?
+
+[Temperature that the heater of a storage tank aims at](components/setpoint-of-a-tank.yaml), `departure-or-mean` · p. 1156, against Table 290, p. 1152, with Eqs. 900, p. 597, and 980, p. 664
+
+- `departure` **(chosen)**: The highest departure temperature of the design.
+- `mean`: The highest mean of departure and return under design conditions, θdist_ch_max. Pass theta_dist_ch_max of temperature-of-a-generation as theta_max_ch.
+
+In 2012: The setpoint of a tank with one heater is 55 °C in every case (Eq. 1513, p. 1006).
+
+Status: No official answer known.
+
 ### Do the trees have leaves in the first hour of the season, 2161?
 
 [Shading by the horizon and by deciduous trees](components/shading-by-horizon.yaml), `ends-of-the-leafy-season` · §3.2.3.15.1, p. 50, against Table 2, p. 36
@@ -5830,9 +5893,20 @@ In 2012: K on p. 40, and degrees Celsius on pp. 39, 44 and 45, as in 2020.
 
 Status: No official answer known. The equation leaves no other choice.
 
+### In a tank for both uses, does the first pass for the heating see the water before or after the draws of hot water?
+
+[Hot water or heating water drawn from a storage tank](components/tank-draw.yaml), `first-pass-for-the-heating` · Eqs. 1794 and 1795, p. 1105, against the same page and p. 1160
+
+- `after` **(chosen)**: After them, as draw-4 of tank-zones left it.
+- `before`: Before them, at the end of the previous hour, as the index h−1 of the two equations prints. Pass those temperatures in rooms-1. The water in the tank still moves from where it is.
+
+In 2012: There is one loop, for one use (pp. 980 and 981).
+
+Status: Conservation of energy. No official answer known.
+
 ### Who adds the energy that the tank could not give in the previous hour, the generation or the tank?
 
-[Hot water drawn from an electric tank](components/tank-draw.yaml), `energy-left-over` · Table 284, p. 1101, and p. 1106, against Eqs. 1793, p. 1105, and 1952, p. 1159
+[Hot water or heating water drawn from a storage tank](components/tank-draw.yaml), `energy-left-over` · Table 284, p. 1101, and p. 1106, against Eqs. 1793, p. 1105, and 1952, p. 1159
 
 - `the-generation` **(chosen)**: The generation. It is in Q_req_ECS already.
 - `the-tank`: The tank adds it in its first pass. Q_req_ECS must then be the demand of this hour alone, Q_req_tot_sr of generation-control. The rest can then exceed that demand, which tank-totals refuses.
@@ -5844,7 +5918,7 @@ Status: No official answer known for 2020. The previous official text gives it t
 
 ### Which temperature must the water of the tank have, 53 or 48 °C?
 
-[Hot water drawn from an electric tank](components/tank-draw.yaml), `temperature-to-deliver` · Eq. 1762, p. 1085, with Table 278, p. 1069, against Table 271, p. 1044
+[Hot water or heating water drawn from a storage tank](components/tank-draw.yaml), `temperature-to-deliver` · Eq. 1762, p. 1085, with Table 278, p. 1069, against Table 271, p. 1044
 
 - `fifty-three` **(chosen)**: 53 °C, the value of the sheet on the pipes.
 - `forty-eight`: 48 °C, the value of the sheet on the taps. Pass 48.
@@ -5899,7 +5973,7 @@ Status: No official answer known.
 
 ### Do the losses of an hour follow the temperatures at its start or at its end?
 
-[Heat lost by an electric hot water tank](components/tank-losses.yaml), `temperature-of-the-losses` · Table 281, p. 1089, against Eq. 1770 and §9.9.3.2, p. 1092
+[Heat lost by a storage tank](components/tank-losses.yaml), `temperature-of-the-losses` · Table 281, p. 1089, against Eq. 1770 and §9.9.3.2, p. 1092
 
 - `start-of-the-hour` **(chosen)**: At its start, that is at the end of the previous hour, as Eq. 1770 prints.
 - `end-of-the-hour`: At its end, as Table 281 describes the output. To get that value for the room, run this component again after the run heating of tank-zones, and pass its results as the four temperatures. The losses that cool the tank stay as they are, because the new temperatures depend on them.
@@ -5910,7 +5984,7 @@ Status: No official answer known.
 
 ### Are the volumes of the tank and of its smallest zone in cubic metres or in litres?
 
-[Heat lost by an electric hot water tank](components/tank-losses.yaml), `unit-of-the-smallest-zone` · Table 281, p. 1089, and Table 290, p. 1153, against Table 281, p. 1087
+[Heat lost by a storage tank](components/tank-losses.yaml), `unit-of-the-smallest-zone` · Table 281, p. 1089, and Table 290, p. 1153, against Table 281, p. 1087
 
 - `litres` **(chosen)**: In litres, all of them.
 - `cubic-metres`: In m³, as p. 1089 prints for the smallest zone and p. 1153 for it and for the whole tank. They must then be converted first, with the same result.
@@ -5952,7 +6026,7 @@ Status: No official answer known.
 
 ### Does the thermostat look at the water before or after the draws of the hour?
 
-[Thermostat and permitted hours of a hot water tank with an electric element or a heat pump](components/tank-thermostat.yaml), `before-or-after-the-draw` · The introduction of §9.10.3.2, p. 1109, against §9.10.3.2.2, p. 1109, and Eqs. 1813 and 1814, p. 1110
+[Thermostat and permitted hours of a storage tank](components/tank-thermostat.yaml), `before-or-after-the-draw` · The introduction of §9.10.3.2, p. 1109, against §9.10.3.2.2, p. 1109, and Eqs. 1813 and 1814, p. 1110
 
 - `before` **(chosen)**: Before, at the start of the hour.
 - `after`: After the last draw. The temperature one hour earlier, in the third condition, stays the same.
@@ -5963,7 +6037,7 @@ Status: No official answer known.
 
 ### Is hleg here the legal time at the start or at the end of the hour?
 
-[Thermostat and permitted hours of a hot water tank with an electric element or a heat pump](components/tank-thermostat.yaml), `start-or-end-of-the-hour` · Eqs. 1811 and 1812, p. 1109, with pp. 1111 and 1112, against the calendar, p. 31
+[Thermostat and permitted hours of a storage tank](components/tank-thermostat.yaml), `start-or-end-of-the-hour` · Eqs. 1811 and 1812, p. 1109, with pp. 1111 and 1112, against the calendar, p. 31
 
 - `start` **(chosen)**: At the start. The night programme works from 0 to 5 h and the day programme from 11 to 17 h.
 - `end`: At the end. Pass Hleg of legal-time, or 24 for the hour that ends at midnight, with the same result. The night programme then works from 23 to 4 h, and the day programme from 10 to 16 h.
@@ -5974,7 +6048,7 @@ Status: No official answer known.
 
 ### How can Eqs. 1814 and 1815 use a loss in W as an energy?
 
-[Thermostat and permitted hours of a hot water tank with an electric element or a heat pump](components/tank-thermostat.yaml), `losses-in-watts` · Eqs. 1814 and 1815, p. 1110, with Table 284, p. 1101
+[Thermostat and permitted hours of a storage tank](components/tank-thermostat.yaml), `losses-in-watts` · Eqs. 1814 and 1815, p. 1110, with Table 284, p. 1101
 
 - `over-one-hour` **(chosen)**: The loss lasts for the whole hour.
 - `as-printed`: Use the number as it is. The result is the same, but the units do not agree, so this is not calculated here. A time step lasts one hour, so a loss in W and its heat in Wh have the same number.
@@ -6007,7 +6081,7 @@ Status: No official answer known.
 
 ### Is the power at rest of a heat pump added to its electricity?
 
-[What an electric hot water tank gave, used and lost](components/tank-totals.yaml), `power-at-rest-of-a-heat-pump` · Eq. 1960, p. 1163, with Eqs. 1336 and 1337, p. 820, and Table 110, p. 661
+[What a storage tank gave, used and lost](components/tank-totals.yaml), `power-at-rest-of-a-heat-pump` · Eq. 1960, p. 1163, with Eqs. 1336 and 1337, p. 820, and Table 110, p. 661
 
 - `not-added` **(chosen)**: No. Q_cons contains it.
 - `added`: Yes, as printed for every kind of heater.
@@ -6018,7 +6092,7 @@ Status: No official answer known.
 
 ### Does the message come after 168 hours or after 169?
 
-[What an electric hot water tank gave, used and lost](components/tank-totals.yaml), `from-or-after-a-week` · The words of §9.14.3.2.4 against the last line of p. 1162
+[What a storage tank gave, used and lost](components/tank-totals.yaml), `from-or-after-a-week` · The words of §9.14.3.2.4 against the last line of p. 1162
 
 - `after` **(chosen)**: In the 169th hour, as the condition prints.
 - `from`: In the 168th, as the message itself and the sentence above it say.
@@ -6027,7 +6101,7 @@ Status: No official answer known.
 
 ### How can Eq. 1786 subtract a loss in W from a heat in Wh?
 
-[Temperatures of the four zones of an electric hot water tank](components/tank-zones.yaml), `losses-in-watts` · Eq. 1786, p. 1097, with Table 281, pp. 1087 and 1089
+[Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `losses-in-watts` · Eq. 1786, p. 1097, with Table 281, pp. 1087 and 1089
 
 - `over-one-hour` **(chosen)**: The loss lasts for the whole hour. Multiply it by the length of the time step.
 - `as-printed`: Subtract the two numbers as they are. The result is the same. A time step lasts one hour, so a loss in W and its heat in Wh have the same number.
@@ -6038,7 +6112,7 @@ Status: Units. It changes no result with a time step of one hour.
 
 ### Is the volume drawn in litres or in cubic metres?
 
-[Temperatures of the four zones of an electric hot water tank](components/tank-zones.yaml), `unit-of-the-volume-drawn` · Table 281, p. 1087, against the same table, p. 1090
+[Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `unit-of-the-volume-drawn` · Table 281, p. 1087, against the same table, p. 1090
 
 - `litres` **(chosen)**: In litres, as p. 1087 says.
 - `cubic-metres`: In m³, as p. 1090 says for a draw. It must then be converted before Eqs. 1773 and 1776, with the same result.
@@ -6049,7 +6123,7 @@ Status: Units. No official answer known.
 
 ### If waste water warms the cold water before it enters the tank, which sheet uses the warmer temperature?
 
-[Temperatures of the four zones of an electric hot water tank](components/tank-zones.yaml), `preheated-water` · Eq. 1774, p. 1094, against Eq. 1791, p. 1105
+[Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `preheated-water` · Eq. 1774, p. 1094, against Eq. 1791, p. 1105
 
 - `each-as-printed` **(chosen)**: This component takes the preheated temperature (Eq. 1774). The volume drawn still follows from the cold water (Eq. 1791), so pass that to tank-draw.
 - `preheated-in-both`: Both take the preheated temperature. The volume drawn is then larger.
@@ -7819,6 +7893,15 @@ In 2012: The same modes (p. 635) and the same rule for tanks (p. 652).
 
 Status: No official answer known on how they share the demand. That the backup counts is answered by FAQ RE2020 230 of the ministry (20 October 2026).
 
+### Does the cascade for heating begin with its own demand, or with what the hot water left?
+
+[What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `one-start-for-all-services` · Eqs. 1029 and 1030, p. 678, which stand once before the loops for the three services
+
+- `its-own-demand` **(chosen)**: With its own demand. The step is done again for each service.
+- `what-was-left-before`: With what the last heater or cooler of the loop before left, because the step is printed only once. This is not calculated here.
+
+Status: The text itself settles it.
+
 ### Does a heater for hot water work outside its months if there is demand?
 
 [What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `demand-outside-the-months` · The condition with “ou” and “et”, pp. 675 and 678
@@ -9330,6 +9413,15 @@ In 2012: Eq. 1101, p. 671, has no exception for a restart.
 
 Status: No official answer known.
 
+### Do the heaters count as too weak in an hour in which their machine was asked for cold, so that heat had to wait?
+
+[Energy and warnings of all heaters together](components/generation-totals.yaml), `hour-in-which-it-cooled` · Eq. 1059, p. 688, with p. 667
+
+- `counted` **(chosen)**: Yes, as printed. Every hour with missing heat counts.
+- `not-counted`: No. Pass 0 for Q_rep_ch in such an hour. That also sets the count back to 0.
+
+Status: No official answer known.
+
 ### Do the heaters count as too weak while they are switched off for the season and some heat is still missing?
 
 [Energy and warnings of all heaters together](components/generation-totals.yaml), `heat-that-waits-for-the-season` · Eq. 1059, p. 688, with Eq. 1028 and the words on p. 677
@@ -10340,6 +10432,83 @@ Status: No official answer known. Pages 168 and 513 support the choice.
 In 2012: Eqs. 873 and 874, pp. 521 and 522, print the same.
 
 Status: No official answer known. The balance of heat supports the choice.
+
+### Which temperature of the heating networks must the tank exceed?
+
+[Heat that a solar tank gives to the heating of the rooms](components/heating-from-a-solar-tank.yaml), `temperature-that-the-heating-needs` · Eq. 2117, p. 1217, with Table 296, p. 1215
+
+- `highest-of-the-networks` **(chosen)**: The highest average of departure and return under design conditions, of all networks. It is the same in every hour (Eq. 980, p. 664).
+- `of-this-hour`: The temperature at which heaters work for the heating in this hour, theta_aval_ch of temperature-of-a-generation. Pass that value.
+- `highest-departure`: The highest temperature at which water leaves for the networks, theta_dep_dim_ch of pipes-between-groups. Pass that value.
+- `with-hot-water`: The highest one of the networks for heating and for hot water, as the name θmax in Figures 203 and 204 (pp. 1227 and 1238) can be read. Pass that value.
+
+In 2012: Eq. 1715, p. 1101, is the same.
+
+Status: No official answer known.
+
+### Can the coil use the heat of the zones below it?
+
+[Heat that a solar tank gives to the heating of the rooms](components/heating-from-a-solar-tank.yaml), `zones-below-the-coil` · Eq. 2116, p. 1217, against step 3, p. 1225
+
+- `yes-all` **(chosen)**: Yes. The heat of the lower zones counts, and the whole amount is then taken from the zone of the coil.
+- `own-zone-only`: No. Only the zone of the coil counts.
+
+In 2012: Eq. 1714, p. 1101, and step 3, p. 1108, are the same.
+
+Status: No official answer known. The equation is clear.
+
+### Does the straight line also hold for a tank below 200 or above 2000 litres?
+
+[Heat that a solar tank gives to the heating of the rooms](components/heating-from-a-solar-tank.yaml), `tank-outside-the-two-volumes` · Eq. 2118, p. 1217
+
+- `line-goes-on` **(chosen)**: Yes.
+- `value-of-the-nearest-tank`: No. A smaller tank has 1200 W/K and a larger one 12000 W/K.
+
+In 2012: Eq. 1716, p. 1101, is the same.
+
+Status: No official answer known.
+
+### Which heat decides how much warmer the tank must be than the network?
+
+[Heat that a solar tank gives to the heating of the rooms](components/heating-from-a-solar-tank.yaml), `heat-that-passes-the-coil` · Eq. 2117, p. 1217
+
+- `whole-demand` **(chosen)**: The whole demand of the hour, also if the tank can give only a part of it.
+- `heat-taken`: The heat that the coil really takes. It would have to be found together with the temperature. The page gives no way to do that, and it is not calculated here.
+
+In 2012: Eq. 1715, p. 1101, is the same.
+
+Status: No official answer known. The equation is clear.
+
+### Which temperatures count in an hour in which heat is still owed but no water flows?
+
+[Temperatures of the heating water at a storage tank](components/heating-water-at-a-tank.yaml), `networks-that-stand-still` · The end of p. 1108, with Eq. 1792, p. 1105
+
+- `last-hour-with-flow` **(chosen)**: The flow and the two temperatures of the last hour in which water flowed.
+- `at-rest`: Those of the pipes at rest, 20 °C for both. The rule of p. 1108 would then be for tanks with an exchanger only.
+- `no-draw`: Nothing leaves the tank without flow, and the heat stays owed.
+
+In 2012: The sheet of the tank has no draw for heating with its own temperatures (pp. 980 and 981).
+
+Status: No official answer known.
+
+### If several networks take water from the tank, how is the mean temperature of what comes back formed?
+
+[Temperatures of the heating water at a storage tank](components/heating-water-at-a-tank.yaml), `mean-of-several-networks` · θretour,aval,CH in Table 290, p. 1152
+
+- `by-flow` **(chosen)**: Each network counts by its flow.
+- `plain`: All networks with flow count the same.
+
+Status: No official answer known. No effect with one shared network.
+
+### If several networks need water of different temperatures, which one must the tank reach?
+
+[Temperatures of the heating water at a storage tank](components/heating-water-at-a-tank.yaml), `one-departure-for-several-networks` · θdépart,aval,CH in Table 290, p. 1152
+
+- `highest` **(chosen)**: The highest, of the networks in which water flows.
+- `mean`: The mean, weighted by flow. A tank can then serve them while it is too cool for one of them.
+- `highest-of-all`: The highest, also of a network that stands still while another one flows.
+
+Status: No official answer known. No effect with one shared network.
 
 ### How are dwellings counted when one dwelling has two hot water systems, or lies in two groups?
 
@@ -12031,6 +12200,17 @@ In 2012: Its days start at the first step of the day of the weather file (pp. 84
 
 Status: No official answer known.
 
+### What happens if the user enters a setpoint below what p. 1156 allows?
+
+[Temperature that the heater of a storage tank aims at](components/setpoint-of-a-tank.yaml), `setpoint-that-is-too-low` · p. 1156
+
+- `refused` **(chosen)**: The calculation stops, and the user corrects it.
+- `raised`: The lowest value that is allowed takes its place.
+
+In 2012: One fixed setpoint of 55 °C, with no limit (Eq. 1513, p. 1006).
+
+Status: No official answer known.
+
 ### To which sector does a sun belong that stands exactly between two of them?
 
 [Shading by the horizon and by deciduous trees](components/shading-by-horizon.yaml), `edges-of-the-sectors` · §3.2.3.14.1 and Figure 10, p. 49
@@ -12358,6 +12538,17 @@ In 2012: Page 1140 prints the same sentence.
 
 Status: No official answer known.
 
+### Does the heating share the electricity of the pump in an hour in which the tank gives it nothing?
+
+[Solar collectors that heat a tank of water](components/solar-loop.yaml), `demand-or-heat-given` · Eqs. 2135 and 2151, pp. 1228 and 1239
+
+- `by-the-demand` **(chosen)**: Yes. What is asked counts, whatever the tank gives.
+- `by-the-heat-given`: No. Pass the heat that the tank gave, Q_puise_ch_SSC of heating-from-a-solar-tank, as Q_req_ch.
+
+In 2012: Eqs. 1732 and 1747 (PDF pp. 1111 and 1120) print the demand too.
+
+Status: No official answer known. The equations are clear.
+
 ### Do the rooms lose the heat that a loop colder than the room takes from them?
 
 [Solar collectors that heat a tank of water](components/solar-loop.yaml), `heat-from-a-warmer-room` · Eq. 1964, p. 1168, against Eq. 1973, p. 1170
@@ -12405,7 +12596,7 @@ Status: No official answer known. The physics leaves one answer.
 
 [Solar collectors that heat a tank of water](components/solar-loop.yaml), `other-uses-of-the-tank` · Eq. 1972 and the sentence below it, p. 1170, with id_fousto in Table 292, p. 1165
 
-- `use-of-the-tank` **(chosen)**: For the use that the tank serves. Take P_p and count it for heating (1) or cooling (2). With heating and hot water (4), share it by the demand. For heating and cooling (5) do the same.
+- `use-of-the-tank` **(chosen)**: For the use that the tank serves. Take P_p and count it for heating (1) or cooling (2). For heating and cooling (5), share it by the demand, as this component does for heating and hot water (4).
 - `printed-uses-only`: Only hot water (3) and heating with hot water (4) have a rule. For the others the electricity is counted nowhere.
 
 In 2012: Page 1001 has the same two rules, and Table 221, p. 997, the same five uses.
@@ -12582,9 +12773,9 @@ Status: No official answer known.
 
 [Load of a heat pump for both services, and where its fans and pumps count](components/source-electricity-by-use.yaml), `hours-in-which-it-counts` · The sentence above Eq. 1053, p. 687, with Eq. 1055
 
-- `in-its-season` **(chosen)**: In every hour in which one of its services is in season, also without load. Outside the heating season nothing counts for a machine for heating alone, so all parts are 0. A machine that cools counts under cooling when only cooling is in season. For a machine for hot water alone the caller leaves out the days without hot water.
+- `in-its-season` **(chosen)**: In every hour in which one of its services is in season, also without load. Outside the heating season nothing counts for a machine for heating alone, so all parts are 0. A machine that cools counts under cooling when only cooling is in season. For a machine for hot water alone, and outside the heating season for one that also heats, the caller leaves out the days without hot water.
 - `with-load`: Only in hours in which it works. Without load all parts are 0.
-- `always`: In all hours. Eq. 1055 gives this when it is taken alone, without the sentence on p. 687. A machine for heating alone then has electricity for hot water in summer.
+- `always`: In all hours. Eq. 1055 gives this when it is taken alone, without the sentence on p. 687. A machine for heating alone then has electricity for hot water in summer, and one that only cools has some for heating in winter.
 
 In 2012: The same words and the same lines (p. 670).
 
@@ -12667,9 +12858,18 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### Which default loss has a tank with an electric element that serves hot water and the heating?
+
+[Heat lost by a storage tank](components/tank-losses.yaml), `row-for-a-tank-with-two-uses` · Table 282, p. 1091
+
+- `other-tanks` **(chosen)**: That of the last row, for all other tanks.
+- `electric-hot-water-tank`: That of a tank for hot water with an electric element. Pass horizontal or vertical.
+
+Status: No official answer known. No effect with an entered loss.
+
 ### Can the tank take heat from air that is warmer than its water?
 
-[Heat lost by an electric hot water tank](components/tank-losses.yaml), `air-warmer-than-the-water` · Eq. 1770, p. 1092
+[Heat lost by a storage tank](components/tank-losses.yaml), `air-warmer-than-the-water` · Eq. 1770, p. 1092
 
 - `as-printed` **(chosen)**: Yes. The loss of that zone is then negative, and warms the water. It is a normal result and not an error.
 - `not-below-0`: No. A zone never loses less than 0.
@@ -12680,7 +12880,7 @@ Status: No official answer known.
 
 ### Does a tank that takes heat from the room also count as a loss that the room gets back?
 
-[Heat lost by an electric hot water tank](components/tank-losses.yaml), `losses-that-can-warm-the-room` · Eq. 1961, p. 1163, with the sentence above Eq. 1771, p. 1092
+[Heat lost by a storage tank](components/tank-losses.yaml), `losses-that-can-warm-the-room` · Eq. 1961, p. 1163, with the sentence above Eq. 1771, p. 1092
 
 - `also-when-negative` **(chosen)**: Yes. Pass on phi_pertes as it is. In such an hour the room loses heat to the tank.
 - `only-if-positive`: No. Pass on 0 in an hour in which phi_pertes is negative.
@@ -12691,7 +12891,7 @@ Status: No official answer known.
 
 ### Tests of tanks can give a loss in kWh per day. How does it become UA_S?
 
-[Heat lost by an electric hot water tank](components/tank-losses.yaml), `value-from-a-test` · The list on p. 1091, with Eq. 1768, p. 1092
+[Heat lost by a storage tank](components/tank-losses.yaml), `value-from-a-test` · The list on p. 1091, with Eq. 1768, p. 1092
 
 - `by-the-user-as-for-the-default` **(chosen)**: The user converts it as Eq. 1768 converts the default, and enters W/K.
 - `by-the-conditions-of-the-test`: The user divides by the difference in temperature that the test really had, and enters W/K.
@@ -12709,18 +12909,18 @@ Status: No official answer known.
 
 Status: No official answer known.
 
-### Does the heater of a tank stay off on a day on which no water is heated, as in the holidays of a school?
+### Does the heater of a tank stay off on a day on which no water is heated, as in the holidays of a school, or outside the heating season for a tank for the heating?
 
-[Thermostat and permitted hours of a hot water tank with an electric element or a heat pump](components/tank-thermostat.yaml), `days-without-hot-water` · §9.10.3.2, pp. 1109 and 1110, and pp. 1156 to 1161, against pp. 674 and 678
+[Thermostat and permitted hours of a storage tank](components/tank-thermostat.yaml), `days-without-hot-water` · §9.10.3.2, pp. 1109 and 1110, and pp. 1156 to 1161, against pp. 674 and 678
 
 - `stays-warm` **(chosen)**: No. Only the programme and the thermostat decide. The tank keeps losing heat, and the heater replaces it.
-- `switched-off`: Yes, if id_encl of generation-control is 0. Pass 0 to the heater instead of Q_req_sto_base, and 0 for en_service to a heat pump. The tank then cools, and is heated again on the first day with hot water.
+- `switched-off`: Yes, if en_service of generation-control is 0 for every service of the tank. Pass 0 to the heater instead of Q_req_sto_base, and 0 for en_service to a heat pump. The tank then cools, and is heated again on the first day with a demand.
 
 Status: No official answer known.
 
 ### Must Eq. 1814 hold as well as Eq. 1813, or is one of them enough?
 
-[Thermostat and permitted hours of a hot water tank with an electric element or a heat pump](components/tank-thermostat.yaml), `second-condition` · The sentence above Eq. 1814, p. 1110
+[Thermostat and permitted hours of a storage tank](components/tank-thermostat.yaml), `second-condition` · The sentence above Eq. 1814, p. 1110
 
 - `both` **(chosen)**: Both must hold. After a draw, the heater still waits if the sensor read more than about 55 °C.
 - `either`: One is enough.
@@ -12733,7 +12933,7 @@ Status: No official answer known. The 2012 text agrees.
 
 ### In which zone is the temperature sensor?
 
-[Thermostat and permitted hours of a hot water tank with an electric element or a heat pump](components/tank-thermostat.yaml), `zone-of-the-sensor` · Table 284, p. 1102, with Eq. 1947, p. 1156, and Figure 183, p. 1086
+[Thermostat and permitted hours of a storage tank](components/tank-thermostat.yaml), `zone-of-the-sensor` · Table 284, p. 1102, with Eq. 1947, p. 1156, and Figure 183, p. 1086
 
 - `entered` **(chosen)**: The zone that the user enters.
 - `with-the-heater`: Zone 1, with the heater. Pass 1.
@@ -12744,7 +12944,7 @@ Status: No official answer known.
 
 ### What did the sensor read one hour before the start of the calculation?
 
-[Thermostat and permitted hours of a hot water tank with an electric element or a heat pump](components/tank-thermostat.yaml), `temperature-before-the-first-hour` · Eq. 1813, p. 1110, with the note on p. 1092
+[Thermostat and permitted hours of a storage tank](components/tank-thermostat.yaml), `temperature-before-the-first-hour` · Eq. 1813, p. 1110, with the note on p. 1092
 
 - `fifty` **(chosen)**: 50 °C, like the whole tank at the start. The water is then not rising.
 - `cooler`: Less, for example the 0 of a memory that was never filled. The water then counts as rising.
@@ -12772,9 +12972,20 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### If a tank for hot water and heating is heated in an hour in which nothing is asked, for which use does the energy count?
+
+[What a storage tank gave, used and lost](components/tank-totals.yaml), `tank-for-both-without-a-demand` · Note 2 under Eq. 1960, p. 1163, with pp. 667 and 668
+
+- `heating` **(chosen)**: For the heating.
+- `hot-water`: For the hot water.
+
+In 2012: The same note gives it to the hot water (p. 1008).
+
+Status: No official answer known.
+
 ### If there are several equal tanks and several equal machines, which number multiplies the electricity?
 
-[What an electric hot water tank gave, used and lost](components/tank-totals.yaml), `machines-and-tanks` · nb_assembl in Eq. 1960, p. 1163, and Rdim in Eqs. 1295 and 1327, pp. 814 and 820
+[What a storage tank gave, used and lost](components/tank-totals.yaml), `machines-and-tanks` · nb_assembl in Eq. 1960, p. 1163, and Rdim in Eqs. 1295 and 1327, pp. 814 and 820
 
 - `each-its-own` **(chosen)**: Both, one after the other. Rdim counts the machines that warm one tank together, and heat-pump-in-an-hour has multiplied by it. Nb_assembl counts the tanks, and multiplies here.
 - `machines-of-all-tanks`: Only one of them. If Rdim already counts the machines of all tanks, pass Q_cons and W_aux_pro divided by the number of tanks.
@@ -12785,7 +12996,7 @@ Status: No official answer known. No effect with one tank and one machine.
 
 ### Does the electricity of the fans or pumps at the source of a heat pump count if the machine warms a tank?
 
-[What an electric hot water tank gave, used and lost](components/tank-totals.yaml), `pumps-and-fans-at-the-source` · Eq. 1960, p. 1163, and its first note, against §8.17.3.8, p. 687
+[What a storage tank gave, used and lost](components/tank-totals.yaml), `pumps-and-fans-at-the-source` · Eq. 1960, p. 1163, and its first note, against §8.17.3.8, p. 687
 
 - `in-the-generation` **(chosen)**: Yes, but not here. generation-totals adds it.
 - `nowhere`: No. Eq. 1960 replaces what the machine hands over and does not name it. Pass 0 for W_aux_am_gnr to generation-totals.
@@ -12794,9 +13005,20 @@ In 2012: Page 670 has the same step for every machine with a source, and Eq. 151
 
 Status: No official answer known.
 
+### What happens to a zone below the one where the water of the heating comes back, or above the one where it leaves?
+
+[Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `zones-outside-the-draw` · Eqs. 1773 and 1776, pp. 1093 and 1094
+
+- `nothing` **(chosen)**: Nothing. The draw leaves it as it is. The mixing after it can still change it.
+- `from-the-bottom`: The zones below do take part, as with hot water. The water then enters at the bottom, whatever z_inj_ch says.
+
+In 2012: Water always enters at the bottom and all zones move (Eq. 1467, p. 972).
+
+Status: Conservation of mass. No official answer known.
+
 ### What does the mixing loop compare when it has moved up and there are no longer three zones above?
 
-[Temperatures of the four zones of an electric hot water tank](components/tank-zones.yaml), `zones-above-the-top` · Eq. 1778, p. 1094
+[Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `zones-above-the-top` · Eq. 1778, p. 1094
 
 - `zones-that-exist` **(chosen)**: Only the zones up to the fourth.
 - `all-four-every-time`: All four zones, from the bottom, whatever the zone at which the loop has arrived. The result is the same. The zones below the one at which the loop has arrived are always in order, so comparing them again changes nothing.
@@ -12807,7 +13029,7 @@ Status: Algebra. It changes no result.
 
 ### In which of the two heating passes of a tank with a backup do the losses count?
 
-[Temperatures of the four zones of an electric hot water tank](components/tank-zones.yaml), `losses-with-a-backup` · The note under Eq. 1786, p. 1097, with §9.14.3.2.2, pp. 1160–1161, and step 6 of sheet 9.16, p. 1188
+[Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `losses-with-a-backup` · The note under Eq. 1786, p. 1097, with §9.14.3.2.2, pp. 1160–1161, and step 6 of sheet 9.16, p. 1188
 
 - `with-the-base` **(chosen)**: In the first, with the heat of the main heater or the sun. Pass 0 for them with the heat of the backup.
 - `with-the-backup`: In the second. The backup then decides on warmer water. Not calculated here, because the domain keeps the losses and the heat of the backup apart.
@@ -12816,7 +13038,7 @@ Status: No official answer known for sheet 9.14.
 
 ### Does the tank lose heat in an hour in which the heater does not run?
 
-[Temperatures of the four zones of an electric hot water tank](components/tank-zones.yaml), `hour-without-heating` · §9.9.3.2.5, p. 1097, and §9.14.3.2.2, pp. 1160–1161
+[Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `hour-without-heating` · §9.9.3.2.5, p. 1097, and §9.14.3.2.2, pp. 1160–1161
 
 - `losses-always` **(chosen)**: Yes. Do the run that counts the losses in every hour, with 0 for the heat.
 - `only-with-the-heater`: No. Skip that run when the heater is off.
@@ -12827,7 +13049,7 @@ Status: No official answer known.
 
 ### What happens to the heat that the limit cuts off?
 
-[Temperatures of the four zones of an electric hot water tank](components/tank-zones.yaml), `heat-above-the-maximum` · Eq. 1779, p. 1095, with Eq. 1067, p. 692
+[Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `heat-above-the-maximum` · Eq. 1779, p. 1095, with Eq. 1067, p. 692
 
 - `lost` **(chosen)**: It disappears. The heater has used its electricity all the same.
 - `heater-supplies-less`: The heater stops at the maximum and uses less. Take the heat that was cut off away from its supply and its electricity. Not calculated here.
@@ -12838,10 +13060,10 @@ Status: No official answer known.
 
 ### Which maximum temperature must the user enter?
 
-[Temperatures of the four zones of an electric hot water tank](components/tank-zones.yaml), `value-of-the-maximum` · Table 281, p. 1088, with Eqs. 1948, p. 1156, and 1815, p. 1110
+[Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `value-of-the-maximum` · Table 281, p. 1088, with Eqs. 1948, p. 1156, and 1815, p. 1110
 
 - `that-of-the-product` **(chosen)**: The one given by the maker. If there is none, 100 °C, the highest value that the table allows.
-- `not-below-the-setpoint`: The same, but refuse a value below the setpoint of 55 °C.
+- `not-below-the-setpoint`: The same, but refuse a value below the setpoint.
 
 In 2012: The same limits and no conventional value (p. 968).
 
@@ -12849,7 +13071,7 @@ Status: The choice of 100 °C is ours. No official answer known.
 
 ### Which temperature enters the tank if the hot water circulates in a loop, and in an hour in which nothing flows?
 
-[Temperatures of the four zones of an electric hot water tank](components/tank-zones.yaml), `water-from-a-loop` · Eq. 1951, p. 1159
+[Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `water-from-a-loop` · Eq. 1951, p. 1159
 
 - `mixture` **(chosen)**: Pass the mean of the cold water and the water that returns, weighted by their flows (Eq. 1951). If nothing flows, that is 0/0. Pass the cold water then.
 - `cold-water`: Pass the cold water also with a loop.
@@ -15531,6 +15753,39 @@ In 2012: Eqs. 888 and 889, p. 526, have the same last line. There was no presenc
 
 Status: Follows the equations.
 
+### Does the coil work if the tank is warmer than the air by exactly the control value?
+
+[Heat that a solar tank gives to the heating of the rooms](components/heating-from-a-solar-tank.yaml), `difference-exactly-at-the-value` · Eq. 2120 and the sentence above it, p. 1218
+
+- `works` **(chosen)**: Yes. It stops only below the value, as the equation prints.
+- `stands-still`: No. The sentence asks for a difference above the value.
+
+In 2012: The same sentence and Eq. 1718, p. 1102.
+
+Status: No official answer known. The equation is clear.
+
+### How can a heat in Wh divided by W/K be a temperature?
+
+[Heat that a solar tank gives to the heating of the rooms](components/heating-from-a-solar-tank.yaml), `heat-over-one-hour` · Eq. 2117, p. 1217
+
+- `one-hour` **(chosen)**: The heat passes during the whole hour. Divide by the length of the time step too.
+- `as-printed`: Divide the two numbers as they are. The result is the same, because a time step lasts one hour.
+
+In 2012: Eq. 1715, p. 1101, is the same.
+
+Status: Units. It changes no result.
+
+### Is the departure temperature that of the pipes, or one that the generation decides?
+
+[Temperatures of the heating water at a storage tank](components/heating-water-at-a-tank.yaml), `whose-departure` · Table 290, p. 1152, with Table 284, p. 1101, and p. 671
+
+- `of-the-pipes` **(chosen)**: That of the pipes in this hour.
+- `of-the-generation`: If the generation keeps a constant temperature, that one. Pass theta_wm_ch of temperature-of-a-generation as theta_dep.
+
+In 2012: The water of the tank had to be warmer than one fixed temperature, the highest of the heating (Eqs. 1479 and 1481, p. 981).
+
+Status: No official answer known.
+
 ### Is the temperature of the cold water corrected for the altitude of the site?
 
 [Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `altitude-of-the-cold-water` · Table 276, p. 1050, with Table 1, p. 29, and §3.1.3, p. 31
@@ -16728,7 +16983,7 @@ Status: The equation. No official answer known.
 
 ### Is water drawn if the top zone is exactly as warm as the water to deliver?
 
-[Hot water drawn from an electric tank](components/tank-draw.yaml), `exactly-warm-enough` · Eqs. 1794 and 1797, pp. 1105 and 1106, against Eqs. 1801 and 1805, pp. 1106 and 1107
+[Hot water or heating water drawn from a storage tank](components/tank-draw.yaml), `exactly-warm-enough` · Eqs. 1794 and 1797, pp. 1105 and 1106, against Eqs. 1801 and 1805, pp. 1106 and 1107
 
 - `warmer` **(chosen)**: No. It must be warmer.
 - `at-least-as-warm`: Yes, as printed for a tank with a separate backup heater.
@@ -16750,7 +17005,7 @@ Status: No official answer known.
 
 ### Does the user enter a justified value with the extra 10 %, or does the calculation add it?
 
-[Heat lost by an electric hot water tank](components/tank-losses.yaml), `who-adds-ten-per-cent` · The second item of the list and Eq. 1767, p. 1091
+[Heat lost by a storage tank](components/tank-losses.yaml), `who-adds-ten-per-cent` · The second item of the list and Eq. 1767, p. 1091
 
 - `the-calculation` **(chosen)**: The calculation adds it. The user enters the tested value.
 - `the-user`: The user enters a value that is already 10 % higher.
@@ -16781,9 +17036,19 @@ In 2012: The same formulas and drawing (p. 974).
 
 Status: The text itself settles it.
 
+### Does water taken for the heating switch the heater on, as hot water does?
+
+[Thermostat and permitted hours of a storage tank](components/tank-thermostat.yaml), `draws-that-count` · Eq. 1813, p. 1110, with Eq. 1799, p. 1106, and Table 284, p. 1101
+
+- `both` **(chosen)**: Yes. Any water drawn in the hour does.
+- `last-loop-only`: Only that of the last loop, the one for the heating. Pass V_p_h of tank-draw after rooms-4.
+- `hot-water-only`: No. Pass only what tank-draw gives after draw-4, and 0 for a tank that makes no hot water.
+
+Status: No official answer known. No effect in a tank for hot water only.
+
 ### May the heater work from 23 to 24 h at night?
 
-[Thermostat and permitted hours of a hot water tank with an electric element or a heat pump](components/tank-thermostat.yaml), `hour-from-23-to-24` · Eq. 1811, p. 1109, against p. 1111
+[Thermostat and permitted hours of a storage tank](components/tank-thermostat.yaml), `hour-from-23-to-24` · Eq. 1811, p. 1109, against p. 1111
 
 - `False`: No. 23 is not more than 23, as the equation prints.
 - `True`: Yes. The night programme then has six hours, from 23 to 5 h.
@@ -16794,7 +17059,7 @@ Status: No official answer known.
 
 ### Which losses count in Eq. 1814, those of this hour or of the one before?
 
-[Thermostat and permitted hours of a hot water tank with an electric element or a heat pump](components/tank-thermostat.yaml), `which-losses` · Eq. 1814 against Eq. 1815, both p. 1110
+[Thermostat and permitted hours of a storage tank](components/tank-thermostat.yaml), `which-losses` · Eq. 1814 against Eq. 1815, both p. 1110
 
 - `hour-before` **(chosen)**: Those of the hour before, as printed.
 - `this-hour`: Those of this hour, which belong to the temperature that the equation compares (Eq. 1770, p. 1092).
@@ -16814,9 +17079,18 @@ In 2012: The sheet of the backup has only the conditions of Eq. 1493 (p. 987). T
 
 Status: The text itself settles it.
 
+### Does heat that the tank could not give to the rooms count in the warning for more than 24 hours?
+
+[What a storage tank gave, used and lost](components/tank-totals.yaml), `rest-of-the-heating-in-the-count` · Eq. 1780, p. 1095
+
+- `hot-water-only` **(chosen)**: No. The warning is about hot water.
+- `both`: Yes. Any hour with a rest counts.
+
+Status: No official answer known.
+
 ### Is Vp in Eqs. 1773 and 1776 the water of one run or of the whole hour?
 
-[Temperatures of the four zones of an electric hot water tank](components/tank-zones.yaml), `volume-of-the-run` · Eq. 1773, p. 1093, and Eq. 1776, p. 1094, with Table 281, pp. 1087 and 1090
+[Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `volume-of-the-run` · Eq. 1773, p. 1093, and Eq. 1776, p. 1094, with Table 281, pp. 1087 and 1090
 
 - `of-the-run` **(chosen)**: Of this run, Vp(i).
 - `of-the-hour`: Of the whole hour, Vp(h), in every run. The same water is then drawn up to four times.
@@ -16827,7 +17101,7 @@ Status: The text settles it.
 
 ### How is the water of one hour divided among the runs?
 
-[Temperatures of the four zones of an electric hot water tank](components/tank-zones.yaml), `cutting-the-draw` · §9.9.3.2.2, p. 1093, and Table 281, p. 1090, with §9.10.3.1.1, pp. 1105–1106
+[Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `cutting-the-draw` · §9.9.3.2.2, p. 1093, and Table 281, p. 1090, with §9.10.3.1.1, pp. 1105–1106
 
 - `as-much-as-possible-each-time` **(chosen)**: Each run draws what is still needed, but at most one zone. So the first runs draw whole zones and the last one the rest.
 - `equal-parts`: All runs draw the same volume. The temperatures then differ.
@@ -16838,7 +17112,7 @@ Status: The other sheet settles it. No official answer known.
 
 ### Do the losses and the heat of the heater already count in the draws?
 
-[Temperatures of the four zones of an electric hot water tank](components/tank-zones.yaml), `losses-and-heat-in-the-draws` · §9.9.3.2, p. 1092, against §9.10.3.1, p. 1104, and §9.14.3.2.2, p. 1159
+[Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `losses-and-heat-in-the-draws` · §9.9.3.2, p. 1092, against §9.10.3.1, p. 1104, and §9.14.3.2.2, p. 1159
 
 - `once-after-the-draws` **(chosen)**: No. They count once in the hour, after the last draw. Pass 0 for them in the draws.
 - `in-every-pass`: Yes, in every pass. Not calculated here, because the text gives no way to divide them among the passes.
@@ -16849,7 +17123,7 @@ Status: Other sheets settle it. No official answer known.
 
 ### Which zones does the only or main heater warm?
 
-[Temperatures of the four zones of an electric hot water tank](components/tank-zones.yaml), `zone-of-the-heater` · §9.9.3.2.5.1, p. 1097, against §9.9.3.2.4, p. 1095, and Eq. 1947, p. 1156
+[Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `zone-of-the-heater` · §9.9.3.2.5.1, p. 1097, against §9.9.3.2.4, p. 1095, and Eq. 1947, p. 1156
 
 - `lowest-zone` **(chosen)**: Zone 1 only. The others get heat by mixing.
 - `third-zone`: Zone 3 only. Figure 183 and the text under it (p. 1086) put the electric element of a backup heater there. The two lowest zones then stay cold.
@@ -16861,7 +17135,7 @@ Status: No official answer known.
 
 ### Does the maximum temperature also limit the water after the heating?
 
-[Temperatures of the four zones of an electric hot water tank](components/tank-zones.yaml), `limit-after-the-heating` · §9.9.3.2.5.3, p. 1099, with Eq. 1779, p. 1095
+[Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `limit-after-the-heating` · §9.9.3.2.5.3, p. 1099, with Eq. 1779, p. 1095
 
 - `limited` **(chosen)**: Yes, in every run.
 - `only-after-a-draw`: No, only after the draws. When nothing is drawn, the temperatures after the mixing are the results.

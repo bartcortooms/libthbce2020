@@ -1,6 +1,6 @@
 id: tank-losses
-title: Heat lost by an electric hot water tank
-version: 0.3.2
+title: Heat lost by a storage tank
+version: 0.4.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -11,7 +11,7 @@ source:
     edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
     pages: pages of the PDF
 summary: >
-  The method cuts a hot water tank into four zones, one above the other, each at one temperature. Zone 1 is at the bottom. Every zone loses heat to the
+  The method cuts a tank for hot water or heating water into four zones, one above the other, each at one temperature. Zone 1 is at the bottom. Every zone loses heat to the
   air around the tank, in proportion to the difference in temperature. This component finds how well the tank is insulated, from a
   product value or from a default, and returns the heat that each zone loses in one hour.
 how_often: { is: hour }
@@ -20,8 +20,8 @@ how_to_use: >
   heating of tank-zones, or base for a tank with a backup heater inside, and only to that one. V_z, UA_S_util and U_z do not change during the year. V_z is also the volume of the
   smallest zone, printed Vz,min, which limits each draw (p. 1105). See the reading unit-of-the-smallest-zone. All results are for one tank. With several identical tanks, do not multiply them here. phi_pertes goes to tank-totals, which multiplies it by the number of tanks and makes
   it 0 if the generation stands outside the heated volume (Eq. 1961, p. 1163). Its result phi_vc_sto then goes to generation-totals. See the reading losses-that-can-warm-the-room.
-  This component covers a tank with an electric heater inside it and no second source of heat. It leaves out the smaller zones of a tank
-  with a backup heater (second item of the list, p. 1091), and the default losses of other tanks (last row of Table 282, p. 1091) and of solar tanks (Table 283, p. 1092).
+  This component covers a tank with one source of heat. It leaves out the smaller zones of a tank
+  with a backup heater (second item of the list, p. 1091), and the default losses of solar tanks (Table 283, p. 1092).
   The links to heat-pump-water-heater-data and solar-water-heater-data hold for a heat pump water heater or a solar water heater that was tested as a whole. For any other machine or tank, enter these inputs.
 
 constants:
@@ -34,6 +34,8 @@ constants:
   q_large: { unit: kWh, value: '0.0663', table: '282', page: 1091, meaning: 'the same, factor of the volume in litres to the power 2/3' }
   Q_small: { unit: kWh, value: '0.1474', table: '282', page: 1091, meaning: 'default loss of a small vertical tank in 24 h, fixed part' }
   q_small: { unit: kWh, value: '0.0719', table: '282', page: 1091, meaning: 'the same, factor of the volume in litres to the power 2/3' }
+  q_other: { unit: kWh, value: '0.189', table: '282', page: 1091, meaning: 'default loss of any other tank in 24 h, factor of the volume in litres to the power e_other' }
+  e_other: { unit: '1', value: '0.55', table: '282', page: 1091, meaning: 'the power for any other tank' }
   one_litre: { unit: L, value: '1', basis: 'Table 282 raises a number of litres to a power', meaning: turns the volume into a number }
   Wh_per_kWh: { unit: Wh/kWh, value: '1000', eq: '1768', page: 1092, meaning: the printed factor 1000 }
   dT_test: { unit: K, value: '45', eq: '1768', page: 1092, meaning: 'the printed number 45. The text does not explain it. The units require a difference in temperature' }
@@ -43,7 +45,7 @@ inputs:
   V_tot: { unit: L, from: [heat-pump-water-heater-data, solar-water-heater-data], take: one, meaning: 'volume of the whole tank. Table 282 prints no unit for it, and Table 281 (p. 1087) gives litres. The page sets no upper limit, also not for the default' }
   Statut_UA: { unit: choice, one_of: [certified, justified, default], from: [heat-pump-water-heater-data, solar-water-heater-data], take: one, meaning: 'where the loss coefficient comes from (Table 281, p. 1088): certified (0), justified by a test in an accredited laboratory (1) or default (2). Page 1089 also speaks of a declared value, for which there is no number' }
   UA_S: { unit: W/K, from: [heat-pump-water-heater-data, solar-water-heater-data], take: one, meaning: 'loss coefficient of the whole tank, entered by the user. No effect if Statut_UA is default, but it must still be a number that is not negative, for example 0. Enter the tested value itself, see the reading who-adds-ten-per-cent. For a tank sold with a boiler, see tank-sold-with-the-boiler of boiler-performance. If UA_S_util is above 1.163 W/K per litre of tank, far more than a real tank, the losses of one hour would cool the water below the air, because they follow the temperatures at its start' }
-  position: { unit: choice, one_of: [horizontal, vertical], meaning: 'how the tank stands or hangs. It matters only for the default. The name is ours' }
+  position: { unit: choice, one_of: [horizontal, vertical, other-tank], meaning: 'how a tank for hot water with an electric element stands or hangs, or other-tank for every other tank, such as one that holds heating water (rows of Table 282, p. 1091). It matters only for the default. The name is ours' }
   theta_amb: { unit: degC, from: air-around-the-generation, meaning: 'temperature of the air around the tank in this hour. It is found at the level of the generation (Table 281, p. 1087)' }
 
 state:
@@ -58,9 +60,10 @@ equations:
     unit: kWh
     basis: Table 282, p. 1091
     is: >
-      Q_horizontal + q_horizontal * V_tot if position == 'horizontal'
+      q_other * (V_tot / one_litre) ** e_other if position == 'other-tank'
+      else (Q_horizontal + q_horizontal * V_tot if position == 'horizontal'
       else (Q_large + q_large * (V_tot / one_litre) ** (2 / 3) if V_tot >= V_large
-      else Q_small + q_small * (V_tot / one_litre) ** (2 / 3))
+      else Q_small + q_small * (V_tot / one_litre) ** (2 / 3)))
     meaning: 'default loss of the whole tank in 24 hours, printed Qpr in kWh per day. Used only if Statut_UA is default'
   UA_S_util:
     unit: W/K
@@ -80,6 +83,20 @@ equations:
 outputs: [V_z, UA_S_util, U_z, phi_pertes_1, phi_pertes_2, phi_pertes_3, phi_pertes_4, phi_pertes]
 
 readings:
+  row-for-a-tank-with-two-uses:
+    kind: gap
+    question: Which default loss has a tank with an electric element that serves hot water and the heating?
+    where: Table 282, p. 1091
+    options:
+      other-tanks:
+        says: That of the last row, for all other tanks.
+      electric-hot-water-tank:
+        says: That of a tank for hot water with an electric element. Pass horizontal or vertical.
+        effect: elsewhere
+        in: caller
+    chosen: other-tanks
+    because: The first rows are for a tank for hot water, and their formulas are those of the tests of electric water heaters. A tank that also holds water for the heating is no such product. The last row gives the larger loss, 3.2 against 2.3 W/K for 200 L.
+    status: No official answer known. No effect with an entered loss.
   temperature-of-the-losses:
     kind: contradiction
     question: Do the losses of an hour follow the temperatures at its start or at its end?
@@ -220,6 +237,9 @@ properties:
   - name: the rest of the loss of a large vertical tank grows as a surface, so its cube grows as the square of the volume
     when: position == 'vertical' and V_tot >= V_large
     zero: (Q_pr - Q_large) ** 3 - q_large ** 3 * (V_tot / one_litre) ** 2
+  - name: the default of any other tank grows as its volume to the power 11/20
+    when: position == 'other-tank'
+    zero: Q_pr ** 20 / q_other ** 20 / (V_tot / one_litre) ** 11 - 1
   - name: the same for a small vertical tank
     when: position == 'vertical' and V_tot < V_large
     zero: (Q_pr - Q_small) ** 3 - q_small ** 3 * (V_tot / one_litre) ** 2
@@ -232,7 +252,7 @@ properties:
     when: Statut_UA == 'default'
     scale: { by: '3', of: [UA_S] }
   - name: a larger tank of the same kind never loses less by default
-    when: Statut_UA == 'default' and (position == 'horizontal' or V_tot >= V_large)
+    when: Statut_UA == 'default' and (position == 'horizontal' or position == 'other-tank' or V_tot >= V_large)
     rises: { by: '40', of: [V_tot], outputs: [UA_S_util, U_z] }
   - name: a warmer zone never loses less
     rises: { by: '5', of: [theta_b1_prev, theta_b2_prev, theta_b3_prev, theta_b4_prev], outputs: [phi_pertes_1, phi_pertes_2, phi_pertes_3, phi_pertes_4, phi_pertes] }

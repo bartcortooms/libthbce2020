@@ -76,7 +76,8 @@ function backup (item) {
 }
 
 // The library follows the chosen reading of every ambiguity, so it is not compared with the others.
-const done = cases.filter(item => item.expect !== 'refused' && !item.readings)
+// Nor does it have draws for the heating. Without a draw the service has no effect.
+const done = cases.filter(item => item.expect !== 'refused' && !item.readings && (item.given.service === 'hot-water' || item.given.V_p === 0))
 // The library accepts only a tank as an hour leaves it: ordered, and not above its maximum.
 const ordered = ({ given }) => before(given).every((value, i, all) => value <= given.theta_max && (i === 0 || value >= all[i - 1]))
 const draws = done.filter(item => ordered(item) && item.given.V_p > 0 && item.given.theta_b4_before > item.given.theta_entrant)

@@ -1,6 +1,6 @@
 {
  "component": "tank-losses",
- "version": "0.3.2",
+ "version": "0.4.0",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -1217,6 +1217,62 @@
    }
   },
   {
+   "id": "default-of-a-buffer-of-100-litres",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 100,
+    "Statut_UA": "default",
+    "UA_S": 0,
+    "position": "other-tank",
+    "theta_amb": 20,
+    "theta_b1_prev": 15,
+    "theta_b2_prev": 38,
+    "theta_b3_prev": 52,
+    "theta_b4_prev": 55
+   },
+   "expect": {
+    "V_z": 25,
+    "UA_S_util": 2.2031194706397925,
+    "U_z": 0.5507798676599481,
+    "phi_pertes_1": -2.7538993382997408,
+    "phi_pertes_2": 9.914037617879067,
+    "phi_pertes_3": 17.62495576511834,
+    "phi_pertes_4": 19.277295368098187,
+    "phi_pertes": 44.06238941279585
+   },
+   "intermediate": {
+    "Q_pr": 2.379369028290976
+   }
+  },
+  {
+   "id": "default-of-a-buffer-of-50-litres",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 50,
+    "Statut_UA": "default",
+    "UA_S": 0,
+    "position": "other-tank",
+    "theta_amb": 20,
+    "theta_b1_prev": 15,
+    "theta_b2_prev": 38,
+    "theta_b3_prev": 52,
+    "theta_b4_prev": 55
+   },
+   "expect": {
+    "V_z": 12.5,
+    "UA_S_util": 1.504774943666695,
+    "U_z": 0.37619373591667377,
+    "phi_pertes_1": -1.8809686795833689,
+    "phi_pertes_2": 6.771487246500128,
+    "phi_pertes_3": 12.03819954933356,
+    "phi_pertes_4": 13.166780757083583,
+    "phi_pertes": 30.095498873333902
+   },
+   "intermediate": {
+    "Q_pr": 1.6251569391600307
+   }
+  },
+  {
    "id": "default-ignores-the-entered-value",
    "origin": "evaluator",
    "given": {
@@ -1449,13 +1505,13 @@
    "expect": "refused"
   },
   {
-   "id": "random-21",
+   "id": "random-23",
    "origin": "evaluator",
    "given": {
     "V_tot": 75,
     "Statut_UA": "justified",
     "UA_S": 1.71,
-    "position": "horizontal",
+    "position": "other-tank",
     "theta_amb": 5.2,
     "theta_b1_prev": 14.6,
     "theta_b2_prev": 32.2,
@@ -1473,39 +1529,39 @@
     "phi_pertes": 58.02885
    },
    "intermediate": {
-    "Q_pr": 1.719
+    "Q_pr": 2.031166378056521
    }
   },
   {
-   "id": "random-22",
+   "id": "random-24",
    "origin": "evaluator",
    "given": {
-    "V_tot": 310,
+    "V_tot": 339,
     "Statut_UA": "default",
     "UA_S": 1.12,
     "position": "vertical",
-    "theta_amb": 10.4,
-    "theta_b1_prev": 40,
-    "theta_b2_prev": 40.3,
-    "theta_b3_prev": 53.1,
-    "theta_b4_prev": 58.6
+    "theta_amb": 21.5,
+    "theta_b1_prev": 13.5,
+    "theta_b2_prev": 21.7,
+    "theta_b3_prev": 57.3,
+    "theta_b4_prev": 61.7
    },
    "expect": {
-    "V_z": 77.5,
-    "UA_S_util": 3.0192924967508805,
-    "U_z": 0.7548231241877201,
-    "phi_pertes_1": 22.342764475956518,
-    "phi_pertes_2": 22.56921141321283,
-    "phi_pertes_3": 32.23094740281565,
-    "phi_pertes_4": 36.38247458584811,
-    "phi_pertes": 113.52539787783311
+    "V_z": 84.75,
+    "UA_S_util": 3.1920310280589015,
+    "U_z": 0.7980077570147254,
+    "phi_pertes_1": -6.384062056117803,
+    "phi_pertes_2": 0.15960155140294507,
+    "phi_pertes_3": 28.56867770112717,
+    "phi_pertes_4": 32.079911831991964,
+    "phi_pertes": 54.42412902840427
    },
    "intermediate": {
-    "Q_pr": 3.260835896490951
+    "Q_pr": 3.447393510303614
    }
   },
   {
-   "id": "random-23",
+   "id": "random-25",
    "origin": "evaluator",
    "given": {
     "V_tot": 455,
@@ -1533,7 +1589,7 @@
    }
   },
   {
-   "id": "random-24",
+   "id": "random-26",
    "origin": "evaluator",
    "given": {
     "V_tot": 75,
@@ -1561,7 +1617,7 @@
    }
   },
   {
-   "id": "random-25",
+   "id": "random-27",
    "origin": "evaluator",
    "given": {
     "V_tot": 75,
@@ -1589,7 +1645,7 @@
    }
   },
   {
-   "id": "random-26",
+   "id": "random-28",
    "origin": "evaluator",
    "given": {
     "V_tot": 249,
@@ -1617,13 +1673,13 @@
    }
   },
   {
-   "id": "random-27",
+   "id": "random-29",
    "origin": "evaluator",
    "given": {
     "V_tot": 390,
     "Statut_UA": "default",
     "UA_S": 3.69,
-    "position": "vertical",
+    "position": "other-tank",
     "theta_amb": 21.1,
     "theta_b1_prev": 21.1,
     "theta_b2_prev": 26.8,
@@ -1632,76 +1688,76 @@
    },
    "expect": {
     "V_z": 97.5,
-    "UA_S_util": 3.4843299622365858,
-    "U_z": 0.8710824905591464,
+    "UA_S_util": 4.6571859924613515,
+    "U_z": 1.1642964981153379,
     "phi_pertes_1": 0,
-    "phi_pertes_2": 4.965170196187135,
-    "phi_pertes_3": 5.139386694298964,
-    "phi_pertes_4": 19.076706543245308,
-    "phi_pertes": 29.181263433731406
+    "phi_pertes_2": 6.636490039257426,
+    "phi_pertes_3": 6.869349338880493,
+    "phi_pertes_4": 25.4980933087259,
+    "phi_pertes": 39.00393268686382
    },
    "intermediate": {
-    "Q_pr": 3.7630763592155128
+    "Q_pr": 5.02976087185826
    }
   },
   {
-   "id": "random-28",
+   "id": "random-30",
    "origin": "evaluator",
    "given": {
-    "V_tot": 33,
-    "Statut_UA": "justified",
-    "UA_S": 3.72,
-    "position": "horizontal",
-    "theta_amb": 19.5,
-    "theta_b1_prev": 46.7,
-    "theta_b2_prev": 46.7,
-    "theta_b3_prev": 46.7,
-    "theta_b4_prev": 46.7
+    "V_tot": 75,
+    "Statut_UA": "certified",
+    "UA_S": 1.68,
+    "position": "vertical",
+    "theta_amb": 5.1,
+    "theta_b1_prev": 46.6,
+    "theta_b2_prev": 46.6,
+    "theta_b3_prev": 46.6,
+    "theta_b4_prev": 46.6
    },
    "expect": {
-    "V_z": 8.25,
-    "UA_S_util": 4.092,
-    "U_z": 1.023,
-    "phi_pertes_1": 27.8256,
-    "phi_pertes_2": 27.8256,
-    "phi_pertes_3": 27.8256,
-    "phi_pertes_4": 27.8256,
-    "phi_pertes": 111.3024
+    "V_z": 18.75,
+    "UA_S_util": 1.68,
+    "U_z": 0.42,
+    "phi_pertes_1": 17.43,
+    "phi_pertes_2": 17.43,
+    "phi_pertes_3": 17.43,
+    "phi_pertes_4": 17.43,
+    "phi_pertes": 69.72
    },
    "intermediate": {
-    "Q_pr": 1.2822
+    "Q_pr": 1.403110130438456
    }
   },
   {
-   "id": "random-29",
+   "id": "random-31",
    "origin": "evaluator",
    "given": {
     "V_tot": 23,
     "Statut_UA": "default",
     "UA_S": 2.54,
     "position": "vertical",
-    "theta_amb": 13.3,
+    "theta_amb": -2.3,
     "theta_b1_prev": 13.3,
-    "theta_b2_prev": 28.5,
-    "theta_b3_prev": 47.8,
+    "theta_b2_prev": 47.8,
+    "theta_b3_prev": 52.3,
     "theta_b4_prev": 58.8
    },
    "expect": {
     "V_z": 5.75,
     "UA_S_util": 0.6749045914764589,
     "U_z": 0.16872614786911472,
-    "phi_pertes_1": 0,
-    "phi_pertes_2": 2.564637447610544,
-    "phi_pertes_3": 5.821052101484458,
-    "phi_pertes_4": 7.67703972804472,
-    "phi_pertes": 16.062729277139724
+    "phi_pertes_1": 2.63212790675819,
+    "phi_pertes_2": 8.453180008242647,
+    "phi_pertes_3": 9.212447673653664,
+    "phi_pertes_4": 10.30916763480291,
+    "phi_pertes": 30.60692322345741
    },
    "intermediate": {
     "Q_pr": 0.7288969587945756
    }
   },
   {
-   "id": "random-30",
+   "id": "random-32",
    "origin": "evaluator",
    "given": {
     "V_tot": 75,
@@ -1729,13 +1785,13 @@
    }
   },
   {
-   "id": "random-31",
+   "id": "random-33",
    "origin": "evaluator",
    "given": {
     "V_tot": 75,
     "Statut_UA": "default",
     "UA_S": 1.43,
-    "position": "vertical",
+    "position": "other-tank",
     "theta_amb": 13.1,
     "theta_b1_prev": 18.3,
     "theta_b2_prev": 25.3,
@@ -1744,104 +1800,104 @@
    },
    "expect": {
     "V_z": 18.75,
-    "UA_S_util": 1.299176046702274,
-    "U_z": 0.3247940116755685,
-    "phi_pertes_1": 1.688928860712956,
-    "phi_pertes_2": 3.9624869424419353,
-    "phi_pertes_3": 4.904389576301084,
-    "phi_pertes_4": 6.301003826506029,
-    "phi_pertes": 16.856809205962005
+    "UA_S_util": 1.8807096093115936,
+    "U_z": 0.4701774023278984,
+    "phi_pertes_1": 2.444922492105072,
+    "phi_pertes_2": 5.73616430840036,
+    "phi_pertes_3": 7.099678775151266,
+    "phi_pertes_4": 9.121441605161229,
+    "phi_pertes": 24.402207180817925
    },
    "intermediate": {
-    "Q_pr": 1.403110130438456
-   }
-  },
-  {
-   "id": "random-32",
-   "origin": "evaluator",
-   "given": {
-    "V_tot": 494,
-    "Statut_UA": "default",
-    "UA_S": 1.74,
-    "position": "horizontal",
-    "theta_amb": 11.8,
-    "theta_b1_prev": 11.4,
-    "theta_b2_prev": 17,
-    "theta_b3_prev": 51.5,
-    "theta_b4_prev": 53.4
-   },
-   "expect": {
-    "V_z": 123.5,
-    "UA_S_util": 5.626481481481481,
-    "U_z": 1.4066203703703704,
-    "phi_pertes_1": -0.5626481481481481,
-    "phi_pertes_2": 7.314425925925926,
-    "phi_pertes_3": 55.8428287037037,
-    "phi_pertes_4": 58.51540740740741,
-    "phi_pertes": 121.11001388888889
-   },
-   "intermediate": {
-    "Q_pr": 6.0766
-   }
-  },
-  {
-   "id": "random-33",
-   "origin": "evaluator",
-   "given": {
-    "V_tot": 11,
-    "Statut_UA": "justified",
-    "UA_S": 3.91,
-    "position": "vertical",
-    "theta_amb": -2.6,
-    "theta_b1_prev": 13,
-    "theta_b2_prev": 15.3,
-    "theta_b3_prev": 23.7,
-    "theta_b4_prev": 56
-   },
-   "expect": {
-    "V_z": 2.75,
-    "UA_S_util": 4.301,
-    "U_z": 1.07525,
-    "phi_pertes_1": 16.7739,
-    "phi_pertes_2": 19.246975,
-    "phi_pertes_3": 28.279075,
-    "phi_pertes_4": 63.00965,
-    "phi_pertes": 127.3096
-   },
-   "intermediate": {
-    "Q_pr": 0.5030236871695816
+    "Q_pr": 2.031166378056521
    }
   },
   {
    "id": "random-34",
    "origin": "evaluator",
    "given": {
-    "V_tot": 270,
-    "Statut_UA": "certified",
-    "UA_S": 3.37,
-    "position": "vertical",
-    "theta_amb": 0.1,
-    "theta_b1_prev": 15.7,
-    "theta_b2_prev": 31.9,
-    "theta_b3_prev": 42.4,
-    "theta_b4_prev": 51
+    "V_tot": 41,
+    "Statut_UA": "default",
+    "UA_S": 3.02,
+    "position": "other-tank",
+    "theta_amb": 28.7,
+    "theta_b1_prev": 64.2,
+    "theta_b2_prev": 64.2,
+    "theta_b3_prev": 64.2,
+    "theta_b4_prev": 64.2
    },
    "expect": {
-    "V_z": 67.5,
-    "UA_S_util": 3.37,
-    "U_z": 0.8425,
-    "phi_pertes_1": 13.143,
-    "phi_pertes_2": 26.7915,
-    "phi_pertes_3": 35.63775,
-    "phi_pertes_4": 42.88325,
-    "phi_pertes": 118.4555
+    "V_z": 10.25,
+    "UA_S_util": 1.349177748399129,
+    "U_z": 0.33729443709978224,
+    "phi_pertes_1": 11.97395251704227,
+    "phi_pertes_2": 11.97395251704227,
+    "phi_pertes_3": 11.97395251704227,
+    "phi_pertes_4": 11.97395251704227,
+    "phi_pertes": 47.89581006816908
    },
    "intermediate": {
-    "Q_pr": 2.993636057016745
+    "Q_pr": 1.4571119682710592
    }
   },
   {
    "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 370,
+    "Statut_UA": "certified",
+    "UA_S": 1.98,
+    "position": "vertical",
+    "theta_amb": 24.8,
+    "theta_b1_prev": 47.7,
+    "theta_b2_prev": 47.7,
+    "theta_b3_prev": 47.7,
+    "theta_b4_prev": 47.7
+   },
+   "expect": {
+    "V_z": 92.5,
+    "UA_S_util": 1.98,
+    "U_z": 0.495,
+    "phi_pertes_1": 11.3355,
+    "phi_pertes_2": 11.3355,
+    "phi_pertes_3": 11.3355,
+    "phi_pertes_4": 11.3355,
+    "phi_pertes": 45.342
+   },
+   "intermediate": {
+    "Q_pr": 3.641023858153756
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 124,
+    "Statut_UA": "certified",
+    "UA_S": 3.37,
+    "position": "vertical",
+    "theta_amb": 27.6,
+    "theta_b1_prev": 20.8,
+    "theta_b2_prev": 22.5,
+    "theta_b3_prev": 32.4,
+    "theta_b4_prev": 63.2
+   },
+   "expect": {
+    "V_z": 31,
+    "UA_S_util": 3.37,
+    "U_z": 0.8425,
+    "phi_pertes_1": -5.729,
+    "phi_pertes_2": -4.29675,
+    "phi_pertes_3": 4.044,
+    "phi_pertes_4": 29.993,
+    "phi_pertes": 24.01125
+   },
+   "intermediate": {
+    "Q_pr": 1.8726481712285648
+   }
+  },
+  {
+   "id": "random-37",
    "origin": "evaluator",
    "given": {
     "V_tot": 75,
@@ -1869,13 +1925,13 @@
    }
   },
   {
-   "id": "random-36",
+   "id": "random-38",
    "origin": "evaluator",
    "given": {
     "V_tot": 53,
     "Statut_UA": "default",
     "UA_S": 2.16,
-    "position": "vertical",
+    "position": "other-tank",
     "theta_amb": 12.1,
     "theta_b1_prev": 60.9,
     "theta_b2_prev": 60.9,
@@ -1884,160 +1940,160 @@
    },
    "expect": {
     "V_z": 13.25,
-    "UA_S_util": 1.0758205405402625,
-    "U_z": 0.26895513513506564,
-    "phi_pertes_1": 13.125010594591204,
-    "phi_pertes_2": 13.125010594591204,
-    "phi_pertes_3": 13.125010594591204,
-    "phi_pertes_4": 13.125010594591204,
-    "phi_pertes": 52.50004237836482
+    "UA_S_util": 1.5537808943764682,
+    "U_z": 0.38844522359411704,
+    "phi_pertes_1": 18.95612691139291,
+    "phi_pertes_2": 18.95612691139291,
+    "phi_pertes_3": 18.95612691139291,
+    "phi_pertes_4": 18.95612691139291,
+    "phi_pertes": 75.82450764557164
    },
    "intermediate": {
-    "Q_pr": 1.1618861837834837
-   }
-  },
-  {
-   "id": "random-37",
-   "origin": "evaluator",
-   "given": {
-    "V_tot": 95,
-    "Statut_UA": "default",
-    "UA_S": 2.35,
-    "position": "vertical",
-    "theta_amb": 12.2,
-    "theta_b1_prev": 31.4,
-    "theta_b2_prev": 35.1,
-    "theta_b3_prev": 37.2,
-    "theta_b4_prev": 64.6
-   },
-   "expect": {
-    "V_z": 23.75,
-    "UA_S_util": 1.4855290134253833,
-    "U_z": 0.37138225335634584,
-    "phi_pertes_1": 7.13053926444184,
-    "phi_pertes_2": 8.50465360186032,
-    "phi_pertes_3": 9.284556333908645,
-    "phi_pertes_4": 19.46043007587252,
-    "phi_pertes": 44.380179276083325
-   },
-   "intermediate": {
-    "Q_pr": 1.604371334499414
-   }
-  },
-  {
-   "id": "random-38",
-   "origin": "evaluator",
-   "given": {
-    "V_tot": 392,
-    "Statut_UA": "certified",
-    "UA_S": 2.07,
-    "position": "vertical",
-    "theta_amb": 14.7,
-    "theta_b1_prev": 14.7,
-    "theta_b2_prev": 22.6,
-    "theta_b3_prev": 28.2,
-    "theta_b4_prev": 33.5
-   },
-   "expect": {
-    "V_z": 98,
-    "UA_S_util": 2.07,
-    "U_z": 0.5175,
-    "phi_pertes_1": 0,
-    "phi_pertes_2": 4.08825,
-    "phi_pertes_3": 6.98625,
-    "phi_pertes_4": 9.729,
-    "phi_pertes": 20.8035
-   },
-   "intermediate": {
-    "Q_pr": 3.775165447698663
+    "Q_pr": 1.6780833659265857
    }
   },
   {
    "id": "random-39",
    "origin": "evaluator",
    "given": {
-    "V_tot": 175,
+    "V_tot": 42,
     "Statut_UA": "default",
-    "UA_S": 1.74,
+    "UA_S": 2.63,
     "position": "vertical",
-    "theta_amb": 11.2,
-    "theta_b1_prev": 10.7,
-    "theta_b2_prev": 42.1,
-    "theta_b3_prev": 44,
-    "theta_b4_prev": 47.5
+    "theta_amb": 13.9,
+    "theta_b1_prev": 31.4,
+    "theta_b2_prev": 37.2,
+    "theta_b3_prev": 44.1,
+    "theta_b4_prev": 64.6
    },
    "expect": {
-    "V_z": 43.75,
-    "UA_S_util": 2.1280584751773937,
-    "U_z": 0.5320146187943484,
-    "phi_pertes_1": -0.2660073093971742,
-    "phi_pertes_2": 16.439251720745368,
-    "phi_pertes_3": 17.450079496454627,
-    "phi_pertes_4": 19.31213066223485,
-    "phi_pertes": 52.93545457003767
+    "V_z": 10.5,
+    "UA_S_util": 0.9408801230236699,
+    "U_z": 0.23522003075591746,
+    "phi_pertes_1": 4.116350538228556,
+    "phi_pertes_2": 5.480626716612877,
+    "phi_pertes_3": 7.103644928828707,
+    "phi_pertes_4": 11.925655559325016,
+    "phi_pertes": 28.626277742995157
    },
    "intermediate": {
-    "Q_pr": 2.2983031531915854
+    "Q_pr": 1.0161505328655636
    }
   },
   {
    "id": "random-40",
    "origin": "evaluator",
    "given": {
-    "V_tot": 188,
+    "V_tot": 39,
     "Statut_UA": "justified",
-    "UA_S": 2.37,
-    "position": "vertical",
-    "theta_amb": 62.1,
-    "theta_b1_prev": 62.1,
-    "theta_b2_prev": 62.1,
-    "theta_b3_prev": 62.1,
-    "theta_b4_prev": 62.1
+    "UA_S": 2.51,
+    "position": "other-tank",
+    "theta_amb": 26.7,
+    "theta_b1_prev": 22.6,
+    "theta_b2_prev": 25.4,
+    "theta_b3_prev": 28.4,
+    "theta_b4_prev": 60.8
    },
    "expect": {
-    "V_z": 47,
-    "UA_S_util": 2.607,
-    "U_z": 0.65175,
-    "phi_pertes_1": 0,
-    "phi_pertes_2": 0,
-    "phi_pertes_3": 0,
-    "phi_pertes_4": 0,
-    "phi_pertes": 0
+    "V_z": 9.75,
+    "UA_S_util": 2.761,
+    "U_z": 0.69025,
+    "phi_pertes_1": -2.830025,
+    "phi_pertes_2": -0.897325,
+    "phi_pertes_3": 1.173425,
+    "phi_pertes_4": 23.537525,
+    "phi_pertes": 20.9836
    },
    "intermediate": {
-    "Q_pr": 2.399798942035205
+    "Q_pr": 1.4175792189587137
    }
   },
   {
    "id": "random-41",
    "origin": "evaluator",
    "given": {
-    "V_tot": 409,
+    "V_tot": 235,
     "Statut_UA": "justified",
-    "UA_S": 1.04,
+    "UA_S": 3.4,
     "position": "horizontal",
-    "theta_amb": 8.1,
-    "theta_b1_prev": 8.9,
-    "theta_b2_prev": 12.4,
-    "theta_b3_prev": 52.5,
-    "theta_b4_prev": 58.3
+    "theta_amb": 6.9,
+    "theta_b1_prev": 16.8,
+    "theta_b2_prev": 48.2,
+    "theta_b3_prev": 49.9,
+    "theta_b4_prev": 53.2
    },
    "expect": {
-    "V_z": 102.25,
-    "UA_S_util": 1.144,
-    "U_z": 0.286,
-    "phi_pertes_1": 0.2288,
-    "phi_pertes_2": 1.2298,
-    "phi_pertes_3": 12.6984,
-    "phi_pertes_4": 14.3572,
-    "phi_pertes": 28.5142
+    "V_z": 58.75,
+    "UA_S_util": 3.74,
+    "U_z": 0.935,
+    "phi_pertes_1": 9.2565,
+    "phi_pertes_2": 38.6155,
+    "phi_pertes_3": 40.205,
+    "phi_pertes_4": 43.2905,
+    "phi_pertes": 131.3675
    },
    "intermediate": {
-    "Q_pr": 5.1926
+    "Q_pr": 3.383
    }
   },
   {
    "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 75,
+    "Statut_UA": "certified",
+    "UA_S": 3.51,
+    "position": "vertical",
+    "theta_amb": 4.4,
+    "theta_b1_prev": 26,
+    "theta_b2_prev": 40.8,
+    "theta_b3_prev": 48.1,
+    "theta_b4_prev": 53.2
+   },
+   "expect": {
+    "V_z": 18.75,
+    "UA_S_util": 3.51,
+    "U_z": 0.8775,
+    "phi_pertes_1": 18.954,
+    "phi_pertes_2": 31.941,
+    "phi_pertes_3": 38.34675,
+    "phi_pertes_4": 42.822,
+    "phi_pertes": 132.06375
+   },
+   "intermediate": {
+    "Q_pr": 1.403110130438456
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 53,
+    "Statut_UA": "default",
+    "UA_S": 3.57,
+    "position": "horizontal",
+    "theta_amb": 22.5,
+    "theta_b1_prev": 8.9,
+    "theta_b2_prev": 13.7,
+    "theta_b3_prev": 32.8,
+    "theta_b4_prev": 52.5
+   },
+   "expect": {
+    "V_z": 13.25,
+    "UA_S_util": 1.3798148148148148,
+    "U_z": 0.3449537037037037,
+    "phi_pertes_1": -4.69137037037037,
+    "phi_pertes_2": -3.0355925925925926,
+    "phi_pertes_3": 3.553023148148148,
+    "phi_pertes_4": 10.348611111111111,
+    "phi_pertes": 6.174671296296296
+   },
+   "intermediate": {
+    "Q_pr": 1.4902
+   }
+  },
+  {
+   "id": "random-44",
    "origin": "evaluator",
    "given": {
     "V_tot": 75,
@@ -2065,7 +2121,7 @@
    }
   },
   {
-   "id": "random-43",
+   "id": "random-45",
    "origin": "evaluator",
    "given": {
     "V_tot": 75,
@@ -2093,13 +2149,13 @@
    }
   },
   {
-   "id": "random-44",
+   "id": "random-46",
    "origin": "evaluator",
    "given": {
     "V_tot": 74,
     "Statut_UA": "justified",
     "UA_S": 2.02,
-    "position": "horizontal",
+    "position": "other-tank",
     "theta_amb": 11.4,
     "theta_b1_prev": 15.9,
     "theta_b2_prev": 27.1,
@@ -2117,39 +2173,39 @@
     "phi_pertes": 66.27115
    },
    "intermediate": {
-    "Q_pr": 1.7086
+    "Q_pr": 2.016226181942558
    }
   },
   {
-   "id": "random-45",
+   "id": "random-47",
    "origin": "evaluator",
    "given": {
-    "V_tot": 59,
+    "V_tot": 157,
     "Statut_UA": "default",
-    "UA_S": 2.38,
+    "UA_S": 3.18,
     "position": "horizontal",
-    "theta_amb": 11.8,
-    "theta_b1_prev": 11.8,
-    "theta_b2_prev": 17.8,
-    "theta_b3_prev": 58,
-    "theta_b4_prev": 62.1
+    "theta_amb": 17.8,
+    "theta_b1_prev": 8.8,
+    "theta_b2_prev": 10.5,
+    "theta_b3_prev": 44.5,
+    "theta_b4_prev": 61.2
    },
    "expect": {
-    "V_z": 14.75,
-    "UA_S_util": 1.4375925925925925,
-    "U_z": 0.35939814814814813,
-    "phi_pertes_1": 0,
-    "phi_pertes_2": 2.156388888888889,
-    "phi_pertes_3": 16.604194444444445,
-    "phi_pertes_4": 18.077726851851853,
-    "phi_pertes": 36.838310185185186
+    "V_z": 39.25,
+    "UA_S_util": 2.3812962962962962,
+    "U_z": 0.5953240740740741,
+    "phi_pertes_1": -5.357916666666667,
+    "phi_pertes_2": -4.345865740740741,
+    "phi_pertes_3": 15.895152777777778,
+    "phi_pertes_4": 25.837064814814816,
+    "phi_pertes": 32.02843518518519
    },
    "intermediate": {
-    "Q_pr": 1.5526
+    "Q_pr": 2.5718
    }
   },
   {
-   "id": "random-46",
+   "id": "random-48",
    "origin": "evaluator",
    "given": {
     "V_tot": 75,
@@ -2177,7 +2233,7 @@
    }
   },
   {
-   "id": "random-47",
+   "id": "random-49",
    "origin": "evaluator",
    "given": {
     "V_tot": 75,
@@ -2205,7 +2261,7 @@
    }
   },
   {
-   "id": "random-48",
+   "id": "random-50",
    "origin": "evaluator",
    "given": {
     "V_tot": 75,
@@ -2233,7 +2289,7 @@
    }
   },
   {
-   "id": "random-49",
+   "id": "random-51",
    "origin": "evaluator",
    "given": {
     "V_tot": 250,
@@ -2261,7 +2317,7 @@
    }
   },
   {
-   "id": "random-50",
+   "id": "random-52",
    "origin": "evaluator",
    "given": {
     "V_tot": 287,
@@ -2289,7 +2345,7 @@
    }
   },
   {
-   "id": "random-51",
+   "id": "random-53",
    "origin": "evaluator",
    "given": {
     "V_tot": 363,
@@ -2317,7 +2373,7 @@
    }
   },
   {
-   "id": "random-52",
+   "id": "random-54",
    "origin": "evaluator",
    "given": {
     "V_tot": 22,
@@ -2345,7 +2401,7 @@
    }
   },
   {
-   "id": "random-53",
+   "id": "random-55",
    "origin": "evaluator",
    "given": {
     "V_tot": 75,
@@ -2373,7 +2429,7 @@
    }
   },
   {
-   "id": "random-54",
+   "id": "random-56",
    "origin": "evaluator",
    "given": {
     "V_tot": 75,
@@ -2401,7 +2457,7 @@
    }
   },
   {
-   "id": "random-55",
+   "id": "random-57",
    "origin": "evaluator",
    "given": {
     "V_tot": 83,
@@ -2429,7 +2485,7 @@
    }
   },
   {
-   "id": "random-56",
+   "id": "random-58",
    "origin": "evaluator",
    "given": {
     "V_tot": 75,
@@ -2457,7 +2513,7 @@
    }
   },
   {
-   "id": "random-57",
+   "id": "random-59",
    "origin": "evaluator",
    "given": {
     "V_tot": 277,
@@ -2485,7 +2541,7 @@
    }
   },
   {
-   "id": "random-58",
+   "id": "random-60",
    "origin": "evaluator",
    "given": {
     "V_tot": 268,
@@ -2513,13 +2569,13 @@
    }
   },
   {
-   "id": "random-59",
+   "id": "random-61",
    "origin": "evaluator",
    "given": {
     "V_tot": 44,
     "Statut_UA": "default",
     "UA_S": 0.78,
-    "position": "vertical",
+    "position": "other-tank",
     "theta_amb": 23.1,
     "theta_b1_prev": 51.4,
     "theta_b2_prev": 51.4,
@@ -2528,436 +2584,380 @@
    },
    "expect": {
     "V_z": 11,
-    "UA_S_util": 0.9662180913077503,
-    "U_z": 0.24155452282693757,
-    "phi_pertes_1": 6.835992996002333,
-    "phi_pertes_2": 6.835992996002333,
-    "phi_pertes_3": 6.835992996002333,
-    "phi_pertes_4": 6.835992996002333,
-    "phi_pertes": 27.343971984009332
+    "UA_S_util": 1.4026102901786304,
+    "U_z": 0.3506525725446576,
+    "phi_pertes_1": 9.92346780301381,
+    "phi_pertes_2": 9.92346780301381,
+    "phi_pertes_3": 9.92346780301381,
+    "phi_pertes_4": 9.92346780301381,
+    "phi_pertes": 39.69387121205524
    },
    "intermediate": {
-    "Q_pr": 1.0435155386123705
-   }
-  },
-  {
-   "id": "random-60",
-   "origin": "evaluator",
-   "given": {
-    "V_tot": 75,
-    "Statut_UA": "default",
-    "UA_S": 2.34,
-    "position": "horizontal",
-    "theta_amb": 28.3,
-    "theta_b1_prev": 9.1,
-    "theta_b2_prev": 43.1,
-    "theta_b3_prev": 48.1,
-    "theta_b4_prev": 55.8
-   },
-   "expect": {
-    "V_z": 18.75,
-    "UA_S_util": 1.5916666666666666,
-    "U_z": 0.39791666666666664,
-    "phi_pertes_1": -7.64,
-    "phi_pertes_2": 5.889166666666667,
-    "phi_pertes_3": 7.87875,
-    "phi_pertes_4": 10.942708333333334,
-    "phi_pertes": 17.070625
-   },
-   "intermediate": {
-    "Q_pr": 1.719
-   }
-  },
-  {
-   "id": "random-61",
-   "origin": "evaluator",
-   "given": {
-    "V_tot": 39,
-    "Statut_UA": "justified",
-    "UA_S": 3.2,
-    "position": "horizontal",
-    "theta_amb": 5.3,
-    "theta_b1_prev": 27.3,
-    "theta_b2_prev": 34.9,
-    "theta_b3_prev": 36.7,
-    "theta_b4_prev": 44.3
-   },
-   "expect": {
-    "V_z": 9.75,
-    "UA_S_util": 3.52,
-    "U_z": 0.88,
-    "phi_pertes_1": 19.36,
-    "phi_pertes_2": 26.048,
-    "phi_pertes_3": 27.632,
-    "phi_pertes_4": 34.32,
-    "phi_pertes": 107.36
-   },
-   "intermediate": {
-    "Q_pr": 1.3446
+    "Q_pr": 1.5148191133929207
    }
   },
   {
    "id": "random-62",
    "origin": "evaluator",
    "given": {
-    "V_tot": 29,
+    "V_tot": 75,
     "Statut_UA": "default",
-    "UA_S": 3.68,
+    "UA_S": 2.08,
     "position": "vertical",
-    "theta_amb": 16.2,
-    "theta_b1_prev": 11,
-    "theta_b2_prev": 25.4,
-    "theta_b3_prev": 60,
-    "theta_b4_prev": 63.8
+    "theta_amb": 14.5,
+    "theta_b1_prev": 9.1,
+    "theta_b2_prev": 43.1,
+    "theta_b3_prev": 45.9,
+    "theta_b4_prev": 60.5
    },
    "expect": {
-    "V_z": 7.25,
-    "UA_S_util": 0.7648828663930655,
-    "U_z": 0.19122071659826637,
-    "phi_pertes_1": -0.9943477263109851,
-    "phi_pertes_2": 1.7592305927040506,
-    "phi_pertes_3": 8.375467387004067,
-    "phi_pertes_4": 9.10210611007748,
-    "phi_pertes": 18.242456363474613
+    "V_z": 18.75,
+    "UA_S_util": 1.299176046702274,
+    "U_z": 0.3247940116755685,
+    "phi_pertes_1": -1.7538876630480698,
+    "phi_pertes_2": 9.289108733921259,
+    "phi_pertes_3": 10.19853196661285,
+    "phi_pertes_4": 14.94052453707615,
+    "phi_pertes": 32.67427757456219
    },
    "intermediate": {
-    "Q_pr": 0.8260734957045107
+    "Q_pr": 1.403110130438456
    }
   },
   {
    "id": "random-63",
    "origin": "evaluator",
    "given": {
-    "V_tot": 30,
+    "V_tot": 75,
     "Statut_UA": "justified",
-    "UA_S": 0.9,
-    "position": "vertical",
-    "theta_amb": 22.8,
-    "theta_b1_prev": 22.8,
-    "theta_b2_prev": 35.3,
-    "theta_b3_prev": 54.4,
-    "theta_b4_prev": 55.8
+    "UA_S": 2.93,
+    "position": "horizontal",
+    "theta_amb": 24.2,
+    "theta_b1_prev": 11.5,
+    "theta_b2_prev": 34.9,
+    "theta_b3_prev": 36.7,
+    "theta_b4_prev": 37.1
    },
    "expect": {
-    "V_z": 7.5,
-    "UA_S_util": 0.99,
-    "U_z": 0.2475,
-    "phi_pertes_1": 0,
-    "phi_pertes_2": 3.09375,
-    "phi_pertes_3": 7.821,
-    "phi_pertes_4": 8.1675,
-    "phi_pertes": 19.08225
+    "V_z": 18.75,
+    "UA_S_util": 3.223,
+    "U_z": 0.80575,
+    "phi_pertes_1": -10.233025,
+    "phi_pertes_2": 8.621525,
+    "phi_pertes_3": 10.071875,
+    "phi_pertes_4": 10.394175,
+    "phi_pertes": 18.85455
    },
    "intermediate": {
-    "Q_pr": 0.8415868675314478
+    "Q_pr": 1.719
    }
   },
   {
    "id": "random-64",
    "origin": "evaluator",
    "given": {
-    "V_tot": 75,
-    "Statut_UA": "certified",
-    "UA_S": 1.66,
-    "position": "vertical",
-    "theta_amb": 26.8,
-    "theta_b1_prev": 31.2,
-    "theta_b2_prev": 57.2,
-    "theta_b3_prev": 58.2,
-    "theta_b4_prev": 63.4
+    "V_tot": 22,
+    "Statut_UA": "default",
+    "UA_S": 2.47,
+    "position": "horizontal",
+    "theta_amb": 9.5,
+    "theta_b1_prev": 9.5,
+    "theta_b2_prev": 13,
+    "theta_b3_prev": 13.7,
+    "theta_b4_prev": 25.3
    },
    "expect": {
-    "V_z": 18.75,
-    "UA_S_util": 1.66,
-    "U_z": 0.415,
-    "phi_pertes_1": 1.826,
-    "phi_pertes_2": 12.616,
-    "phi_pertes_3": 13.031,
-    "phi_pertes_4": 15.189,
-    "phi_pertes": 42.662
+    "V_z": 5.5,
+    "UA_S_util": 1.0812962962962962,
+    "U_z": 0.27032407407407405,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0.9461342592592593,
+    "phi_pertes_3": 1.135361111111111,
+    "phi_pertes_4": 4.271120370370371,
+    "phi_pertes": 6.352615740740741
    },
    "intermediate": {
-    "Q_pr": 1.403110130438456
+    "Q_pr": 1.1678
    }
   },
   {
    "id": "random-65",
    "origin": "evaluator",
    "given": {
-    "V_tot": 336,
-    "Statut_UA": "default",
-    "UA_S": 1.09,
+    "V_tot": 75,
+    "Statut_UA": "justified",
+    "UA_S": 2.19,
     "position": "horizontal",
-    "theta_amb": 26.3,
-    "theta_b1_prev": 36.6,
-    "theta_b2_prev": 47.6,
-    "theta_b3_prev": 55.1,
-    "theta_b4_prev": 64.1
+    "theta_amb": 4.3,
+    "theta_b1_prev": 11.7,
+    "theta_b2_prev": 29.9,
+    "theta_b3_prev": 31.5,
+    "theta_b4_prev": 59.8
    },
    "expect": {
-    "V_z": 84,
-    "UA_S_util": 4.105,
-    "U_z": 1.02625,
-    "phi_pertes_1": 10.570375,
-    "phi_pertes_2": 21.859125,
-    "phi_pertes_3": 29.556,
-    "phi_pertes_4": 38.79225,
-    "phi_pertes": 100.77775
+    "V_z": 18.75,
+    "UA_S_util": 2.409,
+    "U_z": 0.60225,
+    "phi_pertes_1": 4.45665,
+    "phi_pertes_2": 15.4176,
+    "phi_pertes_3": 16.3812,
+    "phi_pertes_4": 33.424875,
+    "phi_pertes": 69.680325
    },
    "intermediate": {
-    "Q_pr": 4.4334
+    "Q_pr": 1.719
    }
   },
   {
    "id": "random-66",
    "origin": "evaluator",
    "given": {
-    "V_tot": 43,
-    "Statut_UA": "justified",
-    "UA_S": 3.39,
-    "position": "horizontal",
-    "theta_amb": 16.2,
-    "theta_b1_prev": 21.8,
-    "theta_b2_prev": 24.4,
-    "theta_b3_prev": 35.7,
-    "theta_b4_prev": 45
+    "V_tot": 75,
+    "Statut_UA": "certified",
+    "UA_S": 2.03,
+    "position": "vertical",
+    "theta_amb": 15.2,
+    "theta_b1_prev": 30.7,
+    "theta_b2_prev": 34.4,
+    "theta_b3_prev": 57.2,
+    "theta_b4_prev": 63.4
    },
    "expect": {
-    "V_z": 10.75,
-    "UA_S_util": 3.729,
-    "U_z": 0.93225,
-    "phi_pertes_1": 5.2206,
-    "phi_pertes_2": 7.64445,
-    "phi_pertes_3": 18.178875,
-    "phi_pertes_4": 26.8488,
-    "phi_pertes": 57.892725
+    "V_z": 18.75,
+    "UA_S_util": 2.03,
+    "U_z": 0.5075,
+    "phi_pertes_1": 7.86625,
+    "phi_pertes_2": 9.744,
+    "phi_pertes_3": 21.315,
+    "phi_pertes_4": 24.4615,
+    "phi_pertes": 63.38675
    },
    "intermediate": {
-    "Q_pr": 1.3862
+    "Q_pr": 1.403110130438456
    }
   },
   {
    "id": "random-67",
    "origin": "evaluator",
    "given": {
-    "V_tot": 20,
-    "Statut_UA": "justified",
-    "UA_S": 0.71,
-    "position": "vertical",
-    "theta_amb": 18,
-    "theta_b1_prev": 18.4,
-    "theta_b2_prev": 20.6,
-    "theta_b3_prev": 31,
-    "theta_b4_prev": 49.3
+    "V_tot": 61,
+    "Statut_UA": "certified",
+    "UA_S": 3.23,
+    "position": "other-tank",
+    "theta_amb": 15.6,
+    "theta_b1_prev": 15.6,
+    "theta_b2_prev": 26.3,
+    "theta_b3_prev": 27.6,
+    "theta_b4_prev": 60.5
    },
    "expect": {
-    "V_z": 5,
-    "UA_S_util": 0.781,
-    "U_z": 0.19525,
-    "phi_pertes_1": 0.0781,
-    "phi_pertes_2": 0.50765,
-    "phi_pertes_3": 2.53825,
-    "phi_pertes_4": 6.111325,
-    "phi_pertes": 9.235325
+    "V_z": 15.25,
+    "UA_S_util": 3.23,
+    "U_z": 0.8075,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 8.64025,
+    "phi_pertes_3": 9.69,
+    "phi_pertes_4": 36.25675,
+    "phi_pertes": 54.587
    },
    "intermediate": {
-    "Q_pr": 0.6771637295044876
+    "Q_pr": 1.81298083596629
    }
   },
   {
    "id": "random-68",
    "origin": "evaluator",
    "given": {
-    "V_tot": 71,
+    "V_tot": 347,
     "Statut_UA": "certified",
-    "UA_S": 3.35,
-    "position": "vertical",
-    "theta_amb": 27.2,
-    "theta_b1_prev": 8.1,
-    "theta_b2_prev": 32.7,
-    "theta_b3_prev": 34.8,
-    "theta_b4_prev": 36.3
+    "UA_S": 2.62,
+    "position": "other-tank",
+    "theta_amb": 17.7,
+    "theta_b1_prev": 17.7,
+    "theta_b2_prev": 41.9,
+    "theta_b3_prev": 57.9,
+    "theta_b4_prev": 61.6
    },
    "expect": {
-    "V_z": 17.75,
-    "UA_S_util": 3.35,
-    "U_z": 0.8375,
-    "phi_pertes_1": -15.99625,
-    "phi_pertes_2": 4.60625,
-    "phi_pertes_3": 6.365,
-    "phi_pertes_4": 7.62125,
-    "phi_pertes": 2.59625
+    "V_z": 86.75,
+    "UA_S_util": 2.62,
+    "U_z": 0.655,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 15.851,
+    "phi_pertes_3": 26.331,
+    "phi_pertes_4": 28.7545,
+    "phi_pertes": 70.9365
    },
    "intermediate": {
-    "Q_pr": 1.3802241204799512
+    "Q_pr": 4.7167517071746365
    }
   },
   {
    "id": "random-69",
    "origin": "evaluator",
    "given": {
-    "V_tot": 80,
-    "Statut_UA": "certified",
-    "UA_S": 3.92,
+    "V_tot": 24,
+    "Statut_UA": "default",
+    "UA_S": 1.91,
     "position": "horizontal",
-    "theta_amb": 5.3,
-    "theta_b1_prev": 58.4,
-    "theta_b2_prev": 58.4,
-    "theta_b3_prev": 58.4,
-    "theta_b4_prev": 58.4
+    "theta_amb": 1.4,
+    "theta_b1_prev": 23.5,
+    "theta_b2_prev": 27.5,
+    "theta_b3_prev": 42.3,
+    "theta_b4_prev": 63.9
    },
    "expect": {
-    "V_z": 20,
-    "UA_S_util": 3.92,
-    "U_z": 0.98,
-    "phi_pertes_1": 52.038,
-    "phi_pertes_2": 52.038,
-    "phi_pertes_3": 52.038,
-    "phi_pertes_4": 52.038,
-    "phi_pertes": 208.152
+    "V_z": 6,
+    "UA_S_util": 1.1005555555555555,
+    "U_z": 0.2751388888888889,
+    "phi_pertes_1": 6.0805694444444445,
+    "phi_pertes_2": 7.181125,
+    "phi_pertes_3": 11.253180555555556,
+    "phi_pertes_4": 17.196180555555557,
+    "phi_pertes": 41.711055555555554
    },
    "intermediate": {
-    "Q_pr": 1.771
+    "Q_pr": 1.1886
    }
   },
   {
    "id": "random-70",
    "origin": "evaluator",
    "given": {
-    "V_tot": 458,
+    "V_tot": 75,
     "Statut_UA": "justified",
-    "UA_S": 2.13,
-    "position": "vertical",
-    "theta_amb": 14.8,
-    "theta_b1_prev": 47.3,
-    "theta_b2_prev": 47.3,
-    "theta_b3_prev": 47.3,
-    "theta_b4_prev": 47.3
+    "UA_S": 1.14,
+    "position": "horizontal",
+    "theta_amb": 11.5,
+    "theta_b1_prev": 8,
+    "theta_b2_prev": 8.1,
+    "theta_b3_prev": 23.2,
+    "theta_b4_prev": 60.4
    },
    "expect": {
-    "V_z": 114.5,
-    "UA_S_util": 2.343,
-    "U_z": 0.58575,
-    "phi_pertes_1": 19.036875,
-    "phi_pertes_2": 19.036875,
-    "phi_pertes_3": 19.036875,
-    "phi_pertes_4": 19.036875,
-    "phi_pertes": 76.1475
+    "V_z": 18.75,
+    "UA_S_util": 1.254,
+    "U_z": 0.3135,
+    "phi_pertes_1": -1.09725,
+    "phi_pertes_2": -1.0659,
+    "phi_pertes_3": 3.66795,
+    "phi_pertes_4": 15.33015,
+    "phi_pertes": 16.83495
    },
    "intermediate": {
-    "Q_pr": 4.163343457552883
+    "Q_pr": 1.719
    }
   },
   {
    "id": "random-71",
    "origin": "evaluator",
    "given": {
-    "V_tot": 29,
-    "Statut_UA": "default",
-    "UA_S": 0.55,
-    "position": "vertical",
-    "theta_amb": 8.8,
-    "theta_b1_prev": 35.4,
-    "theta_b2_prev": 38.7,
-    "theta_b3_prev": 47.4,
-    "theta_b4_prev": 58.4
+    "V_tot": 422,
+    "Statut_UA": "certified",
+    "UA_S": 3.26,
+    "position": "other-tank",
+    "theta_amb": 1.6,
+    "theta_b1_prev": 25.9,
+    "theta_b2_prev": 44.7,
+    "theta_b3_prev": 45.9,
+    "theta_b4_prev": 54.4
    },
    "expect": {
-    "V_z": 7.25,
-    "UA_S_util": 0.7648828663930655,
-    "U_z": 0.19122071659826637,
-    "phi_pertes_1": 5.086471061513886,
-    "phi_pertes_2": 5.717499426288165,
-    "phi_pertes_3": 7.3811196606930825,
-    "phi_pertes_4": 9.484547543274012,
-    "phi_pertes": 27.669637691769147
+    "V_z": 105.5,
+    "UA_S_util": 3.26,
+    "U_z": 0.815,
+    "phi_pertes_1": 19.8045,
+    "phi_pertes_2": 35.1265,
+    "phi_pertes_3": 36.1045,
+    "phi_pertes_4": 43.032,
+    "phi_pertes": 134.0675
    },
    "intermediate": {
-    "Q_pr": 0.8260734957045107
+    "Q_pr": 5.252712757138032
    }
   },
   {
    "id": "random-72",
    "origin": "evaluator",
    "given": {
-    "V_tot": 106,
+    "V_tot": 75,
     "Statut_UA": "certified",
-    "UA_S": 3.88,
-    "position": "horizontal",
-    "theta_amb": -0.9,
-    "theta_b1_prev": 9.1,
-    "theta_b2_prev": 56.5,
-    "theta_b3_prev": 56.8,
-    "theta_b4_prev": 60.6
+    "UA_S": 1.97,
+    "position": "vertical",
+    "theta_amb": 4.6,
+    "theta_b1_prev": 13,
+    "theta_b2_prev": 13.1,
+    "theta_b3_prev": 13.5,
+    "theta_b4_prev": 21
    },
    "expect": {
-    "V_z": 26.5,
-    "UA_S_util": 3.88,
-    "U_z": 0.97,
-    "phi_pertes_1": 9.7,
-    "phi_pertes_2": 55.678,
-    "phi_pertes_3": 55.969,
-    "phi_pertes_4": 59.655,
-    "phi_pertes": 181.002
+    "V_z": 18.75,
+    "UA_S_util": 1.97,
+    "U_z": 0.4925,
+    "phi_pertes_1": 4.137,
+    "phi_pertes_2": 4.18625,
+    "phi_pertes_3": 4.38325,
+    "phi_pertes_4": 8.077,
+    "phi_pertes": 20.7835
    },
    "intermediate": {
-    "Q_pr": 2.0414
+    "Q_pr": 1.403110130438456
    }
   },
   {
    "id": "random-73",
    "origin": "evaluator",
    "given": {
-    "V_tot": 54,
-    "Statut_UA": "certified",
-    "UA_S": 2.26,
+    "V_tot": 75,
+    "Statut_UA": "justified",
+    "UA_S": 2.62,
     "position": "horizontal",
-    "theta_amb": 29.9,
-    "theta_b1_prev": 16.5,
-    "theta_b2_prev": 35.1,
-    "theta_b3_prev": 50.4,
-    "theta_b4_prev": 58.1
+    "theta_amb": 8.3,
+    "theta_b1_prev": 28.5,
+    "theta_b2_prev": 32.5,
+    "theta_b3_prev": 34.5,
+    "theta_b4_prev": 45.3
    },
    "expect": {
-    "V_z": 13.5,
-    "UA_S_util": 2.26,
-    "U_z": 0.565,
-    "phi_pertes_1": -7.571,
-    "phi_pertes_2": 2.938,
-    "phi_pertes_3": 11.5825,
-    "phi_pertes_4": 15.933,
-    "phi_pertes": 22.8825
+    "V_z": 18.75,
+    "UA_S_util": 2.882,
+    "U_z": 0.7205,
+    "phi_pertes_1": 14.5541,
+    "phi_pertes_2": 17.4361,
+    "phi_pertes_3": 18.8771,
+    "phi_pertes_4": 26.6585,
+    "phi_pertes": 77.5258
    },
    "intermediate": {
-    "Q_pr": 1.5006
+    "Q_pr": 1.719
    }
   },
   {
    "id": "random-74",
    "origin": "evaluator",
    "given": {
-    "V_tot": 75,
-    "Statut_UA": "justified",
-    "UA_S": 3.85,
-    "position": "vertical",
-    "theta_amb": 11.7,
-    "theta_b1_prev": 63.6,
-    "theta_b2_prev": 63.6,
-    "theta_b3_prev": 63.6,
-    "theta_b4_prev": 63.6
+    "V_tot": 492,
+    "Statut_UA": "certified",
+    "UA_S": 1.51,
+    "position": "other-tank",
+    "theta_amb": -3.7,
+    "theta_b1_prev": 21,
+    "theta_b2_prev": 27.3,
+    "theta_b3_prev": 42.3,
+    "theta_b4_prev": 51
    },
    "expect": {
-    "V_z": 18.75,
-    "UA_S_util": 4.235,
-    "U_z": 1.05875,
-    "phi_pertes_1": 54.949125,
-    "phi_pertes_2": 54.949125,
-    "phi_pertes_3": 54.949125,
-    "phi_pertes_4": 54.949125,
-    "phi_pertes": 219.7965
+    "V_z": 123,
+    "UA_S_util": 1.51,
+    "U_z": 0.3775,
+    "phi_pertes_1": 9.32425,
+    "phi_pertes_2": 11.7025,
+    "phi_pertes_3": 17.365,
+    "phi_pertes_4": 20.64925,
+    "phi_pertes": 59.041
    },
    "intermediate": {
-    "Q_pr": 1.403110130438456
+    "Q_pr": 5.715347099072138
    }
   },
   {
@@ -2966,306 +2966,306 @@
    "given": {
     "V_tot": 75,
     "Statut_UA": "default",
-    "UA_S": 2.5,
-    "position": "vertical",
-    "theta_amb": 10.9,
-    "theta_b1_prev": 28.3,
-    "theta_b2_prev": 40.3,
-    "theta_b3_prev": 47.6,
-    "theta_b4_prev": 50.8
-   },
-   "expect": {
-    "V_z": 18.75,
-    "UA_S_util": 1.299176046702274,
-    "U_z": 0.3247940116755685,
-    "phi_pertes_1": 5.651415803154891,
-    "phi_pertes_2": 9.548943943261714,
-    "phi_pertes_3": 11.919940228493363,
-    "phi_pertes_4": 12.959281065855182,
-    "phi_pertes": 40.07958104076515
-   },
-   "intermediate": {
-    "Q_pr": 1.403110130438456
-   }
-  },
-  {
-   "id": "random-76",
-   "origin": "evaluator",
-   "given": {
-    "V_tot": 75,
-    "Statut_UA": "justified",
-    "UA_S": 1.27,
+    "UA_S": 2.91,
     "position": "horizontal",
-    "theta_amb": 1.9,
-    "theta_b1_prev": 9.1,
-    "theta_b2_prev": 34.1,
-    "theta_b3_prev": 57.9,
-    "theta_b4_prev": 62.4
+    "theta_amb": 25.8,
+    "theta_b1_prev": 63,
+    "theta_b2_prev": 63,
+    "theta_b3_prev": 63,
+    "theta_b4_prev": 63
    },
    "expect": {
     "V_z": 18.75,
-    "UA_S_util": 1.397,
-    "U_z": 0.34925,
-    "phi_pertes_1": 2.5146,
-    "phi_pertes_2": 11.24585,
-    "phi_pertes_3": 19.558,
-    "phi_pertes_4": 21.129625,
-    "phi_pertes": 54.448075
+    "UA_S_util": 1.5916666666666666,
+    "U_z": 0.39791666666666664,
+    "phi_pertes_1": 14.8025,
+    "phi_pertes_2": 14.8025,
+    "phi_pertes_3": 14.8025,
+    "phi_pertes_4": 14.8025,
+    "phi_pertes": 59.21
    },
    "intermediate": {
     "Q_pr": 1.719
    }
   },
   {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 430,
+    "Statut_UA": "default",
+    "UA_S": 2.17,
+    "position": "other-tank",
+    "theta_amb": 14.8,
+    "theta_b1_prev": 58.5,
+    "theta_b2_prev": 58.5,
+    "theta_b3_prev": 58.5,
+    "theta_b4_prev": 58.5
+   },
+   "expect": {
+    "V_z": 107.5,
+    "UA_S_util": 4.914119340988631,
+    "U_z": 1.2285298352471576,
+    "phi_pertes_1": 53.686753800300785,
+    "phi_pertes_2": 53.686753800300785,
+    "phi_pertes_3": 53.686753800300785,
+    "phi_pertes_4": 53.686753800300785,
+    "phi_pertes": 214.74701520120314
+   },
+   "intermediate": {
+    "Q_pr": 5.30724888826772
+   }
+  },
+  {
    "id": "random-77",
    "origin": "evaluator",
    "given": {
-    "V_tot": 62,
-    "Statut_UA": "certified",
-    "UA_S": 1.12,
-    "position": "vertical",
-    "theta_amb": 2,
-    "theta_b1_prev": 49.5,
-    "theta_b2_prev": 51.8,
-    "theta_b3_prev": 59.5,
-    "theta_b4_prev": 60.9
+    "V_tot": 35,
+    "Statut_UA": "justified",
+    "UA_S": 1.7,
+    "position": "horizontal",
+    "theta_amb": -4,
+    "theta_b1_prev": 16,
+    "theta_b2_prev": 24.2,
+    "theta_b3_prev": 24.3,
+    "theta_b4_prev": 62.5
    },
    "expect": {
-    "V_z": 15.5,
-    "UA_S_util": 1.12,
-    "U_z": 0.28,
-    "phi_pertes_1": 13.3,
-    "phi_pertes_2": 13.944,
-    "phi_pertes_3": 16.1,
-    "phi_pertes_4": 16.492,
-    "phi_pertes": 59.836
+    "V_z": 8.75,
+    "UA_S_util": 1.87,
+    "U_z": 0.4675,
+    "phi_pertes_1": 9.35,
+    "phi_pertes_2": 13.1835,
+    "phi_pertes_3": 13.23025,
+    "phi_pertes_4": 31.08875,
+    "phi_pertes": 66.8525
    },
    "intermediate": {
-    "Q_pr": 1.273706740967058
+    "Q_pr": 1.303
    }
   },
   {
    "id": "random-78",
    "origin": "evaluator",
    "given": {
-    "V_tot": 75,
-    "Statut_UA": "certified",
-    "UA_S": 0.83,
+    "V_tot": 448,
+    "Statut_UA": "default",
+    "UA_S": 0.77,
     "position": "vertical",
-    "theta_amb": 24.7,
-    "theta_b1_prev": 8,
-    "theta_b2_prev": 9.4,
-    "theta_b3_prev": 46.6,
-    "theta_b4_prev": 60.8
+    "theta_amb": -4.3,
+    "theta_b1_prev": 12.7,
+    "theta_b2_prev": 36.3,
+    "theta_b3_prev": 58.6,
+    "theta_b4_prev": 63
    },
    "expect": {
-    "V_z": 18.75,
-    "UA_S_util": 0.83,
-    "U_z": 0.2075,
-    "phi_pertes_1": -3.46525,
-    "phi_pertes_2": -3.17475,
-    "phi_pertes_3": 4.54425,
-    "phi_pertes_4": 7.49075,
-    "phi_pertes": 5.395
+    "V_z": 112,
+    "UA_S_util": 3.801658793696637,
+    "U_z": 0.9504146984241593,
+    "phi_pertes_1": 16.15704987321071,
+    "phi_pertes_2": 38.586836756020865,
+    "phi_pertes_3": 59.78108453087962,
+    "phi_pertes_4": 63.96290920394592,
+    "phi_pertes": 178.4878803640571
    },
    "intermediate": {
-    "Q_pr": 1.403110130438456
+    "Q_pr": 4.105791497192368
    }
   },
   {
    "id": "random-79",
    "origin": "evaluator",
    "given": {
-    "V_tot": 75,
-    "Statut_UA": "default",
-    "UA_S": 1.72,
+    "V_tot": 66,
+    "Statut_UA": "certified",
+    "UA_S": 1.34,
     "position": "vertical",
-    "theta_amb": 23.1,
-    "theta_b1_prev": 23.1,
-    "theta_b2_prev": 29.6,
-    "theta_b3_prev": 54.9,
-    "theta_b4_prev": 63.7
+    "theta_amb": 8.9,
+    "theta_b1_prev": 8.9,
+    "theta_b2_prev": 19.2,
+    "theta_b3_prev": 23.5,
+    "theta_b4_prev": 52.3
    },
    "expect": {
-    "V_z": 18.75,
-    "UA_S_util": 1.299176046702274,
-    "U_z": 0.3247940116755685,
+    "V_z": 16.5,
+    "UA_S_util": 1.34,
+    "U_z": 0.335,
     "phi_pertes_1": 0,
-    "phi_pertes_2": 2.111161075891195,
-    "phi_pertes_3": 10.328449571283077,
-    "phi_pertes_4": 13.18663687402808,
-    "phi_pertes": 25.62624752120235
+    "phi_pertes_2": 3.4505,
+    "phi_pertes_3": 4.891,
+    "phi_pertes_4": 14.539,
+    "phi_pertes": 22.8805
    },
    "intermediate": {
-    "Q_pr": 1.403110130438456
+    "Q_pr": 1.3216435430176199
    }
   },
   {
    "id": "random-80",
    "origin": "evaluator",
    "given": {
-    "V_tot": 75,
+    "V_tot": 69,
     "Statut_UA": "default",
-    "UA_S": 1.02,
-    "position": "vertical",
-    "theta_amb": -4,
-    "theta_b1_prev": 55.3,
-    "theta_b2_prev": 55.3,
-    "theta_b3_prev": 55.3,
-    "theta_b4_prev": 55.3
+    "UA_S": 3.08,
+    "position": "other-tank",
+    "theta_amb": -5,
+    "theta_b1_prev": 54.1,
+    "theta_b2_prev": 54.1,
+    "theta_b3_prev": 54.1,
+    "theta_b4_prev": 54.1
    },
    "expect": {
-    "V_z": 18.75,
-    "UA_S_util": 1.299176046702274,
-    "U_z": 0.3247940116755685,
-    "phi_pertes_1": 19.26028489236121,
-    "phi_pertes_2": 19.26028489236121,
-    "phi_pertes_3": 19.26028489236121,
-    "phi_pertes_4": 19.26028489236121,
-    "phi_pertes": 77.04113956944484
+    "V_z": 17.25,
+    "UA_S_util": 1.7964082818513951,
+    "U_z": 0.4491020704628488,
+    "phi_pertes_1": 26.541932364354363,
+    "phi_pertes_2": 26.541932364354363,
+    "phi_pertes_3": 26.541932364354363,
+    "phi_pertes_4": 26.541932364354363,
+    "phi_pertes": 106.16772945741745
    },
    "intermediate": {
-    "Q_pr": 1.403110130438456
+    "Q_pr": 1.9401209443995067
    }
   },
   {
    "id": "random-81",
    "origin": "evaluator",
    "given": {
-    "V_tot": 46,
-    "Statut_UA": "default",
-    "UA_S": 1.89,
-    "position": "horizontal",
-    "theta_amb": 29.3,
-    "theta_b1_prev": 60.9,
-    "theta_b2_prev": 60.9,
-    "theta_b3_prev": 60.9,
-    "theta_b4_prev": 60.9
+    "V_tot": 75,
+    "Statut_UA": "justified",
+    "UA_S": 0.79,
+    "position": "other-tank",
+    "theta_amb": 17.6,
+    "theta_b1_prev": 17.6,
+    "theta_b2_prev": 44.6,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 61
    },
    "expect": {
-    "V_z": 11.5,
-    "UA_S_util": 1.3124074074074075,
-    "U_z": 0.32810185185185187,
-    "phi_pertes_1": 10.368018518518518,
-    "phi_pertes_2": 10.368018518518518,
-    "phi_pertes_3": 10.368018518518518,
-    "phi_pertes_4": 10.368018518518518,
-    "phi_pertes": 41.47207407407407
+    "V_z": 18.75,
+    "UA_S_util": 0.869,
+    "U_z": 0.21725,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 5.86575,
+    "phi_pertes_3": 7.712375,
+    "phi_pertes_4": 9.42865,
+    "phi_pertes": 23.006775
    },
    "intermediate": {
-    "Q_pr": 1.4174
+    "Q_pr": 2.031166378056521
    }
   },
   {
    "id": "random-82",
    "origin": "evaluator",
    "given": {
-    "V_tot": 457,
-    "Statut_UA": "justified",
-    "UA_S": 1.94,
-    "position": "horizontal",
-    "theta_amb": 0.2,
-    "theta_b1_prev": 24.6,
-    "theta_b2_prev": 43.3,
-    "theta_b3_prev": 46.7,
-    "theta_b4_prev": 48.3
+    "V_tot": 14,
+    "Statut_UA": "certified",
+    "UA_S": 0.51,
+    "position": "vertical",
+    "theta_amb": 11.8,
+    "theta_b1_prev": 10.6,
+    "theta_b2_prev": 25,
+    "theta_b3_prev": 47,
+    "theta_b4_prev": 55.8
    },
    "expect": {
-    "V_z": 114.25,
-    "UA_S_util": 2.134,
-    "U_z": 0.5335,
-    "phi_pertes_1": 13.0174,
-    "phi_pertes_2": 22.99385,
-    "phi_pertes_3": 24.80775,
-    "phi_pertes_4": 25.66135,
-    "phi_pertes": 86.48035
+    "V_z": 3.5,
+    "UA_S_util": 0.51,
+    "U_z": 0.1275,
+    "phi_pertes_1": -0.153,
+    "phi_pertes_2": 1.683,
+    "phi_pertes_3": 4.488,
+    "phi_pertes_4": 5.61,
+    "phi_pertes": 11.628
    },
    "intermediate": {
-    "Q_pr": 5.6918
+    "Q_pr": 0.5650516942432303
    }
   },
   {
    "id": "random-83",
    "origin": "evaluator",
    "given": {
-    "V_tot": 409,
-    "Statut_UA": "justified",
-    "UA_S": 2.63,
+    "V_tot": 75,
+    "Statut_UA": "certified",
+    "UA_S": 3.4,
     "position": "horizontal",
-    "theta_amb": 4.9,
-    "theta_b1_prev": 22.9,
-    "theta_b2_prev": 33,
-    "theta_b3_prev": 34.4,
-    "theta_b4_prev": 60.4
+    "theta_amb": -1.1,
+    "theta_b1_prev": 12.5,
+    "theta_b2_prev": 13.5,
+    "theta_b3_prev": 18.9,
+    "theta_b4_prev": 22.6
    },
    "expect": {
-    "V_z": 102.25,
-    "UA_S_util": 2.893,
-    "U_z": 0.72325,
-    "phi_pertes_1": 13.0185,
-    "phi_pertes_2": 20.323325,
-    "phi_pertes_3": 21.335875,
-    "phi_pertes_4": 40.140375,
-    "phi_pertes": 94.818075
+    "V_z": 18.75,
+    "UA_S_util": 3.4,
+    "U_z": 0.85,
+    "phi_pertes_1": 11.56,
+    "phi_pertes_2": 12.41,
+    "phi_pertes_3": 17,
+    "phi_pertes_4": 20.145,
+    "phi_pertes": 61.115
    },
    "intermediate": {
-    "Q_pr": 5.1926
+    "Q_pr": 1.719
    }
   },
   {
    "id": "random-84",
    "origin": "evaluator",
    "given": {
-    "V_tot": 479,
-    "Statut_UA": "certified",
-    "UA_S": 3.75,
+    "V_tot": 277,
+    "Statut_UA": "default",
+    "UA_S": 3.27,
     "position": "horizontal",
-    "theta_amb": 12.4,
-    "theta_b1_prev": 12.4,
-    "theta_b2_prev": 15.1,
-    "theta_b3_prev": 40.8,
-    "theta_b4_prev": 64.2
+    "theta_amb": 6.7,
+    "theta_b1_prev": 37.2,
+    "theta_b2_prev": 43.8,
+    "theta_b3_prev": 57.3,
+    "theta_b4_prev": 62.8
    },
    "expect": {
-    "V_z": 119.75,
-    "UA_S_util": 3.75,
-    "U_z": 0.9375,
-    "phi_pertes_1": 0,
-    "phi_pertes_2": 2.53125,
-    "phi_pertes_3": 26.625,
-    "phi_pertes_4": 48.5625,
-    "phi_pertes": 77.71875
+    "V_z": 69.25,
+    "UA_S_util": 3.5368518518518517,
+    "U_z": 0.8842129629629629,
+    "phi_pertes_1": 26.96849537037037,
+    "phi_pertes_2": 32.80430092592593,
+    "phi_pertes_3": 44.74117592592592,
+    "phi_pertes_4": 49.60434722222222,
+    "phi_pertes": 154.11831944444444
    },
    "intermediate": {
-    "Q_pr": 5.9206
+    "Q_pr": 3.8198
    }
   },
   {
    "id": "random-85",
    "origin": "evaluator",
    "given": {
-    "V_tot": 75,
-    "Statut_UA": "certified",
-    "UA_S": 3.45,
-    "position": "vertical",
-    "theta_amb": 4.9,
-    "theta_b1_prev": 13.1,
-    "theta_b2_prev": 16.7,
-    "theta_b3_prev": 40.9,
-    "theta_b4_prev": 56.2
+    "V_tot": 42,
+    "Statut_UA": "justified",
+    "UA_S": 2.21,
+    "position": "horizontal",
+    "theta_amb": 17.6,
+    "theta_b1_prev": 16.5,
+    "theta_b2_prev": 27.5,
+    "theta_b3_prev": 31.4,
+    "theta_b4_prev": 43.2
    },
    "expect": {
-    "V_z": 18.75,
-    "UA_S_util": 3.45,
-    "U_z": 0.8625,
-    "phi_pertes_1": 7.0725,
-    "phi_pertes_2": 10.1775,
-    "phi_pertes_3": 31.05,
-    "phi_pertes_4": 44.24625,
-    "phi_pertes": 92.54625
+    "V_z": 10.5,
+    "UA_S_util": 2.431,
+    "U_z": 0.60775,
+    "phi_pertes_1": -0.668525,
+    "phi_pertes_2": 6.016725,
+    "phi_pertes_3": 8.38695,
+    "phi_pertes_4": 15.5584,
+    "phi_pertes": 29.29355
    },
    "intermediate": {
-    "Q_pr": 1.403110130438456
+    "Q_pr": 1.3758
    }
   },
   {
@@ -3273,55 +3273,55 @@
    "origin": "evaluator",
    "given": {
     "V_tot": 75,
-    "Statut_UA": "justified",
-    "UA_S": 3.09,
-    "position": "vertical",
-    "theta_amb": 16.9,
-    "theta_b1_prev": 20.4,
-    "theta_b2_prev": 23.8,
-    "theta_b3_prev": 29.8,
-    "theta_b4_prev": 56.1
+    "Statut_UA": "default",
+    "UA_S": 2.93,
+    "position": "other-tank",
+    "theta_amb": 22.3,
+    "theta_b1_prev": 17.7,
+    "theta_b2_prev": 24.1,
+    "theta_b3_prev": 33,
+    "theta_b4_prev": 47
    },
    "expect": {
     "V_z": 18.75,
-    "UA_S_util": 3.399,
-    "U_z": 0.84975,
-    "phi_pertes_1": 2.974125,
-    "phi_pertes_2": 5.863275,
-    "phi_pertes_3": 10.961775,
-    "phi_pertes_4": 33.3102,
-    "phi_pertes": 53.109375
+    "UA_S_util": 1.8807096093115936,
+    "U_z": 0.4701774023278984,
+    "phi_pertes_1": -2.1628160507083325,
+    "phi_pertes_2": 0.8463193241902172,
+    "phi_pertes_3": 5.030898204908513,
+    "phi_pertes_4": 11.613381837499091,
+    "phi_pertes": 15.327783315889487
    },
    "intermediate": {
-    "Q_pr": 1.403110130438456
+    "Q_pr": 2.031166378056521
    }
   },
   {
    "id": "random-87",
    "origin": "evaluator",
    "given": {
-    "V_tot": 33,
+    "V_tot": 45,
     "Statut_UA": "certified",
-    "UA_S": 0.54,
+    "UA_S": 3.46,
     "position": "horizontal",
-    "theta_amb": -4.7,
-    "theta_b1_prev": 15.7,
-    "theta_b2_prev": 36.8,
-    "theta_b3_prev": 49.2,
-    "theta_b4_prev": 52.8
+    "theta_amb": 7,
+    "theta_b1_prev": 12,
+    "theta_b2_prev": 18.5,
+    "theta_b3_prev": 18.9,
+    "theta_b4_prev": 44.9
    },
    "expect": {
-    "V_z": 8.25,
-    "UA_S_util": 0.54,
-    "U_z": 0.135,
-    "phi_pertes_1": 2.754,
-    "phi_pertes_2": 5.6025,
-    "phi_pertes_3": 7.2765,
-    "phi_pertes_4": 7.7625,
-    "phi_pertes": 23.3955
+    "V_z": 11.25,
+    "UA_S_util": 3.46,
+    "U_z": 0.865,
+    "phi_pertes_1": 4.325,
+    "phi_pertes_2": 9.9475,
+    "phi_pertes_3": 10.2935,
+    "phi_pertes_4": 32.7835,
+    "phi_pertes": 57.3495
    },
    "intermediate": {
-    "Q_pr": 1.2822
+    "Q_pr": 1.407
    }
   },
   {
@@ -3329,83 +3329,1880 @@
    "origin": "evaluator",
    "given": {
     "V_tot": 75,
-    "Statut_UA": "certified",
-    "UA_S": 1.77,
-    "position": "horizontal",
-    "theta_amb": -4.3,
-    "theta_b1_prev": 13,
-    "theta_b2_prev": 21.1,
-    "theta_b3_prev": 25.5,
-    "theta_b4_prev": 34.5
+    "Statut_UA": "default",
+    "UA_S": 1.38,
+    "position": "other-tank",
+    "theta_amb": 17.9,
+    "theta_b1_prev": 8,
+    "theta_b2_prev": 8.4,
+    "theta_b3_prev": 9.3,
+    "theta_b4_prev": 56.6
    },
    "expect": {
     "V_z": 18.75,
-    "UA_S_util": 1.77,
-    "U_z": 0.4425,
-    "phi_pertes_1": 7.65525,
-    "phi_pertes_2": 11.2395,
-    "phi_pertes_3": 13.1865,
-    "phi_pertes_4": 17.169,
-    "phi_pertes": 49.25025
+    "UA_S_util": 1.8807096093115936,
+    "U_z": 0.4701774023278984,
+    "phi_pertes_1": -4.654756283046194,
+    "phi_pertes_2": -4.466685322115035,
+    "phi_pertes_3": -4.0435256600199265,
+    "phi_pertes_4": 18.195865470089668,
+    "phi_pertes": 5.030898204908513
    },
    "intermediate": {
-    "Q_pr": 1.719
+    "Q_pr": 2.031166378056521
    }
   },
   {
    "id": "random-89",
    "origin": "evaluator",
    "given": {
-    "V_tot": 75,
+    "V_tot": 285,
     "Statut_UA": "certified",
-    "UA_S": 3.04,
-    "position": "horizontal",
-    "theta_amb": 20.9,
-    "theta_b1_prev": 9.1,
-    "theta_b2_prev": 11.5,
-    "theta_b3_prev": 12.3,
-    "theta_b4_prev": 22.7
+    "UA_S": 1.79,
+    "position": "vertical",
+    "theta_amb": 24.4,
+    "theta_b1_prev": 56.1,
+    "theta_b2_prev": 56.1,
+    "theta_b3_prev": 56.1,
+    "theta_b4_prev": 56.1
    },
    "expect": {
-    "V_z": 18.75,
-    "UA_S_util": 3.04,
-    "U_z": 0.76,
-    "phi_pertes_1": -8.968,
-    "phi_pertes_2": -7.144,
-    "phi_pertes_3": -6.536,
-    "phi_pertes_4": 1.368,
-    "phi_pertes": -21.28
+    "V_z": 71.25,
+    "UA_S_util": 1.79,
+    "U_z": 0.4475,
+    "phi_pertes_1": 14.18575,
+    "phi_pertes_2": 14.18575,
+    "phi_pertes_3": 14.18575,
+    "phi_pertes_4": 14.18575,
+    "phi_pertes": 56.743
    },
    "intermediate": {
-    "Q_pr": 1.719
+    "Q_pr": 3.0952880826967997
    }
   },
   {
    "id": "random-90",
    "origin": "evaluator",
    "given": {
+    "V_tot": 33,
+    "Statut_UA": "certified",
+    "UA_S": 0.54,
+    "position": "horizontal",
+    "theta_amb": 36.8,
+    "theta_b1_prev": 36.8,
+    "theta_b2_prev": 49.2,
+    "theta_b3_prev": 52.8,
+    "theta_b4_prev": 58.9
+   },
+   "expect": {
+    "V_z": 8.25,
+    "UA_S_util": 0.54,
+    "U_z": 0.135,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 1.674,
+    "phi_pertes_3": 2.16,
+    "phi_pertes_4": 2.9835,
+    "phi_pertes": 6.8175
+   },
+   "intermediate": {
+    "Q_pr": 1.2822
+   }
+  },
+  {
+   "id": "buffer-B12",
+   "origin": "independent-reading",
+   "why": "heat in zone 1 and losses in all zones: zones 1 to 3 mix. Reading: losses from the temperatures of the hour before (1770), one hour turns W into Wh",
+   "given": {
+    "V_tot": 300,
+    "Statut_UA": "certified",
+    "UA_S": 2.4,
+    "position": "other-tank",
+    "theta_amb": 18,
+    "theta_b1_prev": 33,
+    "theta_b2_prev": 41,
+    "theta_b3_prev": 50,
+    "theta_b4_prev": 58
+   },
+   "expect": {
+    "U_z": 0.6,
+    "phi_pertes_1": 9,
+    "phi_pertes_2": 13.8,
+    "phi_pertes_3": 19.2,
+    "phi_pertes_4": 24
+   }
+  },
+  {
+   "id": "buffer-B13",
+   "origin": "independent-reading",
+   "why": "no heat: only losses. Reading: no choice",
+   "given": {
+    "V_tot": 300,
+    "Statut_UA": "certified",
+    "UA_S": 2.4,
+    "position": "other-tank",
+    "theta_amb": 18,
+    "theta_b1_prev": 33,
+    "theta_b2_prev": 41,
+    "theta_b3_prev": 50,
+    "theta_b4_prev": 58
+   },
+   "expect": {
+    "U_z": 0.6,
+    "phi_pertes_1": 9,
+    "phi_pertes_2": 13.8,
+    "phi_pertes_3": 19.2,
+    "phi_pertes_4": 24
+   }
+  },
+  {
+   "id": "buffer-B14",
+   "origin": "independent-reading",
+   "why": "much heat: the whole tank mixes and is limited. Reading: the limit 1779 holds after heating too (9.9.3.2.5.3 refers to 9.9.3.2.2.2)",
+   "given": {
+    "V_tot": 300,
+    "Statut_UA": "certified",
+    "UA_S": 2.4,
+    "position": "other-tank",
+    "theta_amb": 18,
+    "theta_b1_prev": 60,
+    "theta_b2_prev": 62,
+    "theta_b3_prev": 65,
+    "theta_b4_prev": 68
+   },
+   "expect": {
+    "U_z": 0.6,
+    "phi_pertes_1": 25.2,
+    "phi_pertes_2": 26.4,
+    "phi_pertes_3": 28.2,
+    "phi_pertes_4": 30
+   }
+  },
+  {
+   "id": "buffer-E01-hour-1",
+   "origin": "independent-reading",
+   "why": "heating only, draw from zone 3 and return in zone 2, four hours, one without need. Reading: carried heat not added",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 2.8,
+    "position": "other-tank",
+    "theta_amb": 18,
+    "theta_b1_prev": 50,
+    "theta_b2_prev": 50,
+    "theta_b3_prev": 50,
+    "theta_b4_prev": 50
+   },
+   "expect": {
+    "phi_pertes_1": 22.4,
+    "phi_pertes_2": 22.4,
+    "phi_pertes_3": 22.4,
+    "phi_pertes_4": 22.4,
+    "phi_pertes": 89.6
+   }
+  },
+  {
+   "id": "buffer-E01-hour-2",
+   "origin": "independent-reading",
+   "why": "heating only, draw from zone 3 and return in zone 2, four hours, one without need. Reading: carried heat not added",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 2.8,
+    "position": "other-tank",
+    "theta_amb": 19,
+    "theta_b1_prev": 46.3680137575236,
+    "theta_b2_prev": 46.3680137575236,
+    "theta_b3_prev": 46.3680137575236,
+    "theta_b4_prev": 49.8073946689596
+   },
+   "expect": {
+    "phi_pertes_1": 19.1576096302666,
+    "phi_pertes_2": 19.1576096302666,
+    "phi_pertes_3": 19.1576096302666,
+    "phi_pertes_4": 21.5651762682717,
+    "phi_pertes": 79.0380051590714
+   }
+  },
+  {
+   "id": "buffer-E01-hour-3",
+   "origin": "independent-reading",
+   "why": "heating only, draw from zone 3 and return in zone 2, four hours, one without need. Reading: carried heat not added",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 2.8,
+    "position": "other-tank",
+    "theta_amb": 19,
+    "theta_b1_prev": 42.8283954459994,
+    "theta_b2_prev": 42.8283954459994,
+    "theta_b3_prev": 42.8283954459994,
+    "theta_b4_prev": 49.6219675299375
+   },
+   "expect": {
+    "phi_pertes_1": 16.6798768121996,
+    "phi_pertes_2": 16.6798768121996,
+    "phi_pertes_3": 16.6798768121996,
+    "phi_pertes_4": 21.4353772709562,
+    "phi_pertes": 71.475007707555
+   }
+  },
+  {
+   "id": "buffer-E01-hour-4",
+   "origin": "independent-reading",
+   "why": "heating only, draw from zone 3 and return in zone 2, four hours, one without need. Reading: carried heat not added",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 2.8,
+    "position": "other-tank",
+    "theta_amb": 20,
+    "theta_b1_prev": 50,
+    "theta_b2_prev": 50,
+    "theta_b3_prev": 50,
+    "theta_b4_prev": 50
+   },
+   "expect": {
+    "phi_pertes_1": 21,
+    "phi_pertes_2": 21,
+    "phi_pertes_3": 21,
+    "phi_pertes_4": 21,
+    "phi_pertes": 84
+   }
+  },
+  {
+   "id": "buffer-E02a-hour-1",
+   "origin": "independent-reading",
+   "why": "heating and hot water, three hours, hot water first. Reading: the heating loop starts from the field that hot water left",
+   "given": {
+    "V_tot": 500,
+    "Statut_UA": "certified",
+    "UA_S": 2.8,
+    "position": "other-tank",
+    "theta_amb": 19,
+    "theta_b1_prev": 34,
+    "theta_b2_prev": 46,
+    "theta_b3_prev": 57,
+    "theta_b4_prev": 61
+   },
+   "expect": {
+    "phi_pertes_1": 10.5,
+    "phi_pertes_2": 18.9,
+    "phi_pertes_3": 26.6,
+    "phi_pertes_4": 29.4,
+    "phi_pertes": 85.4
+   }
+  },
+  {
+   "id": "buffer-E02a-hour-2",
+   "origin": "independent-reading",
+   "why": "heating and hot water, three hours, hot water first. Reading: the heating loop starts from the field that hot water left",
+   "given": {
+    "V_tot": 500,
+    "Statut_UA": "certified",
+    "UA_S": 2.8,
+    "position": "other-tank",
+    "theta_amb": 18,
+    "theta_b1_prev": 37.4910316143094,
+    "theta_b2_prev": 37.4910316143094,
+    "theta_b3_prev": 37.4910316143094,
+    "theta_b4_prev": 56.5032374172649
+   },
+   "expect": {
+    "phi_pertes_1": 13.6437221300166,
+    "phi_pertes_2": 13.6437221300166,
+    "phi_pertes_3": 13.6437221300166,
+    "phi_pertes_4": 26.9522661920854,
+    "phi_pertes": 67.8834325821352
+   }
+  },
+  {
+   "id": "buffer-E02a-hour-3",
+   "origin": "independent-reading",
+   "why": "heating and hot water, three hours, hot water first. Reading: the heating loop starts from the field that hot water left",
+   "given": {
+    "V_tot": 500,
+    "Statut_UA": "certified",
+    "UA_S": 2.8,
+    "position": "other-tank",
+    "theta_amb": 18,
+    "theta_b1_prev": 41.7834064827918,
+    "theta_b2_prev": 41.7834064827918,
+    "theta_b3_prev": 41.7834064827918,
+    "theta_b4_prev": 41.7834064827918
+   },
+   "expect": {
+    "phi_pertes_1": 16.6483845379543,
+    "phi_pertes_2": 16.6483845379543,
+    "phi_pertes_3": 16.6483845379543,
+    "phi_pertes_4": 16.6483845379543,
+    "phi_pertes": 66.5935381518171
+   }
+  },
+  {
+   "id": "buffer-E02b-hour-1",
+   "origin": "independent-reading",
+   "why": "heating and hot water, three hours, hot water first. Reading: the heating loop reads theta_b,zp(h-1) at i=1 as printed; the balance does not close",
+   "given": {
+    "V_tot": 500,
+    "Statut_UA": "certified",
+    "UA_S": 2.8,
+    "position": "other-tank",
+    "theta_amb": 19,
+    "theta_b1_prev": 34,
+    "theta_b2_prev": 46,
+    "theta_b3_prev": 57,
+    "theta_b4_prev": 61
+   },
+   "expect": {
+    "phi_pertes_1": 10.5,
+    "phi_pertes_2": 18.9,
+    "phi_pertes_3": 26.6,
+    "phi_pertes_4": 29.4,
+    "phi_pertes": 85.4
+   }
+  },
+  {
+   "id": "buffer-E02b-hour-2",
+   "origin": "independent-reading",
+   "why": "heating and hot water, three hours, hot water first. Reading: the heating loop reads theta_b,zp(h-1) at i=1 as printed; the balance does not close",
+   "given": {
+    "V_tot": 500,
+    "Statut_UA": "certified",
+    "UA_S": 2.8,
+    "position": "other-tank",
+    "theta_amb": 18,
+    "theta_b1_prev": 37.4910316143094,
+    "theta_b2_prev": 37.4910316143094,
+    "theta_b3_prev": 37.4910316143094,
+    "theta_b4_prev": 56.5032374172649
+   },
+   "expect": {
+    "phi_pertes_1": 13.6437221300166,
+    "phi_pertes_2": 13.6437221300166,
+    "phi_pertes_3": 13.6437221300166,
+    "phi_pertes_4": 26.9522661920854,
+    "phi_pertes": 67.8834325821352
+   }
+  },
+  {
+   "id": "buffer-E02b-hour-3",
+   "origin": "independent-reading",
+   "why": "heating and hot water, three hours, hot water first. Reading: the heating loop reads theta_b,zp(h-1) at i=1 as printed; the balance does not close",
+   "given": {
+    "V_tot": 500,
+    "Statut_UA": "certified",
+    "UA_S": 2.8,
+    "position": "other-tank",
+    "theta_amb": 18,
+    "theta_b1_prev": 41.7834064827918,
+    "theta_b2_prev": 41.7834064827918,
+    "theta_b3_prev": 41.7834064827918,
+    "theta_b4_prev": 41.7834064827918
+   },
+   "expect": {
+    "phi_pertes_1": 16.6483845379543,
+    "phi_pertes_2": 16.6483845379543,
+    "phi_pertes_3": 16.6483845379543,
+    "phi_pertes_4": 16.6483845379543,
+    "phi_pertes": 66.5935381518171
+   }
+  },
+  {
+   "id": "buffer-E03a-hour-1",
+   "origin": "independent-reading",
+   "why": "two tanks, both uses, heat left over, then hours without need. Reading: carried heat not added",
+   "given": {
+    "V_tot": 300,
+    "Statut_UA": "certified",
+    "UA_S": 2.2,
+    "position": "other-tank",
+    "theta_amb": 17,
+    "theta_b1_prev": 25,
+    "theta_b2_prev": 40,
+    "theta_b3_prev": 52,
+    "theta_b4_prev": 57
+   },
+   "expect": {
+    "phi_pertes_1": 4.4,
+    "phi_pertes_2": 12.65,
+    "phi_pertes_3": 19.25,
+    "phi_pertes_4": 22,
+    "phi_pertes": 58.3
+   }
+  },
+  {
+   "id": "buffer-E03a-hour-2",
+   "origin": "independent-reading",
+   "why": "two tanks, both uses, heat left over, then hours without need. Reading: carried heat not added",
+   "given": {
+    "V_tot": 300,
+    "Statut_UA": "certified",
+    "UA_S": 2.2,
+    "position": "other-tank",
+    "theta_amb": 17,
+    "theta_b1_prev": 36.2366485143785,
+    "theta_b2_prev": 36.2366485143785,
+    "theta_b3_prev": 36.2366485143785,
+    "theta_b4_prev": 39.7477787331614
+   },
+   "expect": {
+    "phi_pertes_1": 10.5801566829082,
+    "phi_pertes_2": 10.5801566829082,
+    "phi_pertes_3": 10.5801566829082,
+    "phi_pertes_4": 12.5112783032388,
+    "phi_pertes": 44.2517483519633
+   }
+  },
+  {
+   "id": "buffer-E03a-hour-3",
+   "origin": "independent-reading",
+   "why": "two tanks, both uses, heat left over, then hours without need. Reading: carried heat not added",
+   "given": {
+    "V_tot": 300,
+    "Statut_UA": "certified",
+    "UA_S": 2.2,
+    "position": "other-tank",
+    "theta_amb": 17,
+    "theta_b1_prev": 47.0191265452796,
+    "theta_b2_prev": 47.0191265452796,
+    "theta_b3_prev": 47.0191265452796,
+    "theta_b4_prev": 47.0191265452796
+   },
+   "expect": {
+    "phi_pertes_1": 16.5105195999038,
+    "phi_pertes_2": 16.5105195999038,
+    "phi_pertes_3": 16.5105195999038,
+    "phi_pertes_4": 16.5105195999038,
+    "phi_pertes": 66.042078399615
+   }
+  },
+  {
+   "id": "buffer-E03a-hour-4",
+   "origin": "independent-reading",
+   "why": "two tanks, both uses, heat left over, then hours without need. Reading: carried heat not added",
+   "given": {
+    "V_tot": 300,
+    "Statut_UA": "certified",
+    "UA_S": 2.2,
+    "position": "other-tank",
+    "theta_amb": 17,
+    "theta_b1_prev": 56.8613676504684,
+    "theta_b2_prev": 56.8613676504684,
+    "theta_b3_prev": 56.8613676504684,
+    "theta_b4_prev": 56.8613676504684
+   },
+   "expect": {
+    "phi_pertes_1": 21.9237522077576,
+    "phi_pertes_2": 21.9237522077576,
+    "phi_pertes_3": 21.9237522077576,
+    "phi_pertes_4": 21.9237522077576,
+    "phi_pertes": 87.6950088310305
+   }
+  },
+  {
+   "id": "buffer-E03b-hour-1",
+   "origin": "independent-reading",
+   "why": "two tanks, both uses, heat left over, then hours without need. Reading: carried heat added to Q_w_sto_unit(h); Q_fou stays as printed and can then be negative",
+   "given": {
+    "V_tot": 300,
+    "Statut_UA": "certified",
+    "UA_S": 2.2,
+    "position": "other-tank",
+    "theta_amb": 17,
+    "theta_b1_prev": 25,
+    "theta_b2_prev": 40,
+    "theta_b3_prev": 52,
+    "theta_b4_prev": 57
+   },
+   "expect": {
+    "phi_pertes_1": 4.4,
+    "phi_pertes_2": 12.65,
+    "phi_pertes_3": 19.25,
+    "phi_pertes_4": 22,
+    "phi_pertes": 58.3
+   }
+  },
+  {
+   "id": "buffer-E03b-hour-2",
+   "origin": "independent-reading",
+   "why": "two tanks, both uses, heat left over, then hours without need. Reading: carried heat added to Q_w_sto_unit(h); Q_fou stays as printed and can then be negative",
+   "given": {
+    "V_tot": 300,
+    "Statut_UA": "certified",
+    "UA_S": 2.2,
+    "position": "other-tank",
+    "theta_amb": 17,
+    "theta_b1_prev": 36.2366485143785,
+    "theta_b2_prev": 36.2366485143785,
+    "theta_b3_prev": 36.2366485143785,
+    "theta_b4_prev": 39.7477787331614
+   },
+   "expect": {
+    "phi_pertes_1": 10.5801566829082,
+    "phi_pertes_2": 10.5801566829082,
+    "phi_pertes_3": 10.5801566829082,
+    "phi_pertes_4": 12.5112783032388,
+    "phi_pertes": 44.2517483519633
+   }
+  },
+  {
+   "id": "buffer-E03b-hour-3",
+   "origin": "independent-reading",
+   "why": "two tanks, both uses, heat left over, then hours without need. Reading: carried heat added to Q_w_sto_unit(h); Q_fou stays as printed and can then be negative",
+   "given": {
+    "V_tot": 300,
+    "Statut_UA": "certified",
+    "UA_S": 2.2,
+    "position": "other-tank",
+    "theta_amb": 17,
+    "theta_b1_prev": 47.0191265452796,
+    "theta_b2_prev": 47.0191265452796,
+    "theta_b3_prev": 47.0191265452796,
+    "theta_b4_prev": 47.0191265452796
+   },
+   "expect": {
+    "phi_pertes_1": 16.5105195999038,
+    "phi_pertes_2": 16.5105195999038,
+    "phi_pertes_3": 16.5105195999038,
+    "phi_pertes_4": 16.5105195999038,
+    "phi_pertes": 66.042078399615
+   }
+  },
+  {
+   "id": "buffer-E03b-hour-4",
+   "origin": "independent-reading",
+   "why": "two tanks, both uses, heat left over, then hours without need. Reading: carried heat added to Q_w_sto_unit(h); Q_fou stays as printed and can then be negative",
+   "given": {
+    "V_tot": 300,
+    "Statut_UA": "certified",
+    "UA_S": 2.2,
+    "position": "other-tank",
+    "theta_amb": 17,
+    "theta_b1_prev": 46.3470227415087,
+    "theta_b2_prev": 46.3470227415087,
+    "theta_b3_prev": 46.3470227415087,
+    "theta_b4_prev": 46.3470227415087
+   },
+   "expect": {
+    "phi_pertes_1": 16.1408625078298,
+    "phi_pertes_2": 16.1408625078298,
+    "phi_pertes_3": 16.1408625078298,
+    "phi_pertes_4": 16.1408625078298,
+    "phi_pertes": 64.5634500313192
+   }
+  },
+  {
+   "id": "buffer-E03c-hour-1",
+   "origin": "independent-reading",
+   "why": "two tanks, both uses, heat left over, then hours without need. Reading: the generation adds the heat left (all tanks) to the next Q_req; Q_rest of all tanks",
+   "given": {
+    "V_tot": 300,
+    "Statut_UA": "certified",
+    "UA_S": 2.2,
+    "position": "other-tank",
+    "theta_amb": 17,
+    "theta_b1_prev": 25,
+    "theta_b2_prev": 40,
+    "theta_b3_prev": 52,
+    "theta_b4_prev": 57
+   },
+   "expect": {
+    "phi_pertes_1": 4.4,
+    "phi_pertes_2": 12.65,
+    "phi_pertes_3": 19.25,
+    "phi_pertes_4": 22,
+    "phi_pertes": 58.3
+   }
+  },
+  {
+   "id": "buffer-E03c-hour-2",
+   "origin": "independent-reading",
+   "why": "two tanks, both uses, heat left over, then hours without need. Reading: the generation adds the heat left (all tanks) to the next Q_req; Q_rest of all tanks",
+   "given": {
+    "V_tot": 300,
+    "Statut_UA": "certified",
+    "UA_S": 2.2,
+    "position": "other-tank",
+    "theta_amb": 17,
+    "theta_b1_prev": 36.2366485143785,
+    "theta_b2_prev": 36.2366485143785,
+    "theta_b3_prev": 36.2366485143785,
+    "theta_b4_prev": 39.7477787331614
+   },
+   "expect": {
+    "phi_pertes_1": 10.5801566829082,
+    "phi_pertes_2": 10.5801566829082,
+    "phi_pertes_3": 10.5801566829082,
+    "phi_pertes_4": 12.5112783032388,
+    "phi_pertes": 44.2517483519633
+   }
+  },
+  {
+   "id": "buffer-E03c-hour-3",
+   "origin": "independent-reading",
+   "why": "two tanks, both uses, heat left over, then hours without need. Reading: the generation adds the heat left (all tanks) to the next Q_req; Q_rest of all tanks",
+   "given": {
+    "V_tot": 300,
+    "Statut_UA": "certified",
+    "UA_S": 2.2,
+    "position": "other-tank",
+    "theta_amb": 17,
+    "theta_b1_prev": 47.0191265452796,
+    "theta_b2_prev": 47.0191265452796,
+    "theta_b3_prev": 47.0191265452796,
+    "theta_b4_prev": 47.0191265452796
+   },
+   "expect": {
+    "phi_pertes_1": 16.5105195999038,
+    "phi_pertes_2": 16.5105195999038,
+    "phi_pertes_3": 16.5105195999038,
+    "phi_pertes_4": 16.5105195999038,
+    "phi_pertes": 66.042078399615
+   }
+  },
+  {
+   "id": "buffer-E03c-hour-4",
+   "origin": "independent-reading",
+   "why": "two tanks, both uses, heat left over, then hours without need. Reading: the generation adds the heat left (all tanks) to the next Q_req; Q_rest of all tanks",
+   "given": {
+    "V_tot": 300,
+    "Statut_UA": "certified",
+    "UA_S": 2.2,
+    "position": "other-tank",
+    "theta_amb": 17,
+    "theta_b1_prev": 46.3470227415087,
+    "theta_b2_prev": 46.3470227415087,
+    "theta_b3_prev": 46.3470227415087,
+    "theta_b4_prev": 46.3470227415087
+   },
+   "expect": {
+    "phi_pertes_1": 16.1408625078298,
+    "phi_pertes_2": 16.1408625078298,
+    "phi_pertes_3": 16.1408625078298,
+    "phi_pertes_4": 16.1408625078298,
+    "phi_pertes": 64.5634500313192
+   }
+  },
+  {
+   "id": "buffer-E04a-hour-1",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 45.5,
+    "theta_b2_prev": 45.5,
+    "theta_b3_prev": 45.5,
+    "theta_b4_prev": 45.5
+   },
+   "expect": {
+    "phi_pertes_1": 50.25,
+    "phi_pertes_2": 50.25,
+    "phi_pertes_3": 50.25,
+    "phi_pertes_4": 50.25,
+    "phi_pertes": 201
+   }
+  },
+  {
+   "id": "buffer-E04a-hour-2",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 45.0679277730009,
+    "theta_b2_prev": 45.0679277730009,
+    "theta_b3_prev": 45.0679277730009,
+    "theta_b4_prev": 45.0679277730009
+   },
+   "expect": {
+    "phi_pertes_1": 49.6018916595013,
+    "phi_pertes_2": 49.6018916595013,
+    "phi_pertes_3": 49.6018916595013,
+    "phi_pertes_4": 49.6018916595013,
+    "phi_pertes": 198.407566638005
+   }
+  },
+  {
+   "id": "buffer-E04a-hour-3",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 44.6414282746389,
+    "theta_b2_prev": 44.6414282746389,
+    "theta_b3_prev": 44.6414282746389,
+    "theta_b4_prev": 44.6414282746389
+   },
+   "expect": {
+    "phi_pertes_1": 48.9621424119583,
+    "phi_pertes_2": 48.9621424119583,
+    "phi_pertes_3": 48.9621424119583,
+    "phi_pertes_4": 48.9621424119583,
+    "phi_pertes": 195.848569647833
+   }
+  },
+  {
+   "id": "buffer-E04a-hour-4",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 45,
+    "theta_b2_prev": 45,
+    "theta_b3_prev": 45,
+    "theta_b4_prev": 45
+   },
+   "expect": {
+    "phi_pertes_1": 49.5,
+    "phi_pertes_2": 49.5,
+    "phi_pertes_3": 49.5,
+    "phi_pertes_4": 49.5,
+    "phi_pertes": 198
+   }
+  },
+  {
+   "id": "buffer-E04a-hour-5",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 44.5743766122098,
+    "theta_b2_prev": 44.5743766122098,
+    "theta_b3_prev": 44.5743766122098,
+    "theta_b4_prev": 44.5743766122098
+   },
+   "expect": {
+    "phi_pertes_1": 48.8615649183147,
+    "phi_pertes_2": 48.8615649183147,
+    "phi_pertes_3": 48.8615649183147,
+    "phi_pertes_4": 48.8615649183147,
+    "phi_pertes": 195.446259673259
+   }
+  },
+  {
+   "id": "buffer-E04a-hour-6",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 44.1542427780025,
+    "theta_b2_prev": 44.1542427780025,
+    "theta_b3_prev": 44.1542427780025,
+    "theta_b4_prev": 44.1542427780025
+   },
+   "expect": {
+    "phi_pertes_1": 48.2313641670037,
+    "phi_pertes_2": 48.2313641670037,
+    "phi_pertes_3": 48.2313641670037,
+    "phi_pertes_4": 48.2313641670037,
+    "phi_pertes": 192.925456668015
+   }
+  },
+  {
+   "id": "buffer-E04a-hour-7",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 43.7395276948812,
+    "theta_b2_prev": 43.7395276948812,
+    "theta_b3_prev": 43.7395276948812,
+    "theta_b4_prev": 43.7395276948812
+   },
+   "expect": {
+    "phi_pertes_1": 47.6092915423218,
+    "phi_pertes_2": 47.6092915423218,
+    "phi_pertes_3": 47.6092915423218,
+    "phi_pertes_4": 47.6092915423218,
+    "phi_pertes": 190.437166169287
+   }
+  },
+  {
+   "id": "buffer-E04a-hour-8",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 43.3301614735371,
+    "theta_b2_prev": 43.3301614735371,
+    "theta_b3_prev": 43.3301614735371,
+    "theta_b4_prev": 43.3301614735371
+   },
+   "expect": {
+    "phi_pertes_1": 46.9952422103056,
+    "phi_pertes_2": 46.9952422103056,
+    "phi_pertes_3": 46.9952422103056,
+    "phi_pertes_4": 46.9952422103056,
+    "phi_pertes": 187.980968841222
+   }
+  },
+  {
+   "id": "buffer-E04a-hour-9",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 42.926075126071,
+    "theta_b2_prev": 42.926075126071,
+    "theta_b3_prev": 42.926075126071,
+    "theta_b4_prev": 42.926075126071
+   },
+   "expect": {
+    "phi_pertes_1": 46.3891126891065,
+    "phi_pertes_2": 46.3891126891065,
+    "phi_pertes_3": 46.3891126891065,
+    "phi_pertes_4": 46.3891126891065,
+    "phi_pertes": 185.556450756426
+   }
+  },
+  {
+   "id": "buffer-E04a-hour-10",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 42.5272005543676,
+    "theta_b2_prev": 42.5272005543676,
+    "theta_b3_prev": 42.5272005543676,
+    "theta_b4_prev": 42.5272005543676
+   },
+   "expect": {
+    "phi_pertes_1": 45.7908008315513,
+    "phi_pertes_2": 45.7908008315513,
+    "phi_pertes_3": 45.7908008315513,
+    "phi_pertes_4": 45.7908008315513,
+    "phi_pertes": 183.163203326205
+   }
+  },
+  {
+   "id": "buffer-E04a-hour-11",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 42.1334705386191,
+    "theta_b2_prev": 42.1334705386191,
+    "theta_b3_prev": 42.1334705386191,
+    "theta_b4_prev": 42.1334705386191
+   },
+   "expect": {
+    "phi_pertes_1": 45.2002058079286,
+    "phi_pertes_2": 45.2002058079286,
+    "phi_pertes_3": 45.2002058079286,
+    "phi_pertes_4": 45.2002058079286,
+    "phi_pertes": 180.800823231714
+   }
+  },
+  {
+   "id": "buffer-E04a-hour-12",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 41.7448187259971,
+    "theta_b2_prev": 41.7448187259971,
+    "theta_b3_prev": 41.7448187259971,
+    "theta_b4_prev": 41.7448187259971
+   },
+   "expect": {
+    "phi_pertes_1": 44.6172280889957,
+    "phi_pertes_2": 44.6172280889957,
+    "phi_pertes_3": 44.6172280889957,
+    "phi_pertes_4": 44.6172280889957,
+    "phi_pertes": 178.468912355983
+   }
+  },
+  {
+   "id": "buffer-E04a-hour-13",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 42.8659087682242,
+    "theta_b2_prev": 42.8659087682242,
+    "theta_b3_prev": 42.8659087682242,
+    "theta_b4_prev": 42.8659087682242
+   },
+   "expect": {
+    "phi_pertes_1": 46.2988631523363,
+    "phi_pertes_2": 46.2988631523363,
+    "phi_pertes_3": 46.2988631523363,
+    "phi_pertes_4": 46.2988631523363,
+    "phi_pertes": 185.195452609345
+   }
+  },
+  {
+   "id": "buffer-E04a-hour-14",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 43.9725393516091,
+    "theta_b2_prev": 43.9725393516091,
+    "theta_b3_prev": 43.9725393516091,
+    "theta_b4_prev": 43.9725393516091
+   },
+   "expect": {
+    "phi_pertes_1": 47.9588090274136,
+    "phi_pertes_2": 47.9588090274136,
+    "phi_pertes_3": 47.9588090274136,
+    "phi_pertes_4": 47.9588090274136,
+    "phi_pertes": 191.835236109654
+   }
+  },
+  {
+   "id": "buffer-E04b-hour-1",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 45.5,
+    "theta_b2_prev": 45.5,
+    "theta_b3_prev": 45.5,
+    "theta_b4_prev": 45.5
+   },
+   "expect": {
+    "phi_pertes_1": 50.25,
+    "phi_pertes_2": 50.25,
+    "phi_pertes_3": 50.25,
+    "phi_pertes_4": 50.25,
+    "phi_pertes": 201
+   }
+  },
+  {
+   "id": "buffer-E04b-hour-2",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 45.0679277730009,
+    "theta_b2_prev": 45.0679277730009,
+    "theta_b3_prev": 45.0679277730009,
+    "theta_b4_prev": 45.0679277730009
+   },
+   "expect": {
+    "phi_pertes_1": 49.6018916595013,
+    "phi_pertes_2": 49.6018916595013,
+    "phi_pertes_3": 49.6018916595013,
+    "phi_pertes_4": 49.6018916595013,
+    "phi_pertes": 198.407566638005
+   }
+  },
+  {
+   "id": "buffer-E04b-hour-3",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 45,
+    "theta_b2_prev": 45,
+    "theta_b3_prev": 45,
+    "theta_b4_prev": 45
+   },
+   "expect": {
+    "phi_pertes_1": 49.5,
+    "phi_pertes_2": 49.5,
+    "phi_pertes_3": 49.5,
+    "phi_pertes_4": 49.5,
+    "phi_pertes": 198
+   }
+  },
+  {
+   "id": "buffer-E04b-hour-4",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 45,
+    "theta_b2_prev": 45,
+    "theta_b3_prev": 45,
+    "theta_b4_prev": 45
+   },
+   "expect": {
+    "phi_pertes_1": 49.5,
+    "phi_pertes_2": 49.5,
+    "phi_pertes_3": 49.5,
+    "phi_pertes_4": 49.5,
+    "phi_pertes": 198
+   }
+  },
+  {
+   "id": "buffer-E04b-hour-5",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 45,
+    "theta_b2_prev": 45,
+    "theta_b3_prev": 45,
+    "theta_b4_prev": 45
+   },
+   "expect": {
+    "phi_pertes_1": 49.5,
+    "phi_pertes_2": 49.5,
+    "phi_pertes_3": 49.5,
+    "phi_pertes_4": 49.5,
+    "phi_pertes": 198
+   }
+  },
+  {
+   "id": "buffer-E04b-hour-6",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 45,
+    "theta_b2_prev": 45,
+    "theta_b3_prev": 45,
+    "theta_b4_prev": 45
+   },
+   "expect": {
+    "phi_pertes_1": 49.5,
+    "phi_pertes_2": 49.5,
+    "phi_pertes_3": 49.5,
+    "phi_pertes_4": 49.5,
+    "phi_pertes": 198
+   }
+  },
+  {
+   "id": "buffer-E04b-hour-7",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 45,
+    "theta_b2_prev": 45,
+    "theta_b3_prev": 45,
+    "theta_b4_prev": 45
+   },
+   "expect": {
+    "phi_pertes_1": 49.5,
+    "phi_pertes_2": 49.5,
+    "phi_pertes_3": 49.5,
+    "phi_pertes_4": 49.5,
+    "phi_pertes": 198
+   }
+  },
+  {
+   "id": "buffer-E04b-hour-8",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 45,
+    "theta_b2_prev": 45,
+    "theta_b3_prev": 45,
+    "theta_b4_prev": 45
+   },
+   "expect": {
+    "phi_pertes_1": 49.5,
+    "phi_pertes_2": 49.5,
+    "phi_pertes_3": 49.5,
+    "phi_pertes_4": 49.5,
+    "phi_pertes": 198
+   }
+  },
+  {
+   "id": "buffer-E04b-hour-9",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 45,
+    "theta_b2_prev": 45,
+    "theta_b3_prev": 45,
+    "theta_b4_prev": 45
+   },
+   "expect": {
+    "phi_pertes_1": 49.5,
+    "phi_pertes_2": 49.5,
+    "phi_pertes_3": 49.5,
+    "phi_pertes_4": 49.5,
+    "phi_pertes": 198
+   }
+  },
+  {
+   "id": "buffer-E04b-hour-10",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 45,
+    "theta_b2_prev": 45,
+    "theta_b3_prev": 45,
+    "theta_b4_prev": 45
+   },
+   "expect": {
+    "phi_pertes_1": 49.5,
+    "phi_pertes_2": 49.5,
+    "phi_pertes_3": 49.5,
+    "phi_pertes_4": 49.5,
+    "phi_pertes": 198
+   }
+  },
+  {
+   "id": "buffer-E04b-hour-11",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 45,
+    "theta_b2_prev": 45,
+    "theta_b3_prev": 45,
+    "theta_b4_prev": 45
+   },
+   "expect": {
+    "phi_pertes_1": 49.5,
+    "phi_pertes_2": 49.5,
+    "phi_pertes_3": 49.5,
+    "phi_pertes_4": 49.5,
+    "phi_pertes": 198
+   }
+  },
+  {
+   "id": "buffer-E04b-hour-12",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 45,
+    "theta_b2_prev": 45,
+    "theta_b3_prev": 45,
+    "theta_b4_prev": 45
+   },
+   "expect": {
+    "phi_pertes_1": 49.5,
+    "phi_pertes_2": 49.5,
+    "phi_pertes_3": 49.5,
+    "phi_pertes_4": 49.5,
+    "phi_pertes": 198
+   }
+  },
+  {
+   "id": "buffer-E04b-hour-13",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 45,
+    "theta_b2_prev": 45,
+    "theta_b3_prev": 45,
+    "theta_b4_prev": 45
+   },
+   "expect": {
+    "phi_pertes_1": 49.5,
+    "phi_pertes_2": 49.5,
+    "phi_pertes_3": 49.5,
+    "phi_pertes_4": 49.5,
+    "phi_pertes": 198
+   }
+  },
+  {
+   "id": "buffer-E04b-hour-14",
+   "origin": "independent-reading",
+   "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 6,
+    "position": "other-tank",
+    "theta_amb": 12,
+    "theta_b1_prev": 45,
+    "theta_b2_prev": 45,
+    "theta_b3_prev": 45,
+    "theta_b4_prev": 45
+   },
+   "expect": {
+    "phi_pertes_1": 49.5,
+    "phi_pertes_2": 49.5,
+    "phi_pertes_3": 49.5,
+    "phi_pertes_4": 49.5,
+    "phi_pertes": 198
+   }
+  },
+  {
+   "id": "buffer-E05a-hour-1",
+   "origin": "independent-reading",
+   "why": "setpoint equal to the highest departure temperature, allowed on p. 1156. Reading: strict > (1794): a tank exactly at its setpoint never gives heat",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 2.8,
+    "position": "other-tank",
+    "theta_amb": 20,
+    "theta_b1_prev": 50,
+    "theta_b2_prev": 50,
+    "theta_b3_prev": 50,
+    "theta_b4_prev": 50
+   },
+   "expect": {
+    "phi_pertes_1": 21,
+    "phi_pertes_2": 21,
+    "phi_pertes_3": 21,
+    "phi_pertes_4": 21,
+    "phi_pertes": 84
+   }
+  },
+  {
+   "id": "buffer-E05a-hour-2",
+   "origin": "independent-reading",
+   "why": "setpoint equal to the highest departure temperature, allowed on p. 1156. Reading: strict > (1794): a tank exactly at its setpoint never gives heat",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 2.8,
+    "position": "other-tank",
+    "theta_amb": 20,
+    "theta_b1_prev": 49.8194325021496,
+    "theta_b2_prev": 49.8194325021496,
+    "theta_b3_prev": 49.8194325021496,
+    "theta_b4_prev": 49.8194325021496
+   },
+   "expect": {
+    "phi_pertes_1": 20.8736027515047,
+    "phi_pertes_2": 20.8736027515047,
+    "phi_pertes_3": 20.8736027515047,
+    "phi_pertes_4": 20.8736027515047,
+    "phi_pertes": 83.4944110060189
+   }
+  },
+  {
+   "id": "buffer-E05b-hour-1",
+   "origin": "independent-reading",
+   "why": "setpoint equal to the highest departure temperature, allowed on p. 1156. Reading: >=",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 2.8,
+    "position": "other-tank",
+    "theta_amb": 20,
+    "theta_b1_prev": 50,
+    "theta_b2_prev": 50,
+    "theta_b3_prev": 50,
+    "theta_b4_prev": 50
+   },
+   "expect": {
+    "phi_pertes_1": 21,
+    "phi_pertes_2": 21,
+    "phi_pertes_3": 21,
+    "phi_pertes_4": 21,
+    "phi_pertes": 84
+   }
+  },
+  {
+   "id": "buffer-E05b-hour-2",
+   "origin": "independent-reading",
+   "why": "setpoint equal to the highest departure temperature, allowed on p. 1156. Reading: >=",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 2.8,
+    "position": "other-tank",
+    "theta_amb": 20,
+    "theta_b1_prev": 50,
+    "theta_b2_prev": 50,
+    "theta_b3_prev": 50,
+    "theta_b4_prev": 50
+   },
+   "expect": {
+    "phi_pertes_1": 21,
+    "phi_pertes_2": 21,
+    "phi_pertes_3": 21,
+    "phi_pertes_4": 21,
+    "phi_pertes": 84
+   }
+  },
+  {
+   "id": "buffer-E06a-hour-1",
+   "origin": "independent-reading",
+   "why": "hot water drawn, no need for heating, sensor in its band and falling. Reading: V_p(h) of 1813 is that of both loops",
+   "given": {
+    "V_tot": 300,
+    "Statut_UA": "certified",
+    "UA_S": 2.8,
+    "position": "other-tank",
+    "theta_amb": 20,
+    "theta_b1_prev": 54,
+    "theta_b2_prev": 55,
+    "theta_b3_prev": 56,
+    "theta_b4_prev": 56
+   },
+   "expect": {
+    "phi_pertes_1": 23.8,
+    "phi_pertes_2": 24.5,
+    "phi_pertes_3": 25.2,
+    "phi_pertes_4": 25.2,
+    "phi_pertes": 98.7
+   }
+  },
+  {
+   "id": "buffer-E06a-hour-2",
+   "origin": "independent-reading",
+   "why": "hot water drawn, no need for heating, sensor in its band and falling. Reading: V_p(h) of 1813 is that of both loops",
+   "given": {
+    "V_tot": 300,
+    "Statut_UA": "certified",
+    "UA_S": 2.8,
+    "position": "other-tank",
+    "theta_amb": 20,
+    "theta_b1_prev": 57,
+    "theta_b2_prev": 57,
+    "theta_b3_prev": 57,
+    "theta_b4_prev": 57
+   },
+   "expect": {
+    "phi_pertes_1": 25.9,
+    "phi_pertes_2": 25.9,
+    "phi_pertes_3": 25.9,
+    "phi_pertes_4": 25.9,
+    "phi_pertes": 103.6
+   }
+  },
+  {
+   "id": "buffer-E06b-hour-1",
+   "origin": "independent-reading",
+   "why": "hot water drawn, no need for heating, sensor in its band and falling. Reading: V_p(h) of 1813 is that of the last loop (1799 is written once per loop)",
+   "given": {
+    "V_tot": 300,
+    "Statut_UA": "certified",
+    "UA_S": 2.8,
+    "position": "other-tank",
+    "theta_amb": 20,
+    "theta_b1_prev": 54,
+    "theta_b2_prev": 55,
+    "theta_b3_prev": 56,
+    "theta_b4_prev": 56
+   },
+   "expect": {
+    "phi_pertes_1": 23.8,
+    "phi_pertes_2": 24.5,
+    "phi_pertes_3": 25.2,
+    "phi_pertes_4": 25.2,
+    "phi_pertes": 98.7
+   }
+  },
+  {
+   "id": "buffer-E06b-hour-2",
+   "origin": "independent-reading",
+   "why": "hot water drawn, no need for heating, sensor in its band and falling. Reading: V_p(h) of 1813 is that of the last loop (1799 is written once per loop)",
+   "given": {
+    "V_tot": 300,
+    "Statut_UA": "certified",
+    "UA_S": 2.8,
+    "position": "other-tank",
+    "theta_amb": 20,
+    "theta_b1_prev": 29.6514760676412,
+    "theta_b2_prev": 54.1458870736601,
+    "theta_b3_prev": 55.1378618515334,
+    "theta_b4_prev": 55.7110920034394
+   },
+   "expect": {
+    "phi_pertes_1": 6.75603324734881,
+    "phi_pertes_2": 23.9021209515621,
+    "phi_pertes_3": 24.5965032960734,
+    "phi_pertes_4": 24.9977644024076,
+    "phi_pertes": 80.2524218973918
+   }
+  },
+  {
+   "id": "buffer-E07-hour-1",
+   "origin": "independent-reading",
+   "why": "day programme with both uses: the heater starts at 11. Reading: type 2 for the day programme",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 2.8,
+    "position": "other-tank",
+    "theta_amb": 19,
+    "theta_b1_prev": 35,
+    "theta_b2_prev": 45,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 58
+   },
+   "expect": {
+    "phi_pertes_1": 11.2,
+    "phi_pertes_2": 18.2,
+    "phi_pertes_3": 25.2,
+    "phi_pertes_4": 27.3,
+    "phi_pertes": 81.9
+   }
+  },
+  {
+   "id": "buffer-E07-hour-2",
+   "origin": "independent-reading",
+   "why": "day programme with both uses: the heater starts at 11. Reading: type 2 for the day programme",
+   "given": {
+    "V_tot": 400,
+    "Statut_UA": "certified",
+    "UA_S": 2.8,
+    "position": "other-tank",
+    "theta_amb": 19,
+    "theta_b1_prev": 29.9153509675575,
+    "theta_b2_prev": 30.8197211639033,
+    "theta_b3_prev": 52.8725518295596,
+    "theta_b4_prev": 57.1920321008885
+   },
+   "expect": {
+    "phi_pertes_1": 7.64074567729024,
+    "phi_pertes_2": 8.27380481473231,
+    "phi_pertes_3": 23.7107862806917,
+    "phi_pertes_4": 26.734422470622,
+    "phi_pertes": 66.3597592433362
+   }
+  },
+  {
+   "id": "buffer-G01",
+   "origin": "independent-reading",
+   "why": "small horizontal tank: one formula for all volumes. Reading: no choice",
+   "given": {
+    "V_tot": 50,
+    "Statut_UA": "default",
+    "UA_S": 0,
+    "position": "horizontal",
+    "theta_amb": 19,
+    "theta_b1_prev": 21,
+    "theta_b2_prev": 34,
+    "theta_b3_prev": 48,
+    "theta_b4_prev": 54
+   },
+   "expect": {
+    "V_z": 12.5,
+    "UA_S_util": 1.35092592592593,
+    "U_z": 0.337731481481481,
+    "phi_pertes_1": 0.675462962962963,
+    "phi_pertes_2": 5.06597222222222,
+    "phi_pertes_3": 9.79421296296296,
+    "phi_pertes_4": 11.8206018518519,
+    "phi_pertes": 27.35625
+   },
+   "intermediate": {
+    "Q_pr": 1.459
+   }
+  },
+  {
+   "id": "buffer-G02",
+   "origin": "independent-reading",
+   "why": "larger horizontal tank. Reading: no choice",
+   "given": {
+    "V_tot": 200,
+    "Statut_UA": "default",
+    "UA_S": 0,
+    "position": "horizontal",
+    "theta_amb": 16,
+    "theta_b1_prev": 25,
+    "theta_b2_prev": 39,
+    "theta_b3_prev": 51,
+    "theta_b4_prev": 55
+   },
+   "expect": {
+    "V_z": 50,
+    "UA_S_util": 2.79537037037037,
+    "U_z": 0.698842592592593,
+    "phi_pertes_1": 6.28958333333333,
+    "phi_pertes_2": 16.0733796296296,
+    "phi_pertes_3": 24.4594907407407,
+    "phi_pertes_4": 27.2548611111111,
+    "phi_pertes": 74.0773148148148
+   },
+   "intermediate": {
+    "Q_pr": 3.019
+   }
+  },
+  {
+   "id": "buffer-G03",
+   "origin": "independent-reading",
+   "why": "vertical, exactly at the limit. Reading: 75 L belongs to \"superieur ou egal a 75 l\"",
+   "given": {
     "V_tot": 75,
-    "Statut_UA": "justified",
-    "UA_S": 1.55,
+    "Statut_UA": "default",
+    "UA_S": 0,
     "position": "vertical",
-    "theta_amb": -4.1,
-    "theta_b1_prev": 18.5,
-    "theta_b2_prev": 19.3,
-    "theta_b3_prev": 34.7,
-    "theta_b4_prev": 63.4
+    "theta_amb": 18,
+    "theta_b1_prev": 24,
+    "theta_b2_prev": 37,
+    "theta_b3_prev": 50,
+    "theta_b4_prev": 55
    },
    "expect": {
     "V_z": 18.75,
-    "UA_S_util": 1.705,
-    "U_z": 0.42625,
-    "phi_pertes_1": 9.63325,
-    "phi_pertes_2": 9.97425,
-    "phi_pertes_3": 16.5385,
-    "phi_pertes_4": 28.771875,
-    "phi_pertes": 64.917875
+    "UA_S_util": 1.29917604670227,
+    "U_z": 0.324794011675568,
+    "phi_pertes_1": 1.94876407005341,
+    "phi_pertes_2": 6.1710862218358,
+    "phi_pertes_3": 10.3934083736182,
+    "phi_pertes_4": 12.017378431996,
+    "phi_pertes": 30.5306370975034
    },
    "intermediate": {
-    "Q_pr": 1.403110130438456
+    "Q_pr": 1.40311013043846
+   }
+  },
+  {
+   "id": "buffer-G04",
+   "origin": "independent-reading",
+   "why": "vertical, just under the limit. Reading: no choice",
+   "given": {
+    "V_tot": 74.999,
+    "Statut_UA": "default",
+    "UA_S": 0,
+    "position": "vertical",
+    "theta_amb": 18,
+    "theta_b1_prev": 24,
+    "theta_b2_prev": 37,
+    "theta_b3_prev": 50,
+    "theta_b4_prev": 55
+   },
+   "expect": {
+    "V_z": 18.74975,
+    "UA_S_util": 1.32045534878589,
+    "U_z": 0.330113837196472,
+    "phi_pertes_1": 1.98068302317883,
+    "phi_pertes_2": 6.27216290673297,
+    "phi_pertes_3": 10.5636427902871,
+    "phi_pertes_4": 12.2142119762695,
+    "phi_pertes": 31.0307006964684
+   },
+   "intermediate": {
+    "Q_pr": 1.42609177668876
+   }
+  },
+  {
+   "id": "buffer-G05",
+   "origin": "independent-reading",
+   "why": "vertical, 150 L. Reading: no choice",
+   "given": {
+    "V_tot": 150,
+    "Statut_UA": "default",
+    "UA_S": 0,
+    "position": "vertical",
+    "theta_amb": 15,
+    "theta_b1_prev": 22,
+    "theta_b2_prev": 36,
+    "theta_b3_prev": 49,
+    "theta_b4_prev": 54
+   },
+   "expect": {
+    "V_z": 37.5,
+    "UA_S_util": 1.94048209392997,
+    "U_z": 0.485120523482492,
+    "phi_pertes_1": 3.39584366437744,
+    "phi_pertes_2": 10.1875309931323,
+    "phi_pertes_3": 16.4940977984047,
+    "phi_pertes_4": 18.9197004158172,
+    "phi_pertes": 48.9971728717317
+   },
+   "intermediate": {
+    "Q_pr": 2.09572066144437
+   }
+  },
+  {
+   "id": "buffer-G06",
+   "origin": "independent-reading",
+   "why": "vertical, 300 L. Reading: no choice",
+   "given": {
+    "V_tot": 300,
+    "Statut_UA": "default",
+    "UA_S": 0,
+    "position": "vertical",
+    "theta_amb": 12,
+    "theta_b1_prev": 28,
+    "theta_b2_prev": 41,
+    "theta_b3_prev": 52,
+    "theta_b4_prev": 55
+   },
+   "expect": {
+    "V_z": 75,
+    "UA_S_util": 2.95849198793278,
+    "U_z": 0.739622996983194,
+    "phi_pertes_1": 11.8339679517311,
+    "phi_pertes_2": 21.4490669125126,
+    "phi_pertes_3": 29.5849198793278,
+    "phi_pertes_4": 31.8037888702774,
+    "phi_pertes": 94.6717436138489
+   },
+   "intermediate": {
+    "Q_pr": 3.1951713469674
+   }
+  },
+  {
+   "id": "buffer-G07",
+   "origin": "independent-reading",
+   "why": "vertical, 15 L. Reading: no choice",
+   "given": {
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "UA_S": 0,
+    "position": "vertical",
+    "theta_amb": 20,
+    "theta_b1_prev": 30,
+    "theta_b2_prev": 42,
+    "theta_b3_prev": 51,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "V_z": 3.75,
+    "UA_S_util": 0.541398447668266,
+    "U_z": 0.135349611917067,
+    "phi_pertes_1": 1.35349611917067,
+    "phi_pertes_2": 2.97769146217546,
+    "phi_pertes_3": 4.19583796942906,
+    "phi_pertes_4": 4.4665371932632,
+    "phi_pertes": 12.9935627440384
+   },
+   "intermediate": {
+    "Q_pr": 0.584710323481727
+   }
+  },
+  {
+   "id": "buffer-G08",
+   "origin": "independent-reading",
+   "why": "vertical, 50 L. Reading: no choice",
+   "given": {
+    "V_tot": 50,
+    "Statut_UA": "default",
+    "UA_S": 0,
+    "position": "vertical",
+    "theta_amb": 17,
+    "theta_b1_prev": 27,
+    "theta_b2_prev": 40,
+    "theta_b3_prev": 50,
+    "theta_b4_prev": 54
+   },
+   "expect": {
+    "V_z": 12.5,
+    "UA_S_util": 1.04003067885729,
+    "U_z": 0.260007669714322,
+    "phi_pertes_1": 2.60007669714322,
+    "phi_pertes_2": 5.98017640342939,
+    "phi_pertes_3": 8.58025310057261,
+    "phi_pertes_4": 9.6202837794299,
+    "phi_pertes": 26.7807899805751
+   },
+   "intermediate": {
+    "Q_pr": 1.12323313316587
+   }
+  },
+  {
+   "id": "buffer-G09",
+   "origin": "independent-reading",
+   "why": "other tank, small: no limit at 75 L. Reading: no choice",
+   "given": {
+    "V_tot": 50,
+    "Statut_UA": "default",
+    "UA_S": 0,
+    "position": "other-tank",
+    "theta_amb": 18,
+    "theta_b1_prev": 31,
+    "theta_b2_prev": 37,
+    "theta_b3_prev": 43,
+    "theta_b4_prev": 47
+   },
+   "expect": {
+    "V_z": 12.5,
+    "UA_S_util": 1.5047749436667,
+    "U_z": 0.376193735916674,
+    "phi_pertes_1": 4.89051856691676,
+    "phi_pertes_2": 7.1476809824168,
+    "phi_pertes_3": 9.40484339791684,
+    "phi_pertes_4": 10.9096183415835,
+    "phi_pertes": 32.3526612888339
+   },
+   "intermediate": {
+    "Q_pr": 1.62515693916003
+   }
+  },
+  {
+   "id": "buffer-G10",
+   "origin": "independent-reading",
+   "why": "other tank, such as a buffer for heating. Reading: no choice",
+   "given": {
+    "V_tot": 300,
+    "Statut_UA": "default",
+    "UA_S": 0,
+    "position": "other-tank",
+    "theta_amb": 14,
+    "theta_b1_prev": 33,
+    "theta_b2_prev": 39,
+    "theta_b3_prev": 46,
+    "theta_b4_prev": 52
+   },
+   "expect": {
+    "V_z": 75,
+    "UA_S_util": 4.03138929999433,
+    "U_z": 1.00784732499858,
+    "phi_pertes_1": 19.1490991749731,
+    "phi_pertes_2": 25.1961831249646,
+    "phi_pertes_3": 32.2511143999547,
+    "phi_pertes_4": 38.2981983499461,
+    "phi_pertes": 114.894595049838
+   },
+   "intermediate": {
+    "Q_pr": 4.35390044399388
+   }
+  },
+  {
+   "id": "buffer-G11",
+   "origin": "independent-reading",
+   "why": "other tank, large. Reading: no choice",
+   "given": {
+    "V_tot": 1000,
+    "Statut_UA": "default",
+    "UA_S": 0,
+    "position": "other-tank",
+    "theta_amb": 10,
+    "theta_b1_prev": 35,
+    "theta_b2_prev": 44,
+    "theta_b3_prev": 53,
+    "theta_b4_prev": 60
+   },
+   "expect": {
+    "V_z": 250,
+    "UA_S_util": 7.81696286264185,
+    "U_z": 1.95424071566046,
+    "phi_pertes_1": 48.8560178915116,
+    "phi_pertes_2": 66.4441843324558,
+    "phi_pertes_3": 84.0323507733999,
+    "phi_pertes_4": 97.7120357830232,
+    "phi_pertes": 297.04458878039
+   },
+   "intermediate": {
+    "Q_pr": 8.4423198916532
+   }
+  },
+  {
+   "id": "buffer-G12",
+   "origin": "independent-reading",
+   "why": "place warmer than three zones. Reading: negative losses, no limit printed",
+   "given": {
+    "V_tot": 300,
+    "Statut_UA": "default",
+    "UA_S": 0,
+    "position": "other-tank",
+    "theta_amb": 21,
+    "theta_b1_prev": 15,
+    "theta_b2_prev": 17,
+    "theta_b3_prev": 19,
+    "theta_b4_prev": 22
+   },
+   "expect": {
+    "V_z": 75,
+    "UA_S_util": 4.03138929999433,
+    "U_z": 1.00784732499858,
+    "phi_pertes_1": -6.0470839499915,
+    "phi_pertes_2": -4.03138929999433,
+    "phi_pertes_3": -2.01569464999717,
+    "phi_pertes_4": 1.00784732499858,
+    "phi_pertes": -11.0863205749844
+   },
+   "intermediate": {
+    "Q_pr": 4.35390044399388
    }
   }
  ]

@@ -9,7 +9,9 @@ def draw(rng):
     zone = pick(rng, 5, 100, 0)
     water = sorted((pick(rng, 10, 65) if rng.random() < 0.4 else pick(rng, 50, 57) for _ in BEFORE), key=float)
     drawn = '0' if rng.random() < 0.6 else pick(rng, 0.5, float(zone))
+    setpoint = rng.choice(['55', '55', '55', pick(rng, 45, 60)])
     return {
+        'theta_c_base': setpoint,
         'type_gest_base': rng.choice(['permanent', 'permanent', 'night', 'day']),
         'hleg': str(rng.randint(0, 23)),
         'Statut_dtheta': rng.choice(['default', 'entered']),
@@ -30,7 +32,7 @@ def tank(names, *values):
 
 
 # A tank of 200 L that has cooled a little since it was last heated.
-COOLING = {'type_gest_base': 'permanent', 'hleg': '12', 'Statut_dtheta': 'default', 'dtheta_base': '0', 'z_reg_base': '1', 'V_z': '50', 'V_p_h': '0',
+COOLING = {'theta_c_base': '55', 'type_gest_base': 'permanent', 'hleg': '12', 'Statut_dtheta': 'default', 'dtheta_base': '0', 'z_reg_base': '1', 'V_z': '50', 'V_p_h': '0',
            **tank(DRAWN, 54, 54, 54, 54), **tank(LOSSES, 14, 14, 14, 14), **tank(BEFORE, 54, 54, 54, 54), 'theta_reg_1': '54.25', 'phi_pertes_reg_1': '14.5'}
 COOL = {**COOLING, **tank(DRAWN, 20, 40, 50, 52), **tank(BEFORE, 20, 40, 50, 52), 'theta_reg_1': '21', **tank(LOSSES, 0, 8, 12, 13)}
 RISING = {**COOLING, 'theta_reg_1': '45'}
@@ -78,8 +80,13 @@ NAMED = {
     'first-hour-of-the-year': {**COOLING, 'hleg': '1', **tank(DRAWN, 50, 50, 50, 50), **tank(BEFORE, 50, 50, 50, 50), 'theta_reg_1': '50', 'phi_pertes_reg_1': '0'},
     'air-warmer-than-the-water': {**COOL, **tank(LOSSES, -3, 2, 6, 7), 'phi_pertes_reg_1': '-3'},
     'draw-of-the-whole-tank': {**DRAWING, 'V_p_h': '200', **tank(DRAWN, 10, 10, 10, 10)},
+    'buffer-at-45-that-has-cooled': {**COOLING, 'theta_c_base': '45', **tank(DRAWN, 40, 41, 42, 42), **tank(BEFORE, 40, 41, 42, 42), 'theta_reg_1': '40.5'},
+    'buffer-at-45-with-water-at-48': {**COOLING, 'theta_c_base': '45', 'V_p_h': '100', **tank(DRAWN, 48, 48, 48, 48), **tank(BEFORE, 48, 48, 48, 48)},
+    'buffer-at-65-with-water-at-60': {**COOLING, 'theta_c_base': '65', **tank(DRAWN, 60, 60, 60, 60), **tank(BEFORE, 60, 60, 60, 60)},
+    'buffer-exactly-at-its-setpoint-and-rising': {**RISING, 'theta_c_base': '45', **tank(DRAWN, 45, 45, 45, 45), **tank(BEFORE, 45, 45, 45, 45), 'theta_reg_1': '44'},
+    'water-for-both-uses-of-two-whole-tanks': {**DRAWING, 'theta_c_base': '60', 'V_p_h': '400', **tank(DRAWN, 30, 30, 30, 30)},
     'refused-empty-zone': {**COOL, 'V_z': '0'},
-    'refused-more-water-than-the-tank': {**DRAWING, 'V_p_h': '201'},
+    'refused-more-water-than-the-tank': {**DRAWING, 'V_p_h': '401'},
     'refused-negative-water': {**DRAWING, 'V_p_h': '-1'},
     'refused-hour-25': {**COOL, 'hleg': '25'},
     'refused-hour-before-0': {**COOL, 'hleg': '-1'},

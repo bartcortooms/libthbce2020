@@ -1,6 +1,6 @@
 {
  "component": "demand-on-one-of-several-heaters",
- "version": "0.1.2",
+ "version": "0.1.4",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -9720,6 +9720,52 @@
     "appel": 1,
     "Q_req": 8900,
     "Q_dem": 8900
+   },
+   "readings": {
+    "what-the-next-heater-is-asked": "whole-demand-again"
+   }
+  },
+  {
+   "id": "shared-with-one-that-cools-and-the-whole-demand-again",
+   "why": "By hand: an option for the cascade changes nothing without priority. Two equal heaters, one of them cools, so the other is asked for all 1000 Wh",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating",
+    "id_hivernal": "all-year",
+    "id_priorite": 1,
+    "id_priorite_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen": 4000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_autre": [
+     4000
+    ],
+    "en_service": 1,
+    "Aut_ch": 1,
+    "IMOIS": 5,
+    "Q_req_tot_ar": 1000,
+    "Q_req_tot_sr": 1000,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0,
+    "i_a_refroidi": 0,
+    "i_a_refroidi_autre": [
+     1
+    ]
+   },
+   "expect": {
+    "Rat_pngen": 0.5,
+    "Q_dem": 1000,
+    "i_ecs_seule": 0,
+    "i_ecs_fonction": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 1000
    },
    "readings": {
     "what-the-next-heater-is-asked": "whole-demand-again"

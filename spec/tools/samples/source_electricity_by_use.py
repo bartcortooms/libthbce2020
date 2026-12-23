@@ -1,8 +1,17 @@
 def draw(rng):
+    if rng.random() < 0.05:
+        # An air conditioner with time for hot water, which it cannot make: the domain refuses it.
+        time = round(rng.uniform(0.01, 0.4), 3)
+        return {**COOLER, **IDLE, 'Aut_ch': '1', 'tau_charge_ch': '1', 'R_fonctecs': str(time), 'R_pui_dispo': str(round(1 - time, 3))}
+    if rng.random() < 0.25:
+        # Hot water first, then cooling, in one hour. The time for hot water may be below its load.
+        load = round(rng.uniform(0.5, 0.95), 3)
+        time = rng.choice([load, round(load / 4, 3)])
+        return {**THREE, 'Aut_ch': rng.choice(['0', '1']), 'i_a_refroidi': '1', 'tau_charge_ch': '0', 'tau_charge_fr': str(round(rng.random(), 3)), 'tau_charge_ecs': str(load), 'R_fonctecs': str(time), 'R_pui_dispo': str(round(1 - time, 3))}
     kind = rng.choice(['heating', 'cooling', 'hot-water', 'heating-and-hot-water', 'heating-and-hot-water', 'heating-and-cooling', 'all-three', 'all-three'])
     season = rng.choice(['0', '1', '1'])
     summer = rng.choice(['0', '1', '1'])
-    cools = summer == '1' and kind in ('cooling', 'heating-and-cooling', 'all-three') and rng.random() < 0.5
+    cools = summer == '1' and kind in ('cooling', 'heating-and-cooling', 'all-three') and rng.random() < 0.7
     water = '0' if kind in ('heating', 'cooling', 'heating-and-cooling') else rng.choice(['0', '1', str(round(rng.random(), 3))])
     rooms = '0' if kind in ('hot-water', 'cooling') or season == '0' or cools else rng.choice(['0', '1', str(round(rng.random(), 3))])
     return {
@@ -10,7 +19,7 @@ def draw(rng):
         'Aut_ch': season,
         'Aut_fr': summer,
         'i_a_refroidi': '1' if cools else '0',
-        'tau_charge_fr': rng.choice(['0', '1', str(round(rng.random(), 3))]) if cools else '0',
+        'tau_charge_fr': rng.choice(['0', '1', *(str(round(rng.random(), 3)) for _ in range(4))]) if cools else '0',
         'tau_charge_ecs': water,
         'R_fonctecs': water,
         'tau_charge_ch': rooms,
@@ -66,6 +75,8 @@ NAMED = {
     'refused-heater-that-cools': {**ROOMS, 'Aut_fr': '1', 'i_a_refroidi': '1', 'tau_charge_ch': '0'},
     'refused-cooler-that-heats': {**COOLER, **IDLE, 'id_fougen': 'cooling', 'Aut_ch': '1', 'tau_charge_ch': '0.2'},
     'refused-air-conditioner-with-hot-water': {**COOLER, **IDLE, 'tau_charge_ecs': '0.2', 'R_fonctecs': '0.2', 'R_pui_dispo': '0.8'},
+    'refused-air-conditioner-with-time-for-hot-water': {**COOLER, **IDLE, 'Aut_ch': '1', 'tau_charge_ch': '1', 'R_fonctecs': '0.4', 'R_pui_dispo': '0.6'},
+    'air-conditioner-at-full-load': {**COOLER, 'tau_charge_fr': '1'},
     'refused-half-a-flag': {**COOLER, 'i_a_refroidi': '0.5', 'tau_charge_fr': '0'},
     'refused-half-a-cooling-season': {**COOLER, **IDLE, 'Aut_fr': '0.5'},
     'refused-load-for-cooling-above-1': {**COOLER, 'tau_charge_fr': '1.1'},

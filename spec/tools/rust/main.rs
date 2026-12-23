@@ -3,6 +3,7 @@
 //!   component.reading=option                an option in place of the chosen one, as many as wanted
 //!   rows=ADDRESS,ADDRESS                    these results of every hour too
 //!   reached                                 how often each other option gives another result in its component, with the inputs of this year
+//!   given                                   every input that no link and no file gives here, with its value, or `varies`
 //!   refusals                                in how many hours these options are refused, each hour taken beside the year with the chosen readings
 #![allow(non_snake_case, non_camel_case_types, non_upper_case_globals, unused, clippy::all)]
 mod links;
@@ -19,7 +20,7 @@ fn text(v: &Val) -> String {
         Val::V(l) => l.iter().map(|x| format!("{x:?}")).collect::<Vec<_>>().join(","),
         Val::W(t) => t.to_string(),
         Val::Ws(l) => l.join(","),
-        Val::From(_) => unreachable!(),
+        Val::From(l) => format!("link {}", l.join(" ")),
     }
 }
 
@@ -56,6 +57,7 @@ fn year(args: &[String]) -> links::Go<()> {
             }
             None if a == "reached" => w.reached = Some(Default::default()),
             None if a == "refusals" => refusals = true,
+            None if a == "given" => w.given = Some(Default::default()),
             None => return Err(format!("{a}?")),
         }
     }
@@ -75,6 +77,7 @@ fn year(args: &[String]) -> links::Go<()> {
     }
     if refusals { println!("{refused} hours, first {first}"); return Ok(()); }
     for (k, v) in y.end()? { println!("{k} = {}", text(&v)); }
+    for (k, (v, varies)) in y.w.given.iter().flatten() { println!("given {k} {}", if *varies { "varies".into() } else { text(v) }); }
     if let Some(all) = &y.w.reached { for ((c, r, o), n) in all { println!("reached {c} {r} {o} {n}"); } }
     if y.w.reached.is_some() && run.summer() { for (c, r, o) in year::CALLER { println!("reached {c} {r} {o} 1"); } }
     Ok(())

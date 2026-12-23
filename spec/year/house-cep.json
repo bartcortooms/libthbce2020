@@ -253,10 +253,12 @@
   },
   "tank-draw": {
    "Nb_assembl": 1,
-   "theta_depart_aval_ECS": 53
+   "theta_depart_aval_ECS": 53,
+   "service": "hot-water"
   },
   "tank-zones": {
-   "theta_max": 90
+   "theta_max": 90,
+   "service": "hot-water"
   },
   "tank-thermostat": {
    "type_gest_base": "permanent",
@@ -264,7 +266,13 @@
   },
   "tank-totals": {
    "Id_pos_gen": 1,
-   "Nb_assembl": 1
+   "Nb_assembl": 1,
+   "id_fou_sto": "hot-water",
+   "id_engen": "electricity"
+  },
+  "setpoint-of-a-tank": {
+   "id_fou_sto": "hot-water",
+   "theta_max_ecs": 53
   }
  },
  "element": {
@@ -357,6 +365,17 @@
     "theta_et": 0,
     "T_air_extrait": 0
    },
+   "generation-control": {
+    "i_a_refroidi": 0
+   },
+   "generation-totals": {
+    "W_rechauffe": []
+   },
+   "source-electricity-by-use": {
+    "i_a_refroidi": 0,
+    "Aut_fr": 0,
+    "tau_charge_fr": 0
+   },
    "heat-pump-in-an-hour": {
     "theta_max_am": 0,
     "theta_min_av": 0
@@ -365,6 +384,9 @@
     "phi_vent_loc_vc": 0,
     "phi_th_BA_vc": 0,
     "phi_dec_vc_gnr": [],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
     "Rat_surf_dp": [],
     "phi_pertes_vc_dp": [],
     "phi_aux_vc_dp": [],
@@ -376,6 +398,7 @@
     "W_vent_loc_tot": [0],
     "W_abs_GA": [0],
     "W_aux_dp": [],
+    "W_aux_prim_e": [],
     "W_aux_dCTA": [],
     "W_cef_ecl_park": [0],
     "W_cef_ecl_parties_communes": [0],
@@ -384,11 +407,15 @@
     "W_cef_escalators": [0]
    },
    "own-electricity-of-a-building": {
-    "Q_ef_prelec": []
+    "Q_ef_prelec": [],
+    "P_ond": [],
+    "P_ond_projet": []
    }
   },
   "heating": {
    "generation-totals": {
+    "phi_vc_sto": [],
+    "Q_cef_2_50": [0],
     "phi_vc": [0],
     "Q_rep_ecs": 0,
     "Q_cef_3_50": [0]
@@ -404,20 +431,39 @@
   },
   "hot-water": {
    "generation-totals": {
+    "Q_cef_2_50": [0],
     "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
     "Q_cef_1_50": [0]
    },
+   "tank-draw": {
+    "Q_req_CH": 0,
+    "theta_depart_aval_ch": 0,
+    "z_p_ch": 4
+   },
    "tank-zones": {
-    "z_ap": 3
+    "z_ap": 3,
+    "theta_entrant": 10,
+    "z_p_ch": 4,
+    "z_inj_ch": 1
+   },
+   "tank-totals": {
+    "Q_req_CH": 0,
+    "Q_w_sto_unit_report_ch": 0,
+    "phi_vc_base": 0
+   },
+   "setpoint-of-a-tank": {
+    "theta_max_ch": 0,
+    "theta_c_saisi": 55
    }
   },
   "element": {
    "generation-totals": {
     "W_aux_am_gnr": [0],
     "part_aux_ch": [0],
-    "part_aux_ecs": [0]
+    "part_aux_ecs": [0],
+    "part_aux_fr": [0]
    },
    "tank-totals": {
     "W_aux_pro": 0
