@@ -70,6 +70,23 @@ def broken_properties(component, given, options=None):
     return broken
 
 
+def cut_texts(component):
+    """In { a: b, c } YAML reads c as a name without a value: a text that was cut at a comma."""
+    faults = []
+
+    def walk(item, path):
+        if isinstance(item, dict):
+            for key, value in item.items():
+                if value is None or value == '':
+                    faults.append(f"{component.id}: {'.'.join(path)}: text cut at a comma before {str(key)!r}: quote it")
+                walk(value, (*path, str(key)))
+        elif isinstance(item, list):
+            for i, value in enumerate(item):
+                walk(value, (*path, str(i)))
+    walk(component.data, ())
+    return faults
+
+
 def connections(component):
     """An input that names its source must match an output there, in name and unit."""
     faults = []
@@ -86,7 +103,7 @@ def connections(component):
 
 
 def check(component, tries=200, seed=1):
-    faults = component.check() + connections(component)
+    faults = cut_texts(component) + component.check() + connections(component)
     if faults:
         return faults
     rng, seen = random.Random(seed), {}

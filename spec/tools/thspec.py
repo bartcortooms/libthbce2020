@@ -19,8 +19,8 @@ class SpecError(Exception):
     pass
 
 
-# --- Units: a scale and exponents of (kg, m, s, K, person). A number is always held in its declared unit. ---
-BASE = {'kg': 0, 'm': 1, 's': 2, 'K': 3, 'person': 4}
+# --- Units: a scale and exponents of (kg, m, s, K, person, lm). A number is always held in its declared unit. ---
+BASE = {'kg': 0, 'm': 1, 's': 2, 'K': 3, 'person': 4, 'lm': 5}
 
 
 def _unit(scale, **exponents):
@@ -35,7 +35,7 @@ UNITS = {
     's': _unit(1, s=1), 'h': _unit(3600, s=1), 'K': _unit(1, K=1), 'degC': _unit(1, K=1), 'person': _unit(1, person=1),
     'J': _unit(1, kg=1, m=2, s=-2), 'kJ': _unit(1000, kg=1, m=2, s=-2), 'W': _unit(1, kg=1, m=2, s=-3),
     'kW': _unit(1000, kg=1, m=2, s=-3), 'Wh': _unit(3600, kg=1, m=2, s=-2), 'kWh': _unit(3600000, kg=1, m=2, s=-2),
-    'Pa': _unit(1, kg=1, m=-1, s=-2),
+    'Pa': _unit(1, kg=1, m=-1, s=-2), 'lm': _unit(1, lm=1), 'lx': _unit(1, lm=1, m=-2),
 }
 ONE = _unit(1)
 CHOICE = 'choice'

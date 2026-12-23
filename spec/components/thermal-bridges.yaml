@@ -30,7 +30,7 @@ indexes:
   bridge: a linear thermal bridge of the group
 
 constants:
-  h_e: { unit: W/(m**2*K), value: '25', table: '50', page: 300, meaning: exterior exchange coefficient, convective and radiative together }
+  h_e: { unit: W/(m**2*K), value: '25', table: '50', page: 300, meaning: 'exterior exchange coefficient, convective and radiative together' }
   S_f_max: { unit: m, value: '1', table: '50', page: 299, meaning: 'largest solar factor that the table admits. It serves the domain only' }
 
 inputs:

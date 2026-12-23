@@ -1,10 +1,11 @@
 """python3 -m unittest discover -s spec/tools"""
 import unittest
+from types import SimpleNamespace
 from fractions import Fraction
 
 import yaml
 
-from check import broken_properties
+from check import broken_properties, cut_texts
 from thspec import Component, SpecError, unit_of, parse_unit, evaluate
 
 TEXT = """
@@ -84,6 +85,14 @@ class Functions(unittest.TestCase):
             evaluate('acos(1.1)', {})
         with self.assertRaises(SpecError):
             unit_of('sin(x)', {'x': parse_unit('K')})
+
+
+class CutTexts(unittest.TestCase):
+    def test_a_text_cut_at_a_comma_is_a_fault(self):
+        whole = yaml.load("a: { unit: m, meaning: 'width, inside' }", Loader=yaml.BaseLoader)
+        cut = yaml.load('a: { unit: m, meaning: width, inside }', Loader=yaml.BaseLoader)
+        self.assertEqual(cut_texts(SimpleNamespace(id='toy', data=whole)), [])
+        self.assertIn('inside', cut_texts(SimpleNamespace(id='toy', data=cut))[0])
 
 
 if __name__ == '__main__':

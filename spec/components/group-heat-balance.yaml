@@ -43,10 +43,10 @@ constants:
     basis: Printed in Eq. 365 and never defined. Zero for the same reason as H_s_ig_eq.
 
 inputs:
-  dt: { unit: h, meaning: length of the time step, 1 in this method }
-  H_gei: { unit: W/K, from: group-exchanges, meaning: heat carried by entering air, per kelvin (Eq. 333) }
+  dt: { unit: h, meaning: 'length of the time step, 1 in this method' }
+  H_gei: { unit: W/K, from: group-exchanges, meaning: 'heat carried by entering air, per kelvin (Eq. 333)' }
   H_ges: { unit: W/K, from: group-exchanges, meaning: glazing conductance between outdoors and the surface point (Eq. 341). The text sets no bound. A negative value is calculated like any other }
-  H_gemq: { unit: W/K, from: group-exchanges, meaning: conductance of opaque walls and thermal bridges between outdoors and the mass (Eq. 339). That formula is negative in two cases. If the walls conduct more than H_gmqs, the mass temperature drifts further every hour. If their own conductance is negative, it does so only when U3 + H_gemq is negative too }
+  H_gemq: { unit: W/K, from: group-exchanges, meaning: 'conductance of opaque walls and thermal bridges between outdoors and the mass (Eq. 339). That formula is negative in two cases. If the walls conduct more than H_gmqs, the mass temperature drifts further every hour. If their own conductance is negative, it does so only when U3 + H_gemq is negative too' }
   H_gis: { unit: W/K, from: group-exchanges, meaning: conductance between the air and the surface point (Eq. 323) }
   H_gmqs: { unit: W/K, from: group-exchanges, meaning: 'conductance between the mass and the surface point (Eq. 326). Eqs. 364 and 367 print H_gms for it.' }
   C_mq: { unit: kJ/K, from: group-exchanges, meaning: daily heat capacity of the group (Eq. 320) }
@@ -54,12 +54,12 @@ inputs:
   theta_ei_eq: { unit: degC, from: group-exchanges, meaning: equivalent temperature of entering air (Eq. 338) }
   theta_es: { unit: degC, from: group-exchanges, meaning: equivalent outdoor temperature seen by the windows (Eq. 342) }
   theta_em: { unit: degC, from: group-exchanges, meaning: equivalent outdoor temperature seen by the opaque walls (Eq. 344) }
-  phi_i: { unit: W, from: group-gains, meaning: heat released into the air, without the emitters (Eq. 346) }
+  phi_i: { unit: W, from: group-gains, meaning: 'heat released into the air, without the emitters (Eq. 346)' }
   phi_l: { unit: W, from: group-gains, meaning: radiant heat reaching the inner face of the windows (Eq. 347) }
   phi_la: { unit: W, from: group-gains, meaning: radiant heat reaching the light interior walls. See the reading heat-on-the-light-walls. }
-  phi_mq: { unit: W, from: group-gains, meaning: heat reaching the mass, without the emitters (Eq. 348) }
+  phi_mq: { unit: W, from: group-gains, meaning: 'heat reaching the mass, without the emitters (Eq. 348)' }
   phi_sys_conv: { unit: W, meaning: convective heat from the emitters. Negative when cooling. }
-  phi_sys_rad_s: { unit: W, from: group-gains, meaning: radiant heat from the emitters given to the surface point. Eq. 372 takes a share frs of it, for which the text prints no formula }
+  phi_sys_rad_s: { unit: W, from: group-gains, meaning: 'radiant heat from the emitters given to the surface point. Eq. 372 takes a share frs of it, for which the text prints no formula' }
   phi_sys_rad_mq: { unit: W, from: group-gains, meaning: radiant heat from the emitters given to the mass (Eq. 372) }
   phi_mq_seq: { unit: W, from: long-heat-storage, meaning: 'effect of the 14-day heat storage (Eq. 355). Zero in Th-B and Th-C (§5.21.3.2, p. 312).' }
   phi_mq_ann: { unit: W, from: long-heat-storage, meaning: 'effect of the yearly heat storage (Eq. 359). Zero in Th-B and Th-C (§5.21.3.2, p. 312).' }
@@ -74,15 +74,15 @@ equations:
   phi_s_windows:
     { unit: W, eq: '361', page: 318, is: '(1 - H_ges / (A_baies * (h_ci + h_rs))) * phi_l',
       meaning: radiant heat on the windows that stays inside. The rest is lost through them. }
-  phi_s: { unit: W, eq: '361', page: 318, is: phi_s_windows, meaning: radiant heat given to the surface point, without the emitters }
-  U1: { unit: W/K, eq: '362', page: 318, is: '1 / (1 / H_gei + 1 / H_gis)', meaning: from outdoors to the surface point, through the air }
-  U2: { unit: W/K, eq: '363', page: 318, is: U1 + H_ges, meaning: the same, plus the windows }
-  U3: { unit: W/K, eq: '364', page: 319, is: '1 / (1 / U2 + 1 / H_gmqs)', meaning: from outdoors to the mass, through the surface point }
+  phi_s: { unit: W, eq: '361', page: 318, is: phi_s_windows, meaning: 'radiant heat given to the surface point, without the emitters' }
+  U1: { unit: W/K, eq: '362', page: 318, is: '1 / (1 / H_gei + 1 / H_gis)', meaning: 'from outdoors to the surface point, through the air' }
+  U2: { unit: W/K, eq: '363', page: 318, is: U1 + H_ges, meaning: 'the same, plus the windows' }
+  U3: { unit: W/K, eq: '364', page: 319, is: '1 / (1 / U2 + 1 / H_gmqs)', meaning: 'from outdoors to the mass, through the surface point' }
   share_to_mass:
     { unit: '1', eq: '366', page: 319, is: U3 / U2, meaning: 'part of what reaches the surface point that goes on to the mass, named here once' }
   air_source:
     { unit: W, eq: '366, 367', page: 319, is: 'U1 * ((phi_i + phi_sys_conv) / H_gei + theta_ei_eq)',
-      meaning: the last term inside the brackets of both equations, named here once }
+      meaning: 'the last term inside the brackets of both equations, named here once' }
   phi_mq_tot:
     unit: W
     eq: '366'
