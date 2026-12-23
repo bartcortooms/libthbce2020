@@ -58,7 +58,7 @@ readings:
     chosen: kilowatt-hours
     because: >
       Table 331 lists the hourly needs in Wh and the results in kWh/(m².an), and the sentence above the equations gives kWh for the results too. The equations have no factor between them. Annexe II,
-      §5.2.1 (p. 94), says that the needs behind Bbio are in kWh/m². For the light the pages also contradict each other: Eqs. 787 and 789 (pp. 486 and 500) already divide by 1000, although Table 331 gives Wh. Whoever keeps that
+      §5.2.1 (page numbered 94), says that the needs behind Bbio are in kWh/m². For the light the pages also contradict each other: Eqs. 787 and 789 (pp. 486 and 500) already divide by 1000, although Table 331 gives Wh. Whoever keeps that
       division and divides here again gets a thousandth of the lighting. artificial-lighting leaves it out, so here all three needs are divided once.
     in_2012: Eqs. 87 to 90, p. 108, also print no factor. Page 1146 explains it. The needs are in Wh/m² inside the calculation and are shown in kWh/m².
     status: Settled by Annexe II.
@@ -76,7 +76,7 @@ readings:
     chosen: size
     because: >
       Eq. 810 takes the smaller of 0 and the power, so Q_sys,fr is never above 0. Table 331 lists it under the same name and says nothing of a change of sign. A building that needs
-      more cooling would get a better Bbio. The indicator measures how well the building itself limits these needs (Annexe II, §5.2.1, p. 93).
+      more cooling would get a better Bbio. The indicator measures how well the building itself limits these needs (Annexe II, §5.2.1, page numbered 93).
     in_2012: Eq. 874, p. 522, also gives a negative need, and Eqs. 87 to 94, pp. 108–109, print no change of sign.
     status: Shown from the equations. No official answer known.
   which-month:
@@ -145,7 +145,7 @@ readings:
         says: Yes. Those sheets give it per zone or per car park, not per group. Not calculated here.
     chosen: groups-only
     because: >
-      Table 331 (p. 1356) lists only the lighting of the group under the assumptions of Th-B, and Annexe II, §5.2.1 (p. 93), speaks of the lighting of the rooms. The sheet that adds up the energy used lists the shared parts and the car parks
+      Table 331 (p. 1356) lists only the lighting of the group under the assumptions of Th-B, and Annexe II, §5.2.1 (page numbered 93), speaks of the lighting of the rooms. The sheet that adds up the energy used lists the shared parts and the car parks
       separately (p. 1386).
     in_2012: Eq. 91, p. 109, also adds only the lighting of the groups.
     status: No page says it in words.

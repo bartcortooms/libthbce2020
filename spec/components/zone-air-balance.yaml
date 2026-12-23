@@ -1,6 +1,6 @@
 id: zone-air-balance
 title: The pressure inside a zone and the air it drives through leaks and inlets
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -285,7 +285,7 @@ equations:
       meaning: 'air that leaves through the envelope, negative' }
   H_v_def:
     { unit: W/K, eq: (34), page: 156, is: 'sum_over(group, C_pa * q_m_def)',
-      meaning: 'heat carried by the air through the leaks of the zone, per kelvin. See the reading flow-in-H_v_def. A text search found no other page that uses it' }
+      meaning: 'heat carried by the air through the leaks of the zone, per kelvin. See the reading flow-in-H_v_def. Eq. 2407 (p. 1362) reports its mean over January and February as the loss through the leaks' }
   Q_v_def_entr:
     { unit: m**3/h, per: group, eq: '§5.6.3.10.1, no number', page: 160, is: 'max(q_v_def_vb, 0) + max(q_v_def_sb, 0) + max(q_v_def_vh, 0) + max(q_v_def_sh, 0) + max(q_v_def_t, 0)',
       meaning: 'volume that enters through the leaks' }
@@ -581,7 +581,7 @@ readings:
         sets:
           H_v_def: sum_over(group, C_pa * q_m_neuf_def)
     chosen: as-printed
-    because: The equation has the same symbol as Eq. 161 and no maximum, which Eq. 171 on the next page prints where it wants one. Against it, Table 21 calls the result a heat loss, which suggests the air that enters. Nothing on pp. 136 to 160 uses it.
+    because: The equation has the same symbol as Eq. 161 and no maximum, which Eq. 171 on the next page prints where it wants one. Against it, Table 21 calls the result a heat loss, which suggests the air that enters. Eq. 2407 (p. 1362) uses it as the loss through the leaks, which also speaks for the air that enters. It does not change Bbio.
     in_2012: Eq. 273, p. 191, is the same.
     status: No official answer known. The previous official text prints the same.
 

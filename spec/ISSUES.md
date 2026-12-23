@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 33 |
-| Contradictions | Two places in the text disagree | 140 |
-| Gaps | The text does not say what to do, or leaves something undefined | 152 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 56 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 38 |
+| Contradictions | Two places in the text disagree | 163 |
+| Gaps | The text does not say what to do, or leaves something undefined | 165 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 66 |
 
 ## Errors
 
@@ -200,6 +200,17 @@ In 2012: Eqs. 435, 437, 439 and 441, pp. 324–325, print the same product under
 
 Status: No official answer known for 2020. The previous official text prints the formula that we do not follow.
 
+### What stands between the first temperature and the fraction for the air and the surface point?
+
+[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `missing-plus-signs` · Eqs. 825 and 826, p. 528, first and second line
+
+- `plus` **(chosen)**: A plus sign, as in the other lines.
+- `nothing`: Nothing, so a multiplication. Kelvins would be multiplied by degrees, so this option is not calculated here.
+
+In 2012: Eq. 888, p. 526, prints all plus signs for the end of the hour and Eq. 889 lacks the same two for the means. Both are printed to the end of the line.
+
+Status: Shown from the equations.
+
 ### What does Eq. 1689 define for collective housing?
 
 [Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `adults-in-collective-housing` · Eq. 1689, p. 1056, against Eq. 1685 on the same page
@@ -288,6 +299,50 @@ Status: No official answer known for 2020. The previous official text prints the
 In 2012: Eq. 49, p. 75, prints j = 1. Sheet 5.1 on the weather has no running mean (pp. 41–42).
 
 Status: Read in another sheet of the same text (4.5). No official answer known.
+
+### Is the cooling need a positive number here?
+
+[Needs and discomfort of one day, for the seasons](components/season-day-totals.yaml), `sign-of-the-cooling-need` · Eqs. 85, 86 and 90, pp. 92–93, against Eq. 810, p. 524
+
+- `as-printed`: The need as Eq. 810 gives it, which is never above 0.
+- `size` **(chosen)**: The size of the need, without its sign.
+
+In 2012: Eqs. 73 to 76 and 80, pp. 90–91, print the same sums and the same test. Eq. 874, p. 522, also gives a negative need.
+
+Status: Shown from the equations. No official answer known.
+
+### On which days does the adaptive comfort period stop the heating and start the cooling in Th-D?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `test-of-the-comfort-period` · Eqs. 76, 77 and 80, pp. 88–89, and Eq. 88, p. 93, against Table 8, p. 81, and Eq. 90, p. 93
+
+- `as-printed`: On all days. The equations test whether the indicator is ≥ 0, and it is 0 or 1.
+- `in-the-period` **(chosen)**: On the days of the period, when the indicator is 1.
+
+In 2012: The method has no such period.
+
+Status: Shown from the equations. No official answer known.
+
+### Which day leaves a full sum when a new one comes in?
+
+[Needs and discomfort of the last four weeks](components/season-running-sums.yaml), `day-that-leaves` · Eqs. 70, 72, 75, 84 and 86, pp. 86, 87 and 92, against Eqs. 71 and 85
+
+- `as-printed`: The day from 9 h of day j − 28 to 9 h of day j − 27.
+- `the-oldest` **(chosen)**: The day before that one, from 9 h of day j − 29 to 9 h of day j − 28.
+
+In 2012: Eqs. 61, 63, 65, 72, 74 and 76, pp. 84 to 90, take away day j − 28 where the sum of the day before starts with day j − 29. It is the same slip.
+
+Status: Shown from the equations. No official answer known.
+
+### How many days enter the first mean after a restart?
+
+[Needs and discomfort of the last four weeks](components/season-running-sums.yaml), `first-week-after-a-restart` · Eq. 73, p. 87
+
+- `as-printed`: One day, from 9 h of day j − 1, divided by the 168 hours of a week.
+- `seven-days` **(chosen)**: Seven days, from 9 h of day j − 7, divided by 168.
+
+In 2012: The method has no restart (Eq. 67, p. 86).
+
+Status: Shown from the equations. No official answer known.
 
 ### What does the minimum in Eqs. 2544 and 2545 compare?
 
@@ -878,6 +933,62 @@ In 2012: Eqs. 443 and 444, p. 325, print the same two limits, and p. 299 the sam
 
 Status: No official answer known. Taking below-60-degrees changes part_baies_horiz only.
 
+### Does a building without a cooling system have a cooling need in Bbio?
+
+[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `homes-without-cooling` · Eq. 807, p. 523, §8.1.3.1.1, p. 513, and Eqs. 797 and 810, pp. 520 and 524, against Annexe II, §5.2.1, page numbered 93
+
+- `as-printed`: No. The power is never below 0 if the group has no cooling system.
+- `always` **(chosen)**: Yes. The need is calculated for every group.
+
+In 2012: Eq. 871, p. 520, prints the same condition, and Eq. 874, p. 522, the same Rat_eff.
+
+Status: Settled by Annexe II for the need. How the sheets of Annexe III get there is ours.
+
+### Is the 10 of the equations a power in W, or in W per square metre?
+
+[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `trial-power` · Eqs. 373, 806, 825 and 826, pp. 320, 522 and 528, against pp. 319, 505 and 522
+
+- `ten-watts`: 10 W for the whole group, as p. 320 writes above the columns of the results of the runs.
+- `per-square-metre` **(chosen)**: 10 W/m², so 10 × A_gr for the group. The power that comes out is then in W.
+
+In 2012: Page 519 has the same contradiction. Just above Eq. 868 it prints 10 × Agr for the runs, and Eq. 870 prints 10. Table 77, p. 511, also has 10 kW.
+
+Status: Shown from the equations.
+
+### Which need carries the name Qsys, the one before or the one after the season is applied?
+
+[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `need-before-or-after-the-season` · Table 8, p. 81, against Eqs. 809, 810 and 824, pp. 524 and 528
+
+- `two-needs` **(chosen)**: There are two. The seasons are found from the need before, and Bbio from the need after.
+- `one-need`: The need after the season serves for both.
+
+In 2012: Table 8, p. 80, also leaves the seasons out of account. Eq. 874, p. 522, has the same Qsys as Eq. 810.
+
+Status: Settled by Table 8.
+
+### Does the thermostat see the mean of the hour, its start or its end?
+
+[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `moment-that-the-thermostat-sees` · Table 81, pp. 511–512, against Eqs. 801 and 804, pp. 521–522
+
+- `mean` **(chosen)**: The mean of the hour, also to decide whether there is a need at all.
+- `end`: The end of the hour. To calculate it, pass the temperatures at the end of each run in the place of the means.
+- `start`: The start, to decide whether there is a need. No equation gives that temperature. Not calculated here.
+
+In 2012: Eq. 865, p. 518, prints the means, and Table 77, pp. 510–511, has the same words start and end.
+
+Status: Settled by the equations and p. 522.
+
+### Can the variation in time be 0 in Th-B?
+
+[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `variations-of-zero` · Table 81, p. 508, which allows no less than 0.2 for heating and no more than −0.4 for cooling, against p. 513
+
+- `zero` **(chosen)**: Yes.
+- `limits-of-the-table`: No. The heating setpoint would rise by 0.2 K and the cooling setpoint fall by 0.4 K. Not calculated here.
+
+In 2012: The limits of Table 77, p. 507, are 0 for both.
+
+Status: Settled by p. 513 and by Annexe II.
+
 ### Is the limit 392 or 500 litres per adult equivalent and per week?
 
 [Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `weekly-limit-per-adult` · Eqs. 1686 and 1690, p. 1056, against Eq. 2989, p. 1611, for collective housing
@@ -1195,6 +1306,208 @@ Status: No official answer known for 2020. The previous official text prints the
 In 2012: Eqs. 449 and 450, pp. 331–332, and Table 49, p. 330, print the same.
 
 Status: No official answer known. The choice does not change any heat flow or conductance.
+
+### Do all bridges count, or only vertical ones?
+
+[Heat lost through the thermal bridges per square metre of floor](components/ratio-psi.yaml), `vertical-bridges-only` · Table 331, p. 1356, which calls ψl that of the vertical bridge l, against §13.1.3.6, p. 1362
+
+- `all` **(chosen)**: All.
+- `vertical`: Only vertical ones. To calculate it, leave out the others.
+
+In 2012: Page 108 also says all.
+
+Status: Settled by p. 1362.
+
+### Which date counts when heating stops or starts twice?
+
+[Start and end of the seasons](components/season-dates.yaml), `more-than-one-start` · Eq. 92 and the sentence above it, p. 94, against Eqs. 67 and 78, pp. 85 and 88
+
+- `the-last` **(chosen)**: The last one. Each change replaces the date before.
+- `the-first`: The first one.
+
+In 2012: Eq. 84, p. 93, is the same, and there heating could not come back in spring.
+
+Status: The equations, followed as printed.
+
+### Are these the dates of a group or of a building?
+
+[Start and end of the seasons](components/season-dates.yaml), `group-or-building` · The line above Eq. 92, p. 94, and Table 8, p. 82, against Eq. 92
+
+- `group` **(chosen)**: Of a group. Run it for each.
+- `building`: Of a building. The text gives no rule that would make one date of those of several groups.
+
+In 2012: Table 8, p. 81, and p. 93 have the same words.
+
+Status: The equations.
+
+### Above which temperature does an hour count as too warm for the start of cooling?
+
+[Needs and discomfort of one day, for the seasons](components/season-day-totals.yaml), `limit-of-the-hot-gap` · Eqs. 82 to 84, pp. 91–92, against §4.6.3.2.1 with Tables 9 and 10, p. 91
+
+- `setpoint`: Above the cooling setpoint, as Eqs. 82 to 84 print it.
+- `category-1` **(chosen)**: Above the comfort limit of category 1. Table 9 gives that gap for Cat_amb = 1, and Table 10 gives Cat_amb = 1 for every use.
+
+In 2012: Eqs. 70 to 72, p. 89, print Δθop_inc,fr, without "cons". Table 10, p. 89, has category 3 for homes and 1 for other uses.
+
+Status: No official answer known. The previous official text supports the choice.
+
+### Are the needs those before or after the season has switched the equipment off?
+
+[Needs and discomfort of one day, for the seasons](components/season-day-totals.yaml), `needs-before-or-after-the-season` · Table 8, p. 81, against Eqs. 809 and 810, p. 524, and p. 80
+
+- `before` **(chosen)**: Before, as Table 8 says of the needs at the emitters. For those at the generators, take them as the generators see them. Table 8 does not say it of them.
+- `after`: After. The need is then 0 on a day without the season. To calculate it, pass Q_sys_ch and Q_sys_fr of heating-and-cooling-need.
+
+In 2012: Table 8, p. 80, has the same words.
+
+Status: The text of Table 8 for the emitters. Nothing is said for the generators.
+
+### Are the needs of the emitters in Wh or kWh?
+
+[Needs and discomfort of one day, for the seasons](components/season-day-totals.yaml), `unit-of-the-needs` · Table 8, p. 81, against p. 510, Eq. 810, p. 524, and the threshold in Table 8, p. 82
+
+- `watt-hours` **(chosen)**: In Wh, as p. 510 lists them and as the threshold of 2 Wh/m² needs them.
+- `kilowatt-hours`: In kWh. Multiply by 1000 before passing them here. Compared with 2 Wh/m² without that, they would be a thousand times too small.
+
+In 2012: Table 8, p. 80, has the same two units.
+
+Status: The sheet that produces the number.
+
+### Is the need at the generators that of the group or that of the whole project?
+
+[Needs and discomfort of one day, for the seasons](components/season-day-totals.yaml), `whose-generators` · Table 8, p. 81, against §4.6.3.1.3, p. 87
+
+- `of-the-group` **(chosen)**: The part that belongs to the group.
+- `of-the-project`: The sum over all generators of the project. To calculate it, pass that sum. Divided by the floor of one group it is too large as soon as there are several.
+
+In 2012: Table 8, p. 80, has the same words.
+
+Status: The text on pp. 87 and 1389.
+
+### Does a day run from nine to nine or from midnight to midnight?
+
+[Needs and discomfort of one day, for the seasons](components/season-day-totals.yaml), `calendar-days` · Table 8, p. 81, and the introduction, p. 80, against Eqs. 68 to 86 and pp. 86, 88, 91 and 92
+
+- `from-nine` **(chosen)**: From nine to nine, legal time. The test for day j is made at 9 h of that day.
+- `from-midnight`: From midnight to midnight, days j − 28 to j − 1, with the test at the start of day j. To calculate it, pass those hours.
+
+In 2012: Pages 79, 80 and 84 to 91 use whole days and a test at the first step of the day.
+
+Status: The equations.
+
+### Does a group with cooling have a cooling season in Th-D?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `cooling-season-in-summer-comfort` · §13.5.3.1, p. 1399, with p. 90, against Eqs. 88 and 90, p. 93, and p. 90
+
+- `never` **(chosen)**: No. In Th-D every group counts as one without cooling, and such a group has no cooling season. The conditions for Th-D in Eqs. 88 and 90 then have no effect.
+- `as-in-the-project`: Yes. The season of the group follows Eqs. 87 to 90, with the conditions for Th-D. Only the equipment stays off.
+- `every-group`: Yes, every group, also one without cooling. The season follows Eqs. 87 to 90 for all, so that two groups which differ only in their equipment are treated alike.
+
+In 2012: Its comfort calculation, Th-E, sets the cooling season of every group, cooled or not, to 1 all year and the permissions of the equipment to 0, to simulate summer conditions (Eqs. 82 and 83, p. 92). That speaks against the choice, and most for every-group.
+
+Status: No official answer known. Uncertain.
+
+### From which hour does a decision hold, and what does that mean for the first day of the adaptive comfort period?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `when-the-decision-holds` · The introduction, p. 80, and p. 85, against pp. 86, 88, 91 and 92
+
+- `from-nine` **(chosen)**: From 9 h legal time until 9 h the next day. In Th-D heating can still run in the hours before 9 h on the first day of the period.
+- `from-midnight`: For all hours of day j, as the introduction and the index j suggest. The sums of day j end at 9 h, so the first nine hours would need them before they are known.
+- `never-in-the-period`: From 9 h, but in Th-D heating also stops with the first hour of the period. The caller has to do that for these hours.
+
+In 2012: Page 79 has the same introduction, and there the sums are made at the first step of the day (pp. 84 to 90).
+
+Status: No official answer known.
+
+### If the adaptive comfort period interrupts the heating in Th-D, does heating come back as after any other stop?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `stop-by-the-comfort-period` · Eqs. 77, 78, 80 and 81, pp. 88–89, against p. 85
+
+- `counted` **(chosen)**: Yes. It needs a cold sum at the threshold. In spring Eq. 78 counts every return and does not ask why the heating had stopped, so a later stop is final. The same holds if the last day of the first eight weeks lies in the period.
+- `only-after-a-stop-by-need`: No. Only a return after a stop for lack of need counts. That takes a memory of why the heating stopped, for which the text has no variable, so it is not calculated here.
+- `suspended`: No. The season goes on under the period, and heating is back on the first day after it, as in the first eight weeks. This needs the same memory and is not calculated here.
+
+In 2012: The method has neither the period nor a restart.
+
+Status: The equations, followed as printed. No official answer known.
+
+### Does a group without a cooling system have a cooling season in Th-B?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `cooling-in-bbio` · Annexe III, p. 90, against Annexe II of the same arrêté, §5.2.1, page numbered 93
+
+- `every-group` **(chosen)**: Yes. The caller passes i_clim = 1 in Th-B, whatever the project has.
+- `only-with-a-system`: No. The caller passes 0 for a group without one, as in Th-C, and its permission is 0 all year.
+
+In 2012: Page 88 has the same sentence as p. 90. The other texts of that edition were not looked at.
+
+Status: Annexe II, for the needs. That it also settles i_clim here is our conclusion. No official answer known.
+
+### Is the threshold for a start always 40 °C.h?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `forty-or-less` · The introduction, p. 80, and Table 8, pp. 82–83, against Eqs. 78, 81 and 88, pp. 88, 89 and 93
+
+- `by-occupied-hours` **(chosen)**: No. It is 40 °C.h times the share of the occupied hours of four ordinary weeks, and at least 20.
+- `always-forty`: Yes, as the introduction reads.
+
+In 2012: Eqs. 69 and 78, pp. 87 and 91, print the same factor.
+
+Status: The equations.
+
+### What if heating comes back in spring less than a week before day 183?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `first-week-and-day-183` · Eq. 79, p. 88, against p. 85
+
+- `the-ban-wins` **(chosen)**: It stops on day 183.
+- `the-week-first`: It runs for a week, as p. 85 says for the second stop. This option is not calculated.
+
+In 2012: The method has no restart.
+
+Status: The equations.
+
+### In Th-D, does the comfort period start the cooling season in the first week of the year, or again after it has ended?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `comfort-period-outside-the-starting-time` · Page 90 against Eqs. 87 and 90, pp. 92–93
+
+- `days-8-to-182-only` **(chosen)**: No. Only Eq. 88 has that condition. In the first week cooling is off, and from day 246 on it does not start again.
+- `whenever`: Yes. Page 90 names the first day of the period without a limit. This option is not calculated.
+
+In 2012: The method has no such period.
+
+Status: The equations.
+
+### Does the sum of degree-hours too warm start with one day or with a week?
+
+[Needs and discomfort of the last four weeks](components/season-running-sums.yaml), `start-of-the-warm-sum` · Eq. 82, p. 91, against the sentence above Eq. 83, p. 91, and p. 90
+
+- `one-day-and-three-weeks`: One day on day 8, as Eq. 82 prints, and one more on each of the next 21 days. That makes 22 days, not four weeks. From day 30 on Eq. 84 takes away days that were never added.
+- `one-week` **(chosen)**: The seven days since 9 h on day 1. Three more weeks make 28 days on day 29.
+- `one-day-until-four-weeks`: One day on day 8, and one more each day until there are 28, on day 35.
+
+In 2012: Eq. 70, p. 89, starts with the week before day 8 and the occupied hours of an ordinary week.
+
+Status: No official answer known. The previous official text supports the choice.
+
+### After heating stops in spring, from which day are the degree-hours too cold added up?
+
+[Needs and discomfort of the last four weeks](components/season-running-sums.yaml), `start-of-the-restart-sum` · §4.6.3.1.1, p. 86, against Eq. 78, p. 88
+
+- `two-days-after` **(chosen)**: From day s + 2, if s is the first day without heating. The first sum covers the day from 9 h of s + 1.
+- `one-day-after`: From day s + 1, when Eq. 78 makes its first test. The first sum covers the day from 9 h of s, the first without heating.
+
+In 2012: The method has no restart.
+
+Status: No official answer known.
+
+### Are MG_dh_ch and MG_dh_fr sums or means?
+
+[Needs and discomfort of the last four weeks](components/season-running-sums.yaml), `sum-or-mean` · Table 8, p. 83, against Eqs. 68 to 70 and 82 to 84, and pp. 85 and 90
+
+- `sums` **(chosen)**: Sums, as the equations print. The threshold of 40 °C.h is one for a sum.
+- `means`: Means, as the table and the letters MG say. No equation divides, so this option is not calculated.
+
+In 2012: The same table (p. 82) and the same sums (pp. 84 and 89).
+
+Status: The equations.
 
 ### Do the trees have leaves in the first hour of the season, 2161?
 
@@ -2389,6 +2702,28 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### Does heating that reacts to people in the room lower the setpoint in Th-B?
+
+[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `presence-detection` · Eqs. 799 and 800, pp. 520–521, with −0.15 in Table 81, p. 508, against p. 513, which does not mention it
+
+- `never` **(chosen)**: No.
+- `if-the-project-has-it`: Yes, by 0.15 K. To calculate it, pass a theta_iich that is 0.15 lower.
+
+In 2012: Eq. 864, p. 518, has no such term.
+
+Status: No official answer known. Pages 168 and 513 support the choice.
+
+### Do ceiling fans change the cooling setpoint in Th-B?
+
+[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `ceiling-fans` · Below Eq. 800, p. 521, which introduces δθconsfr, against the equation, which does not contain it
+
+- `never` **(chosen)**: No.
+- `if-the-project-has-them`: Yes. The text does not say how. To calculate it, add the change to theta_iifr.
+
+In 2012: Eq. 864, p. 518, and the text below it do not mention fans.
+
+Status: Settled for Th-B by p. 993. What the term does in Th-C stays open.
+
 ### How are dwellings counted when one dwelling has two hot water systems, or lies in two groups?
 
 [Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `dwelling-with-two-systems` · Table 276, p. 1050, and Table 271, p. 1043, with Figure 182, p. 1045
@@ -2479,6 +2814,26 @@ Status: No official answer known.
 [Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `mode-of-this-calculation` · Table 52, p. 308, and §5.21.3.2, p. 312
 
 - `summer-comfort-only` **(chosen)**: In Th-D only.
+
+Status: No official answer known.
+
+### Which hour gives the loss of a wall, a floor or a bridge beside a buffer space?
+
+[Heat losses of a zone in winter](components/losses-of-a-zone.yaml), `losses-that-change` · Eqs. 2402, 2403, 2405 and 2406, pp. 1361–1362, against Eqs. 295 and 304, pp. 293 and 301
+
+- `constant`: The equations write no hour, so the losses do not change. Beside a glazed buffer space, whose reduction factor changes, there is then no result.
+- `winter-mean` **(chosen)**: The mean over January and February, as for the windows. To calculate it, pass that mean of each input.
+
+In 2012: Eqs. 196, 197, 199 and 200, pp. 163–164, write no hour either.
+
+Status: No official answer known.
+
+### Does the reported loss of a wall or a bridge include the reduction by a buffer space?
+
+[Heat losses of a zone in winter](components/losses-of-a-zone.yaml), `with-the-buffer-space` · Eqs. 2402, 2403, 2405 and 2406, pp. 1361–1362, against Eqs. 295 and 296, p. 293, and Eqs. 304 and 305, p. 301
+
+- `reduced` **(chosen)**: Yes, as Eqs. 295 and 304 give it. These are the outputs of opaque-walls and thermal-bridges.
+- `without-the-space`: No. The loss is that without a buffer space, as in Eqs. 296 and 305. To calculate it, pass the sums of those. They do not change with the hour.
 
 Status: No official answer known.
 
@@ -2655,6 +3010,107 @@ Status: No official answer known. The choice changes no result that both options
 - `local-correction`: They correct the weather for the place of the building. The text prints no formula for that, so this option cannot be calculated here.
 
 In 2012: Table 1, pp. 39–40, lists the same names, and pp. 41–42 use none of them.
+
+Status: No official answer known.
+
+### What does day 1 compare with?
+
+[Start and end of the seasons](components/season-dates.yaml), `day-one` · Eq. 92, p. 94, with p. 85
+
+- `nothing` **(chosen)**: Nothing. The heating season is already running when the year starts, so day 1 is no start.
+- `a-day-without-heating`: A permission of 0. The heating season then starts on day 1, until the start in autumn replaces the date.
+
+In 2012: Page 83 has the same initial value.
+
+Status: The text itself for heating. Cooling is 0 on day 1 in any case.
+
+### What is the date of a season that never starts or never ends?
+
+[Start and end of the seasons](components/season-dates.yaml), `no-change` · Eq. 92, p. 94
+
+- `zero` **(chosen)**: 0, a number that is no day. Whoever shows the date should say that there is none.
+- `ends-of-the-year`: Day 1 for a start and day 365 for an end. This option is not calculated.
+
+In 2012: Eq. 84, p. 93, has the same gap.
+
+Status: Our convention. No official answer known.
+
+### Which need counts in Th-D?
+
+[Needs and discomfort of one day, for the seasons](components/season-day-totals.yaml), `needs-in-summer-comfort` · §§4.6.3.1.2 and 4.6.3.1.3, pp. 86–87, and §§4.6.3.2.3 and 4.6.3.2.4, p. 92
+
+- `at-the-generators` **(chosen)**: The one at the generators, as in Th-C.
+- `at-the-emitters`: The one at the emitters, as in Th-B.
+
+In 2012: Pages 85, 86 and 90 reserve each section for one of two calculations. Its comfort calculation, Th-E, needed neither, because its seasons were fixed (Eqs. 82 and 83, p. 92).
+
+Status: No official answer known.
+
+### Does the hour at 9 h belong to the day that ends, to the day that starts, or to both?
+
+[Needs and discomfort of one day, for the seasons](components/season-day-totals.yaml), `both-ends-at-nine` · The limits of the sums in Eqs. 68 to 75, pp. 86–87, and 82 to 86, pp. 91–92, with Table 8, p. 81, and p. 80
+
+- `nine-to-nine` **(chosen)**: To one of them. A day is the time between nine o'clock and nine o'clock, 24 hours.
+- `twenty-five-terms`: To both, as both limits are printed. The hour then counts twice in a sum built up day by day, and Eqs. 71 and 85 have 673 terms. To calculate it, pass 25 hours. On the day in autumn with 25 hours that makes 26, which is refused.
+- `eight-to-eight`: To the day that starts, if hleg = 9 is the hour that ends at 9 h. The test at that hour then sees the time from 8 to 8 h. To calculate it, pass those 24 hours.
+
+In 2012: Its sums run over whole days, and the test is made at the first step of the day (pp. 84 to 91).
+
+Status: The number of hours is settled by the text. Which hour drops out is not.
+
+### What is Aut_ch_eff in Th-D?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `effective-season-in-summer-comfort` · Eq. 78, p. 88, with §4.6.3.3, p. 93, and §8.4.3, p. 554
+
+- `given-by-the-caller` **(chosen)**: The component asks for it, as in Th-C.
+- `own-season`: The permission of the group itself, as in Th-B.
+
+In 2012: Page 92 has the same rule for Bbio. Its comfort calculation has fixed seasons.
+
+Status: No official answer known.
+
+### Does a group without a heating system have a heating season?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `group-without-heating` · §4.6.3.1, pp. 85 to 89, against p. 90
+
+- `the-same-rules` **(chosen)**: Yes, by the same equations. Heating is allowed for the first eight weeks, can stop from day 57 on, and can start again when the rooms are cold.
+- `never`: No, as for a group without cooling. No input here says that there is no heating system, so the caller then sets Aut_ch_pro to 0.
+
+In 2012: The same. Page 88 has the exception for cooling only.
+
+Status: No official answer known.
+
+### What is the threshold if the ordinary week has no occupied hour?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `nobody-ever-there` · Eqs. 78 and 81, pp. 88–89, and Eq. 88, p. 93
+
+- `only-where-it-decides` **(chosen)**: It is not known, but it is at least half of 40 °C.h, whatever the share. Below that no season starts. A sum of half or more on a day on which it is tested is refused.
+- `half`: Half of 40 °C.h. Such a sum then starts the season. This option is not calculated.
+- `refuse`: There is none, so there is no result, not even on days on which no start is tested. This option is not calculated.
+
+In 2012: The same division and the same maximum (pp. 87 and 91).
+
+Status: Algebra. No official answer known.
+
+### In Th-D, does the sum of degree-hours too cold go on through the days of the adaptive comfort period?
+
+[Needs and discomfort of the last four weeks](components/season-running-sums.yaml), `cold-sum-in-the-comfort-period` · §4.6.3.1.1, p. 86, with Eqs. 77 and 80, pp. 88–89
+
+- `goes-on` **(chosen)**: Yes. It runs on every day on which the heating is off and could start again, whatever the reason.
+- `starts-afresh`: No. It stops in the period and starts with one day after it. This component does not know the period, so the option is not calculated.
+
+In 2012: The method has no such period.
+
+Status: No official answer known.
+
+### What happens to the 672 hours when the clock changes?
+
+[Needs and discomfort of the last four weeks](components/season-running-sums.yaml), `clock-change` · Eqs. 71 to 75, 85 and 86, pp. 87 and 92, with p. 31
+
+- `twenty-eight-days` **(chosen)**: The sums run from 9 h to 9 h over 28 days. In spring that is 671 hours and in autumn 673. The divisor stays 672.
+- `last-672-hours`: The sums run over the last 672 hours, whatever the clock says. The totals of whole days cannot give that, so it is not calculated here.
+
+In 2012: Its days start at the first step of the day of the weather file (pp. 84 to 91), so the question does not arise.
 
 Status: No official answer known.
 
@@ -3688,6 +4144,28 @@ In 2012: Eqs. 478 and 480, p. 359, print the same θei, and the table of that sh
 
 Status: No official answer known for 2020. The previous official text uses θei for outdoor air.
 
+### Is the extra heating before people come back part of Bbio?
+
+[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `restart-after-an-absence` · Eq. 800, p. 521, which takes the higher of the setpoint and a restart temperature, against p. 168
+
+- `left-out` **(chosen)**: No. The restart temperatures do not count.
+- `as-printed`: Yes. Take MAX(θiich; θiich_relance) and MIN(θiifr; θiifr_relance). This component has no such inputs, so this option is not calculated here. Pass those temperatures as the setpoints instead.
+
+In 2012: Eq. 864, p. 518, prints the same MAX and MIN, without the correction for presence.
+
+Status: Settled by p. 168.
+
+### Is the temperature to reach the setpoint with or without the corrections?
+
+[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `setpoint-to-reach` · Eq. 802, p. 521, which prints θich and θifr and defines them nowhere
+
+- `corrected` **(chosen)**: With them, so θi_eq,ch or θi_eq,fr.
+- `initial`: Without them, so θiich or θiifr.
+
+In 2012: Eq. 866, p. 518, and Table 77, p. 511, print the same.
+
+Status: Settled by Table 81. No effect in Th-B.
+
 ### Is the temperature of the cold water corrected for the altitude of the site?
 
 [Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `altitude-of-the-cold-water` · Table 276, p. 1050, with Table 1, p. 29, and §3.1.3, p. 31
@@ -3857,6 +4335,39 @@ In 2012: The same two pairs of names, pp. 39–40, and no formula on pp. 41–42
 
 Status: No official answer known. No other reading was found.
 
+### Over what does the sum run?
+
+[Heat lost through the thermal bridges per square metre of floor](components/ratio-psi.yaml), `sum-over-the-bridges` · Eq. 440, p. 1362, which adds up the groups and leaves the bridge l of ψl free
+
+- `every-bridge` **(chosen)**: Over every bridge of every group, each with its own length.
+- `total-length`: Over the groups. Each has one ψ, one b and its total length, which works only if all bridges of a group are alike. Not calculated here.
+
+In 2012: Eq. 86, p. 108, leaves the same l free.
+
+Status: Settled by the Th-Bat rules.
+
+### Do bridges with a very small ψ count?
+
+[Heat lost through the thermal bridges per square metre of floor](components/ratio-psi.yaml), `which-bridges` · Section 13.1.3.6, p. 1362, and the Th-Bat rules, §1.3.4, p. 16
+
+- `all-junctions` **(chosen)**: Yes, every junction between walls or floors.
+- `without-the-smallest`: No. Those below 0.03 W/(m·K) may be neglected. To calculate it, leave them out.
+
+In 2012: Page 108 also speaks of all thermal bridges.
+
+Status: Both are allowed by the Th-Bat rules.
+
+### Is b the reduction factor that the calculation finds for each hour?
+
+[Heat lost through the thermal bridges per square metre of floor](components/ratio-psi.yaml), `which-reduction` · Eq. 440, p. 1362, against Eqs. 111 and 126, pp. 124 and 127, and Eq. 304, p. 301
+
+- `fixed` **(chosen)**: No. It is the fixed factor of the Th-Bat rules.
+- `hourly`: Yes. The ratio would then change from hour to hour, and the text names no hour. Not calculated here.
+
+In 2012: Eq. 86, p. 108, has no b.
+
+Status: Settled by the Th-Bat rules.
+
 ### Which 24 hours does the average for day j cover?
 
 [Running mean of the outdoor temperature](components/running-mean-outdoor-temperature.yaml), `which-day-is-averaged` · Eq. 1, p. 32, and Table 1, p. 29
@@ -3886,6 +4397,47 @@ Status: The text itself, for the description that names a clock.
 - `in-the-file`: At sea level. The caller then passes Te0. No formula changes, and the mean is 0.5, 2.5 or 4.5 K higher once the start has faded.
 
 In 2012: Eq. 49, p. 75, writes θei.
+
+Status: The text itself.
+
+### Which occupied hours stand in Eq. 78?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `occupied-hours-without-a-suffix` · Eq. 78, p. 88, against Table 8, p. 83, and Eq. 81, p. 89
+
+- `those-of-the-cold-sum` **(chosen)**: Nb_h_occ_somme_ch. The equation prints Nb_h_occ_somme, a name that Table 8 does not have.
+
+In 2012: Table 8, p. 82, and Eqs. 69 and 78, pp. 87 and 91, have one name without a suffix.
+
+Status: The text itself.
+
+### Does Eq. 89 give a group without cooling a cooling season from day 183 to 245?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `summer-without-cooling` · Eq. 89, p. 93, against p. 90
+
+- `not-without-cooling` **(chosen)**: No. Its permission is 0 all year.
+
+In 2012: Page 88 has the same sentence and the same condition beside the picture, and p. 91 the same equation without it.
+
+Status: The text itself.
+
+### The indicator of the adaptive comfort period carries an hour. Which hour decides for the day?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `hour-of-the-indicator` · Eqs. 76, 77, 80, 88 and 90, pp. 88–93, with Table 8, p. 81, against Eq. 2, p. 33
+
+- `any-hour-of-day-j` **(chosen)**: Any. Eq. 2 gives a whole day one value, that of the day in UTC. At 9 h legal time that is day j.
+
+In 2012: The method has no such period.
+
+Status: The text itself.
+
+### Is the mean heating need calculated in the first six days after a restart?
+
+[Needs and discomfort of the last four weeks](components/season-running-sums.yaml), `before-the-first-week` · The sentence above Eq. 73, p. 87, and p. 86, §4.6.3.1.2
+
+- `not-before-a-week` **(chosen)**: No. It starts a week after the restart. Until then it is 0 here and must not be tested.
+- `by-the-condition`: Yes, whenever Aut_ch_pro(j − 1) = 1 and Aut_ch_pro(j − 8) = 0. After a stop of a week or more that is true on each of these days. After a shorter stop it is not, and there is no mean of yesterday to go on with, so such a day is refused.
+
+In 2012: The method has no restart.
 
 Status: The text itself.
 
@@ -4013,6 +4565,16 @@ Status: Settled for Formula 4. No use of the lower limit −5 is known.
 - `inside-and-outside`: One inside and one outside value, as for a wall to the outside.
 
 Status: Settled by the note.
+
+### Do holidays lower this number?
+
+[Occupied hours of an ordinary week](components/weekly-occupied-hours.yaml), `weeks-of-absence` · Eq. 66 and the sentence above it, p. 85, with Table 8, p. 82
+
+- `weekly-table-only` **(chosen)**: No. Only the table of the week counts, without the factor for the weeks of the year.
+
+In 2012: Eq. 58, p. 83, is the same.
+
+Status: The text itself.
 
 ### Can the air that the wind drives in leave through roof windows?
 

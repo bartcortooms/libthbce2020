@@ -1,0 +1,412 @@
+id: season-of-the-day
+title: Heating season, cooling season or neither
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '4.6.3.1, 4.6.3.1.4, 4.6.3.2, 4.6.3.2.5, 4.6.3.3 and 4.6.3.4, Eqs. 67, 76 to 81 and 87 to 91'
+  sheet: 4.6 C_Ein_Détermination des saisons
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Heating and cooling run only in their season, and people also close shutters and open windows by season. This component decides once a day whether the group is in its heating season and in its cooling season.
+  The year has fixed parts. Heating is on for the first eight weeks and off from day 183 to 252, which in the scenarios is July, August and the first week of September (p. 85). Cooling is off in the first week and on from day 183 to 245. Between them the seasons end when hardly any heat or
+  cold is needed any more, and begin when people have been too cold or too warm for long enough. In spring, heating may come back once.
+how_to_use: >
+  Run it once per group and per day, at 9 h legal time, after season-running-sums. Saison_gr goes to shutter-closing, shutter-automation and window-opening, Aut_fr_pro to window-opening, and both permissions to season-dates.
+  They hold until 9 h the next day. The hours before 9 h on day 1 come before any decision: take the values of day 1.
+  These are the seasons of the group itself. What its equipment may do is another matter: Aut_ch_eff and Aut_fr_eff. In Th-B they are equal to the results here (Eq. 91, p. 93). In Th-C a generator that serves several groups through a
+  permanent connection can keep them on for longer or start them earlier (Eqs. 839 and 840, p. 554). That sheet runs at the first step of the day, when this decision has not been made yet. The text does not settle the order.
+  In Th-B pass i_clim = 1 for every group, with or without a cooling system. In Th-C it is 1 for a group with a cooling system (p. 90). See the reading cooling-in-bbio.
+
+constants:
+  Seuil_debut_ch: { unit: K*h, value: '40', table: '8', page: 82, meaning: degree-hours too cold from which heating starts }
+  Seuil_fin_ch: { unit: Wh/m**2, value: '2', table: '8', page: 82, meaning: mean need of an hour at which heating ends }
+  Seuil_debut_fr: { unit: K*h, value: '40', table: '8', page: 83, meaning: degree-hours too warm from which cooling starts }
+  Seuil_fin_fr: { unit: Wh/m**2, value: '2', table: '8', page: 83, meaning: mean need of an hour at which cooling ends }
+  Seuil_Nb_redemarrage: { unit: '1', value: '1', eq: '67', page: 85, meaning: how often heating may come back in spring }
+  part_min: { unit: '1', value: '0.5', eq: '78, 81, 88', page: '88, 89, 93', meaning: 'lowest share of the threshold that still counts, for a new sum or a zone in holidays' }
+  semaines: { unit: '1', value: '4', eq: '78, 81, 88', page: '88, 89, 93', meaning: weeks in a full sum }
+
+inputs:
+  calculation: { unit: choice, one_of: [Th-B, Th-C, Th-D], meaning: 'Bbio, energy use or summer comfort' }
+  j: { unit: '1', from: legal-time, meaning: 'day of the simulation, 1 to 365' }
+  i_clim: { unit: '1', meaning: '1 if the group has a cooling system, otherwise 0 (p. 90). In Th-B always 1, see the reading cooling-in-bbio' }
+  is_confort_adaptatif: { unit: '1', from: adaptive-comfort-period, meaning: '1 on a day in the adaptive comfort period, otherwise 0. Take that of day j. Used in Th-D only. See the reading hour-of-the-indicator' }
+  Nb_h_occ_ref: { unit: h, from: weekly-occupied-hours, meaning: occupied hours of an ordinary week }
+  jours_ch: { unit: '1', from: season-running-sums, meaning: days with heating among the last seven }
+  Nb_h_occ_somme_ch: { unit: h, from: season-running-sums, meaning: occupied hours in the days of the cold sum }
+  MG_dh_ch: { unit: K*h, from: season-running-sums, meaning: 'degree-hours too cold, a sum. 0 if none runs, also on the first day after a stop in spring: see start-of-the-restart-sum in season-running-sums. Table 8 calls it a mean, see sum-or-mean there' }
+  MG_bch: { unit: Wh/m**2, from: season-running-sums, meaning: 'mean heating need of an hour. 0 on a day on which it is not calculated, as in the first week after a restart. jours_ch is then below 7, so that 0 is never tested' }
+  Nb_h_occ_somme_fr: { unit: h, from: season-running-sums, meaning: occupied hours in the days of the warm sum }
+  MG_dh_fr: { unit: K*h, from: season-running-sums, meaning: 'degree-hours too warm, a sum' }
+  MG_bfr: { unit: Wh/m**2, from: season-running-sums, meaning: 'mean cooling need of an hour, as a positive number' }
+  Aut_ch_eff_1: { unit: '1', meaning: '1 if the heating of the group really could run yesterday (Eqs. 839 to 841 in Th-C). Not used in Th-B' }
+
+state:
+  Aut_ch_pro_1: { unit: '1', meaning: yesterday's Aut_ch_pro, initial: '1, the initial value on p. 85. It is not used before day 57' }
+  Aut_fr_pro_1: { unit: '1', meaning: yesterday's Aut_fr_pro, initial: '0. It is not used before day 8' }
+  Nb_redemarrage_1: { unit: '1', meaning: 'restarts of the heating this spring, up to yesterday', initial: '0. The text does not print it' }
+
+equations:
+  en_confort_adaptatif: { unit: '1', eq: '76, 77, 80, 88', page: '88, 89, 93', is: "1 if calculation == 'Th-D' and is_confort_adaptatif >= 0 else 0", meaning: 'the condition on the adaptive comfort period, printed with ≥ 0. The name is ours' }
+  climatise: { unit: '1', basis: 'Page 90: without a cooling system there is no cooling season. The name is ours', is: i_clim, meaning: 1 if the group can have a cooling season }
+  coupure_effective: { unit: '1', eq: '78, 91', page: '88, 93', is: "1 if (Aut_ch_pro_1 if calculation == 'Th-B' else Aut_ch_eff_1) == 0 else 0", meaning: '1 if the heating was really off yesterday. In Th-B the two permissions are equal (Eq. 91). The name is ours' }
+  seuil_froid: { unit: K*h, eq: '78, 81', page: '88, 89', is: 'Seuil_debut_ch * max(part_min, 0 if Nb_h_occ_ref == 0 else Nb_h_occ_somme_ch / (semaines * Nb_h_occ_ref))', meaning: 'degree-hours too cold that start the heating today. The name is ours. Without an ordinary week, the lowest it can be: see nobody-ever-there' }
+  seuil_chaud: { unit: K*h, eq: '88', page: 93, is: 'Seuil_debut_fr * max(part_min, 0 if Nb_h_occ_ref == 0 else Nb_h_occ_somme_fr / (semaines * Nb_h_occ_ref))', meaning: 'degree-hours too warm that start the cooling today. The name is ours' }
+  essai_froid: { unit: '1', eq: '77, 78, 80, 81', page: '88, 89', is: 1 if en_confort_adaptatif == 0 and Aut_ch_pro_1 == 0 and (j >= 253 or (j >= 57 and j <= 182 and coupure_effective == 1 and Nb_redemarrage_1 < Seuil_Nb_redemarrage)) else 0, meaning: '1 on a day on which the cold sum decides whether heating starts. The name is ours' }
+  essai_chaud: { unit: '1', eq: '87, 88', page: '92, 93', is: 1 if climatise == 1 and en_confort_adaptatif == 0 and Aut_fr_pro_1 == 0 and j >= 8 and j <= 182 else 0, meaning: '1 on a day on which the warm sum decides whether cooling starts. The name is ours' }
+  redemarre: { unit: '1', eq: '78', page: 88, is: 1 if j <= 182 and essai_froid == 1 and MG_dh_ch >= seuil_froid else 0, meaning: '1 if heating comes back today, in spring. The name is ours' }
+  Nb_redemarrage: { unit: '1', eq: '78', page: 88, is: Nb_redemarrage_1 + redemarre, meaning: restarts of the heating this spring }
+  Aut_ch_pro:
+    unit: '1'
+    eq: '76 to 81'
+    page: '88, 89'
+    is: >
+      0 if en_confort_adaptatif == 1 or (j >= 183 and j <= 252) else (1 if j <= 56
+      else ((redemarre if Aut_ch_pro_1 == 0 else (0 if MG_bch <= Seuil_fin_ch and jours_ch == 7 else 1)) if j <= 182
+      else ((1 if MG_dh_ch >= seuil_froid else 0) if Aut_ch_pro_1 == 0 else Aut_ch_pro_1)))
+    meaning: 1 if the group is in its heating season
+  Aut_fr_pro:
+    unit: '1'
+    eq: '87 to 90'
+    page: '92, 93'
+    is: >
+      0 if climatise == 0 or j < 8 else (((1 if MG_dh_fr >= seuil_chaud or en_confort_adaptatif == 1 else 0) if Aut_fr_pro_1 == 0 else Aut_fr_pro_1) if j <= 182
+      else (1 if j <= 245
+      else ((0 if MG_bfr <= Seuil_fin_fr and (calculation != 'Th-D' or is_confort_adaptatif == 0) else 1) if Aut_fr_pro_1 == 1 else Aut_fr_pro_1)))
+    meaning: 1 if the group is in its cooling season
+  Saison_gr: { unit: '1', table: '11', eq: Table 11, page: 93, is: (4 if Aut_fr_pro == 1 else 3) if Aut_ch_pro == 1 else (1 if Aut_fr_pro == 1 else 2), meaning: '1 cooling, 2 between seasons, 3 heating without cooling, 4 heating with cooling allowed. Printed Saison' }
+
+outputs: [Aut_ch_pro, Aut_fr_pro, Saison_gr, Nb_redemarrage]
+
+readings:
+  test-of-the-comfort-period:
+    kind: error
+    question: On which days does the adaptive comfort period stop the heating and start the cooling in Th-D?
+    where: Eqs. 76, 77 and 80, pp. 88–89, and Eq. 88, p. 93, against Table 8, p. 81, and Eq. 90, p. 93
+    options:
+      as-printed:
+        says: On all days. The equations test whether the indicator is ≥ 0, and it is 0 or 1.
+      in-the-period:
+        says: On the days of the period, when the indicator is 1.
+        sets:
+          en_confort_adaptatif: "1 if calculation == 'Th-D' and is_confort_adaptatif == 1 else 0"
+    chosen: in-the-period
+    because: >
+      Table 8 gives the indicator the values 0 outside the period and 1 inside it. As printed, heating would never be allowed in Th-D, not even in January, and cooling would start on day 8. The sentences beside the equations name the
+      period (pp. 85, 88, 89 and 90) and speak of other cases, of which there would be none. Eq. 90 tests the same indicator with = 0 for a day outside the period.
+    in_2012: The method has no such period.
+    status: Shown from the equations. No official answer known.
+  cooling-season-in-summer-comfort:
+    kind: contradiction
+    question: Does a group with cooling have a cooling season in Th-D?
+    where: §13.5.3.1, p. 1399, with p. 90, against Eqs. 88 and 90, p. 93, and p. 90
+    options:
+      never:
+        says: No. In Th-D every group counts as one without cooling, and such a group has no cooling season. The conditions for Th-D in Eqs. 88 and 90 then have no effect.
+        sets:
+          climatise: "0 if calculation == 'Th-D' else i_clim"
+      as-in-the-project:
+        says: Yes. The season of the group follows Eqs. 87 to 90, with the conditions for Th-D. Only the equipment stays off.
+      every-group:
+        says: Yes, every group, also one without cooling. The season follows Eqs. 87 to 90 for all, so that two groups which differ only in their equipment are treated alike.
+        sets:
+          climatise: "1 if calculation == 'Th-D' else i_clim"
+    chosen: never
+    because: >
+      Page 1399 says that a group with cooling is turned into one without for this calculation, and p. 90 that the permission is zero all year for a group without a cooling system. Against it, p. 90 and Eqs. 88 and 90 say
+      how the season starts and ends in Th-D, which would be useless. The pages do not settle it. Page 1399 names its indicator Is_climatisé and p. 90 i_clim, so the authors may have meant to switch off the equipment only. The choice matters: with
+      as-in-the-project Saison_gr is 1 in summer and shutters follow their summer tables, but only in a group that has cooling. With every-group they do so in all. No page of 2020 prints that one.
+    in_2012: 'Its comfort calculation, Th-E, sets the cooling season of every group, cooled or not, to 1 all year and the permissions of the equipment to 0, to simulate summer conditions (Eqs. 82 and 83, p. 92). That speaks against the choice, and most for every-group.'
+    status: No official answer known. Uncertain.
+  effective-season-in-summer-comfort:
+    kind: gap
+    question: What is Aut_ch_eff in Th-D?
+    where: Eq. 78, p. 88, with §4.6.3.3, p. 93, and §8.4.3, p. 554
+    options:
+      given-by-the-caller:
+        says: The component asks for it, as in Th-C.
+      own-season:
+        says: The permission of the group itself, as in Th-B.
+        sets:
+          coupure_effective: "1 if (Aut_ch_eff_1 if calculation == 'Th-C' else Aut_ch_pro_1) == 0 else 0"
+    chosen: given-by-the-caller
+    because: >
+      Page 93 equates the two for Bbio only, and p. 554 says that the rule for generators applies to Th-C only. So nothing covers Th-D. For a group with a generator of its own both options are the same.
+      A program that shares a generator between groups in Th-D has to choose. It should say what it did.
+    in_2012: Page 92 has the same rule for Bbio. Its comfort calculation has fixed seasons.
+    status: No official answer known.
+  when-the-decision-holds:
+    kind: contradiction
+    question: From which hour does a decision hold, and what does that mean for the first day of the adaptive comfort period?
+    where: The introduction, p. 80, and p. 85, against pp. 86, 88, 91 and 92
+    options:
+      from-nine:
+        says: From 9 h legal time until 9 h the next day. In Th-D heating can still run in the hours before 9 h on the first day of the period.
+      from-midnight:
+        says: For all hours of day j, as the introduction and the index j suggest. The sums of day j end at 9 h, so the first nine hours would need them before they are known.
+      never-in-the-period:
+        says: From 9 h, but in Th-D heating also stops with the first hour of the period. The caller has to do that for these hours.
+    chosen: from-nine
+    because: >
+      Pages 88 and 92 start both tests at 9 h, and pp. 86 and 91 keep the sums they use until 9 h the next day. No sentence says the same of the permission itself. Page 80 speaks of the start of each day, as in 2012. Page 85 says that heating is
+      never allowed in the adaptive period, which speaks for the third option. It concerns at most nine hours of the year.
+    in_2012: Page 79 has the same introduction, and there the sums are made at the first step of the day (pp. 84 to 90).
+    status: No official answer known.
+  occupied-hours-without-a-suffix:
+    kind: wording
+    question: Which occupied hours stand in Eq. 78?
+    where: Eq. 78, p. 88, against Table 8, p. 83, and Eq. 81, p. 89
+    options:
+      those-of-the-cold-sum:
+        says: Nb_h_occ_somme_ch. The equation prints Nb_h_occ_somme, a name that Table 8 does not have.
+    chosen: those-of-the-cold-sum
+    because: >
+      The sum that is tested is the cold one, Eqs. 68 to 70 count both over the same days, and Eq. 81 prints the same threshold with the suffix. The previous edition had one name for both.
+    in_2012: Table 8, p. 82, and Eqs. 69 and 78, pp. 87 and 91, have one name without a suffix.
+    status: The text itself.
+  stop-by-the-comfort-period:
+    kind: contradiction
+    question: If the adaptive comfort period interrupts the heating in Th-D, does heating come back as after any other stop?
+    where: Eqs. 77, 78, 80 and 81, pp. 88–89, against p. 85
+    options:
+      counted:
+        says: Yes. It needs a cold sum at the threshold. In spring Eq. 78 counts every return and does not ask why the heating had stopped, so a later stop is final. The same holds if the last day of the first eight weeks lies in the period.
+      only-after-a-stop-by-need:
+        says: No. Only a return after a stop for lack of need counts. That takes a memory of why the heating stopped, for which the text has no variable, so it is not calculated here.
+      suspended:
+        says: No. The season goes on under the period, and heating is back on the first day after it, as in the first eight weeks. This needs the same memory and is not calculated here.
+    chosen: counted
+    because: >
+      The equations have one counter and one condition. Page 85 allows one return after a stop by the algorithms and does not mention the period there. In autumn no counter is tested: after a stop by the period heating can start
+      again each time (Eq. 81, p. 89). Against it, p. 85 says that heating stays on to the end of the year once it has started in autumn. But Eq. 80 stops it all the same, and Eq. 81 tests only whether it was on the day before.
+    in_2012: The method has neither the period nor a restart.
+    status: The equations, followed as printed. No official answer known.
+  group-without-heating:
+    kind: gap
+    question: Does a group without a heating system have a heating season?
+    where: §4.6.3.1, pp. 85 to 89, against p. 90
+    options:
+      the-same-rules:
+        says: Yes, by the same equations. Heating is allowed for the first eight weeks, can stop from day 57 on, and can start again when the rooms are cold.
+      never:
+        says: No, as for a group without cooling. No input here says that there is no heating system, so the caller then sets Aut_ch_pro to 0.
+    chosen: the-same-rules
+    because: >
+      Page 90 makes the exception for cooling only. The season also steers the people and the controls in the building (p. 80), so it has a meaning without equipment. In Th-B the equipment is absent anyway and the need is counted, so there is no such group. In Th-C
+      nothing is asked of a generator, so its mean need is 0 and heating stops on day 57.
+    in_2012: The same. Page 88 has the exception for cooling only.
+    status: No official answer known.
+  cooling-in-bbio:
+    kind: contradiction
+    question: Does a group without a cooling system have a cooling season in Th-B?
+    where: Annexe III, p. 90, against Annexe II of the same arrêté, §5.2.1, page numbered 93
+    options:
+      every-group:
+        says: Yes. The caller passes i_clim = 1 in Th-B, whatever the project has.
+      only-with-a-system:
+        says: No. The caller passes 0 for a group without one, as in Th-C, and its permission is 0 all year.
+    chosen: every-group
+    because: >
+      Annexe II says that Bbio counts cooling needs even if the building has no cooling system, and that the calculation is made without the equipment. Without a season these needs would not count. Page 90 speaks of a group without a
+      system and makes no exception for Bbio. The component takes i_clim as it is given and does not correct it: with 0 in Th-B it calculates the other option.
+    in_2012: Page 88 has the same sentence as p. 90. The other texts of that edition were not looked at.
+    status: Annexe II, for the needs. That it also settles i_clim here is our conclusion. No official answer known.
+  summer-without-cooling:
+    kind: wording
+    question: Does Eq. 89 give a group without cooling a cooling season from day 183 to 245?
+    where: Eq. 89, p. 93, against p. 90
+    options:
+      not-without-cooling:
+        says: No. Its permission is 0 all year.
+    chosen: not-without-cooling
+    because: Page 90 says so in words, and heads its picture of the year, which has this period, with the condition that there is cooling. Eq. 89 does not repeat it.
+    in_2012: Page 88 has the same sentence and the same condition beside the picture, and p. 91 the same equation without it.
+    status: The text itself.
+  nobody-ever-there:
+    kind: gap
+    question: What is the threshold if the ordinary week has no occupied hour?
+    where: Eqs. 78 and 81, pp. 88–89, and Eq. 88, p. 93
+    options:
+      only-where-it-decides:
+        says: >
+          It is not known, but it is at least half of 40 °C.h, whatever the share. Below that no season starts. A sum of half or more on a day on which it is tested is refused.
+      half:
+        says: Half of 40 °C.h. Such a sum then starts the season. This option is not calculated.
+      refuse:
+        says: There is none, so there is no result, not even on days on which no start is tested. This option is not calculated.
+    chosen: only-where-it-decides
+    because: >
+      The share is 0 divided by 0, and the text gives no value. The equations take the larger of it and 0.5, so below half the result does not depend on it. On the other days they do not use the threshold at all. Discomfort counts in occupied
+      hours only (Eqs. 60 and 61, p. 77), so in such a zone the sums are 0 and the whole year has a result.
+    in_2012: The same division and the same maximum (pp. 87 and 91).
+    status: Algebra. No official answer known.
+  forty-or-less:
+    kind: contradiction
+    question: Is the threshold for a start always 40 °C.h?
+    where: The introduction, p. 80, and Table 8, pp. 82–83, against Eqs. 78, 81 and 88, pp. 88, 89 and 93
+    options:
+      by-occupied-hours:
+        says: No. It is 40 °C.h times the share of the occupied hours of four ordinary weeks, and at least 20.
+      always-forty:
+        says: Yes, as the introduction reads.
+        sets:
+          seuil_froid: Seuil_debut_ch
+          seuil_chaud: Seuil_debut_fr
+    chosen: by-occupied-hours
+    because: Three equations print the factor, and Nb_h_occ_ref and the two sums of occupied hours have no other use. The introduction is a summary.
+    in_2012: Eqs. 69 and 78, pp. 87 and 91, print the same factor.
+    status: The equations.
+  hour-of-the-indicator:
+    kind: wording
+    question: The indicator of the adaptive comfort period carries an hour. Which hour decides for the day?
+    where: Eqs. 76, 77, 80, 88 and 90, pp. 88–93, with Table 8, p. 81, against Eq. 2, p. 33
+    options:
+      any-hour-of-day-j:
+        says: Any. Eq. 2 gives a whole day one value, that of the day in UTC. At 9 h legal time that is day j.
+    chosen: any-hour-of-day-j
+    because: The period runs from a first to a last day (pp. 32–33). See adaptive-comfort-period. Page 90 also speaks of a day in the period.
+    in_2012: The method has no such period.
+    status: The text itself.
+  first-week-and-day-183:
+    kind: contradiction
+    question: What if heating comes back in spring less than a week before day 183?
+    where: Eq. 79, p. 88, against p. 85
+    options:
+      the-ban-wins:
+        says: It stops on day 183.
+      the-week-first:
+        says: It runs for a week, as p. 85 says for the second stop. This option is not calculated.
+    chosen: the-ban-wins
+    because: Eq. 79 has no condition, and the picture on p. 85 has no heating from day 183. The week concerns a stop that the algorithm decides, and this is a fixed date.
+    in_2012: The method has no restart.
+    status: The equations.
+  comfort-period-outside-the-starting-time:
+    kind: contradiction
+    question: In Th-D, does the comfort period start the cooling season in the first week of the year, or again after it has ended?
+    where: Page 90 against Eqs. 87 and 90, pp. 92–93
+    options:
+      days-8-to-182-only:
+        says: No. Only Eq. 88 has that condition. In the first week cooling is off, and from day 246 on it does not start again.
+      whenever:
+        says: Yes. Page 90 names the first day of the period without a limit. This option is not calculated.
+    chosen: days-8-to-182-only
+    because: Eqs. 87 and 90 print no such start, and p. 90 itself gives the first week the value 0. The question has no effect with the choice in cooling-season-in-summer-comfort, only with its other options.
+    in_2012: The method has no such period.
+    status: The equations.
+
+domain:
+  - { require: j >= 1 and j <= 365 and j == floor(j), because: days are counted from 1 to 365 }
+  - { require: i_clim == 0 or i_clim == 1, because: it is an indicator }
+  - { require: is_confort_adaptatif == 0 or is_confort_adaptatif == 1, because: 'Table 8 (p. 81) has these two values' }
+  - { require: Aut_ch_eff_1 == 0 or Aut_ch_eff_1 == 1, because: it is an indicator }
+  - { require: Aut_ch_pro_1 == 0 or Aut_ch_pro_1 == 1, because: it is an indicator }
+  - { require: Aut_fr_pro_1 == 0 or Aut_fr_pro_1 == 1, because: it is an indicator }
+  - { require: Nb_h_occ_ref >= 0, because: it counts hours }
+  - { require: Nb_h_occ_ref > 0 or essai_froid == 0 or MG_dh_ch < part_min * Seuil_debut_ch, because: 'the threshold divides by it, and its lowest value no longer decides. See nobody-ever-there' }
+  - { require: Nb_h_occ_ref > 0 or essai_chaud == 0 or MG_dh_fr < part_min * Seuil_debut_fr, because: the same for cooling }
+  - { require: Nb_h_occ_somme_ch >= 0 and Nb_h_occ_somme_fr >= 0, because: they count hours }
+  - { require: MG_dh_ch >= 0 and MG_dh_fr >= 0 and MG_bch >= 0 and MG_bfr >= 0, because: 'they add up numbers that are not negative. Rounding can bring a running sum just below 0. The how_to_use of season-running-sums says what to do then' }
+  - { require: jours_ch >= 0 and jours_ch <= 7 and jours_ch == floor(jours_ch), because: it counts days of a week }
+  - { require: Nb_redemarrage_1 >= 0 and Nb_redemarrage_1 == floor(Nb_redemarrage_1), because: it counts restarts }
+
+properties:
+  - name: the warm sum decides on days 8 to 182, in a group with cooling whose season has not started
+    true: '(essai_chaud == 1) == (i_clim == 1 and calculation != ''Th-D'' and Aut_fr_pro_1 == 0 and j >= 8 and j <= 182)'
+  - name: without an ordinary week no season starts by its sum
+    when: Nb_h_occ_ref == 0
+    true: redemarre == 0 and (essai_froid == 0 or Aut_ch_pro == 0) and (essai_chaud == 0 or Aut_fr_pro == 0)
+  - name: the season says which of the two is allowed
+    true: '(Saison_gr >= 3) == (Aut_ch_pro == 1) and (Saison_gr == 1 or Saison_gr == 4) == (Aut_fr_pro == 1) and Saison_gr >= 1 and Saison_gr <= 4'
+  - name: heating is allowed in the first eight weeks, except in the adaptive comfort period of Th-D
+    when: j <= 56 and (calculation != 'Th-D' or is_confort_adaptatif == 0)
+    true: Aut_ch_pro == 1
+  - name: it is forbidden from day 183 to day 252
+    when: j >= 183 and j <= 252
+    true: Aut_ch_pro == 0
+  - name: and in the adaptive comfort period of Th-D
+    when: calculation == 'Th-D' and is_confort_adaptatif == 1
+    true: Aut_ch_pro == 0
+  - name: outside Th-D that period changes nothing
+    when: calculation != 'Th-D' and is_confort_adaptatif == 0
+    shift: { by: '1', of: [is_confort_adaptatif], outputs: [] }
+  - name: once it has started in autumn, heating goes on to the end of the year
+    when: j >= 253 and Aut_ch_pro_1 == 1 and (calculation != 'Th-D' or is_confort_adaptatif == 0)
+    true: Aut_ch_pro == 1
+  - name: in spring heating never stops within a week of its start
+    when: j >= 57 and j <= 182 and Aut_ch_pro_1 == 1 and jours_ch < 7 and (calculation != 'Th-D' or is_confort_adaptatif == 0)
+    true: Aut_ch_pro == 1
+  - name: after a week it stops when the mean need is at the threshold or below, and only then
+    when: j >= 57 and j <= 182 and Aut_ch_pro_1 == 1 and jours_ch == 7 and (calculation != 'Th-D' or is_confort_adaptatif == 0)
+    true: (Aut_ch_pro == 0) == (MG_bch <= Seuil_fin_ch)
+  - name: heating comes back at most once in spring
+    true: '(Nb_redemarrage == Nb_redemarrage_1 or (Nb_redemarrage == 1 and Nb_redemarrage_1 == 0 and Aut_ch_pro == 1 and Aut_ch_pro_1 == 0 and j >= 57 and j <= 182))'
+  - name: a second stop is for good
+    when: j >= 57 and j <= 182 and Aut_ch_pro_1 == 0 and Nb_redemarrage_1 >= 1
+    true: Aut_ch_pro == 0
+  - name: heating never comes back in spring while it is still running in fact
+    when: j >= 57 and j <= 182 and Aut_ch_pro_1 == 0 and calculation != 'Th-B' and Aut_ch_eff_1 == 1
+    true: Aut_ch_pro == 0
+  - name: a group without cooling has no cooling season
+    when: i_clim == 0
+    true: Aut_fr_pro == 0
+  - name: with the chosen reading no group has one in Th-D
+    when: calculation == 'Th-D'
+    true: Aut_fr_pro == 0
+  - name: the first week has no cooling
+    when: j <= 7
+    true: Aut_fr_pro == 0
+  - name: from day 183 to day 245 a group with cooling always has it
+    when: j >= 183 and j <= 245 and i_clim == 1 and calculation != 'Th-D'
+    true: Aut_fr_pro == 1
+  - name: before day 183 cooling does not stop once it has started
+    when: j >= 8 and j <= 182 and Aut_fr_pro_1 == 1 and i_clim == 1 and calculation != 'Th-D'
+    true: Aut_fr_pro == 1
+  - name: from day 246 on it does not start again
+    when: j >= 246 and Aut_fr_pro_1 == 0
+    true: Aut_fr_pro == 0
+  - name: with the occupied hours of four ordinary weeks, heating starts in autumn at the whole threshold
+    when: j >= 253 and Aut_ch_pro_1 == 0 and (calculation != 'Th-D' or is_confort_adaptatif == 0) and Nb_h_occ_somme_ch == 4 * Nb_h_occ_ref
+    true: (Aut_ch_pro == 1) == (MG_dh_ch >= Seuil_debut_ch)
+  - name: with the occupied hours of four ordinary weeks, cooling starts before day 183 at the whole threshold
+    when: j >= 8 and j <= 182 and Aut_fr_pro_1 == 0 and i_clim == 1 and calculation != 'Th-D' and Nb_h_occ_somme_fr == 4 * Nb_h_occ_ref
+    true: (Aut_fr_pro == 1) == (MG_dh_fr >= Seuil_debut_fr)
+  - name: with the occupied hours of three ordinary weeks, heating starts in autumn at three quarters of it
+    when: j >= 253 and Aut_ch_pro_1 == 0 and (calculation != 'Th-D' or is_confort_adaptatif == 0) and Nb_h_occ_somme_ch == 3 * Nb_h_occ_ref
+    true: (Aut_ch_pro == 1) == (MG_dh_ch >= Seuil_debut_ch * 3 / 4)
+  - name: with the occupied hours of three ordinary weeks, cooling starts before day 183 at three quarters of it
+    when: j >= 8 and j <= 182 and Aut_fr_pro_1 == 0 and i_clim == 1 and calculation != 'Th-D' and Nb_h_occ_somme_fr == 3 * Nb_h_occ_ref
+    true: (Aut_fr_pro == 1) == (MG_dh_fr >= Seuil_debut_fr * 3 / 4)
+  - name: with the occupied hours of two weeks or fewer, heating starts in autumn at half of it
+    when: j >= 253 and Aut_ch_pro_1 == 0 and (calculation != 'Th-D' or is_confort_adaptatif == 0) and Nb_h_occ_somme_ch <= 2 * Nb_h_occ_ref
+    true: (Aut_ch_pro == 1) == (MG_dh_ch >= Seuil_debut_ch / 2)
+  - name: with the occupied hours of two weeks or fewer, cooling starts before day 183 at half of it
+    when: j >= 8 and j <= 182 and Aut_fr_pro_1 == 0 and i_clim == 1 and calculation != 'Th-D' and Nb_h_occ_somme_fr <= 2 * Nb_h_occ_ref
+    true: (Aut_fr_pro == 1) == (MG_dh_fr >= Seuil_debut_fr / 2)
+  - name: heating comes back in spring as it starts in autumn, once
+    when: j >= 57 and j <= 182 and Aut_ch_pro_1 == 0 and Nb_redemarrage_1 == 0 and calculation == 'Th-B' and Nb_h_occ_somme_ch == 4 * Nb_h_occ_ref
+    true: (Aut_ch_pro == 1) == (MG_dh_ch >= Seuil_debut_ch)
+  - name: outside Th-B it can only do so after a day without heating in fact
+    when: j >= 57 and j <= 182 and Aut_ch_pro_1 == 0 and Nb_redemarrage_1 == 0 and calculation == 'Th-C' and Aut_ch_eff_1 == 0 and Nb_h_occ_somme_ch == 4 * Nb_h_occ_ref
+    true: (Aut_ch_pro == 1) == (MG_dh_ch >= Seuil_debut_ch)
+  - name: from day 246 on cooling stops when the mean need is at the threshold or below, and only then
+    when: j >= 246 and Aut_fr_pro_1 == 1 and i_clim == 1 and calculation != 'Th-D'
+    true: (Aut_fr_pro == 0) == (MG_bfr <= Seuil_fin_fr)
+  - name: more degree-hours too cold never end the heating
+    rises: { by: '3', of: [MG_dh_ch], outputs: [Aut_ch_pro] }
+  - name: nor does a higher need
+    rises: { by: '0.7', of: [MG_bch], outputs: [Aut_ch_pro] }
+  - name: more degree-hours too warm never end the cooling
+    rises: { by: '3', of: [MG_dh_fr], outputs: [Aut_fr_pro] }
+  - name: nor does a higher need for cold
+    rises: { by: '0.7', of: [MG_bfr], outputs: [Aut_fr_pro] }
+  - name: a zone with twice the hours in the week and in the sums has the same seasons
+    scale: { by: '2', of: [Nb_h_occ_ref, Nb_h_occ_somme_ch, Nb_h_occ_somme_fr], grows: [] }
+
+accuracy:
+  absolute: '1e-9'
+  basis: >
+    The results are whole numbers. They jump when a sum or a mean passes its threshold. Compare without rounding, and expect another result where a rounded sum lies just beside the threshold.

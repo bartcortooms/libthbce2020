@@ -1,0 +1,4076 @@
+{
+ "component": "season-of-the-day",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "cases": [
+  {
+   "id": "reader-spring-restart-limit-true-shift-week-sum-1",
+   "why": "Day 1, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 1,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-spring-restart-limit-true-shift-week-sum-56",
+   "why": "Day 56, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 56,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-spring-restart-limit-true-shift-week-sum-57",
+   "why": "Day 57, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 57,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 8,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-spring-restart-limit-true-shift-week-sum-84",
+   "why": "Day 84, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 84,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 1.89791666666667,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-spring-restart-limit-true-shift-week-sum-88",
+   "why": "Day 88, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 88,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 3,
+    "Nb_h_occ_somme_ch": 45,
+    "MG_dh_ch": 17.6,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-spring-restart-limit-true-shift-week-sum-89",
+   "why": "Day 89, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 89,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 2,
+    "Nb_h_occ_somme_ch": 60,
+    "MG_dh_ch": 32,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-spring-restart-limit-true-shift-week-sum-96",
+   "why": "Day 96, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 96,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 7,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-spring-restart-limit-true-shift-week-sum-120",
+   "why": "Day 120, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 120,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 2.11818452380952,
+    "Nb_h_occ_somme_fr": 270,
+    "MG_dh_fr": 0.8,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-spring-restart-limit-true-shift-week-sum-121",
+   "why": "Day 121, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 121,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 1.90032738095238,
+    "Nb_h_occ_somme_fr": 270,
+    "MG_dh_fr": 3.2,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-spring-restart-limit-true-shift-week-sum-129",
+   "why": "Day 129, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 129,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 123,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 270,
+    "MG_dh_fr": 22.4,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-spring-restart-limit-true-shift-week-sum-157",
+   "why": "Day 157, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 157,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 492,
+    "MG_dh_ch": 456,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 224,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-spring-restart-limit-true-shift-week-sum-182",
+   "why": "Day 182, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 182,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 492,
+    "MG_dh_ch": 264,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 80,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-spring-restart-limit-true-shift-week-sum-264",
+   "why": "Day 264, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 264,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 207,
+    "MG_dh_ch": 22.4,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 1.72669642857143,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-spring-restart-limit-true-shift-week-sum-300",
+   "why": "Day 300, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 300,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0.3,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-exactly-at-thresholds-base-15",
+   "why": "Day 15, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 15,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 147,
+    "MG_dh_fr": 20,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 4,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-exactly-at-thresholds-base-56",
+   "why": "Day 56, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 56,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 384,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 4,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-exactly-at-thresholds-base-57",
+   "why": "Day 57, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 57,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 2,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-exactly-at-thresholds-base-62",
+   "why": "Day 62, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 62,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 2,
+    "Nb_h_occ_somme_ch": 60,
+    "MG_dh_ch": 20,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 384,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 4,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-exactly-at-thresholds-base-69",
+   "why": "Day 69, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 69,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0.142857142857143,
+    "Nb_h_occ_somme_fr": 384,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-exactly-at-thresholds-base-246",
+   "why": "Day 246, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 246,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 2,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-exactly-at-thresholds-base-280",
+   "why": "Day 280, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 280,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 492,
+    "MG_dh_ch": 39.047619047619,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 1.53571428571429,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-full-threshold-40-fr-until-28-true-shift-35",
+   "why": "Day 35, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 35,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 492,
+    "MG_dh_fr": 40,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 4,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-full-threshold-40-fr-until-28-true-shift-57",
+   "why": "Day 57, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 57,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 2,
+    "Nb_h_occ_somme_fr": 492,
+    "MG_dh_fr": 21.037037037037,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-full-threshold-40-fr-until-28-true-shift-246",
+   "why": "Day 246, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 246,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 2,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-full-threshold-40-fr-until-28-true-shift-279",
+   "why": "Day 279, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 279,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 468,
+    "MG_dh_ch": 29.037037037037,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 1.5,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-full-threshold-40-fr-until-28-true-shift-280",
+   "why": "Day 280, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 280,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 492,
+    "MG_dh_ch": 40,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 1.5,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-day-after-stop-from-j-2-84",
+   "why": "Day 84, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 84,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 1.89791666666667,
+    "Nb_h_occ_somme_fr": 384,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-day-after-stop-from-j-2-85",
+   "why": "Day 85, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 85,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 6,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-day-after-stop-from-j-2-86",
+   "why": "Day 86, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 86,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 5,
+    "Nb_h_occ_somme_ch": 15,
+    "MG_dh_ch": 21.6,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-day-after-stop-from-j-2-93",
+   "why": "Day 93, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 93,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 1,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-day-after-stop-from-j-2-129",
+   "why": "Day 129, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 129,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 369,
+    "MG_dh_ch": 21.6,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 270,
+    "MG_dh_fr": 22.4,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-consumption-Th-C-group-share-84",
+   "why": "Day 84, Th-C",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-C",
+    "j": 84,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 1.89791666666667,
+    "Nb_h_occ_somme_fr": 384,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-consumption-Th-C-group-share-88",
+   "why": "Day 88, Th-C",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-C",
+    "j": 88,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 3,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-consumption-Th-C-group-share-96",
+   "why": "Day 96, Th-C",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-C",
+    "j": 96,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 30,
+    "MG_dh_ch": 28.8,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-consumption-Th-C-group-share-103",
+   "why": "Day 103, Th-C",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-C",
+    "j": 103,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0.128571428571429,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-consumption-Th-C-group-share-129",
+   "why": "Day 129, Th-C",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-C",
+    "j": 129,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 324,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 270,
+    "MG_dh_fr": 22.4,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-consumption-Th-C-group-share-264",
+   "why": "Day 264, Th-C",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-C",
+    "j": 264,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 207,
+    "MG_dh_ch": 22.4,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 1.72669642857143,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-cooling-no-restart-true-shift-96",
+   "why": "Day 96, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 96,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 1,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-cooling-no-restart-true-shift-129",
+   "why": "Day 129, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 129,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 369,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 270,
+    "MG_dh_fr": 22.4,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-cooling-no-restart-true-shift-310",
+   "why": "Day 310, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 310,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 5.239375,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-no-cooling-base-84",
+   "why": "Day 84, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 84,
+    "i_clim": 0,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 1.89791666666667,
+    "Nb_h_occ_somme_fr": 384,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-no-cooling-base-89",
+   "why": "Day 89, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 89,
+    "i_clim": 0,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 2,
+    "Nb_h_occ_somme_ch": 60,
+    "MG_dh_ch": 32,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-no-cooling-base-96",
+   "why": "Day 96, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 96,
+    "i_clim": 0,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 1,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-no-cooling-base-200",
+   "why": "Day 200, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 200,
+    "i_clim": 0,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-no-cooling-base-264",
+   "why": "Day 264, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 264,
+    "i_clim": 0,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 207,
+    "MG_dh_ch": 22.4,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 1.72669642857143,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-no-heating-algorithm-57",
+   "why": "Day 57, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 57,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-no-heating-algorithm-90",
+   "why": "Day 90, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 90,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 483,
+    "MG_dh_ch": 52.8,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 384,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-no-heating-algorithm-97",
+   "why": "Day 97, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 97,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 384,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-no-heating-algorithm-129",
+   "why": "Day 129, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 129,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 378,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 270,
+    "MG_dh_fr": 22.4,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-adaptive-Th-D-eq1-at-9h-40",
+   "why": "Day 40, Th-D",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-D",
+    "j": 40,
+    "i_clim": 1,
+    "is_confort_adaptatif": 1,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "readings": {
+    "cooling-season-in-summer-comfort": "as-in-the-project"
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-adaptive-Th-D-eq1-at-9h-41",
+   "why": "Day 41, Th-D",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-D",
+    "j": 41,
+    "i_clim": 1,
+    "is_confort_adaptatif": 1,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 6,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 384,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "readings": {
+    "cooling-season-in-summer-comfort": "as-in-the-project"
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-adaptive-Th-D-eq1-at-9h-43",
+   "why": "Day 43, Th-D",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-D",
+    "j": 43,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 4,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "readings": {
+    "cooling-season-in-summer-comfort": "as-in-the-project"
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 4,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-adaptive-Th-D-eq1-at-9h-66",
+   "why": "Day 66, Th-D",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-D",
+    "j": 66,
+    "i_clim": 1,
+    "is_confort_adaptatif": 1,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 6.39791666666667,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "readings": {
+    "cooling-season-in-summer-comfort": "as-in-the-project"
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-adaptive-Th-D-eq1-at-9h-75",
+   "why": "Day 75, Th-D",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-D",
+    "j": 75,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 138,
+    "MG_dh_ch": 33.6,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "readings": {
+    "cooling-season-in-summer-comfort": "as-in-the-project"
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 4,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-adaptive-Th-D-eq1-at-9h-82",
+   "why": "Day 82, Th-D",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-D",
+    "j": 82,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0.142857142857143,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 1
+   },
+   "readings": {
+    "cooling-season-in-summer-comfort": "as-in-the-project"
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-adaptive-Th-D-eq1-at-9h-253",
+   "why": "Day 253, Th-D",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-D",
+    "j": 253,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 24,
+    "MG_dh_ch": 2,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 1,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-adaptive-Th-D-eq1-at-9h-256",
+   "why": "Day 256, Th-D",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-D",
+    "j": 256,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 69,
+    "MG_dh_ch": 20,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 1,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-adaptive-Th-D-eq1-at-9h-268",
+   "why": "Day 268, Th-D",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-D",
+    "j": 268,
+    "i_clim": 1,
+    "is_confort_adaptatif": 1,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 1,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-adaptive-Th-D-eq1-at-9h-291",
+   "why": "Day 291, Th-D",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-D",
+    "j": 291,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 399,
+    "MG_dh_ch": 38.4,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 1,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-adaptive-Th-D-eq1-at-9h-320",
+   "why": "Day 320, Th-D",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-D",
+    "j": 320,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 1,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-adaptive-Th-D-printed-ge0-1",
+   "why": "Day 1, Th-D",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-D",
+    "j": 1,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "readings": {
+    "test-of-the-comfort-period": "as-printed"
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-adaptive-Th-D-printed-ge0-8",
+   "why": "Day 8, Th-D",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-D",
+    "j": 8,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 24,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "readings": {
+    "test-of-the-comfort-period": "as-printed",
+    "cooling-season-in-summer-comfort": "as-in-the-project"
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-adaptive-Th-D-printed-ge0-200",
+   "why": "Day 200, Th-D",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-D",
+    "j": 200,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "readings": {
+    "cooling-season-in-summer-comfort": "as-in-the-project"
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-adaptive-Th-D-printed-ge0-253",
+   "why": "Day 253, Th-D",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-D",
+    "j": 253,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 24,
+    "MG_dh_ch": 2,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 1,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-same-series-Th-C-base-41",
+   "why": "Day 41, Th-C",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-C",
+    "j": 41,
+    "i_clim": 1,
+    "is_confort_adaptatif": 1,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 384,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-same-series-Th-C-base-70",
+   "why": "Day 70, Th-C",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-C",
+    "j": 70,
+    "i_clim": 1,
+    "is_confort_adaptatif": 1,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 5.39791666666667,
+    "Nb_h_occ_somme_fr": 384,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-same-series-Th-C-base-96",
+   "why": "Day 96, Th-C",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-C",
+    "j": 96,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 183,
+    "MG_dh_ch": 32,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 393,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-same-series-Th-C-base-147",
+   "why": "Day 147, Th-C",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-C",
+    "j": 147,
+    "i_clim": 1,
+    "is_confort_adaptatif": 1,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 492,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 384,
+    "MG_dh_fr": 125.6,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-same-series-Th-C-base-246",
+   "why": "Day 246, Th-C",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-C",
+    "j": 246,
+    "i_clim": 1,
+    "is_confort_adaptatif": 1,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 1,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-same-series-Th-C-base-256",
+   "why": "Day 256, Th-C",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-C",
+    "j": 256,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 69,
+    "MG_dh_ch": 20,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 1,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-same-series-Th-C-base-275",
+   "why": "Day 275, Th-C",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-C",
+    "j": 275,
+    "i_clim": 1,
+    "is_confort_adaptatif": 1,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 1,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   }
+  },
+  {
+   "id": "reader-first-days-seven-days-true-shift-7",
+   "why": "Day 7, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 7,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 6,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-first-days-seven-days-true-shift-8",
+   "why": "Day 8, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 8,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 123,
+    "MG_dh_fr": 63.2,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 4,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-first-days-seven-days-true-shift-63",
+   "why": "Day 63, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 63,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 1.99950396825397,
+    "Nb_h_occ_somme_fr": 492,
+    "MG_dh_fr": 77,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-first-days-seven-days-true-shift-246",
+   "why": "Day 246, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 246,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 1.25,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-first-days-seven-days-true-shift-257",
+   "why": "Day 257, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 257,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 123,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 84,
+    "MG_dh_ch": 28,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 1.25,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-never-occupied-base-30",
+   "why": "Day 30, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 30,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 0,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-never-occupied-base-57",
+   "why": "Day 57, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 57,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 0,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 8,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-never-occupied-base-60",
+   "why": "Day 60, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 60,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 0,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 7.89791666666667,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-never-occupied-base-84",
+   "why": "Day 84, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 84,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 0,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 1.89791666666667,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-never-occupied-base-183",
+   "why": "Day 183, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 183,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 0,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-never-occupied-base-200",
+   "why": "Day 200, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 200,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 0,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-never-occupied-base-246",
+   "why": "Day 246, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 246,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 0,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 7.31955357142857,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "reader-never-occupied-base-300",
+   "why": "Day 300, Th-B",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "j": 300,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 0,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0.610714285714286,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   }
+  },
+  {
+   "id": "first-day-of-the-year",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 1,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 5.5,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 3,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 0,
+    "seuil_froid": 20,
+    "seuil_chaud": 40,
+    "essai_froid": 0,
+    "essai_chaud": 0,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "first-weeks-in-Th-D",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-D",
+    "j": 20,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 5.5,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 3,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 0,
+    "coupure_effective": 0,
+    "seuil_froid": 20,
+    "seuil_chaud": 40,
+    "essai_froid": 0,
+    "essai_chaud": 0,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "spring-heating-goes-on",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 100,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 5.5,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 3,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 0,
+    "seuil_froid": 20,
+    "seuil_chaud": 40,
+    "essai_froid": 0,
+    "essai_chaud": 1,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "spring-heating-stops-at-the-threshold",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 100,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 2,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 3,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 0,
+    "seuil_froid": 20,
+    "seuil_chaud": 40,
+    "essai_froid": 0,
+    "essai_chaud": 1,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "spring-not-within-a-week-of-the-restart",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 100,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 6,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 1.4,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 3,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 0,
+    "seuil_froid": 20,
+    "seuil_chaud": 40,
+    "essai_froid": 0,
+    "essai_chaud": 1,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "spring-stays-off",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 100,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 95,
+    "MG_dh_ch": 12,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 3,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 1,
+    "seuil_froid": 20,
+    "seuil_chaud": 40,
+    "essai_froid": 1,
+    "essai_chaud": 1,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "spring-restart-at-half-the-threshold",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 100,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 95,
+    "MG_dh_ch": 20,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 3,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 1,
+    "seuil_froid": 20,
+    "seuil_chaud": 40,
+    "essai_froid": 1,
+    "essai_chaud": 1,
+    "redemarre": 1
+   }
+  },
+  {
+   "id": "spring-no-second-restart",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 100,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 95,
+    "MG_dh_ch": 45,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 3,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 1
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 1,
+    "seuil_froid": 20,
+    "seuil_chaud": 40,
+    "essai_froid": 0,
+    "essai_chaud": 1,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "spring-generator-still-on-in-Th-C",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-C",
+    "j": 100,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 95,
+    "MG_dh_ch": 45,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 3,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 0,
+    "seuil_froid": 20,
+    "seuil_chaud": 40,
+    "essai_froid": 0,
+    "essai_chaud": 1,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "comfort-period-stops-heating-in-Th-D",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-D",
+    "j": 120,
+    "i_clim": 1,
+    "is_confort_adaptatif": 1,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 5.5,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 3,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 1,
+    "climatise": 0,
+    "coupure_effective": 0,
+    "seuil_froid": 20,
+    "seuil_chaud": 40,
+    "essai_froid": 0,
+    "essai_chaud": 0,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "same-day-outside-the-period",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-D",
+    "j": 120,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 5.5,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 3,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 0,
+    "coupure_effective": 0,
+    "seuil_froid": 20,
+    "seuil_chaud": 40,
+    "essai_froid": 0,
+    "essai_chaud": 0,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "same-day-in-Th-C",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-C",
+    "j": 120,
+    "i_clim": 1,
+    "is_confort_adaptatif": 1,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 5.5,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 3,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 0,
+    "seuil_froid": 20,
+    "seuil_chaud": 40,
+    "essai_froid": 0,
+    "essai_chaud": 1,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "cooling-starts-in-spring",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 150,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 95,
+    "MG_dh_ch": 12,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 40,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 1,
+    "seuil_froid": 20,
+    "seuil_chaud": 40,
+    "essai_froid": 1,
+    "essai_chaud": 1,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "heating-and-cooling-together",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 120,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 5.5,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 41,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 4,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 0,
+    "seuil_froid": 20,
+    "seuil_chaud": 40,
+    "essai_froid": 0,
+    "essai_chaud": 1,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "cooling-starts-earlier-in-an-emptier-month",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 150,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 95,
+    "MG_dh_ch": 12,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 400,
+    "MG_dh_fr": 31,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 1,
+    "seuil_froid": 20,
+    "seuil_chaud": 30.76923076923077,
+    "essai_froid": 1,
+    "essai_chaud": 1,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "group-without-cooling",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 200,
+    "i_clim": 0,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 95,
+    "MG_dh_ch": 12,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 3,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 0,
+    "coupure_effective": 1,
+    "seuil_froid": 20,
+    "seuil_chaud": 40,
+    "essai_froid": 0,
+    "essai_chaud": 0,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "summer",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 200,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 95,
+    "MG_dh_ch": 12,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 3,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 1,
+    "seuil_froid": 20,
+    "seuil_chaud": 40,
+    "essai_froid": 0,
+    "essai_chaud": 0,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "summer-in-Th-D",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-D",
+    "j": 200,
+    "i_clim": 1,
+    "is_confort_adaptatif": 1,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 95,
+    "MG_dh_ch": 12,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 3,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 1,
+    "climatise": 0,
+    "coupure_effective": 1,
+    "seuil_froid": 20,
+    "seuil_chaud": 40,
+    "essai_froid": 0,
+    "essai_chaud": 0,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "autumn-not-cold-enough",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 280,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 500,
+    "MG_dh_ch": 30,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 3.1,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 1,
+    "seuil_froid": 38.46153846153846,
+    "seuil_chaud": 20,
+    "essai_froid": 1,
+    "essai_chaud": 0,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "autumn-heating-starts",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 280,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 500,
+    "MG_dh_ch": 39,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 3.1,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 4,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 1,
+    "seuil_froid": 38.46153846153846,
+    "seuil_chaud": 20,
+    "essai_froid": 1,
+    "essai_chaud": 0,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "autumn-cooling-stops",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 280,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 500,
+    "MG_dh_ch": 30,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 2,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 1,
+    "seuil_froid": 38.46153846153846,
+    "seuil_chaud": 20,
+    "essai_froid": 1,
+    "essai_chaud": 0,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "autumn-cooling-is-over",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 280,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 500,
+    "MG_dh_ch": 30,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 6,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 1,
+    "seuil_froid": 38.46153846153846,
+    "seuil_chaud": 20,
+    "essai_froid": 1,
+    "essai_chaud": 0,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "autumn-heating-stays-on",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 280,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 3,
+    "Nb_h_occ_somme_ch": 500,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 3.1,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 4,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 0,
+    "seuil_froid": 38.46153846153846,
+    "seuil_chaud": 20,
+    "essai_froid": 0,
+    "essai_chaud": 0,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "nobody-ever-there-spring",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 100,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 0,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 1,
+    "seuil_froid": 20,
+    "seuil_chaud": 20,
+    "essai_froid": 1,
+    "essai_chaud": 1,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "nobody-ever-there-winter-with-a-sum",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 3,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 0,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 45,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 45,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 1,
+    "seuil_froid": 20,
+    "seuil_chaud": 20,
+    "essai_froid": 0,
+    "essai_chaud": 0,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "nobody-ever-there-after-the-restart",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 100,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 0,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 45,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 1
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 1,
+    "seuil_froid": 20,
+    "seuil_chaud": 20,
+    "essai_froid": 0,
+    "essai_chaud": 1,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "nobody-ever-there-autumn",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 280,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 0,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 19.9,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 3.1,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 1,
+    "seuil_froid": 20,
+    "seuil_chaud": 20,
+    "essai_froid": 1,
+    "essai_chaud": 0,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "refused-nobody-ever-there-and-too-cold",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 100,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 0,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 20,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-nobody-ever-there-and-too-warm-on-day-8",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 8,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 0,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 20,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-nobody-ever-there-and-too-warm-on-day-182",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 182,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 0,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 20,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-nobody-ever-there-and-too-warm",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 100,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 0,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 20,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-nobody-ever-there-and-too-cold-in-autumn",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 253,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 0,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 20,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 3.1,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "day-57-restart",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 57,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 95,
+    "MG_dh_ch": 20,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 3,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 1,
+    "seuil_froid": 20,
+    "seuil_chaud": 40,
+    "essai_froid": 1,
+    "essai_chaud": 1,
+    "redemarre": 1
+   }
+  },
+  {
+   "id": "day-182-restart",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 182,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 95,
+    "MG_dh_ch": 20,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 3,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 1,
+    "seuil_froid": 20,
+    "seuil_chaud": 40,
+    "essai_froid": 1,
+    "essai_chaud": 1,
+    "redemarre": 1
+   }
+  },
+  {
+   "id": "day-183-heating-ends",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 183,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 7,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 0,
+    "MG_bch": 5.5,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 3,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 1,
+    "Aut_ch_pro_1": 1,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 0,
+    "seuil_froid": 20,
+    "seuil_chaud": 40,
+    "essai_froid": 0,
+    "essai_chaud": 0,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "day-252-no-heating-yet",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 252,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 500,
+    "MG_dh_ch": 39,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 3.1,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 1,
+    "seuil_froid": 38.46153846153846,
+    "seuil_chaud": 20,
+    "essai_froid": 0,
+    "essai_chaud": 0,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "day-182-no-cooling-yet",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 182,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 95,
+    "MG_dh_ch": 12,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 3,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 2,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 1,
+    "seuil_froid": 20,
+    "seuil_chaud": 40,
+    "essai_froid": 1,
+    "essai_chaud": 1,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "day-245-cooling-without-a-condition",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 245,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 500,
+    "MG_dh_ch": 30,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 1,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 1,
+    "seuil_froid": 38.46153846153846,
+    "seuil_chaud": 20,
+    "essai_froid": 0,
+    "essai_chaud": 0,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "day-365",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 365,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 500,
+    "MG_dh_ch": 30,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": 3.1,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1,
+    "Saison_gr": 1,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 1,
+    "seuil_froid": 38.46153846153846,
+    "seuil_chaud": 20,
+    "essai_froid": 1,
+    "essai_chaud": 0,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "refused-day-366",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 366,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 95,
+    "MG_dh_ch": 12,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 3,
+    "MG_bfr": 0,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-need",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 280,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 500,
+    "MG_dh_ch": 30,
+    "MG_bch": 0,
+    "Nb_h_occ_somme_fr": 0,
+    "MG_dh_fr": 0,
+    "MG_bfr": -3,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "j": 109,
+    "i_clim": 0,
+    "is_confort_adaptatif": 1,
+    "Nb_h_occ_ref": 50,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 25,
+    "MG_dh_ch": 40,
+    "MG_bch": 4.2,
+    "Nb_h_occ_somme_fr": 150,
+    "MG_dh_fr": 30,
+    "MG_bfr": 0.3,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 0,
+    "coupure_effective": 1,
+    "seuil_froid": 20,
+    "seuil_chaud": 30,
+    "essai_froid": 1,
+    "essai_chaud": 0,
+    "redemarre": 1
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-D",
+    "j": 7,
+    "i_clim": 1,
+    "is_confort_adaptatif": 0,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 1,
+    "Nb_h_occ_somme_ch": 520,
+    "MG_dh_ch": 40,
+    "MG_bch": 8.9,
+    "Nb_h_occ_somme_fr": 520,
+    "MG_dh_fr": 50.1,
+    "MG_bfr": 18.1,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 1,
+    "Nb_redemarrage_1": 1
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 0,
+    "coupure_effective": 1,
+    "seuil_froid": 40,
+    "seuil_chaud": 40,
+    "essai_froid": 0,
+    "essai_chaud": 0,
+    "redemarre": 0
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-C",
+    "j": 106,
+    "i_clim": 0,
+    "is_confort_adaptatif": 1,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 0,
+    "Nb_h_occ_somme_ch": 0,
+    "MG_dh_ch": 20,
+    "MG_bch": 3.2,
+    "Nb_h_occ_somme_fr": 158,
+    "MG_dh_fr": 20,
+    "MG_bfr": 22.6,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 1
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 0,
+    "coupure_effective": 1,
+    "seuil_froid": 20,
+    "seuil_chaud": 20,
+    "essai_froid": 1,
+    "essai_chaud": 0,
+    "redemarre": 1
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-C",
+    "j": 343,
+    "i_clim": 1,
+    "is_confort_adaptatif": 1,
+    "Nb_h_occ_ref": 130,
+    "jours_ch": 5,
+    "Nb_h_occ_somme_ch": 520,
+    "MG_dh_ch": 40,
+    "MG_bch": 2,
+    "Nb_h_occ_somme_fr": 359,
+    "MG_dh_fr": 30,
+    "MG_bfr": 2,
+    "Aut_ch_eff_1": 0,
+    "Aut_ch_pro_1": 0,
+    "Aut_fr_pro_1": 0,
+    "Nb_redemarrage_1": 0
+   },
+   "expect": {
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0,
+    "Saison_gr": 3,
+    "Nb_redemarrage": 0
+   },
+   "intermediate": {
+    "en_confort_adaptatif": 0,
+    "climatise": 1,
+    "coupure_effective": 1,
+    "seuil_froid": 40,
+    "seuil_chaud": 27.615384615384617,
+    "essai_froid": 1,
+    "essai_chaud": 0,
+    "redemarre": 0
+   }
+  }
+ ]
+}

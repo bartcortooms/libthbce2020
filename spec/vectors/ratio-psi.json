@@ -1,0 +1,1156 @@
+{
+ "component": "ratio-psi",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-house-base",
+   "why": "One house, one zone, one group; residential, so SHAB and not SU. The drafter had seen this case before drafting",
+   "origin": "independent-reading",
+   "given": {
+    "Psi_l": [
+     0.48,
+     0.095,
+     0.3
+    ],
+    "b_l": [
+     1,
+     1,
+     0.66
+    ],
+    "l_l": [
+     23,
+     11.5,
+     11
+    ],
+    "SREF": 103.7
+   },
+   "expect": {
+    "H_psi": 14.3105,
+    "Ratio_psi": 0.137999035679846
+   }
+  },
+  {
+   "id": "reader-house-psi-vertical",
+   "why": "One house, one zone, one group; residential, so SHAB and not SU. The drafter had seen this case before drafting. Only the vertical bridges are passed",
+   "origin": "independent-reading",
+   "given": {
+    "Psi_l": [
+     0.095
+    ],
+    "b_l": [
+     1
+    ],
+    "l_l": [
+     11.5
+    ],
+    "SREF": 103.7
+   },
+   "expect": {
+    "H_psi": 1.0925,
+    "Ratio_psi": 0.0105351976856316
+   }
+  },
+  {
+   "id": "reader-zone-3-groups-base",
+   "why": "One zone with three groups of unequal area; use code 99 is invented and only means \"neither 1 nor 2\", so SU. The drafter had seen this case before drafting",
+   "origin": "independent-reading",
+   "given": {
+    "Psi_l": [
+     0.47,
+     0.09,
+     0.3,
+     0.52,
+     0.115,
+     0.3,
+     0.56,
+     0.135,
+     0.3
+    ],
+    "b_l": [
+     1,
+     1,
+     0.64,
+     1,
+     1,
+     0.74,
+     1,
+     1,
+     0.82
+    ],
+    "l_l": [
+     22,
+     11,
+     10,
+     27,
+     13.5,
+     15,
+     31,
+     15.5,
+     19
+    ],
+    "SREF": 216
+   },
+   "expect": {
+    "H_psi": 56.299,
+    "Ratio_psi": 0.260643518518519
+   }
+  },
+  {
+   "id": "reader-building-2-uses-base",
+   "why": "Two zones of different use: SHAB in zone 1, SU in zone 2; (2387) only defined for zone 1. The drafter had seen this case before drafting",
+   "origin": "independent-reading",
+   "given": {
+    "Psi_l": [
+     0.49,
+     0.1,
+     0.3,
+     0.54,
+     0.125,
+     0.3,
+     0.5,
+     0.105,
+     0.3,
+     0.58,
+     0.145,
+     0.3
+    ],
+    "b_l": [
+     1,
+     1,
+     0.68,
+     1,
+     1,
+     0.78,
+     1,
+     1,
+     0.7,
+     1,
+     1,
+     0.86
+    ],
+    "l_l": [
+     24,
+     12,
+     12,
+     29,
+     14.5,
+     17,
+     25,
+     12.5,
+     13,
+     33,
+     16.5,
+     21
+    ],
+    "SREF": 498
+   },
+   "expect": {
+    "H_psi": 80.3515,
+    "Ratio_psi": 0.161348393574297
+   }
+  },
+  {
+   "id": "reader-month-change-base",
+   "why": "Real step numbers h in 1..8760 around the ends of January (744), February (1416) and the year (8760); every other step has no needs and is left out of the means. The drafter had seen this case before drafting",
+   "origin": "independent-reading",
+   "given": {
+    "Psi_l": [
+     0.51,
+     0.11,
+     0.3
+    ],
+    "b_l": [
+     1,
+     1,
+     0.72
+    ],
+    "l_l": [
+     26,
+     13,
+     14
+    ],
+    "SREF": 125
+   },
+   "expect": {
+    "H_psi": 17.714,
+    "Ratio_psi": 0.141712
+   }
+  },
+  {
+   "id": "reader-zero-needs-base",
+   "why": "All needs zero; also no windows (shares are 0/0) and never occupied (mean of nothing): null = undefined. The drafter had seen this case before drafting",
+   "origin": "independent-reading",
+   "given": {
+    "Psi_l": [
+     0.48,
+     0.095,
+     0.3
+    ],
+    "b_l": [
+     1,
+     1,
+     0.66
+    ],
+    "l_l": [
+     23,
+     11.5,
+     11
+    ],
+    "SREF": 100
+   },
+   "expect": {
+    "H_psi": 14.3105,
+    "Ratio_psi": 0.143105
+   }
+  },
+  {
+   "id": "reader-zero-one-group-base",
+   "why": "A zone in which one group has no needs at all: its area still counts in the weighted reading and does not count in the plain sum. The drafter had seen this case before drafting",
+   "origin": "independent-reading",
+   "given": {
+    "Psi_l": [
+     0.48,
+     0.095,
+     0.3,
+     0.53,
+     0.12,
+     0.3
+    ],
+    "b_l": [
+     1,
+     1,
+     0.66,
+     1,
+     1,
+     0.76
+    ],
+    "l_l": [
+     23,
+     11.5,
+     11,
+     28,
+     14,
+     16
+    ],
+    "SREF": 120
+   },
+   "expect": {
+    "H_psi": 34.4785,
+    "Ratio_psi": 0.287320833333333
+   }
+  },
+  {
+   "id": "reader-use-codes-base",
+   "why": "Group uses 1, 2 and 3 in one zone of use 2 (not said to be allowed): SHAB, SHAB, SU, and (2387) follows the use of the ZONE. The drafter had seen this case before drafting",
+   "origin": "independent-reading",
+   "given": {
+    "Psi_l": [
+     0.46,
+     0.085,
+     0.3,
+     0.47,
+     0.09,
+     0.3,
+     0.48,
+     0.095,
+     0.3
+    ],
+    "b_l": [
+     1,
+     1,
+     0.62,
+     1,
+     1,
+     0.64,
+     1,
+     1,
+     0.66
+    ],
+    "l_l": [
+     21,
+     10.5,
+     9,
+     22,
+     11,
+     10,
+     23,
+     11.5,
+     11
+    ],
+    "SREF": 166
+   },
+   "expect": {
+    "H_psi": 39.787,
+    "Ratio_psi": 0.239680722891566
+   }
+  },
+  {
+   "id": "reader-split-in-two-base",
+   "why": "Two identical groups: a house cut in two halves should keep its Bbio; the plain sum doubles it. The drafter had seen this case before drafting",
+   "origin": "independent-reading",
+   "given": {
+    "Psi_l": [
+     0.5,
+     0.105,
+     0.3,
+     0.5,
+     0.105,
+     0.3
+    ],
+    "b_l": [
+     1,
+     1,
+     0.7,
+     1,
+     1,
+     0.7
+    ],
+    "l_l": [
+     25,
+     12.5,
+     13,
+     25,
+     12.5,
+     13
+    ],
+    "SREF": 120
+   },
+   "expect": {
+    "H_psi": 33.085,
+    "Ratio_psi": 0.275708333333333
+   }
+  },
+  {
+   "id": "a-house",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.15,
+     0.5,
+     0.05
+    ],
+    "b_l": [
+     1,
+     1,
+     1
+    ],
+    "l_l": [
+     40,
+     40,
+     60
+    ],
+    "SREF": 100
+   },
+   "expect": {
+    "H_psi": 29,
+    "Ratio_psi": 0.29
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "one-bridge-beside-a-garage",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.15,
+     0.5
+    ],
+    "b_l": [
+     1,
+     0.8
+    ],
+    "l_l": [
+     40,
+     10
+    ],
+    "SREF": 100
+   },
+   "expect": {
+    "H_psi": 10,
+    "Ratio_psi": 0.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "a-long-good-one-and-a-short-bad-one",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.01,
+     1
+    ],
+    "b_l": [
+     1,
+     1
+    ],
+    "l_l": [
+     100,
+     1
+    ],
+    "SREF": 100
+   },
+   "expect": {
+    "H_psi": 2,
+    "Ratio_psi": 0.02
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "no-bridges",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [],
+    "b_l": [],
+    "l_l": [],
+    "SREF": 100
+   },
+   "expect": {
+    "H_psi": 0,
+    "Ratio_psi": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "bridges-that-lose-nothing",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.5,
+     0,
+     0.5
+    ],
+    "b_l": [
+     0,
+     1,
+     1
+    ],
+    "l_l": [
+     10,
+     10,
+     0
+    ],
+    "SREF": 100
+   },
+   "expect": {
+    "H_psi": 0,
+    "Ratio_psi": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-no-floor-area",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.15
+    ],
+    "b_l": [
+     1
+    ],
+    "l_l": [
+     40
+    ],
+    "SREF": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-transmittance",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     -0.05
+    ],
+    "b_l": [
+     1
+    ],
+    "l_l": [
+     10
+    ],
+    "SREF": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-reduction-above-one",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.15
+    ],
+    "b_l": [
+     1.1
+    ],
+    "l_l": [
+     40
+    ],
+    "SREF": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-length",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.15
+    ],
+    "b_l": [
+     1
+    ],
+    "l_l": [
+     -4
+    ],
+    "SREF": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-10",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.31
+    ],
+    "b_l": [
+     1
+    ],
+    "l_l": [
+     46.3
+    ],
+    "SREF": 243.2
+   },
+   "expect": {
+    "H_psi": 14.353,
+    "Ratio_psi": 0.059017269736842105
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-11",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.81,
+     0.14,
+     0.63,
+     0.5,
+     0.71,
+     0.34
+    ],
+    "b_l": [
+     0.55,
+     1,
+     0.35,
+     1,
+     1,
+     1
+    ],
+    "l_l": [
+     34.2,
+     29.8,
+     15,
+     59.4,
+     12.8,
+     33.6
+    ],
+    "SREF": 63.5
+   },
+   "expect": {
+    "H_psi": 72.9276,
+    "Ratio_psi": 1.1484661417322835
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.29,
+     0.79,
+     0.66,
+     0.8,
+     0.49,
+     0.39,
+     0.35
+    ],
+    "b_l": [
+     1,
+     1,
+     1,
+     0.85,
+     0.6,
+     0.5,
+     1
+    ],
+    "l_l": [
+     40.9,
+     7.3,
+     47.2,
+     41.5,
+     33.3,
+     30.8,
+     55
+    ],
+    "SREF": 397.7
+   },
+   "expect": {
+    "H_psi": 112.0462,
+    "Ratio_psi": 0.2817354790042746
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.72,
+     0.36
+    ],
+    "b_l": [
+     0.37,
+     1
+    ],
+    "l_l": [
+     47.3,
+     28.9
+    ],
+    "SREF": 278.4
+   },
+   "expect": {
+    "H_psi": 23.00472,
+    "Ratio_psi": 0.08263189655172413
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.35,
+     0.06,
+     0.57,
+     0.85,
+     0.45
+    ],
+    "b_l": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "l_l": [
+     54.3,
+     35.8,
+     9.8,
+     5.5,
+     44.2
+    ],
+    "SREF": 663.6
+   },
+   "expect": {
+    "H_psi": 51.304,
+    "Ratio_psi": 0.07731163351416516
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.82,
+     0.68,
+     0.6,
+     0.82
+    ],
+    "b_l": [
+     1,
+     0.48,
+     1,
+     1
+    ],
+    "l_l": [
+     25,
+     34.2,
+     58.1,
+     33.3
+    ],
+    "SREF": 725.1
+   },
+   "expect": {
+    "H_psi": 93.82888,
+    "Ratio_psi": 0.1294012963729141
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.18,
+     0.84
+    ],
+    "b_l": [
+     1,
+     1
+    ],
+    "l_l": [
+     22.5,
+     8.2
+    ],
+    "SREF": 502.8
+   },
+   "expect": {
+    "H_psi": 10.938,
+    "Ratio_psi": 0.02175417661097852
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.04,
+     0.82,
+     0.23,
+     0.84,
+     0.21,
+     0.64
+    ],
+    "b_l": [
+     1,
+     1,
+     0.13,
+     1,
+     1,
+     1
+    ],
+    "l_l": [
+     37.2,
+     27.6,
+     30.4,
+     35.6,
+     35.4,
+     47.8
+    ],
+    "SREF": 221.3
+   },
+   "expect": {
+    "H_psi": 92.95896,
+    "Ratio_psi": 0.4200585630366019
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.18,
+     0.73,
+     0.39,
+     0.1,
+     0.78,
+     0.35
+    ],
+    "b_l": [
+     1,
+     1,
+     1,
+     1,
+     0.9,
+     1
+    ],
+    "l_l": [
+     48.7,
+     4.8,
+     29,
+     51.6,
+     27.6,
+     37.6
+    ],
+    "SREF": 86.9
+   },
+   "expect": {
+    "H_psi": 61.2752,
+    "Ratio_psi": 0.7051231300345224
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.19,
+     0.47,
+     0.08,
+     0.75,
+     0.42
+    ],
+    "b_l": [
+     0.68,
+     1,
+     0.29,
+     1,
+     1
+    ],
+    "l_l": [
+     32.7,
+     55.8,
+     48.7,
+     9.7,
+     52.4
+    ],
+    "SREF": 91.1
+   },
+   "expect": {
+    "H_psi": 60.86368,
+    "Ratio_psi": 0.668097475301866
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.06,
+     0.34,
+     0.58,
+     0.43
+    ],
+    "b_l": [
+     1,
+     1,
+     1,
+     0.54
+    ],
+    "l_l": [
+     56.7,
+     55,
+     27.1,
+     14.1
+    ],
+    "SREF": 322
+   },
+   "expect": {
+    "H_psi": 41.09402,
+    "Ratio_psi": 0.1276211801242236
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.54
+    ],
+    "b_l": [
+     1
+    ],
+    "l_l": [
+     33
+    ],
+    "SREF": 109.6
+   },
+   "expect": {
+    "H_psi": 17.82,
+    "Ratio_psi": 0.1625912408759124
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.69,
+     0.04,
+     0.86,
+     0.05
+    ],
+    "b_l": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "l_l": [
+     31.4,
+     53.2,
+     13,
+     4.3
+    ],
+    "SREF": 66.9
+   },
+   "expect": {
+    "H_psi": 35.189,
+    "Ratio_psi": 0.5259940209267564
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.71,
+     0.24,
+     0.79,
+     0.84,
+     0.64,
+     0.39
+    ],
+    "b_l": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "l_l": [
+     22,
+     2.9,
+     58.1,
+     33,
+     1.3,
+     34.4
+    ],
+    "SREF": 832.2
+   },
+   "expect": {
+    "H_psi": 104.183,
+    "Ratio_psi": 0.12518985820716175
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.39,
+     0.38,
+     0.59,
+     0.66,
+     0.18,
+     0.06
+    ],
+    "b_l": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "l_l": [
+     48.6,
+     43.8,
+     14.2,
+     56.1,
+     51,
+     23.5
+    ],
+    "SREF": 786
+   },
+   "expect": {
+    "H_psi": 91.592,
+    "Ratio_psi": 0.116529262086514
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.54,
+     0.87,
+     0.23,
+     0.67,
+     0.64,
+     0.45,
+     0.77
+    ],
+    "b_l": [
+     1,
+     1,
+     1,
+     0.55,
+     1,
+     0.79,
+     1
+    ],
+    "l_l": [
+     8,
+     28.2,
+     48.4,
+     2.5,
+     52.3,
+     42.4,
+     20
+    ],
+    "SREF": 60.1
+   },
+   "expect": {
+    "H_psi": 104.85245,
+    "Ratio_psi": 1.7446331114808653
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.01
+    ],
+    "b_l": [
+     1
+    ],
+    "l_l": [
+     21.6
+    ],
+    "SREF": 210.6
+   },
+   "expect": {
+    "H_psi": 0.216,
+    "Ratio_psi": 0.0010256410256410256
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.82,
+     0.3
+    ],
+    "b_l": [
+     0.93,
+     1
+    ],
+    "l_l": [
+     26.6,
+     25.5
+    ],
+    "SREF": 196.6
+   },
+   "expect": {
+    "H_psi": 27.93516,
+    "Ratio_psi": 0.1420913530010173
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.82,
+     0.2,
+     0.77,
+     0.81,
+     0.64
+    ],
+    "b_l": [
+     0.14,
+     1,
+     0.49,
+     0.51,
+     0.47
+    ],
+    "l_l": [
+     49.8,
+     5.5,
+     14.3,
+     20.1,
+     15.7
+    ],
+    "SREF": 425.1
+   },
+   "expect": {
+    "H_psi": 25.2383,
+    "Ratio_psi": 0.0593702658198071
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.54,
+     0.43,
+     0.69,
+     0.04,
+     0.58,
+     0.71,
+     0.63
+    ],
+    "b_l": [
+     1,
+     1,
+     1,
+     0.27,
+     0.25,
+     1,
+     0.5
+    ],
+    "l_l": [
+     41.3,
+     34.2,
+     54.3,
+     36.3,
+     36.5,
+     39.4,
+     7.4
+    ],
+    "SREF": 726.9
+   },
+   "expect": {
+    "H_psi": 110.46454,
+    "Ratio_psi": 0.1519666253955152
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "Psi_l": [
+     0.28,
+     0.19
+    ],
+    "b_l": [
+     0.6,
+     0.86
+    ],
+    "l_l": [
+     30.2,
+     55.7
+    ],
+    "SREF": 438.4
+   },
+   "expect": {
+    "H_psi": 14.17498,
+    "Ratio_psi": 0.0323334397810219
+   },
+   "intermediate": {}
+  }
+ ]
+}

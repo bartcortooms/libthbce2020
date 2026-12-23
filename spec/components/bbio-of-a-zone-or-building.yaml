@@ -36,7 +36,7 @@ equations:
   B_Ch: { unit: kWh/m**2, basis: 'Page 1360, below Eq. 2386, says in words that it follows by summation over the groups. No formula is printed', is: 'sum_over(group, B_Ch_annuel)', meaning: heating need. See the reading sum-of-needs-per-square-metre }
   B_Fr: { unit: kWh/m**2, basis: 'Page 1360, below Eq. 2386, says in words that it follows by summation over the groups. No formula is printed', is: 'sum_over(group, B_Fr_annuel)', meaning: cooling need }
   B_Ecl: { unit: kWh/m**2, basis: 'Page 1360, below Eq. 2386, says in words that it follows by summation over the groups. No formula is printed', is: 'sum_over(group, B_Ecl_annuel)', meaning: electricity for artificial light }
-  Bbio_pts: { unit: '1', basis: 'Page 1360, below Eq. 2386, says in words that it follows by summation over the groups. No formula is printed', is: 'alpha_1 * B_Ch + alpha_2 * B_Fr + beta * B_Ecl', meaning: 'Bbio in points. The text also gets it by summation over the groups. We weigh the summed needs, as Annexe II (Eq. 127, p. 94) does for the building. With the points of bbio-of-a-group the summation gives the same. Page 99 lists Bbio in kWh/m², p. 1357 in points' }
+  Bbio_pts: { unit: '1', basis: 'Page 1360, below Eq. 2386, says in words that it follows by summation over the groups. No formula is printed', is: 'alpha_1 * B_Ch + alpha_2 * B_Fr + beta * B_Ecl', meaning: 'Bbio in points. The text also gets it by summation over the groups. We weigh the summed needs, as Annexe II (Eq. 127, page numbered 94) does for the building. With the points of bbio-of-a-group the summation gives the same. Page 99 lists Bbio in kWh/m², p. 1357 in points' }
 
 outputs: [SREF, B_Ch, B_Fr, B_Ecl, Bbio_pts]
 

@@ -1,0 +1,60 @@
+id: weekly-occupied-hours
+title: Occupied hours of an ordinary week
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 4.6.3, Eq. 66
+  sheet: 4.6 C_Ein_Détermination des saisons
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Heating or cooling starts for the season when people have been too cold or too warm for long enough. How long depends on how many hours they were there.
+  This component counts the occupied hours of an ordinary week, the measure to which season-of-the-day compares the last four weeks.
+how_to_use: >
+  Run it once per zone, before the first hour. The timetable of the week is the one of the scenarios, the input p_s_occ of zone-schedules. The order of the hours does not matter.
+  A week in which nobody is ever there gives 0. season-of-the-day divides by the result and says what happens then, in its reading nobody-ever-there.
+
+indexes:
+  slot: { meaning: 'one hour of the week: weekday J from 1 to 7 and hour H from 1 to 24' }
+
+constants:
+  one_hour: { unit: h, value: '1', table: '8', page: 83, meaning: 'length of an hour. Eq. 66 adds indicators, and Table 8 gives the sum in hours' }
+  hours_per_week: { unit: '1', value: '168', eq: '66', page: 85, meaning: the 7 × 24 terms of the sum }
+
+inputs:
+  p_s_occ: { unit: '1', per: slot, meaning: '1 in an hour of the week in which people are there, otherwise 0 (Table 8, p. 82). Printed pocc in Eq. 66 and with an exponent s in Table 8' }
+
+equations:
+  Nb_h_occ_ref: { unit: h, eq: '66', page: 85, is: 'sum_over(slot, p_s_occ * one_hour)', meaning: occupied hours of an ordinary week }
+
+outputs: [Nb_h_occ_ref]
+
+readings:
+  weeks-of-absence:
+    kind: wording
+    question: Do holidays lower this number?
+    where: Eq. 66 and the sentence above it, p. 85, with Table 8, p. 82
+    options:
+      weekly-table-only:
+        says: No. Only the table of the week counts, without the factor for the weeks of the year.
+    chosen: weekly-table-only
+    because: >
+      The page speaks of a typical week and adds up a table of 7 days and 24 hours, once, at the start. The factor for holidays belongs to a week of
+      the year (p_a_occ, Eq. 49, p. 62) and stands in no place of the formula. The hours of the last four weeks, to which this number is compared, do include it.
+    in_2012: Eq. 58, p. 83, is the same.
+    status: The text itself.
+
+domain:
+  - { require: count(slot) == hours_per_week, because: a week has 168 hours }
+  - { require: p_s_occ == 0 or p_s_occ == 1, per: slot, because: 'Table 8 (p. 82) calls it a whole number from 0 to 1' }
+
+properties:
+  - name: the empty hours are the rest of the week
+    zero: Nb_h_occ_ref / one_hour + sum_over(slot, 1 - p_s_occ) - 168
+
+accuracy:
+  absolute: '1e-9'
+  basis: The result is a whole number.
