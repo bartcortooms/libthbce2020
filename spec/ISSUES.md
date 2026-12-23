@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 107 |
-| Contradictions | Two places in the text disagree | 429 |
-| Gaps | The text does not say what to do, or leaves something undefined | 579 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 252 |
+| Contradictions | Two places in the text disagree | 437 |
+| Gaps | The text does not say what to do, or leaves something undefined | 586 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 253 |
 
 ## Errors
 
@@ -1947,6 +1947,79 @@ Status: The equation. No official answer known.
 In 2012: Nothing comparable was found.
 
 Status: Settled by the edition.
+
+### Which variation in space do the default convectors have, that of class C or the numbers that Table 265 prints?
+
+[Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `class-or-its-numbers` · Table 265, p. 1017, against Table 260, p. 1012
+
+- `class-C` **(chosen)**: That of class C: 0.4, 1.2, 2.0 or 2.8 K, by the height of the ceiling.
+- `numbers-of-table-265`: The printed numbers: 0, 0.6, 1.7 or 2.8 K. They are those of class B2 in Table 82 (p. 514).
+
+Status: No official answer known. It matters in every home with ceilings up to 8 m. Below 4 m the setpoint is 0.4 K higher with class C.
+
+### Can the default convectors stop the heat completely?
+
+[Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `complete-stop` · Table 265, p. 1017, against p. 1012
+
+- `yes` **(chosen)**: Yes. The variation in time is 1.8 K.
+- `no`: No, as Table 265 says in words. Table 87 (p. 518) then gives 2.0 K.
+
+Status: No official answer known. Both places print 1.8 K.
+
+### Is the variation in time a default value or a certified one?
+
+[Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `default-or-certified` · Table 265, p. 1017, against p. 1012
+
+- `default-value` **(chosen)**: A default value, from Table 87.
+- `certified-value`: A certified value of 1.8 K, as the row Statut_Variation_Temporelle_Chaud says.
+
+Status: No effect. Both give 1.8 K. With the option no of complete-stop, only a certified value would keep it at 1.8 K.
+
+### Does a group without heating get the default heating if another part of the building is delivered with heating?
+
+[Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `part-of-a-building` · The remark in bold on p. 1003, against article 45 of the arrêté du 4 août 2021
+
+- `also-a-part` **(chosen)**: Yes. Each group without any heating gets it.
+- `whole-building-only`: No. It is only for a building without any heater, as p. 1003 prints.
+
+Status: Article 45 and the FAQ support the choice. The text of p. 1003 has not been changed. Article 45 was read in a copy of 2021.
+
+### Does the default heating hold only for homes sold before completion, whose buyer installs the heating?
+
+[Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `works-of-the-buyer` · The first sentence of p. 1003, against article 45 of the arrêté du 4 août 2021
+
+- `every-home` **(chosen)**: No. It holds for every home that is delivered without heating.
+- `only-reserved-works`: Yes. Do not run it for others. The chapter then says nothing about a house that its owner finishes himself.
+
+Status: Settled by FAQ RE2020 038 of the ministry (5 February 2026).
+
+### Which variation in space holds under a ceiling of exactly 6 or 8 m?
+
+[Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `ceiling-on-a-limit` · Carac_Haut_Plafond in Table 265, p. 1017, against Table 82, p. 514, and Table 260, p. 1012
+
+- `as-every-emitter` **(chosen)**: The one that equivalent-emitter-of-a-group finds for any emitter. Both heights then belong to the higher column.
+- `eight-with-the-lower`: At 8 m that of the column from 6 to 8 m, as Table 265 groups the heights.
+- `six-with-the-lower`: At 6 m that of the column from 4 to 6 m. Give a height just below 6 m.
+
+Status: No official answer known. For 8 m the wording of Table 265 is against the choice. It matters at exactly these heights only.
+
+### Is the power in kilowatts or in watts?
+
+[Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `power-in-kilowatts` · Tables 261 and 262, pp. 1014 and 1015, against the list of names, p. 1006
+
+- `kilowatts` **(chosen)**: In kilowatts. It is converted here, because Eq. 1669 compares it with an energy in Wh.
+- `watts`: In watts. Divide it by 1000 before passing it.
+
+Status: The text itself settles it, if whoever enters the power knows its unit.
+
+### Do all groups with the default heating share one heating season, or does each keep its own?
+
+[Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `way-of-connecting` · idraccord_gnr, Table 261, p. 1014, against Table 110, p. 658, with Table 90, p. 552
+
+- `each-its-own` **(chosen)**: Each keeps its own. Every network can be shut off, as the words of Table 261 say.
+- `shared`: They share one. The connection is permanent, which is what the number 0 means in Table 110.
+
+Status: No official answer known. No effect with one group. With several, a shared season heats some groups on more days.
 
 ### Is a heater for the rooms calculated in an hour in which nothing is asked of it?
 
@@ -6484,6 +6557,70 @@ Status: The Guide RE2020 of the ministries and Cerema, version of September 2026
 
 Status: Settled by the order of the sheet.
 
+### What if a group is delivered with a little heating, such as one towel heater?
+
+[Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `group-with-some-heating` · The remark in bold on p. 1003, with article 45 of the arrêté du 4 août 2021
+
+- `its-own-heating` **(chosen)**: It has heating, so it does not get the default. Its emitters then provide the whole heating of the group. See the reading rooms-without-heating of equivalent-emitter-of-a-group.
+- `default-in-the-other-rooms`: The rooms without heating get the default convectors, beside the heating that is there. Table 265 would then not hold, because its convectors heat the whole group.
+
+Status: No official answer known. Uncertain for a home where only the bathroom is heated.
+
+### For which uses does the chapter hold?
+
+[Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `which-uses` · The word « résidentiel », p. 1003, with Table 4, p. 57
+
+- `homes` **(chosen)**: Houses and collective housing, uses 1 and 2.
+- `all-that-lodge`: Every use with the indicator of lodging in Table 4, so also hotels by night and care homes (uses 8, 9, 19 and 20).
+
+Status: No official answer known on hotels and care homes. FAQ RE2020 038 only separates residential from other use.
+
+### What if the ceilings of a group have different heights?
+
+[Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `rooms-of-different-heights` · Rat_s_ch and Carac_Haut_Plafond in Table 265, pp. 1017 and 1018, with p. 1012
+
+- `one-emitter-per-height` **(chosen)**: The convectors under ceilings of one height count as one emitter, with their part of the floor area.
+- `one-emitter-per-group`: There is one emitter with one height, as Table 265 describes. Give one element with the whole floor area, and decide which height holds, for example the mean or the greatest.
+
+Status: No official answer known. No effect if all ceilings are below 4 m.
+
+### Is there one default heater for the whole building, or one for each home?
+
+[Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `one-heater-or-several` · §8.33.4.4.3, p. 1013, and Tables 262, 264 and 266, pp. 1015 to 1018
+
+- `one-for-all` **(chosen)**: One generation for all groups that need it, with the power of all convectors together.
+- `one-per-home`: One for each home, with the power of that home. Calculate a generation for each.
+
+Status: No official answer known. The electricity is the same as long as the power is enough in every hour and each group keeps its own season, see the reading way-of-connecting. If the power is not enough, one shared heater lets one home use the power that another leaves.
+
+### What if the power that was entered is too low?
+
+[Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `enough-power` · The remark in bold on p. 1003, with Eqs. 1669 and 1670, p. 1015
+
+- `calculate-with-it` **(chosen)**: Calculate with it. Heat that is missing is asked again in the next hour, and generation-totals counts those hours.
+- `refuse-it`: Refuse a power that does not meet article R. 171-11 of the code de la construction et de l'habitation. That needs a calculation of the heat losses, which neither the chapter nor this specification has.
+
+Status: No official answer known. Whoever enters the power answers for it.
+
+### Which programmer has the default heating?
+
+[Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `which-programmer` · The chapter as a whole, with §8.5.3.1, p. 559
+
+- `fixed-clock` **(chosen)**: Type 1, a clock with fixed times. The heating starts 2 hours before the end of a short absence, and 6 hours before that of a long one.
+- `clock-with-room-control`: Type 2. It starts 4 hours before the end of a long absence, and 2 hours before that of a short one.
+- `optimiser`: Type 3. It starts 1 hour before the end of a short absence, and up to 3 hours before that of a long one, by the weather.
+
+Status: No official answer known. Uncertain. Types 1 and 2 differ only after an absence of more than 48 hours.
+
+### What if a home without heating is delivered with cooling?
+
+[Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `cooling-in-the-same-home` · Is_emetteur_froid, Table 265, p. 1017, and iclim, p. 1008
+
+- `keep-the-cooling` **(chosen)**: Describe the cooling as in any other home, with emitters of its own. The default convectors only heat.
+- `no-cooling`: Leave it out. Page 1008 gives 0 for iclim, so the group is not cooled.
+
+Status: No official answer known.
+
 ### Does the heat for the coils of an air handling unit count in the demand of a group?
 
 [Heat and cold that one group asks of all its generators](components/demand-of-a-group-on-the-generators.yaml), `networks-of-air-handling-units` · Eqs. 999 and 2499, pp. 669 and 1389, with p. 656
@@ -6899,12 +7036,12 @@ Status: No official answer known.
 
 [One equivalent cooling emitter for a group](components/equivalent-cooling-emitter-of-a-group.yaml), `ceiling-of-eight-metres` · Table 84, p. 515
 
-- `last-column` **(chosen)**: The last, with the higher ceilings.
-- `third-column`: The third, with those from 6 m.
+- `last-column`: The last, with the higher ceilings.
+- `third-column` **(chosen)**: The third, with those from 6 m.
 
 In 2012: Table 80, p. 514, has the same headings and values.
 
-Status: No official answer known.
+Status: No official answer known. Table 265 is about heating only, so for cooling the choice rests on likeness.
 
 ### Which height counts if an emitter cools rooms with different ceilings?
 
@@ -7009,8 +7146,8 @@ Status: No official answer known. The balance of heat supports the choice.
 
 [One equivalent heating emitter for a group](components/equivalent-emitter-of-a-group.yaml), `ceiling-of-eight-metres` · Table 82, p. 514
 
-- `last-column` **(chosen)**: The last, with the higher ceilings.
-- `third-column`: The third, with those from 6 m.
+- `last-column`: The last, with the higher ceilings.
+- `third-column` **(chosen)**: The third, with those from 6 m.
 
 In 2012: Table 78, p. 513, has the same headings and values.
 
@@ -7162,11 +7299,11 @@ Status: No official answer known on what to do.
 [One equivalent heating emitter for a group](components/equivalent-emitter-of-a-group.yaml), `group-without-emitters` · §8.1.3.2, p. 520, with Eqs. 802, 809 and 810, pp. 521 and 524
 
 - `all-zero` **(chosen)**: One with zeros only, as the text gives. The caller must see that it heats nothing.
-- `default-electric`: In a home that is delivered without any heating, the direct electric convector of sheet 8.33 (p. 1003). Give it as an emitter: joule, warm-air, class C, default, full_stop yes, no loss behind it (p. 1012).
+- `default-electric`: In a home that is delivered without any heating, the electric convectors of chapter 8.33. Take the inputs of this component from default-heating-of-a-home.
 
 In 2012: Page 517 has the same sentence.
 
-Status: For homes, FAQ RE2020 038 of the ministry (5 February 2026) asks for the default heating of chapter 8.33, so for the other option. The zeros are what p. 520 gives, and hold for other buildings. Both stand until chapter 8.33 is written here.
+Status: For homes, FAQ RE2020 038 of the ministry (5 February 2026) asks for the default heating of chapter 8.33, so for the other option. The zeros are what p. 520 gives, and hold for other buildings. Both stand, and default-heating-of-a-home covers the homes.
 
 ### Does an emitter that only cools count in Eq. 797 for heating?
 
@@ -12318,6 +12455,15 @@ Status: Settled by p. 1383. FAQ RE2020 010, 027 and 032 of the ministry, all las
 In 2012: Eq. 891, p. 526, prints the same sum.
 
 Status: Settled by p. 550.
+
+### Does it matter that the generation stands outside the heated volume, although convectors stand in the rooms?
+
+[Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `outside-the-heated-volume` · Table 261, p. 1014, with Eqs. 1667 and 1672, p. 1015
+
+- `as-the-table-says` **(chosen)**: No. It is entered as outside.
+- `in-the-rooms`: It would be entered as inside.
+
+Status: The text itself settles it.
 
 ### Does heat that the heaters could not give in the hour before count again?
 

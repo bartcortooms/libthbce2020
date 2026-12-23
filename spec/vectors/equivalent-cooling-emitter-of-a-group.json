@@ -1,6 +1,6 @@
 {
  "component": "equivalent-cooling-emitter-of-a-group",
- "version": "0.1.1",
+ "version": "0.2.0",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -583,6 +583,9 @@
    "id": "reader-eight-metres-last-column",
    "why": "A ceiling of exactly 8 m.",
    "origin": "independent-reading",
+   "readings": {
+    "ceiling-of-eight-metres": "last-column"
+   },
    "given": {
     "Rat_s_fr": [
      1
@@ -630,9 +633,6 @@
    "id": "reader-eight-metres-third-column",
    "why": "The same in the third column.",
    "origin": "independent-reading",
-   "readings": {
-    "ceiling-of-eight-metres": "third-column"
-   },
    "given": {
     "Rat_s_fr": [
      1
@@ -2445,14 +2445,14 @@
     "P_sd_eq_fr": 0.5,
     "P_em_eq_fr": 0.95,
     "delta_vt_eq_fr": -1.8,
-    "delta_vs_eq_fr": 0.6
+    "delta_vs_eq_fr": 0.4
    },
    "intermediate": {
     "height_variation": [
-     0.6
+     0.4
     ],
     "delta_vs_fr": [
-     0.6
+     0.4
     ],
     "P_emconv_fr": [
      0.95

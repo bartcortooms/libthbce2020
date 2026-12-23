@@ -1,6 +1,6 @@
 id: equivalent-emitter-of-a-group
 title: One equivalent heating emitter for a group
-version: 0.1.3
+version: 0.2.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -127,7 +127,7 @@ equations:
     unit: K
     per: emitter
     basis: 'Table 82, p. 514. The name is ours'
-    is: "T82[class_em, 'below-4'] if h_sp < h_4 else (T82[class_em, '4-to-6'] if h_sp < h_6 else (T82[class_em, '6-to-8'] if h_sp < h_8 else T82[class_em, 'above-8']))"
+    is: "T82[class_em, 'below-4'] if h_sp < h_4 else (T82[class_em, '4-to-6'] if h_sp < h_6 else (T82[class_em, '6-to-8'] if h_sp <= h_8 else T82[class_em, 'above-8']))"
     meaning: variation in space by class. See the reading ceiling-of-eight-metres
   delta_vs_ch:
     unit: K
@@ -170,12 +170,14 @@ readings:
     options:
       last-column:
         says: The last, with the higher ceilings.
+        sets:
+          height_variation: "T82[class_em, 'below-4'] if h_sp < h_4 else (T82[class_em, '4-to-6'] if h_sp < h_6 else (T82[class_em, '6-to-8'] if h_sp < h_8 else T82[class_em, 'above-8']))"
       third-column:
         says: The third, with those from 6 m.
-        sets:
-          height_variation: "T82[class_em, 'below-4'] if h_sp < h_4 else (T82[class_em, '4-to-6'] if h_sp < h_6 else (T82[class_em, '6-to-8'] if h_sp <= h_8 else T82[class_em, 'above-8']))"
-    chosen: last-column
-    because: The third column ends at less than 8 m, and the last is for more than 8 m, so neither covers 8 m. A ceiling of 4 or 6 m belongs to the higher column. We treat 8 m alike.
+    chosen: third-column
+    because: >
+      In Table 82 the third column ends at less than 8 m, and the last is for more than 8 m, so neither covers 8 m. Table 265 (p. 1017) has the same four bands for the default heating of a home. Its third is « de 6 à 8m » and its last « de plus de 8m », so 8 m belongs to the third.
+      Against it, a ceiling of exactly 4 or 6 m belongs to the higher column in Table 82.
     in_2012: Table 78, p. 513, has the same headings and values.
     status: No official answer known.
   rooms-of-different-heights:
@@ -523,17 +525,17 @@ readings:
       all-zero:
         says: One with zeros only, as the text gives. The caller must see that it heats nothing.
       default-electric:
-        says: 'In a home that is delivered without any heating, the direct electric convector of sheet 8.33 (p. 1003). Give it as an emitter: joule, warm-air, class C, default, full_stop yes, no loss behind it (p. 1012).'
+        says: In a home that is delivered without any heating, the electric convectors of chapter 8.33. Take the inputs of this component from default-heating-of-a-home.
         effect: elsewhere
-        in: caller
+        in: default-heating-of-a-home
     chosen: all-zero
     because: >
       The sentence above Eq. 797 makes the shares 0, and Eq. 798 then gives 0 everywhere. This is not a harmless value: with it, Eqs. 802 to 809 would still heat the group, by radiation alone, and Eq. 810 would ask no energy for it. To prevent that, give no permission to heat
       (Aut_ch,eff = 0 in Eq. 809). The text does not say so. Sheet 8.33 is only for homes whose buyer installs the heating.
       FAQ RE2020 038 of the ministry (5 February 2026) says that homes delivered without heating « doivent être évalué avec un système chauffage par défaut décrit au chapitre 8.33 », and refers to article 45 of the arrêté. That is wider than p. 1003, which speaks of works reserved for the buyer. Both stand. Other buildings without heating have no limit on their Cep: they are judged on Bbio, Ic construction and DH.
-      Chapter 8.33 (pp. 1003–1019) is not written here yet. Until it is, do not take the zeros for the Cep of such a home. Enter the default heating yourself, as the option default-electric says: that emitter, a direct electric heater with the power you chose, and pipes without losses (pp. 1012–1013). Follow the printed chapter for the rest, or give no Cep for that home.
+      So do not take the zeros for the Cep of such a home. default-heating-of-a-home gives the emitter, the heater and the networks to enter.
     in_2012: Page 517 has the same sentence.
-    status: For homes, FAQ RE2020 038 of the ministry (5 February 2026) asks for the default heating of chapter 8.33, so for the other option. The zeros are what p. 520 gives, and hold for other buildings. Both stand until chapter 8.33 is written here.
+    status: For homes, FAQ RE2020 038 of the ministry (5 February 2026) asks for the default heating of chapter 8.33, so for the other option. The zeros are what p. 520 gives, and hold for other buildings. Both stand, and default-heating-of-a-home covers the homes.
   emitters-that-only-cool:
     kind: gap
     question: Does an emitter that only cools count in Eq. 797 for heating?

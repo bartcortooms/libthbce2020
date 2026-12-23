@@ -1,6 +1,6 @@
 id: equivalent-cooling-emitter-of-a-group
 title: One equivalent cooling emitter for a group
-version: 0.1.1
+version: 0.2.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -89,7 +89,7 @@ equations:
     unit: K
     per: emitter
     basis: 'Table 84, p. 515. The name is ours'
-    is: "T84[class_em, 'below-4'] if h_sp < h_4 else (T84[class_em, '4-to-6'] if h_sp < h_6 else (T84[class_em, '6-to-8'] if h_sp < h_8 else T84[class_em, 'above-8']))"
+    is: "T84[class_em, 'below-4'] if h_sp < h_4 else (T84[class_em, '4-to-6'] if h_sp < h_6 else (T84[class_em, '6-to-8'] if h_sp <= h_8 else T84[class_em, 'above-8']))"
     meaning: variation in space by class. See the reading ceiling-of-eight-metres
   delta_vs_fr:
     unit: K
@@ -151,14 +151,14 @@ readings:
     options:
       last-column:
         says: The last, with the higher ceilings.
+        sets:
+          height_variation: "T84[class_em, 'below-4'] if h_sp < h_4 else (T84[class_em, '4-to-6'] if h_sp < h_6 else (T84[class_em, '6-to-8'] if h_sp < h_8 else T84[class_em, 'above-8']))"
       third-column:
         says: The third, with those from 6 m.
-        sets:
-          height_variation: "T84[class_em, 'below-4'] if h_sp < h_4 else (T84[class_em, '4-to-6'] if h_sp < h_6 else (T84[class_em, '6-to-8'] if h_sp <= h_8 else T84[class_em, 'above-8']))"
-    chosen: last-column
-    because: The third column ends at less than 8 m, and the last is for more than 8 m, so neither covers 8 m. A ceiling of 4 or 6 m belongs to the higher column. We treat 8 m alike, as for heating.
+    chosen: third-column
+    because: The third column ends at less than 8 m, and the last is for more than 8 m, so neither covers 8 m. A ceiling of 4 or 6 m belongs to the higher column. But Table 265 (p. 1017), which has the same four bands for heating, calls the third « de 6 à 8m » and the last « de plus de 8m ». So 8 m belongs to the third, for cooling too.
     in_2012: Table 80, p. 514, has the same headings and values.
-    status: No official answer known.
+    status: No official answer known. Table 265 is about heating only, so for cooling the choice rests on likeness.
   rooms-of-different-heights:
     kind: gap
     question: Which height counts if an emitter cools rooms with different ceilings?
