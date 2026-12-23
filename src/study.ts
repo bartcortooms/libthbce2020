@@ -8,7 +8,7 @@ import type { ResidentialComposedEvaluationRequest as Request, ResidentialUnsupp
   from './method/authoring/residential-evaluation-types.js'
 import { authorResidentialBuilding, prepareResidentialBbio, requireScenario } from './method/authoring/residential-evaluation-house.js'
 import { prepareEvaluation, type EvaluationPlan } from './method/authoring/residential-composed-evaluation.js'
-import { isDhComparisonProfile, type ComfortProfile } from './method/simulation/dh-comparison.js'
+import { isDhComparisonProfile, unknownComfortProfile, type ComfortProfile } from './method/simulation/dh-comparison.js'
 import { kilogramsPerKilogram } from './method/utils/units.js'
 import { HouseInputError, type InputIssue, invalid, issues, guarded, snapshot, requireKeys, rejectAuthoring } from './input.js'
 import { authorBioclimatic, type Shell, type ShellDrawing } from './shell.js'
@@ -170,7 +170,8 @@ export function tryCompile(input: DesignInput, climate: Climate): Compilation {
 }
 
 /**
- * Change only the summer calculation. The weather, physical declarations and
+ * Change only the summer calculation. Any profile but 'published' uses our own hypotheses,
+ * which are not in the published method and prove nothing about any other tool. The weather, physical declarations and
  * installation are identical. Cep and Cep,nr reuse the selected DH year.
  * Export the resulting declaration to retain that choice across processes.
  */
@@ -178,7 +179,7 @@ export function withComfortProfile(study: Study, profile: ComfortProfile): Study
   const state = planOf(study)
   if (state.kind !== 'house') throw new TypeError('A comfort comparison requires an installed house.')
   if (profile !== 'published' && !isDhComparisonProfile(profile)) {
-    invalid('installation.house.dh.comfortProfile', 'Unrecognised comfort profile.')
+    invalid('installation.house.dh.comfortProfile', unknownComfortProfile(profile))
   }
   const request = structuredClone(state.request)
   const dh = request.installation?.house?.dh

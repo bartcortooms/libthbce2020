@@ -75,9 +75,9 @@ export interface ThermodynamicWaterHeaterHourInput {
 export const THERMODYNAMIC_WATER_HEATER_SETPOINT_C = 55;
 /** ✅ §8.17.3.5.8 indoor zero-service temperature in Th-C (REQ-076), extended to Th-D by AMB-062. */
 export const THERMODYNAMIC_WATER_HEATER_AMBIENT_C = 23;
-/** 🔧 Th-D comparison only. Matched 2025.E1.0.0 cases support a 20 °C equivalent
- * tank ambient for Eq1771. The 20 °C in §9.22.3.2.2 applies to IdCET testing only. */
-const TH_D_CET_COMPARISON_AMBIENT_C = 20;
+/** 🔧 Our own hypothesis, for a Th-D comparison only: a 20 °C tank ambient for Eq1771.
+ * No rule of the method gives it. The 20 °C in §9.22.3.2.2 applies to IdCET testing only. */
+const TH_D_CET_HYPOTHESIS_AMBIENT_C = 20;
 /** 🔧 AMB-063: 2012 Eq1497 slope, 1200 W/K at 200 L through 12000 W/K at 2000 L (intercept 0). */
 export const AMB063_UAHX_W_PER_K_PER_LITRE = 6;
 const FIRST_WATER_C = 50; // ✅ §9.9.3.2.1 first predecessor.
@@ -113,14 +113,14 @@ export function resolveThermodynamicWaterHeaterCondenser(system: Pick<Thermodyna
 
 export function prepareThermodynamicWaterHeaterHour(
   system: ThermodynamicWaterHeaterSystem, mode: 'TH_C' | 'TH_D',
-  context?: EcsHeatedLengthContext, comparisonVersion?: '2025.E1.0.0',
+  context?: EcsHeatedLengthContext, hypothesis?: 'OWN_HYPOTHESIS:TANK_ROOM_20C',
 ) {
   if (mode !== 'TH_C' && mode !== 'TH_D') {
     throw new Error('Thermodynamic water heater requires TH_C or TH_D mode.');
   }
-  const compareAmbient = comparisonVersion === '2025.E1.0.0';
-  if (comparisonVersion !== undefined && (!compareAmbient || mode !== 'TH_D')) {
-    throw new Error('CET tank ambient comparison requires TH_D mode and version 2025.E1.0.0.');
+  const compareAmbient = hypothesis === 'OWN_HYPOTHESIS:TANK_ROOM_20C';
+  if (hypothesis !== undefined && (!compareAmbient || mode !== 'TH_D')) {
+    throw new Error('CET tank ambient comparison requires TH_D mode and OWN_HYPOTHESIS:TANK_ROOM_20C.');
   }
   if (!system || system.kind !== 'SINGLE_HOUSE_EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER') {
     throw new Error('Thermodynamic water heater requires one explicit separate exterior-air CET assembly.');
@@ -166,7 +166,7 @@ export function prepareThermodynamicWaterHeaterHour(
     throw new Error('Thermodynamic water heater product maximum cannot be below the prescribed 50°C initial water.');
   }
   const condenser = resolveThermodynamicWaterHeaterCondenser(system);
-  const ambient = celsiusToKelvin(celsius(compareAmbient ? TH_D_CET_COMPARISON_AMBIENT_C : THERMODYNAMIC_WATER_HEATER_AMBIENT_C));
+  const ambient = celsiusToKelvin(celsius(compareAmbient ? TH_D_CET_HYPOTHESIS_AMBIENT_C : THERMODYNAMIC_WATER_HEATER_AMBIENT_C));
   const setpoint = celsiusToKelvin(celsius(THERMODYNAMIC_WATER_HEATER_SETPOINT_C));
   const owner = Object.freeze({ assemblyId: tank.assemblyId, tankId: tank.tankId, groupId: tank.groupId,
     generationId: tank.generationId, generatorId: tank.generatorId });
@@ -228,7 +228,7 @@ export function prepareThermodynamicWaterHeaterHour(
     preparedSecondary: secondary,
     emitterId: emitter.emitterId, secondaryNetworkId: secondary.networkId,
     standingLoss: tank.standingLoss, condenser, initialCheckpoint, evaluate,
-    ambientConvention: compareAmbient ? '2025.E1.0.0:TH_D_ECS_ONLY_INDOOR_20C' as const
+    ambientConvention: compareAmbient ? 'OWN_HYPOTHESIS:TH_D_ECS_ONLY_INDOOR_20C' as const
       : mode === 'TH_C' ? 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C' as const : 'AMB-062:TH_D_ECS_ONLY_INDOOR_23C' as const,
     controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1814_AND_EQ1815' as const,
     idleConvention: 'REQ-081:PROGRAMMED_HOURS_BOOK_WAUX0_TO_ECS' as const,

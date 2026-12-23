@@ -165,8 +165,13 @@ function allowance(run: Run) {
 }
 const basisNote = (report: HeatRun['report']) => {
   const basis = report.dh.detail.calculationBasis
-  return basis?.kind === 'OFFICIAL_ENGINE_COMPATIBILITY'
-    ? L(' Profil de comparaison Th-D · ', ' Th-D comparison profile · ') + basis.profile + '.'
+  return basis?.kind === 'OWN_HYPOTHESES'
+    ? L(
+        ' Calculé avec nos propres hypothèses, qui ne sont pas dans la méthode publiée · ',
+        ' Calculated with our own hypotheses, which are not in the published method · '
+      ) +
+        basis.profile +
+        '.'
     : ''
 }
 
