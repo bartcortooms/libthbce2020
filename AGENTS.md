@@ -35,7 +35,7 @@ Mainly people building or buying a house in France who are curious and not engin
 
 ## Making a change
 
-- `npm run studio` builds and serves the page. `npm run check` runs lint and every test, and is slow. `npm run format` lays out the Atelier's code. After `npm run lab`, `npm run check:page` opens the built page in Chromium (`npx playwright install chromium-headless-shell` once).
+- `npm run studio` builds and serves the page. `npm run check` runs lint and every test, and is slow. The workflow shares the tests out over parallel jobs ([part.js](tests/part.js)), so a test may not count on the one before it. `npm run format` lays out the Atelier's code. After `npm run lab`, `npm run check:page` opens the built page in Chromium (`npx playwright install chromium-headless-shell` once).
 - **Complexity:** lint refuses a function with a cyclomatic complexity above 20. Older functions above it are counted per file in `eslint-suppressions.json`. Do not raise those counts: split the function. After simplifying one, run `npm run lint:prune`.
 - **Calculation:** cite the article or equation, record an interpretation (AMB) in the matching `docs/choices-*.md`, and add a test with an independently derived value.
 - **Version:** a change in calculated results takes a new version in the same pull request, with its line in the [changelog](CHANGELOG.md). [Releases](docs/releases.md) has the rule and the procedure.
