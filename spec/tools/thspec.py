@@ -299,6 +299,8 @@ def unit_of(text, units, scope=Scope(), index=None):
         if isinstance(n, ast.Call) and n.func.id in REDUCE:
             if n.args[0].id not in scope.per.values():
                 raise SpecError(f'unknown index in {ast.unparse(n)}')
+            if n.func.id != 'count' and n.args[0].id == index:
+                raise SpecError(f'{ast.unparse(n)} stands in a formula for one {index}, which sees only its own values')
             return ONE if n.func.id == 'count' else unit_of(ast.unparse(n.args[1]), units, scope, n.args[0].id)
         if isinstance(n, ast.Call) and n.func.id in scope.functions:
             function = scope.functions[n.func.id]

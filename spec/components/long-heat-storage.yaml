@@ -1,0 +1,618 @@
+id: long-heat-storage
+title: Heat stored over two weeks and over the year
+version: 0.3.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 5.21.3.2 to 5.21.3.4 and 5.21.3.10
+  sheet: 5.21 C_BAT_comportement thermique d'un groupe
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+    note: >
+      Its group has one mass (Eqs. 507 to 509, p. 362). Its summer comfort calculation lowers the finished temperatures by
+      a sequential correction (p. 1163). It has no equation like those of §5.21.3.10, so most readings have no in_2012.
+  rules_for_the_inputs:
+    text: Règles Th-Bat 2020, ministry's edition of 29 April 2026, the "règles Th-I" that Table 52 refers to
+    edition: d026d48c8579f2c6dd278255c5a01939ef9239984e6f85ee3ce52ef7a71af915
+summary: >
+  The heat balance of a group knows one mass, which follows the day. Heavy walls also store heat over about two weeks
+  and over the year. The method adds two slow masses beside the daily one. One is driven by the mean temperature of the
+  daily mass over the last 24 hours, the other by its mean over the last 14 days. This component returns the heat that
+  each slow mass gives to the daily mass during one hour.
+  With the classes of the Th-Bat rules the two-week mass catches up with its mean within an hour or two, and the yearly
+  mass within one to five days. A jump of a mean, as in hours 25 and 337 when the fixed starting values end, therefore
+  gives a large heat flow for that long.
+how_to_use: >
+  Only for the summer comfort calculation, Th-D. In Th-B and Th-C both heat flows are zero (§5.21.3.2, p. 312) and this
+  component is not run. In Th-D run it once per group and per hour, before the component group-heat-balance, and pass it
+  phi_mq_seq and phi_mq_ann. Both depend on earlier hours only, so they are the same in the three runs of §5.21.3.14.
+  Then add the accepted theta_mq_end of that component to theta_mq_past, and pass theta_ms_end and theta_ma_end to the
+  next hour. The time step must be one hour, because Eqs. 354 and 358 have no term for its length.
+  A_mq_surf and C_mq_surf are those of group-exchanges, after its class is applied. That component also gives H_gmqs and
+  C_mq (Eqs. 317, 320 and 326), with the same values as here. They are calculated again because the two exchange areas must
+  be compared before any rounding: equal areas must give an extra resistance of exactly 0, and a rounded H_gmqs would give a
+  tiny one and a huge heat flow.
+
+indexes:
+  past_hour:
+    meaning: >
+      an hour before this one, the most recent first. 336 are enough for the chosen readings. Three options of hours-in-the-means need 337. Before that many have passed, give all there are.
+
+constants:
+  h_ci: { unit: W/(m**2*K), value: '2.5', eq: '311', page: 312, meaning: interior convective exchange coefficient }
+  h_rs: { unit: W/(m**2*K), value: '6.6', eq: '312, 325', page: '312, 314', meaning: corrected interior radiative exchange coefficient (1.2 × 5.5) }
+  NBj_seq: { unit: '1', value: '14', eq: '315', page: 312, meaning: number of days in a sequence }
+  hours_per_day: { unit: '1', value: '24', eq: '353, 357', page: '317, 318', meaning: the printed number 24 }
+  C_ms_light_th_bat:
+    { unit: kJ/(K*m**2), value: '260', basis: 'Tables 89 and 110 of the Th-Bat rules, pp. 318 and 367', meaning: 'two-week capacity of the class light in those rules. Not used by the chosen readings' }
+  kJ_per_W: { unit: kJ/W, value: '3.6', eq: '354, 358', page: 318, meaning: 'the printed factor 3.6: one watt during one hour is 3.6 kJ' }
+  theta_24h_start: { unit: degC, value: '18', basis: 'Note under Eq. 353, p. 317.', meaning: value of theta_mq_24h in the first 24 hours }
+  theta_NBjseq_start: { unit: degC, value: '19', basis: 'Note under Eq. 357, p. 318.', meaning: value of theta_mq_NBjseq in the first 14 days }
+
+inputs:
+  A_gr: { unit: m**2, meaning: 'useful floor area of the group. See the reading area-of-the-exchange-surfaces' }
+  A_mq_surf: { unit: '1', meaning: 'exchange area of the daily mass per m² of floor (Table 53, p. 313, or entered)' }
+  C_mq_surf: { unit: kJ/(K*m**2), meaning: 'daily heat capacity per m² of floor (Table 53, p. 313, or entered)' }
+  inertia_seq:
+    unit: choice
+    one_of: [custom, default, very-light, light, medium, heavy]
+    meaning: class of the two-week storage, printed 0 to 5 in this order (Table 54, p. 313)
+  C_ms_surf_custom: { unit: kJ/(K*m**2), meaning: 'two-week heat capacity per m² of floor, used only for the class custom. Give 0 otherwise' }
+  A_ms_surf: { unit: '1', meaning: 'exchange area of the two-week mass per m² of floor. Entered for every class (p. 313). The Th-Bat rules give it: A_mq_surf for the classes default and very-light, 2 for light, 2.5 for medium, 3 for heavy (Tables 89 and 110, pp. 318 and 367)' }
+  inertia_ann:
+    unit: choice
+    one_of: [custom, default]
+    meaning: class of the yearly storage, printed 0 and 1 in this order (p. 313)
+  C_ma_surf_custom: { unit: kJ/(K*m**2), meaning: 'yearly heat capacity per m² of floor, used only for the class custom. Give 0 otherwise' }
+  A_ma_surf: { unit: '1', meaning: 'exchange area of the yearly mass per m² of floor. Entered for every class (p. 313). The Th-Bat rules give A_ms_surf for the classes without yearly storage and 1 for the others, which are custom here (Tables 91 and 115, pp. 318 and 371)' }
+  hour: { unit: '1', meaning: 'whole number of this hour in the simulation, 1 for the first. It is not the hour of the calendar year if the simulation starts on another date' }
+
+state:
+  age:
+    unit: '1'
+    per: past_hour
+    meaning: 'how many hours ago: 1 is the hour just before this one. Whole numbers from 1 without a gap or a repetition'
+    initial: The list is empty in the first hour
+  theta_mq_past:
+    unit: degC
+    per: past_hour
+    meaning: >
+      temperature of the daily mass at the end of that hour (theta_mq_end, Eq. 365, of the component group-heat-balance).
+      The temperature before the first hour may be given too, with an age equal to `hour`. The chosen readings ignore it. Three options of hours-in-the-means need it in hour 25, and in hour 337 for the yearly mass.
+    initial: The list is empty in the first hour. The first 336 hours do not use it for the yearly mass, nor the first 24 for the two-week mass
+  theta_ms_previous:
+    unit: degC
+    meaning: temperature of the two-week mass at the end of the previous hour
+    initial: 18 °C (note under Eq. 354, p. 318). See the reading first-hour.
+  theta_ma_previous:
+    unit: degC
+    meaning: temperature of the yearly mass at the end of the previous hour
+    initial: 18 °C (note under Eq. 358, p. 318). See the reading first-hour.
+
+tables:
+  T54:
+    table: '54'
+    page: 313
+    by: [inertia_seq]
+    unit: kJ/(K*m**2)
+    meaning: >
+      C_ms_surf for the classes that have a number. For the classes default and very-light the table prints C_mq_surf,
+      which the equation C_ms_surf applies. It has no row for custom
+    values: { light: '250', medium: '500', heavy: '850' }
+
+equations:
+  C_ms_surf:
+    unit: kJ/(K*m**2)
+    basis: Table 54 and the sentence under it, p. 313.
+    is: "C_ms_surf_custom if inertia_seq == 'custom' else (C_mq_surf if inertia_seq == 'default' or inertia_seq == 'very-light' else T54[inertia_seq])"
+    meaning: two-week heat capacity per m² of floor
+  C_ma_surf:
+    { unit: kJ/(K*m**2), eq: '316', page: 313, is: "C_ma_surf_custom if inertia_ann == 'custom' else C_ms_surf", meaning: yearly heat capacity per m² of floor }
+  A_mq: { unit: m**2, eq: '317', page: 313, is: A_mq_surf * A_gr, meaning: exchange area of the daily mass }
+  A_ms: { unit: m**2, eq: '318', page: 313, is: A_ms_surf * A_gr, meaning: exchange area of the two-week mass }
+  A_ma: { unit: m**2, eq: '319', page: 313, is: A_ma_surf * A_gr, meaning: exchange area of the yearly mass }
+  C_mq: { unit: kJ/K, eq: '320', page: 313, is: C_mq_surf * A_gr, meaning: daily heat capacity }
+  C_ms: { unit: kJ/K, eq: '321', page: 313, is: C_ms_surf * A_gr, meaning: two-week heat capacity. It includes the daily one }
+  C_ma: { unit: kJ/K, eq: '322', page: 313, is: C_ma_surf * A_gr, meaning: yearly heat capacity. It includes the two others }
+  h_is: { unit: W/(m**2*K), eq: '324', page: 314, is: h_ci + h_rs, meaning: interior exchange coefficient }
+  H_gmqs: { unit: W/K, eq: '326', page: 314, is: h_is * A_mq, meaning: conductance between the daily mass and the surface point }
+  R_mqs: { unit: K/W, eq: '326', page: 314, is: 1 / H_gmqs, meaning: its resistance }
+  H_gmss: { unit: W/K, eq: '327', page: 314, is: h_is * A_ms, meaning: the same for the two-week mass }
+  R_mss: { unit: K/W, eq: '327', page: 314, is: 1 / H_gmss, meaning: its resistance }
+  H_gmas: { unit: W/K, eq: '328', page: 314, is: h_is * A_ma, meaning: the same for the yearly mass }
+  R_mas: { unit: K/W, eq: '328', page: 314, is: 1 / H_gmas, meaning: its resistance }
+  dR_ms_sq: { unit: K/W, eq: '329', page: 314, is: R_mss - R_mqs, meaning: extra resistance between the daily and the two-week mass }
+  dH_gms_sq:
+    { unit: W/K, eq: '329', page: 314, is: 0 if dR_ms_sq == 0 else 1 / dR_ms_sq,
+      meaning: 'its conductance, 0 without extra resistance as the note says. Test A_ms_surf == A_mq_surf in a program that rounds: a tiny difference that should be 0 gives a huge conductance' }
+  dR_ms_aq: { unit: K/W, eq: '330', page: 314, is: R_mas - R_mqs, meaning: extra resistance between the daily and the yearly mass }
+  dH_gms_aq:
+    { unit: W/K, eq: '330', page: 314, is: 0 if dR_ms_aq == 0 else 1 / dR_ms_aq, meaning: 'its conductance. The same note and the same warning, for A_ma_surf' }
+  dC_m_sq: { unit: kJ/K, eq: '331', page: 314, is: C_ms - C_mq, meaning: capacity that the two-week mass adds to the daily one }
+  dC_m_as: { unit: kJ/K, eq: '332', page: 314, is: C_ma - C_ms, meaning: 'capacity that the yearly mass adds to the two others. It is 0 for the class default, and then phi_mq_ann is always 0' }
+  sum_24h:
+    { unit: degC, eq: '353', page: 317, is: 'sum_over(past_hour, theta_mq_past if age <= 1 + hours_per_day else 0)',
+      meaning: the printed numerator. The hours h-1-24 to h-1 have the ages 25 to 1. Not used in the first 24 hours }
+  theta_mq_24h:
+    { unit: degC, eq: '353', page: 317, is: theta_24h_start if hour <= hours_per_day else sum_24h / hours_per_day,
+      meaning: mean temperature of the daily mass over the last 24 hours }
+  sum_NBjseq:
+    { unit: degC, eq: '357', page: 318, is: 'sum_over(past_hour, theta_mq_past if age <= 1 + hours_per_day * NBj_seq else 0)',
+      meaning: the printed numerator. The hours h-1-24×14 to h-1 have the ages 337 to 1. Not used in the first 336 hours }
+  theta_mq_NBjseq:
+    unit: degC
+    eq: '357'
+    page: 318
+    is: theta_NBjseq_start if hour <= hours_per_day * NBj_seq else sum_NBjseq / (hours_per_day * NBj_seq)
+    meaning: mean temperature of the daily mass over the last 14 days. The sentence above the equation calls it a mean of itself, and only theta_mq can be meant
+  drive_ms: { unit: degC, eq: '354, 355', page: 318, is: theta_mq_24h, meaning: 'the temperature that drives the two-week mass, named here once' }
+  drive_ma: { unit: degC, eq: '358, 359', page: 318, is: theta_mq_NBjseq, meaning: 'the temperature that drives the yearly mass, named here once' }
+  rate_ms: { unit: W/K, eq: '354', page: 318, is: dC_m_sq / kJ_per_W, meaning: 'extra two-week capacity spread over the time step, named here once' }
+  rate_ma: { unit: W/K, eq: '358', page: 318, is: dC_m_as / kJ_per_W, meaning: 'extra yearly capacity spread over the time step, named here once' }
+  theta_ms_end:
+    unit: degC
+    eq: '354'
+    page: 318
+    is: ((rate_ms - 0.5 * dH_gms_sq) * theta_ms_previous + dH_gms_sq * drive_ms) / (rate_ms + 0.5 * dH_gms_sq)
+    meaning: >
+      temperature of the two-week mass at the end of the hour. Where rate_ms is below half the conductance, it lands beyond
+      the mean and changes side every hour, each time closer. That is regular: with a daily class medium and a two-week
+      class light, -0.32 of the distance from the mean is left after an hour
+  theta_ms_mean: { unit: degC, eq: '356', page: 318, is: (theta_ms_end + theta_ms_previous) / 2, meaning: its average over the hour }
+  phi_mq_seq:
+    { unit: W, eq: '355', page: 318, is: dH_gms_sq * (theta_ms_mean - drive_ms), meaning: heat that the two-week mass gives to the daily mass. Negative when it takes heat }
+  theta_ma_end:
+    unit: degC
+    eq: '358'
+    page: 318
+    is: ((rate_ma - 0.5 * dH_gms_aq) * theta_ma_previous + dH_gms_aq * drive_ma) / (rate_ma + 0.5 * dH_gms_aq)
+    meaning: >
+      temperature of the yearly mass at the end of the hour. Without extra capacity (class default) it jumps to the other
+      side of drive_ma every hour. That is harmless: its average is drive_ma and its heat flow 0
+  theta_ma_mean: { unit: degC, eq: '360', page: 318, is: (theta_ma_end + theta_ma_previous) / 2, meaning: its average over the hour }
+  phi_mq_ann:
+    { unit: W, eq: '359', page: 318, is: dH_gms_aq * (theta_ma_mean - drive_ma), meaning: heat that the yearly mass gives to the daily mass. Negative when it takes heat }
+
+outputs: [phi_mq_seq, phi_mq_ann, theta_ms_end, theta_ma_end]
+
+readings:
+  hours-in-the-means:
+    kind: error
+    question: Which hours do the two means contain?
+    where: Eq. 353, p. 317, and Eq. 357, p. 318
+    options:
+      as-printed:
+        says: >
+          The sums run from h-1-24 to h-1 and from h-1-336 to h-1, both ends included. They add 25 and 337 temperatures
+          and divide by 24 and 336. In hour 25 the sum needs the temperature before the first hour.
+      last-24-and-336:
+        says: Add the 24 temperatures of the hours h-24 to h-1, and the 336 of the hours h-336 to h-1. The divisors stay.
+        sets:
+          sum_24h: sum_over(past_hour, theta_mq_past if age <= hours_per_day else 0)
+          sum_NBjseq: sum_over(past_hour, theta_mq_past if age <= hours_per_day * NBj_seq else 0)
+      divide-by-25-and-337:
+        says: Keep the printed bounds and divide by the number of terms.
+        sets:
+          theta_mq_24h: theta_24h_start if hour <= hours_per_day else sum_24h / (hours_per_day + 1)
+          theta_mq_NBjseq: theta_NBjseq_start if hour <= hours_per_day * NBj_seq else sum_NBjseq / (hours_per_day * NBj_seq + 1)
+      skip-the-last-hour:
+        says: Add the 24 temperatures of the hours h-25 to h-2, and the 336 of the hours h-337 to h-2.
+        sets:
+          sum_24h: sum_over(past_hour, theta_mq_past if 1 < age and age <= hours_per_day + 1 else 0)
+          sum_NBjseq: sum_over(past_hour, theta_mq_past if 1 < age and age <= hours_per_day * NBj_seq + 1 else 0)
+    chosen: last-24-and-336
+    because: >
+      The text calls both results means, over the last 24 hours and over the 14 days before the hour. As printed they are
+      not means: a constant 20 °C gives 20.83 °C and 20.06 °C, and the error depends on where the temperature scale has its
+      zero. The notes give a fixed value for the first 24 hours and the first 14 days, which is exactly how long
+      it takes to have 24 and 336 temperatures. The printed sums need the temperature before the first hour too, which the
+      sheet never gives. Skipping the last hour would explain the lower bound, but not the upper one.
+    status: No official answer known.
+  which-mean-drives-which-mass:
+    kind: contradiction
+    question: Which mean drives the two-week mass, and which the yearly mass?
+    where: Eqs. 354, 355, 358 and 359, p. 318, against Figure 66, p. 317
+    options:
+      equations:
+        says: The mean of 24 hours drives the two-week mass and the mean of 14 days the yearly mass.
+      figure:
+        says: The figure draws the 14-day mean beside the two-week mass and the 24-hour mean beside the yearly mass.
+        sets:
+          drive_ms: theta_mq_NBjseq
+          drive_ma: theta_mq_24h
+    chosen: equations
+    because: >
+      §5.21.1 (p. 306) also bases the two-week storage on 24 hours and the yearly storage on several weeks. Table 52 (p. 309)
+      ties the 14 days to the yearly storage. Against it, the sentence above Eq. 315 (p. 312) ties them to the two-week
+      storage, but Eq. 315 is used in Eq. 357 only.
+      P. 317 also speaks of a wave of about two weeks for this storage. A mean of 24 hours lets such a wave through.
+    status: No official answer known.
+  step-of-the-slow-masses:
+    kind: contradiction
+    question: Do the slow masses advance every hour, or once per day and once per 14 days?
+    where: Eqs. 354 and 358, p. 318, against the sentences above them, pp. 317–318
+    options:
+      every-hour:
+        says: Eqs. 354 and 358 go from hour h-1 to hour h, and 3.6 converts a step of one hour.
+      once-per-period:
+        says: >
+          The text speaks of a time step of one day (p. 317) and of solving on average over 24 hours and over 14 days.
+          Then one step lasts 24 or 336 hours, and the previous temperatures are 24 and 336 hours old. This component
+          would then run once per period, and its heat flows would hold for the whole period.
+        sets:
+          rate_ms: dC_m_sq / (kJ_per_W * hours_per_day)
+          rate_ma: dC_m_as / (kJ_per_W * hours_per_day * NBj_seq)
+    chosen: every-hour
+    because: >
+      The equations are explicit in both the hour index and the factor. Eq. 365 prints the length of the step beside the
+      same 3.6 and these two do not, so only a step of one hour gives the right unit. The means already do the averaging.
+    status: No official answer known.
+  direction-of-the-heat:
+    kind: contradiction
+    question: Is a positive phi_mq_seq or phi_mq_ann heat given to the daily mass or taken from it?
+    where: Eqs. 355 and 359, p. 318, against Table 52, pp. 310–311
+    options:
+      given-to-the-daily-mass:
+        says: As the equations print it. It is positive when the slow mass is the warmer one.
+      taken-by-the-slow-mass:
+        says: Table 52 calls both flows heat absorbed by the capacities C_ms and C_ma, which has the opposite sign. So does the sentence above Eq. 359.
+        sets:
+          phi_mq_seq: dH_gms_sq * (drive_ms - theta_ms_mean)
+          phi_mq_ann: dH_gms_aq * (drive_ma - theta_ma_mean)
+    chosen: given-to-the-daily-mass
+    because: >
+      Eq. 365 (p. 319) adds both flows to the heat that reaches the daily mass. Only this sign then conserves heat. The
+      sentence above Eq. 355 agrees, because it speaks of the daily capacity.
+    status: No official answer known.
+  capacity-of-the-yearly-mass:
+    kind: contradiction
+    question: Is the extra capacity of the yearly mass counted from the two-week or from the daily capacity?
+    where: Eqs. 332 and 358, pp. 314 and 318, and Figure 66, p. 317, against Table 52, p. 310
+    options:
+      from-the-two-week-capacity:
+        says: C_ma - C_ms, as the equations and the figure print it.
+      from-the-daily-capacity:
+        says: Table 52 lists the difference between the yearly and the daily capacity.
+        sets:
+          dC_m_as: C_ma - C_mq
+    chosen: from-the-two-week-capacity
+    because: >
+      The three capacities then add up to C_ma. The other option counts the two-week storage twice. The conductance beside it
+      is still counted from the daily mass, in Eqs. 330 and 358 and in the figure alike. No conductance between the yearly
+      and the two-week mass is defined anywhere. Formula 283 of the Th-Bat rules (p. 338) builds A_ma from the yearly minus
+      the two-week capacity, which agrees.
+    status: No official answer known.
+  capacity-that-decreases:
+    kind: contradiction
+    question: What if the two-week capacity is below the daily one, or the yearly below the two-week one?
+    where: Eqs. 331 and 332, p. 314, against Tables 53 and 54, p. 313
+    options:
+      refuse:
+        says: >
+          The text says that both differences are zero or positive by definition. The tables do not ensure it: a daily class
+          very heavy (370) with a two-week class light (250) gives -120 kJ/(K·m²), and heavy (260) with light gives -10.
+          Such a group is outside the domain.
+      no-extra-capacity:
+        says: Replace a negative difference by 0.
+        sets:
+          dC_m_sq: max(0, C_ms - C_mq)
+          dC_m_as: max(0, C_ma - C_ms)
+      raise-the-capacity:
+        says: Raise C_ms to C_mq, and C_ma to C_ms. The yearly difference is then smaller too.
+        sets:
+          C_ms: max(C_ms_surf * A_gr, C_mq)
+          C_ma: max(C_ma_surf * A_gr, C_ms)
+    chosen: refuse
+    because: >
+      The input contradicts the definition, and the text gives no rule to repair it. A negative capacity has no meaning. It
+      happens with regular classes. By the points of the Th-Bat rules, 15 to 22 in all make a group light over two weeks
+      (Table 109, p. 367), and 13 or more of them for the daily storage make it heavy or very heavy (Table 102, p. 363).
+      Every such group is refused. For heavy the only cause is the 250 of Table 54: see capacity-of-the-class-light.
+    status: No official answer known. Regular classes of the official rules are refused here until there is one.
+  slow-mass-with-more-exchange-area:
+    kind: error
+    question: What if a slow mass has more exchange area than the daily mass?
+    where: Eqs. 329 and 330, p. 314
+    options:
+      refuse:
+        says: The extra resistance is negative, which no body has. Such a group is outside the domain.
+      as-printed:
+        says: >
+          Calculate with the negative resistance and conductance. Heat then flows from cold to warm. This component refuses
+          a negative conductance, so the option is not calculated here.
+      no-exchange:
+        says: Treat it like equal areas, with a conductance of 0.
+        sets:
+          dH_gms_sq: 0 if dR_ms_sq <= 0 else 1 / dR_ms_sq
+          dH_gms_aq: 0 if dR_ms_aq <= 0 else 1 / dR_ms_aq
+      own-exchange-area:
+        says: >
+          Do not subtract R_mqs. The conductance of a slow mass is h_is × A_ms or h_is × A_ma directly, whichever area is larger.
+        sets:
+          dR_ms_sq: R_mss
+          dR_ms_aq: R_mas
+    chosen: refuse
+    because: >
+      As printed, the slow mass runs away from the mean that drives it. For a daily class medium (area 2.5, capacity 165) and
+      a two-week class heavy (3 and 850) its distance from the mean is multiplied by 2.1 every hour, so by more than ten
+      million in a day. The text has a rule for equal areas only, and nothing in it says to extend that rule. This is not a
+      rare input: the Th-Bat rules give exactly these areas for these classes (Tables 103 and 110, pp. 363 and 367), and a
+      group can have both (9 to 12 points and 35 or more, Tables 102 and 109).
+
+      The option own-exchange-area makes every such group calculable. For it: formulas 281 and 283 (p. 338) derive A_ms and
+      A_ma from the capacity that each wall adds, where formula 279 (p. 336) derives A_mq from its whole daily capacity. They
+      describe the extra mass alone, nothing keeps them below A_mq, and a difference with R_mqs is then no resistance of
+      anything. Against it: Eqs. 329 and 330, their two notes, Table 52 (p. 310) and Figure 66 all mean a difference. There
+      is a reason for one: Table 52 (p. 309) describes R_mss as the link to θs, and Eq. 354 drives the mass from θmq. The
+      option also changes groups that can be calculated as printed: for a daily class medium and a two-week class light the
+      conductance falls from 91 to 18 W/K per m² of floor. No page prints it, so it is not chosen.
+    in_2012: >
+      The summer correction (p. 1163) uses the two-week capacity with one plain resistance Rms, between the inner surfaces
+      and the room (p. 354), and subtracts nothing. It is another calculation, so this is weak support for own-exchange-area.
+    status: No official answer known. Regular classes of the official rules are refused here until there is one.
+  equal-exchange-areas:
+    kind: error
+    question: Does a slow mass without extra resistance exchange everything or nothing?
+    where: Notes under Eqs. 329 and 330, p. 314
+    options:
+      as-printed:
+        says: Nothing. The notes set the conductance to 0 when the resistance is 0.
+      follow-the-limit:
+        says: >
+          As the resistance goes to 0 the conductance grows without limit, and the average of the mass over the hour becomes the mean that
+          drives it. The heat flow becomes 2 × rate_ms × (theta_ms_previous - drive_ms). Not calculated here.
+    chosen: as-printed
+    because: >
+      The notes are explicit, so there is nothing to interpret. The result is still wrong as physics: two bodies without a
+      resistance between them would exchange most, not least. With a daily area of 2.5 a two-week class medium (2.5) stores nothing
+      at all, while the class light (2) does, although medium has twice the capacity (areas from Table 110 of the Th-Bat rules,
+      p. 367).
+    status: The text gives the rule. Its physical fault has no official answer known.
+  capacity-of-the-class-light:
+    kind: contradiction
+    question: Is the two-week capacity of the class light 250 or 260 kJ/(K·m²)?
+    where: Table 54, p. 313, against Tables 89 and 110 of the Th-Bat rules, pp. 318 and 367
+    options:
+      annexe-iii:
+        says: 250, as Table 54 prints it.
+      th-bat-rules:
+        says: 260, as both tables of the rules for the inputs print it. The other classes are the same in both texts.
+        sets:
+          C_ms_surf: "C_ms_surf_custom if inertia_seq == 'custom' else (C_mq_surf if inertia_seq == 'default' or inertia_seq == 'very-light' else (C_ms_light_th_bat if inertia_seq == 'light' else T54[inertia_seq]))"
+    chosen: annexe-iii
+    because: >
+      Annexe III defines this calculation. Against it, 260 is also the daily capacity of the class heavy (Table 53), so with 260
+      a heavy group that is light over two weeks has no extra capacity, where 250 gives a negative one that must be refused.
+    status: No official answer known.
+  mass-without-any-link:
+    kind: gap
+    question: What is the temperature of a slow mass with neither extra capacity nor extra resistance?
+    where: Eqs. 354 and 358, p. 318
+    options:
+      as-printed:
+        says: Both formulas are 0 / 0 and have no value.
+      stays:
+        says: A mass that exchanges no heat keeps its temperature. Its heat flow is 0.
+        sets:
+          theta_ms_end: >
+            theta_ms_previous if dH_gms_sq == 0 else
+            ((rate_ms - 0.5 * dH_gms_sq) * theta_ms_previous + dH_gms_sq * drive_ms) / (rate_ms + 0.5 * dH_gms_sq)
+          theta_ma_end: >
+            theta_ma_previous if dH_gms_aq == 0 else
+            ((rate_ma - 0.5 * dH_gms_aq) * theta_ma_previous + dH_gms_aq * drive_ma) / (rate_ma + 0.5 * dH_gms_aq)
+    chosen: stays
+    because: With extra capacity and no conductance the printed formulas already give the previous temperature. The heat flow is 0 whatever the temperature.
+    status: Algebra. No effect on the heat flows.
+  first-hour:
+    kind: wording
+    question: Is 18 °C the temperature of a slow mass before the first hour, or at its end?
+    where: Notes under Eqs. 354 and 358, p. 318
+    options:
+      before-the-first-hour:
+        says: The first hour uses 18 °C as the previous temperature.
+      at-the-end-of-the-first-hour:
+        says: The second hour uses 18 °C as the previous temperature. The first is not calculated here.
+    chosen: before-the-first-hour
+    because: >
+      Both equations need a previous value in the first hour. For the two-week mass the options agree, because the mean is
+      18 °C too. The yearly mass starts beside a mean of 19 °C, so there they differ by one step.
+      These notes speak of the first step of the year, and those on the means of the first hours of the simulation. We take
+      both as the start of the simulation. They differ only if it does not start with the year.
+    status: No official answer known.
+  start-of-the-means:
+    kind: wording
+    question: Are the means fixed during the first 24 hours and 14 days, or only the temperatures from before the start?
+    where: Notes under Eqs. 353 and 357, pp. 317–318
+    options:
+      the-mean-is-fixed:
+        says: The mean is 18 °C in each of the first 24 hours, and 19 °C in each of the first 336.
+      the-missing-hours-are-fixed:
+        says: The hours before the start count as 18 °C or 19 °C, and the mean blends them with the hours already calculated.
+        sets:
+          theta_mq_24h: >
+            theta_24h_start + sum_over(past_hour, theta_mq_past - theta_24h_start if age <= hours_per_day and age < hour else 0) / hours_per_day
+          theta_mq_NBjseq: >
+            theta_NBjseq_start + sum_over(past_hour, theta_mq_past - theta_NBjseq_start if age <= hours_per_day * NBj_seq and age < hour else 0)
+            / (hours_per_day * NBj_seq)
+    chosen: the-mean-is-fixed
+    because: >
+      Both notes name the mean itself and give it one value for the whole period. The mean then jumps in hours 25 and 337.
+    status: No official answer known.
+  start-of-the-14-day-mean:
+    kind: gap
+    question: Why does the 14-day mean start at 19 °C when everything else starts at 18 °C?
+    where: Note under Eq. 357, against the notes under Eqs. 353, 354 and 358, pp. 317–318
+    options:
+      as-printed:
+        says: 19 °C.
+      same-as-the-others:
+        says: 18 °C, taking 19 as a slip.
+        sets:
+          theta_mq_NBjseq: theta_24h_start if hour <= hours_per_day * NBj_seq else sum_NBjseq / (hours_per_day * NBj_seq)
+    chosen: as-printed
+    because: >
+      The number is explicit and the text gives no reason to doubt it. Its effect is to warm the yearly mass by 1 K at the
+      start, with heat taken from the group.
+    status: No official answer known.
+  which-daily-temperature:
+    kind: wording
+    question: Do the means contain the temperature at the end of each hour or its average over the hour?
+    where: Eqs. 353 and 357, pp. 317–318, against Table 52, p. 311
+    options:
+      end-of-the-hour:
+        says: The end, theta_mq_end of group-heat-balance.
+      average-of-the-hour:
+        says: The average, theta_mq_mean of group-heat-balance. The caller would then pass that instead.
+    chosen: end-of-the-hour
+    because: >
+      Both equations print theta_mq(t), which Table 52 defines at the end of the step. The average has its own symbol there.
+      The text does not say which of the three runs of §5.21.3.14 counts. Only the run with the real power is the past.
+    status: No official answer known.
+  no-exchange-area:
+    kind: contradiction
+    question: Can A_ms_surf or A_ma_surf be 0, as the lower bound in Table 52 allows?
+    where: Table 52, p. 308, against Eqs. 327 and 328, p. 314
+    options:
+      refuse:
+        says: No. Both equations divide by a conductance that would be 0.
+    chosen: refuse
+    because: >
+      No class of the Th-Bat rules gives 0. Their formulas 281 and 283 (p. 338) are 0 / 0 when no wall adds capacity. Then
+      enter A_ms_surf = A_mq_surf, or A_ma_surf = A_ms_surf, as Tables 89 and 91 (p. 318) do for the classes without extra
+      storage. The heat flow is 0.
+    status: No official answer known.
+  area-of-the-exchange-surfaces:
+    kind: wording
+    question: Which area do Eqs. 317 to 319 multiply?
+    where: Eqs. 317 to 319, p. 313, against Eqs. 320 to 322, p. 313, and Table 52, p. 308
+    options:
+      useful-area:
+        says: The useful area of the group, A_gr, as in Eqs. 320 to 322.
+      another-area:
+        says: The equations print A, without the mark gr. Table 52 also lists a reference area SREFgr. This component has no such input, so the option is not calculated here.
+    chosen: useful-area
+    because: >
+      Table 52 defines the surface values per m² of the useful area Agr. The Th-Bat rules (p. 309) say that all of them are
+      multiplied by the useful area.
+    in_2012: Eq. 474, p. 358, prints Agr in this formula, for the one mass it has.
+    status: Confirmed by the ministry's Th-Bat rules of 29 April 2026, p. 309.
+  mode-of-this-calculation:
+    kind: gap
+    question: In which mode does the long storage apply?
+    where: Table 52, p. 308, and §5.21.3.2, p. 312
+    options:
+      summer-comfort-only:
+        says: In Th-D only.
+    chosen: summer-comfort-only
+    because: >
+      §5.21.3.2 excludes Th-B and Th-C. Table 52 describes the modes 0 (Th-B) and 1 (Th-C), allows values up to 2, and leaves
+      2 without a name. Th-D is the calculation that remains.
+    status: No official answer known.
+  area-in-Table-54:
+    kind: contradiction
+    question: Is the capacity of Table 54 per m² or multiplied by m²?
+    where: Table 54, p. 313, against Table 52, p. 308
+    options:
+      as-printed:
+        says: Tables 53 and 54 head this column with kJ.K-1.m², a product. Eq. 321 would not give kJ/K, so this is not calculated here.
+      per-square-metre:
+        says: Table 52 gives kJ per m² and per K.
+    chosen: per-square-metre
+    because: Eq. 321 multiplies it by an area and must give kJ/K.
+    in_2012: Table 54, p. 353, gives the daily capacity in kJ/(K.m²).
+    status: Confirmed by the ministry's Th-Bat rules of 29 April 2026, pp. 309 and 367.
+
+domain:
+  - { require: A_gr > 0, because: a group has a floor }
+  - { require: A_mq_surf > 0, because: Eq. 326 divides by it }
+  - { require: A_ms_surf > 0, because: 'Eq. 327 divides by it. See the reading no-exchange-area' }
+  - { require: A_ma_surf > 0, because: 'Eq. 328 divides by it. See the reading no-exchange-area' }
+  - { require: C_mq_surf >= 0, because: a heat capacity is not negative }
+  - { require: hour >= 1 and hour == floor(hour), because: hours are counted from 1 }
+  - { require: age >= 1 and age == floor(age), per: past_hour, because: 'the means contain earlier hours only, and whole ones' }
+  - { require: 'hour <= hours_per_day or sum_over(past_hour, 1 if age <= hours_per_day else 0) == hours_per_day', because: the mean needs 24 hours }
+  - { require: 'hour <= hours_per_day * NBj_seq or sum_over(past_hour, 1 if age <= hours_per_day * NBj_seq else 0) == hours_per_day * NBj_seq', because: the mean needs 336 hours }
+  - require: hour <= hours_per_day or sum_over(past_hour, 2 ** (-age) if age <= hours_per_day else 0) == 1 - 2 ** (-hours_per_day)
+    because: >
+      each of the 24 hours must be there once. A program simply looks for a repeated age. The sum says the same: 24 of these
+      powers of two add up to 1/2 + 1/4 + ... + 2^-24 only if all are different
+  - require: hour <= hours_per_day * NBj_seq or sum_over(past_hour, 2 ** (-age) if age <= hours_per_day * NBj_seq else 0) == 1 - 2 ** (-hours_per_day * NBj_seq)
+    because: each of the 336 hours must be there once. Look for a repeated age here too. The sum needs more digits than an ordinary number has
+  - { require: dC_m_sq >= 0, because: the text says so. See the reading capacity-that-decreases }
+  - { require: dC_m_as >= 0, because: the text says so. See the reading capacity-that-decreases }
+  - require: dH_gms_sq >= 0 or dC_m_sq == 0
+    because: >
+      a negative conductance sends heat from cold to warm. See the reading slow-mass-with-more-exchange-area. Without extra
+      capacity the heat flow is 0 whatever the conductance, so nothing speaks against it
+  - { require: dH_gms_aq >= 0 or dC_m_as == 0, because: the same for the yearly mass }
+
+properties:
+  - name: what the two-week mass gives is what it loses
+    zero: phi_mq_seq + rate_ms * (theta_ms_end - theta_ms_previous)
+  - name: what the yearly mass gives is what it loses
+    zero: phi_mq_ann + rate_ma * (theta_ma_end - theta_ma_previous)
+  - name: the three capacities add up to the yearly one
+    zero: C_mq + dC_m_sq + dC_m_as - C_ma_surf * A_gr
+  - name: the daily and the two-week mass together hold the two-week capacity
+    zero: C_mq_surf * A_gr + dC_m_sq - C_ms_surf * A_gr
+  - name: the daily and the extra resistance in series make that of the two-week mass
+    when: A_ms_surf != A_mq_surf
+    zero: (H_gmqs + dH_gms_sq) * h_is * A_ms_surf * A_gr - H_gmqs * dH_gms_sq
+  - name: the daily and the extra resistance in series make that of the yearly mass
+    when: A_ma_surf != A_mq_surf
+    zero: (H_gmqs + dH_gms_aq) * h_is * A_ma_surf * A_gr - H_gmqs * dH_gms_aq
+  - name: a slow mass without extra capacity exchanges no heat over the hour (two weeks)
+    when: C_ms_surf == C_mq_surf
+    zero: phi_mq_seq
+  - name: a slow mass without extra capacity exchanges no heat over the hour (year)
+    when: C_ma_surf == C_ms_surf
+    zero: phi_mq_ann
+  - name: equal exchange areas leave the two-week mass alone
+    when: A_ms_surf == A_mq_surf
+    zero: abs(phi_mq_seq) * (1 / H_gmqs) + abs(theta_ms_end - theta_ms_previous)
+  - name: equal exchange areas leave the yearly mass alone
+    when: A_ma_surf == A_mq_surf
+    zero: abs(phi_mq_ann) * (1 / H_gmqs) + abs(theta_ma_end - theta_ma_previous)
+  - name: the heat flow times the extra resistance is the temperature difference across it (two weeks)
+    when: A_ms_surf != A_mq_surf
+    zero: phi_mq_seq * dR_ms_sq - (theta_ms_previous + theta_ms_end) / 2 + theta_mq_24h
+  - name: the heat flow times the extra resistance is the temperature difference across it (year)
+    when: A_ma_surf != A_mq_surf
+    zero: phi_mq_ann * dR_ms_aq - (theta_ma_previous + theta_ma_end) / 2 + theta_mq_NBjseq
+  - name: heat flows from the warmer to the cooler of the two (two weeks)
+    true: phi_mq_seq * (theta_ms_previous - theta_mq_24h) >= 0
+  - name: heat flows from the warmer to the cooler of the two (year)
+    true: phi_mq_ann * (theta_ma_previous - theta_mq_NBjseq) >= 0
+  - name: the mean of a day lies between the extremes
+    when: hour > 24
+    true: min_over(past_hour, theta_mq_past) <= theta_mq_24h and theta_mq_24h <= max_over(past_hour, theta_mq_past)
+  - name: the mean of 14 days lies between the extremes
+    when: hour > 336
+    true: min_over(past_hour, theta_mq_past) <= theta_mq_NBjseq and theta_mq_NBjseq <= max_over(past_hour, theta_mq_past)
+  - name: the 14 days are the last day and the 13 days before it
+    when: hour > 336
+    zero: 14 * theta_mq_NBjseq - theta_mq_24h - sum_over(past_hour, theta_mq_past if 24 < age and age <= 336 else 0) / 24
+  - name: adding one temperature to every temperature moves the slow masses with it and leaves the heat flows
+    when: hour > 336
+    shift: { by: '7.3', of: [theta_mq_past, theta_ms_previous, theta_ma_previous], outputs: [theta_ms_end, theta_ma_end] }
+  - name: the calculated temperatures of the first 24 hours have no effect yet
+    when: hour <= 24
+    shift: { by: '7.3', of: [theta_mq_past], outputs: [] }
+  - name: a warmer past never lowers the temperature of a slow mass that follows it steadily (two weeks)
+    when: hour > 336 and rate_ms >= 0.5 * dH_gms_sq
+    rises: { by: '1.5', of: [theta_mq_past, theta_ms_previous], outputs: [theta_ms_end] }
+  - name: a warmer past never lowers the temperature of a slow mass that follows it steadily (year)
+    when: hour > 336 and rate_ma >= 0.5 * dH_gms_aq
+    rises: { by: '1.5', of: [theta_mq_past, theta_ma_previous], outputs: [theta_ma_end] }
+  - name: a floor twice as large exchanges twice the heat at the same temperatures
+    scale: { by: '2', of: [A_gr], grows: [phi_mq_seq, phi_mq_ann] }
+
+accuracy:
+  absolute: '1e-8'
+  relative: 'yes'
+  basis: >
+    Rounding only. Every formula is closed. A heat flow is a conductance times a small difference of temperatures. The
+    conductance grows without limit as the exchange areas come closer, and passes 100,000 W/K when they differ by 0.1 in a
+    large group, so a heat flow that should be 0 can come out near 1e-9 W.

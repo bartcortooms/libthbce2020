@@ -1,0 +1,154 @@
+id: running-mean-outdoor-temperature
+title: Running mean of the outdoor temperature
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 3.1.3, first part of the adaptive comfort period, and the first part of 4.5.3.2.1
+  sheet: 3.1 C_EEX_Climat exterieur, 4.5
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  People get used to warm weather within days. The method follows this with one outdoor temperature per day, in which the day
+  before counts for a fifth and everything earlier for the rest. This component calculates it for one day.
+how_to_use: >
+  Run it once per day, from day 1 to day 365, before the hourly calculation: it needs the weather only. Pass each result to
+  the next day as theta_rm_previous. The value holds for all 24 hours of the day. adaptive-comfort-period takes the
+  365 values. The limits of comfort take the value of their day (Eq. 58, p. 76, and Eq. 2543, p. 1401).
+  A building has one series, because it depends only on the weather and the altitude.
+
+indexes:
+  hour: { meaning: one of the 24 hours of the day before }
+
+constants:
+  hours_per_day: { unit: '1', value: '24', eq: '1', page: 32, meaning: the printed number 24 }
+
+inputs:
+  j: { unit: '1', meaning: 'number of the day in the simulation: 1 for the first, 365 for the last. See the reading utc-or-legal-day' }
+  T_e:
+    unit: degC
+    per: hour
+    from: outdoor-climate
+    meaning: 'outdoor air temperature at the site in each of the 24 hours of day j − 1, in any order. Day 1 has no day before it: leave the list empty. What it holds then has no effect'
+
+state:
+  theta_rm_previous:
+    unit: degC
+    meaning: θrm(j − 1), the result of the day before
+    initial: Day 1 does not use it. Give any finite number
+
+equations:
+  IHJ:
+    unit: '1'
+    basis: Page 32 says in words that the mean is calculated in the first hour of the day, where IHJ is 1, and kept for the others
+    is: '1'
+    meaning: hour of the day in which this calculation takes place
+  theta_ei_moy: { unit: degC, eq: '1', page: 32, is: 'sum_over(hour, T_e) / hours_per_day', meaning: 'average outdoor temperature of the day before. Pages 29 and 72 use the index ei for the outdoor air' }
+  theta_rm:
+    unit: degC
+    eq: '1'
+    page: 32
+    is: 0 if IHJ == 1 else 0.8 * theta_rm_previous + 0.2 * theta_ei_moy
+    meaning: running mean of the outdoor temperature, valid on day j. See the reading first-hour-or-first-day
+
+outputs: [theta_rm]
+
+readings:
+  first-hour-or-first-day:
+    kind: error
+    question: When is the running mean set to 0?
+    where: Eq. 1 and the sentences above it, p. 32, against Eq. 57, p. 76
+    options:
+      first-hour:
+        says: >
+          In the first hour of every day, as Eq. 1 prints. That is the one hour in which the mean is calculated for the whole day,
+          so it would be 0 all year.
+      first-day:
+        says: On the first day of the simulation, as Eq. 57 prints for the same quantity.
+        sets:
+          theta_rm: 0 if j == 1 else 0.8 * theta_rm_previous + 0.2 * theta_ei_moy
+      other-hours:
+        says: >
+          Set 0 in the first hour of every day and use the second formula in the 23 others. The text above Eq. 1 says that the
+          value of the first hour holds all day, so this option contradicts it. It is not calculated here.
+    chosen: first-day
+    because: >
+      With Eq. 1 as printed no day would ever reach the 16 °C of p. 32, and the summer comfort calculation, which counts
+      only hours in the adaptive period (p. 1403), would give 0 for every building. Page 76 has the same sentences and
+      formulas with the condition j = 1, and writes θei(h) for Te(h). Table 7 (p. 72) shows that this is the outdoor temperature too. Page 1401 takes this mean from the outdoor climate sheet, so both sheets mean one
+      quantity. The start at 0 °C is itself a convention. What is left of it shrinks by a fifth every day, to 1% after three
+      weeks. Until then it makes the mean too low after days above 0 °C and too high after days below. No page gives
+      another start, such as the average of day 1 or the last day of the same weather file.
+    in_2012: Eq. 49, p. 75, prints j = 1. Sheet 5.1 on the weather has no running mean (pp. 41–42).
+    status: Read in another sheet of the same text (4.5). No official answer known.
+  which-day-is-averaged:
+    kind: wording
+    question: Which 24 hours does the average for day j cover?
+    where: Eq. 1, p. 32, and Table 1, p. 29
+    options:
+      day-before:
+        says: Those of day j − 1. The name θei,moy(j) carries the day for which the average serves.
+    chosen: day-before
+    because: The sum is over j − 1, and Table 1 says in words that the hourly temperatures are those of day j − 1.
+    in_2012: Table 7, p. 73, has the same words, and Eq. 49, p. 75, the same sum.
+    status: The text itself.
+  utc-or-legal-day:
+    kind: wording
+    question: Does the day start at midnight UTC or at midnight legal time?
+    where: §3.1.3, p. 32, with Table 1, pp. 28–29
+    options:
+      utc:
+        says: At midnight UTC. Day 1 is hours 1 to 24 of the weather file.
+      legal:
+        says: >
+          At midnight legal time, one or two hours earlier. No formula changes. The caller passes other hours. The first day
+          and the day on which summer time starts then have 23, the day on which it ends 25, and 24 no longer divides them all.
+    chosen: utc
+    because: >
+      The day starts where IHJ is 1, and Table 1 (p. 29) calls IHJ the hour of the day in UTC. Against it, p. 28 calls IHJ only the
+      hour of the day, and Table 1 gives the input Htsm in UTC + 1.
+    in_2012: Table 1, pp. 39–40, has the same descriptions of IHJ and Htsm.
+    status: The text itself, for the description that names a clock.
+  corrected-for-altitude:
+    kind: wording
+    question: Is the temperature at the site averaged, or the one of the weather file?
+    where: Eq. 1, p. 32, and Table 1, pp. 28–29, against Eq. 57, p. 76
+    options:
+      at-the-site:
+        says: At the site, after the altitude correction. It is the T_e of outdoor-climate.
+      in-the-file:
+        says: At sea level. The caller then passes Te0. No formula changes, and the mean is 0.5, 2.5 or 4.5 K higher once the start has faded.
+    chosen: at-the-site
+    because: Eq. 1 prints Te, which Table 1 (p. 29) defines for the site. Eq. 57 writes θei, which Table 7 (p. 72) calls the outdoor temperature.
+    in_2012: Eq. 49, p. 75, writes θei.
+    status: The text itself.
+
+domain:
+  - { require: j >= 1 and j <= 365 and j == floor(j), because: 'days are counted from 1 to 365 (Table 1, p. 28)' }
+  - { require: j == 1 or count(hour) == 24, because: the average is over the 24 hours of one day }
+
+properties:
+  - name: the first day starts at 0 °C
+    when: j == 1
+    zero: theta_rm
+  - name: the new day moves the mean by a fifth of the way to the average of the day before
+    when: j > 1
+    zero: 120 * (theta_rm - theta_rm_previous) - sum_over(hour, T_e - theta_rm_previous)
+  - name: the mean never leaves the range of what it is made of
+    when: j > 1
+    true: theta_rm >= min(theta_rm_previous, min_over(hour, T_e)) and theta_rm <= max(theta_rm_previous, max_over(hour, T_e))
+  - name: on another scale of temperature the same formula holds
+    when: j > 1
+    shift: { by: '7.3', of: [T_e, theta_rm_previous], outputs: [theta_rm] }
+  - name: a warmer past never lowers it
+    rises: { by: '3', of: [T_e, theta_rm_previous], outputs: [theta_rm] }
+  - name: neither the weather nor the past counts on the first day
+    when: j == 1
+    shift: { by: '7.3', of: [T_e, theta_rm_previous], outputs: [] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. An error shrinks by a fifth every day, so it does not grow along the year.

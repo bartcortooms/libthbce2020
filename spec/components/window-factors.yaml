@@ -1,0 +1,519 @@
+id: window-factors
+title: Solar and light factors of one window
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 5.10.3.6, Eqs. 223 and 224 of 5.10.3.7, and 5.10.3.9
+  sheet: 5.10 C_BAT_Baie vitrée
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A window lets a share of the sunlight and of the daylight through. That share depends on the calculation that is
+  running and on what covers the window. For a venetian blind it also depends on the height of the sun and the angle of
+  the slats. This component picks the factors of one window for one hour from the data of the product. It also gives the
+  largest area that can be opened.
+how_to_use: >
+  The results with Sw or Tl in their name are inputs of the component window-heat-and-light, under the same names. Tli_sp
+  and Tlid_sp go there directly from the product data: they do not change from hour to hour. Where Tlid_sp is not known, Eq. 218 (p. 239) takes 0.
+  Another document, the Th-Bat rules (edition of 29 April 2026, pp. 135 and 139), takes all of the light as diffused for polycarbonate and glass bricks. For a shutter or a roller blind, give one
+  set of factors. For a venetian blind in Th-B or Th-C, give a list for six heights of the sun. In Th-D, give one set for
+  vertical slats. Give 0 for the data that your window does not need, and an empty list. Conditions c and e are the two sets of conditions
+  under which the solar factors of a product are determined. Without a protection, the results with ap in their name have no meaning,
+  and nothing uses them. Page 234 assumes that a window with a venetian blind is vertical: window-heat-and-light checks it.
+
+indexes:
+  height: 'a height of the sun for which the factors of a venetian blind are known: 0, 15, 30, 45, 60 or 75 degrees'
+
+constants:
+  Sw_less: { unit: '1', value: '0.1', eq: '215', page: 238, meaning: 'how much lower the default solar factor of the bare window is in Th-B and Th-C than in Th-D' }
+  gamma_step: { unit: '1', value: '15', eq: '212', page: 236, meaning: 'distance in degrees between two heights of the table' }
+  gamma_last: { unit: '1', value: '75', eq: '212', page: 236, meaning: 'last height of the table, in degrees' }
+
+inputs:
+  calculation:
+    unit: choice
+    one_of: [Th-B, Th-C, Th-D]
+    meaning: >
+      which calculation is running: heating, cooling and lighting needs (Th-B), energy use (Th-C) or summer comfort (Th-D).
+      Eq. 223 is for Th-BC, which covers the first two, although Table 35 names only the energy use
+  protection: { unit: choice, one_of: [none, shutter, roller-blind, venetian-blind], meaning: 'the first movable protection. Printed as Type-PM, 0 to 3' }
+  slats:
+    unit: choice
+    one_of: [follow-the-sun, fixed]
+    meaning: >
+      how the slats of a venetian blind stand in Th-B and Th-C (p. 234). They follow the sun (type-GPM-sv 1): their angle is 90° minus the corrected height of the
+      sun. Or they are fixed (type-GPM-sv 2 and 3): 45°. 0° is horizontal and 90° vertical. In Th-D both stand at 90°. No effect without a venetian blind
+  gamma_p_b: { unit: '1', from: sun-and-sky-on-a-surface, meaning: 'corrected height of the sun in degrees (profile angle, Eq. 6). Printed γ′. It can lie outside the table: see the reading heights-outside-the-table' }
+  bare_factors_c: { unit: choice, one_of: [given, default], meaning: 'whether the solar factors of the bare window under conditions c are known, or follow from those under conditions e (Eq. 215)' }
+  Sw1_sp_c: { unit: '1', meaning: 'bare window, conditions c: share of the sunlight that enters as short-wave radiation. The three have no effect where the default is used' }
+  Sw2_sp_c: { unit: '1', meaning: 'bare window, conditions c: share of the sunlight that the window gives to the room by long-wave radiation and convection' }
+  Sw3_sp_c: { unit: '1', meaning: 'bare window, conditions c: share of the sunlight that comes in through a ventilated air gap on the inside' }
+  Sw1_sp_e: { unit: '1', meaning: 'the same as Sw1_sp_c under conditions e' }
+  Sw2_sp_e: { unit: '1', meaning: 'the same as Sw2_sp_c under conditions e' }
+  Sw3_sp_e: { unit: '1', meaning: 'the same as Sw3_sp_c under conditions e' }
+  Sw1_ap_c: { unit: '1', meaning: 'the same as Sw1_sp_c with a shutter or a roller blind in place. If the three are not known, those under conditions e (Eq. 216). See the reading protected-window-in-th-bc' }
+  Sw2_ap_c: { unit: '1', meaning: 'the same as Sw2_sp_c with a shutter or a roller blind in place' }
+  Sw3_ap_c: { unit: '1', meaning: 'the same as Sw3_sp_c with a shutter or a roller blind in place' }
+  Sw1_ap_e: { unit: '1', meaning: 'the same as Sw1_ap_c under conditions e' }
+  Sw2_ap_e: { unit: '1', meaning: 'the same as Sw2_ap_c under conditions e' }
+  Sw3_ap_e: { unit: '1', meaning: 'the same as Sw3_ap_c under conditions e' }
+  Tli_ap: { unit: '1', meaning: 'light transmission of the window with a shutter or a roller blind in place, the same for direct, diffuse and reflected light (Eqs. 214 and 217)' }
+  Tlid_ap: { unit: '1', meaning: 'the part of Tli_ap that turns direct light into diffuse light. 0 if it is not known (Eq. 218, p. 239)' }
+  gamma_s: { unit: '1', per: height, meaning: 'height of the sun in degrees that the values below belong to' }
+  Sw1_ap_dir_s: { unit: '1', per: height, meaning: 'venetian blind, conditions c: share of the direct sunlight that enters as short-wave radiation' }
+  Sw2_ap_dir_s: { unit: '1', per: height, meaning: 'venetian blind, conditions c: share of the direct sunlight that the window gives to the room by long-wave radiation and convection' }
+  Sw3_ap_dir_s: { unit: '1', per: height, meaning: 'venetian blind, conditions c: share of the direct sunlight that comes in through a ventilated air gap on the inside' }
+  Sw1_ap_dif_s: { unit: '1', per: height, meaning: 'the same as Sw1_ap_dir_s for diffuse sunlight. It depends on the angle of the slats only. For slats that follow the sun, give the value at 90° minus gamma_s. For fixed slats, give the value at 45° six times' }
+  Sw2_ap_dif_s: { unit: '1', per: height, meaning: 'the same as Sw2_ap_dir_s for diffuse sunlight' }
+  Sw3_ap_dif_s: { unit: '1', per: height, meaning: 'the same as Sw3_ap_dir_s for diffuse sunlight' }
+  Sw1_ap_ref_s: { unit: '1', per: height, meaning: 'the same as Sw1_ap_dir_s for sunlight reflected by the ground. It depends on the angle of the slats only. Give it as Sw1_ap_dif_s' }
+  Sw2_ap_ref_s: { unit: '1', per: height, meaning: 'the same as Sw2_ap_dir_s for sunlight reflected by the ground' }
+  Sw3_ap_ref_s: { unit: '1', per: height, meaning: 'the same as Sw3_ap_dir_s for sunlight reflected by the ground' }
+  Tli_ap_dir_s: { unit: '1', per: height, meaning: 'venetian blind: transmission of direct light' }
+  Tlid_ap_dir_s: { unit: '1', per: height, meaning: 'the part of Tli_ap_dir_s that turns direct light into diffuse light' }
+  Tld_ap_dif_s: { unit: '1', per: height, meaning: 'venetian blind: transmission of diffuse light. Give it as Sw1_ap_dif_s' }
+  Tld_ap_ref_s: { unit: '1', per: height, meaning: 'venetian blind: transmission of light reflected by the ground. Give it as Sw1_ap_dif_s' }
+  Tlid_ap_ref_s: { unit: '1', per: height, meaning: 'the part of Tld_ap_ref_s that turns this light into diffuse light' }
+  Sw1_ap_dir_90: { unit: '1', meaning: 'venetian blind with vertical slats, conditions e: share of the direct sunlight that enters as short-wave radiation. Here and in the other values for direct sunlight and direct light, take the value for a sun at height 0: the tables of pp. 235 and 236 colour that column only' }
+  Sw2_ap_dir_90: { unit: '1', meaning: 'venetian blind with vertical slats, conditions e: share of the direct sunlight that the window gives to the room by long-wave radiation and convection' }
+  Sw3_ap_dir_90: { unit: '1', meaning: 'venetian blind with vertical slats, conditions e: share of the direct sunlight that comes in through a ventilated air gap on the inside' }
+  Sw1_ap_dif_90: { unit: '1', meaning: 'venetian blind with vertical slats, conditions e: share of the diffuse sunlight that enters as short-wave radiation' }
+  Sw2_ap_dif_90: { unit: '1', meaning: 'the same as Sw2_ap_dir_90 for diffuse sunlight' }
+  Sw3_ap_dif_90: { unit: '1', meaning: 'the same as Sw3_ap_dir_90 for diffuse sunlight' }
+  Sw1_ap_ref_90: { unit: '1', meaning: 'venetian blind with vertical slats, conditions e: share of the sunlight reflected by the ground that enters as short-wave radiation' }
+  Sw2_ap_ref_90: { unit: '1', meaning: 'the same as Sw2_ap_dir_90 for sunlight reflected by the ground' }
+  Sw3_ap_ref_90: { unit: '1', meaning: 'the same as Sw3_ap_dir_90 for sunlight reflected by the ground' }
+  Tli_ap_dir_90: { unit: '1', meaning: 'venetian blind with vertical slats: transmission of direct light' }
+  Tlid_ap_dir_90: { unit: '1', meaning: 'the part of Tli_ap_dir_90 that turns direct light into diffuse light' }
+  Tld_ap_dif_90: { unit: '1', meaning: 'the same as Tli_ap_dir_90 for diffuse light' }
+  Tld_ap_ref_90: { unit: '1', meaning: 'the same as Tli_ap_dir_90 for light reflected by the ground' }
+  Tlid_ap_ref_90: { unit: '1', meaning: 'the part of Tld_ap_ref_90 that turns this light into diffuse light' }
+  A_b: { unit: m**2, meaning: 'area of the window (p. 225)' }
+  Rouvmax_b: { unit: '1', meaning: 'largest share of this area that can be opened (p. 228). Page 267 says that it refers to the same area, fixed parts included, and Table 44 there gives default values' }
+
+equations:
+  Sw_sp_e: { unit: '1', eq: '215', page: 238, is: Sw1_sp_e + Sw2_sp_e + Sw3_sp_e, meaning: 'solar factor of the bare window under conditions e' }
+  Sw_sp_default: { unit: '1', eq: '215', page: 238, is: Sw_sp_e - Sw_less, meaning: 'default solar factor of the bare window under conditions c. Printed Swsp-c. See the reading dark-glazing' }
+  Sw_taken_off: { unit: '1', eq: '215', page: 238, is: Sw_sp_e - Sw_sp_default, meaning: 'what the default takes off the solar factor under conditions e: 0.1, or all of it if it is less' }
+  Sw1_sp_default: { unit: '1', basis: 'Ours. The text prints no formula. See the reading parts-of-the-default.', is: 'max(Sw1_sp_e - max(Sw_taken_off - Sw2_sp_e - Sw3_sp_e, 0), 0)', meaning: part 1 of the default solar factor }
+  Sw2_sp_default: { unit: '1', basis: 'Ours. The text prints no formula. See the reading parts-of-the-default.', is: 'Sw2_sp_e - min(Sw_taken_off, Sw2_sp_e)', meaning: part 2 of the default solar factor }
+  Sw3_sp_default: { unit: '1', basis: 'Ours. The text prints no formula. See the reading parts-of-the-default.', is: 'Sw3_sp_e - min(max(Sw_taken_off - Sw2_sp_e, 0), Sw3_sp_e)', meaning: part 3 of the default solar factor }
+  Sw1_sp: { unit: '1', eq: '223, 224', page: 241, is: Sw1_sp_e if calculation == 'Th-D' else (Sw1_sp_default if bare_factors_c == 'default' else Sw1_sp_c), meaning: 'share of the sunlight on the bare window that enters as short-wave radiation' }
+  Sw2_sp: { unit: '1', eq: '223, 224', page: 241, is: Sw2_sp_e if calculation == 'Th-D' else (Sw2_sp_default if bare_factors_c == 'default' else Sw2_sp_c), meaning: 'share of the sunlight on the bare window that the window gives to the room by long-wave radiation and convection' }
+  Sw3_sp: { unit: '1', eq: '223, 224', page: 241, is: Sw3_sp_e if calculation == 'Th-D' else (Sw3_sp_default if bare_factors_c == 'default' else Sw3_sp_c), meaning: 'share of the sunlight on the bare window that comes in through a ventilated air gap on the inside' }
+  Sw1_ap_bc: { unit: '1', eq: '214', page: 238, is: Sw1_ap_c, meaning: 'value of Sw1_ap_c that counts in Th-B and Th-C, named here. See the reading protected-window-in-th-bc' }
+  Sw2_ap_bc: { unit: '1', eq: '214', page: 238, is: Sw2_ap_c, meaning: 'value of Sw2_ap_c that counts in Th-B and Th-C, named here. See the reading protected-window-in-th-bc' }
+  Sw3_ap_bc: { unit: '1', eq: '214', page: 238, is: Sw3_ap_c, meaning: 'value of Sw3_ap_c that counts in Th-B and Th-C, named here. See the reading protected-window-in-th-bc' }
+  Sw1_ap: { unit: '1', eq: '214, 223, 224', page: '238, 241', is: Sw1_ap_e if calculation == 'Th-D' else Sw1_ap_bc, meaning: 'factor of the hour for a shutter or a roller blind, named here' }
+  Sw2_ap: { unit: '1', eq: '214, 223, 224', page: '238, 241', is: Sw2_ap_e if calculation == 'Th-D' else Sw2_ap_bc, meaning: 'factor of the hour for a shutter or a roller blind, named here' }
+  Sw3_ap: { unit: '1', eq: '214, 223, 224', page: '238, 241', is: Sw3_ap_e if calculation == 'Th-D' else Sw3_ap_bc, meaning: 'factor of the hour for a shutter or a roller blind, named here' }
+  gamma_used: { unit: '1', basis: 'The γ′ of Eq. 212, p. 236, named here. See the reading heights-outside-the-table.', is: gamma_p_b, meaning: 'height of the sun, in degrees, at which the table is read' }
+  weight:
+    unit: '1'
+    per: height
+    basis: 'Eq. 212, p. 236, takes the value of the table at γ′. This is how much each value of the table counts. See the reading heights-between-the-values.'
+    is: 1 if gamma_used == gamma_s else 0
+    meaning: 'weight of this height in the hour. The weights must add up to 1'
+  Sw1_ap_dir:
+    unit: '1'
+    eq: '212, 213, 214, 223, 224'
+    page: '236, 237, 238, 241'
+    is: >
+      Sw1_ap if protection != 'venetian-blind'
+      else (Sw1_ap_dir_90 if calculation == 'Th-D' else sum_over(height, weight * Sw1_ap_dir_s))
+    meaning: 'window with the protection in place: share of the direct sunlight that enters as short-wave radiation'
+  Sw1_ap_dif:
+    unit: '1'
+    eq: '212, 213, 214, 223, 224'
+    page: '236, 237, 238, 241'
+    is: >
+      Sw1_ap if protection != 'venetian-blind'
+      else (Sw1_ap_dif_90 if calculation == 'Th-D' else sum_over(height, weight * Sw1_ap_dif_s))
+    meaning: 'window with the protection in place: share of the diffuse sunlight that enters as short-wave radiation'
+  Sw1_ap_ref:
+    unit: '1'
+    eq: '212, 213, 214, 223, 224'
+    page: '236, 237, 238, 241'
+    is: >
+      Sw1_ap if protection != 'venetian-blind'
+      else (Sw1_ap_ref_90 if calculation == 'Th-D' else sum_over(height, weight * Sw1_ap_ref_s))
+    meaning: 'window with the protection in place: share of the sunlight reflected by the ground that enters as short-wave radiation'
+  Sw2_ap_dir:
+    unit: '1'
+    eq: '212, 213, 214, 223, 224'
+    page: '236, 237, 238, 241'
+    is: >
+      Sw2_ap if protection != 'venetian-blind'
+      else (Sw2_ap_dir_90 if calculation == 'Th-D' else sum_over(height, weight * Sw2_ap_dir_s))
+    meaning: 'window with the protection in place: share of the direct sunlight that the window gives to the room by long-wave radiation and convection'
+  Sw2_ap_dif:
+    unit: '1'
+    eq: '212, 213, 214, 223, 224'
+    page: '236, 237, 238, 241'
+    is: >
+      Sw2_ap if protection != 'venetian-blind'
+      else (Sw2_ap_dif_90 if calculation == 'Th-D' else sum_over(height, weight * Sw2_ap_dif_s))
+    meaning: 'window with the protection in place: share of the diffuse sunlight that the window gives to the room by long-wave radiation and convection'
+  Sw2_ap_ref:
+    unit: '1'
+    eq: '212, 213, 214, 223, 224'
+    page: '236, 237, 238, 241'
+    is: >
+      Sw2_ap if protection != 'venetian-blind'
+      else (Sw2_ap_ref_90 if calculation == 'Th-D' else sum_over(height, weight * Sw2_ap_ref_s))
+    meaning: 'window with the protection in place: share of the sunlight reflected by the ground that the window gives to the room by long-wave radiation and convection'
+  Sw3_ap_dir:
+    unit: '1'
+    eq: '212, 213, 214, 223, 224'
+    page: '236, 237, 238, 241'
+    is: >
+      Sw3_ap if protection != 'venetian-blind'
+      else (Sw3_ap_dir_90 if calculation == 'Th-D' else sum_over(height, weight * Sw3_ap_dir_s))
+    meaning: 'window with the protection in place: share of the direct sunlight that comes in through a ventilated air gap on the inside'
+  Sw3_ap_dif:
+    unit: '1'
+    eq: '212, 213, 214, 223, 224'
+    page: '236, 237, 238, 241'
+    is: >
+      Sw3_ap if protection != 'venetian-blind'
+      else (Sw3_ap_dif_90 if calculation == 'Th-D' else sum_over(height, weight * Sw3_ap_dif_s))
+    meaning: 'window with the protection in place: share of the diffuse sunlight that comes in through a ventilated air gap on the inside'
+  Sw3_ap_ref:
+    unit: '1'
+    eq: '212, 213, 214, 223, 224'
+    page: '236, 237, 238, 241'
+    is: >
+      Sw3_ap if protection != 'venetian-blind'
+      else (Sw3_ap_ref_90 if calculation == 'Th-D' else sum_over(height, weight * Sw3_ap_ref_s))
+    meaning: 'window with the protection in place: share of the sunlight reflected by the ground that comes in through a ventilated air gap on the inside'
+  Tli_ap_dir:
+    unit: '1'
+    eq: '212, 213, 214'
+    page: '236, 237, 238'
+    is: >
+      Tli_ap if protection != 'venetian-blind'
+      else (Tli_ap_dir_90 if calculation == 'Th-D' else sum_over(height, weight * Tli_ap_dir_s))
+    meaning: 'window with the protection in place: transmission of direct light'
+  Tlid_ap_dir:
+    unit: '1'
+    eq: '212, 213, 214'
+    page: '236, 237, 238'
+    is: >
+      Tlid_ap if protection != 'venetian-blind'
+      else (Tlid_ap_dir_90 if calculation == 'Th-D' else sum_over(height, weight * Tlid_ap_dir_s))
+    meaning: 'the part of Tli_ap_dir that turns direct light into diffuse light'
+  Tld_ap_dif:
+    unit: '1'
+    eq: '212, 213, 214'
+    page: '236, 237, 238'
+    is: >
+      Tli_ap if protection != 'venetian-blind'
+      else (Tld_ap_dif_90 if calculation == 'Th-D' else sum_over(height, weight * Tld_ap_dif_s))
+    meaning: 'the same as Tli_ap_dir for diffuse light'
+  Tld_ap_ref:
+    unit: '1'
+    eq: '212, 213, 214'
+    page: '236, 237, 238'
+    is: >
+      Tli_ap if protection != 'venetian-blind'
+      else (Tld_ap_ref_90 if calculation == 'Th-D' else sum_over(height, weight * Tld_ap_ref_s))
+    meaning: 'the same as Tli_ap_dir for light reflected by the ground. Table 38 (p. 233) prints Tliap_ref'
+  Tlid_ap_ref:
+    unit: '1'
+    eq: '212, 213, 214'
+    page: '236, 237, 238'
+    is: >
+      Tlid_ap if protection != 'venetian-blind'
+      else (Tlid_ap_ref_90 if calculation == 'Th-D' else sum_over(height, weight * Tlid_ap_ref_s))
+    meaning: 'the part of Tld_ap_ref that turns this light into diffuse light'
+  Aouvmax_b: { unit: m**2, eq: '238', page: 244, is: A_b * Rouvmax_b, meaning: largest area of the window that can be opened }
+
+outputs: [Sw1_sp, Sw2_sp, Sw3_sp, Sw1_ap_dir, Sw1_ap_dif, Sw1_ap_ref, Sw2_ap_dir, Sw2_ap_dif, Sw2_ap_ref, Sw3_ap_dir, Sw3_ap_dif, Sw3_ap_ref, Tli_ap_dir, Tlid_ap_dir, Tld_ap_dif, Tld_ap_ref, Tlid_ap_ref, Aouvmax_b]
+
+readings:
+  heights-between-the-values:
+    kind: gap
+    question: Which factors does a venetian blind have when the sun stands between two heights of the table?
+    where: Eq. 212, p. 236, and the tables on pp. 235 and 236
+    options:
+      only-the-six-heights:
+        says: Eq. 212 allows the heights 0, 15, 30, 45, 60 and 75 degrees and no other. Any other height is refused.
+      straight-line:
+        says: >
+          The factors change along a straight line from one height to the next. For slats that follow the sun this holds for diffuse and reflected light
+          too, because the angle of the slats changes along with the height.
+        sets:
+          weight: max(0, 1 - abs(gamma_used - gamma_s) / gamma_step)
+      nearest-height:
+        says: The values of the nearest height count. Halfway, those of the upper one.
+        sets:
+          weight: 1 if gamma_s - gamma_step / 2 <= gamma_used and gamma_used < gamma_s + gamma_step / 2 else 0
+      height-below:
+        says: The values of the height just below count, until the sun reaches the next one.
+        sets:
+          weight: 1 if gamma_s <= gamma_used and gamma_used < gamma_s + gamma_step else 0
+    chosen: straight-line
+    because: >
+      The sun is rarely at one of the six heights, so the calculation needs a rule, and the text prints none. A straight line has no
+      jumps. Another document, the Th-Bat rules (edition of 29 April 2026), supplies these factors. For a sunshade with
+      fixed slats it prescribes a straight line between heights that are 15 degrees apart too (§3.3.2.3.2, p. 209), and it allows one in its tables of corrections (§3.3.2.3, p. 203). Both are
+      analogies: it does not say it of this table.
+    in_2012: Eq. 389, p. 303, allows the same six heights and says nothing of others.
+    status: No official answer known.
+  heights-outside-the-table:
+    kind: gap
+    question: Which factors hold when the sun is above 75 degrees or below 0?
+    where: Eq. 212, p. 236, against Eq. 6, p. 40
+    options:
+      refused:
+        says: The table ends at 0 and 75 degrees, so the hour cannot be calculated.
+      nearest-end:
+        says: Above 75 degrees the values of 75 hold, and below 0 those of 0. Slats that follow the sun then stand at 15 and at 90 degrees.
+        sets:
+          gamma_used: min(max(gamma_p_b, 0), gamma_last)
+      down-to-zero:
+        says: >
+          Above 75 degrees the factors for direct sunlight and direct light go along a straight line to 0 at 90 degrees. The others would need a rule of their
+          own, so this option is not calculated here.
+      line-extended:
+        says: >
+          The straight line between the last two heights goes on beyond them, up to 90 degrees and down to −90. Factors below 0
+          are possible. For fixed slats only the factors for direct sunlight and direct light change.
+        sets:
+          weight: >
+            max(0, 1 - abs(gamma_used - gamma_s) / gamma_step) if 0 <= gamma_used and gamma_used <= gamma_last
+            else (1 + (gamma_used - gamma_last) / gamma_step if gamma_s == gamma_last
+            else ((gamma_last - gamma_used) / gamma_step if gamma_s == gamma_last - gamma_step else 0)) if gamma_used > gamma_last
+            else (1 - gamma_used / gamma_step if gamma_s == 0 else (gamma_used / gamma_step if gamma_s == gamma_step else 0))
+    chosen: nearest-end
+    because: >
+      Such heights occur. The component sun-and-sky-on-a-surface gives 90 degrees when the sun is behind the window, and a height below 0 at
+      night. Another document, the Th-Bat rules (edition of 29 April 2026, §3.3.2.3, p. 203), forbids going beyond the ends of its tables of corrections and keeps the last
+      value. That is an analogy. Against it, the same rules set the transmission of a sunshade with fixed slats to 0 at 90 degrees (p. 209). It matters little for
+      direct light, because a sun above 75 degrees strikes a vertical window at a grazing angle, and one behind it not at all. For slats that
+      follow the sun it also sets the diffuse and reflected light, all the time that the sun is behind the window. The text does not say how
+      the slats stand then.
+    in_2012: Eq. 389, p. 303, has the same six heights.
+    status: No official answer known.
+  dark-glazing:
+    kind: contradiction
+    question: What is the default solar factor of glazing that lets in less than 0.1?
+    where: Eq. 215, p. 238, against Table 35, p. 225
+    options:
+      as-printed:
+        says: Eq. 215 subtracts 0.1, whatever is left. The factor is then below 0, and window-heat-and-light refuses it.
+      not-below-zero:
+        says: The factor is never below 0.
+        sets:
+          Sw_sp_default: max(Sw_sp_e - Sw_less, 0)
+    chosen: not-below-zero
+    because: Table 35 gives 0 as the minimum of this factor. A window that loses heat because the sun shines on it makes no sense.
+    in_2012: Eq. 392, p. 305, is the same. Table 40 (p. 293) prints no minimum for this factor.
+    status: No official answer known.
+  parts-of-the-default:
+    kind: gap
+    question: How is the default solar factor divided into its three parts?
+    where: Eq. 215 and the sentence below Eq. 216, p. 238
+    options:
+      from-the-heat-given-off:
+        says: What is taken off comes from the second part first, then from the third and last from the first. The sunlight that enters directly stays the same as long as possible.
+      in-proportion:
+        says: Each part shrinks by the same share.
+        sets:
+          Sw1_sp_default: Sw1_sp_e * Sw_sp_default / Sw_sp_e if Sw_sp_e > 0 else 0
+          Sw2_sp_default: Sw2_sp_e * Sw_sp_default / Sw_sp_e if Sw_sp_e > 0 else 0
+          Sw3_sp_default: Sw3_sp_e * Sw_sp_default / Sw_sp_e if Sw_sp_e > 0 else 0
+      from-the-direct-sunlight:
+        says: The 0.1 comes off the first part and the others stay. Where the first part is smaller than what comes off, it falls below 0.
+        sets:
+          Sw1_sp_default: Sw1_sp_e - Sw_taken_off
+          Sw2_sp_default: Sw2_sp_e
+          Sw3_sp_default: Sw3_sp_e
+      by-the-th-s-rules:
+        says: The page refers to the Th-S rules for the division. They are not part of Annexe III, so this option cannot be calculated here. A caller who has the three parts gives them as known values.
+    chosen: from-the-heat-given-off
+    because: >
+      Annexe III does not say. Another document, the Th-Bat rules (edition of 29 April 2026), gives the parts for the windows of a
+      heated veranda (Formulas 160 to 162, p. 189): the first part is the same under conditions c and e, and only the second differs. That is an analogy. Against
+      it, Formulas 173 and 175 (p. 198), for ordinary windows, use correction factors of their own for each condition, so there the first part can differ
+      a little. No page supports the order beyond the second part. It only counts where the second part is below 0.1.
+      The sum of the three parts is the same in every option that can be calculated. A project that has the results
+      of Formulas 173 to 176 does not need the default.
+    in_2012: Page 305 has the same sentence.
+    status: No official answer known.
+  protected-window-in-th-bc:
+    kind: contradiction
+    question: Does a shutter or a roller blind have solar factors of its own in Th-B and Th-C?
+    where: Eq. 216, p. 238, against Table 35, p. 222, and Eq. 214, p. 238
+    options:
+      own-values:
+        says: The values under conditions c count. Eq. 216 only supplies them when they are not known.
+      always-those-of-th-d:
+        says: The factor is the same in every calculation, by convention, even where the product has another value. Eq. 216 says it of the sum. This option takes it for each part.
+        sets:
+          Sw1_ap_bc: Sw1_ap_e
+          Sw2_ap_bc: Sw2_ap_e
+          Sw3_ap_bc: Sw3_ap_e
+    chosen: own-values
+    because: >
+      Table 35 asks for both sets, and Eqs. 214 and 223 use the set for conditions c. Eq. 216 stands in a section on default values. Against it, the
+      sentence above Eq. 216 says "par convention égale", where the one above Eq. 215 speaks of a default value. Another document, the Th-Bat rules
+      (edition of 29 April 2026, Formulas 164 and 165, p. 189), gives the second part a value for each condition in a heated veranda.
+    in_2012: Page 305, Eq. 393, has the same words, and Eq. 391, p. 304, the same two sets.
+    status: No official answer known.
+
+domain:
+  - { require: -90 <= gamma_p_b and gamma_p_b <= 90, because: 'it is an angle above or below the horizon, in degrees (Eq. 6, p. 40)' }
+  - { require: protection != 'venetian-blind' or calculation == 'Th-D' or count(height) == 6, because: Eq. 212 has six heights }
+  - { per: height, require: 0 <= gamma_s and gamma_s <= gamma_last and gamma_s / gamma_step == floor(gamma_s / gamma_step), because: 'the heights are 0, 15, 30, 45, 60 and 75 degrees (Eq. 212)' }
+  - { require: 'count(height) == 0 or (sum_over(height, gamma_s) == 225 and sum_over(height, gamma_s ** 2) == 12375)', because: 'each height is given once. No other six multiples of 15 between 0 and 75 have this sum and this sum of squares' }
+  - { require: "protection != 'venetian-blind' or calculation == 'Th-D' or abs(sum_over(height, weight) - 1) < 0.000001", because: 'otherwise the table has no value for this height of the sun. With the chosen readings this never happens. The margin is for rounding' }
+  - { require: "protection != 'venetian-blind' or bare_factors_c == 'given' or calculation == 'Th-D'", because: 'p. 238 gives the default values for protections other than venetian blinds, although Eq. 215 is about the bare part. We follow the page. A window without any protection may use the default: the page does not exclude it. In Th-D the default has no effect' }
+  - { require: 'Sw1_sp_c >= 0 and Sw2_sp_c >= 0 and Sw3_sp_c >= 0', because: 'Table 35 (pp. 221 to 224) gives 0 as their minimum' }
+  - { require: 'Sw1_sp_c + Sw2_sp_c + Sw3_sp_c <= 1', because: 'no more heat enters than falls on the window, for the bare window under conditions c. Table 35 (p. 225) gives 1 as the maximum of the sum' }
+  - { require: 'Sw1_sp_e >= 0 and Sw2_sp_e >= 0 and Sw3_sp_e >= 0', because: 'Table 35 (pp. 221 to 224) gives 0 as their minimum' }
+  - { require: 'Sw1_sp_e + Sw2_sp_e + Sw3_sp_e <= 1', because: 'no more heat enters than falls on the window, for the bare window under conditions e. Table 35 (p. 225) gives 1 as the maximum of the sum' }
+  - { require: 'Sw1_ap_c >= 0 and Sw2_ap_c >= 0 and Sw3_ap_c >= 0', because: 'Table 35 (pp. 221 to 224) gives 0 as their minimum' }
+  - { require: 'Sw1_ap_c + Sw2_ap_c + Sw3_ap_c <= 1', because: 'no more heat enters than falls on the window, for the protected window under conditions c. Table 35 (p. 225) gives 1 as the maximum of the sum' }
+  - { require: 'Sw1_ap_e >= 0 and Sw2_ap_e >= 0 and Sw3_ap_e >= 0', because: 'Table 35 (pp. 221 to 224) gives 0 as their minimum' }
+  - { require: 'Sw1_ap_e + Sw2_ap_e + Sw3_ap_e <= 1', because: 'no more heat enters than falls on the window, for the protected window under conditions e. Table 35 (p. 225) gives 1 as the maximum of the sum' }
+  - { per: height, require: 'Sw1_ap_dir_s >= 0 and Sw2_ap_dir_s >= 0 and Sw3_ap_dir_s >= 0', because: 'Table 35 (pp. 221 to 224) gives 0 as their minimum' }
+  - { per: height, require: 'Sw1_ap_dir_s + Sw2_ap_dir_s + Sw3_ap_dir_s <= 1', because: 'no more heat enters than falls on the window, for each height. The text gives a maximum of 1 for each part only' }
+  - { per: height, require: 'Sw1_ap_dif_s >= 0 and Sw2_ap_dif_s >= 0 and Sw3_ap_dif_s >= 0', because: 'Table 35 (pp. 221 to 224) gives 0 as their minimum' }
+  - { per: height, require: 'Sw1_ap_dif_s + Sw2_ap_dif_s + Sw3_ap_dif_s <= 1', because: 'no more heat enters than falls on the window, for each height. The text gives a maximum of 1 for each part only' }
+  - { per: height, require: 'Sw1_ap_ref_s >= 0 and Sw2_ap_ref_s >= 0 and Sw3_ap_ref_s >= 0', because: 'Table 35 (pp. 221 to 224) gives 0 as their minimum' }
+  - { per: height, require: 'Sw1_ap_ref_s + Sw2_ap_ref_s + Sw3_ap_ref_s <= 1', because: 'no more heat enters than falls on the window, for each height. The text gives a maximum of 1 for each part only' }
+  - { require: 'Sw1_ap_dir_90 >= 0 and Sw2_ap_dir_90 >= 0 and Sw3_ap_dir_90 >= 0', because: 'Table 35 (pp. 221 to 224) gives 0 as their minimum' }
+  - { require: 'Sw1_ap_dir_90 + Sw2_ap_dir_90 + Sw3_ap_dir_90 <= 1', because: 'no more heat enters than falls on the window, for vertical slats. The text gives a maximum of 1 for each part only' }
+  - { require: 'Sw1_ap_dif_90 >= 0 and Sw2_ap_dif_90 >= 0 and Sw3_ap_dif_90 >= 0', because: 'Table 35 (pp. 221 to 224) gives 0 as their minimum' }
+  - { require: 'Sw1_ap_dif_90 + Sw2_ap_dif_90 + Sw3_ap_dif_90 <= 1', because: 'no more heat enters than falls on the window, for vertical slats. The text gives a maximum of 1 for each part only' }
+  - { require: 'Sw1_ap_ref_90 >= 0 and Sw2_ap_ref_90 >= 0 and Sw3_ap_ref_90 >= 0', because: 'Table 35 (pp. 221 to 224) gives 0 as their minimum' }
+  - { require: 'Sw1_ap_ref_90 + Sw2_ap_ref_90 + Sw3_ap_ref_90 <= 1', because: 'no more heat enters than falls on the window, for vertical slats. The text gives a maximum of 1 for each part only' }
+  - { require: '0 <= Tlid_ap and Tlid_ap <= Tli_ap and Tli_ap <= 1', because: 'the diffused part is a part of the whole, and the whole is at most 1 (Table 35, pp. 222 and 224)' }
+  - { per: height, require: '0 <= Tlid_ap_dir_s and Tlid_ap_dir_s <= Tli_ap_dir_s and Tli_ap_dir_s <= 1', because: 'the diffused part is a part of the whole, and the whole is at most 1 (Table 35, pp. 222 and 224)' }
+  - { per: height, require: '0 <= Tlid_ap_ref_s and Tlid_ap_ref_s <= Tld_ap_ref_s and Tld_ap_ref_s <= 1', because: 'the diffused part is a part of the whole, and the whole is at most 1 (Table 35, pp. 222 and 224)' }
+  - { require: '0 <= Tlid_ap_dir_90 and Tlid_ap_dir_90 <= Tli_ap_dir_90 and Tli_ap_dir_90 <= 1', because: 'the diffused part is a part of the whole, and the whole is at most 1 (Table 35, pp. 222 and 224)' }
+  - { require: '0 <= Tlid_ap_ref_90 and Tlid_ap_ref_90 <= Tld_ap_ref_90 and Tld_ap_ref_90 <= 1', because: 'the diffused part is a part of the whole, and the whole is at most 1 (Table 35, pp. 222 and 224)' }
+  - { per: height, require: '0 <= Tld_ap_dif_s and Tld_ap_dif_s <= 1', because: 'Table 35 (p. 224) gives these limits' }
+  - { require: '0 <= Tld_ap_dif_90 and Tld_ap_dif_90 <= 1', because: 'Table 35 (p. 224) gives these limits' }
+  - { require: "slats != 'fixed' or count(height) == 0 or (max_over(height, Sw1_ap_dif_s) == min_over(height, Sw1_ap_dif_s) and max_over(height, Sw2_ap_dif_s) == min_over(height, Sw2_ap_dif_s) and max_over(height, Sw3_ap_dif_s) == min_over(height, Sw3_ap_dif_s))", because: 'fixed slats stand at 45° whatever the sun does, so these factors are constant (p. 234)' }
+  - { require: "slats != 'fixed' or count(height) == 0 or (max_over(height, Sw1_ap_ref_s) == min_over(height, Sw1_ap_ref_s) and max_over(height, Sw2_ap_ref_s) == min_over(height, Sw2_ap_ref_s) and max_over(height, Sw3_ap_ref_s) == min_over(height, Sw3_ap_ref_s))", because: 'fixed slats stand at 45° whatever the sun does, so these factors are constant (p. 234)' }
+  - { require: "slats != 'fixed' or count(height) == 0 or (max_over(height, Tld_ap_dif_s) == min_over(height, Tld_ap_dif_s) and max_over(height, Tld_ap_ref_s) == min_over(height, Tld_ap_ref_s) and max_over(height, Tlid_ap_ref_s) == min_over(height, Tlid_ap_ref_s))", because: 'fixed slats stand at 45° whatever the sun does, so these factors are constant (p. 234)' }
+  - { require: 'A_b >= 0', because: 'Table 35 (p. 225) gives 0 as its minimum' }
+  - { require: '0 <= Rouvmax_b and Rouvmax_b <= 1', because: 'Table 35 (p. 228) gives these limits' }
+
+properties:
+  - name: with the sun at a height of the table, the blind has exactly the factors of that height
+    per: height
+    when: protection == 'venetian-blind' and calculation != 'Th-D' and gamma_p_b == gamma_s
+    zero: abs(Sw1_ap_dir - Sw1_ap_dir_s) + abs(Sw1_ap_dif - Sw1_ap_dif_s) + abs(Sw1_ap_ref - Sw1_ap_ref_s) + abs(Sw2_ap_dir - Sw2_ap_dir_s) + abs(Sw2_ap_dif - Sw2_ap_dif_s) + abs(Sw2_ap_ref - Sw2_ap_ref_s) + abs(Sw3_ap_dir - Sw3_ap_dir_s) + abs(Sw3_ap_dif - Sw3_ap_dif_s) + abs(Sw3_ap_ref - Sw3_ap_ref_s) + abs(Tli_ap_dir - Tli_ap_dir_s) + abs(Tlid_ap_dir - Tlid_ap_dir_s) + abs(Tld_ap_dif - Tld_ap_dif_s) + abs(Tld_ap_ref - Tld_ap_ref_s) + abs(Tlid_ap_ref - Tlid_ap_ref_s)
+  - name: above the last height, the factors of the last height hold
+    per: height
+    when: protection == 'venetian-blind' and calculation != 'Th-D' and gamma_p_b > 75 and gamma_s == 75
+    zero: abs(Sw1_ap_dir - Sw1_ap_dir_s) + abs(Sw1_ap_dif - Sw1_ap_dif_s) + abs(Sw1_ap_ref - Sw1_ap_ref_s) + abs(Sw2_ap_dir - Sw2_ap_dir_s) + abs(Sw2_ap_dif - Sw2_ap_dif_s) + abs(Sw2_ap_ref - Sw2_ap_ref_s) + abs(Sw3_ap_dir - Sw3_ap_dir_s) + abs(Sw3_ap_dif - Sw3_ap_dif_s) + abs(Sw3_ap_ref - Sw3_ap_ref_s) + abs(Tli_ap_dir - Tli_ap_dir_s) + abs(Tlid_ap_dir - Tlid_ap_dir_s) + abs(Tld_ap_dif - Tld_ap_dif_s) + abs(Tld_ap_ref - Tld_ap_ref_s) + abs(Tlid_ap_ref - Tlid_ap_ref_s)
+  - name: below the horizon, those of the horizon
+    per: height
+    when: protection == 'venetian-blind' and calculation != 'Th-D' and gamma_p_b < 0 and gamma_s == 0
+    zero: abs(Sw1_ap_dir - Sw1_ap_dir_s) + abs(Sw1_ap_dif - Sw1_ap_dif_s) + abs(Sw1_ap_ref - Sw1_ap_ref_s) + abs(Sw2_ap_dir - Sw2_ap_dir_s) + abs(Sw2_ap_dif - Sw2_ap_dif_s) + abs(Sw2_ap_ref - Sw2_ap_ref_s) + abs(Sw3_ap_dir - Sw3_ap_dir_s) + abs(Sw3_ap_dif - Sw3_ap_dif_s) + abs(Sw3_ap_ref - Sw3_ap_ref_s) + abs(Tli_ap_dir - Tli_ap_dir_s) + abs(Tlid_ap_dir - Tlid_ap_dir_s) + abs(Tld_ap_dif - Tld_ap_dif_s) + abs(Tld_ap_ref - Tld_ap_ref_s) + abs(Tlid_ap_ref - Tlid_ap_ref_s)
+  - name: between two heights the sun divides the gap in Sw1_ap_dir as it divides the 15 degrees
+    when: protection == 'venetian-blind' and calculation != 'Th-D' and 0 <= gamma_p_b and gamma_p_b < 75
+    zero: 15 * (Sw1_ap_dir - sum_over(height, Sw1_ap_dir_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0)) - (gamma_p_b - 15 * floor(gamma_p_b / 15)) * (sum_over(height, Sw1_ap_dir_s if gamma_s == 15 * floor(gamma_p_b / 15) + 15 else 0) - sum_over(height, Sw1_ap_dir_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0))
+  - name: between two heights the sun divides the gap in Sw1_ap_dif as it divides the 15 degrees
+    when: protection == 'venetian-blind' and calculation != 'Th-D' and 0 <= gamma_p_b and gamma_p_b < 75
+    zero: 15 * (Sw1_ap_dif - sum_over(height, Sw1_ap_dif_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0)) - (gamma_p_b - 15 * floor(gamma_p_b / 15)) * (sum_over(height, Sw1_ap_dif_s if gamma_s == 15 * floor(gamma_p_b / 15) + 15 else 0) - sum_over(height, Sw1_ap_dif_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0))
+  - name: between two heights the sun divides the gap in Sw1_ap_ref as it divides the 15 degrees
+    when: protection == 'venetian-blind' and calculation != 'Th-D' and 0 <= gamma_p_b and gamma_p_b < 75
+    zero: 15 * (Sw1_ap_ref - sum_over(height, Sw1_ap_ref_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0)) - (gamma_p_b - 15 * floor(gamma_p_b / 15)) * (sum_over(height, Sw1_ap_ref_s if gamma_s == 15 * floor(gamma_p_b / 15) + 15 else 0) - sum_over(height, Sw1_ap_ref_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0))
+  - name: between two heights the sun divides the gap in Sw2_ap_dir as it divides the 15 degrees
+    when: protection == 'venetian-blind' and calculation != 'Th-D' and 0 <= gamma_p_b and gamma_p_b < 75
+    zero: 15 * (Sw2_ap_dir - sum_over(height, Sw2_ap_dir_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0)) - (gamma_p_b - 15 * floor(gamma_p_b / 15)) * (sum_over(height, Sw2_ap_dir_s if gamma_s == 15 * floor(gamma_p_b / 15) + 15 else 0) - sum_over(height, Sw2_ap_dir_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0))
+  - name: between two heights the sun divides the gap in Sw2_ap_dif as it divides the 15 degrees
+    when: protection == 'venetian-blind' and calculation != 'Th-D' and 0 <= gamma_p_b and gamma_p_b < 75
+    zero: 15 * (Sw2_ap_dif - sum_over(height, Sw2_ap_dif_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0)) - (gamma_p_b - 15 * floor(gamma_p_b / 15)) * (sum_over(height, Sw2_ap_dif_s if gamma_s == 15 * floor(gamma_p_b / 15) + 15 else 0) - sum_over(height, Sw2_ap_dif_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0))
+  - name: between two heights the sun divides the gap in Sw2_ap_ref as it divides the 15 degrees
+    when: protection == 'venetian-blind' and calculation != 'Th-D' and 0 <= gamma_p_b and gamma_p_b < 75
+    zero: 15 * (Sw2_ap_ref - sum_over(height, Sw2_ap_ref_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0)) - (gamma_p_b - 15 * floor(gamma_p_b / 15)) * (sum_over(height, Sw2_ap_ref_s if gamma_s == 15 * floor(gamma_p_b / 15) + 15 else 0) - sum_over(height, Sw2_ap_ref_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0))
+  - name: between two heights the sun divides the gap in Sw3_ap_dir as it divides the 15 degrees
+    when: protection == 'venetian-blind' and calculation != 'Th-D' and 0 <= gamma_p_b and gamma_p_b < 75
+    zero: 15 * (Sw3_ap_dir - sum_over(height, Sw3_ap_dir_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0)) - (gamma_p_b - 15 * floor(gamma_p_b / 15)) * (sum_over(height, Sw3_ap_dir_s if gamma_s == 15 * floor(gamma_p_b / 15) + 15 else 0) - sum_over(height, Sw3_ap_dir_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0))
+  - name: between two heights the sun divides the gap in Sw3_ap_dif as it divides the 15 degrees
+    when: protection == 'venetian-blind' and calculation != 'Th-D' and 0 <= gamma_p_b and gamma_p_b < 75
+    zero: 15 * (Sw3_ap_dif - sum_over(height, Sw3_ap_dif_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0)) - (gamma_p_b - 15 * floor(gamma_p_b / 15)) * (sum_over(height, Sw3_ap_dif_s if gamma_s == 15 * floor(gamma_p_b / 15) + 15 else 0) - sum_over(height, Sw3_ap_dif_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0))
+  - name: between two heights the sun divides the gap in Sw3_ap_ref as it divides the 15 degrees
+    when: protection == 'venetian-blind' and calculation != 'Th-D' and 0 <= gamma_p_b and gamma_p_b < 75
+    zero: 15 * (Sw3_ap_ref - sum_over(height, Sw3_ap_ref_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0)) - (gamma_p_b - 15 * floor(gamma_p_b / 15)) * (sum_over(height, Sw3_ap_ref_s if gamma_s == 15 * floor(gamma_p_b / 15) + 15 else 0) - sum_over(height, Sw3_ap_ref_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0))
+  - name: between two heights the sun divides the gap in Tli_ap_dir as it divides the 15 degrees
+    when: protection == 'venetian-blind' and calculation != 'Th-D' and 0 <= gamma_p_b and gamma_p_b < 75
+    zero: 15 * (Tli_ap_dir - sum_over(height, Tli_ap_dir_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0)) - (gamma_p_b - 15 * floor(gamma_p_b / 15)) * (sum_over(height, Tli_ap_dir_s if gamma_s == 15 * floor(gamma_p_b / 15) + 15 else 0) - sum_over(height, Tli_ap_dir_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0))
+  - name: between two heights the sun divides the gap in Tlid_ap_dir as it divides the 15 degrees
+    when: protection == 'venetian-blind' and calculation != 'Th-D' and 0 <= gamma_p_b and gamma_p_b < 75
+    zero: 15 * (Tlid_ap_dir - sum_over(height, Tlid_ap_dir_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0)) - (gamma_p_b - 15 * floor(gamma_p_b / 15)) * (sum_over(height, Tlid_ap_dir_s if gamma_s == 15 * floor(gamma_p_b / 15) + 15 else 0) - sum_over(height, Tlid_ap_dir_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0))
+  - name: between two heights the sun divides the gap in Tld_ap_dif as it divides the 15 degrees
+    when: protection == 'venetian-blind' and calculation != 'Th-D' and 0 <= gamma_p_b and gamma_p_b < 75
+    zero: 15 * (Tld_ap_dif - sum_over(height, Tld_ap_dif_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0)) - (gamma_p_b - 15 * floor(gamma_p_b / 15)) * (sum_over(height, Tld_ap_dif_s if gamma_s == 15 * floor(gamma_p_b / 15) + 15 else 0) - sum_over(height, Tld_ap_dif_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0))
+  - name: between two heights the sun divides the gap in Tld_ap_ref as it divides the 15 degrees
+    when: protection == 'venetian-blind' and calculation != 'Th-D' and 0 <= gamma_p_b and gamma_p_b < 75
+    zero: 15 * (Tld_ap_ref - sum_over(height, Tld_ap_ref_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0)) - (gamma_p_b - 15 * floor(gamma_p_b / 15)) * (sum_over(height, Tld_ap_ref_s if gamma_s == 15 * floor(gamma_p_b / 15) + 15 else 0) - sum_over(height, Tld_ap_ref_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0))
+  - name: between two heights the sun divides the gap in Tlid_ap_ref as it divides the 15 degrees
+    when: protection == 'venetian-blind' and calculation != 'Th-D' and 0 <= gamma_p_b and gamma_p_b < 75
+    zero: 15 * (Tlid_ap_ref - sum_over(height, Tlid_ap_ref_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0)) - (gamma_p_b - 15 * floor(gamma_p_b / 15)) * (sum_over(height, Tlid_ap_ref_s if gamma_s == 15 * floor(gamma_p_b / 15) + 15 else 0) - sum_over(height, Tlid_ap_ref_s if gamma_s == 15 * floor(gamma_p_b / 15) else 0))
+  - name: in Th-D a venetian blind has the factors of vertical slats
+    when: protection == 'venetian-blind' and calculation == 'Th-D'
+    zero: abs(Sw1_ap_dir - Sw1_ap_dir_90) + abs(Sw1_ap_dif - Sw1_ap_dif_90) + abs(Sw1_ap_ref - Sw1_ap_ref_90) + abs(Sw2_ap_dir - Sw2_ap_dir_90) + abs(Sw2_ap_dif - Sw2_ap_dif_90) + abs(Sw2_ap_ref - Sw2_ap_ref_90) + abs(Sw3_ap_dir - Sw3_ap_dir_90) + abs(Sw3_ap_dif - Sw3_ap_dif_90) + abs(Sw3_ap_ref - Sw3_ap_ref_90) + abs(Tli_ap_dir - Tli_ap_dir_90) + abs(Tlid_ap_dir - Tlid_ap_dir_90) + abs(Tld_ap_dif - Tld_ap_dif_90) + abs(Tld_ap_ref - Tld_ap_ref_90) + abs(Tlid_ap_ref - Tlid_ap_ref_90)
+  - name: in Th-D the height of the sun does not matter
+    when: calculation == 'Th-D' and gamma_p_b <= 60
+    shift: { by: '20', of: [gamma_p_b], outputs: [] }
+  - name: nor does it for a shutter or a roller blind
+    when: protection != 'venetian-blind' and gamma_p_b <= 60
+    shift: { by: '20', of: [gamma_p_b], outputs: [] }
+  - name: a shutter or a roller blind treats all sunlight and all light alike
+    when: protection != 'venetian-blind' and calculation == 'Th-D'
+    zero: abs(Sw1_ap_dir - Sw1_ap_e) + abs(Sw1_ap_dif - Sw1_ap_e) + abs(Sw1_ap_ref - Sw1_ap_e) + abs(Sw2_ap_dir - Sw2_ap_e) + abs(Sw2_ap_dif - Sw2_ap_e) + abs(Sw2_ap_ref - Sw2_ap_e) + abs(Sw3_ap_dir - Sw3_ap_e) + abs(Sw3_ap_dif - Sw3_ap_e) + abs(Sw3_ap_ref - Sw3_ap_e) + abs(Tli_ap_dir - Tli_ap) + abs(Tlid_ap_dir - Tlid_ap) + abs(Tld_ap_dif - Tli_ap) + abs(Tld_ap_ref - Tli_ap) + abs(Tlid_ap_ref - Tlid_ap)
+  - name: in Th-B and Th-C too, with its own solar factors
+    when: protection != 'venetian-blind' and calculation != 'Th-D'
+    zero: abs(Sw1_ap_dir - Sw1_ap_c) + abs(Sw1_ap_dif - Sw1_ap_c) + abs(Sw1_ap_ref - Sw1_ap_c) + abs(Sw2_ap_dir - Sw2_ap_c) + abs(Sw2_ap_dif - Sw2_ap_c) + abs(Sw2_ap_ref - Sw2_ap_c) + abs(Sw3_ap_dir - Sw3_ap_c) + abs(Sw3_ap_dif - Sw3_ap_c) + abs(Sw3_ap_ref - Sw3_ap_c) + abs(Tli_ap_dir - Tli_ap) + abs(Tlid_ap_dir - Tlid_ap) + abs(Tld_ap_dif - Tli_ap) + abs(Tld_ap_ref - Tli_ap) + abs(Tlid_ap_ref - Tlid_ap)
+  - name: in Th-D the bare window has its factors under conditions e
+    when: calculation == 'Th-D'
+    zero: abs(Sw1_sp - Sw1_sp_e) + abs(Sw2_sp - Sw2_sp_e) + abs(Sw3_sp - Sw3_sp_e)
+  - name: known factors under conditions c are used as they are
+    when: calculation != 'Th-D' and bare_factors_c == 'given'
+    zero: abs(Sw1_sp - Sw1_sp_c) + abs(Sw2_sp - Sw2_sp_c) + abs(Sw3_sp - Sw3_sp_c)
+  - name: the default lets in one tenth of the sunlight less than in Th-D
+    when: calculation != 'Th-D' and bare_factors_c == 'default' and Sw1_sp_e + Sw2_sp_e + Sw3_sp_e >= 0.1
+    zero: Sw1_sp_e + Sw2_sp_e + Sw3_sp_e - (Sw1_sp + Sw2_sp + Sw3_sp) - 1 / 10
+  - name: and nothing where less than that came in
+    when: calculation != 'Th-D' and bare_factors_c == 'default' and Sw1_sp_e + Sw2_sp_e + Sw3_sp_e < 0.1
+    zero: abs(Sw1_sp) + abs(Sw2_sp) + abs(Sw3_sp)
+  - name: the default changes nothing but the second part, where that is large enough
+    when: calculation != 'Th-D' and bare_factors_c == 'default' and Sw2_sp_e >= 0.1
+    zero: abs(Sw1_sp - Sw1_sp_e) + abs(Sw3_sp - Sw3_sp_e)
+  - name: a part gives way only when the parts before it are used up
+    when: calculation != 'Th-D' and bare_factors_c == 'default'
+    zero: Sw2_sp * (Sw3_sp_e - Sw3_sp) + (Sw2_sp + Sw3_sp) * (Sw1_sp_e - Sw1_sp)
+  - name: no part grows
+    when: calculation != 'Th-D' and bare_factors_c == 'default'
+    true: Sw1_sp <= Sw1_sp_e and Sw2_sp <= Sw2_sp_e and Sw3_sp <= Sw3_sp_e
+  - name: no more sunlight enters than falls on the window
+    true: >
+      Sw1_sp + Sw2_sp + Sw3_sp <= 1 and Sw1_ap_dir + Sw2_ap_dir + Sw3_ap_dir <= 1
+      and Sw1_ap_dif + Sw2_ap_dif + Sw3_ap_dif <= 1 and Sw1_ap_ref + Sw2_ap_ref + Sw3_ap_ref <= 1
+  - name: no part is negative
+    true: min(Sw1_sp, Sw2_sp, Sw3_sp, Sw1_ap_dir, Sw1_ap_dif, Sw1_ap_ref, Sw2_ap_dir, Sw2_ap_dif, Sw2_ap_ref, Sw3_ap_dir, Sw3_ap_dif, Sw3_ap_ref, Tli_ap_dir, Tlid_ap_dir, Tld_ap_dif, Tld_ap_ref, Tlid_ap_ref) >= 0
+  - name: the diffused light is a part of the light
+    true: Tlid_ap_dir <= Tli_ap_dir and Tlid_ap_ref <= Tld_ap_ref and Tli_ap_dir <= 1 and Tld_ap_ref <= 1
+  - name: a window that opens fully opens over its whole area, and one that is fixed not at all
+    when: Rouvmax_b == 1 or Rouvmax_b == 0
+    zero: Aouvmax_b - (A_b if Rouvmax_b == 1 else 0)
+  - name: the area that opens and the area that stays shut make up the window
+    zero: A_b - Aouvmax_b - (1 - Rouvmax_b) * A_b
+  - name: a window twice as large opens twice as far and has the same factors
+    scale: { by: '2', of: [A_b], grows: [Aouvmax_b] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding only. Every formula is closed.

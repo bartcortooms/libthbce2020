@@ -1,0 +1,459 @@
+id: window-heat-and-light
+title: Heat and light through one window
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 5.10.3.3 to 5.10.3.5, 5.10.3.7 without Eqs. 223 and 224, and 5.10.3.8
+  sheet: 5.10 C_BAT_Baie vitrée
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A window can have a movable protection: a shutter, a roller blind or a venetian blind. In a given hour a part of the
+  window is covered and the rest is bare. For one window and one hour, this component returns the conductance to
+  outdoors, the solar heat that enters in three forms, the heat exchanged with the sky, and the light that enters
+  directly, diffusely and from the ground. A second protection against glare may cover some of the bare part. It changes
+  the light only (p. 214).
+how_to_use: >
+  Run it once per window and per hour. The results H_ges_b, F_s1_b, F_s2_b, F_s3_b, F_tvc_b, Flt1_b, Flt2_b and Flt3_b
+  are inputs of the component group-windows, under the same names. The sheet adds an index b to nearly every name. It is
+  kept here where another component uses the name, or could. The solar factors Sw and light factors Tl describe the
+  complete window, and they are inputs. The component window-factors chooses them (Eqs. 212 to 218, 223 and 224): they depend
+  on whether Th-BC or Th-D is running, and for a venetian blind on its slats and the sun. For a shutter or a roller blind,
+  Eq. 214 gives direct, diffuse and reflected sunlight the same factor. The type of the window (0, 1 or 2) only labels
+  its light and changes no result here. The pages do not agree on the numbers: see the reading numbers-of-the-types in group-windows. Eq. 238, the opening area, is in window-factors.
+
+constants:
+  h_e: { unit: W/(m**2*K), value: '25', table: '35', page: 228, meaning: 'exterior exchange coefficient, convective and radiative together' }
+  beta_1: { unit: '1', value: '30', table: '35', page: 228, meaning: slope in degrees below which a window counts as horizontal }
+  beta_2: { unit: '1', value: '60', table: '35', page: 228, meaning: slope in degrees from which a window counts as vertical }
+  f_lf: { unit: '1', value: '0', table: '35', page: '228, 240', meaning: 'share of the short-wave sunlight that the room reflects back outdoors. Assumed to be zero (p. 240), although the table allows 0 to 1' }
+  Tli2: { unit: '1', value: '0.1', eq: '234', page: 244, meaning: light transmission of the window with the second protection in place }
+  Tlid2: { unit: '1', value: '0.1', eq: '234', page: 244, meaning: the part of it that turns direct light into diffuse light }
+
+inputs:
+  A_b: { unit: m**2, meaning: 'area of the window (p. 225)' }
+  beta_b: { unit: '1', meaning: 'slope in degrees: 0 faces up, 90 is vertical' }
+  U_sp_vert: { unit: W/(m**2*K), meaning: 'thermal transmittance of the window without its protection in place, in vertical position' }
+  U_sp_horiz: { unit: W/(m**2*K), meaning: the same in horizontal position }
+  U_ap_vert: { unit: W/(m**2*K), meaning: 'thermal transmittance of the window with its first protection in place, in vertical position. No effect without a protection' }
+  U_ap_horiz: { unit: W/(m**2*K), meaning: the same in horizontal position }
+  other_side:
+    unit: choice
+    one_of: [outdoors, buffer]
+    meaning: >
+      what is on the other side of the window: outdoors, or a buffer space (an unheated space between the group and
+      outdoors). Printed as IdET, 0 and 1
+  b_therm_b: { unit: '1', meaning: 'reduction of the heat loss by a buffer space (Eq. 111 or 126). Both can make it negative, and Eq. 111 can also make it larger than 1. The table gives it an index for the buffer space and the equations do not: a window faces one at most. 1 without a buffer space: the text does not state that value, but only 1 leaves the window unchanged' }
+  b_solaire_b: { unit: '1', meaning: 'reduction of the solar heat by a buffer space (Eq. 112 or 127). 1 without a buffer space. Eqs. 112 and 113 give 0 behind a space without glass, although p. 230 says that windows only face glazed ones' }
+  b_ecl_b: { unit: '1', meaning: reduction of the light by a buffer space (Eq. 113 or 129). 1 without a buffer space }
+  protection:
+    unit: choice
+    one_of: [none, shutter, roller-blind, venetian-blind]
+    meaning: 'the first movable protection. Printed as Type-PM, 0 to 3'
+  management:
+    unit: choice
+    one_of: [manual, automatic]
+    meaning: >
+      who moves the first protection. Manual is type-GPM 2 or 3, or type-GPM-sv 2 for a venetian blind. Automatic is
+      type-GPM 1, or type-GPM-sv 1 or 3 (p. 232). The page joins the two codes with "or". Only the one of the protection
+      that is there can count. No effect without a protection
+  partGPM:
+    unit: '1'
+    meaning: >
+      share of the windows that people operate by hand in this hour (Eq. 178 or 179, p. 188). With manual management they
+      are the windows of occupied rooms, with automatic management those where someone has overruled the automatic control. Table 35 (p. 221) describes the first case only
+  Rprot1_partGPM: { unit: '1', meaning: 'closing ratio of the first protection in that share: 0 open, 1 closed (sheet 5.9)' }
+  Rprot1_1_partGPM: { unit: '1', meaning: 'closing ratio of the first protection in the other share, 1 − partGPM (sheet 5.9)' }
+  second_protection: { unit: choice, one_of: [absent, present], meaning: 'whether the window has a second protection, against glare. Printed as PM2. See the reading second-protection-without-a-first' }
+  Rprot2: { unit: '1', meaning: 'closing ratio of the second protection, as a share of what the first one leaves bare within partGPM (Eq. 198, p. 214). No effect without a second protection' }
+  Drp_b: { unit: W/m**2, meaning: direct solar irradiance on the window after shading (Drp* of the near-environment sheet) }
+  Dfp_b: { unit: W/m**2, meaning: diffuse solar irradiance on the window after shading (Dfp*) }
+  Rrp_b: { unit: W/m**2, meaning: ground-reflected solar irradiance on the window after shading (Rrp*) }
+  Erp_b: { unit: lx, meaning: 'direct illuminance on the window after shading (Erp*)' }
+  Efp_b: { unit: lx, meaning: 'diffuse illuminance on the window after shading (Efp*)' }
+  Errp_b: { unit: lx, meaning: 'ground-reflected illuminance on the window after shading (Errp*)' }
+  Q_er_b: { unit: W/m**2, meaning: 'heat flux density exchanged with the sky (Eq. 17, p. 41). Negative when the sky is colder than the outdoor air. See the reading sign-of-the-sky-exchange' }
+  Sw1_sp: { unit: '1', from: window-factors, meaning: 'share of the sunlight on the bare window that enters as short-wave radiation (Eq. 223 or 224)' }
+  Sw2_sp: { unit: '1', from: window-factors, meaning: 'share that the bare window gives to the room by long-wave radiation and convection (Eq. 223 or 224)' }
+  Sw3_sp: { unit: '1', from: window-factors, meaning: 'share brought in by a ventilated air gap on the inside, for the bare window (Eq. 223 or 224)' }
+  Sw1_ap_dir: { unit: '1', from: window-factors, meaning: 'the same as Sw1_sp with the protection in place, for direct sunlight. Like the other factors with ap in their name, it has no effect where nothing is covered' }
+  Sw1_ap_dif: { unit: '1', from: window-factors, meaning: the same for diffuse sunlight }
+  Sw1_ap_ref: { unit: '1', from: window-factors, meaning: the same for sunlight reflected by the ground }
+  Sw2_ap_dir: { unit: '1', from: window-factors, meaning: 'the same as Sw2_sp with the protection in place, for direct sunlight' }
+  Sw2_ap_dif: { unit: '1', from: window-factors, meaning: the same for diffuse sunlight }
+  Sw2_ap_ref: { unit: '1', from: window-factors, meaning: the same for sunlight reflected by the ground }
+  Sw3_ap_dir: { unit: '1', from: window-factors, meaning: 'the same as Sw3_sp with the protection in place, for direct sunlight' }
+  Sw3_ap_dif: { unit: '1', from: window-factors, meaning: the same for diffuse sunlight }
+  Sw3_ap_ref: { unit: '1', from: window-factors, meaning: the same for sunlight reflected by the ground }
+  Tli_sp: { unit: '1', meaning: light transmission of the bare window }
+  Tlid_sp: { unit: '1', meaning: 'the part of Tli_sp that turns direct light into diffuse light. 0 for clear glass, and where it is not known (Eq. 218, p. 239)' }
+  Tli_ap_dir: { unit: '1', from: window-factors, meaning: 'light transmission with the protection in place, for direct light' }
+  Tlid_ap_dir: { unit: '1', from: window-factors, meaning: the part of Tli_ap_dir that turns direct light into diffuse light }
+  Tld_ap_dif: { unit: '1', from: window-factors, meaning: 'light transmission with the protection in place, for diffuse light (Eq. 228)' }
+  Tld_ap_ref: { unit: '1', from: window-factors, meaning: 'light transmission with the protection in place, for light reflected by the ground. Table 38 (p. 233) prints Tli_ap_ref' }
+  Tlid_ap_ref: { unit: '1', from: window-factors, meaning: the part of Tld_ap_ref that turns this light into diffuse light }
+
+functions:
+  at_slope:
+    of: { U_vert: W/(m**2*K), U_horiz: W/(m**2*K), beta: '1' }
+    unit: W/(m**2*K)
+    eq: '207, 208'
+    page: '231, 232'
+    is: >
+      U_horiz if beta < beta_1
+      else (U_vert - U_horiz) / (beta_2 - beta_1) * beta + (beta_2 * U_horiz - beta_1 * U_vert) / (beta_2 - beta_1) if beta < beta_2
+      else U_vert
+    meaning: thermal transmittance at the slope of the window, a straight line between 30° and 60°. The two equations are the same
+
+equations:
+  I_sr_b: { unit: W/m**2, eq: '206', page: 230, is: Drp_b + Dfp_b + Rrp_b, meaning: 'total solar irradiance on the window, before any reduction by a buffer space'  }
+  U_sp: { unit: W/(m**2*K), eq: '207', page: 231, is: 'at_slope(U_sp_vert, U_sp_horiz, beta_b)', meaning: thermal transmittance of the bare window at its slope }
+  U_ap: { unit: W/(m**2*K), eq: '208', page: '231, 232', is: 'at_slope(U_ap_vert, U_ap_horiz, beta_b)', meaning: the same with the protection in place }
+  R_part: { unit: '1', eq: '209', page: 232, is: 0 if protection == 'none' else Rprot1_partGPM, meaning: 'closing ratio in the share partGPM, 0 without a protection' }
+  R_rest: { unit: '1', eq: '209', page: 232, is: 0 if protection == 'none' else Rprot1_1_partGPM, meaning: 'closing ratio in the other share, 0 without a protection' }
+  Rprot:
+    { unit: '1', eq: '209', page: 232, is: partGPM * R_part + (1 - partGPM) * R_rest,
+      meaning: 'closing ratio of the window. Printed Rprot1 in Eq. 209 and Rprot in the equations that use it. See the reading one-closing-ratio' }
+  H_ges_b:
+    unit: W/K
+    eq: '210, 211'
+    page: 232
+    is: >
+      A_b * b_therm_b * ((1 - Rprot) * U_sp + Rprot * U_ap) if management == 'manual'
+      else A_b * b_therm_b * (partGPM * (R_part * U_ap + (1 - R_part) * U_sp) + (1 - partGPM) * U_sp) if R_rest < 1
+      else A_b * b_therm_b * (partGPM * (R_part * U_ap + (1 - R_part) * U_sp) + (1 - partGPM) * U_ap)
+    meaning: conductance of the window between indoors and outdoors. See the reading half-closed-automatic-protection
+  F_s1_b:
+    unit: W
+    eq: '219'
+    page: 240
+    is: >
+      A_b * b_solaire_b * (1 - f_lf) * ((1 - Rprot) * Sw1_sp * I_sr_b
+      + Rprot * (Sw1_ap_dir * Drp_b + Sw1_ap_dif * Dfp_b + Sw1_ap_ref * Rrp_b))
+    meaning: sunlight that enters as short-wave radiation
+  F_s2_b:
+    unit: W
+    eq: '220'
+    page: 240
+    is: >
+      A_b * b_solaire_b * ((1 - Rprot) * Sw2_sp * I_sr_b
+      + Rprot * (Sw2_ap_dir * Drp_b + Sw2_ap_dif * Dfp_b + Sw2_ap_ref * Rrp_b))
+    meaning: solar heat given to the group by long-wave radiation and convection
+  F_s3_b:
+    unit: W
+    eq: '221'
+    page: 240
+    is: >
+      A_b * b_solaire_b * ((1 - Rprot) * Sw3_sp * I_sr_b
+      + Rprot * (Sw3_ap_dir * Drp_b + Sw3_ap_dif * Dfp_b + Sw3_ap_ref * Rrp_b))
+    meaning: solar heat brought in by the ventilated air gap between the glazing and an interior blind
+  F_tvc_b:
+    unit: W
+    eq: '222'
+    page: 240
+    is: A_b * ((1 - Rprot) * (U_sp / h_e) + Rprot * (U_ap / h_e)) * Q_er_b if other_side == 'outdoors' else 0
+    meaning: heat reaching the group because of the exchange with the sky. Negative is a loss
+  Tlii_sp: { unit: '1', eq: '225', page: 242, is: Tli_sp - Tlid_sp, meaning: 'the part of the light transmission of the bare window that keeps direct light direct. The equation is printed as a sum, solved here for this term' }
+  Tld_sp: { unit: '1', eq: '226', page: 242, is: Tli_sp, meaning: light transmission of the bare window for diffuse light }
+  Tlii_ap_dir: { unit: '1', eq: '227', page: 242, is: Tli_ap_dir - Tlid_ap_dir, meaning: 'as Tlii_sp, with the protection in place' }
+  Tlii_ap_ref: { unit: '1', eq: '229', page: 242, is: Tld_ap_ref - Tlid_ap_ref, meaning: 'as Tlii_ap_dir, for light reflected by the ground' }
+  Tl_behind_2: { unit: '1', basis: 'The Tli2 of Eq. 236, p. 244, named here. See the reading glare-protection-with-or-without-the-glass.', is: Tli2, meaning: 'light transmission where the second protection is in place. The text has no other value for diffuse light' }
+  Tl_behind_2_diffused: { unit: '1', basis: 'The Tlid2 of Eq. 236, p. 244, named here. See the same reading.', is: Tlid2, meaning: the part of it that turns direct light into diffuse light }
+  Tlii2: { unit: '1', eq: '230', page: 242, is: Tl_behind_2 - Tl_behind_2_diffused, meaning: 'the same for the second protection. It is 0: that protection diffuses all light (p. 244)' }
+  share_2:
+    { unit: '1', eq: '235, 236, 237', page: 244, is: partGPM * (1 - R_part) * Rprot2 if second_protection == 'present' else 0,
+      meaning: 'share of the window behind the second protection, named here once' }
+  share_bare:
+    { unit: '1', eq: '231, 232, 233, 235, 236, 237', page: '243, 244',
+      is: (1 - partGPM) * (1 - R_rest) + partGPM * (1 - R_part) * (1 - Rprot2) if second_protection == 'present' else 1 - Rprot,
+      meaning: 'share of the window without any protection in front, named here once' }
+  Flt1_b:
+    unit: lm
+    eq: '231, 235'
+    page: '243, 244'
+    is: A_b * b_ecl_b * (Rprot * Tlii_ap_dir + share_2 * Tlii2 + share_bare * Tlii_sp) * Erp_b
+    meaning: 'direct light that enters as direct light. Eq. 231 is for a window without a second protection, Eq. 235 for one with it. See the reading cut-off-formulas'
+  Flt2_b:
+    unit: lm
+    eq: '232, 236'
+    page: '243, 244'
+    is: >
+      A_b * b_ecl_b * ((Rprot * Tlid_ap_dir + share_2 * Tl_behind_2_diffused + share_bare * Tlid_sp) * Erp_b
+      + (Rprot * Tld_ap_dif + share_2 * Tl_behind_2 + share_bare * Tld_sp) * Efp_b
+      + (Rprot * Tlid_ap_ref + share_2 * Tl_behind_2_diffused + share_bare * Tlid_sp) * Errp_b)
+    meaning: 'light that enters as diffuse light, whatever it was outside. Page 220 describes it as the diffuse light that arrives on the window, but pp. 228 and 243 and the equations agree with each other'
+  Flt3_b:
+    unit: lm
+    eq: '233, 237'
+    page: '243, 244'
+    is: A_b * b_ecl_b * (Rprot * Tlii_ap_ref + share_2 * Tlii2 + share_bare * Tlii_sp) * Errp_b
+    meaning: 'light reflected by the ground that enters without being diffused, towards the ceiling. Page 220 describes this one differently too'
+
+outputs: [H_ges_b, F_s1_b, F_s2_b, F_s3_b, F_tvc_b, Flt1_b, Flt2_b, Flt3_b]
+
+readings:
+  half-closed-automatic-protection:
+    kind: contradiction
+    question: Does an automatic protection that is partly closed insulate the window?
+    where: Eq. 211, p. 232, and Note 3, p. 233, against Eq. 222, p. 240
+    options:
+      as-printed:
+        says: >
+          In the share 1 − partGPM it counts for the conductance only when it is fully closed. The sky exchange (Eq. 222),
+          the sunlight and the light do take the part that is covered.
+      never-until-closed:
+        says: The sky exchange uses the same transmittance as the conductance. A partly closed automatic protection then counts for neither.
+        sets:
+          F_tvc_b: H_ges_b / h_e * Q_er_b if other_side == 'outdoors' else 0
+      in-proportion:
+        says: The conductance follows the covered part too, as Eq. 210 does for manual management.
+        sets:
+          H_ges_b: A_b * b_therm_b * ((1 - Rprot) * U_sp + Rprot * U_ap)
+    chosen: as-printed
+    because: >
+      Eq. 211 prints the two cases one below the other, so the step looks intended. Note 3 gives no clear support. It says that with manual
+      management the ratio is the share of the protections that are fully lowered, and with automatic management the share of the
+      area that is covered. But it names the ratio of the share partGPM, and the step is in the other one. Against the choice, the window then has two transmittances in the same hour, one for the
+      conductance and one for the sky. The text does not comment on that. Only ratios strictly between 0 and 1
+      in the share 1 − partGPM are affected. Figure 47 (p. 206), for example, holds 50 %.
+    in_2012: Eqs. 387, 388 and 399, pp. 299 and 306, and Note 3, p. 300, are the same.
+    status: No official answer known. Two editions print it.
+  one-closing-ratio:
+    kind: wording
+    question: Is the ratio Rprot of Eqs. 210, 219 to 222 and 231 to 233 the ratio Rprot1 that Eq. 209 defines?
+    where: Eq. 209, p. 232, against Eqs. 210, 219 to 222 and 231 to 233, pp. 232, 240 and 243
+    options:
+      the-same:
+        says: Both are the closing ratio of the first protection.
+      another-ratio:
+        says: Rprot is a quantity of its own, for example with the second protection included. The sheet prints no formula for it, so this option cannot be calculated here.
+    chosen: the-same
+    because: >
+      Table 35 (p. 225) lists Rprot as the protection ratio of the window, and Eq. 209 is the only formula of the sheet
+      that gives such a ratio. The second protection changes the light only (p. 214), and has its own Eqs. 235 to 237.
+    in_2012: Eq. 386, p. 299, prints Rprot on its left side. The 1 was added in 2020.
+    status: No official answer known for 2020. The previous official text has one name.
+  cut-off-formulas:
+    kind: gap
+    question: What do Eqs. 235 to 237 say beyond the right edge?
+    where: Eqs. 235, 236 and 237, p. 244
+    options:
+      completed:
+        says: >
+          The last factor of each bracket is that of the bare window, as its first letters show. The three brackets of Eq. 236
+          are multiplied by the direct, the diffuse and the reflected illuminance, in that order.
+      as-shown:
+        says: The page is cut off after the first letters, and Eq. 236 shows no illuminance at all. It cannot be calculated.
+    chosen: completed
+    because: >
+      The text layer of the PDF holds the missing part, and it says the same. With the second protection open, the completed
+      formulas become Eqs. 231 to 233.
+    in_2012: Eqs. 412 to 414, p. 310, print the three formulas in full. They are the completed ones.
+    status: Settled by the two official documents.
+  second-protection-without-a-first:
+    kind: gap
+    question: Can a window have a second protection without a first one?
+    where: Eqs. 235 to 237, p. 244, against Eqs. 178 and 179, p. 188, and Eq. 198, pp. 214–215
+    options:
+      calculated:
+        says: Eqs. 235 to 237 apply with closing ratios of 0 for the first protection, as Eq. 209 prints them. The caller must decide on partGPM and Rprot2.
+      refused:
+        says: The text provides for no such window, so it cannot be calculated. This option has no formulas here.
+    chosen: calculated
+    because: >
+      The equations of this sheet need nothing more. The text gives the caller no values, however: Eqs. 178 and 179 define partGPM for a window
+      with a first protection, and the illuminance at which the second is fully closed (Eq. 198) depends on the type of the
+      first. Page 243 speaks of adding the second to the first. The share of the windows in occupied rooms, as with manual
+      management, would be the natural partGPM.
+    status: No official answer known.
+  glare-protection-with-or-without-the-glass:
+    kind: contradiction
+    question: Is 0.1 the light transmission of the second protection alone, or of the window together with it?
+    where: Table 35, p. 225, against §5.10.3.8.2, pp. 243–244
+    options:
+      with-the-window:
+        says: The value covers both, so the glass is not counted again. Eqs. 235 to 237 use it in this way.
+      the-protection-alone:
+        says: The light passes the glass as well, so the two transmissions are multiplied.
+        sets:
+          Tl_behind_2: Tli2 * Tli_sp
+          Tl_behind_2_diffused: Tlid2 * Tli_sp
+    chosen: with-the-window
+    because: >
+      Table 35 and p. 242 describe the factor of the window with this protection in place, and the equations do not multiply it by
+      the transmission of the glass. Pages 243 and 244 speak of light through the protection itself, which supports the other option. Against
+      the choice: where the window alone passes less than 0.1, lowering the protection lets more light in.
+    in_2012: Table 40, p. 293, the text of pp. 309 and 310 and Eqs. 411 to 414, p. 310, say the same as 2020.
+    status: No official answer known.
+  sign-of-the-sky-exchange:
+    kind: contradiction
+    question: Is Q_er positive when the window loses heat to the sky?
+    where: Table 35, p. 221, against Eq. 17, p. 41
+    options:
+      as-eq-17:
+        says: Eq. 17 multiplies by the sky temperature minus the outdoor temperature. A colder sky gives a negative value, and Eq. 222 a negative heat.
+      as-the-table:
+        says: Table 35 describes a flux from the outdoor environment towards the sky. That would be positive under a cold sky, and Eq. 222 would need a minus sign.
+        sets:
+          F_tvc_b: -(A_b * ((1 - Rprot) * (U_sp / h_e) + Rprot * (U_ap / h_e)) * Q_er_b) if other_side == 'outdoors' else 0
+    chosen: as-eq-17
+    because: Eq. 343 (p. 316) adds the result to the solar heat F_s2. With the sign of Eq. 17 a cold sky then cools the group, as it must.
+    in_2012: Eq. 11, p. 49, and Eq. 399, p. 306, print the same formulas, and Table 40, p. 289, the same description.
+    status: No official answer known for 2020. The same reading is made in the components opaque-walls and sun-and-sky-on-a-surface.
+  buffer-spaces-in-summer:
+    kind: gap
+    question: Does a buffer space count in the calculation of summer comfort (Th-D)?
+    where: §5.10.3.4, pp. 230–231
+    options:
+      in-every-calculation:
+        says: The factors of the buffer space apply whenever there is one.
+      not-in-summer-comfort:
+        says: >
+          In Th-D the window is treated as if it led outdoors. This component does not know which calculation is running, so a
+          caller follows this option by giving other_side outdoors and the three factors 1.
+    chosen: in-every-calculation
+    because: The sheet says that a buffer space changes the sunlight, the light and the heat loss of the window, and makes no exception.
+    in_2012: >
+      The same section, p. 297, ends with a sentence that leaves buffer spaces out of the calculation of summer comfort.
+      It is absent in 2020. We do not know whether it was dropped on purpose.
+    status: No official answer known.
+
+domain:
+  - { require: A_b >= 0, because: 'Table 35 (p. 225) gives 0 as its minimum' }
+  - { require: 0 <= beta_b and beta_b <= 90, because: 'Table 35 (p. 225) gives 0° and 90° as its limits' }
+  - { require: protection != 'venetian-blind' or beta_b == 90, because: 'p. 234 assumes that a window with a venetian blind is vertical, and writes 90°' }
+  - { require: U_sp_vert >= 0 and U_sp_horiz >= 0 and U_ap_vert >= 0 and U_ap_horiz >= 0, because: 'Table 35 (p. 221) gives 0 as their minimum' }
+  - { require: b_solaire_b >= 0 and b_ecl_b >= 0, because: a buffer space cannot turn sunlight into a loss }
+  - { require: other_side == 'buffer' or (b_therm_b == 1 and b_solaire_b == 1 and b_ecl_b == 1), because: without a buffer space nothing is reduced }
+  - { require: 0 <= partGPM and partGPM <= 1, because: it is a share }
+  - { require: 0 <= Rprot1_partGPM and Rprot1_partGPM <= 1, because: '0 is open and 1 is closed (p. 221)' }
+  - { require: 0 <= Rprot1_1_partGPM and Rprot1_1_partGPM <= 1, because: '0 is open and 1 is closed (p. 221)' }
+  - { require: 0 <= Rprot2 and Rprot2 <= 1, because: '0 is open and 1 is closed (p. 221)' }
+  - { require: Drp_b >= 0 and Dfp_b >= 0 and Rrp_b >= 0, because: an irradiance is not negative }
+  - { require: Erp_b >= 0 and Efp_b >= 0 and Errp_b >= 0, because: an illuminance is not negative }
+  - { require: Sw1_sp >= 0 and Sw2_sp >= 0 and Sw3_sp >= 0, because: 'Table 35 (pp. 221 and 222) gives 0 as their minimum. Eq. 215 can go below it for dark glazing: window-factors stops at 0, see its reading dark-glazing' }
+  - { require: Sw1_ap_dir >= 0 and Sw2_ap_dir >= 0 and Sw3_ap_dir >= 0, because: 'Table 35 (pp. 223 and 224) gives 0 as their minimum' }
+  - { require: Sw1_ap_dif >= 0 and Sw2_ap_dif >= 0 and Sw3_ap_dif >= 0, because: 'Table 35 (pp. 223 and 224) gives 0 as their minimum' }
+  - { require: Sw1_ap_ref >= 0 and Sw2_ap_ref >= 0 and Sw3_ap_ref >= 0, because: 'Table 35 (pp. 223 and 224) gives 0 as their minimum' }
+  - { require: Sw1_sp + Sw2_sp + Sw3_sp <= 1, because: 'the three parts add up to the solar factor of the window (Eq. 215), whose maximum is 1 (p. 225). Eq. 215 only lowers it' }
+  - { require: Sw1_ap_dir + Sw2_ap_dir + Sw3_ap_dir <= 1, because: 'no more heat enters than falls on the window. For a shutter or a roller blind, Table 35 (p. 225) gives 1 as the maximum of the sum. For a venetian blind it limits each part only (pp. 223 and 224)' }
+  - { require: Sw1_ap_dif + Sw2_ap_dif + Sw3_ap_dif <= 1, because: no more heat enters than falls on the window }
+  - { require: Sw1_ap_ref + Sw2_ap_ref + Sw3_ap_ref <= 1, because: no more heat enters than falls on the window }
+  - { require: Tli_sp <= 1 and Tli_ap_dir <= 1 and Tld_ap_dif <= 1 and Tld_ap_ref <= 1, because: 'Table 35 (pp. 222 and 224) gives 1 as their maximum' }
+  - { require: Tld_ap_dif >= 0, because: 'Table 35 (p. 224) gives 0 as its minimum' }
+  - { require: 0 <= Tlid_sp and Tlid_sp <= Tli_sp, because: 'the diffused part is a part of the whole. Table 35 (p. 227) does not allow the rest to be negative' }
+  - { require: 0 <= Tlid_ap_dir and Tlid_ap_dir <= Tli_ap_dir, because: the diffused part is a part of the whole }
+  - { require: 0 <= Tlid_ap_ref and Tlid_ap_ref <= Tld_ap_ref, because: the diffused part is a part of the whole }
+
+properties:
+  - name: up to 30° a window counts as horizontal
+    when: beta_b <= 30
+    zero: abs(U_sp - U_sp_horiz) + abs(U_ap - U_ap_horiz)
+  - name: from 60° it counts as vertical
+    when: beta_b >= 60
+    zero: abs(U_sp - U_sp_vert) + abs(U_ap - U_ap_vert)
+  - name: in between, the transmittance divides the gap as the slope divides the angle
+    when: 30 <= beta_b and beta_b <= 60
+    zero: (U_sp - U_sp_vert) * (beta_b - 30) - (U_sp_horiz - U_sp) * (60 - beta_b)
+  - name: the same with the protection in place
+    when: 30 <= beta_b and beta_b <= 60
+    zero: (U_ap - U_ap_vert) * (beta_b - 30) - (U_ap_horiz - U_ap) * (60 - beta_b)
+  - name: without a protection the window conducts like its bare glazing and frame
+    when: protection == 'none'
+    zero: H_ges_b - A_b * b_therm_b * U_sp
+  - name: with everything closed it conducts like the protected window
+    when: protection != 'none' and Rprot1_partGPM == 1 and Rprot1_1_partGPM == 1
+    zero: H_ges_b - A_b * b_therm_b * U_ap
+  - name: each window that is closed by hand saves the difference between the two transmittances
+    when: protection != 'none' and management == 'manual'
+    zero: H_ges_b - A_b * b_therm_b * (U_ap + (partGPM * (1 - Rprot1_partGPM) + (1 - partGPM) * (1 - Rprot1_1_partGPM)) * (U_sp - U_ap))
+  - name: a protection that the automatic control leaves ajar saves nothing
+    when: protection != 'none' and management == 'automatic' and Rprot1_1_partGPM < 1
+    zero: H_ges_b - A_b * b_therm_b * (U_sp - partGPM * Rprot1_partGPM * (U_sp - U_ap))
+  - name: one that it closes fully saves what it can
+    when: protection != 'none' and management == 'automatic' and Rprot1_1_partGPM == 1
+    zero: H_ges_b - A_b * b_therm_b * (U_ap + partGPM * (1 - Rprot1_partGPM) * (U_sp - U_ap))
+  - name: with manual management, the sky acts like a change of the outdoor temperature by Q_er / h_e
+    when: management == 'manual' and other_side == 'outdoors'
+    zero: F_tvc_b - H_ges_b * (Q_er_b / h_e)
+  - name: the management does not change the exchange with the sky, only the covered part does
+    when: other_side == 'outdoors'
+    zero: h_e * F_tvc_b - A_b * Q_er_b * (U_ap + (partGPM * (1 - R_part) + (1 - partGPM) * (1 - R_rest)) * (U_sp - U_ap))
+  - name: behind a buffer space there is no exchange with the sky
+    when: other_side == 'buffer'
+    zero: F_tvc_b
+  - name: a sky colder than the air never warms the group
+    true: Q_er_b * F_tvc_b >= 0
+  - name: no more solar heat enters than falls on the window
+    true: F_s1_b + F_s2_b + F_s3_b <= A_b * b_solaire_b * (Drp_b + Dfp_b + Rrp_b)
+  - name: the short-wave sunlight is that of a bare window, corrected where it is covered
+    zero: >
+      F_s1_b - A_b * b_solaire_b * (Sw1_sp * (Drp_b + Dfp_b + Rrp_b)
+      + (1 - partGPM * (1 - R_part) - (1 - partGPM) * (1 - R_rest))
+      * ((Sw1_ap_dir - Sw1_sp) * Drp_b + (Sw1_ap_dif - Sw1_sp) * Dfp_b + (Sw1_ap_ref - Sw1_sp) * Rrp_b))
+  - name: so is the heat by long-wave radiation and convection
+    zero: >
+      F_s2_b - A_b * b_solaire_b * (Sw2_sp * (Drp_b + Dfp_b + Rrp_b)
+      + (1 - partGPM * (1 - R_part) - (1 - partGPM) * (1 - R_rest))
+      * ((Sw2_ap_dir - Sw2_sp) * Drp_b + (Sw2_ap_dif - Sw2_sp) * Dfp_b + (Sw2_ap_ref - Sw2_sp) * Rrp_b))
+  - name: and the heat from the air gap
+    zero: >
+      F_s3_b - A_b * b_solaire_b * (Sw3_sp * (Drp_b + Dfp_b + Rrp_b)
+      + (1 - partGPM * (1 - R_part) - (1 - partGPM) * (1 - R_rest))
+      * ((Sw3_ap_dir - Sw3_sp) * Drp_b + (Sw3_ap_dif - Sw3_sp) * Dfp_b + (Sw3_ap_ref - Sw3_sp) * Rrp_b))
+  - name: a window without a protection does not depend on how one would be moved
+    when: protection == 'none'
+    scale: { by: '0.5', of: [Rprot1_partGPM, Rprot1_1_partGPM] }
+  - name: covered, bare and behind the second protection, the parts make up the whole window
+    zero: Rprot + share_2 + share_bare - 1
+  - name: all light that passes enters as direct, diffuse or reflected light, and the second protection passes one tenth
+    zero: >
+      (Flt1_b + Flt2_b + Flt3_b) - A_b * b_ecl_b * (Rprot * (Tli_ap_dir * Erp_b + Tld_ap_dif * Efp_b + Tld_ap_ref * Errp_b)
+      + (share_2 / 10 + share_bare * Tli_sp) * (Erp_b + Efp_b + Errp_b))
+  - name: no direct light passes the second protection as direct light
+    zero: Flt1_b - A_b * b_ecl_b * Erp_b * (Rprot * (Tli_ap_dir - Tlid_ap_dir) + share_bare * (Tli_sp - Tlid_sp))
+  - name: where nothing diffuses light and no second protection is closed, direct light stays direct
+    when: Tlid_sp == 0 and Tlid_ap_dir == 0 and Tlid_ap_ref == 0 and (second_protection == 'absent' or Rprot2 == 0)
+    zero: Flt2_b - A_b * b_ecl_b * (Rprot * Tld_ap_dif + (1 - Rprot) * Tli_sp) * Efp_b
+  - name: a window and protections that diffuse all light let no direct light in
+    when: Tlid_sp == Tli_sp and Tlid_ap_dir == Tli_ap_dir and Tlid_ap_ref == Tld_ap_ref
+    zero: Flt1_b + Flt3_b
+  - name: without direct light outside, none enters
+    when: Erp_b == 0
+    zero: Flt1_b
+  - name: without light from the ground, none enters towards the ceiling
+    when: Errp_b == 0
+    zero: Flt3_b
+  - name: the second protection covers only what the first leaves bare in the share operated by hand
+    when: second_protection == 'present' and Rprot2 == 1 and partGPM == 1
+    zero: share_bare
+  - name: a second protection that is open changes nothing
+    when: second_protection == 'absent' or Rprot2 == 0 or partGPM == 0
+    zero: share_2
+  - name: a window twice as large lets twice as much through
+    scale: { by: '2', of: [A_b], grows: [H_ges_b, F_s1_b, F_s2_b, F_s3_b, F_tvc_b, Flt1_b, Flt2_b, Flt3_b] }
+  - name: twice the sunlight gives twice the solar heat and nothing else
+    scale: { by: '2', of: [Drp_b, Dfp_b, Rrp_b], grows: [F_s1_b, F_s2_b, F_s3_b] }
+  - name: twice the light outside gives twice the light inside and nothing else
+    scale: { by: '2', of: [Erp_b, Efp_b, Errp_b], grows: [Flt1_b, Flt2_b, Flt3_b] }
+  - name: twice the flux to the sky gives twice the sky exchange and nothing else
+    scale: { by: '2', of: [Q_er_b], grows: [F_tvc_b] }
+  - name: half the transmittances give half the conductance and half the sky exchange
+    scale: { by: '0.5', of: [U_sp_vert, U_sp_horiz, U_ap_vert, U_ap_horiz], grows: [H_ges_b, F_tvc_b] }
+  - name: a window that insulates worse never conducts less
+    when: b_therm_b >= 0
+    rises: { by: '0.3', of: [U_sp_vert, U_sp_horiz, U_ap_vert, U_ap_horiz], outputs: [H_ges_b] }
+  - name: a buffer space that halves the heat loss, the sunlight and the light halves everything
+    when: other_side == 'buffer'
+    scale: { by: '0.5', of: [b_therm_b, b_solaire_b, b_ecl_b], grows: [H_ges_b, F_s1_b, F_s2_b, F_s3_b, Flt1_b, Flt2_b, Flt3_b] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding only. Every formula is closed, so there is no method error. Light can reach 100,000 lumens, so it needs the
+    relative tolerance. An automatic closing ratio must be compared with 1 as it was given: just below 1 the
+    conductance is that of the bare window.

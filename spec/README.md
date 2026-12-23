@@ -17,5 +17,6 @@ The tools need Python 3 with `pyyaml` and `mpmath`:
 python3 spec/tools/check.py                          # units, order, citations and properties
 python3 spec/tools/compare.py COMPONENT --random 1000 -- ./your-program
 python3 spec/tools/mutate.py COMPONENT --list        # which planted errors would go unnoticed
+python3 spec/tools/chain.py                          # the components of a group together
 python3 -m unittest discover -s spec/tools
 ```

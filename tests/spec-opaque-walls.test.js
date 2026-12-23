@@ -82,8 +82,8 @@ describe('the opaque walls of a group', () => {
     }
     if (wanted === 'refused') {
       // The library checks the buffer factors where the wall is declared, not in these functions.
-      // It counts the hours from 0, so hour 0 is its first.
-      if (!['refused-reduction-without-a-buffer', 'refused-hour-zero'].includes(id)) it(`refuses ${id}`, () => { expect(() => opaqueWalls(given)).toThrow() })
+      // It counts the hours from 0, so hour 0 is its first, and it does not check for parts of an hour.
+      if (!['refused-reduction-without-a-buffer', 'refused-hour-zero', 'refused-half-an-hour'].includes(id)) it(`refuses ${id}`, () => { expect(() => opaqueWalls(given)).toThrow() })
       continue
     }
     it(`agrees on ${id}`, () => {

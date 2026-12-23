@@ -1,0 +1,252 @@
+id: shading-by-horizon
+title: Shading by the horizon and by deciduous trees
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 3.2.3.14 and 3.2.3.15
+  sheet: 3.2 C_EEX_environnement_proche
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Hills, buildings and trees raise the horizon that a surface sees. The circle around the surface is cut into 36 sectors
+  of 10°, each with one height of the horizon. For one surface and one hour, this component finds the sector in which the
+  sun stands and says whether the sun is above the horizon there. Trees that lose their leaves count from April to September only.
+how_to_use: >
+  Run it once per surface and per hour, with the same gamma, psi and alpha as in sun-and-sky-on-a-surface and
+  shading-by-masks. It serves every surface, at any slope, and solar collectors too (p. 49). The two factors go to
+  shading-by-masks, which multiplies the direct light by them. Diffuse and reflected light do not change (§3.2.3.14.2,
+  §3.2.3.15.2 and Eq. 25), so those factors are not here. Pages 49 and 50 give the same factors for sunlight in W/m² and for daylight in lx. Describe the sectors from the surface, not from the south: sector
+  19 starts at the direction that the surface faces, and the numbers run clockwise seen from above. Walls that face
+  different ways need different lists for the same hill. If a surface has two horizons of one kind, give the higher of
+  the two heights in each sector: the result is the same as that of Eq. 23.
+  Count the hours from 1. A program that counts them from 0 to 8759 must add 1: only its first hour would be refused, and
+  the others would pass and move the season by one hour without a warning. The ends of the season are fixed here. Table 2
+  (p. 36) lists them among the parameters, from 0 to 8760, with 2161 and 6553 as conventional values. This component cannot calculate another season.
+
+indexes:
+  sector: one of the 36 sectors of 10° around the surface
+
+constants:
+  T_simul_deb_veg: { unit: h, value: '2161', table: '2', page: 36, meaning: 'hour at which the trees come into leaf, the conventional value (Conv.) of a parameter' }
+  T_simul_fin_veg: { unit: h, value: '6553', table: '2', page: 36, meaning: 'hour at which they are bare again, also a conventional value' }
+  first_hour: { unit: h, value: '1', basis: 'Ours, see the reading number-of-the-hour', meaning: 'number of the first hour of the year in the input h' }
+  h_max: { unit: h, value: '8760', table: '2', page: 36, meaning: 'largest hour number that the table admits. It serves the domain only' }
+
+inputs:
+  gamma: { unit: '1', meaning: 'height of the sun above the horizon in radians: 0 at the horizon, π/2 overhead. It may be negative at night. The factors then have a value that no sunlight uses' }
+  psi: { unit: '1', meaning: 'azimuth of the sun in radians: 0 in the south, negative in the morning (east), positive in the afternoon (west). It is not the hour angle: see the reading azimuth-or-hour-angle in sun-and-sky-on-a-surface. A full turn more or less is the same direction, but many turns cost digits' }
+  alpha: { unit: '1', meaning: 'direction that the surface faces, in degrees: 0 south, 90 west, 180 north, 270 or −90 east. See the reading horizontal-surface' }
+  h: { unit: h, meaning: 'number of the hour in the simulated year, a whole number: 1 for the first, 8760 for the last. Always count this way, also for the other option of the reading number-of-the-hour' }
+  horizon: { unit: choice, one_of: [none, described], meaning: 'whether the surface has a horizon by sectors (E_AZ in the list of masks, p. 50). With none, gamma_i plays no part' }
+  trees: { unit: choice, one_of: [none, described], meaning: 'whether it has deciduous trees (E_Az_cad, p. 50). With none, gamma_i_cad plays no part' }
+  i: { unit: '1', per: sector, meaning: 'number of the sector, 1 to 36, each once. A formula cannot see the place of an element in a list, so the numbers are given. An implementation that keeps the lists in the order 1 to 36 does not need them' }
+  gamma_i: { unit: '1', per: sector, meaning: 'height of the horizon in this sector in degrees, seen from the centre of the surface, with the natural and built masks that exist or are planned' }
+  gamma_i_cad: { unit: '1', per: sector, meaning: 'the same for the deciduous trees in leaf. See the reading heights-of-the-trees' }
+
+equations:
+  phi_deg:
+    unit: '1'
+    basis: 'φ = ψ − α in Figure 10, p. 49, in degrees like the sectors. The text writes Φ, and refers first to Figure 9, which shows the distant plane. ψ is in radians and α in degrees (Table 2, p. 35)'
+    is: psi * 180 / pi() - alpha
+    meaning: 'azimuth of the sun relative to the surface, in degrees: 0 in front, positive clockwise seen from above'
+  phi_behind:
+    unit: '1'
+    basis: 'Ours. Figure 10 starts sector 1 straight behind the surface and goes round once'
+    is: phi_deg + 180 - 360 * floor((phi_deg + 180) / 360)
+    meaning: 'the same angle counted from straight behind the surface, from 0 up to but not including 360'
+  i_sun:
+    unit: '1'
+    basis: 'Read from Figure 10, p. 49, and the text above it. No formula is printed. The figure shows the sun in sector 21. See the reading edges-of-the-sectors'
+    is: floor(phi_behind / 10) + 1
+    meaning: number of the sector in which the sun stands
+  gamma_sun: { unit: '1', basis: 'The γi of the sector of the sun, §3.2.3.14.1, p. 49, named here', is: 'sum_over(sector, gamma_i if i == i_sun else 0)', meaning: height of the horizon in the direction of the sun in degrees }
+  gamma_sun_cad: { unit: '1', basis: 'The same for the trees, §3.2.3.15.1, p. 50, named here', is: 'sum_over(sector, gamma_i_cad if i == i_sun else 0)', meaning: height of the trees in the direction of the sun in degrees }
+  F_E_Az_dir:
+    unit: '1'
+    basis: 'Printed in words without a number in §3.2.3.14.1, p. 49. Page 39 gives the conversion to radians, and 1 for a mask that is not described'
+    is: (1 if gamma > gamma_sun * pi() / 180 else 0) if horizon == 'described' else 1
+    meaning: 'factor for direct light: 1 if the sun is higher than the horizon, otherwise 0. The text says otherwise, so a sun exactly at the horizon is hidden'
+  T_simul: { unit: h, basis: 'The Tsimul of the condition on p. 50. Table 2 does not list it. See the reading number-of-the-hour', is: h, meaning: number of the hour as the text counts it }
+  in_leaf:
+    unit: '1'
+    basis: 'The condition of §3.2.3.15.1, p. 50, named here'
+    is: 1 if T_simul_deb_veg < T_simul and T_simul < T_simul_fin_veg else 0
+    meaning: 1 while the trees have leaves
+  F_E_Az_cad_dir:
+    unit: '1'
+    basis: 'Printed without a number in §3.2.3.15.1, p. 50, which refers to §3.2.3.14.1'
+    is: (1 if gamma > gamma_sun_cad * pi() / 180 else 0) if trees == 'described' and in_leaf == 1 else 1
+    meaning: 'the same for the trees. 1 while they are bare: the text lets all direct light through then. In leaf they hide a sun that is not above them'
+
+outputs: [i_sun, F_E_Az_dir, F_E_Az_cad_dir]
+
+readings:
+  edges-of-the-sectors:
+    kind: gap
+    question: To which sector does a sun belong that stands exactly between two of them?
+    where: §3.2.3.14.1 and Figure 10, p. 49
+    options:
+      to-the-next:
+        says: Clockwise, a sector holds the edge at which it starts. A sun straight in front is in sector 19, and one straight behind in sector 1.
+      to-the-previous:
+        says: A sector holds the edge at which it ends. The same suns are in sectors 18 and 36.
+        sets:
+          i_sun: 36 - floor((180 - phi_deg - 360 * floor((180 - phi_deg) / 360)) / 10)
+    chosen: to-the-next
+    because: >
+      The text does not say. Counting from the start of a sector is the more usual way, and nothing else speaks for it. It matters
+      only when the sun is exactly on an edge. The case that can happen is a sun due south, if alpha is a multiple of 10.
+    in_2012: Page 55 is silent too. It has 18 sectors of 10°, and its Figure 4 is an example with 4 of them in front of the wall.
+    status: No official answer known.
+  horizontal-surface:
+    kind: gap
+    question: From which direction are the sectors of a horizontal surface counted?
+    where: Figure 10, p. 49, with Table 2, p. 35
+    options:
+      from-alpha:
+        says: From alpha, as for every slope. The caller chooses alpha and describes the sectors from it.
+      from-the-south:
+        says: From the south, whatever alpha is. This is the same as giving alpha = 0 here.
+    chosen: from-alpha
+    because: >
+      The figure counts from the projection of the line at right angles to the surface. A horizontal surface has none, although page 49
+      admits every slope and only the caption of Figure 10 says « non-verticale ». Two directions give the same result if they are a multiple of 10°
+      apart and the heights are described from each. Otherwise the sectors cut the horizon at other places. Table 2 already
+      makes alpha the direction of a distant vertical plane beside a flat surface, so one value must serve both masks.
+    in_2012: Page 55 also admits every slope, and Table 2, p. 44, has the same words on alpha.
+    status: No official answer known.
+  heights-of-the-trees:
+    kind: gap
+    question: Do the trees have their own heights, or those of the horizon?
+    where: §3.2.3.15.1, p. 50, with Table 2, p. 36
+    options:
+      their-own:
+        says: The trees have a list of 36 heights of their own.
+      the-same-list:
+        says: Table 2 lists one set of heights γi. Use it for both masks.
+        sets:
+          gamma_sun_cad: gamma_sun
+    chosen: their-own
+    because: >
+      Page 50 names the trees as a mask of their own beside the horizon. With one list for both, trees would add nothing to a horizon that is already
+      described. Against it, Table 2 has one γi, whose words include natural masks, and page 50 only refers to the calculation of §3.2.3.14.1.
+    in_2012: Table 2, p. 45, and pp. 55 and 56 are the same.
+    status: No official answer known.
+  ends-of-the-leafy-season:
+    kind: contradiction
+    question: Do the trees have leaves in the first hour of the season, 2161?
+    where: §3.2.3.15.1, p. 50, against Table 2, p. 36
+    options:
+      as-the-text:
+        says: No. The condition is strict at both ends, so the season runs from 2162 to 6552.
+      as-the-table:
+        says: Yes. Table 2 calls 2161 the hour from which the trees have leaves, and 6553 the hour from which they have none.
+        sets:
+          in_leaf: 1 if T_simul_deb_veg <= T_simul and T_simul < T_simul_fin_veg else 0
+    chosen: as-the-text
+    because: >
+      The condition is explicit and printed three times on the page. It is the same choice as for planted walls in opaque-walls. Counted
+      from 1, hour 2161 is the first of 1 April, at night, so the choice changes no sunlight.
+    in_2012: Pages 55 and 56 print the strict condition, and Table 2, p. 45, the same words.
+    status: No official answer known for 2020. The previous official text has the same contradiction.
+  number-of-the-hour:
+    kind: gap
+    question: Is the first hour of the year number 0 or number 1?
+    where: §3.2.3.15, p. 50, and Table 2, p. 36, against pp. 28, 56 and 1325
+    options:
+      from-1:
+        says: The first hour is 1 and the last 8760. Page 1325, in the sheet on car parks, numbers the time steps of the year this way.
+      from-0:
+        says: >
+          The first hour is 0 and the last 8759. The table on p. 56 numbers the iterations of the simulation this way. The
+          text then compares the input h less 1 with the ends of the season.
+        sets:
+          T_simul: h - first_hour
+    chosen: from-1
+    because: >
+      The same choice as in opaque-walls, for the same hours 2161 and 6553. No page settles it. Counted from 1 they
+      are the first hours of 1 April and 1 October. Against it, p. 56 describes the calendar of the simulation, and Table 2 speaks of
+      hours of the simulation. Page 28 gives each step a start from 0 to 8759 and an end from 1 to 8760. The choice moves both ends of the season by one hour, at night.
+    in_2012: Page 62 prints the same table of iterations from 0, and Table 2, p. 45, the same two hours.
+    status: No official answer known.
+  unused-angle-of-the-sectors:
+    kind: gap
+    question: What is the angle Az of Table 2 for?
+    where: Table 2, p. 36, and Table 326, p. 1344, against §3.2.3.14.1, p. 49
+    options:
+      not-used:
+        says: Nothing. The 36 sectors of 10° follow from the text and Figure 10.
+      free-edges:
+        says: The user gives the angles of the sectors, which need not be 10° apart.
+    chosen: not-used
+    because: >
+      Table 2 lists Az as the angle of the sectors, in degrees and without limits, but no sentence or formula of the sheet uses it. Table 326 (p. 1344), for solar
+      panels, limits it to 0 to 90, which cannot be directions around a full circle. Page 49 fixes
+      both the number and the width of the sectors. The table does not say whether Az is the start, the middle or the end of a sector.
+    in_2012: Page 55 also fixes the width at 10°, with 18 sectors, and Table 2, p. 45, has the same row Az.
+    status: No official answer known.
+  range-of-the-azimuths:
+    kind: contradiction
+    question: Which azimuths does the calculation accept?
+    where: Table 2, p. 35, against §3.2.3, p. 39, and §5.14.3.4.1, p. 278
+    options:
+      any-way-of-counting:
+        says: Accept −180 to 360 degrees for the surface and any azimuth for the sun, and bring their difference back into one turn.
+      table-only:
+        says: Refuse a surface azimuth outside 0 to 360 degrees, as Table 2 gives it, and a sun azimuth outside −π to π.
+    chosen: any-way-of-counting
+    because: >
+      The same choice as in sun-and-sky-on-a-surface. The difference must be brought back in any case: even within the limits of
+      the table it can reach a turn and a half, and the text does not say so here. Without it there would be no sector for some hours. Figure 10 covers one full turn.
+    in_2012: Table 1, p. 39, prints −π and +π as the limits for the sun, and Table 2, p. 44, 0 to 360 degrees for the surface.
+    status: No official answer known. The choice changes no result that both options give.
+
+domain:
+  - { require: gamma >= -pi() / 2 and gamma <= pi() / 2, because: the sun cannot be higher than overhead or lower than straight below }
+  - { require: alpha >= -180 and alpha <= 360, because: 'Table 2 (p. 35) gives 0 to 360, p. 39 uses −π to π and p. 278 has negative azimuths. See the reading range-of-the-azimuths' }
+  - { require: h >= first_hour and h <= h_max, because: 'the input counts the 8760 hours of the year from 1. Table 2 (p. 36) admits 0 to 8760 for the ends of the season, one number more than there are hours' }
+  - { require: floor(h / first_hour) == h / first_hour, because: the hours have whole numbers }
+  - { require: count(sector) == 36, because: page 49 defines 36 sectors }
+  - { require: i >= 1 and i <= 36 and floor(i) == i, per: sector, because: the sectors have the numbers 1 to 36 }
+  - { require: 'sum_over(sector, 2 ** (i - 1)) == 2 ** 36 - 1', because: 'every number occurs once. 36 powers of two from 1 to 2³⁵ add up to this only if they all differ' }
+  - { require: gamma_i >= 0 and gamma_i <= 90, per: sector, because: Table 2 (p. 36) gives these limits }
+  - { require: gamma_i_cad >= 0 and gamma_i_cad <= 90, per: sector, because: Table 2 (p. 36) gives these limits }
+
+properties:
+  - name: the sun is within 5 degrees of the middle of its sector
+    true: cos(psi - (alpha + 10 * i_sun - 185) * pi() / 180) >= cos(pi() / 36) - 1e-30
+  - name: that sector is one of the 36
+    true: i_sun >= 1 and i_sun <= 36 and floor(i_sun) == i_sun
+  - name: a factor is 0 or 1
+    true: F_E_Az_dir * (1 - F_E_Az_dir) == 0 and F_E_Az_cad_dir * (1 - F_E_Az_cad_dir) == 0
+  - name: the horizon hides the sun if it is as high as the sun in the sector whose middle is less than 5 degrees away
+    per: sector
+    when: horizon == 'described' and cos(psi - (alpha + 10 * i - 185) * pi() / 180) > cos(pi() / 36) + 1e-30
+    true: F_E_Az_dir == (0 if sin(gamma_i * pi() / 180) >= sin(gamma) else 1)
+  - name: so do trees in July
+    per: sector
+    when: trees == 'described' and h > 4344 * first_hour and h <= 5088 * first_hour and cos(psi - (alpha + 10 * i - 185) * pi() / 180) > cos(pi() / 36) + 1e-30
+    true: F_E_Az_cad_dir == (0 if sin(gamma_i_cad * pi() / 180) >= sin(gamma) else 1)
+  - name: trees hide nothing from January to March, nor after the first hour of October
+    when: h <= 2160 * first_hour or h > 6553 * first_hour
+    true: F_E_Az_cad_dir == 1
+  - name: a sun above every horizon is never hidden
+    when: gamma * 180 / pi() > max(max_over(sector, gamma_i), max_over(sector, gamma_i_cad))
+    true: F_E_Az_dir == 1 and F_E_Az_cad_dir == 1
+  - name: without masks nothing is hidden
+    when: horizon == 'none' and trees == 'none'
+    true: F_E_Az_dir * F_E_Az_cad_dir == 1
+  - name: a higher sun in the same direction is never hidden more
+    rises: { by: '0.05', of: [gamma] }
+
+accuracy:
+  absolute: '1e-9'
+  basis: >
+    Every result is a whole number, so a program gives it exactly or gives another one. Rounding decides only for a sun on the edge
+    between two sectors or exactly at the height of the horizon. The test cases with a sun on an edge that check the number of the sector
+    have psi = 0 and alpha a multiple of 10: this formula then gives whole degrees without rounding. Rounding can also make phi_behind 360,
+    or slightly negative. With alpha = 180 and psi = -5e-16, double precision gives 360, and so sector 37, which does not exist. The
+    sun is then just before the end of sector 36, so take 36 in both cases.

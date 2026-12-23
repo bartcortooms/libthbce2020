@@ -1,0 +1,472 @@
+id: shading-by-masks
+title: Shading of a surface by masks
+version: 0.1.3
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 3.2.3.11 to 3.2.3.13 and 3.2.3.16 to 3.2.3.18
+  sheet: 3.2 C_EEX_environnement_proche
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A mask is anything that keeps sunlight from a surface. Fins beside a vertical surface and an overhang above it shade a
+  part of it. A distant building hides the sun from the whole surface or not at all. For one surface and one hour, this component returns the
+  share of the sunlight that is left, and the sunlight and visible light that reach the surface.
+how_to_use: >
+  Run it once per surface and per hour, with the same gamma, psi, alpha and beta as in sun-and-sky-on-a-surface. For a
+  mask that is absent, give a depth of 0 (d_vg, d_vd, d_hm), a height of 0 (hp_E) or a factor of 1 (F_E_Az_dir,
+  F_E_Az_cad_dir). Page 39 starts every factor at 1, so a mask that is not described changes nothing. For two masks of one
+  kind, run the component again on its own results, with only the second mask: the factors multiply (Eqs. 23 and 24).
+  The irradiances and illuminances are then right, but FfDir and FfDif are those of the second mask alone. Multiply them by those of the first run.
+  The results are the irradiances with a star of the text. Drp_ev, Dfp_ev and Rrp_ev are the Drp_k, Dfp_k and Rrp_k of a wall and the
+  Drp_l, Dfp_l and Rrp_l of a thermal bridge. For a near mask, page 39 treats a vertical bridge as a wall 0.30 m wide,
+  so give l_p = 0.3. It does not say what height a bridge has under an overhang. No mask changes the exchange with the
+  sky (Q_er) or the light reflected by the ground. Distant masks
+  apply to walls, windows, thermal bridges, buffer spaces and solar collectors, at any slope. Fins and overhangs apply to the same surfaces
+  if they are vertical, but not to collectors (pp. 34, 42 and 44). This component cannot tell a collector from a wall, so give
+  depths of 0 for a collector. Fins and overhangs count as endless (p. 34). Page 50 says that the calculation suits a loggia. It is
+  exact if the fins and the overhang meet and are equally deep. If one sticks out further than the other, sun can in reality pass beyond the end of the
+  deeper one, and this calculation leaves that out. A distant plane has no width in Eq. 22: even a narrow building shades from every
+  direction in front of the surface. Horizons given by sectors of 10° and deciduous trees (§3.2.3.14 and
+  §3.2.3.15) are another calculation, whose two factors are inputs here.
+
+constants:
+  cos_min: { unit: '1', value: '0.00001', eq: '19, 20, 22', page: '42, 44, 47', meaning: 'cosine from which the sun counts as in front of the surface. A factor can jump there, but a vertical surface then receives next to no direct light' }
+  F_vg_dif: { unit: '1', value: '1', section: 3.2.3.11.2, page: 43, meaning: factor for diffuse light of the left fin. The text neglects this shading }
+  F_vd_dif: { unit: '1', value: '1', section: 3.2.3.11.2, page: 43, meaning: the same for the right fin }
+  F_E_LV_dif: { unit: '1', value: '1', section: 3.2.3.13.2, page: 47, meaning: the same for the distant vertical plane }
+  F_E_Az_dif: { unit: '1', value: '1', section: 3.2.3.14.2, page: 49, meaning: the same for a horizon by sectors }
+  F_E_Az_cad_dif: { unit: '1', value: '1', section: 3.2.3.15.2, page: 50, meaning: 'the same for deciduous trees, with or without leaves' }
+
+inputs:
+  Drp: { unit: W/m**2, from: sun-and-sky-on-a-surface, meaning: direct solar irradiance on the unshaded surface (Eq. 8) }
+  Dfp: { unit: W/m**2, from: sun-and-sky-on-a-surface, meaning: diffuse solar irradiance from the sky on the unshaded surface (Eq. 9) }
+  Rrp: { unit: W/m**2, from: sun-and-sky-on-a-surface, meaning: solar irradiance reflected by the ground onto the surface (Eq. 10) }
+  Erp: { unit: lx, from: sun-and-sky-on-a-surface, meaning: 'direct illuminance on the unshaded surface (Eq. 13)' }
+  Efp: { unit: lx, from: sun-and-sky-on-a-surface, meaning: 'diffuse illuminance from the sky (Eq. 14)' }
+  Errp: { unit: lx, from: sun-and-sky-on-a-surface, meaning: 'illuminance reflected by the ground (Eq. 15)' }
+  gamma: { unit: '1', meaning: 'height of the sun above the horizon in radians: 0 at the horizon, π/2 overhead. It may be negative at night. See the reading sun-below-the-horizon' }
+  psi: { unit: '1', meaning: 'azimuth of the sun in radians: 0 in the south, negative in the morning (east), positive in the afternoon (west). A full turn more or less is the same direction, but many turns cost digits. See the reading range-of-the-azimuths' }
+  alpha: { unit: '1', meaning: 'direction that the surface faces, in degrees: 0 south, 90 west, 180 north, 270 or −90 east. For a horizontal surface beside a distant vertical plane, the direction of that mask. See the readings direction-of-a-mask-beside-a-flat-surface and mask-in-another-direction' }
+  beta: { unit: '1', meaning: 'slope in degrees: 0 faces up, 90 is vertical, 180 faces down. The text writes the test for a vertical surface as β = π/2, after converting to radians. Test the slope in degrees for exactly 90, so that rounding plays no part' }
+  l_p: { unit: m, meaning: 'width of the surface (lpb in Table 2). Only the fins use it' }
+  h_p: { unit: m, meaning: 'height of the surface (hpb in Table 2). Only the overhang uses it. See the reading whole-surface-or-part' }
+  d_vg: { unit: m, meaning: 'how far the left fin sticks out from the plane of the surface. 0 if there is none. See the reading which-side-is-left' }
+  d_pg: { unit: m, meaning: distance along the wall between the left edge of the surface and the left fin }
+  d_vd: { unit: m, meaning: how far the right fin sticks out. 0 if there is none }
+  d_pd: { unit: m, meaning: distance along the wall between the right edge of the surface and the right fin }
+  d_hm: { unit: m, meaning: how far the overhang sticks out. 0 if there is none }
+  d_hp: { unit: m, meaning: height of the overhang above the upper edge of the surface (Figure 8) }
+  d_E: { unit: m, meaning: 'horizontal distance between the surface and the distant vertical plane. Page 34 describes this mask by the angle under which it is seen, but Table 2 and Eq. 22 use d_E and hp_E' }
+  hp_E: { unit: m, meaning: 'height of the top of the distant plane above the centre of the surface. 0 if there is none, or if it ends lower than the centre' }
+  F_E_Az_dir: { unit: '1', from: shading-by-horizon, meaning: 'factor for direct light of a horizon by sectors (§3.2.3.14): 1 in the sun, 0 in the shade. 1 if there is none' }
+  F_E_Az_cad_dir: { unit: '1', from: shading-by-horizon, meaning: 'the same for deciduous trees (§3.2.3.15). 1 outside their season' }
+
+equations:
+  alpha_rad: { unit: '1', basis: 'Printed without a number in §3.2.3, p. 39', is: alpha * pi() / 180, meaning: direction of the surface in radians }
+  psi_k:
+    unit: '1'
+    basis: Page 39 says in words that this angle is brought back into −π to π
+    is: psi - 2 * pi() * floor((psi + pi()) / (2 * pi()))
+    meaning: azimuth of the sun between −π and π. psi itself if it lies there already. −π and π are the same direction
+  psi_prime:
+    unit: '1'
+    basis: Page 40 says in words that ψ′ is found from ψ, and runs from 0 in the south through 90° in the west to 270° in the east
+    is: psi_k + 2 * pi() if psi_k < 0 else psi_k
+    meaning: azimuth of the sun, counted like alpha. Only the sine and cosine of phi matter here, so psi would give the same results
+  phi: { unit: '1', eq: '19, 20', page: '42, 44', is: psi_prime - alpha_rad, meaning: 'azimuth of the sun relative to the surface. A positive sine means that the sun is clockwise from the line at right angles to the surface, seen from above' }
+  phi_E: { unit: '1', eq: '22', page: 47, is: psi_prime - alpha_rad, meaning: the same angle for the distant plane. The text calls it φ too }
+  d_lg:
+    { unit: m, eq: '19', page: 42, is: 'max(0, d_vg * tan(phi)) if cos(phi) >= cos_min else 0',
+      meaning: 'length of the shadow of the left fin on the wall, measured from the fin. The left drawing of Figure 7 calls it dl. Not used when the sun is not in front' }
+  F_vg_dir:
+    unit: '1'
+    eq: '19'
+    page: 42–43
+    is: min(max(0, 1 - (d_lg - d_pg) / l_p), 1) if beta == 90 and cos(phi) >= cos_min and d_vg > 0 else 1
+    meaning: share of the width that the left fin leaves in the sun. The fin counts as endless upwards and downwards (p. 34)
+  d_ld:
+    { unit: m, eq: '19', page: 42, is: 'max(0, -d_vd * tan(phi)) if cos(phi) >= cos_min else 0',
+      meaning: 'length of the shadow of the right fin on the wall, measured from the fin' }
+  F_vd_dir:
+    unit: '1'
+    eq: '19'
+    page: 42–43
+    is: min(max(0, 1 - (d_ld - d_pd) / l_p), 1) if beta == 90 and cos(phi) >= cos_min and d_vd > 0 else 1
+    meaning: share of the width that the right fin leaves in the sun
+  d_h:
+    { unit: m, eq: '20', page: 44, is: 'max(0, d_hm * tan(gamma) / cos(phi)) if cos(phi) >= cos_min else 0',
+      meaning: 'length of the shadow of the overhang on the wall, measured down from the overhang' }
+  d_hg: { unit: m, basis: 'Printed in Eq. 20 (p. 44) and never defined. See the reading undefined-distance-of-the-overhang.', is: d_hp, meaning: distance taken off the shadow of the overhang }
+  F_h_dir:
+    unit: '1'
+    eq: '20'
+    page: 44
+    is: min(max(0, 1 - (d_h - d_hg) / h_p), 1) if beta == 90 and cos(phi) >= cos_min and d_hm > 0 else 1
+    meaning: share of the height that the overhang leaves in the sun. The overhang counts as endless to both sides (p. 34)
+  theta_g:
+    unit: '1'
+    eq: '21'
+    page: 46
+    is: 180 / pi() * atan((d_hp + h_p / 2) / d_hm) if d_hm > 0 else 90
+    meaning: 'angle in degrees between the horizon and the edge of the overhang, seen from the centre of the surface. The text prints no value without an overhang. 90 is ours and is not used by Eq. 21'
+  F_h_dif:
+    { unit: '1', eq: '21', page: 46, is: theta_g / 90 if beta == 90 and d_hm > 0 else 1,
+      meaning: share of the diffuse light that the overhang leaves. See the reading share-of-the-sky-under-an-overhang }
+  dh_E:
+    { unit: m, eq: '22', page: 47, is: d_E * tan(gamma) / cos(phi_E) if cos(phi_E) >= cos_min else 0,
+      meaning: 'how far a ray that just passes over the distant plane has come down when it reaches the surface' }
+  F_E_LV_dir:
+    unit: '1'
+    eq: '22'
+    page: 47
+    is: (0 if dh_E < hp_E else 1) if cos(phi_E) >= cos_min and hp_E > 0 else 1
+    meaning: '1 if the centre of the surface is in the sun, 0 if it is in the shade of the distant plane, for every slope. The equation prints it without dir. See the reading ray-through-the-centre'
+  FfDir:
+    unit: '1'
+    eq: '23'
+    page: 51
+    is: F_vg_dir * F_vd_dir * F_h_dir * F_E_LV_dir * F_E_Az_dir * F_E_Az_cad_dir
+    meaning: 'share of the direct light that all masks leave. The text prints a product over a list of masks. This writes out the six kinds of p. 50'
+  FfDif:
+    unit: '1'
+    eq: '24'
+    page: 51
+    is: F_vg_dif * F_vd_dif * F_h_dif * F_E_LV_dif * F_E_Az_dif * F_E_Az_cad_dif
+    meaning: 'share of the diffuse light that all masks leave. Printed FfDiff in the formulas below Eq. 25. The sentence above Eq. 24 calls it FfDir, a slip'
+  FfRp: { unit: '1', eq: '25', page: 51, is: '1', meaning: 'share of the reflected light that all masks leave. The sentence above Eq. 25 calls it FfDir too' }
+  Drp_ev: { unit: W/m**2, basis: 'Printed without a number in §3.2.3.17, p. 51', is: Drp * FfDir, meaning: direct solar irradiance after shading (Drp*) }
+  Dfp_ev: { unit: W/m**2, basis: 'Printed without a number in §3.2.3.17, p. 51', is: Dfp * FfDif, meaning: diffuse solar irradiance after shading (Dfp*) }
+  Rrp_ev: { unit: W/m**2, basis: 'Printed without a number in §3.2.3.17, p. 51', is: Rrp * FfRp, meaning: reflected solar irradiance after shading (Rrp*) }
+  I_sr: { unit: W/m**2, eq: '26', page: 51, is: Drp_ev + Dfp_ev + Rrp_ev, meaning: 'total solar irradiance after shading. The text prints this sum for a horizontal surface (β = 0) and calls it Isr_horiz*. For another slope it is the same sum, but not Isr_horiz*' }
+  Erp_ev: { unit: lx, basis: 'Printed without a number in §3.2.3.18, p. 51', is: Erp * FfDir, meaning: 'direct illuminance after shading (Erp*)' }
+  Efp_ev: { unit: lx, basis: 'Printed without a number in §3.2.3.18, p. 51', is: Efp * FfDif, meaning: 'diffuse illuminance after shading (Efp*)' }
+  Errp_ev: { unit: lx, basis: 'Printed without a number in §3.2.3.18, p. 51', is: Errp * FfRp, meaning: 'reflected illuminance after shading (Errp*)' }
+  Etp_ev: { unit: lx, basis: 'Printed without a number in §3.2.3.18, p. 51', is: Erp_ev + Efp_ev + Errp_ev, meaning: 'total illuminance after shading (Etp*)' }
+
+outputs: [FfDir, FfDif, Drp_ev, Dfp_ev, Rrp_ev, I_sr, Erp_ev, Efp_ev, Errp_ev, Etp_ev]
+
+readings:
+  undefined-distance-of-the-overhang:
+    kind: gap
+    question: What is dhg, the distance that Eq. 20 takes off the shadow of the overhang?
+    where: Eq. 20, p. 44, against Figure 8, p. 44, Table 2, p. 36, and Eq. 21, p. 46
+    options:
+      height-of-the-overhang-above-the-surface:
+        says: dhg is dhp, the distance between the surface and the overhang.
+      distance-of-the-left-fin:
+        says: dhg is dpg, because g stands for left elsewhere.
+        sets:
+          d_hg: d_pg
+      zero:
+        says: Take off nothing, as if the overhang touched the surface.
+        sets:
+          d_hg: '0'
+    chosen: height-of-the-overhang-above-the-surface
+    because: >
+      Table 2 and Figure 8 have no dhg. Both have dhp, and the figure draws the shadow dh from the overhang down, so the
+      first dhp of it falls above the surface. Eq. 19 takes off the matching distance of a fin.
+    in_2012: Eq. 14, p. 52, prints dhp at this place. The letter changed in 2020.
+    status: No official answer known for 2020. The previous official text prints dhp.
+  which-side-is-left:
+    kind: wording
+    question: Is the left fin on the left of somebody outdoors who looks at the surface, or of somebody indoors who looks out?
+    where: §3.2.3.11 and Figure 7, p. 42, with Eq. 19
+    options:
+      seen-from-outdoors:
+        says: The left fin of a wall that faces south stands to the west and shades it in the afternoon.
+      seen-from-indoors:
+        says: The left fin of that wall stands to the east. The two fins change places.
+        sets:
+          d_lg: max(0, -d_vg * tan(phi)) if cos(phi) >= cos_min else 0
+          d_ld: max(0, d_vd * tan(phi)) if cos(phi) >= cos_min else 0
+    chosen: seen-from-outdoors
+    because: >
+      The text does not say it in words, but Eq. 19 does. The left fin casts a shadow when tan φ is positive, that is with the
+      sun clockwise from the line at right angles to the surface, seen from above. That side is on the left of somebody
+      who faces the surface from outdoors. The plan in Figure 7 agrees if it is seen from above, which it does not state.
+    in_2012: Eq. 13, p. 51, and Figure 1, p. 50, are the same.
+    status: No official answer known. It follows from the signs in the equation.
+  direction-of-a-mask-beside-a-flat-surface:
+    kind: gap
+    question: Which direction does alpha give for a distant plane beside a horizontal surface?
+    where: Table 2, p. 35, with Eq. 22, p. 47
+    options:
+      towards-the-mask:
+        says: The direction in which one sees the mask from the surface. A building south of a flat roof has alpha = 0.
+      the-side-that-the-mask-shows:
+        says: The direction that the mask itself faces. The same building shows the roof its north side and has alpha = 180.
+        sets:
+          phi_E: psi_prime - alpha_rad + (pi() if beta == 0 or beta == 180 else 0)
+    chosen: towards-the-mask
+    because: >
+      Table 2 only speaks of the orientation of the mask. Eq. 22 is the same for every slope and lets the plane shade
+      only when the sun stands on the side of alpha. For a wall that is the side where the mask stands. The other option
+      needs a half turn that the text does not print. Without it, a mask given by the direction it faces would shade the wrong half of the sky.
+    in_2012: The same words in Table 2, p. 44, and the same equation (Eq. 16, p. 54).
+    status: No official answer known.
+  mask-in-another-direction:
+    kind: gap
+    question: What if a distant plane stands in another direction than the surface faces?
+    where: Eq. 22, p. 47, with Table 2, p. 35
+    options:
+      direction-of-the-surface:
+        says: As printed, the plane always stands in front of the surface, square to alpha. It shades only when the sun is on that side.
+      direction-of-the-mask:
+        says: >
+          Use the direction of the mask in phi_E for every slope. A building behind the ridge could then shade a sloping roof. The
+          text has no input for this direction unless the surface is horizontal, so this option cannot be calculated here.
+    chosen: direction-of-the-surface
+    because: >
+      Table 2 makes alpha the direction of the mask only for a horizontal surface, and Eq. 22 is printed for every slope. Against it,
+      the sun can reach a sloping roof or collector from behind, and a building there would shade it. A horizon by sectors
+      (§3.2.3.14) covers all directions and can describe such a building.
+    in_2012: Table 2, p. 44, and Eq. 16, p. 54, are the same.
+    status: No official answer known.
+  buffer-space-walls:
+    kind: contradiction
+    question: Do fins and overhangs apply to every outer wall of a buffer space, or only to its glazing?
+    where: §3.2.1, p. 34, against §3.2.3.11, p. 42, and §3.2.3.12, p. 44
+    options:
+      every-wall:
+        says: Pages 42 and 44 name the walls of a buffer space without more.
+      glazing-only:
+        says: Page 34 names only the glazed ones. Give depths of 0 for the opaque ones. The formulas are the same.
+    chosen: every-wall
+    because: The two sections that hold the formulas say so. Against it, page 34 is the more precise. Page 34 is an introduction and may use another word without intent.
+    in_2012: The same difference, p. 43 against pp. 50 and 52.
+    status: No official answer known.
+  ray-through-the-centre:
+    kind: gap
+    question: Is the surface lit when the ray over the distant plane meets its centre exactly?
+    where: Eq. 22, p. 47
+    options:
+      in-the-sun:
+        says: The text prints only dhE > hpE (1) and dhE < hpE (0). Leave the factor at 1 when neither holds.
+      in-the-shade:
+        says: Count equality as shade.
+        sets:
+          F_E_LV_dir: (1 if dh_E > hp_E else 0) if cos(phi_E) >= cos_min and hp_E > 0 else 1
+    chosen: in-the-sun
+    because: >
+      Page 39 sets every factor to 1 before the masks are calculated, and at equality Eq. 22 gives no other value.
+      Against it, page 49 puts the same case in the shade for a horizon by sectors: there the surface is lit only if the sun is higher
+      than the horizon. With numbers that are not rounded, equality almost never happens.
+    in_2012: Eq. 16, p. 54, has the same gap, p. 47 the same start at 1, and p. 55 the same rule for sectors.
+    status: No official answer known.
+  whole-surface-or-part:
+    kind: contradiction
+    question: Do the near masks shade the whole surface, or only the part that has a blind?
+    where: Figures 7 and 8, pp. 42 and 44, and §3.2.3.16, pp. 50–51, against Eqs. 19 to 21 and Table 2, p. 35
+    options:
+      whole-surface:
+        says: One factor for the whole surface, from its full width l_p and height h_p.
+      two-parts:
+        says: >
+          One factor for the part with a blind (hp1 in Figure 8) and one for the rest (hp2). The figures draw the two parts,
+          and p. 50 speaks of the protected part. No equation or list of inputs has hp1 or hp2, so this option cannot be calculated here.
+    chosen: whole-surface
+    because: >
+      Eqs. 19 to 21 use l_p and h_p, which Table 2 calls the width and height of the surface. The sheet on windows takes one
+      direct and one diffuse irradiance per window (Table 35, p. 221). An overhang shades the top first, where a blind
+      hangs, so one factor for both parts is a simplification. The factor is already an average over the whole surface: do not apply it to the shaded part alone.
+    in_2012: The same figures, pp. 50 and 52, the same words, p. 56, and the same formulas.
+    status: No official answer known.
+  share-of-the-sky-under-an-overhang:
+    kind: contradiction
+    question: How much diffuse light does an overhang leave?
+    where: Eq. 21, p. 46, against Eq. 9, p. 40
+    options:
+      share-of-the-angle:
+        says: As printed, the share is the angle θg divided by 90°.
+      share-of-the-view:
+        says: >
+          The share of the light of an even sky that reaches the centre of the surface under an endless overhang is the
+          sine of that angle. It is larger. At 45° it is 0.71 and not 0.50.
+        sets:
+          F_h_dif: sin(theta_g * pi() / 180) if beta == 90 and d_hm > 0 else 1
+    chosen: share-of-the-angle
+    because: >
+      The equation is explicit. Against it, page 40 assumes that the sky is equally bright everywhere, and Eq. 9 uses the
+      share of the view that follows from that. The text gives no reason for the simpler share here.
+    in_2012: Eq. 15, p. 53, is the same.
+    status: No official answer known. Two editions print it.
+  seven-masks:
+    kind: contradiction
+    question: Can a surface have several masks of one kind?
+    where: Table 2, p. 36, against pp. 34, 39 and 50
+    options:
+      any-list:
+        says: >
+          The list of masks can name a kind more than once, and the factors of all of them multiply. This component takes one
+          of each kind. Run it again on its own results for the others.
+      one-of-each:
+        says: >
+          Pages 34 and 39 count six types and page 50 names six. Refuse a second mask of the same kind. The formulas are the same.
+    chosen: any-list
+    because: >
+      Table 2 allows seven masks, one more than there are kinds, and Eqs. 23 and 24 multiply over a list. Multiplying is exact
+      for distant masks, whose factors are 0 or 1. For two overhangs or two fins on the same side it counts the shade where
+      they overlap twice. Against it, Table 2 lists one set of dimensions for each kind. The text does not discuss this.
+    in_2012: The same maximum of seven, p. 45, and the same six names, p. 56.
+    status: No official answer known.
+  total-on-a-horizontal-surface:
+    kind: gap
+    question: Is the total on a horizontal surface taken with or without its masks?
+    where: Eq. 26, p. 51, against Table 2, p. 37
+    options:
+      with-masks:
+        says: Add the three irradiances after shading, those with a star. Each horizontal surface then has its own total.
+      without-masks:
+        says: One value for the whole site, before any shading.
+        sets:
+          I_sr: Drp + Dfp + Rrp if beta == 0 else Drp_ev + Dfp_ev + Rrp_ev
+    chosen: with-masks
+    because: >
+      The equation adds the terms with a star and has a star itself. Against it, Isr_horiz* has no index for a surface, and
+      Table 2 describes it as the global horizontal irradiance, without a word about masks.
+    in_2012: Page 57 has no such equation.
+    status: No official answer known.
+  sun-below-the-horizon:
+    kind: gap
+    question: What happens when the weather gives a sun below the horizon?
+    where: Eqs. 20 and 22, pp. 44 and 47, against Table 1, p. 28
+    options:
+      only-without-direct-sunlight:
+        says: Calculate with a negative height if the direct irradiance and illuminance are 0, and refuse the hour if they are not.
+      refuse:
+        says: Table 1 gives 0 as the minimum height. Refuse every negative one, so that the weather must give 0 at night.
+    chosen: only-without-direct-sunlight
+    because: >
+      The same choice as in sun-and-sky-on-a-surface, which supplies the irradiances. A calculated height is negative at
+      night. No factor for diffuse or reflected light uses the height, and the factor for direct light multiplies 0. FfDir is
+      then only the value of the formulas: 0 for a surface that faces a distant plane on the side of the sun. Against it, Table 1 gives 0 as the minimum.
+    in_2012: Table 1, p. 39, has the same minimum, and Eqs. 14 and 16, pp. 52 and 54, have no test either.
+    status: No official answer known.
+  range-of-the-azimuths:
+    kind: contradiction
+    question: Which azimuths does the calculation accept?
+    where: Table 2, p. 35, against §3.2.3, p. 39, and §5.14.3.4.1, p. 278
+    options:
+      any-way-of-counting:
+        says: Accept −180 to 360 degrees for the surface and any azimuth for the sun.
+      table-only:
+        says: Refuse a surface azimuth outside 0 to 360 degrees, as Table 2 gives it, and a sun azimuth outside −π to π.
+    chosen: any-way-of-counting
+    because: >
+      The same choice as in sun-and-sky-on-a-surface. Page 278 uses negative azimuths for windows, and page 39 brings both
+      angles back into −π to π, which is an operation and not a condition. Eqs. 19, 20 and 22 use only the cosine and the
+      tangent of phi, which repeat after a full turn, so no result depends on the way of counting.
+    in_2012: Table 1, p. 39, prints −π and +π as the limits for the sun, and Table 2, p. 44, 0 to 360 degrees for the surface.
+    status: No official answer known. The choice changes no result that both options give.
+
+domain:
+  - { require: Drp >= 0 and Dfp >= 0 and Rrp >= 0, because: an irradiance is not negative }
+  - { require: Erp >= 0 and Efp >= 0 and Errp >= 0, because: an illuminance is not negative }
+  - { require: gamma >= 0 or (Drp == 0 and Erp == 0), because: 'direct sunlight cannot come from below the horizon. See the reading sun-below-the-horizon' }
+  - { require: gamma >= -pi() / 2 and gamma <= pi() / 2, because: 'the sun cannot be higher than overhead or lower than straight below. The tangent has no value at exactly π/2, but no number with a finite number of digits is exactly that' }
+  - { require: alpha >= -180 and alpha <= 360, because: 'Table 2 (p. 35) gives 0 to 360, p. 39 uses −π to π and p. 278 has negative azimuths. See the reading range-of-the-azimuths' }
+  - { require: beta >= 0 and beta <= 180, because: Table 2 (p. 35) gives these limits }
+  - { require: l_p >= 0 and h_p >= 0, because: Table 2 (p. 35) gives 0 as the minimum }
+  - { require: beta != 90 or l_p > 0 or (d_vg == 0 and d_vd == 0), because: Eq. 19 divides by the width }
+  - { require: beta != 90 or h_p > 0 or d_hm == 0, because: Eq. 20 divides by the height }
+  - { require: d_vg >= 0 and d_vd >= 0 and d_hm >= 0, because: 'Table 2 (pp. 35–36) gives 0 as the minimum, although the equations also cover negative values' }
+  - { require: d_pg >= 0 and d_pd >= 0 and d_hp >= 0, because: 'Table 2 (pp. 35–36) gives 0 as the minimum' }
+  - { require: d_E >= 0 and hp_E >= 0, because: 'Table 2 (p. 36) gives 0 as the minimum. Eq. 22 also covers a negative hp_E, for a mask that ends lower than the centre, and gives 1. Give 0 for it, with the same result' }
+  - { require: F_E_Az_dir == 0 or F_E_Az_dir == 1, because: §3.2.3.14 gives no other value }
+  - { require: F_E_Az_cad_dir == 0 or F_E_Az_cad_dir == 1, because: §3.2.3.15 gives no other value }
+
+properties:
+  - name: the ray past the edge of the left fin meets the wall where the shadow ends
+    when: F_vg_dir > 0 and F_vg_dir < 1
+    zero: ((1 - F_vg_dir) * l_p + d_pg) * cos(psi - alpha * pi() / 180) - d_vg * sin(psi - alpha * pi() / 180)
+  - name: a surface beside a left fin is fully lit only if that ray meets the wall before the surface begins
+    when: F_vg_dir == 1 and beta == 90 and cos(psi - alpha * pi() / 180) > 0.0001
+    true: d_pg * cos(psi - alpha * pi() / 180) >= d_vg * sin(psi - alpha * pi() / 180) - 1e-30 * d_vg
+  - name: and fully shaded only if the ray passes in front of its far edge
+    when: F_vg_dir == 0
+    true: (l_p + d_pg) * cos(psi - alpha * pi() / 180) <= d_vg * sin(psi - alpha * pi() / 180) + 1e-30 * d_vg
+  - name: the ray past the edge of the right fin meets the wall where the shadow ends
+    when: F_vd_dir > 0 and F_vd_dir < 1
+    zero: ((1 - F_vd_dir) * l_p + d_pd) * cos(psi - alpha * pi() / 180) + d_vd * sin(psi - alpha * pi() / 180)
+  - name: a surface beside a right fin is fully lit only if that ray meets the wall before the surface begins
+    when: F_vd_dir == 1 and beta == 90 and cos(psi - alpha * pi() / 180) > 0.0001
+    true: d_pd * cos(psi - alpha * pi() / 180) >= -d_vd * sin(psi - alpha * pi() / 180) - 1e-30 * d_vd
+  - name: and fully shaded only if that ray passes in front of its far edge
+    when: F_vd_dir == 0
+    true: (l_p + d_pd) * cos(psi - alpha * pi() / 180) <= -d_vd * sin(psi - alpha * pi() / 180) + 1e-30 * d_vd
+  - name: the sun is on one side only, so at most one fin shades
+    true: F_vg_dir == 1 or F_vd_dir == 1
+  - name: the ray past the edge of the overhang meets the wall where the shadow ends
+    when: F_h_dir > 0 and F_h_dir < 1
+    zero: ((1 - F_h_dir) * h_p + d_hp) * cos(gamma) * cos(psi - alpha * pi() / 180) - d_hm * sin(gamma)
+  - name: a surface below an overhang is fully lit only if that ray meets the wall above it
+    when: F_h_dir == 1 and beta == 90 and cos(psi - alpha * pi() / 180) > 0.0001
+    true: d_hp * cos(gamma) * cos(psi - alpha * pi() / 180) >= d_hm * sin(gamma) - 1e-30 * d_hm
+  - name: and fully shaded only if that ray passes in front of its lower edge
+    when: F_h_dir == 0
+    true: (h_p + d_hp) * cos(gamma) * cos(psi - alpha * pi() / 180) <= d_hm * sin(gamma) + 1e-30 * d_hm
+  - name: from the centre of the surface, the edge of the overhang is as high as the share of the quarter circle says
+    when: beta == 90 and d_hm > 0
+    zero: d_hm * sin(FfDif * pi() / 2) - (d_hp + h_p / 2) * cos(FfDif * pi() / 2)
+  - name: without an overhang, all of the diffuse light arrives
+    when: d_hm == 0 or beta != 90
+    true: FfDif == 1
+  - name: an overhang never leaves more diffuse light than an even sky would send under it
+    when: beta == 90 and d_hm > 0
+    true: FfDif * sqrt((d_hp + h_p / 2) ** 2 + d_hm ** 2) <= d_hp + h_p / 2
+  - name: the sun is hidden behind the distant plane if the line to it, followed over the distance, stays below the top
+    when: hp_E > 0 and cos(psi - alpha * pi() / 180) > 0.0001
+    true: F_E_LV_dir == (1 if d_E * sin(gamma) >= hp_E * cos(gamma) * cos(psi - alpha * pi() / 180) else 0)
+  - name: a distant plane that does not rise above the centre never hides the sun
+    when: hp_E == 0
+    true: F_E_LV_dir == 1
+  - name: with the sun on the side away from alpha, no fin, overhang or distant plane shades
+    when: cos(psi - alpha * pi() / 180) < 0 and F_E_Az_dir == 1 and F_E_Az_cad_dir == 1
+    true: FfDir == 1
+  - name: near masks shade nothing that is not vertical
+    when: beta != 90
+    true: F_vg_dir * F_vd_dir * F_h_dir == 1
+  - name: no direct light passes a distant mask that hides the sun
+    when: F_E_LV_dir == 0 or F_E_Az_dir == 0 or F_E_Az_cad_dir == 0
+    zero: FfDir
+  - name: when no distant mask hides the sun, the lit part is a rectangle
+    when: F_E_LV_dir == 1 and F_E_Az_dir == 1 and F_E_Az_cad_dir == 1
+    zero: FfDir * l_p * h_p - (F_vg_dir + F_vd_dir - 1) * l_p * (F_h_dir * h_p)
+  - name: a mask never adds light
+    true: Drp_ev <= Drp and Dfp_ev <= Dfp and Erp_ev <= Erp and Efp_ev <= Efp and Drp_ev >= 0 and Dfp_ev >= 0
+  - name: masks change direct sunlight and direct visible light in the same proportion
+    zero: (Drp - Drp_ev) * Erp - (Erp - Erp_ev) * Drp
+  - name: and diffuse sunlight and diffuse visible light too
+    zero: (Dfp - Dfp_ev) * Efp - (Efp - Efp_ev) * Dfp
+  - name: the direct light that is left is the light on the lit share
+    zero: Drp_ev - Drp * FfDir
+  - name: the diffuse light that is left is the light from the share of the sky that is left
+    zero: Dfp_ev - Dfp * FfDif
+  - name: sunlight reflected by the ground is not shaded
+    zero: Rrp_ev - Rrp
+  - name: and visible light reflected by the ground is not either
+    zero: Errp_ev - Errp
+  - name: what the masks take away is all that is missing from the total
+    zero: (Drp + Dfp + Rrp) - I_sr - (Drp - Drp_ev) - (Dfp - Dfp_ev)
+  - name: the same for visible light
+    zero: (Erp + Efp + Errp) - Etp_ev - (Erp - Erp_ev) - (Efp - Efp_ev)
+  - name: a surface and masks twice as large are shaded alike
+    scale: { by: '2', of: [l_p, h_p, d_vg, d_pg, d_vd, d_pd, d_hm, d_hp, d_E, hp_E] }
+  - name: twice the sunlight leaves twice the sunlight
+    scale: { by: '2', of: [Drp, Dfp, Rrp], grows: [Drp_ev, Dfp_ev, Rrp_ev, I_sr] }
+  - name: near masks further from the surface never take more light
+    rises: { by: '0.1', of: [d_pg, d_pd, d_hp] }
+  - name: the shadow of an overhang never falls upwards
+    when: gamma <= 0
+    true: F_h_dir == 1
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding only. Every formula is closed, so there is no method error. Rounding can decide on which side of a limit a case
+    falls: whether the cosine of phi reaches cos_min, and whether the sun is above the top of a distant plane. No test
+    case depends on it.

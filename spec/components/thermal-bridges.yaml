@@ -39,7 +39,7 @@ inputs:
     one_of: [Th-B, Th-C, Th-D]
     meaning: 'which calculation is running: heating, cooling and lighting needs (Th-B), energy use (Th-C) or summer comfort (Th-D)'
   is_confort_adaptatif:
-    { unit: '1', meaning: '1 on a day in the adaptive comfort period, otherwise 0. Eq. 302 writes it for j, which it does not define and which is read here as the day. Read in Th-D only, but give 0 or 1 in every calculation' }
+    { unit: '1', from: adaptive-comfort-period, meaning: 'the value of this day: 1 on a day in the adaptive comfort period, otherwise 0. Eq. 302 writes it for j, which it does not define and which is read here as the day. Read in Th-D only, but give 0 or 1 in every calculation' }
   other_side:
     unit: choice
     one_of: [outdoors, buffer]

@@ -41,12 +41,12 @@ inputs:
   q_entering: { unit: kg/s, per: flow, meaning: 'mass flow of dry air that enters the group (Eq. 173, p. 159). Leave out a flow that leaves, such as a negative q_m_hall of zone-air-balance. See the readings which-flows and dry-or-moist-air' }
   omega_a: { unit: '1', per: flow, meaning: 'kg of water vapour per kg of dry air in this flow (p. 163). For air from a buffer space, give the outdoor value (p. 315). For air from another group, p. 159 writes the final value in its list and the previous one in Eq. 174: the component that supplies the flows must choose. Can be slightly negative: see the reading negative-humidity' }
   theta_a: { unit: degC, per: flow, meaning: 'temperature at which this flow enters the group. See the reading air-from-a-buffer-space' }
-  theta_e: { unit: degC, meaning: outdoor air temperature }
+  theta_e: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature }
   H_Th_op: { unit: W/K, from: opaque-walls, meaning: 'conductance of the opaque walls (Eq. 283, p. 286). Eq. 340 prints it HTH,k. Can be negative: the reduction factor of a sunlit buffer space goes down to −15 (Eq. 126, p. 127)' }
   H_Th_pt: { unit: W/K, from: thermal-bridges, meaning: 'conductance of the thermal bridges (Eq. 307, p. 305). Eq. 340 prints it HTH,pt. Can be negative, like H_Th_op' }
-  H_TH_b: { unit: W/K, meaning: 'conductance of the windows (Eq. 257, p. 276, which prints Hges). Can be negative, like H_Th_op' }
-  F_s2: { unit: W, meaning: 'heat that the windows give to the group by long-wave radiation and convection (Eq. 259, p. 276). Table 52 (p. 307) writes φs2' }
-  F_tvc: { unit: W, meaning: 'heat through the windows due to the cold sky (Eq. 261, p. 276), negative when it cools the group. Table 52 (p. 307) writes φvc,b' }
+  H_TH_b: { unit: W/K, from: group-windows, meaning: 'conductance of the windows (Eq. 257, p. 276, which prints Hges). Can be negative, like H_Th_op' }
+  F_s2: { unit: W, from: group-windows, meaning: 'heat that the windows give to the group by long-wave radiation and convection (Eq. 259, p. 276). Table 52 (p. 307) writes φs2' }
+  F_tvc: { unit: W, from: group-windows, meaning: 'heat through the windows due to the cold sky (Eq. 261, p. 276), negative when it cools the group. Table 52 (p. 307) writes φvc,b' }
   phi_sh_s_op: { unit: W, from: opaque-walls, meaning: 'solar heat through the opaque walls (Eq. 284, p. 286). Table 52 (p. 307) writes φs,k' }
   phi_sh_vc_op: { unit: W, from: opaque-walls, meaning: 'heat through the opaque walls due to the cold sky (Eq. 285, p. 286), negative when it cools the group. Table 52 (p. 307) writes φvc,k' }
   phi_sh_s_pt: { unit: W, from: thermal-bridges, meaning: 'solar heat through the thermal bridges (Eq. 308, p. 305). Table 52 (p. 307) writes φs,pt' }
