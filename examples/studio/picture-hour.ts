@@ -5,11 +5,10 @@ import { go, state } from './store.ts'
 import { tooHot } from './curves.ts'
 import { energyPicture } from './energy-flow.ts'
 import { hourly } from './energy.ts'
-import { standIn } from './jumps.ts'
 import { heatLanes, needLanes } from './lanes-by-figure.ts'
 import { lanesChart } from './lanes.ts'
 import { network, thermometer } from './moment.ts'
-import { distance, head, outOfSeason, sentenceCase, steps, typicalYear } from './picture-words.ts'
+import { head, outOfSeason, sentenceCase, typicalYear } from './picture-words.ts'
 import { twoColumns } from './screen.ts'
 import { legal, startOf } from './tools.ts'
 import type { Lane } from './lanes.ts'
@@ -39,7 +38,6 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
   const { hour } = state as { hour: number },
     s = run.curves as Required<Curves>,
     title = stamp(hour, true).replace(' · ', ', '),
-    tools = [distance(), steps(run)],
     upright = Math.min(560, W),
     [first, second] = narrow ? [upright, upright] : twoColumns(W)
   const pair = (...pictures: Element[]) =>
@@ -84,8 +82,7 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
           L(
             `Le calcul réduit la maison à [[nodes|trois températures]] reliées entre elles. Seule, elle serait à ${n(need.alone[hour], 1)} °C pendant cette heure. ${words}`,
             `The calculation reduces the house to [[nodes|three linked temperatures]]. On its own it would be at ${n(need.alone[hour], 1)} °C during this hour. ${words}`
-          ),
-        tools
+          )
       ),
       pair(network(run as NeedRun, hour, narrow, first), day(needLanes(need, before?.curves.need, true, false)))
     ]
@@ -96,7 +93,6 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
       counted = summer.counted[hour],
       open = summer.opening[hour] > 0.05
     const lead =
-      standIn() +
       L('Année avec canicule. ', 'Heatwave year. ') +
       (counted
         ? excess > 0
@@ -125,7 +121,7 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
             )
           : ''
     return [
-      head(title, lead + windows + heated, tools),
+      head(title, lead + windows + heated),
       pair(
         thermometer(run as HeatRun, hour, narrow, before as HeatRun | undefined, first),
         day(heatLanes(summer, before?.curves.summer, true, false))
@@ -146,7 +142,7 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
     late(L('Le chauffage', 'Heating'), f.carried, f.owed) +
     late(L('La climatisation', 'Air conditioning'), f.coldCarried, f.coldOwed)
   return [
-    head(title, lead, tools),
+    head(title, lead),
     h('div.frame', energyPicture({ W: narrow ? upright : W, run: run as EnergyRun, flows: f, narrow }))
   ]
 }

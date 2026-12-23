@@ -71,6 +71,39 @@ describe('Th-B heat budget', () => {
     }
   }, 45000)
 
+  it('also keeps each origin by day, without touching a month or the year', async () => {
+    const model = compile(regular, climate), options = { indicators: ['bbio'], heatBudget: true }
+    const utc = Array.from({ length: 8760 }, (_, hour) => Math.floor(hour / 24))
+    // A day of the caller: here one hour ahead of UTC, so the last hour of the year is the first of day 0.
+    const ahead = Array.from({ length: 8760 }, (_, hour) => Math.floor(((hour + 1) % 8760) / 24))
+    const [plain, daily, civil] = await Promise.all([{}, { heatBudgetDays: utc }, { heatBudgetDays: ahead }].map(extra =>
+      simulate(model, { ...options, ...extra, hours: 'all' })))
+    const bare = line => Object.fromEntries(Object.entries(line).filter(([key]) => key !== 'dailyKWh'))
+    for (const { heatBudget: { annual, months, lines } } of [daily, civil]) {
+      // Bit for bit.
+      expect({ annual, months, lines: lines.map(bare) }).toEqual(plain.heatBudget)
+      for (const { dailyKWh, annualKWh } of lines) {
+        expect(dailyKWh).toHaveLength(365)
+        expect(total(dailyKWh, value => value)).toBeCloseTo(annualKWh, 8)
+      }
+    }
+    expect(plain.heatBudget.lines.some(line => 'dailyKWh' in line)).toBe(false)
+    let start = 0
+    for (const [month, length] of [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31].entries()) {
+      for (const { dailyKWh, monthlyKWh } of daily.heatBudget.lines)
+        expect(total(dailyKWh.slice(start, start + length), value => value)).toBeCloseTo(monthlyKWh[month], 9)
+      start += length
+    }
+    // The hours of a day, summed from the records and not from the ledger.
+    for (const [{ heatBudget, hours }, first] of [[daily, 24 * 14], [civil, 24 * 14 - 1]]) {
+      const heating = total(heatBudget.lines.filter(line => line.kind === 'need-heating'), line => line.dailyKWh[14])
+      expect(heating).toBeGreaterThan(1)
+      expect(heating).toBeCloseTo(total(hours.bbio.slice(first, first + 24), hour => total(hour.groups, group => group.heatingW)) / 1000, 8)
+    }
+    for (const days of [utc.slice(1), utc.map(day => day + 1), 'utc', true]) await expect(simulate(model, { ...options, heatBudgetDays: days })).rejects.toThrow(/heatBudgetDays/)
+    await expect(simulate(model, { indicators: ['bbio'], heatBudgetDays: utc })).rejects.toThrow(/needs heatBudget/)
+  }, 45000)
+
   it('uses the year for the budget even when one shuttered hour is observed', async () => {
     const report = await simulate(compile(exampleShading(), climate), {
       indicators: ['bbio'], heatBudget: true, hours: [0], ledger: true

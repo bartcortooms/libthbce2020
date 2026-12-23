@@ -419,7 +419,7 @@ export type InstallationComponent = DirectJouleHeatingComponent | PairedJouleTow
 /**
  * Exact house keys; the compiler refuses anything else so no undeclared owner reaches the engines.
  * Omitting comfortProfile preserves the published method, including Eqs. 291–292 (REQ-032).
- * Versioned comparison profiles apply only to Th-D calculations for individual houses.
+ * The other profiles use our own hypotheses. They apply only to Th-D calculations for individual houses.
  */
 export const DH_HOUSE_KEYS = ['inertia', 'siteAltitude', 'floorAboveGround', 'windExposure',
   'bayOpenings', 'numericalStartupSeeds', 'comfortProfile'] as const;

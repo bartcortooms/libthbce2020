@@ -1,6 +1,8 @@
 # Which assumption changed the summer result?
 
-A Th-D run has two independent choices. The **weather** supplies the outdoor year. The **comfort profile** selects the calculation made with that year. To isolate one choice, keep the other fixed. The default profile follows the published method and documented interpretations. The other three are experiments based on displayed results from version 2025.E1.0.0 of the RE2020 engine. None establishes full numerical agreement or certifies a design.
+A Th-D run has two independent choices. The **weather** supplies the outdoor year. The **comfort profile** selects the calculation made with that year. To isolate one choice, keep the other fixed. The default profile, `published`, follows the published method and documented interpretations.
+
+The other three are off unless you ask for them. **Their rules are our own hypotheses.** They are not in the published method. They show how much a summer result depends on a few assumptions, and prove nothing about how any other tool calculates. None certifies a design.
 
 ## Run a pair
 
@@ -14,7 +16,7 @@ const house = exampleHouse('double-flow')
 const study = compile(house, teachingClimate(siteOf(house)))
 const options = { indicators: ['dh'], hours: [4811, 4812] }
 const before = await simulate(study, options)
-const after = await simulate(withComfortProfile(study, '2025.E1.0.0'), options)
+const after = await simulate(withComfortProfile(study, 'hypotheses:opaque-sun+bridge-sun+vent-air+tank-room'), options)
 console.table([before, after].map(report => {
   if (report.dh.status !== 'computed') throw new Error(JSON.stringify(report.dh))
   const noon = report.hours.comfort[1]
@@ -36,32 +38,45 @@ The example uses invented weather. Repeat with [local CSVs](climate.md) for a st
 
 ```sh
 node bin/study.js --example double-flow --only dh
-node bin/study.js --example double-flow --only dh --comfort-profile 2025.E1.0.0
-node bin/study.js --example air-air --only dh --comfort-profile 2025.E1.0.0 --hours 0,1,4811,4812 --format hourly
+node bin/study.js --example double-flow --only dh --comfort-profile hypotheses:opaque-sun+bridge-sun+vent-air+tank-room
+node bin/study.js --example air-air --only dh --comfort-profile hypotheses:opaque-sun+bridge-sun+vent-air+tank-room --hours 0,1,4811,4812 --format hourly
 ```
 
 ## Read the profiles in order
 
-Each row adds the change in the last column to the preceding row. Keep the same profile across designs in a [shortlist](choices.md).
+The words after the colon name what changes. Each row keeps the rules of the row above and adds its own. Keep the same profile across designs in a [shortlist](choices.md).
 
-| Profile | Th-D calculation |
+| Profile | Rules it uses |
 | --- | --- |
-| `published` | Select the summer opaque factor during adaptive comfort and use the published ventilation and bridge rules. |
-| `2025.E1.0.0:opaque` | Use the winter factor Sf-c on ordinary opaque surfaces all year. |
-| `2025.E1.0.0:solar` | Also apply Sf-c and horizontal irradiance to the entire length of each simplified linear bridge. |
-| `2025.E1.0.0` | Also change the mechanical air mass conversions and the ambient used by a dedicated outdoor-air heat-pump water heater. |
+| `published` | The published method. No hypothesis. |
+| `hypotheses:opaque-sun` | `OPAQUE_WINTER_FACTOR` |
+| `hypotheses:opaque-sun+bridge-sun` | Adds `BRIDGE_WINTER_FACTOR` and `BRIDGE_HORIZONTAL_SUN` |
+| `hypotheses:opaque-sun+bridge-sun+vent-air+tank-room` | Adds `DOUBLE_FLOW_AIR_MASS`, `EXTRACT_AIR_DENSITY` and `TANK_ROOM_20C` |
 
-**Opaque surfaces.** Annexe III §5.17.3.3, Eqs. 289–292, selects Sf-e inside the adaptive period. The comparison keeps the published validation, solar exposure and cold-sky calculation. Vegetated surfaces are outside the evidence for all three comparisons.
+## The rules, one by one
 
-**Bridges.** Under §5.18 the simplified geometry has four vertical cardinal quarters. The comparison uses the full length times Sf-c times horizontal irradiance. Horizontal incidence gives no ground-reflected term. The simplified cold-sky term stays zero. Detailed bridges keep their declared orientations, masks and seasonal factors. The controlled simplified-bridge cases have equal factors, so they cannot distinguish the two seasonal choices on their own.
+Every rule below is our own hypothesis. A rule changes nothing in a house without the part it applies to.
 
-**Air.** The published pressure solve uses humidity-dependent densities under §5.6, Eqs. 131–133 and 154–157. In the full comparison, fixed double flow uses the signed group mass flows already calculated under §6.3, Eqs. 429 and 451, with dry air referenced to 20 °C and the previous supply and room states. Fixed single-flow extraction uses only the temperature factor of Eq. 132, referenced to 19 °C. For an extracted volume rate Q in m³/h, the signed rate in kg/s is `−Q × 1.2 × 292 / (273 + Tprevious) / 3600`. The model still solves the pressure balance. Leakage, weather, the heat capacity of moist air, window opening and the moisture balance remain active. The full comparison requires a fixed ventilation system.
+| Our hypothesis | What it changes | What the published method says | Applies to |
+| --- | --- | --- | --- |
+| `OPAQUE_WINTER_FACTOR` | The winter solar factor Sf-c is used all year. | The summer factor Sf-e applies during the adaptive comfort period. Annexe III §5.17.3.3, Eqs. 289–292 | Ordinary opaque surfaces |
+| `BRIDGE_WINTER_FACTOR` | The winter solar factor Sf-c is used all year. | The summer factor Sf-e applies during the adaptive comfort period. §5.18.3, Eqs. 302–303 | Simplified linear bridges |
+| `BRIDGE_HORIZONTAL_SUN` | The whole length receives the sun that falls on a horizontal surface. | The length is shared equally between four vertical bridges facing the four cardinal directions. §5.18.3, Eq. 298 | Simplified linear bridges |
+| `DOUBLE_FLOW_AIR_MASS` | The pressure balance takes the signed group masses of §6.3, Eqs. 429 and 451, with dry air referenced to 20 °C and the previous supply and room states. | The pressure balance converts volumes with densities that depend on humidity. §5.6, Eqs. 131–133 and 154–157 | Fixed double flow |
+| `EXTRACT_AIR_DENSITY` | The extracted volume is converted with the temperature factor of Eq. 132 alone, referenced to 19 °C. | The density also depends on humidity. §5.6, Eqs. 131–133 and 154–157 | Fixed single-flow extraction |
+| `TANK_ROOM_20C` | The room around the tank is at 20 °C, at startup and for the tank loss of Eq. 1771. | The room is at 23 °C for equipment that heats water only, §8.17.3.5.8. We extend this convention to Th-D (AMB-062). | A dedicated outdoor-air heat-pump water heater |
 
-**Hot water.** For a dedicated outdoor-air heat-pump water heater, the usual Th-D calculation carries the 23 °C indoor hot-water-only convention from §8.17.3.5.8 (AMB-062). The comparison uses 20 °C at startup and for the tank loss calculation in Eq. 1771. The 20 °C laboratory condition in §9.22.3.2.2 supplies no rule for annual operation. This choice is an observed equivalent, with limited evidence.
+What stays as published:
 
-## Keep the evidence attached
+- **Opaque surfaces.** The validation of inputs, the solar exposure and the cold-sky calculation. The hypotheses do not cover vegetated surfaces, and a house with one is refused.
+- **Bridges.** The cold-sky term of a simplified bridge stays zero. Horizontal incidence gives no ground-reflected term. Detailed bridges keep their declared orientations, masks and seasonal factors. When Sf-c and Sf-e are equal, `BRIDGE_WINTER_FACTOR` has no effect.
+- **Air.** The model still solves the pressure balance. Leakage, weather, the heat capacity of moist air, window opening and the moisture balance remain active. For an extracted volume rate Q in m³/h, the signed rate in kg/s is `−Q × 1.2 × 292 / (273 + Tprevious) / 3600`. The last profile requires a fixed ventilation system.
+- **Hot water.** The method also mentions 20 °C in §9.22.3.2.2, as a laboratory condition. It supplies no rule for annual operation.
+
+## Keep the label attached
 
 - `withComfortProfile(study, profile)` returns a new study. Pass `'published'` to restore the usual calculation. The exported `declaration(study).installation.house.dh` carries a comparison in `comfortProfile`. The field is absent for the published method.
-- Read `report.dh.detail.calculationBasis` for the scope. A comparison carries `wholeResultParity: false`. Use `comfortProfileOf(report)` to read the profile even if only Cep or Cep,nr was requested. It returns `undefined` when no computed measure contains a DH year.
+- An unknown name is refused with the list of accepted ones. Profiles had other names before December 2026. Correct the field in a declaration saved earlier.
+- Read `report.dh.detail.calculationBasis` for the rules used. A comparison has `kind: 'OWN_HYPOTHESES'` and lists each rule in `rules`, with `status: 'OWN_HYPOTHESIS'`, what it changes, what is published and where. `explain(report, 'dh')` and the command line print the same list. Use `comfortProfileOf(report)` to read the profile even if only Cep or Cep,nr was requested. It returns `undefined` when no computed measure contains a DH year.
 - The choice can change the cooling addition in Cep and Cep,nr through DH. Th-B, the Th-C final-energy calculation and the [hour-counting rules](comfort.md) remain the same.
-- The [known differences](validation.md#summer-comfort) vary widely with the house. Resist choosing a profile after looking at the target. For a method study, report the published value first and label every comparison separately.
+- Never choose a profile to approach an expected result. Report the published value first and label every comparison as a hypothesis.

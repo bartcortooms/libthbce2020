@@ -145,7 +145,8 @@ describe('Th-D heat ledger', () => {
     expect(only(lines, 'system-radiative-bay-loss')).toBeCloseTo(row.usefulHeatingW * 0.3 * 17.55 / (9.1 * 342), 8)
   })
 
-  it.each(['2025.E1.0.0:opaque', '2025.E1.0.0:solar', '2025.E1.0.0'])('closes on the %s comparison', async profile => {
+  it.each(['hypotheses:opaque-sun', 'hypotheses:opaque-sun+bridge-sun',
+    'hypotheses:opaque-sun+bridge-sun+vent-air+tank-room'])('closes on the %s comparison', async profile => {
     const hours = Array.from({ length: 48 }, (_, i) => 4900 + i)
     const report = await simulate(withComfortProfile(study(electric()), profile), { indicators: ['dh'], hours, ledger: true })
     const residuals = report.hours.comfortLedger.filter(l => l.kind === 'residual')

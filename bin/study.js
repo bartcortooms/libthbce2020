@@ -29,7 +29,7 @@ const examples = {
 const usage = `libthbce2020 ${version} · independent residential study
 
   node bin/study.js --example electric
-  node bin/study.js --example double-flow --only dh --comfort-profile 2025.E1.0.0
+  node bin/study.js --example double-flow --only dh --comfort-profile hypotheses:opaque-sun
   node bin/study.js --example shell --format input > shell.json
   node bin/study.js --example drawing --format input > plan.json
   node bin/study.js --input plan.json --teaching --only bbio --hours 0,4320 --format json
@@ -40,8 +40,11 @@ Choose --example (${[...exampleSystems, ...Object.keys(examples)].join(', ')}) o
 Provide --th-bc FILE and/or --th-d FILE for local conventional weather.
 Use --bbio-only for a Th-BC file without cold water. Only examples imply --teaching.
 --only bbio,dh,finalEnergy,cep,cepNr    Choose annual measures
---comfort-profile PROFILE             Choose published or a diagnostic comparison for DH and Cep
-                                       2025.E1.0.0:opaque, 2025.E1.0.0:solar or 2025.E1.0.0
+--comfort-profile PROFILE             Choose published (default) or our own hypotheses for DH and Cep
+                                       hypotheses:opaque-sun
+                                       hypotheses:opaque-sun+bridge-sun
+                                       hypotheses:opaque-sun+bridge-sun+vent-air+tank-room
+                                       They are not in the method and prove nothing about any other tool.
 --hours 0,1,8759  or  --hours all        Select zero-based UTC observations
 --ledger                               Add signed, cited Th-B and Th-D heat flows to the selected JSON hours
 --heat-budget                          Add Th-B monthly and annual heat flows to a JSON report
@@ -75,9 +78,15 @@ async function climateFor(options, location) {
 }
 
 function printProfile(report) {
-  const basis = comfortProfileOf(report)
+  const { dh, cep, cepNr } = report
+  const basis = [dh?.detail, cep?.detail?.rawDh, cepNr?.detail?.rawDh].find(year => year?.calculationBasis)?.calculationBasis
   if (basis === undefined) return
-  console.log('Th-D · ' + (basis === 'published' ? 'published method' : basis + ' · diagnostic comparison only'))
+  if (basis.kind === 'PUBLISHED_METHOD') return console.log('Th-D · published method')
+  console.log('Th-D · ' + basis.profile + ' · our own hypotheses, not in the published method, no proof about any other tool')
+  for (const rule of basis.rules) {
+    console.log('  Our hypothesis · ' + rule.changes)
+    console.log('    Published · ' + rule.published + ' ' + rule.source + '. Applies to: ' + rule.appliesTo + '.')
+  }
 }
 
 function summary(report) {

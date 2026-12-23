@@ -2,11 +2,13 @@
 // A plain word always travels with the value the calculation uses.
 import { closedBehind } from './glazing.ts'
 import { L, n } from './i18n.ts'
-import { houses, isSection, largestBay, systems } from './model.ts'
+import { defaults, houses, isDrawn, isSection, largestBay } from './model.ts'
+import { equipmentKeys, equipmentWords, refusal, sizeOffer } from './equipment.ts'
 import { cityOf } from './weather.ts'
 import { climateNames } from './climates.ts'
 import { compare, type Report } from '../../dist/index.js'
-import type { Future, Inputs, Patch, Run, Setting, System } from './types.ts'
+import type { Future, Inputs, Patch, Run, Setting } from './types.ts'
+import type { EquipmentKey } from './equipment.ts'
 
 const uUnit = 'W/(m²·K)'
 
@@ -56,62 +58,47 @@ interface Reading {
   number: string
   unit: string
 }
-function reading(key: Setting, inputs: Inputs): Reading {
-  // The type of the value follows the case of its key.
-  const value = inputs[key] as never
-  const physical = (symbol: string, unit: string, digits = 2) => ({
-    name: stepName(key as SteppedSetting, value as number),
-    symbol,
-    number: n(value, digits),
-    unit
-  })
-  switch (key) {
-    case 'wall':
-    case 'roof':
-      return physical('U', uUnit)
-    case 'glass':
-      return physical('Uw', uUnit)
-    case 'q4':
-      return physical('Q4Pa-surf', 'm³/(h·m²)')
-    case 'inertia':
-      return {
-        name: inertiaNames()[value - 1],
-        symbol: L('classe d’inertie', 'inertia class'),
-        number: String(value),
-        unit: ''
-      }
-    case 'shutters':
-      return { number: value ? L('oui', 'yes') : L('non', 'no'), unit: '' }
-    case 'protectedU':
-      return { number: n(value, 2), unit: uUnit }
-    case 'width':
-      return { number: n(value, 1) + ' × ' + n(80 / value, 2), unit: 'm' }
-    case 'bay':
-      return { number: n(value, 1), unit: 'm²' }
-    case 'open':
-    case 'side':
-      return { number: n(value, 0), unit: '%' }
-    case 'turn':
-      return { number: value + '°', unit: '' }
-    case 'example':
-      return { number: houses().find(([id]) => id === value)?.[1] ?? value, unit: '' }
-    case 'system':
-      return { number: kitName(value), unit: '' }
-    case 'zone':
-      return { number: cityOf(value) ?? value, unit: '' }
-    case 'future':
-      return { number: climateWord(value), unit: '' }
-    case 'climate':
-      return {
-        number: value === 'csv' ? L('vos fichiers', 'your files') : L('années fournies', 'bundled years'),
-        unit: ''
-      }
-    case 'filing':
-      return { number: value || L('sans date', 'no date'), unit: '' }
-    default:
-      return { number: L('modifiée', 'edited'), unit: '' }
-  }
+const physical = (key: SteppedSetting, symbol: string, unit: string) => (inputs: Inputs) => ({
+  name: stepName(key, inputs[key]),
+  symbol,
+  number: n(inputs[key], 2),
+  unit
+})
+const plain = (number: string, unit = ''): Reading => ({ number, unit })
+const readings: Partial<Record<Setting, (inputs: Inputs) => Reading>> = {
+  wall: physical('wall', 'U', uUnit),
+  roof: physical('roof', 'U', uUnit),
+  glass: physical('glass', 'Uw', uUnit),
+  q4: physical('q4', 'Q4Pa-surf', 'm³/(h·m²)'),
+  inertia: ({ inertia }) => ({
+    name: inertiaNames()[inertia - 1],
+    symbol: L('classe d’inertie', 'inertia class'),
+    number: String(inertia),
+    unit: ''
+  }),
+  shutters: ({ shutters }) => plain(shutters ? L('oui', 'yes') : L('non', 'no')),
+  protectedU: ({ protectedU }) => plain(n(protectedU, 2), uUnit),
+  width: ({ width, size }) => plain(n(width, 1) + ' × ' + n((80 * size) / defaults.size / width, 2), 'm'),
+  size: ({ size }) => plain(n(size, 0), 'm²'),
+  bay: ({ bay }) => plain(n(bay, 1), 'm²'),
+  open: ({ open }) => plain(n(open, 0), '%'),
+  side: ({ side }) => plain(n(side, 0), '%'),
+  turn: ({ turn, example }) =>
+    plain(
+      isDrawn(example)
+        ? turn + '°'
+        : [L('sud', 'south'), L('ouest', 'west'), L('nord', 'north'), L('est', 'east')][turn / 90]
+    ),
+  example: ({ example }) => plain(houses().find(([id]) => id === example)?.[1] ?? example),
+  zone: ({ zone }) => plain(cityOf(zone) ?? zone),
+  future: ({ future }) => plain(climateWord(future)),
+  climate: ({ climate }) =>
+    plain(climate === 'csv' ? L('vos fichiers', 'your files') : L('années fournies', 'bundled years')),
+  filing: ({ filing }) => plain(filing || L('sans date', 'no date'))
 }
+const isMachine = (key: Setting): key is EquipmentKey => equipmentKeys.includes(key as EquipmentKey)
+const reading = (key: Setting, inputs: Inputs): Reading =>
+  isMachine(key) ? plain(equipmentWords(key, inputs)[0]) : (readings[key]?.(inputs) ?? plain(L('modifiée', 'edited')))
 
 /** One setting that differs. */
 export interface Change {
@@ -122,15 +109,14 @@ export interface Change {
   back: Patch
 }
 
-/** The opening package is named after the house it equips, which says nothing about its equipment. */
-export const kitName = (system: System) =>
-  system === 'typical'
-    ? L('Pompe à chaleur air/eau certifiée', 'Certified air-to-water heat pump')
-    : (systems()[system]?.[0] ?? system)
-
 const labels = (): Record<Setting, string> => ({
   example: L('Maison', 'House'),
-  system: L('Équipements', 'Equipment'),
+  size: L('Surface', 'Area'),
+  heat: L('Chauffage', 'Heating'),
+  water: L('Eau chaude', 'Hot water'),
+  vent: L('Ventilation', 'Ventilation'),
+  cooling: L('Climatisation', 'Air conditioning'),
+  solar: L('Panneaux solaires', 'Solar panels'),
   zone: L('Lieu', 'Place'),
   future: L('Climat', 'Climate'),
   wall: L('Murs', 'Walls'),
@@ -156,76 +142,111 @@ export function relevant(key: Setting, inputs: Inputs) {
   if (type === 'custom') return ['example', 'json', 'climate', 'future'].includes(key)
   if (key === 'json') return false
   if (key === 'side') return ['rectangle', 'shell'].includes(type)
-  if (key === 'system') return type !== 'shell'
-  if (key === 'width') return type === 'rectangle' || type === 'shell'
+  if (equipmentKeys.includes(key as EquipmentKey)) return type !== 'shell'
+  if (key === 'width' || key === 'size') return type === 'rectangle' || type === 'shell'
   if (key === 'protectedU') return inputs.shutters
-  if (key === 'turn') return type === 'drawing'
+  if (key === 'turn') return !isSection(type)
   if (key === 'filing') return type === 'shell'
   return true
 }
 
+const picked = (inputs: Inputs, ...keys: Setting[]): Patch => Object.fromEntries(keys.map(key => [key, inputs[key]]))
+/** The changes that bring another setting along, so that both read and go back as one. */
+interface Bundles {
+  /** New glazing brings its closed-shutter value along, unless that value was also set by hand. */
+  follows: boolean
+  /** A window too large for two storeys is made smaller with the change of house. */
+  shortened: boolean
+  /** Another area brings its windows and its width along. */
+  grown: boolean
+  /** Another heating can bring another hot water. */
+  heated: boolean
+}
+const differs = (key: Setting, before: Inputs, after: Inputs) => before[key] !== after[key]
+const shortens = (before: Inputs, after: Inputs) =>
+  differs('example', before, after) &&
+  isSection(after.example) &&
+  before.bay > largestBay(after.example) &&
+  after.bay === largestBay(after.example)
+const heats = (before: Inputs, after: Inputs) =>
+  differs('heat', before, after) &&
+  differs('water', before, after) &&
+  relevant('heat', before) &&
+  relevant('heat', after) &&
+  Boolean(refusal({ ...after, water: before.water }))
+const bundlesOf = (before: Inputs, after: Inputs): Bundles => ({
+  follows: differs('glass', before, after) && Math.abs(closedBehind(before, after.glass) - after.protectedU) < 1e-9,
+  shortened: shortens(before, after),
+  grown:
+    differs('size', before, after) &&
+    (['bay', 'width'] as const).every(key => sizeOffer(after.size, before).patch[key] === after[key]),
+  heated: heats(before, after)
+})
+/** Whether a setting is told with another one, or not used by this house. */
+function silent(key: Setting, after: Inputs, { follows, shortened, grown, heated }: Bundles) {
+  const withSize = grown && relevant('size', after)
+  if (key === 'bay') return withSize || shortened
+  if (key === 'width') return withSize
+  if (key === 'water') return heated
+  // Without shutters there is no closed one, whatever value waits behind the setting.
+  return key === 'protectedU' && (follows || !relevant(key, after))
+}
+/** What came along with a change, in words. */
+function along(key: Setting, before: Inputs, after: Inputs, { follows, shortened, grown, heated }: Bundles) {
+  if (key === 'glass' && follows && differs('protectedU', before, after) && relevant('protectedU', after))
+    return L('volet fermé ', 'shutter closed ') + n(before.protectedU, 2) + ' → ' + n(after.protectedU, 2)
+  if ((key === 'example' && shortened) || (key === 'size' && grown))
+    return L('grande baie ', 'large window ') + n(before.bay, 1) + ' → ' + n(after.bay, 1) + ' m²'
+  if (key === 'heat' && heated)
+    return [labels().water.toLowerCase(), reading('water', before).number, '→', reading('water', after).number].join(
+      ' '
+    )
+  return ''
+}
+/** The inputs that undo one change. */
+function backTo(key: Setting, before: Inputs, after: Inputs, { follows, shortened, grown, heated }: Bundles): Patch {
+  if (key === 'example') {
+    // A declaration brings everything of its own: going back restores all of it together.
+    if ([before.example, after.example].includes('custom'))
+      return picked(before, 'example', 'bay', 'shutters', 'json', 'size', 'width', 'turn', ...equipmentKeys)
+    return shortened ? picked(before, 'example', 'bay') : picked(before, 'example')
+  }
+  if (key === 'glass') {
+    const kept = follows || !differs('protectedU', before, after)
+    return { glass: before.glass, protectedU: kept ? before.protectedU : closedBehind(after, before.glass) }
+  }
+  if (key === 'size' && grown) return picked(before, 'size', 'bay', 'width')
+  if (key === 'heat' && heated) return picked(before, 'heat', 'water')
+  return picked(before, key)
+}
 /**
  * What differs between the starting house and the current one, one entry per setting:
  * { key, label, text, detail, back }. `text` is in plain words where the setting has named steps, `detail` is then
  * the physical value behind them, and `back` holds the inputs that undo the change.
  */
-export function changesBetween(before: Inputs, after: Inputs) {
-  const names = labels()
-  const out: Change[] = []
-  // New glazing brings its closed-shutter value along: one change, unless that value was also set by hand.
-  const follows = before.glass !== after.glass && Math.abs(closedBehind(before, after.glass) - after.protectedU) < 1e-9
-  // A window too large for two storeys is made smaller with the change of house.
-  const shortened =
-    before.example !== after.example &&
-    isSection(after.example) &&
-    before.bay > largestBay(after.example) &&
-    after.bay === largestBay(after.example)
-  for (const key of Object.keys(names) as Setting[]) {
-    // Without shutters there is no closed one, whatever value waits behind the setting.
-    if (key === 'protectedU' && (follows || !relevant(key, after))) continue
-    if (key === 'bay' && shortened) continue
-    if (before[key] === after[key] || !(relevant(key, after) || relevant(key, before))) continue
-    const from = reading(key, before),
-      to = reading(key, after)
-    const words = Boolean(from.name && to.name)
-    const figures = [from.symbol, from.number, '→', to.number, to.unit].filter(Boolean).join(' ')
-    const closed =
-      key === 'glass' &&
-      follows &&
-      before.protectedU !== after.protectedU &&
-      relevant('protectedU', after) &&
-      L('volet fermé ', 'shutter closed ') + n(before.protectedU, 2) + ' → ' + n(after.protectedU, 2)
-    const smaller =
-      key === 'example' &&
-      shortened &&
-      L('grande baie ', 'large window ') + n(before.bay, 1) + ' → ' + n(after.bay, 1) + ' m²'
-    const declared = [before.example, after.example].includes('custom')
-    const back =
-      key === 'example'
-        ? // A declaration brings everything of its own: going back restores all of it together.
-          {
-            example: before.example,
-            ...(declared || shortened ? { bay: before.bay } : {}),
-            ...(declared ? { system: before.system, shutters: before.shutters, json: before.json } : {})
-          }
-        : key === 'glass'
-          ? {
-              glass: before.glass,
-              protectedU:
-                follows || after.protectedU === before.protectedU
-                  ? before.protectedU
-                  : closedBehind(after, before.glass)
-            }
-          : { [key]: before[key] }
-    out.push({
-      key,
-      label: names[key],
-      back,
-      text: key === 'json' ? to.number : words ? from.name + ' → ' + to.name : figures,
-      detail: [words && figures, closed, smaller].filter(Boolean).join(', ') || undefined
+export function changesBetween(before: Inputs, after: Inputs): Change[] {
+  const names = labels(),
+    bundles = bundlesOf(before, after)
+  return (Object.keys(names) as Setting[])
+    .filter(
+      key =>
+        differs(key, before, after) && (relevant(key, after) || relevant(key, before)) && !silent(key, after, bundles)
+    )
+    .map(key => {
+      const from = reading(key, before),
+        to = reading(key, after),
+        words = Boolean(from.name && to.name),
+        figures = [from.symbol, from.number, '→', to.number, to.unit].filter(Boolean).join(' '),
+        back = backTo(key, before, after, bundles)
+      return {
+        key,
+        label: names[key],
+        // What was changed after it may not go with it: then the equipment goes back together.
+        back: refusal({ ...after, ...back }) ? { ...back, ...picked(before, ...equipmentKeys) } : back,
+        text: key === 'json' ? to.number : words ? from.name + ' → ' + to.name : figures,
+        detail: [words && figures, along(key, before, after, bundles)].filter(Boolean).join(', ') || undefined
+      }
     })
-  }
-  return out
 }
 
 /** What else differs between the two runs and is not one of the settings above, so a difference is not misread. */

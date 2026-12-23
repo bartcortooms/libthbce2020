@@ -7,7 +7,6 @@ import type {
   ComfortHour,
   DesignInput,
   EnergyHour,
-  ExampleSystem,
   Explanation,
   HeatBudget,
   Progress,
@@ -25,22 +24,27 @@ export type Zone = 'H1a' | 'H1b' | 'H1c' | 'H2a' | 'H2b' | 'H2c' | 'H2d' | 'H3'
 /** The climate of 2000–2018, or a warming level of France. */
 export type Future = 'now' | '2c' | '27c' | '4c'
 export type Example = 'rectangle' | 'shell' | 'drawing' | 'pitched' | 'attic' | 'custom'
-/** A package of equipment: those of the library, and those made here from its other examples. */
-export type System =
-  | ExampleSystem
-  | 'typical'
-  | 'hygro'
-  | 'variable-flow'
-  | 'logs'
-  | 'gas-water'
-  | 'combi'
-  | 'floor-cooling'
-  | 'floor-pv'
-  | 'floor-cet'
+/**
+ * What heats the rooms. The last three are not offered: they are the products of the packages of earlier versions, with
+ * the default values of the method in place of a certificate, or water that follows the outdoor temperature.
+ */
+export type Heat =
+  'pump' | 'floor' | 'air' | 'gas' | 'pellet' | 'logs' | 'panels' | 'pump-default' | 'pump-reset' | 'floor-default'
+/** What heats the water: the machine of the rooms, or one of its own. The last one comes from an earlier version. */
+export type Water = 'same' | 'heat-pump' | 'tank' | 'gas' | 'heat-pump-only'
+export type Vent = 'hygro' | 'fixed' | 'recovery'
+export interface Equipment {
+  heat: Heat
+  water: Water
+  vent: Vent
+  cooling: boolean
+  solar: boolean
+}
 /** Every setting of the house, in the units of the calculation. `json` holds a declaration of the visitor's own. */
-export interface Inputs {
+export interface Inputs extends Equipment {
   example: Example
-  system: System
+  /** Useful area in m², of the rectangular house. The drawn houses have one of their own. */
+  size: number
   width: number
   bay: number
   wall: number
@@ -214,13 +218,13 @@ export interface WorkerInput {
 /** What the worker needs, or a sentence that says which file is missing. */
 export type Request = WorkerInput | { missing: string; house?: undefined; shell?: undefined; weather?: undefined }
 
-/** What the page asks of the worker: a year with its hours, one day of those, or the figures of a year alone. */
+/** What the page asks of the worker: a year with its hours, one day of those, or the figures of a year alone, all of them or `fig`. */
 export type Order =
   | ({ type: 'run'; run: number; house: Declared } & WorkerInput['weather'])
   | { type: 'day'; run: number; day: number }
-  | ({ type: 'probe'; token: number; house: Declared } & WorkerInput['weather'])
-/** What the worker answers. `run` and `token` are those of the order. */
-export type Answer = { run?: number | undefined; token?: number | undefined } & (
+  | ({ type: 'probe'; house: Declared; fig?: Figure | undefined } & WorkerInput['weather'])
+/** What the worker answers. `run` is that of the order. */
+export type Answer = { run?: number | undefined } & (
   | ({ type: 'progress' } & Progress)
   | { type: 'result'; shell: boolean; report: AnnualReport; curves: Curves }
   | { type: 'day'; day: number; rows: HourRecord[] }
@@ -229,16 +233,19 @@ export type Answer = { run?: number | undefined; token?: number | undefined } & 
 )
 
 // ---- What is on screen
-/** A figure, or what matters most. */
-export type Tab = Figure | 'what'
 /** The year, three days or one hour. */
 export type Near = 0 | 1 | 2
-/** The part of the year in the picture of Bbio: a name, or a month from 0. */
-export type Period = 'year' | 'winter' | 'summer' | number
+/** Some whole legal days, 0 to 364, both included. When `last` comes before `first` they go over the end of the year. */
+export interface Range {
+  first: number
+  last: number
+}
+/** The part of the year in the picture: a name, a month from 0, or days chosen freely. */
+export type Period = 'year' | 'winter' | 'summer' | number | Range
 export type Sheet =
-  '' | 'glossary' | 'origin' | 'open' | 'which' | 'paste' | 'save' | 'json' | 'study' | 'weather' | 'ask' | 'house'
+  '' | 'glossary' | 'origin' | 'open' | 'which' | 'paste' | 'save' | 'json' | 'study' | 'weather' | 'house'
 export interface View {
-  fig: Tab
+  fig: Figure
   near: Near
   side: 'before' | 'after'
   period: Period
@@ -247,23 +254,18 @@ export interface View {
   delta: boolean
   /** The series laid over the year in place of the figure. */
   layer: string
-  rank: Figure
   /** The setting that is open beside the picture. */
   panel: Setting | ''
   sheet: Sheet
 }
 /** The visitor's guess: the figure falls, hardly moves or rises. */
 export type Guess = -1 | 0 | 1
-/** What a question puts away and brings back. */
+/** The house as it was before a trial, with what it was compared with. */
 export interface Kept {
   inputs: Inputs
   files: WeatherFiles
   run: Run | undefined
   before: Run | undefined
-  aside: Aside | undefined
-}
-export interface Aside extends Kept {
-  guest?: boolean
 }
 /**
  * An RSEE study as it was opened. `text` is the file: it stays in memory and is not found again after a reload.
@@ -300,24 +302,19 @@ export interface House extends Base {
 }
 /** Said in a corner of the page, with a way back. */
 export type Told = { what: 'restored' } | { what: 'removed'; house: House; at: number; shown: boolean }
-/** The two houses of a question. `guest` says that they are not the house on screen. */
-export interface Pair {
+/**
+ * A change that the visitor tries: `setting` goes from the house `from` to `to`. It is on screen while they decide, and
+ * `origin` is what comes back when they cancel. `guess` is what they expected of the figure `on`.
+ */
+export interface Trial {
+  setting: Setting
+  stage: 'ask' | 'run' | 'done'
   from: Inputs
   to: Inputs
-  guest: boolean
-}
-/**
- * The question under the picture. With `guest` it is asked on another house, while the visitor's own waits in `aside`.
- * `origin` is the visitor's house with its earlier changes, as it was when the question was asked. A change made in the
- * settings has only its reason to show: `why`.
- */
-export type AskedQuestion = Pair & {
-  id: string
-  stage: 'ask' | 'run' | 'done'
   origin: Kept
   guess?: Guess | undefined
+  on: Figure
 }
-export type Asked = AskedQuestion | { id: string; stage: 'why'; origin?: undefined; guest?: undefined }
 export interface State extends View, Kept {
   busy: boolean
   progress: number
@@ -325,11 +322,9 @@ export interface State extends View, Kept {
   error: string
   notice: string
   warning: string
-  asked: Asked | undefined
+  trial: Trial | undefined
   /** The open houses. The first is the visitor's own, and `house` is the one on screen. */
   houses: House[]
   house: number
   told: Told | undefined
-  /** The hour left for one that counts for DH, so that the other pictures find it again. */
-  moved: { from: number; to: number } | undefined
 }

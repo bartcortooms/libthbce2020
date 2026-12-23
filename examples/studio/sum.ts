@@ -9,7 +9,8 @@ import { byUse, uses } from './curves.ts'
 import { annual, useNames } from './energy.ts'
 import { allowanceFrom, asOne, digits, figuresOf, names } from './figures.ts'
 import { isNarrow } from './screen.ts'
-import { legal, monthOfDay, sum, windowOf } from './tools.ts'
+import { daysDrawn, theseDays } from './time.ts'
+import { legal, lengthOf, monthOfDay, rowsIn, sum } from './tools.ts'
 import type { Colour } from './color.ts'
 import type { Carrier, Computed, Curves, EnergyRun, Figure, HeatRun, Near, NeedRun, ShownRun, Use } from './types.ts'
 
@@ -133,7 +134,7 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
   const fits = ([size, , name, calc]: SumPart) =>
     size / top > (name.length + calc.length + 2) * (small ? 0.0205 : 0.0062)
   // The picture can show a season or a month. The figure is always that of the year, and its bar says so.
-  const whole = fig === 'bbio' && state.period !== 'year' ? L('Sur l’année entière', 'Over the whole year') : ''
+  const whole = state.period !== 'year' ? L('Sur l’année entière', 'Over the whole year') : ''
   // The total stands clear of a mark just beside the end of the bar.
   const near = known.map(([x]) => x).find(x => x > value && x - value < top * (small ? 0.17 : 0.075)) ?? value
   return h(
@@ -212,13 +213,13 @@ const toNumbers = () =>
   )
 export function adds(run: ShownRun) {
   const { fig, near, hour } = state as { fig: Figure; near: Near; hour: number },
-    from = near === 1 ? windowOf(hour)[1] : hour,
-    span = { from, to: Math.min(8760, from + (near === 1 ? 72 : 1)) },
+    days = near === 1 ? daysDrawn(state) : undefined,
+    several = days && lengthOf(days) > 1,
+    span = days ? rowsIn(days) : { from: hour, to: hour + 1 },
     { value } = run.report[fig] as Computed<Figure>
-  const [who, verb] =
-    near === 1
-      ? [L('Ces trois jours', 'These three days'), L('ajoutent', 'add')]
-      : [L('Cette heure', 'This hour'), L('ajoute', 'adds')]
+  const [who, verb] = days
+    ? [theseDays(lengthOf(days)), several ? L('ajoutent', 'add') : L('ajoute', 'adds')]
+    : [L('Cette heure', 'This hour'), L('ajoute', 'adds')]
   const more = {
     bbio: () => {
       const { total } = bbioAccount(run as NeedRun, span)

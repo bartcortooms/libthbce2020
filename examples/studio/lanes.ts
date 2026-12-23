@@ -67,7 +67,9 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }:
     roomOf = (lane: Lane) => (narrow || (apart(lane) && named(lane).length) ? 34 : 21),
     titleRoom = roomOf(lanes[0])
   const H = lanes.reduce((acc, lane) => acc + lane.height + roomOf(lane) + gap, 0) + 18
-  const band = (W - left - right) / count,
+  // The day on which the clocks go back has 25 hours.
+  const several = count > 25,
+    band = (W - left - right) / count,
     x = (i: number) => left + band * (i + 0.5),
     rows = Array.from({ length: count }, (_, i) => around(from + i))
   const all = (lane: Lane) => [...(lane.lines ?? []), ...(lane.stacks ?? [])]
@@ -81,7 +83,8 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }:
     role: 'img',
     'aria-label':
       dayLabel(legal(from)[0]) +
-      (count > 24 ? L(' et les deux jours suivants. ', ' and the next two days. ') : '. ') +
+      (several ? L(' au ', ' to ') + dayLabel(legal(around(from + count - 1))[0]) : '') +
+      '. ' +
       lanes
         .map(
           lane =>
@@ -205,11 +208,18 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }:
     const [day, clock] = legal(r)
     if (clock === 0 || i === 0)
       svg.append(s('line.day', { x1: x(i) - band / 2, x2: x(i) - band / 2, y1: titleRoom - 4, y2: foot - 8 }))
-    if (count > 24 && clock === (narrow ? 12 : 13))
-      svg.append(text(x(i), foot + 8, dayLabel(day) + (narrow ? '' : ', ' + clockOf(13)), 'axis dayName', 'middle'))
-    else if (
-      (count > 24 && !narrow && band * 6 > 76 && (clock === 6 || clock === 19)) ||
-      (count === 24 && clock % (narrow ? 6 : 4) === 0)
+    if (several && clock === (narrow ? 12 : 13)) {
+      // More than three days leave no room on a phone: the date is a number, with its month at first and when it changes.
+      const date = dayLabel(day),
+        name = !narrow
+          ? date + (count > 100 ? '' : ', ' + clockOf(13))
+          : count > 100 && i > 24 && !/^1(er)? /.test(date)
+            ? date.split(' ')[0]
+            : date
+      svg.append(text(x(i), foot + 8, name, 'axis dayName', 'middle'))
+    } else if (
+      (several && !narrow && band * 6 > 76 && (clock === 6 || clock === 19)) ||
+      (!several && clock % (narrow ? 6 : 4) === 0)
     )
       svg.append(text(x(i), foot + 8, clockOf(clock), 'axis', 'middle'))
   })
@@ -248,7 +258,7 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }:
           lanes.map(lane => (lane.note?.(r) ? h('div', h('b', lane.note(r))) : null)),
           h(
             'div.muted',
-            count > 24
+            several
               ? L('Cliquez pour ouvrir cette heure', 'Click to open this hour')
               : L('Cliquez pour choisir cette heure', 'Click to choose this hour')
           )
@@ -288,6 +298,17 @@ export function hottest({ curves: { summer } }: HeatRun, day: number) {
   return summer.excess[worst] > 0 ? worst : top(summer.felt)
 }
 
+/** The most that one day of the year adds to DH, in any of these houses. */
+function mostInADay(...runs: (HeatRun | undefined)[]) {
+  let most = 0
+  for (const run of runs) {
+    const sums = new Float64Array(365)
+    run?.curves.summer.excess.forEach((value, i) => (sums[legal(i)[0]] += value))
+    most = Math.max(most, ...sums)
+  }
+  return most
+}
+
 /** Every day of the warm season: how hot it felt against the limit, and what each day adds to DH. */
 interface SeasonView {
   W: number
@@ -297,17 +318,64 @@ interface SeasonView {
   hour: number | undefined
   onPick: (hour: number) => void
   narrow: boolean
+  /** Other days than those of the warm season, in the order they are read. */
+  days?: number[] | undefined
 }
-export function season({ W, H, run, before, hour, onPick, narrow }: SeasonView) {
+/** The same in words, for who cannot see it. */
+function seasonWords(shown: number[], dh: number[]) {
+  const hot = dh.filter(value => value > 0).length,
+    many = hot > 1 ? 's' : '',
+    most = Math.max(...dh),
+    [first, last, worst] = [shown[0], shown.at(-1)!, shown[dh.indexOf(most)]].map(dayLabel)
+  return L(
+    `Jour par jour, du ${first} au ${last} : ` +
+      (hot ? `${hot} jour${many} de degrés-heures, au plus ${n(most, 0)} °C·h le ${worst}.` : 'aucun degré-heure.'),
+    `Day by day, ${first} to ${last}: ` +
+      (hot ? `${hot} day${many} of degree-hours, at most ${n(most, 0)} °C·h on ${worst}.` : 'no degree-hour.')
+  )
+}
+/** What the lines and the colours mean. */
+function seasonKeys(W: number, left: number, mid: number, narrow: boolean, compared: boolean) {
+  const key = (colour: string, name: string, mark = '━ ', dx = narrow ? 8 : 12) => [
+    s('tspan.key', { fill: colour, dx }, mark),
+    s('tspan.keyName', name)
+  ]
+  if (narrow)
+    return [
+      s(
+        'text.laneTitle',
+        { x: left, y: 12 },
+        key(palette.felt, L('ressenti', 'felt'), '━ ', 0),
+        key(palette.ink, L('limite', 'limit'), '┅ '),
+        key(palette.cooling, L('dehors', 'outside')),
+        key(palette.excess, L('compté', 'counted'), '■ ')
+      )
+    ]
+  return [
+    s(
+      'text.laneTitle',
+      { x: left + 4, y: 13 },
+      s('tspan.keyName', L('Maximum de chaque jour :', 'Maximum of each day:')),
+      key(palette.felt, W < 960 ? L('ressenti', 'felt') : L('ressenti dans la maison', 'felt in the house')),
+      key(palette.ink, W < 960 ? L('limite', 'limit') : L('limite de confort', 'comfort limit'), '┅ '),
+      key(palette.cooling, L('dehors', 'outside')),
+      key(palette.excess, L('plus grand excès compté', 'largest counted excess'), '■ '),
+      compared ? key(palette.mark, L('maison de départ', 'starting house')) : ''
+    ),
+    text(left + 4, mid + 6, L('Degrés-heures ajoutés par jour', 'Degree-hours added per day'), 'keyName')
+  ]
+}
+export function season({ W, H, run, before, hour, onPick, narrow, days }: SeasonView) {
   const [first, last] = warmDays(run, before),
-    count = last - first,
+    shown = days ?? Array.from({ length: last - first }, (_, i) => first + i),
+    count = shown.length,
     left = narrow ? 30 : 46,
     right = 8
   const daily = (item: HeatRun, key: keyof SummerCurves, sum?: boolean) =>
     Array.from({ length: count }, (_, i) => {
       let out = sum ? 0 : -Infinity
       for (let c = 0; c < 24; c++) {
-        const v = item.curves.summer[key][rowOf(first + i, c)]
+        const v = item.curves.summer[key][rowOf(shown[i], c)]
         out = sum ? out + v : Math.max(out, v)
       }
       return out
@@ -316,7 +384,7 @@ export function season({ W, H, run, before, hour, onPick, narrow }: SeasonView) 
     out = daily(run, 'out'),
     limit = daily(run, 'limit'),
     dh = daily(run, 'excess', true),
-    worst = Array.from({ length: count }, (_, i) => hottest(run, first + i))
+    worst = Array.from({ length: count }, (_, i) => hottest(run, shown[i]))
   const was = before && daily(before, 'felt'),
     dhWas = before && daily(before, 'excess', true)
   const top = 26,
@@ -325,33 +393,82 @@ export function season({ W, H, run, before, hour, onPick, narrow }: SeasonView) 
   const band = (W - left - right) / count,
     x = (i: number) => left + band * (i + 0.5)
   const lo = Math.min(...felt, ...out, ...(was ?? [])) - 0.5,
-    hi = Math.max(...felt, ...out, ...(was ?? [])) + 0.8,
+    // In a cold month the limit stands above everything else.
+    hi = Math.max(...felt, ...out, ...limit, ...(was ?? [])) + 0.8,
     y = linear(lo, hi, mid - 14, top)
-  const yd = linear(0, Math.max(...dh, ...(dhWas ?? []), 1), low, mid + 8)
-  const hot = dh.filter(value => value > 0).length,
-    total = dh.reduce((p, q) => p + q, 0)
+  // What a day adds keeps the scale of the year, so that a mild month does not look like the heatwave.
+  const most = days ? mostInADay(run, before) : Math.max(...dh, ...(dhWas ?? []))
+  const yd = linear(0, Math.max(most, 1), low, mid + 8)
+  const total = dh.reduce((p, q) => p + q, 0)
+  /** Days on which nothing can count are grey, as in the three days and the hour. */
+  const uncounted = () =>
+    shown.flatMap((day, i) =>
+      Array.from({ length: 24 }, (_, c) => run.curves.summer.counted[rowOf(day, c)]).some(Boolean)
+        ? []
+        : s('rect.void', { x: x(i) - band / 2, y: top - 4, width: band + 0.3, height: low - top + 4 })
+    )
+  function dates() {
+    // A few weeks can hold no first of a month: they are dated through.
+    const step = Math.ceil(count / (narrow ? 4 : 8)),
+      dated = days && count <= 45,
+      name = (i: number, word: string) => text(x(i) - band / 2 + 5, low + 16, word, 'axis')
+    return [
+      ...(dated ? shown.flatMap((day, i) => (i % step ? [] : name(i, dayLabel(day)))) : []),
+      ...months().flatMap((word, m) => {
+        const i = shown.indexOf(monthStart(m) / 24)
+        if (i < 0) return []
+        const line = s('line.day', { x1: x(i) - band / 2, x2: x(i) - band / 2, y1: top - 4, y2: low })
+        return count - i > 12 && !dated ? [line, name(i, word)] : line
+      })
+    ]
+  }
+  function brace() {
+    // In a mild part of the year no run of days stands out: a brace over a hundredth of the figure says nothing.
+    if (total < (days ? Math.max(1, run.report.dh.value / 10) : 1)) return []
+    // The longest-lasting contribution: the run of days around the worst one.
+    const best = dh.indexOf(Math.max(...dh))
+    let a = best,
+      b = best
+    while (a > 0 && dh[a - 1] > 0) a--
+    while (b < count - 1 && dh[b + 1] > 0) b++
+    const share = n((100 * dh.slice(a, b + 1).reduce((p, q) => p + q, 0)) / (days ? run.report.dh.value : total), 0),
+      long = b - a + 1,
+      whole = days ? L('de l’année', 'of the year') : L('du total', 'of the total')
+    const words =
+      long === 1
+        ? L(`1 jour fait ${share} % ${whole}`, `1 day makes ${share}% ${whole}`)
+        : L(`${long} jours de suite font ${share} % ${whole}`, `${long} days in a row make ${share}% ${whole}`)
+    const centre = (x(a) + x(b)) / 2,
+      half = words.length * 3.4,
+      anchor = centre + half > W - right ? 'end' : centre - half < (narrow ? left : left + 210) ? 'start' : 'middle'
+    return [
+      s('path.brace', { d: `M${x(a) - band / 2} ${mid + 2}V${mid - 4}H${x(b) + band / 2}V${mid + 2}` }),
+      text(
+        anchor === 'middle'
+          ? centre
+          : anchor === 'end'
+            ? Math.max(x(b) + band / 2, centre)
+            : Math.max(x(a), narrow ? left : left + 210),
+        mid - 9,
+        words,
+        'note',
+        anchor
+      )
+    ]
+  }
   const svg = s('svg.lanes.season', {
     viewBox: `0 0 ${W} ${H}`,
     style: { 'max-width': W + 'px' },
     role: 'img',
-    'aria-label': L(
-      `La saison chaude, jour par jour, du ${dayLabel(first)} au ${dayLabel(last - 1)} : ${hot} jours ajoutent des degrés-heures, au plus ${n(Math.max(...dh), 0)} °C·h le ${dayLabel(first + dh.indexOf(Math.max(...dh)))}.`,
-      `The warm season day by day, ${dayLabel(first)} to ${dayLabel(last - 1)}: ${hot} days add degree-hours, at most ${n(Math.max(...dh), 0)} °C·h on ${dayLabel(first + dh.indexOf(Math.max(...dh)))}.`
-    )
+    'aria-label': seasonWords(shown, dh)
   })
+  if (days) svg.append(...uncounted())
   for (const mark of ticks(lo, hi, 4))
     svg.append(
       s('line.grid', { x1: left, x2: W - right, y1: y(mark), y2: y(mark) }),
       text(left - 6, y(mark) + 4, n(mark, 1) + '°', 'axis', 'end')
     )
-  months().forEach((name, m) => {
-    const i = monthStart(m) / 24 - first
-    if (i >= 0 && i < count)
-      svg.append(
-        s('line.day', { x1: x(i) - band / 2, x2: x(i) - band / 2, y1: top - 4, y2: low }),
-        count - i > 12 ? text(x(i) - band / 2 + 5, low + 16, name, 'axis') : ''
-      )
-  })
+  svg.append(...dates())
   // The excess is filled at the hour of the day that counts most. The lines are daily maxima, empty hours included.
   worst.forEach((r, i) => {
     if (dh[i] <= 0) return
@@ -390,68 +507,10 @@ export function season({ W, H, run, before, hour, onPick, narrow }: SeasonView) 
       )
   })
   svg.append(s('line.base', { x1: left, x2: W - right, y1: low, y2: low }))
-  const key = (colour: string, name: string, mark = '━ ', dx = narrow ? 8 : 12) => [
-    s('tspan.key', { fill: colour, dx }, mark),
-    s('tspan.keyName', name)
-  ]
-  if (narrow)
-    svg.append(
-      s(
-        'text.laneTitle',
-        { x: left, y: 12 },
-        key(palette.felt, L('ressenti', 'felt'), '━ ', 0),
-        key(palette.ink, L('limite', 'limit'), '┅ '),
-        key(palette.cooling, L('dehors', 'outside')),
-        key(palette.excess, L('compté', 'counted'), '■ ')
-      )
-    )
-  else
-    svg.append(
-      s(
-        'text.laneTitle',
-        { x: left + 4, y: 13 },
-        s('tspan.keyName', L('Maximum de chaque jour :', 'Maximum of each day:')),
-        key(palette.felt, W < 960 ? L('ressenti', 'felt') : L('ressenti dans la maison', 'felt in the house')),
-        key(palette.ink, W < 960 ? L('limite', 'limit') : L('limite de confort', 'comfort limit'), '┅ '),
-        key(palette.cooling, L('dehors', 'outside')),
-        key(palette.excess, L('plus grand excès compté', 'largest counted excess'), '■ '),
-        before ? key(palette.mark, L('maison de départ', 'starting house')) : ''
-      ),
-      text(left + 4, mid + 6, L('Degrés-heures ajoutés par jour', 'Degree-hours added per day'), 'keyName')
-    )
-  if (total >= 1) {
-    // The longest-lasting contribution: the run of days around the worst one.
-    const best = dh.indexOf(Math.max(...dh))
-    let a = best,
-      b = best
-    while (a > 0 && dh[a - 1] > 0) a--
-    while (b < count - 1 && dh[b + 1] > 0) b++
-    const share = n((100 * dh.slice(a, b + 1).reduce((p, q) => p + q, 0)) / total, 0),
-      days = b - a + 1
-    const words =
-      days === 1
-        ? L(`1 jour fait ${share} % du total`, `1 day makes ${share}% of the total`)
-        : L(`${days} jours de suite font ${share} % du total`, `${days} days in a row make ${share}% of the total`)
-    const centre = (x(a) + x(b)) / 2,
-      half = words.length * 3.4,
-      anchor = centre + half > W - right ? 'end' : centre - half < (narrow ? left : left + 210) ? 'start' : 'middle'
-    svg.append(
-      s('path.brace', { d: `M${x(a) - band / 2} ${mid + 2}V${mid - 4}H${x(b) + band / 2}V${mid + 2}` }),
-      text(
-        anchor === 'middle'
-          ? centre
-          : anchor === 'end'
-            ? Math.max(x(b) + band / 2, centre)
-            : Math.max(x(a), narrow ? left : left + 210),
-        mid - 9,
-        words,
-        'note',
-        anchor
-      )
-    )
-  }
+  svg.append(...seasonKeys(W, left, mid, narrow, Boolean(before)))
+  svg.append(...brace())
   const veil = s('rect.unread', { x: W, y: top - 6, width: 0, height: low - top + 6 }),
-    today = hour === undefined ? -1 : legal(hour)[0] - first
+    today = hour === undefined ? -1 : shown.indexOf(legal(hour)[0])
   svg.append(veil)
   if (today >= 0 && today < count) svg.append(s('line.cursor', { x1: x(today), x2: x(today), y1: top - 4, y2: low }))
   const at = (event: MouseEvent) => {
@@ -466,7 +525,7 @@ export function season({ W, H, run, before, hour, onPick, narrow }: SeasonView) 
         event,
         h(
           'div',
-          h('b', dayLabel(first + i)),
+          h('b', dayLabel(shown[i])),
           h('div', L('Ressenti au plus chaud ', 'Peak felt ') + n(felt[i], 1) + ' °C'),
           h('div', L('Limite ', 'Limit ') + n(limit[i], 1) + ' °C'),
           h('div', L('Dehors au plus chaud ', 'Peak outside ') + n(out[i], 1) + ' °C'),

@@ -39,7 +39,7 @@ The page and equation numbers in this repository follow the consolidated Annexe 
 
 ## The ceilings: annex to article R. 172-4
 
-The annex to article R. 172-4 of the Code de la construction et de l'habitation fixes the maxima for Bbio, Cep, Cep,nr and DH and their modulations. The filing date of the permit selects the edition. The library computes ceilings for a single-family house filed from 1 January 2024. [Editions](editions.md) gives the selection rule and a worked difference between two editions.
+The annex to article R. 172-4 of the Code de la construction et de l'habitation fixes the maxima for Bbio, Cep, Cep,nr, Ic énergie and DH and their modulations. The filing date of the permit selects the edition. The library computes ceilings for a single-family house filed from 1 January 2024. [Editions](editions.md) gives the selection rule and a worked difference between two editions.
 
 | Permit filed | Chapters I to III | Read it |
 | --- | --- | --- |

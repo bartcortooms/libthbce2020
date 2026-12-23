@@ -1,5 +1,5 @@
 // The figures the regulation judges, named once for the whole page, and where they are read in a report.
-import { distancesToMaxima, type Report } from '../../dist/index.js'
+import { distancesToMaxima, type Indicator, type Report } from '../../dist/index.js'
 import { L } from './i18n.ts'
 import type { AnnualReport, AnyFigure, Entry, Figure, Figures, Judged, Nearest, Run, RunOf } from './types.ts'
 
@@ -114,3 +114,10 @@ export function ceilingOn(item: Figures, key: Judged): Nearest {
 }
 /** The difference between two values once both are rounded as shown; zero when the reader would see the same figure. */
 export const visible = (key: AnyFigure, delta: number) => (Math.abs(delta) >= 0.5 * 10 ** -digits[key] ? delta : 0)
+
+/** What the library calculates for one figure of a list. Cep needs the summer of DH, which then comes for nothing. */
+export const indicators: Record<Figure, Indicator[]> = {
+  bbio: ['bbio'],
+  dh: ['dh'],
+  cep: ['dh', 'finalEnergy', 'cep', 'cepNr']
+}

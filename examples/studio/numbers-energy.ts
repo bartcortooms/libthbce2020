@@ -1,18 +1,19 @@
 // The calculation behind the pictures of Cep.
 import { h } from './dom.ts'
-import { L, n, fixed, signed, percent, p, dayLabel } from './i18n.ts'
+import { L, n, fixed, signed, percent, p, upper } from './i18n.ts'
 import { state } from './store.ts'
-import { cepAccount, ceilingOf } from './accounts.ts'
+import { cepAccount, ceilingOf, isShort, spanOf } from './accounts.ts'
 import { figuresOf } from './figures.ts'
 import { annual, useNames } from './energy.ts'
 import { temperature, css, inkOn } from './color.ts'
-import { windowOf } from './tools.ts'
+import { daysDrawn, during, theseDays } from './time.ts'
+import { lengthOf, rowsIn } from './tools.ts'
 import { fold, label, loading, page, quietRow, rounded, row, swatch, table, totalRow, unit } from './ledger.ts'
 import { listed, modulationNames } from './numbers-need.ts'
 import { fullRecord, recordOf } from './numbers-record.ts'
 import type { Computed, EnergyRun, HourRecord } from './types.ts'
 import type { Colour } from './color.ts'
-import type { Ceiling, Span } from './accounts.ts'
+import type { Ceiling, Months, Span } from './accounts.ts'
 import type { Cell } from './ledger.ts'
 import type { Flows } from './energy.ts'
 import type { AirWaterHeatingHour, EnergyHour, EnergyService, StorageHour } from '../../dist/index.js'
@@ -24,23 +25,52 @@ const carrierNames = () => ({
   wood: L('bois', 'wood')
 })
 
+/** The columns of the purchases. Beside a comparison and a second sum there is no width left for the operation. */
+function useHeadings({
+  area,
+  compared,
+  both,
+  hour,
+  hide
+}: {
+  area: number
+  compared: boolean
+  both: boolean
+  hour: boolean
+  hide: string
+}): Cell[] {
+  return [
+    L('Usage', 'Use'),
+    [hour ? L('Wh achetés', 'Wh bought') : L('kWh achetés', 'kWh bought'), '.wrap'],
+    ...(both && compared
+      ? []
+      : [
+          [`${L('par m²', 'per m²')} (÷\u00a0${n(area, 1)})`, '.wrap' + hide],
+          [L('coef.', 'factor'), hide || '.op']
+        ]),
+    ...(compared ? [[L('Cep avant', 'Cep before'), '.wrap']] : []),
+    both || compared ? 'Cep' : 'kWhep/m²',
+    ...(compared ? [L('écart', 'change')] : []),
+    ...(both ? ['Cep,nr'] : [])
+  ]
+}
 /** What is bought, per square metre, times the factor of its energy. */
 function purchases(
   run: EnergyRun,
   before: EnergyRun | undefined,
-  span: Span | undefined,
+  span: Span | Months | undefined,
   words: { caption: string; total: string }
 ) {
   const now = cepAccount(run, span),
     old = before && cepAccount(before, span),
-    hour = span && span.to - span.from === 1,
+    hour = span && !span.months && span.to - span.from === 1,
     names = { ...useNames(), allowance: L('Forfait d’été', 'Summer allowance') },
     carriers = carrierNames()
   const both = now.apart || old?.apart,
     folded = Boolean(both && old),
     hide = both || old ? '.hideS' : '',
     several = Math.max(now.carriers, old?.carriers ?? 0) > 1,
-    digits = hour ? 4 : span ? 3 : 2,
+    digits = hour ? 4 : isShort(span) ? 3 : 2,
     most = hour ? 4 : 2
   const list = [
       ...now.rows,
@@ -48,7 +78,7 @@ function purchases(
         .filter(item => !now.rows.some(({ id }) => id === item.id))
         .map(item => ({ ...item, kwh: item.kwh && 0, perM2: 0, points: 0, nr: 0 }))
     ],
-    amount = (kwh: number) => (hour ? n(1000 * kwh, 0) : n(kwh, span ? 1 : 0))
+    amount = (kwh: number) => (hour ? n(1000 * kwh, 0) : n(kwh, isShort(span) ? 1 : 0))
   // Beside a comparison and a second sum there is no width left: the operation goes under the name.
   const line = (
     cells: Cell[],
@@ -64,20 +94,6 @@ function purchases(
     [fixed(value, last), '.res'],
     ...(old ? [fixed(value - was!, last, true)] : []),
     ...(both ? [fixed(nr, last)] : [])
-  ]
-  const head = [
-    L('Usage', 'Use'),
-    [hour ? L('Wh achetés', 'Wh bought') : L('kWh achetés', 'kWh bought'), '.wrap'],
-    ...(folded
-      ? []
-      : [
-          [`${L('par m²', 'per m²')} (÷\u00a0${n(now.area, 1)})`, '.wrap' + hide],
-          [L('coef.', 'factor'), hide || '.op']
-        ]),
-    ...(old ? [[L('Cep avant', 'Cep before'), '.wrap']] : []),
-    both || old ? 'Cep' : 'kWhep/m²',
-    ...(old ? [L('écart', 'change')] : []),
-    ...(both ? ['Cep,nr'] : [])
   ]
   const blank = ['', hide || '.op'],
     lines = list.map(item => {
@@ -109,7 +125,7 @@ function purchases(
     })
   return table(
     words.caption,
-    head,
+    useHeadings({ area: now.area, compared: Boolean(old), both: Boolean(both), hour: Boolean(hour), hide }),
     [
       lines.length ? lines : row(line([L('Rien d’acheté', 'Nothing bought'), '0'], [blank, blank], 0, 0, 0)),
       totalRow(line([words.total, amount(now.kwh)], [blank, blank], old?.total, now.total, now.nr)),
@@ -237,20 +253,35 @@ function heatingPath(run: EnergyRun, f: Flows) {
     )
   ]
 }
+/** The share of the year’s Cep that some hours or months make. */
+function shareOf(run: EnergyRun, span: Span | Months) {
+  const { total, year } = cepAccount(run, span)
+  return percent(year > 0 ? (100 * total) / year : 0, 1)
+}
 export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
-  const f = annual(run),
+  const { period } = state,
+    span = spanOf(period),
+    f = annual(run),
     need = (run.report.bbio as Computed<'bbio'> | undefined)?.detail?.annualEnergy.heating,
     a = n(f.useful / 1000, 0),
     b = n(need! / 1000, 0),
     kwh = (value: number) => [[n(value / 1000, 0), unit('kWh')], '.res']
   return page(
-    L(
-      'Chaque kWh acheté, divisé par la surface, puis multiplié par le coefficient de son énergie.',
-      'Each kWh bought, divided by the area, then multiplied by the factor of its energy.'
-    ),
+    period === 'year'
+      ? L(
+          'Chaque kWh acheté, divisé par la surface, puis multiplié par le coefficient de son énergie.',
+          'Each kWh bought, divided by the area, then multiplied by the factor of its energy.'
+        )
+      : L(
+          `${upper(during(period))}, la maison fait **${shareOf(run, span!)}** de son Cep de l’année.`,
+          `${upper(during(period))} the house builds up **${shareOf(run, span!)}** of its Cep for the year.`
+        ),
     'wide',
     [
-      purchases(run, before, undefined, { caption: L('De l’achat au Cep', 'From the purchase to Cep'), total: 'Cep' }),
+      purchases(run, before, span, {
+        caption: L('De l’achat au Cep', 'From the purchase to Cep') + (period === 'year' ? '' : ', ' + during(period)),
+        total: span ? L('Cette période', 'This period') : 'Cep'
+      }),
       ceilings(run)
     ],
     [
@@ -300,20 +331,21 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
   )
 }
 export function threeDaysOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
-  const [first, from] = windowOf(state.hour!),
-    span = { from, to: Math.min(8760, from + 72) },
-    { total, year } = cepAccount(run, span),
-    share = percent(year > 0 ? (100 * total) / year : 0, 1)
+  const days = daysDrawn(state),
+    count = lengthOf(days),
+    span = rowsIn(days),
+    share = shareOf(run, span)
   return page(
-    L(`Ces trois jours font **${share}** du Cep de l’année.`, `These three days make **${share}** of the year’s Cep.`),
+    theseDays(count) +
+      L(
+        ` ${count > 1 ? 'font' : 'fait'} **${share}** du Cep de l’année.`,
+        ` ${count > 1 ? 'make' : 'makes'} **${share}** of the year’s Cep.`
+      ),
     'one',
     [
       purchases(run, before, span, {
-        caption: L(
-          `De l’achat au Cep, du ${dayLabel(first)} au ${dayLabel(first + 2)}`,
-          `From the purchase to Cep, ${dayLabel(first)} to ${dayLabel(first + 2)}`
-        ),
-        total: L('Ces trois jours', 'These three days')
+        caption: L(`De l’achat au Cep, ${during(days)}`, `From the purchase to Cep, ${during(days)}`),
+        total: theseDays(count)
       })
     ]
   )

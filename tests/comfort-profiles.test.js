@@ -5,7 +5,8 @@ import {
 } from 'libthbce2020'
 import { calculateDhThermalBridgeRadiationByGroup } from '../dist/method/core/solar/thermal-bridge-radiation.js'
 
-const engine = '2025.E1.0.0'
+const solarOnly = 'hypotheses:opaque-sun+bridge-sun'
+const every = solarOnly + '+vent-air+tank-room'
 
 function model(system) {
   const input = exampleHouse(system)
@@ -13,6 +14,17 @@ function model(system) {
 }
 
 describe('summer comparison profiles', () => {
+  it('refuses a former profile name and lists the present ones', () => {
+    const study = model('electric')
+    for (const former of ['2025.E1.0.0', '2025.E1.0.0:opaque', '2025.E1.0.0:solar']) {
+      const list = `Unknown comfort profile "${former}". Choose one of: published, hypotheses:opaque-sun, ${solarOnly}, ${every}.`
+      expect(() => withComfortProfile(study, former)).toThrow(list)
+      const saved = declaration(study)
+      saved.installation.house.dh.comfortProfile = former
+      expect(compileDeclaration(saved, study.climate).preflight.dh.issues[0].message).toContain(list)
+    }
+  })
+
   it('reports the missing installation path for an incomplete expanded study', () => {
     const original = model('electric')
     for (const edit of [
@@ -26,7 +38,7 @@ describe('summer comparison profiles', () => {
       edit(input)
       const partial = compileDeclaration(input, original.climate)
       expect(partial.preflight.bbio.status).toBe('ready')
-      const select = () => withComfortProfile(partial, engine)
+      const select = () => withComfortProfile(partial, every)
       expect(select).toThrow(HouseInputError)
       expect(select).toThrow(/installation\.house\.dh/)
     }
@@ -43,29 +55,29 @@ describe('summer comparison profiles', () => {
     const gains = flag => calculateDhThermalBridgeRadiationByGroup(
       [bridge], new Set(['g']), weather, sun, 4320, true, undefined, flag
     ).get('g')
-    const diagnostic = 'SIMPLIFIED_BRIDGE_SUN:2025.E1.0.0'
+    const hypothesis = 'OWN_HYPOTHESIS:BRIDGE_SUN'
     // §5.18, Eq. 298. Only the south-facing quarter sees direct beam.
     // The diffuse and reflected limbs are 100/2 and (600/2+100) × .2/2.
     expect(gains().solar).toBeCloseTo(10 * 0.02 * (600 * Math.cos(Math.PI / 6) / 4 + 50 + 40), 10)
-    // In the diagnostic the shortwave limb uses 600 × sin(30°) + 100 and Sf-c.
-    expect(gains(diagnostic).solar).toBeCloseTo(10 * 0.01 * 400, 10)
-    expect(gains(diagnostic).coldSky).toBe(0)
-    expect(() => gains('other edition')).toThrow(/diagnostic/)
+    // Under the hypothesis the shortwave limb uses 600 × sin(30°) + 100 and Sf-c.
+    expect(gains(hypothesis).solar).toBeCloseTo(10 * 0.01 * 400, 10)
+    expect(gains(hypothesis).coldSky).toBe(0)
+    expect(() => gains('other edition')).toThrow(/hypothesis/)
     delete bridge.radiation.sfE
-    expect(() => gains(diagnostic)).toThrow(/Sf-e/)
+    expect(() => gains(hypothesis)).toThrow(/Sf-e/)
     Object.assign(bridge.radiation, { mode: 'DETAILED', sfE: 0.02, annexAzimuth: 0,
       inclination: 90, masks: 'NONE', exposure: { kind: 'EXTERIOR' } })
-    expect(gains(diagnostic)).toEqual(gains())
-    expect(gains(diagnostic).solar).toBeCloseTo(10 * 0.02 * (600 * Math.cos(Math.PI / 6) + 50 + 40), 10)
+    expect(gains(hypothesis)).toEqual(gains())
+    expect(gains(hypothesis).solar).toBeCloseTo(10 * 0.02 * (600 * Math.cos(Math.PI / 6) + 50 + 40), 10)
   })
 
   it('keeps the physical house and weather intact, including after a JSON round trip', () => {
     const original = model('electric')
-    const alternate = withComfortProfile(original, engine)
+    const alternate = withComfortProfile(original, every)
     expect(alternate.climate).toBe(original.climate)
     expect(alternate.derived).toEqual(original.derived)
     const expanded = declaration(alternate)
-    expect(expanded.installation.house.dh.comfortProfile).toBe(engine)
+    expect(expanded.installation.house.dh.comfortProfile).toBe(every)
     const restored = compileDeclaration(JSON.parse(JSON.stringify(expanded)), original.climate)
     expect(restored.preflight.dh.status).toBe('ready')
     expect(declaration(withComfortProfile(restored, 'published'))).toEqual(declaration(original))
@@ -79,12 +91,12 @@ describe('summer comparison profiles', () => {
       expect(preflight.thc.status).toBe('ready')
     }
     const shell = exampleShell()
-    expect(() => withComfortProfile(compile(shell, teachingClimate(siteOf(shell))), engine)).toThrow(/house/)
+    expect(() => withComfortProfile(compile(shell, teachingClimate(siteOf(shell))), every)).toThrow(/house/)
   })
 
   it('reports an unsupported full ventilation profile before running the year', () => {
     const source = model('electric')
-    const expanded = declaration(withComfortProfile(source, engine))
+    const expanded = declaration(withComfortProfile(source, every))
     const ventilation = expanded.installation.components.find(component => component.kind === 'FIXED_SINGLE_FLOW_VENTILATION')
     ventilation.kind = 'ASSESSED_HYGRO_SINGLE_FLOW_VENTILATION'
     ventilation.system.kind = 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION'
@@ -103,19 +115,19 @@ describe('summer comparison profiles', () => {
     const baseline = { label: 'Original', input }
     const climate = teachingClimate(siteOf(input))
     const alternatives = [{ label: 'Empty', input: exampleShell() }, { label: 'Twin', input: globalThis.structuredClone(input) }]
-    const run = studyDesigns(baseline, alternatives, climate, { indicators: ['cep'], comfortProfile: engine })
+    const run = studyDesigns(baseline, alternatives, climate, { indicators: ['cep'], comfortProfile: every })
     const original = (await run.next()).value
     expect(original.report.dh).toBeUndefined()
-    expect(comfortProfileOf(original.report)).toBe(engine)
+    expect(comfortProfileOf(original.report)).toBe(every)
     expect(original.report.cep.detail.rawDh.degreeHours).toBeGreaterThan(0)
     const empty = (await run.next()).value
     expect(empty.kind).toBe('invalid')
     expect(empty.issues[0].path).toBe('installation')
     const twin = (await run.next()).value
-    expect(comfortProfileOf(twin.report)).toBe(engine)
+    expect(comfortProfileOf(twin.report)).toBe(every)
     expect(twin.change.changes.cep.delta).toBe(0)
     expect((await run.next()).done).toBe(true)
-    await expect(studyDesigns(baseline, [], climate, { indicators: ['bbio'], comfortProfile: engine }).next())
+    await expect(studyDesigns(baseline, [], climate, { indicators: ['bbio'], comfortProfile: every }).next())
       .rejects.toThrow(/comfort profile/)
   }, 30000)
 
@@ -123,12 +135,24 @@ describe('summer comparison profiles', () => {
     const source = model('air-air')
     const options = { indicators: ['dh'], hours: [0, 1, 4811, 4812] }
     const physical = await simulate(source, options)
-    const solar = await simulate(withComfortProfile(source, engine + ':solar'), options)
-    const full = await simulate(withComfortProfile(source, engine), options)
+    const solar = await simulate(withComfortProfile(source, solarOnly), options)
+    const full = await simulate(withComfortProfile(source, every), options)
     for (const report of [physical, solar, full]) expect(report.dh.status).toBe('computed')
     expect(physical.dh.detail.calculationBasis.profile).toBe('published')
-    expect(solar.dh.detail.calculationBasis.profile).toBe(engine + ':solar')
-    expect(full.dh.detail.calculationBasis).toMatchObject({ profile: engine, wholeResultParity: false })
+    expect(solar.dh.detail.calculationBasis.profile).toBe(solarOnly)
+    expect(full.dh.detail.calculationBasis).toMatchObject({ kind: 'OWN_HYPOTHESES', profile: every })
+    const ids = report => report.dh.detail.calculationBasis.rules.map(rule => rule.id)
+    const sun = ['OPAQUE_WINTER_FACTOR', 'BRIDGE_WINTER_FACTOR', 'BRIDGE_HORIZONTAL_SUN']
+    expect(ids(solar)).toEqual(sun)
+    expect(ids(full)).toEqual([...sun, 'DOUBLE_FLOW_AIR_MASS', 'EXTRACT_AIR_DENSITY', 'TANK_ROOM_20C'])
+    // Each rule is labelled as ours and stands beside the published one, in the report and in its explanation.
+    const { notes } = explain(full, 'dh')
+    for (const rule of full.dh.detail.calculationBasis.rules) {
+      expect(rule.status).toBe('OWN_HYPOTHESIS')
+      expect(rule.source).toMatch(/^Annexe III §/)
+      expect(notes.some(note => note.startsWith('Our hypothesis: ' + rule.changes) && note.includes(rule.published))).toBe(true)
+    }
+    expect(notes.join(' ')).toContain('prove nothing about any other tool')
     expect(compare(solar, full).notes.some(note => note.includes('profiles differ'))).toBe(true)
     expect(explain(full, 'dh').notes.join(' ')).toContain('20 °C')
     const [first, second, before, noon] = full.hours.comfort
@@ -153,14 +177,14 @@ describe('summer comparison profiles', () => {
   }, 30000)
 
   it('balances a double-flow comparison using the group extraction mass and carries its basis into Cep', async () => {
-    const input = withComfortProfile(model('double-flow'), engine)
+    const input = withComfortProfile(model('double-flow'), every)
     const report = await simulate(input, { indicators: ['dh', 'cep', 'cepNr'], hours: [5020, 5021] })
     expect(report.dh.status).toBe('computed')
     for (const key of ['cep', 'cepNr']) {
       expect(report[key].status).toBe('computed')
       expect(report[key].detail.rawDh.calculationBasis).toEqual(report.dh.detail.calculationBasis)
       expect(report[key].detail.rawDh.degreeHours).toBe(report.dh.value)
-      expect(explain(report, key).notes.join(' ')).toContain(engine)
+      expect(explain(report, key).notes.join(' ')).toContain(every)
     }
     // No distribution leakage surface. Eq. 451 uses dry 20 °C and the last indoor endpoint.
     const [prior, h] = report.hours.comfort

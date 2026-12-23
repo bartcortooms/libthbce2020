@@ -4,29 +4,27 @@ import { el, fill, h, tooltip } from './dom.ts'
 import { L } from './i18n.ts'
 import { ahead, backToShown, change, go, houseBefore, reference, shown, stale, state } from './store.ts'
 import { backTo } from './houses.ts'
-import { attend, belowAnswer } from './asking.ts'
 import { caveats } from './changes.ts'
 import { available, names } from './figures.ts'
-import { jumps, standIn } from './jumps.ts'
+import { jumps } from './jumps.ts'
 import { threeDays } from './picture-days.ts'
 import { oneHour } from './picture-hour.ts'
 import { leave, yearOfEnergy, yearOfHeat, yearOfNeed } from './picture-year.ts'
-import { ranking } from './rank.ts'
 import { whyNodes } from './reasons.ts'
 import { endReplay } from './replay.ts'
 import { breadth, isNarrow } from './screen.ts'
 import { adds } from './sum.ts'
 import { renderYear } from './year.ts'
 import type { Unavailable } from './reasons.ts'
-import type { Figure, Run } from './types.ts'
+import type { Run } from './types.ts'
 
 /** What stands in the place of a picture that cannot be drawn. */
 function absent(run: Run) {
-  const { name } = names()[state.fig as Figure]
+  const { name } = names()[state.fig]
   return h(
     'div.absent',
     h('h2', name + L(' : pas calculé pour cette maison', ': not calculated for this house')),
-    whyNodes(run.report[state.fig as Figure] as Unavailable | undefined, run.shell),
+    whyNodes(run.report[state.fig] as Unavailable | undefined, run.shell),
     run.inputs.example === 'shell'
       ? h(
           'button.primary',
@@ -60,7 +58,7 @@ function steady(root: HTMLElement) {
     tallestAt = width
   }
   root.style.minHeight = ''
-  if (narrow || state.fig === 'what') return
+  if (narrow) return
   tallest = Math.max(tallest, root.offsetHeight)
   root.style.minHeight = tallest + 'px'
 }
@@ -74,12 +72,6 @@ export function renderStage() {
   el('stage').setAttribute('aria-labelledby', 'tab-' + state.fig)
   root.dataset.narrow = isNarrow() as unknown as string
   root.dataset.near = String(state.near)
-  if (state.fig === 'what') {
-    leave()
-    fill(root, ranking(isNarrow()))
-    steady(root)
-    return renderYear()
-  }
   if (!run) {
     fill(
       root,
@@ -116,11 +108,7 @@ export function renderStage() {
         ? threeDays(run, other, narrow, W)
         : { bbio: yearOfNeed, dh: yearOfHeat, cep: yearOfEnergy }[state.fig](run as never, other as never, narrow, W)
   if (narrow) {
-    const rest = belowAnswer()
-    if (rest) parts.splice(2, 0, rest)
-  }
-  if (narrow && !(state.near && standIn())) {
-    // Let the reader see the whole picture before the explanation on a small screen. That the day is another one is said first.
+    // Let the reader see the whole picture before the explanation on a small screen.
     const lead = (parts[0] as Element).querySelector('.stageHead p')
     if (lead) {
       lead.className = 'flowLead'
@@ -130,7 +118,6 @@ export function renderStage() {
   // What a difference also includes is said under the picture it is read in.
   const notes = other ? caveats(other, run) : []
   fill(root, parts, state.near ? adds(run) : null, notes.length ? h('p.caveat', notes.join(' ')) : null)
-  attend()
   steady(root)
   renderYear(run, other)
 }

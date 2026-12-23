@@ -75,8 +75,8 @@ export interface ThermalBridgeRadiationGains {
   coldSky: Watts;
 }
 
-/** Measured Th-D diagnostic only. The published method uses Eq. 298. */
-type DhSimplifiedBridgeDiagnostic = 'SIMPLIFIED_BRIDGE_SUN:2025.E1.0.0';
+/** Our own hypothesis, for a Th-D comparison only. The published method uses Eq. 298. */
+type DhSimplifiedBridgeHypothesis = 'OWN_HYPOTHESIS:BRIDGE_SUN';
 
 /** @source ✅ Annexe III §5.19.2 Table 50: exterior total exchange h_e. */
 const BRIDGE_EXTERNAL_EXCHANGE = wattsPerSquareMeterKelvin(25);
@@ -282,7 +282,7 @@ function calculateBridgeRadiationForCondition(
   simulationTime: Hours,
   condition: 'c' | 'e',
   onHeadClearanceAssumption: ((bridgeId: string) => void) | undefined,
-  simplifiedBridgeDiagnostic?: DhSimplifiedBridgeDiagnostic
+  simplifiedBridgeHypothesis?: DhSimplifiedBridgeHypothesis
 ): ThermalBridgeRadiationGains {
   const { radiation, sfC, surfaces, bSolar, bSky } = describeThermalBridgeRadiation(bridge);
   let surfaceFactor = sfC;
@@ -301,12 +301,12 @@ function calculateBridgeRadiationForCondition(
   }
   // The comparison changes shortwave reception only, after validating the active
   // factor (including declared Sf-e during adaptive comfort).
-  const horizontalDiagnostic = simplifiedBridgeDiagnostic === 'SIMPLIFIED_BRIDGE_SUN:2025.E1.0.0'
+  const horizontalHypothesis = simplifiedBridgeHypothesis === 'OWN_HYPOTHESIS:BRIDGE_SUN'
     && radiation.mode === 'SIMPLIFIED';
-  const solarSurfaces = horizontalDiagnostic
+  const solarSurfaces = horizontalHypothesis
     ? [{ length: bridge.length, azimuth: 0, tilt: 0 }]
     : surfaces;
-  if (horizontalDiagnostic) surfaceFactor = sfC;
+  if (horizontalHypothesis) surfaceFactor = sfC;
   let solar = 0;
   let coldSky = 0;
   // Explicit non-solar-buffer zeros are source routing, not missing-data defaults.
@@ -341,11 +341,11 @@ function calculateBridgeRadiationForCondition(
         }), `Linear bridge ${bridge.id}`)
       : horizonMaskedIrradiance;
     // Keep the simplified bridge vertical for Eq. 17. This validates the
-    // weather and gives exact zero sky exchange even in the diagnostic.
+    // weather and gives exact zero sky exchange even under the hypothesis.
     const qer = calculateColdSkyFluxDensity({
       skyTemperature: weather.skyTemperature,
       exteriorTemperature: weather.temperature,
-      inclination: radians(horizontalDiagnostic ? Math.PI / 2 : surface.tilt),
+      inclination: radians(horizontalHypothesis ? Math.PI / 2 : surface.tilt),
       context: `linear bridge ${bridge.id}`,
     });
     solar += surface.length * surfaceFactor * irradiance.total * bSolar;
@@ -371,7 +371,7 @@ export function calculateThermalBridgeRadiationByGroup(
 
 /**
  * REQ-032: Eqs.302/303 select e inside the genuine adaptive period, c outside.
- * The optional non-normative comparison uses Sf-c and full-length
+ * Our optional hypothesis uses Sf-c and full-length
  * global horizontal irradiance for simplified bridges in both periods.
  */
 export function calculateDhThermalBridgeRadiationByGroup(
@@ -382,11 +382,11 @@ export function calculateDhThermalBridgeRadiationByGroup(
   simulationTime: Hours,
   adaptiveComfortPeriod: boolean,
   onHeadClearanceAssumption?: (bridgeId: string) => void,
-  simplifiedBridgeDiagnostic?: DhSimplifiedBridgeDiagnostic
+  simplifiedBridgeHypothesis?: DhSimplifiedBridgeHypothesis
 ): Map<string, ThermalBridgeRadiationGains> {
   if (typeof adaptiveComfortPeriod !== 'boolean') throw new Error('Bridge radiation requires an explicit DH adaptive-comfort flag.');
-  if (simplifiedBridgeDiagnostic !== undefined && simplifiedBridgeDiagnostic !== 'SIMPLIFIED_BRIDGE_SUN:2025.E1.0.0') {
-    throw new Error('Unsupported Th-D simplified bridge diagnostic. Expected SIMPLIFIED_BRIDGE_SUN:2025.E1.0.0.');
+  if (simplifiedBridgeHypothesis !== undefined && simplifiedBridgeHypothesis !== 'OWN_HYPOTHESIS:BRIDGE_SUN') {
+    throw new Error('Unsupported Th-D simplified bridge hypothesis. Expected OWN_HYPOTHESIS:BRIDGE_SUN.');
   }
   for (const bridge of bridges) {
     if (bridge.radiation?.mode === 'DETAILED' && bridge.radiation.exposure?.kind === 'NON_SOLAR_BUFFER') {
@@ -394,7 +394,7 @@ export function calculateDhThermalBridgeRadiationByGroup(
     }
   }
   return calculateBridgeRadiationByGroupForCondition(bridges, groupIds, weather, solarAngles, simulationTime,
-    adaptiveComfortPeriod ? 'e' : 'c', onHeadClearanceAssumption, simplifiedBridgeDiagnostic);
+    adaptiveComfortPeriod ? 'e' : 'c', onHeadClearanceAssumption, simplifiedBridgeHypothesis);
 }
 
 function calculateBridgeRadiationByGroupForCondition(
@@ -405,7 +405,7 @@ function calculateBridgeRadiationByGroupForCondition(
   simulationTime: Hours,
   condition: 'c' | 'e',
   onHeadClearanceAssumption: ((bridgeId: string) => void) | undefined,
-  simplifiedBridgeDiagnostic?: DhSimplifiedBridgeDiagnostic
+  simplifiedBridgeHypothesis?: DhSimplifiedBridgeHypothesis
 ): Map<string, ThermalBridgeRadiationGains> {
   const result = new Map<string, ThermalBridgeRadiationGains>();
   for (const groupId of groupIds) result.set(groupId, { solar: watts(0), coldSky: watts(0) });
@@ -427,7 +427,7 @@ function calculateBridgeRadiationByGroupForCondition(
       );
     }
     const gains = calculateBridgeRadiationForCondition(bridge, weather, solarAngles, simulationTime,
-      condition, onHeadClearanceAssumption, simplifiedBridgeDiagnostic);
+      condition, onHeadClearanceAssumption, simplifiedBridgeHypothesis);
     const radiation = bridge.radiation;
     if (radiation?.mode === 'DETAILED' && radiation.exposure.kind === 'NON_SOLAR_BUFFER') {
       const { bufferId, bEtNs } = radiation.exposure;

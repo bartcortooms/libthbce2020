@@ -30,7 +30,7 @@ export type DesignResult =
 
 export interface DesignOptions {
   readonly indicators?: readonly Indicator[]
-  /** Apply one summer calculation to the reference and all installed alternatives. */
+  /** Apply one summer calculation to the reference and all installed alternatives. Off by default: 'published'. */
   readonly comfortProfile?: ComfortProfile
   readonly onProgress?: (progress: Progress & { readonly label: string }) => void
 }

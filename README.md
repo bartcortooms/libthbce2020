@@ -19,19 +19,19 @@ This is an independent study tool. It is unofficial, has [known differences](doc
 | Compare heating systems | **Cep · Low energy use?** electric panels, heat pumps, gas, wood and PV on the same house, from what is bought to what becomes heat |
 | Look closer | The same figure over the year, over three days and during one hour, with all 8,760 hours always in sight |
 | Watch a figure build up | **Watch the year add up** adds the hours up to the figure and its ceiling |
-| Test a design idea | Change a setting. The figures and pictures follow, with the difference from before. Every change can be undone |
-| Find what matters most | **What matters most** changes each setting in turn, calculates each year and ranks them by effect |
-| Check your intuition | Predict what happens when the south window doubles, then calculate it |
+| Find what matters most | The settings stand in one list, ordered by how far each can still lower the figure on screen |
+| Test a design idea | Try a choice. The page shows the figure before and after, the steps between them and the cause, then you keep it or cancel it |
+| Check your intuition | Guess what a larger south window does before you see it |
 | See how a figure is calculated | Under the picture: the formula, its terms, each line of the balance, the equations of the hour and the legal reference |
 | Keep or show a result | Save the study or share it with a link |
 
-Not sure where to start? The questions over the picture, such as “What if the south window were larger?”, ask for a guess, calculate the year and explain the result.
+Not sure where to start? Open the first setting of the list and try its best choice: the answer explains what it changed.
 
 ## Who it is for
 
 Anyone who wants to understand the three figures of an RE2020 study: people building or buying a house, students, architects. The page starts from pictures and plain sentences. Each choice shows the value the calculation uses, such as the U-value behind “high insulation”. Thermal engineers find the equations, conductances, residuals and raw hourly records under each picture.
 
-The [Atelier guide](docs/studio.md) describes the pictures, the questions, your own house as JSON and your own weather files.
+The [Atelier guide](docs/studio.md) describes the pictures, the settings, your own house as JSON and your own weather files.
 
 ## Questions it can answer
 
@@ -65,7 +65,7 @@ Each guide works through one question with numbers you can reproduce. The guides
 | Why is the heater off despite a cold room? | [Th-B control and energy ledger](docs/bbio.md) |
 | When does a hot hour count? | [Th-D temperatures and comfort](docs/comfort.md) |
 | How can I find the longest hot spell in a month? | [Monthly comfort and hourly replay](docs/comfort.md#find-a-spell-of-overheating) |
-| Why does a summer result differ from another calculation? | [Compare Th-D assumptions](docs/comfort-comparison.md) and [read the limitations](docs/validation.md#summer-comfort) |
+| How much do a few assumptions weigh in a summer result? | [Compare Th-D assumptions](docs/comfort-comparison.md) and [read the limitations](docs/validation.md#summer-comfort) |
 | How much heat does a floor need before pipe losses? | [Room and emitter heat](docs/heating-need.md) |
 | Where does the purchased energy go? | [Th-C services and PV allocation](docs/energy.md) |
 | Which ceilings are available? | [Permit dates and editions](docs/editions.md) |
@@ -90,11 +90,19 @@ npm ci
 npm run studio
 ```
 
-This builds the pages, serves them only on 127.0.0.1 and prints the addresses. Press Ctrl+C to stop. The first build also calculates the years behind “What matters most”, which takes a few minutes. Later builds reuse them. `npm run lab` builds without serving: open **dist/studio.html** from disk, or **dist/lab.html** for a first encounter with thermal mass over two days. `npm run choices` prints a [design shortlist](docs/choices.md) with a shared climate and illustrative quotes.
+This builds the pages, serves them only on 127.0.0.1 and prints the addresses. Press Ctrl+C to stop. The first build also calculates the years behind the list of settings, which takes a few minutes. Later builds reuse them. `npm run lab` builds without serving: open **dist/studio.html** from disk, or **dist/lab.html** for a first encounter with thermal mass over two days. `npm run choices` prints a [design shortlist](docs/choices.md) with a shared climate and illustrative quotes.
 
 ### Use the library
 
-After `npm run build`, run this as an ES module in the checkout. The package is private and unpublished. To install in a second local project, run `mkdir -p .local && npm pack --pack-destination .local` here. In the other project run `npm install /path/to/libthbce2020/.local/libthbce2020-0.2.0.tgz`. The archive contains the compiled library, types, CLI, guides and license. Build the offline studio from a checkout.
+The package is not on npm. Each [release](https://github.com/bartcortooms/libthbce2020/releases) carries an archive with the compiled library, types, CLI and guides, ready to install without a build:
+
+```sh
+npm install https://github.com/bartcortooms/libthbce2020/releases/download/v0.3.0/libthbce2020-0.3.0.tgz
+```
+
+A report gives its `version`. The [changelog](CHANGELOG.md) says what each version changes in results and in declarations, and [releases](docs/releases.md) explains how to stay on one version and why a Git address does not work. In a checkout, run `npm run build` first. Build the offline studio from a checkout.
+
+This runs as an ES module:
 
 ```js
 import { compile, exampleHouse, siteOf, teachingClimate, simulate, explain } from 'libthbce2020'

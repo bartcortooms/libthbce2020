@@ -1,13 +1,14 @@
 // The calculation behind the pictures of Bbio.
 import { replayBbio } from '../../dist/index.js'
 import { h, fill } from './dom.ts'
-import { L, n, fixed, signed, percent, p, sci, months, monthNames, dayLabel } from './i18n.ts'
+import { L, n, fixed, signed, percent, p, sci, months, upper } from './i18n.ts'
 import { state } from './store.ts'
-import { bbioAccount, ceilingOf, nodeAccount } from './accounts.ts'
-import { tally, over, lineName, pathNames, periods } from './budget.ts'
+import { bbioAccount, ceilingOf, isShort, nodeAccount, spanOf } from './accounts.ts'
+import { tally, over, lineName, pathNames } from './budget.ts'
 import { figuresOf } from './figures.ts'
 import { annex } from './glossary.ts'
-import { windowOf } from './tools.ts'
+import { daysDrawn, during, theseDays } from './time.ts'
+import { lengthOf, rowsIn } from './tools.ts'
 import { fold, label, page, parent, quietRow, roomRow, rounded, row, scroll, table, totalRow, unit } from './ledger.ts'
 import { fullRecord, recordOf } from './numbers-record.ts'
 import type { HourRecord, NeedCurves, NeedRun } from './types.ts'
@@ -81,19 +82,19 @@ function ceiling(run: NeedRun, before: NeedRun | undefined) {
 }
 
 /** Some hours in a row, or whole months. */
-type Period = Span | (Months & { to?: undefined })
 
 /** Need, area, weight, points. After a change the points before and the difference stand beside them. */
 function points(
   run: NeedRun,
   before: NeedRun | undefined,
-  span: Period | undefined,
+  span: Span | Months | undefined,
   words: { caption: string; total: string }
 ) {
   const now = bbioAccount(run, span),
     old = before && bbioAccount(before, span),
     names = needNames(),
-    digits = span?.to ? 1 : 0,
+    brief = isShort(span),
+    digits = brief ? 1 : 0,
     area = n(now.area, 1),
     hide = old ? '.hideS' : ''
   const shown = now.rows.filter((item, i) => item.kwh >= 0.05 || (old?.rows[i].kwh as number) >= 0.05)
@@ -123,9 +124,9 @@ function points(
         return row(
           line(
             [
-              label(name, { tone, note: item.id === 'cooling' && !span?.to ? note : undefined }),
+              label(name, { tone, note: item.id === 'cooling' && !brief ? note : undefined }),
               n(item.kwh, digits),
-              [fixed(item.perM2, span?.to ? 3 : 2), '.op' + hide],
+              [fixed(item.perM2, brief ? 3 : 2), '.op' + hide],
               ['× ' + item.weight, '.op' + hide]
             ],
             was,
@@ -145,7 +146,7 @@ function points(
     }
   )
 }
-const partOfYear = (run: NeedRun, span: Period) => {
+const partOfYear = (run: NeedRun, span: Span | Months) => {
   const { total, year } = bbioAccount(run, span)
   return year > 0 ? (100 * total) / year : 0
 }
@@ -207,14 +208,8 @@ function monthly(run: NeedRun) {
 
 export function yearOfNeed(run: NeedRun, before: NeedRun | undefined) {
   const { period } = state,
-    single = typeof period === 'number',
-    span = period === 'year' ? undefined : { months: single ? [period] : periods().find(([id]) => id === period)![2] }
-  const during = single
-      ? L('en ' + monthNames()[period], 'in ' + monthNames()[period])
-      : {
-          winter: L('d’octobre à avril', 'from October to April'),
-          summer: L('de juin à septembre', 'from June to September')
-        }[period as 'winter' | 'summer'],
+    span = spanOf(period),
+    words = period === 'year' ? '' : during(period),
     title = L('Du besoin au Bbio', 'From the need to Bbio')
   const rule = !span
     ? L(
@@ -222,15 +217,15 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined) {
         'The needs in the picture, divided by the area, then weighted: they add up to Bbio.'
       )
     : L(
-        `${during![0].toUpperCase() + during!.slice(1)}, la maison fait **${percent(partOfYear(run, span))}** de son Bbio de l’année.`,
-        `${during![0].toUpperCase() + during!.slice(1)} the house builds up **${percent(partOfYear(run, span))}** of its Bbio for the year.`
+        `${upper(words)}, la maison fait **${percent(partOfYear(run, span))}** de son Bbio de l’année.`,
+        `${upper(words)} the house builds up **${percent(partOfYear(run, span))}** of its Bbio for the year.`
       )
   return page(
     rule,
     '',
     [
       points(run, before, span, {
-        caption: span ? title + ', ' + during : title,
+        caption: span ? title + ', ' + words : title,
         total: span ? L('Cette période', 'This period') : 'Bbio'
       }),
       ceiling(run, before)
@@ -251,22 +246,21 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined) {
   )
 }
 export function threeDaysOfNeed(run: NeedRun, before: NeedRun | undefined) {
-  const [first, from] = windowOf(state.hour!),
-    span = { from, to: Math.min(8760, from + 72) },
+  const days = daysDrawn(state),
+    count = lengthOf(days),
+    span = rowsIn(days),
     share = percent(partOfYear(run, span), 1)
   return page(
-    L(
-      `Ces trois jours font **${share}** du Bbio de l’année.`,
-      `These three days make **${share}** of the year’s Bbio.`
-    ),
+    theseDays(count) +
+      L(
+        ` ${count > 1 ? 'font' : 'fait'} **${share}** du Bbio de l’année.`,
+        ` ${count > 1 ? 'make' : 'makes'} **${share}** of the year’s Bbio.`
+      ),
     'one',
     [
       points(run, before, span, {
-        caption: L(
-          `Du besoin au Bbio, du ${dayLabel(first)} au ${dayLabel(first + 2)}`,
-          `From the need to Bbio, ${dayLabel(first)} to ${dayLabel(first + 2)}`
-        ),
-        total: L('Ces trois jours', 'These three days')
+        caption: L(`Du besoin au Bbio, ${during(days)}`, `From the need to Bbio, ${during(days)}`),
+        total: theseDays(count)
       })
     ]
   )

@@ -44,7 +44,46 @@ The study captures the declaration. Later edits to `input`, a returned report or
 
 Change geometry, equipment or climate in the **input** and recompile. For example, an indirect storage tank outside the heated volume can use the first weather hour for its start. Reusing an expanded declaration under a different weather year can retain a start or a derived coefficient from the previous study.
 
-Use `withComfortProfile(model, '2025.E1.0.0')` to prepare a separate [Th-D comparison](comfort-comparison.md). Pass `'published'` to restore the usual method. Use `comfortProfileOf(report)` to read what was used, including for a Cep-only run. `studyDesigns` accepts a single `comfortProfile` for all installed designs. A bioclimatic model has no summer installation.
+Use `withComfortProfile(model, 'hypotheses:opaque-sun')` to prepare a separate [Th-D comparison](comfort-comparison.md) under our own hypotheses, which are not in the published method. Pass `'published'` to restore the usual method. Use `comfortProfileOf(report)` to read what was used, including for a Cep-only run. `studyDesigns` accepts a single `comfortProfile` for all installed designs. A bioclimatic model has no summer installation.
+
+## Calculate the inputs of your own building
+
+An application that writes a `BioclimaticDeclaration` or `StudyDeclaration` itself can take these values from the method. Every function accepts and returns plain data, needs no weather, and refuses bad input with a `HouseInputError` whose paths start with the name in the last column.
+
+| Function | Result | Reference | Path |
+| --- | --- | --- | --- |
+| `hygieneFlows(rooms)` | `base`, `peak` and `weighted` airflow of a dwelling in m³/h. Declare `weighted` as the `hygieneFlow` of a Bbio ventilation system | Arrêté du 24 mars 1982, articles 3–4, FAQ RE2020-006 | `rooms` |
+| `slabOnGround(slab)` | Equivalent `uValue` of a slab and the soil under it, and `unroundedUValue` | Annexe IV §4.3.1.2.2.2.1, formulas 242–251 | `slab` |
+| `buriedWall(wall)` | A complete entry of `building.envelope.walls`, with its equivalent U and no sun | Annexe IV §4.3.1.2.2.2.4, formulas 32–33 | `buriedWall` |
+| `dryAirDensity(temperatureC)` | Density in kg/m³, for the `previousSupplyDensityKgPerM3` start of a double flow | Annexe III §6.3 | `temperatureC` |
+| `houseCeilings(facts)` | Bbio, Cep, Cep,nr and Ic énergie maxima of a single house | [Permit dates and limits](editions.md#ceilings-without-a-simulation) | `ceilings` |
+
+`departmentClimateZones` is the table behind `climateZoneFor`: the zone of each of the 96 metropolitan departments, by code.
+
+```js
+import { buriedWall, hygieneFlows, slabOnGround } from 'libthbce2020'
+
+const floor = {
+  wallThickness: 0.35, effectiveFloorResistance: 3,
+  surfaceConditions: { kind: 'CONVENTIONAL', heatFlow: 'DOWNWARD' }
+}
+const slab = slabOnGround({ ...floor, area: 100, perimeter: 40, soilConductivity: 2, insulation: { kind: 'CONTINUOUS' } })
+const wall = buriedWall({
+  id: 'garden', name: 'Wall against the garden', groupId: 'living', area: 10, orientation: 'N',
+  soilConductivity: 2, depth: 1, floor,
+  wall: { layerResistance: 3, surfaceConditions: { kind: 'CONVENTIONAL' } }
+})
+const { weighted } = hygieneFlows({
+  numberOfMainRooms: 4, numberOfBathroomsWithWc: 0, numberOfBathroomsWithoutWc: 1, numberOfOtherWetRooms: 0, numberOfSeparateWcs: 1
+})
+console.log(slab.uValue, wall.uValue, weighted) // 0.22 0.27 111.25
+```
+
+- **Resistances exclude surface films.** `effectiveFloorResistance` includes the effect of the intermediate floor junctions, so do not declare those again as thermal bridges. `wallThickness` is that of the wall standing on the slab, not of the slab.
+- **Rounding.** Annexe IV §4.3.1.2 expresses the final U with two significant figures. `uValue` is that value, which the compact houses also use. `unroundedUValue` serves to compare variants.
+- **Slab.** The formulas are for a floor on the ground, not a basement floor. Use the whole floor, before any division into groups.
+- **Buried wall.** It must lie entirely against earth. Declare the exposed part of the same facade as a separate wall. `depth` runs from the outside ground down to the underside of the floor.
+- **Airflow.** The order covers one to seven main rooms. One main room with a bathroom and a separate WC is refused, since the two may share an outlet.
 
 ## Request a calculation
 
@@ -56,6 +95,7 @@ Use `withComfortProfile(model, '2025.E1.0.0')` to prepare a separate [Th-D compa
 | `hours` | Array of unique UTC indices from 0 through 8759 or `'all'`. Selected rows are returned chronologically. Omit for a small annual and monthly result. |
 | `ledger` | When true, select explicit hours too. Requires `bbio` or `dh`. Returns signed, source-cited heat flows of each that is requested. All hours can produce hundreds of thousands of lines. |
 | `heatBudget` | Accumulate a [monthly and annual Th-B budget](budget.md) by source, including element-level attributions where available. No recorded hours required. |
+| `heatBudgetDays` | With `heatBudget`, the day (0 to 364) of each of the 8,760 UTC hours. Each line of the budget then has `dailyKWh`, 365 sums. The months and the year stay the same to the last bit. |
 | `onProgress` | Synchronous callback with `{ mode, completed, total }` at the end of each UTC month. Mode is `bbio`, `dh` or `thc`. |
 
 Selecting one hour controls **recording**. The simulation still runs the complete year including seasonal histories and startup. Index 0 is the first weather interval, index 8759 the last. Legal time drives schedules and can differ from UTC. Each interval lasts one hour. The same number of watts integrated over an interval gives watt-hours.
