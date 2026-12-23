@@ -175,7 +175,15 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 #busy b.bad { color: var(--over); }
 #busy progress { position: absolute; inset: auto 0 0; width: 100%; height: 3px; border-radius: 0; }
 #image, #year, #tabs, #numbers { transition: opacity .25s; }
-[data-stale="true"] #year, [data-stale="true"] #numbers { opacity: .45; }
+[data-stale="true"] #numbers { opacity: .45; }
+#year :is(.timeHead, .clock, .months, .stripFoot), .canvas :is(canvas, .frame, .grip, .spot) { transition: opacity .25s; }
+[data-stale="true"] #year :is(.timeHead, .clock, .months, .stripFoot), [data-stale="true"] .canvas :is(#year-band, .frame, .grip, .spot) { opacity: .45; }
+/* The year that goes by while it is calculated */
+.sky { position: relative; overflow: hidden; pointer-events: none; opacity: 0; } [data-sky] .sky { opacity: 1; } [data-sky="on"] .sky { transition: opacity .3s; }
+.sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.canvas .sky { position: absolute; inset: 0; } .cause .sky { height: 52px; margin-top: 10px; border-radius: 5px; background: var(--raised); }
+.sky.wide { width: 100%; height: clamp(150px, 27vh, 230px); border-radius: 9px; background: var(--raised); }
+.sunDate { position: absolute; left: 0; top: 0; font: 620 12.5px/1 var(--text); color: var(--ink); white-space: nowrap; will-change: transform; } .sky.wide .sunDate { font-size: 17px; }
 [data-stale="true"]:not([data-ahead="true"]) .tab > :not(.tabName), [data-stale="true"] .exactly { opacity: .45; }
 .stageHead { display: flex; justify-content: space-between; gap: 26px; align-items: flex-start; min-height: 66px; }
 .stageHead h2, .absent h2 { font: 620 20px/1.2 var(--text); }
@@ -193,8 +201,7 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 .scale i { width: 74px; height: 6px; border-radius: 3px; }
 .absent { padding: 34px 0 46px; max-width: 640px; display: grid; gap: 12px; justify-items: start; }
 .absent p { color: var(--soft); }
-.absent.first { min-height: 480px; align-content: center; }
-.absent progress { width: min(320px, 100%); }
+.absent.first { min-height: 480px; align-content: center; } .absent.firstYear { max-width: none; } .absent small { color: var(--faint); }
 
 svg text { font: 13px var(--ui); fill: var(--ink); }
 .flow .word { font-size: 14.5px; font-weight: 600; }
@@ -541,7 +548,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 /* The change on trial. It stands under the settings, so the picture keeps its place. */
 .trial { flex: none; max-height: 68vh; overflow-y: auto; border-top: 2px solid var(--accent); background: var(--tint); padding: 12px 16px 14px; font-size: 13.5px; }
 .trialOf { font-size: 13px; color: var(--soft); } .trialOf b { color: var(--ink); font-weight: 600; } #aside .trial h2 { font-size: 19px; margin: 2px 0 3px; } .trial h2:focus { outline: none; } .trial h2 .unit { font: 400 13px var(--ui); color: var(--soft); }
-.trial .said { color: var(--soft); } .cause { line-height: 1.42; } .cause.coming { min-height: 116px; color: var(--soft); } .cause.coming progress { display: block; width: 100%; margin-top: 10px; }
+.trial .said { color: var(--soft); } .cause { line-height: 1.42; } .cause.coming { min-height: 116px; color: var(--soft); }
 .guesses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 9px 0 4px; } .guesses .second { text-align: center; padding: 8px 4px; font-size: 13px; line-height: 1.2; }
 /* Keep and cancel stay in sight where the answer is taller than its place. */
 .replies { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; margin: 4px -16px -14px; padding: 7px 16px 12px; position: sticky; bottom: -14px; background: var(--tint); } .replies .primary, .replies .second { padding: 6px 15px; } .replies .link { font-size: 13px; }

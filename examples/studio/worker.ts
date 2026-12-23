@@ -13,7 +13,7 @@ import type { DesignInput, Progress } from '../../dist/index.js'
 
 /** What the page is told of a calculation, besides its result. */
 interface Listener {
-  progress: (share: number, phase: string) => void
+  progress: (share: number, phase: string, passes: number) => void
   failed: (message: string) => void
   /** A file has to be chosen first: the sentence that says which. */
   missing: (words: string) => void
@@ -84,11 +84,9 @@ function engine(): Worker {
     if (data.type === 'error') return fail(data.message)
     if (data.type === 'progress' && !job?.silent) {
       const [phase, rank] = stages[data.mode],
-        [done, total] = (job as AskedJob).order.part ?? [0, 1]
-      tell.progress(
-        (done + Math.min(1, (rank + data.completed / data.total) / ((job as AskedJob).shell ? 1 : 3))) / total,
-        phase
-      )
+        [done, total] = (job as AskedJob).order.part ?? [0, 1],
+        passes = (job as AskedJob).shell ? 1 : 3
+      tell.progress((done + Math.min(1, (rank + data.completed / data.total) / passes)) / total, phase, passes * total)
     }
     if (data.type === 'result') {
       // Only a run that was asked for brings a result.

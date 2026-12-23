@@ -6,7 +6,9 @@ The studio opens in French. Choose **EN** in the header for English. The choice 
 
 ## How the page is organised
 
-One large picture leads. The house is recalculated in a web worker after each change. There is no run button. Until the new year is ready the previous picture stays, faded, under a line that says so. When the figures of the new house are already known (from the list of settings or the house of the opening), the tabs and the headline show them at once, and the line says that only the picture is the previous one.
+One large picture leads. The house is recalculated in a web worker after each change. There is no run button. Until the new year is ready the previous picture stays, under a line that says so. When the figures of the new house are already known (from the list of settings or the house of the opening), the tabs and the headline show them at once, and the line says that only the picture is the previous one.
+
+The wait shows the work. The sun crosses the year under the picture, day by day, at the pace of the calculation, and once for each calculation: one for an envelope alone, three with equipment. It leaves the light of those days behind it, with nights as long as they are at the latitude of the house and the two changes of the clock. The line over the picture says what is being calculated. When the figures are there the sun crosses once more and uncovers the new year. Days between two reports of the calculation are estimated from its pace, never beyond the next report. Who asks the browser for less motion sees the light advance by months, without the sun. All of it is in `examples/studio/sky.ts`.
 
 | Area | What it holds |
 | --- | --- |

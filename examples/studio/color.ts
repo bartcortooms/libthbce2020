@@ -75,7 +75,12 @@ export const palette = {
   'arrow-cold': '#93afc9',
   'arrow-warm': '#d9a88a',
   void: '#e9ecf0',
-  reveal: '#cdd2d9'
+  reveal: '#cdd2d9',
+  // The sun that goes by while a year is calculated
+  'sun-disc': '#eda92e',
+  'sun-heart': '#fbdc82',
+  'sun-edge': '#d98f1f',
+  'sun-glow': '#fbd57a'
 }
 export type Colour = keyof typeof palette
 export const cssVariables = () =>
@@ -107,6 +112,10 @@ export const towards = (name: Colour) => {
   const end = hex(palette[name])
   return (t: number): Rgb => blank.map((value, i) => value + (end[i] - value) * Math.min(1, Math.max(0, t)))
 }
+const night = ramp(['#22345a', '#2c4169', '#4f5f8c', '#a78fa9', '#efbf9d', '#fae6c4', '#e6eff3', '#d6e8f4'])
+/** The sky by the height of the sun in degrees: night to 18 below the horizon, dusk, then day. */
+export const daylight = (height: number) =>
+  night(height < 0 ? (height + 20) / 35 : height < 12 ? 4 / 7 + height / 36 : 0.905 + height / 500)
 /** Cells of the year in which nothing happens, and cells that cannot count. */
 export const blank = hex('#f6f7f9'),
   uncounted = hex('#e8ebef')
