@@ -44,7 +44,8 @@ import { validateCompactAirToAirPlacement, type CompactAirToAirTwoStoreyPlacemen
 import { prepareIntegratedTankJouleBackup, type IntegratedTankJouleBackup } from '../core/thermal-model/indirect-tank-joule-backup.js';
 import { assessSharedHpJouleHeatingBackup, type SharedHpJouleHeatingBackupDeclaration } from '../core/generation/shared-hp-joule-heating-backup.js';
 import type { DirectJouleGenerator } from '../core/generation/direct-joule.js';
-import type { PairedJouleTowelEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
+import { resolveRadiatorsWithElectricEmission, type DhSharedHpGroupEmitterInput, type PairedJouleTowelEmitterInput,
+  type RadiatorsWithElectricEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { authorCompactPairedJouleHeating, nativeJouleTemporalControl, requireCompactPairedJouleInitial, type CompactPairedJouleHeating, type CompactPairedJouleInitial, type CompactPairedJouleTemporalControl } from './compact-paired-joule.js';
 import { AIR_TO_AIR_ROUTE_LITERALS, AIR_TO_AIR_INSTALLATION, authorCompactAirToAir, validateCompactAirToAir, type CompactAirToAirAuthored, type CompactAirToAirEmitter, type CompactAirToAirHeatPump } from './compact-air-to-air.js';
 import type { IndirectHpStorageSystem } from '../core/thermal-model/dh-indirect-hp-storage.js';
@@ -396,12 +397,19 @@ export interface CompactSharedHeatPumpInput<G extends CompactGeometry = CompactG
   initial: CompactInitialCommon & { operatingWaterC: number };
 }
 
+/** `servedAreaRatio` is the share of the floor area this emitter heats; the radiators heat the rest. */
+export type CompactElectricEmitterBesideRadiators = Pick<RadiatorsWithElectricEmitterInput['electric'],
+  'convectionCategory' | 'spatialClass' | 'ceilingBand' | 'temporalControl' | 'servedAreaRatio'> &
+  { nominalPowerW: number; source: string; basis: Basis };
+
 /** REQ-096. Radiator installations require their own explicit discriminator. */
 export interface CompactSharedRadiatorInstallation extends Omit<CompactSharedHeatPumpInstallation,
   'kind' | 'floorEmitter' | 'hydraulic'> {
   kind: 'SHARED_AIR_WATER_HP_RADIATOR_INDIRECT_TANK';
   radiatorEmitter: Pick<DhSingleHydronicRadiatorEmitterInput, 'spatialClass' | 'ceilingBand' | 'temporalControl'> &
     { source: string; basis: Basis };
+  /** AMB-089: one electric emitter in the rooms without a radiator, with a Joule generator of its own. Omit it when there is none. */
+  electricEmitter?: CompactElectricEmitterBesideRadiators;
   hydraulic: Omit<HydronicRadiatorHydraulicCircuitDeclaration, 'groupId' | 'groupCircuitId' | 'intergroupId' | 'generationId'>;
   floorEmitter?: never;
 }
@@ -1117,6 +1125,27 @@ function validateCompactSharedHeatPumpProducts(value: unknown, need: NeedWithExp
   validatePumpMode(hp.ecs, 'installation.hp.ecs', 'ecs', need);
 }
 
+/** AMB-089: the radiators, and the electric emitter beside them when the house has one. */
+function radiatorsWithElectric(i: Pick<CompactSharedRadiatorInstallation, 'radiatorEmitter' | 'electricEmitter'>,
+  electric: CompactElectricEmitterBesideRadiators, buildingId: string, groupId: string): RadiatorsWithElectricEmitterInput {
+  const { spatialClass, ceilingBand, temporalControl } = i.radiatorEmitter;
+  const { nominalPowerW, basis: _basis, ...declared } = electric;
+  void _basis;
+  return { kind: 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER', groupId, radiators: { spatialClass, ceilingBand, temporalControl },
+    electric: { ...declared, emitterId: `${buildingId}-electric-emitter`,
+      generator: { kind: 'DIRECT_JOULE', service: 'HEATING', groupId, generatorId: `${buildingId}-electric-emitter-joule`,
+        generationId: `${buildingId}-electric-emitter-generation`, nominalPower: watts(nominalPowerW) } } };
+}
+function validateElectricEmitterBesideRadiators(i: CompactSharedRadiatorInstallation, need: NeedWithExpertReason): void {
+  if (i.electricEmitter === undefined) return;
+  const path = 'installation.electricEmitter', electric: unknown = i.electricEmitter;
+  need(isRecord(electric) && named(electric.source) && isBasis(electric.basis), path,
+    'Declare and attribute the electric emitter beside the radiators, or omit it when there is none.', { code: 'INVALID_DECLARATION' });
+  if (!isRecord(electric) || !isRecord(i.radiatorEmitter)) return;
+  try { resolveRadiatorsWithElectricEmission(radiatorsWithElectric(i, i.electricEmitter, 'compact', 'validation')); }
+  catch (error) { need(false, path, String(error), { code: 'INVALID_DECLARATION' }); }
+}
+
 /** Refusals owned by the shared-HP hydraulic installation, independent of ventilation. */
 function validateSharedHeatPumpFamily(input: CompactSharedHydronicInput,
   need: NeedWithExpertReason): void {
@@ -1154,7 +1183,7 @@ function validateSharedHeatPumpFamily(input: CompactSharedHydronicInput,
   const radiator = input?.installation?.kind === RADIATOR_INSTALLATION;
   const fields = ['kind', 'hp', 'tank', 'secondary', 'ecsEmitter', 'hydraulic', 'generationControl',
     'heatingProgramming', 'unheatedBufferFactor', 'source', 'heatingBackup', 'cooling',
-    radiator ? 'radiatorEmitter' : 'floorEmitter'];
+    ...(radiator ? ['radiatorEmitter', 'electricEmitter'] : ['floorEmitter'])];
   rejectUnknownFields(input.installation, 'installation', fields, need);
   // REQ-105: the same independent air/air cooler can serve either hydronic heating installation.
   // The floor remains a heating emitter. Neither the system nor its cooling link is reversible.
@@ -1185,6 +1214,7 @@ function validateSharedHeatPumpFamily(input: CompactSharedHydronicInput,
         presenceDetection: 'NONE', localFans: 'NONE', backLoss: 'NONE' }); }
       catch (error) { need(false, 'installation.radiatorEmitter', String(error)); }
     }
+    validateElectricEmitterBesideRadiators(i, need);
     need(i.hp?.heating?.compressor?.emitterTypology === 2 || isSourceHeatingEmitterTypology(i.hp?.heating?.compressor?.emitterTypology), 'installation.hp.heating.compressor.emitterTypology',
       'Tableau217 radiator typology is 2; declare the actual heat-pump compressor operands.');
     if (isRecord(i.hydraulic)) for (const id of ['groupId', 'groupCircuitId', 'intergroupId', 'generationId'])
@@ -3299,6 +3329,8 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     backLoss: { boundary: 'EXTERIOR_OR_UNHEATED',
       internalResistanceM2KPerW: i.floorEmitter.internalResistanceM2KPerW,
       equivalentFloorUValueWPerM2K: floor.uValue } };
+  const groupEmitter: DhSharedHpGroupEmitterInput = i.kind !== RADIATOR_INSTALLATION || i.electricEmitter === undefined ? emitter
+    : radiatorsWithElectric(i, i.electricEmitter, buildingId, groupId);
   const hydraulic: SharedHpGroupHydraulicCircuitDeclaration = { ...i.hydraulic, groupId,
     groupCircuitId: `${buildingId}-hydraulic-group`, intergroupId: `${buildingId}-hydraulic-intergroup`, generationId };
   let heatingResolution: ReturnType<typeof resolveSharedHeatingEmitterTypology>;
@@ -3341,7 +3373,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     if (tankWeather.status === 'available') {
       const ambient = indirectHpStorageAmbient(sharedSystem.storage,
         { heatingAuthorized: true, coolingAuthorized: false, outdoorAirC: tankWeather.outdoorAirC });
-      connected = preparedConnected.initialCheckpoint(ambient, heatingStart);
+      connected = preparedConnected.initialCheckpoint(ambient, heatingStart, groupEmitter);
     }
   }
   catch (error) { return { status: 'invalid', reasons: [{ inputPath: 'installation', message: String(error) }] }; }
@@ -3393,6 +3425,8 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     ...(i.tank.productionType === 1 ? [[`${graphPaths.heating}.system.storage.backup`, i.tank.backup.source, `Explicit compact input or selected initial convention: thc.sharedSystem.storage.backup.`],
       [`${graphPaths.heating}.system.storage.backup`, i.tank.backup.source, `Explicit compact input or selected initial convention: dh.sharedHp.storage.backup.`]] as const : []),
     ...(i.kind === RADIATOR_INSTALLATION ? [[`${graphPaths.heatingEmitter}`, i.radiatorEmitter.source, `Explicit compact input or selected initial convention: thc.emitter.`], [`${graphPaths.heatingEmitter}`, i.radiatorEmitter.source, `Explicit compact input or selected initial convention: dh.emitter.`]] as const : []),
+    ...(i.kind !== RADIATOR_INSTALLATION || i.electricEmitter === undefined ? [] : (['thc', 'dh'] as const).map(mode =>
+      [`${graphPaths.heatingEmitter}.electric`, i.electricEmitter!.source, `Explicit compact input or selected initial convention: ${mode}.emitter.electric.`] as const)),
     ...(i.heatingBackup === undefined ? [] : [[`${graphPaths.heating}.system.heatingBackup`, i.heatingBackup.source, `Explicit compact input or selected initial convention: thc.sharedSystem.heatingBackup.`], [`${graphPaths.heating}.system.heatingBackup`, i.heatingBackup.source, `Explicit compact input or selected initial convention: dh.sharedHp.heatingBackup.`]] as const),
     ...(selectedCooler === undefined ? [] : [[`${graphPaths.cooling}.cooling`, selectedCooler.source, `Explicit compact input or selected initial convention: thc.cooling.`] as const,
       [`${graphPaths.cooling}.generator`, selectedCooler.source, `Explicit compact input or selected initial convention: thc.coolingGenerator.`] as const, [`${graphPaths.cooling}.generator`, selectedCooler.source, `Explicit compact input or selected initial convention: dh.installedCooling.generator.`] as const,
@@ -3441,6 +3475,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         ...(selected.ceilingFan?.basis === 'ACTUAL_DECLARATION' ? ['ceilingFan'] : []),
         ...(i.tank.productionType === 1 && i.tank.backup.basis === 'ACTUAL_DECLARATION' ? ['installation.tank.backup'] : []),
         ...(i.kind === RADIATOR_INSTALLATION && i.radiatorEmitter.basis === 'ACTUAL_DECLARATION' ? ['installation.radiatorEmitter'] : []),
+        ...(i.kind === RADIATOR_INSTALLATION && i.electricEmitter?.basis === 'ACTUAL_DECLARATION' ? ['installation.electricEmitter'] : []),
         ...(i.heatingBackup?.basis === 'ACTUAL_DECLARATION' ? ['installation.heatingBackup'] : []),
         ...(selectedCooler?.basis === 'ACTUAL_DECLARATION' ? ['installation.cooling'] : []),
         ...windowBases('ACTUAL_DECLARATION')].filter(Boolean),
@@ -3450,6 +3485,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         ...(selected.ceilingFan?.basis === 'REFERENCE_EQUIPMENT' ? ['ceilingFan'] : []),
         ...(i.tank.productionType === 1 && i.tank.backup.basis === 'REFERENCE_EQUIPMENT' ? ['installation.tank.backup'] : []),
         ...(i.kind === RADIATOR_INSTALLATION && i.radiatorEmitter.basis === 'REFERENCE_EQUIPMENT' ? ['installation.radiatorEmitter'] : []),
+        ...(i.kind === RADIATOR_INSTALLATION && i.electricEmitter?.basis === 'REFERENCE_EQUIPMENT' ? ['installation.electricEmitter'] : []),
         ...(i.heatingBackup?.basis === 'REFERENCE_EQUIPMENT' ? ['installation.heatingBackup'] : []),
         ...(selectedCooler?.basis === 'REFERENCE_EQUIPMENT' ? ['installation.cooling'] : []),
         v.basis === 'REFERENCE_EQUIPMENT' ? 'ventilation' : '',
@@ -3463,7 +3499,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     const family: ComposedFamily = independentCooling === undefined || independentCooler === undefined ? 'SHARED_AIR_WATER_HP'
       : 'SHARED_AIR_WATER_HP_INDEPENDENT_COOLER';
     const heatPumpComponent: SharedAirWaterHeatPumpComponent = { id: 'shared-heat-pump', kind: 'SHARED_AIR_WATER_HEAT_PUMP',
-      system: globalThis.structuredClone(sharedSystem), emitter: globalThis.structuredClone(emitter),
+      system: globalThis.structuredClone(sharedSystem), emitter: globalThis.structuredClone(groupEmitter),
       distribution: radiator ? 'DECLARED_TYPE1_RADIATOR_HYDRAULIC' : 'DECLARED_TYPE1_UNDERFLOOR_HYDRAULIC',
       hydraulic: globalThis.structuredClone(hydraulic), generationControl: globalThis.structuredClone(i.generationControl),
       unheatedBufferFactor: i.unheatedBufferFactor,

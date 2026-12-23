@@ -25,7 +25,7 @@ import { requireAirEmitterDeclaration, requireAirToAirHeatPumpDeclaration, requi
 import { refuseMisplacedHeatingTypology, requireHeatingOutdoorSettings, requireHeatingTypology, requireIntegratedTankDeclaration,
   requireReversibleSharedHpCoolingLink, requireSharedHeatingBackupDeclaration, requireSharedHydronicGroupDeclaration }
   from './shared-hp-declarations.js';
-import { resolveDhSingleJouleEmitter, type DhSingleUnderfloorEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
+import { hydronicMember, resolveDhSingleJouleEmitter, type DhSingleUnderfloorEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import type { Building } from '../core/building/types.js';
 import { resolveSiteHeatingCircuit } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import type { ThCHeatingProgrammingDeclaration } from '../simulation/thc-hourly-controls.js';
@@ -807,7 +807,7 @@ function requireSharedHpMachine(component: SharedHpComponent, group: GroupContex
     'Undeclared shared heat-pump key; nothing installed is ignored.');
   requireComposition(component.system?.kind === 'SINGLE_GROUP_SHARED_HP_WITH_INDIRECT_ECS_STORAGE', 'INVALID_DECLARATION',
     [`${path}.system.kind`], 'Declare the one-group shared heat pump with its indirect ECS storage.');
-  const emitterKind = component.emitter?.kind;
+  const emitterKind = hydronicMember(component.emitter)?.kind;
   requireComposition((emitterKind === 'SINGLE_HYDRONIC_UNDERFLOOR' || emitterKind === 'SINGLE_HYDRONIC_RADIATOR') &&
     component.distribution === SHARED_HP_DISTRIBUTION[emitterKind], 'INVALID_DECLARATION', [`${path}.emitter.kind`, `${path}.distribution`],
   'The heat pump emits through one floor (type-1 underfloor circuit) or one set of radiators (type-1 radiator circuit).');
@@ -819,6 +819,11 @@ function requireSharedHpMachine(component: SharedHpComponent, group: GroupContex
   requireComposition(component.hydraulic !== undefined && component.hydraulic !== null, 'MISSING_DECLARATION', [`${path}.hydraulic`],
     'Declare the heat pump\'s type-1 group circuit (the floor feeders or the whole radiator network) and its temperature law; ' +
     'Tableau 98 prints no conventional circuit.');
+  const pair = component.emitter.kind === 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER' ? component.emitter : undefined;
+  requireComposition(pair === undefined || pair.groupId === group.groupId, 'INVALID_DECLARATION', [`${path}.emitter.groupId`],
+    'The radiators and the electric emitter beside them serve the evaluated group (AMB-089).');
+  requireComposition(pair === undefined || pair.electric?.generator?.generationId !== component.system.heatPump.generationId, 'INVALID_DECLARATION',
+    [`${path}.emitter.electric.generator.generationId`], 'The electric emitter has a generation of its own, apart from the heat pump\'s (AMB-089).');
   requireComposition(component.system.heatPump.groupId === group.groupId && component.hydraulic?.groupId === group.groupId,
     'INVALID_DECLARATION', [`${path}.system.heatPump.groupId`, `${path}.hydraulic.groupId`],
     'The heat pump and its group circuit serve the evaluated group.');
@@ -855,7 +860,7 @@ function requireSharedHpDhStart(component: SharedHpComponent, path: string): voi
 /** REQ-072: the heat pump's floor binds the ground floor it is integrated in; radiators leave the slab ordinary (REQ-079/096). */
 function sharedHpHeatingFloor(emitter: SharedHpComponent['emitter'], path: string): HeatingFloorEmission {
   return { path: `${path}.emitter`, ...(emitter?.kind === 'SINGLE_HYDRONIC_UNDERFLOOR' ? { integrated: emitter } : {}),
-    ordinarySlab: () => emitter?.kind === 'SINGLE_HYDRONIC_RADIATOR' };
+    ordinarySlab: () => hydronicMember(emitter)?.kind === 'SINGLE_HYDRONIC_RADIATOR' };
 }
 
 /**
@@ -877,6 +882,7 @@ const sharedAirWaterHeatPump = defineComponent<SharedAirWaterHeatPumpComponent>(
   startKeys: { start: ['thc', 'dh'], thc: ['connected', 'undersizedHours'] },
   owners: component => [component.system.heatPump,
     ...(component.system.heatingBackup === undefined ? [] : [component.system.heatingBackup]),
+    ...(component.emitter.kind === 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER' ? [component.emitter.electric.generator] : []),
     ...(component.system.storage.productionType === 1
       ? [{ generatorId: component.system.storage.backup.generatorId, generationId: component.system.storage.generationId }] : [])],
   validate(component, group, path) {

@@ -156,7 +156,7 @@ function numberOf(ledger: Ledger, node: XmlNode, name: string, where: string): n
   return value
 }
 
-function optionalOf(ledger: Ledger, node: XmlNode, name: string): number | undefined {
+export function optionalOf(ledger: Ledger, node: XmlNode, name: string): number | undefined {
   const raw = ledger.text(node, name)
   if (raw === undefined || raw === '') return undefined
   const value = Number(raw.replace(',', '.'))
@@ -203,7 +203,8 @@ function outputOf(xml: string): Output | undefined {
   return defined({ b, c: other('C'), d: other('D') }) as Output
 }
 
-function read(xml: string, ledger: Ledger): Source {
+/** Internal: rsee-summer.ts reads the equipment of the same file. */
+export function readStudy(xml: string, ledger: Ledger): Source {
   if (typeof xml !== 'string') throw new TypeError('Supply the text of the XML file.')
   // An RSEE wraps the engine input in RSET/Entree_Projet. A bare engine input has the root Projet.
   const text = sliceElement(xml, 'Entree_Projet') ?? sliceElement(xml, 'Projet')
@@ -238,8 +239,8 @@ function department(ledger: Ledger, simulation: XmlNode): string {
   return code
 }
 
-const zonesOf = (ledger: Ledger, building: XmlNode) => ledger.children(ledger.child(building, 'Zone_Collection'), 'Zone')
-const groupsOf = (ledger: Ledger, zone: XmlNode) => ledger.children(ledger.child(zone, 'Groupe_Collection'), 'Groupe')
+export const zonesOf = (ledger: Ledger, building: XmlNode) => ledger.children(ledger.child(building, 'Zone_Collection'), 'Zone')
+export const groupsOf = (ledger: Ledger, zone: XmlNode) => ledger.children(ledger.child(zone, 'Groupe_Collection'), 'Groupe')
 
 function describe(ledger: Ledger, building: XmlNode, position: number): RseeBuilding {
   const zones = zonesOf(ledger, building)
@@ -263,7 +264,7 @@ function describe(ledger: Ledger, building: XmlNode, position: number): RseeBuil
 /** List the buildings of a study file and say which ones can be imported. */
 export function inspectRsee(xml: string): RseeInventory {
   const ledger = new Ledger()
-  const source = read(xml, ledger)
+  const source = readStudy(xml, ledger)
   return { engineVersion: source.version, department: department(ledger, source.simulation), hasResults: source.results !== undefined,
     buildings: source.buildings.map((building, position) => describe(ledger, building, position)) }
 }
@@ -385,7 +386,7 @@ function inclinedU(vertical: number, horizontal: number, beta: number): number {
  */
 export function importRsee(xml: string, options: RseeImportOptions = {}): RseeImport {
   const ledger = new Ledger()
-  const source = read(xml, ledger)
+  const source = readStudy(xml, ledger)
   // The other buildings are described with a ledger of their own: they are outside this import.
   const others = new Ledger()
   const all = source.buildings.map((building, i) => describe(others, building, i))

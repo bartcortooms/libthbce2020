@@ -48,7 +48,7 @@ import { prepareAirToAirHeatPump, type AirToAirHeatPumpGenerator } from '../core
 import { prepareAirToAirCooling, prepareAirToAirReversible, type AirToAirReversibleGenerator } from '../core/generation/air-to-air-cooling.js';
 import { requireNonDuctedAirServedAreas, type DhSingleAirEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { calculateDhSingleEmitterHeatingStep, type DhSingleEmitterHeatingStepInput, type DhSingleJouleEmitterInput,
-  type DhSharedHpHydronicEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
+  hydronicMember, type DhSharedHpGroupEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { resolveSiteHeatingCircuit, type SharedHpGroupHydraulicCircuitDeclaration } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import { type HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
 import { indirectHpStorageAmbient } from '../core/thermal-model/dh-indirect-hp-storage.js';
@@ -395,7 +395,7 @@ function captureIndependentAirDhInput(input: ResidentialDhAirToAirHeatingAnnualI
 interface ResidentialDhSharedHpCommonInput extends ResidentialDhBaseInput {
   /** Required for assessed hygro; proves the same inlet/fan assessment applies to all 8760 Th-D hours. */
   readonly assessedVentilationYear?: DhAssessedVentilationYear;
-  readonly emitter: DhSharedHpHydronicEmitterInput;
+  readonly emitter: DhSharedHpGroupEmitterInput;
   readonly sharedHp: ResidentialSharedHpStorageSystem;
   readonly hydraulic: SharedHpGroupHydraulicCircuitDeclaration;
   readonly generationControl: HydraulicHeatingGenerationControl;
@@ -1058,7 +1058,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
       throw new Error('Reversible cooling must belong to the executed shared heating/ECS generator and tank assembly.');
     }
     // REQ-096 scope: the REQ-074 link's floor also cools; radiators are admitted on the double-service house only.
-    if ('emitter' in input && input.emitter.kind === 'SINGLE_HYDRONIC_RADIATOR') {
+    if ('emitter' in input && ['SINGLE_HYDRONIC_RADIATOR', 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER'].includes(input.emitter.kind)) {
       throw new Error('Reversible shared cooling is admitted with its floor only; radiators (REQ-096) serve the double-service house.');
     }
   }
@@ -1100,11 +1100,12 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   }
   if (shared && (collective ||
       !input.sharedHp || input.sharedHp.storage?.groupId !== group.id || input.sharedHp.emitter?.groupArea !== group.area ||
-      (input.emitter.kind !== 'SINGLE_HYDRONIC_UNDERFLOOR' && input.emitter.kind !== 'SINGLE_HYDRONIC_RADIATOR'))) {
+      (input.emitter.kind === 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER' && input.emitter.groupId !== group.id) ||
+      !['SINGLE_HYDRONIC_UNDERFLOOR', 'SINGLE_HYDRONIC_RADIATOR', 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER'].includes(input.emitter.kind))) {
     throw new Error('Shared HP Th-D requires one effectively noncooled single house, matching actual hydronic (floor or radiator) and ECS group.');
   }
   const sharedAssembly = shared ? prepareResidentialSharedHpStorageHour(input.sharedHp, { group, usage: actualZone.usage },
-      { groupId: group.id, generationId: circuitResolution!.circuit.generationId, emitter: input.emitter, hydraulic: circuitResolution!.circuit }) : undefined;
+      { groupId: group.id, generationId: circuitResolution!.circuit.generationId, emitter: hydronicMember(input.emitter), hydraulic: circuitResolution!.circuit }) : undefined;
   // REQ-083/088/089: two independent machines retain their installed products; §13.5 disables only cooling.
   const independentAirCooling = airToAirDeclaration?.kind === 'AIR_OUTDOOR_RECYCLED_AIR_HEATING' &&
     input.emitter.kind === 'SINGLE_NON_DUCTED_AIR' && coolingContext.actual.installation?.kind === 'INDEPENDENT_COOLING_ONLY';

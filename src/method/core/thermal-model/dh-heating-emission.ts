@@ -1,5 +1,7 @@
 import { resolveManualLogComplementaryEmission, type ManualLogComplementaryEmitterInput } from './manual-log-heating-emission.js';
 import { captureOwnData } from '../own-data.js';
+import { partitionGroupEnergy } from '../../utils/energy-partition.js';
+import type { DirectJouleGenerator } from '../generation/direct-joule.js';
 /** REQ-048. Resolve heating emission for one Th-D group and hour. */
 import {
   type Kelvin, type KelvinDifference, type Watts, type WattHours,
@@ -116,9 +118,33 @@ export interface DhSingleHydronicRadiatorEmitterInput {
   readonly backLoss: 'NONE';
 }
 export type DhSingleHeatingEmitterInput = DhSingleJouleEmitterInput | DhSingleUnderfloorEmitterInput | DhSingleAirEmitterInput |
-  DhSingleHydronicRadiatorEmitterInput | PairedJouleTowelEmitterInput | PelletComplementaryEmitterInput | ManualLogComplementaryEmitterInput;
+  DhSingleHydronicRadiatorEmitterInput | RadiatorsWithElectricEmitterInput | PairedJouleTowelEmitterInput | PelletComplementaryEmitterInput | ManualLogComplementaryEmitterInput;
 /** The two emitters a shared air/water heat pump's type-1 group network may serve (REQ-066, REQ-096). */
 export type DhSharedHpHydronicEmitterInput = DhSingleUnderfloorEmitterInput | DhSingleHydronicRadiatorEmitterInput;
+/** What the shared double-service heat pump's group may emit with: its hydronic emitter, alone or beside an electric one. */
+export type DhSharedHpGroupEmitterInput = DhSharedHpHydronicEmitterInput | RadiatorsWithElectricEmitterInput;
+
+/**
+ * AMB-089: hot-water radiators in most rooms and one electric emitter in the others (§8.2.2 « émission
+ * mixte »). The radiators serve the floor area that the electric emitter does not.
+ */
+export interface RadiatorsWithElectricEmitterInput {
+  readonly kind: 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER';
+  readonly groupId: string;
+  readonly radiators: Pick<DhSingleHydronicRadiatorEmitterInput, 'spatialClass' | 'ceilingBand' | 'temporalControl'>;
+  readonly electric: {
+    readonly emitterId: string;
+    readonly convectionCategory: DhHeatingConvectionCategory;
+    readonly spatialClass: DhHeatingSpatialClass;
+    readonly ceilingBand: DhEmitterCeilingBand;
+    readonly temporalControl: DhHeatingTemporalControl;
+    /** Rat_s: floor area served by this emitter over the area of the group, strictly between 0 and 1. */
+    readonly servedAreaRatio: number;
+    /** The emitter's only generator, in a generation of its own on a lossless fictitious network. */
+    readonly generator: DirectJouleGenerator;
+    readonly source: string;
+  };
+}
 
 /**
  * REQ-084. Served area of a non-ducted air emission system.
@@ -524,7 +550,77 @@ export function resolveDhSingleHydronicRadiatorEmitter(input: DhSingleHydronicRa
     backLossFraction: RADIATOR_BACK_LOSS_FRACTION };
 }
 
+/** The hydronic member of the group, as the circuit and the heat pump's typology see it. */
+export function hydronicMember(emitter: DhSharedHpGroupEmitterInput): DhSharedHpHydronicEmitterInput {
+  if (emitter?.kind !== 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER') return emitter;
+  return { ...emitter.radiators, kind: 'SINGLE_HYDRONIC_RADIATOR', servedAreaRatio: 1, servedEnergyRatio: 1,
+    presenceDetection: 'NONE', localFans: 'NONE', backLoss: 'NONE' };
+}
+
+/** AMB-089: an electric emitter of the group with the share of the need it is asked for. */
+function resolveElectricMember(electric: RadiatorsWithElectricEmitterInput['electric'], groupId: string): DhSingleJouleEmitter {
+  requireKeys(electric, ELECTRIC_MEMBER_KEYS, 'electric emitter');
+  const { generator, servedAreaRatio } = electric;
+  requireKeys(generator, ['kind', 'generatorId', 'generationId', 'groupId', 'service', 'nominalPower'], 'generator of the electric emitter');
+  if (![electric.emitterId, electric.source, generator.generatorId, generator.generationId]
+    .every(value => typeof value === 'string' && value.trim().length > 0)) {
+    throw new Error('The electric emitter beside the radiators requires its identities and its source.');
+  }
+  if (!Number.isFinite(servedAreaRatio) || servedAreaRatio <= 0 || servedAreaRatio >= 1) {
+    throw new Error('The electric emitter beside the radiators serves a share of the floor area strictly between 0 and 1.');
+  }
+  if (generator.kind !== 'DIRECT_JOULE' || generator.service !== 'HEATING' || generator.groupId !== groupId ||
+      !Number.isFinite(generator.nominalPower) || generator.nominalPower <= 0) {
+    throw new Error('The electric emitter beside the radiators requires its own heating-only Joule generator of positive power in this group.');
+  }
+  return resolveDhSingleJouleEmitter({ kind: 'CONVENTIONAL_SINGLE_JOULE', convectionCategory: electric.convectionCategory,
+    spatialClass: electric.spatialClass, ceilingBand: electric.ceilingBand, temporalControl: electric.temporalControl,
+    servedAreaRatio: 1, servedEnergyRatio: 1, presenceDetection: 'NONE', localFans: 'NONE', backLoss: 'NONE' });
+}
+const ELECTRIC_MEMBER_KEYS = ['emitterId', 'convectionCategory', 'spatialClass', 'ceilingBand', 'temporalControl',
+  'servedAreaRatio', 'generator', 'source'];
+function requireKeys(value: unknown, keys: readonly string[], label: string): void {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new Error(`The ${label} must be one declaration.`);
+  const stray = Object.keys(value).filter(key => !keys.includes(key)), missing = keys.filter(key => !Object.hasOwn(value, key));
+  if (stray.length > 0 || missing.length > 0) {
+    throw new Error(`The ${label} declares exactly ${keys.join(', ')}; undeclared or missing: ${[...stray, ...missing].join(', ')}.`);
+  }
+}
+
+/**
+ * AMB-089. @source ✅ Annexe III §8.1.3.2, Eqs. 796–799: the equivalent emitter weighs the convective
+ * share and the temperature variations of each emitter by its effective ratio, here its share of the floor area.
+ * Eq. 810 then asks each emitter for that same share of the need, never for a share of its power.
+ */
+export function resolveRadiatorsWithElectricEmission(input: RadiatorsWithElectricEmitterInput): {
+  readonly equivalent: DhSingleJouleEmitter; readonly shares: { readonly radiators: number; readonly electric: number };
+} {
+  requireKeys(input, ['kind', 'groupId', 'radiators', 'electric'], 'pair of radiators and electric emitter');
+  requireKeys(input.radiators, ['spatialClass', 'ceilingBand', 'temporalControl'], 'radiators of the pair');
+  if (typeof input.groupId !== 'string' || !input.groupId.trim()) throw new Error('Radiators beside an electric emitter require their group.');
+  const water = resolveDhSingleHeatingEmitter(hydronicMember(input));
+  const electric = resolveElectricMember(input.electric, input.groupId);
+  const shares = { radiators: 1 - input.electric.servedAreaRatio, electric: input.electric.servedAreaRatio };
+  const weigh = (of: (emitter: DhSingleJouleEmitter) => number) => shares.radiators * of(water) + shares.electric * of(electric);
+  return { shares, equivalent: { convectiveFraction: weigh(emitter => emitter.convectiveFraction),
+    sensorAirFraction: weigh(emitter => emitter.sensorAirFraction),
+    spatialVariation: kelvinDifference(weigh(emitter => emitter.spatialVariation)),
+    temporalVariation: kelvinDifference(weigh(emitter => emitter.temporalVariation)),
+    presenceCorrection: kelvinDifference(0), backLossFraction: 0 } };
+}
+
+/** Eq. 810: what the heat asked of the group becomes at each emitter. Without an electric emitter all of it is hydronic. */
+export function shareGroupHeating(emitter: DhSharedHpGroupEmitterInput, request: WattHours): {
+  readonly hydronic: WattHours; readonly electric?: WattHours;
+} {
+  if (emitter.kind !== 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER') return { hydronic: request };
+  const { shares } = resolveRadiatorsWithElectricEmission(emitter);
+  return { hydronic: partitionGroupEnergy(request, shares.radiators, 'radiators.freshDemand'),
+    electric: partitionGroupEnergy(request, shares.electric, 'electricEmitter.freshDemand') };
+}
+
 export function resolveDhSingleHeatingEmitter(input: DhSingleHeatingEmitterInput): DhSingleJouleEmitter {
+  if (input?.kind === 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER') return resolveRadiatorsWithElectricEmission(input).equivalent;
   if (input?.kind === 'MANUAL_LOG_STOVE_PRINCIPAL_ELECTRIC_BATH_ELECTRIC') return resolveManualLogComplementaryEmission(input).equivalent;
   if (input?.kind === 'PELLET_STOVE_B_ELECTRIC_BATH_ELECTRIC') return resolvePelletComplementaryEmission(input).equivalent;
   if (input?.kind === 'ORDINARY_JOULE_AND_WALL_RADIANT_TOWEL') return resolvePairedJouleTowelEmission(input).equivalent;

@@ -6,7 +6,7 @@
 import type { DirectJouleGenerator } from '../core/generation/direct-joule.js';
 import type { DhDomesticHotWaterDeclaration } from '../core/thermal-model/dh-domestic-hot-water.js';
 import type { DhMiEcsDemandEmitter } from '../core/thermal-model/dh-ecs-demand.js';
-import type { DhSharedHpHydronicEmitterInput, DhSingleJouleEmitterInput, DhSingleUnderfloorEmitterInput }
+import type { DhSharedHpGroupEmitterInput, DhSingleJouleEmitterInput, DhSingleUnderfloorEmitterInput }
   from '../core/thermal-model/dh-heating-emission.js';
 import type { HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
 import type { SharedHpGroupHydraulicCircuitDeclaration } from '../core/thermal-model/underfloor-hydraulic-hour.js';
@@ -149,7 +149,7 @@ export interface SharedAirWaterHeatPumpComponent {
   readonly kind: 'SHARED_AIR_WATER_HEAT_PUMP';
   /** The machine, its tank, ECS secondary network and emitter, and the optional heating backup. */
   readonly system: ResidentialSharedHpStorageSystem;
-  readonly emitter: DhSharedHpHydronicEmitterInput;
+  readonly emitter: DhSharedHpGroupEmitterInput;
   readonly distribution: 'DECLARED_TYPE1_UNDERFLOOR_HYDRAULIC' | 'DECLARED_TYPE1_RADIATOR_HYDRAULIC';
   readonly hydraulic: SharedHpGroupHydraulicCircuitDeclaration;
   readonly generationControl: HydraulicHeatingGenerationControl;

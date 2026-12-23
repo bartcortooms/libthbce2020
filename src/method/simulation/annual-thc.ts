@@ -370,6 +370,8 @@ export interface ThCPeriodEnergy {
   cooling?: ThCCoolingPeriod;
   /** REQ-093: physical backup ledger plus the source-counted account whose `consumed` is inside `heating`. */
   heatingBackup?: SharedHeatingBackupPeriod;
+  /** AMB-089: heat asked of and supplied by the electric emitter beside the radiators; `consumed` is inside `heating`. */
+  electricEmitter?: { fresh: WattHours; supplied: WattHours; consumed: WattHours };
   /** REQ-094: integrated Joule backup; consumed is included once in ECS electricity. */
   integratedTankBackup?: { requested: WattHours; supplied: WattHours; consumed: WattHours; saturatedHours: number };
 }
@@ -596,6 +598,9 @@ export interface ResidentialThCHour {
   /** REQ-093: present only with a declared shared-generation Joule heating backup. */
   readonly heatingBackup?: SharedHeatingBackupHourLedger;
   readonly integratedTankBackup?: { requested: WattHours; supplied: WattHours; consumed: WattHours; remaining: WattHours };
+  /** AMB-089: present only with an electric emitter beside the radiators. */
+  readonly electricEmitter?: { readonly fresh: WattHours; readonly requested: WattHours; readonly supplied: WattHours;
+    readonly consumed: WattHours; readonly remaining: WattHours };
   readonly shared?: { readonly generationAmbient: number; readonly ecsRuntimeFraction: number;
     readonly heatingAvailableFraction: number; readonly commonIdleDiagnostic: WattHours;
     readonly chargeTemperature: ReturnType<ReturnType<typeof prepareIndirectHpStorage>['chargeTemperature']>;
@@ -1104,6 +1109,7 @@ function accumulate(period: ThCPeriodEnergy, row: ResidentialThCHour) {
     }
     if (row.integratedTankBackup.remaining > 0) period.integratedTankBackup.saturatedHours++;
   } else if (period.integratedTankBackup !== undefined) throw new Error('Th-C hour requires the declared integrated tank backup.');
+  accumulateElectricEmitter(period, row);
   if (period.heatingBackup !== undefined && row.heatingBackup !== undefined) {
     const backup = period.heatingBackup; const hour = row.heatingBackup;
     backup.requested = wattHours(backup.requested + hour.requested);
@@ -1116,6 +1122,17 @@ function accumulate(period: ThCPeriodEnergy, row: ResidentialThCHour) {
     if (hour.called && hour.remaining > 0) backup.saturatedHours++;
   } else if (period.heatingBackup !== undefined || row.heatingBackup !== undefined) {
     throw new Error('Th-C period and hour must agree on the declared shared heating backup.');
+  }
+}
+
+/** AMB-089: the electric emitter's part of the heating service, already inside the service and its electricity. */
+function accumulateElectricEmitter(period: ThCPeriodEnergy, row: ResidentialThCHour): void {
+  if ((period.electricEmitter === undefined) !== (row.electricEmitter === undefined)) {
+    throw new Error('Th-C period and hour must agree on the electric emitter beside the radiators.');
+  }
+  if (period.electricEmitter === undefined || row.electricEmitter === undefined) return;
+  for (const key of ['fresh', 'supplied', 'consumed'] as const) {
+    period.electricEmitter[key] = wattHours(period.electricEmitter[key] + row.electricEmitter[key]);
   }
 }
 
@@ -1638,8 +1655,11 @@ function sharedRecovery(previous: ResidentialSharedThCState) {
     radiative: hydraulic.radiative + tank.radiative + secondary.radiative };
 }
 function sharedPeriod(startHour: number, previous: ResidentialSharedThCState, withBackup: boolean, withFan: boolean): ThCPeriodEnergy {
-  const period = beginPeriodFromOpening(startHour, previous.connected.heating.generationCarry,
+  const electric = previous.connected.electric;
+  const period = beginPeriodFromOpening(startHour, electric === undefined ? previous.connected.heating.generationCarry
+    : wattHours(previous.connected.heating.generationCarry + electric.remainingEnergy),
     previous.connected.storage.tank.unservedDrawCarry, sharedRecovery(previous), true);
+  if (electric !== undefined) period.electricEmitter = { fresh: wattHours(0), supplied: wattHours(0), consumed: wattHours(0) };
   const fanPeriod = withFan ? { ...period, ceilingFan: { motorElectricity: wattHours(0), recoveredHeat: wattHours(0) } } : period;
   return withBackup ? { ...fanPeriod, heatingBackup: { requested: wattHours(0), supplied: wattHours(0),
     consumed: wattHours(0), accounting: { supplied: wattHours(0), consumed: wattHours(0), relaunchExcludedHours: 0 },
@@ -1743,6 +1763,9 @@ function simulateSharedResidentialThC(input: ResidentialSharedThCAnnualInput, tr
         accounting: { supplied: connected.heatingBackupAccounting!.suppliedEnergy,
           consumed: connected.heatingBackupAccounting!.consumedEnergy, relaunchExcluded: connected.heatingBackupAccounting!.relaunchExcluded },
         remaining: connected.heatingBackup.remainingEnergy, loadingRatio: connected.heatingBackup.loadingRatio } }),
+      ...(connected.electricEmitter === undefined ? {} : { electricEmitter: { fresh: connected.electricEmitter.fresh,
+        requested: connected.electricEmitter.requested, supplied: connected.electricEmitter.supplied,
+        consumed: connected.electricEmitter.consumed, remaining: connected.electricEmitter.remaining } }),
       thermal: result.heating.finalState, operativeTemperature: result.heating.operativeTemperature,
       humidity: result.moisture.endpoint.humidity, effectiveHeatingAuthorized: result.effectiveHeating.authorized,
       restartHeatingTarget: result.relaunch.target, undersizing: result.undersizing };

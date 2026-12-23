@@ -434,6 +434,11 @@ type BaseOnlyEcsStorageCore = IndirectHpStorageOwner & StandingLossDeclaration &
   readonly position: IndirectHpStorageBase['position'];
 };
 
+/** ✅ §9.14 Eqs. 1810–1812: the legal hour in which a tank generator may run. The text prints selector 1 twice; night comes first. */
+export function programmingAllows(programming: 'PERMANENT' | 'NIGHT_ONLY' | 'DAY_ONLY', legalHour: number): boolean {
+  if (programming === 'NIGHT_ONLY') return legalHour > 23 || legalHour < 5;
+  return programming === 'PERMANENT' || (legalHour > 10 && legalHour < 17);
+}
 /** Shared four-zone physics; each actual generator hour owns its distinct charge correction. */
 function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelativeHeight: number,
   labels: { readonly label: string; readonly height: string; readonly heightRange: string },
@@ -584,9 +589,7 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
     const setpoint = celsiusToKelvin(celsius(INDIRECT_HP_ECS_SETPOINT_C));
     const priorSensor = previous[sensorIndex];
     const hleg = scenarioTime(input.endHour - 1).hourOfDay;
-    const fp = programming === 'PERMANENT' ||
-      (programming === 'NIGHT_ONLY' && (hleg > 23 || hleg < 5)) ||
-      (programming === 'DAY_ONLY' && hleg > 10 && hleg < 17);
+    const fp = programmingAllows(programming, hleg);
     const eq1814 = draw > 0 || priorSensor < setpoint - hysteresisK ||
       (setpoint - hysteresisK <= priorSensor && priorSensor < setpoint &&
         input.previous.olderSensorTemperature < priorSensor);
@@ -668,7 +671,7 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
       const prior = plan.previousTemperatures[backup.sensorZone - 1];
       const older = requireTemperature(plan.previous.olderBackupSensorTemperature!, 'older backup thermostat sensor');
       const hleg = scenarioTime(plan.endHour - 1).hourOfDay;
-      const fp = backup.programming === 'PERMANENT' || (hleg > 10 && hleg < 17);
+      const fp = programmingAllows(backup.programming, hleg);
       const eq1814 = plan.hotWaterDraw > 0 || prior < setpoint - backup.hysteresisK ||
         (setpoint - backup.hysteresisK <= prior && prior < setpoint && older < prior);
       // AMB-065 option X: post-base deficit, without a second standing-loss request term.
