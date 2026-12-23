@@ -987,17 +987,17 @@ describe('A reload', () => {
     await page.goto(address + first)
     await calculated(page)
     // The house of a link that starts from the example is the example, changed.
-    expect(await page.locator('#verdict .changes li').count()).toBe(1)
+    const changed = page.locator('#verdict .changes li')
+    expect(await changed.allInnerTexts()).toEqual([expect.stringMatching(/^Murs/)])
     await page.evaluate(hash => (location.hash = hash), second)
-    await page.waitForFunction(() => document.querySelectorAll('#verdict .changes li').length === 2, null, {
-      timeout: 60000
-    })
+    // A change on trial is measured from the house just before it, which had the walls already.
+    await changed.filter({ hasText: /^Toiture/ }).waitFor()
     await calculated(page)
     const both = await value(page)
     await page.reload()
     await calculated(page)
     expect(await value(page)).toBe(both)
-    expect(await page.locator('#verdict .changes li').count()).toBe(2)
+    expect(await changed.allInnerTexts()).toEqual([expect.stringMatching(/^Toiture/)])
     await page.evaluate(() => (location.hash = '#study=abc'))
     await page.getByText('Ce lien est incomplet ou abîmé.').waitFor()
     expect(errors).toEqual([])
@@ -1687,6 +1687,8 @@ describe('The year chooses the time', () => {
     await calculated(page)
     await page.touchscreen.tap(...(await spot(page, 220)))
     await becomes(page, /^Du \d+ .*août/)
+    // The page goes to the picture of these days by itself, just after it is drawn.
+    await page.waitForTimeout(300)
     expect(await page.locator('.canvas').evaluate(node => getComputedStyle(node).touchAction)).toBe('pan-y')
     // Touch events of the browser itself: the finger keeps what it holds while the page is drawn again under it.
     const client = await context.newCDPSession(page),
