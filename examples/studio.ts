@@ -97,13 +97,19 @@ for (const end of ['pointerup', 'pointercancel'])
     true
   )
 
-// The pictures are drawn at the width they have: another width is another drawing.
-let width = el('image').clientWidth
+// The pictures are drawn at the room they have: another width or height is another drawing.
+let width = el('image').clientWidth,
+  height = innerHeight
 new ResizeObserver(() => {
   const now = el('image').clientWidth
   if (now && now !== width) draw()
   width = now
 }).observe(el('image'))
+addEventListener('resize', () => {
+  // On a phone the bars of the browser come and go with every scroll.
+  if (!phone() && innerHeight !== height) draw()
+  height = innerHeight
+})
 onPhoneChange(draw)
 /** The companion is as high as what is seen of its column, so that its foot is on screen wherever the page stands. */
 const fitAside = () =>

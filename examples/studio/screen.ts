@@ -35,8 +35,9 @@ export const breadth = (narrow: boolean) => {
   const has = el('image').clientWidth
   return narrow ? Math.max(330, Math.min(840, has)) : Math.max(790, Math.min(1720, has))
 }
-/** The most a picture of the year may take of the height, so that its sum stays on the first screen of a computer. */
-export const roomFor = (most: number) => (phone() ? most : within(306, innerHeight - 462, most))
+/** The height of a picture of the year. On a computer its sum and the year under it stay on the first screen: `least` is what it has at any height. */
+export const roomFor = (least: number, wanted: number) =>
+  phone() ? wanted : within(least, innerHeight - (innerHeight > 890 ? 490 : 450), wanted)
 /** `value` when it lies between two bounds, the nearest bound otherwise. */
 export const within = (low: number, value: number, high: number) => Math.max(low, Math.min(high, value))
 /** The two pictures of one hour share a width: the first is the larger, up to where it gains nothing more. */

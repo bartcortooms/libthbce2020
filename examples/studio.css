@@ -174,6 +174,7 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 [data-stale="true"] :is(.strip > *, .stripFoot, #numbers) { opacity: .45; } [data-work="on"][data-stale="true"] #image { opacity: .65; }
 [data-stale="true"]:not([data-ahead="true"]) .tab > :not(.tabName), [data-stale="true"] .exactly { opacity: .45; }
 .stageHead { display: flex; justify-content: space-between; gap: 26px; align-items: flex-start; min-height: 66px; }
+.stageHead:not(:has(p)) { min-height: 0; }
 .stageHead h2, .absent h2 { font: 620 20px/1.2 var(--text); }
 .stageHead p, .flowLead { color: var(--soft); max-width: 960px; margin-top: 3px; line-height: 1.4; }
 .stageHead strong, .flowLead strong { color: var(--ink); }
@@ -271,9 +272,10 @@ svg .note { font-size: 12.5px; font-weight: 600; }
 /* The sum under a picture. What marks a value stands outside the bar, so it never covers a name in it. */
 .sum { margin-top: 4px; }
 .sum > p { font-size: 13px; color: var(--soft); } .sum > p > strong { color: var(--ink); }
-.sumBar { position: relative; height: 26px; margin: 22px 0 23px; background: var(--ground); border-radius: 4px; }
-/* The mark of the house before hangs under the bar. Its room is always there: a change does not move the year. */
-@media (max-width: 959px) { .sumBar:not(.withBefore) { margin-bottom: 8px; } }
+.sumBar { position: relative; height: 26px; margin: 22px 0 0; background: var(--ground); border-radius: 4px; }
+/* The mark of the house before hangs under the bar, in the row of the names. The row is always there: a change does not move the year. */
+.sumFoot { display: flex; align-items: baseline; gap: 4px 14px; min-height: 22px; padding-top: 4px; font-size: 13px; } .withBefore + .sumFoot { max-width: var(--was); } .withBefore.early + .sumFoot { padding-top: 21px; max-width: none; }
+@media (max-width: 959px) { .sumFoot { min-height: 0; padding-top: 8px; } .withBefore + .sumFoot { padding-top: 23px; max-width: none; } }
 .sumParts { position: absolute; inset: 0 auto 0 0; display: flex; gap: 2px; overflow: hidden; border-radius: 4px; transition: width .6s; }
 .sumParts i { font-style: normal; color: var(--ink); font-size: 12.5px; display: flex; align-items: center; text-indent: 7px; overflow: hidden; white-space: nowrap; min-width: 0; }
 .sumParts b { font-weight: 650; }
@@ -355,6 +357,8 @@ svg .note { font-size: 12.5px; font-weight: 600; }
   }
 }
 /* A low screen: the year is lower, so that it does not lie over the foot of the picture. */
+/* The words that gave their room to the picture: see first-screen.ts. */
+.fromPicture { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); font-size: 13.5px; line-height: 1.4; color: var(--soft); display: grid; gap: 6px; } .fromPicture strong { color: var(--ink); }
 @media (min-width: 960px) and (max-height: 890px) { .canvas { height: 44px; } .clock span:nth-child(even) { display: none; } }
 @media (min-width: 960px) and (max-height: 760px) { .half > svg { max-height: max(250px, calc(100vh - 435px)); } }
 @media (min-width: 960px) and (max-width: 1400px) { .ofCeiling { display: none; } }
@@ -621,6 +625,8 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .tabValue .whose { margin-right: 6px; font-size: 12px; color: var(--faint); }
 #tabs.ofFile .tab::after { display: none; }
 .private { font-size: 13px; color: var(--soft); }
+/* Without its words the title of a study has the names of the colours under it, and the bars beside both. */
+[data-narrow="false"] .studyLead:not(:has(.studySays p)) { grid-template-rows: auto 1fr; } [data-narrow="false"] .studyLead:not(:has(.studySays p)) .beside { display: contents; } [data-narrow="false"] .studyLead:not(:has(.studySays p)) .twoBars { grid-area: 1 / 2 / 3 / 3; } [data-narrow="false"] .studyLead:not(:has(.studySays p)) .besideKeys { grid-area: 2 / 1; margin: 0; }
 [data-narrow="true"] .studyLead { grid-template-columns: minmax(0, 1fr); } [data-narrow="true"] .twoBar { grid-template-columns: 100px minmax(0, 1fr) 40px; padding-bottom: 2px; } [data-narrow="true"] .twoBar > small { grid-column: 2 / -1; text-align: right; } [data-narrow="true"] .twoBar > small:empty { display: none; } [data-narrow="true"] .besideKeys { margin-left: 0; } [data-narrow="true"] .besideKeys .link { padding-block: 13px; }
 #foot { display: none; }
 
@@ -633,6 +639,13 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   .verdictLine:has(.changes) h1 { flex: 1 1 0; min-width: 0; } .verdictLine > .changes { flex: 0 0 auto; } .tab { min-height: 86px; }
 }
 @media (min-width: 960px) { .standing { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+/* A low screen: the picture keeps its height, what is around it stands closer. */
+@media (min-width: 960px) and (max-height: 830px) {
+  .tab { min-height: 79px; padding-block: 3px; } #stage { padding-top: 8px; } .stageHead { min-height: 0; } .stageHead p { line-height: 1.32; margin-top: 2px; } .frame { margin-top: 2px; }
+  .sum { margin-top: 0; } .sumBar { height: 22px; margin-top: 19px; } .sumBar strong { top: 1px; } .sumFoot { min-height: 16px; padding-top: 1px; }
+  .studyLead { padding-bottom: 4px; row-gap: 4px; } .twoBar { min-height: 22px; } .studyLead ~ .stageHead { margin: 5px 0 4px; }
+  .strip { margin-top: 4px; padding-block: 4px 3px; } .timeHead { margin-bottom: 3px; }
+}
 @media (min-width: 960px) and (max-width: 1400px) {
   .verdictLine h1 { font-size: 17px; } .changes li { max-width: 210px; } .verdictLine { gap: 4px 9px; } .changes { gap: 6px 9px; }
   .tab { --side: 9px; padding-inline: 9px; column-gap: 4px; } .tabName { font-size: 13px; } .tabName small { margin-left: 3px; } .tabValue b { font-size: 20px; }

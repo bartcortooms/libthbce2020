@@ -10,6 +10,7 @@ import { jumps } from './jumps.ts'
 import { threeDays } from './picture-days.ts'
 import { oneHour } from './picture-hour.ts'
 import { leave, yearOfEnergy, yearOfHeat, yearOfNeed } from './picture-year.ts'
+import { fitFirstScreen, forgetWords } from './first-screen.ts'
 import { ownForm } from './own-form.ts'
 import { whyNodes } from './reasons.ts'
 import { endReplay } from './replay.ts'
@@ -72,6 +73,7 @@ export function renderStage() {
     run = shown(),
     before = reference()
   endReplay()
+  forgetWords()
   tooltip()
   el('stage').setAttribute('aria-labelledby', 'tab-' + state.fig)
   root.dataset.narrow = isNarrow() as unknown as string
@@ -140,8 +142,8 @@ export function renderStage() {
   // What a difference also includes is said under the picture it is read in.
   const notes = other ? caveats(other, run) : []
   fill(root, studyLead(), parts, state.near ? adds(run) : null, notes.length ? h('p.caveat', notes.join(' ')) : null)
-  steady(root)
   renderYear(run, other)
+  if (state.near || !fitFirstScreen(root)) steady(root)
 }
 
 let leaving: ReturnType<typeof setTimeout> | undefined

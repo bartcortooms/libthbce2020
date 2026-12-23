@@ -139,11 +139,13 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
   const near = known.map(([x]) => x).find(x => x > value && x - value < top * (small ? 0.17 : 0.075)) ?? value
   return h(
     'section.sum',
+    { style: { '--was': was === undefined ? '' : `calc(${at(was)} - 12px)` } },
     h('p', whole ? h('strong', whole + '. ') : null, rich(sentence(run, fig)), ' ', toNumbers()),
     h(
       'div.sumBar',
       {
-        class: was !== undefined ? 'withBefore' : '',
+        // A mark far to the left stands where the names begin: they go under it.
+        class: was === undefined ? '' : was < 0.45 * top ? 'withBefore early' : 'withBefore',
         role: 'img',
         'aria-label':
           (whole ? whole + ', ' : '') +
@@ -190,17 +192,20 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
         ? h('span.was', { style: { left: at(was) } }, h('em', L('avant ', 'before ') + n(was, d)))
         : null
     ),
-    // A part too thin for its name is named under the bar.
-    parts.every(fits)
-      ? null
-      : h(
-          'ul.keys.sumKeys',
-          parts
-            .filter(part => !fits(part))
-            .map(([, colour, name, calc]) =>
-              h('li', h('i', { style: { background: palette[colour] } }), name + ' ', h('b', calc))
-            )
-        )
+    // A part too thin for its name is named under the bar, in the row where the mark of the house before stands.
+    h(
+      'div.sumFoot',
+      parts.every(fits)
+        ? null
+        : h(
+            'ul.keys.sumKeys',
+            parts
+              .filter(part => !fits(part))
+              .map(([, colour, name, calc]) =>
+                h('li', h('i', { style: { background: palette[colour] } }), name + ' ', h('b', calc))
+              )
+          )
+    )
   )
 }
 

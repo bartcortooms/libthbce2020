@@ -60,7 +60,7 @@ export const sizeOf = (x: Flows) => carriers.reduce((acc, carrier) => acc + x.so
  */
 export function energyPicture({ W, run, flows: f, full, before, narrow }: EnergyView) {
   const tight = !narrow && W < 960,
-    H = Math.round(narrow ? 352 : Math.min(within(326, W * 0.31, 440), roomFor(440))),
+    H = Math.round(narrow ? 352 : roomFor(326, within(326, W * 0.31, 440))),
     unit = f.hourly ? 'Wh' : 'kWh',
     u = f.hourly ? 1 : 1000,
     show = (value: number) => n(value / u, 0) + ' ' + unit

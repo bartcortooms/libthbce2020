@@ -3,6 +3,7 @@
 import { h, fill } from './dom.ts'
 import { L } from './i18n.ts'
 import { state, shown, reference, observation } from './store.ts'
+import { fromPicture } from './first-screen.ts'
 import { available } from './figures.ts'
 import { yearOfNeed, threeDaysOfNeed, hourOfNeed } from './numbers-need.ts'
 import { yearOfHeat, threeDaysOfHeat, hourOfHeat } from './numbers-heat.ts'
@@ -38,5 +39,9 @@ export function renderNumbers() {
     )
   const other = reference(),
     before = other && available(other, fig as Figure) ? other : undefined
-  fill(root, views[fig as Figure][near](run as never, before as never, hour!, near === 2 ? observation() : undefined))
+  fill(
+    root,
+    fromPicture(),
+    views[fig as Figure][near](run as never, before as never, hour!, near === 2 ? observation() : undefined)
+  )
 }

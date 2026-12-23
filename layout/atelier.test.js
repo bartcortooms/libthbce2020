@@ -1260,6 +1260,55 @@ describe('The words of the pictures', () => {
     })
 })
 
+describe('The first screen of a laptop', () => {
+  /** The height of a picture at 1280 × 720, 1280 × 800 and 1440 × 900: it leads, and gives nothing up for the rest. */
+  const least = { bbio: [285, 314, 321], dh: [310, 310, 321], cep: [326, 326, 326] }
+  const sizes = [
+    [1280, 720],
+    [1280, 800],
+    [1440, 900]
+  ]
+  for (const [i, size] of sizes.entries())
+    for (const language of ['fr', 'en'])
+      it(`${size.join(' × ')}, ${language}: holds the picture and the whole year`, { timeout: 90000 }, async () => {
+        const { page, errors, close } = await visit(size, language)
+        const holds = async (figure, where) => {
+          await page.locator('#tab-' + figure).click()
+          await page.evaluate(() => scrollTo(0, 0))
+          const { foot, tall, end, top } = await page.evaluate(() => {
+            const strip = document.querySelector('.strip').getBoundingClientRect()
+            return {
+              foot: strip.bottom,
+              top: strip.top,
+              end: document.querySelector('#image > :last-child').getBoundingClientRect().bottom,
+              tall: document.querySelector('#image .half svg, #image .frame > svg').getBoundingClientRect().height
+            }
+          })
+          expect(foot, where + figure).toBeLessThanOrEqual(size[1])
+          expect(end, where + figure + ': under the year').toBeLessThanOrEqual(top)
+          expect(Math.round(tall), where + figure + ': the picture').toBeGreaterThanOrEqual(least[figure][i])
+        }
+        for (const figure of ['bbio', 'dh', 'cep']) await holds(figure, 'on opening, ')
+        // The words that gave way stand over the accounts, once.
+        await page.locator('#tab-bbio').click()
+        await beside(page, 'calc')
+        const lead = page.getByText(language === 'fr' ? /Mai, entre les deux, ajoute/ : /May, between the two, adds/)
+        expect(await lead.count()).toBe(1)
+        expect(await lead.isVisible()).toBe(true)
+        await beside(page, 'change')
+        await choose(page, 'wall', 0)
+        for (const figure of ['bbio', 'dh', 'cep']) await holds(figure, 'a change on trial, ')
+        await page.locator('#aside .back').click()
+        await toFiles(page)
+        await page.locator('[data-key="example"]').click()
+        await page.waitForFunction(() => !document.querySelector('#sheet').open)
+        await calculated(page)
+        await holds('bbio', 'a study, ')
+        expect(errors).toEqual([])
+        await close()
+      })
+})
+
 describe('The top of a phone', () => {
   for (const language of ['fr', 'en'])
     it('leaves the whole picture of the year in sight, ' + language, { timeout: 60000 }, async () => {

@@ -88,13 +88,13 @@ function seasonsLead(run: NeedRun) {
     name = upper(monthNames()[months[0]])
   return (
     inTypical(run) +
-    L(', même maison et même échelle. ', ', the same house and the same scale. ') +
+    L(', à la même échelle. ', ', on the same scale. ') +
     (some(rest)
       ? L(`${name}, entre les deux, ajoute ${some(rest)}. `, `${name}, between the two, adds ${some(rest)}. `)
       : L(`${name}, entre les deux, n’ajoute rien. `, `${name}, between the two, adds nothing. `)) +
     L(
-      `Le Bbio compte tout ce [[need|besoin]] : **${some(all) || 'aucun'}** sur l’année`,
-      `Bbio counts all of this [[need|need]]: **${some(all) || 'none'}** over the year`
+      `Le Bbio compte tout ce [[need|besoin]] : **${some(all) || 'aucun'}**`,
+      `Bbio counts all of this [[need|need]]: **${some(all) || 'none'}**`
     ) +
     (all.tooWarm
       ? L(
@@ -127,7 +127,7 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
       state.before && state.before !== state.run ? [(run === state.run ? state.before : state.run) as NeedRun] : [],
     size = narrow ? Math.min(560, W) : W,
     // Whatever part of the year they show, the pictures of Bbio have one height: the year under them stays in its place.
-    H = Math.round(Math.min(within(340, W * 0.335, 480), roomFor(480))),
+    H = Math.round(roomFor(311, within(340, W * 0.335, 480))),
     plain = !massing(run.house),
     key = [whole, narrow, plain, W, L('fr', 'en')].join()
   if (kept?.key !== key)
@@ -236,7 +236,7 @@ export function yearOfHeat(run: HeatRun, before: HeatRun | undefined, narrow: bo
     days = whole ? undefined : daysIn(range)
   const chart = season({
     W,
-    H: Math.round(narrow ? 300 : Math.min(within(310, W * 0.31, 430), roomFor(430))),
+    H: Math.round(narrow ? 300 : roomFor(310, within(310, W * 0.31, 430))),
     run,
     before,
     hour: state.hour,
