@@ -20,8 +20,8 @@ how_to_use: >
   Use id_type water for cooled floors, cooled ceilings and fan coils, and air for coolers that cool the air of the rooms directly. All networks passed together have the same type (Eq. 851, p. 573).
   Never pass a network without water with id_type water. Its temperatures are 0 °C by convention (Eq. 853, p. 574), and Eq. 916 would take that for the coldest departure.
   With air, take each emitter of a group, or all its emitters on the same shared network together, as one network, because the text gives them a fictitious one (p. 588).
-  No component calculates the temperature of a generation that cools yet (Eqs. 1011 and 1013, p. 672). theta_moy, theta_i_aval_eq, Q_sys_ds_req_fr and i_relance are for it.
-  Eqs. 981 and 984 (p. 665) check a θmax_fr of the shared network. No equation of sheet 8.9 gives one: it gives theta_min_fr.
+  theta_moy, theta_i_aval_eq, theta_min_fr, delta_fonct and i_relance are for demand-and-temperature-for-cooling, which gives the temperature of the coolers (Eqs. 1011 and 1013, p. 672).
+  Eqs. 981 and 984 (p. 665) check a θmax_fr of the shared network. No equation of sheet 8.9 gives one: it gives theta_min_fr, which demand-and-temperature-for-cooling takes.
   Left out: the networks of air handling units (sheets 8.11 and 8.12), coils in the supply air (Eq. 899, p. 596), and the design flow (Eq. 911) and the shares of the groups (Eq. 894), which are in losses-of-the-shared-cooling-pipes.
 
 indexes:
@@ -103,7 +103,7 @@ readings:
       We change no more than the sign. Then Eq. 910 is the counterpart of Eq. 900 (p. 597) for heating, which also gives the average, and page 671 defines the operating temperature of a generation as that average. On page 672 the generation takes θdist_fr_max in an hour in which cooling restarts, and otherwise the average of departure and return. We assume that the first is made from this value, although Eq. 981 (p. 665) names it θmax_fr.
       Against it, the note says plainly that the difference is negative, and Eq. 869 (p. 579) needs that. And the words above the equation name the departure as the reference. For the networks of air handling units the same words stand above Eq. 956 (p. 618), which gives the departure, 7 °C.
       Those words stand above Eq. 900 too, where they did not outweigh the clear equation. If the departure is meant here, it is meant for heating as well: see mean-or-departure of pipes-between-groups.
-      Until a component calculates a generation that cools, nothing uses the value.
+      It counts in demand-and-temperature-for-cooling: as the temperature of the coolers in a restart, and as the limit for a constant temperature. There a value colder than all water would make a cooler use more electricity than any water asks for.
     in_2012: Eq. 970 (p. 582) prints the departure, and the return plus the whole difference, under the same words and the same note.
     status: No official answer known.
   lowest-or-highest-departure:

@@ -1,6 +1,6 @@
 {
  "component": "generation-control",
- "version": "0.2.7",
+ "version": "0.2.8",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -17,7 +17,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 0,
     "Q_fou_1": 0,
-    "Q_req_1": 0
+    "Q_req_1": 0,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 2500,
@@ -39,7 +40,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 0,
     "Q_fou_1": 0,
-    "Q_req_1": 0
+    "Q_req_1": 0,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 700,
@@ -61,7 +63,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 2500,
     "Q_fou_1": 2500,
-    "Q_req_1": 2500
+    "Q_req_1": 2500,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 4100,
@@ -83,7 +86,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 700,
     "Q_fou_1": 700,
-    "Q_req_1": 700
+    "Q_req_1": 700,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 2600,
@@ -105,7 +109,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 4100,
     "Q_fou_1": 2900,
-    "Q_req_1": 4100
+    "Q_req_1": 4100,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 3725.5,
@@ -127,7 +132,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 2600,
     "Q_fou_1": 1800,
-    "Q_req_1": 2600
+    "Q_req_1": 2600,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 2350,
@@ -149,7 +155,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 4925.5,
     "Q_fou_1": 2900,
-    "Q_req_1": 3725.5
+    "Q_req_1": 3725.5,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 900,
@@ -171,7 +178,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 3150,
     "Q_fou_1": 1800,
-    "Q_req_1": 2350
+    "Q_req_1": 2350,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 410,
@@ -193,7 +201,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 2925.5,
     "Q_fou_1": 2900,
-    "Q_req_1": 900
+    "Q_req_1": 900,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 640,
@@ -215,7 +224,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 1760,
     "Q_fou_1": 1760,
-    "Q_req_1": 410
+    "Q_req_1": 410,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 0,
@@ -237,7 +247,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 665.5,
     "Q_fou_1": 665.5,
-    "Q_req_1": 640
+    "Q_req_1": 640,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 1200,
@@ -259,7 +270,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 0,
     "Q_fou_1": 0,
-    "Q_req_1": 0
+    "Q_req_1": 0,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 150,
@@ -284,7 +296,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 2500,
     "Q_fou_1": 2500,
-    "Q_req_1": 2500
+    "Q_req_1": 2500,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 4100,
@@ -309,7 +322,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 700,
     "Q_fou_1": 700,
-    "Q_req_1": 700
+    "Q_req_1": 700,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 2600,
@@ -334,7 +348,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 6600,
     "Q_fou_1": 2900,
-    "Q_req_1": 4100
+    "Q_req_1": 4100,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 3725.5,
@@ -359,7 +374,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 3300,
     "Q_fou_1": 1800,
-    "Q_req_1": 2600
+    "Q_req_1": 2600,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 2350,
@@ -384,7 +400,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 7825.5,
     "Q_fou_1": 2900,
-    "Q_req_1": 3725.5
+    "Q_req_1": 3725.5,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 900,
@@ -409,7 +426,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 4950,
     "Q_fou_1": 1800,
-    "Q_req_1": 2350
+    "Q_req_1": 2350,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 410,
@@ -434,7 +452,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 2500,
     "Q_fou_1": 2500,
-    "Q_req_1": 2500
+    "Q_req_1": 2500,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 4100,
@@ -459,7 +478,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 700,
     "Q_fou_1": 700,
-    "Q_req_1": 700
+    "Q_req_1": 700,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 2600,
@@ -484,7 +504,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 6600,
     "Q_fou_1": 2900,
-    "Q_req_1": 4100
+    "Q_req_1": 4100,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 3725.5,
@@ -509,7 +530,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 3300,
     "Q_fou_1": 1800,
-    "Q_req_1": 2600
+    "Q_req_1": 2600,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 2350,
@@ -534,7 +556,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 11225.5,
     "Q_fou_1": 2900,
-    "Q_req_1": 900
+    "Q_req_1": 900,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 640,
@@ -559,7 +582,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 6060,
     "Q_fou_1": 1800,
-    "Q_req_1": 410
+    "Q_req_1": 410,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 0,
@@ -584,7 +608,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 1234,
     "Q_fou_1": 0,
-    "Q_req_1": 0
+    "Q_req_1": 0,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 2500,
@@ -609,7 +634,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 321,
     "Q_fou_1": 0,
-    "Q_req_1": 0
+    "Q_req_1": 0,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 700,
@@ -634,7 +660,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 3734,
     "Q_fou_1": 2900,
-    "Q_req_1": 2500
+    "Q_req_1": 2500,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 4100,
@@ -659,7 +686,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 1021,
     "Q_fou_1": 1021,
-    "Q_req_1": 700
+    "Q_req_1": 700,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 2600,
@@ -681,7 +709,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 5300,
     "Q_fou_1": 2900,
-    "Q_req_1": 4000
+    "Q_req_1": 4000,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 0,
@@ -703,7 +732,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 300,
     "Q_fou_1": 300,
-    "Q_req_1": 300
+    "Q_req_1": 300,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 350,
@@ -725,7 +755,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 2400,
     "Q_fou_1": 0,
-    "Q_req_1": 0
+    "Q_req_1": 0,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 0,
@@ -747,7 +778,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 350,
     "Q_fou_1": 350,
-    "Q_req_1": 350
+    "Q_req_1": 350,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 400,
@@ -769,7 +801,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 2400,
     "Q_fou_1": 0,
-    "Q_req_1": 0
+    "Q_req_1": 0,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 1000,
@@ -791,7 +824,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 450,
     "Q_fou_1": 450,
-    "Q_req_1": 450
+    "Q_req_1": 450,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 500,
@@ -816,7 +850,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 2400,
     "Q_fou_1": 0,
-    "Q_req_1": 0
+    "Q_req_1": 0,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 0,
@@ -841,7 +876,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 0,
     "Q_fou_1": 0,
-    "Q_req_1": 0
+    "Q_req_1": 0,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 1000,
@@ -863,7 +899,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 2500,
     "Q_fou_1": 1800,
-    "Q_req_1": 2500
+    "Q_req_1": 2500,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 1900,
@@ -885,7 +922,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 2600,
     "Q_fou_1": 1800,
-    "Q_req_1": 1900
+    "Q_req_1": 1900,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 0,
@@ -907,7 +945,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 800,
     "Q_fou_1": 800,
-    "Q_req_1": 0
+    "Q_req_1": 0,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 600,
@@ -929,7 +968,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 3300,
     "Q_fou_1": 2900,
-    "Q_req_1": 3300
+    "Q_req_1": 3300,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 2800,
@@ -951,7 +991,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 3200,
     "Q_fou_1": 2900,
-    "Q_req_1": 2800
+    "Q_req_1": 2800,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 2000,
@@ -974,7 +1015,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 3800,
     "Q_fou_1": 3800.0,
-    "Q_req_1": 3800
+    "Q_req_1": 3800,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 6500,
@@ -996,7 +1038,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 500,
     "Q_fou_1": 500,
-    "Q_req_1": 500
+    "Q_req_1": 500,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 2100,
@@ -1019,7 +1062,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 6500,
     "Q_fou_1": 5150,
-    "Q_req_1": 6500
+    "Q_req_1": 6500,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 1500,
@@ -1041,7 +1085,8 @@
     "id_encl": 1,
     "Q_req_tot_ar_1": 2100,
     "Q_fou_1": 1800,
-    "Q_req_1": 2100
+    "Q_req_1": 2100,
+    "i_a_refroidi": 0
    },
    "expect": {
     "Q_req_tot_sr": 150,
@@ -1054,6 +1099,7 @@
    "id": "radiators-that-kept-up",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "heating",
     "Q_sys": [
      1830.5
@@ -1066,6 +1112,7 @@
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 0,
     "Q_req_tot_sr": 1830.5,
     "Q_req_tot_ar": 1830.5,
@@ -1077,6 +1124,7 @@
    "id": "radiators-that-were-too-weak",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "heating",
     "Q_sys": [
      5200
@@ -1089,6 +1137,7 @@
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 1500,
     "Q_req_tot_sr": 5200,
     "Q_req_tot_ar": 6700,
@@ -1100,6 +1149,7 @@
    "id": "only-the-rest-of-the-hour-before",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "heating",
     "Q_sys": [
      0
@@ -1112,6 +1162,7 @@
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 1500,
     "Q_req_tot_sr": 0,
     "Q_req_tot_ar": 1500,
@@ -1123,6 +1174,7 @@
    "id": "first-hour",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "heating",
     "Q_sys": [
      1830.5
@@ -1135,6 +1187,7 @@
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 0,
     "Q_req_tot_sr": 1830.5,
     "Q_req_tot_ar": 1830.5,
@@ -1146,6 +1199,7 @@
    "id": "nothing-asked-at-all",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "heating",
     "Q_sys": [
      0
@@ -1158,6 +1212,7 @@
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 0,
     "Q_req_tot_sr": 0,
     "Q_req_tot_ar": 0,
@@ -1169,6 +1224,7 @@
    "id": "season-over-with-heat-still-missing",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "heating",
     "Q_sys": [
      0
@@ -1181,6 +1237,7 @@
    },
    "expect": {
     "en_service": 0,
+    "appel": 0,
     "Q_rep_1": 1500,
     "Q_req_tot_sr": 0,
     "Q_req_tot_ar": 1500,
@@ -1192,6 +1249,7 @@
    "id": "summer-with-heat-still-missing",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "heating",
     "Q_sys": [
      0
@@ -1204,6 +1262,7 @@
    },
    "expect": {
     "en_service": 0,
+    "appel": 0,
     "Q_rep_1": 1500,
     "Q_req_tot_sr": 0,
     "Q_req_tot_ar": 1500,
@@ -1215,6 +1274,7 @@
    "id": "first-hour-of-autumn-with-heat-still-missing",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "heating",
     "Q_sys": [
      900
@@ -1227,6 +1287,7 @@
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 1500,
     "Q_req_tot_sr": 900,
     "Q_req_tot_ar": 2400,
@@ -1238,6 +1299,7 @@
    "id": "radiators-on-a-day-without-hot-water",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "heating",
     "Q_sys": [
      1830.5
@@ -1250,6 +1312,7 @@
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 0,
     "Q_req_tot_sr": 1830.5,
     "Q_req_tot_ar": 1830.5,
@@ -1261,6 +1324,7 @@
    "id": "hot-water-in-summer",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "hot-water",
     "Q_sys": [
      640.5
@@ -1273,6 +1337,7 @@
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 0,
     "Q_req_tot_sr": 640.5,
     "Q_req_tot_ar": 640.5,
@@ -1284,6 +1349,7 @@
    "id": "hot-water-in-winter",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "hot-water",
     "Q_sys": [
      640.5
@@ -1296,6 +1362,7 @@
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 0,
     "Q_req_tot_sr": 640.5,
     "Q_req_tot_ar": 640.5,
@@ -1307,6 +1374,7 @@
    "id": "hot-water-that-was-too-slow",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "hot-water",
     "Q_sys": [
      640.5
@@ -1319,6 +1387,7 @@
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 700,
     "Q_req_tot_sr": 640.5,
     "Q_req_tot_ar": 1340.5,
@@ -1330,6 +1399,7 @@
    "id": "hot-water-for-two-emitters",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "hot-water",
     "Q_sys": [
      420.5,
@@ -1343,6 +1413,7 @@
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 0,
     "Q_req_tot_sr": 515.75,
     "Q_req_tot_ar": 515.75,
@@ -1354,6 +1425,7 @@
    "id": "day-without-hot-water",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "hot-water",
     "Q_sys": [
      0
@@ -1366,6 +1438,7 @@
    },
    "expect": {
     "en_service": 0,
+    "appel": 0,
     "Q_rep_1": 300,
     "Q_req_tot_sr": 0,
     "Q_req_tot_ar": 300,
@@ -1377,6 +1450,7 @@
    "id": "heat-pump-and-backup-with-a-remainder-of-rounding",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "heating",
     "Q_sys": [
      1830.5
@@ -1389,6 +1463,7 @@
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 0,
     "Q_req_tot_sr": 1830.5,
     "Q_req_tot_ar": 1830.5,
@@ -1400,6 +1475,7 @@
    "id": "refused-more-than-a-remainder-of-rounding",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "heating",
     "Q_sys": [
      1830.5
@@ -1416,6 +1492,7 @@
    "id": "refused-more-heat-than-asked",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "heating",
     "Q_sys": [
      1830.5
@@ -1432,6 +1509,7 @@
    "id": "refused-negative-demand",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "heating",
     "Q_sys": [
      -1
@@ -1448,6 +1526,7 @@
    "id": "refused-one-negative-demand",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "hot-water",
     "Q_sys": [
      400,
@@ -1465,6 +1544,7 @@
    "id": "refused-negative-heat",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "heating",
     "Q_sys": [
      1830.5
@@ -1481,6 +1561,7 @@
    "id": "refused-negative-earlier-demand",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "heating",
     "Q_sys": [
      1830.5
@@ -1494,9 +1575,77 @@
    "expect": "refused"
   },
   {
+   "id": "reversible-machine-that-cools-in-this-hour",
+   "origin": "evaluator",
+   "given": {
+    "i_a_refroidi": 1,
+    "id_fonction": "heating",
+    "Q_sys": [
+     5200
+    ],
+    "Aut_ch": 1,
+    "id_encl": 1,
+    "Q_req_tot_ar_1": 7500,
+    "Q_fou_1": 6000,
+    "Q_req_1": 6800
+   },
+   "expect": {
+    "en_service": 1,
+    "appel": 0,
+    "Q_rep_1": 1500,
+    "Q_req_tot_sr": 5200,
+    "Q_req_tot_ar": 6700,
+    "Q_req": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "hot-water-of-a-machine-that-cools",
+   "origin": "evaluator",
+   "given": {
+    "i_a_refroidi": 1,
+    "id_fonction": "hot-water",
+    "Q_sys": [
+     640.5
+    ],
+    "Aut_ch": 0,
+    "id_encl": 1,
+    "Q_req_tot_ar_1": 410,
+    "Q_fou_1": 410,
+    "Q_req_1": 410
+   },
+   "expect": {
+    "en_service": 1,
+    "appel": 1,
+    "Q_rep_1": 0,
+    "Q_req_tot_sr": 640.5,
+    "Q_req_tot_ar": 640.5,
+    "Q_req": 640.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-half-a-flag",
+   "origin": "evaluator",
+   "given": {
+    "i_a_refroidi": 0.5,
+    "id_fonction": "heating",
+    "Q_sys": [
+     1830.5
+    ],
+    "Aut_ch": 1,
+    "id_encl": 1,
+    "Q_req_tot_ar_1": 1750,
+    "Q_fou_1": 1750,
+    "Q_req_1": 1750
+   },
+   "expect": "refused"
+  },
+  {
    "id": "refused-half-a-season",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "heating",
     "Q_sys": [
      1830.5
@@ -1513,6 +1662,7 @@
    "id": "refused-half-a-day-of-hot-water",
    "origin": "evaluator",
    "given": {
+    "i_a_refroidi": 0,
     "id_fonction": "hot-water",
     "Q_sys": [
      640.5
@@ -1526,94 +1676,26 @@
    "expect": "refused"
   },
   {
-   "id": "random-24",
-   "origin": "evaluator",
-   "given": {
-    "id_fonction": "heating",
-    "Q_sys": [
-     0
-    ],
-    "Aut_ch": 0,
-    "id_encl": 1,
-    "Q_req_tot_ar_1": 0,
-    "Q_fou_1": 0,
-    "Q_req_1": 0
-   },
-   "expect": {
-    "en_service": 0,
-    "Q_rep_1": 0,
-    "Q_req_tot_sr": 0,
-    "Q_req_tot_ar": 0,
-    "Q_req": 0
-   },
-   "intermediate": {}
-  },
-  {
-   "id": "random-25",
-   "origin": "evaluator",
-   "given": {
-    "id_fonction": "heating",
-    "Q_sys": [
-     0,
-     0
-    ],
-    "Aut_ch": 1,
-    "id_encl": 1,
-    "Q_req_tot_ar_1": 630.6,
-    "Q_fou_1": 4.3,
-    "Q_req_1": 630.6
-   },
-   "expect": {
-    "en_service": 1,
-    "Q_rep_1": 626.3,
-    "Q_req_tot_sr": 0,
-    "Q_req_tot_ar": 626.3,
-    "Q_req": 626.3
-   },
-   "intermediate": {}
-  },
-  {
-   "id": "random-26",
-   "origin": "evaluator",
-   "given": {
-    "id_fonction": "hot-water",
-    "Q_sys": [
-     5810.7
-    ],
-    "Aut_ch": 1,
-    "id_encl": 1,
-    "Q_req_tot_ar_1": 718.7,
-    "Q_fou_1": 718.7,
-    "Q_req_1": 615
-   },
-   "expect": {
-    "en_service": 1,
-    "Q_rep_1": 0,
-    "Q_req_tot_sr": 5810.7,
-    "Q_req_tot_ar": 5810.7,
-    "Q_req": 5810.7
-   },
-   "intermediate": {}
-  },
-  {
    "id": "random-27",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
     "Q_sys": [
-     5883.9
+     0
     ],
     "Aut_ch": 0,
     "id_encl": 1,
+    "i_a_refroidi": 0,
     "Q_req_tot_ar_1": 0,
     "Q_fou_1": 0,
     "Q_req_1": 0
    },
    "expect": {
     "en_service": 0,
+    "appel": 0,
     "Q_rep_1": 0,
-    "Q_req_tot_sr": 5883.9,
-    "Q_req_tot_ar": 5883.9,
+    "Q_req_tot_sr": 0,
+    "Q_req_tot_ar": 0,
     "Q_req": 0
    },
    "intermediate": {}
@@ -1624,20 +1706,23 @@
    "given": {
     "id_fonction": "heating",
     "Q_sys": [
-     3240.7
+     0,
+     0
     ],
-    "Aut_ch": 0,
-    "id_encl": 0,
-    "Q_req_tot_ar_1": 8728.5,
-    "Q_fou_1": 8728.5,
-    "Q_req_1": 1196.6
+    "Aut_ch": 1,
+    "id_encl": 1,
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 630.6,
+    "Q_fou_1": 4.3,
+    "Q_req_1": 221.5
    },
    "expect": {
-    "en_service": 0,
-    "Q_rep_1": 0,
-    "Q_req_tot_sr": 3240.7,
-    "Q_req_tot_ar": 3240.7,
-    "Q_req": 0
+    "en_service": 1,
+    "appel": 1,
+    "Q_rep_1": 626.3,
+    "Q_req_tot_sr": 0,
+    "Q_req_tot_ar": 626.3,
+    "Q_req": 626.3
    },
    "intermediate": {}
   },
@@ -1645,22 +1730,24 @@
    "id": "random-29",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "heating",
+    "id_fonction": "hot-water",
     "Q_sys": [
-     3042.2
+     0
     ],
-    "Aut_ch": 1,
-    "id_encl": 1,
-    "Q_req_tot_ar_1": 0,
-    "Q_fou_1": 0,
-    "Q_req_1": 0
+    "Aut_ch": 0,
+    "id_encl": 0,
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 3978,
+    "Q_fou_1": 997.8,
+    "Q_req_1": 57.3
    },
    "expect": {
-    "en_service": 1,
-    "Q_rep_1": 0,
-    "Q_req_tot_sr": 3042.2,
-    "Q_req_tot_ar": 3042.2,
-    "Q_req": 3042.2
+    "en_service": 0,
+    "appel": 0,
+    "Q_rep_1": 2980.2,
+    "Q_req_tot_sr": 0,
+    "Q_req_tot_ar": 2980.2,
+    "Q_req": 0
    },
    "intermediate": {}
   },
@@ -1670,20 +1757,22 @@
    "given": {
     "id_fonction": "hot-water",
     "Q_sys": [
-     4478.7
+     5808.4
     ],
     "Aut_ch": 1,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 681.5,
-    "Q_fou_1": 681.5,
-    "Q_req_1": 681.5
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 726.3,
+    "Q_fou_1": 282,
+    "Q_req_1": 726.3
    },
    "expect": {
     "en_service": 1,
-    "Q_rep_1": 0,
-    "Q_req_tot_sr": 4478.7,
-    "Q_req_tot_ar": 4478.7,
-    "Q_req": 4478.7
+    "appel": 1,
+    "Q_rep_1": 444.3,
+    "Q_req_tot_sr": 5808.4,
+    "Q_req_tot_ar": 6252.7,
+    "Q_req": 6252.7
    },
    "intermediate": {}
   },
@@ -1693,22 +1782,22 @@
    "given": {
     "id_fonction": "hot-water",
     "Q_sys": [
-     4377.6,
-     3033.6,
-     0
+     3482.5
     ],
-    "Aut_ch": 0,
-    "id_encl": 1,
-    "Q_req_tot_ar_1": 0,
-    "Q_fou_1": 0,
-    "Q_req_1": 0
+    "Aut_ch": 1,
+    "id_encl": 0,
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 64.4,
+    "Q_fou_1": 8.8,
+    "Q_req_1": 44.7
    },
    "expect": {
-    "en_service": 1,
-    "Q_rep_1": 0,
-    "Q_req_tot_sr": 7411.2,
-    "Q_req_tot_ar": 7411.2,
-    "Q_req": 7411.2
+    "en_service": 0,
+    "appel": 0,
+    "Q_rep_1": 55.6,
+    "Q_req_tot_sr": 3482.5,
+    "Q_req_tot_ar": 3538.1,
+    "Q_req": 0
    },
    "intermediate": {}
   },
@@ -1716,23 +1805,24 @@
    "id": "random-32",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "hot-water",
+    "id_fonction": "heating",
     "Q_sys": [
-     0,
-     0
+     595.4
     ],
     "Aut_ch": 1,
-    "id_encl": 1,
-    "Q_req_tot_ar_1": 8082.6,
-    "Q_fou_1": 5763,
-    "Q_req_1": 2073.3
+    "id_encl": 0,
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 4225.8,
+    "Q_fou_1": 4225.8,
+    "Q_req_1": 4225.8
    },
    "expect": {
     "en_service": 1,
-    "Q_rep_1": 2319.6,
-    "Q_req_tot_sr": 0,
-    "Q_req_tot_ar": 2319.6,
-    "Q_req": 2319.6
+    "appel": 0,
+    "Q_rep_1": 0,
+    "Q_req_tot_sr": 595.4,
+    "Q_req_tot_ar": 595.4,
+    "Q_req": 0
    },
    "intermediate": {}
   },
@@ -1740,23 +1830,26 @@
    "id": "random-33",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "hot-water",
+    "id_fonction": "heating",
     "Q_sys": [
-     0,
-     543.6
+     2978.7,
+     1165.1,
+     5539.6
     ],
     "Aut_ch": 1,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 6165.8,
-    "Q_fou_1": 6165.8,
-    "Q_req_1": 5287.2
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 0,
+    "Q_fou_1": 0,
+    "Q_req_1": 0
    },
    "expect": {
     "en_service": 1,
+    "appel": 0,
     "Q_rep_1": 0,
-    "Q_req_tot_sr": 543.6,
-    "Q_req_tot_ar": 543.6,
-    "Q_req": 543.6
+    "Q_req_tot_sr": 9683.4,
+    "Q_req_tot_ar": 9683.4,
+    "Q_req": 0
    },
    "intermediate": {}
   },
@@ -1764,22 +1857,26 @@
    "id": "random-34",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "heating",
+    "id_fonction": "hot-water",
     "Q_sys": [
-     4238.1
+     0,
+     1111.4,
+     5853.1
     ],
     "Aut_ch": 1,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 574.3,
-    "Q_fou_1": 574.3,
-    "Q_req_1": 560.4
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 2346,
+    "Q_fou_1": 2346,
+    "Q_req_1": 1840.1
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 0,
-    "Q_req_tot_sr": 4238.1,
-    "Q_req_tot_ar": 4238.1,
-    "Q_req": 4238.1
+    "Q_req_tot_sr": 6964.5,
+    "Q_req_tot_ar": 6964.5,
+    "Q_req": 6964.5
    },
    "intermediate": {}
   },
@@ -1789,19 +1886,22 @@
    "given": {
     "id_fonction": "heating",
     "Q_sys": [
-     3674.6
+     0,
+     543.6
     ],
-    "Aut_ch": 0,
-    "id_encl": 0,
-    "Q_req_tot_ar_1": 771,
-    "Q_fou_1": 771,
-    "Q_req_1": 53.4
+    "Aut_ch": 1,
+    "id_encl": 1,
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 6455.1,
+    "Q_fou_1": 6455.1,
+    "Q_req_1": 6455.1
    },
    "expect": {
-    "en_service": 0,
+    "en_service": 1,
+    "appel": 0,
     "Q_rep_1": 0,
-    "Q_req_tot_sr": 3674.6,
-    "Q_req_tot_ar": 3674.6,
+    "Q_req_tot_sr": 543.6,
+    "Q_req_tot_ar": 543.6,
     "Q_req": 0
    },
    "intermediate": {}
@@ -1812,20 +1912,22 @@
    "given": {
     "id_fonction": "heating",
     "Q_sys": [
-     1501.4
+     4633.1
     ],
     "Aut_ch": 1,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 237.9,
-    "Q_fou_1": 237.9,
-    "Q_req_1": 237.9
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 0,
+    "Q_fou_1": 0,
+    "Q_req_1": 0
    },
    "expect": {
     "en_service": 1,
+    "appel": 0,
     "Q_rep_1": 0,
-    "Q_req_tot_sr": 1501.4,
-    "Q_req_tot_ar": 1501.4,
-    "Q_req": 1501.4
+    "Q_req_tot_sr": 4633.1,
+    "Q_req_tot_ar": 4633.1,
+    "Q_req": 0
    },
    "intermediate": {}
   },
@@ -1835,20 +1937,24 @@
    "given": {
     "id_fonction": "hot-water",
     "Q_sys": [
-     2734.4
+     3517.5,
+     0,
+     0
     ],
     "Aut_ch": 1,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 0,
-    "Q_fou_1": 0,
-    "Q_req_1": 0
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 3661.7,
+    "Q_fou_1": 81.5,
+    "Q_req_1": 226.8
    },
    "expect": {
     "en_service": 1,
-    "Q_rep_1": 0,
-    "Q_req_tot_sr": 2734.4,
-    "Q_req_tot_ar": 2734.4,
-    "Q_req": 2734.4
+    "appel": 1,
+    "Q_rep_1": 3580.2,
+    "Q_req_tot_sr": 3517.5,
+    "Q_req_tot_ar": 7097.7,
+    "Q_req": 7097.7
    },
    "intermediate": {}
   },
@@ -1856,24 +1962,25 @@
    "id": "random-38",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "heating",
+    "id_fonction": "hot-water",
     "Q_sys": [
      0,
-     853.8,
-     2872.4
+     0
     ],
     "Aut_ch": 1,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 1719.7,
-    "Q_fou_1": 1719.7,
-    "Q_req_1": 1719.7
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 0,
+    "Q_fou_1": 0,
+    "Q_req_1": 0
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 0,
-    "Q_req_tot_sr": 3726.2,
-    "Q_req_tot_ar": 3726.2,
-    "Q_req": 3726.2
+    "Q_req_tot_sr": 0,
+    "Q_req_tot_ar": 0,
+    "Q_req": 0
    },
    "intermediate": {}
   },
@@ -1883,21 +1990,22 @@
    "given": {
     "id_fonction": "hot-water",
     "Q_sys": [
-     3697.1,
-     4781.8
+     1508.4
     ],
     "Aut_ch": 1,
-    "id_encl": 1,
-    "Q_req_tot_ar_1": 299.9,
-    "Q_fou_1": 0,
-    "Q_req_1": 299.9
+    "id_encl": 0,
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 477.8,
+    "Q_fou_1": 477.8,
+    "Q_req_1": 268.8
    },
    "expect": {
-    "en_service": 1,
-    "Q_rep_1": 299.9,
-    "Q_req_tot_sr": 8478.9,
-    "Q_req_tot_ar": 8778.8,
-    "Q_req": 8778.8
+    "en_service": 0,
+    "appel": 0,
+    "Q_rep_1": 0,
+    "Q_req_tot_sr": 1508.4,
+    "Q_req_tot_ar": 1508.4,
+    "Q_req": 0
    },
    "intermediate": {}
   },
@@ -1905,21 +2013,23 @@
    "id": "random-40",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "heating",
+    "id_fonction": "hot-water",
     "Q_sys": [
-     51.2
+     3125.1
     ],
     "Aut_ch": 0,
-    "id_encl": 1,
-    "Q_req_tot_ar_1": 0,
-    "Q_fou_1": 0,
-    "Q_req_1": 0
+    "id_encl": 0,
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 4249,
+    "Q_fou_1": 4249,
+    "Q_req_1": 4249
    },
    "expect": {
     "en_service": 0,
+    "appel": 0,
     "Q_rep_1": 0,
-    "Q_req_tot_sr": 51.2,
-    "Q_req_tot_ar": 51.2,
+    "Q_req_tot_sr": 3125.1,
+    "Q_req_tot_ar": 3125.1,
     "Q_req": 0
    },
    "intermediate": {}
@@ -1930,20 +2040,24 @@
    "given": {
     "id_fonction": "hot-water",
     "Q_sys": [
-     2069
+     1149.5,
+     0,
+     0
     ],
     "Aut_ch": 1,
-    "id_encl": 1,
-    "Q_req_tot_ar_1": 0,
-    "Q_fou_1": 0,
-    "Q_req_1": 0
+    "id_encl": 0,
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 6266.1,
+    "Q_fou_1": 6266.1,
+    "Q_req_1": 6266.1
    },
    "expect": {
-    "en_service": 1,
+    "en_service": 0,
+    "appel": 0,
     "Q_rep_1": 0,
-    "Q_req_tot_sr": 2069,
-    "Q_req_tot_ar": 2069,
-    "Q_req": 2069
+    "Q_req_tot_sr": 1149.5,
+    "Q_req_tot_ar": 1149.5,
+    "Q_req": 0
    },
    "intermediate": {}
   },
@@ -1953,20 +2067,24 @@
    "given": {
     "id_fonction": "hot-water",
     "Q_sys": [
-     1607.3
+     1494,
+     5894,
+     0
     ],
     "Aut_ch": 1,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 0,
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 7254.4,
     "Q_fou_1": 0,
-    "Q_req_1": 0
+    "Q_req_1": 4040.3
    },
    "expect": {
     "en_service": 1,
-    "Q_rep_1": 0,
-    "Q_req_tot_sr": 1607.3,
-    "Q_req_tot_ar": 1607.3,
-    "Q_req": 1607.3
+    "appel": 1,
+    "Q_rep_1": 7254.4,
+    "Q_req_tot_sr": 7388,
+    "Q_req_tot_ar": 14642.4,
+    "Q_req": 14642.4
    },
    "intermediate": {}
   },
@@ -1976,20 +2094,23 @@
    "given": {
     "id_fonction": "heating",
     "Q_sys": [
-     3862.8
+     3772.9,
+     1912.6
     ],
-    "Aut_ch": 1,
+    "Aut_ch": 0,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 2794,
-    "Q_fou_1": 464.9,
-    "Q_req_1": 2197.2
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 1797.3,
+    "Q_fou_1": 1797.3,
+    "Q_req_1": 961
    },
    "expect": {
-    "en_service": 1,
-    "Q_rep_1": 2329.1,
-    "Q_req_tot_sr": 3862.8,
-    "Q_req_tot_ar": 6191.9,
-    "Q_req": 6191.9
+    "en_service": 0,
+    "appel": 0,
+    "Q_rep_1": 0,
+    "Q_req_tot_sr": 5685.5,
+    "Q_req_tot_ar": 5685.5,
+    "Q_req": 0
    },
    "intermediate": {}
   },
@@ -1997,22 +2118,25 @@
    "id": "random-44",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "hot-water",
+    "id_fonction": "heating",
     "Q_sys": [
-     2031.8
+     0,
+     0
     ],
     "Aut_ch": 1,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 5646.6,
-    "Q_fou_1": 2914.6,
-    "Q_req_1": 3342.6
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 147.1,
+    "Q_fou_1": 147.1,
+    "Q_req_1": 77.6
    },
    "expect": {
     "en_service": 1,
-    "Q_rep_1": 2732,
-    "Q_req_tot_sr": 2031.8,
-    "Q_req_tot_ar": 4763.8,
-    "Q_req": 4763.8
+    "appel": 1,
+    "Q_rep_1": 0,
+    "Q_req_tot_sr": 0,
+    "Q_req_tot_ar": 0,
+    "Q_req": 0
    },
    "intermediate": {}
   },
@@ -2020,22 +2144,24 @@
    "id": "random-45",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "hot-water",
+    "id_fonction": "heating",
     "Q_sys": [
-     2970.9
+     4038.1
     ],
-    "Aut_ch": 1,
-    "id_encl": 1,
-    "Q_req_tot_ar_1": 6748.8,
-    "Q_fou_1": 6748.8,
-    "Q_req_1": 6748.8
+    "Aut_ch": 0,
+    "id_encl": 0,
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 3092,
+    "Q_fou_1": 1056.3,
+    "Q_req_1": 2935.5
    },
    "expect": {
-    "en_service": 1,
-    "Q_rep_1": 0,
-    "Q_req_tot_sr": 2970.9,
-    "Q_req_tot_ar": 2970.9,
-    "Q_req": 2970.9
+    "en_service": 0,
+    "appel": 0,
+    "Q_rep_1": 2035.7,
+    "Q_req_tot_sr": 4038.1,
+    "Q_req_tot_ar": 6073.8,
+    "Q_req": 0
    },
    "intermediate": {}
   },
@@ -2043,22 +2169,24 @@
    "id": "random-46",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "hot-water",
+    "id_fonction": "heating",
     "Q_sys": [
      3147.1
     ],
     "Aut_ch": 1,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 5890,
-    "Q_fou_1": 882,
-    "Q_req_1": 5890
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 4676.8,
+    "Q_fou_1": 700.3,
+    "Q_req_1": 4676.8
    },
    "expect": {
     "en_service": 1,
-    "Q_rep_1": 5008,
+    "appel": 1,
+    "Q_rep_1": 3976.5,
     "Q_req_tot_sr": 3147.1,
-    "Q_req_tot_ar": 8155.1,
-    "Q_req": 8155.1
+    "Q_req_tot_ar": 7123.6,
+    "Q_req": 7123.6
    },
    "intermediate": {}
   },
@@ -2066,23 +2194,24 @@
    "id": "random-47",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "heating",
+    "id_fonction": "hot-water",
     "Q_sys": [
-     0,
-     5683.5
+     0
     ],
     "Aut_ch": 1,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 410.6,
-    "Q_fou_1": 40.4,
-    "Q_req_1": 410.6
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 1669.2,
+    "Q_fou_1": 0,
+    "Q_req_1": 1669.2
    },
    "expect": {
     "en_service": 1,
-    "Q_rep_1": 370.2,
-    "Q_req_tot_sr": 5683.5,
-    "Q_req_tot_ar": 6053.7,
-    "Q_req": 6053.7
+    "appel": 1,
+    "Q_rep_1": 1669.2,
+    "Q_req_tot_sr": 0,
+    "Q_req_tot_ar": 1669.2,
+    "Q_req": 1669.2
    },
    "intermediate": {}
   },
@@ -2096,12 +2225,14 @@
     ],
     "Aut_ch": 1,
     "id_encl": 1,
+    "i_a_refroidi": 1,
     "Q_req_tot_ar_1": 691.8,
     "Q_fou_1": 691.8,
-    "Q_req_1": 197.6
+    "Q_req_1": 691.8
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 0,
     "Q_req_tot_sr": 2087.3,
     "Q_req_tot_ar": 2087.3,
@@ -2119,16 +2250,18 @@
     ],
     "Aut_ch": 1,
     "id_encl": 0,
-    "Q_req_tot_ar_1": 6075.4,
-    "Q_fou_1": 744.2,
-    "Q_req_1": 4966.2
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 4088.5,
+    "Q_fou_1": 500.8,
+    "Q_req_1": 3285.2
    },
    "expect": {
     "en_service": 1,
-    "Q_rep_1": 5331.2,
+    "appel": 1,
+    "Q_rep_1": 3587.7,
     "Q_req_tot_sr": 0,
-    "Q_req_tot_ar": 5331.2,
-    "Q_req": 5331.2
+    "Q_req_tot_ar": 3587.7,
+    "Q_req": 3587.7
    },
    "intermediate": {}
   },
@@ -2143,12 +2276,14 @@
     ],
     "Aut_ch": 0,
     "id_encl": 1,
+    "i_a_refroidi": 1,
     "Q_req_tot_ar_1": 5076.5,
     "Q_fou_1": 5076.5,
     "Q_req_1": 5076.5
    },
    "expect": {
     "en_service": 0,
+    "appel": 0,
     "Q_rep_1": 0,
     "Q_req_tot_sr": 0,
     "Q_req_tot_ar": 0,
@@ -2167,12 +2302,14 @@
     ],
     "Aut_ch": 1,
     "id_encl": 1,
+    "i_a_refroidi": 0,
     "Q_req_tot_ar_1": 708.9,
     "Q_fou_1": 672.3,
-    "Q_req_1": 708.9
+    "Q_req_1": 332.6
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 36.6,
     "Q_req_tot_sr": 0,
     "Q_req_tot_ar": 36.6,
@@ -2190,12 +2327,14 @@
     ],
     "Aut_ch": 0,
     "id_encl": 0,
-    "Q_req_tot_ar_1": 8776.9,
-    "Q_fou_1": 8776.9,
-    "Q_req_1": 8289.1
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 3206.8,
+    "Q_fou_1": 3206.8,
+    "Q_req_1": 3206.8
    },
    "expect": {
     "en_service": 0,
+    "appel": 0,
     "Q_rep_1": 0,
     "Q_req_tot_sr": 0,
     "Q_req_tot_ar": 0,
@@ -2215,15 +2354,17 @@
     ],
     "Aut_ch": 0,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 1546,
-    "Q_fou_1": 1489.3,
-    "Q_req_1": 994.4
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 3464.8,
+    "Q_fou_1": 739.9,
+    "Q_req_1": 3196.5
    },
    "expect": {
     "en_service": 0,
-    "Q_rep_1": 56.7,
+    "appel": 0,
+    "Q_rep_1": 2724.9,
     "Q_req_tot_sr": 9554.5,
-    "Q_req_tot_ar": 9611.2,
+    "Q_req_tot_ar": 12279.4,
     "Q_req": 0
    },
    "intermediate": {}
@@ -2232,22 +2373,24 @@
    "id": "random-54",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "hot-water",
+    "id_fonction": "heating",
     "Q_sys": [
      4562.3
     ],
     "Aut_ch": 1,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 5424.9,
-    "Q_fou_1": 1220.5,
-    "Q_req_1": 5424.9
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 5936.7,
+    "Q_fou_1": 1335.7,
+    "Q_req_1": 5936.7
    },
    "expect": {
     "en_service": 1,
-    "Q_rep_1": 4204.4,
+    "appel": 1,
+    "Q_rep_1": 4601,
     "Q_req_tot_sr": 4562.3,
-    "Q_req_tot_ar": 8766.7,
-    "Q_req": 8766.7
+    "Q_req_tot_ar": 9163.3,
+    "Q_req": 9163.3
    },
    "intermediate": {}
   },
@@ -2261,12 +2404,14 @@
     ],
     "Aut_ch": 0,
     "id_encl": 0,
+    "i_a_refroidi": 1,
     "Q_req_tot_ar_1": 0,
     "Q_fou_1": 0,
     "Q_req_1": 0
    },
    "expect": {
     "en_service": 0,
+    "appel": 0,
     "Q_rep_1": 0,
     "Q_req_tot_sr": 1878.2,
     "Q_req_tot_ar": 1878.2,
@@ -2284,12 +2429,14 @@
     ],
     "Aut_ch": 0,
     "id_encl": 1,
+    "i_a_refroidi": 0,
     "Q_req_tot_ar_1": 723.4,
     "Q_fou_1": 723.4,
     "Q_req_1": 723.4
    },
    "expect": {
     "en_service": 0,
+    "appel": 0,
     "Q_rep_1": 0,
     "Q_req_tot_sr": 454.9,
     "Q_req_tot_ar": 454.9,
@@ -2307,12 +2454,14 @@
     ],
     "Aut_ch": 1,
     "id_encl": 0,
+    "i_a_refroidi": 0,
     "Q_req_tot_ar_1": 0,
     "Q_fou_1": 0,
     "Q_req_1": 0
    },
    "expect": {
     "en_service": 0,
+    "appel": 0,
     "Q_rep_1": 0,
     "Q_req_tot_sr": 0,
     "Q_req_tot_ar": 0,
@@ -2330,12 +2479,14 @@
     ],
     "Aut_ch": 1,
     "id_encl": 0,
-    "Q_req_tot_ar_1": 187.3,
-    "Q_fou_1": 187.3,
-    "Q_req_1": 187.3
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 742.1,
+    "Q_fou_1": 742.1,
+    "Q_req_1": 221
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 0,
     "Q_req_tot_sr": 0,
     "Q_req_tot_ar": 0,
@@ -2349,20 +2500,24 @@
    "given": {
     "id_fonction": "hot-water",
     "Q_sys": [
-     2121.4
+     1274.1,
+     5910,
+     1855.8
     ],
     "Aut_ch": 1,
-    "id_encl": 0,
-    "Q_req_tot_ar_1": 7976.7,
+    "id_encl": 1,
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 0,
     "Q_fou_1": 0,
-    "Q_req_1": 2251.1
+    "Q_req_1": 0
    },
    "expect": {
-    "en_service": 0,
-    "Q_rep_1": 7976.7,
-    "Q_req_tot_sr": 2121.4,
-    "Q_req_tot_ar": 10098.1,
-    "Q_req": 0
+    "en_service": 1,
+    "appel": 1,
+    "Q_rep_1": 0,
+    "Q_req_tot_sr": 9039.9,
+    "Q_req_tot_ar": 9039.9,
+    "Q_req": 9039.9
    },
    "intermediate": {}
   },
@@ -2374,14 +2529,16 @@
     "Q_sys": [
      0
     ],
-    "Aut_ch": 0,
-    "id_encl": 1,
-    "Q_req_tot_ar_1": 4095.8,
-    "Q_fou_1": 4095.8,
-    "Q_req_1": 4095.8
+    "Aut_ch": 1,
+    "id_encl": 0,
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 0,
+    "Q_fou_1": 0,
+    "Q_req_1": 0
    },
    "expect": {
-    "en_service": 1,
+    "en_service": 0,
+    "appel": 0,
     "Q_rep_1": 0,
     "Q_req_tot_sr": 0,
     "Q_req_tot_ar": 0,
@@ -2393,22 +2550,23 @@
    "id": "random-61",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "hot-water",
+    "id_fonction": "heating",
     "Q_sys": [
-     401,
-     0
+     5955.2
     ],
-    "Aut_ch": 1,
-    "id_encl": 0,
-    "Q_req_tot_ar_1": 542.8,
-    "Q_fou_1": 89.4,
-    "Q_req_1": 542.8
+    "Aut_ch": 0,
+    "id_encl": 1,
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 0,
+    "Q_fou_1": 0,
+    "Q_req_1": 0
    },
    "expect": {
     "en_service": 0,
-    "Q_rep_1": 453.4,
-    "Q_req_tot_sr": 401,
-    "Q_req_tot_ar": 854.4,
+    "appel": 0,
+    "Q_rep_1": 0,
+    "Q_req_tot_sr": 5955.2,
+    "Q_req_tot_ar": 5955.2,
     "Q_req": 0
    },
    "intermediate": {}
@@ -2419,21 +2577,22 @@
    "given": {
     "id_fonction": "hot-water",
     "Q_sys": [
-     1139.6,
-     318.7
+     3672
     ],
     "Aut_ch": 1,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 5438.9,
-    "Q_fou_1": 3705.4,
-    "Q_req_1": 5438.9
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 2098.2,
+    "Q_fou_1": 0,
+    "Q_req_1": 2098.2
    },
    "expect": {
     "en_service": 1,
-    "Q_rep_1": 1733.5,
-    "Q_req_tot_sr": 1458.3,
-    "Q_req_tot_ar": 3191.8,
-    "Q_req": 3191.8
+    "appel": 1,
+    "Q_rep_1": 2098.2,
+    "Q_req_tot_sr": 3672,
+    "Q_req_tot_ar": 5770.2,
+    "Q_req": 5770.2
    },
    "intermediate": {}
   },
@@ -2448,12 +2607,14 @@
     ],
     "Aut_ch": 1,
     "id_encl": 0,
+    "i_a_refroidi": 0,
     "Q_req_tot_ar_1": 7766.9,
     "Q_fou_1": 1370.7,
-    "Q_req_1": 1622.7
+    "Q_req_1": 5670.7
    },
    "expect": {
     "en_service": 0,
+    "appel": 0,
     "Q_rep_1": 6396.2,
     "Q_req_tot_sr": 2936.9,
     "Q_req_tot_ar": 9333.1,
@@ -2471,12 +2632,14 @@
     ],
     "Aut_ch": 1,
     "id_encl": 1,
+    "i_a_refroidi": 1,
     "Q_req_tot_ar_1": 338.8,
     "Q_fou_1": 119.3,
-    "Q_req_1": 120.5
+    "Q_req_1": 282.5
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 219.5,
     "Q_req_tot_sr": 3898,
     "Q_req_tot_ar": 4117.5,
@@ -2488,7 +2651,7 @@
    "id": "random-65",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "hot-water",
+    "id_fonction": "heating",
     "Q_sys": [
      2663.5,
      3162.1,
@@ -2496,12 +2659,14 @@
     ],
     "Aut_ch": 1,
     "id_encl": 1,
+    "i_a_refroidi": 0,
     "Q_req_tot_ar_1": 0,
     "Q_fou_1": 0,
     "Q_req_1": 0
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 0,
     "Q_req_tot_sr": 5825.6,
     "Q_req_tot_ar": 5825.6,
@@ -2519,12 +2684,14 @@
     ],
     "Aut_ch": 0,
     "id_encl": 1,
+    "i_a_refroidi": 1,
     "Q_req_tot_ar_1": 742.3,
     "Q_fou_1": 0,
-    "Q_req_1": 460.7
+    "Q_req_1": 742.3
    },
    "expect": {
     "en_service": 0,
+    "appel": 0,
     "Q_rep_1": 742.3,
     "Q_req_tot_sr": 0,
     "Q_req_tot_ar": 742.3,
@@ -2538,20 +2705,22 @@
    "given": {
     "id_fonction": "hot-water",
     "Q_sys": [
-     1830.8
+     449.6
     ],
     "Aut_ch": 0,
-    "id_encl": 1,
-    "Q_req_tot_ar_1": 6360.3,
-    "Q_fou_1": 3774.5,
-    "Q_req_1": 1594.6
+    "id_encl": 0,
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 0,
+    "Q_fou_1": 0,
+    "Q_req_1": 0
    },
    "expect": {
-    "en_service": 1,
-    "Q_rep_1": 2585.8,
-    "Q_req_tot_sr": 1830.8,
-    "Q_req_tot_ar": 4416.6,
-    "Q_req": 4416.6
+    "en_service": 0,
+    "appel": 0,
+    "Q_rep_1": 0,
+    "Q_req_tot_sr": 449.6,
+    "Q_req_tot_ar": 449.6,
+    "Q_req": 0
    },
    "intermediate": {}
   },
@@ -2563,17 +2732,19 @@
     "Q_sys": [
      0
     ],
-    "Aut_ch": 0,
+    "Aut_ch": 1,
     "id_encl": 0,
-    "Q_req_tot_ar_1": 523.3,
-    "Q_fou_1": 25.2,
-    "Q_req_1": 464.7
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 1048.5,
+    "Q_fou_1": 1048.5,
+    "Q_req_1": 1048.5
    },
    "expect": {
-    "en_service": 0,
-    "Q_rep_1": 498.1,
+    "en_service": 1,
+    "appel": 1,
+    "Q_rep_1": 0,
     "Q_req_tot_sr": 0,
-    "Q_req_tot_ar": 498.1,
+    "Q_req_tot_ar": 0,
     "Q_req": 0
    },
    "intermediate": {}
@@ -2584,19 +2755,21 @@
    "given": {
     "id_fonction": "heating",
     "Q_sys": [
-     5658.1
+     0
     ],
-    "Aut_ch": 0,
+    "Aut_ch": 1,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 642.7,
-    "Q_fou_1": 54.7,
-    "Q_req_1": 50.8
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 8515.6,
+    "Q_fou_1": 673.3,
+    "Q_req_1": 6662.1
    },
    "expect": {
-    "en_service": 0,
-    "Q_rep_1": 588,
-    "Q_req_tot_sr": 5658.1,
-    "Q_req_tot_ar": 6246.1,
+    "en_service": 1,
+    "appel": 0,
+    "Q_rep_1": 7842.3,
+    "Q_req_tot_sr": 0,
+    "Q_req_tot_ar": 7842.3,
     "Q_req": 0
    },
    "intermediate": {}
@@ -2605,23 +2778,26 @@
    "id": "random-70",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "hot-water",
+    "id_fonction": "heating",
     "Q_sys": [
-     5509.8,
-     4809.7
+     4219.3,
+     4723.2,
+     3064.1
     ],
-    "Aut_ch": 1,
+    "Aut_ch": 0,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 8394.9,
-    "Q_fou_1": 4590,
-    "Q_req_1": 7805.7
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 734.7,
+    "Q_fou_1": 578.9,
+    "Q_req_1": 590.1
    },
    "expect": {
-    "en_service": 1,
-    "Q_rep_1": 3804.9,
-    "Q_req_tot_sr": 10319.5,
-    "Q_req_tot_ar": 14124.4,
-    "Q_req": 14124.4
+    "en_service": 0,
+    "appel": 0,
+    "Q_rep_1": 155.8,
+    "Q_req_tot_sr": 12006.6,
+    "Q_req_tot_ar": 12162.4,
+    "Q_req": 0
    },
    "intermediate": {}
   },
@@ -2631,19 +2807,21 @@
    "given": {
     "id_fonction": "heating",
     "Q_sys": [
-     1516.5
+     0
     ],
-    "Aut_ch": 0,
+    "Aut_ch": 1,
     "id_encl": 0,
-    "Q_req_tot_ar_1": 6116.2,
-    "Q_fou_1": 6116.2,
-    "Q_req_1": 389.4
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 78,
+    "Q_fou_1": 46.5,
+    "Q_req_1": 78
    },
    "expect": {
-    "en_service": 0,
-    "Q_rep_1": 0,
-    "Q_req_tot_sr": 1516.5,
-    "Q_req_tot_ar": 1516.5,
+    "en_service": 1,
+    "appel": 0,
+    "Q_rep_1": 31.5,
+    "Q_req_tot_sr": 0,
+    "Q_req_tot_ar": 31.5,
     "Q_req": 0
    },
    "intermediate": {}
@@ -2652,23 +2830,26 @@
    "id": "random-72",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "hot-water",
+    "id_fonction": "heating",
     "Q_sys": [
-     1013.8,
-     1393.2
+     0,
+     2333.4,
+     0
     ],
-    "Aut_ch": 0,
-    "id_encl": 1,
-    "Q_req_tot_ar_1": 1883.6,
-    "Q_fou_1": 0,
-    "Q_req_1": 1883.6
+    "Aut_ch": 1,
+    "id_encl": 0,
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 770.6,
+    "Q_fou_1": 324.3,
+    "Q_req_1": 770.6
    },
    "expect": {
     "en_service": 1,
-    "Q_rep_1": 1883.6,
-    "Q_req_tot_sr": 2407,
-    "Q_req_tot_ar": 4290.6,
-    "Q_req": 4290.6
+    "appel": 0,
+    "Q_rep_1": 446.3,
+    "Q_req_tot_sr": 2333.4,
+    "Q_req_tot_ar": 2779.7,
+    "Q_req": 0
    },
    "intermediate": {}
   },
@@ -2678,20 +2859,22 @@
    "given": {
     "id_fonction": "hot-water",
     "Q_sys": [
-     2333.4
+     0
     ],
     "Aut_ch": 1,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 7336.1,
-    "Q_fou_1": 7336.1,
-    "Q_req_1": 7336.1
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 921,
+    "Q_fou_1": 921,
+    "Q_req_1": 921
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 0,
-    "Q_req_tot_sr": 2333.4,
-    "Q_req_tot_ar": 2333.4,
-    "Q_req": 2333.4
+    "Q_req_tot_sr": 0,
+    "Q_req_tot_ar": 0,
+    "Q_req": 0
    },
    "intermediate": {}
   },
@@ -2699,23 +2882,24 @@
    "id": "random-74",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "heating",
+    "id_fonction": "hot-water",
     "Q_sys": [
-     2977,
-     4850
+     0
     ],
     "Aut_ch": 0,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 7764.7,
-    "Q_fou_1": 0,
-    "Q_req_1": 4198.2
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 743.8,
+    "Q_fou_1": 304.8,
+    "Q_req_1": 325.8
    },
    "expect": {
-    "en_service": 0,
-    "Q_rep_1": 7764.7,
-    "Q_req_tot_sr": 7827,
-    "Q_req_tot_ar": 15591.7,
-    "Q_req": 0
+    "en_service": 1,
+    "appel": 1,
+    "Q_rep_1": 439,
+    "Q_req_tot_sr": 0,
+    "Q_req_tot_ar": 439,
+    "Q_req": 439
    },
    "intermediate": {}
   },
@@ -2723,24 +2907,24 @@
    "id": "random-75",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "hot-water",
+    "id_fonction": "heating",
     "Q_sys": [
-     5321.5,
-     0,
-     0
+     2423.9
     ],
-    "Aut_ch": 0,
-    "id_encl": 1,
-    "Q_req_tot_ar_1": 6667.5,
+    "Aut_ch": 1,
+    "id_encl": 0,
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 0,
     "Q_fou_1": 0,
-    "Q_req_1": 1023.8
+    "Q_req_1": 0
    },
    "expect": {
     "en_service": 1,
-    "Q_rep_1": 6667.5,
-    "Q_req_tot_sr": 5321.5,
-    "Q_req_tot_ar": 11989,
-    "Q_req": 11989
+    "appel": 0,
+    "Q_rep_1": 0,
+    "Q_req_tot_sr": 2423.9,
+    "Q_req_tot_ar": 2423.9,
+    "Q_req": 0
    },
    "intermediate": {}
   },
@@ -2750,20 +2934,22 @@
    "given": {
     "id_fonction": "heating",
     "Q_sys": [
-     2423.9
+     0
     ],
     "Aut_ch": 1,
-    "id_encl": 0,
+    "id_encl": 1,
+    "i_a_refroidi": 1,
     "Q_req_tot_ar_1": 0,
     "Q_fou_1": 0,
     "Q_req_1": 0
    },
    "expect": {
     "en_service": 1,
+    "appel": 0,
     "Q_rep_1": 0,
-    "Q_req_tot_sr": 2423.9,
-    "Q_req_tot_ar": 2423.9,
-    "Q_req": 2423.9
+    "Q_req_tot_sr": 0,
+    "Q_req_tot_ar": 0,
+    "Q_req": 0
    },
    "intermediate": {}
   },
@@ -2771,21 +2957,23 @@
    "id": "random-77",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "heating",
+    "id_fonction": "hot-water",
     "Q_sys": [
      0
     ],
     "Aut_ch": 1,
-    "id_encl": 1,
-    "Q_req_tot_ar_1": 0,
-    "Q_fou_1": 0,
-    "Q_req_1": 0
+    "id_encl": 0,
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 305.2,
+    "Q_fou_1": 32.9,
+    "Q_req_1": 305.2
    },
    "expect": {
-    "en_service": 1,
-    "Q_rep_1": 0,
+    "en_service": 0,
+    "appel": 0,
+    "Q_rep_1": 272.3,
     "Q_req_tot_sr": 0,
-    "Q_req_tot_ar": 0,
+    "Q_req_tot_ar": 272.3,
     "Q_req": 0
    },
    "intermediate": {}
@@ -2796,20 +2984,23 @@
    "given": {
     "id_fonction": "heating",
     "Q_sys": [
-     0
+     0,
+     3985.9
     ],
     "Aut_ch": 1,
-    "id_encl": 0,
-    "Q_req_tot_ar_1": 7666.3,
-    "Q_fou_1": 0,
-    "Q_req_1": 2559.3
+    "id_encl": 1,
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 8939.8,
+    "Q_fou_1": 8939.8,
+    "Q_req_1": 8939.8
    },
    "expect": {
     "en_service": 1,
-    "Q_rep_1": 7666.3,
-    "Q_req_tot_sr": 0,
-    "Q_req_tot_ar": 7666.3,
-    "Q_req": 7666.3
+    "appel": 1,
+    "Q_rep_1": 0,
+    "Q_req_tot_sr": 3985.9,
+    "Q_req_tot_ar": 3985.9,
+    "Q_req": 3985.9
    },
    "intermediate": {}
   },
@@ -2819,21 +3010,23 @@
    "given": {
     "id_fonction": "hot-water",
     "Q_sys": [
-     3413.5,
+     3723.8,
      0
     ],
-    "Aut_ch": 1,
-    "id_encl": 0,
-    "Q_req_tot_ar_1": 0,
-    "Q_fou_1": 0,
-    "Q_req_1": 0
+    "Aut_ch": 0,
+    "id_encl": 1,
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 8137.8,
+    "Q_fou_1": 8137.8,
+    "Q_req_1": 8137.8
    },
    "expect": {
-    "en_service": 0,
+    "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 0,
-    "Q_req_tot_sr": 3413.5,
-    "Q_req_tot_ar": 3413.5,
-    "Q_req": 0
+    "Q_req_tot_sr": 3723.8,
+    "Q_req_tot_ar": 3723.8,
+    "Q_req": 3723.8
    },
    "intermediate": {}
   },
@@ -2841,23 +3034,24 @@
    "id": "random-80",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "heating",
+    "id_fonction": "hot-water",
     "Q_sys": [
-     3723.8,
-     0
+     538.2
     ],
-    "Aut_ch": 0,
+    "Aut_ch": 1,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 5540.6,
-    "Q_fou_1": 5540.6,
-    "Q_req_1": 5540.6
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 718.3,
+    "Q_fou_1": 647.2,
+    "Q_req_1": 393.3
    },
    "expect": {
-    "en_service": 0,
-    "Q_rep_1": 0,
-    "Q_req_tot_sr": 3723.8,
-    "Q_req_tot_ar": 3723.8,
-    "Q_req": 0
+    "en_service": 1,
+    "appel": 1,
+    "Q_rep_1": 71.1,
+    "Q_req_tot_sr": 538.2,
+    "Q_req_tot_ar": 609.3,
+    "Q_req": 609.3
    },
    "intermediate": {}
   },
@@ -2867,20 +3061,24 @@
    "given": {
     "id_fonction": "heating",
     "Q_sys": [
+     4482.5,
+     2255.3,
      0
     ],
-    "Aut_ch": 0,
+    "Aut_ch": 1,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 4198.9,
-    "Q_fou_1": 4198.9,
-    "Q_req_1": 15.1
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 8595.7,
+    "Q_fou_1": 0,
+    "Q_req_1": 8595.7
    },
    "expect": {
-    "en_service": 0,
-    "Q_rep_1": 0,
-    "Q_req_tot_sr": 0,
-    "Q_req_tot_ar": 0,
-    "Q_req": 0
+    "en_service": 1,
+    "appel": 1,
+    "Q_rep_1": 8595.7,
+    "Q_req_tot_sr": 6737.8,
+    "Q_req_tot_ar": 15333.5,
+    "Q_req": 15333.5
    },
    "intermediate": {}
   },
@@ -2890,21 +3088,22 @@
    "given": {
     "id_fonction": "heating",
     "Q_sys": [
-     5522.5,
      0
     ],
     "Aut_ch": 1,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 8320.7,
-    "Q_fou_1": 2349,
-    "Q_req_1": 8320.7
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 0,
+    "Q_fou_1": 0,
+    "Q_req_1": 0
    },
    "expect": {
     "en_service": 1,
-    "Q_rep_1": 5971.7,
-    "Q_req_tot_sr": 5522.5,
-    "Q_req_tot_ar": 11494.2,
-    "Q_req": 11494.2
+    "appel": 0,
+    "Q_rep_1": 0,
+    "Q_req_tot_sr": 0,
+    "Q_req_tot_ar": 0,
+    "Q_req": 0
    },
    "intermediate": {}
   },
@@ -2914,20 +3113,22 @@
    "given": {
     "id_fonction": "hot-water",
     "Q_sys": [
-     930.1
+     3008.5
     ],
     "Aut_ch": 1,
-    "id_encl": 0,
+    "id_encl": 1,
+    "i_a_refroidi": 1,
     "Q_req_tot_ar_1": 0,
     "Q_fou_1": 0,
     "Q_req_1": 0
    },
    "expect": {
-    "en_service": 0,
+    "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 0,
-    "Q_req_tot_sr": 930.1,
-    "Q_req_tot_ar": 930.1,
-    "Q_req": 0
+    "Q_req_tot_sr": 3008.5,
+    "Q_req_tot_ar": 3008.5,
+    "Q_req": 3008.5
    },
    "intermediate": {}
   },
@@ -2935,18 +3136,20 @@
    "id": "random-84",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "hot-water",
+    "id_fonction": "heating",
     "Q_sys": [
      0
     ],
     "Aut_ch": 1,
-    "id_encl": 1,
+    "id_encl": 0,
+    "i_a_refroidi": 0,
     "Q_req_tot_ar_1": 0,
     "Q_fou_1": 0,
     "Q_req_1": 0
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 0,
     "Q_req_tot_sr": 0,
     "Q_req_tot_ar": 0,
@@ -2960,20 +3163,24 @@
    "given": {
     "id_fonction": "hot-water",
     "Q_sys": [
-     3486.3
+     4657.2,
+     4116.4,
+     252.9
     ],
-    "Aut_ch": 0,
+    "Aut_ch": 1,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 5954.6,
-    "Q_fou_1": 5954.6,
-    "Q_req_1": 4376.2
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 0,
+    "Q_fou_1": 0,
+    "Q_req_1": 0
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 0,
-    "Q_req_tot_sr": 3486.3,
-    "Q_req_tot_ar": 3486.3,
-    "Q_req": 3486.3
+    "Q_req_tot_sr": 9026.5,
+    "Q_req_tot_ar": 9026.5,
+    "Q_req": 9026.5
    },
    "intermediate": {}
   },
@@ -2983,19 +3190,21 @@
    "given": {
     "id_fonction": "hot-water",
     "Q_sys": [
-     0
+     4618
     ],
     "Aut_ch": 1,
-    "id_encl": 1,
-    "Q_req_tot_ar_1": 0,
+    "id_encl": 0,
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 8009.8,
     "Q_fou_1": 0,
-    "Q_req_1": 0
+    "Q_req_1": 2766.7
    },
    "expect": {
-    "en_service": 1,
-    "Q_rep_1": 0,
-    "Q_req_tot_sr": 0,
-    "Q_req_tot_ar": 0,
+    "en_service": 0,
+    "appel": 0,
+    "Q_rep_1": 8009.8,
+    "Q_req_tot_sr": 4618,
+    "Q_req_tot_ar": 12627.8,
     "Q_req": 0
    },
    "intermediate": {}
@@ -3004,22 +3213,24 @@
    "id": "random-87",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "heating",
+    "id_fonction": "hot-water",
     "Q_sys": [
-     1470.2
+     0
     ],
     "Aut_ch": 1,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 5987,
-    "Q_fou_1": 4107.1,
-    "Q_req_1": 5987
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 797.4,
+    "Q_fou_1": 797.4,
+    "Q_req_1": 797.4
    },
    "expect": {
     "en_service": 1,
-    "Q_rep_1": 1879.9,
-    "Q_req_tot_sr": 1470.2,
-    "Q_req_tot_ar": 3350.1,
-    "Q_req": 3350.1
+    "appel": 1,
+    "Q_rep_1": 0,
+    "Q_req_tot_sr": 0,
+    "Q_req_tot_ar": 0,
+    "Q_req": 0
    },
    "intermediate": {}
   },
@@ -3029,20 +3240,23 @@
    "given": {
     "id_fonction": "heating",
     "Q_sys": [
-     4618
+     2559.4,
+     293.5
     ],
-    "Aut_ch": 1,
-    "id_encl": 0,
-    "Q_req_tot_ar_1": 2376.9,
-    "Q_fou_1": 0,
-    "Q_req_1": 2376.9
+    "Aut_ch": 0,
+    "id_encl": 1,
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 352.7,
+    "Q_fou_1": 352.7,
+    "Q_req_1": 7
    },
    "expect": {
-    "en_service": 1,
-    "Q_rep_1": 2376.9,
-    "Q_req_tot_sr": 4618,
-    "Q_req_tot_ar": 6994.9,
-    "Q_req": 6994.9
+    "en_service": 0,
+    "appel": 0,
+    "Q_rep_1": 0,
+    "Q_req_tot_sr": 2852.9,
+    "Q_req_tot_ar": 2852.9,
+    "Q_req": 0
    },
    "intermediate": {}
   },
@@ -3050,18 +3264,20 @@
    "id": "random-89",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "hot-water",
+    "id_fonction": "heating",
     "Q_sys": [
      0
     ],
     "Aut_ch": 1,
-    "id_encl": 1,
-    "Q_req_tot_ar_1": 5810.5,
-    "Q_fou_1": 5810.5,
-    "Q_req_1": 1335.3
+    "id_encl": 0,
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 7211.1,
+    "Q_fou_1": 7211.1,
+    "Q_req_1": 7211.1
    },
    "expect": {
     "en_service": 1,
+    "appel": 0,
     "Q_rep_1": 0,
     "Q_req_tot_sr": 0,
     "Q_req_tot_ar": 0,
@@ -3075,21 +3291,22 @@
    "given": {
     "id_fonction": "heating",
     "Q_sys": [
-     2559.4,
-     293.5
+     4698.4
     ],
-    "Aut_ch": 0,
+    "Aut_ch": 1,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 36.6,
-    "Q_fou_1": 36.6,
-    "Q_req_1": 36.6
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 0,
+    "Q_fou_1": 0,
+    "Q_req_1": 0
    },
    "expect": {
-    "en_service": 0,
+    "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 0,
-    "Q_req_tot_sr": 2852.9,
-    "Q_req_tot_ar": 2852.9,
-    "Q_req": 0
+    "Q_req_tot_sr": 4698.4,
+    "Q_req_tot_ar": 4698.4,
+    "Q_req": 4698.4
    },
    "intermediate": {}
   },
@@ -3097,22 +3314,24 @@
    "id": "random-91",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "hot-water",
+    "id_fonction": "heating",
     "Q_sys": [
-     0
+     1673.7
     ],
     "Aut_ch": 1,
-    "id_encl": 0,
-    "Q_req_tot_ar_1": 6564,
-    "Q_fou_1": 6564,
-    "Q_req_1": 3410.7
+    "id_encl": 1,
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 785.4,
+    "Q_fou_1": 0,
+    "Q_req_1": 94.5
    },
    "expect": {
-    "en_service": 0,
-    "Q_rep_1": 0,
-    "Q_req_tot_sr": 0,
-    "Q_req_tot_ar": 0,
-    "Q_req": 0
+    "en_service": 1,
+    "appel": 1,
+    "Q_rep_1": 785.4,
+    "Q_req_tot_sr": 1673.7,
+    "Q_req_tot_ar": 2459.1,
+    "Q_req": 2459.1
    },
    "intermediate": {}
   },
@@ -3120,23 +3339,24 @@
    "id": "random-92",
    "origin": "evaluator",
    "given": {
-    "id_fonction": "heating",
+    "id_fonction": "hot-water",
     "Q_sys": [
-     719.6,
      0
     ],
-    "Aut_ch": 1,
+    "Aut_ch": 0,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 2064.3,
-    "Q_fou_1": 2064.3,
-    "Q_req_1": 2064.3
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 8422.6,
+    "Q_fou_1": 47.9,
+    "Q_req_1": 8422.6
    },
    "expect": {
     "en_service": 1,
-    "Q_rep_1": 0,
-    "Q_req_tot_sr": 719.6,
-    "Q_req_tot_ar": 719.6,
-    "Q_req": 719.6
+    "appel": 1,
+    "Q_rep_1": 8374.7,
+    "Q_req_tot_sr": 0,
+    "Q_req_tot_ar": 8374.7,
+    "Q_req": 8374.7
    },
    "intermediate": {}
   },
@@ -3146,20 +3366,22 @@
    "given": {
     "id_fonction": "hot-water",
     "Q_sys": [
-     0
+     3618.9
     ],
     "Aut_ch": 0,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 4802.4,
-    "Q_fou_1": 4802.4,
-    "Q_req_1": 2592.7
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 5634.1,
+    "Q_fou_1": 5634.1,
+    "Q_req_1": 5634.1
    },
    "expect": {
     "en_service": 1,
+    "appel": 1,
     "Q_rep_1": 0,
-    "Q_req_tot_sr": 0,
-    "Q_req_tot_ar": 0,
-    "Q_req": 0
+    "Q_req_tot_sr": 3618.9,
+    "Q_req_tot_ar": 3618.9,
+    "Q_req": 3618.9
    },
    "intermediate": {}
   },
@@ -3167,21 +3389,176 @@
    "id": "random-94",
    "origin": "evaluator",
    "given": {
+    "id_fonction": "hot-water",
+    "Q_sys": [
+     2172.3
+    ],
+    "Aut_ch": 1,
+    "id_encl": 1,
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 5822.9,
+    "Q_fou_1": 3044.4,
+    "Q_req_1": 5822.9
+   },
+   "expect": {
+    "en_service": 1,
+    "appel": 1,
+    "Q_rep_1": 2778.5,
+    "Q_req_tot_sr": 2172.3,
+    "Q_req_tot_ar": 4950.8,
+    "Q_req": 4950.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-95",
+   "origin": "evaluator",
+   "given": {
     "id_fonction": "heating",
     "Q_sys": [
+     1724.7
+    ],
+    "Aut_ch": 1,
+    "id_encl": 1,
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 586.7,
+    "Q_fou_1": 24.9,
+    "Q_req_1": 132.3
+   },
+   "expect": {
+    "en_service": 1,
+    "appel": 1,
+    "Q_rep_1": 561.8,
+    "Q_req_tot_sr": 1724.7,
+    "Q_req_tot_ar": 2286.5,
+    "Q_req": 2286.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-96",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_sys": [
+     532.7
+    ],
+    "Aut_ch": 1,
+    "id_encl": 1,
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 0,
+    "Q_fou_1": 0,
+    "Q_req_1": 0
+   },
+   "expect": {
+    "en_service": 1,
+    "appel": 0,
+    "Q_rep_1": 0,
+    "Q_req_tot_sr": 532.7,
+    "Q_req_tot_ar": 532.7,
+    "Q_req": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-97",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_sys": [
+     3309.5,
      0
     ],
-    "Aut_ch": 0,
+    "Aut_ch": 1,
     "id_encl": 1,
-    "Q_req_tot_ar_1": 635.8,
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 5947.9,
     "Q_fou_1": 0,
-    "Q_req_1": 420.9
+    "Q_req_1": 5947.9
+   },
+   "expect": {
+    "en_service": 1,
+    "appel": 1,
+    "Q_rep_1": 5947.9,
+    "Q_req_tot_sr": 3309.5,
+    "Q_req_tot_ar": 9257.4,
+    "Q_req": 9257.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-98",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_sys": [
+     4247.5
+    ],
+    "Aut_ch": 0,
+    "id_encl": 0,
+    "i_a_refroidi": 0,
+    "Q_req_tot_ar_1": 6408.6,
+    "Q_fou_1": 0,
+    "Q_req_1": 6408.6
    },
    "expect": {
     "en_service": 0,
-    "Q_rep_1": 635.8,
-    "Q_req_tot_sr": 0,
-    "Q_req_tot_ar": 635.8,
+    "appel": 0,
+    "Q_rep_1": 6408.6,
+    "Q_req_tot_sr": 4247.5,
+    "Q_req_tot_ar": 10656.1,
+    "Q_req": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-99",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_sys": [
+     4418.6,
+     2006.7
+    ],
+    "Aut_ch": 1,
+    "id_encl": 1,
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 474.4,
+    "Q_fou_1": 474.4,
+    "Q_req_1": 474.4
+   },
+   "expect": {
+    "en_service": 1,
+    "appel": 1,
+    "Q_rep_1": 0,
+    "Q_req_tot_sr": 6425.3,
+    "Q_req_tot_ar": 6425.3,
+    "Q_req": 6425.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-100",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_sys": [
+     0,
+     3448.7
+    ],
+    "Aut_ch": 1,
+    "id_encl": 0,
+    "i_a_refroidi": 1,
+    "Q_req_tot_ar_1": 788.6,
+    "Q_fou_1": 0,
+    "Q_req_1": 114.9
+   },
+   "expect": {
+    "en_service": 0,
+    "appel": 0,
+    "Q_rep_1": 788.6,
+    "Q_req_tot_sr": 3448.7,
+    "Q_req_tot_ar": 4237.3,
     "Q_req": 0
    },
    "intermediate": {}

@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 118 |
-| Contradictions | Two places in the text disagree | 501 |
-| Gaps | The text does not say what to do, or leaves something undefined | 670 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 317 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 125 |
+| Contradictions | Two places in the text disagree | 515 |
+| Gaps | The text does not say what to do, or leaves something undefined | 679 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 324 |
 
 ## Errors
 
@@ -280,6 +280,51 @@ In 2012: The equation prints the same numbers (p. 771), but there the column com
 
 Status: Shown from the page itself. No official correction known.
 
+### Do the coolers follow the cooling networks or the heating networks?
+
+[Cold that is asked of the coolers, and the temperature at which they work](components/demand-and-temperature-for-cooling.yaml), `networks-that-heat` · The last line of Eq. 1011, p. 672
+
+- `cooling-networks` **(chosen)**: The cooling networks.
+- `heating-networks`: The heating networks, because the line prints idfonction = 1. This is not calculated here.
+
+In 2012: Eq. 1058, p. 651, prints idfonction = 2.
+
+Status: Shown from the table. No official correction known. The 2012 text agrees.
+
+### What is added to the demand of this hour, the whole demand of the hour before or only the part that was not met?
+
+[Cold that is asked of the coolers, and the temperature at which they work](components/demand-and-temperature-for-cooling.yaml), `what-is-carried-over` · Eq. 1015, p. 673, against the sentence above it, Eq. 1028, p. 677, and Table 110, p. 657
+
+- `unmet-part` **(chosen)**: Only the part that was not met, Qrep_fr(h−1).
+- `whole-demand`: The whole demand of the hour before without what was left over then, as Eq. 1003 (p. 669) defines the name.
+- `whole-demand-with-the-rest`: The whole demand of the hour before, with what was left over then. Eq. 1015 prints the name with gen alone above it, and it is defined only for a generation and a group.
+
+In 2012: Eqs. 1061 to 1063, p. 652, print Qrep(h−1), under the same sentence.
+
+Status: No official answer known. The 2012 text agrees.
+
+### What is the next machine of a cascade asked for?
+
+[What one machine is asked to cool in one hour, and whether it still may heat](components/demand-on-a-machine-that-cools.yaml), `what-the-next-machine-is-asked` · The line Rreq = Rrest, p. 679, against Figure 108, p. 654
+
+- `what-is-left` **(chosen)**: What the machine before it could not give.
+- `whole-demand-again`: The whole demand again. The page sets Rreq, a name that nothing uses, so Qreq keeps its value.
+
+In 2012: Page 658 prints Qreq = Qrest.
+
+Status: No official answer known. The 2012 text agrees.
+
+### Does a cascade begin with the whole demand or only with what was left over from the hour before?
+
+[What one machine is asked to cool in one hour, and whether it still may heat](components/demand-on-a-machine-that-cools.yaml), `name-in-the-first-step` · Eqs. 1029 and 1030, p. 678, against Figure 108, p. 654
+
+- `whole-demand` **(chosen)**: With the whole demand, with what was left over.
+- `what-was-left`: With what was left over, because the page prints the name Qrep. This is not calculated here.
+
+In 2012: Eq. 1072, p. 658, prints Qreq_tot_ar.
+
+Status: No official answer known. The 2012 text agrees.
+
 ### Does a cascade begin with the whole demand or only with what was left over from the hour before?
 
 [What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `name-in-the-first-step` · Eqs. 1029 and 1030, p. 678, against Figure 108, p. 654
@@ -301,6 +346,28 @@ Status: No official answer known. The 2012 text agrees.
 In 2012: Pages 658, 660 and 661 print Qreq = Qrest.
 
 Status: No official answer known. The 2012 text agrees.
+
+### Without priority, who gives the heat that a machine would give if it did not cool?
+
+[What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `part-of-a-heater-that-cooled` · The sum in Eq. 1026, p. 677
+
+- `the-others` **(chosen)**: The heaters that do not cool, by their power.
+- `nobody`: Nobody in this hour. The sum prints the mark of the heater itself and not that of each heater in it, so the others keep the part that they always have.
+
+In 2012: Eq. 1070, p. 656, prints the mark of each heater in the sum.
+
+Status: No official answer known. The 2012 text agrees.
+
+### Without priority, what is each heater asked for if all of them cool in this hour?
+
+[What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `every-heater-cooled` · Eq. 1026, p. 677
+
+- `nothing` **(chosen)**: Nothing. All the heat is asked again in the next hour.
+- `as-printed`: No value. The equation divides 0 by 0.
+
+In 2012: The same division (Eq. 1070, p. 656).
+
+Status: The text itself settles it.
 
 ### In which unit is the energy of the year?
 
@@ -466,6 +533,17 @@ Status: No official answer known.
 In 2012: Eqs. 1061 to 1063, p. 652, print Q_rep(h−1), under the same sentence.
 
 Status: No official answer known. The 2012 text agrees.
+
+### What is asked of the only heater of the rooms in an hour in which it cools?
+
+[What a heater is asked for in one hour](components/generation-control.yaml), `only-heater-that-cooled` · Eq. 1026, p. 677
+
+- `nothing` **(chosen)**: Nothing. All the heat is asked again in the next hour.
+- `as-printed`: No value. The equation divides 0 by 0.
+
+In 2012: The same division (Eq. 1070, p. 656).
+
+Status: The text itself settles it.
 
 ### What happens to the opening while the temperature falls?
 
@@ -2205,6 +2283,150 @@ Status: The text itself settles it, if whoever enters the power knows its unit.
 - `shared`: They share one. The connection is permanent, which is what the number 0 means in Table 110.
 
 Status: No official answer known. No effect with one group. With several, a shared season heats some groups on more days.
+
+### Does a cooling network in which no water flows decide the temperature of the coolers?
+
+[Cold that is asked of the coolers, and the temperature at which they work](components/demand-and-temperature-for-cooling.yaml), `networks-at-rest` · The last line of Eq. 1011, p. 672, with Eq. 916, p. 601, against the definition on p. 671
+
+- `only-those-that-run` **(chosen)**: No, as long as water flows in another one.
+- `all-networks`: Yes, with 26 °C. That is warmer than the water in any ordinary cooling network, so one network at rest would decide for all.
+
+In 2012: Eq. 1058, p. 651, takes the lowest temperature, and a network at rest hardly ever has that.
+
+Status: No official answer known.
+
+### Which design temperature of a cooling network does the generation take?
+
+[Cold that is asked of the coolers, and the temperature at which they work](components/demand-and-temperature-for-cooling.yaml), `name-of-the-design-temperature` · Eq. 981, p. 665, with Table 110, p. 656, and Eq. 910, p. 600
+
+- `lowest` **(chosen)**: The lowest one, θmin_fr of sheet 8.9.
+- `highest`: The highest one, as the name θmax_fr says. No sheet gives it, so it is not calculated here.
+
+In 2012: The table of names (p. 633) has θmin_fr, with the same description.
+
+Status: The text itself settles it.
+
+### With several networks, does the warmest or the coldest design temperature count in a restart?
+
+[Cold that is asked of the coolers, and the temperature at which they work](components/demand-and-temperature-for-cooling.yaml), `warmest-or-coldest-design` · Eq. 981, p. 665, against Table 110, p. 661
+
+- `coldest` **(chosen)**: The coldest.
+- `warmest`: The warmest.
+
+In 2012: Eqs. 1036 and 1058 (pp. 643 and 651) print θdist_fr_min.
+
+Status: No official answer known. The 2012 text agrees.
+
+### Must a constant temperature of the coolers be above or below that of the networks?
+
+[Cold that is asked of the coolers, and the temperature at which they work](components/demand-and-temperature-for-cooling.yaml), `constant-that-is-cold-enough` · Eq. 984, p. 665, against the words on p. 664
+
+- `cold-enough` **(chosen)**: Below, or the same. Otherwise it is refused.
+- `warm-enough`: Above, or the same. Water at 7 °C is then refused for a network that needs 9.5 °C, and water at 40 °C is accepted.
+
+In 2012: Eq. 1036, p. 643, prints θdist_fr_min ≥ θwm_fr.
+
+Status: No official answer known. The 2012 text agrees.
+
+### Can the coolers work at a higher temperature during a restart than the pipes ask for?
+
+[Cold that is asked of the coolers, and the temperature at which they work](components/demand-and-temperature-for-cooling.yaml), `restart-warmer-than-the-pipes` · Eq. 1011, p. 672
+
+- `as-printed` **(chosen)**: Yes. During a restart the temperature is always that of the design.
+- `not-above-the-pipes`: No. The lower of the two counts.
+
+In 2012: The same rule (Eq. 1058, p. 651).
+
+Status: No official answer known.
+
+### Which temperature counts if cold was left over while the temperature is constant or a restart is running?
+
+[Cold that is asked of the coolers, and the temperature at which they work](components/demand-and-temperature-for-cooling.yaml), `restart-or-rest-first` · The sentence at the end of p. 671, against the order of the conditions in Eq. 1011, p. 672
+
+- `restart-first` **(chosen)**: The constant one or that of the restart. The temperature of the hour before is kept only without them.
+- `rest-first`: That of the hour before, whatever else applies.
+
+In 2012: The same sentence (p. 650) and the same order (Eq. 1058, p. 651).
+
+Status: The text itself settles it.
+
+### With air, does each network count by its demand, or do all groups count, whatever they ask for?
+
+[Cold that is asked of the coolers, and the temperature at which they work](components/demand-and-temperature-for-cooling.yaml), `demand-or-average-of-the-groups` · Eq. 1013, p. 672, against §8.17.3.5.10, p. 671
+
+- `by-demand` **(chosen)**: By demand. Without any demand, by floor area.
+- `by-area`: Always by floor area.
+
+In 2012: The same words (p. 650) and the same equation (Eq. 1060, p. 651).
+
+Status: No official answer known.
+
+### Is the cold left over that of one group or of the whole generation?
+
+[Cold that is asked of the coolers, and the temperature at which they work](components/demand-and-temperature-for-cooling.yaml), `rest-of-a-group` · Eqs. 1028 and 1034, pp. 677 and 681
+
+- `of-the-generation` **(chosen)**: Of the whole generation. It counts once for all groups.
+- `of-each-group`: Of each group, as the name on the left side says. With several groups the same cold is then carried over several times. This is not calculated here.
+
+In 2012: Eq. 1071, p. 657, has no group in the name.
+
+Status: No official answer known. The 2012 text agrees.
+
+### Which comes first for a machine that cools and makes hot water, and can it do both in one hour?
+
+[What one machine is asked to cool in one hour, and whether it still may heat](components/demand-on-a-machine-that-cools.yaml), `hot-water-and-cooling-in-one-hour` · pp. 675, 676, 678 and 679 and pp. 811 to 814, against p. 667 with Figure 110, and p. 668
+
+- `hot-water-first` **(chosen)**: Hot water first. Cooling has the part of the hour that is left.
+- `cooling-alone`: Cooling first. In an hour with a demand for cold the machine makes no hot water at once. Run this component before the hot water, and pass 0 for R_fonctecs. If i_a_refroidi is 1, do not call the machine for hot water.
+
+In 2012: Cooling comes first and has the whole hour (pp. 654, 655 and 658). The order of the steps has changed since.
+
+Status: No official answer known.
+
+### Without any demand, does the electricity of a machine for heating and cooling count under cooling or under heating?
+
+[What one machine is asked to cool in one hour, and whether it still may heat](components/demand-on-a-machine-that-cools.yaml), `reversible-machine-at-rest` · The condition on pp. 676 and 679, with p. 819, against p. 668
+
+- `by-the-season` **(chosen)**: Under heating while heating is in season, and otherwise under cooling.
+- `always-heating`: Under heating, also outside the heating season. The machine is then not called for cooling without a demand.
+
+In 2012: The same condition and the same words (p. 658).
+
+Status: The text itself settles it.
+
+### Is a machine marked as having cooled if it was asked for cold but gave none?
+
+[What one machine is asked to cool in one hour, and whether it still may heat](components/demand-on-a-machine-that-cools.yaml), `asked-for-cold-or-gave-it` · The lines after the condition on pp. 676 and 679, with Table 110, p. 662, against the names on pp. 675, 677 and 680
+
+- `asked` **(chosen)**: Yes. The demand decides. A machine that finds it too hot outside, or has no time left, is marked too and gives no heat to the rooms either.
+- `switched-on`: Only if it was also called, so not if hot water took the whole hour.
+- `gave-cold`: Only if it gave cold. This needs the result of the machine and is not calculated here.
+
+In 2012: The same line (p. 654). The machine always had the whole hour.
+
+Status: No official answer known.
+
+### Without priority, is a machine asked for its part of the demand or of the total power?
+
+[What one machine is asked to cool in one hour, and whether it still may heat](components/demand-on-a-machine-that-cools.yaml), `part-of-the-demand-or-of-the-power` · Eq. 1023, p. 676, against Figure 107, p. 654
+
+- `of-the-demand` **(chosen)**: Of the demand.
+- `of-the-power`: Of the total nominal power, as Figure 107 prints. This is not calculated here.
+
+In 2012: Eq. 1066 (p. 654) divides the demand too.
+
+Status: The text itself settles it.
+
+### Does a machine that is asked for cold still make hot water in that hour?
+
+[What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `heater-that-cooled-and-hot-water` · Eqs. 1020 and 1031, pp. 675 and 678, with p. 667, against the order of the steps and pp. 811 to 814
+
+- `it-does` **(chosen)**: Yes, and before it cools. The mark is still 0 then.
+- `it-does-not`: No. Do not calculate it for hot water in such an hour.
+
+In 2012: Cooling comes first there (pp. 654 and 658), so the mark counts for hot water.
+
+Status: No official answer known.
 
 ### Is a heater for the rooms calculated in an hour in which nothing is asked of it?
 
@@ -5465,6 +5687,17 @@ Status: No official answer known.
 
 Status: The text itself settles it.
 
+### If a machine makes hot water and cools in the same hour, does hot water get its part?
+
+[Load of a heat pump for both services, and where its fans and pumps count](components/source-electricity-by-use.yaml), `hot-water-in-an-hour-with-cooling` · The first line of Eq. 1055 against the sentence above Eq. 1054, p. 687
+
+- `all-to-cooling` **(chosen)**: No. Everything counts under cooling.
+- `by-time`: Yes, by the same rule as next to heating.
+
+In 2012: The same first line (Eq. 1097, p. 670).
+
+Status: No official answer known.
+
 ### Is the electricity divided by the load of each service or by the time that hot water takes?
 
 [Load of a heat pump for both services, and where its fans and pumps count](components/source-electricity-by-use.yaml), `time-or-load` · Eq. 1055 against the sentence above Eq. 1054, p. 687
@@ -7473,6 +7706,48 @@ Status: No official answer known. Uncertain. Types 1 and 2 differ only after an 
 
 Status: No official answer known.
 
+### Do two groups of a house that share a cooler have one network between them and the cooler, or one each?
+
+[Cold that is asked of the coolers, and the temperature at which they work](components/demand-and-temperature-for-cooling.yaml), `one-shared-network-or-several` · §8.9.1, p. 588
+
+- `one` **(chosen)**: One, with a length of 0. The water of the groups mixes, or their air counts by floor area.
+- `one-each`: One for each network of a group. The warmest network that runs then decides, or the air counts by demand.
+
+In 2012: The same introduction (p. 572).
+
+Status: No official answer known.
+
+### What is left if the machines gave a little more than they were asked, only through rounding?
+
+[Cold that is asked of the coolers, and the temperature at which they work](components/demand-and-temperature-for-cooling.yaml), `remainder-of-rounding` · Eq. 1028, p. 677
+
+- `nothing` **(chosen)**: Nothing. The domain accepts at most a billionth more.
+- `as-printed`: The small negative number.
+
+Status: Our choice. It changes no result by more than rounding.
+
+### What happens to cold that is still missing when the cooling season ends?
+
+[Cold that is asked of the coolers, and the temperature at which they work](components/demand-and-temperature-for-cooling.yaml), `demand-outside-the-season` · pp. 676 and 679, with Eqs. 1028 and 1034, pp. 677 and 681
+
+- `it-waits` **(chosen)**: It stays, hour after hour, until the coolers work again.
+- `it-is-dropped`: It is dropped. Outside the season nothing is taken over from the hour before.
+
+In 2012: The same words for cooling (p. 654) and the same equation (Eq. 1071, p. 657).
+
+Status: No official answer known.
+
+### What is left over before the first hour of the calculation?
+
+[Cold that is asked of the coolers, and the temperature at which they work](components/demand-and-temperature-for-cooling.yaml), `first-hour` · Table 110, p. 657, and Eq. 1015, p. 673
+
+- `nothing` **(chosen)**: Nothing. Pass 0 for the demands and the cold of the hour before.
+- `warm-up`: What a calculation of the hours before gives. Pass those values.
+
+In 2012: The table of names has no first value either (p. 634).
+
+Status: No official answer known.
+
 ### Does the heat for the coils of an air handling unit count in the demand of a group?
 
 [Heat and cold that one group asks of all its generators](components/demand-of-a-group-on-the-generators.yaml), `networks-of-air-handling-units` · Eqs. 999 and 2499, pp. 669 and 1389, with p. 656
@@ -7481,6 +7756,57 @@ Status: No official answer known.
 - `left-out`: No. Leave these networks out of the list.
 
 Status: No official answer known. No effect on a house without such a unit.
+
+### How does a machine count that heats, cools and makes hot water?
+
+[What one machine is asked to cool in one hour, and whether it still may heat](components/demand-on-a-machine-that-cools.yaml), `machine-for-three-services` · Table 110, p. 657, with the condition on pp. 676 and 679, and pp. 813 and 819
+
+- `as-heating-and-cooling` **(chosen)**: As a machine for heating and cooling. Without a demand for cold it belongs to heating while heating is in season.
+- `as-another-machine`: As one that is not of kind 5. It is then called for cooling in every hour of the cooling season, also in an hour in which it heats. Pass cooling as id_fougen.
+
+In 2012: The same numbers (p. 635) and the same condition (p. 654).
+
+Status: No official answer known.
+
+### Does the cascade for cooling begin with its own demand, or with what the hot water left?
+
+[What one machine is asked to cool in one hour, and whether it still may heat](components/demand-on-a-machine-that-cools.yaml), `one-start-for-all-services` · Eqs. 1029 and 1030, p. 678, which stand once before the loops for the three services
+
+- `its-own-demand` **(chosen)**: With its own demand. The step is done again for each service.
+- `what-hot-water-left`: With what the last heater of the loop for hot water left, because the step is printed only once. This is not calculated here.
+
+Status: The text itself settles it.
+
+### Without priority, who gives the part of a machine that is too weak in this hour or has no time left?
+
+[What one machine is asked to cool in one hour, and whether it still may heat](components/demand-on-a-machine-that-cools.yaml), `part-of-a-machine-that-is-too-weak` · Eq. 1023, p. 676, with Eq. 1028, p. 677
+
+- `nobody` **(chosen)**: Nobody in this hour. It is asked again in the next one.
+- `the-others`: The other machines, by their power. This is not calculated here.
+
+In 2012: The same equations (Eqs. 1066 and 1071, pp. 654 and 657).
+
+Status: No official answer known.
+
+### What is the order if no machine has number 1?
+
+[What one machine is asked to cool in one hour, and whether it still may heat](components/demand-on-a-machine-that-cools.yaml), `order-that-does-not-begin-with-1` · The first line of the loop, p. 679
+
+- `lowest-first` **(chosen)**: The machine with the lowest number comes first.
+- `nobody-works`: The loop begins with number 1, so without it no machine is called. This is not calculated here.
+
+In 2012: The same line (p. 658).
+
+Status: No official answer known.
+
+### What happens in a cascade if two different machines have the same number?
+
+[What one machine is asked to cool in one hour, and whether it still may heat](components/demand-on-a-machine-that-cools.yaml), `two-machines-with-the-same-number` · The last line of the loop, p. 680
+
+- `refused` **(chosen)**: It is refused. Give them different numbers.
+- `one-is-passed-over`: The loop goes on with the next higher number, so one of the two never works. This is not calculated here.
+
+Status: No official answer known.
 
 ### Do a heat pump and its backup heater work one after the other, or do they share the demand?
 
@@ -12241,7 +12567,7 @@ Status: No official answer known.
 
 Status: No official answer known.
 
-### Is the load for heating a part of the whole hour or of the time that hot water has left?
+### Is the load for heating or cooling a part of the whole hour or of the time that hot water has left?
 
 [Load of a heat pump for both services, and where its fans and pumps count](components/source-electricity-by-use.yaml), `load-in-the-time-left` · The updates after the call of the heater, pp. 677 and 680
 
@@ -12256,7 +12582,7 @@ Status: No official answer known.
 
 [Load of a heat pump for both services, and where its fans and pumps count](components/source-electricity-by-use.yaml), `hours-in-which-it-counts` · The sentence above Eq. 1053, p. 687, with Eq. 1055
 
-- `in-its-season` **(chosen)**: In every hour in which one of its services is in season, also without load. Outside the heating season nothing counts for a machine for heating alone, so both parts are 0. For a machine for hot water alone the caller leaves out the days without hot water.
+- `in-its-season` **(chosen)**: In every hour in which one of its services is in season, also without load. Outside the heating season nothing counts for a machine for heating alone, so all parts are 0. A machine that cools counts under cooling when only cooling is in season. For a machine for hot water alone the caller leaves out the days without hot water.
 - `with-load`: Only in hours in which it works. Without load all parts are 0.
 - `always`: In all hours. Eq. 1055 gives this when it is taken alone, without the sentence on p. 687. A machine for heating alone then has electricity for hot water in summer.
 
@@ -14156,6 +14482,72 @@ Status: Settled by p. 550.
 
 Status: The text itself settles it.
 
+### If water flows in several cooling networks, do the coolers work at the temperature of the warmest or of the coldest?
+
+[Cold that is asked of the coolers, and the temperature at which they work](components/demand-and-temperature-for-cooling.yaml), `warmest-or-coldest-network` · The last line of Eq. 1011, p. 672
+
+- `warmest` **(chosen)**: Of the warmest, as printed.
+- `coldest`: Of the coldest.
+
+In 2012: Eq. 1058, p. 651, prints MIN.
+
+Status: No official answer known. The 2012 text speaks for the other option.
+
+### Does a restart of heating or one of cooling change the temperature of the coolers?
+
+[Cold that is asked of the coolers, and the temperature at which they work](components/demand-and-temperature-for-cooling.yaml), `restart-named-heating` · The words in brackets in Eq. 1011, p. 672, against Eq. 1006, p. 670
+
+- `cooling` **(chosen)**: One in a group that a cooling network supplies.
+- `heating`: One of heating, as the words in brackets say. This is not calculated here.
+
+In 2012: Eq. 1058, p. 651, has the word for cooling in brackets.
+
+Status: The text itself settles it. The 2012 text agrees.
+
+### Is the temperature of the hour before also kept if there is new demand beside the cold left over?
+
+[Cold that is asked of the coolers, and the temperature at which they work](components/demand-and-temperature-for-cooling.yaml), `new-demand-with-a-rest` · Eq. 1011, p. 672, against the sentence at the end of p. 671
+
+- `only-without-new-demand` **(chosen)**: No. With new demand the temperature is that of this hour, for all the cold.
+- `with-any-rest`: Yes, as soon as cold is left over.
+
+In 2012: The same sentence (p. 650) and the same condition (Eq. 1058, p. 651).
+
+Status: The text itself settles it.
+
+### Which demand decides whether there is only cold left over, that of this hour or that of the hour before?
+
+[Cold that is asked of the coolers, and the temperature at which they work](components/demand-and-temperature-for-cooling.yaml), `order-of-the-demand` · Eq. 1011, p. 672, with Eq. 1015, p. 673
+
+- `this-hour` **(chosen)**: That of this hour. Eq. 1015 is calculated before Eq. 1011, although it stands after it.
+- `hour-before`: The value that Eq. 1015 gave in the hour before, as the order on the pages would have it.
+
+In 2012: The same order (Eq. 1058, p. 651, and Eqs. 1061 to 1063, p. 652).
+
+Status: The text itself settles it.
+
+### Do coolers that cool the air also keep the temperature of the hour before, if there is only cold left over?
+
+[Cold that is asked of the coolers, and the temperature at which they work](components/demand-and-temperature-for-cooling.yaml), `rest-with-air` · The sentence at the end of p. 671, against Eq. 1013, p. 672
+
+- `air-of-this-hour` **(chosen)**: No. They see the air of this hour, weighted by floor area.
+- `kept`: Yes, as with water.
+
+In 2012: The sentence stands in the same part (p. 650), and Eq. 1060 (p. 651) has no such case.
+
+Status: The text itself settles it.
+
+### Does the last machine of a cascade count while cooling restarts after an absence?
+
+[Cold that is asked of the coolers, and the temperature at which they work](components/demand-and-temperature-for-cooling.yaml), `last-machine-in-a-restart` · §8.17.3.5.6, p. 670
+
+- `it-counts` **(chosen)**: Yes. All cold that is given counts.
+- `left-out`: No, as for heating. Pass 0 for its cold, and leave out its electricity.
+
+In 2012: There is no such rule, for heating or cooling (p. 649).
+
+Status: The text itself settles it.
+
 ### Does heat that the heaters could not give in the hour before count again?
 
 [Heat and cold that one group asks of all its generators](components/demand-of-a-group-on-the-generators.yaml), `what-was-left-over` · Eqs. 1002 and 1003, p. 669, with Table 110, p. 660
@@ -14164,6 +14556,17 @@ Status: The text itself settles it.
 - `with`: Yes, the demand that the heaters see. The same heat would then count in every hour in which it is still missing.
 
 In 2012: Eq. 1050, p. 648, has the same name.
+
+Status: The text itself settles it.
+
+### What becomes of the demand on a machine of a cascade that is not switched on?
+
+[What one machine is asked to cool in one hour, and whether it still may heat](components/demand-on-a-machine-that-cools.yaml), `machine-that-is-passed-over` · The line Rreq = Rrest, p. 679, which stands inside the condition for the call
+
+- `passes-on-whole` **(chosen)**: The next machine finds the same demand. Pass Q_dem of the machine that was passed over as Q_rest_prec.
+- `is-left-until-the-next-hour`: The next machine gets nothing of it. Pass 0.
+
+In 2012: The same place in the loop (p. 658).
 
 Status: The text itself settles it.
 

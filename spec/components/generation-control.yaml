@@ -1,6 +1,6 @@
 id: generation-control
 title: What a heater is asked for in one hour
-version: 0.2.7
+version: 0.2.8
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -27,9 +27,9 @@ how_to_use: >
   See the reading hot-water-that-a-tank-could-not-give.
 
   Several heaters for one service, such as a heat pump with a backup, in cascade (pp. 678–681) or sharing the demand (Eqs. 1017 and 1018, p. 674), are in demand-on-one-of-several-heaters and heat-of-several-heaters. Then only the demand comes from here, and Q_req goes to no heater.
-  Left out: heaters that take turns (pp. 681–687), cooling, air handling units, which have demands of their own in Table 110 (p. 656) and are not named in Eq. 993, and the sharing among several groups. Eq. 1028 has the group on its left side and the whole generation on its right, with no share. With one group they are the same.
+  Left out: heaters that take turns (pp. 681–687), cooling, which is in demand-and-temperature-for-cooling and demand-on-a-machine-that-cools, air handling units, which have demands of their own in Table 110 (p. 656) and are not named in Eq. 993, and the sharing among several groups. Eq. 1028 has the group on its left side and the whole generation on its right, with no share. With one group they are the same.
   The temperatures of the water and of the heat source (Eqs. 1008 to 1013, pp. 671–672) have no effect on an electric heater. For other heaters, the temperature of the water is in temperature-of-a-generation. Eq. 1009 stands under hot water but prints the names of heating, theta_aval_ch and theta_wm_ch. The air around the heater is in air-around-the-generation.
-  Figure 110 (p. 667) serves cooling before hot water, and the steps on pp. 674 to 677 serve hot water first. With one heater for each service and no cooling the order has no effect.
+  Figure 110 (p. 667) serves cooling before hot water, and the steps on pp. 674 to 677 serve hot water first. With one heater for each service the order has no effect. A reversible machine that is asked for cold gives no heat to the rooms in that hour: run demand-on-a-machine-that-cools before the run for heating.
   Misprints on the pages, without effect here: pp. 677 and 680 add the efficiency of heating to that of cooling, p. 680 adds the heat given for heating to that for cooling, pp. 678 and 680 print Rreq = Rrest for Qreq = Qrest, p. 673 names id_priorite of one heater where the mode id_type_priorite is meant,
   and pp. 675 and 677 add a W_aux that the call of the heater does not return.
   The sums over the heaters and the warnings for a heater that is too weak are in generation-totals, which comes after the heater.
@@ -42,6 +42,7 @@ inputs:
   Q_sys: { unit: Wh, per: dp, from: [losses-of-the-shared-heating-pipes.Q_sys_ch, pipes-between-groups.Q_sys_ch, heating-and-cooling-need.Q_sys_ch, pipes-to-the-hot-water-substations, hot-water-pipes-between-groups.Q_w_prim_e, hot-water-pipes-of-a-group.Q_w_2nd_e], take: one, serves: { pipes-between-groups.Q_sys_ch: heating, heating-and-cooling-need.Q_sys_ch: heating, pipes-to-the-hot-water-substations: hot-water, hot-water-pipes-between-groups.Q_w_prim_e: hot-water, hot-water-pipes-of-a-group.Q_w_2nd_e: hot-water }, collect: { each: emitter }, meaning: 'heat asked in this hour, with the losses of the pipes (p. 656), printed Qsys_ch and Qsys_ecs. For heating with water it is Q_sys_ch of pipes-between-groups, one for each shared network, or of losses-of-the-shared-heating-pipes if the shared pipes have a length. For electric radiators it is Q_sys_ch of heating-and-cooling-need, because a network that does not exist loses nothing (Eq. 872, p. 585, and Eq. 919, p. 607). For hot water it is Q_w_2nd_e of hot-water-pipes-of-a-group, one for each emitter that this heater supplies (Eq. 1764, p. 1085). With hot water pipes shared by several groups it is Q_w_prim_e of hot-water-pipes-between-groups instead, one for each shared network. With substations in the flats it is Q_sys of pipes-to-the-hot-water-substations' }
   Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of the generation (Eq. 839, p. 554). No effect on hot water' }
   id_encl: { unit: '1', from: [hot-water-pipes-between-groups, zone-schedules.i_ecs], take: one, serves: {}, meaning: '1 on a day on which water is heated. With one group it is the indicator of its zone (Eq. 1007, p. 670, and Eq. 1736, p. 1078). With shared hot water pipes it is id_encl of hot-water-pipes-between-groups, the highest if there are several networks. Eq. 1736 makes a value of the day from one of the hour, and does not say whether one hour is enough. i_ecs is the same all day. No effect on heating' }
+  i_a_refroidi: { unit: '1', from: demand-on-a-machine-that-cools, meaning: '1 if this heater is a machine that was asked for cold in this hour (p. 676). 0 for every other heater. No effect on hot water' }
 
 runs:
   heating: { page: '676, 677', meaning: 'for heating. The names of the runs are ours' }
@@ -57,9 +58,10 @@ equations:
   Q_rep_1: { unit: Wh, eq: '1028', page: 677, is: Q_req_tot_ar_1 - Q_fou_1, meaning: 'heat that was still missing at the end of the hour before, printed Qrep(h) there. We calculate it one hour later, because it needs the result of the heater' }
   Q_req_tot_sr: { unit: Wh, eq: '993, 995', page: 668, is: 'sum_over(dp, Q_sys)', meaning: demand of this hour alone }
   Q_req_tot_ar: { unit: Wh, eq: '1014, 1016', page: 673, is: Q_req_tot_sr + Q_req_1, meaning: 'demand of this hour with what was left over. See the reading what-is-carried-over' }
-  Q_req: { unit: Wh, eq: '1020, 1026', page: '675, 677', is: Q_req_tot_ar * en_service, meaning: 'heat asked of the heater. The equations also multiply by the share of this heater in the total power, and by 0 if it cooled in this hour. With one heater that never cools both factors are 1. They hold only while the heater is on. The 0 for a heater that is off is ours: without demand an electric heater does nothing' }
+  appel: { unit: '1', basis: 'The conditions before the call of the heater, pp. 674, 675 and 677. The name is ours', is: "0 if en_service == 0 or (id_fonction == 'heating' and i_a_refroidi == 1) else 1", meaning: '1 if the heater is calculated for this service in this hour: it may work today, and for heating it has not cooled' }
+  Q_req: { unit: Wh, eq: '1020, 1026', page: '675, 677', is: Q_req_tot_ar * appel, meaning: 'heat asked of the heater. The equations also multiply by the share of this heater in the total power, which is 1 for one heater, and by 0 if it cooled in this hour. See the reading only-heater-that-cooled. They hold only while the heater is on. The 0 for a heater that is off is ours: without demand an electric heater does nothing' }
 
-outputs: [en_service, Q_rep_1, Q_req_tot_sr, Q_req_tot_ar, Q_req]
+outputs: [en_service, appel, Q_rep_1, Q_req_tot_sr, Q_req_tot_ar, Q_req]
 
 readings:
   what-is-carried-over:
@@ -117,6 +119,21 @@ readings:
       The two differ only if something is missing in the last hour of the season, or if heat is asked while the heater is off. heating-and-cooling-need asks for nothing outside the season. In homes water is heated every day.
     in_2012: The same words and the same equation (pp. 655 and 656, and Eq. 1071, p. 657).
     status: No official answer known.
+  only-heater-that-cooled:
+    kind: error
+    question: What is asked of the only heater of the rooms in an hour in which it cools?
+    where: Eq. 1026, p. 677
+    options:
+      nothing:
+        says: Nothing. All the heat is asked again in the next hour.
+      as-printed:
+        says: No value. The equation divides 0 by 0.
+        effect: not-calculated
+    chosen: nothing
+    because: >
+      This departs from the print, because it cannot be calculated: the only heater leaves both the upper and the lower side of the division. The line below the equation does not call a heater that has cooled, and p. 667 says that only the cold is met then. Eq. 1028 keeps what was not given.
+    in_2012: The same division (Eq. 1070, p. 656).
+    status: The text itself settles it.
   first-hour:
     kind: gap
     question: What is left over before the first hour of the calculation?
@@ -247,6 +264,7 @@ domain:
   - { require: Q_sys >= 0, per: dp, because: 'a heater is asked for heat, not for cold. Pipes in a room warmer than their water could give a negative demand, which joule-generator refuses too' }
   - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }
   - { require: id_encl == 0 or id_encl == 1, because: it is an indicator }
+  - { require: i_a_refroidi == 0 or i_a_refroidi == 1, because: it is an indicator }
   - { require: Q_req_1 >= 0, because: 'it is the demand of another hour, and none is negative' }
   - { require: Q_fou_1 >= 0, because: a heater gives heat and takes none }
   - { require: Q_fou_1 <= Q_req_tot_ar_1 + Q_req_tot_ar_1 * 1e-9, because: 'a heater gives at most what it is asked (Eq. 1067, p. 692). The billionth is ours. It is for rounding: the heat of several heaters is a sum, and can come out just above the demand' }
@@ -265,8 +283,11 @@ properties:
     when: "id_fonction == 'heating' and Aut_ch == 0"
     true: Q_req == 0 and en_service == 0
   - name: in the heating season the heater is asked for everything
-    when: "id_fonction == 'heating' and Aut_ch == 1"
+    when: "id_fonction == 'heating' and Aut_ch == 1 and i_a_refroidi == 0"
     true: Q_req == Q_req_tot_ar and en_service == 1
+  - name: a machine that was asked for cold gives no heat to the rooms, and the demand stays
+    when: "id_fonction == 'heating' and i_a_refroidi == 1"
+    true: Q_req == 0 and appel == 0 and Q_req_tot_ar >= Q_req_tot_sr
   - name: the heating season does not stop the hot water
     when: "id_fonction == 'hot-water' and id_encl == 1"
     true: Q_req == Q_req_tot_ar and en_service == 1

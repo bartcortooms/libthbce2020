@@ -1,6 +1,6 @@
 id: demand-on-one-of-several-heaters
 title: What one of several heaters is asked for in one hour
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -30,7 +30,8 @@ how_to_use: >
   A tank counts as one heater, the first (p. 673). It needs no run if it is the only one for its service: tank-draw takes the demand from generation-control. A heater that warms a tank follows the thermostat of the tank and not this component (p. 667), but it may heat the rooms with the time that is left.
   Heat needed for a tank with two heaters is shared inside the tank, by tank-thermostat and tank-thermostat-of-a-backup.
 
-  Left out: cooling (Eqs. 1022 to 1024 and 1032, and the factor for a heater that has cooled, 1 here), heaters that take turns by their power (mode 3, pp. 681–687), and the sharing among groups. Eqs. 1029 and 1034 have the group on one side and the generation on the other. With one group they are the same.
+  A machine that is asked for cold gives no heat to the rooms in that hour (p. 667). demand-on-a-machine-that-cools says so. Run it for every machine that cools after the hot water and before the heating.
+  Left out: cooling itself (Eqs. 1022 to 1024 and 1032), which is in demand-on-a-machine-that-cools, heaters that take turns by their power (mode 3, pp. 681–687), and the sharing among groups. Eqs. 1029 and 1034 have the group on one side and the generation on the other. With one group they are the same.
 
 indexes:
   autre: every other heater of the generation that serves the same service. The list is empty for a single heater
@@ -41,7 +42,7 @@ constants:
 inputs:
   id_fonction: { unit: choice, one_of: [heating, hot-water], meaning: 'the service of this run: 1 for heating (Eqs. 1025 and 1033, pp. 676 and 680), 3 for hot water (Eqs. 1019 and 1031, pp. 674 and 678)' }
   id_type_priorite: { unit: choice, one_of: [without-priority, cascade], meaning: 'how the heaters work together (Table 110, p. 658): 1, they share the demand by their power, or 2, one after the other. With a tank it is always a cascade (p. 673). See the reading heat-pump-and-backup' }
-  id_fougen: { unit: choice, one_of: [heating, hot-water, heating-and-hot-water], meaning: 'what this heater can do (Table 110, p. 657): 1, 3 or 4' }
+  id_fougen: { unit: choice, one_of: [heating, hot-water, heating-and-hot-water, heating-and-cooling], meaning: 'what this heater can do (Table 110, p. 657): 1, 3, 4 or 5. For a machine that also cools and makes hot water enter heating-and-hot-water: the table has no number for it, and here only its hot water matters' }
   id_hivernal: { unit: choice, one_of: [all-year, winter, summer], meaning: 'months in which a heater for hot water alone works (Table 110, p. 657): 1, 2 or 3. No effect on another heater. See the reading numbers-of-the-seasons' }
   id_priorite: { unit: '1', meaning: 'place of this heater in the order for this service, a whole number from 1 (idpriorite_ch or idpriorite_ecs, p. 657). A heater can have one place for heating and another for hot water. A tank has number 1 (p. 673). No effect without priority' }
   id_priorite_autre: { unit: '1', per: autre, meaning: the same for each other heater }
@@ -56,6 +57,8 @@ inputs:
   Q_req_tot_sr: { unit: Wh, from: generation-control, run: same, meaning: 'demand of this hour alone (Eqs. 993 and 995, p. 668). It only counts for hot water without priority. See the reading rest-without-new-demand' }
   Q_rest_prec: { unit: Wh, from: [tank-totals.Q_rest_ECS, heat-pump-hot-water-before-heating.Q_rest, heat-pump-in-an-hour.Q_rest, joule-generator.Q_rest, combustion-boiler.Q_rest_ch, combustion-boiler.Q_rest_ecs, gas-water-heater.Q_rest], take: one, serves: { tank-totals.Q_rest_ECS: hot-water, heat-pump-hot-water-before-heating.Q_rest: hot-water, combustion-boiler.Q_rest_ch: heating, combustion-boiler.Q_rest_ecs: hot-water, gas-water-heater.Q_rest: hot-water }, run: { heat-pump-in-an-hour: same, heat-pump-hot-water-before-heating: same }, meaning: 'in a cascade, what the heater just before this one could not give in this hour. If that heater was not switched on, take Q_dem of its run instead. See the reading heater-that-is-passed-over. No effect on the first heater or without priority, for example 0' }
   R_fonctecs: { unit: '1', from: [joule-generator, combustion-boiler, gas-water-heater, heat-pump-hot-water-before-heating.tau_charge, heat-pump-in-an-hour.tau_charge], take: one, serves: { joule-generator: heating, combustion-boiler: heating, gas-water-heater: heating, heat-pump-hot-water-before-heating.tau_charge: heating, heat-pump-in-an-hour.tau_charge: heating }, run: { heat-pump-in-an-hour: hot-water, heat-pump-hot-water-before-heating: hot-water }, meaning: 'part of this hour that this heater needed at full power for hot water, printed Rfonct_ecs, also for water in a tank (p. 673). 0 if it made none. For an electric heat pump it is tau_charge of its run for hot water, and for one that also heats that of heat-pump-hot-water-before-heating: p. 811 describes it as the time at full power, Figure 139 (p. 818) draws it so, and the sheet prints no equation. No effect in a run for hot water, for example 0. See the reading time-for-a-tank' }
+  i_a_refroidi: { unit: '1', from: demand-on-a-machine-that-cools, meaning: '1 if this heater is a machine that was asked for cold in this hour (pp. 676 and 679), otherwise 0. No effect on hot water' }
+  i_a_refroidi_autre: { unit: '1', per: autre, from: demand-on-a-machine-that-cools.i_a_refroidi, meaning: 'the same for each other heater. No effect in a cascade' }
 
 runs:
   heating: { page: '677, 680', meaning: 'for heating. The names of the runs are ours' }
@@ -64,14 +67,18 @@ runs:
 equations:
   n_avant: { unit: '1', basis: 'The loops on pp. 678 to 681 begin with number 1 and go on with the next higher one. The name is ours', is: 'sum_over(autre, 1 if id_priorite_autre < id_priorite else 0)', meaning: 'number of heaters that come before this one. 0 for the first. See the reading order-that-does-not-begin-with-1' }
   P_ngen_tot: { unit: W, eq: '1017', page: 674, is: 'R_dim * P_ngen + sum_over(autre, R_dim_autre * P_ngen_autre)', meaning: nominal power of all heaters for this service }
-  Rat_pngen: { unit: '1', eq: '1018', page: 674, is: R_dim * P_ngen / P_ngen_tot, meaning: 'part of this heater in that power. Eqs. 1020 and 1026 divide it once more by the sum of all parts, which is 1 as long as no heater cools' }
+  Rat_pngen: { unit: '1', eq: '1018', page: 674, is: R_dim * P_ngen / P_ngen_tot, meaning: 'part of this heater in that power. Eq. 1020 divides it once more by the sum of all parts, which is 1' }
+  froid: { unit: '1', basis: 'The factors in brackets in Eq. 1026, p. 677. The name is ours', is: "i_a_refroidi if id_fonction == 'heating' else 0", meaning: '1 if the heater gives no heat because it cools. For hot water it is 0: see the reading heater-that-cooled-and-hot-water' }
+  froid_autre: { unit: '1', per: autre, basis: 'The same factors, for the other heaters', is: "i_a_refroidi_autre if id_fonction == 'heating' else 0", meaning: the same for each other heater }
+  P_ngen_libre: { unit: W, eq: '1026', page: 677, is: 'R_dim * P_ngen * (1 - froid) + sum_over(autre, R_dim_autre * P_ngen_autre * (1 - froid_autre))', meaning: nominal power of the heaters that do not cool in this hour. The name is ours }
+  Rat_libre: { unit: '1', eq: '1020, 1026', page: '675, 677', is: R_dim * P_ngen * (1 - froid) / P_ngen_libre if P_ngen_libre > 0 else 0, meaning: 'part of this heater in that power, so the part of the demand that it is asked for without priority. The name is ours. If all heaters cool, the page divides 0 by 0. See the readings part-of-a-heater-that-cooled and every-heater-cooled' }
   Q_debut: { unit: Wh, eq: '1029, 1030', page: 678, is: Q_req_tot_ar, meaning: 'demand with which a cascade begins. The page prints Qrep_tot_ar. The name is ours. See the reading name-in-the-first-step' }
   Q_dem:
     unit: Wh
     eq: '1020, 1026'
     page: '675, 677'
     is: >
-      Rat_pngen * Q_req_tot_ar if id_type_priorite == 'without-priority'
+      Rat_libre * Q_req_tot_ar if id_type_priorite == 'without-priority'
       else (Q_debut if n_avant == 0 else Q_rest_prec)
     meaning: 'demand that this heater finds when its turn comes, printed Qreq. The equations are for heaters without priority. The cascade is Figure 108 (p. 654). See the reading what-the-next-heater-is-asked'
   i_ecs_seule: { unit: '1', basis: 'Lines before the call of the heater, printed without a number, pp. 675 and 678', is: "1 if id_fonction == 'hot-water' and (id_fougen == 'hot-water' or Aut_ch == 0) else 0", meaning: '1 if the heater can only make hot water in this hour. The page does not calculate it for heating, and we take 0' }
@@ -86,7 +93,7 @@ equations:
   Q_test: { unit: Wh, basis: 'Last line before the call of the heater, printed without a number, pp. 675 and 678. The name is ours', is: "Q_req_tot_sr if id_type_priorite == 'without-priority' else Q_dem", meaning: 'demand that decides whether the heater is switched on for hot water. See the reading rest-without-new-demand' }
   R_pui_dispo: { unit: '1', basis: 'Printed without a number, pp. 675, 677, 678 and 680', is: "1 if id_fonction == 'hot-water' else 1 - R_fonctecs", meaning: 'part of the hour, or of its power, that the heater has for this service. Hot water comes first (p. 667)' }
   appel_ecs: { unit: '1', basis: 'Condition before the call of the heater, printed without a number, pp. 675 and 678. The name is ours', is: 1 if Q_test > 0 * Q_test or (i_ecs_seule == 1 and i_ecs_fonction == 1) else 0, meaning: '1 if the heater is switched on for hot water. See the reading demand-outside-the-months' }
-  appel_ch: { unit: '1', basis: 'Condition before the call of the heater, printed without a number, pp. 677 and 680. The name is ours', is: 1 if R_pui_dispo > 0 else 0, meaning: '1 if the heater is switched on for heating: hot water has left it some time. See the reading heater-without-demand' }
+  appel_ch: { unit: '1', basis: 'Condition before the call of the heater, printed without a number, pp. 677 and 680. The name is ours', is: 1 if R_pui_dispo > 0 and froid == 0 else 0, meaning: '1 if the heater is switched on for heating: it does not cool, and hot water has left it some time. See the reading heater-without-demand' }
   appel: { unit: '1', basis: 'The words on pp. 674, 677, 678 and 680: outside its period no heater works for the service. The name is ours', is: "0 if en_service == 0 else (appel_ecs if id_fonction == 'hot-water' else appel_ch)", meaning: '1 if the sheet of this heater is calculated for this service in this hour' }
   Q_req: { unit: Wh, basis: 'Input of the function AppelGenerateur, pp. 675, 677, 678 and 680', is: Q_dem if appel == 1 else 0 * Q_dem, meaning: 'heat that this heater is asked for: all R_dim equal heaters together. Their sheets divide it by the number, for example in Eq. 1295 (p. 814). The 0 for a heater that is not switched on is ours' }
 
@@ -158,6 +165,52 @@ readings:
       Without a call nothing changes Qreq and Qrest, so both still hold the demand when the next heater has its turn. A heat pump that is busy with hot water would otherwise keep the backup from heating. The input decides, so no formula changes.
     in_2012: The same place in the loop (pp. 660 and 661).
     status: The text itself settles it.
+  part-of-a-heater-that-cooled:
+    kind: error
+    question: Without priority, who gives the heat that a machine would give if it did not cool?
+    where: The sum in Eq. 1026, p. 677
+    options:
+      the-others:
+        says: The heaters that do not cool, by their power.
+      nobody:
+        says: Nobody in this hour. The sum prints the mark of the heater itself and not that of each heater in it, so the others keep the part that they always have.
+        sets:
+          Rat_libre: Rat_pngen * (1 - froid)
+    chosen: the-others
+    because: >
+      This departs from the print, because the title of Eq. 1026 contradicts it: the demand is shared by a power that is corrected for the machines that have cooled. As printed the mark stands on both sides of the division and corrects nothing for a heater that works, and gives 0 divided by 0 for one that cooled.
+      Nothing is lost in either option: what is not given is asked again in the next hour.
+    in_2012: Eq. 1070, p. 656, prints the mark of each heater in the sum.
+    status: No official answer known. The 2012 text agrees.
+  every-heater-cooled:
+    kind: error
+    question: Without priority, what is each heater asked for if all of them cool in this hour?
+    where: Eq. 1026, p. 677
+    options:
+      nothing:
+        says: Nothing. All the heat is asked again in the next hour.
+      as-printed:
+        says: No value. The equation divides 0 by 0.
+        effect: not-calculated
+    chosen: nothing
+    because: This departs from the print, because it cannot be calculated. The line below the equation calls none of these heaters, and Eq. 1028 keeps what was not given.
+    in_2012: The same division (Eq. 1070, p. 656).
+    status: The text itself settles it.
+  heater-that-cooled-and-hot-water:
+    kind: contradiction
+    question: Does a machine that is asked for cold still make hot water in that hour?
+    where: Eqs. 1020 and 1031, pp. 675 and 678, with p. 667, against the order of the steps and pp. 811 to 814
+    options:
+      it-does:
+        says: Yes, and before it cools. The mark is still 0 then.
+      it-does-not:
+        says: No. Do not calculate it for hot water in such an hour.
+        effect: elsewhere
+        in: caller
+    chosen: it-does
+    because: The reasons are in hot-water-and-cooling-in-one-hour of demand-on-a-machine-that-cools. A machine without hot water knows no difference.
+    in_2012: Cooling comes first there (pp. 654 and 658), so the mark counts for hot water.
+    status: No official answer known.
   heater-without-demand:
     kind: contradiction
     question: Is a heater for the rooms calculated in an hour in which nothing is asked of it?
@@ -168,7 +221,7 @@ readings:
       not-calculated:
         says: No. It is only calculated if it is asked for heat.
         sets:
-          appel_ch: 1 if R_pui_dispo > 0 and Q_dem > 0 * Q_dem else 0
+          appel_ch: 1 if R_pui_dispo > 0 and froid == 0 and Q_dem > 0 * Q_dem else 0
     chosen: calculated
     because: >
       The condition names only cooling and the time that is left. Page 667 says that what heaters use without load is counted under heating, which needs a call without demand. For hot water the page does test the demand. Against it, the words in brackets on p. 680 say that the heater is available and is asked for heat.
@@ -363,10 +416,13 @@ readings:
     status: The text itself settles it.
 
 domain:
-  - { require: id_fougen == 'heating-and-hot-water' or id_fougen == id_fonction, because: 'only heaters that can do the service take part in it (p. 667)' }
+  - { require: id_fougen == 'heating-and-hot-water' or id_fougen == id_fonction or (id_fougen == 'heating-and-cooling' and id_fonction == 'heating'), because: 'only heaters that can do the service take part in it (p. 667)' }
   - { require: en_service == 0 or en_service == 1, because: it is an indicator }
   - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }
   - { require: id_fonction == 'hot-water' or en_service == Aut_ch, because: 'for heating the two are the same (p. 677)' }
+  - { require: i_a_refroidi == 0 or i_a_refroidi == 1, because: it is an indicator }
+  - { require: i_a_refroidi_autre == 0 or i_a_refroidi_autre == 1, per: autre, because: it is an indicator }
+  - { require: i_a_refroidi == 0 or (id_fougen != 'heating' and id_fougen != 'hot-water'), because: a machine that cannot cool is not asked for cold }
   - { require: IMOIS >= 1 and IMOIS <= 12 and floor(IMOIS) == IMOIS, because: it is a month }
   - { require: id_priorite >= 1 and floor(id_priorite) == id_priorite, because: 'it is a whole number from 1 (p. 657)' }
   - { require: id_priorite_autre >= 1 and floor(id_priorite_autre) == id_priorite_autre, per: autre, because: 'it is a whole number from 1 (p. 657)' }
@@ -396,14 +452,23 @@ properties:
     when: "id_type_priorite == 'cascade' and sum_over(autre, 1 if id_priorite_autre > id_priorite else 0) == count(autre)"
     zero: Q_dem - Q_req_tot_ar
   - name: a heater alone finds the whole demand in both modes
-    when: count(autre) == 0
+    when: "count(autre) == 0 and (i_a_refroidi == 0 or id_fonction == 'hot-water')"
     zero: Q_dem - Q_req_tot_ar
   - name: a later heater of a cascade is asked for nothing when the ones before it gave everything
     when: "id_type_priorite == 'cascade' and Q_rest_prec == 0 and sum_over(autre, 1 if id_priorite_autre < id_priorite else 0) > 0"
     true: Q_req == 0
   - name: without priority the heater gives its part of the power
-    when: "id_type_priorite == 'without-priority'"
+    when: "id_type_priorite == 'without-priority' and (id_fonction == 'hot-water' or i_a_refroidi + sum_over(autre, i_a_refroidi_autre) == 0)"
     zero: Q_dem * (R_dim * P_ngen + sum_over(autre, R_dim_autre * P_ngen_autre)) - Q_req_tot_ar * R_dim * P_ngen
+  - name: without priority the heaters that do not cool share all the heating
+    when: "id_type_priorite == 'without-priority' and id_fonction == 'heating' and i_a_refroidi == 0"
+    zero: Q_dem * (R_dim * P_ngen + sum_over(autre, (1 - i_a_refroidi_autre) * R_dim_autre * P_ngen_autre)) - Q_req_tot_ar * R_dim * P_ngen
+  - name: a machine that is asked for cold gives no heat to the rooms
+    when: "id_fonction == 'heating' and i_a_refroidi == 1"
+    true: appel == 0 and Q_req == 0
+  - name: in a cascade the next heater finds what such a machine was asked
+    when: "id_type_priorite == 'cascade' and id_priorite == 1"
+    zero: Q_dem - Q_req_tot_ar
   - name: hot water and heating together never take more than the hour
     when: "id_fonction == 'heating'"
     zero: R_pui_dispo + R_fonctecs - 1

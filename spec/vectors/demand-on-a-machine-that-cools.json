@@ -1,0 +1,6494 @@
+{
+ "component": "demand-on-a-machine-that-cools",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-c01a-a",
+   "why": "Two cooling and one heating water network; temperature follows networks; no priority",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 6000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 3750,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.6,
+    "appel": 1,
+    "Q_dem": 2250,
+    "Q_req": 2250,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c01a-b",
+   "why": "Two cooling and one heating water network; temperature follows networks; no priority",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     6000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 3750,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.4,
+    "appel": 1,
+    "Q_dem": 1500,
+    "Q_req": 1500,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c05-a",
+   "why": "All networks at rest, cold carried over: previous temperature kept, area ratios",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 6000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 870,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.6,
+    "appel": 1,
+    "Q_dem": 522,
+    "Q_req": 522,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c05-b",
+   "why": "All networks at rest, cold carried over: previous temperature kept, area ratios",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     6000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 870,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.4,
+    "appel": 1,
+    "Q_dem": 348,
+    "Q_req": 348,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c07a-a",
+   "why": "All at rest, nothing carried over, heating season: only the cooling-only machine is called, at zero load; no indicator",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 6000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 0,
+    "Rat_pngen_fr": 0.6,
+    "appel": 1,
+    "Q_dem": 0,
+    "Q_req": 0,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c07a-b",
+   "why": "All at rest, nothing carried over, heating season: only the cooling-only machine is called, at zero load; no indicator",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     6000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 0,
+    "Rat_pngen_fr": 0.4,
+    "appel": 0,
+    "Q_dem": 0,
+    "Q_req": 0
+   }
+  },
+  {
+   "id": "reader-c08-a",
+   "why": "As C07 outside the heating season: the reversible machine is called at zero load for cooling",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 6000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 0,
+    "Rat_pngen_fr": 0.6,
+    "appel": 1,
+    "Q_dem": 0,
+    "Q_req": 0,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c08-b",
+   "why": "As C07 outside the heating season: the reversible machine is called at zero load for cooling",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     6000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 0,
+    "Rat_pngen_fr": 0.4,
+    "appel": 1,
+    "Q_dem": 0,
+    "Q_req": 0,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c09a-a",
+   "why": "One network at rest at room temperature, one working",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 6000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2400,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.6,
+    "appel": 1,
+    "Q_dem": 1440,
+    "Q_req": 1440,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c09a-b",
+   "why": "One network at rest at room temperature, one working",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     6000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2400,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.4,
+    "appel": 1,
+    "Q_dem": 960,
+    "Q_req": 960,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c10a-s",
+   "why": "Fictitious networks, one feeding an air handling unit: temperature weighted by demand",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     1500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 3000,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.7,
+    "appel": 1,
+    "Q_dem": 2100,
+    "Q_req": 2100,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c10a-t",
+   "why": "Fictitious networks, one feeding an air handling unit: temperature weighted by demand",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 1500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 3000,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.3,
+    "appel": 1,
+    "Q_dem": 900,
+    "Q_req": 900,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c10b-s",
+   "why": "Fictitious networks, one feeding an air handling unit: temperature weighted by demand",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     1500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2500,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.7,
+    "appel": 1,
+    "Q_dem": 1750,
+    "Q_req": 1750,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c10b-t",
+   "why": "Fictitious networks, one feeding an air handling unit: temperature weighted by demand",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 1500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2500,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.3,
+    "appel": 1,
+    "Q_dem": 750,
+    "Q_req": 750,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c11a-s",
+   "why": "Fictitious networks all at rest, cold carried over",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     1500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 640,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.7,
+    "appel": 1,
+    "Q_dem": 448,
+    "Q_req": 448,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c11a-t",
+   "why": "Fictitious networks all at rest, cold carried over",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 1500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 640,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.3,
+    "appel": 1,
+    "Q_dem": 192,
+    "Q_req": 192,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c12-s",
+   "why": "One fictitious network at rest among three: weight 0",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     1500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2300,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.7,
+    "appel": 1,
+    "Q_dem": 1610,
+    "Q_req": 1610,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c12-t",
+   "why": "One fictitious network at rest among three: weight 0",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 1500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2300,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.3,
+    "appel": 1,
+    "Q_dem": 690,
+    "Q_req": 690,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c13a-a",
+   "why": "Demand and carry-over together",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 6000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 4390,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.6,
+    "appel": 1,
+    "Q_dem": 2634,
+    "Q_req": 2634,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c13a-b",
+   "why": "Demand and carry-over together",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     6000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 4390,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.4,
+    "appel": 1,
+    "Q_dem": 1756,
+    "Q_req": 1756,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c13b-a",
+   "why": "Demand and carry-over together",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 6000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 7850,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.6,
+    "appel": 1,
+    "Q_dem": 4710,
+    "Q_req": 4710,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c13b-b",
+   "why": "Demand and carry-over together",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     6000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 7850,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.4,
+    "appel": 1,
+    "Q_dem": 3140,
+    "Q_req": 3140,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c13c-a",
+   "why": "Demand and carry-over together",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 6000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 5030,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.6,
+    "appel": 1,
+    "Q_dem": 3018,
+    "Q_req": 3018,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c13c-b",
+   "why": "Demand and carry-over together",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     6000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 5030,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.4,
+    "appel": 1,
+    "Q_dem": 2012,
+    "Q_req": 2012,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c14-a",
+   "why": "No priority, more than one machine can give: both saturated, rest carried over",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 6000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 11200,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.6,
+    "appel": 1,
+    "Q_dem": 6720,
+    "Q_req": 6720,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c14-b",
+   "why": "No priority, more than one machine can give: both saturated, rest carried over",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     6000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 11200,
+    "Q_rest_prec": 1220,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.4,
+    "appel": 1,
+    "Q_dem": 4480,
+    "Q_req": 4480,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c15-a",
+   "why": "No priority: A saturated while B has room; the rest is carried over, not passed on",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 6000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 8000,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.6,
+    "appel": 1,
+    "Q_dem": 4800,
+    "Q_req": 4800,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c15-b",
+   "why": "No priority: A saturated while B has room; the rest is carried over, not passed on",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     6000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 8000,
+    "Q_rest_prec": 800,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.4,
+    "appel": 1,
+    "Q_dem": 3200,
+    "Q_req": 3200,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c16-a",
+   "why": "No priority exactly at the limit of A (6000/10000 x 9000 = 5400)",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 6000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 9000,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.6,
+    "appel": 1,
+    "Q_dem": 5400,
+    "Q_req": 5400,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c16-b",
+   "why": "No priority exactly at the limit of A (6000/10000 x 9000 = 5400)",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     6000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 9000,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.4,
+    "appel": 1,
+    "Q_dem": 3600,
+    "Q_req": 3600,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c17a-a",
+   "why": "Several identical machines: Rat_dim 3 and 2",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 3,
+    "P_ngen_fr": 900,
+    "R_dim_autre": [
+     2
+    ],
+    "P_ngen_fr_autre": [
+     650
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2650,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.675,
+    "appel": 1,
+    "Q_dem": 1788.75,
+    "Q_req": 1788.75,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c17a-b",
+   "why": "Several identical machines: Rat_dim 3 and 2",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 2,
+    "P_ngen_fr": 650,
+    "R_dim_autre": [
+     3
+    ],
+    "P_ngen_fr_autre": [
+     900
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2650,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.325,
+    "appel": 1,
+    "Q_dem": 861.25,
+    "Q_req": 861.25,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c18a-a",
+   "why": "Cascade: A full, B partly, C (cooling only) called at zero load without indicator",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2,
+     3
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 3000,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000,
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 5000,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 5000,
+    "Q_req": 5000,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c18a-b",
+   "why": "Cascade: A full, B partly, C (cooling only) called at zero load without indicator",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1,
+     3
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 5000,
+    "Q_rest_prec": 2100,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 2100,
+    "Q_req": 2100,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c18a-c",
+   "why": "Cascade: A full, B partly, C (cooling only) called at zero load without indicator",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [
+     1,
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2500,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 5000,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 0,
+    "appel": 1,
+    "Q_dem": 0,
+    "Q_req": 0,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c18b-b",
+   "why": "Cascade: A full, B partly, C (cooling only) called at zero load without indicator",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1,
+     3
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 5000,
+    "Q_rest_prec": 2100,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 5000,
+    "Q_req": 5000,
+    "R_pui_dispo": 1
+   },
+   "readings": {
+    "what-the-next-machine-is-asked": "whole-demand-again"
+   }
+  },
+  {
+   "id": "reader-c18b-c",
+   "why": "Cascade: A full, B partly, C (cooling only) called at zero load without indicator",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [
+     1,
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2500,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 5000,
+    "Q_rest_prec": 900,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 5000,
+    "Q_req": 5000,
+    "R_pui_dispo": 1
+   },
+   "readings": {
+    "what-the-next-machine-is-asked": "whole-demand-again"
+   }
+  },
+  {
+   "id": "reader-c19a-a",
+   "why": "Cascade exactly at the limit of A in the heating season: B not called for cooling, free to heat",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2,
+     3
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 3000,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000,
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 2900,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 2900,
+    "Q_req": 2900,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c19a-b",
+   "why": "Cascade exactly at the limit of A in the heating season: B not called for cooling, free to heat",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1,
+     3
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 2900,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 0,
+    "appel": 0,
+    "Q_dem": 0,
+    "Q_req": 0
+   }
+  },
+  {
+   "id": "reader-c19a-c",
+   "why": "Cascade exactly at the limit of A in the heating season: B not called for cooling, free to heat",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [
+     1,
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2500,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 2900,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 0,
+    "appel": 1,
+    "Q_dem": 0,
+    "Q_req": 0,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c19b-b",
+   "why": "Cascade exactly at the limit of A in the heating season: B not called for cooling, free to heat",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1,
+     3
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 2900,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 2900,
+    "Q_req": 2900,
+    "R_pui_dispo": 1
+   },
+   "readings": {
+    "what-the-next-machine-is-asked": "whole-demand-again"
+   }
+  },
+  {
+   "id": "reader-c19b-c",
+   "why": "Cascade exactly at the limit of A in the heating season: B not called for cooling, free to heat",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [
+     1,
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2500,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 2900,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 2900,
+    "Q_req": 2900,
+    "R_pui_dispo": 1
+   },
+   "readings": {
+    "what-the-next-machine-is-asked": "whole-demand-again"
+   }
+  },
+  {
+   "id": "reader-c20-a",
+   "why": "As C19 outside the heating season: B called at zero load, no indicator",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2,
+     3
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 3000,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000,
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2900,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 2900,
+    "Q_req": 2900,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c20-b",
+   "why": "As C19 outside the heating season: B called at zero load, no indicator",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1,
+     3
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2900,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 0,
+    "appel": 1,
+    "Q_dem": 0,
+    "Q_req": 0,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c20-c",
+   "why": "As C19 outside the heating season: B called at zero load, no indicator",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [
+     1,
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2500,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2900,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 0,
+    "appel": 1,
+    "Q_dem": 0,
+    "Q_req": 0,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c21-a",
+   "why": "One Wh above the limit: B cools 1 Wh and may not heat",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2,
+     3
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 3000,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000,
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 2901,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 2901,
+    "Q_req": 2901,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c21-b",
+   "why": "One Wh above the limit: B cools 1 Wh and may not heat",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1,
+     3
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 2901,
+    "Q_rest_prec": 1,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 1,
+    "Q_req": 1,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c21-c",
+   "why": "One Wh above the limit: B cools 1 Wh and may not heat",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [
+     1,
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2500,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 2901,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 0,
+    "appel": 1,
+    "Q_dem": 0,
+    "Q_req": 0,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c22a-a",
+   "why": "Cascade too small: the rest of the last goes to the next hour",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2,
+     3
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 3000,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000,
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 11500,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 11500,
+    "Q_req": 11500,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c22a-b",
+   "why": "Cascade too small: the rest of the last goes to the next hour",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1,
+     3
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 11500,
+    "Q_rest_prec": 8600,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 8600,
+    "Q_req": 8600,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c22a-c",
+   "why": "Cascade too small: the rest of the last goes to the next hour",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [
+     1,
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2500,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 11500,
+    "Q_rest_prec": 4500,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 4500,
+    "Q_req": 4500,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c22b-b",
+   "why": "Cascade too small: the rest of the last goes to the next hour",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1,
+     3
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 11500,
+    "Q_rest_prec": 8600,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 11500,
+    "Q_req": 11500,
+    "R_pui_dispo": 1
+   },
+   "readings": {
+    "what-the-next-machine-is-asked": "whole-demand-again"
+   }
+  },
+  {
+   "id": "reader-c22b-c",
+   "why": "Cascade too small: the rest of the last goes to the next hour",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [
+     1,
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2500,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 11500,
+    "Q_rest_prec": 7400,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 11500,
+    "Q_req": 11500,
+    "R_pui_dispo": 1
+   },
+   "readings": {
+    "what-the-next-machine-is-asked": "whole-demand-again"
+   }
+  },
+  {
+   "id": "reader-c23-a",
+   "why": "Cascade exactly at the sum of all limits (9300)",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2,
+     3
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 3000,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000,
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 9300,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 9300,
+    "Q_req": 9300,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c23-b",
+   "why": "Cascade exactly at the sum of all limits (9300)",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1,
+     3
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 9300,
+    "Q_rest_prec": 6400,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 6400,
+    "Q_req": 6400,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c23-c",
+   "why": "Cascade exactly at the sum of all limits (9300)",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [
+     1,
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2500,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 9300,
+    "Q_rest_prec": 2300,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 2300,
+    "Q_req": 2300,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c25b-a",
+   "why": "Cascade without priority 1; a gap between 2 and 5",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     5
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 3000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 5000,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 5000,
+    "Q_req": 5000,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c25b-b",
+   "why": "Cascade without priority 1; a gap between 2 and 5",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 5,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 5000,
+    "Q_rest_prec": 2100,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 2100,
+    "Q_req": 2100,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c26a-a",
+   "why": "Outside the cooling season with demand, no priority",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 6000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000
+    ],
+    "Aut_fr": 0,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 3950,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 0,
+    "appel": 0,
+    "Q_req": 0
+   }
+  },
+  {
+   "id": "reader-c26a-b",
+   "why": "Outside the cooling season with demand, no priority",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     6000
+    ],
+    "Aut_fr": 0,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 3950,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 0,
+    "appel": 0,
+    "Q_req": 0
+   }
+  },
+  {
+   "id": "reader-c27a-a",
+   "why": "Outside the cooling season with demand, cascade",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2,
+     3
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 3000,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000,
+     2500
+    ],
+    "Aut_fr": 0,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 3950,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 0,
+    "appel": 0,
+    "Q_req": 0
+   }
+  },
+  {
+   "id": "reader-c27a-b",
+   "why": "Outside the cooling season with demand, cascade",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1,
+     3
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     2500
+    ],
+    "Aut_fr": 0,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 3950,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 0,
+    "appel": 0,
+    "Q_req": 0
+   }
+  },
+  {
+   "id": "reader-c27a-c",
+   "why": "Outside the cooling season with demand, cascade",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [
+     1,
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2500,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     4000
+    ],
+    "Aut_fr": 0,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 3950,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 0,
+    "appel": 0,
+    "Q_req": 0
+   }
+  },
+  {
+   "id": "reader-c28a-r",
+   "why": "Cold and heat in one hour, no priority: R cools and may not heat, boiler K heats",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 5000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 3750,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.666666666666667,
+    "appel": 1,
+    "Q_dem": 2500,
+    "Q_req": 2500,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c28a-f",
+   "why": "Cold and heat in one hour, no priority: R cools and may not heat, boiler K heats",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     5000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 3750,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.333333333333333,
+    "appel": 1,
+    "Q_dem": 1250,
+    "Q_req": 1250,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c29a-r",
+   "why": "Every heating machine has cooled: 0/0 in 1026, all heat carried over",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 5000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 3750,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.625,
+    "appel": 1,
+    "Q_dem": 2343.75,
+    "Q_req": 2343.75,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c29a-r2",
+   "why": "Every heating machine has cooled: 0/0 in 1026, all heat carried over",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 3000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     5000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 3750,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.375,
+    "appel": 1,
+    "Q_dem": 1406.25,
+    "Q_req": 1406.25,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c30a-r",
+   "why": "No cold asked: nobody blocked, R and K share the heat; R not called for cold",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 5000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 0,
+    "Rat_pngen_fr": 0.666666666666667,
+    "appel": 0,
+    "Q_dem": 0,
+    "Q_req": 0
+   }
+  },
+  {
+   "id": "reader-c30a-f",
+   "why": "No cold asked: nobody blocked, R and K share the heat; R not called for cold",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     5000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 0,
+    "Rat_pngen_fr": 0.333333333333333,
+    "appel": 1,
+    "Q_dem": 0,
+    "Q_req": 0,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c31a-r",
+   "why": "Cascade: R first for cold and for heat; R cools, K takes all the heat, too much for it",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 5000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 3750,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 3750,
+    "Q_req": 3750,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c31a-f",
+   "why": "Cascade: R first for cold and for heat; R cools, K takes all the heat, too much for it",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     5000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 3750,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 0,
+    "appel": 1,
+    "Q_dem": 0,
+    "Q_req": 0,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c31b-f",
+   "why": "Cascade: R first for cold and for heat; R cools, K takes all the heat, too much for it",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     5000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 3750,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 3750,
+    "Q_req": 3750,
+    "R_pui_dispo": 1
+   },
+   "readings": {
+    "what-the-next-machine-is-asked": "whole-demand-again"
+   }
+  },
+  {
+   "id": "reader-c32a-m",
+   "why": "HYPOTHETICAL machine M in both G_fr and G_ecs, hot water at 60 % of its power, no priority",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 5000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 7000,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.666666666666667,
+    "appel": 1,
+    "Q_dem": 4666.66666666667,
+    "Q_req": 4666.66666666667,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c32a-f",
+   "why": "HYPOTHETICAL machine M in both G_fr and G_ecs, hot water at 60 % of its power, no priority",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     5000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 7000,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.333333333333333,
+    "appel": 1,
+    "Q_dem": 2333.33333333333,
+    "Q_req": 2333.33333333333,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c32b-m",
+   "why": "HYPOTHETICAL machine M in both G_fr and G_ecs, hot water at 60 % of its power, no priority",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 5000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 7000,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0.6
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.666666666666667,
+    "appel": 1,
+    "Q_dem": 4666.66666666667,
+    "Q_req": 4666.66666666667,
+    "R_pui_dispo": 0.4
+   }
+  },
+  {
+   "id": "reader-c32b-f",
+   "why": "HYPOTHETICAL machine M in both G_fr and G_ecs, hot water at 60 % of its power, no priority",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     5000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 7000,
+    "Q_rest_prec": 2786.66666666667,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.333333333333333,
+    "appel": 1,
+    "Q_dem": 2333.33333333333,
+    "Q_req": 2333.33333333333,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c33a-m",
+   "why": "HYPOTHETICAL M, hot water at exactly full power: R_pui_dispo = 0, indicator set though no cold is made",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 5000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 3750,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.666666666666667,
+    "appel": 1,
+    "Q_dem": 2500,
+    "Q_req": 2500,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c33a-f",
+   "why": "HYPOTHETICAL M, hot water at exactly full power: R_pui_dispo = 0, indicator set though no cold is made",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     5000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 3750,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.333333333333333,
+    "appel": 1,
+    "Q_dem": 1250,
+    "Q_req": 1250,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c33b-m",
+   "why": "HYPOTHETICAL M, hot water at exactly full power: R_pui_dispo = 0, indicator set though no cold is made",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 5000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 3750,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 1
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.666666666666667,
+    "appel": 0,
+    "Q_dem": 2500,
+    "Q_req": 0,
+    "R_pui_dispo": 0
+   }
+  },
+  {
+   "id": "reader-c33b-f",
+   "why": "HYPOTHETICAL M, hot water at exactly full power: R_pui_dispo = 0, indicator set though no cold is made",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     5000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 3750,
+    "Q_rest_prec": 2500,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.333333333333333,
+    "appel": 1,
+    "Q_dem": 1250,
+    "Q_req": 1250,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c34a-m",
+   "why": "HYPOTHETICAL M in cascade, hot water at full power: demand passes to F",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 5000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 3750,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 3750,
+    "Q_req": 3750,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c34a-f",
+   "why": "HYPOTHETICAL M in cascade, hot water at full power: demand passes to F",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     5000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 3750,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 0,
+    "appel": 1,
+    "Q_dem": 0,
+    "Q_req": 0,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c34b-m",
+   "why": "HYPOTHETICAL M in cascade, hot water at full power: demand passes to F",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 5000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 3750,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 1
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 0,
+    "Q_dem": 3750,
+    "Q_req": 0,
+    "R_pui_dispo": 0
+   }
+  },
+  {
+   "id": "reader-c34b-f",
+   "why": "HYPOTHETICAL M in cascade, hot water at full power: demand passes to F",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     5000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 3750,
+    "Q_rest_prec": 3750,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 3750,
+    "Q_req": 3750,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c35a-a",
+   "why": "Cascade: 700 Wh of hot water left over before the cooling loop",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 3000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 3750,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 3750,
+    "Q_req": 3750,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c35a-b",
+   "why": "Cascade: 700 Wh of hot water left over before the cooling loop",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 3750,
+    "Q_rest_prec": 850,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "appel": 1,
+    "Q_dem": 850,
+    "Q_req": 850,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c36-a",
+   "why": "One network with the opposite sign, total > 0: ratios outside 0..1",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 6000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2000,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.6,
+    "appel": 1,
+    "Q_dem": 1200,
+    "Q_req": 1200,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c36-b",
+   "why": "One network with the opposite sign, total > 0: ratios outside 0..1",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     6000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2000,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.4,
+    "appel": 1,
+    "Q_dem": 800,
+    "Q_req": 800,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c37-a",
+   "why": "Opposite signs cancel exactly: total 0, area ratios, previous temperature",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 6000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 90,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.6,
+    "appel": 1,
+    "Q_dem": 54,
+    "Q_req": 54,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c37-b",
+   "why": "Opposite signs cancel exactly: total 0, area ratios, previous temperature",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     6000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 90,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.4,
+    "appel": 1,
+    "Q_dem": 36,
+    "Q_req": 36,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c38-a",
+   "why": "Total below 0 with carry-over: area ratios, not kept, networks give the temperature",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 6000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 300,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.6,
+    "appel": 1,
+    "Q_dem": 180,
+    "Q_req": 180,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c38-b",
+   "why": "Total below 0 with carry-over: area ratios, not kept, networks give the temperature",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     6000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 300,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.4,
+    "appel": 1,
+    "Q_dem": 120,
+    "Q_req": 120,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c39-h2a-a",
+   "why": "Second hour: no demand, carry-over and temperature of C39-h1",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 6000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 1400,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.6,
+    "appel": 1,
+    "Q_dem": 840,
+    "Q_req": 840,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "reader-c39-h2a-b",
+   "why": "Second hour: no demand, carry-over and temperature of C39-h1",
+   "origin": "independent-reading",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     6000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 1400,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "i_a_refroidi": 1,
+    "Rat_pngen_fr": 0.4,
+    "appel": 1,
+    "Q_dem": 560,
+    "Q_req": 560,
+    "R_pui_dispo": 1
+   }
+  },
+  {
+   "id": "air-conditioner-alone",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 2800.5,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 2800.5
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 3500,
+    "Q_debut": 2800.5,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "alone-in-a-cascade",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 2800.5,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 2800.5
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 3500,
+    "Q_debut": 2800.5,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "both-seasons-and-a-demand",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 2800.5,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 2800.5
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 3500,
+    "Q_debut": 2800.5,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "both-seasons-without-demand",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 3500,
+    "Q_debut": 0,
+    "en_saison": 1,
+    "comptee_en_froid": 0
+   }
+  },
+  {
+   "id": "cooling-season-without-demand",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 3500,
+    "Q_debut": 0,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "machine-that-only-cools-without-demand",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 3500,
+    "Q_debut": 0,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "demand-that-waits-outside-the-season",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 0,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 2800.5,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 3500,
+    "Q_debut": 2800.5,
+    "en_saison": 0,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "machine-that-only-cools-outside-the-season",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 0,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 2800.5,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 3500,
+    "Q_debut": 2800.5,
+    "en_saison": 0,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "after-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0.35
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 2800.5,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 0.65,
+    "appel": 1,
+    "Q_req": 2800.5
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 3500,
+    "Q_debut": 2800.5,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "hot-water-took-the-whole-hour",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 1
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 2800.5,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 0,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 3500,
+    "Q_debut": 2800.5,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "first-of-two",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     2000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.6363636363636364,
+    "Q_dem": 2800.5,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 2800.5
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 5500,
+    "Q_debut": 2800.5,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "second-of-two",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 640.5,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.36363636363636365,
+    "Q_dem": 640.5,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 640.5
+   },
+   "intermediate": {
+    "n_avant": 1,
+    "P_ngen_tot_fr": 5500,
+    "Q_debut": 2800.5,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "second-of-two-with-nothing-left",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.36363636363636365,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 1,
+    "P_ngen_tot_fr": 5500,
+    "Q_debut": 2800.5,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "second-with-nothing-left-in-both-seasons",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.36363636363636365,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 1,
+    "P_ngen_tot_fr": 5500,
+    "Q_debut": 2800.5,
+    "en_saison": 1,
+    "comptee_en_froid": 0
+   }
+  },
+  {
+   "id": "second-when-the-first-had-no-time",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 2800.5,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.36363636363636365,
+    "Q_dem": 2800.5,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 2800.5
+   },
+   "intermediate": {
+    "n_avant": 1,
+    "P_ngen_tot_fr": 5500,
+    "Q_debut": 2800.5,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "third-of-three",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 7,
+    "id_priorite_fr_autre": [
+     1,
+     3
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2000,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3500,
+     2500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 310.5,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.25,
+    "Q_dem": 310.5,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 310.5
+   },
+   "intermediate": {
+    "n_avant": 2,
+    "P_ngen_tot_fr": 8000,
+    "Q_debut": 2800.5,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "order-that-begins-with-2",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     5
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     2000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 3,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.6363636363636364,
+    "Q_dem": 2800.5,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 2800.5
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 5500,
+    "Q_debut": 2800.5,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "three-machines-that-share",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     1,
+     1
+    ],
+    "R_dim": 2,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [
+     1,
+     3
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     1500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.4827586206896552,
+    "Q_dem": 1351.9655172413793,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 1351.9655172413793
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 14500,
+    "Q_debut": 2800.5,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "shared-without-demand-in-both-seasons",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     1,
+     1
+    ],
+    "R_dim": 2,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [
+     1,
+     3
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     1500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.4827586206896552,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 14500,
+    "Q_debut": 0,
+    "en_saison": 1,
+    "comptee_en_froid": 0
+   }
+  },
+  {
+   "id": "smallest-powers",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     1,
+     1
+    ],
+    "R_dim": 2,
+    "P_ngen_fr": 1,
+    "R_dim_autre": [
+     1,
+     3
+    ],
+    "P_ngen_fr_autre": [
+     1,
+     1
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.3333333333333333,
+    "Q_dem": 933.5,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 933.5
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 6,
+    "Q_debut": 2800.5,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "refused-same-number",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     2000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-number-0",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 0,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     2000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-number",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1.5,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     2000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-number-0-elsewhere",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     0
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 640.5,
+    "R_fonctecs": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-number-elsewhere",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2.5
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     2000
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-season",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 0.5,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-heating-season",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 0.5,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-power",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     1,
+     1
+    ],
+    "R_dim": 2,
+    "P_ngen_fr": 0.5,
+    "R_dim_autre": [
+     1,
+     3
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     1500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-power-elsewhere",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     1,
+     1
+    ],
+    "R_dim": 2,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [
+     1,
+     3
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     0.5
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-machine",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     1,
+     1
+    ],
+    "R_dim": 0.5,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [
+     1,
+     3
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     1500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-another-machine",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     1,
+     1
+    ],
+    "R_dim": 2,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [
+     1,
+     0.5
+    ],
+    "P_ngen_fr_autre": [
+     3000,
+     1500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-demand-for-heat",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": -1,
+    "Q_rest_prec": -1,
+    "R_fonctecs": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-left-than-asked",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 2801,
+    "R_fonctecs": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-rest",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2000,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3500
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": -1,
+    "R_fonctecs": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-than-an-hour",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 1.01
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-time",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 3500,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2800.5,
+    "Q_rest_prec": 0,
+    "R_fonctecs": -0.01
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [
+     2
+    ],
+    "R_dim": 3,
+    "P_ngen_fr": 5597,
+    "R_dim_autre": [
+     2
+    ],
+    "P_ngen_fr_autre": [
+     8680
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.4916693508242804,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 1,
+    "P_ngen_tot_fr": 34151,
+    "Q_debut": 0,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 5,
+    "id_priorite_fr_autre": [
+     2,
+     4
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 8406,
+    "R_dim_autre": [
+     1,
+     2
+    ],
+    "P_ngen_fr_autre": [
+     11567,
+     5407
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 6921.2,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.273037320947153,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 2,
+    "P_ngen_tot_fr": 30787,
+    "Q_debut": 6921.2,
+    "en_saison": 1,
+    "comptee_en_froid": 0
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 5,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 3024,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 3522.8,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 3522.8,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 3522.8
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 3024,
+    "Q_debut": 3522.8,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 8707,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 0,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 4021.6,
+    "Q_rest_prec": 4021.6,
+    "R_fonctecs": 0.133
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 4021.6,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 0.867,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 8707,
+    "Q_debut": 4021.6,
+    "en_saison": 0,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [],
+    "R_dim": 2,
+    "P_ngen_fr": 9177,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 0,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 3319.6,
+    "Q_rest_prec": 3319.6,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 3319.6,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 18354,
+    "Q_debut": 3319.6,
+    "en_saison": 0,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [],
+    "R_dim": 2,
+    "P_ngen_fr": 1241,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 3893.5,
+    "Q_rest_prec": 2264.8,
+    "R_fonctecs": 1
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 3893.5,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 0,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 2482,
+    "Q_debut": 3893.5,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 4,
+    "id_priorite_fr_autre": [
+     5
+    ],
+    "R_dim": 3,
+    "P_ngen_fr": 11178,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     10635
+    ],
+    "Aut_fr": 0,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 841.2,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.7592202676085037,
+    "Q_dem": 638.6560891122733,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 44169,
+    "Q_debut": 841.2,
+    "en_saison": 0,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [
+     5
+    ],
+    "R_dim": 3,
+    "P_ngen_fr": 7726,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3805
+    ],
+    "Aut_fr": 0,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 5672.3,
+    "Q_rest_prec": 4612.5,
+    "R_fonctecs": 0.275
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.858985287032576,
+    "Q_dem": 4872.422243634881,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 0.725,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 26983,
+    "Q_debut": 5672.3,
+    "en_saison": 0,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [],
+    "R_dim": 2,
+    "P_ngen_fr": 6733,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 0,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 5768.9,
+    "Q_rest_prec": 5768.9,
+    "R_fonctecs": 1
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 5768.9,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 0,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 13466,
+    "Q_debut": 5768.9,
+    "en_saison": 0,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [],
+    "R_dim": 2,
+    "P_ngen_fr": 4978,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 9956,
+    "Q_debut": 0,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     3
+    ],
+    "R_dim": 2,
+    "P_ngen_fr": 6125,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4937
+    ],
+    "Aut_fr": 0,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.7127480072147553,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 17187,
+    "Q_debut": 0,
+    "en_saison": 0,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 4,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 2081,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 4502.5,
+    "Q_rest_prec": 4502.5,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 4502.5,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 4502.5
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 2081,
+    "Q_debut": 4502.5,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     4,
+     3
+    ],
+    "R_dim": 2,
+    "P_ngen_fr": 1821,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     5859,
+     9290
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 7538,
+    "Q_rest_prec": 6237,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.19381618860092598,
+    "Q_dem": 1460.98642967378,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 1460.98642967378
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 18791,
+    "Q_debut": 7538,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 4,
+    "id_priorite_fr_autre": [
+     5
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 5168,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     10907
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.32149300155520993,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 16075,
+    "Q_debut": 0,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 8699,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 4786.9,
+    "Q_rest_prec": 1311.9,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 4786.9,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 4786.9
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 8699,
+    "Q_debut": 4786.9,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 4,
+    "id_priorite_fr_autre": [
+     3
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2972,
+    "R_dim_autre": [
+     2
+    ],
+    "P_ngen_fr_autre": [
+     2691
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.35575772085228635,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 1,
+    "P_ngen_tot_fr": 8354,
+    "Q_debut": 0,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [
+     4
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 5973,
+    "R_dim_autre": [
+     2
+    ],
+    "P_ngen_fr_autre": [
+     2997
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 6027.4,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0.985
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.49912258711456503,
+    "Q_dem": 6027.4,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 0.015,
+    "appel": 1,
+    "Q_req": 6027.4
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 11967,
+    "Q_debut": 6027.4,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     2,
+     5
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 8004,
+    "R_dim_autre": [
+     1,
+     2
+    ],
+    "P_ngen_fr_autre": [
+     2585,
+     1888
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 3922.4,
+    "Q_rest_prec": 3922.4,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.5571876087713192,
+    "Q_dem": 2185.5126766446224,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 2185.5126766446224
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 14365,
+    "Q_debut": 3922.4,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [],
+    "R_dim": 3,
+    "P_ngen_fr": 4087,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 0,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2984.7,
+    "Q_rest_prec": 843.1,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 2984.7,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 12261,
+    "Q_debut": 2984.7,
+    "en_saison": 0,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 5,
+    "id_priorite_fr_autre": [
+     3
+    ],
+    "R_dim": 2,
+    "P_ngen_fr": 3134,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     1712
+    ],
+    "Aut_fr": 0,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 349.8,
+    "Q_rest_prec": 349.8,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.7854636591478696,
+    "Q_dem": 349.8,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 1,
+    "P_ngen_tot_fr": 7980,
+    "Q_debut": 349.8,
+    "en_saison": 0,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     4
+    ],
+    "R_dim": 2,
+    "P_ngen_fr": 1802,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     11282
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.24210667741502082,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 14886,
+    "Q_debut": 0,
+    "en_saison": 1,
+    "comptee_en_froid": 0
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [],
+    "R_dim": 3,
+    "P_ngen_fr": 9127,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0.615
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 0.385,
+    "appel": 1,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 27381,
+    "Q_debut": 0,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 5,
+    "id_priorite_fr_autre": [
+     4
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 2442,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     11192
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 4027.9,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.1791110459146252,
+    "Q_dem": 721.4413818395188,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 721.4413818395188
+   },
+   "intermediate": {
+    "n_avant": 1,
+    "P_ngen_tot_fr": 13634,
+    "Q_debut": 4027.9,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 5889,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 4864.3,
+    "Q_rest_prec": 4163.1,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 4864.3,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 4864.3
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 5889,
+    "Q_debut": 4864.3,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     5
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 1572,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4414
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 4167.1,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.2626127631139325,
+    "Q_dem": 1094.3336451720681,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 1094.3336451720681
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 5986,
+    "Q_debut": 4167.1,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 11453,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3512
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 8519.6,
+    "Q_rest_prec": 8519.6,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.7653190778483128,
+    "Q_dem": 6520.212415636485,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 6520.212415636485
+   },
+   "intermediate": {
+    "n_avant": 1,
+    "P_ngen_tot_fr": 14965,
+    "Q_debut": 8519.6,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 5,
+    "id_priorite_fr_autre": [
+     4
+    ],
+    "R_dim": 3,
+    "P_ngen_fr": 9064,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     6225
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.8137175689020558,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 1,
+    "P_ngen_tot_fr": 33417,
+    "Q_debut": 0,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 8746,
+    "R_dim_autre": [
+     2
+    ],
+    "P_ngen_fr_autre": [
+     3214
+    ],
+    "Aut_fr": 0,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.5763806511137471,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 1,
+    "P_ngen_tot_fr": 15174,
+    "Q_debut": 0,
+    "en_saison": 0,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 3,
+    "P_ngen_fr": 4673,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     8612
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 170.9,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.6194600326985109,
+    "Q_dem": 105.86571958817551,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 105.86571958817551
+   },
+   "intermediate": {
+    "n_avant": 1,
+    "P_ngen_tot_fr": 22631,
+    "Q_debut": 170.9,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 4,
+    "id_priorite_fr_autre": [
+     3
+    ],
+    "R_dim": 3,
+    "P_ngen_fr": 1110,
+    "R_dim_autre": [
+     2
+    ],
+    "P_ngen_fr_autre": [
+     6489
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 7854.9,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0.134
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.2041942604856512,
+    "Q_dem": 1603.9254966887418,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 0.866,
+    "appel": 1,
+    "Q_req": 1603.9254966887418
+   },
+   "intermediate": {
+    "n_avant": 1,
+    "P_ngen_tot_fr": 16308,
+    "Q_debut": 7854.9,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     3,
+     5
+    ],
+    "R_dim": 3,
+    "P_ngen_fr": 8904,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3782,
+     3586
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.7838028169014084,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 34080,
+    "Q_debut": 0,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     4
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 5304,
+    "R_dim_autre": [
+     2
+    ],
+    "P_ngen_fr_autre": [
+     5527
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 7357.9,
+    "Q_rest_prec": 2260.6,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.32424501772832864,
+    "Q_dem": 7357.9,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 7357.9
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 16358,
+    "Q_debut": 7357.9,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 5,
+    "id_priorite_fr_autre": [
+     3,
+     2
+    ],
+    "R_dim": 2,
+    "P_ngen_fr": 8517,
+    "R_dim_autre": [
+     1,
+     2
+    ],
+    "P_ngen_fr_autre": [
+     7361,
+     1676
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 6803.5,
+    "Q_rest_prec": 5211,
+    "R_fonctecs": 0.308
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.613904205860093,
+    "Q_dem": 4176.697264569143,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 0.692,
+    "appel": 1,
+    "Q_req": 4176.697264569143
+   },
+   "intermediate": {
+    "n_avant": 2,
+    "P_ngen_tot_fr": 27747,
+    "Q_debut": 6803.5,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 4,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 2,
+    "P_ngen_fr": 10495,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     2392
+    ],
+    "Aut_fr": 0,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 1
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.8976990847660593,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 0,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 1,
+    "P_ngen_tot_fr": 23382,
+    "Q_debut": 0,
+    "en_saison": 0,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     1,
+     5
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4564,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     8218,
+     3979
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 4363.3,
+    "Q_rest_prec": 4363.3,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.27229878885508024,
+    "Q_dem": 4363.3,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 4363.3
+   },
+   "intermediate": {
+    "n_avant": 1,
+    "P_ngen_tot_fr": 16761,
+    "Q_debut": 4363.3,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 4,
+    "id_priorite_fr_autre": [],
+    "R_dim": 3,
+    "P_ngen_fr": 6116,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 1
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 0,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 18348,
+    "Q_debut": 0,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 5,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 3,
+    "P_ngen_fr": 5735,
+    "R_dim_autre": [
+     2
+    ],
+    "P_ngen_fr_autre": [
+     3137
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0.927
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.7327824864772776,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 0.073,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 1,
+    "P_ngen_tot_fr": 23479,
+    "Q_debut": 0,
+    "en_saison": 1,
+    "comptee_en_froid": 0
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [
+     2,
+     4
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 1851,
+    "R_dim_autre": [
+     2,
+     2
+    ],
+    "P_ngen_fr_autre": [
+     11718,
+     11024
+    ],
+    "Aut_fr": 0,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 6061.8,
+    "Q_rest_prec": 2274.3,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.039104256892362944,
+    "Q_dem": 2274.3,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 1,
+    "P_ngen_tot_fr": 47335,
+    "Q_debut": 6061.8,
+    "en_saison": 0,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 5,
+    "id_priorite_fr_autre": [
+     1
+    ],
+    "R_dim": 3,
+    "P_ngen_fr": 1044,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     7065
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 4689.9,
+    "Q_rest_prec": 2854.1,
+    "R_fonctecs": 0.835
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.30714916151809357,
+    "Q_dem": 1440.498852603707,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 0.165,
+    "appel": 1,
+    "Q_req": 1440.498852603707
+   },
+   "intermediate": {
+    "n_avant": 1,
+    "P_ngen_tot_fr": 10197,
+    "Q_debut": 4689.9,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 2565,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 4564.6,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 4564.6,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 4564.6
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 2565,
+    "Q_debut": 4564.6,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     5
+    ],
+    "R_dim": 2,
+    "P_ngen_fr": 3779,
+    "R_dim_autre": [
+     2
+    ],
+    "P_ngen_fr_autre": [
+     10568
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 7990.6,
+    "Q_rest_prec": 7990.6,
+    "R_fonctecs": 1
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.2634000139401966,
+    "Q_dem": 2104.7241513905346,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 0,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 28694,
+    "Q_debut": 7990.6,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     5,
+     2
+    ],
+    "R_dim": 3,
+    "P_ngen_fr": 4719,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     5556,
+     10787
+    ],
+    "Aut_fr": 0,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.4641639344262295,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 30500,
+    "Q_debut": 0,
+    "en_saison": 0,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [
+     4,
+     3
+    ],
+    "R_dim": 2,
+    "P_ngen_fr": 8527,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     3669,
+     10430
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 734,
+    "Q_rest_prec": 734,
+    "R_fonctecs": 1
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.547427214072481,
+    "Q_dem": 734,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 0,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 31153,
+    "Q_debut": 734,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 3841,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 957.7,
+    "Q_rest_prec": 186,
+    "R_fonctecs": 0.945
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 957.7,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 0.055,
+    "appel": 1,
+    "Q_req": 957.7
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 3841,
+    "Q_debut": 957.7,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 1,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 7906,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 5218.4,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 5218.4,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 5218.4
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 7906,
+    "Q_debut": 5218.4,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 4,
+    "id_priorite_fr_autre": [
+     5
+    ],
+    "R_dim": 3,
+    "P_ngen_fr": 11228,
+    "R_dim_autre": [
+     1
+    ],
+    "P_ngen_fr_autre": [
+     8979
+    ],
+    "Aut_fr": 0,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2217.4,
+    "Q_rest_prec": 2217.4,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.7895366008016313,
+    "Q_dem": 2217.4,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 42663,
+    "Q_debut": 2217.4,
+    "en_saison": 0,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 5,
+    "id_priorite_fr_autre": [
+     2,
+     1
+    ],
+    "R_dim": 2,
+    "P_ngen_fr": 1759,
+    "R_dim_autre": [
+     2,
+     2
+    ],
+    "P_ngen_fr_autre": [
+     4835,
+     10116
+    ],
+    "Aut_fr": 0,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2903.3,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 1
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.10526630760023938,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 0,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 2,
+    "P_ngen_tot_fr": 33420,
+    "Q_debut": 2903.3,
+    "en_saison": 0,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [],
+    "R_dim": 2,
+    "P_ngen_fr": 3205,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 0,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 6946.5,
+    "Q_rest_prec": 6946.5,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 6946.5,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 6410,
+    "Q_debut": 6946.5,
+    "en_saison": 0,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [
+     5
+    ],
+    "R_dim": 2,
+    "P_ngen_fr": 8106,
+    "R_dim_autre": [
+     2
+    ],
+    "P_ngen_fr_autre": [
+     7147
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 2512.5,
+    "Q_rest_prec": 1523.9,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.5314364387333639,
+    "Q_dem": 2512.5,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 2512.5
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 30506,
+    "Q_debut": 2512.5,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 3,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 4673,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 0,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 1,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 4673,
+    "Q_debut": 0,
+    "en_saison": 0,
+    "comptee_en_froid": 0
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     5,
+     3
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 4606,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     10960,
+     11854
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 0,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 1
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.16797957695113055,
+    "Q_dem": 0,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 0,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 27420,
+    "Q_debut": 0,
+    "en_saison": 1,
+    "comptee_en_froid": 0
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "cascade",
+    "id_fougen": "cooling",
+    "id_priorite_fr": 2,
+    "id_priorite_fr_autre": [
+     3,
+     5
+    ],
+    "R_dim": 1,
+    "P_ngen_fr": 6579,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     10468,
+     11742
+    ],
+    "Aut_fr": 0,
+    "Aut_ch": 1,
+    "Q_req_tot_ar_fr": 8802.2,
+    "Q_rest_prec": 6018.3,
+    "R_fonctecs": 1
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.22852478377157942,
+    "Q_dem": 8802.2,
+    "i_a_refroidi": 0,
+    "R_pui_dispo": 0,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 28789,
+    "Q_debut": 8802.2,
+    "en_saison": 0,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 4,
+    "id_priorite_fr_autre": [],
+    "R_dim": 1,
+    "P_ngen_fr": 6483,
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 2485.9,
+    "Q_rest_prec": 1882.6,
+    "R_fonctecs": 0
+   },
+   "expect": {
+    "Rat_pngen_fr": 1,
+    "Q_dem": 2485.9,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 1,
+    "appel": 1,
+    "Q_req": 2485.9
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot_fr": 6483,
+    "Q_debut": 2485.9,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "id_type_priorite": "without-priority",
+    "id_fougen": "heating-and-cooling",
+    "id_priorite_fr": 5,
+    "id_priorite_fr_autre": [
+     3,
+     2
+    ],
+    "R_dim": 3,
+    "P_ngen_fr": 1802,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_fr_autre": [
+     4154,
+     8397
+    ],
+    "Aut_fr": 1,
+    "Aut_ch": 0,
+    "Q_req_tot_ar_fr": 6384.2,
+    "Q_rest_prec": 0,
+    "R_fonctecs": 1
+   },
+   "expect": {
+    "Rat_pngen_fr": 0.3010525143398118,
+    "Q_dem": 1921.9794620482264,
+    "i_a_refroidi": 1,
+    "R_pui_dispo": 0,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 2,
+    "P_ngen_tot_fr": 17957,
+    "Q_debut": 6384.2,
+    "en_saison": 1,
+    "comptee_en_froid": 1
+   }
+  }
+ ]
+}

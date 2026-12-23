@@ -28,9 +28,8 @@ how_to_use: >
   If several rules apply, a constant temperature comes first, then the restart, then the heat left over.
 
   Check once that each heater can reach the temperature: its θmax must be at least theta_wm_ch if that is constant, and otherwise at least theta_dist_ch_max (Eq. 983, p. 665). For hot water while it is used, θmax must be at least theta_wm_ecs (Eq. 985, p. 665). For a heat pump whose limits depend on the hour, see its own sheet. The lowest temperature of a heater, θmin (p. 658), plays no part here. Direct electric heaters may serve as a backup on a water network (p. 664).
-  Left out: cooling (Eqs. 1011 and 1013, p. 672), the temperature of the heat source (Eq. 1008, p. 671), which has a sheet of its own, and the networks of air handling units.
+  Left out: cooling (Eqs. 1011 and 1013, p. 672), which is in demand-and-temperature-for-cooling, the temperature of the heat source (Eq. 1008, p. 671), which has a sheet of its own, and the networks of air handling units.
   The text counts those among the shared networks (p. 656), and p. 672 names their coils. A generation that also serves one is not covered.
-  Eq. 1011 cannot be used as printed: it takes the highest temperature, and that of the heating networks (idfonction = 1). In 2012 it took the lowest of the cooling networks (Eq. 1058, 2012 p. 651).
 
 indexes:
   dp: { meaning: 'one network between the groups and this generation that heats, printed dp. A house without such pipes has one too, with a length of 0. Networks of air handling units are left out. See the reading one-shared-network-or-several' }
