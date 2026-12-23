@@ -1,6 +1,6 @@
 id: zone-air-balance
 title: The pressure inside a zone and the air it drives through leaks and inlets
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -54,15 +54,15 @@ inputs:
   z: { unit: m, meaning: altitude of the site above sea level (Table 21). See the reading origin-of-the-altitudes }
   h_plancher: { unit: m, meaning: 'height of the lowest point of the zone above the ground outside (Table 21). Negative below ground' }
   h_zone: { unit: m, meaning: height between the lowest and the highest point of the zone (Table 21) }
-  delta_permea_verticale: { unit: '1', meaning: '1 if air can move between the storeys of the zone, otherwise 0 (Eq. 138, p. 146)' }
+  delta_permea_verticale: { unit: '1', from: zone-wind-leaks, meaning: '1 if air can move between the storeys of the zone, otherwise 0 (Eq. 138, p. 146)' }
   regulation: { unit: choice, one_of: [fixed, self-regulating], meaning: 'kind of the inlets, the same in the whole zone, as p. 150 wants one dP_1 and one dP_2. The text has no rule for a zone with both kinds. With fixed, dP_1, dP_2 and M_prime are ignored: pass any finite numbers' }
   dP_1: { unit: Pa, meaning: pressure difference at which regulation starts (Table 21) }
   dP_2: { unit: Pa, meaning: pressure difference at which regulation ends (Table 21) }
-  Cp_v: { unit: '1', per: group, meaning: 'wind pressure coefficient of the windward facades (Tables 23 and 24, p. 145)' }
-  Cp_s: { unit: '1', per: group, meaning: 'the same for the leeward facades' }
-  Cp_t: { unit: '1', per: group, meaning: 'the same for the roof' }
-  C_def_facade: { unit: m**3/(h*Pa**(2/3)), per: group, meaning: 'leakage coefficient of all facades of the group: Rat_f × C_def_façade of the zone (Eqs. 140 and 150). Table 29 divides it over four places, which this component does' }
-  C_def_toit: { unit: m**3/(h*Pa**(2/3)), per: group, meaning: 'leakage coefficient of the roof of the group: Rat_t × C_def_toit of the zone (Table 29, p. 152). 0 for a group without a roof' }
+  Cp_v: { unit: '1', per: group, from: zone-wind-leaks, meaning: 'wind pressure coefficient of the windward facades (Tables 23 and 24, p. 145)' }
+  Cp_s: { unit: '1', per: group, from: zone-wind-leaks, meaning: 'the same for the leeward facades' }
+  Cp_t: { unit: '1', per: group, from: zone-wind-leaks, meaning: 'the same for the roof' }
+  C_def_facade: { unit: m**3/(h*Pa**(2/3)), per: group, from: zone-wind-leaks, meaning: 'leakage coefficient of all facades of the group: Rat_f × C_def_façade of the zone (Eqs. 140 and 150). Table 29 divides it over four places, which this component does' }
+  C_def_toit: { unit: m**3/(h*Pa**(2/3)), per: group, from: zone-wind-leaks, meaning: 'leakage coefficient of the roof of the group: Rat_t × C_def_toit of the zone (Table 29, p. 152). 0 for a group without a roof' }
   T_AN: { unit: degC, per: group, meaning: 'temperature of the air that reaches the inlets of the group: theta_ext, or that of the buffer space it passes first (p. 142, printed T_air_out). See the reading inlets-behind-a-buffer-space. The text has one value per group, also when only some inlets are behind a buffer space' }
   M: { unit: m**3/h, per: group, meaning: 'module of all air inlets of the group together (Table 21). 0 without inlets' }
   M_prime: { unit: m**3/h, per: group, meaning: 'module of their regulation defect (Table 21, printed M′)' }

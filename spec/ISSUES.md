@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 20 |
-| Contradictions | Two places in the text disagree | 98 |
-| Gaps | The text does not say what to do, or leaves something undefined | 90 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 37 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 21 |
+| Contradictions | Two places in the text disagree | 102 |
+| Gaps | The text does not say what to do, or leaves something undefined | 95 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 41 |
 
 ## Errors
 
@@ -239,6 +239,18 @@ Status: No result depends on it.
 In 2012: Eq. 273, p. 191, also prints C_p.
 
 Status: Units. No official answer known. The previous official text prints the same.
+
+### What is the mean height of the zone?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `mean-height` · The formula below Table 24, p. 145, with Table 21, p. 138
+
+- `as-printed`: h_zone + 0.5 h_plafond. No page defines h_plafond. As the ceiling height of a storey it would add half a storey to the height of the zone, and the level of the floor would not count. Not calculated here.
+- `middle-of-the-zone` **(chosen)**: h_plancher + 0.5 h_zone, the height of the floor plus half that of the zone.
+- `zone-plus-half-the-floor`: h_zone + 0.5 h_plancher, with the least change to the printed letters.
+
+In 2012: Page 180 prints the same formula. Table 22, p. 174, defines both heights.
+
+Status: No official answer known for 2020. Read from the definitions of the previous official text.
 
 ## Contradictions
 
@@ -1315,6 +1327,51 @@ In 2012: Eqs. 38 and 39, p. 68, are the same.
 
 Status: The equations. No official answer known.
 
+### Which coefficients hold above 50 m?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `above-fifty-metres` · Table 23 and the sentence above it, p. 145
+
+- `as-printed`: Those for normal shelter, which is always assumed. The table has no such row above 50 m, so they cannot be read.
+- `open-row` **(chosen)**: Those of the only row for that height, which is for an open site.
+- `row-below`: Those for normal shelter between 15 and 50 m.
+
+In 2012: Table 23, p. 179, has the same rows, and the text on pp. 179–180 prints no convention for the shelter.
+
+Status: No official answer known.
+
+### Does the lowest floor count as a roof?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `floors-above-open-air` · The definitions on p. 146, against Table 31, p. 164, and Figures 18 and 19, pp. 131–132
+
+- `as-defined`: Yes, if it is above open air. A "toit" is any opaque wall more than 30° from the vertical. Not calculated here, because the lowest floors are not among the inputs.
+- `without-the-lowest-floor` **(chosen)**: No. Only what faces up counts.
+
+In 2012: Eqs. 291 and 292, p. 219, calculate the two areas as here, from walls and windows without the lowest floors.
+
+Status: Read in Table 31. FAQ RE2020 153, of 27 June 2024, says that the calculation uses Q4Pa_surf times the area without the lowest floors.
+
+### Do walls to an unheated room count?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `walls-beside-unheated-rooms` · §5.6.3.1.5, p. 146, against Table 21, p. 138, and Table 31, p. 164
+
+- `all-that-lose-heat` **(chosen)**: Yes. Every wall of the envelope that loses heat counts.
+- `outdoors-only`: No. Page 146 speaks of opaque walls that face outdoors. Not calculated here. Give smaller areas to follow it.
+
+In 2012: Table 22, p. 174, and pp. 181 and 219 say the same.
+
+Status: No official answer known.
+
+### What if the groups of a zone have different permeabilities?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `groups-with-different-permeability` · Eq. 150 and Table 29, pp. 151–152, against Table 21, p. 138
+
+- `shared-by-area` **(chosen)**: Add up the leaks of the zone and share them out by area, as printed. Every group then gets the same leakage per m².
+- `own-value`: Each group keeps its own.
+
+In 2012: Eq. 260, p. 186, and Table 29, p. 187, are the same, and so is the remark in Table 22, p. 174.
+
+Status: No official answer known. No effect if all groups have one value, as Table 21 wants.
+
 ## Gaps
 
 ### What are the two days when no day reaches 16 °C?
@@ -2300,6 +2357,61 @@ In 2012: Eqs. 283 and 284, p. 193, are the same.
 
 Status: No official answer known. The previous official text prints the same.
 
+### Which row of Table 23 holds at a mean height of exactly 15 m or 50 m?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `exactly-at-a-limit` · Table 23, p. 145
+
+- `lower-row` **(chosen)**: That for the lower zones.
+- `higher-row`: That for the higher zones.
+
+In 2012: Table 23, p. 179, is the same.
+
+Status: No official answer known. Our choice.
+
+### Is the 1 for use 20, the night part of health establishments, meant?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `night-part-of-hospitals` · Table 22, p. 144
+
+- `as-printed` **(chosen)**: Yes. Air can cross such a zone.
+- `like-the-others`: No. It should be 0, as for hotels at night (8, 9) and use 19.
+
+In 2012: Table 22, p. 174, has an indicator that the user enters.
+
+Status: As printed. No official answer known.
+
+### Is a wall at exactly 30° from the vertical a facade or a roof?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `exactly-thirty-degrees` · The definitions on p. 146, against Eqs. 279, 281 and 287, pp. 279–280 and 287
+
+- `facade` **(chosen)**: A facade.
+- `roof`: A roof. Not calculated here, because the inputs are already sorted.
+
+In 2012: Page 181 leaves it out too.
+
+Status: Read in other sheets of the same text (5.14 and 5.16).
+
+### What is the share of a group when the zone has no roof, or no facade?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `zone-without-facade-or-roof` · Eq. 140, p. 146
+
+- `as-printed`: 0/0, which has no value.
+- `zero` **(chosen)**: 0. The group then has no such leak.
+
+In 2012: Eq. 249, p. 181, is the same.
+
+Status: Algebra.
+
+### Is 0.3 m³/(h·m²) also added to a default value?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `remaining-work-and-default-values` · The two corrections and the sentence before Table 30, p. 153
+
+- `measured-only` **(chosen)**: No. Only to a value from a test.
+- `default-too`: Yes.
+
+In 2012: Page 189 has a table of default values and no corrections.
+
+Status: No official answer known.
+
 ## Unclear wording
 
 ### What happens on day 0, where the first search starts, and when does a search stop?
@@ -2697,3 +2809,47 @@ Status: No official answer known. The previous official text prints the same.
 In 2012: Eq. 47, p. 69, is the same.
 
 Status: The equation. No official answer known.
+
+### Does the direction of the wind decide which facades are windward?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `direction-of-the-wind` · Footnote 3 to Table 23, p. 145, with Tables 27 to 29, pp. 151–152
+
+- `fixed-halves` **(chosen)**: No. Half of the leaks of the facades are always windward and half leeward, also in a zone with one facade.
+- `by-sector`: Yes. A facade within 60° of the wind is windward and the others are leeward. Not calculated here, because no input gives directions.
+
+In 2012: Tables 27 to 29, pp. 186–187, share the leaks in the same way.
+
+Status: The words of the page.
+
+### Does each group have its own mean height, and so its own row of Table 23?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `height-of-zone-or-group` · The last sentence of p. 145
+
+- `zone` **(chosen)**: No. The height of the zone decides for all its groups.
+- `group`: Yes. Not calculated here, because the inputs give only the height of the zone.
+
+In 2012: Page 180 has the same sentence.
+
+Status: The words of the page. No official answer known.
+
+### Does the real slope of the roof choose the column of Table 23?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `slope-of-the-roof` · Table 23 and the note below it, p. 145
+
+- `always-flat` **(chosen)**: No. The column for more than 80° from the vertical holds for every use.
+- `real-slope`: Yes. A roof at 45° gets −0.20 and not −0.60 with normal shelter. Not calculated here, because no input gives the slope.
+
+In 2012: Page 180 took the column for 30° to 60° for houses and flats, and that for more than 80° for the others.
+
+Status: The words of the page.
+
+### Must flats meet both conditions of the list to count as crossing in winter?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `two-conditions-for-flats` · The list on p. 143
+
+- `both` **(chosen)**: Yes. They cross in the sense of summer comfort, and the inside doors leave a gap.
+- `either`: One is enough.
+
+In 2012: Table 22, p. 174, only has an indicator that the user enters.
+
+Status: The words of the page. No official answer known.
