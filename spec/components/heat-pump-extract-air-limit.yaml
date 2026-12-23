@@ -1,6 +1,6 @@
 id: heat-pump-extract-air-limit
 title: Greatest power of a heat pump that works on extract air
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -16,9 +16,9 @@ summary: >
 how_to_use: >
   Run it for an electric machine on extract air only, once per hour and per service, between the full-load performance and the load of the hour. Outdoor air and the air of an unheated space have no such limit: the sheet names only extract air. See the reading kinds-of-machine.
   Order within the hour: heat-pump-air-source; full load, which gives Pabs_pc and the product Pabs_pc × COP_pc; this component; then the smaller of that product and Pfou_source_amont_maxi (Eqs. 1291 and 1292, p. 813).
-  The component for the full load does not exist yet. It must give Pfou_pc_brut and Pabs_pc, both in W and for one machine, and take Pfou_source_amont_maxi.
+  heat-pump-at-full-load gives Pfou_pc_brut and Pabs_pc. heat-pump-in-an-hour takes Pfou_source_amont_maxi and does the comparison.
   Equation 1291 prints Pprev in place of Pfou, a slip: Eq. 1292 and the sentence below them have Pfou.
-  Equation 1291 lowers the heat of the machine and not its electricity, while Eq. 1455 assumes that both fall together. This changes the electricity in every hour in which the air is the limit. It is a question for the component that uses the limit, not for this one.
+  Equation 1291 lowers the heat of the machine and not its electricity, while Eq. 1455 assumes that both fall together. This changes the electricity in every hour in which the air is the limit. See the reading electricity-when-the-air-is-the-limit of heat-pump-in-an-hour.
 
 constants:
   C_pa: { unit: J/(kg*K), value: '1006', table: '243', page: 918, meaning: 'specific heat of air. The table prints Ca and the equations Cpa. Water vapour that condenses on the cold side is not counted' }
@@ -29,8 +29,8 @@ inputs:
   R_dim: { unit: '1', meaning: 'number of equal machines that share the air (Table 243, p. 916)' }
   theta_amont: { unit: degC, from: heat-pump-air-source, meaning: temperature of the air before the machine }
   T_air_lim: { unit: degC, meaning: 'lowest temperature to which the machine may cool the air when it heats, or highest temperature to which it may warm the air when it cools (Table 243, p. 916). See the readings machine-without-a-limit and one-limit-for-two-services' }
-  Pfou_pc_brut: { unit: W, meaning: 'heat, or cold, that one machine gives at full load at the temperatures of this hour, before any limit (Eqs. 1289 and 1290, p. 813). See the readings which-full-load-power and time-left-after-hot-water' }
-  Pabs_pc: { unit: W, meaning: 'electricity that one machine uses then (Eq. 1286, p. 812). Table 243 (p. 914) gives it no unit, only “réel”. Page 754 gives W. See the reading standby-power' }
+  Pfou_pc_brut: { unit: W, from: heat-pump-at-full-load, meaning: 'heat, or cold, that one machine gives at full load at the temperatures of this hour, before any limit (Eqs. 1289 and 1290, p. 813). See the readings which-full-load-power and time-left-after-hot-water' }
+  Pabs_pc: { unit: W, from: heat-pump-at-full-load, meaning: 'electricity that one machine uses then (Eq. 1286, p. 812). Table 243 (p. 914) gives it no unit, only “réel”. Page 754 gives W. See the reading standby-power' }
 
 equations:
   q_m_air_extrait_act: { unit: kg/s, eq: '1453', page: 929, is: q_m_air_extrait / R_dim, meaning: 'air for one machine' }
@@ -110,7 +110,7 @@ readings:
     chosen: whole-hour
     because: >
       Equation 1455 turns heat from the air into heat for the house by the factor COP / (COP − 1), which belongs to two powers at the same moment. Equation 1293 reduces the heat and not the electricity. The factor then grows, and becomes negative once the time left is below 1 / COP. Page 813 says too that the limit
-      depends on COPpc. Against it, Eq. 1293 gives the reduced value the same name. The text does not say how Eqs. 1291 and 1293 go together. If the second simply replaces the first, the air does not limit the heating at all. That is for the component of the full load. The input decides, so no formula changes.
+      depends on COPpc. Against it, Eq. 1293 gives the reduced value the same name. The text does not say how Eqs. 1291 and 1293 go together. If the second simply replaces the first, the air does not limit the heating at all. See the reading air-limit-in-the-time-left of heat-pump-in-an-hour. The input decides, so no formula changes.
     status: No official answer known. No effect on a machine with one service.
   air-for-several-uses:
     kind: gap

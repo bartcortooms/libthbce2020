@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 96 |
-| Contradictions | Two places in the text disagree | 403 |
-| Gaps | The text does not say what to do, or leaves something undefined | 522 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 229 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 98 |
+| Contradictions | Two places in the text disagree | 410 |
+| Gaps | The text does not say what to do, or leaves something undefined | 528 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 232 |
 
 ## Errors
 
@@ -531,6 +531,18 @@ In 2012: Eqs. 1249 and 1250 (p. 871) and 1298 (p. 880) are the same.
 
 Status: Shown from the equations. No official correction known.
 
+### Which interval does the loop choose for a temperature between two rows?
+
+[What an electric heat pump gives and uses at full load in one hour](components/heat-pump-at-full-load.yaml), `loop-over-the-temperatures` · The loops in Eqs. 1283 and 1284, pp. 811 and 812
+
+- `the-interval-around-it` **(chosen)**: The first one whose upper end is not below the temperature. The loop then stops.
+- `the-interval-above`: The next one, because the test for the rows compares with the lower end of the interval, i1. The last interval but one then has no rule. This is not calculated here.
+- `the-last-interval`: Always the last one, because the line that stops the loop stands outside the test and does not work. This is not calculated here.
+
+In 2012: The test for the rows has the index of the loop (p. 727). The line that stops the loop stands in the same place (pp. 726 and 727).
+
+Status: Shown from the words of p. 756. No official correction known.
+
 ### Does the ratio of the two flows multiply the whole difference of temperature?
 
 [Exchanger between ground water and a heat pump](components/heat-pump-ground-water-exchanger.yaml), `place-of-the-bracket` · Eq. 1422, p. 922
@@ -552,6 +564,17 @@ Status: Shown from the equation. No official correction known.
 In 2012: Eq. 1259 (p. 873) prints ρinter.
 
 Status: No official correction known for 2020. The previous official text prints the density of the fluid.
+
+### If hot water took a part of the hour, does the electricity for heating count only for the time that is left?
+
+[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `electricity-in-the-time-left` · Eq. 1293, p. 813, with Eqs. 1300 to 1310, pp. 816 and 817, against p. 1691
+
+- `time-left` **(chosen)**: Yes. The power of the compressor is reduced in the same way as the heat.
+- `whole-hour`: No. Only the heat is reduced.
+
+In 2012: The pages that we read (pp. 786 to 790) have no such factor.
+
+Status: Shown from the equations. No official correction known. No effect on a machine with one service.
 
 ### What does the second pump use if it has a variable speed?
 
@@ -2806,6 +2829,86 @@ Status: The symbol settles it. No official correction known.
 In 2012: Eq. 1270 (p. 874) is the same.
 
 Status: No official answer known.
+
+### If extracted air holds enough heat for only a part of the full power, does the electricity fall too?
+
+[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `electricity-when-the-air-is-the-limit` · Eqs. 1291, p. 813, and 1296 to 1306, pp. 814 to 816, against Eq. 1455, p. 929
+
+- `stays-at-full-load` **(chosen)**: No. The limited heat counts as full load, with all the electricity of full load. The COP then falls.
+- `falls-with-the-heat`: Yes. The machine works as at the same heat with enough air. The electricity is counted against the full power without the limit of the air.
+- `as-a-smaller-machine`: Yes. The limited heat counts as full load, with the electricity that the COP of full load gives for it.
+
+In 2012: Page 736 keeps Pfou_pc_brut for the product and calls the limited heat Pfou_pc. The load for the electricity is measured against the first (p. 786), and the load that is handed on against the second (Eq. 1223, p. 790). That is the option falls-with-the-heat.
+
+Status: No official answer known for 2020. The previous official text let the electricity fall. No effect with any other source.
+
+### Does a machine that is not called in this hour, as a machine that only heats in summer, use its power at rest?
+
+[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `electricity-out-of-season` · Eqs. 1324 and 1337, pp. 818 and 820, against pp. 677 and 819
+
+- `nothing` **(chosen)**: No. It uses nothing, and both results are 0.
+- `only-in-the-second-result`: The electricity Q_cons is 0, but W_aux_pro still holds the power at rest, because Eq. 1337 has no condition.
+- `power-at-rest-all-year`: Yes, as Eqs. 1324 and 1337 are printed, in every hour of the year.
+
+In 2012: Page 789 says it outright. Outside its season the machine is switched off and absorbs 0, and in its season it is always on.
+
+Status: No official answer known for 2020. The previous official text gives 0.
+
+### If hot water took a part of the hour, for how long does the power at rest count in the run for heating?
+
+[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `power-at-rest-beside-hot-water` · Eqs. 1303, 1310 and 1317, pp. 816 and 817, and Eq. 1324, p. 818, against Eq. 1325 and the words above it, p. 819
+
+- `time-left` **(chosen)**: For the time that is left, in every regime. The formula therefore has no test of the regime.
+- `whole-hour`: For the whole hour if there is any heating. For the time that is left if there is none, whether nothing is asked or the machine is past its limits.
+- `whole-hour-past-the-limits-too`: For the time that is left only if nothing is asked, the one case that Eq. 1325 names. Past the limits of use Eq. 1324 holds, with the whole hour.
+
+In 2012: The pages that we read (pp. 786 to 790) treat one service.
+
+Status: No official answer known. No effect on a machine with one service.
+
+### With which temperatures are the limits compared, those of the words or those of the equation?
+
+[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `temperature-that-is-tested` · The words on p. 814 against Eq. 1296, p. 814
+
+- `mean` **(chosen)**: Those of the equation, θaval(h), for water the mean of flow and return, and θamont(h), that of the source. They are the same temperatures as in the table of performances.
+- `flow`: Those of the words, the water that leaves the machine and the outside air. Pass these as theta_aval and theta_amont here, and the others to heat-pump-at-full-load.
+
+In 2012: The same words and the same equation (p. 729).
+
+Status: No official answer known.
+
+### Does a machine that heats a tank use its power at rest in every hour, or only in hours in which it is called?
+
+[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `rest-hours-of-a-tank` · Eq. 1324, p. 818, and p. 675, against step 3 on p. 1160
+
+- `every-hour` **(chosen)**: In every hour in which its hot water service is switched on. Pass 1 for en_service, also in summer, and 0 only while the plant is off for hot water (pp. 674 and 675).
+- `only-when-allowed`: Only in hours in which the control of the tank lets it work. Pass i_active_base of tank-thermostat for en_service.
+
+In 2012: Page 789 says that a machine is switched on during its season and off outside it.
+
+Status: No official answer known.
+
+### Is W_aux_pro added to the electricity of a machine that heats a tank?
+
+[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `power-at-rest-in-two-results` · Eqs. 1336 and 1337, p. 820, with Eq. 1960, p. 1163
+
+- `inside` **(chosen)**: No. Q_cons contains it. Take Q_cons alone, or pass 0 for W_aux_pro in Eq. 1960.
+- `added`: Yes, as Eq. 1960 adds the two for every kind of heater.
+
+In 2012: The sheet of the machine gives the same two results (Eqs. 1222 and 1224, p. 790).
+
+Status: No official answer known.
+
+### If hot water took a part of the hour, does W_aux_pro of the heating hold the power at rest of the whole hour?
+
+[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `second-result-beside-hot-water` · Eq. 1337, p. 820, with pp. 675 and 677, against p. 819
+
+- `whole-hour` **(chosen)**: Yes, as printed. W_aux_pro is then more than the power at rest in Q_cons.
+- `time-left`: No. Only for the time that is left, as in Q_cons.
+
+In 2012: The pages that we read (pp. 786 to 790) treat one service.
+
+Status: No official answer known. No effect on a machine with one service.
 
 ### Which number of Statut_taux stands for a certified value?
 
@@ -7593,6 +7696,15 @@ Status: No official answer known. No effect with one machine.
 
 Status: No official answer known.
 
+### What holds if the table has only one row or column, and the hour is exactly at its temperature?
+
+[What an electric heat pump gives and uses at full load in one hour](components/heat-pump-at-full-load.yaml), `table-with-one-temperature` · Eqs. 1283 and 1284, pp. 811 and 812
+
+- `its-value` **(chosen)**: The value of that row or column.
+- `nothing-defined`: The loop starts at the second temperature, so no line gives a result. This cannot be calculated.
+
+Status: No official answer known.
+
 ### What is the limit for a machine that gives no more heat than the electricity it uses?
 
 [Greatest power of a heat pump that works on extract air](components/heat-pump-extract-air-limit.yaml), `cop-of-one-or-less` · Eq. 1455, p. 929
@@ -7697,6 +7809,58 @@ Status: No official answer known. It matters for a few hours in a season.
 - `after-every-stop`: At the first hour after any period in which the source was not used.
 
 In 2012: Page 874 has the same note.
+
+Status: No official answer known.
+
+### How do the limit of extracted air and the time left after hot water go together?
+
+[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `air-limit-in-the-time-left` · Eqs. 1291 and 1293, p. 813
+
+- `both` **(chosen)**: The air limits the power, and the time that is left then reduces it.
+- `time-only`: Eq. 1293 replaces Eq. 1291. The air does not limit the heating of such a machine.
+- `air-of-the-whole-hour`: The time reduces the heat of full load, and the air of the whole hour limits the result.
+
+Status: No official answer known. No effect on a machine with one service, or on other air.
+
+### Which COP has the compressor at its minimum load, when it goes on and off there?
+
+[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `cop-at-the-minimum-load` · COPLRcontmin_net in Eq. 1313, p. 817
+
+- `end-of-the-line` **(chosen)**: That of Eq. 1308 at the minimum load, the COP of the compressor alone at full load times CCP_net.
+- `whole-machine`: The COP of the whole machine at that load, COPpc × Ccp.
+
+In 2012: The same name without an equation (Eq. 1218, p. 788).
+
+Status: No official answer known. The nomenclature and Eq. 1308 point the same way.
+
+### What holds for a compressor that can slow down, but whose smallest load is full load?
+
+[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `minimum-load-of-1` · Eq. 1308, p. 817, with LRcontmin on p. 751
+
+- `as-on-off` **(chosen)**: It counts as one that only switches on and off. Ccp_util then has no effect.
+- `as-printed`: Eq. 1308 divides by 1 − LRcontmin, which is 0. This cannot be calculated.
+
+In 2012: Page 787 also gives such a machine the value 1.
+
+Status: No official answer known. It matters only if someone enters 1 for a compressor that can slow down.
+
+### Does the machine lose heat to the rooms that the calculation can use?
+
+[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `losses-to-the-rooms` · The list on p. 748, against pp. 811 to 821, and φvc on p. 675
+
+- `none` **(chosen)**: No. Pass 0 for phi_vc.
+- `unknown`: Yes, but the text does not say how much. This cannot be calculated.
+
+Status: No official answer known.
+
+### What does the machine use if its power at full load is hardly more than its power at rest, or if its minimum load is 0?
+
+[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `hours-without-a-result` · Eqs. 1300, 1307 and 1314, pp. 816 and 817, with LRcontmin on p. 751
+
+- `refused` **(chosen)**: There is no result. The rules of the domain refuse the hour, and with it the year.
+- `as-printed`: The equations divide by zero or give a negative power of the compressor.
+
+In 2012: A warning compared the powers of the hour (p. 787).
 
 Status: No official answer known.
 
@@ -11814,6 +11978,40 @@ Status: No official answer known for 2020. The previous official text uses θei 
 - `any`: Yes, as Eq. 1406 has no condition. For a glazed space pass theta_et of glazed-buffer-space.
 
 Status: Pages 124 and 748 settle it for electric heat pumps.
+
+### What holds for air or water that is colder than the first temperature of the table?
+
+[What an electric heat pump gives and uses at full load in one hour](components/heat-pump-at-full-load.yaml), `below-the-table` · Eqs. 1283 and 1284, pp. 811 and 812
+
+- `nearest-value` **(chosen)**: The value at the edge of the table stays. It is the same rule as above the table.
+- `extend-the-line`: The line through the first two temperatures goes on. This follows if the last part of the algorithm belongs to the second test only and so also runs for cold air.
+
+In 2012: The same tests, with the remark that the calculation then uses the lowest values (pp. 726 and 727).
+
+Status: No official answer known. The 2012 text says it in words.
+
+### When does a machine of the second kind stop, the one with a limit on both temperatures?
+
+[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `two-kinds-of-limit` · Lim_θ on p. 751 and Eq. 1296, p. 814
+
+- `both-passed` **(chosen)**: Only if both limits are passed in the same hour.
+- `either-passed`: If one of them is passed. Each temperature has its limit, and each stops the machine.
+- `side-of-the-heat-alone`: If both are passed, or if only the one on the side of the heat is. Read from left to right, the second line of the equation holds for every machine with limits as soon as θaval is above θmax,av.
+
+In 2012: The same line (p. 729).
+
+Status: The text itself settles it. No official answer known.
+
+### What does a machine with limits give when the temperatures are within them?
+
+[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `limits-that-are-not-reached` · Eq. 1296, p. 814
+
+- `as-without-limits` **(chosen)**: The same as a machine without limits.
+- `nothing-defined`: The equation has no line for it. This cannot be calculated.
+
+In 2012: The same gap (p. 729).
+
+Status: The text itself settles it. No official answer known.
 
 ### Does the check use the values as entered or after their correction?
 
