@@ -15,7 +15,10 @@ const widths = [
     [1440, 900]
   ],
   desktop = widths.filter(([width]) => width > 1180)
-const zooms = { fr: ['L’année', 'Trois jours', 'Une heure'], en: ['The year', 'Three days', 'One hour'] }
+const zooms = {
+  fr: ['L’année', 'Une saison', 'Un mois', 'Trois jours', 'Une heure'],
+  en: ['The year', 'A season', 'One month', 'Three days', 'One hour']
+}
 let browser
 beforeAll(async () => {
   browser = await chromium.launch()
@@ -143,7 +146,7 @@ describe('The page keeps still', () => {
         open = () => page.locator('#numbers details').evaluateAll(nodes => nodes.map(node => node.open))
       const places = () =>
         page.evaluate(() =>
-          [...document.querySelectorAll('#numbers h2, #numbers .accounts tr, #year')].map(node =>
+          [...document.querySelectorAll('#numbers h2, #numbers .accounts tr, .stripFoot')].map(node =>
             Math.round(node.getBoundingClientRect().top + scrollY)
           )
         )
@@ -706,23 +709,24 @@ describe('Nothing changes or misleads unannounced', () => {
       }
     }
   )
-  it(
-    'a winter day gives way to one that DH counts, and comes back with the other pictures',
-    { timeout: 60000 },
-    async () => {
-      const { page, close } = await visit(widths[3]),
-        title = () => page.locator('.stageHead h2').innerText()
-      await page.getByRole('button', { name: 'Une heure', exact: true }).click()
-      const winter = await title()
-      expect(winter).toMatch(/décembre|janvier|février/)
-      await page.locator('#tab-dh').click()
-      expect(await title()).toMatch(/juin|juillet|août|septembre/)
-      expect(await page.locator('.stageHead p').innerText()).toContain('Le DH ne compte pas le ' + winter.split(',')[0])
-      await page.locator('#tab-cep').click()
-      expect(await title()).toBe(winter)
-      await close()
+  it('keeps the time chosen from one figure to the next', { timeout: 60000 }, async () => {
+    const { page, close } = await visit(widths[3]),
+      time = () => page.locator('.timeHead h2').innerText()
+    for (const zoom of zooms.fr) {
+      await page.locator('#tab-bbio').click()
+      await page.getByRole('button', { name: zoom, exact: true }).click()
+      const chosen = await time()
+      for (const figure of ['dh', 'cep', 'bbio']) {
+        await page.locator('#tab-' + figure).click()
+        expect(await time(), figure).toBe(chosen)
+      }
     }
-  )
+    // A winter hour stays on screen, and the page says that DH does not count it.
+    expect(await time()).toMatch(/décembre|janvier|février/)
+    await page.locator('#tab-dh').click()
+    expect(await page.locator('.stageHead').innerText()).toMatch(/ne compte|hors|compte pas/)
+    await close()
+  })
 })
 
 describe('Before the picture is ready', () => {
@@ -789,7 +793,7 @@ describe('The words of the pictures', () => {
           await page.locator('#tab-' + figure).click()
           await page.getByRole('button', { name: zoom, exact: true }).click()
           // The widest watts of the network of Bbio are those of the hour that needs most cooling.
-          if (figure === 'bbio' && zoom === zooms[language][2]) await page.locator('.tools .chip').nth(1).click()
+          if (figure === 'bbio' && zoom === zooms[language][4]) await page.locator('.peaks .chip').nth(1).click()
           const seen = {}
           for (const width of [360, 390, 600, 860, 910, 960, 1024, 1181, 1280, 1440, 1920, 2560]) {
             await page.setViewportSize({ width, height: 900 })
@@ -830,8 +834,6 @@ describe('The top of a phone', () => {
       expect(y).toBeGreaterThanOrEqual(0)
       expect(height).toBeGreaterThanOrEqual(44)
       await page.locator('#tab-bbio').click()
-      const rows = await page.locator('.tools .seg').evaluateAll(list => list.map(node => node.offsetTop))
-      expect(new Set(rows).size).toBe(1)
       await notice.click()
       expect(await page.locator('#sheet').isVisible()).toBe(true)
       await close()
@@ -1106,6 +1108,120 @@ describe('A changed figure', () => {
   })
 })
 
+describe('The year chooses the time', () => {
+  const shown = page => page.locator('.timeHead h2').textContent()
+  /** A move is drawn with the next frame of the browser, which can take a while on a busy machine. */
+  const becomes = (page, words) =>
+    expect
+      .poll(() => shown(page), { timeout: 4000 })
+      .toEqual(words instanceof RegExp ? expect.stringMatching(words) : words)
+  /** Where a day of the year is on the screen. */
+  const spot = async (page, day, down = 0.5) => {
+    const { x, y, width, height } = await page.locator('#year-band').boundingBox()
+    return [x + (width * day) / 365, y + height * down]
+  }
+  const drag = async (page, from, to) => {
+    await page.mouse.move(...from)
+    await page.mouse.down()
+    for (const share of [0.3, 0.7, 1])
+      await page.mouse.move(from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share)
+    await page.mouse.up()
+  }
+  const grip = async (page, edge) => {
+    const { x, y, width, height } = await page.locator(`.frame:visible .grip[data-edge="${edge}"]`).boundingBox()
+    return [x + width / 2, y + height / 2]
+  }
+
+  it('by mouse: a click, the edges of the frame, and the frame itself', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await becomes(page, 'L’année entière')
+    // A press on an edge is not yet a move.
+    await page.mouse.click(...(await grip(page, 'end')))
+    await becomes(page, 'L’année entière')
+    // Days passed over in the whole year become a month, then its edge is drawn out to a season and in to three days.
+    await drag(page, await spot(page, 182), await spot(page, 211))
+    await becomes(page, 'Juillet')
+    await drag(page, await grip(page, 'end'), await spot(page, 300))
+    await becomes(page, 'L’été, de juin à septembre')
+    await drag(page, await grip(page, 'end'), await spot(page, 156))
+    await becomes(page, /^Du \d+ .*juin/)
+    // The frame follows the pointer at the width it has.
+    await drag(page, await spot(page, 160), await spot(page, 45.5))
+    await becomes(page, /^Du \d+ .*février/)
+    // A click in what is shown looks closer; the months choose a month, and the same one again the year.
+    await page.locator('.months button').nth(0).click()
+    await becomes(page, 'Janvier')
+    await page.mouse.click(...(await spot(page, 10.5, 0.52)))
+    await becomes(page, 'Du 10 au 12 janvier')
+    await page.locator('.months button').nth(3).click()
+    await page.locator('.months button').nth(3).click()
+    await becomes(page, 'L’année entière')
+    expect(errors).toEqual([])
+    await close()
+  })
+  it('by keyboard alone, and says what is shown', { timeout: 60000 }, async () => {
+    const { page, close } = await visit(widths[2]),
+      year = page.locator('#year-band'),
+      says = () => year.getAttribute('aria-valuetext')
+    await year.focus()
+    expect(await says()).toBe('L’année entière')
+    for (const [key, words] of [
+      ['PageDown', /^L’hiver, d’octobre à avril$/],
+      ['ArrowRight', /^L’été, de juin à septembre$/],
+      ['PageDown', /^(Juin|Juillet|Août|Septembre)$/],
+      ['PageDown', /^Du \d+ /],
+      ['PageDown', /\d+ h/],
+      ['Home', /^L’année entière$/]
+    ]) {
+      await page.keyboard.press(key)
+      expect(await says(), key).toMatch(words)
+      // The year is drawn again, and still has the keyboard.
+      expect(await page.evaluate(() => document.activeElement.id), key).toBe('year-band')
+    }
+    await close()
+  })
+  it('by touch, without taking the scroll of the page', { timeout: 60000 }, async () => {
+    const context = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+        reducedMotion: 'reduce'
+      }),
+      page = await context.newPage()
+    await page.goto(address)
+    await calculated(page)
+    await page.touchscreen.tap(...(await spot(page, 220)))
+    await becomes(page, /^Du \d+ .*août/)
+    expect(await page.locator('.canvas').evaluate(node => getComputedStyle(node).touchAction)).toBe('pan-y')
+    // Touch events of the browser itself: the finger keeps the frame while the page is drawn again under it.
+    const client = await context.newCDPSession(page),
+      [x, y] = await spot(page, 220),
+      [end] = await spot(page, 20),
+      touch = (type, at) =>
+        client.send('Input.dispatchTouchEvent', { type, touchPoints: at === undefined ? [] : [{ x: at, y }] })
+    await touch('touchStart', x)
+    for (const share of [0.25, 0.5, 0.75, 1]) {
+      await touch('touchMove', x + (end - x) * share)
+      await page.waitForTimeout(40)
+    }
+    await touch('touchEnd')
+    await becomes(page, /janvier/)
+    await context.close()
+  })
+  it('and nothing else does', { timeout: 60000 }, async () => {
+    const { page, close } = await visit(widths[2])
+    for (const figure of ['bbio', 'dh', 'cep']) {
+      await page.locator('#tab-' + figure).click()
+      for (const zoom of zooms.fr) {
+        await page.getByRole('button', { name: zoom, exact: true }).click()
+        expect(await page.locator('.stageHead .seg').count(), figure + zoom).toBe(0)
+        expect(await page.getByRole('button', { name: zoom, exact: true }).count()).toBe(1)
+      }
+    }
+    await close()
+  })
+})
+
 describe('One scale, and what it says', () => {
   /** What is drawn of the sun through the windows, in kWh, and the thickness of its band in pixels. */
   const sun = (page, season = '') =>
@@ -1132,7 +1248,8 @@ describe('One scale, and what it says', () => {
         each = winter.thick / winter.kwh
       expect(winter.kwh).toBeGreaterThan(1000)
       expect(Math.abs(summer.thick / summer.kwh / each - 1)).toBeLessThan(0.01)
-      await page.getByRole('button', { name: 'Été', exact: true }).click()
+      await page.getByRole('button', { name: 'Une saison', exact: true }).click()
+      await page.getByRole('button', { name: 'L’autre saison' }).first().click()
       const alone = await sun(page)
       expect(alone.kwh).toBe(summer.kwh)
       expect(Math.abs(alone.thick / alone.kwh / each - 1)).toBeLessThan(0.01)
@@ -1171,8 +1288,8 @@ describe('One scale, and what it says', () => {
     for (const size of [[1181, 800], ...desktop])
       for (const language of ['fr', 'en']) {
         const { page, close } = await visit(size, language)
-        for (const period of [0, 1, 2]) {
-          await page.locator('.tools .seg.small button').nth(period).click()
+        for (const period of zooms[language].slice(0, 3)) {
+          await page.getByRole('button', { name: period, exact: true }).click()
           const hit = await page.evaluate(() => {
             const notes = [...document.querySelectorAll('.scale, .turnHint')].map(node => node.getBoundingClientRect())
             return [...document.querySelectorAll('#image .frame text')]
@@ -1286,17 +1403,11 @@ describe('A phone gives its height to the picture', () => {
         const { page, close } = await visit([width, 844], language)
         for (const zoom of zooms[language].slice(1)) {
           await page.getByRole('button', { name: zoom, exact: true }).click()
-          const { rows, taken } = await page.evaluate(() => {
-            const tops = [...document.querySelectorAll('.stageHead .tools button')].map(
-              node => node.getBoundingClientRect().top
-            )
-            return {
-              rows: Math.max(...tops) - Math.min(...tops) < 10 ? 1 : 2,
-              taken: innerHeight - document.querySelector('.strip').getBoundingClientRect().top
-            }
-          })
-          expect(rows, [width, zoom].join(', ')).toBe(1)
-          expect(taken, [width, zoom].join(', ')).toBeLessThanOrEqual(150)
+          const taken = await page.evaluate(
+            () => innerHeight - document.querySelector('.strip').getBoundingClientRect().top
+          )
+          // The bar at the foot, the months, the year, the five widths and what they show.
+          expect(taken, [width, zoom].join(', ')).toBeLessThanOrEqual(200)
         }
         await close()
       }

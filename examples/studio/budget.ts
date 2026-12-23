@@ -1,6 +1,7 @@
 // Reading the Th-B heat budget: signed lines grouped into the paths a designer recognises.
 import { L } from './i18n.ts'
 import type { HeatBudget, HeatBudgetLine } from '../../dist/index.js'
+import type { Period } from './types.ts'
 
 /** The ways heat comes in and leaves. */
 export type Path =
@@ -69,6 +70,10 @@ export const periods = (): [id: 'winter' | 'summer' | 'year', name: string, mont
   ['summer', L('Été', 'Summer'), [5, 6, 7, 8]],
   ['year', L('Année', 'Year'), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]]
 ]
+
+/** The months of a part of the year, from 0. */
+export const monthsIn = (period: Period) =>
+  typeof period === 'number' ? [period] : periods().find(([id]) => id === period)![2]
 
 // The inward re-emission of glazing is recorded as a negative loss. It is solar heat, so it is read with the sun.
 const weight = (line: HeatBudgetLine) => (line.component === 'glazing-reemission-credit' ? -1 : 1)

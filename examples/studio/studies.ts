@@ -3,7 +3,7 @@ import { L, language, type Language } from './i18n.ts'
 import { declare, houses, systemKeys, largestBay } from './model.ts'
 import { zones, climates } from './weather.ts'
 import { state } from './store.ts'
-import type { Inputs, Near, NumberSetting, Setting, State, Tab } from './types.ts'
+import type { Inputs, Near, NumberSetting, Period, Setting, State, Tab } from './types.ts'
 
 const format = 'atelier-thbce/2',
   oldFormat = 'atelier-thbce/1'
@@ -15,6 +15,8 @@ export interface Study {
   figure: Tab
   near: Near
   hour: number | null
+  /** A season or a month. The whole year is not written, so that such a study stays readable by an earlier page. */
+  period?: Exclude<Period, 'year'>
   language: Language
 }
 const figures: Tab[] = ['bbio', 'dh', 'cep', 'what']
@@ -126,26 +128,35 @@ function readControls(saved: unknown, fromLink: boolean): Inputs {
   return inputs
 }
 
+const months = new Array(12).fill(0)
 const inYear = (hour: unknown) => Number.isInteger(hour) && (hour as number) >= 0 && (hour as number) < 8760
 
 /** A saved study, checked. The first format is still read: its values are kept, its view becomes the nearest one. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- from a file or a link: this is where it is checked
 export function readStudy(value: any, fromLink: boolean): Study {
-  let place: Pick<Study, 'figure' | 'near' | 'hour'>
+  let place: Pick<Study, 'figure' | 'near' | 'hour' | 'period'>
   if (value?.format === oldFormat) {
     exact(value, ['format', 'current', 'reference', 'view', 'hour', 'language', 'level'])
     check(Object.hasOwn(oldViews, value.view) && [1, 2, 3].includes(value.level) && inYear(value.hour))
     const [figure, near] = oldViews[value.view as string]
     place = { figure, near, hour: near ? value.hour : null }
   } else {
-    exact(value, ['format', 'current', 'reference', 'figure', 'near', 'hour', 'language'])
+    const part = value && Object.hasOwn(value, 'period') ? ['period'] : []
+    exact(value, ['format', 'current', 'reference', 'figure', 'near', 'hour', 'language', ...part])
     check(
       value.format === format &&
         figures.includes(value.figure) &&
         [0, 1, 2].includes(value.near) &&
-        (value.hour === null || inYear(value.hour))
+        (value.hour === null || inYear(value.hour)) &&
+        (!part.length ||
+          (value.near === 0 && (['winter', 'summer', ...months.keys()] as unknown[]).includes(value.period)))
     )
-    place = { figure: value.figure, near: value.near, hour: value.hour }
+    place = {
+      figure: value.figure,
+      near: value.near,
+      hour: value.hour,
+      ...(part.length ? { period: value.period } : {})
+    }
   }
   check(['fr', 'en'].includes(value.language))
   return {
@@ -159,7 +170,7 @@ export function readStudy(value: any, fromLink: boolean): Study {
 
 export function snapshot(
   forLink: boolean,
-  session: Pick<State, 'inputs' | 'before' | 'fig' | 'near' | 'hour'> = state
+  session: Pick<State, 'inputs' | 'before' | 'fig' | 'near' | 'hour'> & { period?: Period } = state
 ): Study {
   function capture(input: Inputs) {
     const values = Object.fromEntries(controls.map(key => [key, input[key]])) as unknown as Inputs
@@ -173,6 +184,9 @@ export function snapshot(
     figure: session.fig,
     near: session.near,
     hour: session.hour ?? null,
+    ...(session.near || (session.period ?? 'year') === 'year'
+      ? {}
+      : { period: session.period as Study['period'] & {} }),
     language: language()
   }
   readStudy(study, forLink)

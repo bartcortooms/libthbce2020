@@ -167,8 +167,6 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 .legend { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: 4px 22px; font-size: 12px; }
 .turnHint { color: var(--accent); }
 [data-narrow="true"] .legend { position: static; flex-direction: column-reverse; align-items: stretch; margin: 2px 0 6px; } [data-narrow="true"] .turnHint { text-align: center; }
-.bandActions { flex-wrap: wrap; }
-.bandActions .chip { font-size: 12px; padding-inline: 8px; }
 
 
 /* The stage */
@@ -184,13 +182,10 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 [data-stale="true"]:not([data-ahead="true"]) .tab > :not(.tabName), [data-stale="true"] .tab.what > :not(.tabName), [data-stale="true"] .exactly { opacity: .45; }
 .stageHead { display: flex; justify-content: space-between; gap: 26px; align-items: flex-start; min-height: 66px; }
 .stageHead h2, .absent h2 { font: 620 20px/1.2 var(--text); }
-.stageHead p, .flowLead { color: var(--soft); max-width: 780px; margin-top: 3px; line-height: 1.4; }
+.stageHead p, .flowLead { color: var(--soft); max-width: 960px; margin-top: 3px; line-height: 1.4; }
 .stageHead strong, .flowLead strong { color: var(--ink); }
-.tools { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; flex: none; }
-.distance { display: flex; align-items: center; gap: 10px; }
-.distance > span { font-size: 12.5px; color: var(--faint); white-space: nowrap; }
-.jumps { display: flex; gap: 6px; align-items: center; }
 .round { width: 26px; height: 26px; border: 1px solid var(--edge); border-radius: 50%; text-align: center; font-size: 16px; line-height: 1; }
+.round:disabled { color: var(--mark); border-color: var(--rule); background: none; }
 .round:hover { background: var(--tint); }
 /* « Et si… ? »: the questions under the words of the picture, and the one being asked in their place */
 .whatIf { display: flex; align-items: center; gap: 8px; margin: 10px 0 2px; min-height: 30px; font-size: 13.5px; white-space: nowrap; }
@@ -210,7 +205,6 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 .asked + .stageHead { margin-top: 12px; }
 .asked h2 { font: 620 20px/1.25 var(--text); align-self: center; } .asked h2:focus { outline: none; }
 .asked h2 small { font: 400 14px var(--ui); color: var(--soft); margin-left: 8px; white-space: nowrap; }
-.asked .tools { flex-direction: row; gap: 10px; align-items: center; } .asked .distance > span { display: none; }
 .asked > p { grid-column: 1 / -1; font-size: 14.5px; line-height: 1.4; max-width: 1060px; color: var(--soft); } .asked > p strong { color: var(--ink); }
 .replies { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 4px; }
 .replies .second { min-width: 132px; text-align: center; padding: 5px 14px; } .replies .primary { padding: 5px 15px; }
@@ -238,7 +232,7 @@ svg text { font: 13px var(--ui); fill: var(--ink); }
 .half figcaption { display: flex; align-items: baseline; gap: 8px; height: 26px; padding: 5px 10px 0; font-size: 12.5px; color: var(--soft); }
 .half figcaption b { font: 620 17px/1.2 var(--text); color: var(--ink); }
 .halves.rows { grid-template-columns: 1fr; gap: 6px; }
-.rows figcaption { position: absolute; inset: 0 auto auto 0; display: block; height: auto; padding: 5px 0 0 8px; font-size: 12px; line-height: 1.25; } .rows figcaption b { display: block; }
+.rows figcaption { position: absolute; inset: 0 auto auto 0; gap: 7px; height: auto; padding: 3px 0 0 8px; font-size: 12px; line-height: 1.25; }
 .rows .compass { display: none; }
 .legend:is(.halves + *) { position: static; margin-top: 6px; }
 .stageHead h2 b { font-weight: inherit; white-space: nowrap; } .stageHead h2 .hot { color: var(--heating); } .stageHead h2 .cold { color: var(--cooling); }
@@ -323,11 +317,20 @@ svg .note { font-size: 12.5px; font-weight: 600; }
 .sumKeys { margin-bottom: 4px; }
 .replaying .sumKeys b { visibility: hidden; }
 
-/* The year */
-#year { border-top: 1px solid var(--rule); margin: 10px -22px 0 -20px; padding: 8px 22px 0 20px; }
-.bandHead { display: flex; align-items: center; gap: 4px 16px; margin-bottom: 5px; min-height: 27px; flex-wrap: wrap; }
-.bandHead h2 { font-size: 13.5px; font-weight: 650; }
-.bandActions { margin-left: auto; display: flex; gap: 7px; align-items: center; }
+/* The year: the one control for time. It holds to the foot of the screen while the picture scrolls over it. */
+#year { display: contents; }
+.strip { position: sticky; bottom: 0; z-index: 5; margin: 10px -22px 0 -20px; padding: 7px 22px 6px 20px; background: var(--paper); border-top: 1px solid var(--edge); }
+.timeHead { display: flex; align-items: center; gap: 4px 14px; min-height: 30px; margin-bottom: 6px; }
+.timeHead h2 { font: 620 17px/1.2 var(--text); white-space: nowrap; }
+.peaks { display: flex; align-items: center; gap: 7px; margin-left: auto; } .peaks .chip { font-size: 12px; padding-inline: 8px; white-space: nowrap; }
+.stepper { display: flex; align-items: center; gap: 6px; }
+.widths { font-size: 13px; } .widths button { padding: 3px 10px; } .widths .short { display: none; }
+.stripFoot { margin-top: 9px; }
+.bandHead { display: flex; align-items: center; gap: 4px 16px; min-height: 22px; flex-wrap: wrap; font-size: 12.5px; }
+.bandHead > b { font-weight: 650; } .how { margin-left: auto; color: var(--soft); }
+/* One row on a computer: where the key is long the hint, which comes last, gives way. */
+@media (min-width: 1181px) { .bandHead { height: 22px; overflow: hidden; } }
+.stripFoot > .seg { margin-top: 7px; }
 .keys { display: flex; gap: 4px 12px; flex-wrap: wrap; font-size: 12px; color: var(--soft); }
 .keys li { display: flex; align-items: center; gap: 5px; }
 .keys i { width: 10px; height: 10px; border-radius: 2px; flex: none; }
@@ -338,14 +341,22 @@ svg .note { font-size: 12.5px; font-weight: 600; }
 .bandBody { display: grid; grid-template-columns: 32px minmax(0, 1fr); }
 .clock { position: relative; font-size: 11.5px; color: var(--faint); }
 .clock span { white-space: nowrap; position: absolute; right: 6px; transform: translateY(-20%); }
-.canvas { position: relative; height: 104px; }
-.canvas canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; cursor: pointer; touch-action: pan-y; }
-.canvas .frame { position: absolute; margin: 0; top: -3px; bottom: -3px; border: 2px solid var(--accent); border-radius: 3px; pointer-events: none; min-width: 7px; box-shadow: 0 0 0 1.5px var(--paper); }
+.canvas { position: relative; height: 78px; user-select: none; touch-action: pan-y; cursor: pointer; }
+.canvas canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.canvas .shade { position: absolute; inset-block: 0; background: var(--paper); opacity: .62; pointer-events: none; }
+.canvas .frame { position: absolute; margin: 0; top: -3px; bottom: -3px; border: 2px solid var(--accent); border-radius: 4px; pointer-events: none; min-width: 7px; box-shadow: 0 0 0 1.5px var(--paper); }
+.canvas .frame[data-open="start"] { border-left: 0; border-radius: 0 4px 4px 0; } .canvas .frame[data-open="end"] { border-right: 0; border-radius: 4px 0 0 4px; }
+.frame[data-open="start"] .grip[data-edge="start"], .frame[data-open="end"] .grip[data-edge="end"] { display: none; }
+/* An edge of the frame, to be pulled. Beside a few days the two stand outside, so that the days stay free. */
+.grip { position: absolute; top: calc(50% - 14px); width: 9px; height: 28px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 0 1.5px var(--paper); pointer-events: auto; cursor: ew-resize; }
+.grip::before { content: ""; position: absolute; inset: 7px 4px; border-left: 1px solid var(--paper); } .grip::after { content: ""; position: absolute; inset: -22px -5px; }
+.grip[data-edge="start"] { left: -5.5px; } .grip[data-edge="end"] { right: -5.5px; }
+:is([data-width="days"], [data-width="hour"]) .grip[data-edge="start"] { left: -14px; } :is([data-width="days"], [data-width="hour"]) .grip[data-edge="end"] { right: -14px; }
 .canvas .spot { position: absolute; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; border: 2px solid var(--accent); background: var(--paper); pointer-events: none; }
 .canvas .veil { position: absolute; inset: 0 0 0 auto; background: var(--paper); opacity: .88; pointer-events: none; }
 .canvas .sweep { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--accent); pointer-events: none; }
 .months { display: flex; margin-left: 32px; font-size: 12px; position: relative; }
-.months > div, .months > button { min-width: 0; padding: 2px 0 2px 5px; border-left: 1px solid var(--rule); white-space: nowrap; overflow: hidden; }
+.months > button, .months > div { min-width: 0; padding: 2px 0 2px 5px; border-left: 1px solid var(--rule); white-space: nowrap; overflow: hidden; }
 .months b { font-weight: 500; margin-right: 6px; }
 .months span { color: var(--faint); }
 .months em { font-style: normal; color: var(--accent); font-weight: 600; }
@@ -353,7 +364,8 @@ svg .note { font-size: 12.5px; font-weight: 600; }
 .months button[aria-pressed="true"], .months button[aria-pressed="true"] span { background: var(--accent); color: var(--paper); }
 .months small { position: absolute; right: calc(100% + 3px); top: 3px; font-size: 11px; color: var(--faint); }
 .bandNote { font-size: 12.5px; color: var(--soft); margin-top: 5px; min-height: 19px; }
-.layers { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; margin-top: 8px; font-size: 12.5px; color: var(--faint); }
+.ofMonth.legend { position: static; margin-top: 4px; color: var(--accent); }
+.layers { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; margin-top: 7px; font-size: 12.5px; color: var(--faint); }
 
 /* What matters most */
 div.askable { max-width: 640px; } h2.askable { font: 620 20px/1.2 var(--text); } div.askable > h2 { margin-top: 26px; } .askable h3 { font-size: 13px; font-weight: 600; color: var(--faint); margin: 16px 0 0; }
@@ -599,7 +611,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 @media (min-width: 1181px) and (max-width: 1519px) { .tab:has(em) .tabName { font-size: 12px; } .tab:has(em) small { font-size: 11.5px; } .tab:has(em) .tabValue b { font-size: 18px; } .tabValue em { font-size: 11px; letter-spacing: -.2px; } }
 @media (min-width: 1500px) { #page { grid-template-columns: minmax(0, 1fr) 340px; } }
 @media (max-width: 1180px) {
-  .stageHead { flex-direction: column; gap: 8px; } .tools { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .stageHead { flex-direction: column; gap: 8px; } 
   body { padding-bottom: 52px; }
   #top { padding: 0 12px; } .brand span, .brand b i { display: none; } #top nav { gap: 10px; } #top .link { font-size: 13px; } #top .seg button { padding-inline: 7px; min-height: 36px; }
   #page { display: block; } main { padding: 0 0 20px; }
@@ -610,12 +622,10 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   .tabValue b { font-size: 19px; } .tabValue em { font-size: 11.5px; letter-spacing: -.2px; } .standing { font-size: 11.5px; line-height: 1.25; display: block; } .standing small { display: inline; font-size: 11px; } .nrUnit { display: none !important; } .gauge { margin: 5px 0; }
   #stage { border-width: 1px 0; padding: 10px 14px 8px; }
   #busy { padding: 8px 14px 10px; } #busy.still { margin: -10px -14px 10px; }
-  .stageHead h2 { font-size: 18px; } .stageHead p, .flowLead { font-size: 13.5px; } .distance > span { display: none; } .tools { gap: 6px; } .tools .seg button { padding: 6px 8px; min-height: 42px; } .stageHead { min-height: 0; gap: 6px; }
-  .seg button { padding: 6px 9px; font-size: 13px; } .jumps { flex-wrap: wrap; } .round { width: 44px; height: 44px; } .chip { padding: 5px 11px; border-radius: 22px; } .jumps .chip { min-height: 44px; }
+  .stageHead h2 { font-size: 18px; } .stageHead p, .flowLead { font-size: 13.5px; } .stageHead { min-height: 0; gap: 6px; }
+  .seg button { padding: 6px 9px; font-size: 13px; } .round { width: 44px; height: 44px; } .chip { padding: 5px 11px; border-radius: 22px; }
   [data-narrow="true"] .frame.two { display: block; }
   .sumParts i { font-size: 11.5px; text-indent: 5px; } .sumBar strong { font-size: 13px; } .sumBar .ceiling em { transform: translateX(-78%); } .sumBar .ceiling.low em { transform: translateX(-40%); } .sumBar:has(.high) { margin-top: 37px; } .sumBar .ceiling.high em { bottom: calc(100% + 15px); }
-  /* The year stays in sight at the foot of the screen while the picture scrolls over it. */
-  #year { display: contents; }
 
   /* The name and what the tool is not share the height of the header: the word is a target of its full height. */
   .brand { position: relative; display: block; min-width: 74px; height: 45px; padding-top: 5px; } .brand b { font-size: 17px; line-height: 1.2; }
@@ -629,19 +639,14 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   /* While a setting is chosen the house stays whole above the choices: its title and tools step aside. */
   [data-sheet="house"] #top, [data-sheet="house"] #verdict, [data-sheet="house"] .stageHead, [data-sheet="house"] .whatIf, [data-sheet="house"] :is(.asked, .askedRest), [data-sheet="house"] .tab .standing { display: none; } [data-sheet="house"] .tab { padding-bottom: 3px; } [data-sheet="house"] .strip { position: static; }
   [data-sheet="house"] #aside { height: 44dvh; } [data-sheet="house"] #image .frame > svg { max-height: calc(56dvh - 112px); } [data-sheet="house"] .half > svg { max-height: calc(28dvh - 60px); }
-  .bandHead { border-top: 1px solid var(--rule); margin: 8px -14px 5px; padding: 8px 14px 0; }
-  .strip { position: sticky; bottom: 52px; z-index: 5; background: var(--paper); margin: 0 -14px; padding: 5px 14px 2px; border-top: 1px solid var(--rule); }
-  /* A whole year is drawn to fit above the bar: nothing may lie over it. */
-  #stage:has(#image[data-near="0"]) .strip { position: static; }
-  /* Beside a day or an hour the year only says when: it is lower, without the sums of the months, and so is the bar. */
-  #stage:has(#image:is([data-near="1"], [data-near="2"])) .strip { bottom: 52px; padding: 5px 14px 0; } #stage:has(#image:is([data-near="1"], [data-near="2"])) .canvas { height: 34px; }
-  #stage:has(#image:is([data-near="1"], [data-near="2"])) :is(.months span, .months em, .months small, .clock span:nth-child(even)) { display: none; }
+  /* The year stands on the bar at the foot. */
+  .strip { bottom: 52px; margin: 6px -14px 0; padding: 4px 14px 3px; }
+  .timeHead { margin-bottom: 5px; } .timeHead h2 { font-size: 15px; } .widths .long { display: none; } .widths .short { display: inline; } .widths button { min-height: 44px; padding: 6px 11px; } .peaks .chip { min-height: 44px; }
+  .canvas { height: 52px; } .bandBody { grid-template-columns: 27px minmax(0, 1fr); } .clock { font-size: 10.5px; } .clock span:nth-child(even) { display: none; }
+  .months { margin-left: 27px; font-size: 11px; } .months > button { display: flex; align-items: center; } .months > div { padding: 1px 0 0; text-align: center; overflow: visible; } .months b { margin-right: 4px; line-height: 1.2; } .months small { top: 15px; font-size: 10px; }
   /* The year adds up in one screen: the figures, the picture, its bar and the calendar, with the way to stop at the foot. */
-  .replaying :is(.stageHead, .whatIf, .flowLead, .legend, .bandHead > :not(.bandActions), .bandActions > :not(#replay)) { display: none !important; }
-  .replaying #stage:has(#image[data-near="0"]) .strip { position: sticky; } .replaying #foot button { visibility: hidden; }
+  .replaying :is(.stageHead, .whatIf, .flowLead, .legend) { display: none !important; } .replaying #foot button { visibility: hidden; }
   .replaying #replay { position: fixed; inset: auto 10px 4px; z-index: 21; height: 44px; justify-content: center; background: var(--paper); border: 1px solid var(--edge); border-radius: 5px; }
-  .bandActions { margin-left: 0; flex-wrap: wrap; } .canvas { height: 52px; } .bandBody { grid-template-columns: 27px minmax(0, 1fr); } .clock { font-size: 10.5px; }
-  .months { margin-left: 27px; font-size: 11px; } .months > div, .months > button { padding: 1px 0; text-align: center; overflow: visible; } .months b { display: block; margin: 0; line-height: 1.2; } .months span { letter-spacing: -.4px; } .months small { top: 15px; font-size: 10px; }
   .answers { grid-template-columns: 1fr; gap: 6px; } .answers button { padding: 6px 10px; }
   .rankRow.whole { width: calc(100% + 28px); margin: 0 -14px; padding: 0 14px; text-align: left; } .rankRow.whole:active { background: var(--raised); } .rankMore { float: right; font-weight: 500; font-size: 12.5px; color: var(--accent); }
   .rank { margin-top: 48px; } .rankHome em { bottom: 21px; } .rankRow { grid-template-columns: 1fr; height: 56px; align-content: center; } .rankTrack { height: 26px; } .rankAxis, .beyondZone { left: 0; } .reach { top: 10px; } .dot { top: 6px; }
@@ -655,11 +660,11 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   #aside > .close { display: block; position: sticky; top: 0; width: 100%; text-align: right; padding: 9px 16px; z-index: 2; background: var(--paper); border-bottom: 1px solid var(--hair); }
   #aside section { padding-top: 8px; } .cellHead { position: sticky; top: 40px; z-index: 1; background: var(--paper); padding-block: 4px; }
   /* A finger needs 44 px. Under the picture the buttons grow; beside it their target does, past what is drawn. */
-  :is(.bandHead, .layers) .chip, .play, .months > button, #aside .back, #aside > .close, .series .second, .readings .link { min-height: 44px; }
-  .layers { gap: 6px; } .bandActions { gap: 4px 8px; } #stage:has(#image:is([data-near="1"], [data-near="2"])) .months > button { min-height: 0; } input[type="range"] { height: 44px; }
-  :is(.changes, .bandActions) .seg.small, #top nav .seg { overflow: visible; } :is(.changes, .bandActions) .seg.small button:first-child, #top nav .seg button:first-child { border-radius: 4px 0 0 4px; } :is(.changes, .bandActions) .seg.small button:last-child, #top nav .seg button:last-child { border-radius: 0 4px 4px 0; }
-  :is(.changes, .bandActions) .seg.small button, #top nav .seg button, .changes li button, .changes > .link, .toNumbers, .stageHead .term, .flowLead .term, .sum .term, .askedRest .term { position: relative; }
-  :is(.changes, .bandActions) .seg.small button::after, #top nav .seg button::after, .changes > .link::after, .changes li button::after { content: ""; position: absolute; inset: -10px 0; }
+  .layers .chip, .play, .months > button, #aside .back, #aside > .close, .series .second, .readings .link { min-height: 44px; }
+  .layers { gap: 6px; } input[type="range"] { height: 44px; }
+  :is(.changes, .stripFoot) .seg.small, #top nav .seg { overflow: visible; } :is(.changes, .stripFoot) .seg.small button:first-child, #top nav .seg button:first-child { border-radius: 4px 0 0 4px; } :is(.changes, .stripFoot) .seg.small button:last-child, #top nav .seg button:last-child { border-radius: 0 4px 4px 0; }
+  :is(.changes, .stripFoot) .seg.small button, #top nav .seg button, .changes li button, .changes > .link, .toNumbers, .stageHead .term, .flowLead .term, .sum .term, .askedRest .term { position: relative; }
+  :is(.changes, .stripFoot) .seg.small button::after, #top nav .seg button::after, .changes > .link::after, .changes li button::after { content: ""; position: absolute; inset: -10px 0; }
   .toNumbers { z-index: 1; } .toNumbers::after { content: ""; position: absolute; inset: -9px 0; }
   /* The rows of the headline are closer than that, so that the picture is not pushed down: each takes what is free around it. */
   .changes .seg.small button::after { inset: -9px 0 -3px; } .changes > .link::after { inset: -5px 0 -10px; } .changes li button::after { inset: -11px -11px -3px; } .verdictLine:has(.changes) .exactly:not([open]) summary { padding-block: 5px 11px; margin-block: -5px -11px; }
@@ -667,7 +672,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   #top nav .link { padding-block: 12px; } .replies.three > span { grid-column: 1 / -1; }
   body:not([data-sheet=""])[data-sheet] { padding-bottom: 53dvh; } [data-sheet="ask"] #aside { height: auto; max-height: 78dvh; }
   .asked { margin: -10px -14px 8px; padding: 12px 14px 14px; min-height: 0; grid-template-columns: minmax(0, 1fr); } .asked h2 { font-size: 19px; } .asked h2 small { display: block; margin: 2px 0 0; white-space: normal; }
-  .asked .tools:empty, .asked.ask .tools, .asked.run .tools { display: none; } .asked .tools { order: 1; } #stage:has(.asked) .strip { position: static; } .askedRest { margin: 6px 0 12px; } .askedRest p { font-size: 13.5px; line-height: 1.4; color: var(--soft); margin-bottom: 8px; } .askedRest strong { color: var(--ink); } .askedRest .link { padding-block: 12px; } .onHouse { margin: 0; flex-basis: 100%; }
+  #stage:has(.asked) .strip { position: static; } .askedRest { margin: 6px 0 12px; } .askedRest p { font-size: 13.5px; line-height: 1.4; color: var(--soft); margin-bottom: 8px; } .askedRest strong { color: var(--ink); } .askedRest .link { padding-block: 12px; } .onHouse { margin: 0; flex-basis: 100%; }
   .replies.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; } .replies.three .second { min-width: 0; min-height: 46px; padding: 5px 4px; line-height: 1.2; } .replies.three .link, .replies.three .onHouse { grid-column: 1 / -1; margin: 0; padding: 5px 0; }
   .replies:not(.three) .primary { width: 100%; text-align: center; padding: 11px; }
   .openLine { flex: 1 1 100%; min-width: 0; margin: 4px 0 0; } .openLine > .houses { flex: 0 1 auto; min-width: 0; } .houses summary { padding: 11px 12px; } .openLine > .link { padding-block: 11px; } .houses .x { width: 44px; height: 44px; } .houses .link { padding-block: 10px; }
@@ -680,11 +685,18 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   dialog { padding: 0 16px 18px; }
 }
 @media (max-width: 700px) {
+  /* What is shown stands over the widths. The whole year needs no name there: its button says it. */
+  .timeHead { flex-wrap: wrap; min-height: 0; gap: 2px; } .timeHead h2 { width: 100%; } .stepper { width: 100%; gap: 4px; } .widths { flex: 1; } .widths button { flex: 1; justify-content: center; text-align: center; } .how { margin-left: 0; } .canvas { height: 44px; }
+  [data-width="year"] .timeHead h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* Three days are narrower than a finger: it moves them, and the buttons widen them. */
+  :is([data-width="days"], [data-width="hour"]) .grip { display: none; }
+  .grip::after { inset: -8px -5px; }
+  .stripFoot .peaks { margin: 0 0 6px; flex-wrap: wrap; } .stepper .round { width: 40px; }
   /* The operation leaves its column and stands under the name of its row. */
   .account .hideS, .steps tr > :nth-child(2):not(:last-child) { display: none; } .opS { display: block; } .account th, .account td { padding-left: 9px; } .account.monthly th, .account.monthly td { padding-left: 10px; }
 }
-@media (max-width: 480px) { .verdictLine h1 { font-size: 16.5px; } .tools .seg button { padding-inline: 6px; font-size: 12.5px; } .tools { gap: 5px; } }
-@media (max-width: 380px) { #top nav { gap: 7px; } #top .link { font-size: 12.5px; } #top .seg button { padding-inline: 5px; } .tools .seg button { padding-inline: 4px; font-size: 12px; } }
+@media (max-width: 480px) { .verdictLine h1 { font-size: 16.5px; } .widths { font-size: 12.5px; } .widths button { padding-inline: 5px; } }
+@media (max-width: 380px) { #top nav { gap: 7px; } #top .link { font-size: 12.5px; } #top .seg button { padding-inline: 5px; } .widths { font-size: 12px; } .widths button { padding-inline: 3px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 @media (min-width: 700px) and (max-width: 1180px) {
   /* A tablet has room beside the headline: keep the picture high. */
@@ -702,4 +714,4 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 @media (min-width: 1181px) and (max-width: 1279px) {
   .tab:has(em) .tabName { line-height: 1.05; } .tab:has(em) .tabName small { display: block; margin: 0; line-height: 1; } .verdictLine:has(.changes) h1 { font-size: 15.5px; } .changes li { max-width: 170px; }
 }
-@media print { #aside, #foot, #top nav, .bandActions, .layers, .tools { display: none !important; } #page { display: block; } }
+@media print { #aside, #foot, #top nav, .stepper, .peaks, .stripFoot { display: none !important; } #page { display: block; } .strip { position: static; } }

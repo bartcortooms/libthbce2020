@@ -25,12 +25,13 @@ import { fileNameOf } from '../examples/studio/houses.ts'
 import { syntheticRsee } from './rsee-fixture.js'
 import { heaviest, byFamily, rows } from '../examples/studio/rank.ts'
 import { cancelSeries, figuresFor, remember, runSeries, series, yieldRanking } from '../examples/studio/results.ts'
-import { annual } from '../examples/studio/energy.ts'
+import { annual, monthly } from '../examples/studio/energy.ts'
 import { balance } from '../examples/studio/flow.ts'
 import { bbioAccount, ceilingOf, cepAccount, dhAccount, nodeAccount } from '../examples/studio/accounts.ts'
 import { lineName, pathNames, tally } from '../examples/studio/budget.ts'
 import { jumps } from '../examples/studio/jumps.ts'
 import { partsOf } from '../examples/studio/sum.ts'
+import { covers, daysShown, shifted, timeWords, toDays, toNext, toWidth, widthFor, widthOf } from '../examples/studio/time.ts'
 import { byMonth, reading } from '../examples/studio/band.ts'
 import { palette } from '../examples/studio/color.ts'
 import { setLanguage } from '../examples/studio/i18n.ts'
@@ -45,6 +46,17 @@ const without = (value, ...keys) => Object.fromEntries(Object.entries(value).fil
 const old = (data, view = 'compare') => ({ ...without(data, 'figure', 'near'), format: 'atelier-thbce/1', view, hour: 4936, level: 2 })
 
 describe('Inspecting the same event across pictures', () => {
+  it('keeps a season or a month from one figure to the next', () => {
+    const saved = { ...state }
+    try {
+      Object.assign(state, { fig: 'bbio', near: 0, period: 'winter', layer: 'sun' })
+      for (const fig of ['dh', 'cep', 'bbio']) {
+        go({ fig })
+        expect(state).toMatchObject({ fig, near: 0, period: 'winter', layer: '' })
+      }
+    } finally { Object.assign(state, saved) }
+  })
+
   it('keeps the hour and zoom while clearing figure-specific layers', () => {
     const saved = { ...state }
     try {
@@ -68,6 +80,72 @@ describe('Inspecting the same event across pictures', () => {
   it('opens a day even for a figure the house does not have', () => {
     const shell = { curves: { need: { heating: new Float32Array(8760), cooling: new Float32Array(8760) } } }
     for (const fig of ['dh', 'cep']) expect(jumps(shell, fig)).toEqual([['Un jour d’hiver', expect.any(Number)]])
+  })
+})
+
+describe('The time chosen on the year', () => {
+  const heating = new Float32Array(8760), cooling = new Float32Array(8760)
+  heating[rowOf(20, 7)] = 900
+  heating[rowOf(330, 7)] = 700
+  cooling[rowOf(200, 16)] = 500
+  const run = { curves: { need: { heating, cooling, air: new Float32Array(8760) } } },
+    year = { near: 0, period: 'year', hour: undefined },
+    step = (now, move) => ({ ...now, ...move })
+
+  it('goes from the year to an hour and back around one moment', () => {
+    const august = { near: 0, period: 7, hour: undefined }
+    expect(toWidth('season', august, run, 'bbio')).toEqual({ near: 0, period: 'summer' })
+    let now = step(year, { period: 6 })
+    for (const width of ['days', 'hour']) {
+      now = step(now, toNext(1, now, run, 'bbio'))
+      expect(widthOf(now)).toBe(width)
+      // The hour of July that needs most, as nothing was chosen in it before.
+      expect(now.hour).toBe(rowOf(200, 16))
+    }
+    for (const [width, period] of [['days', 6], ['month', 6], ['season', 'summer'], ['year', 'year']]) {
+      now = step(now, toNext(-1, now, run, 'bbio'))
+      expect(widthOf(now)).toBe(width)
+      if (width !== 'days') expect(now.period).toBe(period)
+    }
+    expect(toNext(-1, now, run, 'bbio')).toEqual({})
+    // The hour looked at before is found again within what is shown, and only there.
+    expect(toWidth('hour', now, run, 'bbio').hour).toBe(rowOf(200, 16))
+    expect(toWidth('hour', step(now, { period: 'winter' }), run, 'bbio').hour).toBe(rowOf(20, 7))
+  })
+
+  it('covers every day of a season once, with the winter at both ends of the year', () => {
+    expect(daysShown(step(year, { period: 'winter' }))).toEqual([[0, 120], [273, 365]])
+    expect(daysShown(step(year, { period: 'summer' }))).toEqual([[151, 273]])
+    expect(daysShown(year)).toEqual([[0, 365]])
+    const days = [...Array(365).keys()], within = period => days.filter(day => covers(step(year, { period }), day))
+    // May is in neither season.
+    expect(days.length - within('winter').length - within('summer').length).toBe(31)
+    expect(within(4)).toHaveLength(31)
+  })
+
+  it('moves by its own width, around the end of the year', () => {
+    expect(shifted(1, step(year, { period: 11 }))).toEqual({ period: 0 })
+    expect(shifted(-1, step(year, { period: 'winter' }))).toEqual({ period: 'summer' })
+    expect(shifted(1, { near: 1, period: 'year', hour: 8750 }).hour).toBe(14)
+    expect(shifted(-1, { near: 2, period: 'year', hour: 0 }).hour).toBe(8759)
+  })
+
+  it('snaps an edge that is dragged to the nearest of the five widths', () => {
+    expect([-2, 1, 3, 30, 60, 122, 240, 300].map(widthFor)).toEqual(['hour', 'days', 'days', 'month', 'month', 'season', 'season', 'year'])
+    expect(toDays(181, 212, year, run, 'bbio')).toEqual({ near: 0, period: 6 })
+    expect(toDays(0, 365, step(year, { period: 3 }), run, 'bbio')).toEqual({ near: 0, period: 'year' })
+    expect(toDays(199, 202, year, run, 'bbio')).toEqual({ near: 1, hour: rowOf(200, 16) })
+  })
+
+  it('says what is shown, in both languages', () => {
+    const at = (day, near) => ({ near, period: 'year', hour: rowOf(day, 12) })
+    try {
+      expect(timeWords(at(223, 1))).toBe('Du 11 au 13 août')
+      expect(timeWords(at(212, 1))).toBe('Du 31 juillet au 2 août')
+      setLanguage('en')
+      expect(timeWords(at(223, 1))).toBe('11 to 13 August')
+      expect(timeWords(step(year, { period: 'winter' }))).toBe('Winter, October to April')
+    } finally { setLanguage('fr') }
   })
 })
 
@@ -119,6 +197,15 @@ describe('Atelier study files and links', () => {
     expect(study.reference.bay).toBe(defaults.bay)
     expect(study.current.json).toBe('')
     expect(study).toMatchObject({ figure: 'dh', near: 1, hour: 4936 })
+  })
+
+  it('keeps a season or a month, and still reads a study that names none', () => {
+    const at = view => snapshot(true, { ...session, ...view })
+    for (const period of ['winter', 'summer', 0, 11]) expect(readStudy(at({ near: 0, period }), true)).toMatchObject({ near: 0, period })
+    // The whole year, and any hour, are written as they were before there were seasons to save.
+    for (const view of [{ near: 0, period: 'year' }, { near: 2, period: 'winter' }]) expect(at(view)).not.toHaveProperty('period')
+    for (const period of ['year', 'spring', 12, -1, null]) expect(() => readStudy({ ...at({ near: 0 }), period }, true)).toThrow()
+    expect(() => readStudy({ ...at({ near: 1 }), period: 'winter' }, true)).toThrow()
   })
 
   it('writes a link it can read, and refuses a broken one', () => {
@@ -446,6 +533,11 @@ describe('Atelier pictures add up to the figure beside them', () => {
     expect(total(partsOf(run, 'dh').map(([size]) => size))).toBeCloseTo(values.dh, 6)
     expect(total(partsOf(run, 'cep').map(([size]) => size))).toBeCloseTo(values.cep, 1)
     const f = annual(run)
+    // The months of Cep are the year: what is bought, taken from the air, given to the rooms and made by the panels.
+    const parts = everyMonth.map(month => monthly(run, [month])), near = value => expect.closeTo(value / 1000, 0)
+    for (const read of [flows => flows.bought, flows => flows.air, flows => flows.given, flows => flows.used.water, flows => flows.pv?.produced ?? 0])
+      expect(total(parts.map(read)) / 1000).toEqual(near(read(f)))
+    expect(monthly(run, everyMonth).bought / 1000).toEqual(near(f.bought))
     expect(total(byMonth(reading('cep', '', run)))).toBeCloseTo(f.bought / 1000, 3)
     expect(f.bought / 1000).toBeCloseTo(run.report.finalEnergy.value, 3)
     // What comes in is what is used, made or lost: energy bought and produced, plus heat taken from the air.
@@ -489,6 +581,7 @@ describe('Atelier pictures add up to the figure beside them', () => {
     // The kWh of the first column are bought, the allowance is not.
     expect(bought.kwh).toBeCloseTo(report.finalEnergy.value, 3)
     expect(hourly.kwh).toBeCloseTo(bought.kwh, 0)
+    expect(total(everyMonth.map(month => cepAccount(run, { months: [month] }).total))).toBeCloseTo(hourly.total, 3)
     expect(hourly.total + (allowance?.points ?? 0)).toBeCloseTo(values.cep, 1)
     expect(bought.apart).toBe(['pellet', 'logs'].includes(patch.system))
     const hot = dhAccount(run)

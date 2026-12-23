@@ -18,7 +18,7 @@ const waiting = () => !own().run || stale()
 
 function begin(item: Question) {
   ask(item.id, pairOf(item, own().inputs)!)
-  go({ fig: item.fig, near: 0, side: 'after', delta: false, panel: '', sheet: '' })
+  go({ fig: item.fig, near: 0, period: 'year', side: 'after', delta: false, panel: '', sheet: '' })
 }
 const available = () => {
   const { inputs, run } = own()
@@ -232,7 +232,7 @@ const onGuest = (asked: Asked) =>
 /** Whether the question on hand stands over the picture of this figure. */
 export const askedHere = () => state.asked && state.fig !== 'what' && question(state.asked.id)!.fig === state.fig
 /** The question, then its answer, in the place of the words over the picture. */
-export function questionPanel(tools: Child) {
+export function questionPanel() {
   const { asked, run, before } = state as State & { asked: Asked; run: Run },
     item = question(asked.id)!,
     name = short(item)
@@ -244,7 +244,6 @@ export function questionPanel(tools: Child) {
     return panel(
       heading(asked.stage === 'why' ? whyTitle(item, before, run) : verdict(item, before, run, asked.guess)),
       // On a phone the way to the cause stands under the picture, and takes the place of these.
-      split && look(item, before) ? null : h('div.tools', tools),
       words ? h('p', rich(words)) : null,
       split ? null : replies(item, before)
     )
@@ -265,7 +264,6 @@ export function questionPanel(tools: Child) {
       )
   return panel(
     heading(whatIf() + ' ' + titleOf(item, asked.from)),
-    h('div.tools', tools),
     h(
       'p',
       item.ask(asked.from, asked.to),

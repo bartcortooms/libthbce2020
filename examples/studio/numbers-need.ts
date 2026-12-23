@@ -1,12 +1,13 @@
 // The calculation behind the pictures of Bbio.
 import { replayBbio } from '../../dist/index.js'
 import { h, fill } from './dom.ts'
-import { L, n, fixed, signed, percent, p, sci, months, monthNames, dayLabel } from './i18n.ts'
+import { L, n, fixed, signed, percent, p, sci, months, dayLabel, upper } from './i18n.ts'
 import { state } from './store.ts'
 import { bbioAccount, ceilingOf, nodeAccount } from './accounts.ts'
-import { tally, over, lineName, pathNames, periods } from './budget.ts'
+import { tally, over, lineName, monthsIn, pathNames } from './budget.ts'
 import { figuresOf } from './figures.ts'
 import { annex } from './glossary.ts'
+import { during } from './time.ts'
 import { windowOf } from './tools.ts'
 import { fold, label, page, parent, quietRow, roomRow, rounded, row, scroll, table, totalRow, unit } from './ledger.ts'
 import { fullRecord, recordOf } from './numbers-record.ts'
@@ -207,14 +208,8 @@ function monthly(run: NeedRun) {
 
 export function yearOfNeed(run: NeedRun, before: NeedRun | undefined) {
   const { period } = state,
-    single = typeof period === 'number',
-    span = period === 'year' ? undefined : { months: single ? [period] : periods().find(([id]) => id === period)![2] }
-  const during = single
-      ? L('en ' + monthNames()[period], 'in ' + monthNames()[period])
-      : {
-          winter: L('d’octobre à avril', 'from October to April'),
-          summer: L('de juin à septembre', 'from June to September')
-        }[period as 'winter' | 'summer'],
+    span = period === 'year' ? undefined : { months: monthsIn(period) },
+    words = period === 'year' ? '' : during(period),
     title = L('Du besoin au Bbio', 'From the need to Bbio')
   const rule = !span
     ? L(
@@ -222,15 +217,15 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined) {
         'The needs in the picture, divided by the area, then weighted: they add up to Bbio.'
       )
     : L(
-        `${during![0].toUpperCase() + during!.slice(1)}, la maison fait **${percent(partOfYear(run, span))}** de son Bbio de l’année.`,
-        `${during![0].toUpperCase() + during!.slice(1)} the house builds up **${percent(partOfYear(run, span))}** of its Bbio for the year.`
+        `${upper(words)}, la maison fait **${percent(partOfYear(run, span))}** de son Bbio de l’année.`,
+        `${upper(words)} the house builds up **${percent(partOfYear(run, span))}** of its Bbio for the year.`
       )
   return page(
     rule,
     '',
     [
       points(run, before, span, {
-        caption: span ? title + ', ' + during : title,
+        caption: span ? title + ', ' + words : title,
         total: span ? L('Cette période', 'This period') : 'Bbio'
       }),
       ceiling(run, before)

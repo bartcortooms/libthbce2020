@@ -133,7 +133,7 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
   const fits = ([size, , name, calc]: SumPart) =>
     size / top > (name.length + calc.length + 2) * (small ? 0.0205 : 0.0062)
   // The picture can show a season or a month. The figure is always that of the year, and its bar says so.
-  const whole = fig === 'bbio' && state.period !== 'year' ? L('Sur l’année entière', 'Over the whole year') : ''
+  const whole = state.period !== 'year' ? L('Sur l’année entière', 'Over the whole year') : ''
   // The total stands clear of a mark just beside the end of the bar.
   const near = known.map(([x]) => x).find(x => x > value && x - value < top * (small ? 0.17 : 0.075)) ?? value
   return h(

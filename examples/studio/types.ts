@@ -233,7 +233,7 @@ export type Answer = { run?: number | undefined; token?: number | undefined } & 
 export type Tab = Figure | 'what'
 /** The year, three days or one hour. */
 export type Near = 0 | 1 | 2
-/** The part of the year in the picture of Bbio: a name, or a month from 0. */
+/** The part of the year in the picture, while it shows no days: a name, or a month from 0. */
 export type Period = 'year' | 'winter' | 'summer' | number
 export type Sheet =
   '' | 'glossary' | 'origin' | 'open' | 'which' | 'paste' | 'save' | 'json' | 'study' | 'weather' | 'ask' | 'house'
@@ -330,6 +330,4 @@ export interface State extends View, Kept {
   houses: House[]
   house: number
   told: Told | undefined
-  /** The hour left for one that counts for DH, so that the other pictures find it again. */
-  moved: { from: number; to: number } | undefined
 }

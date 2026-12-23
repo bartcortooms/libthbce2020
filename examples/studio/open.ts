@@ -30,7 +30,7 @@ const viewOf = (study: Study): Partial<View> => ({
   fig: study.figure,
   near: study.near,
   hour: study.hour ?? undefined,
-  period: 'year',
+  period: study.period ?? 'year',
   layer: ''
 })
 /** Adds a saved house to the list. Its weather files come beside it: they are never in the file. */

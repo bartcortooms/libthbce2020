@@ -2,7 +2,7 @@
 // some of its months, three days or one hour. The tables under the picture only write these rows down.
 import { computed } from './figures.ts'
 import { byUse, uses } from './curves.ts'
-import { legal, monthOfDay, sum } from './tools.ts'
+import { legal, monthOfDay, sum, sumOfMonths } from './tools.ts'
 import type {
   AnnualReport,
   Computed,
@@ -13,6 +13,7 @@ import type {
   Judged,
   NeedCurves,
   NeedRun,
+  Series,
   Use
 } from './types.ts'
 
@@ -66,17 +67,20 @@ export interface Purchase {
  * What is bought, by use and by energy, and what it weighs in Cep and Cep,nr (Annexe II §5.2.2, Eqs. 127–128). The
  * allowance for summer discomfort is kept apart: the method adds it to electricity, but nothing is bought for it.
  */
-export function cepAccount(run: EnergyRun, span?: Span) {
+export function cepAccount(run: EnergyRun, span?: Span | Months) {
   const { cep, cepNr } = run.report as EnergyRun['report'] & { cepNr?: Computed<'cepNr'> },
     { detail } = cep,
     area = detail.referenceSurface.value,
     { energy } = run.curves,
     rows: Purchase[] = []
+  /** kWh of a curve in the span. */
+  const within = (series: Series | undefined) =>
+    (span!.months ? sumOfMonths(series, span!.months) : sum(series, span!.from, span!.to)) / 1000
   const nrFactor = (carrier: Fuel) => cepNr?.detail?.byCarrier[carrier]?.factor
   for (const use of uses)
     for (const [carrier, { factor }] of Object.entries(detail.byCarrier) as [Fuel, { factor: number }][]) {
       const kwh = span
-        ? sum(energy[(curveOf[carrier] + '.' + use) as `${Carrier}.${Use}`], span.from, span.to) / 1000
+        ? within(energy[(curveOf[carrier] + '.' + use) as `${Carrier}.${Use}`])
         : byUse(detail.physicalFinal.byCarrier[carrier]?.importedByPost, use) * area
       if (kwh > 1e-6)
         rows.push({
@@ -114,7 +118,7 @@ export function cepAccount(run: EnergyRun, span?: Span) {
     apart: rows.some(row => Math.abs(row.points - row.nr) > 1e-9),
     sun:
       span && energy.produced
-        ? uses.reduce((total, use) => total + sum(energy[('sun.' + use) as `sun.${Use}`], span.from, span.to), 0) / 1000
+        ? uses.reduce((total, use) => total + within(energy[('sun.' + use) as `sun.${Use}`]), 0)
         : 0
   }
 }

@@ -4,10 +4,9 @@ import { dayLabel, L, n } from './i18n.ts'
 import { go, state } from './store.ts'
 import { tooHot } from './curves.ts'
 import { annual } from './energy.ts'
-import { standIn } from './jumps.ts'
 import { energyLanes, heatLanes, needLanes } from './lanes-by-figure.ts'
 import { lanesChart } from './lanes.ts'
-import { distance, head, outOfSeason, steps, typicalYear } from './picture-words.ts'
+import { head, outOfSeason, typicalYear } from './picture-words.ts'
 import { around, sum, windowOf } from './tools.ts'
 import type { Lane } from './lanes.ts'
 import type { Curves, EnergyRun, Series, ShownRun } from './types.ts'
@@ -66,7 +65,7 @@ export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: b
           )
         : ''
     return [
-      head(title, range + ', ' + typicalYear(run) + '.' + gap + overheated, [distance(), steps(run)]),
+      head(title, range + ', ' + typicalYear(run) + '.' + gap + overheated),
       h('div.frame', chart(needLanes(need, b?.need, narrow, true, hours.length > 0)))
     ]
   }
@@ -76,12 +75,10 @@ export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: b
     return [
       head(
         L('La chaleur en trop, heure par heure', 'The excess heat, hour by hour'),
-        standIn() +
-          L(
-            `${range}, année avec canicule. L’orange est ce que le DH additionne : **${n(add, 0)} °C·h** en trois jours${was !== undefined ? `, contre ${n(was, 0)} avant` : ''}. En gris, les heures non comptées : logement supposé vide, ou hors saison.`,
-            `${range}, heatwave year. Orange is what DH adds up: **${n(add, 0)} °C·h** in three days${was !== undefined ? `, against ${n(was, 0)} before` : ''}. Grey hours are not counted: dwelling assumed empty, or out of season.`
-          ),
-        [distance(), steps(run)]
+        L(
+          `${range}, année avec canicule. L’orange est ce que le DH additionne : **${n(add, 0)} °C·h** en trois jours${was !== undefined ? `, contre ${n(was, 0)} avant` : ''}. En gris, les heures non comptées : logement supposé vide, ou hors saison.`,
+          `${range}, heatwave year. Orange is what DH adds up: **${n(add, 0)} °C·h** in three days${was !== undefined ? `, against ${n(was, 0)} before` : ''}. Grey hours are not counted: dwelling assumed empty, or out of season.`
+        )
       ),
       h('div.frame', chart(heatLanes(s.summer, b?.summer, narrow, true)))
     ]
@@ -104,8 +101,7 @@ export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: b
           : '') +
         (s.energy.produced
           ? L(' Quand le soleil suffit, elle n’achète rien.', ' When the sun is enough, it buys nothing.')
-          : ''),
-      [distance(), steps(run)]
+          : '')
     ),
     h('div.frame', chart(energyLanes(run as EnergyRun, before as EnergyRun | undefined, narrow, ofPump)))
   ]

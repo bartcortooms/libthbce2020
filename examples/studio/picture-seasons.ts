@@ -1,7 +1,7 @@
 // The year of Bbio as its two seasons, side by side on one scale: the same window helps in one and hurts in the other.
 import { h } from './dom.ts'
 import { L } from './i18n.ts'
-import { periods } from './budget.ts'
+import { monthsIn } from './budget.ts'
 import { flowPicture, thickness } from './flow.ts'
 import type { NeedRun } from './types.ts'
 
@@ -12,19 +12,17 @@ export const seasons = () => [
   { id: 'winter' as const, name: L('L’hiver', 'Winter'), when: L('octobre à avril', 'October to April') },
   { id: 'summer' as const, name: L('L’été', 'Summer'), when: L('juin à septembre', 'June to September') }
 ]
-/** The months of a season, from 0. */
-export const monthsOf = (id: 'winter' | 'summer') => periods().find(([key]) => key === id)![2]
 /** The months that stand in neither picture. */
 export const monthsBetween = () =>
   Array.from({ length: 12 }, (_, month) => month).filter(
-    month => !seasons().some(({ id }) => monthsOf(id).includes(month))
+    month => !seasons().some(({ id }) => monthsIn(id).includes(month))
   )
 
 const gap = 14
 /** Two columns across the page, two rows on a phone. What is pointed at, and how the house is turned, goes for both. */
 export function seasonsPicture({ W, H, narrow, onPick, canPick }: Options) {
   const caption = 26,
-    [w, tall] = narrow ? [W, 196] : [(W - gap) / 2, H - caption]
+    [w, tall] = narrow ? [W, 186] : [(W - gap) / 2, H - caption]
   const halves = seasons().map(({ id, name, when }, i) => {
     const flow = flowPicture({
       W: w,
@@ -48,7 +46,7 @@ export function seasonsPicture({ W, H, narrow, onPick, canPick }: Options) {
   return {
     svg: h('div.halves', { class: narrow ? 'rows' : '' }, ...halves.map(({ figure }) => figure)),
     show(run: NeedRun, before: NeedRun | undefined, others: NeedRun[]) {
-      halves.forEach(({ id, flow }, i) => flow.show(run, monthsOf(id), before, others, monthsOf(halves[1 - i].id)))
+      halves.forEach(({ id, flow }, i) => flow.show(run, monthsIn(id), before, others, monthsIn(halves[1 - i].id)))
     },
     grow(month: number, share: number) {
       for (const { flow } of halves) flow.grow(month, share)

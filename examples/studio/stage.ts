@@ -7,7 +7,7 @@ import { backTo } from './houses.ts'
 import { attend, belowAnswer } from './asking.ts'
 import { caveats } from './changes.ts'
 import { available, names } from './figures.ts'
-import { jumps, standIn } from './jumps.ts'
+import { jumps } from './jumps.ts'
 import { threeDays } from './picture-days.ts'
 import { oneHour } from './picture-hour.ts'
 import { leave, yearOfEnergy, yearOfHeat, yearOfNeed } from './picture-year.ts'
@@ -119,8 +119,8 @@ export function renderStage() {
     const rest = belowAnswer()
     if (rest) parts.splice(2, 0, rest)
   }
-  if (narrow && !(state.near && standIn())) {
-    // Let the reader see the whole picture before the explanation on a small screen. That the day is another one is said first.
+  if (narrow) {
+    // Let the reader see the whole picture before the explanation on a small screen.
     const lead = (parts[0] as Element).querySelector('.stageHead p')
     if (lead) {
       lead.className = 'flowLead'

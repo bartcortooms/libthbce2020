@@ -38,6 +38,12 @@ export const sum = (series: Series | undefined, from = 0, to = 8760) => {
   if (series) for (let i = from; i < to; i++) total += series[around(i)]
   return total
 }
+/** The same over whole legal months, from 0. */
+export const sumOfMonths = (series: Series | undefined, months: number[]) => {
+  let total = 0
+  if (series) for (let i = 0; i < 8760; i++) if (months.includes(monthOfDay(legal(i)[0]))) total += series[i]
+  return total
+}
 /** Row of the largest value, or undefined when nothing is positive. */
 export function top(series: Series | undefined) {
   let best = -1

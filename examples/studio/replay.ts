@@ -2,11 +2,11 @@
 import { el, h } from './dom.ts'
 import { dayLabel, L, n } from './i18n.ts'
 import { draw, go, shown, state } from './store.ts'
-import type { band } from './band.ts'
 import { digits } from './figures.ts'
 import { grow } from './picture-year.ts'
 import { isNarrow, phone, still } from './screen.ts'
 import { partsOf } from './sum.ts'
+import type { yearStrip } from './strip.ts'
 import { animate, daysOf, monthOfDay } from './tools.ts'
 import type { Computed, Figure, ShownRun } from './types.ts'
 
@@ -31,21 +31,22 @@ function sayDates(fig: Figure, total: string) {
 /** Brings the picture and the year under it in sight together. */
 function inSight() {
   if (phone()) return el('tabs').scrollIntoView({ block: 'start' })
-  const strip = document.querySelector('.strip')!.getBoundingClientRect(),
-    picture = document.querySelector('#image .frame')!.getBoundingClientRect(),
-    by = Math.min(strip.bottom + 12 - innerHeight, picture.top - 8)
+  // The year holds to the foot of the screen: the picture and the bar have to come out from under it.
+  const { height } = document.querySelector('.strip')!.getBoundingClientRect(),
+    [picture, bar] = ['#image .frame', '.sum'].map(part => document.querySelector(part)!.getBoundingClientRect()),
+    by = Math.min(bar.bottom + height + 8 - innerHeight, picture.top - 8)
   // Down to show the year, or back up to a picture that the reader had scrolled past.
   if (by > 0 || picture.top < 8) scrollBy({ top: by, behavior: 'smooth' })
 }
 
 /** The figure as a sum: the year is swept once, and the picture, the bar and the figure grow with it. */
-export function replay(strip: ReturnType<typeof band>) {
+export function replay(strip: ReturnType<typeof yearStrip>) {
   if (stopReplay) return stopReplay()
   // The picture is first drawn again as the whole year, then the sum starts.
   const again = () => {
     requestAnimationFrame(() => el('replay')?.click())
   }
-  if (state.fig === 'bbio' && state.period !== 'year') {
+  if (state.period !== 'year') {
     go({ period: 'year', layer: '' })
     return again()
   }
