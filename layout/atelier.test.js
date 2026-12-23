@@ -955,6 +955,45 @@ describe('While a year is calculated', () => {
   })
 })
 
+describe('On a low screen', () => {
+  it('the year does not lie over a picture', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit([1280, 720])
+    for (const figure of ['bbio', 'dh', 'cep']) {
+      await page.locator('#tab-' + figure).click()
+      const [picture, year] = await page.evaluate(() => [
+        Math.max(
+          ...[...document.querySelectorAll('#image .half, #image .frame > svg')].map(
+            node => node.getBoundingClientRect().bottom
+          )
+        ),
+        document.querySelector('.strip').getBoundingClientRect().top
+      ])
+      expect(picture, figure).toBeGreaterThan(300)
+      expect(picture, figure).toBeLessThanOrEqual(year)
+    }
+    expect(errors).toEqual([])
+    await close()
+  })
+  it('the answer does not cover the choice that was just made', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit([1280, 720])
+    for (const setting of ['zone', 'bay']) {
+      await page.locator(`[data-key="set-${setting}"]`).click()
+      await page.locator('.choose .option').last().click()
+      await calculated(page)
+      const [choice, answer] = await page.evaluate(() => [
+        document.querySelector('.option[aria-checked="true"]').getBoundingClientRect().bottom,
+        document.querySelector('.trial').getBoundingClientRect().top
+      ])
+      expect(choice, setting).toBeLessThanOrEqual(answer)
+      await page.locator('[data-key="giveback"]').click()
+      await calculated(page)
+      await page.locator('#aside .back').click()
+    }
+    expect(errors).toEqual([])
+    await close()
+  })
+})
+
 /** Every word of the pictures: its size on the screen, and those that stand on one another or are cut. */
 const words = page =>
   page.evaluate(() => {
