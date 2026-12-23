@@ -25,4 +25,5 @@ Changed, and may need an edit:
 Added:
 
 - `importRsee`, `inspectRsee` and `rseeResults` read the envelope of a house from an [RSEE study](docs/rsee.md). `exportRsee` writes one.
+- `houseCeilings`, `slabOnGround`, `buriedWall`, `hygieneFlows`, `dryAirDensity` and `departmentClimateZones` give an application the [inputs of its own building](docs/api.md#calculate-the-inputs-of-your-own-building) and its ceilings without a simulation. (#98)
 - `hours.comfortLedger` gives the [heat account of the Th-D hours](docs/comfort.md#see-where-the-heat-of-an-hour-comes-from). (#84)
