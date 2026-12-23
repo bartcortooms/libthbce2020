@@ -1,0 +1,105 @@
+"""Writes the house, the timetables and the weather of a run as plain lines for the program: data.py SPEC FOLDER RUN [HOUSE]
+RUN is bbio, element, heat-pump, dh, dh-element or dh-heat-pump, HOUSE one of HOUSES. A line of house.txt: scope, input, L for a list or S, values.
+Scopes: * the house, w0 an element, a component, or component#use."""
+import json
+import math
+import sys
+from pathlib import Path
+
+
+def windows_twice(H):
+    for w in H['windows']:
+        w['A_b'], w['l_p'] = 2 * w['A_b'], 2 * w['l_p']
+    for w, d in zip(H['walls'], (8, 4, 2, 4)):
+        w['A_k'] -= d
+
+
+def quarter_turn(H):
+    for w in H['walls'] + H['bridges'] + H['windows']:
+        for k in ('alpha', 'alpha_b'):
+            if k in w and w.get('beta_k') != 0:
+                w[k] = (w[k] + 90) % 360
+
+
+def mass(daily, two_weeks=None, area=0):   # areas of the Th-Bat rules, as long-heat-storage gives them
+    def change(H, D, W):
+        H['house']['inertia'] = daily
+        if two_weeks:
+            D['house']['long-heat-storage'].update(inertia_seq=two_weeks, A_ms_surf=area, A_ma_surf=area)
+    return change
+
+
+def warmer(kelvin):
+    return lambda H, D, W: W.update(mean=f"{W['mean']} + {kelvin}")
+
+
+# Invented, one change each. None is a real building.
+HOUSES = {
+    'base': lambda H, D, W: None,
+    'heavy': mass('very-heavy', 'heavy', 3),
+    'light': mass('very-light', 'light', 2),
+    'large-windows': lambda H, D, W: windows_twice(H),
+    'turned': lambda H, D, W: quarter_turn(H),
+    'cold': warmer(-4),
+    'warm': warmer(4),
+    'medium-heavy': mass('medium', 'heavy', 3),     # these two differ in the summer comfort only
+    'medium-medium': mass('medium', 'medium', 2.5),
+}
+
+
+def write(spec, folder, run, house='base'):
+    out = Path(folder)
+    out.mkdir(parents=True, exist_ok=True)
+
+    def read(name):
+        return json.loads((Path(spec) / 'year' / f'{name}.json').read_text())
+    H, S, W, C, D = map(read, ('house', 'scenarios', 'weather', 'house-cep', 'house-dh'))
+    summer, heater = run.startswith('dh'), run.removeprefix('dh-')
+    equations = {}
+    for k, v in W['equations'].items():
+        if summer and k == 'c':
+            equations |= D['weather']['new_equation']
+        equations[k] = D['weather']['changed_equations'].get(k, v) if summer else v
+    HOUSES[house](H, D, equations)
+
+    def elements(kind, common):
+        return [{**common, 'beta': x.get('beta_k', x.get('beta_b')), **({'alpha': x['alpha_b']} if 'alpha_b' in x else {}), **x} for x in ({**common, **e} for e in H[kind])]
+    without = H['without_effect']['values']
+    walls = elements('walls', {**H['every_wall'], **{k: without[k] for k in ('S_f_c_v_k', 'S_f_e_v_k')}})
+    bridges, windows = elements('bridges', H['every_bridge']), elements('windows', H['every_window'])
+    parts = [('*', H['house']), ('*', H['not_there']['values']), ('*', H['bbio']), ('*', without), ('*', S['values'])]
+    for letter, rows, takers in (('k', walls, ['opaque-walls']), ('l', bridges, ['thermal-bridges']), ('w', windows, ['window-airflow', 'group-windows'])):
+        parts += [(f'{letter}{n}', r) for n, r in enumerate(rows)]
+        parts += [(t, {k: [r[k] for r in rows] for k in rows[0] if all(k in r for r in rows)}) for t in takers]
+    # the summer year of a house with pipes and a tank takes from house-dh.json only the components that house-cep.json does not have
+    files = ([D] if summer else []) + ([C] if heater in ('element', 'heat-pump') else [])
+    if len(files) == 2:
+        there = {**C['house'], **C['not_there']['house']}
+        files[0] = {'house': {k: v for k, v in D['house'].items() if k not in there}, 'not_there': {}}
+    for file in files:
+        parts.append(('*', (D if summer else C)['replaced']))
+        for part, use in [('house', ''), ('heating', '#heating'), ('hot-water', '#hot-water'), (heater, '#hot-water')]:
+            for d in (file.get(part, {}), file['not_there'].get(part, {})):
+                parts += [(component + use, values) for component, values in d.items()]
+    text = lambda x: repr(x) if isinstance(x, float) else str(x).replace(' ', '~')
+    (out / 'house.txt').write_text(''.join(
+        f'{scope} {k} {"L" if isinstance(v, list) else "S"} ' + ','.join(map(text, v if isinstance(v, list) else [v])) + '\n'
+        for scope, d in parts for k, v in d.items() if k not in ('about', 'name')))
+
+    table = lambda rows: ' '.join(','.join(map(str, r)) for r in rows)
+    (out / 'tables.txt').write_text(''.join(f'{a}_s_{b} {table(t["week"])}\n{a}_a_{b} {table(t["year"])}\n' for (a, b), t in ((k.split('_'), t) for k, t in S['tables'].items())))
+
+    known = {k: getattr(math, k) for k in 'sin cos tan asin acos atan exp log sqrt floor'.split()}
+    known |= dict(max=max, min=min, abs=abs, pi=lambda: math.pi, cloud=[W['tables']['cloud']['values'][str(n)] for n in range(11)])
+    code = [(k, compile(v, k, 'eval')) for k, v in equations.items()]
+    lines = [' '.join(W['outputs'])]
+    for h in range(1, 8761):
+        now = {**known, 'h': h}
+        for k, formula in code:
+            now[k] = eval(formula, {}, now)
+        lines.append(' '.join(repr(float(now[k])) for k in W['outputs']))
+    (out / 'weather.txt').write_text('\n'.join(lines) + '\n')
+
+
+if __name__ == '__main__':
+    write(*sys.argv[1:])

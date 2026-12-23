@@ -1,0 +1,146 @@
+zone-schedules.indicators-or-shares	A timetable with fractions. Its factors are 0, 1 or −1, except hot water
+zone-schedules.hot-water-while-the-circuit-stops	A school. Hot water is not in the Bbio either
+occupancy-for-shutters.words-or-loops	Empty hours that only one of the two rules counts as an absence by day
+occupancy-for-shutters.hours-7-and-22	Empty hours beside 7 h or 22 h
+occupants-and-internal-gains.circulation-in-collective-housing	Flats
+occupants-and-internal-gains.useful-or-habitable-area-of-a-house	A useful area that differs from the habitable one: both are 100 m²
+occupants-and-internal-gains.people-of-a-group	A second group
+occupants-and-internal-gains.rate-while-the-zone-is-empty	A rate above 0 for people while the zone is empty
+outdoor-climate.steps-of-the-altitude	A site at exactly 400 m. This one is at 100 m
+outdoor-climate.negative-humidity	Very dry air on a high site
+outdoor-climate.cold-water-below-zero	A high, cold site. Cold water is not in the Bbio either
+sun-and-sky-on-a-surface.ground-seen-from-below	A surface that faces down and sees sun. The floor is above a crawl space
+shading-by-horizon.edges-of-the-sectors	A horizon
+shading-by-horizon.heights-of-the-trees	Trees
+shading-by-horizon.ends-of-the-leafy-season	Trees
+shading-by-horizon.number-of-the-hour	Trees
+shading-by-masks.undefined-distance-of-the-overhang	An overhang above the top of the window: here it is level with it
+shading-by-masks.which-side-is-left	Fins
+shading-by-masks.direction-of-a-mask-beside-a-flat-surface	A building in front
+shading-by-masks.ray-through-the-centre	A building in front
+shading-by-masks.total-on-a-horizontal-surface	Masks above a flat surface
+opaque-walls.interpolation-of-overhanging-walls	A wall that leans between 120° and 150°
+opaque-walls.wall-without-transmission	A wall with U = 0
+opaque-walls.very-high-transmittance	A wall with a very high U
+opaque-walls.direction-of-the-interpolation	Other solar factors under conditions e: here they equal those of c
+opaque-walls.what-selects-the-solar-factor	The summer comfort calculation (Th-D)
+opaque-walls.ends-of-the-growing-season	Planted walls or roofs
+opaque-walls.number-of-the-hour	Planted walls or roofs
+opaque-walls.planted-walls-or-roofs	Planted walls or roofs
+thermal-bridges.direction-of-the-interpolation	Other solar factors under conditions e: here they equal those of c
+thermal-bridges.what-selects-the-solar-factor	The summer comfort calculation (Th-D)
+thermal-bridges.name-of-the-second-conductance	A bridge beside a buffer space
+window-factors.heights-between-the-values	Venetian blinds
+window-factors.heights-outside-the-table	Venetian blinds
+window-factors.dark-glazing	Default solar factors: here all are given
+window-factors.parts-of-the-default	Default solar factors: here all are given
+window-factors.protected-window-in-th-bc	Default solar factors: here all are given
+shutter-closing.wind-in-an-empty-zone	Roller blinds in strong wind
+shutter-closing.the-wind-and-in-all-cases	Roller blinds in strong wind
+shutter-closing.shutters-in-the-wind	Strong wind
+shutter-closing.exactly-at-the-wind-limit	Roller blinds, and wind exactly at the limit
+shutter-closing.exactly-at-the-temperature-limit	Th-D, and a day of exactly 26.5 °C
+shutter-closing.day-of-an-overruled-window	An automatic control
+shutter-closing.second-protection-switched-off	Th-D, and a second protection
+shutter-closing.hot-days-outside-the-cooling-season	Th-D
+shutter-closing.motor-in-table-34	Th-D
+shutter-closing.wind-after-a-hot-day	Th-D, and strong wind
+shutter-closing.only-the-ratio-in-the-dark	Th-D
+shutter-closing.a-ratio-or-a-maximum	Roller blinds
+window-heat-and-light.half-closed-automatic-protection	An automatic protection
+window-heat-and-light.glare-protection-with-or-without-the-glass	A second protection against glare
+window-opening.cooled-groups	A group declared as cooled
+window-opening.automatic-at-night	An automatic control
+window-opening.automatic-without-override	An automatic control
+window-opening.share-counted-twice	An automatic control
+window-opening.cool-room	A limit below the end of the ramp
+window-airflow.roof-windows-as-outlet	Roof windows
+window-airflow.once-round-the-compass	A window between 315° and 360°
+window-airflow.windows-in-one-group	Open windows on one side only
+window-airflow.four-directions-or-open-ones	A side without an open window
+group-windows.directions-between-315-and-360	A window between 315° and 360°
+group-windows.no-vertical-windows	Roof windows only
+group-windows.no-windows	A group without windows
+group-windows.area-by-direction	Roof windows
+group-windows.what-is-horizontal	Roof windows
+bbio-ventilation-flows.flows-of-a-home	Different supply and extraction: here they are equal
+bbio-ventilation-flows.floor-where-the-table-has-0	A use other than a home
+bbio-ventilation-flows.more-air-without-people	A use other than a home
+bbio-ventilation-flows.partly-occupied	A timetable with fractions
+bbio-ventilation.exchanger-without-extracted-air	Different supply and extraction: here they are equal
+zone-wind-leaks.exactly-at-a-limit	A zone at exactly 15 m or 50 m
+zone-wind-leaks.above-fifty-metres	A tall building
+zone-wind-leaks.night-part-of-hospitals	A hospital
+zone-wind-leaks.two-conditions-for-flats	Flats
+zone-wind-leaks.zone-without-facade-or-roof	A zone without a facade or a roof
+zone-wind-leaks.groups-with-different-permeability	A second group
+zone-wind-leaks.remaining-work-and-default-values	A default permeability: here it is measured
+zone-air-balance.heights-of-leaks-and-inlets	Air inlets: the Bbio has none
+air-entering-a-group.water-of-air-that-leaves	A second group and a hall
+air-entering-a-group.air-from-a-buffer-space	A buffer space
+group-exchanges.negative-humidity	Very dry air on a high site
+group-exchanges.no-entering-air	An hour without any entering air
+group-exchanges.walls-that-conduct-nothing	Walls that conduct nothing
+group-exchanges.windows-that-conduct-nothing	A group without windows
+group-gains.heavy-area-above-the-room	Heavy walls and windows larger than the room
+group-heat-balance.no-entering-air	An hour without any entering air
+group-heat-balance.no-windows	A group without windows
+heating-and-cooling-need.setpoint-to-reach	Real emitters: those of the Bbio have no variations
+heating-and-cooling-need.too-cold-and-too-warm	Real emitters whose setpoints cross
+heating-and-cooling-need.presence-in-the-operative-temperature	Presence detection, which the Bbio leaves out
+water-balance-of-a-group.no-air-enters	An hour without any entering air
+season-of-the-day.test-of-the-comfort-period	Th-D
+season-of-the-day.cooling-season-in-summer-comfort	Th-D
+season-of-the-day.effective-season-in-summer-comfort	Th-D
+bbio-of-a-zone-or-building.sum-of-needs-per-square-metre	A second group
+dh:opaque-walls.what-selects-the-solar-factor	Other solar factors under conditions e: here they equal those of c
+dh:opaque-walls.direction-of-the-interpolation	Other solar factors under conditions e: here they equal those of c
+dh:thermal-bridges.what-selects-the-solar-factor	Other solar factors under conditions e: here they equal those of c
+dh:shutter-closing.exactly-at-the-temperature-limit	A day of exactly 26.5 °C
+dh:shutter-closing.second-protection-switched-off	A second protection
+dh:shutter-closing.wind-after-a-hot-day	Strong wind after a hot day
+dh:season-of-the-day.cooling-season-in-summer-comfort	A cooling system
+dh:season-of-the-day.effective-season-in-summer-comfort	A generator shared by several groups
+dh:season-of-the-day.test-of-the-comfort-period	A day in the period with heating at the end
+dh:heating-and-cooling-need.setpoint-to-reach	Panels with other variations than class B3
+dh:heating-and-cooling-need.presence-in-the-operative-temperature	Presence detection
+adaptive-comfort-period.exactly-sixteen-degrees	A running mean of exactly 16 °C
+adaptive-comfort-period.no-warm-day	A year without a warm day
+summer-comfort-limit.uses-with-a-night	A hotel, a hospital
+summer-comfort-limit.gap-in-other-modes	Another calculation than Th-D
+summer-comfort-limit.sign-of-the-correction	Ceiling fans
+summer-comfort-limit.maximum-and-correction	Ceiling fans
+extract-ventilation-of-a-dwelling.excess-on-an-assessed-flow	Humidity-controlled ventilation with an assessment
+extract-ventilation-of-a-dwelling.negative-normal-flow	Humidity-controlled ventilation with an assessment
+long-heat-storage.which-mean-drives-which-mass	-
+long-heat-storage.capacity-of-the-yearly-mass	A yearly storage
+long-heat-storage.capacity-that-decreases	A slow mass with less capacity than the daily one (a heavy house that is light over two weeks)
+long-heat-storage.mass-without-any-link	The printed difference of resistances, with equal areas
+long-heat-storage.start-of-the-14-day-mean	A yearly storage
+long-heat-storage.equal-exchange-areas	The printed difference of resistances
+hot-water-taps.neither-shower-nor-bath	A home with a sink only
+hot-water-taps.small-baths	A small bath
+hot-water-taps.other-buildings	A use other than a home
+hot-water-needs.weekly-limit-per-adult	Flats
+hot-water-pipes-of-a-group.default-length-of-several-networks	Several pipe networks
+hot-water-pipes-of-a-group.uses-that-are-homes	A use other than a home
+hot-water-pipes-of-a-group.negative-need	Recovery of heat from waste water
+hot-water-pipes-of-a-group.room-warmer-than-the-water	A room above 53 °C
+recovered-losses.term-cut-off-in-print	A pump on shared hot water pipes
+recovered-losses.direct-geocooling	Direct geocooling
+recovered-losses.geocooling-to-the-air	Direct geocooling
+dh:equivalent-emitter-of-a-group.ceiling-of-eight-metres	A ceiling of 8 m
+dh:equivalent-emitter-of-a-group.limit-of-a-certified-value	A certified emitter
+dh:equivalent-emitter-of-a-group.own-value-for-a-stove	A stove
+dh:equivalent-emitter-of-a-group.rooms-without-heating	Rooms without an emitter
+dh:equivalent-emitter-of-a-group.share-of-which-heat	Emitters that lose heat behind them
+dh:equivalent-emitter-of-a-group.stove-under-a-high-ceiling	A stove
+dh:season-dates.more-than-one-start	A season that starts twice
+dh:season-day-totals.needs-in-summer-comfort	Heating pipes, whose losses part the two needs
+dh:season-day-totals.sign-of-the-cooling-need	A cooling need: in Th-D no group is cooled
+dh:season-running-sums.before-the-first-week	A cold sum in the first days that decides something
+dh:season-running-sums.first-week-after-a-restart	Heating that comes back in spring
+dh:summer-degree-hours.at-the-limit	An hour exactly at the limit
+dh:window-opening.exactly-at-the-limit	A temperature exactly at the limit
+dh:window-opening.setpoint-in-th-b	Another calculation than Th-D
+dh:yesterdays-highest-temperature.day-below-zero	A room below 0 °C

@@ -1,0 +1,135 @@
+"""Compares the program with everything the specification can compare: check.py SPEC PROGRAM FOLDER
+First the written cases of every component, with their own tolerances. Then the four years against expected.json, expected-cep.json and expected-dh.json,
+and the DH that the energy use takes against two more summer years."""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import yaml
+
+import data
+
+spec, program, folder = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
+wrong = 0
+
+
+def fail(text):
+    global wrong
+    wrong += 1
+    if wrong < 30:
+        print('  WRONG', text)
+
+
+# --- the written cases
+def flat(v): return [x for i in v for x in flat(i)] if isinstance(v, list) else [v]
+
+
+def far(found, v):
+    """The distance between the text of the program and the value of the file."""
+    a, b = [x for x in found.split(',') if x], flat(v)
+    if len(a) != len(b):
+        return float('inf')
+    return max([0.0, *((0.0 if x == y else float('inf')) if isinstance(y, str) else abs(float(x) - y) for x, y in zip(a, b))])
+
+
+cases = 0
+for path in sorted((spec / 'components').glob('*.yaml')):
+    name = path.stem
+    accuracy = yaml.load(path.read_text(encoding='utf8'), Loader=yaml.BaseLoader)['accuracy']
+    written = json.loads((spec / 'vectors' / f'{name}.json').read_text())['cases']
+    line = lambda c: ' '.join([f'{k}={",".join(map(str, flat(v)))}' for k, v in c['given'].items()] + [f'@{r}={o}' for r, o in (c.get('readings') or {}).items()])
+    answers = subprocess.run([program, 'case', name], input='\n'.join(map(line, written)) + '\n', capture_output=True, text=True).stdout.splitlines()
+    if len(answers) != len(written):
+        fail(f'{name}: {len(answers)} answers for {len(written)} cases')
+    for case, answer in zip(written, answers):
+        cases += 1
+        expect, refused = case['expect'], answer.startswith('refused')
+        if refused or expect == 'refused':
+            if refused != (expect == 'refused'):
+                fail(f'{name} {case["id"]}: {answer[:150]}')
+            continue
+        found = dict(p.split('=') for p in answer.split())
+        for k, v in expect.items():
+            scale = max([1.0, *(abs(x) for x in flat(v) if not isinstance(x, str))]) if accuracy.get('relative') == 'yes' else 1.0
+            if not far(found[k], v) / scale <= float(accuracy['absolute']):
+                fail(f'{name} {case["id"]} {k}: {found[k]} for {v}')
+                break
+print(cases, 'written cases')
+
+# --- the years. Where a column of the reference files is found: OF for all runs, then what the hot water has in its own places
+OF = {k: f'{component}.{k}' for component, names in {
+    'outdoor-climate': 'T_e theta_cw', 'season-of-the-day': 'Saison_gr Aut_ch_pro', 'zone-schedules': 'theta_iich theta_iifr i_occ_zone', 'restart-of-heating': 'theta_iich_relance i_relance',
+    'running-season-of-a-group': 'Aut_ch_eff', 'group-heat-balance@real-power': 'theta_i_mean theta_i_end theta_mq_end', 'water-balance-of-a-group': 'omega_i_end',
+    'heating-and-cooling-need': 'Q_sys_ch Q_sys_fr', 'temperatures-of-the-heating-pipes': 'theta_dep theta_ret q_eff', 'losses-of-the-heating-pipes': 'phi_pertes_vc_ds phi_aux_vc_ds W_aux_ds',
+    'generation-control@heating': 'Q_req_tot_sr Q_req_tot_ar', 'temperature-of-a-generation@heating': 'theta_aval_ch', 'heat-pump-at-full-load@heating': 'COP_pc Pfou_pc_brut',
+    'heat-pump-in-an-hour@heating': 'tau_charge', 'hot-water-needs': 'Q_w_em', 'hot-water-pipes-of-a-group': 'Q_w_2nd_e phi_pertes_vc_2nd_e', 'tank-draw@hot-water/draw-4': 'V_p_h',
+    'tank-zones@hot-water/heating': 'theta_b1 theta_b2 theta_b3 theta_b4', 'tank-losses@hot-water': 'phi_pertes', 'tank-totals@hot-water': 'Q_fou_ECS Q_rest_ECS', 'recovered-losses': 'phi_recup_conv phi_recup_rad',
+    'artificial-lighting': 'C_ECL_GR', 'extract-fan': 'Cvent_g', 'electricity-of-appliances': 'W_cef_mobilier', 'running-mean-outdoor-temperature': 'theta_rm',
+    'summer-comfort-limit': 'theta_op_conf_ch_corr dtheta_conf_adapt', 'long-heat-storage': 'theta_ms_end phi_mq_seq', 'zone-air-balance': 'q_m_neuf_def q_m_neuf_EA',
+    'extract-ventilation-of-a-dwelling': 'q_m_spec_repris', 'window-airflow': 'Qma_j'}.items() for k in names.split()}
+OF |= {'theta_op_mean': 'heating-and-cooling-need.theta#4', 'theta_op_end': 'heating-and-cooling-need.theta#9', 'Rprot_south': 'window-heat-and-light@w0.Rprot', 'Rouv_south': 'window-opening@w0.Rouv_b',
+       'Q_fou_ch': 'heat-pump-in-an-hour@heating.Q_fou', 'Q_cons_ch': 'heat-pump-in-an-hour@heating.Q_cons', 'phi_rejet_ch': 'heat-pump-in-an-hour@heating.phi_rejet', 'Q_req_ECS': 'generation-control@hot-water.Q_req',
+       'Q_cons_ecs': 'tank-totals@hot-water.Q_cef_3_50', 'theta_aval_ecs': 'exchanger-of-a-tank-heater@hot-water/base.theta_aval', 'COP_pc_ecs': 'heat-pump-at-full-load@hot-water.COP_pc',
+       'phi_rejet_ecs': 'heat-pump-in-an-hour@hot-water.phi_rejet', 'Q_inj_1': 'heat-pump-in-an-hour@hot-water.Q_fou'}
+MONTHS = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365]
+expected = {name: json.loads((spec / 'year' / f'{name}.json').read_text()) for name in ('expected', 'expected-cep', 'expected-dh')}
+
+
+def year(run, whole, common):
+    """`whole` is what the file says of this run, `common` what it says of all its runs."""
+    data.write(spec, folder / run, run)
+    columns, limits, worst = common['columns'], common['tolerance'], 0
+    of = {**OF, **({'Q_inj_1': 'joule-generator@hot-water.Q_fou'} if run == 'element' else {})}
+    done = subprocess.run([program, 'year', run, folder / run, 'rows=' + ','.join(of[c] for c in columns)], capture_output=True, text=True)
+    if done.returncode:
+        return fail(f'{run}: {done.stderr[-300:]}')
+    (folder / f'{run}.txt').write_text(' '.join(columns) + '\n' + done.stdout)      # kept: 8760 hours, then the results of the year
+    lines = done.stdout.splitlines()
+    rows = [[float(x) for x in l.split()] for l in lines[:8760]]
+    result = {k: [float(x) for x in v.split(',')] for k, v in (l.split(' = ') for l in lines[8760:])}
+
+    def near(what, a, b, limit):
+        nonlocal worst
+        if a != a and b == 0:   # a machine that this run does not have
+            return
+        worst = max(worst, abs(a - b) / limit)
+        if not abs(a - b) <= limit:
+            fail(f'{run} {what}: {a} for {b}')
+    for k, v in {**whole['year'], **whole.get('seasons', {}), **whole.get('adaptive_period', {}), 'first_hour_with_a_window_open': whole['first_hour_with_a_window_open']}.items():
+        near(k, result[k][0], v, limits.get('year', limits.get('DH')))
+    for k, v in whole['months'].items() if 'months' in whole else ():
+        for m, x in enumerate(v):
+            near(f'{k} month {m + 1}', result[k][m] if k in result else sum(r[columns.index(k)] for r in rows[24 * MONTHS[m]:24 * MONTHS[m + 1]]) / 1000, x, limits['month'])
+    changes = [result['changes_of_season'][n:n + 4] for n in range(0, len(result['changes_of_season']), 4)]
+    size = len(whole['changes_of_season']['rows'][0])
+    if [c[:size] for n, c in enumerate(changes) if n == 0 or c[1:size] != changes[n - 1][1:size]] != whole['changes_of_season']['rows']:
+        fail(f'{run} changes of season: {changes}')
+    for d, v in whole.get('DH_of_the_days', {}).items():
+        near(f'DH of day {d}', sum(result['DH_h'][24 * int(d) - 24:24 * int(d)]), v, limits['DH'])
+    watts = common.get('watt_columns', ['Q_sys_ch', 'Q_sys_fr'])
+    for d, day in whole['days'].items():
+        for n, hour in enumerate(day['hours']):
+            for c, a, b in zip(columns, rows[24 * int(d) - 24 + n], hour):
+                near(f'day {d} hour {n + 1} {c}', a, b, limits['hour_W' if c in watts else 'hour'])
+    main = {'bbio': 'Bbio_pts', 'dh': 'DH'}.get(run, 'O_Cep_annuel')
+    print(f'{run}: {main} {result[main][0]!r}, largest difference {worst:.1e} of what is allowed')
+
+
+bbio, cep, dh = expected.values()
+year('bbio', bbio, bbio)
+for run in ('element', 'heat-pump'):
+    year(run, cep['runs'][run], cep)
+year('dh', dh, dh)
+# the lump sum for cooling in the energy use takes the discomfort of that same house, which a summer year of its own gives
+given = json.loads((spec / 'year' / 'house-cep.json').read_text())['house']['cooling-lump-sum']['DH'][0]
+for run in ('dh-element', 'dh-heat-pump'):
+    data.write(spec, folder / run, run)
+    done = subprocess.run([program, 'year', run, folder / run], capture_output=True, text=True)
+    (folder / f'{run}.txt').write_text(done.stdout)
+    found = [float(l[5:]) for l in done.stdout.splitlines() if l.startswith('DH = ')]
+    print(f'{run}: DH {found[0]!r}' if found else done.stderr[-300:])
+    if not found or round(found[0], 1) != given:
+        fail(f'{run}: DH is {given} in house-cep.json')
+print(f'{wrong} wrong' if wrong else 'all as expected')
+sys.exit(wrong > 0)

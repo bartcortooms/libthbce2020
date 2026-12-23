@@ -181,7 +181,7 @@ Read the counts with care:
 
 The order is our estimate of how often houses and flats have it. It does not come from statistics.
 
-1. **A year of energy use and of summer comfort.** [YEAR.md](YEAR.md) joins the components for the Bbio of one zone with one group. It does not do so for Cep or for degree hours.
+1. **A year with several groups or with cooling.** [YEAR.md](YEAR.md) joins the components for the Bbio, the Cep and the degree-hours of one zone with one group, without cooling equipment.
 2. **Cooling.** The emitters are specified. Drying the air (8.3), the cold pipes (8.7 to 8.10), cooling heat pumps (8.23) and the cooling side of the generation control (8.17) are not.
 3. **Heat pumps on ground, water or extracted air** (8.23). Their heat sources are specified, the default performance of the machines is not.
 4. **Shared heating pipes with losses and a pump** (8.9 and 8.10), for flats with central heating.

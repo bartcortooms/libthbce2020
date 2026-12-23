@@ -6,7 +6,7 @@ A specification of the French energy method for new buildings, one calculation a
 
 - **To see how much of the method is written,** read the [coverage](COVERAGE.md), sheet by sheet.
 - **To implement a component,** read [FORMAT.md](FORMAT.md) and one file of [`components/`](components). Then test with its file in [`vectors/`](vectors).
-- **To join them into the Bbio of a whole year,** read [YEAR.md](YEAR.md). It comes with an invented house, invented weather and the expected results.
+- **To join them into a whole year,** for the Bbio, the energy use (Cep) or the summer comfort (DH), read [YEAR.md](YEAR.md). It comes with an invented house, invented weather and the expected results. A [Rust program](tools/rust) made from the components calculates all three.
 - **To check or add one,** read [PROCESS.md](PROCESS.md).
 - **To see where the official text is wrong or unclear,** read the [list of problems](ISSUES.md).
 - **To know why it is made this way,** and what failed, read the [journal](JOURNAL.md).

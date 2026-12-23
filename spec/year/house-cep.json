@@ -1,0 +1,435 @@
+{
+ "about": "Invented data of the house for the energy use (Th-C), by component: the names are those of its inputs. Everything not named here is that of house.json, and what no component and no file gives is in YEAR.md. house holds what is calculated once, heating and hot-water what belongs to one of the two generations. Take element or heat-pump with them: the two runs differ in nothing else.",
+ "replaced": {
+  "about": "In place of the values of the Bbio in house.json.",
+  "calculation": "Th-C",
+  "i_clim": 0
+ },
+ "house": {
+  "extract-ventilation-of-a-dwelling": {
+   "q_spec_rep_conv_pointe": [120, 30, 15],
+   "debit_de_base": ["hygiene", "hygiene", "hygiene"],
+   "q_base_hygiene": [45, 30, 15],
+   "Qvarep_spec": [0, 0, 0],
+   "n_manual": [1, 1, 1],
+   "n_timed": [0, 0, 0],
+   "composants": ["self-regulating", "self-regulating", "self-regulating"],
+   "Cdep_eval": [1, 1, 1],
+   "Cletres": "DEF",
+   "Is_surf_cond_def": "1",
+   "A_cond_projet": 0,
+   "Ratfuitevc_projet": 0
+  },
+  "hot-water-taps": {
+   "Usage_zone": "house",
+   "part_melangeur": [1],
+   "part_mitigeur": [0],
+   "part_temporisateur": [0],
+   "App_ecs": ["standard-bath"]
+  },
+  "hot-water-needs": {
+   "Usage_zone": "house",
+   "Rat_eme": [1],
+   "Nb_lgt_e": [1]
+  },
+  "hot-water-pipes-of-a-group": {
+   "b_therm": [1],
+   "theta_2nd_e": [53],
+   "D_int_2nd_e": [0.014],
+   "delta_lvc": [0],
+   "L_vc_saisie": [0],
+   "L_hvc_2nd_e": [0],
+   "nb_dist_2nd_e": [1]
+  },
+  "equivalent-emitter-of-a-group": {
+   "Rat_s_ch": [1],
+   "Rat_t_ch": [1],
+   "appliance": ["other"],
+   "convection": ["radiant-on-wall"],
+   "spatial_source": ["class"],
+   "class_em": ["B3"],
+   "h_sp": [2.5],
+   "levels": ["1"],
+   "delta_vs_own": [0],
+   "temporal_source": ["default"],
+   "full_stop": ["yes"],
+   "stove_control": ["room-thermostat"],
+   "delta_vt_own": [0],
+   "Id_detection_presence": [0],
+   "loses_behind": ["no"],
+   "R_i": [0],
+   "U_e": [0]
+  },
+  "restart-of-heating": {
+   "Type_pgrm_ch": "1",
+   "Type_pgrm_fr": "3",
+   "n_ahead": [0, 1, 2, 3, 4, 5, 6]
+  },
+  "zone-air-balance": {
+   "regulation": "self-regulating",
+   "dP_1": 20,
+   "dP_2": 100,
+   "M": [120],
+   "M_prime": [60],
+   "r": [1]
+  },
+  "heating-and-cooling-need": {
+   "P_em_eq_fr": 0.5,
+   "P_sd_eq_fr": 0.5,
+   "delta_vs_eq_fr": 0,
+   "delta_vt_eq_fr": 0,
+   "Rat_eff_fr": [1],
+   "id_em_chaud": [1]
+  },
+  "temperatures-of-the-heating-pipes": {
+   "theta_dep_dim_ch": 50,
+   "theta_ret_dim_ch": 42,
+   "dtheta_em_dim_ch": 8,
+   "q_resid": 0.05,
+   "id_debit_ch": "variable",
+   "id_gest_ch": "outdoor-temperature",
+   "id_circ_ch": "constant-pressure",
+   "theta_dep_ch_min": 20,
+   "theta_ext_lim_ch": 15,
+   "q_nom_ch": 0.55,
+   "id_fonction_dp": "heating",
+   "id_type_dp": "individual"
+  },
+  "losses-of-the-heating-pipes": {
+   "b_therm": 1,
+   "L_vc": 40,
+   "L_hvc": 0,
+   "U_moyen_vc_ch": 0.25,
+   "U_moyen_hvc_ch": 0,
+   "P_aux_ch": 30
+  },
+  "pipes-between-groups": {
+   "id_type": "water",
+   "A_gr": [100],
+   "q_resid_ds": [0.05],
+   "theta_dep_dim_ch": [50],
+   "theta_ret_dim_ch": [42],
+   "dtheta_em_dim_ch": [8]
+  },
+  "demand-of-a-group-on-the-generators": {
+   "id_fonction": ["heating"],
+   "Rat_surf_dess": [1]
+  },
+  "extract-fan": {
+   "Pventbase": 15,
+   "Pventpointe": 25,
+   "R_rep": [0.6],
+   "b": [1]
+  },
+  "recovered-losses": {
+   "Rat_surf_gen": [1, 1]
+  },
+  "running-season-of-a-group": {
+   "id_desservi_ch": [1, 0],
+   "id_desservi_fr": [0, 0],
+   "id_raccord_reseau": [0, 0]
+  },
+  "electricity-of-appliances": {
+   "A_l": [100]
+  },
+  "energy-use-of-a-zone-or-building": {
+   "poste": ["ch", "ecs"],
+   "energie": ["elec", "elec"]
+  },
+  "cooling-lump-sum": {
+   "DH": [496.7],
+   "Groupe_is_climatise": [0],
+   "Seuil_haut": [1250],
+   "zone_climatique": "H1b"
+  },
+  "cep-of-a-building": {
+   "RatENR_rdch": 0,
+   "RatENR_rdfr": 0,
+   "poste": ["ch", "fr", "ecs", "ecl", "auxvent", "auxdist", "deplacement", "mobilier"],
+   "energie": ["elec", "elec", "elec", "elec", "elec", "elec", "elec", "elec"]
+  }
+ },
+ "heating": {
+  "season-of-a-generation": {
+   "id_desservi_ch": [1],
+   "id_desservi_fr": [0]
+  },
+  "generation-control": {
+   "id_fonction": "heating"
+  },
+  "temperature-of-a-generation": {
+   "id_type": "water",
+   "id_gestion_ch": "as-the-networks"
+  },
+  "heat-pump-performance-table": {
+   "Sys_Thermo": "heating-water",
+   "Statut_donnees": "measured",
+   "Statut_val_pivot": "declared",
+   "Val_COP": 0,
+   "Val_Pabs": 0,
+   "M_aval": 2,
+   "M_amont": 3,
+   "theta_aval": ["32.5", "42.5", "51", "23.5", "60"],
+   "Performance_1": [0, 0, 0, 0, 0],
+   "Performance_2": [2.8, 2.2, 0, 0, 0],
+   "Performance_3": [3.5, 2.8, 0, 0, 0],
+   "Performance_4": [4.6, 3.6, 0, 0, 0],
+   "Performance_5": [0, 0, 0, 0, 0],
+   "Performance_6": [0, 0, 0, 0, 0],
+   "Pabs_1": [0, 0, 0, 0, 0],
+   "Pabs_2": [1.7, 2.0, 0, 0, 0],
+   "Pabs_3": [1.55, 1.85, 0, 0, 0],
+   "Pabs_4": [1.5, 1.8, 0, 0, 0],
+   "Pabs_5": [0, 0, 0, 0, 0],
+   "Pabs_6": [0, 0, 0, 0, 0],
+   "COR_1": ["none", "none", "none", "none", "none"],
+   "COR_2": ["certified", "certified", "none", "none", "none"],
+   "COR_3": ["certified", "certified", "none", "none", "none"],
+   "COR_4": ["certified", "certified", "none", "none", "none"],
+   "COR_5": ["none", "none", "none", "none", "none"],
+   "COR_6": ["none", "none", "none", "none", "none"]
+  },
+  "heat-pump-part-load-data": {
+   "usage": "heating",
+   "several_uses": "no",
+   "Pabs_pivot_ch": 0,
+   "Statut_taux": "certified",
+   "Taux": 0.01,
+   "Statut_fonct_part": "declared",
+   "Fonc_compr": "continuous",
+   "Statut_fonct_continu": "certified",
+   "LRcontmin": 0.3,
+   "Ccp": 1.1,
+   "Typo_emetteur": "2"
+  },
+  "heat-pump-air-source": {
+   "air": "outdoor"
+  },
+  "heat-pump-at-full-load": {
+   "N_amont": 5,
+   "Val_theta_aval": [32.5, 42.5, 51.0, 23.5, 60.0],
+   "Val_theta_amont_1": -15,
+   "Val_theta_amont_2": -7,
+   "Val_theta_amont_3": 2,
+   "Val_theta_amont_4": 7,
+   "Val_theta_amont_5": 20,
+   "Val_theta_amont_6": 0
+  },
+  "heat-pump-in-an-hour": {
+   "id_fougen": "heating",
+   "air": "outdoor",
+   "R_puis_dispo": 1,
+   "R_dim": 1,
+   "Pfou_source_amont_maxi": 0,
+   "Lim_theta": "either",
+   "theta_min_am": -20,
+   "theta_max_av": 58
+  },
+  "heat-pump-air-source-fans": {
+   "ducted": "no",
+   "P_vent_gaine": 0,
+   "P_ngen": [6900]
+  },
+  "source-electricity-by-use": {
+   "id_fougen": "heating",
+   "R_pui_dispo": 1
+  }
+ },
+ "hot-water": {
+  "season-of-a-generation": {
+   "id_desservi_ch": [0],
+   "id_desservi_fr": [0]
+  },
+  "generation-control": {
+   "id_fonction": "hot-water"
+  },
+  "air-around-the-generation": {
+   "collecteurs_partages": "no",
+   "position": "inside",
+   "b_therm": 1
+  },
+  "tank-losses": {
+   "position": "vertical"
+  },
+  "tank-draw": {
+   "Nb_assembl": 1,
+   "theta_depart_aval_ECS": 53
+  },
+  "tank-zones": {
+   "theta_max": 90
+  },
+  "tank-thermostat": {
+   "type_gest_base": "permanent",
+   "z_reg_base": 2
+  },
+  "tank-totals": {
+   "Id_pos_gen": 1,
+   "Nb_assembl": 1
+  }
+ },
+ "element": {
+  "tank-losses": {
+   "V_tot": 200,
+   "Statut_UA": "certified",
+   "UA_S": 1.4
+  },
+  "tank-thermostat": {
+   "Statut_dtheta": "default",
+   "dtheta_base": 0
+  },
+  "joule-generator": {
+   "id_fougen": "hot-water",
+   "P_ngen": 2000
+  }
+ },
+ "heat-pump": {
+  "heat-pump-water-heater-data": {
+   "Type_source_chaleur": "outdoor-outside",
+   "Statut_essai": "certified",
+   "Is_aux": "yes",
+   "V_tot_IdCET": 200,
+   "UA_S_IdCET": 1.4,
+   "Val_COP_pivot": 2.9,
+   "Val_Pabs_pivot": 0.5,
+   "theta_aval": ["5", "15", "25", "35", "45", "55", "65"]
+  },
+  "heat-pump-performance-table": {
+   "theta_aval": ["5", "15", "25", "35", "45", "55", "65"],
+   "Statut_val_pivot": "declared",
+   "Val_COP": 0,
+   "Val_Pabs": 0
+  },
+  "heat-pump-part-load-data": {
+   "usage": "hot-water",
+   "several_uses": "no",
+   "Statut_fonct_part": "declared",
+   "Statut_fonct_continu": "default",
+   "LRcontmin": 1,
+   "Ccp": 1,
+   "Typo_emetteur": "2",
+   "Pabs_pivot_ch": 0
+  },
+  "tank-temperature-at-the-exchanger": {
+   "z_ech": 1,
+   "hrel_ech": 0.3
+  },
+  "exchanger-of-a-tank-heater": {
+   "origine_UA_hx": "unknown",
+   "R_dim": 1,
+   "UA_hx_saisi": 0
+  },
+  "heat-pump-at-full-load": {
+   "N_amont": 5,
+   "Val_theta_aval": [5.0, 15.0, 25.0, 35.0, 45.0, 55.0, 65.0],
+   "Val_theta_amont_1": -7,
+   "Val_theta_amont_2": 2,
+   "Val_theta_amont_3": 7,
+   "Val_theta_amont_4": 20,
+   "Val_theta_amont_5": 35,
+   "Val_theta_amont_6": 0
+  },
+  "heat-pump-in-an-hour": {
+   "id_fougen": "hot-water",
+   "R_puis_dispo": 1,
+   "R_dim": 1,
+   "Pfou_source_amont_maxi": 0,
+   "Lim_theta": "either",
+   "theta_min_am": -10,
+   "theta_max_av": 62
+  },
+  "heat-pump-air-source-fans": {
+   "ducted": "no",
+   "P_vent_gaine": 0,
+   "P_ngen": [1450]
+  },
+  "source-electricity-by-use": {
+   "id_fougen": "hot-water",
+   "R_pui_dispo": 1
+  }
+ },
+ "not_there": {
+  "about": "What says that something is absent, and values without effect here. The parts are those above.",
+  "house": {
+   "heating-and-cooling-need": {
+    "id_em_froid": [0]
+   },
+   "heat-pump-air-source": {
+    "theta_et": 0,
+    "T_air_extrait": 0
+   },
+   "heat-pump-in-an-hour": {
+    "theta_max_am": 0,
+    "theta_min_av": 0
+   },
+   "recovered-losses": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": [],
+    "phi_dec_vc_sto": []
+   },
+   "energy-use-of-a-zone-or-building": {
+    "W_vent_loc_tot": [0],
+    "W_abs_GA": [0],
+    "W_aux_dp": [],
+    "W_aux_dCTA": [],
+    "W_cef_ecl_park": [0],
+    "W_cef_ecl_parties_communes": [0],
+    "W_cef_vent_park": [0],
+    "W_cef_ascenseurs": [0],
+    "W_cef_escalators": [0]
+   },
+   "own-electricity-of-a-building": {
+    "Q_ef_prelec": []
+   }
+  },
+  "heating": {
+   "generation-totals": {
+    "phi_vc": [0],
+    "Q_rep_ecs": 0,
+    "Q_cef_3_50": [0]
+   },
+   "temperature-of-a-generation": {
+    "theta_wm_ch": 0,
+    "theta_wm_ecs": 0
+   },
+   "source-electricity-by-use": {
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0
+   }
+  },
+  "hot-water": {
+   "generation-totals": {
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Q_cef_1_50": [0]
+   },
+   "tank-zones": {
+    "z_ap": 3
+   }
+  },
+  "element": {
+   "generation-totals": {
+    "W_aux_am_gnr": [0],
+    "part_aux_ch": [0],
+    "part_aux_ecs": [0]
+   },
+   "tank-totals": {
+    "W_aux_pro": 0
+   }
+  },
+  "heat-pump": {
+   "generation-totals": {
+    "phi_vc": [0]
+   },
+   "source-electricity-by-use": {
+    "tau_charge_ch": 0
+   }
+  }
+ }
+}
