@@ -17,12 +17,13 @@ const junctions = {
   wallRoof: junction(0.18, 0.005, 'roof edge'), wallFloor: junction(0.12, 0.003, 'slab edge'), outsideCorner: junction(0.08, 0.002, 'corner'),
   insideCorner: junction(0.1, 0.004, 'inside corner'), intermediateFloor: junction(0.2, 0.008, 'floor edge'), ridge: junction(0.05, 0.002, 'ridge')
 }
+const without = (value, ...keys) => Object.fromEntries(Object.entries(value).filter(([key]) => !keys.includes(key)))
 const pitch = 40 * Math.PI / 180
 
 /** The same constructions and equipment as a compact house, in another shape. */
 function shaped(house, shape) {
-  const { geometry: _geometry, envelope, inertia, ...rest } = house
-  return { ...rest, shape, inertia, envelope: {
+  const { envelope } = house
+  return { ...without(house, 'geometry'), shape, envelope: {
     wall: envelope.wall, roof: envelope.roof, slab: envelope.slab, windowTypes: envelope.windowTypes, junctions,
     ceiling: { uValue: 0.11, source: 'ceiling' },
     attic: { aiuInsulation: 'INSULATED', aueInsulation: 'NON_INSULATED', uvUe: 3, source: 'attic' }
@@ -42,7 +43,7 @@ const levels = (upperHeightM, upperM2, last) => [
 ]
 /** A compact house of two storeys on 8 × 6 m, written by hand. */
 function storeyed(system, roof) {
-  const house = exampleHouse(system), { heightM: _heightM, shabM2: _shab, mainRooms: _rooms, ...geometry } = house.geometry
+  const house = exampleHouse(system), geometry = without(house.geometry, 'heightM', 'shabM2', 'mainRooms')
   const { envelope } = house, slope = envelope.roof, rise = 3 * Math.tan(pitch), gable = roof === 'gable'
   Object.assign(geometry, { widthM: 8, depthM: 6, storeys: 2, intermediateFloor: { thicknessM: 0.3 } }, gable
     ? { kind: 'OCCUPIED_GABLE', ridgeAxis: 'EAST_WEST', ground: { interiorHeightM: 2.5, shabM2: 45, mainRooms: 2, source: 'ground' },
@@ -105,12 +106,12 @@ describe('house of any shape', () => {
   })
 
   it('gives the figures of the drawn L, with a window that the other wing shades', async () => {
-    const drawing = exampleDrawing(), { house, regulatorySurface: _surface, envelope, ...rest } = drawing
+    const drawing = exampleDrawing(), { house, envelope } = drawing, rest = without(drawing, 'house', 'regulatorySurface', 'envelope')
     const { clear } = envelope.windowTypes, integration = { kind: 'transparent', integrationFamily: 'destination-handled-lateral-or-overhang',
       width: 1.2, height: 1.2, opaqueWallThickness: wallM, framePosition: 'other', diffusion: { kind: 'non-diffusing' } }
     house.bays.push({ id: 'wing', faceId: 'return-east', typeId: 'corner', startM: 1, sillM: 0.5, widthM: 1.2, heightM: 1.2 })
     envelope.windowTypes.corner = { ...clear, bareLight: { kind: 'product-tlw', tlw: 0.7, integration } }
-    const { productBasis: basis, catalogue: _catalogue, solarMounting, ...type } = clear
+    const { productBasis: basis, solarMounting } = clear, type = without(clear, 'productBasis', 'solarMounting', 'catalogue')
     const described = { ...rest,
       shape: { outline: house.exteriorVertices, rotationClockwiseDegrees: 0, wallThicknessM: wallM, sides: sides(house.faces.map(face => face.id)),
         roof: { kind: 'FLAT' }, source: 'test',

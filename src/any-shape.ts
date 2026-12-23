@@ -147,6 +147,8 @@ interface Face extends Pick<DerivedHouseFace, 'orientation' | 'nearMasks'> { sid
 interface Bay extends Pick<DerivedHouseBay, 'orientation' | 'nearMasks' | 'areaM2'> { side: ShapeSide, opening: ShapeOpening, centreM: number }
 interface Dimensions { surfaces: ShapeSurfaces, widthM: number, depthM: number, faces: Face[], bays: Bay[], hosted: { eavesM: number, ridgeM: number } | undefined }
 
+const without = <T extends object, K extends string>(value: T, ...keys: K[]) =>
+  Object.fromEntries(Object.entries(value).filter(([key]) => !keys.includes(key as K))) as Omit<T, K>
 const lowCeilingM = 1.8
 const radians = Math.PI / 180
 const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0)
@@ -205,10 +207,7 @@ function checkSides(shape: HouseShape) {
   if (shape.sides.every(side => side.beyond === 'HEATED_NEIGHBOUR')) invalid('shape.sides', 'At least one side must face outside.')
 }
 
-function checkShape(shape: HouseShape) {
-  requireKeys(shape, ['outline', 'rotationClockwiseDegrees', 'wallThicknessM', 'sides', 'levels', 'intermediateFloorM', 'roof', 'source'], 'shape')
-  if (typeof shape.source !== 'string' || !shape.source.trim()) invalid('shape.source', 'Say where the dimensions come from.')
-  checkSides(shape)
+function checkLevels(shape: HouseShape) {
   if (!Array.isArray(shape.levels) || ![1, 2].includes(shape.levels.length)) refuse('shape.levels', 'One or two heated levels are calculated.')
   for (const [i, level] of shape.levels.entries()) {
     const path = 'shape.levels[' + i + ']'
@@ -219,8 +218,11 @@ function checkShape(shape: HouseShape) {
       if (shape.sides.find(side => side.id === opening.sideId)?.beyond === 'HEATED_NEIGHBOUR') invalid(path + '.openings', 'A party wall has no window.')
     }
   }
-  const { roof } = shape
   if (shape.levels.length === 2 && !positive(shape.intermediateFloorM)) invalid('shape.intermediateFloorM', 'Declare the thickness of the floor between the levels.')
+}
+
+function checkRoof(shape: HouseShape) {
+  const { roof } = shape
   if (roof?.kind === 'FLAT') return requireKeys(roof, ['kind'], 'shape.roof')
   if (roof?.kind !== 'UNHEATED_ATTIC' && roof?.kind !== 'HEATED_GABLE') invalid('shape.roof.kind', 'Choose FLAT, UNHEATED_ATTIC or HEATED_GABLE.')
   requireKeys(roof, roof.kind === 'HEATED_GABLE' ? ['kind', 'pitchDegrees', 'ridgeAlong'] : ['kind', 'pitchDegrees'], 'shape.roof')
@@ -230,6 +232,14 @@ function checkShape(shape: HouseShape) {
   if (shape.outline.length !== 4) refuse('shape.roof', 'Heated rooms under the slopes are calculated for a rectangle only.')
   if (shape.levels.length !== 2) refuse('shape.levels', 'Heated rooms under the slopes are calculated above a ground floor.')
   if (shape.rotationClockwiseDegrees % 90 !== 0) refuse('shape.rotationClockwiseDegrees', 'The slopes of a heated gable must face the cardinal points.')
+}
+
+function checkShape(shape: HouseShape) {
+  requireKeys(shape, ['outline', 'rotationClockwiseDegrees', 'wallThicknessM', 'sides', 'levels', 'intermediateFloorM', 'roof', 'source'], 'shape')
+  if (typeof shape.source !== 'string' || !shape.source.trim()) invalid('shape.source', 'Say where the dimensions come from.')
+  checkSides(shape)
+  checkLevels(shape)
+  checkRoof(shape)
 }
 
 /** A window of a gable wall stays below both slopes. */
@@ -249,20 +259,9 @@ const isAlong = (outline: readonly ShapePoint[], i: number, axis: 'x' | 'y') => 
   return axis === 'x' ? from.yM === to.yM : from.xM === to.xM
 }
 
-function measure(shape: HouseShape): Dimensions {
-  checkShape(shape)
-  const { outline, sides, roof } = shape
-  const ground = dimension(shape, 0, shape.levels[0].heightM, shape.levels[0].openings)
-  const footprintM2 = ground.floorAreaM2, perimeterM = ground.groundPerimeterM
-  // The rectangle with this area and this perimeter. An L has one, because it is less compact than any rectangle.
-  const quarter = perimeterM / 4, spread = Math.sqrt(Math.max(0, quarter * quarter - footprintM2))
-  const alongX = ground.faces.find((_, i) => isAlong(outline, i, 'x'))!.interiorLengthM
-  const alongY = ground.faces.find((_, i) => isAlong(outline, i, 'y'))!.interiorLengthM
-  const [widthM, depthM] = outline.length === 4 ? [alongX, alongY] : [quarter + spread, quarter - spread]
-
-  const gable = roof.kind === 'HEATED_GABLE' ? roof : undefined
-  const span = gable?.ridgeAlong === 'y' ? alongX : alongY, ridgeLength = gable?.ridgeAlong === 'y' ? alongY : alongX
-  const rise = gable ? span / 2 * Math.tan(gable.pitchDegrees * radians) : 0
+/** Every wall and opening of every level, with its height above the ground floor. A gable goes up to the ridge. */
+function lift(shape: HouseShape, gable: Extract<ShapeRoof, { kind: 'HEATED_GABLE' }> | undefined, span: number, rise: number) {
+  const { outline, sides } = shape
   const faces: Face[] = [], bays: Bay[] = []
   let elevation = 0
   for (const [index, level] of shape.levels.entries()) {
@@ -284,6 +283,24 @@ function measure(shape: HouseShape): Dimensions {
     }
     elevation += level.heightM + (shape.intermediateFloorM ?? 0)
   }
+  return { faces, bays }
+}
+
+function measure(shape: HouseShape): Dimensions {
+  checkShape(shape)
+  const { outline, sides, roof } = shape
+  const ground = dimension(shape, 0, shape.levels[0].heightM, shape.levels[0].openings)
+  const footprintM2 = ground.floorAreaM2, perimeterM = ground.groundPerimeterM
+  // The rectangle with this area and this perimeter. An L has one, because it is less compact than any rectangle.
+  const quarter = perimeterM / 4, spread = Math.sqrt(Math.max(0, quarter * quarter - footprintM2))
+  const alongX = ground.faces.find((_, i) => isAlong(outline, i, 'x'))!.interiorLengthM
+  const alongY = ground.faces.find((_, i) => isAlong(outline, i, 'y'))!.interiorLengthM
+  const [widthM, depthM] = outline.length === 4 ? [alongX, alongY] : [quarter + spread, quarter - spread]
+
+  const gable = roof.kind === 'HEATED_GABLE' ? roof : undefined
+  const span = gable?.ridgeAlong === 'y' ? alongX : alongY, ridgeLength = gable?.ridgeAlong === 'y' ? alongY : alongX
+  const rise = gable ? span / 2 * Math.tan(gable.pitchDegrees * radians) : 0
+  const { faces, bays } = lift(shape, gable, span, rise)
   const heightM = sum(shape.levels.map(level => level.heightM)), top = shape.levels.at(-1)!
   // The floor under 1.80 m lies along both eaves. The mean height of the rest follows from two straight slopes.
   const lowWidth = gable ? Math.min(span / 2, Math.max(0, lowCeilingM - top.heightM) / Math.tan(gable.pitchDegrees * radians)) : 0
@@ -303,10 +320,9 @@ function measure(shape: HouseShape): Dimensions {
     ...(gable ? { ridgeHeightM: top.heightM + rise } : {}), lowFloorM2: 2 * lowWidth * ridgeLength,
     meanHeightM: sum(shape.levels.map((level, i) => level.habitableM2 * heights[i]!)) / habitableM2,
     bridgesM: {
-      wallFloor: perimeterM,
-      wallRoof: gable ? 2 * ridgeLength + 4 * Math.hypot(span / 2, rise) : perimeterM,
+      wallFloor: perimeterM, wallRoof: perimeterM, ridge: 0, intermediateFloor: shape.levels.length === 2 ? perimeterM : 0,
       outsideCorners: count('CONVEX_VERTICAL') * heightM, insideCorners: count('REENTRANT_VERTICAL') * heightM,
-      intermediateFloor: shape.levels.length === 2 ? perimeterM : 0, ridge: gable ? ridgeLength : 0
+      ...(gable ? { wallRoof: 2 * ridgeLength + 4 * Math.hypot(span / 2, rise), ridge: ridgeLength } : {})
     },
     // Slopes of one pitch cover a plan of area A with A / cos(pitch). Each free end of a wing adds its triangle.
     ...(roof.kind === 'UNHEATED_ATTIC' ? { atticOuterM2: footprintM2 / Math.cos(pitch) + sum(gableEnds(outline, ground.faces.map(face => face.interiorLengthM))
@@ -378,7 +394,7 @@ function hostOf(house: ShapedHouse, { surfaces, widthM, depthM, bays, hosted }: 
         : 'SREF_WEIGHTED_HABITABLE_MEAN', meters: surfaces.meanHeightM, source } } } } : {}),
     envelope: {
       externalShading: { kind: 'NO_EXTERNAL_MASKS', source }, wall, slab, ...covering,
-      windowTypes: Object.fromEntries(Object.entries(windowTypes).map(([id, { besideCorner: _besideCorner, ...type }]) => [id, type])),
+      windowTypes: Object.fromEntries(Object.entries(windowTypes).map(([id, type]) => [id, without(type, 'besideCorner')])),
       // Only their products and their order count here. Their areas and orientations follow with the walls.
       windows: bays.map(({ opening }, i) => ({ facade: facades[i % 4], typeId: opening.typeId, areaM2: 0.001 })),
       bridges: [
