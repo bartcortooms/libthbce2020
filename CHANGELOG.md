@@ -2,6 +2,8 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+**Since 0.3.0, not released yet.** No calculated result changes. `importRsee` and `rseeResults` also return the DH, Cep and Cep,nr of a study with their ceilings, when the file holds them ([what is read](docs/rsee.md#import-a-house)).
+
 ## 0.3.0
 
 The first version to be tagged. It is compared with the first commit of this repository (`b13bc3c`). Every commit between the two also calls itself 0.2.0, so a report that says 0.2.0 does not identify one calculation.

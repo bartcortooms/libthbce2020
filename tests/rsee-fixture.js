@@ -73,17 +73,30 @@ function output(index) {
     '</Sortie_Batiment_B>'
 }
 
+// The Th-C and Th-D parts of the results. `printed` replaces values, and undefined leaves a field out.
+const printed = values => leaves(Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined)))
+const energy = (index, values = {}) => `<Sortie_Batiment_C><Index>${index}</Index><Name>MARKER-building</Name>` +
+  printed({ O_Cep_annuel: 60, O_Cep_Max: 80, O_Cep_nr_annuel: 50, O_Cep_nr_Max: 55, ...values, groups: undefined }) + '</Sortie_Batiment_C>'
+const summer = (index, { groups = 1, ...values } = {}) => `<Sortie_Batiment_D><Index>${index}</Index><Sortie_Zone_D_Collection><Sortie_Zone_D><Index>1</Index>` +
+  `<Sortie_Groupe_D_Collection>${`<Sortie_Groupe_D><Index>1</Index>${printed({ O_NbDegresHeures: 600, O_NbDegresHeures_max: 1250, ...values })}</Sortie_Groupe_D>`.repeat(groups)}` +
+  '</Sortie_Groupe_D_Collection></Sortie_Zone_D></Sortie_Zone_D_Collection></Sortie_Batiment_D>'
+
 /**
  * A study file. `buildings` lists the option records of the buildings to include. The default is one
  * importable house; `{ usage: 2 }` gives collective housing and `{ exact: true }` a house which the
- * importer carries without any approximation that can change a result.
+ * importer carries without any approximation that can change a result. `full` adds the results of Th-C and Th-D,
+ * and an object in its place replaces values of theirs.
  */
-export function syntheticRsee({ buildings = [{}], version = '2025.E1.0.0', department = 69, altitude = 0, results = true, dialect = false } = {}) {
+export function syntheticRsee({ buildings = [{}], version = '2025.E1.0.0', department = 69, altitude = 0, results = true, full = false, dialect = false } = {}) {
   const input = `<Entree_Projet>${leaves({ Index: 1, Name: 'MARKER-project', Description: 'MARKER description', Date: '01/01/2000', Version: version })}` +
     '<Generation_Collection><Generation><Index>1</Index><Name>MARKER-boiler</Name></Generation></Generation_Collection>' +
     `<Batiment_Collection>${buildings.map((options, i) => building(i + 1, options)).join('')}</Batiment_Collection>` +
     `<Simu>${leaves({ Index: 1, Mode: 3, Departement: department, Altitude: altitude })}</Simu></Entree_Projet>`
-  const out = results ? `<Sortie_Projet><Index>1</Index><Sortie_Batiment_B_Collection>${buildings.map((_, i) => output(i + 1)).join('')}</Sortie_Batiment_B_Collection></Sortie_Projet>` : ''
+  // In another order than the buildings, so that only their Index can tell whose they are.
+  const each = record => buildings.map((_, i) => record(i + 1, full === true ? {} : full)).reverse().join('')
+  const others = `<Sortie_Batiment_C_Collection>${each(energy)}</Sortie_Batiment_C_Collection>` +
+    `<Sortie_Batiment_D_Collection>${each(summer)}</Sortie_Batiment_D_Collection>`
+  const out = results ? `<Sortie_Projet><Index>1</Index><Sortie_Batiment_B_Collection>${buildings.map((_, i) => output(i + 1)).join('')}</Sortie_Batiment_B_Collection>${full ? others : ''}</Sortie_Projet>` : ''
   const body = '<projet xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1">' +
     '<Datas_Comp version="9999.D0.0.0"><donnees_generales><maitre_ouvrage><nom>MARKER &amp; owner</nom></maitre_ouvrage></donnees_generales></Datas_Comp>' +
     `<RSET><!-- MARKER comment -->${input}${out}</RSET><RSEnv version="9999"><lot><![CDATA[MARKER <carbon>]]></lot></RSEnv></projet>`
