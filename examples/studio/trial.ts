@@ -1,8 +1,8 @@
-// A change on trial: what it is, perhaps a guess, then what it did to the figure on screen, why, in which steps, and
+// A change on trial: what it is, then what it did to the figure on screen, why, in which steps, and
 // whether to keep it. It stands with the settings and not over the picture, which stays where it is.
 import { el, h } from './dom.ts'
 import { L, n, rich } from './i18n.ts'
-import { answer, giveBack, go, keepTrial, stale, state } from './store.ts'
+import { giveBack, go, keepTrial, stale, state } from './store.ts'
 import { causeOf } from './causes.ts'
 import { fall } from './fall.ts'
 import { available, digits, figuresOf, names, tightest } from './figures.ts'
@@ -14,7 +14,7 @@ import { phone } from './screen.ts'
 import type { Child } from './dom.ts'
 import type { Look } from './lessons.ts'
 import type { Offered } from './options.ts'
-import type { Figure, Figures, Guess, Run, Trial } from './types.ts'
+import type { Figure, Figures, Run, Trial } from './types.ts'
 
 /** The change in words: « Vitrage : double → triple ». A value set by hand has no word, so its number stands there. */
 function changeOf({ setting, from, to }: Trial) {
@@ -43,7 +43,7 @@ const verdictOf = (fig: Figure, a: number, b: number) => {
 /** The answer in one line, for the heading, for a screen reader and for the bar at the foot of a phone. */
 export function answerLine(fig = state.fig) {
   const { trial } = state
-  if (!trial || trial.stage === 'ask') return
+  if (!trial) return
   const [a, b] = pairOf(trial, fig),
     [x, y] = [a?.values[fig], b?.values[fig]],
     d = digits[fig]
@@ -59,19 +59,6 @@ export function answerLine(fig = state.fig) {
     over: tightest(b!, fig).over
   }
 }
-const said = ({ guess, on }: Trial, way: number) =>
-  guess === undefined || on !== state.fig
-    ? null
-    : h(
-        'p.said',
-        guess === way
-          ? L('Vous l’aviez dit.', 'As you said.')
-          : [
-              L('Vous pensiez qu’il baisserait.', 'You thought it would fall.'),
-              L('Vous pensiez qu’il ne changerait presque pas.', 'You thought it would hardly change.'),
-              L('Vous pensiez qu’il monterait.', 'You thought it would rise.')
-            ][guess + 1]
-      )
 /** The way to the view where a cause shows. The peaks are those of the house before, so both houses show the same days. */
 function lookAt([words, target]: Look, before: Run) {
   const { jump, ...view } = { fig: state.fig, near: 0 as const, layer: '', ...target },
@@ -95,36 +82,6 @@ function lookAt([words, target]: Look, before: Run) {
 const heading = (...words: Child[]) => h('h2#answer', { tabindex: -1 }, words)
 const panel = (trial: Trial, ...inside: Child[]) => h('section.trial', { class: trial.stage }, changeOf(trial), inside)
 
-/** The question before the answer, when the visitor wants to guess. */
-function asking(trial: Trial) {
-  const { short } = names()[state.fig]
-  return panel(
-    trial,
-    heading(L(`Que fera le ${short} ?`, `What will ${short} do?`)),
-    h('p', L('Plus il est bas, mieux c’est.', 'Lower is better.')),
-    h(
-      'div.guesses',
-      (
-        [
-          [-1, L('Il baisse', 'It falls')],
-          [0, L('Presque pareil', 'About the same')],
-          [1, L('Il monte', 'It rises')]
-        ] as [Guess, string][]
-      ).map(([way, text]) =>
-        h('button.second', { type: 'button', 'data-key': 'guess' + way, onclick: () => answer(way) }, text)
-      )
-    ),
-    h(
-      'div.replies',
-      h(
-        'button.link',
-        { type: 'button', onclick: () => answer() },
-        L('Je ne sais pas, montrez-moi', 'I don’t know, show me')
-      ),
-      h('button.link', { type: 'button', onclick: giveBack }, L('Annuler', 'Cancel'))
-    )
-  )
-}
 /** The two years of the trial, once both are there. */
 const landed = ({ stage }: Trial): [Run, Run] | undefined => {
   const { before, run } = state
@@ -180,7 +137,6 @@ const replies = (look: Child) =>
 export function trialPanel() {
   const { trial, fig } = state
   if (!trial) return null
-  if (trial.stage === 'ask') return asking(trial)
   const line = answerLine(),
     years = landed(trial),
     both = years?.every(run => available(run, fig)) ? years : undefined,
@@ -188,7 +144,6 @@ export function trialPanel() {
   return panel(
     trial,
     title(line, Boolean(years && !both)),
-    line ? said(trial, line.way) : null,
     cause ? h('p.cause', rich(cause.words)) : years ? without() : coming(Boolean(line)),
     both ? fall(both[0], both[1], fig) : null,
     replies(cause?.look ? lookAt(cause.look, both![0]) : null)
@@ -197,8 +152,8 @@ export function trialPanel() {
 
 let told = ''
 /**
- * After a drawing: a screen reader hears the answer from a place that stays in the page. The keyboard goes to the
- * question, or to the answer where it took the place of the button that was pressed.
+ * After a drawing: a screen reader hears the answer from a place that stays in the page. The keyboard goes to
+ * the answer on a phone, where it took the place of the button that was pressed.
  */
 export function attend() {
   const { trial } = state,
@@ -210,7 +165,7 @@ export function attend() {
   if (now === told) return
   const [was] = told.split(',')
   told = now
-  if (!trial || (trial.stage !== 'ask' && was !== 'ask' && !phone())) return
+  if (!trial || !phone()) return
   if (trial.stage === 'done' && was === 'run') return
   if (el('aside').hidden) return
   el('answer')?.focus({ preventScroll: true })

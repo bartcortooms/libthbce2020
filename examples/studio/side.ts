@@ -154,7 +154,7 @@ export function renderSide() {
     over = open && answer ? (state.trial?.setting === setting ? answer : waiting()) : null
   furnish(root, contentOf(setting, root), over, open ? null : answer)
   attend()
-  const shown = over === answer && state.trial && [state.trial.stage === 'ask', state.trial.to]
+  const shown = over === answer && state.trial?.to
   scroller().scrollTop = scrollFor(JSON.stringify([open, setting, shown]), setting, at)
   if (!small) keepChoiceInSight(scroller())
   turnSheet(root, open, small)
