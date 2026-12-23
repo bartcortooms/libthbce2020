@@ -797,6 +797,8 @@ describe('The visitor’s own house', () => {
     await describeIt(page, widths[3])
     await page.locator('#own-place').selectOption('67')
     await calculated(page)
+    // How far it was from real studies is said where the figures are read.
+    expect(await page.locator('.honest').innerText()).toMatch(/Près d’un plafond.*30\s% environ.*DH toujours trop haut/)
     // What is chosen beside the questions is an answer, and no change to measure.
     await choose(page, 'roof', 3)
     await page.locator('[data-key="keep"]').click()
