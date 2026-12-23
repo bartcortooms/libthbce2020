@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 15 |
-| Contradictions | Two places in the text disagree | 54 |
-| Gaps | The text does not say what to do, or leaves something undefined | 53 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 14 |
+| Contradictions | Two places in the text disagree | 57 |
+| Gaps | The text does not say what to do, or leaves something undefined | 56 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 15 |
 
 ## Errors
 
@@ -767,6 +767,40 @@ In 2012: The same prints: a sum without a condition on p. 350, "vertical" and m�
 
 Status: No official answer known. The choice changes L_gr_pt only.
 
+### Does an automatic protection that is partly closed insulate the window?
+
+[Heat and light through one window](components/window-heat-and-light.yaml), `half-closed-automatic-protection` · Eq. 211, p. 232, and Note 3, p. 233, against Eq. 222, p. 240
+
+- `as-printed` **(chosen)**: In the share 1 − partGPM it counts for the conductance only when it is fully closed. The sky exchange (Eq. 222), the sunlight and the light do take the part that is covered.
+- `never-until-closed`: The sky exchange uses the same transmittance as the conductance. A partly closed automatic protection then counts for neither.
+- `in-proportion`: The conductance follows the covered part too, as Eq. 210 does for manual management.
+
+In 2012: Eqs. 387, 388 and 399, pp. 299 and 306, and Note 3, p. 300, are the same.
+
+Status: No official answer known. Two editions print it.
+
+### Is 0.1 the light transmission of the second protection alone, or of the window together with it?
+
+[Heat and light through one window](components/window-heat-and-light.yaml), `glare-protection-with-or-without-the-glass` · Table 35, p. 225, against §5.10.3.8.2, pp. 243–244
+
+- `with-the-window` **(chosen)**: The value covers both, so the glass is not counted again. Eqs. 235 to 237 use it in this way.
+- `the-protection-alone`: The light passes the glass as well, so the two transmissions are multiplied.
+
+In 2012: Table 40, p. 293, the text of pp. 309 and 310 and Eqs. 411 to 414, p. 310, say the same as 2020.
+
+Status: No official answer known.
+
+### Is Q_er positive when the window loses heat to the sky?
+
+[Heat and light through one window](components/window-heat-and-light.yaml), `sign-of-the-sky-exchange` · Table 35, p. 221, against Eq. 17, p. 41
+
+- `as-eq-17` **(chosen)**: Eq. 17 multiplies by the sky temperature minus the outdoor temperature. A colder sky gives a negative value, and Eq. 222 a negative heat.
+- `as-the-table`: Table 35 describes a flux from the outdoor environment towards the sky. That would be positive under a cold sky, and Eq. 222 would need a minus sign.
+
+In 2012: Eq. 11, p. 49, and Eq. 399, p. 306, print the same formulas, and Table 40, p. 289, the same description.
+
+Status: No official answer known for 2020. The same reading is made in the components opaque-walls and sun-and-sky-on-a-surface.
+
 ## Gaps
 
 ### How is a fixed inlet described?
@@ -1343,6 +1377,37 @@ In 2012: §7.21.3.2, p. 346, prints the same value 0 and the same sentence, and 
 
 Status: No official answer known.
 
+### What do Eqs. 235 to 237 say beyond the right edge?
+
+[Heat and light through one window](components/window-heat-and-light.yaml), `cut-off-formulas` · Eqs. 235, 236 and 237, p. 244
+
+- `completed` **(chosen)**: The last factor of each bracket is that of the bare window, as its first letters show. The three brackets of Eq. 236 are multiplied by the direct, the diffuse and the reflected illuminance, in that order.
+- `as-shown`: The page is cut off after the first letters, and Eq. 236 shows no illuminance at all. It cannot be calculated.
+
+In 2012: Eqs. 412 to 414, p. 310, print the three formulas in full. They are the completed ones.
+
+Status: Settled by the two official documents.
+
+### Can a window have a second protection without a first one?
+
+[Heat and light through one window](components/window-heat-and-light.yaml), `second-protection-without-a-first` · Eqs. 235 to 237, p. 244, against Eqs. 178 and 179, p. 188, and Eq. 198, pp. 214–215
+
+- `calculated` **(chosen)**: Eqs. 235 to 237 apply with closing ratios of 0 for the first protection, as Eq. 209 prints them. The caller must decide on partGPM and Rprot2.
+- `refused`: The text provides for no such window, so it cannot be calculated. This option has no formulas here.
+
+Status: No official answer known.
+
+### Does a buffer space count in the calculation of summer comfort (Th-D)?
+
+[Heat and light through one window](components/window-heat-and-light.yaml), `buffer-spaces-in-summer` · §5.10.3.4, pp. 230–231
+
+- `in-every-calculation` **(chosen)**: The factors of the buffer space apply whenever there is one.
+- `not-in-summer-comfort`: In Th-D the window is treated as if it led outdoors. This component does not know which calculation is running, so a caller follows this option by giving other_side outdoors and the three factors 1.
+
+In 2012: The same section, p. 297, ends with a sentence that leaves buffer spaces out of the calculation of summer comfort. It is absent in 2020. We do not know whether it was dropped on purpose.
+
+Status: No official answer known.
+
 ## Unclear wording
 
 ### Is the hyphen in front of the unnumbered formula a minus sign?
@@ -1490,3 +1555,14 @@ Status: No official answer known. It follows from the signs in the equation.
 In 2012: Eqs. 458 and 463, pp. 346–347, print the star as a superscript with l on the line after it, and Table 52, p. 344, has the same names. It does not help.
 
 Status: No official answer known.
+
+### Is the ratio Rprot of Eqs. 210, 219 to 222 and 231 to 233 the ratio Rprot1 that Eq. 209 defines?
+
+[Heat and light through one window](components/window-heat-and-light.yaml), `one-closing-ratio` · Eq. 209, p. 232, against Eqs. 210, 219 to 222 and 231 to 233, pp. 232, 240 and 243
+
+- `the-same` **(chosen)**: Both are the closing ratio of the first protection.
+- `another-ratio`: Rprot is a quantity of its own, for example with the second protection included. The sheet prints no formula for it, so this option cannot be calculated here.
+
+In 2012: Eq. 386, p. 299, prints Rprot on its left side. The 1 was added in 2020.
+
+Status: No official answer known for 2020. The previous official text has one name.

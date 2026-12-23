@@ -20,5 +20,6 @@ Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA
 | [shading-by-masks](components/shading-by-masks.yaml), without the horizon by sectors | 19–26 | One reader, 21 cases | Yes, then corrected | 1 of 1,725 | Python, agrees | Agrees where both calculate |
 | [sun-and-sky-on-a-surface](components/sun-and-sky-on-a-surface.yaml) | 3–18 | One reader, 43 cases | Yes, then corrected | 0 of 1,120 | Python, agrees | Agrees where both calculate. It refuses negative azimuths, a sun azimuth beyond one turn and any sun below the horizon |
 | [thermal-bridges](components/thermal-bridges.yaml) | 299–310 | One reader, 14 cases | Yes, then corrected | 0 of 127 | Python, agrees | Agrees on what it calculates; it has no `H_Th_set_l` or total length |
+| [window-heat-and-light](components/window-heat-and-light.yaml) | 206–211, 219–222, 225–237 | One reader, 22 cases | Yes, then corrected | 0 of 4,682 | Python, agrees | Agrees where one function covers the step. A closing ratio of its own for the automatic share is worked out inside its hourly loop, so those cases are not compared. It refuses a window without area |
 
 *Planted errors* are single small changes to a formula or number that change a result. Errors of meaning are harder. See the [journal](JOURNAL.md).
