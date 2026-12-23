@@ -3,6 +3,7 @@
 python3 spec/tools/mutate.py component [--list]
 
 An error counts as caught by "units" if check() reports it, and by "properties" if a property breaks on random inputs.
+"crash" counts errors that leave no result for any random input, so that the first run shows them.
 "cases" counts errors that only the independent cases in vectors/<component>.json reveal.
 "silent" errors change no output on the random inputs. "missed" errors change a result and nothing here notices: only
 a reading of the official text, or a test case from another source, can find those.
@@ -45,8 +46,9 @@ def variants(text, units):
             node.value = node.value * 2 or 1
             yield 'number', ast.unparse(tree)
         elif isinstance(node, ast.Name) and node.id in units:
+            printed = node.id
             for other in units:
-                if other != node.id and units[other] == units[node.id]:
+                if other != printed and units[other] == units[printed]:
                     tree, node = fresh()
                     node.id = other
                     yield 'wrong name', ast.unparse(tree)
@@ -109,7 +111,7 @@ def judge(component, data, cases, truth, independent=()):
     changed = Component(data)
     if not runs_in_order(changed) or any('unit' in f or 'index' in f or 'per ' in f for f in changed.check()):
         return 'units'
-    differs = False
+    differs, crashes = False, 0
     for given, right in zip(cases, truth):
         try:
             wrong = changed.run(given)
@@ -118,6 +120,9 @@ def judge(component, data, cases, truth, independent=()):
                 return 'properties'
         except (SpecError, ZeroDivisionError):
             differs = True
+            crashes += 1
+    if crashes == len(cases):
+        return 'crash'
     for case in independent:
         try:
             wrong = changed.run(case['given'], case.get('readings'))
@@ -147,7 +152,7 @@ if __name__ == '__main__':
         counts[kind, verdict] += 1
         if verdict == 'missed':
             missed.append(f'{kind}: {label}')
-    verdicts = ('units', 'properties', 'cases', 'missed', 'silent')
+    verdicts = ('units', 'crash', 'properties', 'cases', 'missed', 'silent')
     print(f'{"":14}' + ''.join(f'{v:>12}' for v in verdicts))
     for kind in sorted({k for k, _ in counts}):
         print(f'{kind:14}' + ''.join(f'{counts[kind, v]:12}' for v in verdicts))

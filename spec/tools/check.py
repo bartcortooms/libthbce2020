@@ -33,17 +33,20 @@ def broken_properties(component, given, options=None):
     def moved(prop, action):
         return component.run({**given, **{n: change(given[n], action) for n in prop['of']}}, options)
 
+    def rows(prop):
+        """The values that a property looks at: once, or once for each element for which its condition holds."""
+        index = prop.get('per')
+        found = [element(env, component.scope, index, i) for i in range(env['size of ' + index])] if index else [env]
+        return [row for row in found if not prop.get('when') or evaluate(prop['when'], row, component.scope)]
+
     for prop in component.data.get('properties') or []:
-        if prop.get('when') and not evaluate(prop['when'], env, component.scope):
+        chosen = rows(prop)
+        if not chosen:
             continue
         if 'zero' in prop:
-            index = prop.get('per')
-            rows = [element(env, component.scope, index, i) for i in range(env['size of ' + index])] if index else [env]
-            good = all(close(evaluate(prop['zero'], row, component.scope), Fraction(0), 10 ** 6) for row in rows)
+            good = all(close(evaluate(prop['zero'], row, component.scope), Fraction(0), 10 ** 6) for row in chosen)
         elif 'true' in prop:
-            index = prop.get('per')
-            rows = [element(env, component.scope, index, i) for i in range(env['size of ' + index])] if index else [env]
-            good = all(evaluate(prop['true'], row, component.scope) for row in rows)
+            good = all(evaluate(prop['true'], row, component.scope) for row in chosen)
         elif 'shift' in prop:
             by = Fraction(prop['shift']['by'])
             other = moved(prop['shift'], lambda v: v + by)
@@ -53,7 +56,13 @@ def broken_properties(component, given, options=None):
             by = Fraction(prop['scale']['by'])
             other = moved(prop['scale'], lambda v: v * by)
             grows = prop['scale'].get('grows') or []
-            good = all(close(other[n], change(env[n], lambda v: v * by) if n in grows else env[n]) for n in outputs)
+            grown = Fraction(prop['scale'].get('grows_by', by))
+            good = all(close(other[n], change(env[n], lambda v: v * grown) if n in grows else env[n]) for n in outputs)
+        elif 'rises' in prop:
+            by = Fraction(prop['rises']['by'])
+            other = moved(prop['rises'], lambda v: v + by)
+            good = all(real(y) >= real(x) - 1e-30 for n in prop['rises'].get('outputs', outputs)
+                       for x, y in zip(flat(env[n]), flat(other[n])))
         else:
             raise SpecError(f'unknown kind of property {prop["name"]}')
         if not good:

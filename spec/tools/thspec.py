@@ -400,7 +400,7 @@ class Component:
             for part in ('zero', 'true', 'when'):
                 if part in prop:
                     attempt(f'property {prop["name"]}', lambda p=prop, k=part: unit_of(p[k], units, self.scope, p.get('per')))
-            for part in ('shift', 'scale'):
+            for part in ('shift', 'scale', 'rises'):
                 for name in (prop.get(part) or {}).get('of', []):
                     if name not in units:
                         faults.append(f'{self.id}: property {prop["name"]} moves unknown {name}')

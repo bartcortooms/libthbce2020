@@ -29,11 +29,11 @@ Newest last. A change of direction is recorded here with its reason.
 
 **Small planted errors.** `mutate.py` changes one operator, number, name or term at a time.
 
-| | Units | Properties | Independent cases | Missed |
-| --- | --- | --- | --- | --- |
-| 1,263 errors that change a result | 236 | 919 | 105 | 3 |
+| | Units | Crash | Properties | Independent cases | Missed |
+| --- | --- | --- | --- | --- | --- |
+| 1,253 errors that change a result | 236 | 2 | 919 | 93 | 3 |
 
-The three all concern `phi_la`, which the reader's cases leave at zero.
+An earlier version of this table said 1,263: the tool planted some errors twice. The three missed ones all concern `phi_la`, which the reader's cases leave at zero.
 
 **Planted errors of meaning.** Eleven errors that pass every automatic check went into two copies: wrong constants, swapped descriptions, a false initial value, an invented official confirmation, and two readings deleted without trace. Reviewers with only the copy and the official pages found ten. They missed one deleted reading. **A review finds what is wrong better than what is absent**, so the readers of step 2, who list ambiguities from nothing, cannot be replaced by a review. The reviewers also found four real faults in the draft, among them a claim that a condition guarantees stability when it only guarantees a solution.
 

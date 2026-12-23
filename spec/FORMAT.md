@@ -23,7 +23,7 @@ A component is one calculation of the method, small enough to be read, implement
 
 **To implement a component, start from every `is`, then apply the `sets` of each chosen option.** Two chosen options never replace the same formula. To follow another option, swap its `sets`. If your implementation departs from a chosen option, say so by the name of the reading.
 
-An equation that cites no equation number gives a `basis` instead.
+An equation that cites no equation number gives a `basis` instead: the text prints no such formula, and `is` holds ours.
 
 ## Notation
 
@@ -65,9 +65,10 @@ Every name has a unit, and the units of every formula are checked, including the
 - `true`: this condition holds.
 - `zero`: this expression is zero, up to rounding, for every admissible input.
 - `shift`: adding `by` to each input in `of` adds `by` to every output, or to those in `outputs`.
-- `scale`: multiplying each input in `of` by `by` leaves every output unchanged, except those in `grows`, which are multiplied too.
+- `scale`: multiplying each input in `of` by `by` leaves every output unchanged, except those in `grows`, which are multiplied too, by `grows_by` if it is given.
+- `rises`: adding `by` to each input in `of` never lowers an output, or one of those in `outputs`.
 
-A property with `when` applies only if that condition holds, and one with `per` to each element.
+A property with `when` applies only if that condition holds, and one with `per` to each element for which it holds.
 
 They come from physics or algebra and not from the formulas, so they can reveal an error in the specification itself. Test them on your implementation with random inputs.
 
