@@ -213,7 +213,7 @@ export const families = (): [id: string, name: string, packages: System[]][] => 
 ]
 /** What sets a package apart from the others of its family: short enough for one line beside its figures. */
 export const inFamily = (): Partial<Record<System, string>> => ({
-  typical: L('Maison courante', 'Typical house'),
+  typical: L('Avec volets', 'With shutters'),
   'air-air': L('Air/air, clim', 'Air-to-air, AC'),
   'air-water': L('Radiateurs', 'Radiators'),
   'variable-flow': L('Loi d’eau', 'Outdoor reset'),

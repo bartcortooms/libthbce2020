@@ -66,7 +66,7 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
     cool >= 1 && L(`retire **${kwh(cool)}** de chaleur`, `removes **${kwh(cool)}** of heat`)
   ].filter(Boolean)
   const lead = L(
-    `${when}, soleil et occupants apportent ${kwh(free)}. Pour rester entre les deux [[setpoint|consignes]], le calcul ${parts.length ? parts.join(' et ') : 'n’ajoute et ne retire rien'}. Le Bbio compte ce [[need|besoin]]${tooWarm ? ` et non ${tooWarm > 1 ? `les ${n(tooWarm, 0)} heures trop chaudes` : 'l’heure trop chaude'} hors saison de froid` : ''}.`,
+    `${when}, soleil et occupants apportent ${kwh(free)}. Pour rester entre les deux [[setpoint|consignes]], le calcul ${parts.length ? parts.join(' et ') : 'n’ajoute et ne retire rien'}. Le Bbio compte ce [[need|besoin]]${tooWarm ? ` et non ${tooWarm > 1 ? `les ${n(tooWarm, 0)} heures trop chaudes` : 'l’heure trop chaude'} hors saison de refroidissement` : ''}.`,
     `${when}, sun and occupants bring in ${kwh(free)}. To stay between the two [[setpoint|setpoints]], the calculation ${parts.length ? parts.join(' and ') : 'adds and removes nothing'}. Bbio counts this [[need|need]]${tooWarm ? `, but not the ${tooWarm > 1 ? n(tooWarm, 0) + ' hours' : 'hour'} too hot outside the cooling season` : ''}.`
   )
   const names = { year: L('12 mois', '12 months'), winter: L('Hiver', 'Winter'), summer: L('Été', 'Summer') }

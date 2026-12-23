@@ -504,7 +504,7 @@ function steps(run: NeedRun, before: NeedRun | undefined, hour: number) {
           )
         : much
           ? L(
-              `Au-dessus de ${n(high, 1)} °C, mais hors saison de froid`,
+              `Au-dessus de ${n(high, 1)} °C, mais hors saison de refroidissement`,
               `Above ${n(high, 1)} °C, but outside the cooling season`
             )
           : L(
