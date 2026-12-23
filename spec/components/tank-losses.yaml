@@ -1,0 +1,234 @@
+id: tank-losses
+title: Heat lost by an electric hot water tank
+version: 0.3.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.9.3.1 and 9.9.3.2.1
+  sheet: 9.9 C_STO_Ballon_de_stockage
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  The method cuts a hot water tank into four zones, one above the other, each at one temperature. Zone 1 is at the bottom. Every zone loses heat to the
+  air around the tank, in proportion to the difference in temperature. This component finds how well the tank is insulated, from a
+  product value or from a default, and returns the heat that each zone loses in one hour.
+how_to_use: >
+  Run it once per tank and per hour, before anything else happens to the tank in that hour (p. 1092). The losses then go to the run
+  heating of tank-zones, and only to that one. V_z, UA_S_util and U_z do not change during the year. V_z is also the volume of the
+  smallest zone, printed Vz,min, which limits each draw (p. 1105). See the reading unit-of-the-smallest-zone. All results are for one tank. With several identical tanks, do not multiply them here. phi_pertes goes to tank-totals, which multiplies it by the number of tanks and makes
+  it 0 if the generation stands outside the heated volume (Eq. 1961, p. 1163). Its result phi_vc_sto then goes to generation-totals. See the reading losses-that-can-warm-the-room.
+  This component covers a tank with an electric heater inside it and no second source of heat. It leaves out the smaller zones of a tank
+  with a backup heater (second item of the list, p. 1091), and the default losses of other tanks (last row of Table 282, p. 1091) and of solar tanks (Table 283, p. 1092).
+
+constants:
+  N_zone: { unit: '1', value: '4', table: '281', page: '1087 and 1091', meaning: number of zones }
+  f_justified: { unit: '1', value: '1.1', eq: '1767', page: 1091, meaning: factor on a value that was tested and not certified. The names of this number and of all those below are ours }
+  Q_horizontal: { unit: kWh, value: '0.939', table: '282', page: 1091, meaning: 'default loss of a horizontal tank in 24 h, fixed part' }
+  q_horizontal: { unit: kWh/L, value: '0.0104', table: '282', page: 1091, meaning: 'the same, part per litre' }
+  V_large: { unit: L, value: '75', table: '282', page: 1091, meaning: 'volume from which a vertical tank counts as large. The table gives 75 litres itself to the large ones. The two printed formulas do not meet there: the default falls from 1.426 to 1.403 kWh. This is in the text and must not be smoothed' }
+  Q_large: { unit: kWh, value: '0.224', table: '282', page: 1091, meaning: 'default loss of a large vertical tank in 24 h, fixed part' }
+  q_large: { unit: kWh, value: '0.0663', table: '282', page: 1091, meaning: 'the same, factor of the volume in litres to the power 2/3' }
+  Q_small: { unit: kWh, value: '0.1474', table: '282', page: 1091, meaning: 'default loss of a small vertical tank in 24 h, fixed part' }
+  q_small: { unit: kWh, value: '0.0719', table: '282', page: 1091, meaning: 'the same, factor of the volume in litres to the power 2/3' }
+  one_litre: { unit: L, value: '1', basis: 'Table 282 raises a number of litres to a power', meaning: turns the volume into a number }
+  Wh_per_kWh: { unit: Wh/kWh, value: '1000', eq: '1768', page: 1092, meaning: the printed factor 1000 }
+  dT_test: { unit: K, value: '45', eq: '1768', page: 1092, meaning: 'the printed number 45. The text does not explain it. The units require a difference in temperature' }
+  one_day: { unit: h, value: '24', eq: '1768', page: 1092, meaning: the printed number 24 }
+
+inputs:
+  V_tot: { unit: L, meaning: 'volume of the whole tank. Table 282 prints no unit for it, and Table 281 (p. 1087) gives litres. The page sets no upper limit, also not for the default' }
+  Statut_UA: { unit: choice, one_of: [certified, justified, default], meaning: 'where the loss coefficient comes from (Table 281, p. 1088): certified (0), justified by a test in an accredited laboratory (1) or default (2). Page 1089 also speaks of a declared value, for which there is no number' }
+  UA_S: { unit: W/K, meaning: 'loss coefficient of the whole tank, entered by the user. No effect if Statut_UA is default, but it must still be a number that is not negative, for example 0. Enter the tested value itself, see the reading who-adds-ten-per-cent. If UA_S_util is above 1.163 W/K per litre of tank, far more than a real tank, the losses of one hour would cool the water below the air, because they follow the temperatures at its start' }
+  position: { unit: choice, one_of: [horizontal, vertical], meaning: 'how the tank stands or hangs. It matters only for the default. The name is ours' }
+  theta_amb: { unit: degC, from: air-around-the-generation, meaning: 'temperature of the air around the tank in this hour. It is found at the level of the generation (Table 281, p. 1087)' }
+
+state:
+  theta_b1_prev: { unit: degC, from: tank-zones.theta_b1, run: heating, meaning: 'temperature of zone 1, at the bottom, at the end of the previous hour, printed θbz(h−1)', initial: '50 °C (note on p. 1092). In 2012 the same note stood beside a table that said 55 °C (pp. 971 and 968)' }
+  theta_b2_prev: { unit: degC, from: tank-zones.theta_b2, run: heating, meaning: the same for zone 2, initial: 50 °C (note on p. 1092) }
+  theta_b3_prev: { unit: degC, from: tank-zones.theta_b3, run: heating, meaning: the same for zone 3, initial: 50 °C (note on p. 1092) }
+  theta_b4_prev: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: 'the same for zone 4, at the top', initial: 50 °C (note on p. 1092) }
+
+equations:
+  V_z: { unit: L, basis: 'First item of the list on p. 1091, which has no number', is: V_tot / N_zone, meaning: 'volume of each zone. All are equal, because only one source heats the tank' }
+  Q_pr:
+    unit: kWh
+    basis: Table 282, p. 1091
+    is: >
+      Q_horizontal + q_horizontal * V_tot if position == 'horizontal'
+      else (Q_large + q_large * (V_tot / one_litre) ** (2 / 3) if V_tot >= V_large
+      else Q_small + q_small * (V_tot / one_litre) ** (2 / 3))
+    meaning: 'default loss of the whole tank in 24 hours, printed Qpr in kWh per day. Used only if Statut_UA is default'
+  UA_S_util:
+    unit: W/K
+    eq: 1766 to 1768
+    page: '1091, 1092'
+    is: >
+      UA_S if Statut_UA == 'certified' else (f_justified * UA_S if Statut_UA == 'justified'
+      else Q_pr * (Wh_per_kWh / (dT_test * one_day)))
+    meaning: loss coefficient of the whole tank that the calculation uses
+  U_z: { unit: W/K, eq: '1769', page: 1092, is: UA_S_util * (V_z / V_tot), meaning: 'loss coefficient of each zone, in proportion to its volume' }
+  phi_pertes_1: { unit: W, eq: '1770', page: 1092, is: U_z * (theta_b1_prev - theta_amb), meaning: 'heat lost by zone 1. See the readings temperature-of-the-losses and air-warmer-than-the-water' }
+  phi_pertes_2: { unit: W, eq: '1770', page: 1092, is: U_z * (theta_b2_prev - theta_amb), meaning: heat lost by zone 2 }
+  phi_pertes_3: { unit: W, eq: '1770', page: 1092, is: U_z * (theta_b3_prev - theta_amb), meaning: heat lost by zone 3 }
+  phi_pertes_4: { unit: W, eq: '1770', page: 1092, is: U_z * (theta_b4_prev - theta_amb), meaning: heat lost by zone 4 }
+  phi_pertes: { unit: W, eq: '1771', page: 1092, is: phi_pertes_1 + phi_pertes_2 + phi_pertes_3 + phi_pertes_4, meaning: heat lost by the whole tank }
+
+outputs: [V_z, UA_S_util, U_z, phi_pertes_1, phi_pertes_2, phi_pertes_3, phi_pertes_4, phi_pertes]
+
+readings:
+  temperature-of-the-losses:
+    kind: contradiction
+    question: Do the losses of an hour follow the temperatures at its start or at its end?
+    where: Table 281, p. 1089, against Eq. 1770 and §9.9.3.2, p. 1092
+    options:
+      start-of-the-hour:
+        says: At its start, that is at the end of the previous hour, as Eq. 1770 prints.
+      end-of-the-hour:
+        says: At its end, as Table 281 describes the output. To get that value for the room, run this component again after the run heating of tank-zones, and pass its results as the four temperatures. The losses that cool the tank stay as they are, because the new temperatures depend on them.
+    chosen: start-of-the-hour
+    because: >
+      Eq. 1770 is explicit, and the first step of the list above it says the same in words. The tank also loses exactly this heat (Eq. 1786, p. 1097), so nothing
+      appears or disappears between the tank and the room. The words of Table 281 can also mean that the result is available at the end of the hour. The input decides, so no formula changes.
+    in_2012: The same description (p. 969), the same list and the same equation (Eq. 1465, p. 971).
+    status: No official answer known.
+  air-warmer-than-the-water:
+    kind: gap
+    question: Can the tank take heat from air that is warmer than its water?
+    where: Eq. 1770, p. 1092
+    options:
+      as-printed:
+        says: Yes. The loss of that zone is then negative, and warms the water. It is a normal result and not an error.
+      not-below-0:
+        says: No. A zone never loses less than 0.
+        sets:
+          phi_pertes_1: max(0, U_z * (theta_b1_prev - theta_amb))
+          phi_pertes_2: max(0, U_z * (theta_b2_prev - theta_amb))
+          phi_pertes_3: max(0, U_z * (theta_b3_prev - theta_amb))
+          phi_pertes_4: max(0, U_z * (theta_b4_prev - theta_amb))
+    chosen: as-printed
+    because: >
+      The equation prints no limit, and the page does not mention this case. Cold water in a warmer room does take heat from it. It happens after large draws, first at the
+      bottom, where the water is almost as cold as the mains. The text does not say either whether a negative loss counts as recoverable, see the next reading.
+    in_2012: The same equation without a limit (Eq. 1465, p. 971).
+    status: No official answer known.
+  losses-that-can-warm-the-room:
+    kind: gap
+    question: Does a tank that takes heat from the room also count as a loss that the room gets back?
+    where: Eq. 1961, p. 1163, with the sentence above Eq. 1771, p. 1092
+    options:
+      also-when-negative:
+        says: Yes. Pass on phi_pertes as it is. In such an hour the room loses heat to the tank.
+      only-if-positive:
+        says: No. Pass on 0 in an hour in which phi_pertes is negative.
+    chosen: also-when-negative
+    because: >
+      Eq. 1961 takes the losses of one tank times the number of tanks, and 0 if the generation stands outside the heated volume (p. 1153). It prints no limit. Leaving out negative losses
+      would warm the water with heat from nowhere. The page speaks of losses that the room can recover, which fits positive ones only. No formula here changes. tank-totals makes that calculation.
+    in_2012: The same formula without a limit (Eq. 1518, p. 1009).
+    status: No official answer known.
+  unit-of-the-smallest-zone:
+    kind: contradiction
+    question: Are the volumes of the tank and of its smallest zone in cubic metres or in litres?
+    where: Table 281, p. 1089, and Table 290, p. 1153, against Table 281, p. 1087
+    options:
+      litres:
+        says: In litres, all of them.
+      cubic-metres:
+        says: In m³, as p. 1089 prints for the smallest zone and p. 1153 for it and for the whole tank. They must then be converted first, with the same result.
+    chosen: litres
+    because: >
+      Page 1087 gives the tank and its zones in litres. The default losses change at 75 l (Table 282, p. 1091), which is the size of a small tank only in litres. The draw that the smallest zone limits is in litres too
+      (Eq. 1794, p. 1105, with the table on p. 1103). No formula is printed for the smallest zone of one tank. Here all zones are equal, so V_z is that volume.
+    in_2012: The table of the tank gives litres for the tank and its zones, and does not list the smallest zone (pp. 968 and 969).
+    status: Units. No official answer known.
+  value-from-a-test:
+    kind: gap
+    question: Tests of tanks can give a loss in kWh per day. How does it become UA_S?
+    where: The list on p. 1091, with Eq. 1768, p. 1092
+    options:
+      by-the-user-as-for-the-default:
+        says: The user converts it as Eq. 1768 converts the default, and enters W/K.
+      by-the-conditions-of-the-test:
+        says: The user divides by the difference in temperature that the test really had, and enters W/K.
+    chosen: by-the-user-as-for-the-default
+    because: >
+      The page wants W/K as input and sends the reader of both bullets to Table 282, which gives losses in kWh per day and the standards that measure them. It prints Eq. 1768 only after the default.
+      If the test had a difference of 45 K, both options are the same. The input decides, so no formula changes.
+    in_2012: The same reference to the table (p. 970), without any equation for the conversion (pp. 970 and 971).
+    status: No official answer known.
+  who-adds-ten-per-cent:
+    kind: wording
+    question: Does the user enter a justified value with the extra 10 %, or does the calculation add it?
+    where: The second item of the list and Eq. 1767, p. 1091
+    options:
+      the-calculation:
+        says: The calculation adds it. The user enters the tested value.
+      the-user:
+        says: The user enters a value that is already 10 % higher.
+        sets:
+          UA_S_util: UA_S if Statut_UA != 'default' else Q_pr * (Wh_per_kWh / (dT_test * one_day))
+    chosen: the-calculation
+    because: >
+      The sentence speaks of entering the value increased by 10 %, which can be read either way. The equation below it multiplies the entered UA_S by 1.1.
+    in_2012: The same sentence, without an equation (p. 970).
+    status: The equation settles it. No official answer known.
+
+domain:
+  - { require: V_tot > 0, because: a tank holds water }
+  - { require: UA_S >= 0, because: 'a loss coefficient is not negative (Table 281, p. 1088)' }
+
+properties:
+  - name: the zones fill the tank
+    zero: V_z + V_z + V_z + V_z - V_tot
+  - name: a tank at one temperature loses its coefficient times the difference
+    when: theta_b1_prev == theta_b2_prev and theta_b2_prev == theta_b3_prev and theta_b3_prev == theta_b4_prev
+    zero: phi_pertes - UA_S_util * (theta_b1_prev - theta_amb)
+  - name: the total follows the mean temperature of the water
+    zero: 4 * phi_pertes - UA_S_util * (theta_b1_prev + theta_b2_prev + theta_b3_prev + theta_b4_prev - 4 * theta_amb)
+  - name: two zones differ in loss as they differ in temperature
+    true: >
+      4 * (phi_pertes_2 - phi_pertes_1) == UA_S_util * (theta_b2_prev - theta_b1_prev)
+      and 4 * (phi_pertes_3 - phi_pertes_2) == UA_S_util * (theta_b3_prev - theta_b2_prev)
+      and 4 * (phi_pertes_4 - phi_pertes_3) == UA_S_util * (theta_b4_prev - theta_b3_prev)
+    when: Statut_UA != 'default'
+  - name: a zone as warm as the air loses nothing
+    when: theta_b1_prev == theta_amb
+    zero: phi_pertes_1
+  - name: a certified value is used as it is
+    when: Statut_UA == 'certified'
+    zero: UA_S_util - UA_S
+  - name: a justified value is a tenth higher
+    when: Statut_UA == 'justified'
+    zero: 10 * (UA_S_util - UA_S) - UA_S
+  - name: a default tank 45 K warmer than the air loses its daily heat in 24 hours
+    when: Statut_UA == 'default'
+    zero: UA_S_util * dT_test * one_day - Q_pr * Wh_per_kWh
+  - name: a default horizontal tank loses the fixed part and the same for every litre
+    when: position == 'horizontal'
+    zero: (Q_pr - Q_horizontal) / V_tot - q_horizontal
+  - name: the rest of the loss of a large vertical tank grows as a surface, so its cube grows as the square of the volume
+    when: position == 'vertical' and V_tot >= V_large
+    zero: (Q_pr - Q_large) ** 3 - q_large ** 3 * (V_tot / one_litre) ** 2
+  - name: the same for a small vertical tank
+    when: position == 'vertical' and V_tot < V_large
+    zero: (Q_pr - Q_small) ** 3 - q_small ** 3 * (V_tot / one_litre) ** 2
+  - name: only differences of temperature matter
+    shift: { by: '7', of: [theta_b1_prev, theta_b2_prev, theta_b3_prev, theta_b4_prev, theta_amb], outputs: [] }
+  - name: an entered coefficient does not depend on the volume
+    when: Statut_UA != 'default'
+    scale: { by: '2', of: [V_tot], grows: [V_z] }
+  - name: a default does not depend on what was entered
+    when: Statut_UA == 'default'
+    scale: { by: '3', of: [UA_S] }
+  - name: a larger tank of the same kind never loses less by default
+    when: Statut_UA == 'default' and (position == 'horizontal' or V_tot >= V_large)
+    rises: { by: '40', of: [V_tot], outputs: [UA_S_util, U_z] }
+  - name: a warmer zone never loses less
+    rises: { by: '5', of: [theta_b1_prev, theta_b2_prev, theta_b3_prev, theta_b4_prev], outputs: [phi_pertes_1, phi_pertes_2, phi_pertes_3, phi_pertes_4, phi_pertes] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed.

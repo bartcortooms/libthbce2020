@@ -1,0 +1,2608 @@
+{
+ "component": "grey-water-lift-pump",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-07-position-0-no-draw-defaults",
+   "why": "position 0, no water drawn: 0/0 in (2166)(2170)(2174)(2218); taken as flow 0, theta_ep = theta_cw",
+   "origin": "independent-reading",
+   "given": {
+    "P_relevage": [
+     45
+    ],
+    "Nb_echangeurs": [
+     1
+    ],
+    "Nb_relies": [
+     1
+    ],
+    "V_eg_recup": [
+     0.0
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     480.0
+    ],
+    "dt_effectif": [
+     0.0
+    ],
+    "Q_relevage_em": 0.0
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1.0
+    ],
+    "Q_relevage_u": [
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-08-position-1-no-draw-defaults",
+   "why": "position 1, no water drawn: 0/0 in (2166)(2170)(2174)(2218); taken as flow 0, theta_ep = theta_cw",
+   "origin": "independent-reading",
+   "given": {
+    "P_relevage": [
+     45
+    ],
+    "Nb_echangeurs": [
+     1
+    ],
+    "Nb_relies": [
+     1
+    ],
+    "V_eg_recup": [
+     0.0
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     480.0
+    ],
+    "dt_effectif": [
+     0.0
+    ],
+    "Q_relevage_em": 0.0
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1.0
+    ],
+    "Q_relevage_u": [
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-09-position-2-no-draw-defaults",
+   "why": "position 2, no water drawn: 0/0 in (2166)(2170)(2174)(2218); taken as flow 0, theta_ep = theta_cw",
+   "origin": "independent-reading",
+   "given": {
+    "P_relevage": [
+     45
+    ],
+    "Nb_echangeurs": [
+     1
+    ],
+    "Nb_relies": [
+     1
+    ],
+    "V_eg_recup": [
+     0.0
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     480.0
+    ],
+    "dt_effectif": [
+     0.0
+    ],
+    "Q_relevage_em": 0.0
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1.0
+    ],
+    "Q_relevage_u": [
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-31-lift-pump-4-showers-inverted",
+   "why": "P9: (2221) is upside down (1/h, not h); simultaneity below 5 and from 5 on",
+   "origin": "independent-reading",
+   "given": {
+    "P_relevage": [
+     45
+    ],
+    "Nb_echangeurs": [
+     2
+    ],
+    "Nb_relies": [
+     4
+    ],
+    "V_eg_recup": [
+     112.0
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1920.0
+    ],
+    "dt_effectif": [
+     0.0583333333333333
+    ],
+    "Q_relevage_em": 5.25
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1.0
+    ],
+    "Q_relevage_u": [
+     2.625
+    ]
+   }
+  },
+  {
+   "id": "reader-31-lift-pump-5-showers-inverted",
+   "why": "P9: (2221) is upside down (1/h, not h); simultaneity below 5 and from 5 on",
+   "origin": "independent-reading",
+   "given": {
+    "P_relevage": [
+     45
+    ],
+    "Nb_echangeurs": [
+     2
+    ],
+    "Nb_relies": [
+     5
+    ],
+    "V_eg_recup": [
+     112.0
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     960.0
+    ],
+    "dt_effectif": [
+     0.116666666666667
+    ],
+    "Q_relevage_em": 10.5
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.4
+    ],
+    "Q_relevage_u": [
+     5.25
+    ]
+   }
+  },
+  {
+   "id": "house-with-one-pump",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     100
+    ],
+    "Nb_echangeurs": [
+     1
+    ],
+    "Nb_relies": [
+     1
+    ],
+    "V_eg_recup": [
+     32
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     480
+    ],
+    "dt_effectif": [
+     0.06666666666666667
+    ],
+    "Q_relevage_em": 6.666666666666667
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1
+    ],
+    "Q_relevage_u": [
+     6.666666666666667
+    ]
+   }
+  },
+  {
+   "id": "four-showers",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     100
+    ],
+    "Nb_echangeurs": [
+     1
+    ],
+    "Nb_relies": [
+     4
+    ],
+    "V_eg_recup": [
+     96
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1920
+    ],
+    "dt_effectif": [
+     0.05
+    ],
+    "Q_relevage_em": 5
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1
+    ],
+    "Q_relevage_u": [
+     5
+    ]
+   }
+  },
+  {
+   "id": "five-showers",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     100
+    ],
+    "Nb_echangeurs": [
+     1
+    ],
+    "Nb_relies": [
+     5
+    ],
+    "V_eg_recup": [
+     96
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     960
+    ],
+    "dt_effectif": [
+     0.1
+    ],
+    "Q_relevage_em": 10
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.4
+    ],
+    "Q_relevage_u": [
+     10
+    ]
+   }
+  },
+  {
+   "id": "longer-than-an-hour",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     100
+    ],
+    "Nb_echangeurs": [
+     1
+    ],
+    "Nb_relies": [
+     1
+    ],
+    "V_eg_recup": [
+     600
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     480
+    ],
+    "dt_effectif": [
+     1.25
+    ],
+    "Q_relevage_em": 125
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1
+    ],
+    "Q_relevage_u": [
+     125
+    ]
+   }
+  },
+  {
+   "id": "two-kinds-of-units",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     100,
+     250
+    ],
+    "Nb_echangeurs": [
+     10,
+     2
+    ],
+    "Nb_relies": [
+     1,
+     8
+    ],
+    "V_eg_recup": [
+     32,
+     180
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     480,
+     1161.106861084346
+    ],
+    "dt_effectif": [
+     0.06666666666666667,
+     0.15502449088269085
+    ],
+    "Q_relevage_em": 144.1789121080121
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1,
+     0.30237157840738177
+    ],
+    "Q_relevage_u": [
+     6.666666666666667,
+     38.756122720672714
+    ]
+   }
+  },
+  {
+   "id": "hour-without-water",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     100
+    ],
+    "Nb_echangeurs": [
+     1
+    ],
+    "Nb_relies": [
+     1
+    ],
+    "V_eg_recup": [
+     0
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     480
+    ],
+    "dt_effectif": [
+     0
+    ],
+    "Q_relevage_em": 0
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1
+    ],
+    "Q_relevage_u": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "unit-without-pump",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     0,
+     80
+    ],
+    "Nb_echangeurs": [
+     1,
+     1
+    ],
+    "Nb_relies": [
+     2,
+     1
+    ],
+    "V_eg_recup": [
+     40,
+     20
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     960,
+     480
+    ],
+    "dt_effectif": [
+     0.041666666666666664,
+     0.041666666666666664
+    ],
+    "Q_relevage_em": 3.3333333333333335
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1,
+     1
+    ],
+    "Q_relevage_u": [
+     0,
+     3.3333333333333335
+    ]
+   }
+  },
+  {
+   "id": "no-shower-and-no-water",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     100
+    ],
+    "Nb_echangeurs": [
+     1
+    ],
+    "Nb_relies": [
+     0
+    ],
+    "V_eg_recup": [
+     0
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     0
+    ],
+    "dt_effectif": [
+     0
+    ],
+    "Q_relevage_em": 0
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1
+    ],
+    "Q_relevage_u": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "no-exchanger",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     100
+    ],
+    "Nb_echangeurs": [
+     0
+    ],
+    "Nb_relies": [
+     1
+    ],
+    "V_eg_recup": [
+     30
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     480
+    ],
+    "dt_effectif": [
+     0.0625
+    ],
+    "Q_relevage_em": 0
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1
+    ],
+    "Q_relevage_u": [
+     6.25
+    ]
+   }
+  },
+  {
+   "id": "refused-negative-power",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     -1
+    ],
+    "Nb_echangeurs": [
+     1
+    ],
+    "Nb_relies": [
+     1
+    ],
+    "V_eg_recup": [
+     32
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-number",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     100
+    ],
+    "Nb_echangeurs": [
+     -1
+    ],
+    "Nb_relies": [
+     1
+    ],
+    "V_eg_recup": [
+     32
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-showers",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     100
+    ],
+    "Nb_echangeurs": [
+     1
+    ],
+    "Nb_relies": [
+     -1
+    ],
+    "V_eg_recup": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-volume",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     100
+    ],
+    "Nb_echangeurs": [
+     1
+    ],
+    "Nb_relies": [
+     1
+    ],
+    "V_eg_recup": [
+     -1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-water-without-shower",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     100
+    ],
+    "Nb_echangeurs": [
+     1
+    ],
+    "Nb_relies": [
+     0
+    ],
+    "V_eg_recup": [
+     10
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     390,
+     138
+    ],
+    "Nb_echangeurs": [
+     5,
+     1
+    ],
+    "Nb_relies": [
+     9,
+     4
+    ],
+    "V_eg_recup": [
+     135,
+     30.6
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1221.8805178903542,
+     1920
+    ],
+    "dt_effectif": [
+     0.11048543456039805,
+     0.0159375
+    ],
+    "Q_relevage_em": 217.6459723927762
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.282842712474619,
+     1
+    ],
+    "Q_relevage_u": [
+     43.08931947855524,
+     2.199375
+    ]
+   }
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     230
+    ],
+    "Nb_echangeurs": [
+     1
+    ],
+    "Nb_relies": [
+     2
+    ],
+    "V_eg_recup": [
+     360.5
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     960
+    ],
+    "dt_effectif": [
+     0.37552083333333336
+    ],
+    "Q_relevage_em": 86.36979166666667
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1
+    ],
+    "Q_relevage_u": [
+     86.36979166666667
+    ]
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     229,
+     320,
+     159
+    ],
+    "Nb_echangeurs": [
+     3,
+     5,
+     6
+    ],
+    "Nb_relies": [
+     7,
+     8,
+     1
+    ],
+    "V_eg_recup": [
+     65.5,
+     193.2,
+     37.9
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1097.3714047668639,
+     1161.106861084346,
+     480
+    ],
+    "dt_effectif": [
+     0.05968808711022997,
+     0.1663929535474215,
+     0.07895833333333334
+    ],
+    "Q_relevage_em": 382.5606915206024
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.32659863237109044,
+     0.30237157840738177,
+     1
+    ],
+    "Q_relevage_u": [
+     13.668571948242663,
+     53.245745135174886,
+     12.554375
+    ]
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     309,
+     351,
+     236
+    ],
+    "Nb_echangeurs": [
+     3,
+     4,
+     6
+    ],
+    "Nb_relies": [
+     4,
+     4,
+     1
+    ],
+    "V_eg_recup": [
+     204.5,
+     394,
+     230.3
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1920,
+     1920,
+     480
+    ],
+    "dt_effectif": [
+     0.10651041666666666,
+     0.20520833333333333,
+     0.47979166666666667
+    ],
+    "Q_relevage_em": 1066.23265625
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1,
+     1,
+     1
+    ],
+    "Q_relevage_u": [
+     32.91171875,
+     72.028125,
+     113.23083333333334
+    ]
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     48,
+     279
+    ],
+    "Nb_echangeurs": [
+     2,
+     4
+    ],
+    "Nb_relies": [
+     6,
+     7
+    ],
+    "V_eg_recup": [
+     0,
+     105.2
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1030.380124031903,
+     1097.3714047668639
+    ],
+    "dt_effectif": [
+     0,
+     0.09586544677856783
+    ],
+    "Q_relevage_em": 106.9858386048817
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.35777087639996635,
+     0.32659863237109044
+    ],
+    "Q_relevage_u": [
+     0,
+     26.746459651220427
+    ]
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     182,
+     216,
+     207
+    ],
+    "Nb_echangeurs": [
+     4,
+     5,
+     6
+    ],
+    "Nb_relies": [
+     2,
+     4,
+     7
+    ],
+    "V_eg_recup": [
+     140.6,
+     2.7,
+     360.8
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     960,
+     1920,
+     1097.3714047668639
+    ],
+    "dt_effectif": [
+     0.14645833333333333,
+     0.00140625,
+     0.32878567678428966
+    ],
+    "Q_relevage_em": 516.4922272327544
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1,
+     1,
+     0.32659863237109044
+    ],
+    "Q_relevage_u": [
+     26.655416666666667,
+     0.30375,
+     68.05863509434796
+    ]
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     225,
+     38
+    ],
+    "Nb_echangeurs": [
+     4,
+     3
+    ],
+    "Nb_relies": [
+     9,
+     2
+    ],
+    "V_eg_recup": [
+     205.9,
+     161.7
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1221.8805178903542,
+     960
+    ],
+    "dt_effectif": [
+     0.16851074797026636,
+     0.1684375
+    ],
+    "Q_relevage_em": 170.86154817323973
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.282842712474619,
+     1
+    ],
+    "Q_relevage_u": [
+     37.91491829330993,
+     6.400625
+    ]
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     378,
+     318,
+     305
+    ],
+    "Nb_echangeurs": [
+     5,
+     5,
+     4
+    ],
+    "Nb_relies": [
+     5,
+     7,
+     2
+    ],
+    "V_eg_recup": [
+     349.9,
+     106.1,
+     124.6
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     960,
+     1097.3714047668639,
+     960
+    ],
+    "dt_effectif": [
+     0.3644791666666667,
+     0.09668558843351756,
+     0.12979166666666667
+    ],
+    "Q_relevage_em": 1000.9415439426263
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.4,
+     0.32659863237109044,
+     1
+    ],
+    "Q_relevage_u": [
+     137.773125,
+     30.746017121858582,
+     39.58645833333333
+    ]
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     372,
+     359
+    ],
+    "Nb_echangeurs": [
+     2,
+     4
+    ],
+    "Nb_relies": [
+     2,
+     5
+    ],
+    "V_eg_recup": [
+     399.3,
+     345.4
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     960,
+     960
+    ],
+    "dt_effectif": [
+     0.4159375,
+     0.3597916666666667
+    ],
+    "Q_relevage_em": 826.1183333333333
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1,
+     0.4
+    ],
+    "Q_relevage_u": [
+     154.72875,
+     129.16520833333334
+    ]
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     188,
+     330
+    ],
+    "Nb_echangeurs": [
+     3,
+     3
+    ],
+    "Nb_relies": [
+     2,
+     6
+    ],
+    "V_eg_recup": [
+     249.1,
+     358.4
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     960,
+     1030.380124031903
+    ],
+    "dt_effectif": [
+     0.25947916666666665,
+     0.3478327964999673
+    ],
+    "Q_relevage_em": 490.7007185349676
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1,
+     0.35777087639996635
+    ],
+    "Q_relevage_u": [
+     48.78208333333333,
+     114.78482284498921
+    ]
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     136,
+     309,
+     203
+    ],
+    "Nb_echangeurs": [
+     4,
+     1,
+     4
+    ],
+    "Nb_relies": [
+     4,
+     7,
+     9
+    ],
+    "V_eg_recup": [
+     364,
+     83,
+     137.3
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1920,
+     1097.3714047668639,
+     1221.8805178903542
+    ],
+    "dt_effectif": [
+     0.18958333333333333,
+     0.07563528595647462,
+     0.11236777900105668
+    ],
+    "Q_relevage_em": 217.747273242742
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1,
+     0.32659863237109044,
+     0.282842712474619
+    ],
+    "Q_relevage_u": [
+     25.783333333333335,
+     23.37130336055066,
+     22.810659137214508
+    ]
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     214
+    ],
+    "Nb_echangeurs": [
+     4
+    ],
+    "Nb_relies": [
+     9
+    ],
+    "V_eg_recup": [
+     283.6
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1221.8805178903542
+    ],
+    "dt_effectif": [
+     0.23210125363947323
+    ],
+    "Q_relevage_em": 198.6786731153891
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.282842712474619
+    ],
+    "Q_relevage_u": [
+     49.669668278847276
+    ]
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     274,
+     213,
+     90
+    ],
+    "Nb_echangeurs": [
+     1,
+     2,
+     5
+    ],
+    "Nb_relies": [
+     5,
+     2,
+     9
+    ],
+    "V_eg_recup": [
+     260.4,
+     367.6,
+     0
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     960,
+     960,
+     1221.8805178903542
+    ],
+    "dt_effectif": [
+     0.27125,
+     0.3829166666666667,
+     0
+    ],
+    "Q_relevage_em": 237.445
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.4,
+     1,
+     0.282842712474619
+    ],
+    "Q_relevage_u": [
+     74.3225,
+     81.56125,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     145,
+     30
+    ],
+    "Nb_echangeurs": [
+     2,
+     3
+    ],
+    "Nb_relies": [
+     3,
+     2
+    ],
+    "V_eg_recup": [
+     218.9,
+     218.8
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1440,
+     960
+    ],
+    "dt_effectif": [
+     0.1520138888888889,
+     0.22791666666666666
+    ],
+    "Q_relevage_em": 64.59652777777778
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1,
+     1
+    ],
+    "Q_relevage_u": [
+     22.04201388888889,
+     6.8375
+    ]
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     125
+    ],
+    "Nb_echangeurs": [
+     2
+    ],
+    "Nb_relies": [
+     8
+    ],
+    "V_eg_recup": [
+     174.8
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1161.106861084346
+    ],
+    "dt_effectif": [
+     0.15054600559052422
+    ],
+    "Q_relevage_em": 37.63650139763106
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.30237157840738177
+    ],
+    "Q_relevage_u": [
+     18.81825069881553
+    ]
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     43,
+     289
+    ],
+    "Nb_echangeurs": [
+     1,
+     4
+    ],
+    "Nb_relies": [
+     5,
+     1
+    ],
+    "V_eg_recup": [
+     104,
+     387.1
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     960,
+     480
+    ],
+    "dt_effectif": [
+     0.10833333333333334,
+     0.8064583333333334
+    ],
+    "Q_relevage_em": 936.9241666666667
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.4,
+     1
+    ],
+    "Q_relevage_u": [
+     4.658333333333333,
+     233.06645833333334
+    ]
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     317
+    ],
+    "Nb_echangeurs": [
+     3
+    ],
+    "Nb_relies": [
+     3
+    ],
+    "V_eg_recup": [
+     0
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1440
+    ],
+    "dt_effectif": [
+     0
+    ],
+    "Q_relevage_em": 0
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1
+    ],
+    "Q_relevage_u": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     373,
+     334,
+     353
+    ],
+    "Nb_echangeurs": [
+     4,
+     6,
+     4
+    ],
+    "Nb_relies": [
+     6,
+     3,
+     4
+    ],
+    "V_eg_recup": [
+     387.6,
+     305.1,
+     21.6
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1030.380124031903,
+     1440,
+     1920
+    ],
+    "dt_effectif": [
+     0.3761718524648084,
+     0.211875,
+     0.01125
+    ],
+    "Q_relevage_em": 1001.7309038774941
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.35777087639996635,
+     1,
+     1
+    ],
+    "Q_relevage_u": [
+     140.31210096937352,
+     70.76625,
+     3.97125
+    ]
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     230
+    ],
+    "Nb_echangeurs": [
+     1
+    ],
+    "Nb_relies": [
+     2
+    ],
+    "V_eg_recup": [
+     301.3
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     960
+    ],
+    "dt_effectif": [
+     0.31385416666666666
+    ],
+    "Q_relevage_em": 72.18645833333333
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1
+    ],
+    "Q_relevage_u": [
+     72.18645833333333
+    ]
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     253,
+     63,
+     90
+    ],
+    "Nb_echangeurs": [
+     5,
+     6,
+     3
+    ],
+    "Nb_relies": [
+     9,
+     5,
+     1
+    ],
+    "V_eg_recup": [
+     331.8,
+     65.2,
+     29.6
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1221.8805178903542,
+     960,
+     480
+    ],
+    "dt_effectif": [
+     0.27154864583066723,
+     0.06791666666666667,
+     0.06166666666666667
+    ],
+    "Q_relevage_em": 385.831536975794
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.282842712474619,
+     0.4,
+     1
+    ],
+    "Q_relevage_u": [
+     68.70180739515881,
+     4.27875,
+     5.55
+    ]
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     30,
+     47
+    ],
+    "Nb_echangeurs": [
+     1,
+     6
+    ],
+    "Nb_relies": [
+     3,
+     5
+    ],
+    "V_eg_recup": [
+     88.1,
+     261.1
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1440,
+     960
+    ],
+    "dt_effectif": [
+     0.06118055555555556,
+     0.27197916666666666
+    ],
+    "Q_relevage_em": 78.53354166666666
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1,
+     0.4
+    ],
+    "Q_relevage_u": [
+     1.8354166666666667,
+     12.783020833333333
+    ]
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     163
+    ],
+    "Nb_echangeurs": [
+     5
+    ],
+    "Nb_relies": [
+     8
+    ],
+    "V_eg_recup": [
+     215.6
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1161.106861084346
+    ],
+    "dt_effectif": [
+     0.18568489019060083
+    ],
+    "Q_relevage_em": 151.33318550533969
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.30237157840738177
+    ],
+    "Q_relevage_u": [
+     30.266637101067936
+    ]
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     244
+    ],
+    "Nb_echangeurs": [
+     4
+    ],
+    "Nb_relies": [
+     5
+    ],
+    "V_eg_recup": [
+     238.6
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     960
+    ],
+    "dt_effectif": [
+     0.24854166666666666
+    ],
+    "Q_relevage_em": 242.57666666666665
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.4
+    ],
+    "Q_relevage_u": [
+     60.64416666666666
+    ]
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     364,
+     73
+    ],
+    "Nb_echangeurs": [
+     6,
+     1
+    ],
+    "Nb_relies": [
+     5,
+     1
+    ],
+    "V_eg_recup": [
+     0,
+     228.2
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     960,
+     480
+    ],
+    "dt_effectif": [
+     0,
+     0.47541666666666665
+    ],
+    "Q_relevage_em": 34.705416666666665
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.4,
+     1
+    ],
+    "Q_relevage_u": [
+     0,
+     34.705416666666665
+    ]
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     313
+    ],
+    "Nb_echangeurs": [
+     4
+    ],
+    "Nb_relies": [
+     8
+    ],
+    "V_eg_recup": [
+     364.9
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1161.106861084346
+    ],
+    "dt_effectif": [
+     0.3142690929060772
+    ],
+    "Q_relevage_em": 393.4649043184086
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.30237157840738177
+    ],
+    "Q_relevage_u": [
+     98.36622607960216
+    ]
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     246,
+     289,
+     149
+    ],
+    "Nb_echangeurs": [
+     5,
+     4,
+     6
+    ],
+    "Nb_relies": [
+     7,
+     7,
+     2
+    ],
+    "V_eg_recup": [
+     0,
+     192.7,
+     49
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1097.3714047668639,
+     1097.3714047668639,
+     960
+    ],
+    "dt_effectif": [
+     0,
+     0.17560144100979108,
+     0.051041666666666666
+    ],
+    "Q_relevage_em": 248.6265158073185
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.32659863237109044,
+     0.32659863237109044,
+     1
+    ],
+    "Q_relevage_u": [
+     0,
+     50.74881645182962,
+     7.605208333333334
+    ]
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     171,
+     96
+    ],
+    "Nb_echangeurs": [
+     4,
+     2
+    ],
+    "Nb_relies": [
+     1,
+     8
+    ],
+    "V_eg_recup": [
+     223,
+     72.1
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     480,
+     1161.106861084346
+    ],
+    "dt_effectif": [
+     0.46458333333333335,
+     0.062095921070233394
+    ],
+    "Q_relevage_em": 329.69741684548484
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1,
+     0.30237157840738177
+    ],
+    "Q_relevage_u": [
+     79.44375,
+     5.961208422742406
+    ]
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     230,
+     316,
+     163
+    ],
+    "Nb_echangeurs": [
+     3,
+     5,
+     2
+    ],
+    "Nb_relies": [
+     3,
+     9,
+     8
+    ],
+    "V_eg_recup": [
+     382.6,
+     73,
+     0
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1440,
+     1221.8805178903542,
+     1161.106861084346
+    ],
+    "dt_effectif": [
+     0.26569444444444446,
+     0.05974397572525228,
+     0
+    ],
+    "Q_relevage_em": 277.72464831256525
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1,
+     0.282842712474619,
+     0.30237157840738177
+    ],
+    "Q_relevage_u": [
+     61.109722222222224,
+     18.87909632917972,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     41,
+     76
+    ],
+    "Nb_echangeurs": [
+     2,
+     1
+    ],
+    "Nb_relies": [
+     1,
+     1
+    ],
+    "V_eg_recup": [
+     255.2,
+     385.3
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     480,
+     480
+    ],
+    "dt_effectif": [
+     0.5316666666666666,
+     0.8027083333333334
+    ],
+    "Q_relevage_em": 104.6025
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1,
+     1
+    ],
+    "Q_relevage_u": [
+     21.798333333333332,
+     61.005833333333335
+    ]
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     65
+    ],
+    "Nb_echangeurs": [
+     6
+    ],
+    "Nb_relies": [
+     2
+    ],
+    "V_eg_recup": [
+     288.6
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     960
+    ],
+    "dt_effectif": [
+     0.300625
+    ],
+    "Q_relevage_em": 117.24375
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1
+    ],
+    "Q_relevage_u": [
+     19.540625
+    ]
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     141
+    ],
+    "Nb_echangeurs": [
+     5
+    ],
+    "Nb_relies": [
+     3
+    ],
+    "V_eg_recup": [
+     26.8
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1440
+    ],
+    "dt_effectif": [
+     0.01861111111111111
+    ],
+    "Q_relevage_em": 13.120833333333334
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1
+    ],
+    "Q_relevage_u": [
+     2.6241666666666665
+    ]
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     207
+    ],
+    "Nb_echangeurs": [
+     4
+    ],
+    "Nb_relies": [
+     8
+    ],
+    "V_eg_recup": [
+     268.4
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1161.106861084346
+    ],
+    "dt_effectif": [
+     0.23115874084952348
+    ],
+    "Q_relevage_em": 191.39943742340543
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.30237157840738177
+    ],
+    "Q_relevage_u": [
+     47.84985935585136
+    ]
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     377
+    ],
+    "Nb_echangeurs": [
+     3
+    ],
+    "Nb_relies": [
+     9
+    ],
+    "V_eg_recup": [
+     22.3
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1221.8805178903542
+    ],
+    "dt_effectif": [
+     0.018250556968125012
+    ],
+    "Q_relevage_em": 20.641379930949388
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.282842712474619
+    ],
+    "Q_relevage_u": [
+     6.880459976983129
+    ]
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     313,
+     387
+    ],
+    "Nb_echangeurs": [
+     4,
+     4
+    ],
+    "Nb_relies": [
+     5,
+     8
+    ],
+    "V_eg_recup": [
+     167,
+     165.4
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     960,
+     1161.106861084346
+    ],
+    "dt_effectif": [
+     0.17395833333333333,
+     0.14245028217776148
+    ],
+    "Q_relevage_em": 438.3088701445081
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.4,
+     0.30237157840738177
+    ],
+    "Q_relevage_u": [
+     54.44895833333333,
+     55.12825920279369
+    ]
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     324
+    ],
+    "Nb_echangeurs": [
+     2
+    ],
+    "Nb_relies": [
+     6
+    ],
+    "V_eg_recup": [
+     133.9
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1030.380124031903
+    ],
+    "dt_effectif": [
+     0.12995204087987058
+    ],
+    "Q_relevage_em": 84.20892249015614
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.35777087639996635
+    ],
+    "Q_relevage_u": [
+     42.10446124507807
+    ]
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     339,
+     149
+    ],
+    "Nb_echangeurs": [
+     4,
+     3
+    ],
+    "Nb_relies": [
+     2,
+     5
+    ],
+    "V_eg_recup": [
+     179.5,
+     103.1
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     960,
+     960
+    ],
+    "dt_effectif": [
+     0.18697916666666667,
+     0.10739583333333333
+    ],
+    "Q_relevage_em": 301.5496875
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1,
+     0.4
+    ],
+    "Q_relevage_u": [
+     63.3859375,
+     16.00197916666667
+    ]
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     277,
+     172
+    ],
+    "Nb_echangeurs": [
+     1,
+     6
+    ],
+    "Nb_relies": [
+     1,
+     7
+    ],
+    "V_eg_recup": [
+     71.6,
+     215.2
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     480,
+     1097.3714047668639
+    ],
+    "dt_effectif": [
+     0.14916666666666667,
+     0.1961049823835342
+    ],
+    "Q_relevage_em": 243.69950848647397
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1,
+     0.32659863237109044
+    ],
+    "Q_relevage_u": [
+     41.31916666666667,
+     33.73005696996788
+    ]
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     353,
+     196,
+     119
+    ],
+    "Nb_echangeurs": [
+     1,
+     4,
+     6
+    ],
+    "Nb_relies": [
+     2,
+     2,
+     9
+    ],
+    "V_eg_recup": [
+     397.9,
+     0,
+     194.3
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     960,
+     960,
+     1221.8805178903542
+    ],
+    "dt_effectif": [
+     0.4144791666666667,
+     0,
+     0.15901718470433587
+    ],
+    "Q_relevage_em": 259.84941571222913
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1,
+     1,
+     0.282842712474619
+    ],
+    "Q_relevage_u": [
+     146.31114583333334,
+     0,
+     18.923044979815966
+    ]
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     302,
+     201,
+     365
+    ],
+    "Nb_echangeurs": [
+     3,
+     2,
+     2
+    ],
+    "Nb_relies": [
+     1,
+     5,
+     1
+    ],
+    "V_eg_recup": [
+     65.5,
+     369.1,
+     0
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     480,
+     960,
+     480
+    ],
+    "dt_effectif": [
+     0.13645833333333332,
+     0.38447916666666665,
+     0
+    ],
+    "Q_relevage_em": 278.191875
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1,
+     0.4,
+     1
+    ],
+    "Q_relevage_u": [
+     41.21041666666667,
+     77.2803125,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     342,
+     21
+    ],
+    "Nb_echangeurs": [
+     6,
+     3
+    ],
+    "Nb_relies": [
+     7,
+     5
+    ],
+    "V_eg_recup": [
+     0,
+     149.8
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1097.3714047668639,
+     960
+    ],
+    "dt_effectif": [
+     0,
+     0.15604166666666666
+    ],
+    "Q_relevage_em": 9.830625
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.32659863237109044,
+     0.4
+    ],
+    "Q_relevage_u": [
+     0,
+     3.276875
+    ]
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     70,
+     154,
+     85
+    ],
+    "Nb_echangeurs": [
+     6,
+     2,
+     3
+    ],
+    "Nb_relies": [
+     9,
+     2,
+     3
+    ],
+    "V_eg_recup": [
+     256.9,
+     0,
+     307.5
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1221.8805178903542,
+     960,
+     1440
+    ],
+    "dt_effectif": [
+     0.21024968991530563,
+     0,
+     0.21354166666666666
+    ],
+    "Q_relevage_em": 142.75799476442836
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.282842712474619,
+     1,
+     1
+    ],
+    "Q_relevage_u": [
+     14.717478294071393,
+     0,
+     18.151041666666668
+    ]
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     99,
+     380
+    ],
+    "Nb_echangeurs": [
+     1,
+     6
+    ],
+    "Nb_relies": [
+     9,
+     7
+    ],
+    "V_eg_recup": [
+     101.2,
+     134.6
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1221.8805178903542,
+     1097.3714047668639
+    ],
+    "dt_effectif": [
+     0.08282315538897987,
+     0.12265674084025885
+    ],
+    "Q_relevage_em": 287.85686149929916
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.282842712474619,
+     0.32659863237109044
+    ],
+    "Q_relevage_u": [
+     8.199492383509007,
+     46.60956151929836
+    ]
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     114,
+     274
+    ],
+    "Nb_echangeurs": [
+     6,
+     1
+    ],
+    "Nb_relies": [
+     2,
+     8
+    ],
+    "V_eg_recup": [
+     0,
+     62.7
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     960,
+     1161.106861084346
+    ],
+    "dt_effectif": [
+     0,
+     0.05400019765747065
+    ],
+    "Q_relevage_em": 14.796054158146957
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1,
+     0.30237157840738177
+    ],
+    "Q_relevage_u": [
+     0,
+     14.796054158146957
+    ]
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     219,
+     123,
+     66
+    ],
+    "Nb_echangeurs": [
+     3,
+     2,
+     4
+    ],
+    "Nb_relies": [
+     9,
+     7,
+     6
+    ],
+    "V_eg_recup": [
+     242.2,
+     119.9,
+     285.6
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1221.8805178903542,
+     1097.3714047668639,
+     1030.380124031903
+    ],
+    "dt_effectif": [
+     0.19821905370761783,
+     0.10926109380941333,
+     0.27717925971091145
+    ],
+    "Q_relevage_em": 230.28347192670122
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.282842712474619,
+     0.32659863237109044,
+     0.35777087639996635
+    ],
+    "Q_relevage_u": [
+     43.409972761968305,
+     13.43911453855784,
+     18.293831140920155
+    ]
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     122,
+     228,
+     172
+    ],
+    "Nb_echangeurs": [
+     1,
+     5,
+     2
+    ],
+    "Nb_relies": [
+     2,
+     1,
+     5
+    ],
+    "V_eg_recup": [
+     17,
+     75.8,
+     102.3
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     960,
+     480,
+     960
+    ],
+    "dt_effectif": [
+     0.017708333333333333,
+     0.15791666666666668,
+     0.1065625
+    ],
+    "Q_relevage_em": 218.84291666666667
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     1,
+     1,
+     0.4
+    ],
+    "Q_relevage_u": [
+     2.160416666666667,
+     36.005,
+     18.32875
+    ]
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "P_relevage": [
+     204,
+     390
+    ],
+    "Nb_echangeurs": [
+     2,
+     2
+    ],
+    "Nb_relies": [
+     9,
+     1
+    ],
+    "V_eg_recup": [
+     320.2,
+     218.4
+    ]
+   },
+   "expect": {
+    "debit_relevage": [
+     1221.8805178903542,
+     480
+    ],
+    "dt_effectif": [
+     0.2620550825647367,
+     0.455
+    ],
+    "Q_relevage_em": 461.8184736864126
+   },
+   "intermediate": {
+    "C_simultaneite": [
+     0.282842712474619,
+     1
+    ],
+    "Q_relevage_u": [
+     53.45923684320629,
+     177.45
+    ]
+   }
+  }
+ ]
+}

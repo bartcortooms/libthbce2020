@@ -1,0 +1,4839 @@
+{
+ "component": "district-network-substation",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-H1",
+   "why": "heating, part load, two substations. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 90000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 55,
+    "theta_amb": 12,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 150,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 90000,
+    "tau_charge": 0.375,
+    "Q_ss": 248.237041761058,
+    "Q_cons": 90248.2370417611,
+    "eta_eff": 0.997249397330098,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 90248.2370417611
+   },
+   "intermediate": {
+    "Q_reqact": 45000,
+    "Q_fouact": 45000,
+    "H_ss": 2.12531713836522,
+    "theta_wh_ss": 55,
+    "theta_ss": 85,
+    "Q_ss_act": 124.118520880529
+   }
+  },
+  {
+   "id": "reader-H1-P-in-W",
+   "why": "H1, other unit. problem 1b: P_Ess converted to W before /1000, H_ss ten times larger",
+   "origin": "independent-reading",
+   "readings": {
+    "power-in-the-exchange-coefficient": "power-in-watts"
+   },
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 90000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 55,
+    "theta_amb": 12,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 150,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 90000,
+    "tau_charge": 0.375,
+    "Q_ss": 2482.37041761058,
+    "Q_cons": 92482.3704176106,
+    "eta_eff": 0.973158447319189,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 92482.3704176106
+   },
+   "intermediate": {
+    "Q_reqact": 45000,
+    "Q_fouact": 45000,
+    "H_ss": 21.2531713836522,
+    "theta_wh_ss": 55,
+    "theta_ss": 85,
+    "Q_ss_act": 1241.18520880529
+   }
+  },
+  {
+   "id": "reader-H1-P-total",
+   "why": "H1, other meaning of P_Ess. problem 2b: P_Ess is the power of the whole plant (table 246), shared over R_dim. P_Ess is divided by R_dim before it is passed",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 90000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 55,
+    "theta_amb": 12,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 75,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 90000,
+    "tau_charge": 0.75,
+    "Q_ss": 197.025870614489,
+    "Q_cons": 90197.0258706145,
+    "eta_eff": 0.997815605684193,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 90197.0258706145
+   },
+   "intermediate": {
+    "Q_reqact": 45000,
+    "Q_fouact": 45000,
+    "H_ss": 1.6868653306035,
+    "theta_wh_ss": 55,
+    "theta_ss": 85,
+    "Q_ss_act": 98.5129353072443
+   }
+  },
+  {
+   "id": "reader-H2",
+   "why": "heating limited by power, energy left over. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 300000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 55,
+    "theta_amb": 12,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 150,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 240000,
+    "tau_charge": 1,
+    "Q_ss": 248.237041761058,
+    "Q_cons": 240248.237041761,
+    "eta_eff": 0.998966747707215,
+    "Q_rest": 60000,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 240248.237041761
+   },
+   "intermediate": {
+    "Q_reqact": 150000,
+    "Q_fouact": 120000,
+    "H_ss": 2.12531713836522,
+    "theta_wh_ss": 55,
+    "theta_ss": 85,
+    "Q_ss_act": 124.118520880529
+   }
+  },
+  {
+   "id": "reader-H2-P-total",
+   "why": "H2, other meaning of P_Ess. problem 2b. P_Ess is divided by R_dim before it is passed",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 300000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 55,
+    "theta_amb": 12,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 75,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 120000,
+    "tau_charge": 1,
+    "Q_ss": 197.025870614489,
+    "Q_cons": 120197.025870614,
+    "eta_eff": 0.998360809103325,
+    "Q_rest": 180000,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 120197.025870614
+   },
+   "intermediate": {
+    "Q_reqact": 150000,
+    "Q_fouact": 60000,
+    "H_ss": 1.6868653306035,
+    "theta_wh_ss": 55,
+    "theta_ss": 85,
+    "Q_ss_act": 98.5129353072443
+   }
+  },
+  {
+   "id": "reader-H3",
+   "why": "demand exactly equal to the limit. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 240000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 55,
+    "theta_amb": 12,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 150,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 240000,
+    "tau_charge": 1,
+    "Q_ss": 248.237041761058,
+    "Q_cons": 240248.237041761,
+    "eta_eff": 0.998966747707215,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 240248.237041761
+   },
+   "intermediate": {
+    "Q_reqact": 120000,
+    "Q_fouact": 120000,
+    "H_ss": 2.12531713836522,
+    "theta_wh_ss": 55,
+    "theta_ss": 85,
+    "Q_ss_act": 124.118520880529
+   }
+  },
+  {
+   "id": "reader-H4",
+   "why": "heating without demand: losses remain. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation; problem 5a: losses in every hour in which the sheet is called",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 0,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 55,
+    "theta_amb": 12,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 150,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_ss": 248.237041761058,
+    "Q_cons": 248.237041761058,
+    "eta_eff": 0,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 248.237041761058
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "H_ss": 2.12531713836522,
+    "theta_wh_ss": 55,
+    "theta_ss": 85,
+    "Q_ss_act": 124.118520880529
+   }
+  },
+  {
+   "id": "reader-H4-no-call",
+   "why": "heating without demand. problem 5b: no losses because the generator is not called; eta 0/0",
+   "origin": "independent-reading",
+   "readings": {
+    "loss-without-demand": "only-with-demand"
+   },
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 0,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 55,
+    "theta_amb": 12,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 150,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_ss": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "H_ss": 2.12531713836522,
+    "theta_wh_ss": 55,
+    "theta_ss": 85,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "reader-H5",
+   "why": "hot water took the whole hour. problem 4a: 0/0 is undefined (null)",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 90000,
+    "R_puis_dispo": 0,
+    "id_ECS_seule": 0,
+    "theta_aval": 55,
+    "theta_amb": 12,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 150,
+    "R_dim": 2
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-H6",
+   "why": "only one substation, whole hour free. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 64000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 55,
+    "theta_amb": 12,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 150,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 64000,
+    "tau_charge": 0.426666666666667,
+    "Q_ss": 155.148151100661,
+    "Q_cons": 64155.1481511007,
+    "eta_eff": 0.997581672623758,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 64155.1481511007
+   },
+   "intermediate": {
+    "Q_reqact": 64000,
+    "Q_fouact": 64000,
+    "H_ss": 2.12531713836522,
+    "theta_wh_ss": 55,
+    "theta_ss": 85,
+    "Q_ss_act": 155.148151100661
+   }
+  },
+  {
+   "id": "reader-H10",
+   "why": "P_Ess at its lower limit 0. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation; problem 4a",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 90000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 55,
+    "theta_amb": 12,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 0,
+    "R_dim": 2
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-T-EC_BT-4",
+   "why": "every value of tables 247 and 248. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 90000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 50,
+    "theta_amb": 15,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 220,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 90000,
+    "tau_charge": 0.170454545454545,
+    "Q_ss": 344.822629285884,
+    "Q_cons": 90344.8226292859,
+    "eta_eff": 0.996183260764141,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 90344.8226292859
+   },
+   "intermediate": {
+    "Q_reqact": 30000,
+    "Q_fouact": 30000,
+    "H_ss": 2.11288375787919,
+    "theta_wh_ss": 50,
+    "theta_ss": 83,
+    "Q_ss_act": 114.940876428628
+   }
+  },
+  {
+   "id": "reader-T-EC_BT-3",
+   "why": "every value of tables 247 and 248. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 90000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 50,
+    "theta_amb": 15,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 220,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 90000,
+    "tau_charge": 0.170454545454545,
+    "Q_ss": 394.083004898153,
+    "Q_cons": 90394.0830048982,
+    "eta_eff": 0.995640389372866,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 90394.0830048982
+   },
+   "intermediate": {
+    "Q_reqact": 30000,
+    "Q_fouact": 30000,
+    "H_ss": 2.41472429471907,
+    "theta_wh_ss": 50,
+    "theta_ss": 83,
+    "Q_ss_act": 131.361001632718
+   }
+  },
+  {
+   "id": "reader-T-EC_BT-2",
+   "why": "every value of tables 247 and 248. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 90000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 50,
+    "theta_amb": 15,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "2",
+    "P_Ess": 220,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 90000,
+    "tau_charge": 0.170454545454545,
+    "Q_ss": 433.491305387968,
+    "Q_cons": 90433.491305388,
+    "eta_eff": 0.995206518081624,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 90433.491305388
+   },
+   "intermediate": {
+    "Q_reqact": 30000,
+    "Q_fouact": 30000,
+    "H_ss": 2.65619672419098,
+    "theta_wh_ss": 50,
+    "theta_ss": 83,
+    "Q_ss_act": 144.497101795989
+   }
+  },
+  {
+   "id": "reader-T-EC_BT-1",
+   "why": "every value of tables 247 and 248. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 90000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 50,
+    "theta_amb": 15,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "1",
+    "P_Ess": 220,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 90000,
+    "tau_charge": 0.170454545454545,
+    "Q_ss": 482.751681000237,
+    "Q_cons": 90482.7516810002,
+    "eta_eff": 0.994664710433407,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 90482.7516810002
+   },
+   "intermediate": {
+    "Q_reqact": 30000,
+    "Q_fouact": 30000,
+    "H_ss": 2.95803726103087,
+    "theta_wh_ss": 50,
+    "theta_ss": 83,
+    "Q_ss_act": 160.917227000079
+   }
+  },
+  {
+   "id": "reader-T-EC_HT-4",
+   "why": "every value of tables 247 and 248. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 90000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 50,
+    "theta_amb": 15,
+    "type_reseau": "high-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 220,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 90000,
+    "tau_charge": 0.170454545454545,
+    "Q_ss": 336.854039113311,
+    "Q_cons": 90336.8540391133,
+    "eta_eff": 0.996271133827978,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 90336.8540391133
+   },
+   "intermediate": {
+    "Q_reqact": 30000,
+    "Q_fouact": 30000,
+    "H_ss": 1.87141132840728,
+    "theta_wh_ss": 50,
+    "theta_ss": 90,
+    "Q_ss_act": 112.284679704437
+   }
+  },
+  {
+   "id": "reader-T-EC_HT-3",
+   "why": "every value of tables 247 and 248. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 90000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 50,
+    "theta_amb": 15,
+    "type_reseau": "high-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 220,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 90000,
+    "tau_charge": 0.170454545454545,
+    "Q_ss": 380.319076418254,
+    "Q_cons": 90380.3190764183,
+    "eta_eff": 0.995792014452873,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 90380.3190764183
+   },
+   "intermediate": {
+    "Q_reqact": 30000,
+    "Q_fouact": 30000,
+    "H_ss": 2.11288375787919,
+    "theta_wh_ss": 50,
+    "theta_ss": 90,
+    "Q_ss_act": 126.773025472751
+   }
+  },
+  {
+   "id": "reader-T-EC_HT-2",
+   "why": "every value of tables 247 and 248. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 90000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 50,
+    "theta_amb": 15,
+    "type_reseau": "high-temperature-water",
+    "isolation_secondaire": "2",
+    "P_Ess": 220,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 90000,
+    "tau_charge": 0.170454545454545,
+    "Q_ss": 423.784113723198,
+    "Q_cons": 90423.7841137232,
+    "eta_eff": 0.995313355685378,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 90423.7841137232
+   },
+   "intermediate": {
+    "Q_reqact": 30000,
+    "Q_fouact": 30000,
+    "H_ss": 2.3543561873511,
+    "theta_wh_ss": 50,
+    "theta_ss": 90,
+    "Q_ss_act": 141.261371241066
+   }
+  },
+  {
+   "id": "reader-T-EC_HT-1",
+   "why": "every value of tables 247 and 248. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 90000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 50,
+    "theta_amb": 15,
+    "type_reseau": "high-temperature-water",
+    "isolation_secondaire": "1",
+    "P_Ess": 220,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 90000,
+    "tau_charge": 0.170454545454545,
+    "Q_ss": 467.249151028141,
+    "Q_cons": 90467.2491510281,
+    "eta_eff": 0.994835156861594,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 90467.2491510281
+   },
+   "intermediate": {
+    "Q_reqact": 30000,
+    "Q_fouact": 30000,
+    "H_ss": 2.59582861682301,
+    "theta_wh_ss": 50,
+    "theta_ss": 90,
+    "Q_ss_act": 155.74971700938
+   }
+  },
+  {
+   "id": "reader-T-V_BP-4",
+   "why": "every value of tables 247 and 248. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 90000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 50,
+    "theta_amb": 15,
+    "type_reseau": "low-pressure-steam",
+    "isolation_secondaire": "4",
+    "P_Ess": 220,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 90000,
+    "tau_charge": 0.170454545454545,
+    "Q_ss": 263.687892983323,
+    "Q_cons": 90263.6878929833,
+    "eta_eff": 0.997078693557303,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 90263.6878929833
+   },
+   "intermediate": {
+    "Q_reqact": 30000,
+    "Q_fouact": 30000,
+    "H_ss": 1.69030700630335,
+    "theta_wh_ss": 50,
+    "theta_ss": 80,
+    "Q_ss_act": 87.8959643277743
+   }
+  },
+  {
+   "id": "reader-T-V_BP-3",
+   "why": "every value of tables 247 and 248. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 90000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 50,
+    "theta_amb": 15,
+    "type_reseau": "low-pressure-steam",
+    "isolation_secondaire": "3",
+    "P_Ess": 220,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 90000,
+    "tau_charge": 0.170454545454545,
+    "Q_ss": 301.35759198094,
+    "Q_cons": 90301.3575919809,
+    "eta_eff": 0.9966627567955,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 90301.3575919809
+   },
+   "intermediate": {
+    "Q_reqact": 30000,
+    "Q_fouact": 30000,
+    "H_ss": 1.93177943577526,
+    "theta_wh_ss": 50,
+    "theta_ss": 80,
+    "Q_ss_act": 100.452530660313
+   }
+  },
+  {
+   "id": "reader-T-V_BP-2",
+   "why": "every value of tables 247 and 248. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 90000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 50,
+    "theta_amb": 15,
+    "type_reseau": "low-pressure-steam",
+    "isolation_secondaire": "2",
+    "P_Ess": 220,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 90000,
+    "tau_charge": 0.170454545454545,
+    "Q_ss": 329.609866229154,
+    "Q_cons": 90329.6098662291,
+    "eta_eff": 0.996351031885145,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 90329.6098662291
+   },
+   "intermediate": {
+    "Q_reqact": 30000,
+    "Q_fouact": 30000,
+    "H_ss": 2.11288375787919,
+    "theta_wh_ss": 50,
+    "theta_ss": 80,
+    "Q_ss_act": 109.869955409718
+   }
+  },
+  {
+   "id": "reader-T-V_BP-1",
+   "why": "every value of tables 247 and 248. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 90000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 50,
+    "theta_amb": 15,
+    "type_reseau": "low-pressure-steam",
+    "isolation_secondaire": "1",
+    "P_Ess": 220,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 90000,
+    "tau_charge": 0.170454545454545,
+    "Q_ss": 367.279565226771,
+    "Q_cons": 90367.2795652268,
+    "eta_eff": 0.995935701871365,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 90367.2795652268
+   },
+   "intermediate": {
+    "Q_reqact": 30000,
+    "Q_fouact": 30000,
+    "H_ss": 2.3543561873511,
+    "theta_wh_ss": 50,
+    "theta_ss": 80,
+    "Q_ss_act": 122.426521742257
+   }
+  },
+  {
+   "id": "reader-T-V_HP-4",
+   "why": "every value of tables 247 and 248. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 90000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 50,
+    "theta_amb": 15,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "4",
+    "P_Ess": 220,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 90000,
+    "tau_charge": 0.170454545454545,
+    "Q_ss": 327.726381279273,
+    "Q_cons": 90327.7263812793,
+    "eta_eff": 0.99637180747918,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 90327.7263812793
+   },
+   "intermediate": {
+    "Q_reqact": 30000,
+    "Q_fouact": 30000,
+    "H_ss": 1.5695707915674,
+    "theta_wh_ss": 50,
+    "theta_ss": 102,
+    "Q_ss_act": 109.242127093091
+   }
+  },
+  {
+   "id": "reader-T-V_HP-3",
+   "why": "every value of tables 247 and 248. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 90000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 50,
+    "theta_amb": 15,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "3",
+    "P_Ess": 220,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 90000,
+    "tau_charge": 0.170454545454545,
+    "Q_ss": 378.145824553007,
+    "Q_cons": 90378.145824553,
+    "eta_eff": 0.995815959476674,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 90378.145824553
+   },
+   "intermediate": {
+    "Q_reqact": 30000,
+    "Q_fouact": 30000,
+    "H_ss": 1.81104322103931,
+    "theta_wh_ss": 50,
+    "theta_ss": 102,
+    "Q_ss_act": 126.048608184336
+   }
+  },
+  {
+   "id": "reader-T-V_HP-2",
+   "why": "every value of tables 247 and 248. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 90000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 50,
+    "theta_amb": 15,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "2",
+    "P_Ess": 220,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 90000,
+    "tau_charge": 0.170454545454545,
+    "Q_ss": 415.960407008308,
+    "Q_cons": 90415.9604070083,
+    "eta_eff": 0.995399480300426,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 90415.9604070083
+   },
+   "intermediate": {
+    "Q_reqact": 30000,
+    "Q_fouact": 30000,
+    "H_ss": 1.99214754314324,
+    "theta_wh_ss": 50,
+    "theta_ss": 102,
+    "Q_ss_act": 138.653469002769
+   }
+  },
+  {
+   "id": "reader-T-V_HP-1",
+   "why": "every value of tables 247 and 248. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 90000,
+    "R_puis_dispo": 0.8,
+    "id_ECS_seule": 0,
+    "theta_aval": 50,
+    "theta_amb": 15,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "1",
+    "P_Ess": 220,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 90000,
+    "tau_charge": 0.170454545454545,
+    "Q_ss": 466.379850282042,
+    "Q_cons": 90466.379850282,
+    "eta_eff": 0.994844716334909,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 90466.379850282
+   },
+   "intermediate": {
+    "Q_reqact": 30000,
+    "Q_fouact": 30000,
+    "H_ss": 2.23361997261514,
+    "theta_wh_ss": 50,
+    "theta_ss": 102,
+    "Q_ss_act": 155.459950094014
+   }
+  },
+  {
+   "id": "reader-W1",
+   "why": "hot water, network also heats this season: losses on the running time only. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 60000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 60,
+    "theta_amb": 12,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 150,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 60000,
+    "tau_charge": 0.2,
+    "R_fonctecs": 0.2,
+    "Q_ss": 63.7595141509567,
+    "Q_cons": 60063.759514151,
+    "eta_eff": 0.998938469475326,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_3_60": 60063.759514151
+   },
+   "intermediate": {
+    "Q_reqact": 30000,
+    "Q_fouact": 30000,
+    "H_ss": 2.12531713836522,
+    "theta_wh_ss": 60,
+    "theta_ss": 87,
+    "Q_ss_act": 31.8797570754783
+   }
+  },
+  {
+   "id": "reader-W1-P-in-W",
+   "why": "W1, other unit. problem 1b",
+   "origin": "independent-reading",
+   "readings": {
+    "power-in-the-exchange-coefficient": "power-in-watts"
+   },
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 60000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 60,
+    "theta_amb": 12,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 150,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 60000,
+    "tau_charge": 0.2,
+    "R_fonctecs": 0.2,
+    "Q_ss": 637.595141509567,
+    "Q_cons": 60637.5951415096,
+    "eta_eff": 0.989485151249458,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_3_60": 60637.5951415096
+   },
+   "intermediate": {
+    "Q_reqact": 30000,
+    "Q_fouact": 30000,
+    "H_ss": 21.2531713836522,
+    "theta_wh_ss": 60,
+    "theta_ss": 87,
+    "Q_ss_act": 318.797570754783
+   }
+  },
+  {
+   "id": "reader-W2",
+   "why": "hot water only (or outside heating season): losses for the whole hour. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 60000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 60,
+    "theta_amb": 12,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 150,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 60000,
+    "tau_charge": 0.2,
+    "R_fonctecs": 0.2,
+    "Q_ss": 318.797570754783,
+    "Q_cons": 60318.7975707548,
+    "eta_eff": 0.994714789027735,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_3_60": 60318.7975707548
+   },
+   "intermediate": {
+    "Q_reqact": 30000,
+    "Q_fouact": 30000,
+    "H_ss": 2.12531713836522,
+    "theta_wh_ss": 60,
+    "theta_ss": 87,
+    "Q_ss_act": 159.398785377392
+   }
+  },
+  {
+   "id": "reader-W3",
+   "why": "hot water only, no demand: losses remain. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 0,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 60,
+    "theta_amb": 12,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 150,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "R_fonctecs": 0,
+    "Q_ss": 318.797570754783,
+    "Q_cons": 318.797570754783,
+    "eta_eff": 0,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_3_60": 318.797570754783
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "H_ss": 2.12531713836522,
+    "theta_wh_ss": 60,
+    "theta_ss": 87,
+    "Q_ss_act": 159.398785377392
+   }
+  },
+  {
+   "id": "reader-W4",
+   "why": "no hot water demand, network also heats: no losses, eta 0/0. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation; problem 4a",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 0,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 60,
+    "theta_amb": 12,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 150,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "R_fonctecs": 0,
+    "Q_ss": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "H_ss": 2.12531713836522,
+    "theta_wh_ss": 60,
+    "theta_ss": 87,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "reader-W4-zero",
+   "why": "as W4. problem 4b: 0/0 taken as 0",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 0,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 60,
+    "theta_amb": 12,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 150,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "R_fonctecs": 0,
+    "Q_ss": 0,
+    "Q_cons": 0,
+    "eta_eff": 0,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "H_ss": 2.12531713836522,
+    "theta_wh_ss": 60,
+    "theta_ss": 87,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "reader-W5",
+   "why": "hot water demand exactly at full power. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 300000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 60,
+    "theta_amb": 12,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 150,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 300000,
+    "tau_charge": 1,
+    "R_fonctecs": 1,
+    "Q_ss": 318.797570754783,
+    "Q_cons": 300318.797570755,
+    "eta_eff": 0.998938469475326,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_3_60": 300318.797570755
+   },
+   "intermediate": {
+    "Q_reqact": 150000,
+    "Q_fouact": 150000,
+    "H_ss": 2.12531713836522,
+    "theta_wh_ss": 60,
+    "theta_ss": 87,
+    "Q_ss_act": 159.398785377392
+   }
+  },
+  {
+   "id": "reader-W6",
+   "why": "hot water demand above full power. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 350000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 60,
+    "theta_amb": 12,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 150,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 300000,
+    "tau_charge": 1,
+    "R_fonctecs": 1,
+    "Q_ss": 318.797570754783,
+    "Q_cons": 300318.797570755,
+    "eta_eff": 0.998938469475326,
+    "Q_rest": 50000,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_3_60": 300318.797570755
+   },
+   "intermediate": {
+    "Q_reqact": 175000,
+    "Q_fouact": 150000,
+    "H_ss": 2.12531713836522,
+    "theta_wh_ss": 60,
+    "theta_ss": 87,
+    "Q_ss_act": 159.398785377392
+   }
+  },
+  {
+   "id": "reader-S1",
+   "why": "one hour, first hot water. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 75000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 55,
+    "theta_amb": 12,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 150,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 75000,
+    "tau_charge": 0.25,
+    "R_fonctecs": 0.25,
+    "Q_ss": 77.5740755503306,
+    "Q_cons": 75077.5740755503,
+    "eta_eff": 0.998966747707215,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_3_60": 75077.5740755503
+   },
+   "intermediate": {
+    "Q_reqact": 37500,
+    "Q_fouact": 37500,
+    "H_ss": 2.12531713836522,
+    "theta_wh_ss": 55,
+    "theta_ss": 85,
+    "Q_ss_act": 38.7870377751653
+   }
+  },
+  {
+   "id": "reader-S2",
+   "why": "same hour, then heating with what is left: R_puis_dispo = 1 - R_fonct_ecs of S1. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 120000,
+    "R_puis_dispo": 0.75,
+    "id_ECS_seule": 0,
+    "theta_aval": 55,
+    "theta_amb": 12,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 150,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 120000,
+    "tau_charge": 0.533333333333333,
+    "Q_ss": 232.722226650992,
+    "Q_cons": 120232.722226651,
+    "eta_eff": 0.99806440191704,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_1_60": 120232.722226651
+   },
+   "intermediate": {
+    "Q_reqact": 60000,
+    "Q_fouact": 60000,
+    "H_ss": 2.12531713836522,
+    "theta_wh_ss": 55,
+    "theta_ss": 85,
+    "Q_ss_act": 116.361113325496
+   }
+  },
+  {
+   "id": "reader-C1",
+   "why": "cooling, part load. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation; cooling demand positive. The kind of network and the class are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_req": 70000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 7,
+    "theta_amb": 25,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 80,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 70000,
+    "tau_charge": 0.4375,
+    "Q_ss": 0,
+    "Q_cons": 70000,
+    "eta_eff": 1,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_2_60": 70000
+   },
+   "intermediate": {
+    "Q_reqact": 35000,
+    "Q_fouact": 35000,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "reader-C2",
+   "why": "cooling limited. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation. The kind of network and the class are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_req": 200000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 7,
+    "theta_amb": 25,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 80,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 160000,
+    "tau_charge": 1,
+    "Q_ss": 0,
+    "Q_cons": 160000,
+    "eta_eff": 1,
+    "Q_rest": 40000,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_2_60": 160000
+   },
+   "intermediate": {
+    "Q_reqact": 100000,
+    "Q_fouact": 80000,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "reader-C3",
+   "why": "cooling exactly at the limit. as printed: P_Ess in kW put as it is into (P_Ess/1000)^(1/3); P_Ess is the power of one substation. The kind of network and the class are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_req": 160000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 7,
+    "theta_amb": 25,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 80,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 160000,
+    "tau_charge": 1,
+    "Q_ss": 0,
+    "Q_cons": 160000,
+    "eta_eff": 1,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_2_60": 160000
+   },
+   "intermediate": {
+    "Q_reqact": 80000,
+    "Q_fouact": 80000,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "reader-C4",
+   "why": "cooling without demand: eta 0/0. problem 4a. The kind of network and the class are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_req": 0,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 7,
+    "theta_amb": 25,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 80,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_ss": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "Q_cef_2_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "reader-C5",
+   "why": "cooling demand given as a negative number. problem 8b: MIN as printed never limits",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_req": -200000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 7,
+    "theta_amb": 25,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 80,
+    "R_dim": 2
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "heating-on-a-winter-day",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 6000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 40,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 6000,
+    "Q_cons": 6041.3,
+    "Q_rest": 0,
+    "Q_ss": 41.3,
+    "tau_charge": 0.75,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9931637230397431,
+    "Q_cef_1_60": 6041.3,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 6000,
+    "Q_fouact": 6000,
+    "theta_wh_ss": 40,
+    "theta_ss": 79,
+    "P_div": 1000,
+    "H_ss": 0.7,
+    "part_pertes": 1,
+    "Q_ss_act": 41.3
+   }
+  },
+  {
+   "id": "heating-of-ten-kilowatts-as-in-the-reading",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 6000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 40,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 10,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 6000,
+    "Q_cons": 6044.4890763491585,
+    "Q_rest": 0,
+    "Q_ss": 44.489076349158395,
+    "tau_charge": 0.6,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9926397292166124,
+    "Q_cef_1_60": 6044.4890763491585,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 6000,
+    "Q_fouact": 6000,
+    "theta_wh_ss": 40,
+    "theta_ss": 79,
+    "P_div": 1000,
+    "H_ss": 0.7540521415111593,
+    "part_pertes": 1,
+    "Q_ss_act": 44.489076349158395
+   }
+  },
+  {
+   "id": "heating-that-is-too-weak",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 9000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 40,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 8000,
+    "Q_cons": 8041.3,
+    "Q_rest": 1000,
+    "Q_ss": 41.3,
+    "tau_charge": 1,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9948640145250146,
+    "Q_cef_1_60": 8041.3,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 9000,
+    "Q_fouact": 8000,
+    "theta_wh_ss": 40,
+    "theta_ss": 79,
+    "P_div": 1000,
+    "H_ss": 0.7,
+    "part_pertes": 1,
+    "Q_ss_act": 41.3
+   }
+  },
+  {
+   "id": "heating-exactly-strong-enough",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 8000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 40,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 8000,
+    "Q_cons": 8041.3,
+    "Q_rest": 0,
+    "Q_ss": 41.3,
+    "tau_charge": 1,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9948640145250146,
+    "Q_cef_1_60": 8041.3,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 8000,
+    "Q_fouact": 8000,
+    "theta_wh_ss": 40,
+    "theta_ss": 79,
+    "P_div": 1000,
+    "H_ss": 0.7,
+    "part_pertes": 1,
+    "Q_ss_act": 41.3
+   }
+  },
+  {
+   "id": "heating-without-demand-still-loses-heat",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 0,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 40,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 41.3,
+    "Q_rest": 0,
+    "Q_ss": 41.3,
+    "tau_charge": 0,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_60": 41.3,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "theta_wh_ss": 40,
+    "theta_ss": 79,
+    "P_div": 1000,
+    "H_ss": 0.7,
+    "part_pertes": 1,
+    "Q_ss_act": 41.3
+   }
+  },
+  {
+   "id": "heating-after-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 6000,
+    "R_puis_dispo": 0.75,
+    "id_ECS_seule": 0,
+    "theta_aval": 40,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 6000,
+    "Q_cons": 6030.975,
+    "Q_rest": 0,
+    "Q_ss": 30.975,
+    "tau_charge": 1,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9948640145250146,
+    "Q_cef_1_60": 6030.975,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 6000,
+    "Q_fouact": 6000,
+    "theta_wh_ss": 40,
+    "theta_ss": 79,
+    "P_div": 1000,
+    "H_ss": 0.7,
+    "part_pertes": 0.75,
+    "Q_ss_act": 30.975
+   }
+  },
+  {
+   "id": "heating-too-weak-after-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 6000,
+    "R_puis_dispo": 0.25,
+    "id_ECS_seule": 0,
+    "theta_aval": 40,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 2000,
+    "Q_cons": 2010.325,
+    "Q_rest": 4000,
+    "Q_ss": 10.325,
+    "tau_charge": 1,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9948640145250146,
+    "Q_cef_1_60": 2010.325,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 6000,
+    "Q_fouact": 2000,
+    "theta_wh_ss": 40,
+    "theta_ss": 79,
+    "P_div": 1000,
+    "H_ss": 0.7,
+    "part_pertes": 0.25,
+    "Q_ss_act": 10.325
+   }
+  },
+  {
+   "id": "heating-does-not-see-the-indicator-of-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 6000,
+    "R_puis_dispo": 0.75,
+    "id_ECS_seule": 1,
+    "theta_aval": 40,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 6000,
+    "Q_cons": 6030.975,
+    "Q_rest": 0,
+    "Q_ss": 30.975,
+    "tau_charge": 1,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9948640145250146,
+    "Q_cef_1_60": 6030.975,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 6000,
+    "Q_fouact": 6000,
+    "theta_wh_ss": 40,
+    "theta_ss": 79,
+    "P_div": 1000,
+    "H_ss": 0.7,
+    "part_pertes": 0.75,
+    "Q_ss_act": 30.975
+   }
+  },
+  {
+   "id": "hot-water-in-the-heating-season",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 2000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 55,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 2000,
+    "Q_cons": 2011.375,
+    "Q_rest": 0,
+    "Q_ss": 11.375,
+    "tau_charge": 0.25,
+    "R_fonctecs": 0.25,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9943446647194084,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 2011.375
+   },
+   "intermediate": {
+    "Q_reqact": 2000,
+    "Q_fouact": 2000,
+    "theta_wh_ss": 55,
+    "theta_ss": 85,
+    "P_div": 1000,
+    "H_ss": 0.7,
+    "part_pertes": 0.25,
+    "Q_ss_act": 11.375
+   }
+  },
+  {
+   "id": "hot-water-in-summer",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 2000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 55,
+    "theta_amb": 23,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 2000,
+    "Q_cons": 2043.4,
+    "Q_rest": 0,
+    "Q_ss": 43.4,
+    "tau_charge": 0.25,
+    "R_fonctecs": 0.25,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.978760888714887,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 2043.4
+   },
+   "intermediate": {
+    "Q_reqact": 2000,
+    "Q_fouact": 2000,
+    "theta_wh_ss": 55,
+    "theta_ss": 85,
+    "P_div": 1000,
+    "H_ss": 0.7,
+    "part_pertes": 1,
+    "Q_ss_act": 43.4
+   }
+  },
+  {
+   "id": "hot-water-without-demand-in-the-heating-season",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 0,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 55,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "Q_ss": 0,
+    "tau_charge": 0,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "theta_wh_ss": 55,
+    "theta_ss": 85,
+    "P_div": 1000,
+    "H_ss": 0.7,
+    "part_pertes": 0,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "hot-water-without-demand-in-summer",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 0,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 55,
+    "theta_amb": 23,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 43.4,
+    "Q_rest": 0,
+    "Q_ss": 43.4,
+    "tau_charge": 0,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 43.4
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "theta_wh_ss": 55,
+    "theta_ss": 85,
+    "P_div": 1000,
+    "H_ss": 0.7,
+    "part_pertes": 1,
+    "Q_ss_act": 43.4
+   }
+  },
+  {
+   "id": "hot-water-that-takes-the-whole-hour",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 9500,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 55,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 8000,
+    "Q_cons": 8045.5,
+    "Q_rest": 1500,
+    "Q_ss": 45.5,
+    "tau_charge": 1,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9943446647194084,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 8045.5
+   },
+   "intermediate": {
+    "Q_reqact": 9500,
+    "Q_fouact": 8000,
+    "theta_wh_ss": 55,
+    "theta_ss": 85,
+    "P_div": 1000,
+    "H_ss": 0.7,
+    "part_pertes": 1,
+    "Q_ss_act": 45.5
+   }
+  },
+  {
+   "id": "cooling",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_req": 5000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 9,
+    "theta_amb": 26,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 5000,
+    "Q_cons": 5000,
+    "Q_rest": 0,
+    "Q_ss": 0,
+    "tau_charge": 0.625,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 5000,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 5000,
+    "Q_fouact": 5000,
+    "theta_wh_ss": 9,
+    "theta_ss": 66.6,
+    "P_div": 1000,
+    "H_ss": 0.7,
+    "part_pertes": 0,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "cooling-that-is-too-weak",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_req": 9000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 9,
+    "theta_amb": 26,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 8000,
+    "Q_cons": 8000,
+    "Q_rest": 1000,
+    "Q_ss": 0,
+    "tau_charge": 1,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 8000,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 9000,
+    "Q_fouact": 8000,
+    "theta_wh_ss": 9,
+    "theta_ss": 66.6,
+    "P_div": 1000,
+    "H_ss": 0.7,
+    "part_pertes": 0,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "cooling-without-demand",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_req": 0,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 9,
+    "theta_amb": 26,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "Q_ss": 0,
+    "tau_charge": 0,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "theta_wh_ss": 9,
+    "theta_ss": 66.6,
+    "P_div": 1000,
+    "H_ss": 0.7,
+    "part_pertes": 0,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "block-of-flats-with-two-substations",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 180000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 40,
+    "theta_amb": 20,
+    "type_reseau": "high-temperature-water",
+    "isolation_secondaire": "2",
+    "P_Ess": 125,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 180000,
+    "Q_cons": 180249.6,
+    "Q_rest": 0,
+    "Q_ss": 249.6,
+    "tau_charge": 0.72,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9986152535151257,
+    "Q_cef_1_60": 180249.6,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 90000,
+    "Q_fouact": 90000,
+    "theta_wh_ss": 40,
+    "theta_ss": 84,
+    "P_div": 1000,
+    "H_ss": 1.95,
+    "part_pertes": 1,
+    "Q_ss_act": 124.8
+   }
+  },
+  {
+   "id": "two-substations-that-are-too-weak",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 300000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 40,
+    "theta_amb": 20,
+    "type_reseau": "high-temperature-water",
+    "isolation_secondaire": "2",
+    "P_Ess": 125,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 250000,
+    "Q_cons": 250249.6,
+    "Q_rest": 50000,
+    "Q_ss": 249.6,
+    "tau_charge": 1,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9990025958083449,
+    "Q_cef_1_60": 250249.6,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 150000,
+    "Q_fouact": 125000,
+    "theta_wh_ss": 40,
+    "theta_ss": 84,
+    "P_div": 1000,
+    "H_ss": 1.95,
+    "part_pertes": 1,
+    "Q_ss_act": 124.8
+   }
+  },
+  {
+   "id": "low-pressure-steam",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 180000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 40,
+    "theta_amb": 20,
+    "type_reseau": "low-pressure-steam",
+    "isolation_secondaire": "3",
+    "P_Ess": 125,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 180000,
+    "Q_cons": 180176,
+    "Q_rest": 0,
+    "Q_ss": 176,
+    "tau_charge": 0.72,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9990231773377143,
+    "Q_cef_1_60": 180176,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 90000,
+    "Q_fouact": 90000,
+    "theta_wh_ss": 40,
+    "theta_ss": 75,
+    "P_div": 1000,
+    "H_ss": 1.6,
+    "part_pertes": 1,
+    "Q_ss_act": 88
+   }
+  },
+  {
+   "id": "high-pressure-steam",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 180000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 40,
+    "theta_amb": 20,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "1",
+    "P_Ess": 125,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 180000,
+    "Q_cons": 180281.2,
+    "Q_rest": 0,
+    "Q_ss": 281.2,
+    "tau_charge": 0.72,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9984402145093332,
+    "Q_cef_1_60": 180281.2,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 90000,
+    "Q_fouact": 90000,
+    "theta_wh_ss": 40,
+    "theta_ss": 96,
+    "P_div": 1000,
+    "H_ss": 1.85,
+    "part_pertes": 1,
+    "Q_ss_act": 140.6
+   }
+  },
+  {
+   "id": "air-as-warm-as-the-exchanger",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 6000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 40,
+    "theta_amb": 79,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 6000,
+    "Q_cons": 6000,
+    "Q_rest": 0,
+    "Q_ss": 0,
+    "tau_charge": 0.75,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_60": 6000,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 6000,
+    "Q_fouact": 6000,
+    "theta_wh_ss": 40,
+    "theta_ss": 79,
+    "P_div": 1000,
+    "H_ss": 0.7,
+    "part_pertes": 1,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "refused-air-warmer-than-the-exchanger",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 6000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 40,
+    "theta_amb": 80,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-demand",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": -1,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 40,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-cold",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_req": -5000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 9,
+    "theta_amb": 26,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-substation-without-power",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 6000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 40,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 0,
+    "R_dim": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-time-left",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 6000,
+    "R_puis_dispo": 0,
+    "id_ECS_seule": 0,
+    "theta_aval": 40,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-than-an-hour",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 6000,
+    "R_puis_dispo": 1.25,
+    "id_ECS_seule": 0,
+    "theta_aval": 40,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-hot-water-with-part-of-the-hour",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 2000,
+    "R_puis_dispo": 0.5,
+    "id_ECS_seule": 0,
+    "theta_aval": 55,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-indicator-that-is-no-indicator",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 2000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0.5,
+    "theta_aval": 55,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-substation",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 6000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 40,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-substation",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 6000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 40,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 50855,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 71.2,
+    "theta_amb": 20,
+    "type_reseau": "high-temperature-water",
+    "isolation_secondaire": "1",
+    "P_Ess": 64,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 50855,
+    "Q_cons": 50968.0557505,
+    "Q_rest": 0,
+    "Q_ss": 113.0557505,
+    "tau_charge": 0.794609375,
+    "R_fonctecs": 0.794609375,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9977818312110347,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 50968.0557505
+   },
+   "intermediate": {
+    "Q_reqact": 50855,
+    "Q_fouact": 50855,
+    "theta_wh_ss": 71.2,
+    "theta_ss": 102.72,
+    "P_div": 1000,
+    "H_ss": 1.72,
+    "part_pertes": 0.794609375,
+    "Q_ss_act": 113.0557505
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_req": 54000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 8.6,
+    "theta_amb": 20,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "4",
+    "P_Ess": 27,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 54000,
+    "Q_cons": 54000,
+    "Q_rest": 0,
+    "Q_ss": 0,
+    "tau_charge": 1,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 54000,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 27000,
+    "Q_fouact": 27000,
+    "theta_wh_ss": 8.6,
+    "theta_ss": 77.16,
+    "P_div": 1000,
+    "H_ss": 0.78,
+    "part_pertes": 1,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 4008,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 55.6,
+    "theta_amb": 23,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "3",
+    "P_Ess": 10,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 4008,
+    "Q_cons": 4061.2317723213077,
+    "Q_rest": 0,
+    "Q_ss": 53.23177232130778,
+    "tau_charge": 0.4008,
+    "R_fonctecs": 0.4008,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9868927026809697,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 4061.2317723213077
+   },
+   "intermediate": {
+    "Q_reqact": 4008,
+    "Q_fouact": 4008,
+    "theta_wh_ss": 55.6,
+    "theta_ss": 105.36,
+    "P_div": 1000,
+    "H_ss": 0.6463304070095651,
+    "part_pertes": 1,
+    "Q_ss_act": 53.23177232130778
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 517533,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 52.3,
+    "theta_amb": 11.3,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "3",
+    "P_Ess": 359.2,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 517533,
+    "Q_cons": 517815.92222230486,
+    "Q_rest": 0,
+    "Q_ss": 282.92222230484356,
+    "tau_charge": 0.720396714922049,
+    "R_fonctecs": 0.720396714922049,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9994536239420939,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 517815.92222230486
+   },
+   "intermediate": {
+    "Q_reqact": 258766.5,
+    "Q_fouact": 258766.5,
+    "theta_wh_ss": 52.3,
+    "theta_ss": 103.38,
+    "P_div": 1000,
+    "H_ss": 2.1325539687838786,
+    "part_pertes": 0.720396714922049,
+    "Q_ss_act": 141.46111115242178
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 3335,
+    "R_puis_dispo": 0.23,
+    "id_ECS_seule": 1,
+    "theta_aval": 67.1,
+    "theta_amb": 20,
+    "type_reseau": "low-pressure-steam",
+    "isolation_secondaire": "3",
+    "P_Ess": 8,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 3335,
+    "Q_cons": 3355.18112,
+    "Q_rest": 0,
+    "Q_ss": 20.18112,
+    "tau_charge": 0.90625,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9939850877558586,
+    "Q_cef_1_60": 3355.18112,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 1667.5,
+    "Q_fouact": 1667.5,
+    "theta_wh_ss": 67.1,
+    "theta_ss": 88.55,
+    "P_div": 1000,
+    "H_ss": 0.64,
+    "part_pertes": 0.23,
+    "Q_ss_act": 10.09056
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 0,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 26.7,
+    "theta_amb": 14.9,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "1",
+    "P_Ess": 125,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 135.272,
+    "Q_rest": 0,
+    "Q_ss": 135.272,
+    "tau_charge": 0,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 135.272
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "theta_wh_ss": 26.7,
+    "theta_ss": 88.02,
+    "P_div": 1000,
+    "H_ss": 1.85,
+    "part_pertes": 1,
+    "Q_ss_act": 135.272
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_req": 24876,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 8,
+    "theta_amb": 20,
+    "type_reseau": "high-temperature-water",
+    "isolation_secondaire": "2",
+    "P_Ess": 27,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 24876,
+    "Q_cons": 24876,
+    "Q_rest": 0,
+    "Q_ss": 0,
+    "tau_charge": 0.9213333333333333,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 24876,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 24876,
+    "Q_fouact": 24876,
+    "theta_wh_ss": 8,
+    "theta_ss": 64.8,
+    "P_div": 1000,
+    "H_ss": 1.17,
+    "part_pertes": 0,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 20000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 73.2,
+    "theta_amb": 6,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "3",
+    "P_Ess": 10,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 20000,
+    "Q_cons": 20142.089276676983,
+    "Q_rest": 0,
+    "Q_ss": 142.0892766769828,
+    "tau_charge": 1,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9929456535156206,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 20142.089276676983
+   },
+   "intermediate": {
+    "Q_reqact": 10000,
+    "Q_fouact": 10000,
+    "theta_wh_ss": 73.2,
+    "theta_ss": 115.92,
+    "P_div": 1000,
+    "H_ss": 0.6463304070095651,
+    "part_pertes": 1,
+    "Q_ss_act": 71.0446383384914
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 10000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 75.3,
+    "theta_amb": 23,
+    "type_reseau": "high-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 10,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 10000,
+    "Q_cons": 10054.885947276314,
+    "Q_rest": 0,
+    "Q_ss": 54.88594727631426,
+    "tau_charge": 1,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9945413655048786,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 10054.885947276314
+   },
+   "intermediate": {
+    "Q_reqact": 10000,
+    "Q_fouact": 10000,
+    "theta_wh_ss": 75.3,
+    "theta_ss": 105.18,
+    "P_div": 1000,
+    "H_ss": 0.6678747539098839,
+    "part_pertes": 1,
+    "Q_ss_act": 54.88594727631426
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_req": 2474735,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 8.1,
+    "theta_amb": 5.7,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "3",
+    "P_Ess": 1000,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 1000000,
+    "Q_cons": 1000000,
+    "Q_rest": 1474735,
+    "Q_ss": 0,
+    "tau_charge": 1,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 1000000,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 2474735,
+    "Q_fouact": 1000000,
+    "theta_wh_ss": 8.1,
+    "theta_ss": 76.86,
+    "P_div": 1000,
+    "H_ss": 3,
+    "part_pertes": 0,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 21436,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 70.8,
+    "theta_amb": 23,
+    "type_reseau": "high-temperature-water",
+    "isolation_secondaire": "1",
+    "P_Ess": 27,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 21436,
+    "Q_cons": 21538.5292,
+    "Q_rest": 0,
+    "Q_ss": 102.5292,
+    "tau_charge": 0.7939259259259259,
+    "R_fonctecs": 0.7939259259259259,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9952397306683318,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 21538.5292
+   },
+   "intermediate": {
+    "Q_reqact": 21436,
+    "Q_fouact": 21436,
+    "theta_wh_ss": 70.8,
+    "theta_ss": 102.48,
+    "P_div": 1000,
+    "H_ss": 1.29,
+    "part_pertes": 1,
+    "Q_ss_act": 102.5292
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 30286,
+    "R_puis_dispo": 0.5,
+    "id_ECS_seule": 0,
+    "theta_aval": 78.7,
+    "theta_amb": 23,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "4",
+    "P_Ess": 64,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 30286,
+    "Q_cons": 30336.0344,
+    "Q_rest": 0,
+    "Q_ss": 50.0344,
+    "tau_charge": 0.9464375,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.998350661152995,
+    "Q_cef_1_60": 30336.0344,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 30286,
+    "Q_fouact": 30286,
+    "theta_wh_ss": 78.7,
+    "theta_ss": 119.22,
+    "P_div": 1000,
+    "H_ss": 1.04,
+    "part_pertes": 0.5,
+    "Q_ss_act": 50.0344
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_req": 27000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 8.9,
+    "theta_amb": 20,
+    "type_reseau": "low-pressure-steam",
+    "isolation_secondaire": "4",
+    "P_Ess": 27,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 27000,
+    "Q_cons": 27000,
+    "Q_rest": 0,
+    "Q_ss": 0,
+    "tau_charge": 1,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 27000,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 27000,
+    "Q_fouact": 27000,
+    "theta_wh_ss": 8.9,
+    "theta_ss": 59.45,
+    "P_div": 1000,
+    "H_ss": 0.84,
+    "part_pertes": 1,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 418622,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 63.3,
+    "theta_amb": 23,
+    "type_reseau": "high-temperature-water",
+    "isolation_secondaire": "1",
+    "P_Ess": 125,
+    "R_dim": 4
+   },
+   "expect": {
+    "Q_fou": 418622,
+    "Q_cons": 419266.828,
+    "Q_rest": 0,
+    "Q_ss": 644.828,
+    "tau_charge": 0.837244,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9984620104502997,
+    "Q_cef_1_60": 419266.828,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 104655.5,
+    "Q_fouact": 104655.5,
+    "theta_wh_ss": 63.3,
+    "theta_ss": 97.98,
+    "P_div": 1000,
+    "H_ss": 2.15,
+    "part_pertes": 1,
+    "Q_ss_act": 161.207
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 27000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 37,
+    "theta_amb": 14.3,
+    "type_reseau": "low-pressure-steam",
+    "isolation_secondaire": "4",
+    "P_Ess": 27,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 27000,
+    "Q_cons": 27049.728,
+    "Q_rest": 0,
+    "Q_ss": 49.728,
+    "tau_charge": 1,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9981616081315124,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 27049.728
+   },
+   "intermediate": {
+    "Q_reqact": 27000,
+    "Q_fouact": 27000,
+    "theta_wh_ss": 37,
+    "theta_ss": 73.5,
+    "P_div": 1000,
+    "H_ss": 0.84,
+    "part_pertes": 1,
+    "Q_ss_act": 49.728
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 0,
+    "R_puis_dispo": 0.75,
+    "id_ECS_seule": 0,
+    "theta_aval": 32,
+    "theta_amb": 20,
+    "type_reseau": "low-pressure-steam",
+    "isolation_secondaire": "2",
+    "P_Ess": 64,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 53.55,
+    "Q_rest": 0,
+    "Q_ss": 53.55,
+    "tau_charge": 0,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_60": 53.55,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "theta_wh_ss": 32,
+    "theta_ss": 71,
+    "P_div": 1000,
+    "H_ss": 1.4,
+    "part_pertes": 0.75,
+    "Q_ss_act": 53.55
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 363262,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 55.2,
+    "theta_amb": 20,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "4",
+    "P_Ess": 153.8,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 153800,
+    "Q_cons": 153918.5742559308,
+    "Q_rest": 209462,
+    "Q_ss": 118.57425593080198,
+    "tau_charge": 1,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9992296299747837,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 153918.5742559308
+   },
+   "intermediate": {
+    "Q_reqact": 363262,
+    "Q_fouact": 153800,
+    "theta_wh_ss": 55.2,
+    "theta_ss": 105.12,
+    "P_div": 1000,
+    "H_ss": 1.3930246232472037,
+    "part_pertes": 1,
+    "Q_ss_act": 118.57425593080198
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 324000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 28.6,
+    "theta_amb": 20,
+    "type_reseau": "low-pressure-steam",
+    "isolation_secondaire": "2",
+    "P_Ess": 27,
+    "R_dim": 12
+   },
+   "expect": {
+    "Q_fou": 324000,
+    "Q_cons": 324621.18,
+    "Q_rest": 0,
+    "Q_ss": 621.18,
+    "tau_charge": 1,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9980864464850999,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 324621.18
+   },
+   "intermediate": {
+    "Q_reqact": 27000,
+    "Q_fouact": 27000,
+    "theta_wh_ss": 28.6,
+    "theta_ss": 69.3,
+    "P_div": 1000,
+    "H_ss": 1.05,
+    "part_pertes": 1,
+    "Q_ss_act": 51.765
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 12456,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 35.1,
+    "theta_amb": 0.2,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "1",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 8000,
+    "Q_cons": 8075.3032,
+    "Q_rest": 4456,
+    "Q_ss": 75.3032,
+    "tau_charge": 1,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9906748764554129,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 8075.3032
+   },
+   "intermediate": {
+    "Q_reqact": 12456,
+    "Q_fouact": 8000,
+    "theta_wh_ss": 35.1,
+    "theta_ss": 77.04,
+    "P_div": 1000,
+    "H_ss": 0.98,
+    "part_pertes": 1,
+    "Q_ss_act": 75.3032
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 861,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 57.5,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 861,
+    "Q_cons": 913.8,
+    "Q_rest": 0,
+    "Q_ss": 52.8,
+    "tau_charge": 0.107625,
+    "R_fonctecs": 0.107625,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9422193040052528,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 913.8
+   },
+   "intermediate": {
+    "Q_reqact": 861,
+    "Q_fouact": 861,
+    "theta_wh_ss": 57.5,
+    "theta_ss": 86,
+    "P_div": 1000,
+    "H_ss": 0.8,
+    "part_pertes": 1,
+    "Q_ss_act": 52.8
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_req": 4232,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 11.2,
+    "theta_amb": 5.1,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "1",
+    "P_Ess": 64,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 4232,
+    "Q_cons": 4232,
+    "Q_rest": 0,
+    "Q_ss": 0,
+    "tau_charge": 0.0330625,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 4232,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 2116,
+    "Q_fouact": 2116,
+    "theta_wh_ss": 11.2,
+    "theta_ss": 67.48,
+    "P_div": 1000,
+    "H_ss": 1.96,
+    "part_pertes": 0,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 0,
+    "R_puis_dispo": 0.71,
+    "id_ECS_seule": 0,
+    "theta_aval": 43.5,
+    "theta_amb": 23.7,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "2",
+    "P_Ess": 64,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 69.72768,
+    "Q_rest": 0,
+    "Q_ss": 69.72768,
+    "tau_charge": 0,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_60": 69.72768,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "theta_wh_ss": 43.5,
+    "theta_ss": 98.1,
+    "P_div": 1000,
+    "H_ss": 1.32,
+    "part_pertes": 0.71,
+    "Q_ss_act": 69.72768
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 40000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 42.1,
+    "theta_amb": 20,
+    "type_reseau": "high-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 10,
+    "R_dim": 4
+   },
+   "expect": {
+    "Q_fou": 40000,
+    "Q_cons": 40174.342025760634,
+    "Q_rest": 0,
+    "Q_ss": 174.34202576063612,
+    "tau_charge": 1,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9956603638797906,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 40174.342025760634
+   },
+   "intermediate": {
+    "Q_reqact": 10000,
+    "Q_fouact": 10000,
+    "theta_wh_ss": 42.1,
+    "theta_ss": 85.26,
+    "P_div": 1000,
+    "H_ss": 0.6678747539098839,
+    "part_pertes": 1,
+    "Q_ss_act": 43.58550644015903
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_req": 0,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 10.4,
+    "theta_amb": 16,
+    "type_reseau": "high-temperature-water",
+    "isolation_secondaire": "1",
+    "P_Ess": 125,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "Q_ss": 0,
+    "tau_charge": 0,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "theta_wh_ss": 10.4,
+    "theta_ss": 66.24,
+    "P_div": 1000,
+    "H_ss": 2.15,
+    "part_pertes": 0,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 120000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 56.6,
+    "theta_amb": 23,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "3",
+    "P_Ess": 10,
+    "R_dim": 12
+   },
+   "expect": {
+    "Q_fou": 120000,
+    "Q_cons": 120643.43484678616,
+    "Q_rest": 0,
+    "Q_ss": 643.4348467861622,
+    "tau_charge": 1,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9946666401897185,
+    "Q_cef_1_60": 120643.43484678616,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 10000,
+    "Q_fouact": 10000,
+    "theta_wh_ss": 56.6,
+    "theta_ss": 105.96,
+    "P_div": 1000,
+    "H_ss": 0.6463304070095651,
+    "part_pertes": 1,
+    "Q_ss_act": 53.61957056551352
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 392735,
+    "R_puis_dispo": 0.96,
+    "id_ECS_seule": 1,
+    "theta_aval": 39,
+    "theta_amb": 20,
+    "type_reseau": "high-temperature-water",
+    "isolation_secondaire": "2",
+    "P_Ess": 125,
+    "R_dim": 4
+   },
+   "expect": {
+    "Q_fou": 392735,
+    "Q_cons": 393209.7392,
+    "Q_rest": 0,
+    "Q_ss": 474.7392,
+    "tau_charge": 0.8181979166666666,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9987926565578821,
+    "Q_cef_1_60": 393209.7392,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 98183.75,
+    "Q_fouact": 98183.75,
+    "theta_wh_ss": 39,
+    "theta_ss": 83.4,
+    "P_div": 1000,
+    "H_ss": 1.95,
+    "part_pertes": 0.96,
+    "Q_ss_act": 118.6848
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 684530,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 77.3,
+    "theta_amb": 23,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "3",
+    "P_Ess": 1000,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 684530,
+    "Q_cons": 684816.14,
+    "Q_rest": 0,
+    "Q_ss": 286.14,
+    "tau_charge": 0.68453,
+    "R_fonctecs": 0.68453,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9995821652217485,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 684816.14
+   },
+   "intermediate": {
+    "Q_reqact": 684530,
+    "Q_fouact": 684530,
+    "theta_wh_ss": 77.3,
+    "theta_ss": 118.38,
+    "P_div": 1000,
+    "H_ss": 3,
+    "part_pertes": 1,
+    "Q_ss_act": 286.14
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 2954388,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 74,
+    "theta_amb": 23,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "1",
+    "P_Ess": 1000,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 1000000,
+    "Q_cons": 1000345.58,
+    "Q_rest": 1954388,
+    "Q_ss": 345.58,
+    "tau_charge": 1,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9996545393842796,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 1000345.58
+   },
+   "intermediate": {
+    "Q_reqact": 2954388,
+    "Q_fouact": 1000000,
+    "theta_wh_ss": 74,
+    "theta_ss": 116.4,
+    "P_div": 1000,
+    "H_ss": 3.7,
+    "part_pertes": 1,
+    "Q_ss_act": 345.58
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_req": 16341,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 6.8,
+    "theta_amb": -4.6,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "3",
+    "P_Ess": 10,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 10000,
+    "Q_cons": 10000,
+    "Q_rest": 6341,
+    "Q_ss": 0,
+    "tau_charge": 1,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 10000,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 16341,
+    "Q_fouact": 10000,
+    "theta_wh_ss": 6.8,
+    "theta_ss": 76.08,
+    "P_div": 1000,
+    "H_ss": 0.6463304070095651,
+    "part_pertes": 1,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_req": 20050,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 10.6,
+    "theta_amb": 23,
+    "type_reseau": "low-pressure-steam",
+    "isolation_secondaire": "1",
+    "P_Ess": 27,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 20050,
+    "Q_cons": 20050,
+    "Q_rest": 0,
+    "Q_ss": 0,
+    "tau_charge": 0.7425925925925926,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 20050,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 20050,
+    "Q_fouact": 20050,
+    "theta_wh_ss": 10.6,
+    "theta_ss": 60.3,
+    "P_div": 1000,
+    "H_ss": 1.17,
+    "part_pertes": 0,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 5530294,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 51.9,
+    "theta_amb": -3.9,
+    "type_reseau": "low-pressure-steam",
+    "isolation_secondaire": "3",
+    "P_Ess": 1000,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 2000000,
+    "Q_cons": 2000543.04,
+    "Q_rest": 3530294,
+    "Q_ss": 543.04,
+    "tau_charge": 1,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9997285537030985,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 2000543.04
+   },
+   "intermediate": {
+    "Q_reqact": 2765147,
+    "Q_fouact": 1000000,
+    "theta_wh_ss": 51.9,
+    "theta_ss": 80.95,
+    "P_div": 1000,
+    "H_ss": 3.2,
+    "part_pertes": 1,
+    "Q_ss_act": 271.52
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 1381658,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 34.6,
+    "theta_amb": 23,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "3",
+    "P_Ess": 361.5,
+    "R_dim": 12
+   },
+   "expect": {
+    "Q_fou": 1381658,
+    "Q_cons": 1382227.8003979537,
+    "Q_rest": 0,
+    "Q_ss": 569.8003979536452,
+    "tau_charge": 0.31850115260488704,
+    "R_fonctecs": 0.31850115260488704,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.999587766649036,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 1382227.8003979537
+   },
+   "intermediate": {
+    "Q_reqact": 115138.16666666667,
+    "Q_fouact": 115138.16666666667,
+    "theta_wh_ss": 34.6,
+    "theta_ss": 92.76,
+    "P_div": 1000,
+    "H_ss": 2.137095953176302,
+    "part_pertes": 0.31850115260488704,
+    "Q_ss_act": 47.4833664961371
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_req": 252800,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 9.3,
+    "theta_amb": 20,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "2",
+    "P_Ess": 252.8,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 252800,
+    "Q_cons": 252800,
+    "Q_rest": 0,
+    "Q_ss": 0,
+    "tau_charge": 1,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 252800,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 252800,
+    "Q_fouact": 252800,
+    "theta_wh_ss": 9.3,
+    "theta_ss": 77.58,
+    "P_div": 1000,
+    "H_ss": 2.086602050122143,
+    "part_pertes": 0,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 0,
+    "R_puis_dispo": 0.5,
+    "id_ECS_seule": 1,
+    "theta_aval": 54.9,
+    "theta_amb": 20,
+    "type_reseau": "high-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 1000,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 127.645,
+    "Q_rest": 0,
+    "Q_ss": 127.645,
+    "tau_charge": 0,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_60": 127.645,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "theta_wh_ss": 54.9,
+    "theta_ss": 92.94,
+    "P_div": 1000,
+    "H_ss": 3.5,
+    "part_pertes": 0.5,
+    "Q_ss_act": 127.645
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_req": 0,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 8.8,
+    "theta_amb": 23,
+    "type_reseau": "low-pressure-steam",
+    "isolation_secondaire": "1",
+    "P_Ess": 64,
+    "R_dim": 12
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "Q_ss": 0,
+    "tau_charge": 0,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "theta_wh_ss": 8.8,
+    "theta_ss": 59.4,
+    "P_div": 1000,
+    "H_ss": 1.56,
+    "part_pertes": 0,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 375000,
+    "R_puis_dispo": 0.75,
+    "id_ECS_seule": 0,
+    "theta_aval": 36.8,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 125,
+    "R_dim": 4
+   },
+   "expect": {
+    "Q_fou": 375000,
+    "Q_cons": 375303.03,
+    "Q_rest": 0,
+    "Q_ss": 303.03,
+    "tau_charge": 1,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9991925724660417,
+    "Q_cef_1_60": 375303.03,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 93750,
+    "Q_fouact": 93750,
+    "theta_wh_ss": 36.8,
+    "theta_ss": 77.72,
+    "P_div": 1000,
+    "H_ss": 1.75,
+    "part_pertes": 0.75,
+    "Q_ss_act": 75.7575
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 95695,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 34.9,
+    "theta_amb": 20,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "2",
+    "P_Ess": 1000,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 95695,
+    "Q_cons": 95718.03397789,
+    "Q_rest": 0,
+    "Q_ss": 23.03397789,
+    "tau_charge": 0.095695,
+    "R_fonctecs": 0.095695,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9997593559235105,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 95718.03397789
+   },
+   "intermediate": {
+    "Q_reqact": 95695,
+    "Q_fouact": 95695,
+    "theta_wh_ss": 34.9,
+    "theta_ss": 92.94,
+    "P_div": 1000,
+    "H_ss": 3.3,
+    "part_pertes": 0.095695,
+    "Q_ss_act": 23.03397789
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 1000000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 37,
+    "theta_amb": 23,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "1",
+    "P_Ess": 1000,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 1000000,
+    "Q_cons": 1000268.52,
+    "Q_rest": 0,
+    "Q_ss": 268.52,
+    "tau_charge": 1,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9997315520836345,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 1000268.52
+   },
+   "intermediate": {
+    "Q_reqact": 1000000,
+    "Q_fouact": 1000000,
+    "theta_wh_ss": 37,
+    "theta_ss": 77.8,
+    "P_div": 1000,
+    "H_ss": 4.9,
+    "part_pertes": 1,
+    "Q_ss_act": 268.52
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_req": 349200,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 8.9,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 87.3,
+    "R_dim": 4
+   },
+   "expect": {
+    "Q_fou": 349200,
+    "Q_cons": 349200,
+    "Q_rest": 0,
+    "Q_ss": 0,
+    "tau_charge": 1,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 349200,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 87300,
+    "Q_fouact": 87300,
+    "theta_wh_ss": 8.9,
+    "theta_ss": 66.56,
+    "P_div": 1000,
+    "H_ss": 1.7744539747455652,
+    "part_pertes": 1,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 2026603,
+    "R_puis_dispo": 0.75,
+    "id_ECS_seule": 1,
+    "theta_aval": 73.4,
+    "theta_amb": 20,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "1",
+    "P_Ess": 1000,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 750000,
+    "Q_cons": 750266.511,
+    "Q_rest": 1276603,
+    "Q_ss": 266.511,
+    "tau_charge": 1,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9996447782273464,
+    "Q_cef_1_60": 750266.511,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 2026603,
+    "Q_fouact": 750000,
+    "theta_wh_ss": 73.4,
+    "theta_ss": 116.04,
+    "P_div": 1000,
+    "H_ss": 3.7,
+    "part_pertes": 0.75,
+    "Q_ss_act": 266.511
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 125000,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 67.1,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 125,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 125000,
+    "Q_cons": 125139.68,
+    "Q_rest": 0,
+    "Q_ss": 139.68,
+    "tau_charge": 1,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9988838072783949,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 125139.68
+   },
+   "intermediate": {
+    "Q_reqact": 125000,
+    "Q_fouact": 125000,
+    "theta_wh_ss": 67.1,
+    "theta_ss": 89.84,
+    "P_div": 1000,
+    "H_ss": 2,
+    "part_pertes": 1,
+    "Q_ss_act": 139.68
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_req": 716636,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 10.4,
+    "theta_amb": 23,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "4",
+    "P_Ess": 125,
+    "R_dim": 12
+   },
+   "expect": {
+    "Q_fou": 716636,
+    "Q_cons": 716636,
+    "Q_rest": 0,
+    "Q_ss": 0,
+    "tau_charge": 0.4777573333333333,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 716636,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 59719.666666666664,
+    "Q_fouact": 59719.666666666664,
+    "theta_wh_ss": 10.4,
+    "theta_ss": 78.24,
+    "P_div": 1000,
+    "H_ss": 1.3,
+    "part_pertes": 0,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 5923,
+    "R_puis_dispo": 0.75,
+    "id_ECS_seule": 0,
+    "theta_aval": 76.1,
+    "theta_amb": 4.1,
+    "type_reseau": "high-temperature-water",
+    "isolation_secondaire": "1",
+    "P_Ess": 10,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 5923,
+    "Q_cons": 5993.564414846083,
+    "Q_rest": 0,
+    "Q_ss": 70.5644148460833,
+    "tau_charge": 0.7897333333333333,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9882266361113439,
+    "Q_cef_1_60": 5993.564414846083,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 5923,
+    "Q_fouact": 5923,
+    "theta_wh_ss": 76.1,
+    "theta_ss": 105.66,
+    "P_div": 1000,
+    "H_ss": 0.92640691671371,
+    "part_pertes": 0.75,
+    "Q_ss_act": 70.5644148460833
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 0,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 76,
+    "theta_amb": 20,
+    "type_reseau": "high-temperature-water",
+    "isolation_secondaire": "2",
+    "P_Ess": 1000,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 333.84,
+    "Q_rest": 0,
+    "Q_ss": 333.84,
+    "tau_charge": 0,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_60": 333.84,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "theta_wh_ss": 76,
+    "theta_ss": 105.6,
+    "P_div": 1000,
+    "H_ss": 3.9,
+    "part_pertes": 1,
+    "Q_ss_act": 333.84
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 3683,
+    "R_puis_dispo": 0.5,
+    "id_ECS_seule": 1,
+    "theta_aval": 44.9,
+    "theta_amb": 11.4,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 8,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 3683,
+    "Q_cons": 3707.346,
+    "Q_rest": 0,
+    "Q_ss": 24.346,
+    "tau_charge": 0.92075,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9934330380816897,
+    "Q_cef_1_60": 3707.346,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 3683,
+    "Q_fouact": 3683,
+    "theta_wh_ss": 44.9,
+    "theta_ss": 80.96,
+    "P_div": 1000,
+    "H_ss": 0.7,
+    "part_pertes": 0.5,
+    "Q_ss_act": 24.346
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 0,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 49.1,
+    "theta_amb": 20,
+    "type_reseau": "low-pressure-steam",
+    "isolation_secondaire": "2",
+    "P_Ess": 125,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 104.2125,
+    "Q_rest": 0,
+    "Q_ss": 104.2125,
+    "tau_charge": 0,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 104.2125
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "theta_wh_ss": 49.1,
+    "theta_ss": 79.55,
+    "P_div": 1000,
+    "H_ss": 1.75,
+    "part_pertes": 1,
+    "Q_ss_act": 104.2125
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 347820,
+    "R_puis_dispo": 0.93,
+    "id_ECS_seule": 0,
+    "theta_aval": 42.9,
+    "theta_amb": 20,
+    "type_reseau": "high-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 93.5,
+    "R_dim": 4
+   },
+   "expect": {
+    "Q_fou": 347820,
+    "Q_cons": 348208.4882497283,
+    "Q_rest": 0,
+    "Q_ss": 388.48824972828436,
+    "tau_charge": 1,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9988843228616252,
+    "Q_cef_1_60": 348208.4882497283,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 86955,
+    "Q_fouact": 86955,
+    "theta_wh_ss": 42.9,
+    "theta_ss": 85.74,
+    "P_div": 1000,
+    "H_ss": 1.5885659445660991,
+    "part_pertes": 0.93,
+    "Q_ss_act": 97.12206243207109
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 14264,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 38.3,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 10,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 14264,
+    "Q_cons": 14364.517304898127,
+    "Q_rest": 0,
+    "Q_ss": 100.51730489812756,
+    "tau_charge": 0.7132,
+    "R_fonctecs": 0.7132,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.993002388958531,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 14364.517304898127
+   },
+   "intermediate": {
+    "Q_reqact": 7132,
+    "Q_fouact": 7132,
+    "theta_wh_ss": 38.3,
+    "theta_ss": 78.32,
+    "P_div": 1000,
+    "H_ss": 0.8617738760127535,
+    "part_pertes": 1,
+    "Q_ss_act": 50.25865244906378
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 1344507,
+    "R_puis_dispo": 0.75,
+    "id_ECS_seule": 0,
+    "theta_aval": 51.9,
+    "theta_amb": -2.7,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "1",
+    "P_Ess": 292.7,
+    "R_dim": 12
+   },
+   "expect": {
+    "Q_fou": 1344507,
+    "Q_cons": 1347038.5979081306,
+    "Q_rest": 0,
+    "Q_ss": 2531.597908130595,
+    "tau_charge": 0.5103849219906617,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9981206196228809,
+    "Q_cef_1_60": 1347038.5979081306,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 112042.25,
+    "Q_fouact": 112042.25,
+    "theta_wh_ss": 51.9,
+    "theta_ss": 83.76,
+    "P_div": 1000,
+    "H_ss": 3.253396442967326,
+    "part_pertes": 0.75,
+    "Q_ss_act": 210.96649234421625
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 118498,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 71.1,
+    "theta_amb": -0.8,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "3",
+    "P_Ess": 186.5,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 118498,
+    "Q_cons": 118695.89998134323,
+    "Q_rest": 0,
+    "Q_ss": 197.89998134323332,
+    "tau_charge": 0.6353780160857909,
+    "R_fonctecs": 0.6353780160857909,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9983327142607762,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 118695.89998134323
+   },
+   "intermediate": {
+    "Q_reqact": 118498,
+    "Q_fouact": 118498,
+    "theta_wh_ss": 71.1,
+    "theta_ss": 114.66,
+    "P_div": 1000,
+    "H_ss": 1.7140133495862924,
+    "part_pertes": 1,
+    "Q_ss_act": 197.89998134323332
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 1719,
+    "R_puis_dispo": 0.75,
+    "id_ECS_seule": 1,
+    "theta_aval": 79,
+    "theta_amb": 20,
+    "type_reseau": "low-pressure-steam",
+    "isolation_secondaire": "2",
+    "P_Ess": 27,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 1719,
+    "Q_cons": 1777.66875,
+    "Q_rest": 0,
+    "Q_ss": 58.66875,
+    "tau_charge": 0.08488888888888889,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9669968041008765,
+    "Q_cef_1_60": 1777.66875,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 1719,
+    "Q_fouact": 1719,
+    "theta_wh_ss": 79,
+    "theta_ss": 94.5,
+    "P_div": 1000,
+    "H_ss": 1.05,
+    "part_pertes": 0.75,
+    "Q_ss_act": 58.66875
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 2185,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 78.1,
+    "theta_amb": 20,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 10,
+    "R_dim": 4
+   },
+   "expect": {
+    "Q_fou": 2185,
+    "Q_cons": 2440.912370220747,
+    "Q_rest": 0,
+    "Q_ss": 255.91237022074728,
+    "tau_charge": 0.054625,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.8951570841530851,
+    "Q_cef_1_60": 2440.912370220747,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 546.25,
+    "Q_fouact": 546.25,
+    "theta_wh_ss": 78.1,
+    "theta_ss": 94.24,
+    "P_div": 1000,
+    "H_ss": 0.8617738760127535,
+    "part_pertes": 1,
+    "Q_ss_act": 63.97809255518682
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 5486236,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 53.5,
+    "theta_amb": 11.4,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "2",
+    "P_Ess": 1000,
+    "R_dim": 12
+   },
+   "expect": {
+    "Q_fou": 5486236,
+    "Q_cons": 5490090.4,
+    "Q_rest": 0,
+    "Q_ss": 3854.4,
+    "tau_charge": 0.4571863333333333,
+    "R_fonctecs": 0.4571863333333333,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9992979350576814,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 5490090.4
+   },
+   "intermediate": {
+    "Q_reqact": 457186.3333333333,
+    "Q_fouact": 457186.3333333333,
+    "theta_wh_ss": 53.5,
+    "theta_ss": 84.4,
+    "P_div": 1000,
+    "H_ss": 4.4,
+    "part_pertes": 1,
+    "Q_ss_act": 321.2
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_req": 1924072,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 9.9,
+    "theta_amb": 23,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "1",
+    "P_Ess": 64,
+    "R_dim": 12
+   },
+   "expect": {
+    "Q_fou": 768000,
+    "Q_cons": 768000,
+    "Q_rest": 1156072,
+    "Q_ss": 0,
+    "tau_charge": 1,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 768000,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 160339.33333333334,
+    "Q_fouact": 64000,
+    "theta_wh_ss": 9.9,
+    "theta_ss": 66.96,
+    "P_div": 1000,
+    "H_ss": 1.96,
+    "part_pertes": 1,
+    "Q_ss_act": 0
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 14847,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 1,
+    "theta_aval": 63.8,
+    "theta_amb": 20.2,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 125,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 14847,
+    "Q_cons": 14983.64,
+    "Q_rest": 0,
+    "Q_ss": 136.64,
+    "tau_charge": 0.118776,
+    "R_fonctecs": 0.118776,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9908807205725711,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 14983.64
+   },
+   "intermediate": {
+    "Q_reqact": 14847,
+    "Q_fouact": 14847,
+    "theta_wh_ss": 63.8,
+    "theta_ss": 88.52,
+    "P_div": 1000,
+    "H_ss": 2,
+    "part_pertes": 1,
+    "Q_ss_act": 136.64
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 29344,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 62.6,
+    "theta_amb": 23,
+    "type_reseau": "high-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 10,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 10000,
+    "Q_cons": 10049.79674165152,
+    "Q_rest": 19344,
+    "Q_ss": 49.79674165152095,
+    "tau_charge": 1,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.99504500011974,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 10049.79674165152
+   },
+   "intermediate": {
+    "Q_reqact": 29344,
+    "Q_fouact": 10000,
+    "theta_wh_ss": 62.6,
+    "theta_ss": 97.56,
+    "P_div": 1000,
+    "H_ss": 0.6678747539098839,
+    "part_pertes": 1,
+    "Q_ss_act": 49.79674165152095
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_req": 9331,
+    "R_puis_dispo": 1,
+    "id_ECS_seule": 0,
+    "theta_aval": 72.1,
+    "theta_amb": 23,
+    "type_reseau": "low-temperature-water",
+    "isolation_secondaire": "4",
+    "P_Ess": 10,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 9331,
+    "Q_cons": 9379.436240705321,
+    "Q_rest": 0,
+    "Q_ss": 48.43624070532128,
+    "tau_charge": 0.9331,
+    "R_fonctecs": 0.9331,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9948359112997521,
+    "Q_cef_1_60": 0,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 9379.436240705321
+   },
+   "intermediate": {
+    "Q_reqact": 9331,
+    "Q_fouact": 9331,
+    "theta_wh_ss": 72.1,
+    "theta_ss": 91.84,
+    "P_div": 1000,
+    "H_ss": 0.7540521415111593,
+    "part_pertes": 0.9331,
+    "Q_ss_act": 48.43624070532128
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 67008,
+    "R_puis_dispo": 0.75,
+    "id_ECS_seule": 1,
+    "theta_aval": 60.7,
+    "theta_amb": 23,
+    "type_reseau": "high-temperature-water",
+    "isolation_secondaire": "3",
+    "P_Ess": 64,
+    "R_dim": 12
+   },
+   "expect": {
+    "Q_fou": 67008,
+    "Q_cons": 67933.092,
+    "Q_rest": 0,
+    "Q_ss": 925.092,
+    "tau_charge": 0.11633333333333333,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.9863823068733572,
+    "Q_cef_1_60": 67933.092,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 5584,
+    "Q_fouact": 5584,
+    "theta_wh_ss": 60.7,
+    "theta_ss": 96.42,
+    "P_div": 1000,
+    "H_ss": 1.4,
+    "part_pertes": 0.75,
+    "Q_ss_act": 77.091
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_req": 0,
+    "R_puis_dispo": 0.5,
+    "id_ECS_seule": 0,
+    "theta_aval": 29.8,
+    "theta_amb": 3.6,
+    "type_reseau": "high-pressure-steam",
+    "isolation_secondaire": "4",
+    "P_Ess": 64,
+    "R_dim": 4
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 179.4624,
+    "Q_rest": 0,
+    "Q_ss": 179.4624,
+    "tau_charge": 0,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_60": 179.4624,
+    "Q_cef_2_60": 0,
+    "Q_cef_3_60": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "theta_wh_ss": 29.8,
+    "theta_ss": 89.88,
+    "P_div": 1000,
+    "H_ss": 1.04,
+    "part_pertes": 0.5,
+    "Q_ss_act": 44.8656
+   }
+  }
+ ]
+}

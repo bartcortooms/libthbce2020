@@ -1,0 +1,115 @@
+id: heat-pump-air-source
+title: Temperature of the air that a heat pump draws on
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.26.3.3.1 and 8.26.3.3.3, with 8.17.3.5.9
+  sheet: 8.26 C_Gen_Sources amont des générateurs thermodynamiques
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A heat pump takes heat from air: outdoor air, the air of an unheated space, or the stale air that the ventilation throws out. The warmer that air, the less electricity it needs. This component picks the
+  temperature of that air. The method calls it the upstream temperature. There is no calculation of frost on the machine: the sheet has none.
+how_to_use: >
+  Run it once per source and per hour, before the full-load performance of the heat pump. All machines on the same source get the same temperature (Eq. 1440, p. 926, and Eq. 1008, p. 671).
+  theta_amont then goes to three places: the table of performances (Eqs. 1283 to 1288, pp. 811 and 812), the limits of use of the machine (Eq. 1296, p. 814), and for extract air heat-pump-extract-air-limit.
+  Sources of water or ground (pp. 919 to 925) are not here, nor the mixture of extract and outdoor air of one product (p. 1479). A heat pump that cools rooms uses the same three formulas.
+
+inputs:
+  air: { unit: choice, one_of: [outdoor, unheated-space, extract], meaning: 'where the air comes from, printed idamont-air-type: 1, 2 or 3 (Table 243, p. 915)' }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air. No effect on another source }
+  theta_et: { unit: degC, from: unglazed-buffer-space, meaning: 'air temperature of the unheated space. It already includes the heat that the machine took in the hour before (Eqs. 109 to 114, p. 124). No effect on another source. Whether the space is glazed cannot be seen here, so that check is for the caller. See the readings which-machines-use-an-unheated-space and air-of-a-heated-room' }
+  T_air_extrait: { unit: degC, from: extract-fan, meaning: 'temperature of the stale air behind the fan. For a system that also blows air in it is T_air_extrait of balanced-ventilation-of-a-dwelling. One source has one ventilation system, which can serve several groups (p. 919). Without any flow in an hour it has no value (Eq. 652, p. 408): any number will do, because heat-pump-extract-air-limit then gives 0. No effect on another source. See the readings air-of-a-balanced-system and hour-of-the-stale-air' }
+
+equations:
+  theta_amont:
+    unit: degC
+    eq: '1405, 1406, 1407, 1440'
+    page: '919, 926'
+    is: "theta_ext if air == 'outdoor' else (theta_et if air == 'unheated-space' else T_air_extrait)"
+    meaning: upstream temperature, that of the air before the machine cools it
+
+outputs: [theta_amont]
+
+readings:
+  air-of-a-balanced-system:
+    kind: contradiction
+    question: If the ventilation also blows air in through a heat exchanger, does the heat pump get the stale air before or behind that exchanger?
+    where: T_air_extrait in Table 243, p. 914, against Table 61, p. 348, and Eq. 513, p. 380
+    options:
+      behind-the-exchanger:
+        says: Behind it, as thrown out by the unit. It is colder in winter. Pass T_air_extrait of balanced-ventilation-of-a-dwelling.
+      before-the-exchanger:
+        says: Before it, just behind the extract fan. Pass that temperature, theta_extr2 in balanced-ventilation-of-a-dwelling.
+    chosen: behind-the-exchanger
+    because: >
+      Table 61 describes θair,extrait as the temperature of the air that the unit rejects, used for machines on extract air, and Eq. 513 calculates the rejected air behind the exchanger. The sheet of the source is less exact: Table 243 speaks of the air after the effect of the
+      extract fan, for both kinds of ventilation. That is complete for extraction alone, which has no exchanger. The input decides, so no formula changes.
+    in_2012: Table 65 (p. 434) describes T_air_extrait as the temperature used for the machines too. Equation 1253 (p. 871) is the same as Eq. 1407.
+    status: No official answer known. It does not matter for extraction alone.
+  which-machines-use-an-unheated-space:
+    kind: wording
+    question: Can any heat pump take its heat from any unheated space?
+    where: Eq. 1406, p. 919, against pp. 124 and 748
+    options:
+      hot-water-and-no-glass:
+        says: No. Only a machine that makes hot water, and only a space that is not glazed.
+      any:
+        says: Yes, as Eq. 1406 has no condition. For a glazed space pass theta_et of glazed-buffer-space.
+    chosen: hot-water-and-no-glass
+    because: >
+      Page 748 lists the air of an unheated space for hot water only, and p. 124 excludes glazed spaces by convention. Page 748 is about electric heat pumps, and Eq. 1406 stands in a sheet that other machines use too. The heat taken from a glazed space would be missing there, because the correction of
+      Eqs. 109 to 111 is for spaces without glass. The input decides, so no formula changes.
+    status: Pages 124 and 748 settle it for electric heat pumps.
+  hour-of-the-stale-air:
+    kind: gap
+    question: Some air handling units calculate their hour twice, before and after the heating and cooling of the rooms. Which stale air does the heat pump get?
+    where: Eq. 1407, p. 919, with Figure 72, p. 358, and p. 388
+    options:
+      last-result:
+        says: That of the second calculation if there is one, with the mean temperature of the rooms in this hour.
+      first-result:
+        says: Always that of the first, with the rooms at the end of the hour before.
+    chosen: last-result
+    because: >
+      Figure 72 lists the temperature and the flow of the stale air once, among the results after both calculations. Against it, the recalculated values have a name of their own (p. 388), and the sheet of the source does not use it. The systems of extract-fan and balanced-ventilation-of-a-dwelling have one calculation only, with the
+      rooms at the end of the hour before. The input decides, so no formula changes.
+    status: No official answer known. It does not matter for the ventilation of a dwelling in this specification.
+  air-of-a-heated-room:
+    kind: gap
+    question: What is the temperature for a heat pump water heater that stands in a heated room and takes its heat from the air there?
+    where: p. 919, with the kinds of source in Table 243, p. 915, and “air ambiant”, p. 786
+    options:
+      not-covered:
+        says: The sheet has no such source. It is not calculated here.
+      temperature-of-the-room:
+        says: The indoor temperature. Not calculated here, because no page says whether it is that at the end of the hour before or the mean of this hour.
+    chosen: not-covered
+    because: Table 243 has three kinds of air, and the second is that of a volume that is not heated. Page 748 says the same. Pages 750 and 786 speak only of ambient air, without saying which room is meant. We found no page that takes the heat of such a machine out of a heated room.
+    in_2012: The same three kinds (p. 867) and the same formulas (p. 871).
+    status: No official answer known.
+
+properties:
+  - name: outdoors, neither the house nor its ventilation matters
+    when: "air == 'outdoor'"
+    zero: theta_amont - theta_ext
+  - name: the temperature is one of the three
+    true: theta_amont == theta_ext or theta_amont == theta_et or theta_amont == T_air_extrait
+  - name: it lies between the coldest and the warmest air
+    true: theta_amont >= min(theta_ext, theta_et, T_air_extrait) and theta_amont <= max(theta_ext, theta_et, T_air_extrait)
+  - name: the garage does not matter to a machine that uses the stale air
+    when: "air == 'extract'"
+    zero: theta_amont - T_air_extrait
+  - name: in the garage, the weather matters only through the garage
+    when: "air == 'unheated-space'"
+    zero: theta_amont - theta_et
+  - name: on another scale of temperature the source is warmer by as much
+    shift: { by: '7', of: [theta_ext, theta_et, T_air_extrait], outputs: [theta_amont] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: No arithmetic. The value is passed on.

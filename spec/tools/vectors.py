@@ -1,7 +1,7 @@
 """Write the test cases of a component: python3 spec/tools/vectors.py component [count]
 Check that all test cases still follow from the components: python3 spec/tools/vectors.py --check
 
-Cases from other origins are kept as they are.
+Cases from other origins are kept as they are, and so are calculated cases that follow an option that is not chosen.
 """
 import json
 import random
@@ -48,7 +48,7 @@ def sorted_out(case, component):
 def write(component, count):
     path = ROOT / 'vectors' / f'{component.id}.json'
     old = json.loads(path.read_text(encoding='utf8'))['cases'] if path.exists() else []
-    kept = [sorted_out(case, component) for case in old if case['origin'] != 'evaluator']
+    kept = [sorted_out(case, component) for case in old if case['origin'] != 'evaluator' or case.get('readings')]
     rng, cases = random.Random(component.id), []
     for name, given in samples.of(component.id).NAMED.items():
         cases.append((name, given))
@@ -108,9 +108,10 @@ def stale(component):
 
 
 if __name__ == '__main__':
-    if sys.argv[1:] == ['--check']:
+    if '--check' in sys.argv:
         bad = 0
-        for item in sorted((ROOT / 'components').glob('*.yaml')):
+        wanted = [ROOT / 'components' / f'{name}.yaml' for name in sys.argv[1:] if name != '--check']
+        for item in wanted or sorted((ROOT / 'components').glob('*.yaml')):
             found = stale(Component.load(item))
             bad += bool(found)
             print(f'{item.stem}: ' + ('ok' if not found else '; '.join(found[:10])))

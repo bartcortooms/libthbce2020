@@ -261,8 +261,6 @@ export interface View {
   panel: Setting | ''
   sheet: Sheet
 }
-/** The visitor's guess: the figure falls, hardly moves or rises. */
-export type Guess = -1 | 0 | 1
 /** The house as it was before a trial, with what it was compared with. */
 export interface Kept {
   inputs: Inputs
@@ -307,16 +305,14 @@ export interface House extends Base {
 export type Told = { what: 'restored' } | { what: 'removed'; house: House; at: number; shown: boolean }
 /**
  * A change that the visitor tries: `setting` goes from the house `from` to `to`. It is on screen while they decide, and
- * `origin` is what comes back when they cancel. `guess` is what they expected of the figure `on`.
+ * `origin` is what comes back when they cancel.
  */
 export interface Trial {
   setting: Setting
-  stage: 'ask' | 'run' | 'done'
+  stage: 'run' | 'done'
   from: Inputs
   to: Inputs
   origin: Kept
-  guess?: Guess | undefined
-  on: Figure
 }
 export interface State extends View, Kept {
   busy: boolean

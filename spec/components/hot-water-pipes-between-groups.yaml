@@ -1,0 +1,355 @@
+id: hot-water-pipes-between-groups
+title: Hot water pipes shared by several groups
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.8.3
+  sheet: 9.8 C_DIS_Distribution_ECS_intergroupe
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  In a block of flats with one boiler room, shared pipes bring the hot water to every group. They are kept warm all the time, so that nobody waits long for hot water.
+  Either the water goes round in a loop with a pump, or an electric wire along the pipe (a tracer) makes up for the heat lost. This component gives the heat lost inside and outside
+  the heated volume, the electricity of the pump, the wire or a heater in the loop, and the heat asked of the generation. Without shared pipes everything passes unchanged.
+how_to_use: >
+  Run it once per hour for each shared network, after hot-water-pipes-of-a-group. A network supplies at least one network of a group and belongs to exactly one generation (p. 1078).
+  A house with its own water heater can skip it: with Type_reseau none, Q_w_prim_e is the sum of what is asked and nothing is lost (p. 1024).
+  Q_w_prim_e goes to generation-control as one element of Q_sys, and id_encl under its own name. With several networks the generation takes the highest id_encl (Eq. 1007, p. 670).
+  phi_pertes_vc_prim_e, phi_aux_vc_dp_e and Rat_surface_prim_e go to recovered-losses, for a loop and for a wire alike. W_rechauffe goes to generation-totals. W_aux_prim_e goes to energy-use-of-a-zone-or-building. W_rechauffe is not part of it,
+  so nothing counts twice. For the whole building give all elements of W_aux_prim_e. W_aux_dp_e is their sum.
+  The page adds up the networks of each group. Here every network of a group is an element of its own. If a group has several on this shared network, add their shares, or pass them to the next component one by one.
+  In a formula, 0 times a quantity, such as 0 * Q_2nd_total, is simply 0. It only carries the unit.
+  All lengths are entered. The sheet has no default for them, nor for U_prim_e and P_circ_e.
+  Solar tanks shared by a building, with a backup heater in each home (CESCAI): the loop leaves the tank as warm as the tank is (depart_ballon = 1). Eq. 2076 (p. 1205) then takes the two losses from the heat in the tank. It does so also if a heater in the loop
+  makes up for them. The sheet of that system does not say whether that is meant.
+  A tank with a loop needs the temperature of the water that comes back, theta_retour_prim_e, and the flow in the loop (Eq. 1951, p. 1159). This sheet calls the flow constant (p. 1080) and gives no value or formula for it.
+  Not here: networks that bring heating water to a small heat exchanger in each flat. They have sheets of their own (16.8, p. 1481, and 16.9, p. 1526). A loop heater that is a digital boiler has one too (p. 1675).
+  A single pipe that neither goes round nor has a wire cannot be described. Type_reseau none ignores its losses.
+
+indexes:
+  ds_e: 'one hot water network inside a group, printed ds-e, that this shared network supplies, with the hot water emitter that it serves (em-e). A group can have several. Identical networks of one emitter are one element, as in hot-water-pipes-of-a-group'
+
+constants:
+  theta_amb: { unit: degC, value: '20', eq: '1745, 1757', page: '1080, 1084', meaning: 'temperature in the heated volume, in every season. The pipes inside a group take the real temperature of the group instead (Eq. 1732, p. 1073)' }
+  dtheta_boucle: { unit: K, value: '5', eq: '1742', page: 1079, meaning: 'by how much the water of a loop cools before it comes back. The name is ours' }
+  P_circ_vc_e: { unit: '1', value: '0', table: '280', page: 1077, meaning: 'share of the electricity of pump or wire that warms the rooms as heat of a device. The heat that a wire replaces is in phi_pertes_vc_prim_e already' }
+  one_hour: { unit: h, value: '1', eq: '1747, 1748', page: '1080, 1081', meaning: 'length of a time step, printed (*1h). Eqs. 1744 and 1756 leave it out: they multiply W/(m K) by metres and kelvins and give Wh' }
+
+inputs:
+  Type_reseau: { unit: choice, one_of: [none, loop, traced], meaning: 'kind of shared network, printed Typeréseauintergroupe-e: no shared pipes (0), a loop with a pump (1) or a pipe with an electric wire (2) (Table 280, p. 1075)' }
+  Q_w_2nd_e: { unit: Wh, per: ds_e, from: hot-water-pipes-of-a-group, meaning: 'heat that the network of the group asks for in this hour, with its own losses. Eqs. 1752, 1761 and 1764 print Q2nd-e' }
+  A_gr_em: { unit: m**2, per: ds_e, from: hot-water-needs, meaning: 'floor area of the group that the emitter of this network serves' }
+  theta_2nd_e: { unit: degC, per: ds_e, meaning: 'temperature of the water in the network of the group, the same value as in hot-water-pipes-of-a-group. 53 °C by convention, see the reading temperature-of-the-pipes there' }
+  i_ecs: { unit: '1', per: ds_e, from: zone-schedules, meaning: '1 on a day on which water is heated for the zone of that group, otherwise 0. It is 0 only in the holidays of buildings for teaching (Eq. 47, p. 62). Table 280 gives it for a day and Eq. 1736 prints an hour. It is the same all day, so that makes no difference' }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
+  theta_cw: { unit: degC, from: outdoor-climate, meaning: 'temperature of the cold water. No effect with a loop' }
+  b_therm: { unit: '1', meaning: 'reduction factor of the space through which the pipes outside the heated volume run, in this hour. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors. Without such pipes it has no effect. As in hot-water-pipes-of-a-group no limit is set. The text does not say what to do if the pipes cross several spaces, or lie in the ground' }
+  U_prim_e: { unit: W/(m*K), meaning: 'heat that one metre of pipe loses per kelvin. One value for all pipes, inside and outside the heated volume' }
+  L_vc_prim_bcl_e: { unit: m, meaning: 'length of the loop inside the heated volume. No effect without a loop. See the reading length-of-a-loop' }
+  L_hvc_prim_bcl_e: { unit: m, meaning: 'the same outside the heated volume' }
+  L_vc_prim_trac_e: { unit: m, meaning: 'length of the pipe with a wire inside the heated volume. No effect in the other cases' }
+  L_hvc_prim_trac_e: { unit: m, meaning: 'the same outside the heated volume' }
+  Is_rechauf_bcl_e: { unit: '1', meaning: '1 if an electric heater in the loop makes up for its losses, otherwise 0. No effect without a loop' }
+  Type_gest_circ_e: { unit: '1', meaning: '1 if the pump stops in the holidays, otherwise 0. The text assumes that only buildings for teaching stop it. In others it runs all the time against bacteria (p. 1080). Table 280 lists the use of the zone for this, but no equation takes it, so a 1 elsewhere is not refused. It then changes nothing, because i_ecs is always 1 there. No effect without a loop' }
+  P_circ_e: { unit: W, meaning: 'electric power of all pumps of the loop. No effect without a loop' }
+  depart_ballon: { unit: '1', meaning: '1 if the loop leaves a central tank and backup heaters in the homes do the rest (CESCAI and the like, p. 1079), otherwise 0. No effect without a loop. The name is ours' }
+
+state:
+  theta_b4_centr_1: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: 'temperature of the top zone of that central tank at the end of the hour before, printed θb4centr(h−1). No effect if depart_ballon is 0', initial: 50 °C (note on p. 1092) }
+
+equations:
+  id_encl: { unit: '1', eq: '1736', page: 1078, is: '1 if max_over(ds_e, i_ecs) > 0 else 0', meaning: 'printed idencl-e: 1 on a day on which at least one of the networks of the groups works' }
+  A_dess_e: { unit: m**2, eq: '1738', page: 1079, is: 'sum_over(ds_e, A_gr_em)', meaning: floor area that the shared network serves }
+  Rat_surface_prim_e: { unit: '1', per: ds_e, eq: '1737', page: 1078, is: A_gr_em / A_dess_e, meaning: 'share of this network of a group in that area, printed Ratsurfaces_prim_e. The page adds up the networks of a group' }
+  Q_2nd_total: { unit: Wh, eq: '1739, 1752, 1761, 1764', page: '1079, 1081, 1084, 1085', is: 'sum_over(ds_e, Q_w_2nd_e)', meaning: 'heat that all networks of the groups ask for. The name is ours' }
+  Rat_besoins_prim_e: { unit: '1', per: ds_e, eq: '1739', page: 1079, is: Q_w_2nd_e / Q_2nd_total if Q_w_2nd_e != 0 else Rat_surface_prim_e, meaning: 'share of this network of a group in that heat, with the note under the equation taken literally. The page adds up the networks of a group. See the reading group-that-asks-for-nothing' }
+  theta_depart_prim_e:
+    unit: degC
+    eq: '1740, 1741, 1753, 1762'
+    page: '1079, 1083, 1085'
+    is: "theta_b4_centr_1 if Type_reseau == 'loop' and depart_ballon == 1 else max_over(ds_e, theta_2nd_e)"
+    meaning: 'temperature at which the water leaves the generation, the same along the whole way out. See the readings networks-at-rest and wire-behind-a-central-tank. tank-draw takes it as theta_depart_aval_ECS'
+  theta_retour_prim_e: { unit: degC, eq: '1742, 1754, 1762', page: '1079, 1083, 1085', is: "theta_depart_prim_e - dtheta_boucle if Type_reseau == 'loop' else theta_cw", meaning: 'temperature of the water that comes back. Without a loop nothing comes back, and the generation gets cold water' }
+  theta_moy_prim_e: { unit: degC, eq: '1743, 1755, 1762', page: '1079, 1083, 1085', is: "(theta_depart_prim_e + theta_retour_prim_e) / 2 if Type_reseau == 'loop' else theta_depart_prim_e", meaning: 'average temperature of the water in the pipes. In 2012 it was the average with the cold water also for a wire and without shared pipes (Eqs. 1453 and 1460, pp. 964 and 966). The losses of a wire did not use it' }
+  marche: { unit: '1', basis: 'The factor idencl-e in Eqs. 1744 and 1756', is: id_encl, meaning: '1 if the pipes are warm and lose heat. The name is ours. See the reading holidays-with-a-running-pump' }
+  phi_pertes_vc_prim_e:
+    unit: Wh
+    eq: '1744, 1745, 1756, 1757, 1763'
+    page: '1080, 1084, 1085'
+    is: >
+      U_prim_e * L_vc_prim_bcl_e * (theta_moy_prim_e - theta_amb) * marche * one_hour if Type_reseau == 'loop'
+      else (U_prim_e * L_vc_prim_trac_e * (theta_depart_prim_e - theta_amb) * marche * one_hour if Type_reseau == 'traced' else 0 * U_prim_e * L_vc_prim_trac_e * theta_amb * one_hour)
+    meaning: 'heat lost inside the heated volume by the whole shared network. See the reading loop-colder-than-the-rooms'
+  theta_hvc: { unit: degC, basis: The inner bracket of Eqs. 1744 and 1756. The name is ours., is: theta_amb + b_therm * (theta_ext - theta_amb), meaning: temperature around the pipes outside the heated volume }
+  phi_pertes_hvc_prim_e:
+    unit: Wh
+    eq: '1744, 1745, 1756, 1757, 1763'
+    page: '1080, 1084, 1085'
+    is: >
+      U_prim_e * L_hvc_prim_bcl_e * marche * (theta_moy_prim_e - theta_hvc) * one_hour if Type_reseau == 'loop'
+      else (U_prim_e * L_hvc_prim_trac_e * marche * (theta_depart_prim_e - theta_hvc) * one_hour if Type_reseau == 'traced' else 0 * U_prim_e * L_hvc_prim_trac_e * theta_amb * one_hour)
+    meaning: 'heat lost outside the heated volume by the whole shared network'
+  phi_pertes_prim_e: { unit: Wh, basis: 'The sum in Eqs. 1746, 1752 and 1758. The name is ours', is: phi_pertes_vc_prim_e + phi_pertes_hvc_prim_e, meaning: all heat lost by the shared pipes }
+  W_compense: { unit: Wh, eq: '1746, 1758', page: '1080, 1084', is: phi_pertes_prim_e, meaning: 'electricity that a loop heater or a wire needs to make up for the losses. The name is ours. See the reading electricity-below-0' }
+  W_rechauffe: { unit: Wh, eq: '1746', page: 1080, is: "W_compense if Type_reseau == 'loop' and Is_rechauf_bcl_e == 1 else 0 * W_compense", meaning: 'electricity of the heater in the loop, printed Wrechauf_prim-e. It belongs to the generation (p. 687). Without a loop there is none' }
+  W_circ_prim_e: { unit: Wh, eq: '1747, 1748', page: '1080, 1081', is: "0 * P_circ_e * one_hour if Type_reseau != 'loop' or (Type_gest_circ_e == 1 and id_encl == 0) else P_circ_e * one_hour", meaning: electricity of the pumps of the loop }
+  W_trac_prim_e: { unit: Wh, eq: '1758', page: 1084, is: "W_compense if Type_reseau == 'traced' else 0 * W_compense", meaning: electricity of the wire }
+  W_aux_dp_e: { unit: Wh, eq: '1749, 1758, 1765', page: '1081, 1084, 1085', is: W_circ_prim_e + W_trac_prim_e, meaning: 'electricity of the pumps or of the wire of the whole shared network, printed Waux_prim-e with dp-e' }
+  W_aux_prim_e: { unit: Wh, per: ds_e, eq: '1750, 1759, 1765', page: '1081, 1084, 1085', is: W_aux_dp_e * Rat_surface_prim_e, meaning: 'the part of it that counts for this network of a group, printed Waux_prim-e with dp-e,gr. It is shared by area, not by demand' }
+  phi_aux_vc_dp_e: { unit: Wh, eq: '1751, 1760, 1765', page: '1081, 1084, 1085', is: P_circ_vc_e * W_aux_dp_e, meaning: 'heat of the pumps or the wire that warms the rooms, printed Φaux_vc. 0 by convention. The heat of the pumps does not warm the water either (p. 1081)' }
+  Q_w_prim_e:
+    unit: Wh
+    eq: '1752, 1761, 1764'
+    page: '1081, 1082, 1084, 1085'
+    is: "Q_2nd_total + phi_pertes_vc_prim_e + phi_pertes_hvc_prim_e if Type_reseau == 'loop' and Is_rechauf_bcl_e == 0 else Q_2nd_total"
+    meaning: 'heat that the shared network asks of the generation. The second half of Eq. 1752 is on p. 1082. A loop heater or a wire makes up for the losses, and the generation then does not see them'
+
+outputs: [id_encl, A_dess_e, Rat_surface_prim_e, Rat_besoins_prim_e, theta_depart_prim_e, theta_retour_prim_e, theta_moy_prim_e, phi_pertes_vc_prim_e, phi_pertes_hvc_prim_e, W_rechauffe, W_aux_dp_e, W_aux_prim_e, phi_aux_vc_dp_e, Q_w_prim_e]
+
+readings:
+  group-that-asks-for-nothing:
+    kind: contradiction
+    question: Which share of the demand has a group that asks for no hot water in an hour in which others do?
+    where: The note under Eq. 1739, p. 1079, against the sentence above the equation
+    options:
+      none:
+        says: None. The shares by area apply only if no group on the network asks for anything.
+        sets:
+          Rat_besoins_prim_e: Q_w_2nd_e / Q_2nd_total if Q_2nd_total != 0 * Q_2nd_total else Rat_surface_prim_e
+      its-share-of-the-area:
+        says: Its share of the area, as the note says of the networks of “the group”. If a group has several networks here, this formula fits only when all of them ask for nothing or none does.
+    chosen: none
+    because: >
+      The sentence above the equation calls the result the part of the whole demand that belongs to each group. Such parts add up to 1. With the note taken literally they add up to more, and Eqs. 1001 and 1004 (p. 669) would then give the groups together
+      more demand than the generation has. For heating, Eq. 893 (p. 594) prints the condition on the whole network, and so does Eq. 998 (p. 669) for the hot water networks of a generation. Against it, the note speaks of the networks of “the group” and prints the index of one network. If all ask for nothing, both options are the same.
+    in_2012: The same equation without the note (Eq. 1437, p. 961). An hour without any demand was not covered.
+    status: No official answer known.
+  networks-on-other-pipes:
+    kind: wording
+    question: If a group also has a network on other shared pipes, does its demand count in the share of the group here?
+    where: Eq. 1739, p. 1079, against Eq. 1737, p. 1078
+    options:
+      only-these-pipes:
+        says: No. Only the networks that this shared network supplies count.
+      all-of-the-group:
+        says: Yes. This component does not see those networks, so it cannot calculate it.
+    chosen: only-these-pipes
+    because: >
+      The sum above the line of Eq. 1739 names only the group, while Eq. 1737 also names the shared network. But the sentence above Eq. 1739 speaks of the part of each group in the whole demand of this shared network, and a demand elsewhere is no part of that.
+      Counted too, it would make the shares add up to more than 1.
+    in_2012: The same two equations (Eqs. 1435 and 1437, pp. 960 and 961).
+    status: The text itself settles it.
+  networks-at-rest:
+    kind: gap
+    question: Does a network of a group count in the highest temperature on days on which it is stopped?
+    where: Eqs. 1740, 1753 and 1762, pp. 1079, 1083 and 1085
+    options:
+      all-networks:
+        says: Yes. All networks on these pipes count.
+      only-those-that-run:
+        says: No. Only networks with i_ecs = 1 count. If none runs, all do, and nothing is lost anyway.
+        sets:
+          theta_depart_prim_e: "theta_b4_centr_1 if Type_reseau == 'loop' and depart_ballon == 1 else max_over(ds_e, theta_2nd_e if i_ecs == 1 or id_encl == 0 else 0 * theta_2nd_e)"
+    chosen: all-networks
+    because: >
+      The equations take the highest value of all networks and name no exception. Against it, the sentence above them speaks of the temperature that the networks ask for, and one that is stopped asks for none.
+      It counts only if a building for teaching shares the pipes with others and needs the warmest water. With 53 °C everywhere both options are the same.
+    in_2012: The same equations (Eqs. 1438, 1451 and 1460, pp. 961, 964 and 966).
+    status: No official answer known.
+  wire-behind-a-central-tank:
+    kind: gap
+    question: Does the water in a pipe with a wire also leave as warm as the central tank, if the homes have backup heaters?
+    where: Eq. 1741, p. 1079, against Eq. 1753, p. 1083, with p. 1205
+    options:
+      only-a-loop:
+        says: No. depart_ballon has no effect without a loop.
+      any-shared-pipe:
+        says: Yes, for a wire and for a direct connection too.
+        sets:
+          theta_depart_prim_e: "theta_b4_centr_1 if depart_ballon == 1 else max_over(ds_e, theta_2nd_e)"
+    chosen: only-a-loop
+    because: >
+      Eq. 1741 stands in the section on loops, and the section on wires has only Eq. 1753. The sheet of that solar system assumes a loop (p. 1205), so the case should not arise. Against it, the sentence above Eq. 1741 speaks of shared pipes without naming a loop, and water does not leave a tank warmer than the tank is.
+    in_2012: The same equations in the same sections (Eqs. 1439 and 1451, pp. 961 and 964).
+    status: No official answer known.
+  heat-of-a-wire:
+    kind: gap
+    question: Do the rooms get back a part of the heat that a pipe with a wire loses inside the heated volume?
+    where: Pages 1083 and 1084, with Eq. 2361, p. 1339
+    options:
+      recovered:
+        says: Yes, as for a loop. Pass phi_pertes_vc_prim_e to recovered-losses.
+      not-recovered:
+        says: No. Pass 0 to recovered-losses.
+    chosen: recovered
+    because: >
+      The sheet calculates this loss apart for a wire too, Table 280 lists it as a result for every kind of network, and Eq. 2361 names no exception. The pipe gives the same heat to the rooms, whatever warms the water. Against it, pp. 1083 and 1084 say that these losses
+      are not added to the losses of the hot water pipes. The heading and sentence with Eq. 1761 show what follows from that: the generation does not have to supply them. The input decides there, so no formula changes here.
+    in_2012: The same sentences and equations (pp. 964 to 966). We did not look up the sheet on recovered heat.
+    status: No official answer known.
+  holidays-with-a-running-pump:
+    kind: contradiction
+    question: Do the pipes lose heat on days without hot water if the pump or the wire keeps working?
+    where: Eqs. 1744, p. 1080, and 1756, p. 1084, against Eq. 1748, p. 1081, and the first paragraph of p. 1083
+    options:
+      as-printed:
+        says: No. On such days nothing is lost, whatever the pump does, and a wire uses nothing.
+      warm-while-it-runs:
+        says: Yes. Only a loop whose pump stops in the holidays loses nothing then.
+        sets:
+          marche: "id_encl if Type_reseau == 'loop' and Type_gest_circ_e == 1 else 1"
+    chosen: as-printed
+    because: >
+      Both equations multiply by the indicator of the day, without a condition on the pump. Against it, p. 1081 neglects the losses for water that does not circulate, and Eq. 1748 lets a pump without control run on every day.
+      A wire works permanently according to p. 1083. Such a day exists only if every zone on the network is a building for teaching in its holidays. In all other buildings both options are the same.
+    in_2012: The same equations and sentences (Eqs. 1442, 1446 and 1454, pp. 962 to 965).
+    status: No official answer known.
+  loop-colder-than-the-rooms:
+    kind: contradiction
+    question: Can the pipes take heat from a space that is warmer than their water?
+    where: Eqs. 1744, p. 1080, and 1756, p. 1084, against Eqs. 923 and 925, p. 608, and Eqs. 1732 and 1733, p. 1073
+    options:
+      as-printed:
+        says: Yes. The loss is then negative.
+      not-below-0:
+        says: No. Each loss is at least 0, as the sheet on shared heating pipes prints it.
+        sets:
+          phi_pertes_vc_prim_e: >
+            U_prim_e * L_vc_prim_bcl_e * max(0, theta_moy_prim_e - theta_amb) * marche * one_hour if Type_reseau == 'loop'
+            else (U_prim_e * L_vc_prim_trac_e * max(0, theta_depart_prim_e - theta_amb) * marche * one_hour if Type_reseau == 'traced' else 0 * U_prim_e * L_vc_prim_trac_e * theta_amb * one_hour)
+          phi_pertes_hvc_prim_e: >
+            U_prim_e * L_hvc_prim_bcl_e * marche * max(0, theta_moy_prim_e - theta_hvc) * one_hour if Type_reseau == 'loop'
+            else (U_prim_e * L_hvc_prim_trac_e * marche * max(0, theta_depart_prim_e - theta_hvc) * one_hour if Type_reseau == 'traced' else 0 * U_prim_e * L_hvc_prim_trac_e * theta_amb * one_hour)
+      not-below-0-outside:
+        says: Only inside the heated volume. Outside it the loss is at least 0, as the sheet on the hot water pipes of a group prints it.
+        sets:
+          phi_pertes_hvc_prim_e: >
+            U_prim_e * L_hvc_prim_bcl_e * marche * max(0, theta_moy_prim_e - theta_hvc) * one_hour if Type_reseau == 'loop'
+            else (U_prim_e * L_hvc_prim_trac_e * marche * max(0, theta_depart_prim_e - theta_hvc) * one_hour if Type_reseau == 'traced' else 0 * U_prim_e * L_hvc_prim_trac_e * theta_amb * one_hour)
+    chosen: as-printed
+    because: >
+      All four formulas, for a loop and for a wire, inside and outside, print no limit, and pipes colder than their surroundings do take heat from them. Against it, both neighbouring sheets have one, and they do not agree: that on shared heating pipes limits both losses,
+      and that on the hot water pipes of a group only the loss outside (Eq. 1733, not Eq. 1732). They show that the authors print a limit where they want it, or that this sheet forgot it. With water at 53 °C all options are the same
+      unless the space around the pipes is above 50.5 °C for a loop or 53 °C for a wire. The choice counts for a loop that leaves a cool solar tank: its average is 2.5 K below the tank, so it is colder than the rooms if the tank is below 22.5 °C.
+    in_2012: The same equations (Eqs. 1442 and 1454, pp. 962 and 965), and the same limit only outside for the pipes of a group (Eqs. 1430 and 1431, p. 955).
+    status: No official answer known.
+  electricity-below-0:
+    kind: error
+    question: What does the electric heater of a loop use if the loop takes in more heat than it loses?
+    where: Eq. 1746, p. 1080, and Eq. 1758, p. 1084
+    options:
+      at-least-0:
+        says: Nothing.
+        sets:
+          W_compense: max(0 * phi_pertes_prim_e, phi_pertes_prim_e)
+      as-printed:
+        says: A negative amount.
+    chosen: at-least-0
+    because: >
+      The page sets the electricity equal to the losses, which can be negative (see loop-colder-than-the-rooms). A heater cannot give electricity back, and generation-totals and energy-use-of-a-zone-or-building refuse a negative amount.
+      It takes a loop on a cool solar tank, or a space around the pipes that is warmer than their water.
+    in_2012: The same equations (Eqs. 1444 and 1456, pp. 962 and 965).
+    status: No official answer known.
+  length-of-a-loop:
+    kind: wording
+    question: Is the length of a loop the way out, or the way out and back?
+    where: Table 280, p. 1075, and the note under Eq. 1745, p. 1080
+    options:
+      out-and-back:
+        says: Both ways together.
+      one-way:
+        says: The way out only. Such a length would have to be doubled first.
+    chosen: out-and-back
+    because: >
+      Table 280 calls it the total length of the loop. The note says that a loop is about twice as long as a pipe with a wire, and Eq. 1744 takes the average of the water that leaves and comes back. The input decides, so no formula changes.
+    in_2012: The same note and equation (p. 962).
+    status: The text itself settles it.
+
+domain:
+  - { require: count(ds_e) >= 1, because: 'a shared network supplies at least one network of a group (p. 1078)' }
+  - { require: Q_w_2nd_e >= 0, per: ds_e, because: 'a share of a sum with both signs has no meaning, and generation-control refuses a negative demand. hot-water-needs gives one only if the cold water is warmer than 40 °C' }
+  - { require: A_gr_em >= 0, per: ds_e, because: an area is not negative }
+  - { require: A_dess_e > 0, because: Eq. 1737 divides by it }
+  - { require: i_ecs == 0 or i_ecs == 1, per: ds_e, because: it is an indicator }
+  - { require: U_prim_e >= 0, because: 'warm pipes do not take heat from a colder space (Table 280, p. 1075)' }
+  - { require: L_vc_prim_bcl_e >= 0 and L_hvc_prim_bcl_e >= 0 and L_vc_prim_trac_e >= 0 and L_hvc_prim_trac_e >= 0, because: 'a length is not negative (Table 280, p. 1075)' }
+  - { require: Is_rechauf_bcl_e == 0 or Is_rechauf_bcl_e == 1, because: it is an indicator }
+  - { require: Type_gest_circ_e == 0 or Type_gest_circ_e == 1, because: it is an indicator }
+  - { require: depart_ballon == 0 or depart_ballon == 1, because: it is an indicator }
+  - { require: P_circ_e >= 0, because: 'a pump uses electricity (Table 280, p. 1076)' }
+
+properties:
+  - name: the heat that generation, loop heater and wire supply is drawn or lost
+    when: phi_pertes_vc_prim_e + phi_pertes_hvc_prim_e >= 0
+    zero: Q_w_prim_e + W_rechauffe + W_trac_prim_e - sum_over(ds_e, Q_w_2nd_e) - phi_pertes_vc_prim_e - phi_pertes_hvc_prim_e
+  - name: a wire or a loop heater keeps the losses away from the generation
+    when: Type_reseau == 'traced' or Is_rechauf_bcl_e == 1
+    zero: Q_w_prim_e - sum_over(ds_e, Q_w_2nd_e)
+  - name: without shared pipes everything passes unchanged
+    when: Type_reseau == 'none'
+    true: >
+      phi_pertes_vc_prim_e == 0 and phi_pertes_hvc_prim_e == 0 and W_aux_dp_e == 0 and W_rechauffe == 0
+      and theta_moy_prim_e == max_over(ds_e, theta_2nd_e) and theta_retour_prim_e == theta_cw
+  - name: electricity is never negative
+    true: W_aux_dp_e >= 0 and W_rechauffe >= 0
+  - name: the electricity of the pump does not depend on the pipes
+    when: Type_reseau == 'loop' and (id_encl == 1 or Type_gest_circ_e == 0)
+    zero: W_aux_dp_e - P_circ_e * one_hour
+  - name: in the holidays a controlled loop uses and loses nothing
+    when: Type_reseau == 'loop' and max_over(ds_e, i_ecs) == 0 and Type_gest_circ_e == 1
+    true: W_aux_dp_e == 0 and phi_pertes_vc_prim_e == 0 and phi_pertes_hvc_prim_e == 0
+  - name: the network works as soon as one group needs it, and only then
+    true: id_encl >= max_over(ds_e, i_ecs) and id_encl <= sum_over(ds_e, i_ecs)
+  - name: the electricity of the groups adds up to that of the network
+    zero: sum_over(ds_e, W_aux_prim_e) - W_aux_dp_e
+  - name: each group pays for the electricity by its area, whatever it draws
+    per: ds_e
+    zero: W_aux_prim_e * A_dess_e - W_aux_dp_e * A_gr_em
+  - name: the shares of the area add up to 1
+    zero: sum_over(ds_e, Rat_surface_prim_e) - 1
+  - name: the shares of the demand add up to 1
+    zero: sum_over(ds_e, Rat_besoins_prim_e) - 1
+  - name: a group that asks for nothing has no share while others ask
+    per: ds_e
+    when: Q_w_2nd_e == 0 and Q_2nd_total > 0
+    true: Rat_besoins_prim_e == 0
+  - name: every group gets water that is warm enough, unless it comes from a central tank
+    per: ds_e
+    when: Type_reseau != 'loop' or depart_ballon == 0
+    true: theta_depart_prim_e >= theta_2nd_e
+  - name: the water of a loop is on average as far below the departure as above the return
+    when: Type_reseau == 'loop'
+    zero: theta_depart_prim_e + theta_retour_prim_e - 2 * theta_moy_prim_e
+  - name: in a space as warm as the rooms, a metre of loop loses as much as inside
+    when: Type_reseau == 'loop' and (b_therm == 0 or theta_ext == theta_amb)
+    zero: phi_pertes_hvc_prim_e * L_vc_prim_bcl_e - phi_pertes_vc_prim_e * L_hvc_prim_bcl_e
+  - name: the same for a pipe with a wire
+    when: Type_reseau == 'traced' and (b_therm == 0 or theta_ext == theta_amb)
+    zero: phi_pertes_hvc_prim_e * L_vc_prim_trac_e - phi_pertes_vc_prim_e * L_hvc_prim_trac_e
+  - name: outdoors, the loss follows the difference with the outdoor air
+    when: Type_reseau != 'none' and b_therm == 1
+    zero: >
+      phi_pertes_hvc_prim_e * (theta_moy_prim_e - theta_amb) * (L_vc_prim_bcl_e if Type_reseau == 'loop' else L_vc_prim_trac_e)
+      - phi_pertes_vc_prim_e * (theta_moy_prim_e - theta_ext) * (L_hvc_prim_bcl_e if Type_reseau == 'loop' else L_hvc_prim_trac_e)
+  - name: water that all groups want 4 K warmer leaves 4 K warmer
+    when: Type_reseau == 'loop' and depart_ballon == 0 and id_encl == 0 and Is_rechauf_bcl_e == 1
+    shift: { by: '4', of: [theta_2nd_e], outputs: [theta_depart_prim_e, theta_retour_prim_e, theta_moy_prim_e] }
+  - name: warmer water in the groups never lowers a loss
+    rises: { by: '5', of: [theta_2nd_e], outputs: [phi_pertes_vc_prim_e, phi_pertes_hvc_prim_e, W_rechauffe, W_aux_dp_e, Q_w_prim_e, theta_moy_prim_e] }
+  - name: a warmer central tank never lowers a loss
+    rises: { by: '5', of: [theta_b4_centr_1], outputs: [phi_pertes_vc_prim_e, phi_pertes_hvc_prim_e, W_rechauffe, Q_w_prim_e, theta_moy_prim_e] }
+  - name: twice the pipes, pumps and demand give twice the energy
+    scale:
+      by: '2'
+      of: [L_vc_prim_bcl_e, L_hvc_prim_bcl_e, L_vc_prim_trac_e, L_hvc_prim_trac_e, P_circ_e, Q_w_2nd_e]
+      grows: [phi_pertes_vc_prim_e, phi_pertes_hvc_prim_e, W_rechauffe, W_aux_dp_e, W_aux_prim_e, phi_aux_vc_dp_e, Q_w_prim_e]
+  - name: only the proportions of the areas matter
+    scale: { by: '3', of: [A_gr_em], grows: [A_dess_e] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed.

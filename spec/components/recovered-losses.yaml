@@ -1,0 +1,375 @@
+id: recovered-losses
+title: Heat from pipes, tanks, pumps and fans that warms a group
+version: 0.1.4
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 11.1.3
+  sheet: 11.1 C_PER_Pertes et consommations électriques récupérables
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Pipes, tanks, pumps, fans and heaters inside the heated volume give off heat, and the group gets a fixed part of it back.
+  All the heat of fans and of the heating and cooling pipes of the group counts, and 60 % of the rest. Direct geocooling brings its own total. Equipment
+  that serves several groups gives each its share. This component adds everything up for one group and splits the sum. The heat of the fans goes to
+  the air. The rest goes half to the air and half to the surfaces.
+how_to_use: >
+  Run it once per group and per hour, at the end of the hour. phi_recup_conv and phi_recup_rad are inputs of group-gains under the same
+  names, for the next hour (p. 1339). There the reading first-hour of group-gains says what the first hour of the year receives. Pass 0 in Th-B, see the
+  reading in-which-calculations. Every input is already limited to what is lost inside the heated volume. The sheets of
+  the equipment do that: a tank, for example, counts only if its water heater stands inside (p. 1092). Do not limit it again, and do not
+  apply the shares below before. Leave out equipment that a building does not have: its list is then empty. A house whose heaters
+  and water heater have no losses, fans or pipes other than the hot water pipes needs phi_pertes_vc_2nd_e only.
+  The sheet has no condition on the season: the heat counts all year. The list on p. 1334 does not name the fans of central ventilation, and no equation has them.
+indexes:
+  ds: heating and cooling pipe networks inside the group
+  emitter: equivalent hot water emitters of the group, each with its pipe network (index ds-e)
+  sto: decentralised hot water tanks of the group
+  gnr: decentralised water heaters of the group
+  dp: heating and cooling pipe networks shared by several groups, of which this group is one
+  dp_e: hot water pipe networks shared by several groups, of which this group is one
+  geo: emissions of direct geocooling in the group (index em of sheet 8.31)
+  gen: generations (central heaters and coolers with their tanks) that serve this group
+
+constants:
+  Part_recup_vent_loc: { unit: '1', value: '1', table: '324', page: 1336, meaning: share recovered of the heat of local fans }
+  Part_recup_circ_chfr: { unit: '1', value: '0.6', table: '324', page: 1336, meaning: share recovered of the heat of heating and cooling pumps }
+  Part_recup_circ_ECS: { unit: '1', value: '0.6', table: '324', page: 1336, meaning: share recovered of the heat of hot water pumps }
+  Part_recup_dgr_chfr: { unit: '1', value: '1', table: '324', page: 1336, meaning: share recovered of the losses of heating and cooling pipes inside the group }
+  Part_recup_dintgr_chfr: { unit: '1', value: '0.6', table: '324', page: 1336, meaning: the same for pipes shared by several groups }
+  Part_recup_dist_ECS: { unit: '1', value: '0.6', table: '324', page: 1336, meaning: 'share recovered of the losses of hot water pipes, inside the group or shared. Page 1338 calls it Partrecup_dgr_ECS and gives the reason: most of these pipes are in rooms from which air is extracted' }
+  Part_recup_dec_ECS: { unit: '1', value: '0.6', table: '324', page: 1336, meaning: share recovered of the losses of decentralised tanks and water heaters }
+  Part_recup_gen: { unit: '1', value: '0.6', table: '324', page: 1336, meaning: share recovered of the losses of the generation }
+  Part_conv_vent_loc: { unit: '1', value: '1', table: '324', page: 1336, meaning: share of the heat of local fans that goes to the air }
+  Part_conv_autres: { unit: '1', value: '0.5', table: '324', page: 1336, meaning: share of all other heat that goes to the air }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
+
+inputs:
+  phi_vent_loc_vc: { unit: Wh, meaning: 'electricity used in this hour by the fans of all heating and cooling emitters of the group. All of it becomes heat in the room (Eq. 813, p. 526)' }
+  phi_th_BA_vc: { unit: Wh, from: ceiling-fans, meaning: 'the same for the ceiling fans of the group (Eq. 1666, p. 1002). The list on p. 1334 does not name them, but Eq. 2355 has them' }
+  phi_pertes_vc_ds: { unit: Wh, per: ds, from: losses-of-the-heating-pipes, meaning: 'heat lost inside the heated volume by heating and cooling pipes of the group (sheet 8.8). Negative for cooling pipes, see the reading sign-of-cooling-pipes' }
+  phi_aux_vc_ds: { unit: Wh, per: ds, from: losses-of-the-heating-pipes, meaning: 'heat of the pump of that network. Sheet 8.8 gives half of its electricity (Eq. 879, p. 586, for heating and Eq. 886, p. 587, for cooling)' }
+  phi_pertes_vc_2nd_e: { unit: Wh, per: emitter, from: hot-water-pipes-of-a-group, meaning: 'heat lost inside the heated volume by the hot water pipes of the group. It already counts identical networks, so do not multiply it again' }
+  phi_dec_vc_sto: { unit: Wh, per: sto, meaning: 'heat lost inside the heated volume by decentralised tanks (Eq. 2060, p. 1196, for solar installations). That equation adds up the tanks of the group already. Then pass one number' }
+  phi_dec_vc_gnr: { unit: Wh, per: gnr, meaning: 'the same for decentralised water heaters (Eq. 2061, p. 1196). See the reading auxiliaries-of-the-heaters' }
+  Rat_surf_dp: { unit: '1', per: dp, meaning: 'floor area of this group divided by that of all groups that the network serves. See the reading area-share-of-heating-networks' }
+  phi_pertes_vc_dp: { unit: Wh, per: dp, meaning: 'heat lost inside the heated volume by the whole shared network (Eq. 923, p. 608, for heating). Negative for cooling (Eq. 931, p. 609)' }
+  phi_aux_vc_dp: { unit: Wh, per: dp, meaning: 'heat of the pump of that network. Sheet 8.10 sets it to 0 by convention, for heating (p. 608) and for cooling (Eq. 935, p. 609)' }
+  Rat_surface_prim_e: { unit: '1', per: dp_e, from: hot-water-pipes-between-groups, meaning: 'floor area of this group served by the hot water network divided by the whole area that it serves. That component gives it for each network inside the groups: add up those of this group. See the reading area-share-of-hot-water-networks' }
+  phi_pertes_vc_prim_e: { unit: Wh, per: dp_e, from: hot-water-pipes-between-groups, meaning: heat lost inside the heated volume by the whole shared hot water network (sheet 9.8) }
+  phi_aux_vc_dp_e: { unit: Wh, per: dp_e, from: hot-water-pipes-between-groups, meaning: 'heat of the pump of that network. Sheet 9.8 sets it to 0 by convention (Table 280, p. 1077)' }
+  Rat_surf_gen: { unit: '1', per: gen, meaning: 'floor area of this group divided by that of all groups that the generation serves, for all services together. See the reading area-share-of-a-generation' }
+  phi_vc_tot: { unit: Wh, per: gen, meaning: 'heat that the whole generation gives off inside the heated volume, before it is shared among the groups (Eq. 1058, p. 688: the sum over its heaters and tanks). Do not pass the result of Eq. 2062 (p. 1196), which has the share of the group in it already. For a solar installation with decentralised tanks it is the loss of the solar pipes (Eq. 2059, p. 1196). See the readings auxiliaries-of-the-heaters, solar-pipes and central-tank-of-a-cescai' }
+  phi_pertes_vc_em: { unit: Wh, per: geo, meaning: 'recoverable heat of an emission of direct geocooling, fan included, with the 60 % of shared pipes already applied (Eqs. 1632 and 1633, p. 986). See the readings direct-geocooling and sign-of-cooling-pipes' }
+  W_aux_vent_em: { unit: Wh, per: geo, meaning: 'the electricity of its local fan, which is a part of phi_pertes_vc_em (Eqs. 1622 and 1623, p. 984). Do not count this fan in phi_vent_loc_vc too' }
+
+equations:
+  phi_vent_loc_recup: { unit: Wh, eq: '2355', page: 1338, is: Part_recup_vent_loc * (phi_vent_loc_vc + phi_th_BA_vc), meaning: heat recovered from the fans }
+  phi_pertes_dgr_recup: { unit: Wh, eq: '2356', page: 1338, is: 'Part_recup_dgr_chfr * sum_over(ds, phi_pertes_vc_ds)', meaning: 'the same from the heating and cooling pipes of the group. Eq. 2363 calls it pertes_2nd' }
+  phi_pertes_dgr_e_recup: { unit: Wh, eq: '2357', page: 1338, is: 'Part_recup_dist_ECS * sum_over(emitter, phi_pertes_vc_2nd_e)', meaning: 'from the hot water pipes of the group. Eq. 2363 calls it pertes_2nd_e' }
+  phi_aux_dgr_recup: { unit: Wh, eq: '2358', page: 1338, is: 'Part_recup_circ_chfr * sum_over(ds, phi_aux_vc_ds)', meaning: 'from the heating and cooling pumps of the group. Eq. 2363 calls it aux_2nd' }
+  phi_pertes_sto_dec_recup: { unit: Wh, eq: '2359', page: 1338, is: 'Part_recup_dec_ECS * sum_over(sto, phi_dec_vc_sto)', meaning: from the decentralised tanks }
+  phi_pertes_gnr_dec_recup: { unit: Wh, eq: '2359', page: 1338, is: 'Part_recup_dec_ECS * sum_over(gnr, phi_dec_vc_gnr)', meaning: 'from the decentralised water heaters. See the reading indexes-of-the-sums' }
+  phi_aux_dintgr_recup: { unit: Wh, eq: '2360', page: 1338, is: 'Part_recup_circ_chfr * sum_over(dp, Rat_surf_dp * phi_aux_vc_dp)', meaning: 'from the pumps of shared heating and cooling networks. Eq. 2363 calls it aux_prim' }
+  phi_pertes_dintgr_recup: { unit: Wh, eq: '2360', page: 1338, is: 'Part_recup_dintgr_chfr * sum_over(dp, Rat_surf_dp * phi_pertes_vc_dp)', meaning: 'from the pipes of those networks. Eq. 2363 calls it pertes_prim' }
+  phi_aux_dintgr_e_recup: { unit: Wh, eq: '2361', page: 1339, is: 'Part_recup_circ_ECS * sum_over(dp_e, Rat_surface_prim_e * phi_aux_vc_dp_e)', meaning: 'from the pumps of shared hot water networks. Eq. 2363 calls it aux_prim_e and Eq. 2364 aux_dist_e. See the reading term-cut-off-in-print' }
+  phi_pertes_dintgr_e_recup: { unit: Wh, eq: '2361', page: 1339, is: 'Part_recup_dist_ECS * sum_over(dp_e, Rat_surface_prim_e * phi_pertes_vc_prim_e)', meaning: 'from the pipes of those networks. Eq. 2363 calls it pertes_prim_e' }
+  phi_pertes_gen_recup: { unit: Wh, eq: '2362', page: 1339, is: 'Part_recup_gen * sum_over(gen, Rat_surf_gen * phi_vc_tot)', meaning: from the generations }
+  phi_geo_recup: { unit: Wh, basis: 'In words on p. 986. See the reading direct-geocooling. The name is ours', is: 'sum_over(geo, phi_pertes_vc_em)', meaning: from direct geocooling }
+  phi_geo_conv: { unit: Wh, basis: 'The rule on p. 1339. See the reading geocooling-to-the-air. The name is ours', is: 'sum_over(geo, Part_conv_vent_loc * W_aux_vent_em + Part_conv_autres * (phi_pertes_vc_em - W_aux_vent_em))', meaning: the part of it that goes to the air }
+  phi_recup:
+    unit: Wh
+    eq: '2363'
+    page: 1339
+    is: >
+      phi_vent_loc_recup + phi_aux_dgr_recup + phi_pertes_dgr_recup + phi_pertes_dgr_e_recup + phi_pertes_sto_dec_recup
+      + phi_pertes_gnr_dec_recup + phi_aux_dintgr_recup + phi_aux_dintgr_e_recup + phi_pertes_dintgr_recup
+      + phi_pertes_dintgr_e_recup + phi_pertes_gen_recup + phi_geo_recup
+    meaning: all heat recovered by the group. Eq. 2363 has no term for geocooling, the last one here. Table 324 (p. 1337) lists a total under the name φint
+  E_recup_conv:
+    unit: Wh
+    eq: '2364'
+    page: 1339
+    is: >
+      Part_conv_vent_loc * phi_vent_loc_recup + Part_conv_autres * (phi_aux_dgr_recup + phi_aux_dintgr_recup + phi_aux_dintgr_e_recup
+      + phi_pertes_dgr_recup + phi_pertes_dintgr_recup + phi_pertes_dgr_e_recup + phi_pertes_dintgr_e_recup
+      + phi_pertes_sto_dec_recup + phi_pertes_gnr_dec_recup + phi_pertes_gen_recup) + phi_geo_conv
+    meaning: the part that goes to the air. Eq. 2364 has no term for geocooling, the last one here. Printed φrecup_conv, a name that the power below needs
+  E_recup_rad: { unit: Wh, eq: '2365', page: 1339, is: phi_recup - E_recup_conv, meaning: 'the part that goes to the surfaces as radiation. Printed φrecup_rad' }
+  phi_recup_conv: { unit: W, basis: 'Table 52 (p. 308) takes it in W. See the reading energy-or-power.', is: E_recup_conv / one_hour, meaning: 'convective heat for the group, for the next hour' }
+  phi_recup_rad: { unit: W, basis: 'Table 52 (p. 308) takes it in W. See the reading energy-or-power.', is: E_recup_rad / one_hour, meaning: 'radiant heat for the group, for the next hour' }
+
+outputs: [phi_vent_loc_recup, phi_pertes_dgr_recup, phi_pertes_dgr_e_recup, phi_aux_dgr_recup, phi_pertes_sto_dec_recup, phi_pertes_gnr_dec_recup, phi_aux_dintgr_recup, phi_pertes_dintgr_recup, phi_aux_dintgr_e_recup, phi_pertes_dintgr_e_recup, phi_pertes_gen_recup, phi_geo_recup, phi_recup, phi_recup_conv, phi_recup_rad]
+
+readings:
+  in-which-calculations:
+    kind: gap
+    question: Do the losses of the systems also warm the group in Th-D, the calculation of the summer indicator?
+    where: §11.1, pp. 1333–1339, with §8.32.3.1, p. 993, and Figure 14, p. 101
+    options:
+      th-c-and-th-d:
+        says: Yes, as in Th-C. Run this component in both.
+      th-c-only:
+        says: No. Pass 0 for phi_recup_conv and phi_recup_rad in Th-D.
+      fans-only-in-th-d:
+        says: In Th-D only the heat of ceiling fans counts. Pass phi_th_BA_vc, and nothing for all other equipment.
+    chosen: th-c-and-th-d
+    because: >
+      The sheet names no calculation, so it excludes none. The heat of ceiling fans enters the balance through this sheet only (Eq. 2355), and p. 993
+      says that ceiling fans are modelled in Th-D and Th-C. The page on the summer indicator says that its input data are those of the Bbio and Cep (p. 1396).
+      Against it, Figure 14 places this calculation in a scheme for Cep and Cep,nr, and no page says outright that hot water losses count in Th-D. For Th-B
+      see the reading recovered-losses-in-bbio of group-gains. The input of group-gains decides, so no formula changes.
+    in_2012: The sheet names no calculation either (p. 1121), and its first equation has no term for ceiling fans (Eq. 1752, p. 1125).
+    status: No official answer known.
+  auxiliaries-of-the-heaters:
+    kind: contradiction
+    question: Does the electricity used by a boiler or another heater itself, for its fan or controls, count as heat for the group?
+    where: The last sentence of §11.1.1, p. 1334, against Table 324, p. 1335
+    options:
+      included:
+        says: Yes, as far as the sheet of the heater includes it. Pass phi_vc_tot and phi_dec_vc_gnr as they come from there.
+      left-out:
+        says: No. Take it off phi_vc_tot and phi_dec_vc_gnr before passing them.
+    chosen: included
+    because: >
+      Table 324 describes both inputs as losses and consumption of auxiliaries, and the sheet of the boilers adds this electricity to the
+      heat for the heated volume (Eq. 1118, p. 708). No equation takes it off again. Against it, p. 1334 says that it is not recoverable, and Table 324 also lists
+      a separate quantity for it (aux_gen_recup, p. 1337), which no equation uses. The input decides, so no formula changes.
+    in_2012: The same sentence (p. 1121), the same descriptions (p. 1122) and the same unused quantity (p. 1124).
+    status: No official answer known.
+  networks-of-air-handling-units:
+    kind: gap
+    question: Do the pipes and pumps that supply air handling units warm the group?
+    where: §11.1.3.2, p. 1338, with Eq. 944, p. 616, and Table 105, p. 621
+    options:
+      as-shared-networks:
+        says: >
+          Yes. Pass each of them as one more element of dp. Rat_surf_dp is its ratio for the group (Eq. 944), phi_pertes_vc_dp its loss
+          and phi_aux_vc_dp the heat of its pump, printed φpertes_vc and φaux_vc in Table 105. If it both heats and cools, do so for each.
+      left-out:
+        says: No. This sheet has no term for them.
+    chosen: as-shared-networks
+    because: >
+      Page 616 attributes the losses of these networks to the groups in proportion to a ratio, and Table 105 lists the heat that they
+      give off inside the heated volume as recoverable. That would serve nothing if this sheet left them out. They also serve several
+      groups. Against it, neither the table of names nor any equation here mentions them. Homes without an air handling unit
+      are not concerned.
+    in_2012: This sheet has no term for them either (pp. 1122–1126).
+    status: No official answer known.
+  energy-or-power:
+    kind: contradiction
+    question: Is the heat recovered an energy or a power?
+    where: Table 324, p. 1336, against Table 52, p. 308
+    options:
+      energy-of-the-hour:
+        says: An energy in Wh, as Table 324 prints. Divide it by the length of the hour to get the power that group-gains takes.
+      average-power:
+        says: A power in W, as Table 52 prints. The numbers are the same.
+    chosen: energy-of-the-hour
+    because: The inputs of this sheet are energies in Wh, and the balance of the group adds powers in W. With the time step of one hour of this method, both are the same number.
+    in_2012: The same print, Wh in the table of names (p. 1123).
+    status: Units. It changes no result with a time step of one hour.
+
+  term-cut-off-in-print:
+    kind: wording
+    question: What is the term of Eq. 2364 that the right margin cuts off?
+    where: Eq. 2364, p. 1339
+    options:
+      shared-hot-water-pumps:
+        says: The heat of the pumps of shared hot water networks, phi_aux_dintgr_e_recup.
+      nothing:
+        says: No term. By Eq. 2365 the heat of these pumps is then wholly radiant.
+        sets:
+          E_recup_conv: >
+            Part_conv_vent_loc * phi_vent_loc_recup + Part_conv_autres * (phi_aux_dgr_recup + phi_aux_dintgr_recup
+            + phi_pertes_dgr_recup + phi_pertes_dintgr_recup + phi_pertes_dgr_e_recup + phi_pertes_dintgr_e_recup
+            + phi_pertes_sto_dec_recup + phi_pertes_gnr_dec_recup + phi_pertes_gen_recup) + phi_geo_conv
+    chosen: shared-hot-water-pumps
+    because: >
+      The page shows the start of the name, aux_dist_e. The text layer of the PDF has the whole of it, aux_dist_e_recup. These are the only pumps for hot water in the sheet, and p. 1339 gives half of
+      the heat of everything but the fans to the air. The heat of these pumps is 0 by convention (Table 280, p. 1077), so both options then agree.
+    in_2012: The equation is printed in full, with this term (Eq. 1761, p. 1126).
+    status: The previous official text prints the chosen term.
+  indexes-of-the-sums:
+    kind: error
+    question: Over which equipment do the second sum of Eq. 2359 and the first sum of Eq. 2361 run?
+    where: Eq. 2359, p. 1338, and Eq. 2361, p. 1339
+    options:
+      as-the-terms:
+        says: Over the decentralised water heaters, and over the shared hot water networks. These are the indexes of the terms.
+      as-under-the-sums:
+        says: >
+          Over the tanks, and over the shared heating networks, as printed under the sums. Pass 0 for a water heater without a tank and for the pump of
+          a hot water network that has no heating network with its number.
+    chosen: as-the-terms
+    because: >
+      A tank has no heat of a water heater, and a heating network has none of a hot water pump. The second sum of Eq. 2361, for the pipes of the same networks, runs over the hot
+      water networks. With one of each, both options are the same.
+    in_2012: The same indexes (Eq. 1756, p. 1125, and Eq. 1758, p. 1126).
+    status: No official answer known.
+  area-share-of-hot-water-networks:
+    kind: contradiction
+    question: Which areas give the share of a group in a shared hot water network?
+    where: Pages 1033, 1039 and 1076 against pp. 1335 and 1338
+    options:
+      served-by-hot-water:
+        says: The areas that the hot water emitters on that network serve, in this group and in all groups.
+      whole-groups:
+        says: The whole floor areas of the groups.
+    chosen: served-by-hot-water
+    because: >
+      The three tables of the hot water sheets that define this ratio all use the areas of the emitters. Against it, p. 1338 shares losses by the floor
+      areas of the groups, and Table 324 defines only one ratio for shared networks, with the area of the group. If the network
+      supplies all of every group, both are the same. The input decides, so no formula changes.
+    status: No official answer known.
+  solar-pipes:
+    kind: gap
+    question: Where does the heat lost by the pipes of a solar installation enter?
+    where: The list on p. 1334 and the figure on p. 1035 against Eqs. 2355 to 2362
+    options:
+      with-the-generation:
+        says: In phi_vc_tot. No further term is needed.
+      separate-term:
+        says: In a term of its own, which the sheet forgot. Pass it as one more element of phi_vc_tot. Its share is not stated.
+    chosen: with-the-generation
+    because: >
+      Page 1334 lists this heat and the figure sends it to this sheet, but no equation names it. For solar installations with decentralised tanks, Eq. 2059 (p. 1196) puts it in the total of the generation. A
+      separate term would count it twice there. Page 1170 says for every solar installation that this heat is added up with that of all other heaters of the generation.
+    in_2012: The list is the same (p. 1121), and so is the sentence on the sum (p. 1002).
+    status: The words of p. 1170. This sheet does not repeat them.
+  central-tank-of-a-cescai:
+    kind: contradiction
+    question: Does the heat lost by the central tank of a CESCAI, a solar installation with a central tank and heaters per dwelling, warm the groups?
+    where: The words on p. 1213 against Eqs. 2112 and 2113, p. 1213
+    options:
+      with-the-generation:
+        says: Yes. Add the heat of Eq. 2113 to phi_vc_tot.
+      left-out:
+        says: No. Pass only the heat of the solar pipes, as Eq. 2112 prints.
+    chosen: with-the-generation
+    because: >
+      Page 1213 says that the losses of the solar pipes and of the central tank are both shared among the groups. Eq. 1058 (p. 688) adds the tanks of any generation to its total, and p. 1333
+      lists collective tanks. Against it, Eq. 2112 has the pipes only, and Eq. 2113 gives the tank a symbol that no equation of this sheet uses. The input decides, so no formula changes.
+    in_2012: The same words and equations (Eqs. 1710 and 1711, p. 1097).
+    status: No official answer known.
+  area-share-of-heating-networks:
+    kind: contradiction
+    question: Which areas give the share of a group in a shared heating or cooling network?
+    where: Table 324, p. 1335, and pp. 592 and 1338 against pp. 591 and 1039
+    options:
+      whole-groups:
+        says: The floor area of the group, over that of all groups on the network.
+      served-area:
+        says: The area that the network serves in the group, over all that it serves, apart for heating and for cooling.
+    chosen: whole-groups
+    because: >
+      Eq. 2360 uses the symbol that Table 324 and p. 592 define with the area of the group, and p. 1338 shares by the floor areas of the groups. Against it, p. 591 defines two ratios with the area served, under other names, and
+      p. 1039 has one with the areas of the heating emitters. For hot water the choice is the other way round, because all definitions of that symbol use the area served. If the
+      network serves all of every group, both are the same. The input decides, so no formula changes.
+    in_2012: Both kinds of ratio, with the same words (pp. 574 and 575), and the group in the table of this sheet (p. 1122).
+    status: No official answer known.
+  area-share-of-a-generation:
+    kind: gap
+    question: How does a group count that a generation supplies for one service only, such as hot water?
+    where: Table 324, p. 1335, and p. 1173
+    options:
+      in-full:
+        says: With its whole floor area, once, whatever the number of services.
+      by-service:
+        says: Each service has its own share, with the groups that it supplies. The text does not say how to divide the heat of the generation among the services.
+    chosen: in-full
+    because: >
+      Table 324 has one ratio for all services together, and Eq. 2362 uses one. Against it, p. 1173 defines the same symbol for hot water only, in the sheet on solar installations with
+      decentralised tanks, with another one for heating. If every group gets all services, both are the same. The input decides, so no formula changes.
+    in_2012: The same words in the table of this sheet (p. 1122).
+    status: No official answer known.
+  direct-geocooling:
+    kind: contradiction
+    question: Does the heat that direct geocooling exchanges with the rooms enter here, and is a share of it taken?
+    where: The words on p. 986 against Eqs. 2355 to 2363, pp. 1338–1339
+    options:
+      in-full:
+        says: Yes, in full, as a term of its own.
+      left-out:
+        says: No, as the equations of this sheet print.
+        sets:
+          phi_geo_recup: 0 * sum_over(geo, phi_pertes_vc_em)
+          phi_geo_conv: 0 * sum_over(geo, phi_pertes_vc_em)
+    chosen: in-full
+    because: >
+      Page 986 says that this heat is added to what this sheet recovers, for the group that has the emission. Eq. 1632 calls it recoverable and has taken 60 % of the shared pipes already, so no further share applies. The
+      terms of this sheet would take a second one. Against it, no equation or table here mentions geocooling.
+    status: The words of p. 986. This sheet does not repeat them.
+  geocooling-to-the-air:
+    kind: gap
+    question: How much of the heat of direct geocooling goes to the air?
+    where: Eq. 1632, p. 986, with p. 1339
+    options:
+      fan-in-full:
+        says: All of the local fan and half of the pipes.
+      half-of-everything:
+        says: Half of the total, fan included.
+        sets:
+          phi_geo_conv: Part_conv_autres * phi_geo_recup
+    chosen: fan-in-full
+    because: >
+      Page 986 gives no split. Page 1339 sends half of the heat of all equipment to the air, except that of local fans, and p. 986 calls this a local
+      fan. Against it, Eq. 1632 gives one total. Without a fan both are the same.
+    status: No official answer known.
+  sign-of-cooling-pipes:
+    kind: gap
+    question: Do cooling pipes and cold equipment cool the group or warm it?
+    where: Eqs. 2356 and 2360, p. 1338, with Eq. 882, p. 587, and Eq. 931, p. 609
+    options:
+      negative:
+        says: They cool it. Pass the negative number that sheets 8.8 and 8.10 give, and a negative one for the cold that a generation or geocooling loses to the rooms.
+      positive-amount:
+        says: They warm it like heating pipes. Pass the number without its sign.
+    chosen: negative
+    because: >
+      This sheet adds heating and cooling pipes and says nothing of a sign. The two equations that calculate the losses of cooling pipes limit them to at most 0. A
+      cold pipe takes heat from the room. Pages 567 and 631 speak of recoverable cold as well as heat. For geocooling, Eqs. 1605 and 1607 (p. 981) give a negative number for the pipes that
+      bring the water and Eqs. 1621 (p. 984) and 1627 (p. 985) a positive one for those that take it back, though the water gets warmer in both. That is a fault of sheet 8.31, to be settled there. The input decides, so no formula changes.
+    status: Follows from Eqs. 882 and 931. This sheet does not say it.
+
+domain:
+  - { require: phi_vent_loc_vc >= 0 and phi_th_BA_vc >= 0, because: a fan uses electricity and gives off heat }
+  - { require: W_aux_vent_em >= 0, per: geo, because: a fan uses electricity and gives off heat }
+  - { require: phi_aux_vc_ds >= 0, per: ds, because: a pump uses electricity and gives off heat }
+  - { require: phi_aux_vc_dp >= 0, per: dp, because: a pump uses electricity and gives off heat }
+  - { require: phi_aux_vc_dp_e >= 0, per: dp_e, because: a pump uses electricity and gives off heat }
+  - { require: 0 <= Rat_surf_dp and Rat_surf_dp <= 1, per: dp, because: it is a share of an area }
+  - { require: 0 <= Rat_surface_prim_e and Rat_surface_prim_e <= 1, per: dp_e, because: it is a share of an area }
+  - { require: 0 <= Rat_surf_gen and Rat_surf_gen <= 1, per: gen, because: it is a share of an area }
+
+properties:
+  - name: all the heat recovered goes to the air or to the surfaces
+    zero: (phi_recup_conv + phi_recup_rad) * one_hour - phi_recup
+  - name: the air gets as much as the surfaces, and the heat of the fans on top
+    zero: (phi_recup_conv - phi_recup_rad) * one_hour - phi_vent_loc_vc - phi_th_BA_vc - sum_over(geo, W_aux_vent_em)
+  - name: of every 10 Wh, fans, geocooling and the heating and cooling pipes of the group give 10 back and all the rest 6
+    zero: >
+      5 * phi_recup - 5 * (phi_vent_loc_vc + phi_th_BA_vc + sum_over(ds, phi_pertes_vc_ds) + sum_over(geo, phi_pertes_vc_em))
+      - 3 * (sum_over(ds, phi_aux_vc_ds) + sum_over(emitter, phi_pertes_vc_2nd_e) + sum_over(sto, phi_dec_vc_sto) + sum_over(gnr, phi_dec_vc_gnr)
+      + sum_over(dp, (phi_aux_vc_dp + phi_pertes_vc_dp) * Rat_surf_dp) + sum_over(dp_e, (phi_aux_vc_dp_e + phi_pertes_vc_prim_e) * Rat_surface_prim_e)
+      + sum_over(gen, phi_vc_tot * Rat_surf_gen))
+  - name: every part of the total comes from its own equipment
+    true: >
+      (count(ds) > 0 or (phi_pertes_dgr_recup == 0 and phi_aux_dgr_recup == 0)) and (count(emitter) > 0 or phi_pertes_dgr_e_recup == 0)
+      and (count(sto) > 0 or phi_pertes_sto_dec_recup == 0) and (count(gnr) > 0 or phi_pertes_gnr_dec_recup == 0)
+      and (count(dp) > 0 or (phi_pertes_dintgr_recup == 0 and phi_aux_dintgr_recup == 0))
+      and (count(dp_e) > 0 or (phi_pertes_dintgr_e_recup == 0 and phi_aux_dintgr_e_recup == 0)) and (count(gen) > 0 or phi_pertes_gen_recup == 0) and (count(geo) > 0 or phi_geo_recup == 0)
+  - name: more heat from any equipment never cools the group
+    rises: { by: '50', of: [phi_vent_loc_vc, phi_th_BA_vc, phi_pertes_vc_ds, phi_aux_vc_ds, phi_pertes_vc_2nd_e, phi_dec_vc_sto, phi_dec_vc_gnr, phi_pertes_vc_dp, phi_aux_vc_dp, phi_pertes_vc_prim_e, phi_aux_vc_dp_e, phi_vc_tot, phi_pertes_vc_em, W_aux_vent_em] }
+  - name: twice the heat from everything gives twice the heat to the group
+    scale:
+      by: '2'
+      of: [phi_vent_loc_vc, phi_th_BA_vc, phi_pertes_vc_ds, phi_aux_vc_ds, phi_pertes_vc_2nd_e, phi_dec_vc_sto, phi_dec_vc_gnr, phi_pertes_vc_dp, phi_aux_vc_dp, phi_pertes_vc_prim_e, phi_aux_vc_dp_e, phi_vc_tot, phi_pertes_vc_em, W_aux_vent_em]
+      grows: [phi_vent_loc_recup, phi_pertes_dgr_recup, phi_pertes_dgr_e_recup, phi_aux_dgr_recup, phi_pertes_sto_dec_recup, phi_pertes_gnr_dec_recup, phi_aux_dintgr_recup, phi_pertes_dintgr_recup, phi_aux_dintgr_e_recup, phi_pertes_dintgr_e_recup, phi_pertes_gen_recup, phi_geo_recup, phi_recup, phi_recup_conv, phi_recup_rad]
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is a sum.

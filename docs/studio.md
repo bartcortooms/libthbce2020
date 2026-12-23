@@ -121,7 +121,7 @@ Open a setting to see its choices with the physical value the calculation uses, 
 
 Another choice of the same setting takes the place of the first, and both are compared with the same house. A change of another setting keeps the one before. The answer follows the tab: the same change has another cause on another figure. When a figure does not move, the answer says why and where the effect is.
 
-**Deviner avant de voir · Guess before you see** hides the figures of the choices and asks whether the figure falls, hardly moves or rises before it is shown. “Hardly” means at most 2 % of the starting figure.
+“Hardly changes” means at most 2 % of the starting figure.
 
 **A cause is given only when the two years show it.** The page knows the following lessons, in `examples/studio/lessons.ts`. Each checks the two years before it speaks. In every other case the answer states what was measured on the way of the change: losses through the part that changed, sun, hours too hot, energy bought.
 

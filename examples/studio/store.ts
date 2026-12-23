@@ -7,20 +7,7 @@ import { plain } from './messages.ts'
 import { figuresFor, resume } from './results.ts'
 import { compute, fetchDay, halt, listen, recall, recordAt } from './worker.ts'
 import type { Part } from './worker.ts'
-import type {
-  Base,
-  Guess,
-  House,
-  Inputs,
-  Kept,
-  Patch,
-  Run,
-  Setting,
-  State,
-  Trial,
-  View,
-  WeatherFiles
-} from './types.ts'
+import type { Base, House, Inputs, Kept, Patch, Run, Setting, State, Trial, View, WeatherFiles } from './types.ts'
 
 /** What is on screen: the figure, how close, which period or hour, and what lies open beside it. */
 export const opening: Readonly<View> = Object.freeze({
@@ -178,7 +165,7 @@ function begin() {
   underway = true
   return calculate(start, then, same(start, state) ? undefined : [0, 2])
 }
-// ---- A trial: one change to the house on screen, perhaps a guess, the year, then keep it or not
+// ---- A trial: one change to the house on screen, the year, then keep it or not
 const snapshot = (): Kept => {
   const { inputs, files, run, before } = state
   // The year of another house is no year to come back to.
@@ -190,9 +177,9 @@ export const startOf = (setting: Setting): Base =>
   state.trial?.setting === setting ? { inputs: state.trial.from, files: state.trial.origin.files } : state
 /**
  * Tries a change of the house. Another choice of the same setting takes the place of the one on trial; a trial of
- * another setting stays, as any change does. With `guess` the visitor first says what they expect.
+ * another setting stays, as any change does.
  */
-export function attempt(setting: Setting, patch: Patch, guess = false) {
+export function attempt(setting: Setting, patch: Patch) {
   const { trial } = state
   if (trial?.setting === setting) bringBack(trial)
   else keepTrial()
@@ -203,15 +190,8 @@ export function attempt(setting: Setting, patch: Patch, guess = false) {
     return settle()
   }
   if (state.told?.what === 'restored') state.told = undefined
-  state.trial = { setting, stage: 'ask', from, to, origin: snapshot(), on: state.fig }
-  if (guess) return draw()
-  answer()
-}
-/** The guess starts the calculation. Without a guess the page only shows. */
-export function answer(guess?: Guess) {
-  const { trial } = state as { trial: Trial },
-    { origin, from, to } = trial
-  state.trial = { ...trial, stage: 'run', guess, on: state.fig }
+  const origin = snapshot()
+  state.trial = { setting, stage: 'run', from, to, origin }
   Object.assign(state, { inputs: to, side: 'after', delta: false })
   if (origin.run) {
     state.before = origin.run
@@ -241,10 +221,6 @@ const launchAgain = () => (base ? begin() : launch())
 export function giveBack() {
   const { trial } = state
   if (!trial) return
-  if (trial.stage === 'ask') {
-    state.trial = undefined
-    return draw()
-  }
   bringBack(trial)
   if (base) return begin()
   settle()
@@ -254,7 +230,7 @@ export function giveBack() {
 export function keepTrial() {
   const { trial } = state
   state.trial = undefined
-  if (trial && trial.stage !== 'ask') state.before = trial.origin.before ?? trial.origin.run ?? state.before
+  if (trial) state.before = trial.origin.before ?? trial.origin.run ?? state.before
 }
 /** The first year of the page. */
 export const runNow = () => replace(state.inputs)
@@ -286,7 +262,7 @@ export const useFiles = (files: WeatherFiles) => byHand({ inputs: { ...state.inp
 /** Back to the house of the start: every change undone together. */
 export function undoAll() {
   if (!state.before) return
-  if (state.trial && state.trial.stage !== 'ask') return giveBack()
+  if (state.trial) return giveBack()
   keepTrial()
   stop()
   const { before } = state
@@ -317,7 +293,7 @@ function present(): House {
     from = base && !same(base, state) ? { inputs: base.inputs, files: base.files } : undefined
   return { ...onScreen(), inputs, files, before, from, run: base || stale() ? undefined : state.run }
 }
-/** The open houses as they stand now. A trial that is not answered yet leaves no trace. */
+/** The open houses as they stand now. A trial whose year is not there yet leaves no trace. */
 export function openHouses(): House[] {
   const { trial } = state,
     now: House = !trial

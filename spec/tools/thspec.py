@@ -5,6 +5,7 @@ This evaluator follows the specification literally. It is an oracle, not an engi
 """
 import ast
 import functools
+import json
 from fractions import Fraction
 from pathlib import Path
 
@@ -53,6 +54,7 @@ def power(a, p):
     return a[0] ** int(p), tuple(x * p for x in a[1])
 
 
+@functools.lru_cache(maxsize=2000)
 def parse_unit(text):
     if text == 'choice':
         return CHOICE
@@ -104,7 +106,13 @@ def names(tree):
 
 
 def literal(node, source):
-    return Fraction(ast.get_source_segment(source, node))
+    return number(source, node.lineno, node.col_offset, node.end_col_offset)
+
+
+@functools.lru_cache(maxsize=50000)
+def number(source, line, start, end):
+    """The digits as they stand in the formula: 0.1 is one tenth."""
+    return Fraction(source.encode()[start:end].decode())
 
 
 def real(x):
@@ -333,6 +341,9 @@ GIVEN = ('constants', 'inputs', 'state')
 
 
 class Component:
+    # mutate.py sets this to a dictionary: then a formula that gets the same values again is not calculated again.
+    memory = None
+
     def __init__(self, data):
         self.data = data
         self.id = data['id']
@@ -342,11 +353,51 @@ class Component:
         functions = {name: {**item, 'constants': set(data.get('constants') or {})} for name, item in (data.get('functions') or {}).items()}
         self.scope = Scope(data.get('tables'), functions, per)
 
+    @functools.cached_property
+    def surroundings(self):
+        """Whatever a formula depends on beside the values of its names."""
+        return json.dumps([self.data.get('tables'), self.data.get('functions'), self.data.get('constants'), self.scope.per], sort_keys=True)
+
+    def remembered(self, texts, per, env, calculate):
+        """The result of calculate(), which may use nothing but these formulas and the values of their names."""
+        if self.memory is None:
+            return calculate()
+        used = sorted(set().union(*map(names_in, texts)) & env.keys())
+        sizes = [name for name in env if name.startswith('size of ')]
+        key = (self.surroundings, texts, per, *((n, tuple(env[n]) if isinstance(env[n], list) else env[n]) for n in [*used, *sorted(sizes)]))
+        if key not in self.memory:
+            if len(self.memory) > 200000:
+                self.memory.clear()
+            self.memory[key] = calculate()
+        return self.memory[key]
+
     @classmethod
     def load(cls, name):
         path = Path(name) if str(name).endswith('.yaml') else ROOT / 'components' / f'{name}.yaml'
         # BaseLoader keeps every value as text, so 0.1 stays one tenth.
         return cls(yaml.load(path.read_text(encoding='utf8'), Loader=yaml.BaseLoader))
+
+    def links(self):
+        """(name, item, component, output) for every input or state that names its source, once for each source. `from: a` means the output of the same name."""
+        for section in ('inputs', 'state'):
+            for name, item in (self.data.get(section) or {}).items():
+                sources = item.get('from') or []
+                for link in [sources] if isinstance(sources, str) else sources:
+                    source, _, output = link.partition('.')
+                    yield name, item, source, output or name
+
+    def broken_link(self, name, item, output, other):
+        """What is wrong with one link to the component `other`, or None."""
+        runs = other.data.get('runs') or {}
+        if output not in other.data['outputs']:
+            return f'{self.id}: {name}: {other.id} has no output {output}'
+        if other.units()[output] != parse_unit(item['unit']):
+            return f'{self.id}: {name} has another unit in {other.id}'
+        if runs and item.get('run') not in runs:
+            return f'{self.id}: {name} must say which run of {other.id} it takes: {", ".join(runs)}'
+        if item.get('run') and not runs and isinstance(item['from'], str):
+            return f'{self.id}: {name} names a run, and {other.id} has only one'
+        return None
 
     def chosen(self):
         return {key: reading['chosen'] for key, reading in self.readings.items()}
@@ -381,6 +432,20 @@ class Component:
             except (SpecError, KeyError, ZeroDivisionError, ValueError) as error:
                 faults.append(f'{self.id}: {label}: {error}')
 
+        # Most formulas are the same under every option: each is looked at once.
+        seen = {}
+
+        def unit_in(text, index=None):
+            if (text, index) not in seen:
+                try:
+                    seen[text, index] = unit_of(text, units, self.scope, index), None
+                except (SpecError, KeyError, ZeroDivisionError, ValueError) as error:
+                    seen[text, index] = None, error
+            found, error = seen[text, index]
+            if error:
+                raise error
+            return found
+
         units = attempt('declarations', self.units)
         if units is None:
             return faults
@@ -409,18 +474,18 @@ class Component:
                 if 'zero' in item:
                     # A value defined by a balance: its own name may appear, and its two ends must be known.
                     known.add(name)
-                    ends = [attempt(name, lambda e=e: unit_of(e, units, self.scope)) for e in item['between']]
-                    attempt(name, lambda i=item: unit_of(i['zero'], units, self.scope))
+                    ends = [attempt(name, lambda e=e: unit_in(e)) for e in item['between']]
+                    attempt(name, lambda i=item: unit_in(i['zero']))
                     if any(e not in (None, units[name]) for e in ends):
                         faults.append(f'{self.id}: the ends of {name} have another unit')
-                    missing = names(parse(item['zero'])) - known - set(self.scope.tables)
+                    missing = names_in(item['zero']) - known - set(self.scope.tables)
                     if missing:
                         faults.append(f'{self.id}: {name} uses {", ".join(sorted(missing))} before it is known')
                     continue
-                missing = names(parse(item['is'])) - known - set(self.scope.tables)
+                missing = names_in(item['is']) - known - set(self.scope.tables)
                 if missing:
                     faults.append(f'{self.id}: {name} uses {", ".join(sorted(missing))} before it is known {options or ""}')
-                found = attempt(f'{name} {options or ""}', lambda i=item: unit_of(i['is'], units, self.scope, i.get('per')))
+                found = attempt(f'{name} {options or ""}', lambda i=item: unit_in(i['is'], i.get('per')))
                 if found is not None and found != units[name]:
                     faults.append(f'{self.id}: {name} is declared in {item["unit"]} but its formula gives another unit {options or ""}')
                 known.add(name)
@@ -440,10 +505,10 @@ class Component:
                 for name in (prop.get(part) or {}).get('of', []):
                     if name not in units:
                         faults.append(f'{self.id}: property {prop["name"]} moves unknown {name}')
-        used = set().union(*(names(parse(i.get('is') or i['zero'])) for o in variants for i in self.equations(o).values()),
-                           *(names(parse(i['is'])) for i in self.scope.functions.values()),
-                           *(names(parse(r['require'])) for r in self.data.get('domain') or []),
-                           *(names(parse(e)) for i in self.data['equations'].values() for e in i.get('between', [])))
+        used = set().union(*(names_in(i.get('is') or i['zero']) for o in variants for i in self.equations(o).values()),
+                           *(names_in(i['is']) for i in self.scope.functions.values()),
+                           *(names_in(r['require']) for r in self.data.get('domain') or []),
+                           *(names_in(e) for i in self.data['equations'].values() for e in i.get('between', [])))
         for section in GIVEN:
             for name in self.data.get(section) or {}:
                 if name not in used:
@@ -474,9 +539,9 @@ class Component:
 
         def holds(rule):
             if not rule.get('per'):
-                return evaluate(rule['require'], env, self.scope)
-            return all(evaluate(rule['require'], element(env, self.scope, rule['per'], i), self.scope)
-                       for i in range(env['size of ' + rule['per']]))
+                return self.remembered((rule['require'],), None, env, lambda: evaluate(rule['require'], env, self.scope))
+            return self.remembered((rule['require'],), rule['per'], env, lambda: all(
+                evaluate(rule['require'], element(env, self.scope, rule['per'], i), self.scope) for i in range(env['size of ' + rule['per']])))
 
         def admit():
             for rule in list(rules):
@@ -487,12 +552,14 @@ class Component:
         admit()
         for name, item in self.equations(options).items():
             if 'zero' in item:
-                low, high = (evaluate(e, env, self.scope) for e in item['between'])
-                env[name] = find_root(item['zero'], name, low, high, env, self.scope)
+                def balance(item=item, name=name):
+                    low, high = (evaluate(e, env, self.scope) for e in item['between'])
+                    return find_root(item['zero'], name, low, high, env, self.scope)
+                env[name] = self.remembered((name, item['zero'], *item['between']), None, env, balance)
             elif item.get('per'):
-                env[name] = [evaluate(item['is'], element(env, self.scope, item['per'], i), self.scope)
-                             for i in range(env['size of ' + item['per']])]
+                env[name] = self.remembered((item['is'],), item['per'], env, lambda item=item: [
+                    evaluate(item['is'], element(env, self.scope, item['per'], i), self.scope) for i in range(env['size of ' + item['per']])])
             else:
-                env[name] = evaluate(item['is'], env, self.scope)
+                env[name] = self.remembered((item['is'],), None, env, lambda item=item: evaluate(item['is'], env, self.scope))
             admit()
         return env

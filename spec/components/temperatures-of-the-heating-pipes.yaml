@@ -1,0 +1,436 @@
+id: temperatures-of-the-heating-pipes
+title: Water temperatures and flow in the heating pipes of a group
+version: 0.3.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.7.3.3.2 and 8.7.3.3.4
+  sheet: 8.7 C-DIST-Gestion/régulation des distributions de chauffage et de refroidissement du groupe
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Water carries heat to radiators or a heated floor through the pipes of a group. This component says for one hour whether the water flows, how much, how warm it
+  leaves and how warm it comes back. It also gives two factors for the next component: the part of the hour in which the pipes lose heat, and the part of its
+  power that the pump uses. The water flows only in an hour in which the emitters ask for heat. The temperature follows a rule chosen by the designer, not the size of the emitters.
+how_to_use: >
+  Run it once per hour for each network of heating pipes inside a group, after heating-and-cooling-need and after the heat balance of that hour. Then run losses-of-the-heating-pipes with the results.
+  Electric heaters, stoves and air heaters have no such pipes: do not run it for them. The text then sets every result to 0 (Eq. 853, p. 574), and their
+  heat demand goes on unchanged (Eq. 872, p. 585).
+  Pipes that also carry cold water are described a second time, for cooling (p. 569). This component covers heating only and leaves out the cooling of the same sheet (Eqs. 863 to 870, pp. 578–579).
+  The indicator i_relance of restart-of-heating only passes through this sheet, to the pipes shared by several groups (Eq. 852, p. 573). No equation here uses it. The checks that the group and the
+  shared pipes have the same function and type (Eqs. 850 and 851, p. 573) belong to the description of the building.
+indexes:
+  emitter: heating emitters of the group that this network supplies (index em)
+
+constants:
+  rho_eau: { unit: kg/m**3, value: '998', table: '95', page: 572, meaning: 'density of water. The hot water sheets use 1 kg/L' }
+  Cp_eau: { unit: Wh/(kg*K), value: '1.163', table: '95', page: 572, meaning: specific heat of water }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
+
+inputs:
+  Q_sys_ch_em: { unit: Wh, per: emitter, from: heating-and-cooling-need, meaning: 'heat that the emitter asks of its pipes in this hour. Pass only the emitters on this network. An empty list counts as no demand. See the readings which-demand and several-emitters' }
+  theta_i_mean: { unit: degC, from: group-heat-balance, run: real-power, meaning: 'average temperature of the air in the group during this hour, printed θi,moy (Table 95, p. 570). See the reading temperature-of-the-room' }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
+  theta_base_ext: { unit: degC, from: outdoor-climate, meaning: 'winter design temperature of the site, corrected for altitude, printed θext_base here. It counts only with the control outdoor-temperature' }
+  id_debit_ch:
+    unit: choice
+    one_of: [continuous, intermittent, variable]
+    meaning: >
+      how the heat is adjusted to the demand (Table 95, p. 570). continuous (1): constant flow in the whole hour, and the drop in temperature changes. intermittent (2): constant flow, switched on and off. variable (3): the flow changes
+  id_gest_ch:
+    unit: choice
+    one_of: [constant-departure, constant-return, outdoor-temperature]
+    meaning: 'what the control keeps to (p. 576): a constant departure temperature (1), a constant return temperature (2), or a departure temperature that follows the weather (3)'
+  id_circ_ch:
+    unit: choice
+    one_of: [none, constant-speed, constant-pressure, reduced-pressure]
+    meaning: 'pump of these pipes (Table 95, p. 571): none (0), constant speed (1), variable speed that keeps the pressure difference constant (2), variable speed that lowers it (3). See the reading variable-speed-with-constant-flow'
+  theta_dep_dim_ch: { unit: degC, meaning: 'design departure temperature. No effect with the control constant-return. See the reading undefined-design-temperature' }
+  theta_ret_dim_ch: { unit: degC, meaning: design return temperature. No effect unless the control is constant-return }
+  theta_dep_ch_min: { unit: degC, meaning: 'lowest departure temperature while the water flows, 20 °C by convention (Table 95, p. 571). It counts only with the control outdoor-temperature. See the readings conventional-values and lowest-above-the-design' }
+  theta_ext_lim_ch: { unit: degC, meaning: 'outdoor temperature from which the departure temperature is at its lowest, 15 °C by convention (Table 95, p. 571). It counts only with the control outdoor-temperature. See the reading conventional-values' }
+  dtheta_em_dim_ch: { unit: K, meaning: 'design drop in temperature between departure and return, printed Δθem_dim_ch. No effect with continuous' }
+  q_nom_ch: { unit: m**3/h, meaning: 'design flow of the network. With variable flow only a pump of variable speed uses it' }
+  q_resid: { unit: m**3/h, meaning: 'lowest flow while the water flows. It counts only with variable, and can be 0' }
+
+equations:
+  Q_ch: { unit: Wh, basis: 'The demand in Eqs. 854 to 857 (p. 575), printed Qsys_ch(h) there. The name and the sum are ours, see the readings which-demand and several-emitters', is: 'sum_over(emitter, Q_sys_ch_em)', meaning: heat that all emitters on the network ask for }
+  delta_fonct: { unit: '1', eq: '854', page: 575, is: 1 if Q_ch > 0 * Q_ch else 0, meaning: '1 in an hour in which the water flows, 0 otherwise. The smallest demand counts. A program must therefore give exactly 0 where there is none, and not a remainder of rounding' }
+  q_req:
+    unit: m**3/h
+    eq: '855 to 858'
+    page: 575
+    is: "(Q_ch / (rho_eau * Cp_eau * dtheta_em_dim_ch * one_hour) if id_debit_ch == 'variable' else q_nom_ch) if delta_fonct == 1 else 0 * q_nom_ch"
+    meaning: 'flow needed. The page does not print the factor one_hour, see the reading energy-or-power'
+  q_eff:
+    unit: m**3/h
+    eq: '855 to 858'
+    page: 575
+    is: "(max(q_req, q_resid) if id_debit_ch == 'variable' else q_nom_ch) if delta_fonct == 1 else 0 * q_nom_ch"
+    meaning: 'flow of water, 0 in an hour without demand. With intermittent it is the flow while the pump runs, not the average of the hour. See the readings flow-of-an-intermittent-network and more-than-the-design-flow'
+  dtheta_em:
+    unit: K
+    eq: '855 to 858'
+    page: 575
+    is: "(dtheta_em_dim_ch if id_debit_ch == 'intermittent' else Q_ch / (rho_eau * Cp_eau * q_eff * one_hour)) if delta_fonct == 1 else 0 * dtheta_em_dim_ch"
+    meaning: 'drop in temperature of the water in the emitters, printed Δθem. Eq. 857 divides by q_nom_ch, which is q_eff there'
+  Mod_pertes:
+    unit: '1'
+    eq: '855 to 858'
+    page: 575
+    is: "(min(1, Q_ch / (rho_eau * Cp_eau * q_nom_ch * dtheta_em * one_hour)) if id_debit_ch == 'intermittent' else 1) if delta_fonct == 1 else 0"
+    meaning: 'part of the hour in which the pipes are warm and lose heat. See the reading more-than-the-design-power'
+  theta_i: { unit: degC, basis: 'Printed θi in the first case of Eq. 861, p. 577, and defined nowhere in the sheet', is: theta_i_mean, meaning: 'air temperature in that case. See the reading temperature-of-the-room' }
+  theta_dim_ch: { unit: degC, basis: 'Printed θdim_ch in the third case of Eq. 861, p. 577, and defined nowhere in the sheet', is: theta_dep_dim_ch, meaning: 'temperature at which the line of Figure 97 starts. See the reading undefined-design-temperature' }
+  theta_dep_ext:
+    unit: degC
+    eq: '861'
+    page: 577
+    is: >
+      max(theta_i + dtheta_em, theta_dep_ch_min) if theta_ext >= theta_ext_lim_ch
+      else (theta_dep_dim_ch if theta_ext <= theta_base_ext
+      else max(theta_i_mean + dtheta_em, theta_dim_ch + (theta_dep_ch_min - theta_dep_dim_ch) / (theta_ext_lim_ch - theta_base_ext) * (theta_ext - theta_base_ext)))
+    meaning: 'departure temperature by the weather, for an hour in which the water flows. The name is ours. With the two other controls it has no use and need not be calculated. The page closes one bracket too many. See the readings temperature-of-the-room, coldest-hours and room-and-drop'
+  theta_dep:
+    unit: degC
+    eq: '859, 860, 861'
+    page: '576, 577'
+    is: >
+      delta_fonct * (theta_dep_dim_ch if id_gest_ch == 'constant-departure' else (theta_ret_dim_ch + dtheta_em if id_gest_ch == 'constant-return' else theta_dep_ext))
+      + (1 - delta_fonct) * theta_i_mean
+    meaning: 'temperature of the water that leaves for the emitters, the same along the whole supply pipe (p. 576). With intermittent it holds while the pump runs. In an hour without flow it is that of the room'
+  theta_ret: { unit: degC, eq: '871', page: 580, is: theta_dep if delta_fonct == 0 else theta_dep - dtheta_em, meaning: 'temperature of the water that comes back. By convention no water passes by the emitters without giving heat (p. 580). See the readings return-colder-than-the-room and losses-and-the-return' }
+  Mod_circ:
+    unit: '1'
+    eq: '862'
+    page: 577
+    is: >
+      0 if id_circ_ch == 'none' else (Mod_pertes if id_circ_ch == 'constant-speed'
+      else (Mod_pertes * (q_eff / q_nom_ch) ** (2 / 3) if id_circ_ch == 'constant-pressure'
+      else Mod_pertes * (0.5 * (q_eff / q_nom_ch) + 0.5 * (q_eff / q_nom_ch) ** 2) ** (2 / 3)))
+    meaning: 'electricity of the pump in this hour, divided by what it uses at its power P_aux_ch in a whole hour. See the readings variable-speed-with-constant-flow and more-than-the-design-flow'
+
+outputs: [delta_fonct, q_eff, dtheta_em, Mod_pertes, theta_dep, theta_ret, Mod_circ]
+
+readings:
+  which-demand:
+    kind: wording
+    question: Is the demand in Eqs. 854 to 857 that of the emitters, or does it include the losses of the pipes?
+    where: Eqs. 854 to 857, p. 575, with Table 95, p. 570, and Eq. 880, p. 586
+    options:
+      of-the-emitters:
+        says: That of the emitters, before the losses.
+      with-the-losses:
+        says: With the losses. They depend on the temperatures found here, so both sheets must be solved together. Not calculated here.
+    chosen: of-the-emitters
+    because: >
+      The equations write Qsys_ch(h) without em, and sheet 8.8 gives that symbol to the demand with the losses (Table 97, p. 583, and Eq. 880). But Table 95 lists only the demand of the emitters among the
+      inputs, and the text above the equations speaks of the demand of the emitters and of a heat balance at the emitter.
+    in_2012: The same symbols and words (pp. 554, 559 and 570).
+    status: The text settles it.
+  several-emitters:
+    kind: gap
+    question: Can several emitters share one network, and does their demand then add up?
+    where: §8.7.1, p. 569, with Eq. 854, p. 575, and Eq. 880, p. 586
+    options:
+      add-them-up:
+        says: Yes. Add up the demand of all emitters on the network. Flow and temperatures are those of the whole network.
+      one-each:
+        says: No. Describe one network for each emitter, and pass one emitter here.
+    chosen: add-them-up
+    because: >
+      Page 569 gives every emitter exactly one network, and does not say that a network has only one emitter. Against it, no equation has a sum, and p. 586 speaks of the couple of emitter and network. With one emitter the options are the same.
+    in_2012: The same rules (p. 553) and the same equations (pp. 559 and 570).
+    status: No official answer known.
+  energy-or-power:
+    kind: wording
+    question: How can an energy in Wh give a flow in m³/h?
+    where: Eqs. 855 to 857, p. 575, with Table 95, pp. 570 to 572
+    options:
+      over-one-hour:
+        says: The heat is spread over the whole hour. Divide by the length of the time step too.
+      as-printed:
+        says: Calculate with the numbers as they are. The result is the same.
+    chosen: over-one-hour
+    because: The demand is in Wh, and density, specific heat and a difference in temperature turn that into m³. The time step is one hour, so the number does not change.
+    in_2012: The same equations and units (pp. 554 to 556 and 559).
+    status: Units. It changes no result with a time step of one hour.
+  temperature-of-the-room:
+    kind: contradiction
+    question: Which air temperature is θi in the case of mild weather, the average of the hour or another one?
+    where: Eq. 861, p. 577, first case against third case, with Table 95, p. 570
+    options:
+      average:
+        says: The average of the hour, θi,moy, as in the rest of the equation.
+        sets:
+          theta_i: theta_i_mean
+      end-of-the-hour:
+        says: The temperature at the end of the hour, theta_i_end of group-heat-balance. Use it for theta_i.
+    chosen: average
+    because: >
+      Table 95 lists only the average, and the third case of the same equation prints it in the same place. The first case prints θi without a mark, and nothing explains it. For cooling, Eqs. 868 and 869 (p. 579) print θi
+      where Eqs. 859 and 860 (p. 576) print θi,moy, so the sheet mixes the two symbols.
+      The choice counts only from θext_lim_ch upwards, and only if the room plus the drop is warmer than the lowest departure temperature.
+    in_2012: The same two symbols (Eq. 924, p. 561) and the same single entry in the table (p. 554).
+    status: No official answer known.
+  coldest-hours:
+    kind: contradiction
+    question: Does the limit "not colder than the room plus the drop" also hold below the design temperature of the site?
+    where: Eq. 861, p. 577, second case against the first and third, with Figure 97, p. 576
+    options:
+      as-printed:
+        says: No. The departure temperature is then the design one, whatever the room and the drop.
+      limit-everywhere:
+        says: Yes, as in the other two cases.
+        sets:
+          theta_dep_ext: >
+            max(theta_i_mean + dtheta_em, theta_dep_ch_min if theta_ext >= theta_ext_lim_ch
+            else (theta_dep_dim_ch if theta_ext <= theta_base_ext
+            else theta_dim_ch + (theta_dep_ch_min - theta_dep_dim_ch) / (theta_ext_lim_ch - theta_base_ext) * (theta_ext - theta_base_ext)))
+    chosen: as-printed
+    because: >
+      The equation is explicit. The two options differ only if the design temperature is below that of the room plus the drop, for example with a constant
+      flow that is too small. The water then comes back colder than the room, and the temperature jumps down when the weather passes the design temperature. For the two other controls see the reading return-colder-than-the-room.
+    in_2012: The same three cases (Eq. 924, p. 561) and the same figure (p. 560).
+    status: No official answer known.
+  room-and-drop:
+    kind: contradiction
+    question: Does the control by the weather keep the departure at least as warm as the room plus the drop?
+    where: Eq. 861, p. 577, against Figure 97, p. 576
+    options:
+      as-the-equation:
+        says: Yes, in mild weather and on the line. The water then never comes back colder than the room.
+      as-the-figure:
+        says: No. The departure temperature follows the outdoor temperature only.
+        sets:
+          theta_dep_ext: >
+            theta_dep_ch_min if theta_ext >= theta_ext_lim_ch else (theta_dep_dim_ch if theta_ext <= theta_base_ext
+            else theta_dim_ch + (theta_dep_ch_min - theta_dep_dim_ch) / (theta_ext_lim_ch - theta_base_ext) * (theta_ext - theta_base_ext))
+    chosen: as-the-equation
+    because: >
+      The text calls Eq. 861 the algorithm that belongs to the figure (p. 577), and the figure shows only the profile. The choice matters often: with a lowest temperature of 20 °C, the room plus the drop is
+      warmer than the line in many mild hours.
+    in_2012: The same figure (p. 560) and the same equation (Eq. 924, p. 561).
+    status: No official answer known.
+  return-colder-than-the-room:
+    kind: gap
+    question: With a constant departure or a constant return, can the water come back colder than the room?
+    where: Eqs. 859 and 860, p. 576, with Eq. 857, p. 575, and Eq. 871, p. 580
+    options:
+      as-printed:
+        says: Yes, on paper. Nothing keeps the return at the temperature of the room.
+      not-below-the-room:
+        says: No. The return stops at the temperature of the room. The emitters still get all their heat.
+        sets:
+          theta_ret: "theta_dep if delta_fonct == 0 else (theta_dep - dtheta_em if id_gest_ch == 'outdoor-temperature' else max(theta_i_mean, theta_dep - dtheta_em))"
+    chosen: as-printed
+    because: >
+      The equations print no limit, and page 576 takes the power of the emitters as infinite, whatever the water temperature. Real water cannot give heat to a room that is warmer. Eq. 861 has a limit for the third control, except in the coldest hours. The case arises with a design temperature that is
+      too low, or with continuous and a constant flow that is too small, because the drop then has no upper limit. The average temperature falls, and with it the losses and the temperature that the heaters must supply.
+    in_2012: The same equations (Eqs. 920, 922 and 923, pp. 559 and 560, and Eq. 934, p. 564) and the same sentence (p. 560).
+    status: No official answer known.
+  losses-and-the-return:
+    kind: wording
+    question: Does the heat that the pipes lose make the water come back colder?
+    where: Eq. 871, p. 580, and §8.7.3.3.2.4, p. 576
+    options:
+      energy-only:
+        says: No. The losses are added to the demand (Eq. 880, p. 586), and the temperatures stay as they are.
+      colder-return:
+        says: Yes. The flow then brings the losses too. They depend on the temperatures, so both sheets must be solved together. Not calculated here.
+    chosen: energy-only
+    because: Page 576 takes one temperature for every point of the supply pipe, and Eq. 871 subtracts only the drop in the emitters.
+    in_2012: The same sentence (p. 560) and the same equation (Eq. 934, p. 564).
+    status: The text itself settles it.
+  undefined-design-temperature:
+    kind: gap
+    question: What is θdim_ch, from which the line of the departure temperature starts?
+    where: Eq. 861, p. 577, third case
+    options:
+      design-departure:
+        says: The design departure temperature, theta_dep_dim_ch.
+        sets:
+          theta_dim_ch: theta_dep_dim_ch
+      design-average:
+        says: The average of departure and return under design conditions.
+        sets:
+          theta_dim_ch: theta_dep_dim_ch - dtheta_em_dim_ch / 2
+    chosen: design-departure
+    because: >
+      No table lists the symbol. The slope in the same line uses θdep_dim_ch, and in Figure 97 (p. 576) the line starts at θdep_dim_ch. With another value the line would not end at the lowest departure temperature, and the temperature would jump at θext_base.
+    in_2012: The same symbol (Eq. 924, p. 561).
+    status: No official answer known.
+  lowest-above-the-design:
+    kind: gap
+    question: What holds if the lowest departure temperature is above the design one?
+    where: Eq. 861, p. 577, with Figure 97, p. 576
+    options:
+      as-printed:
+        says: The equation is followed. The line then rises with the outdoor temperature.
+      refused:
+        says: Such a network is refused.
+    chosen: as-printed
+    because: The page has no check. With the conventional 20 °C the case hardly arises, because a design departure below that heats no room.
+    in_2012: The same equation (Eq. 924, p. 561).
+    status: No official answer known.
+  conventional-values:
+    kind: contradiction
+    question: Are the lowest departure temperature and the outdoor limit fixed, or does the user enter them?
+    where: Table 95, p. 571, against §8.7.3.3.2.1, p. 574
+    options:
+      fixed:
+        says: They are always 20 °C and 15 °C. The component does not fill them in. The caller passes these values.
+      entered:
+        says: The user can enter them. Pass those values, or 20 and 15 if nothing is known.
+    chosen: fixed
+    because: >
+      The table gives these two a conventional value and no limits, and gives no such value to any other parameter. Against it, it lists them among the parameters and not among the constants, in the block of
+      the design temperatures, and p. 574 says that the user enters those. The input decides, so no formula changes.
+    in_2012: The same table (p. 555).
+    status: No official answer known.
+  more-than-the-design-power:
+    kind: gap
+    question: What happens with intermittent flow if the emitters ask for more than the design flow and drop can bring?
+    where: Eq. 856, p. 575, with §8.7.3.3.2.4, p. 576
+    options:
+      as-printed:
+        says: The pump runs for the whole hour and the drop stays at its design value. The emitters get their heat all the same.
+      larger-drop:
+        says: The drop grows until the water brings the heat, as with continuous.
+        sets:
+          dtheta_em: "(max(dtheta_em_dim_ch, Q_ch / (rho_eau * Cp_eau * q_nom_ch * one_hour)) if id_debit_ch == 'intermittent' else Q_ch / (rho_eau * Cp_eau * q_eff * one_hour)) if delta_fonct == 1 else 0 * dtheta_em_dim_ch"
+    chosen: as-printed
+    because: >
+      Eq. 856 sets the drop to its design value and limits only the part of the hour. Page 576 takes the power of the emitters as infinite, whatever the water temperature. In such an hour the
+      water brings less heat than the demand, on paper. Only the temperatures, and through them the losses, depend on the choice.
+    in_2012: The same equation (Eq. 919, p. 559) and the same sentence (p. 560).
+    status: No official answer known.
+  more-than-the-design-flow:
+    kind: gap
+    question: Can a variable flow, and the electricity of its pump, exceed the design values?
+    where: Eq. 855, p. 575, and Eq. 862, p. 577
+    options:
+      as-printed:
+        says: Yes. The flow follows the demand without an upper limit, and Mod_circ can be above 1.
+      design-flow-at-most:
+        says: No. The flow stops at q_nom_ch, and the drop grows.
+        sets:
+          q_eff: "(min(max(q_req, q_resid), q_nom_ch) if id_debit_ch == 'variable' else q_nom_ch) if delta_fonct == 1 else 0 * q_nom_ch"
+    chosen: as-printed
+    because: The equations print a lowest flow and no highest one, and the text does not speak of this case. It arises if the design flow entered is too small for the demand, or smaller than q_resid.
+    in_2012: The same equations (Eq. 918, p. 559, and Eq. 925, p. 561).
+    status: No official answer known.
+  flow-of-an-intermittent-network:
+    kind: wording
+    question: Is the flow of an intermittent network that while the pump runs, or the average of the hour?
+    where: Eq. 856, p. 575, with Table 95, p. 572
+    options:
+      while-it-runs:
+        says: That while the pump runs, the design flow.
+      average-of-the-hour:
+        says: The average, the design flow times the part of the hour. The pump uses the same as with the other option.
+        sets:
+          q_eff: "(max(q_req, q_resid) if id_debit_ch == 'variable' else (q_nom_ch * min(1, Q_ch / (rho_eau * Cp_eau * q_nom_ch * dtheta_em_dim_ch * one_hour)) if id_debit_ch == 'intermittent' else q_nom_ch)) if delta_fonct == 1 else 0 * q_nom_ch"
+          Mod_circ: >
+            0 if id_circ_ch == 'none' else (Mod_pertes if id_circ_ch == 'constant-speed' or id_debit_ch != 'variable'
+            else (Mod_pertes * (q_eff / q_nom_ch) ** (2 / 3) if id_circ_ch == 'constant-pressure'
+            else Mod_pertes * (0.5 * (q_eff / q_nom_ch) + 0.5 * (q_eff / q_nom_ch) ** 2) ** (2 / 3)))
+    chosen: while-it-runs
+    because: >
+      Eq. 856 prints the design flow. The part of the hour is a result of its own, Mod_pertes. The choice changes no other result here. It matters only for pipes shared by several groups, where Eq. 907 (p. 598) adds up these flows.
+    in_2012: The same equation (Eq. 919, p. 559) and the same description (p. 556).
+    status: The text settles it.
+  variable-speed-with-constant-flow:
+    kind: wording
+    question: What does a pump of variable speed do in a network with constant flow?
+    where: The note above Eq. 862, p. 577
+    options:
+      no-gain:
+        says: It uses as much as a pump of constant speed. Eq. 862 gives this by itself.
+      refuse:
+        says: Refuse the combination.
+    chosen: no-gain
+    because: >
+      The note says that variable speed is taken into account only with variable flow. It does not forbid the combination. With constant flow q_eff equals q_nom_ch, both formulas for variable speed give Mod_pertes, and so the note holds without a check.
+    in_2012: The note says it more clearly, that such pumps get credit only with variable flow (p. 561).
+    status: The text settles it.
+
+domain:
+  - { require: Q_sys_ch_em >= 0, per: emitter, because: 'it is a need for heat, zero or positive (Eq. 810, p. 524)' }
+  - { require: q_nom_ch > 0, because: 'Eqs. 856, 857 and 862 divide by it, and pipes without flow bring no heat. Table 95 (p. 571) prints no limit' }
+  - { require: dtheta_em_dim_ch > 0, because: 'Eqs. 855 and 856 divide by it, and heating water comes back colder. Table 95 (p. 571) prints no limit' }
+  - { require: q_resid >= 0, because: a flow is not negative }
+  - { require: id_gest_ch != 'outdoor-temperature' or theta_ext_lim_ch > theta_base_ext, because: 'the line of Figure 97 (p. 576) runs from the one to the other. The page does not refuse equal values, but its first two cases then contradict each other at that temperature' }
+
+properties:
+  - name: the water brings the heat that the emitters ask for
+    when: id_debit_ch != 'intermittent' or Q_ch <= rho_eau * Cp_eau * q_nom_ch * dtheta_em_dim_ch * one_hour
+    zero: rho_eau * Cp_eau * q_eff * dtheta_em * Mod_pertes * one_hour - Q_ch
+  - name: a network that is asked for more than its design power runs the whole hour
+    when: Q_ch >= rho_eau * Cp_eau * q_nom_ch * dtheta_em_dim_ch * one_hour
+    true: Mod_pertes == 1 and delta_fonct == 1
+  - name: without demand nothing flows, and the pipes are as warm as the room
+    when: Q_ch == 0 * Q_ch
+    true: delta_fonct == 0 and q_eff == 0 * q_eff and Mod_pertes == 0 and Mod_circ == 0 and theta_dep == theta_i_mean and theta_ret == theta_i_mean and dtheta_em == 0 * dtheta_em
+  - name: with demand the water flows and comes back colder
+    when: Q_ch > 0 * Q_ch
+    true: delta_fonct == 1 and q_eff > 0 * q_eff and Mod_pertes > 0 and Mod_pertes <= 1 and theta_ret < theta_dep
+  - name: what the water loses in temperature it loses in the emitters
+    zero: theta_dep - theta_ret - dtheta_em
+  - name: constant flow is the design flow
+    when: delta_fonct == 1 and id_debit_ch != 'variable'
+    zero: q_eff - q_nom_ch
+  - name: a variable flow keeps the design drop unless the lowest flow is reached
+    when: delta_fonct == 1 and id_debit_ch == 'variable'
+    true: dtheta_em <= dtheta_em_dim_ch and q_eff >= q_resid and (dtheta_em == dtheta_em_dim_ch or q_eff == q_resid)
+  - name: intermittent flow keeps the design drop
+    when: delta_fonct == 1 and id_debit_ch == 'intermittent'
+    zero: dtheta_em - dtheta_em_dim_ch
+  - name: a constant departure stays constant
+    when: delta_fonct == 1 and id_gest_ch == 'constant-departure'
+    zero: theta_dep - theta_dep_dim_ch
+  - name: a constant return stays constant
+    when: delta_fonct == 1 and id_gest_ch == 'constant-return'
+    zero: theta_ret - theta_ret_dim_ch
+  - name: with control by the weather the water never comes back colder than the room, except in the coldest hours
+    when: delta_fonct == 1 and id_gest_ch == 'outdoor-temperature' and theta_ext > theta_base_ext
+    true: theta_ret >= theta_i_mean
+  - name: in the coldest hours the departure is the design one
+    when: delta_fonct == 1 and id_gest_ch == 'outdoor-temperature' and theta_ext <= theta_base_ext
+    zero: theta_dep - theta_dep_dim_ch
+  - name: in mild weather the departure is the lowest one, or what the room needs
+    when: delta_fonct == 1 and id_gest_ch == 'outdoor-temperature' and theta_ext >= theta_ext_lim_ch
+    true: theta_dep >= theta_dep_ch_min and (theta_dep == theta_dep_ch_min or theta_ret == theta_i_mean)
+  - name: in between, the departure is on the line of Figure 97 where the room needs no more
+    when: delta_fonct == 1 and id_gest_ch == 'outdoor-temperature' and theta_ext > theta_base_ext and theta_ext < theta_ext_lim_ch and theta_ret > theta_i_mean
+    zero: (theta_dep - theta_dep_ch_min) * (theta_ext_lim_ch - theta_base_ext) - (theta_dep_dim_ch - theta_dep_ch_min) * (theta_ext_lim_ch - theta_ext)
+  - name: in between, the departure is never below that line
+    when: delta_fonct == 1 and id_gest_ch == 'outdoor-temperature' and theta_ext > theta_base_ext and theta_ext < theta_ext_lim_ch
+    true: (theta_dep - theta_dep_ch_min) * (theta_ext_lim_ch - theta_base_ext) >= (theta_dep_dim_ch - theta_dep_ch_min) * (theta_ext_lim_ch - theta_ext)
+  - name: no pump uses no electricity
+    when: id_circ_ch == 'none'
+    true: Mod_circ == 0
+  - name: with constant flow every pump runs as long as the network
+    when: id_circ_ch != 'none' and id_debit_ch != 'variable'
+    zero: Mod_circ - Mod_pertes
+  - name: a pump of constant speed runs as long as the network
+    when: id_circ_ch == 'constant-speed'
+    zero: Mod_circ - Mod_pertes
+  - name: at constant pressure the cube of the power follows the square of the flow
+    when: id_circ_ch == 'constant-pressure' and id_debit_ch == 'variable'
+    zero: Mod_circ ** 3 - (q_eff / q_nom_ch) ** 2
+  - name: a pump that lowers the pressure uses less below the design flow, and more above it
+    when: id_circ_ch == 'reduced-pressure' and id_debit_ch == 'variable'
+    zero: 4 * Mod_circ ** 3 - ((q_eff / q_nom_ch) * (1 + q_eff / q_nom_ch)) ** 2
+  - name: only differences of temperature matter
+    shift: { by: '5', of: [theta_i_mean, theta_ext, theta_base_ext, theta_dep_dim_ch, theta_ret_dim_ch, theta_dep_ch_min, theta_ext_lim_ch], outputs: [theta_dep, theta_ret] }
+  - name: twice the network with twice the demand has twice the flow and the same temperatures
+    scale: { by: '2', of: [Q_sys_ch_em, q_nom_ch, q_resid], grows: [q_eff] }
+  - name: more demand never lowers the flow, the running time or the use of the pump
+    rises: { by: '400', of: [Q_sys_ch_em], outputs: [delta_fonct, q_eff, Mod_pertes, Mod_circ] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'

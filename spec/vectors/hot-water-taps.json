@@ -1,0 +1,4088 @@
+{
+ "component": "hot-water-taps",
+ "version": "0.1.2",
+ "absolute": 1e-09,
+ "cases": [
+  {
+   "id": "reader-house-two-generations",
+   "why": "House, two equivalent emitters, all three tap categories, showers only and standard bath",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.35,
+     0.15
+    ],
+    "part_mitigeur": [
+     0.45,
+     0.25
+    ],
+    "part_temporisateur": [
+     0.2,
+     0.6
+    ],
+    "App_ecs": [
+     "showers",
+     "standard-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9635,
+     0.9455
+    ],
+    "corr_app": [
+     0.96,
+     1.0
+    ],
+    "corr_e": [
+     0.92496,
+     0.9455
+    ]
+   },
+   "intermediate": {
+    "gain_app": [
+     0.05,
+     0.0
+    ],
+    "Rat_douches_bains": 0.8
+   }
+  },
+  {
+   "id": "reader-flats-large-bath-corr-app-above-1",
+   "why": "Flats: large bath gives corr_app above 1; second emitter showers only",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "collective",
+    "part_melangeur": [
+     0.9,
+     0.35
+    ],
+    "part_mitigeur": [
+     0.06,
+     0.45
+    ],
+    "part_temporisateur": [
+     0.04,
+     0.2
+    ],
+    "App_ecs": [
+     "large-bath",
+     "showers"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9942,
+     0.9635
+    ],
+    "corr_app": [
+     1.02,
+     0.96
+    ],
+    "corr_e": [
+     1.014084,
+     0.92496
+    ]
+   },
+   "intermediate": {
+    "gain_app": [
+     -0.025,
+     0.05
+    ],
+    "Rat_douches_bains": 0.8
+   }
+  },
+  {
+   "id": "reader-flats-corr-above-1",
+   "why": "corr above 1: ordinary taps (zero gain, on purpose) and a large bath",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "collective",
+    "part_melangeur": [
+     1.0
+    ],
+    "part_mitigeur": [
+     0.0
+    ],
+    "part_temporisateur": [
+     0.0
+    ],
+    "App_ecs": [
+     "large-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     1.0
+    ],
+    "corr_app": [
+     1.02
+    ],
+    "corr_e": [
+     1.02
+    ]
+   },
+   "intermediate": {
+    "gain_app": [
+     -0.025
+    ],
+    "Rat_douches_bains": 0.8
+   }
+  },
+  {
+   "id": "reader-offices",
+   "why": "Offices: Rat 50%",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "office",
+    "part_melangeur": [
+     0.15,
+     0.5
+    ],
+    "part_mitigeur": [
+     0.25,
+     0.3
+    ],
+    "part_temporisateur": [
+     0.6,
+     0.2
+    ],
+    "App_ecs": [
+     "showers",
+     "large-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9455,
+     0.971
+    ],
+    "corr_app": [
+     0.975,
+     1.0125
+    ],
+    "corr_e": [
+     0.9218625,
+     0.9831375
+    ]
+   },
+   "intermediate": {
+    "gain_app": [
+     0.05,
+     -0.025
+    ],
+    "Rat_douches_bains": 0.5
+   }
+  },
+  {
+   "id": "reader-other-use",
+   "why": "Other use: Rat 0%, the appliance has no effect (zero on purpose)",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "other",
+    "part_melangeur": [
+     0.15,
+     0.35
+    ],
+    "part_mitigeur": [
+     0.25,
+     0.45
+    ],
+    "part_temporisateur": [
+     0.6,
+     0.2
+    ],
+    "App_ecs": [
+     "showers",
+     "large-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9455,
+     0.9635
+    ],
+    "corr_app": [
+     1.0,
+     1.0
+    ],
+    "corr_e": [
+     0.9455,
+     0.9635
+    ]
+   },
+   "intermediate": {
+    "gain_app": [
+     0.05,
+     -0.025
+    ],
+    "Rat_douches_bains": 0.0
+   }
+  },
+  {
+   "id": "reader-mixed-appliances",
+   "why": "Shower, small bath and large bath on one emitter: the lowest gain is kept",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.35
+    ],
+    "part_mitigeur": [
+     0.45
+    ],
+    "part_temporisateur": [
+     0.2
+    ],
+    "App_ecs": [
+     "large-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9635
+    ],
+    "corr_app": [
+     1.02
+    ],
+    "corr_e": [
+     0.98277
+    ]
+   },
+   "intermediate": {
+    "gain_app": [
+     -0.025
+    ],
+    "Rat_douches_bains": 0.8
+   }
+  },
+  {
+   "id": "reader-lowest-corr",
+   "why": "Lower limit of corr",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.0
+    ],
+    "part_mitigeur": [
+     0.0
+    ],
+    "part_temporisateur": [
+     1.0
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.93
+    ],
+    "corr_app": [
+     0.96
+    ],
+    "corr_e": [
+     0.8928
+    ]
+   },
+   "intermediate": {
+    "gain_app": [
+     0.05
+    ],
+    "Rat_douches_bains": 0.8
+   }
+  },
+  {
+   "id": "reader-T2a-small-bath",
+   "why": "Small bath: own row, 2.5%",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.35
+    ],
+    "part_mitigeur": [
+     0.45
+    ],
+    "part_temporisateur": [
+     0.2
+    ],
+    "App_ecs": [
+     "small-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9635
+    ],
+    "corr_app": [
+     0.98
+    ],
+    "corr_e": [
+     0.94423
+    ]
+   },
+   "intermediate": {
+    "gain_app": [
+     0.025
+    ],
+    "Rat_douches_bains": 0.8
+   }
+  },
+  {
+   "id": "reader-T2b-small-bath",
+   "why": "Small bath entered as App_ecs = 2",
+   "origin": "independent-reading",
+   "readings": {
+    "small-baths": "three-kinds"
+   },
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.35
+    ],
+    "part_mitigeur": [
+     0.45
+    ],
+    "part_temporisateur": [
+     0.2
+    ],
+    "App_ecs": [
+     "small-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9635
+    ],
+    "corr_app": [
+     1.0
+    ],
+    "corr_e": [
+     0.9635
+    ]
+   },
+   "intermediate": {
+    "gain_app": [
+     0.0
+    ],
+    "Rat_douches_bains": 0.8
+   }
+  },
+  {
+   "id": "reader-T3a-washbasins-only",
+   "why": "Offices with washbasins only: 'douches seules s'il n'y a pas de baignoires'",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "office",
+    "part_melangeur": [
+     0.15
+    ],
+    "part_mitigeur": [
+     0.25
+    ],
+    "part_temporisateur": [
+     0.6
+    ],
+    "App_ecs": [
+     "none"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9455
+    ],
+    "corr_app": [
+     0.975
+    ],
+    "corr_e": [
+     0.9218625
+    ]
+   },
+   "intermediate": {
+    "gain_app": [
+     0.05
+    ],
+    "Rat_douches_bains": 0.5
+   }
+  },
+  {
+   "id": "reader-T3b-washbasins-only",
+   "why": "Same offices: 'et autre', 0%",
+   "origin": "independent-reading",
+   "readings": {
+    "neither-shower-nor-bath": "no-saving"
+   },
+   "given": {
+    "Usage_zone": "office",
+    "part_melangeur": [
+     0.15
+    ],
+    "part_mitigeur": [
+     0.25
+    ],
+    "part_temporisateur": [
+     0.6
+    ],
+    "App_ecs": [
+     "none"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9455
+    ],
+    "corr_app": [
+     1.0
+    ],
+    "corr_e": [
+     0.9455
+    ]
+   },
+   "intermediate": {
+    "gain_app": [
+     0.0
+    ],
+    "Rat_douches_bains": 0.5
+   }
+  },
+  {
+   "id": "reader-T4a-shower-and-sink",
+   "why": "House with shower and sink: the sink does not count",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.5
+    ],
+    "part_mitigeur": [
+     0.3
+    ],
+    "part_temporisateur": [
+     0.2
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.971
+    ],
+    "corr_app": [
+     0.96
+    ],
+    "corr_e": [
+     0.93216
+    ]
+   },
+   "intermediate": {
+    "gain_app": [
+     0.05
+    ],
+    "Rat_douches_bains": 0.8
+   }
+  },
+  {
+   "id": "reader-T4b-shower-and-sink",
+   "why": "Same house: the sink counts as 'autre'",
+   "origin": "independent-reading",
+   "readings": {
+    "sinks-and-washbasins": "as-other-appliances"
+   },
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.5
+    ],
+    "part_mitigeur": [
+     0.3
+    ],
+    "part_temporisateur": [
+     0.2
+    ],
+    "App_ecs": [
+     "standard-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.971
+    ],
+    "corr_app": [
+     1.0
+    ],
+    "corr_e": [
+     0.971
+    ]
+   },
+   "intermediate": {
+    "gain_app": [
+     0.0
+    ],
+    "Rat_douches_bains": 0.8
+   }
+  },
+  {
+   "id": "reader-ratios-do-not-sum-to-1",
+   "why": "(1673) not met: error message, values shown for information",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.35,
+     0.15
+    ],
+    "part_mitigeur": [
+     0.45,
+     0.25
+    ],
+    "part_temporisateur": [
+     0.2,
+     0.6
+    ],
+    "App_ecs": [
+     "showers",
+     "small-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9635,
+     0.9455
+    ],
+    "corr_app": [
+     0.96,
+     0.98
+    ],
+    "corr_e": [
+     0.92496,
+     0.92659
+    ]
+   },
+   "intermediate": {
+    "gain_app": [
+     0.05,
+     0.025
+    ],
+    "Rat_douches_bains": 0.8
+   }
+  },
+  {
+   "id": "reader-I_ecs-1-T6a",
+   "why": "Declared input that no equation uses",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.35
+    ],
+    "part_mitigeur": [
+     0.45
+    ],
+    "part_temporisateur": [
+     0.2
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": {
+    "corr_e": [
+     0.92496
+    ]
+   }
+  },
+  {
+   "id": "reader-I_ecs-0-T6a",
+   "why": "Declared input that no equation uses",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.35
+    ],
+    "part_mitigeur": [
+     0.45
+    ],
+    "part_temporisateur": [
+     0.2
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": {
+    "corr_e": [
+     0.92496
+    ]
+   }
+  },
+  {
+   "id": "house-with-showers-and-thermostatic-taps",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0
+    ],
+    "part_mitigeur": [
+     1
+    ],
+    "part_temporisateur": [
+     0
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.95
+    ],
+    "corr_app": [
+     0.96
+    ],
+    "corr_e": [
+     0.912
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "house-with-ordinary-taps-and-a-bath",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     1
+    ],
+    "part_mitigeur": [
+     0
+    ],
+    "part_temporisateur": [
+     0
+    ],
+    "App_ecs": [
+     "standard-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     1
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     1
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "house-with-ordinary-taps-and-showers",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     1
+    ],
+    "part_mitigeur": [
+     0
+    ],
+    "part_temporisateur": [
+     0
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     1
+    ],
+    "corr_app": [
+     0.96
+    ],
+    "corr_e": [
+     0.96
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "house-with-a-small-bath",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     1
+    ],
+    "part_mitigeur": [
+     0
+    ],
+    "part_temporisateur": [
+     0
+    ],
+    "App_ecs": [
+     "small-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     1
+    ],
+    "corr_app": [
+     0.98
+    ],
+    "corr_e": [
+     0.98
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.025
+    ]
+   }
+  },
+  {
+   "id": "house-with-a-large-bath",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     1
+    ],
+    "part_mitigeur": [
+     0
+    ],
+    "part_temporisateur": [
+     0
+    ],
+    "App_ecs": [
+     "large-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     1
+    ],
+    "corr_app": [
+     1.02
+    ],
+    "corr_e": [
+     1.02
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     -0.025
+    ]
+   }
+  },
+  {
+   "id": "thermostatic-taps-and-a-large-bath",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0
+    ],
+    "part_mitigeur": [
+     1
+    ],
+    "part_temporisateur": [
+     0
+    ],
+    "App_ecs": [
+     "large-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.95
+    ],
+    "corr_app": [
+     1.02
+    ],
+    "corr_e": [
+     0.969
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     -0.025
+    ]
+   }
+  },
+  {
+   "id": "timed-taps-and-showers",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0
+    ],
+    "part_mitigeur": [
+     0
+    ],
+    "part_temporisateur": [
+     1
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.93
+    ],
+    "corr_app": [
+     0.96
+    ],
+    "corr_e": [
+     0.8928
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "thermostatic-shower-and-ordinary-kitchen-tap",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.3
+    ],
+    "part_mitigeur": [
+     0.7
+    ],
+    "part_temporisateur": [
+     0
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.965
+    ],
+    "corr_app": [
+     0.96
+    ],
+    "corr_e": [
+     0.9264
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "three-kinds-of-taps",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.2
+    ],
+    "part_mitigeur": [
+     0.5
+    ],
+    "part_temporisateur": [
+     0.3
+    ],
+    "App_ecs": [
+     "small-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.954
+    ],
+    "corr_app": [
+     0.98
+    ],
+    "corr_e": [
+     0.93492
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.025
+    ]
+   }
+  },
+  {
+   "id": "house-with-two-systems",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0,
+     1
+    ],
+    "part_mitigeur": [
+     1,
+     0
+    ],
+    "part_temporisateur": [
+     0,
+     0
+    ],
+    "App_ecs": [
+     "showers",
+     "none"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.95,
+     1
+    ],
+    "corr_app": [
+     0.96,
+     0.96
+    ],
+    "corr_e": [
+     0.912,
+     0.96
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.05,
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "flats-with-showers",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "part_melangeur": [
+     0
+    ],
+    "part_mitigeur": [
+     1
+    ],
+    "part_temporisateur": [
+     0
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.95
+    ],
+    "corr_app": [
+     0.96
+    ],
+    "corr_e": [
+     0.912
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "flats-with-a-large-bath-in-one",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "part_melangeur": [
+     0
+    ],
+    "part_mitigeur": [
+     1
+    ],
+    "part_temporisateur": [
+     0
+    ],
+    "App_ecs": [
+     "large-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.95
+    ],
+    "corr_app": [
+     1.02
+    ],
+    "corr_e": [
+     0.969
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     -0.025
+    ]
+   }
+  },
+  {
+   "id": "office-with-showers",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "office",
+    "part_melangeur": [
+     0
+    ],
+    "part_mitigeur": [
+     1
+    ],
+    "part_temporisateur": [
+     0
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.95
+    ],
+    "corr_app": [
+     0.975
+    ],
+    "corr_e": [
+     0.92625
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.5,
+    "gain_app": [
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "office-with-small-bath",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "office",
+    "part_melangeur": [
+     0
+    ],
+    "part_mitigeur": [
+     1
+    ],
+    "part_temporisateur": [
+     0
+    ],
+    "App_ecs": [
+     "small-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.95
+    ],
+    "corr_app": [
+     0.9875
+    ],
+    "corr_e": [
+     0.938125
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.5,
+    "gain_app": [
+     0.025
+    ]
+   }
+  },
+  {
+   "id": "hotel-with-showers",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "lodging-or-sport",
+    "part_melangeur": [
+     0
+    ],
+    "part_mitigeur": [
+     1
+    ],
+    "part_temporisateur": [
+     0
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.95
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     0.95
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "nursery-with-small-bath",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "nursery",
+    "part_melangeur": [
+     0
+    ],
+    "part_mitigeur": [
+     1
+    ],
+    "part_temporisateur": [
+     0
+    ],
+    "App_ecs": [
+     "small-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.95
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     0.95
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     0.025
+    ]
+   }
+  },
+  {
+   "id": "shop-with-timed-taps",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "other",
+    "part_melangeur": [
+     0
+    ],
+    "part_mitigeur": [
+     0
+    ],
+    "part_temporisateur": [
+     1
+    ],
+    "App_ecs": [
+     "none"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.93
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     0.93
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "three-shares-of-0.333",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.333
+    ],
+    "part_mitigeur": [
+     0.333
+    ],
+    "part_temporisateur": [
+     0.333
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.96004
+    ],
+    "corr_app": [
+     0.96
+    ],
+    "corr_e": [
+     0.9216384
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "group-without-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [],
+    "part_mitigeur": [],
+    "part_temporisateur": [],
+    "App_ecs": []
+   },
+   "expect": {
+    "corr_em": [],
+    "corr_app": [],
+    "corr_e": []
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": []
+   }
+  },
+  {
+   "id": "refused-three-shares-of-0.33",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.33
+    ],
+    "part_mitigeur": [
+     0.33
+    ],
+    "part_temporisateur": [
+     0.33
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-shares-above-1-in-total",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.5
+    ],
+    "part_mitigeur": [
+     0.4
+    ],
+    "part_temporisateur": [
+     0.2
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-ordinary-taps",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     -0.1
+    ],
+    "part_mitigeur": [
+     0.6
+    ],
+    "part_temporisateur": [
+     0.5
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-thermostatic-taps",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.6
+    ],
+    "part_mitigeur": [
+     -0.1
+    ],
+    "part_temporisateur": [
+     0.5
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-timed-taps",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.5
+    ],
+    "part_mitigeur": [
+     0.6
+    ],
+    "part_temporisateur": [
+     -0.1
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-ordinary-taps-above-1",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     1.001
+    ],
+    "part_mitigeur": [
+     0
+    ],
+    "part_temporisateur": [
+     0
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-thermostatic-taps-above-1",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0
+    ],
+    "part_mitigeur": [
+     1.001
+    ],
+    "part_temporisateur": [
+     0
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-timed-taps-above-1",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0
+    ],
+    "part_mitigeur": [
+     0
+    ],
+    "part_temporisateur": [
+     1.001
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "part_melangeur": [
+     0.95
+    ],
+    "part_mitigeur": [
+     0.02
+    ],
+    "part_temporisateur": [
+     0.03
+    ],
+    "App_ecs": [
+     "large-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9969
+    ],
+    "corr_app": [
+     1.02
+    ],
+    "corr_e": [
+     1.016838
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     -0.025
+    ]
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "lodging-or-sport",
+    "part_melangeur": [
+     0.34
+    ],
+    "part_mitigeur": [
+     0.65
+    ],
+    "part_temporisateur": [
+     0.01
+    ],
+    "App_ecs": [
+     "none"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9668
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     0.9668
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "other",
+    "part_melangeur": [
+     0.78,
+     0.63,
+     0.84
+    ],
+    "part_mitigeur": [
+     0.12,
+     0.23,
+     0.14
+    ],
+    "part_temporisateur": [
+     0.1,
+     0.14,
+     0.02
+    ],
+    "App_ecs": [
+     "none",
+     "large-bath",
+     "none"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.987,
+     0.9787,
+     0.9916
+    ],
+    "corr_app": [
+     1,
+     1,
+     1
+    ],
+    "corr_e": [
+     0.987,
+     0.9787,
+     0.9916
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     0.05,
+     -0.025,
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "nursery",
+    "part_melangeur": [
+     0
+    ],
+    "part_mitigeur": [
+     0
+    ],
+    "part_temporisateur": [
+     1
+    ],
+    "App_ecs": [
+     "standard-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.93
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     0.93
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "part_melangeur": [
+     0.333
+    ],
+    "part_mitigeur": [
+     0.333
+    ],
+    "part_temporisateur": [
+     0.333
+    ],
+    "App_ecs": [
+     "large-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.96004
+    ],
+    "corr_app": [
+     1.02
+    ],
+    "corr_e": [
+     0.9792408
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     -0.025
+    ]
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "lodging-or-sport",
+    "part_melangeur": [
+     0.3
+    ],
+    "part_mitigeur": [
+     0.66
+    ],
+    "part_temporisateur": [
+     0.04
+    ],
+    "App_ecs": [
+     "large-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9642
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     0.9642
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     -0.025
+    ]
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "part_melangeur": [
+     0.51,
+     0.96,
+     0.95
+    ],
+    "part_mitigeur": [
+     0.45,
+     0.02,
+     0.03
+    ],
+    "part_temporisateur": [
+     0.04,
+     0.02,
+     0.02
+    ],
+    "App_ecs": [
+     "large-bath",
+     "large-bath",
+     "small-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9747,
+     0.9976,
+     0.9971
+    ],
+    "corr_app": [
+     1.02,
+     1.02,
+     0.98
+    ],
+    "corr_e": [
+     0.994194,
+     1.017552,
+     0.977158
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     -0.025,
+     -0.025,
+     0.025
+    ]
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "office",
+    "part_melangeur": [
+     0.22
+    ],
+    "part_mitigeur": [
+     0.33
+    ],
+    "part_temporisateur": [
+     0.45
+    ],
+    "App_ecs": [
+     "large-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.952
+    ],
+    "corr_app": [
+     1.0125
+    ],
+    "corr_e": [
+     0.9639
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.5,
+    "gain_app": [
+     -0.025
+    ]
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "part_melangeur": [
+     0.84,
+     0.91,
+     0.34
+    ],
+    "part_mitigeur": [
+     0.05,
+     0.02,
+     0.59
+    ],
+    "part_temporisateur": [
+     0.11,
+     0.07,
+     0.07
+    ],
+    "App_ecs": [
+     "showers",
+     "large-bath",
+     "none"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9898,
+     0.9941,
+     0.9656
+    ],
+    "corr_app": [
+     0.96,
+     1.02,
+     0.96
+    ],
+    "corr_e": [
+     0.950208,
+     1.013982,
+     0.926976
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.05,
+     -0.025,
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "office",
+    "part_melangeur": [
+     0.57,
+     0.69
+    ],
+    "part_mitigeur": [
+     0.4,
+     0.15
+    ],
+    "part_temporisateur": [
+     0.03,
+     0.16
+    ],
+    "App_ecs": [
+     "standard-bath",
+     "showers"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9779,
+     0.9813
+    ],
+    "corr_app": [
+     1,
+     0.975
+    ],
+    "corr_e": [
+     0.9779,
+     0.9567675
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.5,
+    "gain_app": [
+     0,
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.65,
+     0.11
+    ],
+    "part_mitigeur": [
+     0.05,
+     0.21
+    ],
+    "part_temporisateur": [
+     0.3,
+     0.68
+    ],
+    "App_ecs": [
+     "showers",
+     "none"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9765,
+     0.9419
+    ],
+    "corr_app": [
+     0.96,
+     0.96
+    ],
+    "corr_e": [
+     0.93744,
+     0.904224
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.05,
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "part_melangeur": [
+     0.19,
+     0
+    ],
+    "part_mitigeur": [
+     0.35,
+     0
+    ],
+    "part_temporisateur": [
+     0.46,
+     1
+    ],
+    "App_ecs": [
+     "small-bath",
+     "small-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9503,
+     0.93
+    ],
+    "corr_app": [
+     0.98,
+     0.98
+    ],
+    "corr_e": [
+     0.931294,
+     0.9114
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.025,
+     0.025
+    ]
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.36
+    ],
+    "part_mitigeur": [
+     0.24
+    ],
+    "part_temporisateur": [
+     0.4
+    ],
+    "App_ecs": [
+     "standard-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.96
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     0.96
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.43,
+     0.17,
+     0.333
+    ],
+    "part_mitigeur": [
+     0.46,
+     0.1,
+     0.333
+    ],
+    "part_temporisateur": [
+     0.11,
+     0.73,
+     0.333
+    ],
+    "App_ecs": [
+     "showers",
+     "none",
+     "none"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9693,
+     0.9439,
+     0.96004
+    ],
+    "corr_app": [
+     0.96,
+     0.96,
+     0.96
+    ],
+    "corr_e": [
+     0.930528,
+     0.906144,
+     0.9216384
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.05,
+     0.05,
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "part_melangeur": [
+     0.28
+    ],
+    "part_mitigeur": [
+     0.28
+    ],
+    "part_temporisateur": [
+     0.44
+    ],
+    "App_ecs": [
+     "large-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9552
+    ],
+    "corr_app": [
+     1.02
+    ],
+    "corr_e": [
+     0.974304
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     -0.025
+    ]
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "other",
+    "part_melangeur": [
+     0.7,
+     0.07
+    ],
+    "part_mitigeur": [
+     0.23,
+     0.04
+    ],
+    "part_temporisateur": [
+     0.07,
+     0.89
+    ],
+    "App_ecs": [
+     "none",
+     "small-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9836,
+     0.9357
+    ],
+    "corr_app": [
+     1,
+     1
+    ],
+    "corr_e": [
+     0.9836,
+     0.9357
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     0.05,
+     0.025
+    ]
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "lodging-or-sport",
+    "part_melangeur": [
+     1
+    ],
+    "part_mitigeur": [
+     0
+    ],
+    "part_temporisateur": [
+     0
+    ],
+    "App_ecs": [
+     "none"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     1
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     1
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "nursery",
+    "part_melangeur": [
+     0.8,
+     0.47,
+     1
+    ],
+    "part_mitigeur": [
+     0.03,
+     0.43,
+     0
+    ],
+    "part_temporisateur": [
+     0.17,
+     0.1,
+     0
+    ],
+    "App_ecs": [
+     "standard-bath",
+     "small-bath",
+     "none"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9866,
+     0.9715,
+     1
+    ],
+    "corr_app": [
+     1,
+     1,
+     1
+    ],
+    "corr_e": [
+     0.9866,
+     0.9715,
+     1
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     0,
+     0.025,
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "other",
+    "part_melangeur": [
+     0.08,
+     0.54
+    ],
+    "part_mitigeur": [
+     0.49,
+     0.15
+    ],
+    "part_temporisateur": [
+     0.43,
+     0.31
+    ],
+    "App_ecs": [
+     "none",
+     "small-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9454,
+     0.9708
+    ],
+    "corr_app": [
+     1,
+     1
+    ],
+    "corr_e": [
+     0.9454,
+     0.9708
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     0.05,
+     0.025
+    ]
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.31,
+     1,
+     0.46
+    ],
+    "part_mitigeur": [
+     0.51,
+     0,
+     0.46
+    ],
+    "part_temporisateur": [
+     0.18,
+     0,
+     0.08
+    ],
+    "App_ecs": [
+     "none",
+     "standard-bath",
+     "small-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9619,
+     1,
+     0.9714
+    ],
+    "corr_app": [
+     0.96,
+     1,
+     0.98
+    ],
+    "corr_e": [
+     0.923424,
+     1,
+     0.951972
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.05,
+     0,
+     0.025
+    ]
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "lodging-or-sport",
+    "part_melangeur": [
+     0.28,
+     0.93,
+     0.98
+    ],
+    "part_mitigeur": [
+     0.61,
+     0.07,
+     0
+    ],
+    "part_temporisateur": [
+     0.11,
+     0,
+     0.02
+    ],
+    "App_ecs": [
+     "large-bath",
+     "standard-bath",
+     "none"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9618,
+     0.9965,
+     0.9986
+    ],
+    "corr_app": [
+     1,
+     1,
+     1
+    ],
+    "corr_e": [
+     0.9618,
+     0.9965,
+     0.9986
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     -0.025,
+     0,
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.3,
+     0.94,
+     0.83
+    ],
+    "part_mitigeur": [
+     0.25,
+     0.06,
+     0.05
+    ],
+    "part_temporisateur": [
+     0.45,
+     0,
+     0.12
+    ],
+    "App_ecs": [
+     "showers",
+     "standard-bath",
+     "large-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.956,
+     0.997,
+     0.9891
+    ],
+    "corr_app": [
+     0.96,
+     1,
+     1.02
+    ],
+    "corr_e": [
+     0.91776,
+     0.997,
+     1.008882
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.05,
+     0,
+     -0.025
+    ]
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "part_melangeur": [
+     0.71,
+     0.2,
+     0
+    ],
+    "part_mitigeur": [
+     0.23,
+     0.47,
+     1
+    ],
+    "part_temporisateur": [
+     0.06,
+     0.33,
+     0
+    ],
+    "App_ecs": [
+     "none",
+     "small-bath",
+     "small-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9843,
+     0.9534,
+     0.95
+    ],
+    "corr_app": [
+     0.96,
+     0.98,
+     0.98
+    ],
+    "corr_e": [
+     0.944928,
+     0.934332,
+     0.931
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.05,
+     0.025,
+     0.025
+    ]
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "lodging-or-sport",
+    "part_melangeur": [
+     0.39
+    ],
+    "part_mitigeur": [
+     0.21
+    ],
+    "part_temporisateur": [
+     0.4
+    ],
+    "App_ecs": [
+     "standard-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9615
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     0.9615
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "part_melangeur": [
+     0.5
+    ],
+    "part_mitigeur": [
+     0.29
+    ],
+    "part_temporisateur": [
+     0.21
+    ],
+    "App_ecs": [
+     "small-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9708
+    ],
+    "corr_app": [
+     0.98
+    ],
+    "corr_e": [
+     0.951384
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.025
+    ]
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.03
+    ],
+    "part_mitigeur": [
+     0.89
+    ],
+    "part_temporisateur": [
+     0.08
+    ],
+    "App_ecs": [
+     "large-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9499
+    ],
+    "corr_app": [
+     1.02
+    ],
+    "corr_e": [
+     0.968898
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     -0.025
+    ]
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "nursery",
+    "part_melangeur": [
+     0.82
+    ],
+    "part_mitigeur": [
+     0.05
+    ],
+    "part_temporisateur": [
+     0.13
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9884
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     0.9884
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "part_melangeur": [
+     0.55,
+     0.18
+    ],
+    "part_mitigeur": [
+     0.12,
+     0.69
+    ],
+    "part_temporisateur": [
+     0.33,
+     0.13
+    ],
+    "App_ecs": [
+     "showers",
+     "standard-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9709,
+     0.9564
+    ],
+    "corr_app": [
+     0.96,
+     1
+    ],
+    "corr_e": [
+     0.932064,
+     0.9564
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.05,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.84,
+     0.07,
+     0
+    ],
+    "part_mitigeur": [
+     0.06,
+     0.71,
+     0
+    ],
+    "part_temporisateur": [
+     0.1,
+     0.22,
+     1
+    ],
+    "App_ecs": [
+     "showers",
+     "showers",
+     "standard-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.99,
+     0.9491,
+     0.93
+    ],
+    "corr_app": [
+     0.96,
+     0.96,
+     1
+    ],
+    "corr_e": [
+     0.9504,
+     0.911136,
+     0.93
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.05,
+     0.05,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.41,
+     0.28,
+     0.13
+    ],
+    "part_mitigeur": [
+     0.41,
+     0.02,
+     0.3
+    ],
+    "part_temporisateur": [
+     0.18,
+     0.7,
+     0.57
+    ],
+    "App_ecs": [
+     "large-bath",
+     "large-bath",
+     "large-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9669,
+     0.95,
+     0.9451
+    ],
+    "corr_app": [
+     1.02,
+     1.02,
+     1.02
+    ],
+    "corr_e": [
+     0.986238,
+     0.969,
+     0.964002
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     -0.025,
+     -0.025,
+     -0.025
+    ]
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.71
+    ],
+    "part_mitigeur": [
+     0.14
+    ],
+    "part_temporisateur": [
+     0.15
+    ],
+    "App_ecs": [
+     "none"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9825
+    ],
+    "corr_app": [
+     0.96
+    ],
+    "corr_e": [
+     0.9432
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "office",
+    "part_melangeur": [
+     0.42,
+     0.06,
+     0
+    ],
+    "part_mitigeur": [
+     0.09,
+     0.5,
+     0
+    ],
+    "part_temporisateur": [
+     0.49,
+     0.44,
+     1
+    ],
+    "App_ecs": [
+     "none",
+     "small-bath",
+     "showers"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9612,
+     0.9442,
+     0.93
+    ],
+    "corr_app": [
+     0.975,
+     0.9875,
+     0.975
+    ],
+    "corr_e": [
+     0.93717,
+     0.9323975,
+     0.90675
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.5,
+    "gain_app": [
+     0.05,
+     0.025,
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "other",
+    "part_melangeur": [
+     0.333,
+     0
+    ],
+    "part_mitigeur": [
+     0.333,
+     0
+    ],
+    "part_temporisateur": [
+     0.333,
+     1
+    ],
+    "App_ecs": [
+     "standard-bath",
+     "none"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.96004,
+     0.93
+    ],
+    "corr_app": [
+     1,
+     1
+    ],
+    "corr_e": [
+     0.96004,
+     0.93
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     0,
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "nursery",
+    "part_melangeur": [
+     1
+    ],
+    "part_mitigeur": [
+     0
+    ],
+    "part_temporisateur": [
+     0
+    ],
+    "App_ecs": [
+     "large-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     1
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     1
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     -0.025
+    ]
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "part_melangeur": [
+     0.93
+    ],
+    "part_mitigeur": [
+     0.03
+    ],
+    "part_temporisateur": [
+     0.04
+    ],
+    "App_ecs": [
+     "small-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9957
+    ],
+    "corr_app": [
+     0.98
+    ],
+    "corr_e": [
+     0.975786
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.025
+    ]
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.35
+    ],
+    "part_mitigeur": [
+     0.19
+    ],
+    "part_temporisateur": [
+     0.46
+    ],
+    "App_ecs": [
+     "standard-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9583
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     0.9583
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "lodging-or-sport",
+    "part_melangeur": [
+     0
+    ],
+    "part_mitigeur": [
+     1
+    ],
+    "part_temporisateur": [
+     0
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.95
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     0.95
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "lodging-or-sport",
+    "part_melangeur": [
+     0.95
+    ],
+    "part_mitigeur": [
+     0
+    ],
+    "part_temporisateur": [
+     0.05
+    ],
+    "App_ecs": [
+     "small-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9965
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     0.9965
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     0.025
+    ]
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "lodging-or-sport",
+    "part_melangeur": [
+     0.333
+    ],
+    "part_mitigeur": [
+     0.333
+    ],
+    "part_temporisateur": [
+     0.333
+    ],
+    "App_ecs": [
+     "standard-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.96004
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     0.96004
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "office",
+    "part_melangeur": [
+     0.94
+    ],
+    "part_mitigeur": [
+     0.02
+    ],
+    "part_temporisateur": [
+     0.04
+    ],
+    "App_ecs": [
+     "none"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9962
+    ],
+    "corr_app": [
+     0.975
+    ],
+    "corr_e": [
+     0.971295
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.5,
+    "gain_app": [
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "office",
+    "part_melangeur": [
+     0.03,
+     0.57
+    ],
+    "part_mitigeur": [
+     0.41,
+     0.15
+    ],
+    "part_temporisateur": [
+     0.56,
+     0.28
+    ],
+    "App_ecs": [
+     "small-bath",
+     "small-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9403,
+     0.9729
+    ],
+    "corr_app": [
+     0.9875,
+     0.9875
+    ],
+    "corr_e": [
+     0.92854625,
+     0.96073875
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.5,
+    "gain_app": [
+     0.025,
+     0.025
+    ]
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     1,
+     0,
+     0
+    ],
+    "part_mitigeur": [
+     0,
+     0,
+     1
+    ],
+    "part_temporisateur": [
+     0,
+     1,
+     0
+    ],
+    "App_ecs": [
+     "standard-bath",
+     "showers",
+     "large-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     1,
+     0.93,
+     0.95
+    ],
+    "corr_app": [
+     1,
+     0.96,
+     1.02
+    ],
+    "corr_e": [
+     1,
+     0.8928,
+     0.969
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0,
+     0.05,
+     -0.025
+    ]
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.29
+    ],
+    "part_mitigeur": [
+     0.16
+    ],
+    "part_temporisateur": [
+     0.55
+    ],
+    "App_ecs": [
+     "standard-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9535
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     0.9535
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "other",
+    "part_melangeur": [
+     0.16,
+     0.03,
+     0.59
+    ],
+    "part_mitigeur": [
+     0.29,
+     0.63,
+     0.06
+    ],
+    "part_temporisateur": [
+     0.55,
+     0.34,
+     0.35
+    ],
+    "App_ecs": [
+     "small-bath",
+     "showers",
+     "none"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.947,
+     0.9447,
+     0.9725
+    ],
+    "corr_app": [
+     1,
+     1,
+     1
+    ],
+    "corr_e": [
+     0.947,
+     0.9447,
+     0.9725
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     0.025,
+     0.05,
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0
+    ],
+    "part_mitigeur": [
+     0
+    ],
+    "part_temporisateur": [
+     1
+    ],
+    "App_ecs": [
+     "small-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.93
+    ],
+    "corr_app": [
+     0.98
+    ],
+    "corr_e": [
+     0.9114
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.025
+    ]
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0,
+     0.63,
+     0.45
+    ],
+    "part_mitigeur": [
+     0,
+     0.17,
+     0.07
+    ],
+    "part_temporisateur": [
+     1,
+     0.2,
+     0.48
+    ],
+    "App_ecs": [
+     "showers",
+     "large-bath",
+     "standard-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.93,
+     0.9775,
+     0.9629
+    ],
+    "corr_app": [
+     0.96,
+     1.02,
+     1
+    ],
+    "corr_e": [
+     0.8928,
+     0.99705,
+     0.9629
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.05,
+     -0.025,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "part_melangeur": [
+     0,
+     0.14
+    ],
+    "part_mitigeur": [
+     0,
+     0.39
+    ],
+    "part_temporisateur": [
+     1,
+     0.47
+    ],
+    "App_ecs": [
+     "standard-bath",
+     "showers"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.93,
+     0.9476
+    ],
+    "corr_app": [
+     1,
+     0.96
+    ],
+    "corr_e": [
+     0.93,
+     0.909696
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0,
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0
+    ],
+    "part_mitigeur": [
+     1
+    ],
+    "part_temporisateur": [
+     0
+    ],
+    "App_ecs": [
+     "small-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.95
+    ],
+    "corr_app": [
+     0.98
+    ],
+    "corr_e": [
+     0.931
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.025
+    ]
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "part_melangeur": [
+     1,
+     0.75,
+     0
+    ],
+    "part_mitigeur": [
+     0,
+     0.09,
+     0
+    ],
+    "part_temporisateur": [
+     0,
+     0.16,
+     1
+    ],
+    "App_ecs": [
+     "showers",
+     "showers",
+     "none"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     1,
+     0.9843,
+     0.93
+    ],
+    "corr_app": [
+     0.96,
+     0.96,
+     0.96
+    ],
+    "corr_e": [
+     0.96,
+     0.944928,
+     0.8928
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.05,
+     0.05,
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "nursery",
+    "part_melangeur": [
+     0.18
+    ],
+    "part_mitigeur": [
+     0.48
+    ],
+    "part_temporisateur": [
+     0.34
+    ],
+    "App_ecs": [
+     "small-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9522
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     0.9522
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     0.025
+    ]
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.21,
+     0.333
+    ],
+    "part_mitigeur": [
+     0.32,
+     0.333
+    ],
+    "part_temporisateur": [
+     0.47,
+     0.333
+    ],
+    "App_ecs": [
+     "small-bath",
+     "standard-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9511,
+     0.96004
+    ],
+    "corr_app": [
+     0.98,
+     1
+    ],
+    "corr_e": [
+     0.932078,
+     0.96004
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.025,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "part_melangeur": [
+     0.64
+    ],
+    "part_mitigeur": [
+     0.03
+    ],
+    "part_temporisateur": [
+     0.33
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9754
+    ],
+    "corr_app": [
+     0.96
+    ],
+    "corr_e": [
+     0.936384
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.65
+    ],
+    "part_mitigeur": [
+     0.21
+    ],
+    "part_temporisateur": [
+     0.14
+    ],
+    "App_ecs": [
+     "standard-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9797
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     0.9797
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.19
+    ],
+    "part_mitigeur": [
+     0.76
+    ],
+    "part_temporisateur": [
+     0.05
+    ],
+    "App_ecs": [
+     "large-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9585
+    ],
+    "corr_app": [
+     1.02
+    ],
+    "corr_e": [
+     0.97767
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     -0.025
+    ]
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.91
+    ],
+    "part_mitigeur": [
+     0.01
+    ],
+    "part_temporisateur": [
+     0.08
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9939
+    ],
+    "corr_app": [
+     0.96
+    ],
+    "corr_e": [
+     0.954144
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "nursery",
+    "part_melangeur": [
+     0.81
+    ],
+    "part_mitigeur": [
+     0.01
+    ],
+    "part_temporisateur": [
+     0.18
+    ],
+    "App_ecs": [
+     "showers"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9869
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     0.9869
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0.46,
+     1
+    ],
+    "part_mitigeur": [
+     0.36,
+     0
+    ],
+    "part_temporisateur": [
+     0.18,
+     0
+    ],
+    "App_ecs": [
+     "standard-bath",
+     "showers"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9694,
+     1
+    ],
+    "corr_app": [
+     1,
+     0.96
+    ],
+    "corr_e": [
+     0.9694,
+     0.96
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0,
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "part_melangeur": [
+     0
+    ],
+    "part_mitigeur": [
+     0
+    ],
+    "part_temporisateur": [
+     1
+    ],
+    "App_ecs": [
+     "none"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.93
+    ],
+    "corr_app": [
+     0.96
+    ],
+    "corr_e": [
+     0.8928
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.8,
+    "gain_app": [
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "office",
+    "part_melangeur": [
+     0.08
+    ],
+    "part_mitigeur": [
+     0.71
+    ],
+    "part_temporisateur": [
+     0.21
+    ],
+    "App_ecs": [
+     "small-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9498
+    ],
+    "corr_app": [
+     0.9875
+    ],
+    "corr_e": [
+     0.9379275
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0.5,
+    "gain_app": [
+     0.025
+    ]
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "nursery",
+    "part_melangeur": [
+     0.58
+    ],
+    "part_mitigeur": [
+     0.33
+    ],
+    "part_temporisateur": [
+     0.09
+    ],
+    "App_ecs": [
+     "standard-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9772
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     0.9772
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "nursery",
+    "part_melangeur": [
+     0,
+     0.27,
+     0.86
+    ],
+    "part_mitigeur": [
+     1,
+     0.55,
+     0
+    ],
+    "part_temporisateur": [
+     0,
+     0.18,
+     0.14
+    ],
+    "App_ecs": [
+     "showers",
+     "small-bath",
+     "none"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.95,
+     0.9599,
+     0.9902
+    ],
+    "corr_app": [
+     1,
+     1,
+     1
+    ],
+    "corr_e": [
+     0.95,
+     0.9599,
+     0.9902
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     0.05,
+     0.025,
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "lodging-or-sport",
+    "part_melangeur": [
+     0.43
+    ],
+    "part_mitigeur": [
+     0.35
+    ],
+    "part_temporisateur": [
+     0.22
+    ],
+    "App_ecs": [
+     "large-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9671
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     0.9671
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     -0.025
+    ]
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "lodging-or-sport",
+    "part_melangeur": [
+     0.45
+    ],
+    "part_mitigeur": [
+     0.28
+    ],
+    "part_temporisateur": [
+     0.27
+    ],
+    "App_ecs": [
+     "large-bath"
+    ]
+   },
+   "expect": {
+    "corr_em": [
+     0.9671
+    ],
+    "corr_app": [
+     1
+    ],
+    "corr_e": [
+     0.9671
+    ]
+   },
+   "intermediate": {
+    "Rat_douches_bains": 0,
+    "gain_app": [
+     -0.025
+    ]
+   }
+  }
+ ]
+}

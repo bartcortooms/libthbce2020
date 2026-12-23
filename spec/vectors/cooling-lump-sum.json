@@ -1,0 +1,8095 @@
+{
+ "component": "cooling-lump-sum",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-L1",
+   "why": "Two zones, five groups: dwellings, one of them cooled, and offices, one of them above the high threshold",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     812.5,
+     640,
+     900,
+     505,
+     1400
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "1",
+     "1",
+     "3",
+     "3"
+    ],
+    "SREF_gr": [
+     80,
+     45,
+     30,
+     200,
+     120
+    ],
+    "SREF_zn": [
+     155,
+     155,
+     155,
+     320,
+     320
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2c",
+    "Alt": 250
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.43315217391304,
+     1.52565217391304,
+     0,
+     0.667173913043478,
+     3.87391304347826
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.8139176201373
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011,
+     0.011,
+     0.009,
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1.1,
+    "DH_compte": [
+     462.5,
+     290,
+     550,
+     155,
+     900
+    ],
+    "SREF": 475
+   }
+  },
+  {
+   "id": "reader-L1-zA",
+   "why": "Two zones, five groups: dwellings, one of them cooled, and offices, one of them above the high threshold. Only the groups of zone zA: the last term of Eq. 2495",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     812.5,
+     640,
+     900
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     1
+    ],
+    "Usage_number": [
+     "1",
+     "1",
+     "1"
+    ],
+    "SREF_gr": [
+     80,
+     45,
+     30
+    ],
+    "SREF_zn": [
+     155,
+     155,
+     155
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2c",
+    "Alt": 250
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.43315217391304,
+     1.52565217391304,
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.69875175315568
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1.1,
+    "DH_compte": [
+     462.5,
+     290,
+     550
+    ],
+    "SREF": 155
+   }
+  },
+  {
+   "id": "reader-L1-zB",
+   "why": "Two zones, five groups: dwellings, one of them cooled, and offices, one of them above the high threshold. Only the groups of zone zB: the last term of Eq. 2495",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     505,
+     1400
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0
+    ],
+    "Usage_number": [
+     "3",
+     "3"
+    ],
+    "SREF_gr": [
+     200,
+     120
+    ],
+    "SREF_zn": [
+     320,
+     320
+    ],
+    "Seuil_haut": [
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2c",
+    "Alt": 250
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0.667173913043478,
+     3.87391304347826
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.86970108695652
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009,
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1.1,
+    "DH_compte": [
+     155,
+     900
+    ],
+    "SREF": 320
+   }
+  },
+  {
+   "id": "reader-L2",
+   "why": "The same, with Eq. 2496 as printed",
+   "origin": "independent-reading",
+   "readings": {
+    "area-in-the-sum-for-the-building": "as-printed"
+   },
+   "given": {
+    "DH": [
+     812.5,
+     640,
+     900,
+     505,
+     1400
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "1",
+     "1",
+     "3",
+     "3"
+    ],
+    "SREF_gr": [
+     80,
+     45,
+     30,
+     200,
+     120
+    ],
+    "SREF_zn": [
+     155,
+     155,
+     155,
+     320,
+     320
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2c",
+    "Alt": 250
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.43315217391304,
+     1.52565217391304,
+     0,
+     0.667173913043478,
+     3.87391304347826
+    ],
+    "Cef_fr_elec_refroidissement_bat": 4.35107894736842
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011,
+     0.011,
+     0.009,
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1.1,
+    "DH_compte": [
+     462.5,
+     290,
+     550,
+     155,
+     900
+    ],
+    "SREF": 475
+   }
+  },
+  {
+   "id": "reader-L3",
+   "why": "The same, without a lump sum above the high threshold",
+   "origin": "independent-reading",
+   "readings": {
+    "above-the-high-threshold": "none"
+   },
+   "given": {
+    "DH": [
+     812.5,
+     640,
+     900,
+     505,
+     1400
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "1",
+     "1",
+     "3",
+     "3"
+    ],
+    "SREF_gr": [
+     80,
+     45,
+     30,
+     200,
+     120
+    ],
+    "SREF_zn": [
+     155,
+     155,
+     155,
+     320,
+     320
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2c",
+    "Alt": 250
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.43315217391304,
+     1.52565217391304,
+     0,
+     0.667173913043478,
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0.835244851258581
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011,
+     0.011,
+     0.009,
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1.1,
+    "DH_compte": [
+     462.5,
+     290,
+     550,
+     155,
+     900
+    ],
+    "SREF": 475
+   }
+  },
+  {
+   "id": "reader-L3-zA",
+   "why": "The same, without a lump sum above the high threshold. Only the groups of zone zA: the last term of Eq. 2495",
+   "origin": "independent-reading",
+   "readings": {
+    "above-the-high-threshold": "none"
+   },
+   "given": {
+    "DH": [
+     812.5,
+     640,
+     900
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     1
+    ],
+    "Usage_number": [
+     "1",
+     "1",
+     "1"
+    ],
+    "SREF_gr": [
+     80,
+     45,
+     30
+    ],
+    "SREF_zn": [
+     155,
+     155,
+     155
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2c",
+    "Alt": 250
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.43315217391304,
+     1.52565217391304,
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.69875175315568
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1.1,
+    "DH_compte": [
+     462.5,
+     290,
+     550
+    ],
+    "SREF": 155
+   }
+  },
+  {
+   "id": "reader-L3-zB",
+   "why": "The same, without a lump sum above the high threshold. Only the groups of zone zB: the last term of Eq. 2495",
+   "origin": "independent-reading",
+   "readings": {
+    "above-the-high-threshold": "none"
+   },
+   "given": {
+    "DH": [
+     505,
+     1400
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0
+    ],
+    "Usage_number": [
+     "3",
+     "3"
+    ],
+    "SREF_gr": [
+     200,
+     120
+    ],
+    "SREF_zn": [
+     320,
+     320
+    ],
+    "Seuil_haut": [
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2c",
+    "Alt": 250
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0.667173913043478,
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0.416983695652174
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009,
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1.1,
+    "DH_compte": [
+     155,
+     900
+    ],
+    "SREF": 320
+   }
+  },
+  {
+   "id": "reader-L4a",
+   "why": "One group per zone",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     812.5,
+     505
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3"
+    ],
+    "SREF_gr": [
+     80,
+     200
+    ],
+    "SREF_zn": [
+     80,
+     200
+    ],
+    "Seuil_haut": [
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2d",
+    "Alt": 620
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.21195652173913,
+     0.606521739130435
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.06521739130435
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     462.5,
+     155
+    ],
+    "SREF": 280
+   }
+  },
+  {
+   "id": "reader-L4b",
+   "why": "One group per zone, with Eq. 2496 as printed: the same result",
+   "origin": "independent-reading",
+   "readings": {
+    "area-in-the-sum-for-the-building": "as-printed"
+   },
+   "given": {
+    "DH": [
+     812.5,
+     505
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3"
+    ],
+    "SREF_gr": [
+     80,
+     200
+    ],
+    "SREF_zn": [
+     80,
+     200
+    ],
+    "Seuil_haut": [
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2d",
+    "Alt": 620
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.21195652173913,
+     0.606521739130435
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.06521739130435
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     462.5,
+     155
+    ],
+    "SREF": 280
+   }
+  },
+  {
+   "id": "reader-L5",
+   "why": "The groups of the first case with a high threshold of 1850",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     812.5,
+     640,
+     900,
+     505,
+     1400
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "1",
+     "1",
+     "3",
+     "3"
+    ],
+    "SREF_gr": [
+     80,
+     45,
+     30,
+     200,
+     120
+    ],
+    "SREF_zn": [
+     155,
+     155,
+     155,
+     320,
+     320
+    ],
+    "Seuil_haut": [
+     1850,
+     1850,
+     1850,
+     1850,
+     1850
+    ],
+    "zone_climatique": "H2c",
+    "Alt": 250
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.43315217391304,
+     1.52565217391304,
+     0,
+     0.667173913043478,
+     4.5195652173913
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.97702974828375
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011,
+     0.011,
+     0.009,
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1.1,
+    "DH_compte": [
+     462.5,
+     290,
+     550,
+     155,
+     1050
+    ],
+    "SREF": 475
+   }
+  },
+  {
+   "id": "reader-L6-400-lower",
+   "why": "Altitude on a bound that two bands of table 336 both contain. The area is ours and has no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     975
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "2"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 400
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.98913043478261
+    ]
+   },
+   "intermediate": {
+    "Coef_zone_clim_et_alt": 1
+   }
+  },
+  {
+   "id": "reader-L6-400-upper",
+   "why": "Altitude on a bound that two bands of table 336 both contain. The area is ours and has no effect",
+   "origin": "independent-reading",
+   "readings": {
+    "exactly-400-or-800-metres": "higher-column"
+   },
+   "given": {
+    "DH": [
+     975
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "2"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 400
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.39130434782609
+    ]
+   },
+   "intermediate": {
+    "Coef_zone_clim_et_alt": 0.8
+   }
+  },
+  {
+   "id": "reader-L6-800-lower",
+   "why": "Altitude on a bound that two bands of table 336 both contain. The area is ours and has no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     975
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "2"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 800
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.39130434782609
+    ]
+   },
+   "intermediate": {
+    "Coef_zone_clim_et_alt": 0.8
+   }
+  },
+  {
+   "id": "reader-L6-800-upper",
+   "why": "Altitude on a bound that two bands of table 336 both contain. The area is ours and has no effect",
+   "origin": "independent-reading",
+   "readings": {
+    "exactly-400-or-800-metres": "higher-column"
+   },
+   "given": {
+    "DH": [
+     975
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "2"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 800
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.79347826086957
+    ]
+   },
+   "intermediate": {
+    "Coef_zone_clim_et_alt": 0.6
+   }
+  },
+  {
+   "id": "reader-L7-349-cap",
+   "why": "At and around the two thresholds. The area is ours and has no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     349
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "4"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H3",
+    "Alt": 120
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0
+    ]
+   },
+   "intermediate": {
+    "DH_compte": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-L7-350-cap",
+   "why": "At and around the two thresholds. The area is ours and has no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     350
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "4"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H3",
+    "Alt": 120
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0
+    ]
+   },
+   "intermediate": {
+    "DH_compte": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-L7-351-cap",
+   "why": "At and around the two thresholds. The area is ours and has no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     351
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "4"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H3",
+    "Alt": 120
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0.00834782608695652
+    ]
+   },
+   "intermediate": {
+    "DH_compte": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "reader-L7-1250-cap",
+   "why": "At and around the two thresholds. The area is ours and has no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     1250
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "4"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H3",
+    "Alt": 120
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     7.51304347826087
+    ]
+   },
+   "intermediate": {
+    "DH_compte": [
+     900
+    ]
+   }
+  },
+  {
+   "id": "reader-L7-1251-cap",
+   "why": "At and around the two thresholds. The area is ours and has no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     1251
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "4"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H3",
+    "Alt": 120
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     7.51304347826087
+    ]
+   },
+   "intermediate": {
+    "DH_compte": [
+     900
+    ]
+   }
+  },
+  {
+   "id": "reader-L7-1251-none",
+   "why": "At and around the two thresholds. The area is ours and has no effect",
+   "origin": "independent-reading",
+   "readings": {
+    "above-the-high-threshold": "none"
+   },
+   "given": {
+    "DH": [
+     1251
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "4"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H3",
+    "Alt": 120
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0
+    ]
+   },
+   "intermediate": {
+    "DH_compte": [
+     900
+    ]
+   }
+  },
+  {
+   "id": "reader-L10-H1a-100-m",
+   "why": "Tables 335 and 336. All 28 uses: a use has the lump sum that the reader gives for 1, 3 or 4, whichever has the same coefficient in their table. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800,
+     800,
+     800,
+     800,
+     800,
+     800,
+     800,
+     800,
+     800,
+     800,
+     800,
+     800,
+     800,
+     800,
+     800,
+     800,
+     800,
+     800,
+     800,
+     800,
+     800,
+     800,
+     800,
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15",
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21",
+     "22",
+     "23",
+     "24",
+     "25",
+     "26",
+     "27",
+     "28"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800,
+     2800
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H1a",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.72173913043478,
+     1.72173913043478,
+     1.40869565217391,
+     2.50434782608696,
+     1.40869565217391,
+     1.40869565217391,
+     1.40869565217391,
+     1.40869565217391,
+     1.40869565217391,
+     1.40869565217391,
+     1.40869565217391,
+     1.40869565217391,
+     1.40869565217391,
+     1.40869565217391,
+     1.40869565217391,
+     1.40869565217391,
+     1.40869565217391,
+     1.40869565217391,
+     1.40869565217391,
+     1.40869565217391,
+     1.40869565217391,
+     1.40869565217391,
+     1.40869565217391,
+     1.40869565217391,
+     1.40869565217391,
+     1.40869565217391,
+     1.40869565217391,
+     1.40869565217391
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011,
+     0.009,
+     0.016,
+     0.009,
+     0.009,
+     0.009,
+     0.009,
+     0.009,
+     0.009,
+     0.009,
+     0.009,
+     0.009,
+     0.009,
+     0.009,
+     0.009,
+     0.009,
+     0.009,
+     0.009,
+     0.009,
+     0.009,
+     0.009,
+     0.009,
+     0.009,
+     0.009,
+     0.009,
+     0.009,
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 0.8
+   }
+  },
+  {
+   "id": "reader-L10-H1a-600-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H1a",
+    "Alt": 600
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.29130434782609,
+     1.05652173913043,
+     1.87826086956522
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 0.6
+   }
+  },
+  {
+   "id": "reader-L10-H1a-1000-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H1a",
+    "Alt": 1000
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0.860869565217391,
+     0.704347826086957,
+     1.25217391304348
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 0.4
+   }
+  },
+  {
+   "id": "reader-L10-H1b-100-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.15217391304348,
+     1.76086956521739,
+     3.1304347826087
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 1
+   }
+  },
+  {
+   "id": "reader-L10-H1b-600-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 600
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.72173913043478,
+     1.40869565217391,
+     2.50434782608696
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 0.8
+   }
+  },
+  {
+   "id": "reader-L10-H1b-1000-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 1000
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.29130434782609,
+     1.05652173913043,
+     1.87826086956522
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 0.6
+   }
+  },
+  {
+   "id": "reader-L10-H1c-100-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H1c",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.15217391304348,
+     1.76086956521739,
+     3.1304347826087
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 1
+   }
+  },
+  {
+   "id": "reader-L10-H1c-600-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H1c",
+    "Alt": 600
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.72173913043478,
+     1.40869565217391,
+     2.50434782608696
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 0.8
+   }
+  },
+  {
+   "id": "reader-L10-H1c-1000-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H1c",
+    "Alt": 1000
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.29130434782609,
+     1.05652173913043,
+     1.87826086956522
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 0.6
+   }
+  },
+  {
+   "id": "reader-L10-H2a-100-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2a",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.50652173913043,
+     1.23260869565217,
+     2.19130434782609
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 0.7
+   }
+  },
+  {
+   "id": "reader-L10-H2a-600-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2a",
+    "Alt": 600
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.07608695652174,
+     0.880434782608696,
+     1.56521739130435
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 0.5
+   }
+  },
+  {
+   "id": "reader-L10-H2a-1000-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2a",
+    "Alt": 1000
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0.645652173913044,
+     0.528260869565217,
+     0.939130434782609
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 0.3
+   }
+  },
+  {
+   "id": "reader-L10-H2b-100-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.15217391304348,
+     1.76086956521739,
+     3.1304347826087
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 1
+   }
+  },
+  {
+   "id": "reader-L10-H2b-600-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2b",
+    "Alt": 600
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.72173913043478,
+     1.40869565217391,
+     2.50434782608696
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 0.8
+   }
+  },
+  {
+   "id": "reader-L10-H2b-1000-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2b",
+    "Alt": 1000
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.29130434782609,
+     1.05652173913043,
+     1.87826086956522
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 0.6
+   }
+  },
+  {
+   "id": "reader-L10-H2c-100-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2c",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.36739130434783,
+     1.93695652173913,
+     3.44347826086957
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 1.1
+   }
+  },
+  {
+   "id": "reader-L10-H2c-600-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2c",
+    "Alt": 600
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.93695652173913,
+     1.58478260869565,
+     2.81739130434783
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 0.9
+   }
+  },
+  {
+   "id": "reader-L10-H2c-1000-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2c",
+    "Alt": 1000
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.50652173913043,
+     1.23260869565217,
+     2.19130434782609
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 0.7
+   }
+  },
+  {
+   "id": "reader-L10-H2d-100-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2d",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.58260869565217,
+     2.11304347826087,
+     3.75652173913043
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 1.2
+   }
+  },
+  {
+   "id": "reader-L10-H2d-600-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2d",
+    "Alt": 600
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.15217391304348,
+     1.76086956521739,
+     3.1304347826087
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 1
+   }
+  },
+  {
+   "id": "reader-L10-H2d-1000-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2d",
+    "Alt": 1000
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.72173913043478,
+     1.40869565217391,
+     2.50434782608696
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 0.8
+   }
+  },
+  {
+   "id": "reader-L10-H3-100-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H3",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.58260869565217,
+     2.11304347826087,
+     3.75652173913043
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 1.2
+   }
+  },
+  {
+   "id": "reader-L10-H3-600-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H3",
+    "Alt": 600
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.15217391304348,
+     1.76086956521739,
+     3.1304347826087
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 1
+   }
+  },
+  {
+   "id": "reader-L10-H3-1000-m",
+   "why": "Tables 335 and 336. The areas are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "DH": [
+     800,
+     800,
+     800
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "3",
+     "4"
+    ],
+    "SREF_gr": [
+     100,
+     100,
+     100
+    ],
+    "SREF_zn": [
+     300,
+     300,
+     300
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H3",
+    "Alt": 1000
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.72173913043478,
+     1.40869565217391,
+     2.50434782608696
+    ]
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 0.8
+   }
+  },
+  {
+   "id": "house-with-850-degree-hours",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.391304347826087
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.391304347826087
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "flat-with-850-degree-hours",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "2"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.391304347826087
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.391304347826087
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "office-with-850-degree-hours",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "3"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "primary-school-with-850-degree-hours",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "4"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     3.4782608695652173
+    ],
+    "Cef_fr_elec_refroidissement_bat": 3.4782608695652173
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "secondary-school-is-not-a-primary-school",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "5"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "no-degree-hours-at-all",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     0
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     0
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "below-the-low-threshold",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     200
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     0
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "exactly-at-the-low-threshold",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     350
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     0
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "exactly-at-the-high-threshold",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     1250
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     4.304347826086956
+    ],
+    "Cef_fr_elec_refroidissement_bat": 4.304347826086956
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     900
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "above-the-high-threshold",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     2000
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     4.304347826086956
+    ],
+    "Cef_fr_elec_refroidissement_bat": 4.304347826086956
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     900
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "a-group-with-a-higher-high-threshold",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     2000
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1850
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     7.173913043478261
+    ],
+    "Cef_fr_elec_refroidissement_bat": 7.173913043478261
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     1500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "both-thresholds-equal",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     900
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     350
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     0
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "a-cooled-house-gets-nothing",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     1
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "exactly-400-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 400
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.391304347826087
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.391304347826087
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "just-above-400-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 401
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9130434782608696
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9130434782608696
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.8,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "exactly-800-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 800
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9130434782608696
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9130434782608696
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.8,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "just-above-800-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 801
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.434782608695652
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.434782608695652
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.6,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "below-the-sea",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": -2
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.391304347826087
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.391304347826087
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "one-zone-of-two-equal-groups",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850,
+     850
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "1"
+    ],
+    "SREF_gr": [
+     50,
+     50
+    ],
+    "SREF_zn": [
+     100,
+     100
+    ],
+    "Seuil_haut": [
+     1250,
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.391304347826087,
+     2.391304347826087
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.391304347826087
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500,
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "one-zone-of-a-warm-and-a-cool-group",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     1250,
+     100
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "1"
+    ],
+    "SREF_gr": [
+     30,
+     70
+    ],
+    "SREF_zn": [
+     100,
+     100
+    ],
+    "Seuil_haut": [
+     1250,
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     4.304347826086956,
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.291304347826087
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     900,
+     0
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "two-zones-one-cooled",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850,
+     850
+    ],
+    "Groupe_is_climatise": [
+     0,
+     1
+    ],
+    "Usage_number": [
+     "1",
+     "3"
+    ],
+    "SREF_gr": [
+     60,
+     140
+    ],
+    "SREF_zn": [
+     60,
+     140
+    ],
+    "Seuil_haut": [
+     1250,
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.391304347826087,
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0.717391304347826
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500,
+     500
+    ],
+    "SREF": 200
+   }
+  },
+  {
+   "id": "house-in-H1a-at-0-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1a",
+    "Alt": 0
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9130434782608696
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9130434782608696
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.8,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H1a-at-600-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1a",
+    "Alt": 600
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.434782608695652
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.434782608695652
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.6,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H1a-at-1000-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1a",
+    "Alt": 1000
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.4,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H1b-at-0-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 0
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.391304347826087
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.391304347826087
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H1b-at-600-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 600
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9130434782608696
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9130434782608696
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.8,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H1b-at-1000-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 1000
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.434782608695652
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.434782608695652
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.6,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H1c-at-0-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1c",
+    "Alt": 0
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.391304347826087
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.391304347826087
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H1c-at-600-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1c",
+    "Alt": 600
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9130434782608696
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9130434782608696
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.8,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H1c-at-1000-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1c",
+    "Alt": 1000
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.434782608695652
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.434782608695652
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.6,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H2a-at-0-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H2a",
+    "Alt": 0
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.673913043478261
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.673913043478261
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.7,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H2a-at-600-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H2a",
+    "Alt": 600
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.1956521739130435
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.1956521739130435
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.5,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H2a-at-1000-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H2a",
+    "Alt": 1000
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0.717391304347826
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0.717391304347826
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.3,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H2b-at-0-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H2b",
+    "Alt": 0
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.391304347826087
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.391304347826087
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H2b-at-600-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H2b",
+    "Alt": 600
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9130434782608696
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9130434782608696
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.8,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H2b-at-1000-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H2b",
+    "Alt": 1000
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.434782608695652
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.434782608695652
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.6,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H2c-at-0-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H2c",
+    "Alt": 0
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.630434782608696
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.630434782608696
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1.1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H2c-at-600-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H2c",
+    "Alt": 600
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.152173913043478
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.152173913043478
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.9,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H2c-at-1000-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H2c",
+    "Alt": 1000
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.673913043478261
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.673913043478261
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.7,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H2d-at-0-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H2d",
+    "Alt": 0
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.869565217391304
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.869565217391304
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1.2,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H2d-at-600-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H2d",
+    "Alt": 600
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.391304347826087
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.391304347826087
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H2d-at-1000-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H2d",
+    "Alt": 1000
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9130434782608696
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9130434782608696
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.8,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H3-at-0-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H3",
+    "Alt": 0
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.869565217391304
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.869565217391304
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1.2,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H3-at-600-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H3",
+    "Alt": 600
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.391304347826087
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.391304347826087
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "house-in-H3-at-1000-metres",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H3",
+    "Alt": 1000
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9130434782608696
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9130434782608696
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.8,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-6",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "6"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-7",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "7"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-8",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "8"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-9",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "9"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-10",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "10"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-11",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "11"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-12",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "12"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-13",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "13"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-14",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "14"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-15",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "15"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-16",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "16"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-17",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "17"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-18",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "18"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-19",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "19"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-20",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "20"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-21",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "21"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-22",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "22"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-23",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "23"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-24",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "24"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-25",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "25"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-26",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "26"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-27",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "27"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "use-28",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "28"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.9565217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9565217391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     500
+    ],
+    "SREF": 100
+   }
+  },
+  {
+   "id": "refused-no-groups",
+   "origin": "evaluator",
+   "given": {
+    "DH": [],
+    "Groupe_is_climatise": [],
+    "Usage_number": [],
+    "SREF_gr": [],
+    "SREF_zn": [],
+    "Seuil_haut": [],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-area",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     0
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-one-group-without-area",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850,
+     850
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "1"
+    ],
+    "SREF_gr": [
+     100,
+     0
+    ],
+    "SREF_zn": [
+     100,
+     100
+    ],
+    "Seuil_haut": [
+     1250,
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-area-of-the-zone",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     0
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-degree-hours",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     -1
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-thresholds-in-the-wrong-order",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     300
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-cooling-system",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     850
+    ],
+    "Groupe_is_climatise": [
+     0.5
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "SREF_zn": [
+     100
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     1483.6
+    ],
+    "Groupe_is_climatise": [
+     1
+    ],
+    "Usage_number": [
+     "2"
+    ],
+    "SREF_gr": [
+     164
+    ],
+    "SREF_zn": [
+     236
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1c",
+    "Alt": 305
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     900
+    ],
+    "SREF": 164
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     761.9,
+     1881.5,
+     98.6,
+     1448.8
+    ],
+    "Groupe_is_climatise": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "8",
+     "1",
+     "11",
+     "2"
+    ],
+    "SREF_gr": [
+     70,
+     168,
+     29,
+     145
+    ],
+    "SREF_zn": [
+     70,
+     443,
+     105,
+     145
+    ],
+    "Seuil_haut": [
+     1250,
+     1800,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H1c",
+    "Alt": 32
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.6117826086956522,
+     0,
+     0,
+     4.304347826086956
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.7887262558041368
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009,
+     0.011,
+     0.009,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     411.9,
+     1450,
+     0,
+     900
+    ],
+    "SREF": 412
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     1579
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "2"
+    ],
+    "SREF_gr": [
+     153
+    ],
+    "SREF_zn": [
+     243
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H3",
+    "Alt": 789
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     4.304347826086956
+    ],
+    "Cef_fr_elec_refroidissement_bat": 4.304347826086956
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     900
+    ],
+    "SREF": 153
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     875.9,
+     1804.3
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0
+    ],
+    "Usage_number": [
+     "2",
+     "2"
+    ],
+    "SREF_gr": [
+     150,
+     157
+    ],
+    "SREF_zn": [
+     150,
+     157
+    ],
+    "Seuil_haut": [
+     1250,
+     1250
+    ],
+    "zone_climatique": "H3",
+    "Alt": 383
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     3.018208695652174,
+     5.165217391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 4.116190341311429
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1.2,
+    "DH_compte": [
+     525.9,
+     900
+    ],
+    "SREF": 307
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     208.8,
+     1536.5,
+     555.7,
+     957.8
+    ],
+    "Groupe_is_climatise": [
+     0,
+     1,
+     1,
+     0
+    ],
+    "Usage_number": [
+     "2",
+     "19",
+     "1",
+     "1"
+    ],
+    "SREF_gr": [
+     158,
+     78,
+     105,
+     83
+    ],
+    "SREF_zn": [
+     158,
+     99,
+     105,
+     83
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2c",
+    "Alt": 201
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0,
+     0,
+     0,
+     3.1975565217391306
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0.6259367719442166
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.011,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1.1,
+    "DH_compte": [
+     0,
+     900,
+     205.7,
+     607.8
+    ],
+    "SREF": 424
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     4.1,
+     521.7
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0
+    ],
+    "Usage_number": [
+     "4",
+     "21"
+    ],
+    "SREF_gr": [
+     94,
+     105
+    ],
+    "SREF_zn": [
+     346,
+     105
+    ],
+    "Seuil_haut": [
+     1981,
+     1250
+    ],
+    "zone_climatique": "H2b",
+    "Alt": 76
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0,
+     0.6718695652173913
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0.3545040419488748
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.016,
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     0,
+     171.7
+    ],
+    "SREF": 199
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     1349.5,
+     1045,
+     821
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "25",
+     "1"
+    ],
+    "SREF_gr": [
+     103,
+     184,
+     118
+    ],
+    "SREF_zn": [
+     103,
+     432,
+     118
+    ],
+    "Seuil_haut": [
+     1052,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2d",
+    "Alt": 669
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     3.3573913043478263,
+     2.7195652173913043,
+     2.252608695652174
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.7457262479871174
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     702,
+     695,
+     471
+    ],
+    "SREF": 405
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     353.1,
+     2191.7,
+     1030.2,
+     896.7
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "6",
+     "1",
+     "1",
+     "5"
+    ],
+    "SREF_gr": [
+     191,
+     73,
+     82,
+     189
+    ],
+    "SREF_zn": [
+     276,
+     73,
+     82,
+     232
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1448,
+     1250
+    ],
+    "zone_climatique": "H2c",
+    "Alt": 1681
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0.008491304347826087,
+     3.0130434782608697,
+     2.2771913043478262,
+     1.497482608695652
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.2922017066233238
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009,
+     0.011,
+     0.011,
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 0.7,
+    "DH_compte": [
+     3.1,
+     900,
+     680.2,
+     546.7
+    ],
+    "SREF": 535
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     1398.9,
+     64.1,
+     917.3
+    ],
+    "Groupe_is_climatise": [
+     1,
+     1,
+     0
+    ],
+    "Usage_number": [
+     "9",
+     "2",
+     "22"
+    ],
+    "SREF_gr": [
+     71,
+     118,
+     80
+    ],
+    "SREF_zn": [
+     71,
+     374,
+     80
+    ],
+    "Seuil_haut": [
+     1250,
+     1166,
+     1250
+    ],
+    "zone_climatique": "H2a",
+    "Alt": 392
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0,
+     0,
+     1.553908695652174
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0.4621289801196056
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009,
+     0.011,
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 0.7,
+    "DH_compte": [
+     900,
+     0,
+     567.3
+    ],
+    "SREF": 269
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     267.9,
+     843.4,
+     1448.5,
+     1802.5
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     1,
+     0
+    ],
+    "Usage_number": [
+     "2",
+     "26",
+     "18",
+     "1"
+    ],
+    "SREF_gr": [
+     105,
+     197,
+     140,
+     150
+    ],
+    "SREF_zn": [
+     290,
+     197,
+     178,
+     150
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250,
+     2166
+    ],
+    "zone_climatique": "H1a",
+    "Alt": 263
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0,
+     1.5445565217391304,
+     0,
+     5.557391304347826
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9221052878965923
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.009,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.8,
+    "DH_compte": [
+     0,
+     493.4,
+     900,
+     1452.5
+    ],
+    "SREF": 592
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     2130.1
+    ],
+    "Groupe_is_climatise": [
+     1
+    ],
+    "Usage_number": [
+     "21"
+    ],
+    "SREF_gr": [
+     76
+    ],
+    "SREF_zn": [
+     374
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 712
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 0.8,
+    "DH_compte": [
+     900
+    ],
+    "SREF": 76
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     788.8,
+     1805.6,
+     1901.6,
+     1932.6
+    ],
+    "Groupe_is_climatise": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "8",
+     "2",
+     "11"
+    ],
+    "SREF_gr": [
+     23,
+     150,
+     60,
+     110
+    ],
+    "SREF_zn": [
+     162,
+     150,
+     60,
+     290
+    ],
+    "Seuil_haut": [
+     1946,
+     1250,
+     1250,
+     2015
+    ],
+    "zone_climatique": "H2c",
+    "Alt": 290
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0,
+     3.873913043478261,
+     4.734782608695652,
+     6.812060869565217
+    ],
+    "Cef_fr_elec_refroidissement_bat": 4.706998859170998
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.011,
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1.1,
+    "DH_compte": [
+     438.8,
+     900,
+     900,
+     1582.6
+    ],
+    "SREF": 343
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     640.6,
+     323.1,
+     2113.3
+    ],
+    "Groupe_is_climatise": [
+     1,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "2",
+     "2",
+     "12"
+    ],
+    "SREF_gr": [
+     144,
+     87,
+     181
+    ],
+    "SREF_zn": [
+     144,
+     326,
+     181
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1205
+    ],
+    "zone_climatique": "H2a",
+    "Alt": 240
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0,
+     0,
+     2.3419565217391303
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.028869248628113
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011,
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 0.7,
+    "DH_compte": [
+     290.6,
+     0,
+     855
+    ],
+    "SREF": 412
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     527.7,
+     1844.2,
+     1366.9
+    ],
+    "Groupe_is_climatise": [
+     1,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "2",
+     "2",
+     "21"
+    ],
+    "SREF_gr": [
+     97,
+     62,
+     124
+    ],
+    "SREF_zn": [
+     97,
+     62,
+     124
+    ],
+    "Seuil_haut": [
+     2281,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2d",
+    "Alt": 11
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0,
+     5.165217391304348,
+     4.226086956521739
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.9833154094330925
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011,
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1.2,
+    "DH_compte": [
+     177.7,
+     900,
+     900
+    ],
+    "SREF": 283
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     431.5,
+     1080.2,
+     448.8,
+     834.5
+    ],
+    "Groupe_is_climatise": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "Usage_number": [
+     "1",
+     "2",
+     "1",
+     "1"
+    ],
+    "SREF_gr": [
+     53,
+     129,
+     176,
+     157
+    ],
+    "SREF_zn": [
+     203,
+     257,
+     176,
+     157
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250,
+     1766
+    ],
+    "zone_climatique": "H2a",
+    "Alt": 183
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0.2728478260869565,
+     0,
+     0.3307652173913043,
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0.14111769523005488
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011,
+     0.011,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.7,
+    "DH_compte": [
+     81.5,
+     730.2,
+     98.8,
+     484.5
+    ],
+    "SREF": 515
+   }
+  },
+  {
+   "id": "random-91",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     732.6
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "23"
+    ],
+    "SREF_gr": [
+     89
+    ],
+    "SREF_zn": [
+     89
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H2c",
+    "Alt": 684
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.347417391304348
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.347417391304348
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 0.9,
+    "DH_compte": [
+     382.6
+    ],
+    "SREF": 89
+   }
+  },
+  {
+   "id": "random-92",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     951.2,
+     1847.9,
+     1102.2
+    ],
+    "Groupe_is_climatise": [
+     0,
+     1,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "15",
+     "2"
+    ],
+    "SREF_gr": [
+     134,
+     96,
+     165
+    ],
+    "SREF_zn": [
+     169,
+     157,
+     265
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     2014
+    ],
+    "zone_climatique": "H2d",
+    "Alt": 1019
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.3002434782608696,
+     0,
+     2.8779826086956524
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9825310291689597
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.8,
+    "DH_compte": [
+     601.2,
+     900,
+     752.2
+    ],
+    "SREF": 395
+   }
+  },
+  {
+   "id": "random-93",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     744.5,
+     798.7,
+     1615.7,
+     40.5
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "2",
+     "2",
+     "1"
+    ],
+    "SREF_gr": [
+     63,
+     168,
+     89,
+     80
+    ],
+    "SREF_zn": [
+     63,
+     276,
+     354,
+     80
+    ],
+    "Seuil_haut": [
+     1740,
+     1044,
+     1889,
+     2500
+    ],
+    "zone_climatique": "H1a",
+    "Alt": 292
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.509391304347826,
+     1.7167652173913044,
+     4.842678260869565,
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.0362664347826085
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011,
+     0.011,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.8,
+    "DH_compte": [
+     394.5,
+     448.7,
+     1265.7,
+     0
+    ],
+    "SREF": 400
+   }
+  },
+  {
+   "id": "random-94",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     688.7,
+     526.2
+    ],
+    "Groupe_is_climatise": [
+     0,
+     1
+    ],
+    "Usage_number": [
+     "2",
+     "2"
+    ],
+    "SREF_gr": [
+     190,
+     41
+    ],
+    "SREF_zn": [
+     190,
+     274
+    ],
+    "Seuil_haut": [
+     1432,
+     2119
+    ],
+    "zone_climatique": "H1c",
+    "Alt": 80
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.6198695652173913,
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.332360248447205
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     338.7,
+     176.2
+    ],
+    "SREF": 231
+   }
+  },
+  {
+   "id": "random-95",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     983.4
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "2"
+    ],
+    "SREF_gr": [
+     151
+    ],
+    "SREF_zn": [
+     298
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1a",
+    "Alt": 40
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.4234434782608694
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.4234434782608694
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.8,
+    "DH_compte": [
+     633.4
+    ],
+    "SREF": 151
+   }
+  },
+  {
+   "id": "random-96",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     1908.7,
+     536.2
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0
+    ],
+    "Usage_number": [
+     "13",
+     "9"
+    ],
+    "SREF_gr": [
+     145,
+     133
+    ],
+    "SREF_zn": [
+     416,
+     256
+    ],
+    "Seuil_haut": [
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2a",
+    "Alt": 650
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.7608695652173914,
+     0.36430434782608695
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.09272865186112
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009,
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 0.5,
+    "DH_compte": [
+     900,
+     186.2
+    ],
+    "SREF": 278
+   }
+  },
+  {
+   "id": "random-97",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     437.8,
+     1602.6,
+     1881.6
+    ],
+    "Groupe_is_climatise": [
+     0,
+     1,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "2",
+     "1"
+    ],
+    "SREF_gr": [
+     197,
+     81,
+     35
+    ],
+    "SREF_zn": [
+     197,
+     81,
+     187
+    ],
+    "Seuil_haut": [
+     2018,
+     2572,
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 369
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0.41991304347826086,
+     0,
+     4.304347826086956
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0.7456071676621753
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     87.8,
+     1252.6,
+     900
+    ],
+    "SREF": 313
+   }
+  },
+  {
+   "id": "random-98",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     987.7,
+     1788
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "1"
+    ],
+    "SREF_gr": [
+     85,
+     56
+    ],
+    "SREF_zn": [
+     85,
+     56
+    ],
+    "Seuil_haut": [
+     1250,
+     1250
+    ],
+    "zone_climatique": "H1a",
+    "Alt": 249
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.439895652173913,
+     3.4434782608695653
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.838481652790626
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.8,
+    "DH_compte": [
+     637.7,
+     900
+    ],
+    "SREF": 141
+   }
+  },
+  {
+   "id": "random-99",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     666.6,
+     1243.9,
+     26.8,
+     1201.8
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "18",
+     "1",
+     "2",
+     "1"
+    ],
+    "SREF_gr": [
+     29,
+     172,
+     167,
+     66
+    ],
+    "SREF_zn": [
+     177,
+     172,
+     423,
+     66
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     2009,
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 1133
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0.7433217391304348,
+     2.565104347826087,
+     0,
+     2.444295652173913
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.437967261069926
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009,
+     0.011,
+     0.011,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.6,
+    "DH_compte": [
+     316.6,
+     893.9,
+     0,
+     851.8
+    ],
+    "SREF": 434
+   }
+  },
+  {
+   "id": "random-100",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     908.1,
+     26.6
+    ],
+    "Groupe_is_climatise": [
+     1,
+     0
+    ],
+    "Usage_number": [
+     "28",
+     "2"
+    ],
+    "SREF_gr": [
+     24,
+     49
+    ],
+    "SREF_zn": [
+     24,
+     49
+    ],
+    "Seuil_haut": [
+     1250,
+     1250
+    ],
+    "zone_climatique": "H1a",
+    "Alt": 661
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0,
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.6,
+    "DH_compte": [
+     558.1,
+     0
+    ],
+    "SREF": 73
+   }
+  },
+  {
+   "id": "random-101",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     416.8,
+     1477
+    ],
+    "Groupe_is_climatise": [
+     1,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "2"
+    ],
+    "SREF_gr": [
+     85,
+     35
+    ],
+    "SREF_zn": [
+     85,
+     35
+    ],
+    "Seuil_haut": [
+     1250,
+     1967
+    ],
+    "zone_climatique": "H2a",
+    "Alt": 212
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0,
+     3.773
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.1004583333333333
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.7,
+    "DH_compte": [
+     66.8,
+     1127
+    ],
+    "SREF": 120
+   }
+  },
+  {
+   "id": "random-102",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     2089.6,
+     1945.7
+    ],
+    "Groupe_is_climatise": [
+     0,
+     1
+    ],
+    "Usage_number": [
+     "18",
+     "1"
+    ],
+    "SREF_gr": [
+     40,
+     49
+    ],
+    "SREF_zn": [
+     40,
+     62
+    ],
+    "Seuil_haut": [
+     1250,
+     1250
+    ],
+    "zone_climatique": "H1c",
+    "Alt": 1593
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.1130434782608694,
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0.9496824621397166
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.6,
+    "DH_compte": [
+     900,
+     900
+    ],
+    "SREF": 89
+   }
+  },
+  {
+   "id": "random-103",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     893.2
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "2"
+    ],
+    "SREF_gr": [
+     83
+    ],
+    "SREF_zn": [
+     269
+    ],
+    "Seuil_haut": [
+     1638
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 256
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.5979130434782607
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.5979130434782607
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     543.2
+    ],
+    "SREF": 83
+   }
+  },
+  {
+   "id": "random-104",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     503.7,
+     1432,
+     1998.1
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "2",
+     "14",
+     "1"
+    ],
+    "SREF_gr": [
+     110,
+     111,
+     158
+    ],
+    "SREF_zn": [
+     110,
+     111,
+     158
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2a",
+    "Alt": 25
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0.5145608695652174,
+     2.465217391304348,
+     3.0130434782608697
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.1274451072616727
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.7,
+    "DH_compte": [
+     153.7,
+     900,
+     900
+    ],
+    "SREF": 379
+   }
+  },
+  {
+   "id": "random-105",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     969.1,
+     666.4,
+     1699.9
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "2",
+     "2",
+     "1"
+    ],
+    "SREF_gr": [
+     138,
+     67,
+     80
+    ],
+    "SREF_zn": [
+     155,
+     149,
+     80
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     2084
+    ],
+    "zone_climatique": "H3",
+    "Alt": 87
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     3.553095652173913,
+     1.8158608695652174,
+     7.7472521739130435
+    ],
+    "Cef_fr_elec_refroidissement_bat": 4.322000183066361
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1.2,
+    "DH_compte": [
+     619.1,
+     316.4,
+     1349.9
+    ],
+    "SREF": 285
+   }
+  },
+  {
+   "id": "random-106",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     1689.5,
+     1599.9,
+     11.2
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "1",
+     "1"
+    ],
+    "SREF_gr": [
+     36,
+     187,
+     146
+    ],
+    "SREF_zn": [
+     36,
+     286,
+     183
+    ],
+    "Seuil_haut": [
+     1004,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2b",
+    "Alt": 34
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     3.1278260869565218,
+     4.304347826086956,
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.486489925768823
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     654,
+     900,
+     0
+    ],
+    "SREF": 369
+   }
+  },
+  {
+   "id": "random-107",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     390.5,
+     707.2,
+     197.7
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     1
+    ],
+    "Usage_number": [
+     "1",
+     "1",
+     "2"
+    ],
+    "SREF_gr": [
+     196,
+     144,
+     182
+    ],
+    "SREF_zn": [
+     196,
+     144,
+     360
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1533
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 261
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0.19369565217391305,
+     1.7083478260869565,
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0.5439970014992503
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     40.5,
+     357.2,
+     0
+    ],
+    "SREF": 522
+   }
+  },
+  {
+   "id": "random-108",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     1329.7,
+     1136.9,
+     2109.7
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "2",
+     "1",
+     "8"
+    ],
+    "SREF_gr": [
+     145,
+     75,
+     166
+    ],
+    "SREF_zn": [
+     389,
+     75,
+     219
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2d",
+    "Alt": 245
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     5.165217391304348,
+     4.516121739130435,
+     4.226086956521739
+    ],
+    "Cef_fr_elec_refroidissement_bat": 4.635223023203424
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011,
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1.2,
+    "DH_compte": [
+     900,
+     786.9,
+     900
+    ],
+    "SREF": 386
+   }
+  },
+  {
+   "id": "random-109",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     1468.1,
+     1078.3
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0
+    ],
+    "Usage_number": [
+     "16",
+     "4"
+    ],
+    "SREF_gr": [
+     163,
+     42
+    ],
+    "SREF_zn": [
+     163,
+     135
+    ],
+    "Seuil_haut": [
+     1250,
+     1250
+    ],
+    "zone_climatique": "H3",
+    "Alt": 1749
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.8173913043478263,
+     4.053147826086956
+    ],
+    "Cef_fr_elec_refroidissement_bat": 3.0705706892895015
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009,
+     0.016
+    ],
+    "Coef_zone_clim_et_alt": 0.8,
+    "DH_compte": [
+     900,
+     728.3
+    ],
+    "SREF": 205
+   }
+  },
+  {
+   "id": "random-110",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     966.6
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "1"
+    ],
+    "SREF_gr": [
+     90
+    ],
+    "SREF_zn": [
+     90
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H3",
+    "Alt": 156
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     3.5387478260869565
+    ],
+    "Cef_fr_elec_refroidissement_bat": 3.5387478260869565
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1.2,
+    "DH_compte": [
+     616.6
+    ],
+    "SREF": 90
+   }
+  },
+  {
+   "id": "random-111",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     90.7
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "5"
+    ],
+    "SREF_gr": [
+     73
+    ],
+    "SREF_zn": [
+     73
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 1124
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 0.6,
+    "DH_compte": [
+     0
+    ],
+    "SREF": 73
+   }
+  },
+  {
+   "id": "random-112",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     962.7,
+     1303.6
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0
+    ],
+    "Usage_number": [
+     "14",
+     "23"
+    ],
+    "SREF_gr": [
+     200,
+     129
+    ],
+    "SREF_zn": [
+     239,
+     129
+    ],
+    "Seuil_haut": [
+     1250,
+     2299
+    ],
+    "zone_climatique": "H2a",
+    "Alt": 375
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.6782652173913044,
+     2.6120347826086956
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.0443937095282148
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009,
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 0.7,
+    "DH_compte": [
+     612.7,
+     953.6
+    ],
+    "SREF": 329
+   }
+  },
+  {
+   "id": "random-113",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     1518.2
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "2"
+    ],
+    "SREF_gr": [
+     166
+    ],
+    "SREF_zn": [
+     351
+    ],
+    "Seuil_haut": [
+     1840
+    ],
+    "zone_climatique": "H1c",
+    "Alt": 221
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     5.5870434782608696
+    ],
+    "Cef_fr_elec_refroidissement_bat": 5.5870434782608696
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     1168.2
+    ],
+    "SREF": 166
+   }
+  },
+  {
+   "id": "random-114",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     699.9,
+     1100.2
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0
+    ],
+    "Usage_number": [
+     "2",
+     "24"
+    ],
+    "SREF_gr": [
+     103,
+     134
+    ],
+    "SREF_zn": [
+     202,
+     198
+    ],
+    "Seuil_haut": [
+     1250,
+     1918
+    ],
+    "zone_climatique": "H1a",
+    "Alt": 83
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.3387478260869565,
+     2.3484521739130435
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.9096355164190058
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 0.8,
+    "DH_compte": [
+     349.9,
+     750.2
+    ],
+    "SREF": 237
+   }
+  },
+  {
+   "id": "random-115",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     841.9,
+     1218.8
+    ],
+    "Groupe_is_climatise": [
+     0,
+     1
+    ],
+    "Usage_number": [
+     "1",
+     "1"
+    ],
+    "SREF_gr": [
+     121,
+     32
+    ],
+    "SREF_zn": [
+     121,
+     32
+    ],
+    "Seuil_haut": [
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2d",
+    "Alt": 380
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     2.8230782608695653,
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.2326305200341006
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1.2,
+    "DH_compte": [
+     491.9,
+     868.8
+    ],
+    "SREF": 153
+   }
+  },
+  {
+   "id": "random-116",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     604.8,
+     829.9,
+     1674.8,
+     1153.4
+    ],
+    "Groupe_is_climatise": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "Usage_number": [
+     "2",
+     "2",
+     "1",
+     "1"
+    ],
+    "SREF_gr": [
+     41,
+     56,
+     174,
+     111
+    ],
+    "SREF_zn": [
+     41,
+     56,
+     174,
+     348
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2b",
+    "Alt": 370
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.218608695652174,
+     0,
+     4.304347826086956,
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 2.091412246756203
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011,
+     0.011,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     254.8,
+     479.9,
+     900,
+     803.4
+    ],
+    "SREF": 382
+   }
+  },
+  {
+   "id": "random-117",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     781.5,
+     173.1,
+     1142.8
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "11",
+     "18"
+    ],
+    "SREF_gr": [
+     160,
+     55,
+     190
+    ],
+    "SREF_zn": [
+     293,
+     55,
+     190
+    ],
+    "Seuil_haut": [
+     1250,
+     1250,
+     1250
+    ],
+    "zone_climatique": "H2a",
+    "Alt": 180
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     1.444586956521739,
+     0,
+     2.171582608695652
+    ],
+    "Cef_fr_elec_refroidissement_bat": 1.5894681696188944
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 0.7,
+    "DH_compte": [
+     431.5,
+     0,
+     792.8
+    ],
+    "SREF": 405
+   }
+  },
+  {
+   "id": "random-118",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     2148.8,
+     364.1
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "1"
+    ],
+    "SREF_gr": [
+     61,
+     179
+    ],
+    "SREF_zn": [
+     255,
+     179
+    ],
+    "Seuil_haut": [
+     1250,
+     2008
+    ],
+    "zone_climatique": "H2d",
+    "Alt": 937
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     3.4434782608695653,
+     0.05394782608695652
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0.9154534782608695
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 0.8,
+    "DH_compte": [
+     900,
+     14.1
+    ],
+    "SREF": 240
+   }
+  },
+  {
+   "id": "random-119",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     1946.3,
+     515.8,
+     1986.4,
+     102.7
+    ],
+    "Groupe_is_climatise": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Usage_number": [
+     "1",
+     "14",
+     "1",
+     "2"
+    ],
+    "SREF_gr": [
+     191,
+     184,
+     106,
+     79
+    ],
+    "SREF_zn": [
+     191,
+     184,
+     106,
+     210
+    ],
+    "Seuil_haut": [
+     1250,
+     1032,
+     2521,
+     1250
+    ],
+    "zone_climatique": "H1b",
+    "Alt": 138
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     4.304347826086956,
+     0.6487826086956522,
+     7.826260869565218,
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 3.1626608695652174
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.011,
+     0.009,
+     0.011,
+     0.011
+    ],
+    "Coef_zone_clim_et_alt": 1,
+    "DH_compte": [
+     900,
+     165.8,
+     1636.4,
+     0
+    ],
+    "SREF": 560
+   }
+  },
+  {
+   "id": "random-120",
+   "origin": "evaluator",
+   "given": {
+    "DH": [
+     310.3
+    ],
+    "Groupe_is_climatise": [
+     0
+    ],
+    "Usage_number": [
+     "28"
+    ],
+    "SREF_gr": [
+     37
+    ],
+    "SREF_zn": [
+     37
+    ],
+    "Seuil_haut": [
+     1250
+    ],
+    "zone_climatique": "H3",
+    "Alt": 226
+   },
+   "expect": {
+    "Cef_fr_elec_refroidissement": [
+     0
+    ],
+    "Cef_fr_elec_refroidissement_bat": 0
+   },
+   "intermediate": {
+    "Coef_kWh_fr_par_DH": [
+     0.009
+    ],
+    "Coef_zone_clim_et_alt": 1.2,
+    "DH_compte": [
+     0
+    ],
+    "SREF": 37
+   }
+  }
+ ]
+}

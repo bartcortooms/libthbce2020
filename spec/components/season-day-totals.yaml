@@ -1,6 +1,6 @@
 id: season-day-totals
 title: Needs and discomfort of one day, for the seasons
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -30,8 +30,8 @@ inputs:
   dtheta_op_inc_cons_ch: { unit: K, per: hour, from: comfort-gaps, meaning: 'how far the group is below its heating setpoint in an occupied hour, otherwise 0 (Eq. 60, p. 77)' }
   dtheta_op_inc_cons_fr: { unit: K, per: hour, from: comfort-gaps, meaning: 'gap above the cooling setpoint in an occupied hour, otherwise 0 (Eq. 61, p. 77). Only the option setpoint of the reading limit-of-the-hot-gap uses it' }
   dtheta_op_inc_C1_fr: { unit: K, per: hour, from: comfort-gaps, meaning: 'the same above the comfort limit of category 1 (Eq. 61, p. 77)' }
-  Q_sys_ch: { unit: Wh, per: hour, from: heating-and-cooling-need, meaning: 'heat that the group needs from its emitters in this hour, before the season is applied (Table 8, p. 81). Pass Q_sys_ch_brut of that component. Its Q_sys_ch comes after the season. Used in Th-B' }
-  Q_sys_fr: { unit: Wh, per: hour, from: heating-and-cooling-need, meaning: 'the same for cooling: pass Q_sys_fr_brut. Eq. 810 (p. 524) makes it zero or negative. Used in Th-B' }
+  Q_sys_ch: { unit: Wh, per: hour, from: heating-and-cooling-need.Q_sys_ch_brut, meaning: 'heat that the group needs from its emitters in this hour, before the season is applied (Table 8, p. 81). The same name means two things: Q_sys_ch of heating-and-cooling-need comes after the season and is not this one. Used in Th-B' }
+  Q_sys_fr: { unit: Wh, per: hour, from: heating-and-cooling-need.Q_sys_fr_brut, meaning: 'the same for cooling, and Q_sys_fr there is another quantity too. Eq. 810 (p. 524) makes it zero or negative. Used in Th-B' }
   Q_req_gen_ch: { unit: Wh, per: hour, meaning: 'heat that the group asks of the generators, with the losses of the pipes (Eq. 2499, p. 1389). Used in Th-C and Th-D' }
   Q_req_gen_fr: { unit: Wh, per: hour, meaning: 'the same for cooling. Used in Th-C and Th-D' }
 

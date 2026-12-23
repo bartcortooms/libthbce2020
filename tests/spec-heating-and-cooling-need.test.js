@@ -40,10 +40,20 @@ const library = g => calculateBbioDemand({
   authorization: { heatingAuthorized: g.Aut_ch_pro === 1, coolingAuthorized: g.Aut_fr_pro === 1 }
 })
 
+/** The library knows only the conventional emitter of the Bbio, without a restart. In Bbio every group counts as one with cooling. */
+const bbio = g =>
+  g.i_clim === 1 &&
+  g.theta_iich_relance === 0 && g.theta_iifr_relance === 100 &&
+  [g.P_em_eq_ch, g.P_em_eq_fr, g.P_sd_eq_ch, g.P_sd_eq_fr].every(share => share === 0.5) &&
+  [g.delta_vs_eq_ch, g.delta_vs_eq_fr, g.delta_vt_eq_ch, g.delta_vt_eq_fr, g.delta_presence_eq_ch].every(variation => variation === 0) &&
+  g.P_per.length === 1 && g.P_per[0] === 0 &&
+  [g.id_em_chaud, g.id_em_froid, g.Rat_eff_ch, g.Rat_eff_fr].every(([one]) => one === 1)
+
 describe('the heat or cold that a group needs in one hour', () => {
   const close = (found, wanted, name) => expect(Math.abs(found - wanted), name).toBeLessThan(absolute * Math.max(1, Math.abs(wanted)))
   // The library follows the chosen readings, and refuses equal setpoints. It takes true and false, so half a permission cannot be put to it.
-  const asked = cases.filter(({ given, expect: wanted, readings }) => !readings && wanted !== 'refused' && given.theta_iich < given.theta_iifr)
+  const NOT_ASKED = ['refused-half-a-permission', 'refused-half-a-permission-to-cool']
+  const asked = cases.filter(({ given, expect: wanted, readings }) => !readings && bbio(given) && wanted !== 'refused' && given.theta_iich < given.theta_iifr)
 
   it('compares most of the cases', () => expect(asked.length).toBeGreaterThan(20))
 
@@ -61,7 +71,7 @@ describe('the heat or cold that a group needs in one hour', () => {
   }
 
   for (const { id, given, expect: wanted } of cases) {
-    if (wanted !== 'refused' || id === 'refused-half-a-permission') continue
+    if (wanted !== 'refused' || !bbio(given) || NOT_ASKED.includes(id)) continue
     it(`refuses ${id}`, () => expect(() => library(given)).toThrow())
   }
 })

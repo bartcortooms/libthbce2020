@@ -1,6 +1,8 @@
 # Days on which something changes: the ends of the months, the changes of the clock and the end of the year.
 WEEKS = [4, 4, 5, 4, 5, 4, 4, 5, 4, 4, 5, 4]
 MONTH_ENDS = [7 * sum(WEEKS[:n]) for n in range(1, 13)]
+CALENDAR = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+CALENDAR_ENDS = [sum(CALENDAR[:n]) for n in range(1, 13)]
 TURNS = [1, 79, 80, 293, 294, 365]
 
 
@@ -38,4 +40,6 @@ NAMED = {
     'refused-hour-8761': {'h': '8761'},
     'refused-half-an-hour': {'h': '10.5'},
     **{f'last-week-of-month-{n}': hour(end - 3, 12) for n, end in enumerate(MONTH_ENDS, 1)},
+    **{f'last-hour-of-calendar-month-{n}': hour(end, 23) for n, end in enumerate(CALENDAR_ENDS, 1)},
+    **{f'first-hour-of-calendar-month-{n}': hour(end + 1, 0) for n, end in enumerate(CALENDAR_ENDS[:-1], 2)},
 }

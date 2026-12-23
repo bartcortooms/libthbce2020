@@ -1,6 +1,6 @@
 id: thermal-bridges
 title: Thermal bridges of a group
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -51,10 +51,10 @@ inputs:
   Psi_l: { unit: W/(m*K), per: bridge, meaning: linear thermal transmittance }
   S_f_c_l: { unit: m, per: bridge, meaning: solar factor in conditions c. See the reading unit-of-the-solar-factor }
   S_f_e_l: { unit: m, per: bridge, meaning: 'solar factor in conditions e. It has no effect in Th-B and Th-C, where any value within the domain will do' }
-  Drp_l: { unit: W/m**2, per: bridge, meaning: direct solar irradiance on the bridge after shading (Drp* of the near-environment sheet) }
-  Dfp_l: { unit: W/m**2, per: bridge, meaning: diffuse solar irradiance on the bridge after shading (Dfp*) }
-  Rrp_l: { unit: W/m**2, per: bridge, meaning: reflected solar irradiance on the bridge after shading (Rrp*) }
-  Q_er_l: { unit: W/m**2, per: bridge, meaning: 'heat flux density exchanged with the sky (Eq. 17, p. 41). Negative when the sky is colder than the outdoor air. See the reading sign-of-the-sky-exchange' }
+  Drp_l: { unit: W/m**2, per: bridge, from: shading-by-masks.Drp_ev, meaning: direct solar irradiance on the bridge after shading (Drp* of the near-environment sheet) }
+  Dfp_l: { unit: W/m**2, per: bridge, from: shading-by-masks.Dfp_ev, meaning: diffuse solar irradiance on the bridge after shading (Dfp*) }
+  Rrp_l: { unit: W/m**2, per: bridge, from: shading-by-masks.Rrp_ev, meaning: reflected solar irradiance on the bridge after shading (Rrp*) }
+  Q_er_l: { unit: W/m**2, per: bridge, from: sun-and-sky-on-a-surface.Q_er, meaning: 'heat flux density exchanged with the sky (Eq. 17, p. 41). Negative when the sky is colder than the outdoor air. See the reading sign-of-the-sky-exchange' }
   b_therm_l:
     { unit: '1', per: bridge, meaning: 'reduction of the heat loss by a buffer space (Eqs. 110 and 111, or Eq. 126). Either can make it negative, and Eqs. 110 and 111 can also bring it above 1. 1 without a buffer space' }
   b_solaire_l: { unit: '1', per: bridge, meaning: reduction of the solar heat by a buffer space (Eq. 112 or 127). 1 without a buffer space }
