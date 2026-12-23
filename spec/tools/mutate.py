@@ -132,7 +132,7 @@ if __name__ == '__main__':
     component = Component.load(sys.argv[1])
     rng, cases, truth = random.Random(7), [], []
     while len(cases) < 12:
-        given = samples.DRAW[component.id](rng)
+        given = samples.of(component.id).draw(rng)
         try:
             truth.append(component.run(given))
             cases.append(given)

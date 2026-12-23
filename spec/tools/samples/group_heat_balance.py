@@ -1,11 +1,7 @@
-"""Random inputs for each component. Values have few digits, so that a printed case can be redone by hand."""
+from samples import pick
 
 
-def pick(rng, low, high, digits=1):
-    return str(round(rng.uniform(low, high), digits))
-
-
-def group_heat_balance(rng):
+def draw(rng):
     windows = rng.random() > 0.1
     return {
         'dt': '1', 'H_gei': '0' if rng.random() < 0.1 else pick(rng, 1, 120), 'H_ges': pick(rng, 2, 60) if windows else '0',
@@ -29,7 +25,7 @@ ORDINARY = {
 SAME = {**{k: '0' for k in ORDINARY if k.startswith('phi')}, 'theta_ei_eq': '12', 'theta_es': '12', 'theta_em': '12', 'theta_mq_previous': '12'}
 
 # Cases chosen for a reason. The name says which.
-NAMED = {'group-heat-balance': {
+NAMED = {
     'winter-hour-with-heating': ORDINARY,
     'summer-hour-with-cooling': {**ORDINARY, 'theta_ei_eq': '31', 'theta_es': '34', 'theta_em': '38', 'phi_sys_conv': '-1800',
                                  'phi_sys_rad_s': '0', 'phi_sys_rad_mq': '0', 'theta_mq_previous': '25'},
@@ -44,5 +40,4 @@ NAMED = {'group-heat-balance': {
     'refused-loss-through-absent-windows': {**ORDINARY, 'A_baies': '0'},
     'refused-no-single-solution': {**ORDINARY, 'C_mq': '100', 'H_gemq': '-3000'},
     'long-storage': {**ORDINARY, 'phi_mq_seq': '180', 'phi_mq_ann': '-95'},
-}}
-DRAW = {'group-heat-balance': group_heat_balance}
+}

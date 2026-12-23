@@ -63,12 +63,12 @@ def broken_properties(component, given, options=None):
 
 def check(component, tries=200, seed=1):
     faults = component.check()
-    if faults or component.id not in samples.DRAW:
-        return faults or [f'{component.id}: no sampler in samples.py, so its properties were not tried']
+    if faults:
+        return faults
     rng, seen = random.Random(seed), {}
     done = refused = 0
     while done < tries:
-        given = samples.DRAW[component.id](rng)
+        given = samples.of(component.id).draw(rng)
         try:
             for name in broken_properties(component, given):
                 seen.setdefault(name, given)

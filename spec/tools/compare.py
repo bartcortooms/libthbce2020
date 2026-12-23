@@ -47,7 +47,7 @@ def compare(component, command, count):
     written = len(todo)
     rng = random.Random('compare')
     for index in range(count):
-        given = samples.DRAW[component.id](rng)
+        given = samples.of(component.id).draw(rng)
         try:
             values = component.run(given)
             wanted = {n: number(values[n]) for n in component.data['outputs']}

@@ -35,10 +35,10 @@ def write(component, count):
     old = json.loads(path.read_text(encoding='utf8'))['cases'] if path.exists() else []
     kept = [case for case in old if case['origin'] != 'evaluator']
     rng, cases = random.Random(component.id), []
-    for name, given in samples.NAMED.get(component.id, {}).items():
+    for name, given in samples.of(component.id).NAMED.items():
         cases.append((name, given))
     while len(cases) < count:
-        given = samples.DRAW[component.id](rng)
+        given = samples.of(component.id).draw(rng)
         try:
             component.run(given)
             cases.append((f'random-{len(cases) + 1}', given))
