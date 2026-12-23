@@ -27,7 +27,7 @@ Mainly people building or buying a house in France who are curious and not engin
 | Path | What it holds |
 | --- | --- |
 | `src/` | The library. `src/method/` follows the method; the rest is the public interface ([API](docs/api.md)) |
-| `examples/studio/`, `examples/studio.css` | The Atelier: plain JavaScript, no framework, built into one offline HTML file by `examples/build.js` |
+| `examples/studio/`, `examples/studio.css` | The Atelier: TypeScript, no framework, built into one offline HTML file by `examples/build.js` |
 | `tests/` | Tests of both. `tests/atelier.test.js` is the one for the page |
 | `docs/` | Worked guides, interpretations, sources and known differences |
 | `layout/` | Browser checks of the built page |
@@ -37,7 +37,7 @@ Mainly people building or buying a house in France who are curious and not engin
 
 - `npm run studio` builds and serves the page. `npm run check` runs lint and every test, and is slow. `npm run format` lays out the Atelier's code. After `npm run lab`, `npm run check:page` opens the built page in Chromium (`npx playwright install chromium-headless-shell` once).
 - **Calculation:** cite the article or equation, record an interpretation (AMB) in the matching `docs/choices-*.md`, and add a test with an independently derived value.
-- **Page:** look at it in a browser before and after a change of setting, at phone and desktop widths, in both languages. `layout/` checks that everything draws, that nothing overflows and that the page keeps still. It does not see whether it is good. Colours are defined only in `examples/studio/color.js`.
+- **Page:** look at it in a browser before and after a change of setting, at phone and desktop widths, in both languages. `layout/` checks that everything draws, that nothing overflows and that the page keeps still. It does not see whether it is good. Colours are defined only in `examples/studio/color.ts`.
 - **Libraries:** the Atelier may use an open-source library where it clearly adds something and the page still works offline as one file. The calculation library stays free of runtime dependencies.
 - Do not commit the regulatory weather files, real studies or anything else we may not redistribute.
 - `main` is published to GitHub Pages. Work through a pull request.

@@ -21,10 +21,10 @@ The stored files leave out the two sun columns, which the page computes.
 distributions are closest to the station's long-run ones.
 
 **Summer-comfort year.** The typical year with 902 hours replaced by the station's own record of the
-2003 heatwave. The `.summer` file holds only those hours; `examples/studio/weather.js` puts them back.
+2003 heatwave. The `.summer` file holds only those hours; `examples/studio/weather.ts` puts them back.
 
 `provenance.json` records, per zone, the station, the year each month comes from, how each column
-was built and the sources. `stations.js` is the part of it the page reads.
+was built and the sources. `stations.ts` is the part of it the page reads.
 
 **These are estimates, not regulatory weather.** A Bbio computed with them differs from one computed
 with the conventional files by about 4 % on average.
@@ -43,14 +43,14 @@ same year with a heatwave, for the same eight stations, drawn from one bias-corr
 - humidity is derived from relative humidity, temperature and pressure, because the published
   specific humidity is rounded to 1 g/kg;
 - cold water follows the Hendron & Burch mains correlation on the year's daily means, as for today's years;
-- values beyond what the method accepts (50 °C, 25 g/kg) are held at the limit. `future.js` records how
+- values beyond what the method accepts (50 °C, 25 g/kg) are held at the limit. `future.ts` records how
   many hours this touches in each file, with each year's mean and peak temperature. The largest case is
   Rennes at +4 °C: 20 heatwave hours above 50 °C, up to 54.8 °C in the published file.
 
 These files are described by their publishers as non-regulatory. Steps between levels are uneven and
 some heatwaves are implausibly hot; the Atelier says so where a future climate is chosen.
 
-No stored year carries the sun's height and azimuth: `sun.js` computes both in the page, and
+No stored year carries the sun's height and azimuth: `sun.ts` computes both in the page, and
 `import.mjs` checks that this reproduces today's years exactly.
 
 ## Sources and licence

@@ -20,9 +20,9 @@
   "scripts": {
     "build": "tsc -b",
     "prepack": "npm run build",
-    "lint": "eslint src bin tests examples benchmarks layout && prettier --check \"examples/**/*.js\" \"layout/**/*.js\" --log-level warn",
-    "format": "prettier --write \"examples/**/*.js\" \"layout/**/*.js\" --log-level warn",
-    "test": "npm run build && tsc -p tests && vitest run --dir tests --maxWorkers=1 --testTimeout=30000",
+    "lint": "eslint src bin tests examples benchmarks layout && prettier --check \"examples/**/*.{js,ts}\" \"layout/**/*.js\" --log-level warn",
+    "format": "prettier --write \"examples/**/*.{js,ts}\" \"layout/**/*.js\" --log-level warn",
+    "test": "npm run build && tsc -p tests && tsc -p examples && vitest run --dir tests --maxWorkers=1 --testTimeout=30000",
     "check": "npm run lint && npm test",
     "check:page": "vitest run --dir layout --maxWorkers=1",
     "benchmark": "npm run build && node benchmarks/hour.js",
@@ -47,6 +47,6 @@
     "libthbce2020": "bin/study.js"
   },
   "engines": {
-    "node": ">=22.13"
+    "node": ">=22.18"
   }
 }

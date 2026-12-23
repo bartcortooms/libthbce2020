@@ -1,0 +1,236 @@
+// Under each picture, the figure as a sum: the parts of a year against the ceiling, or what the hours on screen add.
+import { el, h } from './dom.ts'
+import { L, monthNames, n, rich } from './i18n.ts'
+import { state } from './store.ts'
+import { bbioAccount, cepAccount } from './accounts.ts'
+import { byMonth, reading } from './band.ts'
+import { palette } from './color.ts'
+import { byUse, uses } from './curves.ts'
+import { annual, useNames } from './energy.ts'
+import { asOne, digits, figuresOf, names } from './figures.ts'
+import { isNarrow } from './screen.ts'
+import { legal, monthOfDay, sum, windowOf } from './tools.ts'
+import type { Colour } from './color.ts'
+import type { Carrier, Computed, Curves, EnergyRun, Figure, HeatRun, Near, NeedRun, ShownRun, Use } from './types.ts'
+
+/** The parts of a figure. `step(i)` is what an hour adds, in any unit: the parts of the bar grow with it. */
+type SumPart = [size: number, tone: Colour, name: string, calc: string, step: ((hour: number) => number) | undefined]
+export function partsOf(run: ShownRun, fig: Figure): SumPart[] {
+  // Only what belongs to `fig` is read.
+  const { need, energy } = run.curves as Required<Curves>,
+    { report } = run as NeedRun & HeatRun & EnergyRun
+  if (fig === 'bbio') {
+    const { components: c, weightedComponents: w } = report.bbio.detail
+    return [
+      [w.heating, 'heating', L('chauffage', 'heating'), `2 × ${n(c.heatingNeeds, 1)}`, i => need.heating[i]],
+      [w.cooling, 'cooling', L('froid', 'cooling'), `2 × ${n(c.coolingNeeds, 1)}`, i => need.cooling[i]],
+      [w.lighting, 'sun', L('éclairage', 'lighting'), `5 × ${n(c.lightingNeeds, 1)}`, i => need.light[i]]
+    ]
+  }
+  if (fig === 'dh') {
+    const by = byMonth(reading('dh', '', run)),
+      best = by.indexOf(Math.max(...by)),
+      { excess } = run.curves.summer!,
+      rest = Math.max(0, report.dh.value - by[best]),
+      inBest = (i: number) => monthOfDay(legal(i)[0]) === best
+    return by[best] > 0
+      ? [
+          [by[best], 'excess', monthNames()[best], n(by[best], 0), i => (inBest(i) ? excess[i] : 0)],
+          [rest, 'excess-pale', L('autres mois', 'other months'), n(rest, 0), i => (inBest(i) ? 0 : excess[i])]
+        ]
+      : []
+  }
+  const carriers = Object.entries(report.cep.detail.byCarrier) as [string, CarrierDetail][],
+    active = (report.dh?.detail?.executedEquipment as { cooling?: string } | undefined)?.cooling !== 'NONE'
+  const factor = { grid: 0, gas: 0, wood: 0 }
+  for (const [name, item] of carriers)
+    factor[/gas/i.test(name) ? 'gas' : /wood/i.test(name) ? 'wood' : 'grid'] = item.factor
+  return uses
+    .map((use): SumPart => {
+      const points = carriers.reduce((acc, [, item]) => acc + byUse(item.byPost, use), 0),
+        allowance = use === 'cooling' && !active
+      return [
+        points,
+        allowance ? 'excess-pale' : (('use-' + use) as `use-${Use}`),
+        allowance
+          ? L('forfait d’été', 'summer allowance')
+          : use === 'fans'
+            ? L('ventilation', 'fans')
+            : useNames()[use].toLowerCase(),
+        n(points, 1),
+        allowance
+          ? undefined
+          : i =>
+              (['grid', 'gas', 'wood'] as const).reduce(
+                (acc, carrier) =>
+                  acc + factor[carrier] * (energy[(carrier + '.' + use) as `${Carrier}.${Use}`]?.[i] ?? 0),
+                0
+              )
+      ]
+    })
+    .filter(([points]) => points > 0.05)
+}
+/** What the report of the library says of one carrier. */
+type CarrierDetail = { factor: number; byPost: Parameters<typeof byUse>[0] }
+function sentence(run: ShownRun, fig: Figure) {
+  if (fig === 'bbio')
+    return L(
+      'Bbio, en points : chaque kWh/m² de chauffage ou de froid compte double, l’éclairage cinq fois',
+      'Bbio, in points: each kWh/m² of heating or cooling counts double, lighting five times'
+    )
+  if (fig === 'dh')
+    return L(
+      'DH, en °C·h : un degré de trop pendant une heure compte 1',
+      'DH, in °C·h: one degree too many for one hour counts 1'
+    )
+  const { detail } = (run as EnergyRun).report.cep,
+    f = annual(run as EnergyRun),
+    words: Record<string, [name: string, id: Carrier]> = {
+      electricity: [L('électricité', 'electricity'), 'grid'],
+      naturalGas: [L('gaz', 'gas'), 'gas'],
+      wood: [L('bois', 'wood'), 'wood']
+    }
+  const terms = (Object.entries(detail.byCarrier) as [string, CarrierDetail][])
+    .filter(([name]) => f.sources[words[name]?.[1]] >= 500)
+    .map(
+      ([name, item]) =>
+        `${n(f.sources[words[name][1]] / 1000, 0)} kWh ${L('d’' + words[name][0], 'of ' + words[name][0]).replace(/^d’(?=[gb])/, 'de ')} × ${n(item.factor, 1)}`
+    )
+  const allowance = (detail.coolingForfait?.finalKwhPerM2 ?? 0) * detail.byCarrier.electricity.factor
+  return (
+    L(
+      `Cep, en kWh d’énergie primaire par m² : ${terms.length > 1 ? '(' + terms.join(' + ') + ')' : terms[0]} ÷ ${n(detail.referenceSurface.value, 0)} m²`,
+      `Cep, in kWh of primary energy per m²: ${terms.length > 1 ? '(' + terms.join(' + ') + ')' : terms[0]} ÷ ${n(detail.referenceSurface.value, 0)} m²`
+    ) +
+    (allowance > 0.05
+      ? L(
+          `, plus un [[forfait|forfait]] de ${n(allowance, 1)} car le DH dépasse ${n((detail.coolingForfait as { lowerThreshold: number }).lowerThreshold, 0)}`,
+          `, plus an [[forfait|allowance]] of ${n(allowance, 1)} because DH exceeds ${n((detail.coolingForfait as { lowerThreshold: number }).lowerThreshold, 0)}`
+        )
+      : '')
+  )
+}
+export function total(run: ShownRun, before: ShownRun | undefined) {
+  const { fig } = state as { fig: Figure },
+    item = figuresOf(run.report),
+    { values, limits } = item,
+    value = values[fig]!,
+    was = before && figuresOf(before.report).values[fig],
+    parts = partsOf(run, fig),
+    small = isNarrow(),
+    d = digits[fig]
+  const marks: [value: number | undefined, label: string][] = [
+    [limits[fig], L('plafond ', 'ceiling ') + n(limits[fig], d)]
+  ]
+  if (fig === 'dh') marks.unshift([350, L('dès 350 : ajout au Cep', 'from 350: adds to Cep')])
+  if (fig === 'cep' && asOne(item))
+    marks.unshift([limits.cepNr, L('plafond Cep,nr ', 'Cep,nr ceiling ') + n(limits.cepNr, 1)])
+  if (marks.length > 1 && fig === 'cep') marks[1][1] = L('plafond Cep ', 'Cep ceiling ') + n(limits.cep, d)
+  const known = marks.filter(([x]) => x !== undefined) as [number, string][],
+    top = Math.max(...known.map(([x]) => x), value, was ?? 0, 1) * (small ? 1.3 : 1.16),
+    at = (x: number) => (100 * x) / top + '%'
+  const fits = ([size, , name, calc]: SumPart) =>
+    size / top > (name.length + calc.length + 2) * (small ? 0.0205 : 0.0062)
+  // The total stands clear of a mark just beside the end of the bar.
+  const near = known.map(([x]) => x).find(x => x > value && x - value < top * (small ? 0.17 : 0.075)) ?? value
+  return h(
+    'section.sum',
+    h('p', rich(sentence(run, fig)), ' ', toNumbers()),
+    h(
+      'div.sumBar',
+      {
+        class: was !== undefined ? 'withBefore' : '',
+        role: 'img',
+        'aria-label':
+          names()[fig].short +
+          ' ' +
+          n(value, d) +
+          ' = ' +
+          parts.map(([size, , name]) => name + ' ' + n(size, d)).join(' + ') +
+          known
+            .filter(([x]) => x !== 350 || fig !== 'dh')
+            .map(([, label]) => ', ' + label)
+            .join('')
+      },
+      known.map(([x, label], i) =>
+        h(
+          'span.ceiling',
+          {
+            class: (x < value ? 'inside ' : '') + (i % 2 ? 'high ' : '') + (x < 0.3 * top ? 'low' : ''),
+            style: { left: at(x) }
+          },
+          h('em', label)
+        )
+      ),
+      h(
+        'div#sum-parts.sumParts',
+        { style: { width: at(value) } },
+        parts.map(part => {
+          const [size, colour, name, calc] = part
+          return h(
+            'i',
+            {
+              style: { flex: size + ' 0 0', background: palette[colour] },
+              'data-tone': colour,
+              'data-size': size,
+              title: name + ' · ' + calc
+            },
+            fits(part) ? h('span', name + ' ', h('b', calc)) : null
+          )
+        })
+      ),
+      h('strong#sum-total', { style: { left: at(near) } }, '= ' + n(value, d)),
+      was !== undefined
+        ? h('span.was', { style: { left: at(was) } }, h('em', L('avant ', 'before ') + n(was, d)))
+        : null
+    ),
+    // A part too thin for its name is named under the bar.
+    parts.every(fits)
+      ? null
+      : h(
+          'ul.keys.sumKeys',
+          parts
+            .filter(part => !fits(part))
+            .map(([, colour, name, calc]) =>
+              h('li', h('i', { style: { background: palette[colour] } }), name + ' ', h('b', calc))
+            )
+        )
+  )
+}
+
+/** What the days or the hour on screen add to the figure of the year, and the way to the account of it. */
+const toNumbers = () =>
+  h(
+    'button.link.toNumbers',
+    { type: 'button', onclick: () => el('numbers').scrollIntoView({ block: 'start' }) },
+    L('Voir le calcul ↓', 'See the calculation ↓')
+  )
+export function adds(run: ShownRun) {
+  const { fig, near, hour } = state as { fig: Figure; near: Near; hour: number },
+    from = near === 1 ? windowOf(hour)[1] : hour,
+    span = { from, to: Math.min(8760, from + (near === 1 ? 72 : 1)) },
+    { value } = run.report[fig] as Computed<Figure>
+  const [who, verb] =
+    near === 1
+      ? [L('Ces trois jours', 'These three days'), L('ajoutent', 'add')]
+      : [L('Cette heure', 'This hour'), L('ajoute', 'adds')]
+  const more = {
+    bbio: () => {
+      const { total } = bbioAccount(run as NeedRun, span)
+      return `**${n(total, near === 1 ? 2 : total < 0.01 ? 4 : 3)} ${Math.abs(total) >= 2 ? 'points' : 'point'}**`
+    },
+    dh: () => `**${n(sum(run.curves.summer!.excess, span.from, span.to), 2)} °C·h**`,
+    cep: () => `**${n(cepAccount(run as EnergyRun, span).total, near === 1 ? 2 : 4)} kWhep/m²**`
+  }[fig]()
+  return h(
+    'p.adds',
+    rich(
+      L(
+        `${who} ${verb} ${more} aux ${n(value, digits[fig])} du ${names()[fig].short} de l’année.`,
+        `${who} ${verb} ${more} to the year’s ${names()[fig].short} of ${n(value, digits[fig])}.`
+      )
+    ),
+    ' ',
+    toNumbers()
+  )
+}

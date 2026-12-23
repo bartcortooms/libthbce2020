@@ -1,6 +1,6 @@
 # From a declaration to an annual study
 
-The ES module entry point is `libthbce2020`. It accepts data, has no filesystem or network dependency, and can run inside a web worker. The [command-line front end](../bin/study.js) and [browser worker](../examples/studio-worker.js) use the same public functions.
+The ES module entry point is `libthbce2020`. It accepts data, has no filesystem or network dependency, and can run inside a web worker. The [command-line front end](../bin/study.js) and [browser worker](../examples/studio-worker.ts) use the same public functions.
 
 ## Choose a starting point
 

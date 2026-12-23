@@ -1,0 +1,63 @@
+// What stands over a picture: its title and lead, how close it looks, and the way to other hours.
+import { h } from './dom.ts'
+import { L, rich } from './i18n.ts'
+import { go, state } from './store.ts'
+import { askedHere, questionPanel, questionRow } from './asking.ts'
+import { jumps } from './jumps.ts'
+import type { Child } from './dom.ts'
+import type { Near, Run } from './types.ts'
+
+/** The words over a picture. A question on this figure takes their place over the year, and stands above them when closer. */
+export function head(title: string, lead: string, tools: Child) {
+  const panel = askedHere() ? questionPanel(state.near ? [] : tools) : undefined
+  if (panel && !state.near) return panel
+  const words = h('header.stageHead', h('div', h('h2', title), h('p', rich(lead))), h('div.tools', tools))
+  return panel ? h('div', panel, words) : state.near ? words : h('div', words, questionRow())
+}
+export type Segment = [text: string, pressed: boolean, act: () => void]
+export const segment = (label: string, items: Segment[], cls = '') =>
+  h(
+    'div.seg' + cls,
+    { role: 'group', 'aria-label': label },
+    items.map(([text, pressed, act]) =>
+      h('button', { type: 'button', 'aria-pressed': String(pressed), onclick: act }, text)
+    )
+  )
+export const distance = () =>
+  h(
+    'div.distance',
+    h('span', L('Durée affichée', 'Time shown')),
+    segment(
+      L('Distance', 'Distance'),
+      [L('L’année', 'The year'), L('Trois jours', 'Three days'), L('Une heure', 'One hour')].map(
+        (text, near): Segment => [text, state.near === near, () => go({ near: near as Near })]
+      )
+    )
+  )
+export function steps(run: Run) {
+  const by = state.near === 1 ? 24 : 1
+  const step = (way: 1 | -1) =>
+    h(
+      'button.round',
+      {
+        type: 'button',
+        'aria-label':
+          (way > 0 ? L('Avancer d’', 'Forward one ') : L('Reculer d’', 'Back one ')) +
+          (by === 24 ? L('un jour', 'day') : L('une heure', 'hour')),
+        onclick: () => go({ hour: Math.max(0, Math.min(8759, state.hour! + way * by)) })
+      },
+      way > 0 ? '›' : '‹'
+    )
+  return h(
+    'div.jumps',
+    step(-1),
+    step(1),
+    jumps(run).map(([label, hour]) =>
+      h(
+        'button.chip',
+        { type: 'button', 'aria-pressed': String(state.hour === hour), onclick: () => go({ hour }) },
+        label
+      )
+    )
+  )
+}
