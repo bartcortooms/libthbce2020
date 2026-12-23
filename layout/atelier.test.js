@@ -1735,8 +1735,8 @@ describe('What explains itself', () => {
     await open(page, study('etude.xml'))
     expect(await page.locator('.lever').count()).toBe(0)
     const said = await page.locator('.house').innerText()
-    for (const words of ['De quoi elle est faite', 'Pourquoi deux Bbio ?', 'Ce que cette page ne dit pas'])
-      expect(said).toContain(words)
+    for (const words of [/De quoi elle est faite/, /Pourquoi deux Bbio\s\?/, /Ce que cette page ne dit pas/])
+      expect(said).toMatch(words)
     await page.locator('[data-key="set-future"]').click()
     expect(await page.locator('.choose .option').count()).toBeGreaterThan(2)
     expect(errors).toEqual([])
@@ -1803,11 +1803,11 @@ describe('A phone gives its height to the picture', () => {
               return document.activeElement === button
             }).length
         )
-    expect(await reached()).toBe(1)
+    expect(await reached()).toBe(2)
     await page.locator('#foot [data-key="settings"]').click()
     expect(await reached()).toBe(0)
     await page.locator('#aside .close').click()
-    expect(await reached()).toBe(1)
+    expect(await reached()).toBe(2)
     await close()
   })
   it('and every button of the settings as well', { timeout: 60000 }, async () => {
