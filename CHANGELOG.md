@@ -19,7 +19,7 @@ Nothing else moves a result. With the former molar mass put back, all 8,760 hour
 Changed, and may need an edit:
 
 - A `StudyDeclaration` saved by 0.2.0 with an electric tank must have `"DEC-005:CONVENTIONAL_START"` replaced by `"AMB-062:CONVENTIONAL_START"` in `start.thc.directJouleTank.origin`. Otherwise final energy, Cep and Cep,nr return `execution_error`. Compact houses are not affected. (#87)
-- Texts in the detail of a report: `controllerConvention` is now `AMB-062:PROGRAMMING_AND_EQ1814_AND_EQ1815`, and `divergence` in the opaque comparison profile is `OPAQUE_SOLAR_FACTOR`. Some error messages have new wording. (#87)
+- Texts in the detail of a report: `controllerConvention` is now `AMB-062:PROGRAMMING_AND_EQ1814_AND_EQ1815`, and `divergence` in the opaque comparison profile is `OPAQUE_SOLAR_FACTOR`. Some error messages have new wording. (#87, #94)
 - `ledger: true` accepts `dh` as well as `bbio`. A run that requests both returns more lines. (#84)
 
 Added:
