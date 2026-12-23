@@ -8,8 +8,8 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 15 |
 | Contradictions | Two places in the text disagree | 54 |
-| Gaps | The text does not say what to do, or leaves something undefined | 48 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 12 |
+| Gaps | The text does not say what to do, or leaves something undefined | 54 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 14 |
 
 ## Errors
 
@@ -1119,6 +1119,72 @@ In 2012: Page 336 prints the same value 0 and the same sentence, and nothing for
 
 Status: No official answer known.
 
+### What if the humidity comes out below zero?
+
+[Outdoor climate at the site](components/outdoor-climate.yaml), `negative-humidity` · §3.1.3, pp. 31–32, and Table 1, p. 28
+
+- `as-it-comes` **(chosen)**: Use the negative value.
+- `limit-to-zero`: Take 0 instead, because air cannot hold less than no water.
+
+In 2012: Page 41 prints the same formula without a limit, and p. 39 the same bounds for we0.
+
+Status: No official answer known. Two editions have the same gap.
+
+### What if the cold water comes out at or below 0 °C?
+
+[Outdoor climate at the site](components/outdoor-climate.yaml), `cold-water-below-zero` · §3.1.3, pp. 31–32, and Table 1, p. 28
+
+- `as-it-comes` **(chosen)**: Use the value, also when it is negative.
+- `limit-to-zero`: Take 0 °C instead, because water in a pipe is not colder than ice.
+
+In 2012: Page 41 prints the same formula without a limit, and p. 39 gives none for Teau0.
+
+Status: No official answer known. Two editions have the same gap.
+
+### What if the colder air at the site cannot hold the water vapour that is left?
+
+[Outdoor climate at the site](components/outdoor-climate.yaml), `more-vapour-than-air-can-hold` · §3.1.3, p. 31, and Table 1, pp. 28–30
+
+- `as-it-comes` **(chosen)**: Use the corrected humidity, also above saturation.
+- `limit-to-saturation`: Take the most that the air can hold at its corrected temperature. Table 1 lists the saturation pressure Pvs and the pressure P, but this sheet prints no formula with them, so this option cannot be calculated here.
+
+In 2012: Page 41 prints the same two formulas, and p. 40 lists Pvs and P, also without a formula on those pages.
+
+Status: No official answer known.
+
+### Does the sky temperature follow the altitude correction of the air temperature?
+
+[Outdoor climate at the site](components/outdoor-climate.yaml), `sky-temperature-at-altitude` · §3.1.3, p. 31, and Table 1, pp. 28–29
+
+- `as-given` **(chosen)**: No. The sky temperature of the file is used unchanged, as p. 31 says of outputs that have the name of an input. The air is 0.5, 2.5 or 4.5 K colder at the site, so the difference with a cold sky shrinks by as much.
+- `same-difference`: Yes. Keep the difference between sky and air that the file has. Table 1 calls it dTeciel. The text does not print this.
+
+In 2012: Table 1, pp. 39–40, has dTeciel too, and p. 41 the same list of corrections, without a sky temperature.
+
+Status: No official answer known.
+
+### Must a value outside the minimum and maximum of Table 1 be refused?
+
+[Outdoor climate at the site](components/outdoor-climate.yaml), `limits-of-table-1` · Table 1, p. 28, with §3.1.3, pp. 31–32
+
+- `only-the-impossible` **(chosen)**: Refuse only what cannot exist: negative water vapour, wind or sunlight in the file. Calculate an air temperature outside −20 to 50 °C, more than 25 g/kg of water vapour, more than 1370 W/m² of sunlight and a site below sea level.
+- `every-limit`: Refuse everything outside the table. No formula changes, so this option is not calculated here.
+
+In 2012: Table 1, p. 39, prints the same limits, and pp. 41–42 the same cases without a word on them.
+
+Status: No official answer known. The choice changes no result that both options give.
+
+### What do the distances to the sea and to the town, and the other unused names of Table 1, change?
+
+[Outdoor climate at the site](components/outdoor-climate.yaml), `listed-but-never-used` · Table 1, pp. 28–30, and §3.1.3, pp. 31–33
+
+- `nothing` **(chosen)**: Nothing. No input stands for them here.
+- `local-correction`: They correct the weather for the place of the building. The text prints no formula for that, so this option cannot be calculated here.
+
+In 2012: Table 1, pp. 39–40, lists the same names, and pp. 41–42 use none of them.
+
+Status: No official answer known.
+
 ### To which sector does a sun belong that stands exactly between two of them?
 
 [Shading by the horizon and by deciduous trees](components/shading-by-horizon.yaml), `edges-of-the-sectors` · §3.2.3.14.1 and Figure 10, p. 49
@@ -1392,6 +1458,27 @@ Status: Confirmed by the ministry's Th-Bat rules of 29 April 2026, p. 309.
 In 2012: Eq. 450, p. 332, prints the same conditions in the same order.
 
 Status: No official answer known.
+
+### Which correction applies at exactly 400 m?
+
+[Outdoor climate at the site](components/outdoor-climate.yaml), `steps-of-the-altitude` · §3.1.3, p. 32
+
+- `lowest` **(chosen)**: That for 100 m. The middle one starts just above 400 m and includes 800 m.
+- `middle`: That for 500 m. Its case also names 400 m, and the word "inclus" could cover both ends.
+
+In 2012: Pages 41–42 print the same three cases.
+
+Status: The text itself.
+
+### Are the irradiances IDn and Idi those of the weather file?
+
+[Outdoor climate at the site](components/outdoor-climate.yaml), `two-names-for-sunlight` · Table 1, pp. 28–29, and §3.1.3, pp. 31–32
+
+- `the-same` **(chosen)**: Yes, unchanged. IDn is RdirnDn and Idi is Rdiff.
+
+In 2012: The same two pairs of names, pp. 39–40, and no formula on pp. 41–42.
+
+Status: No official answer known. No other reading was found.
 
 ### Is the left fin on the left of somebody outdoors who looks at the surface, or of somebody indoors who looks out?
 
