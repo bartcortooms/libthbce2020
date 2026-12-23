@@ -20,13 +20,24 @@ function house (kind, { blind = false, ...more } = {}) {
 const weather = teachingClimate(siteOf(exampleHouse('electric')))
 const allHours = Array.from({ length: 8760 }, (_, hour) => hour)
 
-/** Figure 44, homes, between seasons and in winter: at night closed, by day half closed if it is bright and the room is warm. */
-const figure44 = (season, lux, warm) => lux === 0 ? 1 : season === 'mid' && lux >= settings.eclimAutoLux && warm ? 0.5 : 0
+/**
+ * Figure 44, homes. In winter and between seasons: at night closed, by day half closed if it is bright and the room is warm,
+ * between seasons only. In summer it closes by day, and less so for people at home in a dim or cool room.
+ */
+function figure44 (season, occupied, lux, warm) {
+  const bright = lux >= settings.eclimAutoLux
+  if (season !== 'summer') return lux === 0 ? 1 : season === 'mid' && bright && warm ? 0.5 : 0
+  if (lux === 0) return occupied && !warm ? 0.9 : 0.5
+  if (occupied && !bright) return warm ? 0.5 : 0
+  return warm ? 1 : 0.75
+}
 
 /** Figures 35 and 38 without a detector, and Table 34 after a hot day. The spec vectors check the ordinary rows by day. */
-function byHand (blind, lux, hot, wind) {
+function byHand (blind, lux, hot, wind, season) {
   if (wind >= 10) return 0
-  if (lux > 0) return hot ? 0.7 + 0.3 * Math.min(lux / (blind ? 60000 : 100000), 1) : undefined
+  if (season === 'summer' && !hot) return undefined
+  const full = season === 'summer' ? (blind ? 30000 : 40000) : blind ? 60000 : 100000
+  if (lux > 0) return hot ? 0.7 + 0.3 * Math.min(lux / full, 1) : undefined
   if (hot) return blind ? 0.5 : 0.7
   return blind ? 0.1 : 0.8
 }
@@ -35,7 +46,7 @@ describe('automatic shutters in summer comfort (Th-D)', () => {
   it.each([[false], [true]])('closes them every hour as Figures 35, 38 and 44 and Table 34 say, roller blind %s', async blind => {
     const report = await simulate(compile(house('electric', { blind }), weather), { indicators: ['dh'], hours: allHours })
     expect(report.dh.status).toBe('computed')
-    const seen = { hot: 0, wind: 0, half: 0, kept: 0 }
+    const seen = { hot: 0, wind: 0, half: 0, kept: 0, summer: 0 }
     let warm = false
     for (const [hour, row] of report.hours.comfort.entries()) {
       const before = hour === 0 ? undefined : report.hours.comfort[hour - 1].end.operativeC
@@ -45,19 +56,21 @@ describe('automatic shutters in summer comfort (Th-D)', () => {
       const hot = row.adaptiveComfortPeriod && row.previousDayMaxOperativeC >= 26.5
       const wind = blind ? 0.9 * row.windMPerS : 0
       for (const { illuminanceLux: lux, shade } of row.bays) {
-        const automatic = wind >= 3 ? 0 : figure44(row.season, lux, warm)
-        const hand = byHand(blind, lux, hot, wind)
+        const automatic = wind >= 3 ? 0 : figure44(row.season, row.occupied, lux, warm)
+        const hand = byHand(blind, lux, hot, wind, row.season)
         if (row.occupied && hand === undefined) continue // The spec vectors check the ordinary rows by day.
         // The half of the windows in occupied rooms, and a quarter of those (Figure 34).
         const share = row.occupied ? 0.5 * 0.25 : 0
         expect(shade.rprot, `hour ${hour}`).toBeCloseTo(share * (hand ?? 0) + (1 - share) * automatic, 10)
         if (row.occupied && hot) seen.hot++
+        if (row.season === 'summer') seen.summer++
         if (wind >= 3) seen.wind++
         if (automatic === 0.5) seen.half++
       }
     }
     expect(seen.hot).toBeGreaterThan(100)
     expect(seen.half).toBeGreaterThan(100)
+    expect(seen.summer).toBeGreaterThan(1000)
     expect(seen.kept).toBeGreaterThan(20)
     if (blind) expect(seen.wind).toBeGreaterThan(20)
   }, 120000)

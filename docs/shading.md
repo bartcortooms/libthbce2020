@@ -28,9 +28,9 @@ Each difference is the shutter case minus the bare case, rounded after subtracti
 | Th-B cooling need, kWh | 1,621.03 | 1,007.20 | −613.83 |
 | Th-B lighting need, kWh | 135.63 | 145.02 | +9.40 |
 | Bbio, points | 109.29 | 100.90 | −8.39 |
-| Summer discomfort DH, °C·h | 1,743.04 | 1,226.24 | −516.80 |
+| Summer discomfort DH, °C·h | 1,743.04 | 1,209.22 | −533.82 |
 | Imported electricity, kWh | 5,744.45 | 6,085.08 | +340.64 |
-| Cep and Cep,nr, each in kWh of primary energy per m² | 183.75 | 193.79 | +10.05 |
+| Cep and Cep,nr, each in kWh of primary energy per m² | 183.75 | 193.61 | +9.86 |
 
 Shutters cut summer solar gains and admit less daylight. They also intercept useful sun when heating is needed. With 76 m² of reference area, the three contributions to the Bbio change are about +7.15 points for heating, −16.15 for cooling and +0.62 for lighting. You can reproduce the total with `(2 × (Δheating + Δcooling) + 5 × Δlighting) / 76` using kWh. The monthly table helps locate those effects.
 
@@ -68,7 +68,7 @@ Object.assign(type, {
 
 **The settings have no default.** Table 33 gives the light limit and the two temperature limits no conventional value, and neither does the library: leaving one out is refused. The figures above only illustrate. Makers offer 10,000 to 80,000 lux and 24 to 26 °C, so calculate a house at both ends when the product is not known. An exterior roller blind also needs the wind speed at which it goes up (`vventlimAutoMs`).
 
-**Do not expect a lower DH.** As this library reads the text, an automatic control closes at most half of the shutter by day in Th-D, and all of it at night, when open windows would cool the house. Manual shutters get other values after a hot day (Table 34). The DH is then higher with the automatic control than with the manual one. [AMB-087](choices-envelope.md) says why, and that no official answer is known.
+**The DH depends on the settings.** On this example it is 1,209 °C·h with manual shutters, 879 with a control that closes from 10,000 lux and 24 °C, and 1,169 with one that waits for 80,000 lux and 26 °C. This rests on our reading that every house has a cooling season in Th-D, which opens the summer rows of Figure 44 ([AMB-088](choices-comfort.md#every-group-has-a-cooling-season-in-th-d-amb-088)). Another reading, on what happens after a hot day, is still open ([AMB-087](choices-envelope.md)). No official answer is known on either.
 
 ## Isolate the insulating effect
 

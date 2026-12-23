@@ -25,6 +25,8 @@ export type DhSeasonHourInput = Omit<SeasonHourInput, 'qSysFrWh'>;
  * REQ-050 extends the emission-need history to Th-D with a Boolean exception
  * for adaptive comfort. Th-D uses the AMB-036/037/044 recurrences with its own
  * hourly history, independent of Bbio.
+ * 🔧 AMB-088: every group, cooled or not, has the cooling season of Eqs. 87–90 here. It decides how people use
+ * shutters, windows and a glazed buffer space. It starts no machine: the need for cooling stays 0 (§13.5.3.1).
  */
 export class SeasonAuthorizationThD extends SeasonAuthorizationThB {
   private readonly controls: readonly DhSeasonHourControl[];
@@ -60,7 +62,6 @@ export class SeasonAuthorizationThD extends SeasonAuthorizationThB {
     return this.controls[iteration].adaptivePeriod;
   }
 
-  protected override usesCoolingSeason(): boolean { return false; }
   protected override requiresSequentialHours(): boolean { return true; }
 
   protected override getHourSetpoints(iteration: number): { heating: number; cooling: number } {

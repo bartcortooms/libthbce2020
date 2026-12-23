@@ -66,7 +66,9 @@ describe('shared floor heating and hot water with an independent split', () => {
     expect(actual.installation.kind).toBe('INDEPENDENT_COOLING_ONLY')
     expect(effective.airConditioning).toBe('DISABLED')
     expect(effective.coolingAuthorized).toBe(false)
-    expect(report.dh.value).toBeCloseTo(uncooled.dh.value, 8)
+    expect(report.dh.value).toBe(uncooled.dh.value)
+    // AMB-088: both have the cooling season of eqs. 87 to 90, from day 183 at the latest to day 245, and nothing is cooled in it.
+    expect(report.hours.comfort.slice(183 * 24, 245 * 24).every(hour => hour.season === 'summer')).toBe(true)
     // Eqs. 796 and 811. The same heating slab remains active after the Th-D cooling reset.
     const winter = report.hours.comfort.find(hour => hour.usefulHeatingW > 0)
     expect(winter).toBeDefined()

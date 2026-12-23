@@ -17,62 +17,60 @@ Each AMB key identifies a library interpretation or a limit on supported inputs.
 - **AMB-044 · Heating demand after a restart** (§4.6.3.1.2, Eqs. 73–75). One week after the group restarts, the model sums heating needs over seven local days and divides by area and 168 hours, resolving the conflict with Eq. 73’s printed one-day sum. The divisor stays at 168 even if the spring clock change leaves only 167 simulated hours.
 - **AMB-052 · Cooling onset** (§4.6.3.2, Eqs. 82–84). The rolling start test uses occupied overheating above the cooling setpoint, calculated with zero system power. Tables 9–10 point to a different category 1 adaptive limit that can delay cooling onset, so this interpretation remains uncertain.
 
-### Is there a cooling season in Th-D? (AMB-088, open)
+### Every group has a cooling season in Th-D (AMB-088)
 
-The shutters and roller blinds of §5.9.3 have rows for winter, between seasons and summer. The summer rows apply only while the cooling season of the group is open (`Aut_fr,pro` = 1, Table 11, Eq. 181). **This library opens it for no group in Th-D.** Shutters are therefore read in the row between seasons all summer, by hand (Figures 35 and 38) as well as automatic (Figure 44). The code took the sentence of p. 90 below at its word, and no earlier note weighed it against the rest. Pages are those of Annexe III unless said otherwise. This note was written before the effect on any result was calculated.
+**Decision, 23 December 2026, by the owner of the project.** In Th-D every group, cooled or not, gets the cooling season `Aut_fr,pro` of Eqs. 87–90. It is a season and not a permission to run a machine: cooling stays off and its need stays zero. Before, this library opened the season for no group in Th-D. Shutters were then read in their row between seasons all summer.
 
-**For a cooling season**
+This is an interpretation. The text contradicts itself, no official answer is known, and we keep this reading unless an official answer settles it. Pages are those of Annexe III unless said otherwise.
 
-1. Page 90: « En mode Th-D, le démarrage saisonnier est également décrété au cours de la première journée de confort adaptatif rencontrée ». Eqs. 88 and 90 print a condition for Th-D. If no group has the season, they never act.
-2. Eq. 90 keeps the season open during the adaptive period although the need for cold is low. With the cooling switched off the need is always zero, and the season would end on day 246. The condition is of use precisely when there is no machine.
-3. Other sheets use `Aut_fr,pro` for groups without cooling. Ceiling fans are allowed in uncooled groups only, and in Th-C only while `Aut_fr,pro` = 1 (p. 993). An air handling unit without any cooled group takes its « saison de refroidissement équivalente » from `Aut_fr,pro` (Eq. 411, p. 363). Night ventilation « en période d’été seulement » needs it, in Th-D too and in uncooled rooms (pp. 461 and 466, Eq. 762). Eq. 839 (p. 554) multiplies it by `i_clim`, which would be pointless if it already were zero.
-4. The new row of Table 34 enters matrices whose only rows for a hot day before are those of summer (p. 216). Annexe II, Table 2, announces « Utilisation renforcée des protections solaires » for Th-D.
+**Why**
 
-**Against**
+1. Page 1399 turns every cooled group into one without cooling for Th-D: « le groupe est passé en non climatisé […] et le système de climatisation est désactivé ». The rules marked « en mode Th-D » (p. 90, Eqs. 88 and 90) can therefore only be meant for groups without cooling. They are the special rule. The sentence that denies the season to such groups is the general one.
+2. If only a group that has cooling in the project had the season, two houses that differ in nothing but their equipment would get a different DH, against p. 1399. DH measures the discomfort « si l’on retire le système de climatisation » (p. 1396).
+3. Eq. 90 keeps the season open during the adaptive comfort period although the need for cold is low. With the cooling off that need is always zero, and the season would end on day 246. The condition is of use precisely when there is no machine.
+4. Other sheets use `Aut_fr,pro` for groups without cooling. Ceiling fans are allowed in uncooled groups only, and in Th-C only while `Aut_fr,pro` = 1 (p. 993). Night ventilation « en période d’été seulement » needs it, in Th-D too and in uncooled rooms (pp. 461 and 466, Eq. 762). Eq. 839 (p. 554) multiplies it by `i_clim`, which would be pointless if it already were zero.
+5. The new row of Table 34 enters matrices whose only rows for a hot day before are those of summer (p. 216). Annexe II, Table 2, announces « Utilisation renforcée des protections solaires » for Th-D.
+6. The method of 2012 did the same thing openly. Its comfort calculation, Th-E, set season 1 for every group, cooled or not, and the permissions of the equipment to 0 (Eqs. 82 and 83, printed p. 90, p. 92 of the PDF). That season lasted all year. Ours follows Eqs. 87–90, because the text of 2020 prints a start and an end.
 
-1. Page 90: « Dans le cas où le groupe ne dispose pas de système de refroidissement (iclim=0), la variable Aut_fr,pro est nulle toute l’année ».
-2. §13.5.3.1, p. 1399: a cooled group « est passé en non climatisé […] et le système de climatisation est désactivé ». Read together with p. 90, no group has the season in Th-D.
+**What stands against it**
+
+1. Page 90: « Dans le cas où le groupe ne dispose pas de système de refroidissement (iclim=0), la variable Aut_fr,pro est nulle toute l’année ». Read word for word together with p. 1399, no group has the season in Th-D.
+2. Page 363: an air handling unit without a cooled group only gets « une saison de refroidissement équivalente », as if its groups had no real one. Yet Eq. 411 takes that season from their `Aut_fr,pro`.
 3. Annexe II, §1.4.1, defines the seasons for shutters « sur la base des autorisations de fonctionnement des équipements », and Table 3 speaks of the season « des générateurs ».
 
-**What does not depend on it.** Opening windows by hand distinguishes only the heating season from the rest in Th-D (Eqs. 242–243, p. 262), so seasons 1 and 2 give the same. Ceiling fans follow the adaptive period in Th-D (p. 993).
+**What would change it:** an official answer or a corrected text that says otherwise.
 
-**Our reading.** The authors most likely meant the season to exist in Th-D for every group, as a season and not as a permission to run a machine. We hold this for likely, not for settled:
+**How the season runs**
 
-| Reading | How likely we find it | Why |
-| --- | --- | --- |
-| Every group has it | About 7 in 10 | All four points above. It sets aside the sentence of p. 90 |
-| No group has it | About 2 in 10 | Pages 90 and 1399 word for word. The conditions for Th-D in Eqs. 88 and 90 are then dead |
-| Only a cooled group has it | About 1 in 10 | Page 90 and Eqs. 88–90 word for word, without p. 1399 |
+- **Start:** on days 8 to 182, on the first day of the adaptive comfort period or when the warm sum of Eq. 88 is reached, whichever comes first.
+- **A misprint in Eq. 88:** it prints « Is_confort_adaptatif(h) ≥ 0 », which is always true for an indicator of 0 or 1 and would open the season on day 8. Eqs. 76 and 77 print the same for the heating. We read « = 1 » in all of them, as p. 90 says: « au cours de la première journée de confort adaptatif rencontrée ». Eq. 90 prints « = 0 » for the end, which is right.
+- **Summer:** days 183 to 245 always belong to it (Eq. 89).
+- **End:** from day 246 on, the first day outside the adaptive comfort period. The mean need for cold is zero.
+- **The comfort period outside the starting time:** Eq. 87 gives the first week the value 0, and Eq. 90 has no new start. So the period opens no season in the first week, nor after the season has ended, although p. 90 names no limit.
 
-The third is the least likely. DH measures the discomfort « si l’on retire le système de climatisation » (p. 1396), and p. 1399 treats a cooled group as an uncooled one. Two equal houses would get different shutters because one owns a machine that is switched off. The cooled house can therefore not be settled apart from the uncooled one, and one sentence stands against each reading. **The behaviour stays as it is until the ministry answers.**
+**What it changes**
 
-The sentence of p. 90 also decides Th-C for an uncooled house. Point 3 speaks for a season there too, so its shutters would follow the summer rows in Cep. The question to the ministry covers both.
+- **Shutters and blinds** take their summer rows (Table 11, Eq. 181, Figures 35, 38 and 44). This is nearly all of the effect. If heating and cooling seasons overlap, the row between seasons applies.
+- **Windows opened by hand** distinguish only the heating season without cooling from the rest (Eqs. 242–243, p. 262). They change only where the two seasons overlap, in spring or autumn: the limits for opening are then 2 °C lower, and there is less restraint for noise and safety.
+- **A glazed buffer space** takes its season from its groups (Eq. 96, p. 112). In summer its blinds close and its windows open at temperatures 2 °C lower than between seasons.
+- **Nothing else.** Ceiling fans follow the adaptive comfort period in Th-D (p. 993). The library has no night ventilation and no air handling unit with passive cooling in Th-D. Heating follows its own rules.
 
-**Table 34 and automatic control (AMB-087).** It is as open as this one, about even. For reaching the automatic share: Eqs. 202–204 keep « Mêmes valeurs qu’au paragraphe 5.9.3.3.2 » on other days, which is the paragraph on automatic control, and send to Table 34 on hot days without excluding it. The aims name the presence detector, which only an automatic control has, and lower solar gains in empty rooms. Against it: every row of the table for shutters and blinds is named `manu`. The detector acts only on the share that people operate by hand (p. 190), which the table does reach here. And p. 216 says that only the values Rprot0 change, which Figure 44 does not have.
+On the house that the Atelier describes by default, with air-to-air heating and the conventional weather. The automatic control closes from 32,000 lux and 25 °C, and lets go at 24 °C. A cooled house gives the same figures as an uncooled one. The hours are those in which somebody is there and it is too hot.
 
-**What it changes.** Calculated after the note above, on the house that the Atelier describes by default, with air-to-air heating and the conventional weather. The automatic control closes from 32,000 lux and 25 °C, and lets go at 24 °C. A cooled house gives the same figures as an uncooled one. The hours are those in which somebody is there and it is too hot.
-
-| Zone, shutters | No cooling season (as calculated) | Cooling season |
+| Zone, shutters | Before, no season | With the season |
 | --- | --- | --- |
 | H1a, manual | DH 876, 270 h | DH 819, 264 h |
 | H1a, automatic | DH 1,461, 357 h | DH 597, 227 h |
-| H1a, automatic, Table 34 on the automatic share | DH 956, 293 h | DH 572, 225 h |
 | H3, manual | DH 1,590, 801 h | DH 1,540, 777 h |
 | H3, automatic | DH 2,909, 1,120 h | DH 1,089, 666 h |
-| H3, automatic, Table 34 on the automatic share | DH 1,636, 813 h | DH 1,011, 636 h |
 
-So the question decides the DH of an automatic control, and hardly touches manual shutters: Table 34 already closes those on hot days.
+**Th-C is not part of the decision.** The same sentence of p. 90 stands there, and an uncooled house still has no cooling season in Cep. Points 4 and 5 speak for one there too, but the rules marked « en mode Th-D » do not. On the same house, uncooled and with manual shutters, the season would move Cep by +0.03 % in H1a and −0.11 % in H3.
 
-**What the studies say.** The reading above was fixed first. Then the houses of the [five tender dossiers](any-shape.md) that have automatic shutters were calculated from their simple description, with the settings at both ends of what products offer (10,000 lux and 24 °C, 80,000 lux and 26 °C). Median difference from the study, over the four groups of similar houses for development, and over ten houses held out:
+**Table 34 and automatic control (AMB-087)** stays open, about even. For reaching the automatic share: Eqs. 202–204 keep « Mêmes valeurs qu’au paragraphe 5.9.3.3.2 » on other days, which is the paragraph on automatic control, and send to Table 34 on hot days without excluding it. The aims name the presence detector, which only an automatic control has, and lower solar gains in empty rooms. Against it: every row of the table for shutters and blinds is named `manu`. The detector acts only on the share that people operate by hand (p. 190), which the table does reach here. And p. 216 says that only the values Rprot0 change, which Figure 44 does not have. With the season, applying the table to the automatic share would give DH 572 in H1a and 1,011 in H3 for the automatic control above.
 
-| Cooling season | DH, development | DH, held out | Hours too hot, development (three groups) | Hours too hot, held out |
-| --- | --- | --- | --- | --- |
-| None, as calculated | +161 to +481 % | +223 to +336 % | +67 to +199 % | +82 to +136 % |
-| Open | −9 to +110 % | +11 to +95 % | −12 to +50 % | −1 to +44 % |
+**The specification differs here.** The question [`cooling-season-in-summer-comfort`](../spec/components/season-of-the-day.yaml) of `season-of-the-day` lists the three possible answers. The library follows `every-group`, and the specification has chosen `never`. On `comfort-period-outside-the-starting-time` both choose `days-8-to-182-only`, which has an effect here.
 
-No setting in that range brings the present behaviour near a study. With the season, the range reaches three of the four development groups, and comes within 11 % of the held-out one, in hours as well as in DH. **The studies thus speak against the present behaviour, and for the reading that we find most likely in the text.** None of these houses is cooled, so this bears on the uncooled house and on the sentence of p. 90. This is no proof: the settings are unknown, and the description of these houses is simple. The studies cannot separate the two readings of Table 34. Manual shutters stay too warm either way (+20 % and, held out, +164 % with the season), so something else is at work there.
-
-**The question for the ministry**, not sent yet:
+**A question for the ministry**, drafted for whoever wants to put it:
 
 > **Objet : RE2020, annexe III de l’arrêté du 4 août 2021, saison de refroidissement et protections mobiles en mode Th-D**
 >
