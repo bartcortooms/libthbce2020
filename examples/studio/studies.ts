@@ -4,6 +4,7 @@ import { declare, houses, largestBay } from './model.ts'
 import { packages } from './packages.ts'
 import { equipmentKeys, isEquipment, refusal, sizes } from './equipment.ts'
 import { zones, climates } from './weather.ts'
+import { read, write } from './own.ts'
 import { state } from './store.ts'
 import { isDrawn } from './time.ts'
 import { isRange, lengthOf } from './tools.ts'
@@ -103,18 +104,7 @@ function exact(value: object, keys: string[]) {
 
 export const shareable = (input: Inputs) => input.example !== 'custom' && input.climate === 'open'
 
-function readControls(saved: unknown, fromLink: boolean): Inputs {
-  const input = modern(saved)
-  const custom = input?.example === 'custom'
-  exact(input, custom ? [...controls, 'json'] : controls)
-  check(!fromLink || shareable(input))
-  check(houses().some(([key]) => key === input.example) && isEquipment(input) && sizes.includes(input.size))
-  check(
-    ['open', 'csv'].includes(input.climate) &&
-      zones.includes(input.zone) &&
-      climates.includes(input.future) &&
-      typeof input.shutters === 'boolean'
-  )
+function checkNumbers(input: Record<string, number>) {
   for (const [key, [min, max, step]] of Object.entries(ranges)) {
     const value = input[key]
     check(
@@ -124,9 +114,8 @@ function readControls(saved: unknown, fromLink: boolean): Inputs {
         Math.abs((value - min) / step - Math.round((value - min) / step)) < 1e-8
     )
   }
-  check(input.bay <= largestBay(input.example))
-  check(['shell', 'custom'].includes(input.example) || !refusal(input))
-  const date = input.filing
+}
+function checkDate(date: unknown) {
   check(
     date === '' ||
       (typeof date === 'string' &&
@@ -135,9 +124,31 @@ function readControls(saved: unknown, fromLink: boolean): Inputs {
         Number.isFinite(Date.parse(date)) &&
         new Date(date).toISOString().slice(0, 10) === date)
   )
+}
+function readControls(saved: unknown, fromLink: boolean): Inputs {
+  const input = modern(saved)
+  const custom = input?.example === 'custom'
+  const mine = input?.example === 'mine'
+  exact(input, [...controls, ...(custom ? ['json'] : mine ? ['own'] : [])])
+  check(!fromLink || shareable(input))
+  check(houses().some(([key]) => key === input.example) && isEquipment(input) && sizes.includes(input.size))
+  check(
+    ['open', 'csv'].includes(input.climate) &&
+      zones.includes(input.zone) &&
+      climates.includes(input.future) &&
+      typeof input.shutters === 'boolean'
+  )
+  checkNumbers(input)
+  check(input.bay <= largestBay(input.example))
+  check(['shell', 'custom'].includes(input.example) || !refusal(input))
+  checkDate(input.filing)
   if (custom) check(typeof input.json === 'string')
+  if (mine) {
+    check(typeof input.own === 'string' && input.own.length < 4096)
+    input.own = write(read(input.own))
+  }
   // An old custom editor buffer must never follow a generated example.
-  const inputs = { json: '', ...input }
+  const inputs = { json: '', own: '', ...input }
   declare(inputs)
   return inputs
 }
@@ -206,6 +217,7 @@ export function snapshot(
   function capture(input: Inputs) {
     const values = Object.fromEntries(controls.map(key => [key, input[key]])) as unknown as Inputs
     if (input.example === 'custom') values.json = input.json
+    if (input.example === 'mine') values.own = input.own
     return values
   }
   const study: Study = {

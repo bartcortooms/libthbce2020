@@ -1,7 +1,7 @@
 // The heat balance drawn on the house itself: what comes in on one side, what leaves on the other, every band
 // on one scale. The needs that Bbio counts are strong, everything the house does by itself is pale. The same drawing
 // stands across the page, upright in half of it or lying in a row: see `Form`.
-import { inspectDrawing } from '../../dist/index.js'
+import { inspectDrawing, isShaped, measureShape } from '../../dist/index.js'
 import { h, s, tooltip } from './dom.ts'
 import { L, n, signed } from './i18n.ts'
 import { monthsIn, tally, over, pathNames } from './budget.ts'
@@ -79,6 +79,36 @@ function readPlan(run: NeedRun): Plan | undefined {
   const put = (id: string, list: HeatBudgetLine[], area: number) => {
     if (list.length && area > 0) parts[id] = { list, area }
   }
+  function windowsOf() {
+    const panes = lines('window', 'vr-box'),
+      glass = shape!.windows.reduce((acc, bay) => acc + bay.areaM2, 0)
+    // Where the budget counts every window together, each shows their mean, and says so.
+    if (panes.every(line => line.bayIndex !== undefined))
+      for (const bay of shape!.windows)
+        put(
+          'window:' + bay.index,
+          panes.filter(line => line.bayIndex === bay.index),
+          bay.areaM2
+        )
+    else put('window', panes, glass)
+  }
+  if (isShaped(run.house)) {
+    const { footprintM2, roofM2, walls } = measureShape(run.house.shape)
+    shape.faces.forEach((side, edge) => {
+      // One wall for the storeys on a side.
+      const own = walls.filter(({ sideId }) => sideId === side),
+        names = own.map(({ level }) => [run.house.id, 'part', side, level].join('-'))
+      put(
+        'wall:' + edge,
+        lines('wall').filter(line => names.includes(line.componentId!)),
+        own.reduce((acc, { netM2 }) => acc + netM2, 0)
+      )
+    })
+    windowsOf()
+    put('roof', lines('roof'), roofM2)
+    put('floor', lines('floor'), footprintM2)
+    return { shape, parts }
+  }
   const plan = shape.schematic ? undefined : inspectDrawing(run.house as Drawing)
   if (plan && plan.status !== 'ready') return { shape, parts }
   const areas: { roof: number; floor: number; walls?: number[] } = plan
@@ -96,17 +126,7 @@ function readPlan(run: NeedRun): Plan | undefined {
         faces ? faces.reduce((acc, item) => acc + item.netLossAreaM2, 0) : areas.walls![edge]
       )
     })
-  const panes = lines('window', 'vr-box'),
-    glass = shape.windows.reduce((acc, bay) => acc + bay.areaM2, 0)
-  // Where the budget counts every window together, each shows their mean, and says so.
-  if (panes.every(line => line.bayIndex !== undefined))
-    for (const bay of shape.windows)
-      put(
-        'window:' + bay.index,
-        panes.filter(line => line.bayIndex === bay.index),
-        bay.areaM2
-      )
-  else put('window', panes, glass)
+  windowsOf()
   put('roof', lines('roof'), areas.roof)
   put('floor', lines('floor'), areas.floor)
   return { shape, parts }

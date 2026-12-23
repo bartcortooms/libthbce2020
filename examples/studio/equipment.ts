@@ -1,6 +1,8 @@
 // The equipment as separate settings: their words, what the calculation accepts together, and what has to follow when
 // one of them changes. The tests compile every combination in every house and compare the answer with these rules.
 import { L, n } from './i18n.ts'
+import { describedBy } from './own.ts'
+import { airFlow, hasHygro } from './fitted.ts'
 import type { Equipment, Heat, Inputs, Patch, Vent, Water } from './types.ts'
 
 export type EquipmentKey = keyof Equipment
@@ -62,22 +64,28 @@ const waters = (): Record<Water, Words> => ({
     L('200 L, sans résistance', '200 L, no immersion element')
   ]
 })
-const vents = (): Record<Vent, Words> => ({
+const vents = (flow: number): Record<Vent, Words> => ({
   hygro: [
     L('simple flux hygroréglable', 'extraction that follows humidity'),
-    L('hygro B, ventilateur de 7 W', 'hygro B, 7 W fan')
+    L(`hygro B, ventilateur de ${n((7 * flow) / 90, 0)} W`, `hygro B, ${n((7 * flow) / 90, 0)} W fan`)
   ],
   fixed: [
     L('simple flux à débit fixe', 'extraction at a fixed rate'),
-    L('90 m³/h en permanence', '90 m³/h at all times')
+    L(`${flow} m³/h en permanence`, `${flow} m³/h at all times`)
   ],
   recovery: [
     L('double flux', 'heat recovery'),
-    L('échangeur à 75 %, 90 m³/h, deux ventilateurs', '75% exchanger, 90 m³/h, two fans')
+    L(`échangeur à 75 %, ${flow} m³/h, deux ventilateurs`, `75% exchanger, ${flow} m³/h, two fans`)
   ]
 })
+/** What a described house says of its rooms. The other houses have four main rooms, a bathroom and a WC. */
+const roomsOf = (inputs: Inputs) => {
+  const { answers, floors } = describedBy(inputs)
+  return { rooms: answers.rooms, wet: answers.wet, floors }
+}
+const flowOf = (inputs: Inputs) => (inputs.example === 'mine' ? airFlow(roomsOf(inputs)) : 90)
 /** What two storeys change in the heating. It is said before the choice is made. */
-function onTwoStoreys(heat: Heat) {
+function onTwoStoreys(heat: Heat, described: boolean) {
   switch (heat) {
     case 'air':
       return L('une unité intérieure par étage', 'one indoor unit per floor')
@@ -89,6 +97,7 @@ function onTwoStoreys(heat: Heat) {
       )
     case 'pellet':
     case 'logs':
+      if (described) return L('dans le séjour, au rez-de-chaussée', 'in the living room, downstairs')
       return L(
         'dans le séjour, au rez-de-chaussée ; deux chambres et la salle de bains sont à l’étage',
         'in the living room, downstairs; two bedrooms and the bathroom are upstairs'
@@ -96,13 +105,16 @@ function onTwoStoreys(heat: Heat) {
   }
   return undefined
 }
-const storeyed = ({ example }: Inputs) => example === 'pitched' || example === 'attic'
+const storeyed = (inputs: Inputs) =>
+  inputs.example === 'pitched' ||
+  inputs.example === 'attic' ||
+  (inputs.example === 'mine' && describedBy(inputs).floors.length > 1)
 /** One setting of the equipment in words, and what the calculation takes. */
 export function equipmentWords(key: EquipmentKey, inputs: Inputs): Words {
   switch (key) {
     case 'heat': {
       const [words, value] = heats()[inputs.heat],
-        floors = storeyed(inputs) && onTwoStoreys(inputs.heat)
+        floors = storeyed(inputs) && onTwoStoreys(inputs.heat, inputs.example === 'mine')
       return [words, floors ? value + L(' ; ', '; ') + floors : value]
     }
     case 'water':
@@ -110,7 +122,7 @@ export function equipmentWords(key: EquipmentKey, inputs: Inputs): Words {
         ? [L('la chaudière', 'the boiler'), L('à la demande, sans ballon', 'on demand, no tank')]
         : waters()[inputs.water]
     case 'vent':
-      return vents()[inputs.vent]
+      return vents(flowOf(inputs))[inputs.vent]
     case 'cooling':
       return !inputs.cooling
         ? [L('non', 'no'), L('aucun climatiseur', 'no air conditioner')]
@@ -149,13 +161,17 @@ export const isEquipment = (value: Equipment) =>
   typeof value.solar === 'boolean'
 /** The largest area that one stove or one indoor unit may heat, in m². For cooling alone the method sets no limit. */
 const reach = 100
+/** The useful area of each floor, where it can be more than a stove or one indoor unit may heat. */
+const floorsOf = (inputs: Inputs) =>
+  inputs.example === 'mine' ? describedBy(inputs).floors : inputs.example === 'rectangle' ? [inputs.size] : []
 /** Why the calculation refuses this equipment in this house, or nothing. */
 export function refusal(inputs: Inputs): string | undefined {
-  const { heat, water, vent, cooling, size } = inputs,
+  const { heat, water, vent, cooling } = inputs,
+    floors = floorsOf(inputs),
     stove = heat === 'pellet' || heat === 'logs',
     slab = heat === 'floor' || heat === 'floor-default',
-    large = inputs.example === 'rectangle' && size > reach
-  if (stove && large)
+    large = floors.some(area => area > reach)
+  if (stove && floors.reduce((sum, area) => sum + area, 0) > reach)
     return L(
       `La méthode limite la zone d’un poêle à ${reach} m².`,
       `The method limits the area of a stove to ${reach} m².`
@@ -164,6 +180,11 @@ export function refusal(inputs: Inputs): string | undefined {
     return L(
       `Un seul split ne chauffe pas plus de ${reach} m² dans la méthode.`,
       `A single split heats no more than ${reach} m² in the method.`
+    )
+  if (vent === 'hygro' && inputs.example === 'mine' && !hasHygro(roomsOf(inputs)))
+    return L(
+      'Aucun système hygroréglable évalué ne correspond ici à ces pièces d’eau et à ce nombre de pièces.',
+      'No assessed humidity-controlled system here goes with these wet rooms and this number of rooms.'
     )
   if (stove && cooling)
     return L(

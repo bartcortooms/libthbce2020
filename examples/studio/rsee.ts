@@ -2,7 +2,6 @@
 // house of it becomes an envelope-only declaration, and the import report says what was kept.
 import {
   bioclimaticDeclaration,
-  compile,
   exportRsee,
   importRsee,
   inspectRsee,
@@ -14,6 +13,7 @@ import { h } from './dom.ts'
 import { L, fixed, n } from './i18n.ts'
 import { refusedValue } from './messages.ts'
 import { state, go, onScreen, replace } from './store.ts'
+import { prepare } from './compile.ts'
 import { computed } from './figures.ts'
 import type {
   BioclimaticDeclaration,
@@ -751,7 +751,7 @@ export function writeStudy(house: Declared) {
   const declaration =
     (house as Partial<BioclimaticDeclaration>).building && !(house as Partial<DesignInput>).site
       ? (house as BioclimaticDeclaration)
-      : bioclimaticDeclaration(compile(house as DesignInput, teachingClimate(siteOf(house as DesignInput))))
+      : bioclimaticDeclaration(prepare(house, teachingClimate(siteOf(house))))
   try {
     return exportRsee(declaration)
   } catch (error) {

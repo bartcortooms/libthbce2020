@@ -5,6 +5,7 @@ import { steps, inertiaNames, relevant } from './changes.ts'
 import { equipmentKeys, equipmentWords, offers, refusal, sizeOffer, sizes } from './equipment.ts'
 import { climateNames } from './climates.ts'
 import { zones, climates, cityOf, stationOf, figuresOf } from './weather.ts'
+import { facts, placeName, siteOf } from './own.ts'
 import { closedBehind } from './glazing.ts'
 import type { Example, Inputs, NumberSetting, Patch, Setting, WeatherFiles } from './types.ts'
 import type { SteppedSetting } from './changes.ts'
@@ -12,7 +13,7 @@ import type { EquipmentKey, Offer } from './equipment.ts'
 
 const U = ' W/(m²·K)'
 /** The settings that have a line of their own beside the picture. The others are set with one of them. */
-export type Offered = Exclude<Setting, 'climate' | 'json' | 'side' | 'protectedU'>
+export type Offered = Exclude<Setting, 'climate' | 'json' | 'own' | 'side' | 'protectedU'>
 type Words = [words: string, value: string]
 export const titles = (inputs?: Inputs): Record<Offered, string> => ({
   zone: L('Lieu', 'Place'),
@@ -54,7 +55,13 @@ export const groups = (inputs: Inputs) =>
   )
     .map(([title, keys]): [title: string, keys: Offered[]] => [
       title,
-      keys.filter(key => relevant(key, inputs) && !(inputs.climate === 'csv' && key === 'future'))
+      // A described house is another one: its shape is not on trial here.
+      keys.filter(
+        key =>
+          relevant(key, inputs) &&
+          !(inputs.example === 'mine' && key === 'example') &&
+          !(inputs.climate === 'csv' && key === 'future')
+      )
     ])
     .filter(([, keys]) => keys.length)
 
@@ -117,6 +124,8 @@ const opening = (open: number, side: number) =>
     }) as Record<string, string>
   )[open + '-' + side]
 
+/** Where a house stands: the department of a described one, or the town of the weather. */
+export const placeOf = (inputs: Inputs) => (inputs.example === 'mine' && placeName(inputs)) || cityOf(inputs.zone)
 const stepWord = (key: SteppedSetting, value: number) =>
   steps()[key].find(([step]) => Math.abs(step - value) < 1e-9)?.[1] ?? L('sur mesure', 'custom')
 const futureWords = ({ zone, future, example }: Inputs): Words => {
@@ -188,7 +197,11 @@ const inWords: Record<Exclude<Offered, EquipmentKey>, (inputs: Inputs) => Words>
   ],
   size: ({ size }) => [n(size, 0) + ' m²', L('habitables, sur un niveau', 'of living area, on one level')],
   open: openWords,
-  zone: ({ zone }) => [cityOf(zone), L('zone ', 'zone ') + zone + ' · ' + stationOf(zone).altitude + ' m'],
+  zone: inputs => {
+    const { zone } = inputs,
+      own = inputs.example === 'mine' ? siteOf(inputs) : {}
+    return [placeOf(inputs), 'zone ' + zone + ' · ' + (own.altitude ?? stationOf(zone).altitude) + ' m']
+  },
   future: futureWords,
   turn: turnWords,
   example: ({ example }) => {
@@ -239,7 +252,7 @@ const patches: Partial<Record<Offered, (inputs: Inputs) => Patch[]>> = {
 }
 const toExamples = (inputs: Inputs): Offer[] =>
   houses()
-    .filter(([id]) => id !== 'custom')
+    .filter(([id]) => id !== 'custom' && id !== 'mine')
     .map(([id]) => {
       const patch = toExample(id, inputs)
       return { patch, blocked: refusal({ ...inputs, ...patch }) }
@@ -287,7 +300,7 @@ export function choices(key: Offered, inputs: Inputs): Choice[] {
   return list
 }
 
-const all = (Object.keys(defaults) as Setting[]).filter(key => key !== 'json')
+const all = (Object.keys(defaults) as Setting[]).filter(key => key !== 'json' && key !== 'own')
 const fileName = (file: File | undefined) => (file ? [file.name, file.size, file.lastModified].join('/') : '')
 /** A name for a house and its weather: what sets it apart from the example. Two houses with one name are one house. */
 export function signature(inputs: Inputs, files: WeatherFiles = {}) {
@@ -295,6 +308,7 @@ export function signature(inputs: Inputs, files: WeatherFiles = {}) {
     .filter(key => (key === 'example' || relevant(key, inputs)) && inputs[key] !== defaults[key])
     .map(key => key + '=' + inputs[key])
   if (inputs.example === 'custom') own.push(inputs.json)
+  if (inputs.example === 'mine') own.push(facts(inputs.own))
   if (inputs.climate === 'csv') own.push(fileName(files.bc), fileName(files.d))
   return own.join(' ') || 'example'
 }
