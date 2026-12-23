@@ -3,6 +3,7 @@ import { h, el, fill } from './dom.ts'
 import { L, n, signed, fixed, language, setLanguage } from './i18n.ts'
 import {
   state,
+  ahead,
   go,
   change,
   undoAll,
@@ -43,6 +44,16 @@ export function renderTop() {
     h(
       'p.brand',
       h('b', 'Atelier', h('i', ' Th-BCE')),
+      // On a phone the notice is this one word under the name: what the tool is not comes with what it is.
+      h(
+        'button.unofficial',
+        {
+          type: 'button',
+          title: L('Outil non officiel, sans valeur d’attestation', 'Unofficial tool, certifies nothing'),
+          onclick: () => go({ sheet: 'origin' })
+        },
+        L('non officiel', 'unofficial')
+      ),
       h('span', L('comprendre le calcul RE2020 sur une maison', 'understand the RE2020 calculation on one house')),
       h('span.official', origin())
     ),
@@ -79,8 +90,10 @@ export function renderTop() {
 /** Figures of the house on screen. Before the first year is there, those calculated with the page, if this is that house. */
 const current = () => {
   const run = shown()
-  return run ? figuresOf(run.report) : figuresFor(state.inputs, state.files)
+  return ahead() ?? (run ? figuresOf(run.report) : figuresFor(state.inputs, state.files))
 }
+/** The settings of the house that the figures belong to. */
+const subject = () => (ahead() ? state : (shown() ?? state)).inputs
 const listed = (words: string[]) =>
   words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + L(' et ', ' and ') + words.at(-1)
 
@@ -116,7 +129,7 @@ function title(item: Figures | undefined) {
     who = guest ? L('la maison tout électrique', 'the all-electric house') : L('cette maison', 'this house'),
     all = over.length === judged.length,
     count = L(['deux', 'trois', 'quatre'], ['two', 'three', 'four'])
-  const inputs = (shown() ?? state).inputs
+  const inputs = subject()
   if (!judged.length)
     return L('L’Atelier ne connaît pas de plafond pour cette maison', 'The Atelier knows no ceiling for this house')
   const future = inputs.climate === 'csv' || inputs.future === 'now' ? '' : climateShort()[inputs.future]
@@ -144,11 +157,12 @@ function title(item: Figures | undefined) {
     : words[0].toUpperCase() + words.slice(1)
 }
 function about() {
-  const { inputs } = shown() ?? state,
+  const inputs = subject(),
     house = houses().find(([id]) => id === inputs.example)![1]
   return inputs.example === 'custom'
     ? L('Votre déclaration', 'Your declaration')
-    : house + L(' à ', ' in ') + cityOf(inputs.zone)
+    : // A long headline leaves room for the start of this line only: the place comes first.
+      cityOf(inputs.zone) + ', ' + house[0].toLowerCase() + house.slice(1)
 }
 // Compare shares of the ceilings because the four quantities have different units.
 type Distance = NonNullable<ReturnType<typeof distancesToMaxima>[Judged]>
@@ -164,19 +178,23 @@ function margins(run: Run | undefined) {
     value && Math.abs(value) < 0.5 * 10 ** -precision
       ? '< ' + n(10 ** -precision, precision)
       : n(Math.abs(value), precision)
+  const share = amount((100 * first.headroom) / first.maximum, 1) + L(' %', '%')
   const label = first.above
     ? L('Dépassement', 'Excess')
-    : entries.length > 1
+    : entries.length > 1 && !phone()
       ? L('Marge minimale', 'Least headroom')
       : L('Marge', 'Headroom')
   return {
-    label: [
-      label + ' · ' + meta[key].short + ' ',
-      h('b', amount(first.headroom, key === 'dh' ? 0 : 2) + ' ' + meta[key].unit),
-      ' (' + amount((100 * first.headroom) / first.maximum, 1) + L(' %', '%'),
-      first.above ? null : h('span.ofCeiling', L(' du plafond', ' of the ceiling')),
-      ')'
-    ],
+    // A phone has room for the share only. The amounts are in the list it opens.
+    label: phone()
+      ? [label + ' · ' + meta[key].short + ' ' + share]
+      : [
+          label + ' · ' + meta[key].short + ' ',
+          h('b', amount(first.headroom, key === 'dh' ? 0 : 2) + ' ' + meta[key].unit),
+          ' (' + share,
+          first.above ? null : h('span.ofCeiling', L(' du plafond', ' of the ceiling')),
+          ')'
+        ],
     lines: entries.map(([id, item]) =>
       h(
         'span',
@@ -388,8 +406,7 @@ export function renderVerdict() {
       other || mine ? null : h('p', about() + '.'),
       details(state.busy ? undefined : reference(), shown()),
       phone() && !aside ? besideStudy() : null
-    ),
-    h('p.official', origin())
+    )
   )
 }
 
@@ -409,7 +426,7 @@ function gauge(key: Figure, item: Figures, before: Figures | undefined) {
 function standing(key: Figure, item: Figures) {
   const { key: by, value, limit, over } = tightest(item, key) as Nearest & { value: number },
     { unit } = names()[key],
-    { inputs } = shown() ?? state,
+    inputs = subject(),
     shell = inputs.example === 'shell',
     study = key === 'bbio' ? ofStudy(inputs)?.bbio : undefined
   if (study !== undefined)
@@ -480,7 +497,8 @@ function miniature() {
 export function renderTabs() {
   const item = current(),
     run = shown(),
-    before = reference() && figuresOf(reference()!.report),
+    was = ahead() ? state.before : reference(),
+    before = was && figuresOf(was.report),
     meta = names(),
     order: Tab[] = [...mains, 'what']
   const tab = (key: Tab, ...inside: Child[]) =>

@@ -2,7 +2,7 @@
 // figure, and the band of the year under both says when.
 import { el, fill, h, tooltip } from './dom.ts'
 import { L } from './i18n.ts'
-import { backToShown, change, go, houseBefore, reference, shown, stale, state } from './store.ts'
+import { ahead, backToShown, change, go, houseBefore, reference, shown, stale, state } from './store.ts'
 import { backTo } from './houses.ts'
 import { attend } from './asking.ts'
 import { caveats } from './changes.ts'
@@ -72,7 +72,8 @@ export function renderStage() {
   endReplay()
   tooltip()
   el('stage').setAttribute('aria-labelledby', 'tab-' + state.fig)
-  el('image').dataset.narrow = isNarrow() as unknown as string
+  root.dataset.narrow = isNarrow() as unknown as string
+  root.dataset.near = String(state.near)
   if (state.fig === 'what') {
     leave()
     fill(root, ranking(isNarrow()))
@@ -110,7 +111,7 @@ export function renderStage() {
   if (state.fig !== 'bbio' || state.near) leave()
   const parts: Node[] =
     state.near === 2
-      ? oneHour(run, other, narrow)
+      ? oneHour(run, other, narrow, W)
       : state.near === 1
         ? threeDays(run, other, narrow, W)
         : { bbio: yearOfNeed, dh: yearOfHeat, cep: yearOfEnergy }[state.fig](run as never, other as never, narrow, W)
@@ -133,28 +134,32 @@ export function renderStage() {
 /** The strip over the picture while it does not match the settings beside it. */
 export function renderBusy() {
   const root = el('busy'),
-    late = stale()
+    late = stale(),
+    known = Boolean(ahead())
+  document.body.dataset.ahead = String(known)
   document.body.dataset.stale = String(late)
   root.hidden = !late
   root.classList.toggle('still', !state.busy)
   if (!late) return root.replaceChildren()
   if (state.busy) {
-    const known = root.querySelector('progress'),
+    const bar = root.querySelector('progress'),
+      picture = known
+        ? L(
+            'Les chiffres sont ceux de la nouvelle maison, l’image est encore celle d’avant.',
+            'The figures are those of the new house, the picture is still the previous one.'
+          )
+        : L(
+            'L’image et les chiffres sont encore ceux d’avant.',
+            'The picture and figures are still the previous ones.'
+          ),
       words = L('Calcul de l’année…', 'Calculating the year…') + (state.phase ? ' ' + state.phase : '')
-    if (known) {
-      known.value = state.progress
+    if (bar) {
+      bar.value = state.progress
       root.querySelector('b')!.textContent = words
+      root.querySelector('span')!.textContent = picture
       return
     }
-    return fill(
-      root,
-      h('b', words),
-      h(
-        'span',
-        L('L’image et les chiffres sont encore ceux d’avant.', 'The picture and figures are still the previous ones.')
-      ),
-      h('progress', { max: 1, value: state.progress })
-    )
+    return fill(root, h('b', words), h('span', picture), h('progress', { max: 1, value: state.progress }))
   }
   const earlier = houseBefore()
   fill(

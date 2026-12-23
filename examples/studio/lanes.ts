@@ -3,8 +3,8 @@ import { h, s, tooltip } from './dom.ts'
 import { L, n, stamp, dayLabel, months, monthStart } from './i18n.ts'
 import { linear, ticks, linePath } from './charts.ts'
 import { palette } from './color.ts'
-import { legal, rowOf, text } from './tools.ts'
-import type { HeatRun, SummerCurves } from './types.ts'
+import { around, legal, rowOf, text } from './tools.ts'
+import type { HeatRun, Series, SummerCurves } from './types.ts'
 
 const clockOf = (clock: number) => clock + L(' h', ':00')
 const ignoreTouch = (act: (event: PointerEvent) => void) => (event: PointerEvent) => {
@@ -53,15 +53,23 @@ interface LanesView {
   narrow: boolean
   off?: ((row: number) => boolean) | undefined
 }
+/** About how wide a title and its key are, in pixels. */
+const wordsWide = (words: string[]) => words.reduce((acc, word) => acc + word.length * 6.9 + 27, 0)
 export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }: LanesView) {
   const left = narrow ? 40 : 46,
     right = 8,
-    titleRoom = narrow ? 34 : 21,
     gap = 10
-  const H = lanes.reduce((acc, lane) => acc + lane.height + titleRoom + gap, 0) + 18
+  // The key goes beside the title of its lane, or under it where the width is short.
+  const named = (lane: Lane) => [...(lane.lines ?? []), ...(lane.stacks ?? [])].filter(item => item.name),
+    apart = (lane: Lane) =>
+      narrow ||
+      wordsWide([lane.title, lane.unit, L('avant', 'before'), ...named(lane).map(item => item.name!)]) > W - left,
+    roomOf = (lane: Lane) => (narrow || (apart(lane) && named(lane).length) ? 34 : 21),
+    titleRoom = roomOf(lanes[0])
+  const H = lanes.reduce((acc, lane) => acc + lane.height + roomOf(lane) + gap, 0) + 18
   const band = (W - left - right) / count,
     x = (i: number) => left + band * (i + 0.5),
-    rows = Array.from({ length: count }, (_, i) => from + i)
+    rows = Array.from({ length: count }, (_, i) => around(from + i))
   const all = (lane: Lane) => [...(lane.lines ?? []), ...(lane.stacks ?? [])]
   const range = (item: LaneItem) => {
     const list = rows.map(item.v)
@@ -69,6 +77,7 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }:
   }
   const svg = s('svg.lanes', {
     viewBox: `0 0 ${W} ${H}`,
+    style: { 'max-width': W + 'px' },
     role: 'img',
     'aria-label':
       dayLabel(legal(from)[0]) +
@@ -88,13 +97,13 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }:
   })
   let y0 = 0
   for (const lane of lanes) {
-    const top = y0 + titleRoom,
+    const top = y0 + roomOf(lane),
       low = top + lane.height,
       { lines = [], stacks = [] } = lane
     // The title of a lane carries its key, so no separate legend is needed.
     const title = s(
       'text.laneTitle',
-      { x: left, y: y0 + (narrow ? 11 : 13) },
+      { x: left, y: y0 + (narrow ? 12 : 13) },
       s('tspan.t', lane.title),
       lane.unit ? s('tspan.keyName', ' ' + lane.unit) : null
     )
@@ -103,12 +112,12 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }:
       .map(item => ({ ...item, block: stacks.includes(item) }))
     if ((lane.wasTotal || lines.some(line => line.was)) && keys.length)
       keys.push({ name: L('avant', 'before'), colour: palette.mark })
-    const second = narrow && keys.length ? s('text.laneTitle', { x: left, y: y0 + 27 }) : title
+    const second = apart(lane) && keys.length ? s('text.laneTitle', { x: left, y: y0 + 27 }) : title
     keys.forEach((item, i) =>
       second.append(
         s(
           'tspan.key',
-          { fill: item.colour, dx: narrow ? (i ? 7 : 0) : 12 },
+          { fill: item.colour, dx: second !== title ? (i ? 7 : 0) : 12 },
           item.dash ? '┅ ' : item.block ? '■ ' : '━ '
         ),
         s('tspan.keyName', item.name)
@@ -199,15 +208,15 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }:
     if (count > 24 && clock === (narrow ? 12 : 13))
       svg.append(text(x(i), foot + 8, dayLabel(day) + (narrow ? '' : ', ' + clockOf(13)), 'axis dayName', 'middle'))
     else if (
-      (count > 24 && !narrow && (clock === 6 || clock === 19)) ||
+      (count > 24 && !narrow && band * 6 > 76 && (clock === 6 || clock === 19)) ||
       (count === 24 && clock % (narrow ? 6 : 4) === 0)
     )
       svg.append(text(x(i), foot + 8, clockOf(clock), 'axis', 'middle'))
   })
   const hover = s('rect.hover', { y: titleRoom - 4, width: band, height: foot - titleRoom - 4, visibility: 'hidden' }),
-    i0 = hour - from
+    i0 = rows.indexOf(hour)
   svg.append(hover)
-  if (i0 >= 0 && i0 < count) svg.append(s('line.cursor', { y1: titleRoom - 4, y2: foot - 8, x1: x(i0), x2: x(i0) }))
+  if (i0 >= 0) svg.append(s('line.cursor', { y1: titleRoom - 4, y2: foot - 8, x1: x(i0), x2: x(i0) }))
   const at = (event: MouseEvent) => {
     const box = svg.getBoundingClientRect()
     return Math.max(0, Math.min(count - 1, Math.floor((((event.clientX - box.left) / box.width) * W - left) / band)))
@@ -271,6 +280,14 @@ export function warmDays(...runs: (HeatRun | undefined)[]): [first: number, end:
   return first > last ? [120, 273] : [Math.max(0, first - 4), Math.min(365, last + 5)]
 }
 
+/** The hour of a day that exceeds the limit most among those that count, or the hottest one when none does. */
+export function hottest({ curves: { summer } }: HeatRun, day: number) {
+  const rows = Array.from({ length: 24 }, (_, clock) => rowOf(day, clock)),
+    top = (series: Series) => rows.reduce((best, r) => (series[r] > series[best] ? r : best))
+  const worst = top(summer.excess)
+  return summer.excess[worst] > 0 ? worst : top(summer.felt)
+}
+
 /** Every day of the warm season: how hot it felt against the limit, and what each day adds to DH. */
 interface SeasonView {
   W: number
@@ -298,7 +315,8 @@ export function season({ W, H, run, before, hour, onPick, narrow }: SeasonView) 
   const felt = daily(run, 'felt'),
     out = daily(run, 'out'),
     limit = daily(run, 'limit'),
-    dh = daily(run, 'excess', true)
+    dh = daily(run, 'excess', true),
+    worst = Array.from({ length: count }, (_, i) => hottest(run, first + i))
   const was = before && daily(before, 'felt'),
     dhWas = before && daily(before, 'excess', true)
   const top = 26,
@@ -314,6 +332,7 @@ export function season({ W, H, run, before, hour, onPick, narrow }: SeasonView) 
     total = dh.reduce((p, q) => p + q, 0)
   const svg = s('svg.lanes.season', {
     viewBox: `0 0 ${W} ${H}`,
+    style: { 'max-width': W + 'px' },
     role: 'img',
     'aria-label': L(
       `La saison chaude, jour par jour, du ${dayLabel(first)} au ${dayLabel(last - 1)} : ${hot} jours ajoutent des degrés-heures, au plus ${n(Math.max(...dh), 0)} °C·h le ${dayLabel(first + dh.indexOf(Math.max(...dh)))}.`,
@@ -323,7 +342,7 @@ export function season({ W, H, run, before, hour, onPick, narrow }: SeasonView) 
   for (const mark of ticks(lo, hi, 4))
     svg.append(
       s('line.grid', { x1: left, x2: W - right, y1: y(mark), y2: y(mark) }),
-      text(left - 6, y(mark) + 4, n(mark, 0) + '°', 'axis', 'end')
+      text(left - 6, y(mark) + 4, n(mark, 1) + '°', 'axis', 'end')
     )
   months().forEach((name, m) => {
     const i = monthStart(m) / 24 - first
@@ -333,19 +352,21 @@ export function season({ W, H, run, before, hour, onPick, narrow }: SeasonView) 
         count - i > 12 ? text(x(i) - band / 2 + 5, low + 16, name, 'axis') : ''
       )
   })
-  // The excess is filled only on days that add something.
-  felt.forEach((value, i) => {
-    if (dh[i] > 0 && value > limit[i])
-      svg.append(
-        s('rect', {
-          x: x(i) - band / 2,
-          y: y(value),
-          width: band + 0.3,
-          height: y(limit[i]) - y(value),
-          fill: palette.excess,
-          opacity: 0.75
-        })
-      )
+  // The excess is filled at the hour of the day that counts most. The lines are daily maxima, empty hours included.
+  worst.forEach((r, i) => {
+    if (dh[i] <= 0) return
+    const { felt: values, limit: limits } = run.curves.summer
+    svg.append(
+      s('rect.counted', {
+        x: x(i) - band / 2,
+        y: y(values[r]),
+        width: band + 0.3,
+        height: y(limits[r]) - y(values[r]),
+        fill: palette.excess,
+        opacity: 0.75,
+        'data-excess': values[r] - limits[r]
+      })
+    )
   })
   const line = (values: number[], colour: string, width: number, dash?: string) =>
     s('path.line', { d: linePath(values, x, y), stroke: colour, 'stroke-width': width, 'stroke-dasharray': dash })
@@ -377,11 +398,11 @@ export function season({ W, H, run, before, hour, onPick, narrow }: SeasonView) 
     svg.append(
       s(
         'text.laneTitle',
-        { x: left, y: 11 },
+        { x: left, y: 12 },
         key(palette.felt, L('ressenti', 'felt'), '━ ', 0),
         key(palette.ink, L('limite', 'limit'), '┅ '),
         key(palette.cooling, L('dehors', 'outside')),
-        key(palette.excess, L('DH du jour', 'DH of the day'), '■ ')
+        key(palette.excess, L('compté', 'counted'), '■ ')
       )
     )
   else
@@ -390,9 +411,10 @@ export function season({ W, H, run, before, hour, onPick, narrow }: SeasonView) 
         'text.laneTitle',
         { x: left + 4, y: 13 },
         s('tspan.keyName', L('Maximum de chaque jour :', 'Maximum of each day:')),
-        key(palette.felt, L('ressenti dans la maison', 'felt in the house')),
-        key(palette.ink, L('limite de confort', 'comfort limit'), '┅ '),
+        key(palette.felt, W < 960 ? L('ressenti', 'felt') : L('ressenti dans la maison', 'felt in the house')),
+        key(palette.ink, W < 960 ? L('limite', 'limit') : L('limite de confort', 'comfort limit'), '┅ '),
         key(palette.cooling, L('dehors', 'outside')),
+        key(palette.excess, L('plus grand excès compté', 'largest counted excess'), '■ '),
         before ? key(palette.mark, L('maison de départ', 'starting house')) : ''
       ),
       text(left + 4, mid + 6, L('Degrés-heures ajoutés par jour', 'Degree-hours added per day'), 'keyName')
@@ -452,6 +474,12 @@ export function season({ W, H, run, before, hour, onPick, narrow }: SeasonView) 
             'div',
             L('Ajoute ', 'Adds '),
             h('b', n(dh[i], 1) + ' °C·h'),
+            dh[i] > 0
+              ? L(', au plus ', ', at most ') +
+                  n(run.curves.summer.excess[worst[i]], 1) +
+                  L(' °C de trop à ', ' °C too much at ') +
+                  clockOf(legal(worst[i])[1])
+              : '',
             dhWas ? h('span.muted', L(' · avant ', ' · before ') + n(dhWas[i], 1)) : ''
           ),
           h('div.muted', L('Cliquez pour ouvrir ces jours', 'Click to open these days'))
@@ -461,11 +489,7 @@ export function season({ W, H, run, before, hour, onPick, narrow }: SeasonView) 
   )
   svg.addEventListener('pointerleave', event => tooltip(event))
   svg.addEventListener('click', event => {
-    const d = first + at(event),
-      { felt: series } = run.curves.summer
-    let best = rowOf(d, 0)
-    for (let c = 0; c < 24; c++) if (series[rowOf(d, c)] > series[best]) best = rowOf(d, c)
-    onPick(best)
+    onPick(worst[at(event)])
   })
   return {
     svg,

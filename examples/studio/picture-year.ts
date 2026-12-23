@@ -5,14 +5,16 @@ import { go, shown, state } from './store.ts'
 import { gradient } from './band.ts'
 import { periods, tally } from './budget.ts'
 import { heat } from './color.ts'
+import { tooHot } from './curves.ts'
 import { energyPicture } from './energy-flow.ts'
 import { annual } from './energy.ts'
 import { flowPicture } from './flow.ts'
 import { season } from './lanes.ts'
 import { choices } from './options.ts'
 import { distance, head, segment } from './picture-words.ts'
-import { phone } from './screen.ts'
+import { phone, within } from './screen.ts'
 import { total } from './sum.ts'
+import { legal, monthOfDay } from './tools.ts'
 import type { Flows } from './energy.ts'
 import type { Offered } from './options.ts'
 import type { Segment } from './picture-words.ts'
@@ -41,7 +43,7 @@ export const leave = () => {
   picture = undefined
 }
 
-export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: boolean) {
+export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: boolean, W: number) {
   const list = [...periods()].reverse(),
     single = typeof state.period === 'number',
     picked = single ? [state.period as number] : list.find(([id]) => id === state.period)![2]
@@ -55,14 +57,17 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
       }[state.period as 'year']
   const free = ['sun', 'opaque', 'internal'].reduce((acc, id) => acc + Math.max(0, values[id]), 0),
     hot = values.heating,
-    cool = -values.cooling
+    cool = -values.cooling,
+    { need } = run.curves
+  let tooWarm = 0
+  for (let r = 0; r < 8760; r++) if (tooHot(need, r) && picked.includes(monthOfDay(legal(r)[0]))) tooWarm++
   const parts = [
-    hot >= 1 && L(`ajouter **${kwh(hot)}** de chauffage`, `add **${kwh(hot)}** of heating`),
-    cool >= 1 && L(`retirer **${kwh(cool)}** de chaleur`, `remove **${kwh(cool)}** of heat`)
+    hot >= 1 && L(`ajoute **${kwh(hot)}** de chauffage`, `adds **${kwh(hot)}** of heating`),
+    cool >= 1 && L(`retire **${kwh(cool)}** de chaleur`, `removes **${kwh(cool)}** of heat`)
   ].filter(Boolean)
   const lead = L(
-    `${when}, soleil et occupants apportent ${kwh(free)}. Pour rester entre les deux [[setpoint|consignes]], ${parts.length ? 'il faut ' + parts.join(' et ') : 'il n’y a rien à ajouter ni à retirer'}. Le Bbio compte ce [[need|besoin]].`,
-    `${when}, sun and occupants bring in ${kwh(free)}. To stay between the two [[setpoint|setpoints]], ${parts.length ? 'you have to ' + parts.join(' and ') : 'there is nothing to add or remove'}. Bbio counts this [[need|need]].`
+    `${when}, soleil et occupants apportent ${kwh(free)}. Pour rester entre les deux [[setpoint|consignes]], le calcul ${parts.length ? parts.join(' et ') : 'n’ajoute et ne retire rien'}. Le Bbio compte ce [[need|besoin]]${tooWarm ? ` et non ${tooWarm > 1 ? `les ${n(tooWarm, 0)} heures trop chaudes` : 'l’heure trop chaude'} hors saison de refroidissement` : ''}.`,
+    `${when}, sun and occupants bring in ${kwh(free)}. To stay between the two [[setpoint|setpoints]], the calculation ${parts.length ? parts.join(' and ') : 'adds and removes nothing'}. Bbio counts this [[need|need]]${tooWarm ? `, but not the ${tooWarm > 1 ? n(tooWarm, 0) + ' hours' : 'hour'} too hot outside the cooling season` : ''}.`
   )
   const names = { year: L('12 mois', '12 months'), winter: L('Hiver', 'Winter'), summer: L('Été', 'Summer') }
   const tools = [
@@ -76,9 +81,9 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
       '.small'
     )
   ]
-  const key = [narrow, L('fr', 'en')].join()
+  const key = [narrow, W, L('fr', 'en')].join()
   if (!picture?.show || pictureKey !== key) {
-    picture = flowPicture({ narrow, onPick: choose, canPick })
+    picture = flowPicture({ W: narrow ? Math.min(560, W) : W, narrow, onPick: choose, canPick })
     pictureKey = key
   }
   picture.show!(
@@ -123,7 +128,7 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
 export function yearOfHeat(run: HeatRun, before: HeatRun | undefined, narrow: boolean, W: number) {
   const chart = season({
       W,
-      H: narrow ? 300 : 340,
+      H: Math.round(narrow ? 300 : within(310, W * 0.31, 430)),
       run,
       before,
       hour: state.hour,
@@ -163,7 +168,7 @@ const fuelWords = (f: Flows) =>
     .filter(([id]) => f.sources[id] >= 500)
     .map(([id, name]) => kwh(f.sources[id] / 1000) + ' ' + name)
     .join(L(' et ', ' and '))
-export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narrow: boolean) {
+export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narrow: boolean, W: number) {
   const f = annual(run),
     others =
       state.before && state.before.curves.energy
@@ -192,7 +197,17 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narr
       L(`La maison achète **${fuelWords(f)}** par an.`, `The house buys **${fuelWords(f)}** a year.`) + second + third,
       distance()
     ),
-    h('div.frame', energyPicture({ run, flows: f, others, before: before && annual(before), narrow })),
+    h(
+      'div.frame',
+      energyPicture({
+        W: narrow ? Math.min(560, W) : W,
+        run,
+        flows: f,
+        others,
+        before: before && annual(before),
+        narrow
+      })
+    ),
     total(run, before)
   ]
 }

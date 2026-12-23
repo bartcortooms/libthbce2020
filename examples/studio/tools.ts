@@ -11,8 +11,12 @@ export const legal = (hour: number): [day: number, clock: number] => {
 }
 export const rowOf = (day: number, clock: number) => {
   const raw = day * 24 + clock
-  return Math.max(0, Math.min(8759, raw - legalOffset(raw - 1)))
+  return around(raw - legalOffset(raw - 1))
 }
+/** The year has no edge: its last row is the first legal hour of 1 January. */
+export const around = (row: number) => (row + 8760) % 8760
+/** The first row of a legal day, counted on from it: −1 for 1 January, whose first hour is the last row. */
+export const startOf = (day: number) => day * 24 - legalOffset(day * 24 - 1)
 export const monthOfDay = (day: number) => {
   let month = 0
   while (month < 11 && day * 24 >= monthStart(month + 1)) month++
@@ -22,15 +26,16 @@ export const daysOf = (month: number): [first: number, end: number] => [
   monthStart(month) / 24,
   (month === 11 ? 8760 : monthStart(month + 1)) / 24
 ]
-/** Three days around an hour: the first day, and its first row. */
+/** Three days around an hour: the first day, and its first row, which can be −1. */
 export const windowOf = (hour: number): [day: number, row: number] => {
   const first = Math.max(0, Math.min(362, legal(hour)[0] - 1))
-  return [first, rowOf(first, 0)]
+  return [first, startOf(first)]
 }
 
+/** The rows can start before the year: see `startOf`. */
 export const sum = (series: Series | undefined, from = 0, to = 8760) => {
   let total = 0
-  if (series) for (let i = from; i < to; i++) total += series[i]
+  if (series) for (let i = from; i < to; i++) total += series[around(i)]
   return total
 }
 /** Row of the largest value, or undefined when nothing is positive. */

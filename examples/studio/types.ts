@@ -134,7 +134,8 @@ export type NeedCurves = Record<
   | 'heatTo'
   | 'coolTo'
   | 'heatOn'
-  | 'coolOn',
+  | 'coolOn'
+  | 'opening',
   Series
 >
 export type SummerCurves = Record<
@@ -150,7 +151,8 @@ export type SummerCurves = Record<
   | 'air'
   | 'walls'
   | 'mass'
-  | 'rolling',
+  | 'rolling'
+  | 'drift',
   Series
 >
 /** A use that a house never has from a carrier has no curve. */
@@ -158,7 +160,7 @@ export type EnergyCurves = Record<
   'out' | 'inside' | 'carried' | 'owed' | 'useful' | 'given' | 'drawn' | 'waterGiven' | 'bought',
   Series
 > &
-  Partial<Record<`${Carrier}.${Use}` | 'tank' | 'produced' | 'exported', Series>>
+  Partial<Record<`${Carrier}.${Use}` | 'tank' | 'produced' | 'exported' | 'coldOwed' | 'coldCarried', Series>>
 export interface Curves {
   need?: NeedCurves
   summer?: SummerCurves

@@ -2,12 +2,13 @@
 import { h } from './dom.ts'
 import { dayLabel, L, n } from './i18n.ts'
 import { go, state } from './store.ts'
+import { tooHot } from './curves.ts'
 import { annual } from './energy.ts'
 import { standIn } from './jumps.ts'
 import { energyLanes, heatLanes, needLanes } from './lanes-by-figure.ts'
 import { lanesChart } from './lanes.ts'
-import { distance, head, steps } from './picture-words.ts'
-import { sum, windowOf } from './tools.ts'
+import { distance, head, outOfSeason, steps } from './picture-words.ts'
+import { around, sum, windowOf } from './tools.ts'
 import type { Lane } from './lanes.ts'
 import type { Curves, EnergyRun, Series, ShownRun } from './types.ts'
 
@@ -33,10 +34,14 @@ export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: b
   if (state.fig === 'bbio') {
     const { need } = s,
       hot = span(need.heating),
-      cool = span(need.cooling)
+      cool = span(need.cooling),
+      hours = Array.from({ length: 72 }, (_, i) => around(from + i)).filter(r => tooHot(need, r)),
+      top = hours.reduce((max, r) => Math.max(max, need.alone[r]), 0)
     const title =
       hot < 0.05 && cool < 0.05
-        ? L('Trois jours sans besoin', 'Three days without a need')
+        ? hours.length
+          ? L('Trop chaud, mais aucun froid compté', 'Too hot, but no cooling counted')
+          : L('Trois jours sans besoin', 'Three days without a need')
         : hot >= cool
           ? L('Le chauffage comble ce qui manque', 'Heating fills what is missing')
           : L('Le froid retire ce qui est de trop', 'Cooling removes the excess')
@@ -46,16 +51,23 @@ export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: b
     ]
       .filter(Boolean)
       .join(L(' et ', ' and '))
+    // In these hours the two temperatures are one, so the gap between them has nothing to explain.
+    const overheated = hours.length
+      ? L(
+          ` En orange, **${hours.length} heure${hours.length > 1 ? 's' : ''} au-dessus de la limite**, jusqu’à ${n(top, 1)} °C : ${outOfSeason(need, hours)}.`,
+          ` In orange, **${hours.length} hour${hours.length > 1 ? 's' : ''} above the limit**, up to ${n(top, 1)} °C: ${outOfSeason(need, hours)}.`
+        )
+      : ''
+    const gap =
+      amounts || !hours.length
+        ? L(
+            ` En pointillé, la température que la maison prendrait seule à chaque heure. L’écart avec la température tenue est le besoin : ${amounts || 'aucun ici'}.`,
+            ` Dashed: the temperature the house would take on its own at each hour. The gap to the temperature held is the need: ${amounts || 'none here'}.`
+          )
+        : ''
     return [
-      head(
-        title,
-        L(
-          `${range}. En pointillé, la température que la maison prendrait seule à chaque heure. L’écart avec la température tenue est le besoin : ${amounts || 'aucun ici'}.`,
-          `${range}. Dashed: the temperature the house would take on its own at each hour. The gap to the temperature held is the need: ${amounts || 'none here'}.`
-        ),
-        [distance(), steps(run)]
-      ),
-      h('div.frame', chart(needLanes(need, b?.need, narrow, true)))
+      head(title, range + '.' + gap + overheated, [distance(), steps(run)]),
+      h('div.frame', chart(needLanes(need, b?.need, narrow, true, hours.length > 0)))
     ]
   }
   if (state.fig === 'dh') {

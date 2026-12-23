@@ -725,6 +725,175 @@ describe('Nothing changes or misleads unannounced', () => {
   )
 })
 
+describe('Before the picture is ready', () => {
+  it(
+    'the tabs show the figures that are known, and the page says that the picture is the previous one',
+    { timeout: 60000 },
+    async () => {
+      const { page, errors, close } = await visit(widths[3])
+      await page.locator('[data-key="set-wall"]').click()
+      const values = () => page.locator('.tabValue b').allInnerTexts(),
+        own = await values(),
+        choice = page.locator('.choose .option').first(),
+        promised = await choice.locator('.cell').allInnerTexts()
+      await choice.click()
+      expect(await page.evaluate(() => document.body.dataset.stale)).toBe('true')
+      const shown = await values()
+      expect(shown).not.toEqual(own)
+      expect(shown.map(value => value.replace(/\s/g, ''))).toEqual(promised.map(value => value.replace(/\s/g, '')))
+      expect(await page.locator('#busy').innerText()).toContain('l’image est encore celle d’avant')
+      expect(await page.locator('.tab em').count()).toBeGreaterThan(0)
+      const line = await page.locator('h1').innerText()
+      await calculated(page)
+      expect(await values()).toEqual(shown)
+      expect(await page.locator('h1').innerText()).toBe(line)
+      expect(errors).toEqual([])
+      await close()
+    }
+  )
+})
+
+/** Every word of the pictures: its size on the screen, and those that stand on one another or are cut. */
+const words = page =>
+  page.evaluate(() => {
+    const sizes = new Set(),
+      faults = []
+    for (const svg of document.querySelectorAll('#image .frame > svg')) {
+      const frame = svg.getBoundingClientRect(),
+        scale = frame.width / svg.viewBox.baseVal.width,
+        texts = [...svg.querySelectorAll('text')].filter(node => node.textContent.trim() && !node.closest('.house3d'))
+      for (const node of texts)
+        for (const part of [node, ...node.querySelectorAll('tspan')])
+          sizes.add(Math.round(parseFloat(getComputedStyle(part).fontSize) * scale * 10) / 10)
+      const boxes = texts.map(node => [node.textContent, node.getBoundingClientRect()])
+      boxes.forEach(([name, a], i) => {
+        if (a.left < frame.left - 2 || a.right > frame.right + 2) faults.push(name + ' is cut')
+        for (const [other, b] of boxes.slice(i + 1))
+          if (
+            Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 &&
+            Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 6
+          )
+            faults.push(name + ' over ' + other)
+      })
+    }
+    return { sizes: [...sizes].sort((a, b) => a - b), faults }
+  })
+
+describe('The words of the pictures', () => {
+  for (const language of ['fr', 'en'])
+    it('keep one size at every width and stay clear of one another, ' + language, { timeout: 120000 }, async () => {
+      const { page, close } = await visit(widths[3], language)
+      for (const figure of ['bbio', 'dh', 'cep'])
+        for (const zoom of zooms[language]) {
+          await page.setViewportSize({ width: 1440, height: 900 })
+          await page.locator('#tab-' + figure).click()
+          await page.getByRole('button', { name: zoom, exact: true }).click()
+          const seen = {}
+          for (const width of [360, 390, 600, 860, 910, 960, 1024, 1181, 1280, 1440, 1920, 2560]) {
+            await page.setViewportSize({ width, height: 900 })
+            await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
+            const { sizes, faults } = await words(page),
+              where = [figure, zoom, width].join(', '),
+              kind = await page.locator('#image').getAttribute('data-narrow')
+            expect(faults, where).toEqual([])
+            expect(sizes[0], where).toBeGreaterThanOrEqual(11)
+            // Upright on a phone, across elsewhere: each has its own sizes, whatever the width.
+            seen[kind] ??= sizes
+            expect(sizes, where).toEqual(seen[kind])
+          }
+          expect(Object.keys(seen)).toHaveLength(2)
+        }
+      await close()
+    })
+})
+
+describe('The top of a phone', () => {
+  for (const language of ['fr', 'en'])
+    it('leaves the whole picture of the year in sight, ' + language, { timeout: 60000 }, async () => {
+      const { page, close } = await visit(widths[0], language)
+      for (const figure of ['bbio', 'dh', 'cep']) {
+        await page.locator('#tab-' + figure).click()
+        await page.evaluate(() => scrollTo(0, 0))
+        const { bottom, bar, strip } = await page.evaluate(() => ({
+          bottom: document.querySelector('#image .frame > svg').getBoundingClientRect().bottom,
+          bar: document.querySelector('#foot').getBoundingClientRect().top,
+          strip: document.querySelector('.strip').getBoundingClientRect().top
+        }))
+        expect(bottom, figure).toBeLessThanOrEqual(Math.min(bar, strip))
+      }
+      // That the tool is not official is said without a scroll, and leads to its limits.
+      const notice = page.locator('.unofficial'),
+        { y, height } = await notice.boundingBox()
+      expect(await notice.innerText()).toBe(language === 'fr' ? 'non officiel' : 'unofficial')
+      expect(y).toBeGreaterThanOrEqual(0)
+      expect(height).toBeGreaterThanOrEqual(44)
+      await page.locator('#tab-bbio').click()
+      const rows = await page.locator('.tools .seg').evaluateAll(list => list.map(node => node.offsetTop))
+      expect(new Set(rows).size).toBe(1)
+      await notice.click()
+      expect(await page.locator('#sheet').isVisible()).toBe(true)
+      await close()
+    })
+
+  it('has room for the links beside the name and the language', { timeout: 60000 }, async () => {
+    for (const width of [360, 390])
+      for (const language of ['fr', 'en']) {
+        const { page, close } = await visit([width, 800], language)
+        const { brand, links, nav, end } = await page.evaluate(() => {
+          const box = selector => document.querySelector(selector).getBoundingClientRect()
+          return {
+            brand: box('.unofficial').right,
+            links: document.querySelectorAll('#top nav .link').length,
+            nav: box('#top nav').left,
+            end: box('#top nav').right
+          }
+        })
+        expect(links).toBe(3)
+        expect(brand, width + ' px').toBeLessThanOrEqual(nav)
+        expect(end, width + ' px').toBeLessThanOrEqual(width - 8)
+        await close()
+      }
+  })
+})
+
+describe('The equipment', () => {
+  for (const size of [widths[0], widths[2]])
+    it(
+      `${size[0]} px: stands under its energy, one line each, by keyboard and by touch`,
+      { timeout: 60000 },
+      async () => {
+        const { page, close } = await visit(size)
+        if (size[0] < 1181) await page.locator('#foot button').nth(1).click()
+        await page.locator('[data-key="set-system"]').click()
+        expect(await page.locator('.family h3').allInnerTexts()).toEqual([
+          'Pompe à chaleur',
+          'Tout électrique',
+          'Gaz',
+          'Bois'
+        ])
+        const radios = page.getByRole('radio'),
+          tall = await radios.evaluateAll(list => list.map(node => node.offsetHeight))
+        expect(await radios.count()).toBe(17)
+        expect(await page.locator('.option small').count()).toBe(1)
+        expect(await page.locator('.option .cell').count()).toBe(51)
+        const lines = tall.slice(1)
+        expect(Math.max(...lines)).toBeLessThanOrEqual(size[0] < 1181 ? 46 : 36)
+        if (size[0] < 1181) expect(Math.min(...lines)).toBeGreaterThanOrEqual(44)
+        // The arrows walk through the energies without starting a year; Enter takes one.
+        await radios.first().focus()
+        for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowDown')
+        expect(await page.evaluate(() => document.activeElement.dataset.key)).toBe('systemelectric')
+        expect(await radios.first().getAttribute('aria-checked')).toBe('true')
+        await page.keyboard.press('Enter')
+        await calculated(page)
+        expect(await page.locator('.option[aria-checked="true"] small').innerText()).toContain('Panneaux électriques')
+        await page.locator('.describe').click()
+        expect(await page.locator('.option small').count()).toBe(17)
+        await close()
+      }
+    )
+})
+
 describe('At the edges', () => {
   it('just wide enough for the settings column, the picture is the wide one', { timeout: 60000 }, async () => {
     const { page, close } = await visit([1181, 900])

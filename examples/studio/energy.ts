@@ -98,7 +98,12 @@ export function hourly(run: EnergyRun, hour: number) {
   const s = run.curves.energy,
     out = assemble(name => s[name]?.[hour] ?? 0, true)
   if (s.produced) out.pv = { produced: s.produced[hour], exported: s.exported![hour] }
-  return Object.assign(out, { owed: s.owed[hour], carried: s.carried[hour] })
+  return Object.assign(out, {
+    owed: s.owed[hour],
+    carried: s.carried[hour],
+    coldOwed: s.coldOwed?.[hour] ?? 0,
+    coldCarried: s.coldCarried?.[hour] ?? 0
+  })
 }
 
 /** The equipment that makes the heat, named from what the calculation ran. */

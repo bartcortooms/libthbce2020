@@ -1,7 +1,7 @@
 // The questions under the picture: « Et si… ? ». One change to the house on screen, a guess, then the reason.
 // An explanation is written from the two years. When they do not show what it says, `explain` gives the figures and no cause.
 import { L, n } from './i18n.ts'
-import { defaults, isSection } from './model.ts'
+import { declare, defaults, isSection } from './model.ts'
 import { figuresOf, names, digits, visible } from './figures.ts'
 import { changesBetween, relevant, steps } from './changes.ts'
 import { closedBehind } from './glazing.ts'
@@ -27,6 +27,7 @@ import type {
 } from './types.ts'
 import type { Path } from './budget.ts'
 import type { SteppedSetting } from './changes.ts'
+import type { House } from '../../dist/index.js'
 
 /** Where the explanation can be seen: the words of the button, and the view. `jump` is one of the peaks of the year. */
 type Look = [words: string, view: Partial<View> & { jump?: 'first' | 'last' }]
@@ -44,6 +45,8 @@ export interface Question {
   key: Setting
   /** It needs a package of equipment, so it is asked on the electric house unless the visitor has that one. */
   kit?: boolean
+  /** This house has it already, so there is nothing to ask. */
+  owned?: (inputs: Inputs) => boolean
   /** Only some houses allow it, so it comes before the others. */
   first?: boolean
   /** What changes in this house, or nothing when the question has no sense there. */
@@ -125,6 +128,19 @@ const tilted = (inputs: Inputs) => inputs.open <= 20 && (inputs.side <= 20 || !r
 const windows = (share: number, inputs: Inputs) =>
   relevant('side', inputs) ? { open: share, side: share } : { open: share }
 const swap = (system: System) => () => ({ system })
+const installed =
+  (...systems: System[]) =>
+  (inputs: Inputs) =>
+    relevant('system', inputs) && systems.includes(inputs.system)
+/** A declaration of the visitor's own can have panels too. */
+function hasPanels(inputs: Inputs) {
+  if (inputs.example !== 'custom') return installed('electric-pv', 'floor-pv')(inputs)
+  try {
+    return Boolean((declare(inputs) as Partial<House>).photovoltaic)
+  } catch {
+    return false
+  }
+}
 const winterLosses = (): Look => [
   L('Voir les pertes de l’hiver', 'See the winter losses'),
   { near: 0, period: 'winter' }
@@ -256,6 +272,7 @@ export const questions = (): Question[] => [
     key: 'system',
     kit: true,
     change: swap('double-flow'),
+    owned: installed('double-flow'),
     title: L('la ventilation récupérait la chaleur ?', 'ventilation recovered heat?'),
     ask: () =>
       L(
@@ -359,6 +376,7 @@ export const questions = (): Question[] => [
     key: 'system',
     kit: true,
     change: swap('air-air'),
+    owned: installed('air-air', 'floor-cooling'),
     title: L('on ajoutait une climatisation ?', 'you added air conditioning?'),
     ask: () =>
       L(
@@ -406,6 +424,7 @@ export const questions = (): Question[] => [
     key: 'system',
     kit: true,
     change: swap('electric-pv'),
+    owned: hasPanels,
     title: L('on posait des panneaux solaires ?', 'you fitted solar panels?'),
     ask: () =>
       L(
@@ -462,6 +481,7 @@ export const questions = (): Question[] => [
     key: 'system',
     kit: true,
     change: swap('pellet'),
+    owned: installed('pellet'),
     title: L('un poêle à granulés chauffait ?', 'a pellet stove did the heating?'),
     ask: () =>
       L(
@@ -498,7 +518,7 @@ export const offered = (inputs: Inputs) =>
   questions()
     .filter(item => {
       const pair = pairOf(item, inputs)
-      return pair && !(pair.guest && inputs.climate === 'csv')
+      return pair && !item.owned?.(inputs) && !(pair.guest && inputs.climate === 'csv')
     })
     .sort((a, b) => (Boolean(b.first) as unknown as number) - (Boolean(a.first) as unknown as number))
 

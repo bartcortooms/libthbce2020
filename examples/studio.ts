@@ -3,7 +3,7 @@ import { el, h } from './studio/dom.ts'
 import { L, language, setLanguage } from './studio/i18n.ts'
 import { state, on, emit, runNow, wantRecord, draw, go } from './studio/store.ts'
 import { embed } from './studio/results.ts'
-import { onPhoneChange, phone, reflows } from './studio/screen.ts'
+import { onPhoneChange, phone } from './studio/screen.ts'
 import { catchDrops, restoreFromLink } from './studio/open.ts'
 import { keepLater, keepOnLeaving, restoreSession } from './studio/session.ts'
 import { renderTop, renderVerdict, renderTabs } from './studio/head.ts'
@@ -73,12 +73,13 @@ on('figures', () => {
   if (state.fig === 'what') safely('image', renderStage)
 })
 
-let width = el('stage').clientWidth
-addEventListener('resize', () => {
-  const now = el('stage').clientWidth
-  if (reflows(width, now) || (now !== width && state.fig === 'what')) draw()
+// The pictures are drawn at the width they have: another width is another drawing.
+let width = el('image').clientWidth
+new ResizeObserver(() => {
+  const now = el('image').clientWidth
+  if (now && now !== width) draw()
   width = now
-})
+}).observe(el('image'))
 onPhoneChange(draw)
 addEventListener('hashchange', restoreFromLink)
 catchDrops()

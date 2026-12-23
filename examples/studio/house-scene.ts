@@ -123,7 +123,7 @@ const path = (points: Point[]) => 'M' + points.map(p => p[0].toFixed(3) + ' ' + 
 const line = (points: Point[]) => 'M' + points.map(p => p[0].toFixed(3) + ' ' + p[1].toFixed(3)).join('L')
 
 /** The house as SVG parts, seen from an azimuth. `uid` keeps its patterns apart from those of another drawing. */
-export function scene(massing: Massing, azimuth: number, uid: string) {
+export function scene(massing: Massing, azimuth: number, uid: string, size: [width: number, height: number]) {
   const { footprint, height, windows, ridge, ridgeAxis } = massing
   const orient = polygonArea(footprint) >= 0 ? 1 : -1
   const xs = footprint.map(p => p[0]),
@@ -395,9 +395,10 @@ export function scene(massing: Massing, azimuth: number, uid: string) {
     }
   }
 
-  // North on a small dial in the corner, turning with the site.
-  const r = 19 * unit
-  const centre = [minX + r + 14 * unit, maxY - r * sinE - 12 * unit]
+  // North on a small dial in the corner, turning with the site. It has one size on the screen, whatever the house.
+  const px = Math.max(width / size[0], (maxY - minY) / size[1]),
+    r = 17 * px
+  const centre = [minX + r + 12 * px, maxY - r * sinE - 11 * px]
   const north = spin([0, 1], turn)
   const at = (along: number, side: number): Point => [
     centre[0] + (north[0] * along + north[1] * side) * r,
@@ -414,9 +415,9 @@ export function scene(massing: Massing, azimuth: number, uid: string) {
         'text',
         {
           x: at(1.55, 0)[0],
-          y: at(1.55, 0)[1] + 4 * unit,
+          y: at(1.55, 0)[1] + 4 * px,
           'text-anchor': 'middle',
-          style: { 'font-size': 12 * unit + 'px' }
+          style: { 'font-size': 12 * px + 'px' }
         },
         'N'
       )
