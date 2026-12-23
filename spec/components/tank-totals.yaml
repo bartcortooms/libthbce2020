@@ -1,0 +1,146 @@
+id: tank-totals
+title: What an electric hot water tank gave, used and lost
+version: 0.3.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.14.3.2.2 (Eqs. 1953 and 1954), 9.14.3.2.4 to 9.14.3.2.6, and 9.9.3.2.3
+  sheet: 9.14 S2_GEN_Assemblage de ballons et de générateurs, and 9.9 C_STO_Ballon_de_stockage
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  At the end of each hour, this component adds up the results of one or more identical hot water tanks: the heat that they gave to the hot water, what they could not give, the electricity used, and the heat lost inside the house.
+  It also counts the hours in which the water ran short or the tank stayed too cool, and gives a warning for the first and an error message for the second.
+how_to_use: >
+  Run it once per set of identical tanks and per hour, as the last step. tank-draw gives the order of the hour.
+  Q_fou_ECS goes to generation-control, as Q_fou_1 of the next hour, in the place of Q_fou of a heater. So what was left over is asked again. Q_cef_3_50 and phi_vc_sto go to generation-totals, run for the generation of the tank. For a house with electric radiators that is a generation of its own (reading one-generation-or-two of generation-control). There, pass this Q_cef_3_50 in the place of that of joule-generator, which is for one tank.
+  Page 1162 calls the second an error message and does not say whether the calculation stops. Here it does not. Both change no energy. See accuracy for what rounding does to them. They do not go to generation-totals, whose warnings are about heaters without a tank (reading rest-of-a-tank there).
+  This is a tank for hot water only, with one electric heater. Eq. 1960 is introduced for a tank with a backup heater inside (p. 1163). We use it without its backup terms. In 2012 Eq. 1516 (p. 1008) is that formula for one heater. Left out: the share of heating in Eq. 1960 (for hot water only it is 0, also without a demand, says note 2 on p. 1163), the second tank in Eq. 1961, a backup heater,
+  and the auxiliaries and losses of the heater (Eqs. 1960 and 1962), which are 0 for an electric one (pp. 692 and 1163).
+
+constants:
+  theta_c: { unit: degC, value: '55', eq: '1948', page: '1156, 1162', meaning: 'temperature that the tank should reach. With one heater it is θc_base (p. 1162)' }
+  limite_report: { unit: '1', value: '24', section: 9.9.3.2.3, page: 1095, meaning: number of hours above which the warning is given. The names of the two limits are ours }
+  limite_insuff: { unit: '1', value: '168', section: 9.14.3.2.4, page: 1162, meaning: the same for the error message }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Eq. 1961 leaves it out' }
+
+inputs:
+  Q_req_ECS: { unit: Wh, from: generation-control.Q_req, meaning: 'energy asked of all the tanks in this hour, the same as in tank-draw' }
+  Nb_assembl: { unit: '1', meaning: 'number of identical tanks, each with its heater. Page 1153 describes it for solar tanks with a backup heater only. We use it for one heater too, as Eqs. 1514 and 1516 of 2012 do (pp. 1006 and 1008)' }
+  Q_w_sto_unit_report: { unit: Wh, from: tank-draw, run: draw-4, meaning: energy that one tank could not give in this hour }
+  Q_cons: { unit: Wh, from: joule-generator, meaning: electricity used by the heater of one tank }
+  phi_pertes: { unit: W, from: tank-losses, meaning: 'heat lost by one tank in this hour. Table 290 (p. 1154) gives it in Wh, over one hour' }
+  Id_pos_gen: { unit: '1', meaning: '1 if the generation, and so the tank, is in the heated volume, 0 if not (Table 290, p. 1153)' }
+  theta_b4: { unit: degC, from: tank-zones, run: heating, meaning: temperature of the top zone at the end of the hour }
+
+state:
+  nbh_report_e_1: { unit: '1', from: tank-totals.nbh_report_e, meaning: nbh_report_e of the hour before, initial: '0 (p. 1095)' }
+  nbh_temp_sto_insuff_1: { unit: '1', from: tank-totals.nbh_temp_sto_insuff, meaning: nbh_temp_sto_insuff of the hour before, initial: '0 (p. 1162)' }
+
+equations:
+  Q_rest_ECS: { unit: Wh, eq: '1953', page: 1159, is: Q_w_sto_unit_report, meaning: 'energy that the tanks together could not give. See the reading several-tanks' }
+  Q_fou_ECS: { unit: Wh, eq: '1954', page: 1159, is: Q_req_ECS - Q_rest_ECS, meaning: energy that they gave to the hot water }
+  Q_cef_3_50: { unit: Wh, eq: '1960', page: 1163, is: Nb_assembl * Q_cons, meaning: 'electricity used for hot water, printed Qcef(3;50)' }
+  phi_vc_sto: { unit: Wh, eq: '1961', page: 1163, is: Nb_assembl * Id_pos_gen * phi_pertes * one_hour, meaning: heat that the tanks lose inside the heated volume }
+  nbh_report_e: { unit: '1', eq: '1780', page: 1095, is: nbh_report_e_1 + 1 if Q_w_sto_unit_report != 0 else nbh_report_e_1, meaning: 'number of hours so far in which the tank could not give everything. It is never set back to 0' }
+  alerte_report: { unit: '1', basis: 'Sentence under Eq. 1780, p. 1095. The name is ours', is: 1 if nbh_report_e > limite_report else 0, meaning: '1 for the warning that water ran short in more than 24 hours' }
+  nbh_temp_sto_insuff: { unit: '1', eq: '1959', page: 1162, is: nbh_temp_sto_insuff_1 + 1 if theta_b4 < theta_c else 0, meaning: 'number of hours in a row in which the top of the tank did not reach 55 °C. Printed with ap for backup, and used for one heater too' }
+  alerte_insuff: { unit: '1', basis: 'Sentence under Eq. 1959, p. 1162. The name is ours', is: 1 if nbh_temp_sto_insuff > limite_insuff else 0, meaning: '1 for the error message that the tank has not reached its temperature in a week. See the reading from-or-after-a-week' }
+
+outputs: [Q_rest_ECS, Q_fou_ECS, Q_cef_3_50, phi_vc_sto, nbh_report_e, alerte_report, nbh_temp_sto_insuff, alerte_insuff]
+
+readings:
+  several-tanks:
+    kind: error
+    question: Is the energy that is left over that of one tank or of all of them?
+    where: Eq. 1953 with Eqs. 1952 and 1954, p. 1159, against Eq. 2010, p. 1187
+    options:
+      all-of-them:
+        says: Of all. Multiply what one tank left by their number.
+        sets:
+          Q_rest_ECS: Nb_assembl * Q_w_sto_unit_report
+      one:
+        says: Of one, as printed.
+    chosen: all-of-them
+    because: >
+      Eq. 1952 divides the demand by the number of tanks, and Eq. 1954 subtracts the rest from the whole demand. As printed, two cold tanks that give nothing would count as having given half. Eq. 2010, for another assembly, multiplies. With one tank there is no difference.
+    in_2012: Eq. 1514 (p. 1006) divides the demand in the same way.
+    status: No official answer known.
+  from-or-after-a-week:
+    kind: contradiction
+    question: Does the message come after 168 hours or after 169?
+    where: The words of §9.14.3.2.4 against the last line of p. 1162
+    options:
+      after:
+        says: In the 169th hour, as the condition prints.
+      from:
+        says: In the 168th, as the message itself and the sentence above it say.
+        sets:
+          alerte_insuff: 1 if nbh_temp_sto_insuff >= limite_insuff else 0
+    chosen: after
+    because: The condition is the more precise of the two. It moves a message by one hour and changes no energy.
+    status: No official answer known.
+
+domain:
+  - { require: Nb_assembl >= 1 and floor(Nb_assembl) == Nb_assembl, because: 'it is a number of tanks. Table 290 (p. 1153) starts at 1' }
+  - { require: Id_pos_gen == 0 or Id_pos_gen == 1, because: it is an indicator }
+  - { require: Q_w_sto_unit_report >= 0 and Nb_assembl * Q_w_sto_unit_report - Q_req_ECS <= Q_req_ECS / 1000000000, because: 'a tank leaves at most what was asked of it. The billionth is ours. It is for rounding: if several tanks give nothing, their rests together may come out just above the demand' }
+  - { require: Q_cons >= 0, because: a heater uses electricity and makes none }
+  - { require: nbh_report_e_1 >= 0 and nbh_temp_sto_insuff_1 >= 0, because: they count hours }
+  - { require: floor(nbh_report_e_1) == nbh_report_e_1 and floor(nbh_temp_sto_insuff_1) == nbh_temp_sto_insuff_1, because: 'they count whole hours' }
+
+properties:
+  - name: what is asked is either given or left over
+    zero: Q_req_ECS - Q_fou_ECS - Q_rest_ECS
+  - name: tanks that give nothing have given nothing
+    when: Nb_assembl * Q_w_sto_unit_report == Q_req_ECS
+    true: Q_fou_ECS == 0
+  - name: tanks never give less than nothing, apart from rounding
+    true: Q_fou_ECS >= -1 * Q_req_ECS / 1000000000 and Q_rest_ECS >= 0
+  - name: outside the heated volume no heat reaches the house
+    when: Id_pos_gen == 0
+    true: phi_vc_sto == 0
+  - name: enough hot water adds no hour
+    when: Q_w_sto_unit_report == 0
+    true: nbh_report_e == nbh_report_e_1
+  - name: a warm tank ends the count
+    when: theta_b4 >= theta_c
+    true: nbh_temp_sto_insuff == 0 and alerte_insuff == 0
+  - name: a cool tank adds one hour
+    when: theta_b4 < theta_c
+    true: nbh_temp_sto_insuff - nbh_temp_sto_insuff_1 == 1
+  - name: twice the energy everywhere is twice every energy
+    scale: { by: '2', of: [Q_req_ECS, Q_w_sto_unit_report, Q_cons, phi_pertes], grows: [Q_rest_ECS, Q_fou_ECS, Q_cef_3_50, phi_vc_sto] }
+  - name: twice the tanks, for twice the demand, give twice every energy
+    scale: { by: '2', of: [Nb_assembl, Q_req_ECS], grows: [Q_rest_ECS, Q_fou_ECS, Q_cef_3_50, phi_vc_sto] }
+  - name: an hour with a rest counts once
+    when: Q_w_sto_unit_report > 0
+    true: nbh_report_e - nbh_report_e_1 == 1
+  - name: up to 24 hours with a rest give no warning
+    when: nbh_report_e_1 <= 23
+    true: alerte_report == 0
+  - name: the 25th hour with a rest gives the warning
+    when: nbh_report_e_1 == 24 and Q_w_sto_unit_report > 0
+    true: alerte_report == 1
+  - name: the warning stays
+    when: nbh_report_e_1 >= 25
+    true: alerte_report == 1
+  - name: a week of cool water gives no message yet
+    when: nbh_temp_sto_insuff_1 <= 167
+    true: alerte_insuff == 0
+  - name: more than a week of cool water gives the message
+    when: nbh_temp_sto_insuff_1 >= 168 and theta_b4 < theta_c
+    true: alerte_insuff == 1
+  - name: one tank in the heated volume uses what its heater uses and gives the house all that it loses
+    when: Nb_assembl == 1 and Id_pos_gen == 1
+    true: Q_cef_3_50 == Q_cons and phi_vc_sto == phi_pertes * one_hour
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding only for the energies. The two counts test exact values. A tank heated completely is at exactly 55 °C, and a program in double precision can get 54.99999999999999. Its count of cool hours then goes on, and the message can come for a tank that works well.
+    Q_fou_ECS may come out just below 0, such as -1e-13 Wh, if nothing was given. Return it as it is. generation-control refuses a negative Q_fou_1, so pass it 0 then.
+    In the same way 1e-13 Wh left over counts as an hour with a rest. Two right programs may differ in the counts and warnings where the top zone is within 1e-9 °C of 55 °C, or the rest below 1e-9 Wh. The text does not round here, and no energy depends on it.

@@ -1,0 +1,2020 @@
+{
+ "component": "season-of-a-network",
+ "version": "0.1.1",
+ "absolute": 0.0,
+ "cases": [
+  {
+   "id": "reader-01-permanent-agree-dpA",
+   "why": "Two groups that agree (heating on, cooling off), permanent connection",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch_eff": [
+     1
+    ],
+    "Aut_fr_eff": [
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   }
+  },
+  {
+   "id": "reader-01-permanent-agree-dpC",
+   "why": "Two groups that agree (heating on, cooling off), permanent connection",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   }
+  },
+  {
+   "id": "reader-02-permanent-disagree-dpA",
+   "why": "gr1 heats and does not cool, gr2 the reverse: permanent connection gives both to both, generation in both seasons",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch_eff": [
+     1
+    ],
+    "Aut_fr_eff": [
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   }
+  },
+  {
+   "id": "reader-02-permanent-disagree-dpC",
+   "why": "gr1 heats and does not cool, gr2 the reverse: permanent connection gives both to both, generation in both seasons",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   }
+  },
+  {
+   "id": "reader-03-isolated-disagree-dpB",
+   "why": "The same groups with isolation: each keeps its own; shared network dpC is on for both uses",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch_eff": [
+     0
+    ],
+    "Aut_fr_eff": [
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   }
+  },
+  {
+   "id": "reader-03-isolated-disagree-dpC",
+   "why": "The same groups with isolation: each keeps its own; shared network dpC is on for both uses",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   }
+  },
+  {
+   "id": "reader-04-permanent-all-off-dpA",
+   "why": "Groups that agree on nothing running: everything off",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch_eff": [
+     0
+    ],
+    "Aut_fr_eff": [
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 0
+   }
+  },
+  {
+   "id": "reader-04-permanent-all-off-dpC",
+   "why": "Groups that agree on nothing running: everything off",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 0
+   }
+  },
+  {
+   "id": "reader-05-permanent-uncooled-neighbour-dpC",
+   "why": "gr2 is not cooled but hangs on a reversible network of a permanent generation",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   }
+  },
+  {
+   "id": "reader-05-permanent-uncooled-neighbour-clim840-True-dpC",
+   "why": "gr2 is not cooled but hangs on a reversible network of a permanent generation",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     1,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   }
+  },
+  {
+   "id": "reader-10-chain-of-two-permanent-dpB",
+   "why": "gr2 hangs on A and B, both permanent; only gr1 (on A) is in season. gr2 runs, its network on B runs, but generation B and gr3 do not",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   }
+  },
+  {
+   "id": "reader-15-uncooled-with-own-cooling-season-dpC",
+   "why": "Input against p. 90 (i_clim = 0 but own cooling season 1): only (839) filters it, (841) lets it through",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   }
+  },
+  {
+   "id": "reader-15-uncooled-with-own-cooling-season-clim840-True-dpC",
+   "why": "Input against p. 90 (i_clim = 0 but own cooling season 1): only (839) filters it, (841) lets it through",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     1
+    ],
+    "Aut_fr_eff": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   }
+  },
+  {
+   "id": "one-group-in-winter",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1
+    ],
+    "Aut_fr_eff": [
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "one-group-in-summer",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0
+    ],
+    "Aut_fr_eff": [
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "one-group-between-seasons",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0
+    ],
+    "Aut_fr_eff": [
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "one-group-in-both-seasons",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1
+    ],
+    "Aut_fr_eff": [
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "one-of-two-groups-still-heats",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     1
+    ],
+    "Aut_fr_eff": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "one-of-two-groups-is-cooled",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     1,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "one-group-heats-and-another-cools",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "all-groups-have-stopped",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-no-group",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [],
+    "Aut_fr_eff": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-heating-season",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0.5
+    ],
+    "Aut_fr_eff": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-cooling-season",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1
+    ],
+    "Aut_fr_eff": [
+     0.5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1
+    ],
+    "Aut_fr_eff": [
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1
+    ],
+    "Aut_fr_eff": [
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     1,
+     1,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0,
+     1,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     1,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     1,
+     1,
+     1,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     1,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     1
+    ],
+    "Aut_fr_eff": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0
+    ],
+    "Aut_fr_eff": [
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     1
+    ],
+    "Aut_fr_eff": [
+     0,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1,
+     0
+    ],
+    "Aut_fr_eff": [
+     1,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     1,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     0,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0
+    ],
+    "Aut_fr_eff": [
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     1,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1
+    ],
+    "Aut_fr_eff": [
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1
+    ],
+    "Aut_fr_eff": [
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0
+    ],
+    "Aut_fr_eff": [
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     1,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Aut_fr_eff": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Aut_ch": 0,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     1,
+     1,
+     1,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     1
+    ],
+    "Aut_fr_eff": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     1,
+     0,
+     1,
+     0
+    ],
+    "Aut_fr_eff": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch_eff": [
+     0,
+     1
+    ],
+    "Aut_fr_eff": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Aut_ch": 1,
+    "Aut_fr": 0
+   },
+   "intermediate": {}
+  }
+ ]
+}

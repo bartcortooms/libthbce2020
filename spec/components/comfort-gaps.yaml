@@ -1,6 +1,6 @@
 id: comfort-gaps
 title: How far a group is too cold or too warm in one hour
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -34,7 +34,7 @@ inputs:
   theta_iich: { unit: degC, from: zone-schedules, meaning: heating setpoint in this hour }
   theta_iifr: { unit: degC, from: zone-schedules, meaning: 'cooling setpoint in this hour. the same for all groups of the zone. See the readings setpoint-without-cooling and setpoint-of-the-limits' }
   theta_rm: { unit: degC, from: running-mean-outdoor-temperature, meaning: 'running mean of the outdoor temperature on this day (Eq. 57, p. 76). Equation 1 (p. 32) is the same but for the condition on which it starts at 0: that component asks which one holds. Not the mean radiant temperature, which has the same symbol on p. 319' }
-  theta_op_moy_0_0: { unit: degC, meaning: 'mean operative temperature of the group in this hour without any power from emitters: theta_op_mean of group-heat-balance in that run. Printed θop,moy(0;0). See the reading which-temperature' }
+  theta_op_moy_0_0: { unit: degC, from: group-heat-balance.theta_op_mean, run: without-power, meaning: 'mean operative temperature of the group in this hour without any power from emitters: theta_op_mean of group-heat-balance in that run. Printed θop,moy(0;0). See the reading which-temperature' }
 
 equations:
   i_inconf_cons_ch: { unit: '1', eq: '56', page: 75, is: '(1 if theta_op_moy_0_0 < theta_iich else 0) if i_occ_zone == 1 else -1', meaning: '1 too cold, 0 not, −1 nobody there. Eq. 56 prints it without cons' }

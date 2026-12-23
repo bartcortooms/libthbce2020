@@ -1,0 +1,2694 @@
+{
+ "component": "emitter-shares-with-a-stove",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-wood-regulated",
+   "why": "8.2.4.1 table p. 533, whole house within 100 m2 plus bathroom. none needed",
+   "origin": "independent-reading",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 42,
+    "S_B": 44,
+    "S_SDB": 7,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.451612903225806,
+    "Rat_s_B": 0.473118279569892,
+    "Rat_s_SDB": 0.0752688172043011,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.688172043010753,
+    "Rat_ch_autres": 0.311827956989247,
+    "bois_principal": 1
+   }
+  },
+  {
+   "id": "reader-wood-regulated-not-principal",
+   "why": "Small living room: the condition of p. 533 fails (S_A = 8 is not above S_SDB = 9). none needed for the shares; what follows from failing is not stated (P11)",
+   "origin": "independent-reading",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 8,
+    "S_B": 60,
+    "S_SDB": 9,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.103896103896104,
+    "Rat_s_B": 0.779220779220779,
+    "Rat_s_SDB": 0.116883116883117,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.493506493506494,
+    "Rat_ch_autres": 0.506493506493506,
+    "bois_principal": 0
+   }
+  },
+  {
+   "id": "reader-wood-regulated-equality",
+   "why": "S_A = S_SDB exactly: sums equal, strict sign, condition fails. strict > as printed",
+   "origin": "independent-reading",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 9,
+    "S_B": 60,
+    "S_SDB": 9,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.115384615384615,
+    "Rat_s_B": 0.769230769230769,
+    "Rat_s_SDB": 0.115384615384615,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.5,
+    "Rat_ch_autres": 0.5,
+    "bois_principal": 0
+   }
+  },
+  {
+   "id": "reader-wood-unregulated",
+   "why": "8.2.4.2 table p. 534. none needed",
+   "origin": "independent-reading",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 42,
+    "S_B": 44,
+    "S_SDB": 7,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.451612903225806,
+    "Rat_s_B": 0.473118279569892,
+    "Rat_s_SDB": 0.0752688172043011,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.344086021505376,
+    "Rat_ch_autres": 0.655913978494624
+   }
+  },
+  {
+   "id": "reader-gas",
+   "why": "8.2.5 table p. 536. none needed",
+   "origin": "independent-reading",
+   "given": {
+    "poele": "gas",
+    "S_A": 42,
+    "S_B": 44,
+    "S_SDB": 7,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.451612903225806,
+    "Rat_s_B": 0.473118279569892,
+    "Rat_s_SDB": 0.0752688172043011,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.0688172043010753,
+    "Rat_ch_autres": 0.931182795698925
+   }
+  },
+  {
+   "id": "reader-wood-regulated-beyond-whole",
+   "why": "Part beyond 100 m2, served wholly by its own emitters. P7-A: denominator = whole surface of the group (definition pp. 518, 531; practice of tables 350-352)",
+   "origin": "independent-reading",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 45,
+    "S_B": 55,
+    "S_SDB": 11,
+    "S_hors": 23
+   },
+   "expect": {
+    "Rat_s_A": 0.335820895522388,
+    "Rat_s_B": 0.41044776119403,
+    "Rat_s_SDB": 0.082089552238806,
+    "Rat_s_hors": 0.171641791044776,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.541044776119403,
+    "Rat_ch_autres": 0.458955223880597,
+    "bois_principal": 1
+   }
+  },
+  {
+   "id": "reader-wood-regulated-beyond-printed",
+   "why": "Part beyond 100 m2, served wholly by its own emitters. P7-B: denominator S_A+S_B+S_SDB as printed, part beyond added on top: the shares sum to more than 1",
+   "origin": "independent-reading",
+   "readings": {
+    "rooms-out-of-reach": "as-printed"
+   },
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 45,
+    "S_B": 55,
+    "S_SDB": 11,
+    "S_hors": 23
+   },
+   "expect": {
+    "Rat_s_A": 0.405405405405405,
+    "Rat_s_B": 0.495495495495495,
+    "Rat_s_SDB": 0.0990990990990991,
+    "Rat_s_hors": 0.207207207207207,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.653153153153153,
+    "Rat_ch_autres": 0.554054054054054,
+    "bois_principal": 1
+   }
+  },
+  {
+   "id": "reader-wood-unregulated-beyond-whole",
+   "why": "Part beyond 100 m2, served wholly by its own emitters. P7-A: denominator = whole surface of the group (definition pp. 518, 531; practice of tables 350-352)",
+   "origin": "independent-reading",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 45,
+    "S_B": 55,
+    "S_SDB": 11,
+    "S_hors": 23
+   },
+   "expect": {
+    "Rat_s_A": 0.335820895522388,
+    "Rat_s_B": 0.41044776119403,
+    "Rat_s_SDB": 0.082089552238806,
+    "Rat_s_hors": 0.171641791044776,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.270522388059701,
+    "Rat_ch_autres": 0.729477611940299
+   }
+  },
+  {
+   "id": "reader-wood-unregulated-beyond-printed",
+   "why": "Part beyond 100 m2, served wholly by its own emitters. P7-B: denominator S_A+S_B+S_SDB as printed, part beyond added on top: the shares sum to more than 1",
+   "origin": "independent-reading",
+   "readings": {
+    "rooms-out-of-reach": "as-printed"
+   },
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 45,
+    "S_B": 55,
+    "S_SDB": 11,
+    "S_hors": 23
+   },
+   "expect": {
+    "Rat_s_A": 0.405405405405405,
+    "Rat_s_B": 0.495495495495495,
+    "Rat_s_SDB": 0.0990990990990991,
+    "Rat_s_hors": 0.207207207207207,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.326576576576577,
+    "Rat_ch_autres": 0.880630630630631
+   }
+  },
+  {
+   "id": "reader-gas-beyond-whole",
+   "why": "Part beyond 100 m2, served wholly by its own emitters. P7-A: denominator = whole surface of the group (definition pp. 518, 531; practice of tables 350-352)",
+   "origin": "independent-reading",
+   "given": {
+    "poele": "gas",
+    "S_A": 45,
+    "S_B": 55,
+    "S_SDB": 11,
+    "S_hors": 23
+   },
+   "expect": {
+    "Rat_s_A": 0.335820895522388,
+    "Rat_s_B": 0.41044776119403,
+    "Rat_s_SDB": 0.082089552238806,
+    "Rat_s_hors": 0.171641791044776,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.0541044776119403,
+    "Rat_ch_autres": 0.94589552238806
+   }
+  },
+  {
+   "id": "reader-gas-beyond-printed",
+   "why": "Part beyond 100 m2, served wholly by its own emitters. P7-B: denominator S_A+S_B+S_SDB as printed, part beyond added on top: the shares sum to more than 1",
+   "origin": "independent-reading",
+   "readings": {
+    "rooms-out-of-reach": "as-printed"
+   },
+   "given": {
+    "poele": "gas",
+    "S_A": 45,
+    "S_B": 55,
+    "S_SDB": 11,
+    "S_hors": 23
+   },
+   "expect": {
+    "Rat_s_A": 0.405405405405405,
+    "Rat_s_B": 0.495495495495495,
+    "Rat_s_SDB": 0.0990990990990991,
+    "Rat_s_hors": 0.207207207207207,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.0653153153153153,
+    "Rat_ch_autres": 1.14189189189189
+   }
+  },
+  {
+   "id": "reader-wood-regulated-beyond-not-principal",
+   "why": "Part beyond 100 m2 counted among 'autres' tips the condition (45 against 11+35). P7-A and P12-A: 'autres' = every other emitter of the house",
+   "origin": "independent-reading",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 45,
+    "S_B": 55,
+    "S_SDB": 11,
+    "S_hors": 35
+   },
+   "expect": {
+    "Rat_s_A": 0.308219178082192,
+    "Rat_s_B": 0.376712328767123,
+    "Rat_s_SDB": 0.0753424657534247,
+    "Rat_s_hors": 0.23972602739726,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.496575342465753,
+    "Rat_ch_autres": 0.503424657534247,
+    "bois_principal": 0
+   }
+  },
+  {
+   "id": "reader-wood-regulated-beyond-same-rooms",
+   "why": "Same house. P7-A and P12-B: 'autres' = only the other system in the rooms the stove serves ('ces memes locaux')",
+   "origin": "independent-reading",
+   "readings": {
+    "rooms-in-the-condition": "rooms-of-the-stove"
+   },
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 45,
+    "S_B": 55,
+    "S_SDB": 11,
+    "S_hors": 35
+   },
+   "expect": {
+    "Rat_s_A": 0.308219178082192,
+    "Rat_s_B": 0.376712328767123,
+    "Rat_s_SDB": 0.0753424657534247,
+    "Rat_s_hors": 0.23972602739726,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.496575342465753,
+    "Rat_ch_autres": 0.188356164383562,
+    "bois_principal": 1
+   }
+  },
+  {
+   "id": "pellet-stove-with-thermostat",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 40,
+    "S_B": 45,
+    "S_SDB": 5,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.4444444444444444,
+    "Rat_s_B": 0.5,
+    "Rat_s_SDB": 0.05555555555555555,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.6944444444444444,
+    "Rat_ch_autres": 0.3055555555555556,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 90
+   }
+  },
+  {
+   "id": "log-stove-controlled-by-hand",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 40,
+    "S_B": 45,
+    "S_SDB": 5,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.4444444444444444,
+    "Rat_s_B": 0.5,
+    "Rat_s_SDB": 0.05555555555555555,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.3472222222222222,
+    "Rat_ch_autres": 0.6527777777777778,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 90
+   }
+  },
+  {
+   "id": "gas-stove",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 40,
+    "S_B": 45,
+    "S_SDB": 5,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.4444444444444444,
+    "Rat_s_B": 0.5,
+    "Rat_s_SDB": 0.05555555555555555,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.06944444444444445,
+    "Rat_ch_autres": 0.9305555555555556,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 90
+   }
+  },
+  {
+   "id": "house-of-140-m2-with-thermostat",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 45,
+    "S_B": 55,
+    "S_SDB": 10,
+    "S_hors": 30
+   },
+   "expect": {
+    "Rat_s_A": 0.32142857142857145,
+    "Rat_s_B": 0.39285714285714285,
+    "Rat_s_SDB": 0.07142857142857142,
+    "Rat_s_hors": 0.21428571428571427,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.5178571428571429,
+    "Rat_ch_autres": 0.48214285714285715,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 140
+   }
+  },
+  {
+   "id": "house-of-140-m2-by-hand",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 45,
+    "S_B": 55,
+    "S_SDB": 10,
+    "S_hors": 30
+   },
+   "expect": {
+    "Rat_s_A": 0.32142857142857145,
+    "Rat_s_B": 0.39285714285714285,
+    "Rat_s_SDB": 0.07142857142857142,
+    "Rat_s_hors": 0.21428571428571427,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.25892857142857145,
+    "Rat_ch_autres": 0.7410714285714286,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 140
+   }
+  },
+  {
+   "id": "house-of-140-m2-gas",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 45,
+    "S_B": 55,
+    "S_SDB": 10,
+    "S_hors": 30
+   },
+   "expect": {
+    "Rat_s_A": 0.32142857142857145,
+    "Rat_s_B": 0.39285714285714285,
+    "Rat_s_SDB": 0.07142857142857142,
+    "Rat_s_hors": 0.21428571428571427,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.05178571428571429,
+    "Rat_ch_autres": 0.9482142857142857,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 140
+   }
+  },
+  {
+   "id": "day-room-equal-to-the-rooms-out-of-reach",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 16,
+    "S_B": 32,
+    "S_SDB": 6,
+    "S_hors": 10
+   },
+   "expect": {
+    "Rat_s_A": 0.25,
+    "Rat_s_B": 0.5,
+    "Rat_s_SDB": 0.09375,
+    "Rat_s_hors": 0.15625,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.5,
+    "Rat_ch_autres": 0.5,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 64
+   }
+  },
+  {
+   "id": "day-room-just-larger",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 17,
+    "S_B": 31,
+    "S_SDB": 6,
+    "S_hors": 10
+   },
+   "expect": {
+    "Rat_s_A": 0.265625,
+    "Rat_s_B": 0.484375,
+    "Rat_s_SDB": 0.09375,
+    "Rat_s_hors": 0.15625,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.5078125,
+    "Rat_ch_autres": 0.4921875,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 64
+   }
+  },
+  {
+   "id": "wood-is-not-the-main-heating",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 20,
+    "S_B": 60,
+    "S_SDB": 10,
+    "S_hors": 30
+   },
+   "expect": {
+    "Rat_s_A": 0.16666666666666666,
+    "Rat_s_B": 0.5,
+    "Rat_s_SDB": 0.08333333333333333,
+    "Rat_s_hors": 0.25,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.4166666666666667,
+    "Rat_ch_autres": 0.5833333333333334,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 120
+   }
+  },
+  {
+   "id": "stove-that-serves-one-room",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 40,
+    "S_B": 0,
+    "S_SDB": 5,
+    "S_hors": 30
+   },
+   "expect": {
+    "Rat_s_A": 0.5333333333333333,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.06666666666666667,
+    "Rat_s_hors": 0.4,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.5333333333333333,
+    "Rat_ch_autres": 0.4666666666666667,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 75
+   }
+  },
+  {
+   "id": "stove-by-hand-in-one-room-without-more",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 40,
+    "S_B": 0,
+    "S_SDB": 0,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 1,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.5,
+    "Rat_ch_autres": 0.5,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 40
+   }
+  },
+  {
+   "id": "exactly-100-m2",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 40,
+    "S_B": 60,
+    "S_SDB": 5,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.38095238095238093,
+    "Rat_s_B": 0.5714285714285714,
+    "Rat_s_SDB": 0.047619047619047616,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.6666666666666666,
+    "Rat_ch_autres": 0.3333333333333333,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 105
+   }
+  },
+  {
+   "id": "refused-more-than-100-m2",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 40,
+    "S_B": 60.5,
+    "S_SDB": 5,
+    "S_hors": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-room-for-the-stove",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 0,
+    "S_B": 45,
+    "S_SDB": 5,
+    "S_hors": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-part-b",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 40,
+    "S_B": -1,
+    "S_SDB": 5,
+    "S_hors": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-bathroom",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 40,
+    "S_B": 45,
+    "S_SDB": -1,
+    "S_hors": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-rest",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 40,
+    "S_B": 45,
+    "S_SDB": 5,
+    "S_hors": -1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 47.6,
+    "S_B": 0,
+    "S_SDB": 10.2,
+    "S_hors": 19.1
+   },
+   "expect": {
+    "Rat_s_A": 0.6189856957087126,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.13263979193758127,
+    "Rat_s_hors": 0.2483745123537061,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.6189856957087126,
+    "Rat_ch_autres": 0.3810143042912874,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 76.9
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 21,
+    "S_B": 0,
+    "S_SDB": 5.6,
+    "S_hors": 39.9
+   },
+   "expect": {
+    "Rat_s_A": 0.3157894736842105,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.08421052631578947,
+    "Rat_s_hors": 0.6,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.3157894736842105,
+    "Rat_ch_autres": 0.6842105263157895,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 66.5
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 29.3,
+    "S_B": 61.5,
+    "S_SDB": 4.2,
+    "S_hors": 6.8
+   },
+   "expect": {
+    "Rat_s_A": 0.28781925343811393,
+    "Rat_s_B": 0.6041257367387033,
+    "Rat_s_SDB": 0.0412573673870334,
+    "Rat_s_hors": 0.06679764243614932,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.2949410609037328,
+    "Rat_ch_autres": 0.7050589390962672,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 101.8
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 48,
+    "S_B": 26.2,
+    "S_SDB": 4.5,
+    "S_hors": 46.8
+   },
+   "expect": {
+    "Rat_s_A": 0.38247011952191234,
+    "Rat_s_B": 0.20876494023904382,
+    "Rat_s_SDB": 0.035856573705179286,
+    "Rat_s_hors": 0.37290836653386455,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.24342629482071712,
+    "Rat_ch_autres": 0.7565737051792829,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 125.5
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 36.7,
+    "S_B": 36.9,
+    "S_SDB": 9.3,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.4427020506634499,
+    "Rat_s_B": 0.4451145958986731,
+    "Rat_s_SDB": 0.11218335343787696,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.6652593486127865,
+    "Rat_ch_autres": 0.3347406513872135,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 82.9
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 41.8,
+    "S_B": 0,
+    "S_SDB": 3.2,
+    "S_hors": 28.1
+   },
+   "expect": {
+    "Rat_s_A": 0.5718194254445964,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.04377564979480164,
+    "Rat_s_hors": 0.3844049247606019,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.5718194254445964,
+    "Rat_ch_autres": 0.42818057455540354,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 73.1
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 45.9,
+    "S_B": 46.3,
+    "S_SDB": 9,
+    "S_hors": 53.9
+   },
+   "expect": {
+    "Rat_s_A": 0.29593810444874274,
+    "Rat_s_B": 0.2985170857511283,
+    "Rat_s_SDB": 0.058027079303675046,
+    "Rat_s_hors": 0.3475177304964539,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.4451966473243069,
+    "Rat_ch_autres": 0.5548033526756931,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 155.1
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 49.7,
+    "S_B": 28,
+    "S_SDB": 11,
+    "S_hors": 30.3
+   },
+   "expect": {
+    "Rat_s_A": 0.4176470588235294,
+    "Rat_s_B": 0.23529411764705882,
+    "Rat_s_SDB": 0.09243697478991597,
+    "Rat_s_hors": 0.2546218487394958,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.2676470588235294,
+    "Rat_ch_autres": 0.7323529411764705,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 119
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 58.9,
+    "S_B": 28.5,
+    "S_SDB": 4.8,
+    "S_hors": 35.1
+   },
+   "expect": {
+    "Rat_s_A": 0.4626865671641791,
+    "Rat_s_B": 0.22388059701492538,
+    "Rat_s_SDB": 0.037706205813040065,
+    "Rat_s_hors": 0.27572663000785547,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.2873134328358209,
+    "Rat_ch_autres": 0.7126865671641791,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 127.3
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 21.5,
+    "S_B": 75.5,
+    "S_SDB": 5.8,
+    "S_hors": 44.7
+   },
+   "expect": {
+    "Rat_s_A": 0.14576271186440679,
+    "Rat_s_B": 0.511864406779661,
+    "Rat_s_SDB": 0.03932203389830508,
+    "Rat_s_hors": 0.3030508474576271,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.20084745762711864,
+    "Rat_ch_autres": 0.7991525423728814,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 147.5
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 39.9,
+    "S_B": 47.3,
+    "S_SDB": 4.3,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.4360655737704918,
+    "Rat_s_B": 0.5169398907103825,
+    "Rat_s_SDB": 0.046994535519125684,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.3472677595628415,
+    "Rat_ch_autres": 0.6527322404371585,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 91.5
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 29.9,
+    "S_B": 36,
+    "S_SDB": 14,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.3742177722152691,
+    "Rat_s_B": 0.45056320400500627,
+    "Rat_s_SDB": 0.17521902377972465,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.5994993742177722,
+    "Rat_ch_autres": 0.4005006257822278,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 79.9
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 39.9,
+    "S_B": 39.9,
+    "S_SDB": 10.8,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.44039735099337746,
+    "Rat_s_B": 0.44039735099337746,
+    "Rat_s_SDB": 0.11920529801324503,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.6605960264900662,
+    "Rat_ch_autres": 0.3394039735099338,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 90.6
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 40.1,
+    "S_B": 0,
+    "S_SDB": 7,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.851380042462845,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.14861995753715498,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.851380042462845,
+    "Rat_ch_autres": 0.14861995753715498,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 47.1
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 50.1,
+    "S_B": 0,
+    "S_SDB": 13.5,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.7877358490566038,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.21226415094339623,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.7877358490566038,
+    "Rat_ch_autres": 0.21226415094339623,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 63.6
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 30.5,
+    "S_B": 42.2,
+    "S_SDB": 8.7,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.3746928746928747,
+    "Rat_s_B": 0.5184275184275184,
+    "Rat_s_SDB": 0.10687960687960688,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.31695331695331697,
+    "Rat_ch_autres": 0.683046683046683,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 81.4
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 26,
+    "S_B": 60.6,
+    "S_SDB": 4.5,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.2854006586169045,
+    "Rat_s_B": 0.6652030735455543,
+    "Rat_s_SDB": 0.04939626783754116,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.6180021953896817,
+    "Rat_ch_autres": 0.38199780461031835,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 91.1
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 42.5,
+    "S_B": 31.7,
+    "S_SDB": 13.7,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.48350398179749715,
+    "Rat_s_B": 0.36063708759954494,
+    "Rat_s_SDB": 0.1558589306029579,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.6638225255972696,
+    "Rat_ch_autres": 0.3361774744027304,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 87.9
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 45.4,
+    "S_B": 35.6,
+    "S_SDB": 4.6,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.530373831775701,
+    "Rat_s_B": 0.4158878504672897,
+    "Rat_s_SDB": 0.053738317757009345,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.07383177570093458,
+    "Rat_ch_autres": 0.9261682242990654,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 85.6
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 32.1,
+    "S_B": 0,
+    "S_SDB": 8.6,
+    "S_hors": 22.4
+   },
+   "expect": {
+    "Rat_s_A": 0.508716323296355,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.13629160063391443,
+    "Rat_s_hors": 0.3549920760697306,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.2543581616481775,
+    "Rat_ch_autres": 0.7456418383518225,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 63.1
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 51.2,
+    "S_B": 40.6,
+    "S_SDB": 3.5,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.5372507869884575,
+    "Rat_s_B": 0.4260230849947534,
+    "Rat_s_SDB": 0.03672612801678909,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.07502623294858342,
+    "Rat_ch_autres": 0.9249737670514165,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 95.3
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 32.8,
+    "S_B": 22.6,
+    "S_SDB": 11.9,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.487369985141159,
+    "Rat_s_B": 0.33580980683506684,
+    "Rat_s_SDB": 0.17682020802377416,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.6552748885586924,
+    "Rat_ch_autres": 0.3447251114413076,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 67.3
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 46.4,
+    "S_B": 0,
+    "S_SDB": 15,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.755700325732899,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.24429967426710097,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.0755700325732899,
+    "Rat_ch_autres": 0.9244299674267101,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 61.4
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 32.9,
+    "S_B": 0,
+    "S_SDB": 13.7,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.7060085836909872,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.2939914163090129,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.07060085836909871,
+    "Rat_ch_autres": 0.9293991416309013,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 46.6
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 29.8,
+    "S_B": 0,
+    "S_SDB": 13,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.6962616822429907,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.3037383177570093,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.34813084112149534,
+    "Rat_ch_autres": 0.6518691588785047,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 42.8
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 28.1,
+    "S_B": 0,
+    "S_SDB": 9.6,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.7453580901856764,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.2546419098143236,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.07453580901856764,
+    "Rat_ch_autres": 0.9254641909814324,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 37.7
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 31.3,
+    "S_B": 56.3,
+    "S_SDB": 13.9,
+    "S_hors": 7
+   },
+   "expect": {
+    "Rat_s_A": 0.28847926267281104,
+    "Rat_s_B": 0.5188940092165899,
+    "Rat_s_SDB": 0.12811059907834102,
+    "Rat_s_hors": 0.06451612903225806,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.0547926267281106,
+    "Rat_ch_autres": 0.9452073732718894,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 108.5
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 35.7,
+    "S_B": 25.2,
+    "S_SDB": 5.1,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.5409090909090909,
+    "Rat_s_B": 0.38181818181818183,
+    "Rat_s_SDB": 0.07727272727272727,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.7318181818181818,
+    "Rat_ch_autres": 0.2681818181818182,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 66
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 46.9,
+    "S_B": 18,
+    "S_SDB": 13.1,
+    "S_hors": 35.2
+   },
+   "expect": {
+    "Rat_s_A": 0.41431095406360424,
+    "Rat_s_B": 0.15901060070671377,
+    "Rat_s_SDB": 0.1157243816254417,
+    "Rat_s_hors": 0.31095406360424027,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.49381625441696114,
+    "Rat_ch_autres": 0.5061837455830389,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 113.2
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 45.1,
+    "S_B": 0,
+    "S_SDB": 7.4,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.8590476190476191,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.14095238095238094,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.8590476190476191,
+    "Rat_ch_autres": 0.14095238095238094,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 52.5
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 50.5,
+    "S_B": 32,
+    "S_SDB": 11.2,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.5389541088580576,
+    "Rat_s_B": 0.3415154749199573,
+    "Rat_s_SDB": 0.11953041622198506,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.35485592315901815,
+    "Rat_ch_autres": 0.6451440768409819,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 93.7
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 47.5,
+    "S_B": 0,
+    "S_SDB": 14,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.7723577235772358,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.22764227642276422,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.3861788617886179,
+    "Rat_ch_autres": 0.6138211382113821,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 61.5
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 57.8,
+    "S_B": 0,
+    "S_SDB": 14.3,
+    "S_hors": 29.5
+   },
+   "expect": {
+    "Rat_s_A": 0.5688976377952756,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.140748031496063,
+    "Rat_s_hors": 0.2903543307086614,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.05688976377952756,
+    "Rat_ch_autres": 0.9431102362204724,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 101.6
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 20.9,
+    "S_B": 70.5,
+    "S_SDB": 11.4,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.20330739299610895,
+    "Rat_s_B": 0.6857976653696498,
+    "Rat_s_SDB": 0.11089494163424124,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.5462062256809338,
+    "Rat_ch_autres": 0.45379377431906615,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 102.8
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 30.6,
+    "S_B": 0,
+    "S_SDB": 10.2,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.75,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.25,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.075,
+    "Rat_ch_autres": 0.925,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 40.8
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 25.8,
+    "S_B": 0,
+    "S_SDB": 13.5,
+    "S_hors": 59.5
+   },
+   "expect": {
+    "Rat_s_A": 0.2611336032388664,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.13663967611336034,
+    "Rat_s_hors": 0.6022267206477733,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.2611336032388664,
+    "Rat_ch_autres": 0.7388663967611336,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 98.8
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 28.7,
+    "S_B": 0,
+    "S_SDB": 7,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.803921568627451,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.19607843137254902,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.0803921568627451,
+    "Rat_ch_autres": 0.9196078431372549,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 35.7
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 59.2,
+    "S_B": 0,
+    "S_SDB": 3,
+    "S_hors": 40.9
+   },
+   "expect": {
+    "Rat_s_A": 0.574199806013579,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.029097963142580018,
+    "Rat_s_hors": 0.39670223084384093,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.0574199806013579,
+    "Rat_ch_autres": 0.9425800193986421,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 103.1
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 57.3,
+    "S_B": 31.5,
+    "S_SDB": 14.3,
+    "S_hors": 22
+   },
+   "expect": {
+    "Rat_s_A": 0.4580335731414868,
+    "Rat_s_B": 0.2517985611510791,
+    "Rat_s_SDB": 0.11430855315747403,
+    "Rat_s_hors": 0.17585931254996004,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.5839328537170264,
+    "Rat_ch_autres": 0.41606714628297364,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 125.1
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 16.6,
+    "S_B": 77.8,
+    "S_SDB": 11,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.15749525616698293,
+    "Rat_s_B": 0.7381404174573055,
+    "Rat_s_SDB": 0.10436432637571158,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.05265654648956357,
+    "Rat_ch_autres": 0.9473434535104365,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 105.4
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 35,
+    "S_B": 55.4,
+    "S_SDB": 13,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.33849129593810445,
+    "Rat_s_B": 0.5357833655705996,
+    "Rat_s_SDB": 0.12572533849129594,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.6063829787234043,
+    "Rat_ch_autres": 0.39361702127659576,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 103.4
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 43,
+    "S_B": 49.5,
+    "S_SDB": 11.8,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.41227229146692235,
+    "Rat_s_B": 0.47459252157238735,
+    "Rat_s_SDB": 0.11313518696069032,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.324784276126558,
+    "Rat_ch_autres": 0.675215723873442,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 104.3
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 41.4,
+    "S_B": 35.4,
+    "S_SDB": 3.6,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.5149253731343284,
+    "Rat_s_B": 0.44029850746268656,
+    "Rat_s_SDB": 0.04477611940298507,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.7350746268656716,
+    "Rat_ch_autres": 0.26492537313432835,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 80.4
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 23.9,
+    "S_B": 47.9,
+    "S_SDB": 7.1,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.302915082382763,
+    "Rat_s_B": 0.6070975918884665,
+    "Rat_s_SDB": 0.08998732572877059,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.3032319391634981,
+    "Rat_ch_autres": 0.6967680608365019,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 78.9
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 17.4,
+    "S_B": 19.2,
+    "S_SDB": 9.9,
+    "S_hors": 39.2
+   },
+   "expect": {
+    "Rat_s_A": 0.20303383897316218,
+    "Rat_s_B": 0.22403733955659277,
+    "Rat_s_SDB": 0.11551925320886815,
+    "Rat_s_hors": 0.4574095682613769,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.03150525087514586,
+    "Rat_ch_autres": 0.9684947491248541,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 85.7
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 29.8,
+    "S_B": 38.4,
+    "S_SDB": 4.6,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.40934065934065933,
+    "Rat_s_B": 0.5274725274725275,
+    "Rat_s_SDB": 0.06318681318681318,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.33653846153846156,
+    "Rat_ch_autres": 0.6634615384615384,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 72.8
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 46.3,
+    "S_B": 46.5,
+    "S_SDB": 4.1,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.47781217750258,
+    "Rat_s_B": 0.47987616099071206,
+    "Rat_s_SDB": 0.04231166150670795,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.358875128998968,
+    "Rat_ch_autres": 0.641124871001032,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 96.9
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 39.3,
+    "S_B": 46.6,
+    "S_SDB": 7,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.42303552206673845,
+    "Rat_s_B": 0.5016146393972013,
+    "Rat_s_SDB": 0.07534983853606028,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.673842841765339,
+    "Rat_ch_autres": 0.3261571582346609,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 92.9
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 30.4,
+    "S_B": 40.1,
+    "S_SDB": 9.6,
+    "S_hors": 28.7
+   },
+   "expect": {
+    "Rat_s_A": 0.27941176470588236,
+    "Rat_s_B": 0.36856617647058826,
+    "Rat_s_SDB": 0.08823529411764706,
+    "Rat_s_hors": 0.26378676470588236,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.04636948529411765,
+    "Rat_ch_autres": 0.9536305147058823,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 108.8
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 31.6,
+    "S_B": 49.2,
+    "S_SDB": 12,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.34051724137931033,
+    "Rat_s_B": 0.5301724137931034,
+    "Rat_s_SDB": 0.12931034482758622,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.06056034482758621,
+    "Rat_ch_autres": 0.9394396551724138,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 92.8
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 44.4,
+    "S_B": 26.1,
+    "S_SDB": 6.7,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.5751295336787565,
+    "Rat_s_B": 0.3380829015544041,
+    "Rat_s_SDB": 0.08678756476683938,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.07441709844559585,
+    "Rat_ch_autres": 0.9255829015544041,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 77.2
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 56.3,
+    "S_B": 30.4,
+    "S_SDB": 14.5,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.5563241106719368,
+    "Rat_s_B": 0.30039525691699603,
+    "Rat_s_SDB": 0.1432806324110672,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.3532608695652174,
+    "Rat_ch_autres": 0.6467391304347826,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 101.2
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 28.5,
+    "S_B": 55.1,
+    "S_SDB": 7.5,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.31284302963776073,
+    "Rat_s_B": 0.6048298572996706,
+    "Rat_s_SDB": 0.08232711306256861,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.061525795828759604,
+    "Rat_ch_autres": 0.9384742041712404,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 91.1
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 32,
+    "S_B": 0,
+    "S_SDB": 7.8,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.8040201005025126,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.19597989949748743,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.8040201005025126,
+    "Rat_ch_autres": 0.19597989949748743,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 39.8
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 24.3,
+    "S_B": 0,
+    "S_SDB": 9.2,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.7253731343283583,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.2746268656716418,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.07253731343283581,
+    "Rat_ch_autres": 0.9274626865671641,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 33.5
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 52,
+    "S_B": 0,
+    "S_SDB": 9.2,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.8496732026143791,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.1503267973856209,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.8496732026143791,
+    "Rat_ch_autres": 0.1503267973856209,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 61.2
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 56.1,
+    "S_B": 0,
+    "S_SDB": 7,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.8890649762282092,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.1109350237717908,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.08890649762282092,
+    "Rat_ch_autres": 0.9110935023771791,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 63.1
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 29.4,
+    "S_B": 27.7,
+    "S_SDB": 8.5,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.4481707317073171,
+    "Rat_s_B": 0.4222560975609756,
+    "Rat_s_SDB": 0.12957317073170732,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.6592987804878049,
+    "Rat_ch_autres": 0.3407012195121951,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 65.6
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 27.8,
+    "S_B": 58.9,
+    "S_SDB": 6.8,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.29732620320855613,
+    "Rat_s_B": 0.6299465240641712,
+    "Rat_s_SDB": 0.07272727272727272,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.6122994652406417,
+    "Rat_ch_autres": 0.3877005347593583,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 93.5
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 28.9,
+    "S_B": 65.1,
+    "S_SDB": 3.9,
+    "S_hors": 27.5
+   },
+   "expect": {
+    "Rat_s_A": 0.23046251993620415,
+    "Rat_s_B": 0.5191387559808612,
+    "Rat_s_SDB": 0.03110047846889952,
+    "Rat_s_hors": 0.21929824561403508,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.04900318979266348,
+    "Rat_ch_autres": 0.9509968102073365,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 125.4
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 59.8,
+    "S_B": 0,
+    "S_SDB": 3.3,
+    "S_hors": 42.3
+   },
+   "expect": {
+    "Rat_s_A": 0.5673624288425048,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.031309297912713474,
+    "Rat_s_hors": 0.40132827324478176,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.2836812144212524,
+    "Rat_ch_autres": 0.7163187855787476,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 105.4
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 51.9,
+    "S_B": 0,
+    "S_SDB": 13.7,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.7911585365853658,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.20884146341463414,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.07911585365853659,
+    "Rat_ch_autres": 0.9208841463414634,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 65.6
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 42.9,
+    "S_B": 53,
+    "S_SDB": 6.4,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.41935483870967744,
+    "Rat_s_B": 0.5180840664711632,
+    "Rat_s_SDB": 0.06256109481915934,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.3391984359726295,
+    "Rat_ch_autres": 0.6608015640273704,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 102.3
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 42.2,
+    "S_B": 0,
+    "S_SDB": 5.3,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.888421052631579,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.11157894736842106,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.08884210526315789,
+    "Rat_ch_autres": 0.9111578947368421,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 47.5
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 24.6,
+    "S_B": 71,
+    "S_SDB": 14.2,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.22404371584699453,
+    "Rat_s_B": 0.6466302367941712,
+    "Rat_s_SDB": 0.12932604735883424,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.054735883424408015,
+    "Rat_ch_autres": 0.945264116575592,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 109.8
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 26.5,
+    "S_B": 45.6,
+    "S_SDB": 10.1,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.3223844282238443,
+    "Rat_s_B": 0.5547445255474452,
+    "Rat_s_SDB": 0.12287104622871046,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.05997566909975669,
+    "Rat_ch_autres": 0.9400243309002433,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 82.2
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 35.2,
+    "S_B": 0,
+    "S_SDB": 8.4,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.8073394495412844,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.1926605504587156,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.4036697247706422,
+    "Rat_ch_autres": 0.5963302752293578,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 43.6
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 46.4,
+    "S_B": 0,
+    "S_SDB": 4.3,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.9151873767258383,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.08481262327416174,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.9151873767258383,
+    "Rat_ch_autres": 0.08481262327416174,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 50.7
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 42.5,
+    "S_B": 0,
+    "S_SDB": 12.1,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.7783882783882784,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.2216117216117216,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.7783882783882784,
+    "Rat_ch_autres": 0.2216117216117216,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 54.6
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-with-thermostat",
+    "S_A": 15.2,
+    "S_B": 67.8,
+    "S_SDB": 4.8,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.17312072892938496,
+    "Rat_s_B": 0.7722095671981777,
+    "Rat_s_SDB": 0.05466970387243736,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 1,
+    "Rat_t_poele_B": 0.5,
+    "Rat_t_autre_A": 0,
+    "Rat_t_autre_B": 0.5,
+    "Rat_ch_poele": 0.5592255125284739,
+    "Rat_ch_autres": 0.4407744874715262,
+    "bois_principal": 1
+   },
+   "intermediate": {
+    "S_tot": 87.8
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "poele": "wood-by-hand",
+    "S_A": 59.4,
+    "S_B": 35.6,
+    "S_SDB": 12.1,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.5546218487394958,
+    "Rat_s_B": 0.33239962651727356,
+    "Rat_s_SDB": 0.11297852474323063,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.5,
+    "Rat_t_poele_B": 0.25,
+    "Rat_t_autre_A": 0.5,
+    "Rat_t_autre_B": 0.75,
+    "Rat_ch_poele": 0.3604108309990663,
+    "Rat_ch_autres": 0.6395891690009337,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 107.1
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 55.1,
+    "S_B": 0,
+    "S_SDB": 9.2,
+    "S_hors": 44.2
+   },
+   "expect": {
+    "Rat_s_A": 0.5078341013824885,
+    "Rat_s_B": 0,
+    "Rat_s_SDB": 0.0847926267281106,
+    "Rat_s_hors": 0.4073732718894009,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.05078341013824885,
+    "Rat_ch_autres": 0.9492165898617512,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 108.5
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "poele": "gas",
+    "S_A": 56.8,
+    "S_B": 36.6,
+    "S_SDB": 6.2,
+    "S_hors": 0
+   },
+   "expect": {
+    "Rat_s_A": 0.570281124497992,
+    "Rat_s_B": 0.3674698795180723,
+    "Rat_s_SDB": 0.06224899598393574,
+    "Rat_s_hors": 0,
+    "Rat_t_poele_A": 0.1,
+    "Rat_t_poele_B": 0.05,
+    "Rat_t_autre_A": 0.9,
+    "Rat_t_autre_B": 0.95,
+    "Rat_ch_poele": 0.07540160642570282,
+    "Rat_ch_autres": 0.9245983935742972,
+    "bois_principal": 0
+   },
+   "intermediate": {
+    "S_tot": 99.6
+   }
+  }
+ ]
+}

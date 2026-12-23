@@ -1,0 +1,316 @@
+id: heat-pump-part-load-data
+title: What a heat pump uses at rest, and how it works below full load
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.23.3.6
+  sheet: 8.23, electric heat pumps
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A heat pump seldom works at full power. Some machines slow their compressor down, others switch it on and off. Fans and electronics use some power even when no heat is asked for.
+  This component corrects the few numbers that describe this, according to their proof, and gives a default where there is none.
+how_to_use: >
+  Run it once per machine and per use, before the first hour of the year. Do not run it for the hot water of a machine that also heats or cools: it is refused. That use has no
+  correction for part load (pp. 809 and 810), and W_aux_0 is the one of the heating (p. 808). A machine with several uses has one W_aux_0 for all of them (p. 808), so give all its runs the same Statut_taux, Taux and Pabs_pivot_ch.
+  An input without effect must still be allowed: enter 1 for LRcontmin and for Ccp if the machine has no such value, not 0. The results are for one machine. This component does not say in which hours W_aux_0 counts (pp. 818 and 819). They go to the calculation of each hour, which also needs the power absorbed at the temperatures of that hour.
+
+constants:
+  f_taux: { unit: '1', value: '1.1', section: 8.23.3.6.1, page: 808, meaning: factor on a share that was tested and not certified. The names of all these numbers but Deq are ours }
+  taux_chaud: { unit: '1', value: '0.02', eq: '1278', page: 808, meaning: default share for heating and hot water }
+  taux_froid: { unit: '1', value: '0.01', eq: '1279', page: 808, meaning: default share for cooling }
+  W_per_kW: { unit: W/kW, value: '1000', basis: 'The power is entered in kW (p. 750), and p. 1690 prints W for the result', meaning: from kilowatts to watts }
+  D_eq_conv: { unit: '1', value: '0.5', section: 8.23.3.6.2, page: 808, meaning: 'lost time of each start, printed Deq, in minutes. See the reading lost-time-of-a-start' }
+  D_ecs: { unit: '1', value: '26', table: '216', page: 809, meaning: 'Dfou0 for hot water, in minutes' }
+  d_LR: { unit: '1', value: '0.05', section: 8.23.3.6.3, page: 809, meaning: added to a minimum load that was tested and not certified }
+  f_Ccp: { unit: '1', value: '0.9', section: 8.23.3.6.3, page: 809, meaning: 'factor on Ccp in the same case' }
+  LR_defaut: { unit: '1', value: '0.4', eq: '1280', page: 810, meaning: default for the minimum load }
+  Ccp_defaut: { unit: '1', value: '1', eq: '1281', page: 810, meaning: default for Ccp }
+  part_min: { unit: '1', value: '0.3', eq: '1282', page: 810, meaning: 'the printed number 0,3. The text does not explain it. Eq. 1307 (p. 816) divides by LRcontmin times the power absorbed at full load in the hour, less Ccp times W_aux_0. A machine that passes the check keeps this above 0 as long as it absorbs more than 0.3 times the power at the pivot. Below that it can still fail. For a machine with several uses that is the pivot of the heating. See the reading check-of-a-shared-machine-in-cooling' }
+
+tables:
+  T216:
+    unit: '1'
+    by: [Typo_emetteur]
+    table: '216'
+    page: 809
+    meaning: 'Dfou0 for heating and cooling, in minutes'
+    values: { '1': '32', '2': '19', '3': '6', '4': '2' }
+
+inputs:
+  usage: { unit: choice, one_of: [heating, cooling, hot-water], meaning: the use for which the machine works in this run. The name is ours }
+  several_uses: { unit: choice, one_of: ['no', 'yes'], meaning: 'yes if the machine is reversible or serves two or three uses. The name is ours' }
+  Pabs_pivot_usage: { unit: kW, meaning: 'power absorbed at the pivot for this use, printed {Pabs(ipivot, jpivot)}. For heating and hot water it is the output Pabs_pivot of heat-pump-performance-table. For cooling it is the same cell of the table for cooling, which that component leaves out. No effect if several_uses is yes' }
+  Pabs_pivot_ch: { unit: kW, from: heat-pump-performance-table.Pabs_pivot, meaning: 'the same for heating. No effect if several_uses is no, for example 0' }
+  Statut_taux: { unit: choice, one_of: [certified, justified, default], meaning: 'where Taux comes from. A value that is only declared by the maker counts as default. See the reading numbers-of-the-status' }
+  Taux: { unit: '1', meaning: 'power that the machine uses at rest, divided by the power absorbed at the pivot, before any correction. No effect if Statut_taux is default, for example 0' }
+  Statut_fonct_part: { unit: choice, one_of: [declared, default], meaning: 'whether anything is known about part load (p. 751): declared is 1 and default 0. See the reading nothing-known-about-part-load' }
+  Fonc_compr: { unit: choice, one_of: [continuous, on-off], meaning: 'whether the compressor can slow down (1) or only switches on and off (2) (p. 751). No effect if Statut_fonct_part is default' }
+  Statut_fonct_continu: { unit: choice, one_of: [certified, justified, default], meaning: 'where LRcontmin and Ccp come from: 0, 1 or 2 (pp. 751, 809 and 810). It matters only for a compressor that can slow down. See the reading values-for-each-use' }
+  LRcontmin: { unit: '1', meaning: 'smallest load at which the machine runs without stopping, as a share of full load, before any correction. No effect in the other cases, for example 1, but 0 is always refused' }
+  Ccp: { unit: '1', meaning: 'COP or EER at that load divided by the one at full load, before any correction, printed CcpLRcontmin. No effect in the other cases, for example 1, but 0 is always refused' }
+  Typo_emetteur: { unit: choice, one_of: ['1', '2', '3', '4'], meaning: 'how heavy the emitters are, for the heating or the cooling of this run: 1 floor or ceiling built into the structure, 2 radiators or ceiling of medium inertia, 3 fan coils, or floor or ceiling of low inertia, 4 air (p. 752; p. 809 leaves out that floor). If there are several kinds, the main one counts (p. 752). Type 3 is also the default for water (p. 809). No effect for hot water' }
+
+equations:
+  Taux_util:
+    unit: '1'
+    eq: 1278 and 1279
+    page: 808
+    is: >
+      Taux if Statut_taux == 'certified' else (f_taux * Taux if Statut_taux == 'justified'
+      else (taux_froid if usage == 'cooling' and several_uses == 'no' else taux_chaud))
+    meaning: 'share that the calculation uses. With several uses, the default is the one of heating for all of them. The page sets no limit after the correction: a justified share above 0.909 becomes more than 1. The check below lets that pass only if Ccp_util is below 0.3'
+  W_aux_0:
+    unit: W
+    eq: '1277'
+    page: 808
+    is: Taux_util * (Pabs_pivot_ch if several_uses == 'yes' else Pabs_pivot_usage) * W_per_kW
+    meaning: 'power that one machine uses at rest. It is the same all year, and for all uses of the machine'
+  D_eq: { unit: '1', section: 8.23.3.6.2, basis: 'Page 808 fixes it in words', is: D_eq_conv, meaning: 'lost time of each start, in minutes. Only its ratio to D_fou0 is used later' }
+  D_fou0:
+    unit: '1'
+    basis: Table 216, p. 809
+    is: "D_ecs if usage == 'hot-water' else T216[Typo_emetteur]"
+    meaning: 'time that the machine runs when the load comes close to 0. It is the time to warm the water or air of the circuit, in minutes'
+  LRcontmin_util:
+    unit: '1'
+    eq: '1280'
+    page: '810, with pp. 809 and 1690'
+    is: >
+      1 if Statut_fonct_part == 'default' or Fonc_compr == 'on-off' else (LRcontmin if Statut_fonct_continu == 'certified'
+      else (LRcontmin + d_LR if Statut_fonct_continu == 'justified' else LR_defaut))
+    meaning: 'smallest load without stops that the calculation uses. It is 1 for a compressor that only switches on and off (p. 751). A result of exactly 1 is accepted for the other kind too. heat-pump-in-an-hour then treats the machine as one that switches on and off (its reading minimum-load-of-1), so Eq. 1308 does not divide by 0. See the reading minimum-load-above-full-load'
+  Ccp_util:
+    unit: '1'
+    eq: '1281'
+    page: '810, with pp. 809 and 1690'
+    is: >
+      1 if Statut_fonct_part == 'default' or Fonc_compr == 'on-off' else (Ccp if Statut_fonct_continu == 'certified'
+      else (f_Ccp * Ccp if Statut_fonct_continu == 'justified' else Ccp_defaut))
+    meaning: 'ratio of the COP or EER at that load to the one at full load. For a compressor that only switches on and off only Figure 224 prints the 1 (p. 1690). It also follows from the definition on p. 809, because its only load is full load'
+  depassement:
+    unit: '1'
+    basis: Page 809 says that the minimum load lies between 0 and 1
+    is: max(0, LRcontmin_util - 1)
+    meaning: 'how far the minimum load lies above full load. The data are refused if it is not 0. See the reading minimum-load-above-full-load. The name is ours'
+  marge:
+    unit: '1'
+    eq: '1282'
+    page: 810
+    is: LRcontmin_util * part_min - Ccp_util * Taux_util
+    meaning: 'what is left in the check of the data. Below 0 the page prints an error message. See the readings check-of-an-on-off-machine and message-of-the-check. The name is ours'
+
+outputs: [Taux_util, W_aux_0, D_eq, D_fou0, LRcontmin_util, Ccp_util]
+
+readings:
+  numbers-of-the-status:
+    kind: contradiction
+    question: Which number of Statut_taux stands for a certified value?
+    where: Page 808 against Figure 225, p. 1690, and Table 143, p. 752
+    options:
+      as-page-808:
+        says: 0 is certified, 1 justified and 2 default.
+      as-figure-225:
+        says: 0 is default, 1 justified and 2 certified.
+      as-table-143:
+        says: 0 is default and 1 declared. No other number exists, and no page says how a declared value is corrected.
+    chosen: as-page-808
+    because: >
+      Page 808 stands beside the equations and corrects the value for each number. Statut_fonct_continu counts in the same way (pp. 751, 809 and 810). The two others put the default at 0. This specification uses words, so no formula changes. A program that reads numbers
+      must know which list they follow: an exchange of 0 and 2 replaces a certified value by the default.
+      Page 808 gives the default to all other cases, so also to a value that is declared without a test.
+    in_2012: The share has no status (p. 715), and the power at rest is the share times the power at the pivot (p. 788).
+    status: No official answer known.
+  nothing-known-about-part-load:
+    kind: gap
+    question: What holds if Statut_fonct_part says that nothing is known, but the compressor can slow down?
+    where: Section 8.23.3.6.3, pp. 809 and 810, against Figure 224, p. 1690
+    options:
+      as-on-off:
+        says: The machine counts as one that switches on and off, as Figure 224 shows.
+      as-a-continuous-default:
+        says: Only the kind of compressor counts. A compressor that can slow down then has the defaults 0.4 and 1.
+        sets:
+          LRcontmin_util: >
+            1 if Fonc_compr == 'on-off' else (LRcontmin if Statut_fonct_continu == 'certified'
+            else (LRcontmin + d_LR if Statut_fonct_continu == 'justified' else LR_defaut))
+          Ccp_util: >
+            1 if Fonc_compr == 'on-off' else (Ccp if Statut_fonct_continu == 'certified'
+            else (f_Ccp * Ccp if Statut_fonct_continu == 'justified' else Ccp_defaut))
+    chosen: as-on-off
+    because: >
+      Section 8.23.3.6 never uses Statut_fonct_part, although the sheet has it as an input (p. 751). Figure 224 gives it a meaning. It belongs to the sheet on water heaters, and shows machines for hot water alone and for heating with hot water. The heading on p. 751 names the same two kinds. We take the
+      same for the others, for which nothing is printed.
+    status: No official answer known.
+  minimum-load-above-full-load:
+    kind: gap
+    question: What if the correction of a justified value lifts the minimum load above 1?
+    where: The second case of Statut_Fonctionnement_Continu, p. 809
+    options:
+      refuse:
+        says: The data are refused.
+      as-calculated:
+        says: The minimum load stays above 1. The machine then never runs without stops, not even at full load.
+        sets:
+          depassement: 0
+      at-most-1:
+        says: The minimum load is 1.
+        sets:
+          LRcontmin_util: >
+            1 if Statut_fonct_part == 'default' or Fonc_compr == 'on-off' else (LRcontmin if Statut_fonct_continu == 'certified'
+            else (min(1, LRcontmin + d_LR) if Statut_fonct_continu == 'justified' else LR_defaut))
+    chosen: refuse
+    because: >
+      The page adds 0.05 and says nothing about a limit. It also says that the minimum load lies between 0 and 1. A machine cannot have a minimum load above full load. Only a justified value above 0.95 is concerned, which is close to a machine without
+      speed control. It can be entered as such. If the value stays above 1, the equations of the hour (pp. 816 and 817) let the machine absorb at full load another power than the one of its table.
+    in_2012: The method takes both values as they are entered. It has no status and no correction for them (pp. 715, 787 and 788).
+    status: No official answer known.
+  values-in-the-check:
+    kind: wording
+    question: Does the check use the values as entered or after their correction?
+    where: Section 8.23.3.6.4, p. 810
+    options:
+      corrected:
+        says: After their correction, as the calculation uses them.
+      as-entered:
+        says: As entered. Defaults stay as they are.
+        sets:
+          marge: >
+            (LRcontmin if Statut_fonct_part == 'declared' and Fonc_compr == 'continuous' and Statut_fonct_continu != 'default' else LRcontmin_util) * part_min
+            - (Ccp if Statut_fonct_part == 'declared' and Fonc_compr == 'continuous' and Statut_fonct_continu != 'default' else Ccp_util)
+            * (Taux if Statut_taux != 'default' else Taux_util)
+    chosen: corrected
+    because: >
+      The check comes once all parameters of the section are known, which includes their corrections. It protects the calculation of the hour, which uses the corrected values. The page does not say it in so many words.
+    in_2012: A similar check, in a method that has no correction for these values (p. 787).
+    status: No official answer known.
+  check-of-an-on-off-machine:
+    kind: gap
+    question: Does the check of the data also hold for a machine that only switches on and off?
+    where: Section 8.23.3.6.4, p. 810, with Figure 224, p. 1690
+    options:
+      for-all:
+        says: Yes, with 1 for the minimum load and for Ccp. The share at rest can then be 0.3 at most.
+      only-if-it-can-slow-down:
+        says: No. The two other numbers are defined only for a compressor that can slow down.
+        sets:
+          marge: 0 if Statut_fonct_part == 'default' or Fonc_compr == 'on-off' else LRcontmin_util * part_min - Ccp_util * Taux_util
+    chosen: for-all
+    because: >
+      The check comes once all parameters are known, and prints no exception. For these machines p. 751 gives 1 for the minimum load, and Figure 224 gives 1 for both numbers (p. 1690). Against this, p. 809 introduces the two numbers only for machines that can slow down. The default of 0.02 always passes.
+    in_2012: A similar check of the same data, with the power of each hour in place of 0.3 times the power at the pivot (p. 787). It stands in the part on compressors that can slow down.
+    status: No official answer known.
+  check-of-a-shared-machine-in-cooling:
+    kind: gap
+    question: To which power does the share at rest refer in the check, if a machine with several uses cools?
+    where: Eq. 1282, p. 810, with the text on machines with several uses, p. 808
+    options:
+      share-as-it-is:
+        says: To the power at the pivot of the heating. The check takes the share as it is.
+      share-of-the-cooling:
+        says: To the power at the pivot of the cooling. The check takes W_aux_0 divided by that power. It needs Pabs_pivot_usage. Where that is 0, the share stays as it is.
+        sets:
+          marge: >
+            LRcontmin_util * part_min - Ccp_util * (W_aux_0 / (W_per_kW * Pabs_pivot_usage) if usage == 'cooling' and several_uses == 'yes' and Pabs_pivot_usage > 0 else Taux_util)
+    chosen: share-as-it-is
+    because: >
+      The equation prints Taux, and p. 808 defines it by the heating for such a machine. But the check protects Eq. 1307, which in cooling compares W_aux_0 with the power absorbed in cooling. If that is smaller than in heating, the check is milder than for a machine that only cools.
+    in_2012: The check compares the powers of the hour, so the question does not arise (p. 787).
+    status: No official answer known.
+  values-for-each-use:
+    kind: contradiction
+    question: Does a machine that heats and cools have one pair LRcontmin and Ccp, or one for each use?
+    where: Section 8.23.3.6.3, p. 809, against the list of inputs, p. 751
+    options:
+      one-for-each-use:
+        says: One pair for each use. Each run gets its own.
+      one-for-all:
+        says: One pair for the machine. Enter the same values in every run. No formula changes.
+    chosen: one-for-each-use
+    because: >
+      Page 809 introduces them for each mode, defines the second with the COP or the EER, and says that they stay defined for heating and cooling (p. 810). The list of inputs has them once, without a mode, under a heading that names only hot water alone and heating.
+      The list also has Statut_fonct_part and Fonc_compr once. For those no page speaks of each mode.
+    in_2012: The list also has them once, without a mode (p. 715).
+    status: No official answer known.
+  lost-time-of-a-start:
+    kind: contradiction
+    question: Is the lost time of a start always 0.5 minutes, or can another value be entered?
+    where: Section 8.23.3.6.2, p. 808, against the list of inputs, p. 752
+    options:
+      fixed:
+        says: Always 0.5 minutes.
+      entered:
+        says: A value from 0 to 60 minutes, with 0.5 as the usual one. It would be one more input. This is not calculated here.
+    chosen: fixed
+    because: >
+      Page 808 says that it is fixed at 0.5 by convention, and Figure 224 sets it without asking (p. 1690). The list of inputs has it with limits of 0 and 60, but with 0.5 in the column of conventional values.
+    in_2012: It is a property of the machine that can be fitted to tests, with 0.5 as the default (p. 788).
+    status: No official answer known.
+  message-of-the-check:
+    kind: gap
+    question: Does the calculation stop if the check of the data fails?
+    where: Eq. 1282, p. 810
+    options:
+      it-stops:
+        says: Yes. The data are refused.
+      only-a-warning:
+        says: No. The message is shown, and the calculation goes on with the same values.
+        sets:
+          marge: 0
+    chosen: it-stops
+    because: >
+      The page speaks of an error message and says that the data must stay within limits for the calculation to be coherent. It does not say that the calculation stops. Data that fail can make the divisor of Eq. 1307 (p. 816) zero or negative, and then the hour has no result.
+    in_2012: It is a warning. Its text says that the data do not allow a correct calculation, nor a verdict on conformity (p. 787).
+    status: No official answer known.
+
+domain:
+  - { require: "usage != 'hot-water' or several_uses == 'no'", because: 'hot water from a machine that also heats or cools has no correction for part load (pp. 809 and 810). W_aux_0 comes from the run for heating' }
+  - { require: "Pabs_pivot_usage > 0 or several_uses == 'yes'", because: the machine absorbs power at the pivot }
+  - { require: "Pabs_pivot_ch > 0 or several_uses == 'no'", because: the same for heating }
+  - { require: Pabs_pivot_usage >= 0 and Pabs_pivot_ch >= 0, because: a power absorbed is not negative }
+  - { require: Taux >= 0 and Taux <= 1, because: 'bounds of p. 752' }
+  - { require: LRcontmin > 0 and LRcontmin <= 1, because: 'page 809 gives 0 to 1. With 0 the machine could give nothing without stopping, and the calculation of the hour divides by it' }
+  - { require: Ccp > 0 and Ccp <= 2, because: 'bounds of p. 751. With 0 the machine would give no heat at that load. This also holds where Ccp has no effect: enter 1 there' }
+  - { require: depassement == 0, because: 'see the reading minimum-load-above-full-load' }
+  - { require: marge >= 0, because: 'the page prints an error message in this case (Eq. 1282, p. 810). See the reading message-of-the-check' }
+
+properties:
+  - name: a certified share is used as it is, and a justified one is a tenth higher
+    when: Statut_taux != 'default'
+    zero: "10 * Taux_util - (10 if Statut_taux == 'certified' else 11) * Taux"
+  - name: a default machine for heating or hot water uses a fiftieth of its power at rest
+    when: Statut_taux == 'default' and usage != 'cooling'
+    zero: "50 * W_aux_0 - W_per_kW * (Pabs_pivot_ch if several_uses == 'yes' else Pabs_pivot_usage)"
+  - name: a machine that only cools uses half of that, and a reversible one does not
+    when: Statut_taux == 'default' and usage == 'cooling'
+    zero: "Taux_util * 100 - (1 if several_uses == 'no' else 2)"
+  - name: a compressor that only switches on and off has no other load than full load
+    when: Fonc_compr == 'on-off' or Statut_fonct_part == 'default'
+    true: LRcontmin_util == 1 and Ccp_util == 1
+  - name: a justified machine is never better than a certified one with the same numbers
+    when: Statut_fonct_part == 'declared' and Fonc_compr == 'continuous' and Statut_fonct_continu != 'default'
+    true: >
+      LRcontmin_util >= LRcontmin and Ccp_util <= Ccp and (LRcontmin_util == LRcontmin) == (Statut_fonct_continu == 'certified') and (Ccp_util == Ccp) == (Statut_fonct_continu == 'certified')
+  - name: a justified minimum load is a twentieth of full load higher
+    when: Statut_fonct_part == 'declared' and Fonc_compr == 'continuous' and Statut_fonct_continu == 'justified'
+    true: 20 * (LRcontmin_util - LRcontmin) == 1 and 10 * Ccp_util == 9 * Ccp
+  - name: at the smallest load the machine absorbs more than at rest, if it absorbs at full load 0.3 times the power at the pivot
+    true: LRcontmin_util * part_min >= Ccp_util * Taux_util
+  - name: every circuit takes longer to warm than the lost time of one start
+    true: D_fou0 > D_eq and D_eq > 0
+  - name: twice the power at the pivot gives twice the power at rest, and nothing else
+    scale: { by: '2', of: [Pabs_pivot_usage, Pabs_pivot_ch], grows: [W_aux_0] }
+  - name: with several uses only the power for heating counts
+    when: several_uses == 'yes'
+    scale: { by: '3', of: [Pabs_pivot_usage] }
+  - name: what is not certified or justified has no effect
+    when: Statut_taux == 'default'
+    scale: { by: '0.5', of: [Taux] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: 'Rounding only. Every formula is closed. Where marge is exactly 0 the data are accepted, but with floating-point numbers it can come out just below 0, and the data are then refused'

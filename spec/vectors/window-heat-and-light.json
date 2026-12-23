@@ -1,6 +1,6 @@
 {
  "component": "window-heat-and-light",
- "version": "0.1.2",
+ "version": "0.1.3",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -54,6 +54,7 @@
     "Tlid_ap_ref": 0.07
    },
    "expect": {
+    "Rprot": 0.355,
     "H_ges_b": 3.1044,
     "F_s2_b": 52.94268,
     "F_s3_b": 17.64756,
@@ -62,15 +63,14 @@
     "Flt2_b": 15497.412,
     "Flt3_b": 4299.936
    },
+   "readings": {
+    "sign-of-the-sky-exchange": "as-the-table"
+   },
    "intermediate": {
     "U_sp": 1.4,
     "U_ap": 1.1,
     "R_rest": 0.25,
-    "Rprot": 0.355,
     "share_2": 0
-   },
-   "readings": {
-    "sign-of-the-sky-exchange": "as-the-table"
    }
   },
   {
@@ -123,6 +123,7 @@
     "Tlid_ap_ref": 0.07
    },
    "expect": {
+    "Rprot": 0.52,
     "H_ges_b": 3.7248,
     "F_s1_b": 239.01984,
     "F_s2_b": 47.63232,
@@ -136,7 +137,6 @@
     "U_sp": 1.65,
     "U_ap": 1.3,
     "R_rest": 0.8,
-    "Rprot": 0.52,
     "share_2": 0
    }
   },
@@ -190,6 +190,7 @@
     "Tlid_ap_ref": 0.07
    },
    "expect": {
+    "Rprot": 0.52,
     "H_ges_b": 3.5232,
     "F_s1_b": 239.01984,
     "F_s2_b": 47.63232,
@@ -199,15 +200,14 @@
     "Flt2_b": 13589.088,
     "Flt3_b": 3257.664
    },
+   "readings": {
+    "half-closed-automatic-protection": "in-proportion"
+   },
    "intermediate": {
     "U_sp": 1.65,
     "U_ap": 1.3,
     "R_rest": 0.8,
-    "Rprot": 0.52,
     "share_2": 0
-   },
-   "readings": {
-    "half-closed-automatic-protection": "in-proportion"
    }
   },
   {
@@ -260,6 +260,7 @@
     "Tlid_ap_ref": 0.07
    },
    "expect": {
+    "Rprot": 0.52,
     "H_ges_b": 3.7248,
     "F_s1_b": 239.01984,
     "F_s2_b": 47.63232,
@@ -269,15 +270,14 @@
     "Flt2_b": 13589.088,
     "Flt3_b": 3257.664
    },
+   "readings": {
+    "half-closed-automatic-protection": "never-until-closed"
+   },
    "intermediate": {
     "U_sp": 1.65,
     "U_ap": 1.3,
     "R_rest": 0.8,
-    "Rprot": 0.52,
     "share_2": 0
-   },
-   "readings": {
-    "half-closed-automatic-protection": "never-until-closed"
    }
   },
   {
@@ -330,6 +330,7 @@
     "Tlid_ap_ref": 0.07
    },
    "expect": {
+    "Rprot": 0.58,
     "H_ges_b": 3.6496,
     "F_s1_b": 236.65968,
     "F_s2_b": 62.32968,
@@ -343,7 +344,6 @@
     "U_sp": 1.73333333333333,
     "U_ap": 1.36666666666667,
     "R_rest": 1,
-    "Rprot": 0.58,
     "share_2": 0
    }
   },
@@ -397,6 +397,7 @@
     "Tlid_ap_ref": 0.07
    },
    "expect": {
+    "Rprot": 0.5797,
     "H_ges_b": 3.9136,
     "F_s1_b": 215.9632224,
     "F_s2_b": 45.7109352,
@@ -410,7 +411,6 @@
     "U_sp": 1.73333333333333,
     "U_ap": 1.36666666666667,
     "R_rest": 0.999,
-    "Rprot": 0.5797,
     "share_2": 0
    }
   },
@@ -464,6 +464,7 @@
     "Tlid_ap_ref": 0.07
    },
    "expect": {
+    "Rprot": 0.5797,
     "H_ges_b": 3.649864,
     "F_s1_b": 215.9632224,
     "F_s2_b": 45.7109352,
@@ -473,15 +474,14 @@
     "Flt2_b": 12898.62168,
     "Flt3_b": 2880.55104
    },
+   "readings": {
+    "half-closed-automatic-protection": "in-proportion"
+   },
    "intermediate": {
     "U_sp": 1.73333333333333,
     "U_ap": 1.36666666666667,
     "R_rest": 0.999,
-    "Rprot": 0.5797,
     "share_2": 0
-   },
-   "readings": {
-    "half-closed-automatic-protection": "in-proportion"
    }
   },
   {
@@ -534,6 +534,7 @@
     "Tlid_ap_ref": 0.07
    },
    "expect": {
+    "Rprot": 0.5797,
     "H_ges_b": 3.9136,
     "F_s1_b": 215.9632224,
     "F_s2_b": 45.7109352,
@@ -543,15 +544,14 @@
     "Flt2_b": 12898.62168,
     "Flt3_b": 2880.55104
    },
+   "readings": {
+    "half-closed-automatic-protection": "never-until-closed"
+   },
    "intermediate": {
     "U_sp": 1.73333333333333,
     "U_ap": 1.36666666666667,
     "R_rest": 0.999,
-    "Rprot": 0.5797,
     "share_2": 0
-   },
-   "readings": {
-    "half-closed-automatic-protection": "never-until-closed"
    }
   },
   {
@@ -604,6 +604,7 @@
     "Tlid_ap_ref": 0
    },
    "expect": {
+    "Rprot": 0.0,
     "H_ges_b": 4.56,
     "F_s1_b": 439.848,
     "F_s2_b": 64.368,
@@ -617,7 +618,6 @@
     "U_sp": 1.9,
     "U_ap": 1.5,
     "R_rest": 0,
-    "Rprot": 0.0,
     "share_2": 0
    }
   },
@@ -671,6 +671,7 @@
     "Tlid_ap_ref": 0.07
    },
    "expect": {
+    "Rprot": 0.355,
     "H_ges_b": 3.1044,
     "F_s1_b": 302.74416,
     "F_s2_b": 52.94268,
@@ -684,7 +685,6 @@
     "U_sp": 1.4,
     "U_ap": 1.1,
     "R_rest": 0.25,
-    "Rprot": 0.355,
     "share_2": 0
    }
   },
@@ -738,6 +738,7 @@
     "Tlid_ap_ref": 0.07
    },
    "expect": {
+    "Rprot": 0.355,
     "H_ges_b": 4.2192,
     "F_s1_b": 302.74416,
     "F_s2_b": 52.94268,
@@ -751,7 +752,6 @@
     "U_sp": 1.9,
     "U_ap": 1.5,
     "R_rest": 0.25,
-    "Rprot": 0.355,
     "share_2": 0
    }
   },
@@ -805,6 +805,7 @@
     "Tlid_ap_ref": 0.07
    },
    "expect": {
+    "Rprot": 0.355,
     "H_ges_b": 2.01786,
     "F_s1_b": 217.9757952,
     "F_s2_b": 38.1187296,
@@ -818,7 +819,6 @@
     "U_sp": 1.4,
     "U_ap": 1.1,
     "R_rest": 0.25,
-    "Rprot": 0.355,
     "share_2": 0
    }
   },
@@ -872,6 +872,7 @@
     "Tlid_ap_ref": 0.07
    },
    "expect": {
+    "Rprot": 0.355,
     "H_ges_b": 3.1044,
     "F_s1_b": 302.74416,
     "F_s2_b": 52.94268,
@@ -885,7 +886,6 @@
     "U_sp": 1.4,
     "U_ap": 1.1,
     "R_rest": 0.25,
-    "Rprot": 0.355,
     "share_2": 0.252
    }
   },
@@ -939,6 +939,7 @@
     "Tlid_ap_ref": 0.07
    },
    "expect": {
+    "Rprot": 0.355,
     "H_ges_b": 3.1044,
     "F_s1_b": 302.74416,
     "F_s2_b": 52.94268,
@@ -948,15 +949,14 @@
     "Flt2_b": 12233.54832,
     "Flt3_b": 2651.2512
    },
+   "readings": {
+    "glare-protection-with-or-without-the-glass": "the-protection-alone"
+   },
    "intermediate": {
     "U_sp": 1.4,
     "U_ap": 1.1,
     "R_rest": 0.25,
-    "Rprot": 0.355,
     "share_2": 0.252
-   },
-   "readings": {
-    "glare-protection-with-or-without-the-glass": "the-protection-alone"
    }
   },
   {
@@ -1009,6 +1009,7 @@
     "Tlid_ap_ref": 0.07
    },
    "expect": {
+    "Rprot": 0.355,
     "H_ges_b": 3.1044,
     "F_s1_b": 302.74416,
     "F_s2_b": 52.94268,
@@ -1022,7 +1023,6 @@
     "U_sp": 1.4,
     "U_ap": 1.1,
     "R_rest": 0.25,
-    "Rprot": 0.355,
     "share_2": 0.252
    }
   },
@@ -1076,6 +1076,7 @@
     "Tlid_ap_ref": 0.07
    },
    "expect": {
+    "Rprot": 0.355,
     "H_ges_b": 3.1044,
     "F_s1_b": 302.74416,
     "F_s2_b": 52.94268,
@@ -1085,15 +1086,14 @@
     "Flt2_b": 3955.92576,
     "Flt3_b": 301.74
    },
+   "readings": {
+    "glare-protection-with-or-without-the-glass": "the-protection-alone"
+   },
    "intermediate": {
     "U_sp": 1.4,
     "U_ap": 1.1,
     "R_rest": 0.25,
-    "Rprot": 0.355,
     "share_2": 0.252
-   },
-   "readings": {
-    "glare-protection-with-or-without-the-glass": "the-protection-alone"
    }
   },
   {
@@ -1146,6 +1146,7 @@
     "Tlid_ap_ref": 0.07
    },
    "expect": {
+    "Rprot": 0.355,
     "H_ges_b": 3.1044,
     "F_s1_b": 302.74416,
     "F_s2_b": 52.94268,
@@ -1159,7 +1160,6 @@
     "U_sp": 1.4,
     "U_ap": 1.1,
     "R_rest": 0.25,
-    "Rprot": 0.355,
     "share_2": 0.0
    }
   },
@@ -1213,6 +1213,7 @@
     "Tlid_ap_ref": 0.05
    },
    "expect": {
+    "Rprot": 0.355,
     "H_ges_b": 3.1584,
     "F_s1_b": 348.02796,
     "F_s2_b": 69.686184,
@@ -1226,7 +1227,6 @@
     "U_sp": 1.4,
     "U_ap": 1.1,
     "R_rest": 0.25,
-    "Rprot": 0.355,
     "share_2": 0
    }
   },
@@ -1280,6 +1280,7 @@
     "Tlid_ap_ref": 0.058
    },
    "expect": {
+    "Rprot": 0.355,
     "H_ges_b": 3.1584,
     "F_s1_b": 345.035736,
     "F_s2_b": 67.9035728,
@@ -1293,7 +1294,6 @@
     "U_sp": 1.4,
     "U_ap": 1.1,
     "R_rest": 0.25,
-    "Rprot": 0.355,
     "share_2": 0
    }
   },
@@ -1347,6 +1347,7 @@
     "Tlid_ap_ref": 0.065
    },
    "expect": {
+    "Rprot": 0.355,
     "H_ges_b": 3.1044,
     "F_s1_b": 345.868708,
     "F_s2_b": 67.82286,
@@ -1360,7 +1361,6 @@
     "U_sp": 1.4,
     "U_ap": 1.1,
     "R_rest": 0.25,
-    "Rprot": 0.355,
     "share_2": 0
    }
   },
@@ -1414,6 +1414,7 @@
     "Tlid_ap_ref": 0.065
    },
    "expect": {
+    "Rprot": 0.58,
     "H_ges_b": 2.9424,
     "F_s1_b": 253.9116,
     "F_s2_b": 54.650448,
@@ -1427,7 +1428,6 @@
     "U_sp": 1.4,
     "U_ap": 1.1,
     "R_rest": 1,
-    "Rprot": 0.58,
     "share_2": 0
    }
   },
@@ -1481,6 +1481,7 @@
     "Tlid_ap_ref": 0.02
    },
    "expect": {
+    "Rprot": 0.58,
     "H_ges_b": 2.9424,
     "F_s1_b": 249.910128,
     "F_s2_b": 66.868992,
@@ -1494,7 +1495,6 @@
     "U_sp": 1.4,
     "U_ap": 1.1,
     "R_rest": 1,
-    "Rprot": 0.58,
     "share_2": 0
    }
   },

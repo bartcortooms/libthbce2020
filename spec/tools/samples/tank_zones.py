@@ -1,0 +1,83 @@
+from fractions import Fraction
+
+from samples import pick
+
+BEFORE = ('theta_b1_before', 'theta_b2_before', 'theta_b3_before', 'theta_b4_before')
+LOSSES = ('phi_pertes_1', 'phi_pertes_2', 'phi_pertes_3', 'phi_pertes_4')
+
+
+def draw(rng):
+    zone = pick(rng, 5, 100, 0)
+    # Half of the tanks are ordered, as every run leaves them. The others test the mixing.
+    water = [pick(rng, 10, 65) for _ in BEFORE]
+    if rng.random() < 0.5:
+        water.sort(key=float)
+    given = {'V_z': zone, 'V_p': '0', 'theta_entrant': pick(rng, 4, 20), 'Q_inj_1': '0', **dict.fromkeys(LOSSES, '0'),
+             'theta_max': rng.choice(['90', '80', pick(rng, 65, 95, 0), pick(rng, 25, 60, 0)]), **dict(zip(BEFORE, water))}
+    kind = rng.random()
+    if kind < 0.4:
+        return {**given, 'V_p': zone if rng.random() < 0.2 else pick(rng, 0.5, float(zone))}
+    if kind < 0.45:
+        return {**given, **dict(zip(BEFORE, sorted(water, key=float))), 'theta_max': '90'}
+    heat = '0' if rng.random() < 0.2 else pick(rng, 50, 4000, 0)
+    if rng.random() < 0.6:
+        # The losses that tank-losses gives when nothing was drawn before.
+        share, air = Fraction(rng.randint(1, 10), 10), Fraction(pick(rng, -5, 30))
+        losses = [str(float(share * (Fraction(t) - air))) for t in water]
+    else:
+        losses = [pick(rng, -10, 40) for _ in LOSSES]
+    return {**given, 'Q_inj_1': heat, **dict(zip(LOSSES, losses))}
+
+
+def water(*zones):
+    return dict(zip(BEFORE, map(str, zones)))
+
+
+def lost(*zones):
+    return dict(zip(LOSSES, map(str, zones)))
+
+
+ORDINARY = {'V_z': '50', 'V_p': '0', 'theta_entrant': '10', 'Q_inj_1': '0', **lost(0, 0, 0, 0), 'theta_max': '90', **water(20, 40, 52, 55)}
+HEATING = {**ORDINARY, 'Q_inj_1': '1163', **lost(0, 8, 13, 14)}
+# What cools a zone of 50 L by 1 K in an hour, in W. The heats above and below are multiples of it where it matters.
+KELVIN = '58.15'
+
+# Cases chosen for a reason. The name says which.
+NAMED = {
+    'draw-of-part-of-a-zone': {**ORDINARY, 'V_p': '20'},
+    'draw-of-a-whole-zone': {**ORDINARY, 'V_p': '50'},
+    'first-draw-of-the-year': {**ORDINARY, 'V_p': '30', **water(50, 50, 50, 50)},
+    'draw-of-nothing': ORDINARY,
+    'draw-with-entering-water-warmer-than-the-tank': {**ORDINARY, 'V_p': '25', 'theta_entrant': '30', **water(12, 14, 16, 18)},
+    'hour-with-losses-only': {**HEATING, 'Q_inj_1': '0'},
+    'air-warmer-than-the-lowest-zone': {**HEATING, 'Q_inj_1': '0', **lost(-3, 8, 13, 14)},
+    'heating-that-stays-in-zone-1': {**HEATING, 'Q_inj_1': '581.5'},
+    'heating-that-mixes-two-zones': {**HEATING, 'Q_inj_1': '1744.5', **lost(0, 0, 0, 0)},
+    'heating-that-mixes-three-zones': {**ORDINARY, 'Q_inj_1': '2616.75', **water(20, 40, 45, 55)},
+    'heating-that-mixes-the-whole-tank': {**HEATING, 'Q_inj_1': '3500'},
+    'heating-up-to-exactly-the-next-zone': {**ORDINARY, 'Q_inj_1': '1163'},
+    'mixture-exactly-as-warm-as-the-next-zone': {**ORDINARY, 'Q_inj_1': '1163', **water(40, 40, 50, 55)},
+    'top-zone-cools-below-the-one-under-it': {**ORDINARY, **water(20, 40, 55, 55), **lost(0, 0, 0, KELVIN)},
+    'two-separate-mixtures': {**ORDINARY, **water(20, 10, 60, 50)},
+    'mixture-above-reaches-down': {**ORDINARY, **water(30, 31, 50, 5)},
+    'mixture-above-pulls-in-all-zones': {**ORDINARY, **water(30, 30, 31, 10)},
+    'tank-upside-down': {**ORDINARY, **water(60, 50, 40, 30)},
+    'heat-cut-off-at-the-maximum': {**ORDINARY, 'Q_inj_1': '4000', 'theta_max': '55', **water(54, 54, 54, 55)},
+    'only-the-top-above-the-maximum': {**ORDINARY, 'V_p': '10', 'theta_max': '50'},
+    'first-hour-with-a-maximum-below-50': {**HEATING, 'Q_inj_1': '0', **water(50, 50, 50, 50), **lost(15, 15, 15, 15), 'theta_max': '45'},
+    'exactly-at-the-maximum': {**ORDINARY, 'theta_max': '55'},
+    'maximum-of-0': {**ORDINARY, 'theta_max': '0'},
+    'maximum-of-100': {**ORDINARY, 'theta_max': '100'},
+    'refused-no-volume': {**ORDINARY, 'V_z': '0'},
+    'refused-draw-above-one-zone': {**ORDINARY, 'V_p': '50.1'},
+    'refused-negative-draw': {**ORDINARY, 'V_p': '-1'},
+    'refused-draw-with-heat': {**ORDINARY, 'V_p': '20', 'Q_inj_1': '500'},
+    'refused-draw-with-losses': {**ORDINARY, 'V_p': '20', **lost(0, 8, 13, 14)},
+    'refused-maximum-below-0': {**ORDINARY, 'theta_max': '-1'},
+    'refused-maximum-above-100': {**ORDINARY, 'theta_max': '101'},
+}
+
+# Limits where no case can tell < from <=. Read by mutate.py.
+AT_THE_LIMIT = {
+    'domain: V_z > 0 -> V_z >= 0': 'Refused either way: the draw divides by it.',
+}

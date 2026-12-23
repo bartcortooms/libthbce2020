@@ -1,0 +1,342 @@
+id: wood-stove
+title: Wood stove or insert that heats a house
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.22
+  sheet: 8.22 C_GEN_poêles et inserts
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A wood stove gives the heat that is asked of it, up to its nominal power. Part of the energy of the wood is lost, and the fan uses some electricity.
+  This component returns the heat given, the wood and electricity used, and the heat that is still missing.
+how_to_use: >
+  Run it once per hour for a stove, or for a number of equal stoves. It serves wood stoves and inserts, for logs or pellets, with or without slow release of heat (p. 744). Gas stoves are in sheet 8.20 (p. 535).
+  The demand comes from generation-control, as for joule-generator. Give it the stove as a generation of its own (reading own-generation): Q_sys there is Q_sys_ch_em of heating-and-cooling-need for the stove, or the sum of the two if the stove is entered as two emitters. Keep Q_fou for its next hour.
+  emitter-shares-with-a-stove finds which part of the heating falls to the stove.
+  Do not add up the power of several stoves, as generation-control says for electric heaters. P_ngen is that of one, and R_dim counts them. Q_req, Q_fou, Q_rest and the energies are for all of them.
+  Q_cef_1_40 and Q_cef_1_50 go to energy-use-of-a-zone-or-building, as wood and electricity for heating. For greenhouse gas the text keeps the wood of stoves apart from that of boilers, and logs, chips and pellets apart (p. 1374).
+  A stove without demand uses nothing: it has no losses at zero load (Eq. 1229) and no electricity while it does not burn (p. 747).
+  With several stoves, rounding can leave a Q_rest of about 1e-12 Wh, which generation-totals would count as missing heat.
+  Table 141 writes phi_threcact for the phi_threact of Eq. 1230, Q_H,sys,is for the Q_H,sys,ls of Eqs. 1228 and 1229, and id_fonction where p. 746 has id_fougen. It does not list Q_consact.
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The equations leave it out. See the reading power-over-one-hour' }
+  W_per_kW: { unit: W/kW, value: '1000', eq: '1226, 1227', page: 746, meaning: the printed factor 1000 }
+  no_factor: { unit: W/kW, value: '1', eq: '1228', page: 746, meaning: 'the factor that this equation leaves out. See the reading kilowatts-in-the-loss' }
+  cent: { unit: '1', value: '100', eq: '1228', page: 746, meaning: 'the printed 100. The efficiency is in percent' }
+  P_max_table: { unit: kW, value: '100', table: '141', page: 744, meaning: 'largest nominal power that the table allows. The name is ours' }
+
+inputs:
+  Q_req: { unit: Wh, from: generation-control, meaning: 'heat asked of all these stoves in this hour, with what was left from earlier' }
+  P_ngen: { unit: kW, meaning: 'nominal power of one stove, measured by the standard for its kind: NF EN 13240 for stoves, NF EN 13229 for inserts, NF EN 14785 for pellets, NF EN 15250 for slow release of heat (p. 744). The sheet has no default. See the readings several-powers and value-that-is-not-known' }
+  eta_H_sys_n: { unit: '1', meaning: 'average efficiency in percent, measured by the same standard: 80 and not 0.8, which would be accepted and would mean 0.8 %. The sheet has no default. See the readings heating-value and proof-of-the-value' }
+  P_aux_vent: { unit: W, meaning: 'electric power of the auxiliaries of one stove while it burns. Table 141 names the fan. 0 for a stove without electricity. The sheet has no default' }
+  R_dim: { unit: '1', meaning: number of equal stoves }
+
+equations:
+  Q_reqact: { unit: Wh, eq: '1225', page: 746, is: Q_req / R_dim, meaning: 'heat asked of one stove. Table 141 calls it a power, in Wh' }
+  Q_fouact: { unit: Wh, eq: '1226', page: 746, is: 'min(Q_reqact, W_per_kW * P_ngen * one_hour)', meaning: heat given by one stove }
+  tau_charge: { unit: '1', eq: '1227', page: 746, is: Q_fouact / (W_per_kW * P_ngen * one_hour), meaning: 'load: the part of the hour in which the stove burns, always at nominal power' }
+  W_par_unite: { unit: W/kW, eq: '1228', page: 746, is: no_factor, meaning: 'watts in the unit of the power in Eq. 1228. The name is ours. See the reading kilowatts-in-the-loss' }
+  Q_H_sys_ls_100: { unit: Wh, eq: '1228', page: 746, is: (cent - eta_H_sys_n) / eta_H_sys_n * P_ngen * W_par_unite * one_hour, meaning: heat that one stove loses in an hour at nominal power }
+  Q_H_sys_ls_0: { unit: Wh, eq: '1229', page: 746, is: 0 * Q_req, meaning: 'the same without load. The page prints 0 Wh' }
+  phi_threact: { unit: Wh, eq: '1230', page: 746, is: tau_charge * Q_H_sys_ls_100 + (1 - tau_charge) * Q_H_sys_ls_0, meaning: heat that one stove loses in this hour }
+  Q_consact: { unit: Wh, eq: '1231', page: 746, is: Q_fouact + phi_threact, meaning: 'energy of the wood that one stove burns. Table 141 does not list it' }
+  Q_fou: { unit: Wh, eq: '1232', page: 747, is: R_dim * Q_fouact, meaning: heat given in this hour }
+  Q_cons: { unit: Wh, eq: '1233', page: 747, is: R_dim * Q_consact, meaning: energy of the wood burnt in this hour }
+  W_aux_pro: { unit: Wh, eq: '1234', page: 747, is: R_dim * tau_charge * P_aux_vent * one_hour, meaning: electricity of the auxiliaries }
+  phi_vc: { unit: Wh, eq: '1235', page: 747, is: 0 * Q_req, meaning: 'losses, and power of the auxiliaries, that reach the heated rooms. The page prints 0 Wh. See the reading heat-of-the-fan' }
+  eta_eff: { unit: '1', eq: '1236', page: 747, is: Q_fouact / Q_consact, meaning: 'efficiency in this hour, between 0 and 1, without the electricity of the fan. See the reading efficiency-without-demand' }
+  Q_rest: { unit: Wh, eq: '1237', page: 747, is: Q_req - Q_fou, meaning: 'heat still to be given. See the reading what-becomes-of-the-rest' }
+  Q_cef_1_40: { unit: Wh, basis: 'Table 142 and §8.22.3.5, p. 747', is: Q_cons, meaning: 'wood used for heating, printed Qcef(1;40): 1 is heating and 40 is wood' }
+  Q_cef_1_50: { unit: Wh, basis: 'Table 142 and §8.22.3.5, p. 747', is: W_aux_pro, meaning: 'electricity used for heating, printed Qcef(1;50). The other cells of the table are 0 for a stove' }
+
+outputs: [Q_fou, Q_cons, Q_rest, tau_charge, W_aux_pro, phi_vc, eta_eff, Q_cef_1_40, Q_cef_1_50]
+
+readings:
+  kilowatts-in-the-loss:
+    kind: error
+    question: Is the nominal power in the loss formula multiplied by 1000?
+    where: Eq. 1228, p. 746, against Eqs. 1226 and 1227 on the same page, and Table 141, pp. 744–745
+    options:
+      with-the-factor:
+        says: Yes. A stove of 6 kW and 80 % loses 1500 Wh in an hour at nominal power.
+        sets:
+          W_par_unite: W_per_kW
+      as-printed:
+        says: No, as the equation stands. The same stove then loses 1.5 Wh, and almost all the energy of the wood becomes useful heat.
+    chosen: with-the-factor
+    because: >
+      Table 141 gives the power in kW and the loss in Wh, and the two equations above multiply the same power by 1000. The introduction (p. 744) bases the sheet on the measured efficiency. With the factor, Eq. 1236 returns that efficiency.
+      Without it, Eq. 1236 returns 99.98 % for a stove of 80 %, and the efficiency hardly matters. The wood used would be 20 % too low for this stove. Against it, no page says that a factor is missing.
+    in_2012: Eq. 1201, p. 711, leaves it out too, and Eqs. 1199 and 1200 have it.
+    status: No official answer known. The units of the table support the choice.
+  power-over-one-hour:
+    kind: wording
+    question: How can an energy be compared with a power, and a loss follow from a power?
+    where: Eqs. 1226 to 1228 and 1234, pp. 746–747
+    options:
+      one-hour-at-full-power:
+        says: The power stands for the energy of one hour. A stove of 6 kW gives at most 6000 Wh in a time step.
+      as-printed:
+        says: Wh are compared with W. The numbers are the same, but the units do not agree, so this is not calculated here.
+    chosen: one-hour-at-full-power
+    because: A time step is one hour (p. 28), so both give the same numbers.
+    in_2012: Eqs. 1199 to 1201 (p. 711) and 1207 (p. 712) leave it out too.
+    status: The text itself settles it.
+  efficiency-without-demand:
+    kind: gap
+    question: What is the efficiency in an hour in which the stove burns nothing?
+    where: Eq. 1236, p. 747
+    options:
+      as-printed:
+        says: Zero divided by zero. There is no result.
+      zero:
+        says: '0.'
+        sets:
+          eta_eff: Q_fouact / Q_consact if Q_consact > 0 else 0
+      measured-value:
+        says: The measured efficiency, which Eq. 1236 gives in every other hour.
+        sets:
+          eta_eff: Q_fouact / Q_consact if Q_consact > 0 else eta_H_sys_n / cent
+    chosen: zero
+    because: >
+      Page 668 sets the results of every heater to 0 at the start of a time step, so an hour without a call leaves 0. The sheet for other combustion heaters prints 0 for a heater at rest (Eq. 1152, p. 723).
+      Against it, joule-generator returns 1 also without demand, because Eq. 1065 has no condition. No energy here depends on it.
+    in_2012: Eq. 1209, p. 712, is the same.
+    status: No official answer known.
+  heat-of-the-fan:
+    kind: contradiction
+    question: Does the electricity of the fan, or a part of the losses, warm the room?
+    where: Eq. 1235 and the sentence above it, p. 747, against the description of phi_vc in Table 141, p. 745
+    options:
+      nothing:
+        says: No. phi_vc is 0, as printed.
+      fan-only:
+        says: The electricity does. A fan in the room turns it into heat there.
+        sets:
+          phi_vc: W_aux_pro
+      losses-and-fan:
+        says: Both do, as the description in the table can be read.
+        sets:
+          phi_vc: R_dim * phi_threact + W_aux_pro
+    chosen: nothing
+    because: >
+      The equation prints 0, and the sentence above it says that the losses are lost entirely and that the useful heat is already in the heat given. Against it, the table describes phi_vc as losses and power of auxiliaries that reach the heated rooms.
+      The page does not mention the electricity there. A fan of 30 W would add 30 Wh to a full hour of 6000 Wh.
+    in_2012: Eq. 1208, p. 712, and Table 127, p. 710, are the same.
+    status: No official answer known. The equation is clear.
+  type-of-the-generator:
+    kind: contradiction
+    question: Which types of generator does this sheet calculate?
+    where: §8.22.3.1, p. 746, against Table 111, p. 666
+    options:
+      stoves-and-inserts:
+        says: Types 403 and 404 of Table 111, wood stove and wood insert. The 401 of p. 746 is a number that the table does not have.
+      type-401-only:
+        says: Type 401. The text then gives no calculation for 403 and 404.
+    chosen: stoves-and-inserts
+    because: Page 746 names stoves and inserts in the same sentence as 401. Table 111 has no 401 and gives those names to 403 and 404. Page 1420 calls type 403 a wood stove too. We found no other sheet for them. No formula uses the number.
+    in_2012: Table 107, p. 644, and p. 711 differ in the same way.
+    status: The text itself settles it, except for the number.
+  several-powers:
+    kind: gap
+    question: Which power counts for a stove that can burn at several?
+    where: P_ngen in Table 141, p. 744, with §8.22.3.1.2, p. 746
+    options:
+      nominal:
+        says: The nominal one only. At a lower demand the stove burns at nominal power for part of the hour.
+      power-of-the-hour:
+        says: The power at which it burns, with the efficiency measured there. The sheet has no input for it.
+    chosen: nominal
+    because: Page 746 says that the model works at nominal power for a time in proportion to the load. A stove that is less efficient at low power gets no worse result for it.
+    in_2012: Page 711 has the same sentence.
+    status: The text itself settles it.
+  average-or-nominal-efficiency:
+    kind: gap
+    question: Is the average efficiency the one at nominal power?
+    where: eta_H_sys_n in Table 141, p. 744, and Eq. 1228, p. 746
+    options:
+      nominal:
+        says: Yes. Pass the efficiency measured at nominal power.
+      average-of-several:
+        says: No. Pass an average over several powers. The text does not say which powers, or with what weights.
+    chosen: nominal
+    because: >
+      Eq. 1228 uses it for the losses at 100 % load, and the model works at nominal power only. Against it, both the introduction and Table 141 call it an average, without saying of what.
+    in_2012: Table 127, p. 709, and Eq. 1201, p. 711, are the same.
+    status: No official answer known.
+  own-generation:
+    kind: gap
+    question: Is the stove a generation of its own, or one heater of a generation that it shares with the other heaters of the house?
+    where: p. 653 and Eq. 1026, p. 677, with p. 532
+    options:
+      own:
+        says: Of its own. It is asked for the heat of its own emitters.
+      shared:
+        says: Shared. The heat of all emitters is added up and divided again, without priority in proportion to the nominal powers. Not calculated here.
+    chosen: own
+    because: >
+      Eq. 1026 divides by power and knows nothing of emitters. The shares of sheet 8.2 would then still shape the equivalent emitter, but no longer decide how much wood is used. A stove of 6 kW beside 3 kW of radiators would get two thirds of the demand, whatever the rooms.
+      Page 532 speaks of the stove beside other systems, each with its generation and emission. Against it, p. 653 calls a generation the heaters that supply energy together for a use, and sheet 8.22 does not say.
+    in_2012: Page 656 divides the demand in the same way.
+    status: No official answer known.
+  heat-that-is-released-later:
+    kind: gap
+    question: Does a stove that stores heat, or that still burns, warm the room in a later hour?
+    where: Eq. 1226, p. 746, with NF EN 15250 in Table 141, p. 744
+    options:
+      same-hour:
+        says: No. All heat is given in the hour in which it is asked, and never more than is asked.
+      later:
+        says: Yes. The sheet has no formula for it.
+    chosen: same-hour
+    because: >
+      The sheet names stoves with slow release and gives them the same equations as all others. A real one would go on giving heat after the demand has ended. Table 85 (p. 515) knows stoves that store heat, but only for the share that goes straight to the air.
+    in_2012: Page 711 has the same equations for the same standards.
+    status: No official answer known.
+  heating-value:
+    kind: gap
+    question: Is the energy of the wood counted on its lower or on its higher heating value?
+    where: eta_H_sys_n in Table 141, p. 744, and Eq. 1231, p. 746
+    options:
+      as-measured:
+        says: On the one that the efficiency was measured with. Nothing is converted.
+      converted:
+        says: On the other one. Multiply or divide the wood by 1.08, the ratio that Table 136 (p. 732) gives for wood. Not calculated here.
+    chosen: as-measured
+    because: >
+      The sheet names the standards for the efficiency and no heating value, and it has no ratio of the two, while the sheets on boilers and on cogeneration have one (pp. 699 and 732). Whoever multiplies the wood by a factor per kWh must check that both use the same heating value.
+      See the reading heating-value-of-the-kilowatt-hour of greenhouse-gas-of-energy.
+    in_2012: Table 127, p. 709, says nothing about it either.
+    status: No official answer known.
+  value-that-is-not-known:
+    kind: gap
+    question: What if the efficiency or the power was not measured by one of the four standards?
+    where: Table 141, p. 744, whose column for a conventional value has no number
+    options:
+      refused:
+        says: There is no result. The value must be given.
+      own-estimate:
+        says: Take an estimate. The sheet offers none.
+    chosen: refused
+    because: The table has a column for conventional values and puts a dash there for the power, the efficiency and the number. For the fan the cell is empty. The text of the sheet has no default either.
+    in_2012: Table 127, p. 709, is the same.
+    status: No official answer known.
+  proof-of-the-value:
+    kind: gap
+    question: Is the efficiency lowered if it is declared by the maker and not certified?
+    where: eta_H_sys_n in Table 141, p. 744, against sheet 8.20, pp. 719 and 720
+    options:
+      unchanged:
+        says: No. The value is taken as it was measured, whatever its proof.
+      lowered:
+        says: Yes, as for gas stoves. To calculate it, lower the value before passing it.
+    chosen: unchanged
+    because: >
+      This sheet names four test standards and says nothing about certificates or declared values. Sheet 8.20 does so for gas stoves, warm air heaters and radiant heaters: there a justified value is lowered by 10 %, and a value declared by the maker is multiplied by 0.8, with an upper limit of 86 % (Eq. 1132, p. 720).
+      Those rules are given for the types of that sheet only.
+    in_2012: Table 127, p. 709, says nothing about it either. Page 690 has the same rules for gas radiators.
+    status: No official answer known.
+  limits-of-the-table:
+    kind: gap
+    question: What happens with a power or an efficiency of 0, or above 100?
+    where: Table 141, p. 744, with Eqs. 1227 and 1228, p. 746
+    options:
+      refused:
+        says: All of them are refused.
+      zero-allowed:
+        says: 0 is allowed, as the table has it. The formulas then divide by 0, so this is not calculated here.
+    chosen: refused
+    because: >
+      The table allows 0 to 100, for the power in kW and for the efficiency in percent. At 0 the load or the loss is a division by 0. Above 100 the table forbids both, and an efficiency above 100 % would make the loss negative. The text does not say what a program must do then.
+    in_2012: Table 127, p. 709, has the same limits.
+    status: No official answer known.
+  negative-demand:
+    kind: gap
+    question: What does the stove do if the demand is below 0?
+    where: Eq. 1226, p. 746
+    options:
+      refused:
+        says: Such a demand is refused.
+      as-printed:
+        says: The minimum lets it through, and the energy of the wood is negative. The domain excludes this.
+    chosen: refused
+    because: Table 141 gives the demand no lower limit. A demand for heat is not negative. joule-generator refuses it too.
+    in_2012: Table 127, p. 709, and Eq. 1199, p. 711, are the same.
+    status: No official answer known.
+  what-becomes-of-the-rest:
+    kind: gap
+    question: Does the heat that is left over go to another heater or to the next hour?
+    where: Table 141, p. 745
+    options:
+      decided-elsewhere:
+        says: This sheet only returns it. The control of the generation decides, and Q_req already holds what came from earlier.
+      added-here:
+        says: This sheet keeps it and adds it to the demand of the next hour.
+    chosen: decided-elsewhere
+    because: The description names both ways and no formula of the sheet uses the rest of the hour before. Sheet 8.17 calculates what is carried over (Eq. 1028, p. 677). Adding it here too would count it twice.
+    in_2012: Table 127, p. 710, has the same description.
+    status: Sheet 8.17 settles it.
+  other-uses:
+    kind: contradiction
+    question: May a stove of this sheet also make hot water?
+    where: id_fonction in Table 141, p. 744, against §8.22.3.1, p. 746
+    options:
+      heating-only:
+        says: No. There is no input for the use.
+      three-uses:
+        says: Yes, as the values 1 to 3 of the table allow. The sheet has no formulas for it.
+    chosen: heating-only
+    because: Page 746 says that stoves can only heat. The table describes the indicator for heaters with several functions in general.
+    in_2012: Table 127, p. 709, and p. 711 are the same.
+    status: The text itself settles it.
+
+domain:
+  - { require: Q_req >= 0, because: 'a stove is asked for heat, not for cold. See the reading negative-demand' }
+  - { require: P_ngen > 0, because: 'the load is divided by it. See the reading limits-of-the-table' }
+  - { require: P_ngen <= P_max_table, because: 'Table 141, p. 744, allows at most 100 kW' }
+  - { require: eta_H_sys_n > 0 and eta_H_sys_n <= cent, because: 'the loss is divided by it, and Table 141, p. 744, allows at most 100 %' }
+  - { require: P_aux_vent >= 0, because: 'the auxiliaries use electricity and do not make it (Table 141, p. 744)' }
+  - { require: R_dim >= 1 and R_dim == floor(R_dim), because: 'it counts stoves. Table 141, p. 744, asks for a whole number of at least 1' }
+
+properties:
+  - name: the heat given and the heat left over make up the demand
+    zero: Q_req - Q_fou - Q_rest
+  - name: the heat given is the measured efficiency times the energy of the wood, at every load
+    zero: Q_cons * eta_H_sys_n - 100 * Q_fou
+  - name: the efficiency of the hour is the measured one while the stove burns
+    when: Q_req > 0
+    zero: 100 * eta_eff - eta_H_sys_n
+  - name: without demand nothing is given or used, and the efficiency is 0
+    when: Q_req == 0
+    true: Q_fou == 0 and Q_cons == 0 and W_aux_pro == 0 and Q_rest == 0 and eta_eff == 0
+  - name: stoves that are strong enough give all that is asked
+    when: R_dim * W_per_kW * P_ngen * one_hour >= Q_req
+    zero: Q_rest
+  - name: stoves that are too weak burn the whole hour at full power
+    when: R_dim * W_per_kW * P_ngen * one_hour <= Q_req
+    zero: Q_fou - R_dim * W_per_kW * P_ngen * one_hour
+  - name: nothing it returns is negative, and the load is at most 1
+    true: Q_fou >= 0 and Q_rest >= 0 and Q_cons >= Q_fou and W_aux_pro >= 0 and tau_charge >= 0 and tau_charge <= 1
+  - name: the losses do not warm the rooms
+    zero: phi_vc
+  - name: electricity and heat keep the ratio of the two powers, however many stoves there are
+    zero: W_aux_pro * W_per_kW * P_ngen - P_aux_vent * Q_fou
+  - name: wood and electricity are each counted once
+    zero: Q_cef_1_40 + Q_cef_1_50 - Q_cons - W_aux_pro
+  - name: twice the demand on twice as many stoves is twice the energy at the same load
+    scale: { by: '2', of: [Q_req, R_dim], grows: [Q_fou, Q_cons, Q_rest, W_aux_pro, phi_vc, Q_cef_1_40, Q_cef_1_50] }
+  - name: only the ratio of demand to power counts for the load
+    scale: { by: '1/2', of: [Q_req, P_ngen, P_aux_vent], grows: [Q_fou, Q_cons, Q_rest, W_aux_pro, phi_vc, Q_cef_1_40, Q_cef_1_50] }
+  - name: a larger demand never lowers a result
+    rises: { by: '700', of: [Q_req] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Where the demand equals what the stoves can give, both branches of the minimum are equal.

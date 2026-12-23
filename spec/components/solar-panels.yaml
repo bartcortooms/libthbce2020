@@ -1,0 +1,395 @@
+id: solar-panels
+title: Power of a set of solar panels before the inverter
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 12.1 to 12.3, Eqs. 2366 to 2373
+  sheet: 12.1 S1_PV_installation, 12.2 S2_PV_global and 12.3 C_PV_capteur
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Solar panels turn a part of the sunlight into electricity. A part of the light is reflected by the glass, more when it falls at a flat
+  angle. The panel warms up in the sun and then gives less power. Many panels also do worse in weak light. This component
+  gives the power of all the panels on one inverter in one hour. It first corrects the data of the maker, which count less when no certificate supports them.
+how_to_use: >
+  Run it once per hour for each set of equal panels that share one inverter, one slope and one direction (§12.2, p. 1343). Then give P_PV, N and Pc to solar-inverter.
+  First run sun-and-sky-on-a-surface with the slope and the direction of the panels, beta and alpha in degrees, and an albedo of 0.2 (Table 326, p. 1344).
+  Then run shading-by-horizon and shading-by-masks for the distant masks. Fins and overhangs do not apply to collectors (p. 34), so give them a depth of 0.
+  Without a mask the irradiances are those of sun-and-sky-on-a-surface.
+  Tables 325 to 327 list the wind too, but no formula uses it: wind does not cool the panels here.
+  An input that is not used must still lie within its limits. Give 0 for mu_saisie and 45 for NOCT_saisie, for example.
+  This component does not cover panels that also heat water or air.
+
+constants:
+  tau_alpha: { unit: '1', value: '0.9', table: '327', page: 1348, meaning: share of the sunlight that the panel absorbs }
+  Fm: { unit: '1', value: '0.97', table: '327', page: 1348, meaning: factor for the losses in the connections and between unequal panels }
+  U2: { unit: W/(m**2*K), value: '5', eq: '2368', page: 1350, meaning: exchange coefficient between the panel and the sky }
+  dT_cr: { unit: K, value: '-13', table: '327', page: 1347, meaning: 'temperature of the sky less that of the air in the test of the NOCT, printed ΔTc,r. The table calls it a difference between the air and the sky. Eq. 2367 gives the direction: the sky is colder' }
+  NOCT_util_min: { unit: degC, value: '40', section: 12.3.3.1, page: 1350, meaning: lowest NOCT for a value that is only declared }
+  G_STC: { unit: W/m**2, value: '1000', eq: '2366, 2372', page: 1350, meaning: irradiance at which the peak power is measured }
+  T_STC: { unit: degC, value: '25', eq: '2372', page: 1350, meaning: panel temperature at which the peak power is measured }
+  G_NOCT: { unit: W/m**2, value: '800', eq: '2367', page: 1350, meaning: irradiance in the test of the NOCT }
+  T_NOCT: { unit: degC, value: '20', eq: '2367', page: 1350, meaning: air temperature in the test of the NOCT }
+  G_min: { unit: W/m**2, value: '0.0001', eq: '2372', page: 1350, meaning: 'least irradiance in the logarithm, which has no value at 0. The page prints 110⁻⁴ and this is our reading of it, without effect on a result: least-irradiance' }
+  mu_max: { unit: 1/K, value: '0.006', table: '327', page: 1347, meaning: largest loss of power per degree }
+  NOCT_min: { unit: degC, value: '40', table: '327', page: 1347, meaning: lowest NOCT }
+  NOCT_max: { unit: degC, value: '90', table: '327', page: 1347, meaning: highest NOCT }
+
+tables:
+  mu_util_min:
+    unit: 1/K
+    by: [techno]
+    table: without a number, in 12.3.3.1
+    page: 1349
+    meaning: 'loss of power per degree for each technology'
+    values: { mono: '0.00425', multi: '0.00433', CdTe: '0.00208', CIS: '0.00325', amorphe: '0.00175', autre: '0.00433' }
+  Gamma:
+    unit: '1'
+    by: [techno]
+    table: '329'
+    page: 1350
+    meaning: 'correction for weak light, printed Γ. See the reading own-correction-for-weak-light'
+    values: { mono: '0.07', multi: '0.07', CdTe: '0', CIS: '0.07', amorphe: '0', autre: '0.07' }
+  C_T:
+    unit: '1'
+    by: [face_arriere]
+    table: a list in 12.3.3.2
+    page: 1351
+    meaning: 'how much the back of the panels is closed in. The list calls the values δ. Eq. 2367 divides only U1 by it'
+    values: { libre: '1', autre: '1.5', confine: '2', defaut: '2' }
+
+inputs:
+  Drp_ev: { unit: W/m**2, from: shading-by-masks, meaning: 'direct sunlight on the panels after shading, printed Drp*' }
+  Dfp_ev: { unit: W/m**2, from: shading-by-masks, meaning: 'diffuse sunlight on the panels after shading, printed Dfp*' }
+  Rrp_ev: { unit: W/m**2, from: shading-by-masks, meaning: 'sunlight reflected by the ground onto the panels, printed Rrp*' }
+  theta: { unit: '1', from: sun-and-sky-on-a-surface, meaning: 'angle between the direct sunlight and the normal of the panels, in radians. Table 327 has it in degrees' }
+  T_e: { unit: degC, from: outdoor-climate, meaning: 'temperature of the outdoor air, printed Ta and Text' }
+  T_eciel: { unit: degC, from: outdoor-climate, meaning: 'temperature of the sky, printed Tciel. Table 327 (p. 1347) lists it. Tables 325 and 326 leave it out. Its unit is a reading of sun-and-sky-on-a-surface' }
+  beta: { unit: '1', meaning: 'slope of the panels in degrees: 0 is flat, 90 is vertical' }
+  techno: { unit: choice, one_of: [mono, multi, CdTe, CIS, amorphe, autre], meaning: 'technology of the panels (Table 328, p. 1349): monocrystalline or multicrystalline silicon, CdTe, CIS, amorphous silicon or another' }
+  face_arriere: { unit: choice, one_of: [libre, confine, autre, defaut], meaning: 'back of the panels (p. 1351): free to the air, closed in, something else, or not known' }
+  voie_Pc: { unit: choice, one_of: [certifie, justifie, declare, defaut], meaning: 'what supports the peak power (p. 1349): a certificate, a test by an accredited laboratory, only a statement, or nothing' }
+  voie_mu: { unit: choice, one_of: [certifie, justifie, declare, defaut], meaning: 'the same for the loss of power per degree' }
+  voie_NOCT: { unit: choice, one_of: [certifie, justifie, declare, defaut], meaning: 'the same for the NOCT' }
+  Pc_saisie: { unit: W, meaning: 'guaranteed peak power of one panel as entered, after the tolerance of the maker (Table 327, p. 1347). For a panel of 100 W ± 5 % it is 95 W, an example that the 2012 text prints (p. 1134). The factor 0.9 or 0.8 comes on top. It is needed on every way' }
+  mu_saisie: { unit: 1/K, meaning: 'loss of power per degree as entered. Not used with voie_mu defaut' }
+  NOCT_saisie: { unit: degC, meaning: 'temperature of the panel in the test with 800 W/m² of sun, as entered. Not used with voie_NOCT defaut' }
+  S: { unit: m**2, meaning: 'sunlit area of one panel (Table 327, p. 1348). The table does not say whether the frame counts' }
+  N: { unit: '1', meaning: number of panels on the inverter }
+
+equations:
+  Pc: { unit: W, basis: 'The four ways in §12.3.3.1, p. 1349', is: "Pc_saisie if voie_Pc == 'certifie' else 0.9 * Pc_saisie if voie_Pc == 'justifie' else 0.8 * Pc_saisie", meaning: 'peak power of one panel for the calculation. Declared and default both take 0.8. The 2012 text (p. 1136) prints no factor for the default' }
+  mu:
+    unit: 1/K
+    basis: 'The four ways in §12.3.3.1, p. 1349'
+    is: "mu_saisie if voie_mu == 'certifie' else 1.10 * mu_saisie if voie_mu == 'justifie' else max(1.20 * mu_saisie, mu_util_min[techno]) if voie_mu == 'declare' else 1.20 * mu_util_min[techno]"
+    meaning: loss of power per degree for the calculation
+  NOCT:
+    unit: degC
+    basis: 'The four ways in §12.3.3.1, p. 1349. See the reading factor-on-the-noct'
+    is: "NOCT_saisie if voie_NOCT == 'certifie' else 1.10 * NOCT_saisie if voie_NOCT == 'justifie' else max(1.20 * NOCT_saisie, NOCT_util_min) if voie_NOCT == 'declare' else 1.20 * NOCT_util_min"
+    meaning: 'temperature of the panel in the test for the calculation. An entry is at least 40 °C, so a declared one is never better than the default of 48 °C'
+  eta_STC: { unit: '1', eq: '2366', page: 1350, is: Pc / (S * G_STC), meaning: 'share of the sunlight that the panel turns into electricity in the test. See the reading peak-power-in-the-efficiency' }
+  Fr: { unit: '1', eq: '2369', page: 1350, is: (1 + cos(30 * pi() / 180)) / 2, meaning: 'part of the sky seen by a panel with a slope of 30°, that of the test' }
+  F: { unit: '1', eq: '2370', page: 1350, is: (1 + cos(beta * pi() / 180)) / 2, meaning: part of the sky that these panels see }
+  U1:
+    unit: W/(m**2*K)
+    eq: '2367'
+    page: 1350
+    is: 1 / C_T[face_arriere] * (tau_alpha * G_NOCT / (NOCT - T_NOCT) - Fr * U2 * (NOCT - dT_cr - T_NOCT) / (NOCT - T_NOCT))
+    meaning: exchange coefficient between the panel and the air
+  theta_deg: { unit: '1', basis: 'Conversion to the unit of Table 327', is: theta * 180 / pi(), meaning: 'angle of the direct sunlight in degrees' }
+  theta_1: { unit: '1', basis: 'Printed without a number in §12.3.3.2, p. 1351', is: 59.7 - 0.13888 * beta + 0.001497 * beta ** 2, meaning: 'mean angle of the diffuse sunlight with the normal, in degrees' }
+  theta_2: { unit: '1', basis: 'Printed without a number in §12.3.3.2, p. 1351', is: 90 - 0.5788 * beta + 0.002693 * beta ** 2, meaning: 'mean angle of the sunlight from the ground with the normal, in degrees' }
+  Fopt_dir: { unit: '1', basis: 'Printed without a number in §12.3.3.2, p. 1351, as Fopt(x)', is: '1 - 0.05 * (1 / (cos(min(87, theta_deg) * pi() / 180) - 1))', meaning: 'share of the direct sunlight that the glass does not reflect. See the reading reflection-at-the-glass' }
+  Fopt_dif: { unit: '1', basis: 'The same formula for θ1', is: '1 - 0.05 * (1 / (cos(min(87, theta_1) * pi() / 180) - 1))', meaning: the same for the diffuse sunlight }
+  Fopt_ref: { unit: '1', basis: 'The same formula for θ2', is: '1 - 0.05 * (1 / (cos(min(87, theta_2) * pi() / 180) - 1))', meaning: the same for the sunlight from the ground }
+  G: { unit: W/m**2, basis: 'Printed without a number in §12.3.3.2, p. 1351', is: Fopt_dir * Drp_ev + Fopt_dif * Dfp_ev + Fopt_ref * Rrp_ev, meaning: 'sunlight that enters the panel. Table 327 prints no unit and p. 1350 prints W. Page 1351 has W/m²' }
+  T_m:
+    unit: degC
+    eq: '2373'
+    page: 1351
+    is: U1 * T_e / (U1 + F * U2) + F * U2 * T_eciel / (U1 + F * U2) + G * (tau_alpha - eta_STC) / (U1 + F * U2)
+    meaning: temperature of the panel
+  f_lum: { unit: '1', eq: '2372', page: 1350, is: 'max(0, 1 + Gamma[techno] * log(max(G_min, G) / G_STC))', meaning: 'the factor Max(…) of the equation: what is left of the power in weak light. The name is ours. See the reading zero-comma-one' }
+  P_mpp: { unit: W, eq: '2372', page: 1350, is: Pc * (G / G_STC) * f_lum * (1 - mu * (T_m - T_STC)), meaning: 'power of one panel. See the reading very-hot-panels' }
+  P_PV: { unit: W, eq: '2371', page: 1350, is: P_mpp * N * Fm, meaning: 'power that all the panels give to the inverter, during the whole hour' }
+
+outputs: [Pc, mu, NOCT, U1, G, T_m, P_PV]
+
+readings:
+  reflection-at-the-glass:
+    kind: error
+    question: Does the −1 in Fopt belong to the denominator?
+    where: The definition of Fopt(x), p. 1351
+    options:
+      as-printed:
+        says: 'Yes. The fraction bar covers cos(…) − 1.'
+      beside-the-fraction:
+        says: 'No. Fopt is 1 − 0.05 × (1 / cos(…) − 1).'
+        sets:
+          Fopt_dir: 1 - 0.05 * (1 / cos(min(87, theta_deg) * pi() / 180) - 1)
+          Fopt_dif: 1 - 0.05 * (1 / cos(min(87, theta_1) * pi() / 180) - 1)
+          Fopt_ref: 1 - 0.05 * (1 / cos(min(87, theta_2) * pi() / 180) - 1)
+    chosen: beside-the-fraction
+    because: >
+      As printed the formula divides by zero when the sun stands straight in front of the panel. At every other angle it gives
+      more than 1, so the glass would add light. The page calls Fopt a loss by reflection. With the −1 beside the fraction it is 1 for sun
+      straight in front and falls to 0.09 at 87°. Page 1824 repeats the misprint for another device.
+    in_2012: 'Page 1137 prints 1/cos(…) on one line with the −1 after it, inside the outer bracket. That is the chosen formula.'
+    status: No official answer known for 2020. The previous official text prints the chosen formula.
+  zero-comma-one:
+    kind: wording
+    question: 'Is "Max(0,1 + Γ.Ln(…))" the larger of 0 and 1 + Γ × ln(…), or 0.1 + Γ × ln(…)?'
+    where: Eq. 2372, p. 1350
+    options:
+      larger-of-two:
+        says: 'The larger of 0 and 1 + Γ × ln(…). The comma separates the two.'
+      one-tenth:
+        says: 'The comma is a decimal comma. The maximum then has only one argument.'
+        sets:
+          f_lum: '0.1 + Gamma[techno] * log(max(G_min, G) / G_STC)'
+    chosen: larger-of-two
+    because: >
+      A maximum needs two arguments. At 1000 W/m² and 25 °C the panel must give its peak power, because that is how the peak power is
+      defined (Table 327). With 0.1 it gives a tenth of it. The same equation separates 110⁻⁴ and G with a comma, and p. 1351 does so in MIN(87,x). Against it, this sheet writes decimals
+      with a point and with a comma, and separates the arguments of a maximum with a semicolon on p. 1349.
+    in_2012: Page 1137 prints a space on both sides of the comma, so it separates 0 and 1.
+    status: Settled by the definition of the peak power in Table 327. The previous official text prints the comma as a separator.
+  least-irradiance:
+    kind: wording
+    question: 'Is "110⁻⁴" in the logarithm 110 to the power −4, or 1 × 10⁻⁴?'
+    where: Eq. 2372, p. 1350
+    options:
+      one-times-ten:
+        says: '1 × 10⁻⁴ W/m². The multiplication sign was lost.'
+      as-printed:
+        says: '110⁻⁴, about 7 × 10⁻⁹ W/m². It changes no result, so no formula is given.'
+    chosen: one-times-ten
+    because: >
+      A power of 110 has no evident meaning here. The choice cannot change a result. With Γ = 0.07 the factor is already 0 below 0.0006 W/m², and with Γ = 0 it is always 1.
+    in_2012: Page 1137 prints 110⁻⁴ too.
+    status: No answer is needed, because the result is the same.
+  peak-power-in-the-efficiency:
+    kind: gap
+    question: Is Pc in Eq. 2366 the peak power as entered, or the lower one for the calculation?
+    where: Eq. 2366, p. 1350, and the four ways on p. 1349
+    options:
+      for-the-calculation:
+        says: The lower one, after the factor 0.9 or 0.8.
+      as-entered:
+        says: The one that was entered. The panel then stays a little cooler, because more of the sunlight leaves it as electricity.
+        sets:
+          eta_STC: Pc_saisie / (S * G_STC)
+    chosen: for-the-calculation
+    because: >
+      Page 1349 calls the results of the four ways the values for the calculation, and Eq. 2366 has the same symbol Pc as Eq. 2372. The sentence above it
+      derives the efficiency from the parameters defined before. No sentence says which of the two is meant. In full sun the choice moves the temperature by up to about 3 degrees with a NOCT of 48 °C, and by up to about 10 with the highest NOCT, a closed back and vertical panels.
+    in_2012: Pages 1136 and 1137 print the same ways and the same formula, with the same doubt.
+    status: No official answer known.
+  area-of-one-panel:
+    kind: wording
+    question: Is S the area of one panel, or of all the panels?
+    where: S in Table 327, p. 1348, and Eq. 2366, p. 1350
+    options:
+      one-panel:
+        says: Of one panel.
+      all-panels:
+        says: Of all the panels. The efficiency in the test is then N times too small if Pc is that of one panel.
+        sets:
+          eta_STC: Pc / (N * S * G_STC)
+    chosen: one-panel
+    because: Table 327 speaks of the panel in the singular, and Pc is the peak power of one panel. An efficiency needs both for the same panels.
+    in_2012: Page 1134 prints the same words.
+    status: Settled by Table 327.
+  direction-of-the-sky-difference:
+    kind: wording
+    question: Is the difference of −13 °C that of the sky from the air, or of the air from the sky?
+    where: ΔTc,r in Table 327, p. 1347, and Eq. 2367, p. 1350
+    options:
+      sky-less-air:
+        says: The sky is 13 °C colder than the air in the test.
+      air-less-sky:
+        says: The sky is 13 °C warmer than the air in the test. That is the printed value with the words of the table in their order.
+        sets:
+          U1: 1 / C_T[face_arriere] * (tau_alpha * G_NOCT / (NOCT - T_NOCT) - Fr * U2 * (NOCT + dT_cr - T_NOCT) / (NOCT - T_NOCT))
+    chosen: sky-less-air
+    because: >
+      With the printed value and the printed equation, a panel with a free back, a slope of 30° and no electricity taken from it reaches exactly the NOCT in
+      air of 20 °C under a sky of 7 °C. A sky warmer than the air makes no sense for this test. Table 1 (p. 28) also counts the difference as sky less air, for the climate.
+    in_2012: Eq. 1764 (p. 1136) gives the temperature of the panel without the sky, so it has no such value.
+    status: Settled by Eq. 2367.
+  factor-on-the-noct:
+    kind: wording
+    question: Do the factors 1.10 and 1.20 multiply the NOCT in °C, or its rise above the 20 °C of the test?
+    where: The four ways on p. 1349
+    options:
+      number-in-celsius:
+        says: The number in °C. A declared 50 °C becomes 60 °C.
+      rise-above-the-air:
+        says: The rise. A declared 50 °C becomes 56 °C.
+        sets:
+          NOCT: "NOCT_saisie if voie_NOCT == 'certifie' else T_NOCT + 1.10 * (NOCT_saisie - T_NOCT) if voie_NOCT == 'justifie' else max(T_NOCT + 1.20 * (NOCT_saisie - T_NOCT), NOCT_util_min) if voie_NOCT == 'declare' else T_NOCT + 1.20 * (NOCT_util_min - T_NOCT)"
+    chosen: number-in-celsius
+    because: >
+      The page prints 1.10 and 1.20 before the NOCT itself, whose unit is °C. Against it, a factor on a temperature depends on where its scale has its zero,
+      and the heat loss of the panel depends on the rise. The choice changes the power.
+    in_2012: Page 1136 prints the same factors in the same place.
+    status: Settled by the print of p. 1349.
+  default-above-the-minimum:
+    kind: wording
+    question: Is the default for μ and the NOCT 1.20 times the least value, or the least value itself?
+    where: The last way on p. 1349, and μ_util_min and NOCT_util_min in Table 327, p. 1348
+    options:
+      one-and-a-fifth:
+        says: 1.20 times the least value. The NOCT is 48 °C, and μ is 0.0051 for monocrystalline panels.
+      least-value:
+        says: The least value, which is the lower limit for a declared value.
+        sets:
+          mu: "mu_saisie if voie_mu == 'certifie' else 1.10 * mu_saisie if voie_mu == 'justifie' else max(1.20 * mu_saisie, mu_util_min[techno]) if voie_mu == 'declare' else mu_util_min[techno]"
+          NOCT: "NOCT_saisie if voie_NOCT == 'certifie' else 1.10 * NOCT_saisie if voie_NOCT == 'justifie' else max(1.20 * NOCT_saisie, NOCT_util_min) if voie_NOCT == 'declare' else NOCT_util_min"
+    chosen: one-and-a-fifth
+    because: >
+      The page prints the factor for both values. It is strange beside the declared way: a low declared μ can count for less than the default, and a declared NOCT never does.
+    in_2012: Page 1136 prints the same.
+    status: Settled by the print of p. 1349.
+  own-correction-for-weak-light:
+    kind: gap
+    question: May the user give a Γ of his own?
+    where: Γ in Table 327, p. 1347, against Table 329, p. 1350
+    options:
+      from-the-table:
+        says: No. Table 329 gives it for each technology.
+      own-value:
+        says: Yes, any value from 0 up. This component has no input for it, so this option cannot be calculated here.
+    chosen: from-the-table
+    because: >
+      Page 1350 says that Γ is set by convention from the technology, and names no way to support another value. Against it, Table 327 gives it limits from 0 to infinity, and the title of Table 329 speaks of default values.
+    in_2012: Page 1135 prints the same table. Page 1134 gives Γ no limits.
+    status: No official answer known.
+  one-way-for-all-three:
+    kind: gap
+    question: Can the peak power be certified while μ or the NOCT is only declared?
+    where: The four ways on p. 1349
+    options:
+      each-its-own:
+        says: Yes. Each of the three has its own way.
+      together:
+        says: No. One way holds for all three. Give the same word three times.
+    chosen: each-its-own
+    because: >
+      The first way speaks of the certified value and the third says that the value is declared, in the singular. Against it, the page gives each way for the three
+      together, and Table 418 (p. 1819), for another device with solar panels, has a single number for the way.
+    in_2012: Page 1136 prints the same list, without the factor for Pc in the last way.
+    status: No official answer known. With one way for all three, both options give the same results.
+  limits-of-the-maker-data:
+    kind: gap
+    question: Do the limits of Table 327 for μ and the NOCT hold for the values entered, or after the factors 1.10 and 1.20?
+    where: Table 327, p. 1347, and the ways on p. 1349
+    options:
+      as-entered:
+        says: For the values entered. After the factor μ can reach 0.0072 and the NOCT 108 °C.
+      after-the-factor:
+        says: For the values of the calculation too. They are cut down to the limits.
+        sets:
+          mu: "min(mu_max, mu_saisie if voie_mu == 'certifie' else 1.10 * mu_saisie if voie_mu == 'justifie' else max(1.20 * mu_saisie, mu_util_min[techno]) if voie_mu == 'declare' else 1.20 * mu_util_min[techno])"
+          NOCT: "min(NOCT_max, NOCT_saisie if voie_NOCT == 'certifie' else 1.10 * NOCT_saisie if voie_NOCT == 'justifie' else max(1.20 * NOCT_saisie, NOCT_util_min) if voie_NOCT == 'declare' else 1.20 * NOCT_util_min)"
+    chosen: as-entered
+    because: The table lists what the user describes, and it does not mention the factors. The page gives no limit for the result, and the text does not say what to do with one beyond the table.
+    in_2012: Page 1134 prints the same limits, and p. 1136 the same factors.
+    status: No official answer known.
+  very-hot-panels:
+    kind: gap
+    question: What is the power when μ × (Tm − 25) is above 1?
+    where: Eq. 2372, p. 1350
+    options:
+      as-printed:
+        says: Negative. The panels would take electricity.
+      nothing:
+        says: Zero.
+        sets:
+          P_mpp: Pc * (G / G_STC) * f_lum * max(0, 1 - mu * (T_m - T_STC))
+    chosen: as-printed
+    because: >
+      The text limits the factor for weak light at 0 and not this one. It takes a panel above 160 °C, which only extreme data
+      give: a high NOCT, a closed back and strong sun together. The component solar-inverter refuses a negative power, so such data do not pass unnoticed.
+    in_2012: Page 1137 prints the same factor without a limit.
+    status: No official answer known.
+
+domain:
+  - { require: Drp_ev >= 0 and Dfp_ev >= 0 and Rrp_ev >= 0, because: sunlight is not negative }
+  - { require: theta >= 0 and theta <= pi() / 2, because: 'behind the panel there is no direct sunlight, and sun-and-sky-on-a-surface gives no larger angle' }
+  - { require: beta >= 0 and beta <= 90, because: 'limits of Table 326 (p. 1344)' }
+  - { require: Pc_saisie >= 0, because: 'limit of Table 327 (p. 1347)' }
+  - { require: mu_saisie >= 0 and mu_saisie <= mu_max, because: 'limits of Table 327 (p. 1347). See the reading limits-of-the-maker-data' }
+  - { require: NOCT_saisie >= NOCT_min and NOCT_saisie <= NOCT_max, because: 'limits of Table 327 (p. 1347). See the reading limits-of-the-maker-data' }
+  - { require: S > 0, because: the efficiency is per m² of panel }
+  - { require: N >= 1 and N == floor(N), because: 'it is a number of panels, at least 1 (Table 327)' }
+  - { require: eta_STC <= tau_alpha, because: a panel cannot turn more sunlight into electricity than it absorbs }
+
+properties:
+  - name: the sunlight absorbed leaves the panel as heat or electricity
+    zero: tau_alpha * G - eta_STC * G - U1 * (T_m - T_e) - F * U2 * (T_m - T_eciel)
+  - name: a free panel in the test reaches the NOCT
+    zero: tau_alpha * G_NOCT - C_T[face_arriere] * U1 * (NOCT - T_NOCT) - (2 + sqrt(3)) / 4 * U2 * (NOCT - T_NOCT - dT_cr)
+  - name: the panel always loses heat to the air when it is warmer
+    true: U1 > 0
+  - name: the glass takes light away and adds none
+    true: G >= 0 and G <= Drp_ev + Dfp_ev + Rrp_ev
+  - name: sun straight in front of the panel passes whole
+    when: theta == 0 and Dfp_ev == 0 and Rrp_ev == 0
+    zero: G - Drp_ev
+  - name: at 60° the glass takes a twentieth more
+    when: theta > 1.0471975 and theta < 1.0471976 and Dfp_ev == 0 and Rrp_ev == 0
+    true: abs(G - 0.95 * Drp_ev) <= Drp_ev / 10 ** 6
+  - name: no sun, no power
+    when: Drp_ev + Dfp_ev + Rrp_ev == 0
+    zero: P_PV
+  - name: without sun a panel is between the sky and the air
+    when: Drp_ev + Dfp_ev + Rrp_ev == 0 and T_e != T_eciel
+    true: abs(T_m - T_e) + abs(T_m - T_eciel) <= abs(T_e - T_eciel) * (1 + 1 / 10 ** 9)
+  - name: technologies without a correction for weak light give power in proportion to the sun
+    when: (techno == 'CdTe' or techno == 'amorphe') and mu == 0
+    zero: P_PV - Fm * N * Pc * G / G_STC
+  - name: a panel above 25 °C below full sun gives less than its peak power
+    when: T_m >= T_STC and G <= G_STC
+    true: P_PV <= Fm * N * Pc
+  - name: warmer air and a warmer sky warm the panel as much
+    shift: { by: '7.3', of: [T_e, T_eciel], outputs: [T_m] }
+    when: mu == 0
+  - name: twice as many panels give twice the power
+    scale: { by: '2', of: [N], grows: [P_PV] }
+  - name: a larger panel with the same efficiency is as warm and gives more
+    scale: { by: '2', of: [Pc_saisie, S], grows: [Pc, P_PV] }
+  - name: more sun warms the panel
+    rises: { by: '50', of: [Drp_ev, Dfp_ev, Rrp_ev], outputs: [G, T_m] }
+  - name: a certified value counts as it is, whatever supports the others
+    true: (voie_Pc != 'certifie' or Pc == Pc_saisie) and (voie_mu != 'certifie' or mu == mu_saisie) and (voie_NOCT != 'certifie' or NOCT == NOCT_saisie)
+  - name: a laboratory test takes a tenth off the peak power
+    when: voie_Pc == 'justifie'
+    zero: 10 * Pc - 9 * Pc_saisie
+  - name: and adds a tenth to the loss per degree
+    when: voie_mu == 'justifie'
+    zero: 10 * mu - 11 * mu_saisie
+  - name: and to the NOCT
+    when: voie_NOCT == 'justifie'
+    zero: NOCT / NOCT_saisie - 1.1
+  - name: a declared loss per degree is never below the least one
+    when: voie_mu == 'declare'
+    true: mu >= mu_util_min[techno]
+  - name: the factor for weak light tells how much sunlight enters the panel
+    when: Gamma[techno] > 0 and f_lum > 0
+    zero: G_STC * exp((f_lum - 1) / Gamma[techno]) - G
+  - name: values without support never help
+    true: Pc <= Pc_saisie and (mu >= mu_saisie or voie_mu == 'defaut') and (NOCT >= NOCT_saisie or voie_NOCT == 'defaut')
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding only. The results change without a jump at every limit in the formulas (87°, the least μ and NOCT, weak light), so it does not matter on which side of one a rounded number falls. The limits of
+    Table 327 are compared with the numbers as given. A rounding error in theta counts most near 87°, where it moves G by up to 18 times Drp_ev per radian. In the domain, only the condition on eta_STC compares a calculated number. Within
+    rounding of 0.9 either answer is right.

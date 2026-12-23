@@ -1,0 +1,52 @@
+from samples import pick
+
+
+def draw(rng):
+    number = rng.choice([1, 1, 1, 2, 4])
+    left = 0 if rng.random() < 0.4 else rng.randint(20, 3000)
+    given = 0 if rng.random() < 0.15 else rng.randint(50, 5000)
+    return {
+        'Q_req_ECS': str(number * left + given),
+        'Nb_assembl': str(number),
+        'Q_w_sto_unit_report': str(left),
+        'Q_cons': '0' if rng.random() < 0.3 else pick(rng, 50, 3000, 0),
+        'phi_pertes': pick(rng, -5, 120),
+        'Id_pos_gen': rng.choice('01'),
+        'theta_b4': pick(rng, 40, 65),
+        'nbh_report_e_1': str(rng.choice([0, 23, 24, rng.randint(1, 60)])),
+        'nbh_temp_sto_insuff_1': str(rng.choice([0, 166, 167, 168, rng.randint(1, 200)])),
+    }
+
+
+ORDINARY = {'Q_req_ECS': '1500', 'Nb_assembl': '1', 'Q_w_sto_unit_report': '0', 'Q_cons': '1800', 'phi_pertes': '56', 'Id_pos_gen': '1',
+            'theta_b4': '55', 'nbh_report_e_1': '3', 'nbh_temp_sto_insuff_1': '5'}
+
+NAMED = {
+    'ordinary-hour': ORDINARY,
+    'hour-without-demand': {**ORDINARY, 'Q_req_ECS': '0', 'Q_cons': '0', 'theta_b4': '54'},
+    'part-of-the-demand-left': {**ORDINARY, 'Q_w_sto_unit_report': '400', 'theta_b4': '50'},
+    'nothing-given': {**ORDINARY, 'Q_w_sto_unit_report': '1500', 'theta_b4': '50'},
+    'three-tanks-with-a-rest': {**ORDINARY, 'Nb_assembl': '3', 'Q_w_sto_unit_report': '200', 'theta_b4': '50'},
+    'two-cold-tanks-that-give-nothing': {**ORDINARY, 'Nb_assembl': '2', 'Q_w_sto_unit_report': '750', 'theta_b4': '30'},
+    'tank-in-a-garage': {**ORDINARY, 'Id_pos_gen': '0'},
+    'room-warmer-than-the-tank': {**ORDINARY, 'phi_pertes': '-4'},
+    '24-hours-with-a-rest': {**ORDINARY, 'Q_w_sto_unit_report': '100', 'nbh_report_e_1': '23'},
+    '25-hours-with-a-rest': {**ORDINARY, 'Q_w_sto_unit_report': '100', 'nbh_report_e_1': '24'},
+    'warning-stays-after-the-water-is-back': {**ORDINARY, 'nbh_report_e_1': '25'},
+    'cool-for-167-hours': {**ORDINARY, 'theta_b4': '54', 'nbh_temp_sto_insuff_1': '166'},
+    'cool-for-168-hours': {**ORDINARY, 'theta_b4': '54', 'nbh_temp_sto_insuff_1': '167'},
+    'cool-for-169-hours': {**ORDINARY, 'theta_b4': '54', 'nbh_temp_sto_insuff_1': '168'},
+    'warm-again-after-a-week': {**ORDINARY, 'nbh_temp_sto_insuff_1': '200'},
+    'refused-no-tank': {**ORDINARY, 'Nb_assembl': '0'},
+    'refused-one-tank-and-a-half': {**ORDINARY, 'Nb_assembl': '1.5'},
+    'refused-position-2': {**ORDINARY, 'Id_pos_gen': '2'},
+    'refused-more-left-than-asked': {**ORDINARY, 'Q_w_sto_unit_report': '1501'},
+    'refused-negative-rest': {**ORDINARY, 'Q_w_sto_unit_report': '-1'},
+    'refused-negative-electricity': {**ORDINARY, 'Q_cons': '-1'},
+    'refused-half-an-hour-with-a-rest': {**ORDINARY, 'nbh_report_e_1': '3.5'},
+    'refused-half-a-cool-hour': {**ORDINARY, 'nbh_temp_sto_insuff_1': '5.5'},
+    'refused-negative-hours-with-a-rest': {**ORDINARY, 'nbh_report_e_1': '-1'},
+    'refused-negative-cool-hours': {**ORDINARY, 'nbh_temp_sto_insuff_1': '-1'},
+}
+
+AT_THE_LIMIT = {}

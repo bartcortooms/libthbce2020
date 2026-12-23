@@ -1,0 +1,206 @@
+id: running-season-of-a-group
+title: Days on which a group is really heated or cooled
+version: 0.2.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '8.4.1, 8.4.3 and 8.4.3.2, Eqs. 840 and 841'
+  sheet: 8.4 C_Ein_Détermination des saisons de fonctionnement des systèmes de chaud et de froid
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  If the pipes to a group cannot be shut off at the generator, the group is heated for as long as the generator is in season, also for the sake of other groups. If they can, the group keeps its own season.
+  This component gives the season in which the heating and the cooling of one group really run.
+how_to_use: >
+  Run it once per group and per day, after season-of-a-generation has run for every generation that serves the group, and in the same hour. The result holds for the whole day. See the readings hour-of-the-change and which-clock there.
+  In Th-B pass no generation at all, and i_clim = 1 for every group. The results are then the seasons of the group itself, which is Eq. 91 (p. 93). They change at 9 h with those seasons. For Th-D see the reading summer-comfort.
+  With the chosen readings, a group whose generations serve no other group keeps its own season, whatever id_raccord_reseau is. For cooling that needs i_clim = 1. So a house with one group has a result without knowing that value, for which Table 90 (p. 552) prints none by convention.
+  Aut_ch_eff and Aut_fr_eff go to heating-and-cooling-need (Eq. 809, p. 524) and to restart-of-heating. season-of-the-day and season-running-sums take Aut_ch_eff of earlier days: that of day j is the value set on day j.
+  A network between groups and an air handling unit have a season of their own: see season-of-a-network. A network inside a group takes that of the group (Figure 95, p. 566).
+
+indexes:
+  gen: 'generations that serve the group, for heating, cooling or hot water'
+
+inputs:
+  id_desservi_ch: { unit: '1', per: gen, meaning: '1 if the generation heats this group, otherwise 0. The same as in season-of-a-generation' }
+  id_desservi_fr: { unit: '1', per: gen, meaning: the same for cooling }
+  id_raccord_reseau: { unit: '1', per: gen, meaning: '1 if its networks are always connected, 0 if each can be shut off at the generation (Table 90, p. 552, and p. 551). It comes from the project. See the readings one-type-per-generation and equipment-without-pipes' }
+  Aut_ch: { unit: '1', per: gen, from: season-of-a-generation, meaning: '1 if the generation may heat today (Eq. 839), otherwise 0' }
+  Aut_fr: { unit: '1', per: gen, from: season-of-a-generation, meaning: the same for cooling }
+  i_clim: { unit: '1', meaning: '1 if the group has a cooling system, otherwise 0. The same as in season-of-the-day. In Th-B 1 for every group: see its reading cooling-in-bbio, which rests on Annexe II, §5.2.1, and not on this sheet' }
+  Aut_ch_pro: { unit: '1', from: season-of-the-day, meaning: '1 if the group is in its own heating season, otherwise 0. The same decision as in season-of-a-generation' }
+  Aut_fr_pro: { unit: '1', from: season-of-the-day, meaning: the same for cooling }
+
+equations:
+  raccord_ch_gen: { unit: '1', per: gen, eq: '840', page: 554, is: id_raccord_reseau, meaning: 'the value whose maximum the condition above Eq. 840 tests, for the heating. The name is ours. See the reading one-test-for-two-services' }
+  raccord_fr_gen: { unit: '1', per: gen, eq: '840', page: 554, is: id_raccord_reseau, meaning: 'the same for the cooling. The page has one test for both. The name is ours' }
+  raccord_ch: { unit: '1', eq: '840', page: 554, is: 'max_over(gen, raccord_ch_gen)', meaning: 'the maximum in that condition. Above 0, the heating of the group depends on the seasons of its generations. The name is ours' }
+  raccord_fr: { unit: '1', eq: '840', page: 554, is: 'max_over(gen, raccord_fr_gen)', meaning: 'the same for the cooling. The name is ours' }
+  Aut_ch_eff: { unit: '1', eq: '840, 841', page: '554, 555', is: 'max_over(gen, id_desservi_ch * id_raccord_reseau * Aut_ch) if raccord_ch > 0 else Aut_ch_pro', meaning: '1 if the heating of the group can run today, otherwise 0' }
+  Aut_fr_eff: { unit: '1', eq: '840, 841', page: '554, 555', is: 'max_over(gen, id_desservi_fr * id_raccord_reseau * Aut_fr) if raccord_fr > 0 else Aut_fr_pro', meaning: '1 if the cooling of the group can run today, otherwise 0. See the reading uncooled-group-beside-a-cooled-one' }
+
+outputs: [Aut_ch_eff, Aut_fr_eff]
+
+readings:
+  one-test-for-two-services:
+    kind: contradiction
+    question: Does a permanent connection for one service decide about the other service too?
+    where: The condition above Eq. 840, p. 554, against p. 551
+    options:
+      one-test:
+        says: >
+          Yes, as printed. If any generation of the group is permanently connected, only such generations count, for heating and for cooling. A group with a permanently connected boiler and a separate cooler that can be shut off is then never cooled.
+      each-service:
+        says: No. For heating only a permanent connection to a generation that heats the group counts, and for cooling only one that cools it. Otherwise the group keeps its own season for that service. It comes to the same as the larger of Eq. 840 and the own season.
+        sets:
+          raccord_ch_gen: id_desservi_ch * id_raccord_reseau
+          raccord_fr_gen: id_desservi_fr * id_raccord_reseau
+      without-hot-water:
+        says: Partly. The test leaves out a generation that only heats water for the group. One that heats still decides about the cooling, and the other way round.
+        sets:
+          raccord_ch_gen: max(id_desservi_ch, id_desservi_fr) * id_raccord_reseau
+          raccord_fr_gen: max(id_desservi_ch, id_desservi_fr) * id_raccord_reseau
+    chosen: each-service
+    because: >
+      Page 551 says that the procedure is independent for heating and for cooling, and that groups keep their own dates where networks can be shut off. As printed, neither holds in the example: Eq. 840 multiplies the season of the boiler by
+      id_desservi_fr = 0 and that of the cooler by id_raccord_reseau = 0, and the result is 0 on every day. A water heater alone could switch off the heating in the same way, if its generation counts as one that serves the group.
+      Against it, the page prints one condition, and its words speak of the group as a whole. The options differ only if a generation of the group is permanently connected and does not give both services. Then as printed a season can be missing, and here it cannot.
+    in_2012: The same condition and formulas (Eq. 903, p. 538), and the same introduction (p. 535).
+    status: No official answer known.
+  uncooled-group-beside-a-cooled-one:
+    kind: contradiction
+    question: Can a group without a cooling system get a cooling season from its generation?
+    where: Eq. 840, p. 554, against p. 363. Also p. 90 against Eq. 411, p. 363
+    options:
+      never:
+        says: No. Its Aut_fr_eff is always 0.
+        sets:
+          Aut_fr_eff: 'i_clim * (max_over(gen, id_desservi_fr * id_raccord_reseau * Aut_fr) if raccord_fr > 0 else Aut_fr_pro)'
+      from-the-generation:
+        says: Yes, as printed, if id_desservi_fr is 1 for it, the connection is permanent and another group is in its cooling season.
+    chosen: never
+    because: >
+      Page 363 says that Autfr,eff is always 0 for a ventilation unit without any cooled group. Eq. 843 makes that value from those of the groups, so theirs must be 0. That holds for Eq. 841 too. Page 90 makes the own season of such a group 0 all year, and then Eq. 841 gives 0 by itself.
+      But Eq. 411 on p. 363 takes the own seasons of exactly these groups for passive cooling, which is of no use if they are always 0. The two pages contradict each other. The result here is the same whichever is right. Page 554 says that uncooled groups do not count for cooling, but only for the generation (Eq. 839).
+      Eq. 840 has no i_clim. It may assume that id_desservi_fr is 0 for such a group. Then both options are the same. But the i_clim in Eq. 839 would have no use in that case.
+    in_2012: Eqs. 902 and 903, p. 538, have the same difference. The sheet on ventilation was not looked up there.
+    status: No official answer known. It follows from p. 363.
+  group-without-a-generation:
+    kind: gap
+    question: What holds for a group that no generation serves?
+    where: The condition above Eq. 840, p. 554
+    options:
+      own-season:
+        says: It keeps its own season.
+        sets:
+          raccord_ch: max_over(gen, raccord_ch_gen) if count(gen) > 0 else 0
+          raccord_fr: max_over(gen, raccord_fr_gen) if count(gen) > 0 else 0
+      refuse:
+        says: There is no result, because there is nothing to take a maximum of.
+    chosen: own-season
+    because: >
+      Eq. 841 is for every group that is not permanently connected to a generation, and this is one. It is also what Eq. 91 (p. 93) prints for the Bbio, where no equipment is modelled. In a group without equipment the season has nothing to switch on.
+    in_2012: The same condition (p. 538).
+    status: No official answer known.
+  one-type-per-generation:
+    kind: gap
+    question: What is id_raccord_reseau if some networks of a generation can be shut off and others cannot?
+    where: Table 90, p. 552, against p. 551
+    options:
+      permanent:
+        says: 1 for all its groups. It is 0 only if every network can be shut off.
+      by-group:
+        says: 1 for a group whose own network cannot be shut off, and 0 for the others.
+    chosen: permanent
+    because: >
+      Table 90 and Eq. 840 have one value for the generation. Page 551 describes isolation as being able to shut off the different networks independently of each other, and that is not so here. Against it, a network that can be shut off then stays on for the sake of the others.
+      The input decides, so no formula changes. With one group there is no difference.
+    in_2012: The same words (p. 535) and table (p. 536).
+    status: No official answer known.
+  equipment-without-pipes:
+    kind: gap
+    question: What is id_raccord_reseau for electric radiators, stoves and other equipment without pipes?
+    where: Table 90, p. 552, with p. 588
+    options:
+      can-be-shut-off:
+        says: 0. Each group keeps its own season.
+      permanent:
+        says: 1. All groups on the same generation share a season.
+    chosen: can-be-shut-off
+    because: >
+      Page 588 gives such equipment an imaginary network and does not say how it is connected. Nothing physical ties the rooms together, and p. 551 describes a permanent connection as pipes that cannot be shut off. It makes a difference only if one generation stands for the equipment of several groups.
+      The input decides, so no formula changes.
+    in_2012: Nothing on it in the sheet (pp. 535 to 539). The sheets on networks were not looked at.
+    status: No official answer known.
+  earlier-start:
+    kind: wording
+    question: Can other groups also start the season of a group earlier, or only keep it on longer?
+    where: Eq. 840, p. 554, with p. 551
+    options:
+      both:
+        says: Both.
+    chosen: both
+    because: The words on p. 551 describe only the end of the season. But they also say that the seasons are common to all groups on the generation, Figure 92 shows an earlier start, and Eq. 840 makes no difference between the two.
+    in_2012: The same words and figure (p. 535) and formula (p. 538).
+    status: The text itself.
+  summer-comfort:
+    kind: gap
+    question: What does Aut_ch_eff equal in Th-D?
+    where: §8.4.3, p. 554, with Eq. 91, p. 93, and Eq. 78, p. 88
+    options:
+      own-season:
+        says: The season of the group itself. Pass no generation, as in Th-B.
+      as-in-the-energy-calculation:
+        says: The same as in Th-C. Pass the generations.
+    chosen: own-season
+    because: >
+      Page 554 says that the rule applies only to the energy calculation (Th-C). Without it nothing joins the group to others. Against it, Eq. 91 is for the Bbio only, p. 456 knows a summer comfort calculation in the mode of the energy calculation (Th-DC), and Eq. 78 uses Autch,eff without an exception for Th-D.
+      If the generations serve no other group, both options are the same. Cooling is off either way: no group counts as cooled (p. 1399). The inputs decide, so no formula changes.
+      season-of-the-day leaves this value to its caller, in its reading effective-season-in-summer-comfort.
+    in_2012: The same sentence (p. 538). Its comfort calculation, Th-E, was not looked at for this.
+    status: No official answer known.
+
+domain:
+  - { require: id_desservi_ch == 0 or id_desservi_ch == 1, per: gen, because: it is an indicator }
+  - { require: id_desservi_fr == 0 or id_desservi_fr == 1, per: gen, because: it is an indicator }
+  - { require: id_raccord_reseau == 0 or id_raccord_reseau == 1, per: gen, because: it is an indicator }
+  - { require: Aut_ch == 0 or Aut_ch == 1, per: gen, because: it is an indicator }
+  - { require: Aut_fr == 0 or Aut_fr == 1, per: gen, because: it is an indicator }
+  - { require: i_clim == 0 or i_clim == 1, because: it is an indicator }
+  - { require: Aut_ch_pro == 0 or Aut_ch_pro == 1, because: it is an indicator }
+  - { require: Aut_fr_pro == 0 or Aut_fr_pro == 1, because: it is an indicator }
+  - { require: Aut_ch >= id_desservi_ch * Aut_ch_pro, per: gen, because: 'a generation is in season while any group that it heats is (Eq. 839), and this group is one of them. Otherwise the values belong to different days' }
+  - { require: Aut_fr >= id_desservi_fr * i_clim * Aut_fr_pro, per: gen, because: the same holds for cooling }
+
+properties:
+  - name: a shared generation never shortens the heating season of a group
+    true: Aut_ch_eff >= Aut_ch_pro
+  - name: nor the cooling season of a cooled group
+    when: i_clim == 1
+    true: Aut_fr_eff >= Aut_fr_pro
+  - name: heating runs for the group itself or because it cannot be shut off
+    true: '(Aut_ch_eff == 1) == (Aut_ch_pro == 1 or sum_over(gen, 1 if id_desservi_ch == 1 and id_raccord_reseau == 1 and Aut_ch == 1 else 0) >= 1)'
+  - name: the same for the cooling of a cooled group
+    when: i_clim == 1
+    true: '(Aut_fr_eff == 1) == (Aut_fr_pro == 1 or sum_over(gen, 1 if id_desservi_fr == 1 and id_raccord_reseau == 1 and Aut_fr == 1 else 0) >= 1)'
+  - name: a group without a cooling system is never cooled
+    when: i_clim == 0
+    true: Aut_fr_eff == 0
+  - name: where all networks can be shut off a group keeps its own season
+    when: sum_over(gen, id_raccord_reseau) == 0 and i_clim == 1
+    true: Aut_ch_eff == Aut_ch_pro and Aut_fr_eff == Aut_fr_pro
+  - name: a generation that never heats rooms does not touch the heating
+    when: sum_over(gen, id_desservi_ch) == 0
+    true: Aut_ch_eff == Aut_ch_pro
+  - name: a group that cannot be shut off shares the season of its only generation
+    per: gen
+    when: count(gen) == 1 and id_raccord_reseau == 1 and id_desservi_ch == 1
+    true: Aut_ch_eff == Aut_ch
+  - name: each season is on or off
+    true: (Aut_ch_eff == 0 or Aut_ch_eff == 1) and (Aut_fr_eff == 0 or Aut_fr_eff == 1)
+
+accuracy:
+  absolute: '0'
+  basis: Every result is 0 or 1.

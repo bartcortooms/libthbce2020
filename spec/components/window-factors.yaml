@@ -1,6 +1,6 @@
 id: window-factors
 title: Solar and light factors of one window
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -45,7 +45,8 @@ inputs:
     one_of: [follow-the-sun, fixed]
     meaning: >
       how the slats of a venetian blind stand in Th-B and Th-C (p. 234). They follow the sun (type-GPM-sv 1): their angle is 90° minus the corrected height of the
-      sun. Or they are fixed (type-GPM-sv 2 and 3): 45°. 0° is horizontal and 90° vertical. In Th-D both stand at 90°. No effect without a venetian blind
+      sun. Or they are fixed (type-GPM-sv 2 and 3): 45°. 0° is horizontal and 90° vertical. In Th-D both stand at 90°. See the readings
+      slats-of-an-overruled-window and slats-in-th-d. No effect without a venetian blind
   gamma_p_b: { unit: '1', from: sun-and-sky-on-a-surface, meaning: 'corrected height of the sun in degrees (profile angle, Eq. 6). Printed γ′. It can lie outside the table: see the reading heights-outside-the-table' }
   bare_factors_c: { unit: choice, one_of: [given, default], meaning: 'whether the solar factors of the bare window under conditions c are known, or follow from those under conditions e (Eq. 215)' }
   Sw1_sp_c: { unit: '1', meaning: 'bare window, conditions c: share of the sunlight that enters as short-wave radiation. The three have no effect where the default is used' }
@@ -297,6 +298,41 @@ readings:
       follow the sun it also sets the diffuse and reflected light, all the time that the sun is behind the window. The text does not say how
       the slats stand then.
     in_2012: Eq. 389, p. 303, has the same six heights.
+    status: No official answer known.
+  slats-of-an-overruled-window:
+    kind: contradiction
+    question: When an automatic control lets the slats follow the sun, how do they stand where someone has overruled it?
+    where: Figure 25, p. 179 (sheet 5.9), against p. 234 and Eqs. 219 to 221, p. 240
+    options:
+      follow-the-sun-too:
+        says: They follow the sun. The whole window has one set of factors.
+      fixed-at-45:
+        says: >
+          They stand at 45° in the share partGPM, and follow the sun in the rest. The window then has two sets of factors in Th-B and Th-C. The equations have room
+          for one, so this option is not calculated here.
+    chosen: follow-the-sun-too
+    because: >
+      Page 234 sets the angle by the type of management, for all coefficients, and an overruled window keeps that type. Eqs. 219 to 221 have one
+      factor for all of the covered area. Against it, Figure 25 names a fixed position at 45° for an overruled control, and the ratios of that share are those of a manual blind,
+      whose slats stand at 45°.
+    in_2012: The pages have the same difference (Figure 20, p. 248, and p. 301).
+    status: No official answer known. No effect in Th-D, nor for fixed slats.
+  slats-in-th-d:
+    kind: contradiction
+    question: Do the slats stand at 90° in the whole summer comfort calculation, or in the adaptive comfort period only?
+    where: pp. 234 and 237, against the reminder on p. 217 (sheet 5.9)
+    options:
+      always:
+        says: In every hour of Th-D.
+      adaptive-period-only:
+        says: >
+          Only in the adaptive comfort period. In the other hours the slats would stand as in Th-B and Th-C. The tables for Th-D have a place for the factors of
+          vertical slats only, so this option is not calculated here.
+    chosen: always
+    because: >
+      Page 234 says it for both kinds of management without a condition, p. 237 repeats it above Eq. 213, and the tables for Th-D on pp. 235 and 236 mark the row of 90° only. Page 217 calls
+      its sentence a reminder, so it adds no rule. Against it, that sentence names the period.
+    in_2012: Page 301 says the same as p. 234, and the reminder on p. 287 has no condition.
     status: No official answer known.
   dark-glazing:
     kind: contradiction

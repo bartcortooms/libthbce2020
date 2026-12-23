@@ -1,6 +1,6 @@
 id: glazed-buffer-space
 title: Hourly heat balance of a veranda or other glazed space
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -60,7 +60,7 @@ inputs:
   Rouv_et_eff: { unit: '1', from: glazed-buffer-space-control, meaning: 'how far the walls are open, as a share of what is possible (Eq. 105)' }
 
 state:
-  theta_et_previous: { unit: degC, meaning: theta_et of the previous hour, initial: '10 °C (Table 19, p. 119)' }
+  theta_et_previous: { unit: degC, from: glazed-buffer-space.theta_et, meaning: theta_et of the previous hour, initial: '10 °C (Table 19, p. 119)' }
 
 equations:
   H_et_th_ext: { unit: W/K, eq: '115', page: 125, is: 'sum_over(face, A_ue * U_ue) + U_et_pb * A_et', meaning: conductance to outdoors through walls and floor. Thermal bridges are left out on purpose }

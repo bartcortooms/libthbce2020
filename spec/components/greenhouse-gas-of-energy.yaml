@@ -1,0 +1,187 @@
+id: greenhouse-gas-of-energy
+title: Greenhouse gas of the energy that a building uses
+version: 0.1.1
+source:
+  text: Annexe II to the arrêté du 4 août 2021. Pages are given by the number printed on them, which is one higher than the page of the PDF
+  edition: 19939118afb989eb69c912cdb8d6d3b1172f996f10bf1dd71f21e1043a17902a
+  section: 4.3, Eqs. 72 to 75
+  sheet: 4.3, the contribution of energy use
+summary: >
+  A building uses energy every year of its life, and making and burning that energy gives off greenhouse gas. This component adds it up over 50 years, per square metre of
+  floor. It gives two totals. The static one counts every year alike. The dynamic one, Ic énergie, gives each year its own weight, and it is the indicator of the regulation.
+how_to_use: >
+  Run it once per building, after cep-of-a-building, with the same amounts of energy in the same order. Give each amount its emission factor. No page of the Annexes that we have read prints one, so they are inputs.
+  The factors and the weights in the test cases are invented: do not use them for a building.
+  They differ by use as well as by kind of energy, and for wood Annexe III splits the energy by fuel and by kind of stove or boiler for this purpose (p. 1376 there): give these amounts apart. The indicator Ic énergie is
+  Ic_energie (page numbered 96). Its limit is not part of this component. Per occupant it is Ic_energie times SREF divided by the number of occupants, as Eq. 133 does for the construction
+  (page numbered 96). Energy that the building exports is another calculation (section 4.7): see the reading export-of-energy.
+  For a building with several uses, run it for each part with the energy of that part (page numbered 72). See the reading area-of-a-part-of-a-building.
+
+indexes:
+  amount: { meaning: 'an amount of energy imported in the year for one use, as one kind of energy: the pairs i and k of the text. Several amounts may share a pair, and then they add up' }
+  year: { meaning: 'one year of the reference period, from a = 1 to a = 50, in that order. The function of the text also has a value for 0, which Eq. 74 does not use' }
+
+constants:
+  PER: { unit: '1', value: '50', section: '1.1', page: numbered 5, meaning: 'reference period, as a number of years' }
+  one_m2: { unit: m**2, value: '1', basis: 'Only turns a unit in the option as-delivered of the reading energy-per-square-metre', meaning: one square metre }
+
+inputs:
+  SREF: { unit: m**2, from: cep-of-a-building, meaning: 'reference area of the building. Printed Sref' }
+  poste: { unit: choice, per: amount, one_of: [ch, fr, ecs, ecl, auxvent, auxdist, deplacement, mobilier], meaning: 'what the energy is for, as in cep-of-a-building: heating, cooling, hot water, light, fans, pumps, lifts with escalators (depl in sheet 13.4 of Annexe III) and plug loads' }
+  O_Cef_imp: { unit: kWh/m**2, per: amount, from: cep-of-a-building, meaning: 'energy imported in the year, per m² of the building (Annexe III, Eqs. 2462 and 2463). Only imported energy counts (page numbered 51)' }
+  DE: { unit: kg/kWh, per: amount, meaning: 'greenhouse gas of 1 kWh for this use and this kind of energy, in kg of CO₂ equivalent. Printed DE i,k. It covers the supply, and for a fuel the burning too (page numbered 71). It comes from environmental data that this Annexe does not print. For a fuel, see the reading heating-value-of-the-kilowatt-hour' }
+  Cef_fr_elec_refroidissement_bat: { unit: kWh/m**2, from: cooling-lump-sum, meaning: 'lump sum for cooling of the building. It is electricity' }
+  DE_fr_elec: { unit: kg/kWh, meaning: 'the factor DE of electricity for cooling. It has no effect without a lump sum' }
+  f_CO2: { unit: '1', per: year, meaning: 'weight of an emission in year a (pages numbered 63 and 66). Page 63 refers to article 11 of the arrêté for the values' }
+
+equations:
+  compte: { unit: '1', per: amount, basis: 'Eqs. 72, 74 and 75 add all uses. The name is ours', is: "1", meaning: '1 for an amount that counts. See the reading plug-loads' }
+  Cef: { unit: kWh, per: amount, basis: 'The text takes Cef i,k from Annexe III, without a unit. See the reading energy-per-square-metre', is: O_Cef_imp * SREF, meaning: 'energy that the whole building imports in a year' }
+  Cef_forfait: { unit: kWh, basis: 'The text does not mention the lump sum. The name is ours. See the reading lump-sum-for-cooling', is: "0", meaning: 'energy of the lump sum for the whole building' }
+  emission_an: { unit: kg, eq: '72, 74, 75', page: numbered 71 and 72, is: 'sum_over(amount, compte * Cef * DE) + Cef_forfait * DE_fr_elec', meaning: 'greenhouse gas of one year for the whole building, without weights: the double sum of the three equations, named here once' }
+  I_energie: { unit: kg/m**2, eq: '72', page: numbered 71, is: 1 / SREF * emission_an * PER, meaning: 'static result for the whole period. The text uses this equation for every kind of impact. Here it is for greenhouse gas' }
+  I_energie_annuel: { unit: kg/m**2, eq: '73', page: numbered 71, is: I_energie / PER, meaning: 'the same for one year' }
+  somme_f: { unit: '1', eq: '74', page: numbered 71, is: 'sum_over(year, f_CO2)', meaning: 'sum of the weights. The name is ours' }
+  Ic_energie: { unit: kg/m**2, eq: '74', page: numbered 71, is: 1 / SREF * emission_an * somme_f, meaning: 'dynamic result for the whole period: the indicator Ic énergie' }
+  Ic_energie_annuel: { unit: kg/m**2, per: year, eq: '75', page: numbered 72, is: 1 / SREF * emission_an * f_CO2, meaning: 'dynamic result for one year. See the reading year-of-the-yearly-result' }
+
+outputs: [I_energie, I_energie_annuel, Ic_energie, Ic_energie_annuel]
+
+readings:
+  energy-per-square-metre:
+    kind: contradiction
+    question: Is the energy that enters the equations that of the whole building or that of one square metre?
+    where: Eqs. 72, 74 and 75, pages numbered 71 and 72, against Eqs. 128 and 130, pages numbered 94 and 95, and Table 332 of Annexe III, p. 1368 there
+    options:
+      whole-building:
+        says: That of the whole building. The division by the area in the equations then gives a result per m².
+      as-delivered:
+        says: The number that Annexe III delivers, which is already per m². It is then divided by the area twice.
+        sets:
+          Cef: O_Cef_imp * one_m2
+    chosen: whole-building
+    because: >
+      The equations divide by the reference area, and the text calls their results impacts per m². The text describes the energy as what the building imports in a year, and gives no unit. The emission factor is per kWh (page numbered 71). Annexe III delivers it in kWh per m² of the reference area. Used as it is, the
+      result would be per m² twice, and a building twice as large with the same energy per m² would have half the impact. The area cancels: multiply the energy per m² by the factors, and divide by no area.
+    status: Shown from the units. No official answer known.
+  lump-sum-for-cooling:
+    kind: gap
+    question: Does the lump sum for cooling of an uncooled building give off greenhouse gas?
+    where: Eqs. 72 and 74, page numbered 71, and Annexe III, p. 1385
+    options:
+      not-counted:
+        says: The text does not name it, and it is not counted.
+      counted:
+        says: Count it as electricity for cooling.
+        sets:
+          Cef_forfait: Cef_fr_elec_refroidissement_bat * SREF
+    chosen: counted
+    because: >
+      This Annexe takes the imported energy from Annexe III. There, p. 1385 adds the lump sum to the imported energy of the year, as electricity for cooling. The sentence on that page about what follows names Cep only, and nothing in section 4.3 says
+      that the lump sum is left out.
+    status: Follows from p. 1385 of Annexe III. No official answer known.
+  plug-loads:
+    kind: wording
+    question: Does the energy of plug loads count?
+    where: Eq. 72, page numbered 71, which adds all uses, against section 1.1, page numbered 6
+    options:
+      not-counted:
+        says: No.
+        sets:
+          compte: "1 if poste != 'mobilier' else 0"
+      counted:
+        says: Yes, like any other use.
+    chosen: not-counted
+    because: >
+      Section 1.1 says that the life-cycle analysis takes the uses of energy that the energy performance takes, and lists them. Plug loads stand there only for the share of the building's own electricity that it uses itself. Annexe III does deliver an amount for them
+      (Eq. 2477, p. 1377), so they must be left out here.
+    status: Settled by section 1.1.
+  year-of-the-yearly-result:
+    kind: gap
+    question: Which year does the yearly dynamic result stand for?
+    where: Eq. 75, page numbered 72
+    options:
+      as-printed:
+        says: Year a. There is one result for each year, and together they give Eq. 74.
+      mean:
+        says: The mean of the period, as Eq. 73 does for the static result. It is then the same for every year.
+        sets:
+          Ic_energie_annuel: Ic_energie / PER
+    chosen: as-printed
+    because: >
+      The right side has the weight of year a and no sum over a, and the text does not say what a is. As it stands the equation has a value for each year. The words around it speak of one indicator, found from the result for the whole period, which would suit a mean.
+      The indicator of the regulation is Eq. 74, so it does not depend on this.
+    status: No official answer known.
+  export-of-energy:
+    kind: contradiction
+    question: Does energy that the building exports change this result?
+    where: Section 4.3, page numbered 71, against Table 1, page numbered 8
+    options:
+      not-counted:
+        says: No. Section 4.3 gives this contribution an impact in the operation phase only, and has no term for export.
+      counted:
+        says: Yes. Table 1 ticks the benefits and burdens of export for the contribution of energy. Not calculated here.
+    chosen: not-counted
+    because: >
+      Export has its own section and result, Eqs. 124 and 125 of section 4.7 (page numbered 91), which describes it as a benefit beyond the life cycle of the building. The page numbered 96 takes the indicator Ic énergie from section 4.3.2 alone, and the page numbered
+      51 says that it counts imported energy only.
+    status: Settled by the pages numbered 51 and 96.
+  heating-value-of-the-kilowatt-hour:
+    kind: gap
+    question: Is a kilowatt-hour of fuel counted on the lower or on the higher heating value?
+    where: Section 4.3, pages numbered 71 and 72, and Annexe III, p. 721
+    options:
+      lower:
+        says: On the lower one, as Annexe III delivers it. DE must be for the same kilowatt-hour.
+      higher:
+        says: On the higher one. Then multiply the energy by the ratio of the two values first. Not calculated here.
+    chosen: lower
+    because: >
+      Annexe III calculates the energy of a boiler on the lower heating value (Eq. 1136, p. 721), and this section takes the energy from there. It calls DE an impact per kWh and does not say which. Check it for each fuel: a DE per kWh on the
+      higher value gives a result that is too low, by a factor of 1.11 for natural gas (Table 116, p. 699 of Annexe III).
+    status: No official answer known.
+  area-of-a-part-of-a-building:
+    kind: gap
+    question: In a building with several uses, by which area is the energy of one part divided?
+    where: Section 4.3, page numbered 72, the paragraph on such buildings
+    options:
+      area-of-the-part:
+        says: By its own. The result of the building is then the mean of the parts, weighted by their areas.
+      area-of-the-building:
+        says: By that of the whole building. The results of the parts then add up to that of the building. Give the whole area as SREF, and the energy per m² of the whole building, to calculate it.
+    chosen: area-of-the-part
+    because: >
+      The paragraph applies the equations to a part and keeps only the energy of that part. It does not mention the area, and the list of symbols says that of the building. The method can be used for a part of a building as
+      for a building (page numbered 5), and that part then has its own area. Against it, Eq. 29 (page numbered 62) divides the sum of all parts by the area of the building, for the materials. The building as a whole has the same result either way.
+    status: No official answer known.
+
+domain:
+  - { require: SREF > 0, because: the results are per m² }
+  - { require: O_Cef_imp >= 0, per: amount, because: an import is not negative }
+  - { require: Cef_fr_elec_refroidissement_bat >= 0, because: 'Eq. 2493 of Annexe III takes the larger of 0 and a difference' }
+  - { require: count(year) == PER, because: 'Eq. 74 adds the weights of the years 1 to PER' }
+
+properties:
+  - name: the years together give the whole period
+    zero: 'sum_over(year, Ic_energie_annuel) - Ic_energie'
+  - name: if every year weighs 1, the dynamic result is the static one
+    when: 'min_over(year, f_CO2) == 1 and max_over(year, f_CO2) == 1'
+    zero: Ic_energie - I_energie
+  - name: the static result is fifty equal years
+    zero: I_energie - 50 * I_energie_annuel
+  - name: the area cancels, because the energy comes per square metre
+    scale: { by: '2', of: [SREF], grows: [] }
+  - name: one year is the energy per square metre times its factors, without plug loads
+    zero: "sum_over(amount, 0 * O_Cef_imp * DE if poste == 'mobilier' else O_Cef_imp * DE) + Cef_fr_elec_refroidissement_bat * DE_fr_elec - I_energie_annuel"
+  - name: twice the emission factors, twice the greenhouse gas
+    scale: { by: '2', of: [DE, DE_fr_elec], grows: [I_energie, I_energie_annuel, Ic_energie, Ic_energie_annuel] }
+  - name: the weights leave the static result alone and move the dynamic one in proportion
+    scale: { by: '2', of: [f_CO2], grows: [Ic_energie, Ic_energie_annuel] }
+  - name: with one energy the dynamic result is to the static one as the mean weight is to 1
+    zero: 'Ic_energie * PER - I_energie * sum_over(year, f_CO2)'
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding of sums of products. The claim holds where no emission factor is negative. With factors of both signs the terms can cancel, and the error is then small beside the largest term and not beside the result.

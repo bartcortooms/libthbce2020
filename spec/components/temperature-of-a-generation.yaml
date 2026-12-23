@@ -1,0 +1,289 @@
+id: temperature-of-a-generation
+title: Temperature at which the heaters must work
+version: 0.3.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.17.3.5.10
+  sheet: 8.17 C_GEN_Gestion/régulation de la génération
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A heat pump uses less electricity, and a condensing boiler less gas, when the water that they heat is cooler. This component says how warm that water is in one hour, as the average of what leaves the heaters and what comes back.
+  It is a fixed temperature, or that of the pipes. While heating restarts after an absence it is the highest one of the design. For heaters that warm the air of the rooms directly it is the temperature of that air.
+  Hot water has a temperature of its own.
+how_to_use: >
+  Run it once per hour for each generation that heats rooms, the text's word for the heaters that work together (p. 653), after pipes-between-groups and generation-control, and before the heater. Then give theta_aval_ch to the heater as its downstream temperature. All heaters of the generation have the same, except those that heat a storage tank (p. 671). Pages 675 and 677 print it with the index of the heater. Keep theta_aval_ch for the next hour.
+  A heat pump on water or a boiler has id_type water. An air to air heat pump has id_type air, and only the inputs of the networks count then.
+
+  Hot water and heating in the same hour: each service has its own temperature, and neither changes the other. The heater is called once with theta_aval_ecs for hot water and then with theta_aval_ch for heating (pp. 675 and 677), in the time that is left (p. 667).
+  A heater takes the temperature for a tank from the tank, whether the tank is for heating or for hot water (p. 671): do not use the results for that. For what it gives at once they hold. So theta_aval_ecs is only for hot water that is heated while it is used. A generation for hot water alone does not need this component.
+
+  An hour without demand: if nothing is left over either, the water of the pipes is at rest and pipes-between-groups gives 20 °C. In the air case the areas replace the demands as weights. The heater then gives no heat, so the result counts only if its own sheet uses it without demand.
+  Heat left over from the hour before, but no new demand: the pipes are at rest too, and without the rule for this case the heater would work at 20 °C. It keeps the temperature of the hour before instead, for as many hours as the rest lasts. With air see the reading rest-with-air.
+  Run it outside the heating season too: see the reading hour-before-outside-the-season.
+  If several rules apply, a constant temperature comes first, then the restart, then the heat left over.
+
+  Check once that each heater can reach the temperature: its θmax must be at least theta_wm_ch if that is constant, and otherwise at least theta_dist_ch_max (Eq. 983, p. 665). For hot water while it is used, θmax must be at least theta_wm_ecs (Eq. 985, p. 665). For a heat pump whose limits depend on the hour, see its own sheet. The lowest temperature of a heater, θmin (p. 658), plays no part here. Direct electric heaters may serve as a backup on a water network (p. 664).
+  Left out: cooling (Eqs. 1011 and 1013, p. 672), the temperature of the heat source (Eq. 1008, p. 671), which has a sheet of its own, and the networks of air handling units.
+  The text counts those among the shared networks (p. 656), and p. 672 names their coils. A generation that also serves one is not covered.
+  Eq. 1011 cannot be used as printed: it takes the highest temperature, and that of the heating networks (idfonction = 1). In 2012 it took the lowest of the cooling networks (Eq. 1058, 2012 p. 651).
+
+indexes:
+  dp: { meaning: 'one network between the groups and this generation that heats, printed dp. A house without such pipes has one too, with a length of 0. Networks of air handling units are left out. See the reading one-shared-network-or-several' }
+
+constants:
+  theta_wm_max: { unit: degC, value: '100', table: '110', page: 658, meaning: 'highest value that the table allows for theta_wm_ch and theta_wm_ecs. The name is ours' }
+
+inputs:
+  id_type: { unit: choice, one_of: [air, water], meaning: 'what the heaters warm: the air (fictitious networks, idtype = 0) or water (1). All heating networks of a generation are of the same type (p. 664)' }
+  id_gestion_ch: { unit: choice, one_of: [constant, as-the-networks], meaning: 'whether the heaters keep a constant temperature all heating season (1) or follow the networks (2) (Table 110, p. 658). No effect with air' }
+  theta_wm_ch: { unit: degC, meaning: 'constant temperature of the heaters, the average of departure and return (Table 110, p. 658, and p. 671). It counts only with id_gestion_ch constant, and only with water. Otherwise pass any value from 0 to 100 °C' }
+  theta_wm_ecs: { unit: degC, meaning: 'temperature of the heaters for hot water that is heated while it is used (Table 110, p. 658). See the reading value-for-hot-water. Pass any value from 0 to 100 °C if there is no such heater, and do not use the result' }
+  i_relance: { unit: '1', per: dp, from: pipes-between-groups, meaning: '1 if a restart is running in a group that the network supplies (Eq. 888, p. 593)' }
+  Q_sys_ch: { unit: Wh, per: dp, from: pipes-between-groups, meaning: 'heat that the network asks for in this hour (Eqs. 919 and 928, pp. 607 and 608)' }
+  A_dess_ch: { unit: m**2, per: dp, from: pipes-between-groups, meaning: 'floor area that the network serves (Eq. 890, p. 593)' }
+  theta_max_ch: { unit: degC, per: dp, from: pipes-between-groups, meaning: 'average water temperature of the network under design conditions (Eq. 900, p. 597). With air it is 0 °C and counts for nothing' }
+  theta_moy: { unit: degC, per: dp, from: pipes-between-groups, meaning: 'average water temperature of the network in this hour (Eq. 921, p. 608). No effect with air' }
+  theta_i_aval_eq: { unit: degC, per: dp, from: pipes-between-groups, meaning: 'air temperature that heaters on this network see (Eq. 898, p. 595). No effect with water' }
+  Q_req_tot_ar_ch: { unit: Wh, from: generation-control.Q_req_tot_ar, meaning: 'demand of this hour with what was left over (Eq. 1014, p. 673), of the run for heating. It must contain only heat that was not given: see the reading what-is-carried-over of generation-control. With the whole demand of the hour before in it, the temperature would be kept after every hour with demand. A remainder of rounding is harmless, because it asks for almost no heat. See the reading order-of-the-demand' }
+
+state:
+  theta_aval_ch_1: { unit: degC, from: temperature-of-a-generation.theta_aval_ch, meaning: 'theta_aval_ch of the hour before', initial: 'The text gives none. Any value will do: it counts only if heat was left over, and generation-control starts without any. See the reading hour-before-outside-the-season' }
+
+equations:
+  Q_req_tot_sr_ch: { unit: Wh, eq: '993', page: 668, is: 'sum_over(dp, Q_sys_ch)', meaning: 'demand of this hour alone, the same as Q_req_tot_sr of generation-control' }
+  id_relance_ch: { unit: '1', eq: '1005', page: 670, is: 'max_over(dp, i_relance)', meaning: 1 if a restart is running in at least one group }
+  theta_dist_ch_max: { unit: degC, eq: '980', page: 664, is: 'max_over(dp, theta_max_ch)', meaning: 'highest water temperature under design conditions, of all networks and not only of those that restart. With air it is the highest of the values passed, normally 0 °C. It then says nothing and nothing uses it' }
+  A_dess_tot: { unit: m**2, eq: '990', page: 666, is: 'sum_over(dp, A_dess_ch)', meaning: floor area that the generation heats. The name is ours }
+  Rat_surf_dess_ch: { unit: '1', per: dp, eq: '990', page: 666, is: A_dess_ch / A_dess_tot, meaning: share of the network in that area }
+  Rat_bes_ch: { unit: '1', per: dp, eq: '996', page: '668, 669', is: Q_sys_ch / Q_req_tot_sr_ch if Q_req_tot_sr_ch > 0 * Q_req_tot_sr_ch else Rat_surf_dess_ch, meaning: share of the network in the demand of this hour }
+  theta_aval_ch:
+    unit: degC
+    eq: '1010, 1012'
+    page: '671, 672'
+    is: >
+      sum_over(dp, Rat_bes_ch * theta_i_aval_eq) if id_type == 'air'
+      else (theta_wm_ch if id_gestion_ch == 'constant'
+      else (theta_dist_ch_max if id_relance_ch == 1
+      else (theta_aval_ch_1 if Q_req_tot_sr_ch == 0 * Q_req_tot_sr_ch and Q_req_tot_ar_ch > 0 * Q_req_tot_ar_ch
+      else max_over(dp, theta_moy))))
+    meaning: 'temperature at which the heaters work for heating in this hour: the average of departure and return, or the air temperature. See the readings restart-colder-than-the-pipes and new-demand-with-a-rest'
+  theta_aval_ecs: { unit: degC, eq: '1009', page: 671, is: theta_wm_ch, meaning: 'the same for hot water that is heated while it is used. See the reading names-in-the-equation-for-hot-water' }
+
+outputs: [id_relance_ch, theta_dist_ch_max, Rat_bes_ch, theta_aval_ch, theta_aval_ecs]
+
+readings:
+  names-in-the-equation-for-hot-water:
+    kind: error
+    question: Does Eq. 1009 set the temperature for hot water or for heating?
+    where: Eq. 1009, p. 671, with the sentence above it
+    options:
+      hot-water:
+        says: For hot water. theta_aval_ecs is theta_wm_ecs.
+        sets:
+          theta_aval_ecs: theta_wm_ecs
+      as-printed:
+        says: It prints the names of heating on both sides. Hot water would then be made at the constant temperature of heating.
+    chosen: hot-water
+    because: >
+      The sentence above it is about hot water. Table 110 (p. 658) has θwm_ecs for exactly this, Eq. 985 (p. 665) checks it, and p. 675 calls the heater with θaval_ecs. As printed, θwm_ch would also be needed where heating follows the networks and has no such value.
+    in_2012: Eq. 1056, p. 650, prints both names with ecs.
+    status: No official answer known. The 2012 text agrees.
+  value-for-hot-water:
+    kind: gap
+    question: At which temperature is hot water made while it is used?
+    where: Table 110, p. 658
+    options:
+      entered:
+        says: At the value that the user enters.
+      fixed:
+        says: At a conventional value, which the text does not give here. Not calculated here.
+    chosen: entered
+    because: >
+      The table calls the temperature conventional, but its column for conventional values is empty. It has only the limits 0 and 100 °C. Eq. 985 (p. 665) asks for at least the highest temperature of the shared hot water pipes. The input decides, so no formula changes.
+    in_2012: The table has no conventional value either, and does not use the word (p. 636).
+    status: No official answer known.
+  one-shared-network-or-several:
+    kind: gap
+    question: Do two groups of a house that share a heater have one network between them and the heater, or one each?
+    where: §8.9.1, p. 588, and §8.10.1, p. 603, with the notes on pp. 595 and 607
+    options:
+      one:
+        says: One, with a length of 0. The water of the groups mixes, or their air counts by floor area.
+      one-each:
+        says: One for each network of a group. The warmest network then decides, or the air counts by demand.
+    chosen: one
+    because: >
+      The text allows both. A group network has exactly one shared network, a shared network has one generation and may serve several group networks, and a generation may have several shared networks. The notes speak of one component with a length of 0. In a house the water of a heated floor and of radiators comes back to the same heater, and mixes.
+      Against it, Eq. 1012 weighs the air by demand, and with one network that has no effect: a group without demand then counts as much as one that is heated. If the pipes really are separate up to the heater, or each group has its own indoor unit, one each is as good a description. With one group there is no difference.
+      The lists of inputs decide, so no formula changes.
+    in_2012: The same rules and notes (pp. 572, 579, 584 and 588).
+    status: No official answer known.
+  restart-colder-than-the-pipes:
+    kind: contradiction
+    question: Can the heaters work at a lower temperature during a restart than the pipes ask for?
+    where: Eq. 1010, p. 672, with §8.17.3.5.10.1, p. 671, and Eq. 900, p. 597
+    options:
+      as-printed:
+        says: Yes. During a restart the temperature is always that of the design.
+      not-below-the-pipes:
+        says: No. The higher of the two counts.
+        sets:
+          theta_aval_ch: >
+            sum_over(dp, Rat_bes_ch * theta_i_aval_eq) if id_type == 'air'
+            else (theta_wm_ch if id_gestion_ch == 'constant'
+            else (max(theta_dist_ch_max, max_over(dp, theta_moy)) if id_relance_ch == 1
+            else (theta_aval_ch_1 if Q_req_tot_sr_ch == 0 * Q_req_tot_sr_ch and Q_req_tot_ar_ch > 0 * Q_req_tot_ar_ch
+            else max_over(dp, theta_moy))))
+    chosen: as-printed
+    because: >
+      The equation is explicit. But p. 671 calls it operation at the maximum temperature, and it need not be that. Take a constant departure of 40 °C, a design drop of 10 K and a constant flow. The design average is 35 °C. In an hour with a small demand the water cools by 2 K, and its average is 39 °C.
+      With a constant departure this happens whenever the drop is below the design one. The maximum could also be θmax of the heater, but Eq. 1010 names that of the networks.
+    in_2012: It could not happen with a constant departure. The highest temperature was the design departure (Eq. 962, p. 580), and Eq. 1057 (p. 651) is the same.
+    status: No official answer known.
+  new-demand-with-a-rest:
+    kind: wording
+    question: Is the temperature of the hour before also kept if there is new demand beside the heat left over?
+    where: Eq. 1010, p. 672, against the sentence at the end of p. 671
+    options:
+      only-without-new-demand:
+        says: No. With new demand the temperature is that of this hour, for all the heat.
+      with-any-rest:
+        says: Yes, as soon as heat is left over.
+        sets:
+          theta_aval_ch: >
+            sum_over(dp, Rat_bes_ch * theta_i_aval_eq) if id_type == 'air'
+            else (theta_wm_ch if id_gestion_ch == 'constant'
+            else (theta_dist_ch_max if id_relance_ch == 1
+            else (theta_aval_ch_1 if Q_req_tot_ar_ch > Q_req_tot_sr_ch
+            else max_over(dp, theta_moy))))
+    chosen: only-without-new-demand
+    because: The sentence is shorter than the equation, and does not name the condition. The equation does. A heater that is too weak for days would otherwise keep one temperature all that time, whatever the weather.
+    in_2012: The same sentence (p. 650) and the same equation (Eq. 1057, p. 651).
+    status: The text itself settles it.
+
+  order-of-the-demand:
+    kind: wording
+    question: Which demand decides whether there is only heat left over, that of this hour or that of the hour before?
+    where: Eq. 1010, p. 672, with Eq. 1014, p. 673
+    options:
+      this-hour:
+        says: That of this hour. Eq. 1014 is calculated before Eq. 1010, although it stands after it.
+      hour-before:
+        says: The value that Eq. 1014 gave in the hour before, as the order on the pages would have it. Pass that value.
+    chosen: this-hour
+    because: >
+      Eq. 1010 prints the demand of hour h. With the value of the hour before, the first hour without demand would keep the old temperature even if nothing was left over. Nothing in Eq. 1014 depends on the temperature of this hour, so it can come first. The input decides, so no formula changes.
+    in_2012: The same order (Eq. 1057, p. 651, and Eq. 1061, p. 652).
+    status: The text itself settles it.
+  hour-before-outside-the-season:
+    kind: gap
+    question: Which temperature is that of the hour before, if the heating season has ended in between?
+    where: Eq. 1010, p. 672, with p. 677
+    options:
+      every-hour:
+        says: That of the hour just before. The equation holds in every hour of the year.
+      last-heating-hour:
+        says: That of the last hour of the season. Pass it.
+    chosen: every-hour
+    because: >
+      The page prints h−1, and p. 677 switches off the heaters and not this calculation. It matters only if heat was still missing at the end of the season and is kept (see demand-outside-the-season of generation-control). As long as it waits, Eq. 1010 keeps the temperature from hour to hour, so both options give the same.
+      They part only if a restart is marked in summer, for example of cooling. The state decides, so no formula changes.
+    in_2012: The same equation (Eq. 1057, p. 651).
+    status: No official answer known.
+  demand-or-average-of-the-groups:
+    kind: contradiction
+    question: With air, does each network count by its demand, or do all groups count, whatever they ask for?
+    where: Eq. 1012, p. 672, against §8.17.3.5.10, p. 671
+    options:
+      by-demand:
+        says: By demand. Without any demand, by floor area.
+      by-area:
+        says: Always by floor area.
+        sets:
+          theta_aval_ch: >
+            sum_over(dp, Rat_surf_dess_ch * theta_i_aval_eq) if id_type == 'air'
+            else (theta_wm_ch if id_gestion_ch == 'constant'
+            else (theta_dist_ch_max if id_relance_ch == 1
+            else (theta_aval_ch_1 if Q_req_tot_sr_ch == 0 * Q_req_tot_sr_ch and Q_req_tot_ar_ch > 0 * Q_req_tot_ar_ch
+            else max_over(dp, theta_moy))))
+    chosen: by-demand
+    because: Page 671 speaks of the average air temperature of all groups served, and names no weights. Eq. 1012 prints the share in the demand. With one shared network there is no difference.
+    in_2012: The same words (p. 650) and the same equation (Eq. 1059, p. 651).
+    status: No official answer known.
+  rest-with-air:
+    kind: wording
+    question: Do heaters that warm the air also keep the temperature of the hour before, if there is only heat left over?
+    where: The sentence at the end of p. 671, against Eq. 1012, p. 672
+    options:
+      air-of-this-hour:
+        says: No. They see the air of this hour, weighted by floor area.
+      kept:
+        says: Yes, as with water.
+        sets:
+          theta_aval_ch: >
+            theta_aval_ch_1 if (id_type == 'air' or id_gestion_ch != 'constant' and id_relance_ch == 0) and Q_req_tot_sr_ch == 0 * Q_req_tot_sr_ch and Q_req_tot_ar_ch > 0 * Q_req_tot_ar_ch
+            else (sum_over(dp, Rat_bes_ch * theta_i_aval_eq) if id_type == 'air'
+            else (theta_wm_ch if id_gestion_ch == 'constant'
+            else (theta_dist_ch_max if id_relance_ch == 1 else max_over(dp, theta_moy))))
+    chosen: air-of-this-hour
+    because: >
+      The sentence stands in the part on water networks, and Eq. 1012 has no such case. It is not needed either: the air has a temperature in every hour, while the water of a network at rest has only a conventional one.
+    in_2012: The sentence stands in the same part (p. 650), and Eq. 1059 (p. 651) has no such case.
+    status: The text itself settles it.
+
+domain:
+  - { require: Q_sys_ch >= 0, per: dp, because: 'it is a need for heat, zero or positive (Eq. 810, p. 524)' }
+  - { require: i_relance == 0 or i_relance == 1, per: dp, because: it is an indicator }
+  - { require: A_dess_ch >= 0, per: dp, because: it is a floor area }
+  - { require: A_dess_tot > 0, because: 'Eq. 990 divides by it' }
+  - { require: theta_wm_ch >= 0 and theta_wm_ch <= theta_wm_max, because: 'the limits of Table 110 (p. 658)' }
+  - { require: theta_wm_ecs >= 0 and theta_wm_ecs <= theta_wm_max, because: 'the limits of Table 110 (p. 658)' }
+  - { require: "id_type == 'air' or id_gestion_ch != 'constant' or theta_wm_ch >= theta_dist_ch_max", because: 'a constant temperature must be enough for all networks (Eq. 983, p. 665)' }
+
+properties:
+  - name: a constant temperature is constant
+    when: "id_type == 'water' and id_gestion_ch == 'constant'"
+    zero: theta_aval_ch - theta_wm_ch
+  - name: a restart uses the highest temperature of the design
+    when: "id_type == 'water' and id_gestion_ch == 'as-the-networks' and max_over(dp, i_relance) == 1"
+    true: theta_aval_ch == max_over(dp, theta_max_ch)
+  - name: heat left over is given at the temperature of the hour before
+    when: "id_type == 'water' and id_gestion_ch == 'as-the-networks' and max_over(dp, i_relance) == 0 and max_over(dp, Q_sys_ch) == 0 and Q_req_tot_ar_ch > 0"
+    zero: theta_aval_ch - theta_aval_ch_1
+  - name: with new demand the heaters are as warm as the warmest network
+    when: "id_type == 'water' and id_gestion_ch == 'as-the-networks' and max_over(dp, i_relance) == 0 and max_over(dp, Q_sys_ch) > 0"
+    true: theta_aval_ch == max_over(dp, theta_moy)
+  - name: without any demand the heaters are as warm as the pipes
+    when: "id_type == 'water' and id_gestion_ch == 'as-the-networks' and max_over(dp, i_relance) == 0 and max_over(dp, Q_sys_ch) == 0 and Q_req_tot_ar_ch <= 0"
+    true: theta_aval_ch == max_over(dp, theta_moy)
+  - name: heaters on the air work between the coldest and the warmest air
+    when: "id_type == 'air'"
+    true: theta_aval_ch >= min_over(dp, theta_i_aval_eq) - abs(theta_aval_ch) / 10 ** 9 and theta_aval_ch <= max_over(dp, theta_i_aval_eq) + abs(theta_aval_ch) / 10 ** 9
+  - name: the air counts by demand
+    when: "id_type == 'air' and Q_req_tot_sr_ch > 0"
+    zero: sum_over(dp, Q_sys_ch * (theta_aval_ch - theta_i_aval_eq))
+  - name: without demand the air counts by area
+    when: "id_type == 'air' and Q_req_tot_sr_ch == 0"
+    zero: sum_over(dp, A_dess_ch * (theta_aval_ch - theta_i_aval_eq))
+  - name: the shares add up to 1
+    zero: sum_over(dp, Rat_bes_ch) - 1
+  - name: hot water has its own temperature
+    zero: theta_aval_ecs - theta_wm_ecs
+  - name: no network needs more than the constant temperature under design conditions
+    when: "id_type == 'water' and id_gestion_ch == 'constant'"
+    per: dp
+    true: theta_aval_ch >= theta_max_ch
+  - name: only the proportions of the demand matter for the air
+    when: "id_type == 'air'"
+    scale: { by: '3', of: [Q_sys_ch, A_dess_ch], grows: [] }
+  - name: a warmer house and warmer pipes make the heaters work at a higher temperature
+    rises: { by: '3', of: [theta_moy, theta_max_ch, theta_i_aval_eq, theta_aval_ch_1, theta_wm_ch], outputs: [theta_aval_ch, theta_dist_ch_max] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

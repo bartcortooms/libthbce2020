@@ -5,6 +5,7 @@ A specification of the French energy method for new buildings, one calculation a
 **It is unfinished and unofficial.** [The state of each component](STATUS.md) says what is written and how it was checked. Agreement with it is no proof of agreement with the official calculation engine, nor of compliance. The arrêté du 4 août 2021 and its annexes remain the authority. [Sources](../docs/sources.md) says where to read them.
 
 - **To implement a component,** read [FORMAT.md](FORMAT.md) and one file of [`components/`](components). Then test with its file in [`vectors/`](vectors).
+- **To join them into the Bbio of a whole year,** read [YEAR.md](YEAR.md). It comes with an invented house, invented weather and the expected results.
 - **To check or add one,** read [PROCESS.md](PROCESS.md).
 - **To see where the official text is wrong or unclear,** read the [list of problems](ISSUES.md).
 - **To know why it is made this way,** and what failed, read the [journal](JOURNAL.md).
@@ -19,5 +20,6 @@ python3 spec/tools/compare.py COMPONENT --random 1000 -- ./your-program
 python3 spec/tools/mutate.py COMPONENT --list        # which planted errors would go unnoticed
 python3 spec/tools/mutate.py COMPONENT --comparisons # only < for <= and > for >=, much faster
 python3 spec/tools/chain.py                          # the components of a group together
+python3 spec/tools/year.py                           # the invented year, in about 12 seconds
 python3 -m unittest discover -s spec/tools
 ```

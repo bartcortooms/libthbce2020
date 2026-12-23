@@ -1,0 +1,223 @@
+id: solar-inverter
+title: Power of solar panels after the inverter
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 12.4, Eq. 2374
+  sheet: 12.4 C_PV_onduleurs
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  The inverter turns the current of solar panels into that of the grid and loses a part of it. Its efficiency depends on its load, the power of
+  the panels divided by its nominal power. With a very small load it is poor. If the panels give over 15 % more than the nominal power,
+  the inverter switches off to protect itself, and that hour gives nothing.
+how_to_use: >
+  Run it once per hour for each inverter, after solar-panels. For different panels on one inverter see the reading different-panels-on-one-inverter. P_ond is one element of the input P_ond of own-electricity-of-a-building, or of P_ond_projet for panels on the plot.
+  The table of the efficiency (X_i, eta_i) is only needed with cas_rendement courbe. Leave the lists empty otherwise. The points can stand in any order. Do not give the point at load 0: the text sets it.
+  An input that is not used must still lie within its limits. Give 0 for P_ACNOM_saisie or eta_EU, and the values of solar-panels for N and Pc.
+
+indexes:
+  point: { meaning: 'one measured point of the efficiency of the inverter at its nominal voltage' }
+
+constants:
+  eta_ONDBASE: { unit: '1', value: '0.9', table: '330', page: 1353, meaning: efficiency of an inverter about which nothing is known }
+
+inputs:
+  P_PV: { unit: W, from: solar-panels, meaning: 'power that the panels give to the inverter (Eq. 2371)' }
+  N: { unit: '1', meaning: 'number of panels on the inverter, as in solar-panels. Only used if the nominal power is not known' }
+  Pc: { unit: W, from: solar-panels, meaning: 'peak power of one panel. Only used if the nominal power is not known. See the reading peak-power-in-the-default' }
+  P_ACNOM_connue: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether the nominal power of the inverter is known' }
+  P_ACNOM_saisie: { unit: W, meaning: 'nominal power of the inverter on the side of the grid. Not used if it is not known' }
+  cas_rendement: { unit: choice, one_of: [aucun, europeen, courbe], meaning: 'what is known about the efficiency (p. 1354): nothing, the European efficiency only, or the whole curve' }
+  eta_EU: { unit: '1', meaning: 'European efficiency of the inverter (Table 330, p. 1353). Only used with europeen' }
+  X_i: { unit: '1', per: point, meaning: 'load of the point: power of the panels divided by the nominal power. See the reading load-of-the-curve. Only used with courbe' }
+  eta_i: { unit: '1', per: point, meaning: 'efficiency at that load, printed ηi. Only used with courbe' }
+
+equations:
+  P_ACNOM: { unit: W, basis: 'Table 330, p. 1353, and the default without a number in §12.4.3, p. 1354', is: "P_ACNOM_saisie if P_ACNOM_connue == 'yes' else 0.8 * N * Pc", meaning: nominal power of the inverter }
+  X: { unit: '1', basis: 'The argument of ηOND and LIM in Eq. 2374, p. 1354', is: P_PV / P_ACNOM, meaning: 'load of the inverter. The name is ours' }
+  LIM: { unit: '1', basis: 'Printed without a number in §12.4.3, p. 1354', is: 0 if P_PV > 1.15 * P_ACNOM else 1, meaning: '0 when the inverter switches off. See the reading off-or-limited' }
+  X_dernier: { unit: '1', basis: 'The last point of each case, §12.4.3, p. 1354', is: "max_over(point, X_i) if cas_rendement == 'courbe' else 1", meaning: 'highest load with a point. The name is ours' }
+  X_haut:
+    unit: '1'
+    basis: The text says to join the points with straight lines and to extend them. The choice of the two points is ours.
+    is: "X_dernier if X >= X_dernier else min_over(point, X_i if X_i > X else X_dernier) if cas_rendement == 'courbe' else 0.2 if X < 0.2 else 1"
+    meaning: 'load at the upper end of the line that applies. Beyond the last point it is the last line, extended'
+  X_bas:
+    unit: '1'
+    basis: The same
+    is: "max_over(point, X_i if X_i < X_haut else 0) if cas_rendement == 'courbe' else 0 if X < 0.2 else 0.2"
+    meaning: load at the lower end of that line
+  eta_haut:
+    unit: '1'
+    basis: 'The three cases of §12.4.3, p. 1354'
+    is: "sum_over(point, eta_i if X_i == X_haut else 0) if cas_rendement == 'courbe' else eta_EU if cas_rendement == 'europeen' else eta_ONDBASE"
+    meaning: efficiency at the upper end
+  eta_bas:
+    unit: '1'
+    basis: 'The three cases of §12.4.3, p. 1354. At load 0 the efficiency is 0'
+    is: "0 if X_bas == 0 else sum_over(point, eta_i if X_i == X_bas else 0) if cas_rendement == 'courbe' else eta_haut"
+    meaning: efficiency at the lower end
+  eta_OND: { unit: '1', basis: 'Straight lines between the points, §12.4.3, p. 1354', is: eta_bas + (eta_haut - eta_bas) * (X - X_bas) / (X_haut - X_bas), meaning: 'efficiency of the inverter at this load, with the loss in the search for the best voltage' }
+  P_ond: { unit: W, eq: '2374', page: 1354, is: P_PV * eta_OND * LIM, meaning: 'power that the inverter gives to the grid, during the whole hour. The last bracket of the equation is missing in print' }
+
+outputs: [P_ACNOM, LIM, eta_OND, P_ond]
+
+readings:
+  off-or-limited:
+    kind: wording
+    question: Does an inverter with too much power switch off, or does it go on at its limit?
+    where: 'LIM in Table 330, p. 1353, and its definition on p. 1354'
+    options:
+      off:
+        says: It switches off. LIM is 0 and the hour gives nothing.
+      limited:
+        says: It takes 1.15 times its nominal power and leaves the rest.
+        sets:
+          X: min(P_PV / P_ACNOM, 1.15)
+          LIM: '1'
+          P_ond: min(P_PV, 1.15 * P_ACNOM) * eta_OND * LIM
+    chosen: 'off'
+    because: >
+      Page 1354 calls LIM the switching off of the inverter and prints the value 0. Table 330 calls it a limiter of the power taken in, which fits
+      the other option. An inverter that is too small then loses the sunniest hours. With the default nominal power the limit is 0.92 times the peak power of the panels, which a
+      cold panel in full sun can exceed.
+    in_2012: Pages 1139 and 1140 print the same words and values.
+    status: Settled by the values of p. 1354.
+  beyond-the-last-point:
+    kind: wording
+    question: What is the efficiency at a load above the last point of the curve?
+    where: The three cases of ηOND, p. 1354
+    options:
+      line-extended:
+        says: The last line goes on.
+      last-value:
+        says: It stays at the value of the last point.
+        sets:
+          eta_OND: eta_bas + (eta_haut - eta_bas) * (min(X, X_dernier) - X_bas) / (X_haut - X_bas)
+    chosen: line-extended
+    because: The page asks for linear interpolation and extrapolation in all three cases. Only a whole curve gives another result, at loads from its last point to 1.15.
+    in_2012: Page 1140 prints the same words.
+    status: Settled by p. 1354.
+  load-of-the-curve:
+    kind: gap
+    question: Are the loads of a measured curve the power taken in or the power given, divided by the nominal power?
+    where: Xi in the third case of ηOND, p. 1354, against Eq. 2374, p. 1354
+    options:
+      power-taken-in:
+        says: The power taken in, as in Eq. 2374.
+      power-given:
+        says: >
+          The power given to the grid. A load of 0.5 at an efficiency of 0.96 then belongs to 0.52 in Eq. 2374. The points would have to be moved first, and the loads that the text asks for
+          would no longer be there, so this option cannot be calculated here.
+    chosen: power-taken-in
+    because: >
+      The page writes ηOND(Xi) = ηi for the function that Eq. 2374 applies to PPV / PAC NOM. It takes the loads from the standard CEI 61683, which we have not read. If that one measures the
+      power given, the points stand a few percent too low. This matters most at small loads, where the curve is steep.
+    in_2012: Page 1140 prints the same.
+    status: No official answer known.
+  one-set-on-several-inverters:
+    kind: wording
+    question: What if equal panels in one plane have several inverters?
+    where: 'The introductions of 12.1, p. 1340, and Figure 212, p. 1342'
+    options:
+      panels-of-each-inverter:
+        says: Each inverter has a calculation of its own, with N the number of panels on it.
+      one-large-inverter:
+        says: >
+          All the panels with one inverter that has the nominal power of all together. The formulas stay as they are. The result is the same if the inverters are equal and have equally many panels.
+    chosen: panels-of-each-inverter
+    because: Page 1340 defines the set as the panels connected to one and the same inverter, and Figure 212 links one to one.
+    status: Settled by p. 1340.
+  different-panels-on-one-inverter:
+    kind: gap
+    question: What if panels with two slopes or of two kinds share one inverter?
+    where: 'Page 1343, and Figure 212, p. 1342'
+    options:
+      an-inverter-each:
+        says: >
+          Each set has a calculation of its own, with an inverter. The text does not say how to divide the nominal power of the real one between them.
+          A share in proportion to N × Pc keeps the load of the inverter right when all sets get the same sun.
+      one-load:
+        says: The inverter gets the sum of the powers. Give that sum as P_PV, and as its nominal power by default the sum of 0.8 × N × Pc. The formulas stay as they are.
+    chosen: an-inverter-each
+    because: >
+      Page 1343 asks for the whole assembly, inverter included, for each type of panel, and Figure 212 links one set of panels to one inverter. Against it, p. 1340 speaks of all the panels connected to one inverter,
+      and the sum is what a real inverter takes.
+    in_2012: Page 1130 prints the sentence of p. 1343 in the same words.
+    status: No official answer known. Without different panels on one inverter the two are the same.
+  peak-power-in-the-default:
+    kind: gap
+    question: Is Pc in the default 0.8 × N × Pc the peak power as entered, or the lower one for the calculation?
+    where: The default of PAC NOM, p. 1354, and the four ways on p. 1349
+    options:
+      for-the-calculation:
+        says: The lower one, after the factor 0.9 or 0.8. It is the result Pc of solar-panels.
+      as-entered:
+        says: The one that was entered. Give Pc_saisie of solar-panels in the place of Pc. The formulas stay as they are.
+    chosen: for-the-calculation
+    because: >
+      Page 1349 calls the lower one the value for the calculation, and the symbol is the same. The inverter then has the same load for the same sun, whatever supports the
+      peak power. Against it, p. 1354 takes N and Pc from the parameters of the panels, which can mean the values entered. That gives a larger inverter, which switches off less often.
+    in_2012: Page 1140 prints the same sentence.
+    status: No official answer known.
+
+domain:
+  - { require: P_PV >= 0, because: 'the panels give power. At a small load a negative power would have a negative efficiency and come out positive. See the reading very-hot-panels of solar-panels' }
+  - { require: N >= 1 and N == floor(N), because: it is a number of panels }
+  - { require: Pc >= 0, because: a power is not negative }
+  - { require: P_ACNOM_saisie >= 0, because: 'limit of Table 330 (p. 1353)' }
+  - { require: eta_EU >= 0 and eta_EU <= 1, because: 'limits of Table 330 (p. 1353)' }
+  - { require: X_i > 0, per: point, because: the text sets the point at load 0 }
+  - { require: eta_i >= 0 and eta_i <= 1, per: point, because: an inverter gives no more than it takes }
+  - { require: "cas_rendement != 'courbe' or (sum_over(point, 1 if X_i == 0.05 else 0) == 1 and sum_over(point, 1 if X_i == 0.1 else 0) == 1 and sum_over(point, 1 if X_i == 0.25 else 0) == 1)", because: 'p. 1354 asks for a point at each of these loads at least, and two points at one load contradict each other' }
+  - { require: "cas_rendement != 'courbe' or (sum_over(point, 1 if X_i == 0.5 else 0) == 1 and sum_over(point, 1 if X_i == 0.75 else 0) == 1 and sum_over(point, 1 if X_i == 1 else 0) == 1)", because: the same for the other three loads }
+  - { require: P_ACNOM > 0, because: the load is divided by it }
+  - { require: "cas_rendement != 'courbe' or (sum_over(point, 1 if X_i == X_haut else 0) == 1 and sum_over(point, 1 if X_i == X_bas else 0) <= 1)", because: two points at one load give no line }
+  - { require: LIM == 0 or (eta_OND >= 0 and eta_OND <= 1), because: 'the last line, extended to a load of 1.15, can pass 0 or 1. An inverter cannot' }
+
+properties:
+  - name: the inverter gives no more than it takes
+    true: P_ond >= 0 and P_ond <= P_PV
+  - name: above 1.15 times its nominal power it gives nothing
+    when: P_PV / P_ACNOM > 1.15
+    zero: P_ond
+  - name: up to there it works
+    when: P_PV / P_ACNOM <= 1.15
+    zero: P_ond - P_PV * eta_OND
+  - name: with the European efficiency only, that is its efficiency from one fifth of the load on
+    when: cas_rendement == 'europeen' and 5 * P_PV >= P_ACNOM
+    zero: eta_OND - eta_EU
+  - name: below one fifth the efficiency follows the load
+    when: cas_rendement == 'europeen' and 5 * P_PV < P_ACNOM
+    zero: eta_OND * P_ACNOM - 5 * eta_EU * P_PV
+  - name: an unknown inverter loses a tenth, or more with a small load
+    when: cas_rendement == 'aucun'
+    zero: 10 * eta_OND - 9 * min(1, 5 * P_PV / P_ACNOM)
+  - name: between its points a curve stays between their values
+    when: cas_rendement == 'courbe' and X <= X_dernier
+    true: eta_OND <= max_over(point, eta_i) + 1 / 10 ** 12 and eta_OND >= 0
+  - name: at a load between one half and three quarters only the points around it count
+    when: cas_rendement == 'courbe' and count(point) == 6 and X >= 0.5 and X <= 0.75
+    zero: eta_OND - sum_over(point, eta_i if X_i == 0.5 else 0) * (3 - 4 * X) - sum_over(point, eta_i if X_i == 0.75 else 0) * (4 * X - 2)
+  - name: and the same between three quarters and the nominal power
+    when: cas_rendement == 'courbe' and count(point) == 6 and X >= 0.75 and X <= 1
+    zero: eta_OND - sum_over(point, eta_i if X_i == 0.75 else 0) * (4 - 4 * X) - sum_over(point, eta_i if X_i == 1 else 0) * (4 * X - 3)
+  - name: with one point above the nominal power the line runs from there to that point
+    when: cas_rendement == 'courbe' and sum_over(point, 1 if X_i > 1 else 0) == 1 and X >= 1 and X <= X_dernier
+    zero: >
+      (eta_OND - sum_over(point, eta_i if X_i == 1 else 0)) * (X_dernier - 1)
+      - (sum_over(point, eta_i if X_i == X_dernier else 0) - sum_over(point, eta_i if X_i == 1 else 0)) * (X - 1)
+  - name: a system twice as large gives twice the power
+    scale: { by: '2', of: [P_PV, P_ACNOM_saisie, Pc], grows: [P_ACNOM, P_ond] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding only. Only at a load of 1.15 does the result jump, from full power to 0. Exactly at the limit the inverter still works. In ordinary floating-point arithmetic 1.15 × 3000 is a little less than 3450, so there a
+    program may find either side, and both answers are right within rounding of the limit. The two test cases at the limit, 2875 W on 2500 W and 4600 W on 4000 W, come out right with the comparison as it is written in LIM. At 0.2 and at the points of a curve the result has no jump. The condition that eta_OND lies between 0 and 1 also
+    compares a calculated number: accept what is beyond by rounding only, for example with an efficiency of 1 at the nominal power.

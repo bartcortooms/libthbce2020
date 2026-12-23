@@ -1,0 +1,5746 @@
+{
+ "component": "own-electricity-of-a-building",
+ "version": "0.1.3",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-house-no-pv-a-bat-h1",
+   "why": "House, one group, electric radiators, electric tank, fan, lights; no panels; 3 hours. Electric cell once; mobilier outside poste in (2514), inside in (2537)",
+   "origin": "independent-reading",
+   "given": {
+    "W_elec_cons": [
+     1850.5,
+     0.0,
+     0.0,
+     84.6,
+     35.2,
+     0.0,
+     0.0,
+     300
+    ],
+    "P_ond": [],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 2270.3,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 0.0,
+    "E_elec_prod_tot": 0.0,
+    "E_elec_prod_AC": 0.0,
+    "TAC": 0.0,
+    "TAP": 0.0,
+    "E_elec_prod_PV_AC": 0.0,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 2270.3,
+    "W_elec_IMP": [
+     1850.5,
+     0.0,
+     0.0,
+     84.6,
+     35.2,
+     0.0,
+     0.0,
+     300.0
+    ]
+   }
+  },
+  {
+   "id": "reader-house-no-pv-a-bat-h2",
+   "why": "House, one group, electric radiators, electric tank, fan, lights; no panels; 3 hours. Electric cell once; mobilier outside poste in (2514), inside in (2537)",
+   "origin": "independent-reading",
+   "given": {
+    "W_elec_cons": [
+     1200.0,
+     0.0,
+     2200.0,
+     0.0,
+     35.2,
+     0.0,
+     0.0,
+     450
+    ],
+    "P_ond": [],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 3885.2,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 0.0,
+    "E_elec_prod_tot": 0.0,
+    "E_elec_prod_AC": 0.0,
+    "TAC": 0.0,
+    "TAP": 0.0,
+    "E_elec_prod_PV_AC": 0.0,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 3885.2,
+    "W_elec_IMP": [
+     1200.0,
+     0.0,
+     2200.0,
+     0.0,
+     35.2,
+     0.0,
+     0.0,
+     450.0
+    ]
+   }
+  },
+  {
+   "id": "reader-house-no-pv-a-bat-h3",
+   "why": "House, one group, electric radiators, electric tank, fan, lights; no panels; 3 hours. Electric cell once; mobilier outside poste in (2514), inside in (2537)",
+   "origin": "independent-reading",
+   "given": {
+    "W_elec_cons": [
+     310.4,
+     0.0,
+     640.25,
+     210.3,
+     35.2,
+     0.0,
+     0.0,
+     620.5
+    ],
+    "P_ond": [],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 1816.65,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 0.0,
+    "E_elec_prod_tot": 0.0,
+    "E_elec_prod_AC": 0.0,
+    "TAC": 0.0,
+    "TAP": 0.0,
+    "E_elec_prod_PV_AC": 0.0,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 1816.65,
+    "W_elec_IMP": [
+     310.4,
+     0.0,
+     640.25,
+     210.3,
+     35.2,
+     0.0,
+     0.0,
+     620.5
+    ]
+   }
+  },
+  {
+   "id": "reader-house-pv-a-bat-h1",
+   "why": "Same house, two sets of panels on the roof; night, partial cover, surplus, exact equality. Electric cell once; mobilier outside poste in (2514), inside in (2537)",
+   "origin": "independent-reading",
+   "given": {
+    "W_elec_cons": [
+     1850.5,
+     0.0,
+     0.0,
+     84.6,
+     35.2,
+     0.0,
+     0.0,
+     300
+    ],
+    "P_ond": [
+     0,
+     0
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 2270.3,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 0.0,
+    "E_elec_prod_tot": 0.0,
+    "E_elec_prod_AC": 0.0,
+    "TAC": 0.0,
+    "TAP": 0.0,
+    "E_elec_prod_PV_AC": 0.0,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 2270.3,
+    "W_elec_IMP": [
+     1850.5,
+     0.0,
+     0.0,
+     84.6,
+     35.2,
+     0.0,
+     0.0,
+     300.0
+    ]
+   }
+  },
+  {
+   "id": "reader-house-pv-a-bat-h2",
+   "why": "Same house, two sets of panels on the roof; night, partial cover, surplus, exact equality. Electric cell once; mobilier outside poste in (2514), inside in (2537)",
+   "origin": "independent-reading",
+   "given": {
+    "W_elec_cons": [
+     1200.0,
+     0.0,
+     2200.0,
+     0.0,
+     35.2,
+     0.0,
+     0.0,
+     450
+    ],
+    "P_ond": [
+     900.5,
+     610.25
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 3885.2,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 1510.75,
+    "E_elec_prod_tot": 1510.75,
+    "E_elec_prod_AC": 1510.75,
+    "TAC": 1.0,
+    "TAP": 0.388847420982189,
+    "E_elec_prod_PV_AC": 1510.75,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 2374.45,
+    "W_elec_IMP": [
+     733.383094821373,
+     0.0,
+     1344.53567383918,
+     0.0,
+     21.512570781427,
+     0.0,
+     0.0,
+     275.018660558015
+    ]
+   }
+  },
+  {
+   "id": "reader-house-pv-a-bat-h3",
+   "why": "Same house, two sets of panels on the roof; night, partial cover, surplus, exact equality. Electric cell once; mobilier outside poste in (2514), inside in (2537)",
+   "origin": "independent-reading",
+   "given": {
+    "W_elec_cons": [
+     310.4,
+     0.0,
+     0.0,
+     12.5,
+     35.2,
+     0.0,
+     0.0,
+     220.5
+    ],
+    "P_ond": [
+     1500,
+     1120.75
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 578.6,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 2620.75,
+    "E_elec_prod_tot": 2620.75,
+    "E_elec_prod_AC": 578.6,
+    "TAC": 0.220776495278069,
+    "TAP": 1.0,
+    "E_elec_prod_PV_AC": 578.6,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 0.0,
+    "W_elec_IMP": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-house-pv-a-bat-h4",
+   "why": "Same house, two sets of panels on the roof; night, partial cover, surplus, exact equality. Electric cell once; mobilier outside poste in (2514), inside in (2537)",
+   "origin": "independent-reading",
+   "given": {
+    "W_elec_cons": [
+     0.0,
+     0.0,
+     500.0,
+     0.0,
+     35.2,
+     0.0,
+     0.0,
+     264.8
+    ],
+    "P_ond": [
+     500,
+     300
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 800.0,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 800.0,
+    "E_elec_prod_tot": 800.0,
+    "E_elec_prod_AC": 800.0,
+    "TAC": 1.0,
+    "TAP": 1.0,
+    "E_elec_prod_PV_AC": 800.0,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 0.0,
+    "W_elec_IMP": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-project-a-a-h1",
+   "why": "Two buildings, three zones, four groups, all energies, cogeneration, roof and plot panels; h1 E<W, h2 E>W. Electric cell once; mobilier outside poste in (2514), inside in (2537)",
+   "origin": "independent-reading",
+   "given": {
+    "W_elec_cons": [
+     1117.8,
+     630.0,
+     744.2,
+     709.0,
+     1132.7,
+     1308.4,
+     163.3,
+     922.2,
+     1024.8,
+     718.5,
+     802.2,
+     884.6,
+     1047.7,
+     964.0,
+     496.3,
+     1088.7
+    ],
+    "P_ond": [
+     410.5,
+     260.25
+    ],
+    "P_ond_projet": [
+     500,
+     275.5
+    ],
+    "W_elec_tous_usages_autre": [
+     8268.0
+    ],
+    "Q_ef_prelec": [
+     0,
+     803.6,
+     0,
+     866.5,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 13754.4,
+    "E_elec_prod_coge": 1670.1,
+    "E_elec_prod_PV": 1155.09944420227,
+    "E_elec_prod_tot": 2825.19944420227,
+    "E_elec_prod_AC": 2825.19944420227,
+    "TAC": 1.0,
+    "TAP": 0.205403321424582,
+    "E_elec_prod_PV_AC": 1155.09944420227,
+    "E_elec_prod_coge_AC": 1670.1,
+    "W_elec_tous_usages_IMP": 10929.2005557977,
+    "W_elec_IMP": [
+     888.200167311603,
+     500.595907502514,
+     591.338848195826,
+     563.369045109972,
+     900.039657822376,
+     1039.65029424808,
+     129.757637611366,
+     732.777056982251,
+     814.302676204089,
+     570.917713556438,
+     637.425455553201,
+     702.900221867815,
+     832.498940143466,
+     765.991198146703,
+     394.35833157698,
+     865.077403965058
+    ]
+   }
+  },
+  {
+   "id": "reader-project-a-a-h2",
+   "why": "Two buildings, three zones, four groups, all energies, cogeneration, roof and plot panels; h1 E<W, h2 E>W. Electric cell once; mobilier outside poste in (2514), inside in (2537)",
+   "origin": "independent-reading",
+   "given": {
+    "W_elec_cons": [
+     396.0,
+     234.0,
+     262.4,
+     271.0,
+     415.1,
+     465.4,
+     63.7,
+     367.8,
+     391.2,
+     268.5,
+     301.8,
+     325.4,
+     375.7,
+     340.6,
+     180.7,
+     426.3
+    ],
+    "P_ond": [
+     2300,
+     1750.5
+    ],
+    "P_ond_projet": [
+     1900,
+     850.25
+    ],
+    "W_elec_tous_usages_autre": [
+     3048.0
+    ],
+    "Q_ef_prelec": [
+     0,
+     316.4,
+     0,
+     338.5,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 5085.6,
+    "E_elec_prod_coge": 654.9,
+    "E_elec_prod_PV": 5770.1163322514,
+    "E_elec_prod_tot": 6425.0163322514,
+    "E_elec_prod_AC": 5085.6,
+    "TAC": 0.791531061870149,
+    "TAP": 1.0,
+    "E_elec_prod_PV_AC": 4567.22630758124,
+    "E_elec_prod_coge_AC": 518.37369241876,
+    "W_elec_tous_usages_IMP": 0.0,
+    "W_elec_IMP": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-project-a-b-h1",
+   "why": "Two buildings, three zones, four groups, all energies, cogeneration, roof and plot panels; h1 E<W, h2 E>W. Electric cell once; mobilier outside poste in (2514), inside in (2537)",
+   "origin": "independent-reading",
+   "given": {
+    "W_elec_cons": [
+     1127.0,
+     600.7,
+     919.4,
+     1128.8,
+     1373.3,
+     1289.6,
+     659.1,
+     1170.1
+    ],
+    "P_ond": [
+     330
+    ],
+    "P_ond_projet": [
+     500,
+     275.5
+    ],
+    "W_elec_tous_usages_autre": [
+     13754.4
+    ],
+    "Q_ef_prelec": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 8268.0,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 621.150555797733,
+    "E_elec_prod_tot": 621.150555797733,
+    "E_elec_prod_AC": 621.150555797733,
+    "TAC": 1.0,
+    "TAP": 0.0751270628686179,
+    "E_elec_prod_PV_AC": 621.150555797733,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 7646.84944420227,
+    "W_elec_IMP": [
+     1042.33180014707,
+     555.571173334821,
+     850.328178398593,
+     1043.9965714339,
+     1270.12800456253,
+     1192.71613972463,
+     609.583752863294,
+     1082.19382373743
+    ]
+   }
+  },
+  {
+   "id": "reader-project-a-b-h2",
+   "why": "Two buildings, three zones, four groups, all energies, cogeneration, roof and plot panels; h1 E<W, h2 E>W. Electric cell once; mobilier outside poste in (2514), inside in (2537)",
+   "origin": "independent-reading",
+   "given": {
+    "W_elec_cons": [
+     431.0,
+     220.3,
+     347.6,
+     411.2,
+     490.1,
+     455.0,
+     237.9,
+     454.9
+    ],
+    "P_ond": [
+     1200.75
+    ],
+    "P_ond_projet": [
+     1900,
+     850.25
+    ],
+    "W_elec_tous_usages_autre": [
+     5085.6
+    ],
+    "Q_ef_prelec": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 3048.0,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 2231.3836677486,
+    "E_elec_prod_tot": 2231.3836677486,
+    "E_elec_prod_AC": 2231.3836677486,
+    "TAC": 1.0,
+    "TAP": 0.732081255823031,
+    "E_elec_prod_PV_AC": 2231.3836677486,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 816.616332251402,
+    "W_elec_IMP": [
+     115.472978740274,
+     59.0224993421863,
+     93.1285554759144,
+     110.16818760557,
+     131.306976521133,
+     121.903028600521,
+     63.7378692397009,
+     121.876236726103
+    ]
+   }
+  },
+  {
+   "id": "reader-project-p7-a-h1",
+   "why": "Two buildings, three zones, four groups, all energies, cogeneration, roof and plot panels; h1 E<W, h2 E>W. (2524) with the project panels too, as its text says: counted again by (2525)",
+   "origin": "independent-reading",
+   "readings": {
+    "panels-on-the-plot-twice": "with-the-plot"
+   },
+   "given": {
+    "W_elec_cons": [
+     1117.8,
+     630.0,
+     744.2,
+     709.0,
+     1132.7,
+     1308.4,
+     163.3,
+     922.2,
+     1024.8,
+     718.5,
+     802.2,
+     884.6,
+     1047.7,
+     964.0,
+     496.3,
+     1088.7
+    ],
+    "P_ond": [
+     410.5,
+     260.25
+    ],
+    "P_ond_projet": [
+     500,
+     275.5
+    ],
+    "W_elec_tous_usages_autre": [
+     8268.0
+    ],
+    "Q_ef_prelec": [
+     0,
+     803.6,
+     0,
+     866.5,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 13754.4,
+    "E_elec_prod_coge": 1670.1,
+    "E_elec_prod_PV": 1930.59944420227,
+    "E_elec_prod_tot": 3600.69944420227,
+    "E_elec_prod_AC": 3600.69944420227,
+    "TAC": 1.0,
+    "TAP": 0.261785279198094,
+    "E_elec_prod_PV_AC": 1930.59944420227,
+    "E_elec_prod_coge_AC": 1670.1,
+    "W_elec_tous_usages_IMP": 10153.7005557977,
+    "W_elec_IMP": [
+     825.17641491237,
+     465.075274105201,
+     549.379395220778,
+     523.394237048551,
+     836.175814252319,
+     965.880140697214,
+     120.550463906951,
+     680.781615523518,
+     756.522445877793,
+     530.407276896169,
+     592.195849027289,
+     653.024742021366,
+     773.427562984157,
+     711.638990853037,
+     366.375965933986,
+     803.694366537035
+    ]
+   }
+  },
+  {
+   "id": "reader-project-p7-a-h2",
+   "why": "Two buildings, three zones, four groups, all energies, cogeneration, roof and plot panels; h1 E<W, h2 E>W. (2524) with the project panels too, as its text says: counted again by (2525)",
+   "origin": "independent-reading",
+   "readings": {
+    "panels-on-the-plot-twice": "with-the-plot"
+   },
+   "given": {
+    "W_elec_cons": [
+     396.0,
+     234.0,
+     262.4,
+     271.0,
+     415.1,
+     465.4,
+     63.7,
+     367.8,
+     391.2,
+     268.5,
+     301.8,
+     325.4,
+     375.7,
+     340.6,
+     180.7,
+     426.3
+    ],
+    "P_ond": [
+     2300,
+     1750.5
+    ],
+    "P_ond_projet": [
+     1900,
+     850.25
+    ],
+    "W_elec_tous_usages_autre": [
+     3048.0
+    ],
+    "Q_ef_prelec": [
+     0,
+     316.4,
+     0,
+     338.5,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 5085.6,
+    "E_elec_prod_coge": 654.9,
+    "E_elec_prod_PV": 8520.3663322514,
+    "E_elec_prod_tot": 9175.2663322514,
+    "E_elec_prod_AC": 5085.6,
+    "TAC": 0.554272738887582,
+    "TAP": 1.0,
+    "E_elec_prod_PV_AC": 4722.60678330252,
+    "E_elec_prod_coge_AC": 362.993216697477,
+    "W_elec_tous_usages_IMP": 0.0,
+    "W_elec_IMP": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-project-p7-b-h1",
+   "why": "Two buildings, three zones, four groups, all energies, cogeneration, roof and plot panels; h1 E<W, h2 E>W. (2524) with the project panels too, as its text says: counted again by (2525)",
+   "origin": "independent-reading",
+   "readings": {
+    "panels-on-the-plot-twice": "with-the-plot"
+   },
+   "given": {
+    "W_elec_cons": [
+     1127.0,
+     600.7,
+     919.4,
+     1128.8,
+     1373.3,
+     1289.6,
+     659.1,
+     1170.1
+    ],
+    "P_ond": [
+     330
+    ],
+    "P_ond_projet": [
+     500,
+     275.5
+    ],
+    "W_elec_tous_usages_autre": [
+     13754.4
+    ],
+    "Q_ef_prelec": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 8268.0,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 1396.65055579773,
+    "E_elec_prod_tot": 1396.65055579773,
+    "E_elec_prod_AC": 1396.65055579773,
+    "TAC": 1.0,
+    "TAP": 0.168922418456426,
+    "E_elec_prod_PV_AC": 1396.65055579773,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 6871.34944420227,
+    "W_elec_IMP": [
+     936.624434399607,
+     499.228303233225,
+     764.092728471162,
+     938.120374046386,
+     1141.31884273379,
+     1071.75764915859,
+     547.763233995369,
+     972.443878164136
+    ]
+   }
+  },
+  {
+   "id": "reader-project-p7-b-h2",
+   "why": "Two buildings, three zones, four groups, all energies, cogeneration, roof and plot panels; h1 E<W, h2 E>W. (2524) with the project panels too, as its text says: counted again by (2525)",
+   "origin": "independent-reading",
+   "readings": {
+    "panels-on-the-plot-twice": "with-the-plot"
+   },
+   "given": {
+    "W_elec_cons": [
+     431.0,
+     220.3,
+     347.6,
+     411.2,
+     490.1,
+     455.0,
+     237.9,
+     454.9
+    ],
+    "P_ond": [
+     1200.75
+    ],
+    "P_ond_projet": [
+     1900,
+     850.25
+    ],
+    "W_elec_tous_usages_autre": [
+     5085.6
+    ],
+    "Q_ef_prelec": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 3048.0,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 4981.6336677486,
+    "E_elec_prod_tot": 4981.6336677486,
+    "E_elec_prod_AC": 3048.0,
+    "TAC": 0.611847478816626,
+    "TAP": 1.0,
+    "E_elec_prod_PV_AC": 3048.0,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 0.0,
+    "W_elec_IMP": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-zeros-p6-zero-a-h1",
+   "why": "h1 no use, no production; h2 no use, production on roof A and on the plot; h3 use, no production. Every 0/0 of (2525), (2529) and of the zone share taken as 0 (plot production lost); (2541) stays null",
+   "origin": "independent-reading",
+   "given": {
+    "W_elec_cons": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    "P_ond": [
+     0,
+     0
+    ],
+    "P_ond_projet": [
+     0,
+     0
+    ],
+    "W_elec_tous_usages_autre": [
+     0.0
+    ],
+    "Q_ef_prelec": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 0.0,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 0.0,
+    "E_elec_prod_tot": 0.0,
+    "E_elec_prod_AC": 0.0,
+    "TAC": 0.0,
+    "TAP": 0.0,
+    "E_elec_prod_PV_AC": 0.0,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 0.0,
+    "W_elec_IMP": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-zeros-p6-zero-a-h2",
+   "why": "h1 no use, no production; h2 no use, production on roof A and on the plot; h3 use, no production. Every 0/0 of (2525), (2529) and of the zone share taken as 0 (plot production lost); (2541) stays null",
+   "origin": "independent-reading",
+   "given": {
+    "W_elec_cons": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    "P_ond": [
+     2300,
+     0
+    ],
+    "P_ond_projet": [
+     1900,
+     0
+    ],
+    "W_elec_tous_usages_autre": [
+     0.0
+    ],
+    "Q_ef_prelec": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 0.0,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 2300.0,
+    "E_elec_prod_tot": 2300.0,
+    "E_elec_prod_AC": 0.0,
+    "TAC": 0.0,
+    "TAP": 0.0,
+    "E_elec_prod_PV_AC": 0.0,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 0.0,
+    "W_elec_IMP": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-zeros-p6-zero-a-h3",
+   "why": "h1 no use, no production; h2 no use, production on roof A and on the plot; h3 use, no production. Every 0/0 of (2525), (2529) and of the zone share taken as 0 (plot production lost); (2541) stays null",
+   "origin": "independent-reading",
+   "given": {
+    "W_elec_cons": [
+     1117.8,
+     630.0,
+     744.2,
+     709.0,
+     1132.7,
+     1308.4,
+     163.3,
+     922.2,
+     1024.8,
+     718.5,
+     802.2,
+     884.6,
+     1047.7,
+     964.0,
+     496.3,
+     1088.7
+    ],
+    "P_ond": [
+     0,
+     0
+    ],
+    "P_ond_projet": [
+     0,
+     0
+    ],
+    "W_elec_tous_usages_autre": [
+     8268.0
+    ],
+    "Q_ef_prelec": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 13754.4,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 0.0,
+    "E_elec_prod_tot": 0.0,
+    "E_elec_prod_AC": 0.0,
+    "TAC": 0.0,
+    "TAP": 0.0,
+    "E_elec_prod_PV_AC": 0.0,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 13754.4,
+    "W_elec_IMP": [
+     1117.8,
+     630.0,
+     744.2,
+     709.0,
+     1132.7,
+     1308.4,
+     163.3,
+     922.2,
+     1024.8,
+     718.5,
+     802.2,
+     884.6,
+     1047.7,
+     964.0,
+     496.3,
+     1088.7
+    ]
+   }
+  },
+  {
+   "id": "reader-zeros-p6-zero-b-h1",
+   "why": "h1 no use, no production; h2 no use, production on roof A and on the plot; h3 use, no production. Every 0/0 of (2525), (2529) and of the zone share taken as 0 (plot production lost); (2541) stays null",
+   "origin": "independent-reading",
+   "given": {
+    "W_elec_cons": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    "P_ond": [
+     0
+    ],
+    "P_ond_projet": [
+     0,
+     0
+    ],
+    "W_elec_tous_usages_autre": [
+     0.0
+    ],
+    "Q_ef_prelec": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 0.0,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 0.0,
+    "E_elec_prod_tot": 0.0,
+    "E_elec_prod_AC": 0.0,
+    "TAC": 0.0,
+    "TAP": 0.0,
+    "E_elec_prod_PV_AC": 0.0,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 0.0,
+    "W_elec_IMP": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-zeros-p6-zero-b-h2",
+   "why": "h1 no use, no production; h2 no use, production on roof A and on the plot; h3 use, no production. Every 0/0 of (2525), (2529) and of the zone share taken as 0 (plot production lost); (2541) stays null",
+   "origin": "independent-reading",
+   "given": {
+    "W_elec_cons": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    "P_ond": [
+     0
+    ],
+    "P_ond_projet": [
+     1900,
+     0
+    ],
+    "W_elec_tous_usages_autre": [
+     0.0
+    ],
+    "Q_ef_prelec": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 0.0,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 0.0,
+    "E_elec_prod_tot": 0.0,
+    "E_elec_prod_AC": 0.0,
+    "TAC": 0.0,
+    "TAP": 0.0,
+    "E_elec_prod_PV_AC": 0.0,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 0.0,
+    "W_elec_IMP": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-zeros-p6-zero-b-h3",
+   "why": "h1 no use, no production; h2 no use, production on roof A and on the plot; h3 use, no production. Every 0/0 of (2525), (2529) and of the zone share taken as 0 (plot production lost); (2541) stays null",
+   "origin": "independent-reading",
+   "given": {
+    "W_elec_cons": [
+     1127.0,
+     600.7,
+     919.4,
+     1128.8,
+     1373.3,
+     1289.6,
+     659.1,
+     1170.1
+    ],
+    "P_ond": [
+     0
+    ],
+    "P_ond_projet": [
+     0,
+     0
+    ],
+    "W_elec_tous_usages_autre": [
+     13754.4
+    ],
+    "Q_ef_prelec": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 8268.0,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 0.0,
+    "E_elec_prod_tot": 0.0,
+    "E_elec_prod_AC": 0.0,
+    "TAC": 0.0,
+    "TAP": 0.0,
+    "E_elec_prod_PV_AC": 0.0,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 8268.0,
+    "W_elec_IMP": [
+     1127.0,
+     600.7,
+     919.4,
+     1128.8,
+     1373.3,
+     1289.6,
+     659.1,
+     1170.1
+    ]
+   }
+  },
+  {
+   "id": "reader-zeros-p6-equal-a-h1",
+   "why": "h1 no use, no production; h2 no use, production on roof A and on the plot; h3 use, no production. As zero, but plot production in equal parts over the buildings",
+   "origin": "independent-reading",
+   "readings": {
+    "nobody-uses-electricity": "equal-parts"
+   },
+   "given": {
+    "W_elec_cons": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    "P_ond": [
+     0,
+     0
+    ],
+    "P_ond_projet": [
+     0,
+     0
+    ],
+    "W_elec_tous_usages_autre": [
+     0.0
+    ],
+    "Q_ef_prelec": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 0.0,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 0.0,
+    "E_elec_prod_tot": 0.0,
+    "E_elec_prod_AC": 0.0,
+    "TAC": 0.0,
+    "TAP": 0.0,
+    "E_elec_prod_PV_AC": 0.0,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 0.0,
+    "W_elec_IMP": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-zeros-p6-equal-a-h2",
+   "why": "h1 no use, no production; h2 no use, production on roof A and on the plot; h3 use, no production. As zero, but plot production in equal parts over the buildings",
+   "origin": "independent-reading",
+   "readings": {
+    "nobody-uses-electricity": "equal-parts"
+   },
+   "given": {
+    "W_elec_cons": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    "P_ond": [
+     2300,
+     0
+    ],
+    "P_ond_projet": [
+     1900,
+     0
+    ],
+    "W_elec_tous_usages_autre": [
+     0.0
+    ],
+    "Q_ef_prelec": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 0.0,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 3250.0,
+    "E_elec_prod_tot": 3250.0,
+    "E_elec_prod_AC": 0.0,
+    "TAC": 0.0,
+    "TAP": 0.0,
+    "E_elec_prod_PV_AC": 0.0,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 0.0,
+    "W_elec_IMP": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-zeros-p6-equal-a-h3",
+   "why": "h1 no use, no production; h2 no use, production on roof A and on the plot; h3 use, no production. As zero, but plot production in equal parts over the buildings",
+   "origin": "independent-reading",
+   "readings": {
+    "nobody-uses-electricity": "equal-parts"
+   },
+   "given": {
+    "W_elec_cons": [
+     1117.8,
+     630.0,
+     744.2,
+     709.0,
+     1132.7,
+     1308.4,
+     163.3,
+     922.2,
+     1024.8,
+     718.5,
+     802.2,
+     884.6,
+     1047.7,
+     964.0,
+     496.3,
+     1088.7
+    ],
+    "P_ond": [
+     0,
+     0
+    ],
+    "P_ond_projet": [
+     0,
+     0
+    ],
+    "W_elec_tous_usages_autre": [
+     8268.0
+    ],
+    "Q_ef_prelec": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 13754.4,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 0.0,
+    "E_elec_prod_tot": 0.0,
+    "E_elec_prod_AC": 0.0,
+    "TAC": 0.0,
+    "TAP": 0.0,
+    "E_elec_prod_PV_AC": 0.0,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 13754.4,
+    "W_elec_IMP": [
+     1117.8,
+     630.0,
+     744.2,
+     709.0,
+     1132.7,
+     1308.4,
+     163.3,
+     922.2,
+     1024.8,
+     718.5,
+     802.2,
+     884.6,
+     1047.7,
+     964.0,
+     496.3,
+     1088.7
+    ]
+   }
+  },
+  {
+   "id": "reader-zeros-p6-equal-b-h1",
+   "why": "h1 no use, no production; h2 no use, production on roof A and on the plot; h3 use, no production. As zero, but plot production in equal parts over the buildings",
+   "origin": "independent-reading",
+   "readings": {
+    "nobody-uses-electricity": "equal-parts"
+   },
+   "given": {
+    "W_elec_cons": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    "P_ond": [
+     0
+    ],
+    "P_ond_projet": [
+     0,
+     0
+    ],
+    "W_elec_tous_usages_autre": [
+     0.0
+    ],
+    "Q_ef_prelec": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 0.0,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 0.0,
+    "E_elec_prod_tot": 0.0,
+    "E_elec_prod_AC": 0.0,
+    "TAC": 0.0,
+    "TAP": 0.0,
+    "E_elec_prod_PV_AC": 0.0,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 0.0,
+    "W_elec_IMP": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-zeros-p6-equal-b-h2",
+   "why": "h1 no use, no production; h2 no use, production on roof A and on the plot; h3 use, no production. As zero, but plot production in equal parts over the buildings",
+   "origin": "independent-reading",
+   "readings": {
+    "nobody-uses-electricity": "equal-parts"
+   },
+   "given": {
+    "W_elec_cons": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0
+    ],
+    "P_ond": [
+     0
+    ],
+    "P_ond_projet": [
+     1900,
+     0
+    ],
+    "W_elec_tous_usages_autre": [
+     0.0
+    ],
+    "Q_ef_prelec": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 0.0,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 950.0,
+    "E_elec_prod_tot": 950.0,
+    "E_elec_prod_AC": 0.0,
+    "TAC": 0.0,
+    "TAP": 0.0,
+    "E_elec_prod_PV_AC": 0.0,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 0.0,
+    "W_elec_IMP": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-zeros-p6-equal-b-h3",
+   "why": "h1 no use, no production; h2 no use, production on roof A and on the plot; h3 use, no production. As zero, but plot production in equal parts over the buildings",
+   "origin": "independent-reading",
+   "readings": {
+    "nobody-uses-electricity": "equal-parts"
+   },
+   "given": {
+    "W_elec_cons": [
+     1127.0,
+     600.7,
+     919.4,
+     1128.8,
+     1373.3,
+     1289.6,
+     659.1,
+     1170.1
+    ],
+    "P_ond": [
+     0
+    ],
+    "P_ond_projet": [
+     0,
+     0
+    ],
+    "W_elec_tous_usages_autre": [
+     13754.4
+    ],
+    "Q_ef_prelec": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 8268.0,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 0.0,
+    "E_elec_prod_tot": 0.0,
+    "E_elec_prod_AC": 0.0,
+    "TAC": 0.0,
+    "TAP": 0.0,
+    "E_elec_prod_PV_AC": 0.0,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 8268.0,
+    "W_elec_IMP": [
+     1127.0,
+     600.7,
+     919.4,
+     1128.8,
+     1373.3,
+     1289.6,
+     659.1,
+     1170.1
+    ]
+   }
+  },
+  {
+   "id": "reader-zeros-p6-undefined-a-h3",
+   "why": "h1 no use, no production; h2 no use, production on roof A and on the plot; h3 use, no production. As printed: 0/0 is undefined (null) save TAC",
+   "origin": "independent-reading",
+   "given": {
+    "W_elec_cons": [
+     1117.8,
+     630.0,
+     744.2,
+     709.0,
+     1132.7,
+     1308.4,
+     163.3,
+     922.2,
+     1024.8,
+     718.5,
+     802.2,
+     884.6,
+     1047.7,
+     964.0,
+     496.3,
+     1088.7
+    ],
+    "P_ond": [
+     0,
+     0
+    ],
+    "P_ond_projet": [
+     0,
+     0
+    ],
+    "W_elec_tous_usages_autre": [
+     8268.0
+    ],
+    "Q_ef_prelec": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 13754.4,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 0.0,
+    "E_elec_prod_tot": 0.0,
+    "E_elec_prod_AC": 0.0,
+    "TAC": 0.0,
+    "TAP": 0.0,
+    "E_elec_prod_PV_AC": 0.0,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 13754.4,
+    "W_elec_IMP": [
+     1117.8,
+     630.0,
+     744.2,
+     709.0,
+     1132.7,
+     1308.4,
+     163.3,
+     922.2,
+     1024.8,
+     718.5,
+     802.2,
+     884.6,
+     1047.7,
+     964.0,
+     496.3,
+     1088.7
+    ]
+   }
+  },
+  {
+   "id": "reader-zeros-p6-undefined-b-h3",
+   "why": "h1 no use, no production; h2 no use, production on roof A and on the plot; h3 use, no production. As printed: 0/0 is undefined (null) save TAC",
+   "origin": "independent-reading",
+   "given": {
+    "W_elec_cons": [
+     1127.0,
+     600.7,
+     919.4,
+     1128.8,
+     1373.3,
+     1289.6,
+     659.1,
+     1170.1
+    ],
+    "P_ond": [
+     0
+    ],
+    "P_ond_projet": [
+     0,
+     0
+    ],
+    "W_elec_tous_usages_autre": [
+     13754.4
+    ],
+    "Q_ef_prelec": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 8268.0,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 0.0,
+    "E_elec_prod_tot": 0.0,
+    "E_elec_prod_AC": 0.0,
+    "TAC": 0.0,
+    "TAP": 0.0,
+    "E_elec_prod_PV_AC": 0.0,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 8268.0,
+    "W_elec_IMP": [
+     1127.0,
+     600.7,
+     919.4,
+     1128.8,
+     1373.3,
+     1289.6,
+     659.1,
+     1170.1
+    ]
+   }
+  },
+  {
+   "id": "reader-house-pv-negative-bat-h2",
+   "why": "P_ond below zero (stand-by of the inverter): TAC = 1 and TAP < 0, outside the printed 0 to 1. Sheet applied as printed; whether P_ond can be negative is not stated here",
+   "origin": "independent-reading",
+   "given": {
+    "W_elec_cons": [
+     700.0,
+     0.0,
+     300.5,
+     20.0,
+     35.2,
+     0.0,
+     0.0,
+     210
+    ],
+    "P_ond": [
+     250,
+     90
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 1265.7,
+    "E_elec_prod_coge": 0.0,
+    "E_elec_prod_PV": 340.0,
+    "E_elec_prod_tot": 340.0,
+    "E_elec_prod_AC": 340.0,
+    "TAC": 1.0,
+    "TAP": 0.268626056727503,
+    "E_elec_prod_PV_AC": 340.0,
+    "E_elec_prod_coge_AC": 0.0,
+    "W_elec_tous_usages_IMP": 925.7,
+    "W_elec_IMP": [
+     511.961760290748,
+     0.0,
+     219.777869953385,
+     14.6274788654499,
+     25.7443628031919,
+     0.0,
+     0.0,
+     153.588528087224
+    ]
+   }
+  },
+  {
+   "id": "no-production",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     600,
+     0,
+     800,
+     40,
+     35,
+     0,
+     0,
+     480
+    ],
+    "P_ond": [],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1955,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 0,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     600,
+     0,
+     800,
+     40,
+     35,
+     0,
+     0,
+     480
+    ],
+    "W_elec_tous_usages_IMP": 1955
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 1955,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "solar-panels-cover-a-part",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     600,
+     0,
+     800,
+     40,
+     35,
+     0,
+     0,
+     480
+    ],
+    "P_ond": [
+     900
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1955,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 900,
+    "E_elec_prod_tot": 900,
+    "E_elec_prod_AC": 900,
+    "TAC": 1,
+    "TAP": 0.46035805626598464,
+    "E_elec_prod_PV_AC": 900,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     323.7851662404092,
+     0,
+     431.71355498721226,
+     21.585677749360613,
+     18.88746803069054,
+     0,
+     0,
+     259.02813299232736
+    ],
+    "W_elec_tous_usages_IMP": 1055
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 900,
+    "W_elec_projet": 1955,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "solar-panels-make-too-much",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     600,
+     0,
+     800,
+     40,
+     35,
+     0,
+     0,
+     480
+    ],
+    "P_ond": [
+     2600
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1955,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 2600,
+    "E_elec_prod_tot": 2600,
+    "E_elec_prod_AC": 1955,
+    "TAC": 0.7519230769230769,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 1955,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 2600,
+    "W_elec_projet": 1955,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "solar-panels-make-exactly-enough",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     600,
+     0,
+     800,
+     40,
+     35,
+     0,
+     0,
+     480
+    ],
+    "P_ond": [
+     1955
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1955,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 1955,
+    "E_elec_prod_tot": 1955,
+    "E_elec_prod_AC": 1955,
+    "TAC": 1,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 1955,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 1955,
+    "W_elec_projet": 1955,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "only-plug-loads-at-noon",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     480
+    ],
+    "P_ond": [
+     2000
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 480,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 2000,
+    "E_elec_prod_tot": 2000,
+    "E_elec_prod_AC": 480,
+    "TAC": 0.24,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 480,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 2000,
+    "W_elec_projet": 480,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "plug-loads-take-their-share",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     500,
+     500
+    ],
+    "P_ond": [
+     400
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1000,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 400,
+    "E_elec_prod_tot": 400,
+    "E_elec_prod_AC": 400,
+    "TAC": 1,
+    "TAP": 0.4,
+    "E_elec_prod_PV_AC": 400,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     300,
+     300
+    ],
+    "W_elec_tous_usages_IMP": 600
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 400,
+    "W_elec_projet": 1000,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "panels-at-night",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     600,
+     0,
+     800,
+     40,
+     35,
+     0,
+     0,
+     480
+    ],
+    "P_ond": [
+     0
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1955,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 0,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     600,
+     0,
+     800,
+     40,
+     35,
+     0,
+     0,
+     480
+    ],
+    "W_elec_tous_usages_IMP": 1955
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 1955,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "two-sets-of-panels",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     600,
+     0,
+     800,
+     40,
+     35,
+     0,
+     0,
+     480
+    ],
+    "P_ond": [
+     500,
+     300
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1955,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 800,
+    "E_elec_prod_tot": 800,
+    "E_elec_prod_AC": 800,
+    "TAC": 1,
+    "TAP": 0.4092071611253197,
+    "E_elec_prod_PV_AC": 800,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     354.4757033248082,
+     0,
+     472.63427109974424,
+     23.63171355498721,
+     20.67774936061381,
+     0,
+     0,
+     283.5805626598465
+    ],
+    "W_elec_tous_usages_IMP": 1155
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 800,
+    "W_elec_projet": 1955,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "panels-while-nothing-is-used",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     0
+    ],
+    "P_ond": [
+     1500
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 0,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 1500,
+    "E_elec_prod_tot": 1500,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 1500,
+    "W_elec_projet": 0,
+    "part_bat": 0,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "generator-of-heat-and-electricity",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     600,
+     0,
+     800,
+     40,
+     35,
+     0,
+     0,
+     480
+    ],
+    "P_ond": [],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": [
+     1000
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 1955,
+    "E_elec_prod_coge": 1000,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 1000,
+    "E_elec_prod_AC": 1000,
+    "TAC": 1,
+    "TAP": 0.5115089514066496,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 1000,
+    "W_elec_IMP": [
+     293.0946291560102,
+     0,
+     390.7928388746803,
+     19.539641943734015,
+     17.097186700767264,
+     0,
+     0,
+     234.4757033248082
+    ],
+    "W_elec_tous_usages_IMP": 955
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 1955,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "panels-and-a-generator-make-too-much",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     600,
+     0,
+     800,
+     40,
+     35,
+     0,
+     0,
+     480
+    ],
+    "P_ond": [
+     3000
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": [
+     1000
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 1955,
+    "E_elec_prod_coge": 1000,
+    "E_elec_prod_PV": 3000,
+    "E_elec_prod_tot": 4000,
+    "E_elec_prod_AC": 1955,
+    "TAC": 0.48875,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 1466.25,
+    "E_elec_prod_coge_AC": 488.75,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 3000,
+    "W_elec_projet": 1955,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "panels-and-a-generator-are-not-enough",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     600,
+     0,
+     800,
+     40,
+     35,
+     0,
+     0,
+     480
+    ],
+    "P_ond": [
+     300
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": [
+     1000
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 1955,
+    "E_elec_prod_coge": 1000,
+    "E_elec_prod_PV": 300,
+    "E_elec_prod_tot": 1300,
+    "E_elec_prod_AC": 1300,
+    "TAC": 1,
+    "TAP": 0.6649616368286445,
+    "E_elec_prod_PV_AC": 300,
+    "E_elec_prod_coge_AC": 1000,
+    "W_elec_IMP": [
+     201.0230179028133,
+     0,
+     268.0306905370844,
+     13.40153452685422,
+     11.726342710997443,
+     0,
+     0,
+     160.81841432225065
+    ],
+    "W_elec_tous_usages_IMP": 655
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 300,
+    "W_elec_projet": 1955,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "one-building-with-panels-on-its-plot",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     600,
+     0,
+     800,
+     40,
+     35,
+     0,
+     0,
+     480
+    ],
+    "P_ond": [],
+    "P_ond_projet": [
+     900
+    ],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1955,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 900,
+    "E_elec_prod_tot": 900,
+    "E_elec_prod_AC": 900,
+    "TAC": 1,
+    "TAP": 0.46035805626598464,
+    "E_elec_prod_PV_AC": 900,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     323.7851662404092,
+     0,
+     431.71355498721226,
+     21.585677749360613,
+     18.88746803069054,
+     0,
+     0,
+     259.02813299232736
+    ],
+    "W_elec_tous_usages_IMP": 1055
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 1955,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 900
+   }
+  },
+  {
+   "id": "two-buildings-share-panels-on-the-plot",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     600,
+     0,
+     800,
+     40,
+     35,
+     0,
+     0,
+     480
+    ],
+    "P_ond": [
+     100
+    ],
+    "P_ond_projet": [
+     3000
+    ],
+    "W_elec_tous_usages_autre": [
+     5865
+    ],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1955,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 850,
+    "E_elec_prod_tot": 850,
+    "E_elec_prod_AC": 850,
+    "TAC": 1,
+    "TAP": 0.43478260869565216,
+    "E_elec_prod_PV_AC": 850,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     339.1304347826087,
+     0,
+     452.17391304347825,
+     22.608695652173914,
+     19.782608695652176,
+     0,
+     0,
+     271.30434782608694
+    ],
+    "W_elec_tous_usages_IMP": 1105
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 100,
+    "W_elec_projet": 7820,
+    "part_bat": 0.25,
+    "E_elec_prod_PV_parcelle": 750
+   }
+  },
+  {
+   "id": "panels-on-the-plot-while-only-others-use-electricity",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0
+    ],
+    "P_ond": [],
+    "P_ond_projet": [
+     3000
+    ],
+    "W_elec_tous_usages_autre": [
+     1000
+    ],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 0,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 0,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 1000,
+    "part_bat": 0,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "panels-on-the-plot-while-nobody-uses-electricity",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0
+    ],
+    "P_ond": [],
+    "P_ond_projet": [
+     3000
+    ],
+    "W_elec_tous_usages_autre": [
+     0
+    ],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 0,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 0,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 0,
+    "part_bat": 0,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "two-zones-of-one-building",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     600,
+     480,
+     300,
+     520
+    ],
+    "P_ond": [
+     950
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1900,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 950,
+    "E_elec_prod_tot": 950,
+    "E_elec_prod_AC": 950,
+    "TAC": 1,
+    "TAP": 0.5,
+    "E_elec_prod_PV_AC": 950,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     300,
+     240,
+     150,
+     260
+    ],
+    "W_elec_tous_usages_IMP": 950
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 950,
+    "W_elec_projet": 1900,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "no-uses-given",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [],
+    "P_ond": [
+     500
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 0,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 500,
+    "E_elec_prod_tot": 500,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 500,
+    "W_elec_projet": 0,
+    "part_bat": 0,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "panels-on-the-plot-at-night-and-a-generator-that-rests",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     600,
+     0,
+     800,
+     40,
+     35,
+     0,
+     0,
+     480
+    ],
+    "P_ond": [],
+    "P_ond_projet": [
+     0
+    ],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": [
+     0
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 1955,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 0,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     600,
+     0,
+     800,
+     40,
+     35,
+     0,
+     0,
+     480
+    ],
+    "W_elec_tous_usages_IMP": 1955
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 1955,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "panels-on-the-plot-and-hardly-any-use",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     100
+    ],
+    "P_ond": [],
+    "P_ond_projet": [
+     1000
+    ],
+    "W_elec_tous_usages_autre": [
+     100
+    ],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 100,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 500,
+    "E_elec_prod_tot": 500,
+    "E_elec_prod_AC": 100,
+    "TAC": 0.2,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 100,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 200,
+    "part_bat": 0.5,
+    "E_elec_prod_PV_parcelle": 500
+   }
+  },
+  {
+   "id": "panels-on-the-plot-and-no-use",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0
+    ],
+    "P_ond": [],
+    "P_ond_projet": [
+     1000
+    ],
+    "W_elec_tous_usages_autre": [
+     100
+    ],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 0,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 0,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 100,
+    "part_bat": 0,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "one-use-only",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     700
+    ],
+    "P_ond": [
+     400
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 700,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 400,
+    "E_elec_prod_tot": 400,
+    "E_elec_prod_AC": 400,
+    "TAC": 1,
+    "TAP": 0.5714285714285714,
+    "E_elec_prod_PV_AC": 400,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     300
+    ],
+    "W_elec_tous_usages_IMP": 300
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 400,
+    "W_elec_projet": 700,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "two-amounts-for-one-use",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     350,
+     350,
+     480
+    ],
+    "P_ond": [
+     400
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1180,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 400,
+    "E_elec_prod_tot": 400,
+    "E_elec_prod_AC": 400,
+    "TAC": 1,
+    "TAP": 0.3389830508474576,
+    "E_elec_prod_PV_AC": 400,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     231.35593220338984,
+     231.35593220338984,
+     317.2881355932203
+    ],
+    "W_elec_tous_usages_IMP": 780
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 400,
+    "W_elec_projet": 1180,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "nothing-at-all",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [],
+    "P_ond": [],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 0,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 0,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 0,
+    "part_bat": 0,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "refused-negative-use",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     -1,
+     500
+    ],
+    "P_ond": [
+     100
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-panels-that-take-electricity",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     600,
+     0,
+     800,
+     40,
+     35,
+     0,
+     0,
+     480
+    ],
+    "P_ond": [
+     -5
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-panels-on-the-plot-that-take-electricity",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     600,
+     0,
+     800,
+     40,
+     35,
+     0,
+     0,
+     480
+    ],
+    "P_ond": [],
+    "P_ond_projet": [
+     -5
+    ],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-use-of-another-building",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     600,
+     0,
+     800,
+     40,
+     35,
+     0,
+     0,
+     480
+    ],
+    "P_ond": [],
+    "P_ond_projet": [
+     500
+    ],
+    "W_elec_tous_usages_autre": [
+     -1
+    ],
+    "Q_ef_prelec": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-generator",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     600,
+     0,
+     800,
+     40,
+     35,
+     0,
+     0,
+     480
+    ],
+    "P_ond": [],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": [
+     -1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     827
+    ],
+    "P_ond": [],
+    "P_ond_projet": [
+     1180
+    ],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 827,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 1180,
+    "E_elec_prod_tot": 1180,
+    "E_elec_prod_AC": 827,
+    "TAC": 0.7008474576271186,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 827,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 827,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 1180
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     0,
+     0,
+     0,
+     393,
+     0,
+     1029,
+     82
+    ],
+    "P_ond": [
+     431,
+     2702
+    ],
+    "P_ond_projet": [
+     620,
+     5346
+    ],
+    "W_elec_tous_usages_autre": [
+     858,
+     1564
+    ],
+    "Q_ef_prelec": [
+     244
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 1504,
+    "E_elec_prod_coge": 244,
+    "E_elec_prod_PV": 5418.497707590423,
+    "E_elec_prod_tot": 5662.497707590423,
+    "E_elec_prod_AC": 1504,
+    "TAC": 0.2656071715462117,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 1439.1918501427244,
+    "E_elec_prod_coge_AC": 64.80814985727565,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 3133,
+    "W_elec_projet": 3926,
+    "part_bat": 0.38308711156393277,
+    "E_elec_prod_PV_parcelle": 2285.497707590423
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     1311,
+     956
+    ],
+    "P_ond": [
+     3254,
+     1261
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 2267,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 4515,
+    "E_elec_prod_tot": 4515,
+    "E_elec_prod_AC": 2267,
+    "TAC": 0.5021040974529347,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 2267,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 4515,
+    "W_elec_projet": 2267,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     0,
+     1453,
+     1071
+    ],
+    "P_ond": [],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 2524,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 0,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     0,
+     1453,
+     1071
+    ],
+    "W_elec_tous_usages_IMP": 2524
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 2524,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     1049,
+     1360,
+     0,
+     0,
+     0,
+     0,
+     155,
+     59
+    ],
+    "P_ond": [],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [
+     2268
+    ],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 2623,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 0,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     1049,
+     1360,
+     0,
+     0,
+     0,
+     0,
+     155,
+     59
+    ],
+    "W_elec_tous_usages_IMP": 2623
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 4891,
+    "part_bat": 0.5362911470047025,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     0
+    ],
+    "P_ond": [
+     908
+    ],
+    "P_ond_projet": [
+     4751,
+     4571
+    ],
+    "W_elec_tous_usages_autre": [
+     4819,
+     555
+    ],
+    "Q_ef_prelec": [
+     1724
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 0,
+    "E_elec_prod_coge": 1724,
+    "E_elec_prod_PV": 908,
+    "E_elec_prod_tot": 2632,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 908,
+    "W_elec_projet": 5374,
+    "part_bat": 0,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     298,
+     0,
+     0
+    ],
+    "P_ond": [
+     248,
+     1153
+    ],
+    "P_ond_projet": [
+     3597,
+     227
+    ],
+    "W_elec_tous_usages_autre": [
+     708,
+     4160
+    ],
+    "Q_ef_prelec": [
+     581
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 298,
+    "E_elec_prod_coge": 581,
+    "E_elec_prod_PV": 1621.586914440573,
+    "E_elec_prod_tot": 2202.586914440573,
+    "E_elec_prod_AC": 298,
+    "TAC": 0.13529545556012165,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 219.39334031956932,
+    "E_elec_prod_coge_AC": 78.60665968043068,
+    "W_elec_IMP": [
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 1401,
+    "W_elec_projet": 5166,
+    "part_bat": 0.057684862562911346,
+    "E_elec_prod_PV_parcelle": 220.58691444057297
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     0,
+     0,
+     697,
+     0,
+     0
+    ],
+    "P_ond": [],
+    "P_ond_projet": [
+     5074,
+     1676
+    ],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": [
+     1797,
+     1343
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 697,
+    "E_elec_prod_coge": 3140,
+    "E_elec_prod_PV": 6750,
+    "E_elec_prod_tot": 9890,
+    "E_elec_prod_AC": 697,
+    "TAC": 0.07047522750252781,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 475.7077856420627,
+    "E_elec_prod_coge_AC": 221.2922143579373,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 697,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 6750
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     1002,
+     0,
+     389,
+     689,
+     1119,
+     62
+    ],
+    "P_ond": [
+     854,
+     2310
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": [
+     261,
+     934
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 3261,
+    "E_elec_prod_coge": 1195,
+    "E_elec_prod_PV": 3164,
+    "E_elec_prod_tot": 4359,
+    "E_elec_prod_AC": 3261,
+    "TAC": 0.748107364074329,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 2367.0116999311767,
+    "E_elec_prod_coge_AC": 893.9883000688232,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 3164,
+    "W_elec_projet": 3261,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     825,
+     743,
+     192
+    ],
+    "P_ond": [
+     853
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1760,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 853,
+    "E_elec_prod_tot": 853,
+    "E_elec_prod_AC": 853,
+    "TAC": 1,
+    "TAP": 0.48465909090909093,
+    "E_elec_prod_PV_AC": 853,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     425.15625,
+     382.89829545454546,
+     98.94545454545455
+    ],
+    "W_elec_tous_usages_IMP": 907
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 853,
+    "W_elec_projet": 1760,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     89,
+     0,
+     0,
+     0
+    ],
+    "P_ond": [
+     1337,
+     3583
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 89,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 4920,
+    "E_elec_prod_tot": 4920,
+    "E_elec_prod_AC": 89,
+    "TAC": 0.018089430894308943,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 89,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 4920,
+    "W_elec_projet": 89,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     602,
+     0,
+     391,
+     1074,
+     74,
+     0,
+     936
+    ],
+    "P_ond": [
+     743
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 3077,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 743,
+    "E_elec_prod_tot": 743,
+    "E_elec_prod_AC": 743,
+    "TAC": 1,
+    "TAP": 0.2414689632759181,
+    "E_elec_prod_PV_AC": 743,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     456.6356841078973,
+     0,
+     296.585635359116,
+     814.6623334416639,
+     56.13129671758206,
+     0,
+     709.9850503737407
+    ],
+    "W_elec_tous_usages_IMP": 2334
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 743,
+    "W_elec_projet": 3077,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     695,
+     592,
+     289,
+     1061,
+     0,
+     0,
+     0,
+     0
+    ],
+    "P_ond": [
+     1765
+    ],
+    "P_ond_projet": [
+     4672,
+     1467
+    ],
+    "W_elec_tous_usages_autre": [
+     2504,
+     4946
+    ],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 2637,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 3369.8917418459405,
+    "E_elec_prod_tot": 3369.8917418459405,
+    "E_elec_prod_AC": 2637,
+    "TAC": 0.7825177192652245,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 2637,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 1765,
+    "W_elec_projet": 10087,
+    "part_bat": 0.2614255973034599,
+    "E_elec_prod_PV_parcelle": 1604.8917418459403
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     1285,
+     0,
+     0,
+     529,
+     0,
+     0
+    ],
+    "P_ond": [
+     245
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [
+     2942
+    ],
+    "Q_ef_prelec": [
+     861
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 1814,
+    "E_elec_prod_coge": 861,
+    "E_elec_prod_PV": 245,
+    "E_elec_prod_tot": 1106,
+    "E_elec_prod_AC": 1106,
+    "TAC": 1,
+    "TAP": 0.6097023153252481,
+    "E_elec_prod_PV_AC": 245,
+    "E_elec_prod_coge_AC": 861,
+    "W_elec_IMP": [
+     501.53252480705623,
+     0,
+     0,
+     206.46747519294377,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 708
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 245,
+    "W_elec_projet": 4756,
+    "part_bat": 0.3814129520605551,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     122,
+     0,
+     0,
+     3,
+     169,
+     1150,
+     0,
+     0
+    ],
+    "P_ond": [],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1444,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 0,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     122,
+     0,
+     0,
+     3,
+     169,
+     1150,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 1444
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 1444,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     235,
+     0,
+     717,
+     322,
+     758
+    ],
+    "P_ond": [
+     119
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [
+     4589
+    ],
+    "Q_ef_prelec": [
+     598,
+     1022
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 2032,
+    "E_elec_prod_coge": 1620,
+    "E_elec_prod_PV": 119,
+    "E_elec_prod_tot": 1739,
+    "E_elec_prod_AC": 1739,
+    "TAC": 1,
+    "TAP": 0.8558070866141733,
+    "E_elec_prod_PV_AC": 119,
+    "E_elec_prod_coge_AC": 1620,
+    "W_elec_IMP": [
+     33.88533464566929,
+     0,
+     103.38631889763779,
+     46.43011811023622,
+     109.2982283464567
+    ],
+    "W_elec_tous_usages_IMP": 293
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 119,
+    "W_elec_projet": 6621,
+    "part_bat": 0.3069022806222625,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     141,
+     988,
+     176,
+     0
+    ],
+    "P_ond": [],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1305,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 0,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     141,
+     988,
+     176,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 1305
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 1305,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     1274,
+     185,
+     0
+    ],
+    "P_ond": [
+     395
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1459,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 395,
+    "E_elec_prod_tot": 395,
+    "E_elec_prod_AC": 395,
+    "TAC": 1,
+    "TAP": 0.2707333790267306,
+    "E_elec_prod_PV_AC": 395,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     929.0856751199452,
+     134.91432488005483,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 1064
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 395,
+    "W_elec_projet": 1459,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     895
+    ],
+    "P_ond": [
+     308
+    ],
+    "P_ond_projet": [
+     1495,
+     689
+    ],
+    "W_elec_tous_usages_autre": [
+     123,
+     1526
+    ],
+    "Q_ef_prelec": [
+     616,
+     185
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 895,
+    "E_elec_prod_coge": 801,
+    "E_elec_prod_PV": 1076.3490566037735,
+    "E_elec_prod_tot": 1877.3490566037735,
+    "E_elec_prod_AC": 895,
+    "TAC": 0.4767360640003216,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 513.1344127357424,
+    "E_elec_prod_coge_AC": 381.8655872642576,
+    "W_elec_IMP": [
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 308,
+    "W_elec_projet": 2544,
+    "part_bat": 0.3518081761006289,
+    "E_elec_prod_PV_parcelle": 768.3490566037735
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     1415,
+     0,
+     297,
+     0,
+     670,
+     0
+    ],
+    "P_ond": [
+     2249
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 2382,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 2249,
+    "E_elec_prod_tot": 2249,
+    "E_elec_prod_AC": 2249,
+    "TAC": 1,
+    "TAP": 0.9441645675902602,
+    "E_elec_prod_PV_AC": 2249,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     79.0071368597817,
+     0,
+     16.583123425692694,
+     0,
+     37.40973971452561,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 133
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 2249,
+    "W_elec_projet": 2382,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     1204,
+     1065,
+     0
+    ],
+    "P_ond": [],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 2269,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 0,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     1204,
+     1065,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 2269
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 2269,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0
+    ],
+    "P_ond": [],
+    "P_ond_projet": [
+     2350
+    ],
+    "W_elec_tous_usages_autre": [
+     1298,
+     2880
+    ],
+    "Q_ef_prelec": [
+     328
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 0,
+    "E_elec_prod_coge": 328,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 328,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 4178,
+    "part_bat": 0,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     1444,
+     108,
+     851,
+     493,
+     0
+    ],
+    "P_ond": [],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 2896,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 0,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     1444,
+     108,
+     851,
+     493,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 2896
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 2896,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0
+    ],
+    "P_ond": [
+     1782
+    ],
+    "P_ond_projet": [
+     4798,
+     779
+    ],
+    "W_elec_tous_usages_autre": [
+     4826
+    ],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 0,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 1782,
+    "E_elec_prod_tot": 1782,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 1782,
+    "W_elec_projet": 4826,
+    "part_bat": 0,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     495,
+     36,
+     703,
+     0,
+     0,
+     1431,
+     1422
+    ],
+    "P_ond": [
+     838
+    ],
+    "P_ond_projet": [
+     5121
+    ],
+    "W_elec_tous_usages_autre": [
+     2137,
+     376
+    ],
+    "Q_ef_prelec": [
+     1250
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 4087,
+    "E_elec_prod_coge": 1250,
+    "E_elec_prod_PV": 4009.1404545454548,
+    "E_elec_prod_tot": 5259.140454545454,
+    "E_elec_prod_AC": 4087,
+    "TAC": 0.7771231887270897,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 3115.596014091138,
+    "E_elec_prod_coge_AC": 971.4039859088622,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 838,
+    "W_elec_projet": 6600,
+    "part_bat": 0.6192424242424243,
+    "E_elec_prod_PV_parcelle": 3171.1404545454548
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     305,
+     0,
+     1175
+    ],
+    "P_ond": [
+     462,
+     803
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1480,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 1265,
+    "E_elec_prod_tot": 1265,
+    "E_elec_prod_AC": 1265,
+    "TAC": 1,
+    "TAP": 0.8547297297297297,
+    "E_elec_prod_PV_AC": 1265,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     44.307432432432435,
+     0,
+     170.69256756756758
+    ],
+    "W_elec_tous_usages_IMP": 215
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 1265,
+    "W_elec_projet": 1480,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     0,
+     0,
+     1365
+    ],
+    "P_ond": [],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1365,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 0,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     1365
+    ],
+    "W_elec_tous_usages_IMP": 1365
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 1365,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     0,
+     0,
+     0,
+     710,
+     880
+    ],
+    "P_ond": [],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1590,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 0,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0,
+     710,
+     880
+    ],
+    "W_elec_tous_usages_IMP": 1590
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 1590,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     458
+    ],
+    "P_ond": [
+     2624,
+     1859
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [
+     804
+    ],
+    "Q_ef_prelec": [
+     1493
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 458,
+    "E_elec_prod_coge": 1493,
+    "E_elec_prod_PV": 4483,
+    "E_elec_prod_tot": 5976,
+    "E_elec_prod_AC": 458,
+    "TAC": 0.07663989290495314,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 343.57663989290495,
+    "E_elec_prod_coge_AC": 114.42336010709505,
+    "W_elec_IMP": [
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 4483,
+    "W_elec_projet": 1262,
+    "part_bat": 0.3629160063391442,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     117
+    ],
+    "P_ond": [
+     2964,
+     1238
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [
+     3746
+    ],
+    "Q_ef_prelec": [
+     402,
+     360
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 117,
+    "E_elec_prod_coge": 762,
+    "E_elec_prod_PV": 4202,
+    "E_elec_prod_tot": 4964,
+    "E_elec_prod_AC": 117,
+    "TAC": 0.023569701853344078,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 99.03988718775182,
+    "E_elec_prod_coge_AC": 17.960112812248187,
+    "W_elec_IMP": [
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 4202,
+    "W_elec_projet": 3863,
+    "part_bat": 0.030287341444473207,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0
+    ],
+    "P_ond": [
+     1355
+    ],
+    "P_ond_projet": [
+     4186,
+     1825
+    ],
+    "W_elec_tous_usages_autre": [
+     1488,
+     745
+    ],
+    "Q_ef_prelec": [
+     1503
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 0,
+    "E_elec_prod_coge": 1503,
+    "E_elec_prod_PV": 1355,
+    "E_elec_prod_tot": 2858,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 1355,
+    "W_elec_projet": 2233,
+    "part_bat": 0,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     184,
+     319,
+     796,
+     1468,
+     1359,
+     0,
+     937,
+     811
+    ],
+    "P_ond": [
+     1428,
+     3684
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 5874,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 5112,
+    "E_elec_prod_tot": 5112,
+    "E_elec_prod_AC": 5112,
+    "TAC": 1,
+    "TAP": 0.8702757916241062,
+    "E_elec_prod_PV_AC": 5112,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     23.869254341164453,
+     41.38202247191011,
+     103.26046986721144,
+     190.43513789581206,
+     176.29519918283964,
+     0,
+     121.55158324821247,
+     105.20633299284985
+    ],
+    "W_elec_tous_usages_IMP": 762
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 5112,
+    "W_elec_projet": 5874,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     0,
+     653
+    ],
+    "P_ond": [
+     2291,
+     752
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [
+     1344,
+     1125
+    ],
+    "Q_ef_prelec": [
+     1754,
+     363
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 653,
+    "E_elec_prod_coge": 2117,
+    "E_elec_prod_PV": 3043,
+    "E_elec_prod_tot": 5160,
+    "E_elec_prod_AC": 653,
+    "TAC": 0.12655038759689924,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 385.09282945736436,
+    "E_elec_prod_coge_AC": 267.90717054263564,
+    "W_elec_IMP": [
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 3043,
+    "W_elec_projet": 3122,
+    "part_bat": 0.20916079436258808,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     1051,
+     1413,
+     393,
+     14,
+     539,
+     0,
+     0
+    ],
+    "P_ond": [],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 3410,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 0,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     1051,
+     1413,
+     393,
+     14,
+     539,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 3410
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 3410,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     677,
+     0,
+     0
+    ],
+    "P_ond": [
+     1363
+    ],
+    "P_ond_projet": [
+     2600,
+     4445
+    ],
+    "W_elec_tous_usages_autre": [
+     4978,
+     74
+    ],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 677,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 2195.5126549135975,
+    "E_elec_prod_tot": 2195.5126549135975,
+    "E_elec_prod_AC": 677,
+    "TAC": 0.3083562276377053,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 677,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 1363,
+    "W_elec_projet": 5729,
+    "part_bat": 0.11817071042066678,
+    "E_elec_prod_PV_parcelle": 832.5126549135974
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     1463,
+     0,
+     1304,
+     0,
+     0,
+     0,
+     418,
+     0
+    ],
+    "P_ond": [
+     1493,
+     219
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 3185,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 1712,
+    "E_elec_prod_tot": 1712,
+    "E_elec_prod_AC": 1712,
+    "TAC": 1,
+    "TAP": 0.5375196232339089,
+    "E_elec_prod_PV_AC": 1712,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     676.6087912087912,
+     0,
+     603.0744113029828,
+     0,
+     0,
+     0,
+     193.31679748822606,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 1473
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 1712,
+    "W_elec_projet": 3185,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     962,
+     931,
+     996,
+     0,
+     0
+    ],
+    "P_ond": [
+     275,
+     1041
+    ],
+    "P_ond_projet": [
+     5351,
+     3483
+    ],
+    "W_elec_tous_usages_autre": [
+     4636
+    ],
+    "Q_ef_prelec": [
+     1335,
+     178
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 2889,
+    "E_elec_prod_coge": 1513,
+    "E_elec_prod_PV": 4707.551627906977,
+    "E_elec_prod_tot": 6220.551627906977,
+    "E_elec_prod_AC": 2889,
+    "TAC": 0.4644282650173999,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 2186.320035028674,
+    "E_elec_prod_coge_AC": 702.6799649713261,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 1316,
+    "W_elec_projet": 7525,
+    "part_bat": 0.3839202657807309,
+    "E_elec_prod_PV_parcelle": 3391.5516279069766
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "P_ond": [
+     851,
+     1789
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 0,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 2640,
+    "E_elec_prod_tot": 2640,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 2640,
+    "W_elec_projet": 0,
+    "part_bat": 0,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     0,
+     1173,
+     0,
+     321
+    ],
+    "P_ond": [
+     1399,
+     1154
+    ],
+    "P_ond_projet": [
+     5513,
+     1205
+    ],
+    "W_elec_tous_usages_autre": [
+     183
+    ],
+    "Q_ef_prelec": [
+     1627,
+     447
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 1494,
+    "E_elec_prod_coge": 2074,
+    "E_elec_prod_PV": 8537.908765652952,
+    "E_elec_prod_tot": 10611.908765652952,
+    "E_elec_prod_AC": 1494,
+    "TAC": 0.14078522846290925,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 1202.0114361679261,
+    "E_elec_prod_coge_AC": 291.98856383207374,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 2553,
+    "W_elec_projet": 1677,
+    "part_bat": 0.8908765652951699,
+    "E_elec_prod_PV_parcelle": 5984.908765652952
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     0,
+     1141,
+     0,
+     549,
+     0
+    ],
+    "P_ond": [
+     2267,
+     3414
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1690,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 5681,
+    "E_elec_prod_tot": 5681,
+    "E_elec_prod_AC": 1690,
+    "TAC": 0.2974828375286041,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 1690,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 5681,
+    "W_elec_projet": 1690,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     271,
+     197,
+     0
+    ],
+    "P_ond": [
+     2984
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 468,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 2984,
+    "E_elec_prod_tot": 2984,
+    "E_elec_prod_AC": 468,
+    "TAC": 0.15683646112600536,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 468,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 2984,
+    "W_elec_projet": 468,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0
+    ],
+    "P_ond": [
+     1808
+    ],
+    "P_ond_projet": [
+     3740
+    ],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": [
+     1152,
+     1034
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 0,
+    "E_elec_prod_coge": 2186,
+    "E_elec_prod_PV": 1808,
+    "E_elec_prod_tot": 3994,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 1808,
+    "W_elec_projet": 0,
+    "part_bat": 0,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     1387
+    ],
+    "P_ond": [
+     850,
+     860
+    ],
+    "P_ond_projet": [
+     4466
+    ],
+    "W_elec_tous_usages_autre": [
+     4542
+    ],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1387,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 2754.753246753247,
+    "E_elec_prod_tot": 2754.753246753247,
+    "E_elec_prod_AC": 1387,
+    "TAC": 0.5034933715514153,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 1387,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 1710,
+    "W_elec_projet": 5929,
+    "part_bat": 0.23393489627255862,
+    "E_elec_prod_PV_parcelle": 1044.7532467532467
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     0,
+     0,
+     0,
+     615,
+     0,
+     0,
+     0
+    ],
+    "P_ond": [],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 615,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 0,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0,
+     615,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 615
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 615,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     742,
+     0,
+     0,
+     0,
+     424
+    ],
+    "P_ond": [
+     2747,
+     832
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1166,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 3579,
+    "E_elec_prod_tot": 3579,
+    "E_elec_prod_AC": 1166,
+    "TAC": 0.3257893266275496,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 1166,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 3579,
+    "W_elec_projet": 1166,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     674
+    ],
+    "P_ond": [],
+    "P_ond_projet": [
+     5599,
+     1237
+    ],
+    "W_elec_tous_usages_autre": [
+     2898
+    ],
+    "Q_ef_prelec": [
+     419
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 674,
+    "E_elec_prod_coge": 419,
+    "E_elec_prod_PV": 1289.8835386338185,
+    "E_elec_prod_tot": 1708.8835386338185,
+    "E_elec_prod_AC": 674,
+    "TAC": 0.3944095573293631,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 508.74239547899685,
+    "E_elec_prod_coge_AC": 165.25760452100315,
+    "W_elec_IMP": [
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 3572,
+    "part_bat": 0.18868980963045912,
+    "E_elec_prod_PV_parcelle": 1289.8835386338185
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     1297,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "P_ond": [],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [
+     4088
+    ],
+    "Q_ef_prelec": [
+     1581,
+     1466
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 1297,
+    "E_elec_prod_coge": 3047,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 3047,
+    "E_elec_prod_AC": 1297,
+    "TAC": 0.4256645881194618,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 1297,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 5385,
+    "part_bat": 0.24085422469823584,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     7,
+     1411,
+     0,
+     391
+    ],
+    "P_ond": [
+     1640,
+     1300
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1809,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 2940,
+    "E_elec_prod_tot": 2940,
+    "E_elec_prod_AC": 1809,
+    "TAC": 0.6153061224489796,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 1809,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 2940,
+    "W_elec_projet": 1809,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     818,
+     1250,
+     535,
+     0
+    ],
+    "P_ond": [],
+    "P_ond_projet": [
+     1437,
+     1947
+    ],
+    "W_elec_tous_usages_autre": [
+     3447
+    ],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 2603,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 1455.959008264463,
+    "E_elec_prod_tot": 1455.959008264463,
+    "E_elec_prod_AC": 1455.959008264463,
+    "TAC": 1,
+    "TAP": 0.5593388429752066,
+    "E_elec_prod_PV_AC": 1455.959008264463,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     360.460826446281,
+     550.8264462809917,
+     235.75371900826445,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 1147.040991735537
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 6050,
+    "part_bat": 0.4302479338842975,
+    "E_elec_prod_PV_parcelle": 1455.959008264463
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     5,
+     0,
+     350,
+     0,
+     0,
+     1063
+    ],
+    "P_ond": [
+     588
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1418,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 588,
+    "E_elec_prod_tot": 588,
+    "E_elec_prod_AC": 588,
+    "TAC": 1,
+    "TAP": 0.4146685472496474,
+    "E_elec_prod_PV_AC": 588,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     2.926657263751763,
+     0,
+     204.86600846262343,
+     0,
+     0,
+     622.2073342736248
+    ],
+    "W_elec_tous_usages_IMP": 830
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 588,
+    "W_elec_projet": 1418,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     1183,
+     446
+    ],
+    "P_ond": [],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1629,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 0,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     1183,
+     446
+    ],
+    "W_elec_tous_usages_IMP": 1629
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 1629,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0
+    ],
+    "P_ond": [
+     2151
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 0,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 2151,
+    "E_elec_prod_tot": 2151,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 2151,
+    "W_elec_projet": 0,
+    "part_bat": 0,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     573,
+     0,
+     1345
+    ],
+    "P_ond": [
+     1
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [
+     122
+    ],
+    "Q_ef_prelec": [
+     182,
+     1355
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 1918,
+    "E_elec_prod_coge": 1537,
+    "E_elec_prod_PV": 1,
+    "E_elec_prod_tot": 1538,
+    "E_elec_prod_AC": 1538,
+    "TAC": 1,
+    "TAP": 0.8018769551616267,
+    "E_elec_prod_PV_AC": 1,
+    "E_elec_prod_coge_AC": 1537,
+    "W_elec_IMP": [
+     113.52450469238791,
+     0,
+     266.4754953076121
+    ],
+    "W_elec_tous_usages_IMP": 380
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 1,
+    "W_elec_projet": 2040,
+    "part_bat": 0.9401960784313725,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     523
+    ],
+    "P_ond": [
+     689
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 523,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 689,
+    "E_elec_prod_tot": 689,
+    "E_elec_prod_AC": 523,
+    "TAC": 0.7590711175616836,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 523,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 689,
+    "W_elec_projet": 523,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0
+    ],
+    "P_ond": [
+     2787,
+     2034
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 0,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 4821,
+    "E_elec_prod_tot": 4821,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 4821,
+    "W_elec_projet": 0,
+    "part_bat": 0,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     0,
+     582,
+     645
+    ],
+    "P_ond": [
+     2907
+    ],
+    "P_ond_projet": [
+     5462,
+     5738
+    ],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 1227,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 14107,
+    "E_elec_prod_tot": 14107,
+    "E_elec_prod_AC": 1227,
+    "TAC": 0.08697809598071879,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 1227,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 2907,
+    "W_elec_projet": 1227,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 11200
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     0,
+     1485,
+     0,
+     0,
+     0,
+     631
+    ],
+    "P_ond": [
+     1736
+    ],
+    "P_ond_projet": [
+     896
+    ],
+    "W_elec_tous_usages_autre": [
+     272,
+     3463
+    ],
+    "Q_ef_prelec": [
+     939
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 2116,
+    "E_elec_prod_coge": 939,
+    "E_elec_prod_PV": 2060.0362331225433,
+    "E_elec_prod_tot": 2999.0362331225433,
+    "E_elec_prod_AC": 2116,
+    "TAC": 0.7055599984521889,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 1453.4791614533947,
+    "E_elec_prod_coge_AC": 662.5208385466054,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 1736,
+    "W_elec_projet": 5851,
+    "part_bat": 0.3616475816099812,
+    "E_elec_prod_PV_parcelle": 324.03623312254314
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     0,
+     56,
+     0
+    ],
+    "P_ond": [],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 56,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 0,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     0,
+     56,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 56
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 56,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     1445,
+     0
+    ],
+    "P_ond": [
+     1877,
+     1266
+    ],
+    "P_ond_projet": [
+     5571,
+     2795
+    ],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": [
+     1965,
+     371
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 1445,
+    "E_elec_prod_coge": 2336,
+    "E_elec_prod_PV": 11509,
+    "E_elec_prod_tot": 13845,
+    "E_elec_prod_AC": 1445,
+    "TAC": 0.1043698085951607,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 1201.1921271217045,
+    "E_elec_prod_coge_AC": 243.80787287829543,
+    "W_elec_IMP": [
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 3143,
+    "W_elec_projet": 1445,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 8366
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     0,
+     32,
+     0,
+     0,
+     134
+    ],
+    "P_ond": [
+     1273
+    ],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": [
+     1150
+    ]
+   },
+   "expect": {
+    "W_elec_tous_usages": 166,
+    "E_elec_prod_coge": 1150,
+    "E_elec_prod_PV": 1273,
+    "E_elec_prod_tot": 2423,
+    "E_elec_prod_AC": 166,
+    "TAC": 0.06851011143210896,
+    "TAP": 1,
+    "E_elec_prod_PV_AC": 87.2133718530747,
+    "E_elec_prod_coge_AC": 78.7866281469253,
+    "W_elec_IMP": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "W_elec_tous_usages_IMP": 0
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 1273,
+    "W_elec_projet": 166,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "W_elec_cons": [
+     0,
+     0,
+     580
+    ],
+    "P_ond": [],
+    "P_ond_projet": [],
+    "W_elec_tous_usages_autre": [],
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "W_elec_tous_usages": 580,
+    "E_elec_prod_coge": 0,
+    "E_elec_prod_PV": 0,
+    "E_elec_prod_tot": 0,
+    "E_elec_prod_AC": 0,
+    "TAC": 0,
+    "TAP": 0,
+    "E_elec_prod_PV_AC": 0,
+    "E_elec_prod_coge_AC": 0,
+    "W_elec_IMP": [
+     0,
+     0,
+     580
+    ],
+    "W_elec_tous_usages_IMP": 580
+   },
+   "intermediate": {
+    "E_elec_prod_PV_integre": 0,
+    "W_elec_projet": 580,
+    "part_bat": 1,
+    "E_elec_prod_PV_parcelle": 0
+   }
+  }
+ ]
+}
