@@ -321,7 +321,8 @@ export interface Trial {
 export interface State extends View, Kept {
   busy: boolean
   progress: number
-  phase: string
+  /** How much of the calculation of each figure is done, from 0 to 1. Without equipment there is only Bbio. */
+  done: Partial<Record<Figure, number>>
   error: string
   notice: string
   warning: string

@@ -147,11 +147,7 @@ function title(line: ReturnType<typeof answerLine>, missing: boolean) {
   )
 }
 const coming = (known: boolean) =>
-  h(
-    'p.cause.coming',
-    known ? L('La cause se calcule…', 'The cause is being calculated…') : null,
-    h('progress', { max: 1, value: state.progress })
-  )
+  h('p.cause.coming', known ? L('La cause se calcule…', 'The cause is being calculated…') : null)
 const without = () =>
   h(
     'p.cause',

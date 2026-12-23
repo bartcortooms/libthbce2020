@@ -173,9 +173,16 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 #busy.still { position: static; margin: -12px -22px 12px -20px; }
 #busy b { color: var(--ink); }
 #busy b.bad { color: var(--over); }
-#busy progress { position: absolute; inset: auto 0 0; width: 100%; height: 3px; border-radius: 0; }
-#image, #year, #tabs, #numbers { transition: opacity .25s; }
-[data-stale="true"] #year, [data-stale="true"] #numbers { opacity: .45; }
+/* While a year is calculated the picture stays uncovered: this is for who listens. What is pale is still the house before. */
+#busy:not(.still) { inset: auto auto auto 0; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+/* Three calculations, three figures: each tab has a line that fills while its own is made. */
+#tab-bbio { --done: var(--bbio); } #tab-dh { --done: var(--dh); } #tab-cep { --done: var(--cep); }
+[data-work] .tab:has(.tabValue)::after { content: ""; position: absolute; inset: auto var(--side, 12px) 3px; height: 2px; background: linear-gradient(var(--accent), var(--accent)) 0 0 / calc(100% * var(--done, 0)) 100% no-repeat var(--track); transition: background-size .3s linear; animation: lineIn .3s; }
+[data-work="done"] .tab:has(.tabValue)::after { animation: lineOut .5s forwards; }
+@keyframes lineIn { from { opacity: 0; } } @keyframes lineOut { to { opacity: 0; } }
+#image, #numbers, .strip > *, .stripFoot { transition: opacity .25s; }
+/* The strip lies over the picture when it holds to the foot of the screen: its paper stays, what is on it goes pale. */
+[data-stale="true"] :is(.strip > *, .stripFoot, #numbers) { opacity: .45; } [data-work="on"][data-stale="true"] #image { opacity: .65; }
 [data-stale="true"]:not([data-ahead="true"]) .tab > :not(.tabName), [data-stale="true"] .exactly { opacity: .45; }
 .stageHead { display: flex; justify-content: space-between; gap: 26px; align-items: flex-start; min-height: 66px; }
 .stageHead h2, .absent h2 { font: 620 20px/1.2 var(--text); }
@@ -194,7 +201,6 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 .absent { padding: 34px 0 46px; max-width: 640px; display: grid; gap: 12px; justify-items: start; }
 .absent p { color: var(--soft); }
 .absent.first { min-height: 480px; align-content: center; }
-.absent progress { width: min(320px, 100%); }
 
 svg text { font: 13px var(--ui); fill: var(--ink); }
 .flow .word { font-size: 14.5px; font-weight: 600; }
@@ -556,7 +562,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 /* The change on trial. It stands under the settings, so the picture keeps its place. */
 .trial { flex: none; max-height: 68vh; overflow-y: auto; border-top: 2px solid var(--accent); background: var(--tint); padding: 12px 16px 14px; font-size: 13.5px; }
 .trialOf { font-size: 13px; color: var(--soft); } .trialOf b { color: var(--ink); font-weight: 600; } #aside .trial h2 { font-size: 19px; margin: 2px 0 3px; } .trial h2:focus { outline: none; } .trial h2 .unit { font: 400 13px var(--ui); color: var(--soft); }
-.trial .said { color: var(--soft); } .cause { line-height: 1.42; } .cause.coming { min-height: 116px; color: var(--soft); } .cause.coming progress { display: block; width: 100%; margin-top: 10px; }
+.trial .said { color: var(--soft); } .cause { line-height: 1.42; } .cause.coming { min-height: 116px; color: var(--soft); }
 .guesses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 9px 0 4px; } .guesses .second { text-align: center; padding: 8px 4px; font-size: 13px; line-height: 1.2; }
 /* Keep and cancel stay in sight where the answer is taller than its place. */
 .replies { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; margin: 4px -16px -14px; padding: 7px 16px 12px; position: sticky; bottom: -14px; background: var(--tint); } .replies .primary, .replies .second { padding: 6px 15px; } .replies .link { font-size: 13px; }
@@ -582,7 +588,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 @media (min-width: 1181px) and (max-width: 1400px) {
 
   .verdictLine h1 { font-size: 17px; } .changes li { max-width: 210px; } .verdictLine { gap: 4px 9px; } .changes { gap: 6px 9px; }
-  .tab { padding-inline: 9px; column-gap: 4px; } .tabName { font-size: 13px; } .tabName small { margin-left: 3px; } .tabValue b { font-size: 20px; }
+  .tab { --side: 9px; padding-inline: 9px; column-gap: 4px; } .tabName { font-size: 13px; } .tabName small { margin-left: 3px; } .tabValue b { font-size: 20px; }
   /* Two figures and the name share one line up to 1519 px: “1 250 → 1 346” beside its question. */
 }
 @media (min-width: 1181px) and (max-width: 1519px) { .tab:has(em) .tabName { font-size: 12px; } .tab:has(em) small { font-size: 11.5px; } .tab:has(em) .tabValue b { font-size: 18px; } .tabValue em { font-size: 11px; letter-spacing: -.2px; } }
@@ -593,7 +599,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   #page { display: block; } main { padding: 0 0 20px; }
   #verdict { padding: 8px 12px 6px; min-height: 0; } .verdictLine h1 { font-size: 18px; } .verdictLine p { font-size: 12.5px; line-height: 1.35; }
   #tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0 4px; }
-  .tab { display: flex; flex-direction: column; align-items: stretch; padding: 7px 8px 6px; }
+  .tab { --side: 8px; display: flex; flex-direction: column; align-items: stretch; padding: 7px 8px 6px; }
   .tabName { font-size: 12px; line-height: 1.2; display: block; white-space: normal; } .tabName small { display: block; margin: 0; font-size: 11px; }
   .tabValue b { font-size: 19px; } .tabValue em { font-size: 11.5px; letter-spacing: -.2px; } .standing { font-size: 11.5px; line-height: 1.25; display: block; } .standing small { display: inline; font-size: 11px; } .nrUnit { display: none !important; } .gauge { margin: 5px 0; }
   #stage { border-width: 1px 0; padding: 10px 14px 8px; }

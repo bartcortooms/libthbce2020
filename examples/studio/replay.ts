@@ -120,6 +120,7 @@ export function replay(strip: ReturnType<typeof yearStrip>) {
     cancel()
     stopReplay = undefined
     document.body.classList.remove('replaying')
+    strip.sweep(undefined)
     draw()
   }
   if (finished) stopReplay()

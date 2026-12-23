@@ -6,7 +6,9 @@ The studio opens in French. Choose **EN** in the header for English. The choice 
 
 ## How the page is organised
 
-One large picture leads. The house is recalculated in a web worker after each change. There is no run button. Until the new year is ready the previous picture stays, faded, under a line that says so. When the figures of the new house are already known (from the list of settings or the house of the opening), the tabs and the headline show them at once, and the line says that only the picture is the previous one.
+One large picture leads. The house is recalculated in a web worker after each change. There is no run button. Until the new year is ready the previous picture stays, faded and uncovered. When the figures of the new house are already known (from the list of settings or the house of the opening), the tabs and the headline show them at once: what is pale is still the previous house. A screen reader is told the same in words.
+
+Each figure is a calculation of its own, so the wait shows in the tabs: a thin line fills under each figure while it is calculated, one after the other. Then the new year is written once across the strip, from January to December. Who asks the browser for less motion sees the lines and the new year without the writing.
 
 | Area | What it holds |
 | --- | --- |
