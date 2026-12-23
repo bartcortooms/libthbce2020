@@ -1,0 +1,7012 @@
+{
+ "component": "tank-totals",
+ "version": "0.3.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-night-base-01",
+   "why": "Step 1 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 300,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 300,
+    "Q_cons": 1214.2,
+    "phi_pertes": 51.2,
+    "Id_pos_gen": 0,
+    "theta_b4": 55,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 300.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 0
+   }
+  },
+  {
+   "id": "reader-night-base-02",
+   "why": "Step 2 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 300,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 359.04,
+    "phi_pertes": 59.04,
+    "Id_pos_gen": 0,
+    "theta_b4": 55,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 300.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 0
+   }
+  },
+  {
+   "id": "reader-night-base-03",
+   "why": "Step 3 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 58.88,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.7468615649183,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 1
+   }
+  },
+  {
+   "id": "reader-night-base-04",
+   "why": "Step 4 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 58.3149785038693,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.4961522850221,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 1
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 2
+   }
+  },
+  {
+   "id": "reader-night-base-05",
+   "why": "Step 5 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 57.7538436560353,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.2478554507313,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 2
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 3
+   }
+  },
+  {
+   "id": "reader-night-base-06",
+   "why": "Step 6 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 57.19656872117,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.0019544674072,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 3
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 4
+   }
+  },
+  {
+   "id": "reader-night-base-07",
+   "why": "Step 7 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 56.6431271478516,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.7584328545618,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 4
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 5
+   }
+  },
+  {
+   "id": "reader-night-base-08",
+   "why": "Step 8 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 2800,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 56.0934925672989,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.5172742450721,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 2800.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 6
+   }
+  },
+  {
+   "id": "reader-night-base-09",
+   "why": "Step 9 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 36.2871056880741,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.2784623844009,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 6
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 1500.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 7
+   }
+  },
+  {
+   "id": "reader-night-base-10",
+   "why": "Step 10 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 25.5593525964967,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.0419811298221,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 7
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 8
+   }
+  },
+  {
+   "id": "reader-night-base-11",
+   "why": "Step 11 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 25.2235358976385,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.8078144496513,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 8
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 9
+   }
+  },
+  {
+   "id": "reader-night-base-12",
+   "why": "Step 12 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 24.890029201868,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.5759464224826,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 9
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 10
+   }
+  },
+  {
+   "id": "reader-night-base-13",
+   "why": "Step 13 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 900,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 24.5588166192241,
+    "Id_pos_gen": 0,
+    "theta_b4": 51.1391216189499,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 10
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 900.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 11
+   }
+  },
+  {
+   "id": "reader-night-base-14",
+   "why": "Step 14 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 18.0389967284641,
+    "Id_pos_gen": 0,
+    "theta_b4": 50.9201078846837,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 11
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 12
+   }
+  },
+  {
+   "id": "reader-night-base-15",
+   "why": "Step 15 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 17.7549107664455,
+    "Id_pos_gen": 0,
+    "theta_b4": 50.7032885699138,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 12
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 13
+   }
+  },
+  {
+   "id": "reader-night-base-16",
+   "why": "Step 16 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 17.4727789640967,
+    "Id_pos_gen": 0,
+    "theta_b4": 50.488648579751,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 13
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 14
+   }
+  },
+  {
+   "id": "reader-night-base-17",
+   "why": "Step 17 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 17.192587879219,
+    "Id_pos_gen": 0,
+    "theta_b4": 50.2761729231405,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 14
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 15
+   }
+  },
+  {
+   "id": "reader-night-base-18",
+   "why": "Step 18 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 16.9143241620791,
+    "Id_pos_gen": 0,
+    "theta_b4": 50.0658467121472,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 15
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 16
+   }
+  },
+  {
+   "id": "reader-night-base-19",
+   "why": "Step 19 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 16.6379745547733,
+    "Id_pos_gen": 0,
+    "theta_b4": 49.8576551612468,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 16
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 17
+   }
+  },
+  {
+   "id": "reader-night-base-20",
+   "why": "Step 20 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 2400,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 2400,
+    "Q_cons": 0,
+    "phi_pertes": 16.363525890596,
+    "Id_pos_gen": 0,
+    "theta_b4": 49.6515835866209,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 17
+   },
+   "expect": {
+    "Q_rest_ECS": 2400.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 2,
+    "nbh_temp_sto_insuff": 18
+   }
+  },
+  {
+   "id": "reader-night-base-21",
+   "why": "Step 21 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 6600,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 6600,
+    "Q_cons": 0,
+    "phi_pertes": 16.0909650934122,
+    "Id_pos_gen": 0,
+    "theta_b4": 49.4476174054575,
+    "nbh_report_e_1": 2,
+    "nbh_temp_sto_insuff_1": 18
+   },
+   "expect": {
+    "Q_rest_ECS": 6600.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 3,
+    "nbh_temp_sto_insuff": 19
+   }
+  },
+  {
+   "id": "reader-night-base-22",
+   "why": "Step 22 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 6600,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 6600,
+    "Q_cons": 0,
+    "phi_pertes": 15.8202791770345,
+    "Id_pos_gen": 0,
+    "theta_b4": 49.2457421352566,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 19
+   },
+   "expect": {
+    "Q_rest_ECS": 6600.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 4,
+    "nbh_temp_sto_insuff": 20
+   }
+  },
+  {
+   "id": "reader-night-base-23",
+   "why": "Step 23 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 6600,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 6600,
+    "Q_cons": 0,
+    "phi_pertes": 15.5514552446043,
+    "Id_pos_gen": 0,
+    "theta_b4": 49.0459433931397,
+    "nbh_report_e_1": 4,
+    "nbh_temp_sto_insuff_1": 20
+   },
+   "expect": {
+    "Q_rest_ECS": 6600.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 5,
+    "nbh_temp_sto_insuff": 21
+   }
+  },
+  {
+   "id": "reader-night-base-24",
+   "why": "Step 24 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 6600,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 6600,
+    "Q_cons": 0,
+    "phi_pertes": 15.2844804879776,
+    "Id_pos_gen": 0,
+    "theta_b4": 48.8482068951645,
+    "nbh_report_e_1": 5,
+    "nbh_temp_sto_insuff_1": 21
+   },
+   "expect": {
+    "Q_rest_ECS": 6600.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 6,
+    "nbh_temp_sto_insuff": 22
+   }
+  },
+  {
+   "id": "reader-night-base-25",
+   "why": "Step 25 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 6600,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 6600,
+    "Q_cons": 5883.38247173534,
+    "phi_pertes": 18.8593421871145,
+    "Id_pos_gen": 0,
+    "theta_b4": 55,
+    "nbh_report_e_1": 6,
+    "nbh_temp_sto_insuff_1": 22
+   },
+   "expect": {
+    "Q_rest_ECS": 6600.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 0
+   }
+  },
+  {
+   "id": "reader-night-base-26",
+   "why": "Step 26 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 6600,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 59.04,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.746173688736,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 6600.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 1
+   }
+  },
+  {
+   "id": "reader-night-base-27",
+   "why": "Step 27 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 6672.11404987102,
+    "phi_pertes": 13.0740498710232,
+    "Id_pos_gen": 0,
+    "theta_b4": 55,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 1
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 0
+   }
+  },
+  {
+   "id": "reader-night-base-28",
+   "why": "Step 28 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 58.72,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.7475494411006,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 1
+   }
+  },
+  {
+   "id": "reader-night-base-29",
+   "why": "Step 29 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 58.156079105761,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.4975233056502,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 1
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 2
+   }
+  },
+  {
+   "id": "reader-night-base-30",
+   "why": "Step 30 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 57.5960372890403,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.2499049166174,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 2
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 3
+   }
+  },
+  {
+   "id": "reader-night-base-31",
+   "why": "Step 31 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 57.0398478665878,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.0046777116879,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 3
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 4
+   }
+  },
+  {
+   "id": "reader-night-base-32",
+   "why": "Step 32 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 2500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 56.4874843387007,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.761825242476,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 4
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 2500.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 5
+   }
+  },
+  {
+   "id": "reader-night-base-33",
+   "why": "Step 33 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 1200,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 38.7420158307818,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.5213311737401,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 1200.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 6
+   }
+  },
+  {
+   "id": "reader-night-base-34",
+   "why": "Step 34 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 30.0610045438977,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.2831792826052,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 6
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 7
+   }
+  },
+  {
+   "id": "reader-night-base-35",
+   "why": "Step 35 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 29.694222053484,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.0473534577893,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 7
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 8
+   }
+  },
+  {
+   "id": "reader-night-base-36",
+   "why": "Step 36 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 29.3299625724626,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.8138376988363,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 8
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 9
+   }
+  },
+  {
+   "id": "reader-night-base-37",
+   "why": "Step 37 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 700,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 28.9682087456529,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.5565392234187,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 9
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 700.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 10
+   }
+  },
+  {
+   "id": "reader-night-base-38",
+   "why": "Step 38 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 23.793810061246,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.3277754110479,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 10
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 11
+   }
+  },
+  {
+   "id": "reader-night-base-39",
+   "why": "Step 39 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 23.470138108976,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.1012730866382,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 11
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 12
+   }
+  },
+  {
+   "id": "reader-night-base-40",
+   "why": "Step 40 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 23.1486926189744,
+    "Id_pos_gen": 0,
+    "theta_b4": 51.8770166939529,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 12
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 13
+   }
+  },
+  {
+   "id": "reader-night-base-41",
+   "why": "Step 41 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 22.8294582759376,
+    "Id_pos_gen": 0,
+    "theta_b4": 51.6549907837623,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 13
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 14
+   }
+  },
+  {
+   "id": "reader-night-base-42",
+   "why": "Step 42 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 22.5124198699123,
+    "Id_pos_gen": 0,
+    "theta_b4": 51.4351800131087,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 14
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 15
+   }
+  },
+  {
+   "id": "reader-night-base-43",
+   "why": "Step 43 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 22.1975622955707,
+    "Id_pos_gen": 0,
+    "theta_b4": 51.2175691445749,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 15
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 16
+   }
+  },
+  {
+   "id": "reader-night-base-44",
+   "why": "Step 44 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 2600,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 272.978354242971,
+    "Q_cons": 0,
+    "phi_pertes": 21.8848705514911,
+    "Id_pos_gen": 0,
+    "theta_b4": 45.2315889241716,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 16
+   },
+   "expect": {
+    "Q_rest_ECS": 272.978354242971,
+    "Q_fou_ECS": 2327.02164575703,
+    "nbh_report_e": 8,
+    "nbh_temp_sto_insuff": 17
+   }
+  },
+  {
+   "id": "reader-night-base-45",
+   "why": "Step 45 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 1572.97835424297,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 1572.97835424297,
+    "Q_cons": 0,
+    "phi_pertes": 5.56730208161303,
+    "Id_pos_gen": 0,
+    "theta_b4": 45.0580268335496,
+    "nbh_report_e_1": 8,
+    "nbh_temp_sto_insuff_1": 17
+   },
+   "expect": {
+    "Q_rest_ECS": 1572.97835424297,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 9,
+    "nbh_temp_sto_insuff": 18
+   }
+  },
+  {
+   "id": "reader-night-base-46",
+   "why": "Step 46 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 1572.97835424297,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 1572.97835424297,
+    "Q_cons": 0,
+    "phi_pertes": 5.36900593659764,
+    "Id_pos_gen": 0,
+    "theta_b4": 44.8863465113928,
+    "nbh_report_e_1": 9,
+    "nbh_temp_sto_insuff_1": 18
+   },
+   "expect": {
+    "Q_rest_ECS": 1572.97835424297,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 10,
+    "nbh_temp_sto_insuff": 19
+   }
+  },
+  {
+   "id": "reader-night-base-47",
+   "why": "Step 47 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 1572.97835424297,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 1572.97835424297,
+    "Q_cons": 0,
+    "phi_pertes": 5.1720738235342,
+    "Id_pos_gen": 0,
+    "theta_b4": 44.716535013464,
+    "nbh_report_e_1": 10,
+    "nbh_temp_sto_insuff_1": 19
+   },
+   "expect": {
+    "Q_rest_ECS": 1572.97835424297,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 11,
+    "nbh_temp_sto_insuff": 20
+   }
+  },
+  {
+   "id": "reader-night-base-48",
+   "why": "Step 48 of night-base",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 1572.97835424297,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 1572.97835424297,
+    "Q_cons": 0,
+    "phi_pertes": 4.97649635957179,
+    "Id_pos_gen": 0,
+    "theta_b4": 44.5485794845666,
+    "nbh_report_e_1": 11,
+    "nbh_temp_sto_insuff_1": 20
+   },
+   "expect": {
+    "Q_rest_ECS": 1572.97835424297,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 12,
+    "nbh_temp_sto_insuff": 21
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-01",
+   "why": "Step 1 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 300,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 300,
+    "Q_cons": 900,
+    "phi_pertes": 51.2,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.6491831470335,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 300.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 1
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-02",
+   "why": "Step 2 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 300,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 671.078693035254,
+    "phi_pertes": 56.8786930352537,
+    "Id_pos_gen": 0,
+    "theta_b4": 55,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 1
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 300.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 0
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-08",
+   "why": "Step 8 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 2800,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 900,
+    "phi_pertes": 56.0934925672989,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.5172742450721,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 2800.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 6
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-09",
+   "why": "Step 9 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 900,
+    "phi_pertes": 42.4779913286588,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.2784623844009,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 6
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 1500.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 7
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-10",
+   "why": "Step 10 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 37.8985382498718,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.0419811298221,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 7
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 8
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-11",
+   "why": "Step 11 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 37.477843231816,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.8078144496513,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 8
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 9
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-12",
+   "why": "Step 12 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 900,
+    "phi_pertes": 37.0600420745894,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.5759464224826,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 9
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 10
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-13",
+   "why": "Step 13 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 900,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 900,
+    "phi_pertes": 42.8360005125973,
+    "Id_pos_gen": 0,
+    "theta_b4": 51.1391216189499,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 10
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 900.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 11
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-14",
+   "why": "Step 14 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 900,
+    "phi_pertes": 42.3813418676268,
+    "Id_pos_gen": 0,
+    "theta_b4": 50.9201078846837,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 11
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 12
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-15",
+   "why": "Step 15 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 900,
+    "phi_pertes": 48.1206963517703,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.1378569896253,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 12
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 13
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-16",
+   "why": "Step 16 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 486.955035396556,
+    "phi_pertes": 53.8205711834005,
+    "Id_pos_gen": 0,
+    "theta_b4": 55,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 13
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 0
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-17",
+   "why": "Step 17 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 56.64,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.7564918314703,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 1
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-18",
+   "why": "Step 18 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 56.0903869303525,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.5153465738162,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 1
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 2
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-19",
+   "why": "Step 19 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 55.5445545181059,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.2765479731365,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 2
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 3
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-20",
+   "why": "Step 20 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 2400,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 900,
+    "phi_pertes": 55.0024767570183,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.0400798873367,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 3
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 2400.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 4
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-21",
+   "why": "Step 21 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 4200,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 900,
+    "phi_pertes": 44.1459850854309,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.8059262853602,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 4
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 4200.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 5
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-22",
+   "why": "Step 22 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 20.982401353115,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.5740712464239,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 6
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-23",
+   "why": "Step 23 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 20.678068411735,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.3444989592602,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 6
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 7
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-24",
+   "why": "Step 24 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 20.3758289041736,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.1171937213633,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 7
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 8
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-25",
+   "why": "Step 25 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 23.9156684301982,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.8756309098664,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 8
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 9
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-26",
+   "why": "Step 26 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 900,
+    "phi_pertes": 23.5911582432321,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.6364176275974,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 9
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 10
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-27",
+   "why": "Step 27 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 900,
+    "phi_pertes": 29.4597659251359,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.3995377127042,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 10
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 11
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-28",
+   "why": "Step 28 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 900,
+    "phi_pertes": 35.2880048525641,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.1649751145084,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 11
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 12
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-29",
+   "why": "Step 29 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 900,
+    "phi_pertes": 41.0761527125636,
+    "Id_pos_gen": 0,
+    "theta_b4": 51.9327138927405,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 12
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 13
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-30",
+   "why": "Step 30 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 900,
+    "phi_pertes": 46.8244852820387,
+    "Id_pos_gen": 0,
+    "theta_b4": 51.7027382167802,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 13
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 14
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-31",
+   "why": "Step 31 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 882.148213846554,
+    "phi_pertes": 52.5332764408897,
+    "Id_pos_gen": 0,
+    "theta_b4": 55,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 14
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 0
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-32",
+   "why": "Step 32 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 2500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 900,
+    "phi_pertes": 58.08,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.7503009458297,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 2500.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 1
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-33",
+   "why": "Step 33 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 1200,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 900,
+    "phi_pertes": 46.5144625967326,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.5030073881628,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 1
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 1200.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 2
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-34",
+   "why": "Step 34 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 43.9708721403492,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.2581027801617,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 2
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 3
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-35",
+   "why": "Step 35 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 43.5084069837518,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.0155706888106,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 3
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 4
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-36",
+   "why": "Step 36 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 43.049123014818,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.7753947941327,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 4
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 5
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-37",
+   "why": "Step 37 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 700,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 900,
+    "phi_pertes": 42.5929983509156,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.5375588884121,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 700.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 6
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-38",
+   "why": "Step 38 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 43.515763624512,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.3020468754221,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 6
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 7
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-39",
+   "why": "Step 39 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 43.0564290509986,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.0688427696583,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 7
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 8
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-40",
+   "why": "Step 40 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 42.6002541306134,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.8379306955763,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 8
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 9
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-41",
+   "why": "Step 41 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 900,
+    "phi_pertes": 42.1472171288551,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.6092948868363,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 9
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 10
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-42",
+   "why": "Step 42 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 900,
+    "phi_pertes": 47.8881821013135,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.2935352144331,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 10
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 11
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-43",
+   "why": "Step 43 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 450.513365465953,
+    "phi_pertes": 53.589656343093,
+    "Id_pos_gen": 0,
+    "theta_b4": 55,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 11
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 0
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-44",
+   "why": "Step 44 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 2600,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 900,
+    "phi_pertes": 56.16,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.7585554600172,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 2600.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 1
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-45",
+   "why": "Step 45 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 1300,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 900,
+    "phi_pertes": 43.9197936371453,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.5194596357007,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 1
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 1300.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 2
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-46",
+   "why": "Step 46 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 40.706175108257,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.2826963707947,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 2
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 3
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-47",
+   "why": "Step 47 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 40.2661670249671,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.0482496201788,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 3
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 4
+   }
+  },
+  {
+   "id": "reader-always-weak-zreg4-48",
+   "why": "Step 48 of always-weak-zreg4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 39.8291856524824,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.8161034491027,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 4
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 5
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-02",
+   "why": "Step 2 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 300,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 300,
+    "Q_cons": 0,
+    "phi_pertes": 59.04,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.746173688736,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 300.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 2,
+    "nbh_temp_sto_insuff": 1
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-03",
+   "why": "Step 3 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 300,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 300,
+    "Q_cons": 0,
+    "phi_pertes": 58.4738779019776,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.4947812643939,
+    "nbh_report_e_1": 2,
+    "nbh_temp_sto_insuff_1": 1
+   },
+   "expect": {
+    "Q_rest_ECS": 300.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 3,
+    "nbh_temp_sto_insuff": 2
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-04",
+   "why": "Step 4 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 300,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 300,
+    "Q_cons": 0,
+    "phi_pertes": 57.9116500230302,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.2458059848452,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 2
+   },
+   "expect": {
+    "Q_rest_ECS": 300.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 4,
+    "nbh_temp_sto_insuff": 3
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-05",
+   "why": "Step 5 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 300,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 300,
+    "Q_cons": 0,
+    "phi_pertes": 57.3532895757523,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.9992312231266,
+    "nbh_report_e_1": 4,
+    "nbh_temp_sto_insuff_1": 3
+   },
+   "expect": {
+    "Q_rest_ECS": 300.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 5,
+    "nbh_temp_sto_insuff": 4
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-06",
+   "why": "Step 6 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 300,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 300,
+    "Q_cons": 0,
+    "phi_pertes": 56.7987699570025,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.7550404666476,
+    "nbh_report_e_1": 5,
+    "nbh_temp_sto_insuff_1": 4
+   },
+   "expect": {
+    "Q_rest_ECS": 300.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 6,
+    "nbh_temp_sto_insuff": 5
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-07",
+   "why": "Step 7 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 300,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 300,
+    "Q_cons": 0,
+    "phi_pertes": 56.2480647466362,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.5132173164041,
+    "nbh_report_e_1": 6,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 300.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 6
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-08",
+   "why": "Step 8 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 3100,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 3100,
+    "Q_cons": 0,
+    "phi_pertes": 55.7011477062466,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.2737454861967,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 6
+   },
+   "expect": {
+    "Q_rest_ECS": 3100.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 8,
+    "nbh_temp_sto_insuff": 7
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-09",
+   "why": "Step 9 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 4600,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 4600,
+    "Q_cons": 0,
+    "phi_pertes": 55.1579927779147,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.0366088018549,
+    "nbh_report_e_1": 8,
+    "nbh_temp_sto_insuff_1": 7
+   },
+   "expect": {
+    "Q_rest_ECS": 4600.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 9,
+    "nbh_temp_sto_insuff": 8
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-10",
+   "why": "Step 10 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 4600,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 4600,
+    "Q_cons": 0,
+    "phi_pertes": 54.6185740829678,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.8017912004663,
+    "nbh_report_e_1": 9,
+    "nbh_temp_sto_insuff_1": 8
+   },
+   "expect": {
+    "Q_rest_ECS": 4600.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 10,
+    "nbh_temp_sto_insuff": 9
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-11",
+   "why": "Step 11 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 4600,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 4600,
+    "Q_cons": 565.386232692274,
+    "phi_pertes": 54.0828659207462,
+    "Id_pos_gen": 0,
+    "theta_b4": 55,
+    "nbh_report_e_1": 10,
+    "nbh_temp_sto_insuff_1": 9
+   },
+   "expect": {
+    "Q_rest_ECS": 4600.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 11,
+    "nbh_temp_sto_insuff": 0
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-12",
+   "why": "Step 12 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 4600,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 4600,
+    "Q_cons": 0,
+    "phi_pertes": 57.44,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.7530524505589,
+    "nbh_report_e_1": 11,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 4600.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 12,
+    "nbh_temp_sto_insuff": 1
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-13",
+   "why": "Step 13 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 5500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 5500,
+    "Q_cons": 0,
+    "phi_pertes": 56.8848839208942,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.5084914706754,
+    "nbh_report_e_1": 12,
+    "nbh_temp_sto_insuff_1": 1
+   },
+   "expect": {
+    "Q_rest_ECS": 5500.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 13,
+    "nbh_temp_sto_insuff": 2
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-14",
+   "why": "Step 14 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 5500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 5500,
+    "Q_cons": 0,
+    "phi_pertes": 56.3335863530807,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.266300643706,
+    "nbh_report_e_1": 13,
+    "nbh_temp_sto_insuff_1": 2
+   },
+   "expect": {
+    "Q_rest_ECS": 5500.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 14,
+    "nbh_temp_sto_insuff": 3
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-15",
+   "why": "Step 15 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 5500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 5500,
+    "Q_cons": 0,
+    "phi_pertes": 55.7860810299297,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.0264636659333,
+    "nbh_report_e_1": 14,
+    "nbh_temp_sto_insuff_1": 3
+   },
+   "expect": {
+    "Q_rest_ECS": 5500.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 15,
+    "nbh_temp_sto_insuff": 4
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-16",
+   "why": "Step 16 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 5500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 5500,
+    "Q_cons": 0,
+    "phi_pertes": 55.2423418654933,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.7889643457893,
+    "nbh_report_e_1": 15,
+    "nbh_temp_sto_insuff_1": 4
+   },
+   "expect": {
+    "Q_rest_ECS": 5500.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 16,
+    "nbh_temp_sto_insuff": 5
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-17",
+   "why": "Step 17 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 5500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 5500,
+    "Q_cons": 0,
+    "phi_pertes": 54.702342953263,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.553786603084,
+    "nbh_report_e_1": 16,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 5500.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 17,
+    "nbh_temp_sto_insuff": 6
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-18",
+   "why": "Step 18 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 5500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 5500,
+    "Q_cons": 0,
+    "phi_pertes": 54.1660585649344,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.3209144682391,
+    "nbh_report_e_1": 17,
+    "nbh_temp_sto_insuff_1": 6
+   },
+   "expect": {
+    "Q_rest_ECS": 5500.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 18,
+    "nbh_temp_sto_insuff": 7
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-19",
+   "why": "Step 19 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 5500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 5500,
+    "Q_cons": 0,
+    "phi_pertes": 53.6334631491825,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.0903320815272,
+    "nbh_report_e_1": 18,
+    "nbh_temp_sto_insuff_1": 7
+   },
+   "expect": {
+    "Q_rest_ECS": 5500.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 19,
+    "nbh_temp_sto_insuff": 8
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-20",
+   "why": "Step 20 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 7900,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 7900,
+    "Q_cons": 0,
+    "phi_pertes": 53.1045313304435,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.8620236923163,
+    "nbh_report_e_1": 19,
+    "nbh_temp_sto_insuff_1": 8
+   },
+   "expect": {
+    "Q_rest_ECS": 7900.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 20,
+    "nbh_temp_sto_insuff": 9
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-21",
+   "why": "Step 21 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 12100,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 12100,
+    "Q_cons": 549.872527074927,
+    "phi_pertes": 52.5792379077061,
+    "Id_pos_gen": 0,
+    "theta_b4": 55,
+    "nbh_report_e_1": 20,
+    "nbh_temp_sto_insuff_1": 9
+   },
+   "expect": {
+    "Q_rest_ECS": 12100.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 21,
+    "nbh_temp_sto_insuff": 0
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-22",
+   "why": "Step 22 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 12100,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 12100,
+    "Q_cons": 0,
+    "phi_pertes": 55.84,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.7599312123818,
+    "nbh_report_e_1": 21,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 12100.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 22,
+    "nbh_temp_sto_insuff": 1
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-23",
+   "why": "Step 23 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 12100,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 12100,
+    "Q_cons": 0,
+    "phi_pertes": 55.2958899398108,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.522201676957,
+    "nbh_report_e_1": 22,
+    "nbh_temp_sto_insuff_1": 1
+   },
+   "expect": {
+    "Q_rest_ECS": 12100.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 23,
+    "nbh_temp_sto_insuff": 2
+   }
+  },
+  {
+   "id": "reader-departure-55-strict-24",
+   "why": "Step 24 of departure-55-strict",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 12100,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 12100,
+    "Q_cons": 0,
+    "phi_pertes": 54.7555226831311,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.2867953025669,
+    "nbh_report_e_1": 23,
+    "nbh_temp_sto_insuff_1": 2
+   },
+   "expect": {
+    "Q_rest_ECS": 12100.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 24,
+    "nbh_temp_sto_insuff": 3
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-01",
+   "why": "Step 1 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 600,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 300,
+    "Q_cons": 1214.2,
+    "phi_pertes": 51.2,
+    "Id_pos_gen": 0,
+    "theta_b4": 55,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 300.0,
+    "Q_fou_ECS": 300.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 0
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-02",
+   "why": "Step 2 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 300,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 209.04,
+    "phi_pertes": 59.04,
+    "Id_pos_gen": 0,
+    "theta_b4": 55,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 300.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 0
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-03",
+   "why": "Step 3 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 58.88,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.7468615649183,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 1
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-04",
+   "why": "Step 4 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 58.3149785038693,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.4961522850221,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 1
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 2
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-05",
+   "why": "Step 5 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 57.7538436560353,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.2478554507313,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 2
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 3
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-06",
+   "why": "Step 6 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 57.19656872117,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.0019544674072,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 3
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 4
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-07",
+   "why": "Step 7 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 56.6431271478516,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.7584328545618,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 4
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 5
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-08",
+   "why": "Step 8 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 5600,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 56.0934925672989,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.5172742450721,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 5600.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 6
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-09",
+   "why": "Step 9 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 3000,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 36.2871056880741,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.2784623844009,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 6
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 3000.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 7
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-10",
+   "why": "Step 10 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 25.5593525964967,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.0419811298221,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 7
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 8
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-11",
+   "why": "Step 11 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 25.2235358976385,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.8078144496513,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 8
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 9
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-12",
+   "why": "Step 12 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 24.890029201868,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.5759464224826,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 9
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 10
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-13",
+   "why": "Step 13 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 1800,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 24.5588166192241,
+    "Id_pos_gen": 0,
+    "theta_b4": 51.1391216189499,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 10
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 1800.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 11
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-14",
+   "why": "Step 14 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 18.0389967284641,
+    "Id_pos_gen": 0,
+    "theta_b4": 50.9201078846837,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 11
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 12
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-15",
+   "why": "Step 15 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 17.7549107664455,
+    "Id_pos_gen": 0,
+    "theta_b4": 50.7032885699138,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 12
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 13
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-16",
+   "why": "Step 16 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 17.4727789640967,
+    "Id_pos_gen": 0,
+    "theta_b4": 50.488648579751,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 13
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 14
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-17",
+   "why": "Step 17 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 17.192587879219,
+    "Id_pos_gen": 0,
+    "theta_b4": 50.2761729231405,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 14
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 15
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-18",
+   "why": "Step 18 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 16.9143241620791,
+    "Id_pos_gen": 0,
+    "theta_b4": 50.0658467121472,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 15
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 16
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-19",
+   "why": "Step 19 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 16.6379745547733,
+    "Id_pos_gen": 0,
+    "theta_b4": 49.8576551612468,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 16
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 17
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-20",
+   "why": "Step 20 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 4800,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 2400,
+    "Q_cons": 0,
+    "phi_pertes": 16.363525890596,
+    "Id_pos_gen": 0,
+    "theta_b4": 49.6515835866209,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 17
+   },
+   "expect": {
+    "Q_rest_ECS": 2400.0,
+    "Q_fou_ECS": 2400.0,
+    "nbh_report_e": 2,
+    "nbh_temp_sto_insuff": 18
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-21",
+   "why": "Step 21 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 10800,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 5400,
+    "Q_cons": 0,
+    "phi_pertes": 16.0909650934122,
+    "Id_pos_gen": 0,
+    "theta_b4": 49.4476174054575,
+    "nbh_report_e_1": 2,
+    "nbh_temp_sto_insuff_1": 18
+   },
+   "expect": {
+    "Q_rest_ECS": 5400.0,
+    "Q_fou_ECS": 5400.0,
+    "nbh_report_e": 3,
+    "nbh_temp_sto_insuff": 19
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-22",
+   "why": "Step 22 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 5400,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 2700,
+    "Q_cons": 0,
+    "phi_pertes": 15.8202791770345,
+    "Id_pos_gen": 0,
+    "theta_b4": 49.2457421352566,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 19
+   },
+   "expect": {
+    "Q_rest_ECS": 2700.0,
+    "Q_fou_ECS": 2700.0,
+    "nbh_report_e": 4,
+    "nbh_temp_sto_insuff": 20
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-23",
+   "why": "Step 23 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 2700,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 1350,
+    "Q_cons": 0,
+    "phi_pertes": 15.5514552446043,
+    "Id_pos_gen": 0,
+    "theta_b4": 49.0459433931397,
+    "nbh_report_e_1": 4,
+    "nbh_temp_sto_insuff_1": 20
+   },
+   "expect": {
+    "Q_rest_ECS": 1350.0,
+    "Q_fou_ECS": 1350.0,
+    "nbh_report_e": 5,
+    "nbh_temp_sto_insuff": 21
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-24",
+   "why": "Step 24 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 1350,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 675,
+    "Q_cons": 0,
+    "phi_pertes": 15.2844804879776,
+    "Id_pos_gen": 0,
+    "theta_b4": 48.8482068951645,
+    "nbh_report_e_1": 5,
+    "nbh_temp_sto_insuff_1": 21
+   },
+   "expect": {
+    "Q_rest_ECS": 675.0,
+    "Q_fou_ECS": 675.0,
+    "nbh_report_e": 6,
+    "nbh_temp_sto_insuff": 22
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-25",
+   "why": "Step 25 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 675,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 337.5,
+    "Q_cons": 5883.38247173534,
+    "phi_pertes": 18.8593421871145,
+    "Id_pos_gen": 0,
+    "theta_b4": 55,
+    "nbh_report_e_1": 6,
+    "nbh_temp_sto_insuff_1": 22
+   },
+   "expect": {
+    "Q_rest_ECS": 337.5,
+    "Q_fou_ECS": 337.5,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 0
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-26",
+   "why": "Step 26 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 337.5,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 59.04,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.746173688736,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 337.5,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 1
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-27",
+   "why": "Step 27 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 285.103086844368,
+    "phi_pertes": 57.313086844368,
+    "Id_pos_gen": 0,
+    "theta_b4": 55,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 1
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 0
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-28",
+   "why": "Step 28 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 58.72,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.7475494411006,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 1
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-29",
+   "why": "Step 29 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 58.156079105761,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.4975233056502,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 1
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 2
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-30",
+   "why": "Step 30 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 57.5960372890403,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.2499049166174,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 2
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 3
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-31",
+   "why": "Step 31 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 57.0398478665878,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.0046777116879,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 3
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 4
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-32",
+   "why": "Step 32 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 5000,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 56.4874843387007,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.761825242476,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 4
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 5000.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 5
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-33",
+   "why": "Step 33 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 2400,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 38.7420158307818,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.5213311737401,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 2400.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 6
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-34",
+   "why": "Step 34 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 30.0610045438977,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.2831792826052,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 6
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 7
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-35",
+   "why": "Step 35 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 29.694222053484,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.0473534577893,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 7
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 8
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-36",
+   "why": "Step 36 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 29.3299625724626,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.8138376988363,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 8
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 9
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-37",
+   "why": "Step 37 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 1400,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 28.9682087456529,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.5565392234187,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 9
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 1400.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 10
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-38",
+   "why": "Step 38 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 23.793810061246,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.3277754110479,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 10
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 11
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-39",
+   "why": "Step 39 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 23.470138108976,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.1012730866382,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 11
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 12
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-40",
+   "why": "Step 40 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 23.1486926189744,
+    "Id_pos_gen": 0,
+    "theta_b4": 51.8770166939529,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 12
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 13
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-41",
+   "why": "Step 41 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 22.8294582759376,
+    "Id_pos_gen": 0,
+    "theta_b4": 51.6549907837623,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 13
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 14
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-42",
+   "why": "Step 42 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 22.5124198699123,
+    "Id_pos_gen": 0,
+    "theta_b4": 51.4351800131087,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 14
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 15
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-43",
+   "why": "Step 43 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 22.1975622955707,
+    "Id_pos_gen": 0,
+    "theta_b4": 51.2175691445749,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 15
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 16
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-44",
+   "why": "Step 44 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 5200,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 272.978354242971,
+    "Q_cons": 0,
+    "phi_pertes": 21.8848705514911,
+    "Id_pos_gen": 0,
+    "theta_b4": 45.2315889241716,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 16
+   },
+   "expect": {
+    "Q_rest_ECS": 272.978354242971,
+    "Q_fou_ECS": 4927.02164575703,
+    "nbh_report_e": 8,
+    "nbh_temp_sto_insuff": 17
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-45",
+   "why": "Step 45 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 2872.97835424297,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 1436.48917712149,
+    "Q_cons": 0,
+    "phi_pertes": 5.56730208161303,
+    "Id_pos_gen": 0,
+    "theta_b4": 45.0580268335496,
+    "nbh_report_e_1": 8,
+    "nbh_temp_sto_insuff_1": 17
+   },
+   "expect": {
+    "Q_rest_ECS": 1436.48917712149,
+    "Q_fou_ECS": 1436.48917712149,
+    "nbh_report_e": 9,
+    "nbh_temp_sto_insuff": 18
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-46",
+   "why": "Step 46 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 1436.48917712149,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 718.244588560743,
+    "Q_cons": 0,
+    "phi_pertes": 5.36900593659764,
+    "Id_pos_gen": 0,
+    "theta_b4": 44.8863465113928,
+    "nbh_report_e_1": 9,
+    "nbh_temp_sto_insuff_1": 18
+   },
+   "expect": {
+    "Q_rest_ECS": 718.244588560743,
+    "Q_fou_ECS": 718.244588560743,
+    "nbh_report_e": 10,
+    "nbh_temp_sto_insuff": 19
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-47",
+   "why": "Step 47 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 718.244588560743,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 359.122294280371,
+    "Q_cons": 0,
+    "phi_pertes": 5.1720738235342,
+    "Id_pos_gen": 0,
+    "theta_b4": 44.716535013464,
+    "nbh_report_e_1": 10,
+    "nbh_temp_sto_insuff_1": 19
+   },
+   "expect": {
+    "Q_rest_ECS": 359.122294280371,
+    "Q_fou_ECS": 359.122294280371,
+    "nbh_report_e": 11,
+    "nbh_temp_sto_insuff": 20
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-as-printed-48",
+   "why": "Step 48 of two-tanks-rest-as-printed",
+   "origin": "independent-reading",
+   "readings": {
+    "several-tanks": "one"
+   },
+   "given": {
+    "Q_req_ECS": 359.122294280371,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 179.561147140186,
+    "Q_cons": 0,
+    "phi_pertes": 4.97649635957179,
+    "Id_pos_gen": 0,
+    "theta_b4": 44.5485794845666,
+    "nbh_report_e_1": 11,
+    "nbh_temp_sto_insuff_1": 20
+   },
+   "expect": {
+    "Q_rest_ECS": 179.561147140186,
+    "Q_fou_ECS": 179.561147140186,
+    "nbh_report_e": 12,
+    "nbh_temp_sto_insuff": 21
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-01",
+   "why": "Step 1 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 600,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 300,
+    "Q_cons": 1214.2,
+    "phi_pertes": 51.2,
+    "Id_pos_gen": 0,
+    "theta_b4": 55,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 600.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 0
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-02",
+   "why": "Step 2 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 600,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 359.04,
+    "phi_pertes": 59.04,
+    "Id_pos_gen": 0,
+    "theta_b4": 55,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 600.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 0
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-03",
+   "why": "Step 3 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 58.88,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.7468615649183,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 1
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-04",
+   "why": "Step 4 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 58.3149785038693,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.4961522850221,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 1
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 2
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-05",
+   "why": "Step 5 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 57.7538436560353,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.2478554507313,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 2
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 3
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-06",
+   "why": "Step 6 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 57.19656872117,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.0019544674072,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 3
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 4
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-07",
+   "why": "Step 7 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 56.6431271478516,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.7584328545618,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 4
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 5
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-08",
+   "why": "Step 8 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 5600,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 56.0934925672989,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.5172742450721,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 5600.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 6
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-09",
+   "why": "Step 9 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 3000,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 36.2871056880741,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.2784623844009,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 6
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 3000.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 7
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-10",
+   "why": "Step 10 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 25.5593525964967,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.0419811298221,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 7
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 8
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-11",
+   "why": "Step 11 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 25.2235358976385,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.8078144496513,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 8
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 9
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-12",
+   "why": "Step 12 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 24.890029201868,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.5759464224826,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 9
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 10
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-13",
+   "why": "Step 13 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 1800,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 24.5588166192241,
+    "Id_pos_gen": 0,
+    "theta_b4": 51.1391216189499,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 10
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 1800.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 11
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-14",
+   "why": "Step 14 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 18.0389967284641,
+    "Id_pos_gen": 0,
+    "theta_b4": 50.9201078846837,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 11
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 12
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-15",
+   "why": "Step 15 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 17.7549107664455,
+    "Id_pos_gen": 0,
+    "theta_b4": 50.7032885699138,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 12
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 13
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-16",
+   "why": "Step 16 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 17.4727789640967,
+    "Id_pos_gen": 0,
+    "theta_b4": 50.488648579751,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 13
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 14
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-17",
+   "why": "Step 17 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 17.192587879219,
+    "Id_pos_gen": 0,
+    "theta_b4": 50.2761729231405,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 14
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 15
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-18",
+   "why": "Step 18 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 16.9143241620791,
+    "Id_pos_gen": 0,
+    "theta_b4": 50.0658467121472,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 15
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 16
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-19",
+   "why": "Step 19 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 16.6379745547733,
+    "Id_pos_gen": 0,
+    "theta_b4": 49.8576551612468,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 16
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 1,
+    "nbh_temp_sto_insuff": 17
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-20",
+   "why": "Step 20 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 4800,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 2400,
+    "Q_cons": 0,
+    "phi_pertes": 16.363525890596,
+    "Id_pos_gen": 0,
+    "theta_b4": 49.6515835866209,
+    "nbh_report_e_1": 1,
+    "nbh_temp_sto_insuff_1": 17
+   },
+   "expect": {
+    "Q_rest_ECS": 4800.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 2,
+    "nbh_temp_sto_insuff": 18
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-21",
+   "why": "Step 21 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 13200,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 6600,
+    "Q_cons": 0,
+    "phi_pertes": 16.0909650934122,
+    "Id_pos_gen": 0,
+    "theta_b4": 49.4476174054575,
+    "nbh_report_e_1": 2,
+    "nbh_temp_sto_insuff_1": 18
+   },
+   "expect": {
+    "Q_rest_ECS": 13200.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 3,
+    "nbh_temp_sto_insuff": 19
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-22",
+   "why": "Step 22 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 13200,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 6600,
+    "Q_cons": 0,
+    "phi_pertes": 15.8202791770345,
+    "Id_pos_gen": 0,
+    "theta_b4": 49.2457421352566,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 19
+   },
+   "expect": {
+    "Q_rest_ECS": 13200.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 4,
+    "nbh_temp_sto_insuff": 20
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-23",
+   "why": "Step 23 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 13200,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 6600,
+    "Q_cons": 0,
+    "phi_pertes": 15.5514552446043,
+    "Id_pos_gen": 0,
+    "theta_b4": 49.0459433931397,
+    "nbh_report_e_1": 4,
+    "nbh_temp_sto_insuff_1": 20
+   },
+   "expect": {
+    "Q_rest_ECS": 13200.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 5,
+    "nbh_temp_sto_insuff": 21
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-24",
+   "why": "Step 24 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 13200,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 6600,
+    "Q_cons": 0,
+    "phi_pertes": 15.2844804879776,
+    "Id_pos_gen": 0,
+    "theta_b4": 48.8482068951645,
+    "nbh_report_e_1": 5,
+    "nbh_temp_sto_insuff_1": 21
+   },
+   "expect": {
+    "Q_rest_ECS": 13200.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 6,
+    "nbh_temp_sto_insuff": 22
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-25",
+   "why": "Step 25 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 13200,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 6600,
+    "Q_cons": 5883.38247173534,
+    "phi_pertes": 18.8593421871145,
+    "Id_pos_gen": 0,
+    "theta_b4": 55,
+    "nbh_report_e_1": 6,
+    "nbh_temp_sto_insuff_1": 22
+   },
+   "expect": {
+    "Q_rest_ECS": 13200.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 0
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-26",
+   "why": "Step 26 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 13200,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 59.04,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.746173688736,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 13200.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 1
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-27",
+   "why": "Step 27 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 6672.11404987102,
+    "phi_pertes": 13.0740498710232,
+    "Id_pos_gen": 0,
+    "theta_b4": 55,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 1
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 0
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-28",
+   "why": "Step 28 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 58.72,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.7475494411006,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 1
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-29",
+   "why": "Step 29 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 58.156079105761,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.4975233056502,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 1
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 2
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-30",
+   "why": "Step 30 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 57.5960372890403,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.2499049166174,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 2
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 3
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-31",
+   "why": "Step 31 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 57.0398478665878,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.0046777116879,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 3
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 4
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-32",
+   "why": "Step 32 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 5000,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 56.4874843387007,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.761825242476,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 4
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 5000.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 5
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-33",
+   "why": "Step 33 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 2400,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 38.7420158307818,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.5213311737401,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 2400.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 6
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-34",
+   "why": "Step 34 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 30.0610045438977,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.2831792826052,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 6
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 7
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-35",
+   "why": "Step 35 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 29.694222053484,
+    "Id_pos_gen": 0,
+    "theta_b4": 53.0473534577893,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 7
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 8
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-36",
+   "why": "Step 36 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 29.3299625724626,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.8138376988363,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 8
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 9
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-37",
+   "why": "Step 37 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 1400,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 28.9682087456529,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.5565392234187,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 9
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 1400.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 10
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-38",
+   "why": "Step 38 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 23.793810061246,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.3277754110479,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 10
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 11
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-39",
+   "why": "Step 39 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 23.470138108976,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.1012730866382,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 11
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 12
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-40",
+   "why": "Step 40 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 23.1486926189744,
+    "Id_pos_gen": 0,
+    "theta_b4": 51.8770166939529,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 12
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 13
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-41",
+   "why": "Step 41 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 22.8294582759376,
+    "Id_pos_gen": 0,
+    "theta_b4": 51.6549907837623,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 13
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 14
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-42",
+   "why": "Step 42 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 22.5124198699123,
+    "Id_pos_gen": 0,
+    "theta_b4": 51.4351800131087,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 14
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 15
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-43",
+   "why": "Step 43 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 22.1975622955707,
+    "Id_pos_gen": 0,
+    "theta_b4": 51.2175691445749,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 15
+   },
+   "expect": {
+    "Q_rest_ECS": 0.0,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 7,
+    "nbh_temp_sto_insuff": 16
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-44",
+   "why": "Step 44 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 5200,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 272.978354242971,
+    "Q_cons": 0,
+    "phi_pertes": 21.8848705514911,
+    "Id_pos_gen": 0,
+    "theta_b4": 45.2315889241716,
+    "nbh_report_e_1": 7,
+    "nbh_temp_sto_insuff_1": 16
+   },
+   "expect": {
+    "Q_rest_ECS": 545.956708485942,
+    "Q_fou_ECS": 4654.04329151406,
+    "nbh_report_e": 8,
+    "nbh_temp_sto_insuff": 17
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-45",
+   "why": "Step 45 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 3145.95670848594,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 1572.97835424297,
+    "Q_cons": 0,
+    "phi_pertes": 5.56730208161303,
+    "Id_pos_gen": 0,
+    "theta_b4": 45.0580268335496,
+    "nbh_report_e_1": 8,
+    "nbh_temp_sto_insuff_1": 17
+   },
+   "expect": {
+    "Q_rest_ECS": 3145.95670848594,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 9,
+    "nbh_temp_sto_insuff": 18
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-46",
+   "why": "Step 46 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 3145.95670848594,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 1572.97835424297,
+    "Q_cons": 0,
+    "phi_pertes": 5.36900593659764,
+    "Id_pos_gen": 0,
+    "theta_b4": 44.8863465113928,
+    "nbh_report_e_1": 9,
+    "nbh_temp_sto_insuff_1": 18
+   },
+   "expect": {
+    "Q_rest_ECS": 3145.95670848594,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 10,
+    "nbh_temp_sto_insuff": 19
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-47",
+   "why": "Step 47 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 3145.95670848594,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 1572.97835424297,
+    "Q_cons": 0,
+    "phi_pertes": 5.1720738235342,
+    "Id_pos_gen": 0,
+    "theta_b4": 44.716535013464,
+    "nbh_report_e_1": 10,
+    "nbh_temp_sto_insuff_1": 19
+   },
+   "expect": {
+    "Q_rest_ECS": 3145.95670848594,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 11,
+    "nbh_temp_sto_insuff": 20
+   }
+  },
+  {
+   "id": "reader-two-tanks-rest-times-nb-48",
+   "why": "Step 48 of two-tanks-rest-times-nb",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ECS": 3145.95670848594,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 1572.97835424297,
+    "Q_cons": 0,
+    "phi_pertes": 4.97649635957179,
+    "Id_pos_gen": 0,
+    "theta_b4": 44.5485794845666,
+    "nbh_report_e_1": 11,
+    "nbh_temp_sto_insuff_1": 20
+   },
+   "expect": {
+    "Q_rest_ECS": 3145.95670848594,
+    "Q_fou_ECS": 0.0,
+    "nbh_report_e": 12,
+    "nbh_temp_sto_insuff": 21
+   }
+  },
+  {
+   "id": "ordinary-hour",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1800,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 55,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 1500,
+    "Q_cef_3_50": 1800,
+    "phi_vc_sto": 56,
+    "nbh_report_e": 3,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "hour-without-demand",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 54,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 0,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 56,
+    "nbh_report_e": 3,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 6,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "part-of-the-demand-left",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 400,
+    "Q_cons": 1800,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 50,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 400,
+    "Q_fou_ECS": 1100,
+    "Q_cef_3_50": 1800,
+    "phi_vc_sto": 56,
+    "nbh_report_e": 4,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 6,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "nothing-given",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 1500,
+    "Q_cons": 1800,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 50,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 1500,
+    "Q_fou_ECS": 0,
+    "Q_cef_3_50": 1800,
+    "phi_vc_sto": 56,
+    "nbh_report_e": 4,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 6,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "three-tanks-with-a-rest",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 3,
+    "Q_w_sto_unit_report": 200,
+    "Q_cons": 1800,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 50,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 600,
+    "Q_fou_ECS": 900,
+    "Q_cef_3_50": 5400,
+    "phi_vc_sto": 168,
+    "nbh_report_e": 4,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 6,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "two-cold-tanks-that-give-nothing",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 750,
+    "Q_cons": 1800,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 30,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 1500,
+    "Q_fou_ECS": 0,
+    "Q_cef_3_50": 3600,
+    "phi_vc_sto": 112,
+    "nbh_report_e": 4,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 6,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "tank-in-a-garage",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1800,
+    "phi_pertes": 56,
+    "Id_pos_gen": 0,
+    "theta_b4": 55,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 1500,
+    "Q_cef_3_50": 1800,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 3,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "room-warmer-than-the-tank",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1800,
+    "phi_pertes": -4,
+    "Id_pos_gen": 1,
+    "theta_b4": 55,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 1500,
+    "Q_cef_3_50": 1800,
+    "phi_vc_sto": -4,
+    "nbh_report_e": 3,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "24-hours-with-a-rest",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 100,
+    "Q_cons": 1800,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 55,
+    "nbh_report_e_1": 23,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 100,
+    "Q_fou_ECS": 1400,
+    "Q_cef_3_50": 1800,
+    "phi_vc_sto": 56,
+    "nbh_report_e": 24,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "25-hours-with-a-rest",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 100,
+    "Q_cons": 1800,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 55,
+    "nbh_report_e_1": 24,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 100,
+    "Q_fou_ECS": 1400,
+    "Q_cef_3_50": 1800,
+    "phi_vc_sto": 56,
+    "nbh_report_e": 25,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "warning-stays-after-the-water-is-back",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1800,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 55,
+    "nbh_report_e_1": 25,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 1500,
+    "Q_cef_3_50": 1800,
+    "phi_vc_sto": 56,
+    "nbh_report_e": 25,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "cool-for-167-hours",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1800,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 54,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 166
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 1500,
+    "Q_cef_3_50": 1800,
+    "phi_vc_sto": 56,
+    "nbh_report_e": 3,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 167,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "cool-for-168-hours",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1800,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 54,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 167
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 1500,
+    "Q_cef_3_50": 1800,
+    "phi_vc_sto": 56,
+    "nbh_report_e": 3,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 168,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "cool-for-169-hours",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1800,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 54,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 168
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 1500,
+    "Q_cef_3_50": 1800,
+    "phi_vc_sto": 56,
+    "nbh_report_e": 3,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 169,
+    "alerte_insuff": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "warm-again-after-a-week",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1800,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 55,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 200
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 1500,
+    "Q_cef_3_50": 1800,
+    "phi_vc_sto": 56,
+    "nbh_report_e": 3,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-no-tank",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 0,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1800,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 55,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-one-tank-and-a-half",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1.5,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1800,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 55,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-position-2",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1800,
+    "phi_pertes": 56,
+    "Id_pos_gen": 2,
+    "theta_b4": 55,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-left-than-asked",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 1501,
+    "Q_cons": 1800,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 55,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-rest",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": -1,
+    "Q_cons": 1800,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 55,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-electricity",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": -1,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 55,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-an-hour-with-a-rest",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1800,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 55,
+    "nbh_report_e_1": 3.5,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-cool-hour",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1800,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 55,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 5.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-hours-with-a-rest",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1800,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 55,
+    "nbh_report_e_1": -1,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-cool-hours",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1800,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 55,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": -1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 4961,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 1278,
+    "Q_cons": 1823,
+    "phi_pertes": 104.9,
+    "Id_pos_gen": 1,
+    "theta_b4": 56,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 168
+   },
+   "expect": {
+    "Q_rest_ECS": 1278,
+    "Q_fou_ECS": 3683,
+    "Q_cef_3_50": 1823,
+    "phi_vc_sto": 104.9,
+    "nbh_report_e": 1,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 6211,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 2731,
+    "Q_cons": 2879,
+    "phi_pertes": 56.2,
+    "Id_pos_gen": 0,
+    "theta_b4": 43.7,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 2731,
+    "Q_fou_ECS": 3480,
+    "Q_cef_3_50": 2879,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 1,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 1,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 5654,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 590,
+    "Q_cons": 2866,
+    "phi_pertes": 91.6,
+    "Id_pos_gen": 1,
+    "theta_b4": 49.1,
+    "nbh_report_e_1": 47,
+    "nbh_temp_sto_insuff_1": 167
+   },
+   "expect": {
+    "Q_rest_ECS": 1180,
+    "Q_fou_ECS": 4474,
+    "Q_cef_3_50": 5732,
+    "phi_vc_sto": 183.2,
+    "nbh_report_e": 48,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 168,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 4368,
+    "Nb_assembl": 4,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1578,
+    "phi_pertes": -0.4,
+    "Id_pos_gen": 1,
+    "theta_b4": 43.1,
+    "nbh_report_e_1": 60,
+    "nbh_temp_sto_insuff_1": 166
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 4368,
+    "Q_cef_3_50": 6312,
+    "phi_vc_sto": -1.6,
+    "nbh_report_e": 60,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 167,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 4288,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 97.2,
+    "Id_pos_gen": 0,
+    "theta_b4": 49.3,
+    "nbh_report_e_1": 23,
+    "nbh_temp_sto_insuff_1": 166
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 4288,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 23,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 167,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 2714,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 1690,
+    "Q_cons": 0,
+    "phi_pertes": 98.9,
+    "Id_pos_gen": 1,
+    "theta_b4": 62.9,
+    "nbh_report_e_1": 24,
+    "nbh_temp_sto_insuff_1": 166
+   },
+   "expect": {
+    "Q_rest_ECS": 1690,
+    "Q_fou_ECS": 1024,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 98.9,
+    "nbh_report_e": 25,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1491,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 54.7,
+    "Id_pos_gen": 1,
+    "theta_b4": 47.6,
+    "nbh_report_e_1": 23,
+    "nbh_temp_sto_insuff_1": 167
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 1491,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 109.4,
+    "nbh_report_e": 23,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 168,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 3164,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 94.6,
+    "Id_pos_gen": 1,
+    "theta_b4": 54.2,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 90
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 3164,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 94.6,
+    "nbh_report_e": 0,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 91,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1213,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 31,
+    "Id_pos_gen": 1,
+    "theta_b4": 57.2,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 1213,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 31,
+    "nbh_report_e": 0,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 2782,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 2782,
+    "Q_cons": 1929,
+    "phi_pertes": 99.4,
+    "Id_pos_gen": 1,
+    "theta_b4": 57.3,
+    "nbh_report_e_1": 24,
+    "nbh_temp_sto_insuff_1": 167
+   },
+   "expect": {
+    "Q_rest_ECS": 2782,
+    "Q_fou_ECS": 0,
+    "Q_cef_3_50": 1929,
+    "phi_vc_sto": 99.4,
+    "nbh_report_e": 25,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 4781,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 1829,
+    "Q_cons": 1371,
+    "phi_pertes": 5.2,
+    "Id_pos_gen": 0,
+    "theta_b4": 48.7,
+    "nbh_report_e_1": 23,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 1829,
+    "Q_fou_ECS": 2952,
+    "Q_cef_3_50": 1371,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 24,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 1,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 892,
+    "Nb_assembl": 4,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 2772,
+    "phi_pertes": 82.3,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.1,
+    "nbh_report_e_1": 24,
+    "nbh_temp_sto_insuff_1": 195
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 892,
+    "Q_cef_3_50": 11088,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 24,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 196,
+    "alerte_insuff": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 4022,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 2808,
+    "Q_cons": 1214,
+    "phi_pertes": 84.7,
+    "Id_pos_gen": 1,
+    "theta_b4": 61.8,
+    "nbh_report_e_1": 24,
+    "nbh_temp_sto_insuff_1": 92
+   },
+   "expect": {
+    "Q_rest_ECS": 2808,
+    "Q_fou_ECS": 1214,
+    "Q_cef_3_50": 1214,
+    "phi_vc_sto": 84.7,
+    "nbh_report_e": 25,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1356,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 2726,
+    "phi_pertes": 81,
+    "Id_pos_gen": 1,
+    "theta_b4": 45,
+    "nbh_report_e_1": 24,
+    "nbh_temp_sto_insuff_1": 166
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 1356,
+    "Q_cef_3_50": 2726,
+    "phi_vc_sto": 81,
+    "nbh_report_e": 24,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 167,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 4554,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 2958,
+    "Q_cons": 0,
+    "phi_pertes": 110,
+    "Id_pos_gen": 0,
+    "theta_b4": 46.5,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 167
+   },
+   "expect": {
+    "Q_rest_ECS": 2958,
+    "Q_fou_ECS": 1596,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 1,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 168,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 2651,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 61.8,
+    "Id_pos_gen": 0,
+    "theta_b4": 54.3,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 168
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 2651,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 0,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 169,
+    "alerte_insuff": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 3667,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 2700,
+    "phi_pertes": 104.7,
+    "Id_pos_gen": 1,
+    "theta_b4": 60,
+    "nbh_report_e_1": 23,
+    "nbh_temp_sto_insuff_1": 125
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 3667,
+    "Q_cef_3_50": 5400,
+    "phi_vc_sto": 209.4,
+    "nbh_report_e": 23,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 2272,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 2272,
+    "Q_cons": 0,
+    "phi_pertes": 41.2,
+    "Id_pos_gen": 1,
+    "theta_b4": 62.8,
+    "nbh_report_e_1": 35,
+    "nbh_temp_sto_insuff_1": 168
+   },
+   "expect": {
+    "Q_rest_ECS": 2272,
+    "Q_fou_ECS": 0,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 41.2,
+    "nbh_report_e": 36,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 3303,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 1557,
+    "Q_cons": 706,
+    "phi_pertes": 9.5,
+    "Id_pos_gen": 1,
+    "theta_b4": 44.2,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 168
+   },
+   "expect": {
+    "Q_rest_ECS": 1557,
+    "Q_fou_ECS": 1746,
+    "Q_cef_3_50": 706,
+    "phi_vc_sto": 9.5,
+    "nbh_report_e": 1,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 169,
+    "alerte_insuff": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 4304,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 2152,
+    "Q_cons": 1197,
+    "phi_pertes": 117.8,
+    "Id_pos_gen": 1,
+    "theta_b4": 55.6,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 168
+   },
+   "expect": {
+    "Q_rest_ECS": 4304,
+    "Q_fou_ECS": 0,
+    "Q_cef_3_50": 2394,
+    "phi_vc_sto": 235.6,
+    "nbh_report_e": 1,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1616,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 808,
+    "Q_cons": 2090,
+    "phi_pertes": 63.9,
+    "Id_pos_gen": 1,
+    "theta_b4": 43.3,
+    "nbh_report_e_1": 24,
+    "nbh_temp_sto_insuff_1": 168
+   },
+   "expect": {
+    "Q_rest_ECS": 1616,
+    "Q_fou_ECS": 0,
+    "Q_cef_3_50": 4180,
+    "phi_vc_sto": 127.8,
+    "nbh_report_e": 25,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 169,
+    "alerte_insuff": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 3797,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 554,
+    "Q_cons": 0,
+    "phi_pertes": 86.2,
+    "Id_pos_gen": 1,
+    "theta_b4": 58.2,
+    "nbh_report_e_1": 24,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 554,
+    "Q_fou_ECS": 3243,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 86.2,
+    "nbh_report_e": 25,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 4741,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 68,
+    "Q_cons": 0,
+    "phi_pertes": 112.8,
+    "Id_pos_gen": 1,
+    "theta_b4": 40.6,
+    "nbh_report_e_1": 30,
+    "nbh_temp_sto_insuff_1": 166
+   },
+   "expect": {
+    "Q_rest_ECS": 68,
+    "Q_fou_ECS": 4673,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 112.8,
+    "nbh_report_e": 31,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 167,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 4918,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 540,
+    "Q_cons": 1880,
+    "phi_pertes": 94.8,
+    "Id_pos_gen": 0,
+    "theta_b4": 56.8,
+    "nbh_report_e_1": 24,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 1080,
+    "Q_fou_ECS": 3838,
+    "Q_cef_3_50": 3760,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 25,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 2117,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 1019,
+    "Q_cons": 0,
+    "phi_pertes": 34.6,
+    "Id_pos_gen": 0,
+    "theta_b4": 42.2,
+    "nbh_report_e_1": 24,
+    "nbh_temp_sto_insuff_1": 166
+   },
+   "expect": {
+    "Q_rest_ECS": 1019,
+    "Q_fou_ECS": 1098,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 25,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 167,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 3047,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 1558,
+    "Q_cons": 890,
+    "phi_pertes": 9.1,
+    "Id_pos_gen": 1,
+    "theta_b4": 58,
+    "nbh_report_e_1": 24,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 1558,
+    "Q_fou_ECS": 1489,
+    "Q_cef_3_50": 890,
+    "phi_vc_sto": 9.1,
+    "nbh_report_e": 25,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 7223,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 1288,
+    "Q_cons": 0,
+    "phi_pertes": 26.5,
+    "Id_pos_gen": 0,
+    "theta_b4": 63.9,
+    "nbh_report_e_1": 24,
+    "nbh_temp_sto_insuff_1": 166
+   },
+   "expect": {
+    "Q_rest_ECS": 2576,
+    "Q_fou_ECS": 4647,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 25,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 7127,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 2152,
+    "Q_cons": 1630,
+    "phi_pertes": 95.9,
+    "Id_pos_gen": 1,
+    "theta_b4": 43,
+    "nbh_report_e_1": 24,
+    "nbh_temp_sto_insuff_1": 168
+   },
+   "expect": {
+    "Q_rest_ECS": 2152,
+    "Q_fou_ECS": 4975,
+    "Q_cef_3_50": 1630,
+    "phi_vc_sto": 95.9,
+    "nbh_report_e": 25,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 169,
+    "alerte_insuff": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 4451,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 2893,
+    "Q_cons": 0,
+    "phi_pertes": 117.1,
+    "Id_pos_gen": 1,
+    "theta_b4": 52.9,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 166
+   },
+   "expect": {
+    "Q_rest_ECS": 2893,
+    "Q_fou_ECS": 1558,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 117.1,
+    "nbh_report_e": 1,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 167,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 2335,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 916,
+    "Q_cons": 0,
+    "phi_pertes": 2.2,
+    "Id_pos_gen": 1,
+    "theta_b4": 40.3,
+    "nbh_report_e_1": 23,
+    "nbh_temp_sto_insuff_1": 21
+   },
+   "expect": {
+    "Q_rest_ECS": 916,
+    "Q_fou_ECS": 1419,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 2.2,
+    "nbh_report_e": 24,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 22,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 461,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 2026,
+    "phi_pertes": 70.3,
+    "Id_pos_gen": 1,
+    "theta_b4": 40,
+    "nbh_report_e_1": 23,
+    "nbh_temp_sto_insuff_1": 166
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 461,
+    "Q_cef_3_50": 2026,
+    "phi_vc_sto": 70.3,
+    "nbh_report_e": 23,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 167,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 9039,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 2524,
+    "Q_cons": 1175,
+    "phi_pertes": 100.5,
+    "Id_pos_gen": 0,
+    "theta_b4": 48.8,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 168
+   },
+   "expect": {
+    "Q_rest_ECS": 5048,
+    "Q_fou_ECS": 3991,
+    "Q_cef_3_50": 2350,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 1,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 169,
+    "alerte_insuff": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 2011,
+    "Nb_assembl": 4,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1316,
+    "phi_pertes": 54.2,
+    "Id_pos_gen": 0,
+    "theta_b4": 61.3,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 167
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 2011,
+    "Q_cef_3_50": 5264,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 0,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 208,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 91.4,
+    "Id_pos_gen": 1,
+    "theta_b4": 63.8,
+    "nbh_report_e_1": 23,
+    "nbh_temp_sto_insuff_1": 168
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 208,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 182.8,
+    "nbh_report_e": 23,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 2947,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 844,
+    "Q_cons": 2868,
+    "phi_pertes": 84.3,
+    "Id_pos_gen": 0,
+    "theta_b4": 40.8,
+    "nbh_report_e_1": 23,
+    "nbh_temp_sto_insuff_1": 168
+   },
+   "expect": {
+    "Q_rest_ECS": 844,
+    "Q_fou_ECS": 2103,
+    "Q_cef_3_50": 2868,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 24,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 169,
+    "alerte_insuff": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 488,
+    "Nb_assembl": 4,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1724,
+    "phi_pertes": 22.1,
+    "Id_pos_gen": 0,
+    "theta_b4": 44.7,
+    "nbh_report_e_1": 40,
+    "nbh_temp_sto_insuff_1": 167
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 488,
+    "Q_cef_3_50": 6896,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 40,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 168,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 9149,
+    "Nb_assembl": 4,
+    "Q_w_sto_unit_report": 1679,
+    "Q_cons": 178,
+    "phi_pertes": 23.7,
+    "Id_pos_gen": 1,
+    "theta_b4": 60.4,
+    "nbh_report_e_1": 27,
+    "nbh_temp_sto_insuff_1": 167
+   },
+   "expect": {
+    "Q_rest_ECS": 6716,
+    "Q_fou_ECS": 2433,
+    "Q_cef_3_50": 712,
+    "phi_vc_sto": 94.8,
+    "nbh_report_e": 28,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 4481,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 938,
+    "Q_cons": 0,
+    "phi_pertes": 110.6,
+    "Id_pos_gen": 0,
+    "theta_b4": 52.6,
+    "nbh_report_e_1": 23,
+    "nbh_temp_sto_insuff_1": 167
+   },
+   "expect": {
+    "Q_rest_ECS": 1876,
+    "Q_fou_ECS": 2605,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 24,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 168,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 5755,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 2820,
+    "Q_cons": 2325,
+    "phi_pertes": 6.3,
+    "Id_pos_gen": 1,
+    "theta_b4": 43,
+    "nbh_report_e_1": 24,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 5640,
+    "Q_fou_ECS": 115,
+    "Q_cef_3_50": 4650,
+    "phi_vc_sto": 12.6,
+    "nbh_report_e": 25,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 1,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 4338,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 0.8,
+    "Id_pos_gen": 1,
+    "theta_b4": 44.7,
+    "nbh_report_e_1": 23,
+    "nbh_temp_sto_insuff_1": 168
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 4338,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 0.8,
+    "nbh_report_e": 23,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 169,
+    "alerte_insuff": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 6905,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 1025,
+    "Q_cons": 1518,
+    "phi_pertes": 14.4,
+    "Id_pos_gen": 1,
+    "theta_b4": 64.3,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 167
+   },
+   "expect": {
+    "Q_rest_ECS": 2050,
+    "Q_fou_ECS": 4855,
+    "Q_cef_3_50": 3036,
+    "phi_vc_sto": 28.8,
+    "nbh_report_e": 1,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 5938,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 2857,
+    "Q_cons": 0,
+    "phi_pertes": 56.3,
+    "Id_pos_gen": 1,
+    "theta_b4": 52.7,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 168
+   },
+   "expect": {
+    "Q_rest_ECS": 5714,
+    "Q_fou_ECS": 224,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 112.6,
+    "nbh_report_e": 1,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 169,
+    "alerte_insuff": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 3552,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1669,
+    "phi_pertes": 103,
+    "Id_pos_gen": 0,
+    "theta_b4": 60.4,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 168
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 3552,
+    "Q_cef_3_50": 1669,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 0,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 2869,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1246,
+    "phi_pertes": 113.8,
+    "Id_pos_gen": 1,
+    "theta_b4": 47.3,
+    "nbh_report_e_1": 56,
+    "nbh_temp_sto_insuff_1": 168
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 2869,
+    "Q_cef_3_50": 1246,
+    "phi_vc_sto": 113.8,
+    "nbh_report_e": 56,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 169,
+    "alerte_insuff": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 8564,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 2986,
+    "Q_cons": 1213,
+    "phi_pertes": 106.3,
+    "Id_pos_gen": 1,
+    "theta_b4": 40.3,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 5972,
+    "Q_fou_ECS": 2592,
+    "Q_cef_3_50": 2426,
+    "phi_vc_sto": 212.6,
+    "nbh_report_e": 1,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 1,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1851,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 2654,
+    "phi_pertes": 25.1,
+    "Id_pos_gen": 0,
+    "theta_b4": 45.7,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 166
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 1851,
+    "Q_cef_3_50": 5308,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 0,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 167,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 3107,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 2252,
+    "Q_cons": 102,
+    "phi_pertes": 82.7,
+    "Id_pos_gen": 0,
+    "theta_b4": 42.2,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 2252,
+    "Q_fou_ECS": 855,
+    "Q_cef_3_50": 102,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 1,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 1,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 3091,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 34.8,
+    "Id_pos_gen": 1,
+    "theta_b4": 46.2,
+    "nbh_report_e_1": 26,
+    "nbh_temp_sto_insuff_1": 167
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 3091,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 34.8,
+    "nbh_report_e": 26,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 168,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 4748,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1499,
+    "phi_pertes": 32.9,
+    "Id_pos_gen": 1,
+    "theta_b4": 62.9,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 4748,
+    "Q_cef_3_50": 1499,
+    "phi_vc_sto": 32.9,
+    "nbh_report_e": 0,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 3231,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 86.6,
+    "Id_pos_gen": 1,
+    "theta_b4": 45.8,
+    "nbh_report_e_1": 42,
+    "nbh_temp_sto_insuff_1": 168
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 3231,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 86.6,
+    "nbh_report_e": 42,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 169,
+    "alerte_insuff": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1891,
+    "Nb_assembl": 4,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 2382,
+    "phi_pertes": 73.5,
+    "Id_pos_gen": 0,
+    "theta_b4": 47,
+    "nbh_report_e_1": 52,
+    "nbh_temp_sto_insuff_1": 111
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 1891,
+    "Q_cef_3_50": 9528,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 52,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 112,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 3355,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 503,
+    "Q_cons": 469,
+    "phi_pertes": 36.1,
+    "Id_pos_gen": 1,
+    "theta_b4": 51.4,
+    "nbh_report_e_1": 23,
+    "nbh_temp_sto_insuff_1": 167
+   },
+   "expect": {
+    "Q_rest_ECS": 503,
+    "Q_fou_ECS": 2852,
+    "Q_cef_3_50": 469,
+    "phi_vc_sto": 36.1,
+    "nbh_report_e": 24,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 168,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 2121,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 2121,
+    "Q_cons": 166,
+    "phi_pertes": 86.5,
+    "Id_pos_gen": 0,
+    "theta_b4": 62.2,
+    "nbh_report_e_1": 58,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 2121,
+    "Q_fou_ECS": 0,
+    "Q_cef_3_50": 166,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 59,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 6844,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 2474,
+    "Q_cons": 1950,
+    "phi_pertes": 105.2,
+    "Id_pos_gen": 1,
+    "theta_b4": 49.5,
+    "nbh_report_e_1": 24,
+    "nbh_temp_sto_insuff_1": 49
+   },
+   "expect": {
+    "Q_rest_ECS": 2474,
+    "Q_fou_ECS": 4370,
+    "Q_cef_3_50": 1950,
+    "phi_vc_sto": 105.2,
+    "nbh_report_e": 25,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 50,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1987,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 284,
+    "phi_pertes": 41,
+    "Id_pos_gen": 0,
+    "theta_b4": 60.3,
+    "nbh_report_e_1": 23,
+    "nbh_temp_sto_insuff_1": 167
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 1987,
+    "Q_cef_3_50": 568,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 23,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 4497,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 2831,
+    "phi_pertes": 110,
+    "Id_pos_gen": 1,
+    "theta_b4": 43.8,
+    "nbh_report_e_1": 24,
+    "nbh_temp_sto_insuff_1": 166
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 4497,
+    "Q_cef_3_50": 2831,
+    "phi_vc_sto": 110,
+    "nbh_report_e": 24,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 167,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 4798,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 895,
+    "Q_cons": 674,
+    "phi_pertes": 72.2,
+    "Id_pos_gen": 1,
+    "theta_b4": 55.5,
+    "nbh_report_e_1": 18,
+    "nbh_temp_sto_insuff_1": 0
+   },
+   "expect": {
+    "Q_rest_ECS": 895,
+    "Q_fou_ECS": 3903,
+    "Q_cef_3_50": 674,
+    "phi_vc_sto": 72.2,
+    "nbh_report_e": 19,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1001,
+    "phi_pertes": 42.3,
+    "Id_pos_gen": 0,
+    "theta_b4": 64.6,
+    "nbh_report_e_1": 24,
+    "nbh_temp_sto_insuff_1": 167
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 0,
+    "Q_cef_3_50": 2002,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 24,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 3811,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 1408,
+    "Q_cons": 0,
+    "phi_pertes": 86,
+    "Id_pos_gen": 0,
+    "theta_b4": 40.1,
+    "nbh_report_e_1": 23,
+    "nbh_temp_sto_insuff_1": 177
+   },
+   "expect": {
+    "Q_rest_ECS": 1408,
+    "Q_fou_ECS": 2403,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 24,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 178,
+    "alerte_insuff": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 1622,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 32,
+    "Q_cons": 1432,
+    "phi_pertes": 73.7,
+    "Id_pos_gen": 1,
+    "theta_b4": 60.5,
+    "nbh_report_e_1": 24,
+    "nbh_temp_sto_insuff_1": 166
+   },
+   "expect": {
+    "Q_rest_ECS": 64,
+    "Q_fou_ECS": 1558,
+    "Q_cef_3_50": 2864,
+    "phi_vc_sto": 147.4,
+    "nbh_report_e": 25,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 4,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 52,
+    "phi_pertes": 27.3,
+    "Id_pos_gen": 0,
+    "theta_b4": 59.1,
+    "nbh_report_e_1": 24,
+    "nbh_temp_sto_insuff_1": 43
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 0,
+    "Q_cef_3_50": 208,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 24,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 2169,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 92,
+    "Q_cons": 0,
+    "phi_pertes": 15.5,
+    "Id_pos_gen": 1,
+    "theta_b4": 45.5,
+    "nbh_report_e_1": 24,
+    "nbh_temp_sto_insuff_1": 166
+   },
+   "expect": {
+    "Q_rest_ECS": 92,
+    "Q_fou_ECS": 2077,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 15.5,
+    "nbh_report_e": 25,
+    "alerte_report": 1,
+    "nbh_temp_sto_insuff": 167,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 4867,
+    "Nb_assembl": 4,
+    "Q_w_sto_unit_report": 900,
+    "Q_cons": 1421,
+    "phi_pertes": 117,
+    "Id_pos_gen": 1,
+    "theta_b4": 62.6,
+    "nbh_report_e_1": 0,
+    "nbh_temp_sto_insuff_1": 160
+   },
+   "expect": {
+    "Q_rest_ECS": 3600,
+    "Q_fou_ECS": 1267,
+    "Q_cef_3_50": 5684,
+    "phi_vc_sto": 468,
+    "nbh_report_e": 1,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1969,
+    "phi_pertes": 42.6,
+    "Id_pos_gen": 0,
+    "theta_b4": 48.3,
+    "nbh_report_e_1": 24,
+    "nbh_temp_sto_insuff_1": 168
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 0,
+    "Q_cef_3_50": 1969,
+    "phi_vc_sto": 0,
+    "nbh_report_e": 24,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 169,
+    "alerte_insuff": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ECS": 2179,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 0,
+    "phi_pertes": 4.2,
+    "Id_pos_gen": 1,
+    "theta_b4": 49.6,
+    "nbh_report_e_1": 24,
+    "nbh_temp_sto_insuff_1": 166
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 2179,
+    "Q_cef_3_50": 0,
+    "phi_vc_sto": 4.2,
+    "nbh_report_e": 24,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 167,
+    "alerte_insuff": 0
+   },
+   "intermediate": {}
+  }
+ ]
+}

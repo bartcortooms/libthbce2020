@@ -1,0 +1,2238 @@
+{
+ "component": "heat-pump-extract-air-limit",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-11",
+   "why": "Extract air, mild, limit not reached, half load",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.12,
+    "R_dim": 1,
+    "theta_amont": 20.6,
+    "T_air_lim": 5.0,
+    "Pfou_pc_brut": 1600.0,
+    "Pabs_pc": 500.0
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 1883.232,
+    "Pfou_source_amont_maxi": 2739.24654545455
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.12
+   }
+  },
+  {
+   "id": "reader-12",
+   "why": "Extract air, limit exactly reached: both terms of the minimum equal",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.1,
+    "R_dim": 1,
+    "theta_amont": 20.0,
+    "T_air_lim": 5.0,
+    "Pfou_pc_brut": 2012.0,
+    "Pabs_pc": 503.0
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 1509.0,
+    "Pfou_source_amont_maxi": 2012.0
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.1
+   }
+  },
+  {
+   "id": "reader-13a",
+   "why": "Limit passed, full load",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 20.0,
+    "T_air_lim": 5.0,
+    "Pfou_pc_brut": 1500.0,
+    "Pabs_pc": 500.0
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 754.5,
+    "Pfou_source_amont_maxi": 1131.75
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "reader-14a",
+   "why": "Hot water, two identical machines on one extract fan, limit passed",
+   "origin": "independent-reading",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.09,
+    "R_dim": 2,
+    "theta_amont": 19.5,
+    "T_air_lim": 3.0,
+    "Pfou_pc_brut": 1260.0,
+    "Pabs_pc": 450.0
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 746.955,
+    "Pfou_source_amont_maxi": 1161.93
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.045
+   }
+  },
+  {
+   "id": "reader-14b",
+   "why": "The same two machines entered as two generators with Rdim 1: each one sees the whole flow",
+   "origin": "independent-reading",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.09,
+    "R_dim": 1,
+    "theta_amont": 19.5,
+    "T_air_lim": 3.0,
+    "Pfou_pc_brut": 1260.0,
+    "Pabs_pc": 450.0
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 1493.91,
+    "Pfou_source_amont_maxi": 2323.86
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.09
+   }
+  },
+  {
+   "id": "reader-15a",
+   "why": "Cooling, hot weather, limit not reached",
+   "origin": "independent-reading",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.15,
+    "R_dim": 1,
+    "theta_amont": 26.8,
+    "T_air_lim": 45.0,
+    "Pfou_pc_brut": 1500.0,
+    "Pabs_pc": 600.0
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 2746.38,
+    "Pfou_source_amont_maxi": 1961.7
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.15
+   }
+  },
+  {
+   "id": "reader-15b",
+   "why": "Cooling, limit passed",
+   "origin": "independent-reading",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.06,
+    "R_dim": 1,
+    "theta_amont": 28.3,
+    "T_air_lim": 45.0,
+    "Pfou_pc_brut": 1500.0,
+    "Pabs_pc": 600.0
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 1008.012,
+    "Pfou_source_amont_maxi": 720.008571428571
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.06
+   }
+  },
+  {
+   "id": "reader-15d",
+   "why": "Cooling with the lowest temperature of heating in the one parameter T_air_lim",
+   "origin": "independent-reading",
+   "readings": {
+    "one-limit-for-two-services": "one-value"
+   },
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.15,
+    "R_dim": 1,
+    "theta_amont": 26.8,
+    "T_air_lim": 5.0,
+    "Pfou_pc_brut": 1500.0,
+    "Pabs_pc": 600.0
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 0.0,
+    "Pfou_source_amont_maxi": 0.0
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.15
+   }
+  },
+  {
+   "id": "reader-16a",
+   "why": "Extract air colder than the limit: no heat to take",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.08,
+    "R_dim": 1,
+    "theta_amont": 3.1,
+    "T_air_lim": 5.0,
+    "Pfou_pc_brut": 1500.0,
+    "Pabs_pc": 500.0
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 0.0,
+    "Pfou_source_amont_maxi": 0.0
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.08
+   }
+  },
+  {
+   "id": "reader-16b",
+   "why": "Extract air exactly at the limit",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.08,
+    "R_dim": 1,
+    "theta_amont": 5.0,
+    "T_air_lim": 5.0,
+    "Pfou_pc_brut": 1500.0,
+    "Pabs_pc": 500.0
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 0.0,
+    "Pfou_source_amont_maxi": 0.0
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.08
+   }
+  },
+  {
+   "id": "reader-17a",
+   "why": "COP just above 1: the limit rises without bound",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 20.0,
+    "T_air_lim": 5.0,
+    "Pfou_pc_brut": 505.0,
+    "Pabs_pc": 500.0
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 754.5,
+    "Pfou_source_amont_maxi": 76204.5
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "reader-17c",
+   "why": "COP exactly 1. The reader calls the second result infinite, so it is not compared",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 20.0,
+    "T_air_lim": 5,
+    "Pfou_pc_brut": 500.0,
+    "Pabs_pc": 500
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 754.5
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "reader-17d",
+   "why": "COP below 1",
+   "origin": "independent-reading",
+   "readings": {
+    "cop-of-one-or-less": "as-printed"
+   },
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 20.0,
+    "T_air_lim": 5.0,
+    "Pfou_pc_brut": 450.0,
+    "Pabs_pc": 500.0
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 754.5,
+    "Pfou_source_amont_maxi": -6790.5
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "reader-17e",
+   "why": "COP below 1. The reader calls the second result infinite, so it is not compared",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 20.0,
+    "T_air_lim": 5,
+    "Pfou_pc_brut": 450.0,
+    "Pabs_pc": 500
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 754.5
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "reader-18a",
+   "why": "No air flow, source temperature supplied anyway",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.0,
+    "R_dim": 1,
+    "theta_amont": 20.0,
+    "T_air_lim": 5.0,
+    "Pfou_pc_brut": 1500.0,
+    "Pabs_pc": 500.0
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 0.0,
+    "Pfou_source_amont_maxi": 0.0
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.0
+   }
+  },
+  {
+   "id": "reader-21b",
+   "why": "Which Pfou_pc_brut enters (1455)",
+   "origin": "independent-reading",
+   "readings": {
+    "which-full-load-power": "after-the-limit"
+   },
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 20,
+    "T_air_lim": 5,
+    "Pfou_pc_brut": 1131.75,
+    "Pabs_pc": 500
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 754.5,
+    "Pfou_source_amont_maxi": 1351.65077166601
+   }
+  },
+  {
+   "id": "reader-22a",
+   "why": "Hot water for 0.15 h, then heating: the heating",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.06,
+    "R_dim": 1,
+    "theta_amont": 20.0,
+    "T_air_lim": 5.0,
+    "Pfou_pc_brut": 1575.0,
+    "Pabs_pc": 450
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 905.4,
+    "Pfou_source_amont_maxi": 1267.56
+   }
+  },
+  {
+   "id": "reader-22a-hot-water",
+   "why": "Hot water for 0.15 h, then heating: the hot water",
+   "origin": "independent-reading",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.06,
+    "R_dim": 1,
+    "theta_amont": 20.0,
+    "T_air_lim": 5.0,
+    "Pfou_pc_brut": 1000.0,
+    "Pabs_pc": 400
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 905.4,
+    "Pfou_source_amont_maxi": 1509.0
+   }
+  },
+  {
+   "id": "reader-23b",
+   "why": "Extract fan of two groups, cold weather, from the ventilation sheet to the limit",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.0566829580439976,
+    "R_dim": 1,
+    "theta_amont": 17.4305895246544,
+    "T_air_lim": 5,
+    "Pfou_pc_brut": 1260,
+    "Pabs_pc": 420
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 708.83019999507,
+    "Pfou_source_amont_maxi": 1063.24529999261
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.0566829580439976
+   }
+  },
+  {
+   "id": "reader-23c",
+   "why": "Extract fan of two groups, cold weather, from the ventilation sheet to the limit",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.0565749776847698,
+    "R_dim": 1,
+    "theta_amont": 17.9165601971592,
+    "T_air_lim": 5,
+    "Pfou_pc_brut": 1260,
+    "Pabs_pc": 420
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 735.138629547778,
+    "Pfou_source_amont_maxi": 1102.70794432167
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.0565749776847698
+   }
+  },
+  {
+   "id": "reader-25",
+   "why": "Very cold extract air after a heat exchanger, with the conventional limit of -99 degC (p. 1708)",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 1.5,
+    "T_air_lim": -99.0,
+    "Pfou_pc_brut": 1500.0,
+    "Pabs_pc": 500.0
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 5055.15,
+    "Pfou_source_amont_maxi": 7582.725
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "reader-26a",
+   "why": "Double service machine (idfougen 4 in 8.23)",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 20.0,
+    "T_air_lim": 5.0,
+    "Pfou_pc_brut": 1500.0,
+    "Pabs_pc": 500.0
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 754.5,
+    "Pfou_source_amont_maxi": 1131.75
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "water-heater-limited-by-the-air",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 20,
+    "T_air_lim": 5,
+    "Pfou_pc_brut": 1500,
+    "Pabs_pc": 500
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 754.5,
+    "Pfou_source_amont_maxi": 1131.75
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "water-heater-with-enough-air",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.08,
+    "R_dim": 1,
+    "theta_amont": 20,
+    "T_air_lim": 5,
+    "Pfou_pc_brut": 1500,
+    "Pabs_pc": 500
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 1207.2,
+    "Pfou_source_amont_maxi": 1810.8
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.08
+   }
+  },
+  {
+   "id": "heating",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 20,
+    "T_air_lim": 5,
+    "Pfou_pc_brut": 2100,
+    "Pabs_pc": 600
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 754.5,
+    "Pfou_source_amont_maxi": 1056.3
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "cooling",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 26,
+    "T_air_lim": 45,
+    "Pfou_pc_brut": 1500,
+    "Pabs_pc": 500
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 955.7,
+    "Pfou_source_amont_maxi": 716.775
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "two-equal-machines",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 2,
+    "theta_amont": 20,
+    "T_air_lim": 5,
+    "Pfou_pc_brut": 1500,
+    "Pabs_pc": 500
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 377.25,
+    "Pfou_source_amont_maxi": 565.875
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.025
+   }
+  },
+  {
+   "id": "maker-gives-no-limit",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 20,
+    "T_air_lim": -99,
+    "Pfou_pc_brut": 1500,
+    "Pabs_pc": 500
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 5985.7,
+    "Pfou_source_amont_maxi": 8978.55
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "maker-gives-no-limit-for-cooling",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 26,
+    "T_air_lim": 99,
+    "Pfou_pc_brut": 1500,
+    "Pabs_pc": 500
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 3671.9,
+    "Pfou_source_amont_maxi": 2753.925
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "limit-below-freezing",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 20,
+    "T_air_lim": -3,
+    "Pfou_pc_brut": 1500,
+    "Pabs_pc": 500
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 1156.9,
+    "Pfou_source_amont_maxi": 1735.35
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "air-exactly-at-the-limit",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 5,
+    "T_air_lim": 5,
+    "Pfou_pc_brut": 1500,
+    "Pabs_pc": 500
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 0,
+    "Pfou_source_amont_maxi": 0
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "air-colder-than-the-limit",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 3.5,
+    "T_air_lim": 5,
+    "Pfou_pc_brut": 1500,
+    "Pabs_pc": 500
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 0,
+    "Pfou_source_amont_maxi": 0
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "cooling-with-air-warmer-than-the-limit",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 46,
+    "T_air_lim": 45,
+    "Pfou_pc_brut": 1500,
+    "Pabs_pc": 500
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 0,
+    "Pfou_source_amont_maxi": 0
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "no-air",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0,
+    "R_dim": 1,
+    "theta_amont": 20,
+    "T_air_lim": 5,
+    "Pfou_pc_brut": 1500,
+    "Pabs_pc": 500
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 0,
+    "Pfou_source_amont_maxi": 0
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0
+   }
+  },
+  {
+   "id": "cop-of-one",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 20,
+    "T_air_lim": 5,
+    "Pfou_pc_brut": 500,
+    "Pabs_pc": 500
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 754.5,
+    "Pfou_source_amont_maxi": 500
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "cop-below-one",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 20,
+    "T_air_lim": 5,
+    "Pfou_pc_brut": 470,
+    "Pabs_pc": 500
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 754.5,
+    "Pfou_source_amont_maxi": 470
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "cop-below-one-and-air-at-the-limit",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 5,
+    "T_air_lim": 5,
+    "Pfou_pc_brut": 470,
+    "Pabs_pc": 500
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 0,
+    "Pfou_source_amont_maxi": 470
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "cooling-with-an-efficiency-below-one",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 26,
+    "T_air_lim": 45,
+    "Pfou_pc_brut": 470,
+    "Pabs_pc": 500
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 955.7,
+    "Pfou_source_amont_maxi": 463.07113402061856
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "cooling-with-an-efficiency-of-one",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 26,
+    "T_air_lim": 45,
+    "Pfou_pc_brut": 500,
+    "Pabs_pc": 500
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 955.7,
+    "Pfou_source_amont_maxi": 477.85
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "machine-that-delivers-nothing",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 20,
+    "T_air_lim": 5,
+    "Pfou_pc_brut": 0,
+    "Pabs_pc": 500
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 754.5,
+    "Pfou_source_amont_maxi": 0
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "cooling-machine-that-delivers-nothing",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 26,
+    "T_air_lim": 45,
+    "Pfou_pc_brut": 0,
+    "Pabs_pc": 500
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 955.7,
+    "Pfou_source_amont_maxi": 0
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.05
+   }
+  },
+  {
+   "id": "refused-negative-flow",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": -0.05,
+    "R_dim": 1,
+    "theta_amont": 20,
+    "T_air_lim": 5,
+    "Pfou_pc_brut": 1500,
+    "Pabs_pc": 500
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-machine",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 0,
+    "theta_amont": 20,
+    "T_air_lim": 5,
+    "Pfou_pc_brut": 1500,
+    "Pabs_pc": 500
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-machine",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1.5,
+    "theta_amont": 20,
+    "T_air_lim": 5,
+    "Pfou_pc_brut": 1500,
+    "Pabs_pc": 500
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-power",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 20,
+    "T_air_lim": 5,
+    "Pfou_pc_brut": -1500,
+    "Pabs_pc": 500
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-machine-without-electricity",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.05,
+    "R_dim": 1,
+    "theta_amont": 20,
+    "T_air_lim": 5,
+    "Pfou_pc_brut": 1500,
+    "Pabs_pc": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.071,
+    "R_dim": 3,
+    "theta_amont": 28.4,
+    "T_air_lim": 99,
+    "Pfou_pc_brut": 2093,
+    "Pabs_pc": 1300
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 1680.8918666666666,
+    "Pfou_source_amont_maxi": 1036.8719943805875
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.023666666666666666
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.075,
+    "R_dim": 1,
+    "theta_amont": 24.3,
+    "T_air_lim": -0.1,
+    "Pfou_pc_brut": 3082.29,
+    "Pabs_pc": 809
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 1840.98,
+    "Pfou_source_amont_maxi": 2496.133024911032
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.075
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.104,
+    "R_dim": 2,
+    "theta_amont": 21.5,
+    "T_air_lim": -99,
+    "Pfou_pc_brut": 1899.54,
+    "Pabs_pc": 1038
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 6303.596,
+    "Pfou_source_amont_maxi": 13898.289975903614
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.052
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.018,
+    "R_dim": 1,
+    "theta_amont": 26.6,
+    "T_air_lim": 26.3,
+    "Pfou_pc_brut": 1529.34,
+    "Pabs_pc": 1077
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 0,
+    "Pfou_source_amont_maxi": 0
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.018
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.005,
+    "R_dim": 1,
+    "theta_amont": 26.4,
+    "T_air_lim": 99,
+    "Pfou_pc_brut": 1922.1,
+    "Pabs_pc": 1290
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 365.178,
+    "Pfou_source_amont_maxi": 218.5201686746988
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.005
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.07,
+    "R_dim": 1,
+    "theta_amont": 24.9,
+    "T_air_lim": -99,
+    "Pfou_pc_brut": 821.6,
+    "Pabs_pc": 1027
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 8725.038,
+    "Pfou_source_amont_maxi": 821.6
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.07
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.043,
+    "R_dim": 1,
+    "theta_amont": 6.3,
+    "T_air_lim": 38.7,
+    "Pfou_pc_brut": 484,
+    "Pabs_pc": 605
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 1401.5592,
+    "Pfou_source_amont_maxi": 622.9152
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.043
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.095,
+    "R_dim": 1,
+    "theta_amont": 25.8,
+    "T_air_lim": -99,
+    "Pfou_pc_brut": 1681.3,
+    "Pabs_pc": 391
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 11927.136,
+    "Pfou_source_amont_maxi": 15541.419636363637
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.095
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.051,
+    "R_dim": 2,
+    "theta_amont": 22.6,
+    "T_air_lim": 28.8,
+    "Pfou_pc_brut": 1379.28,
+    "Pabs_pc": 821
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 159.0486,
+    "Pfou_source_amont_maxi": 99.70210746268657
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.0255
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.018,
+    "R_dim": 1,
+    "theta_amont": 21.2,
+    "T_air_lim": 99,
+    "Pfou_pc_brut": 2765.69,
+    "Pabs_pc": 1433
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 1408.8024,
+    "Pfou_source_amont_maxi": 927.9824682593857
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.018
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.04,
+    "R_dim": 2,
+    "theta_amont": 26.7,
+    "T_air_lim": 8.6,
+    "Pfou_pc_brut": 1287.12,
+    "Pabs_pc": 744
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 364.172,
+    "Pfou_source_amont_maxi": 863.0377534246576
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.02
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.098,
+    "R_dim": 1,
+    "theta_amont": 17.8,
+    "T_air_lim": -7.4,
+    "Pfou_pc_brut": 432.64,
+    "Pabs_pc": 208
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 2484.4176,
+    "Pfou_source_amont_maxi": 4784.804266666667
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.098
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.099,
+    "R_dim": 1,
+    "theta_amont": 24.7,
+    "T_air_lim": -99,
+    "Pfou_pc_brut": 1833.96,
+    "Pabs_pc": 372
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 12319.7778,
+    "Pfou_source_amont_maxi": 15454.581311450382
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.099
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.068,
+    "R_dim": 1,
+    "theta_amont": 9.3,
+    "T_air_lim": -99,
+    "Pfou_pc_brut": 2064.35,
+    "Pabs_pc": 1007
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 7408.5864,
+    "Pfou_source_amont_maxi": 14464.382971428571
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.068
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.073,
+    "R_dim": 2,
+    "theta_amont": 7.3,
+    "T_air_lim": -99,
+    "Pfou_pc_brut": 1600.5,
+    "Pabs_pc": 485
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 3903.2297,
+    "Pfou_source_amont_maxi": 5600.286091304348
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.0365
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.055,
+    "R_dim": 3,
+    "theta_amont": 28.7,
+    "T_air_lim": 5.6,
+    "Pfou_pc_brut": 4357.04,
+    "Pabs_pc": 1018
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 426.041,
+    "Pfou_source_amont_maxi": 555.9315487804878
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.018333333333333333
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.06,
+    "R_dim": 1,
+    "theta_amont": 25.2,
+    "T_air_lim": 99,
+    "Pfou_pc_brut": 4175.79,
+    "Pabs_pc": 1277
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 4454.568,
+    "Pfou_source_amont_maxi": 3411.343644028103
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.06
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.014,
+    "R_dim": 1,
+    "theta_amont": 20.1,
+    "T_air_lim": -99,
+    "Pfou_pc_brut": 5093.88,
+    "Pabs_pc": 1122
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 1677.4044,
+    "Pfou_source_amont_maxi": 2151.2474508474575
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.014
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.046,
+    "R_dim": 1,
+    "theta_amont": 17.8,
+    "T_air_lim": 3.6,
+    "Pfou_pc_brut": 2850.17,
+    "Pabs_pc": 677
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 657.1192,
+    "Pfou_source_amont_maxi": 861.8292311526479
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.046
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.012,
+    "R_dim": 2,
+    "theta_amont": 14.1,
+    "T_air_lim": -99,
+    "Pfou_pc_brut": 1831.68,
+    "Pabs_pc": 384
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 682.6716,
+    "Pfou_source_amont_maxi": 863.7516
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.006
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.022,
+    "R_dim": 1,
+    "theta_amont": 15.7,
+    "T_air_lim": 99,
+    "Pfou_pc_brut": 909.6,
+    "Pabs_pc": 379
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 1843.5956,
+    "Pfou_source_amont_maxi": 1301.3616
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.022
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.089,
+    "R_dim": 1,
+    "theta_amont": 22,
+    "T_air_lim": -99,
+    "Pfou_pc_brut": 954,
+    "Pabs_pc": 212
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 10833.614,
+    "Pfou_source_amont_maxi": 13928.932285714285
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.089
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.077,
+    "R_dim": 1,
+    "theta_amont": 23.9,
+    "T_air_lim": 8.6,
+    "Pfou_pc_brut": 938.4,
+    "Pabs_pc": 345
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 1185.1686,
+    "Pfou_source_amont_maxi": 1874.220111627907
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.077
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.022,
+    "R_dim": 1,
+    "theta_amont": 25.6,
+    "T_air_lim": 49,
+    "Pfou_pc_brut": 942.24,
+    "Pabs_pc": 312
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 517.8888,
+    "Pfou_source_amont_maxi": 389.0607402985075
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.022
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.101,
+    "R_dim": 2,
+    "theta_amont": 21.2,
+    "T_air_lim": -2.9,
+    "Pfou_pc_brut": 490.68,
+    "Pabs_pc": 282
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 1224.3523,
+    "Pfou_source_amont_maxi": 2878.882435135135
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.0505
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.067,
+    "R_dim": 1,
+    "theta_amont": 16.4,
+    "T_air_lim": -4.4,
+    "Pfou_pc_brut": 717.5,
+    "Pabs_pc": 287
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 1401.9616,
+    "Pfou_source_amont_maxi": 2336.6026666666667
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.067
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.118,
+    "R_dim": 2,
+    "theta_amont": 17.8,
+    "T_air_lim": -8.2,
+    "Pfou_pc_brut": 2475.9,
+    "Pabs_pc": 1310
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 1543.204,
+    "Pfou_source_amont_maxi": 3277.1410786516853
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.059
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.051,
+    "R_dim": 1,
+    "theta_amont": 6.3,
+    "T_air_lim": 0,
+    "Pfou_pc_brut": 5056.59,
+    "Pabs_pc": 1393
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 323.2278,
+    "Pfou_source_amont_maxi": 446.1281041825095
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.051
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.076,
+    "R_dim": 1,
+    "theta_amont": 20.6,
+    "T_air_lim": 5.5,
+    "Pfou_pc_brut": 3485.82,
+    "Pabs_pc": 1417
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 1154.4856,
+    "Pfou_source_amont_maxi": 1945.2291616438356
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.076
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.076,
+    "R_dim": 1,
+    "theta_amont": 15,
+    "T_air_lim": -9.2,
+    "Pfou_pc_brut": 6092.6,
+    "Pabs_pc": 1486
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 1850.2352,
+    "Pfou_source_amont_maxi": 2447.085264516129
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.076
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.043,
+    "R_dim": 3,
+    "theta_amont": 5.6,
+    "T_air_lim": 99,
+    "Pfou_pc_brut": 507.96,
+    "Pabs_pc": 306
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 1346.7657333333334,
+    "Pfou_source_amont_maxi": 840.4628260651629
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.014333333333333333
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.079,
+    "R_dim": 2,
+    "theta_amont": 12.6,
+    "T_air_lim": 32.7,
+    "Pfou_pc_brut": 5577.26,
+    "Pabs_pc": 1129
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 798.7137,
+    "Pfou_source_amont_maxi": 664.2501141414141
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.0395
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.017,
+    "R_dim": 2,
+    "theta_amont": 26.8,
+    "T_air_lim": 5,
+    "Pfou_pc_brut": 1479,
+    "Pabs_pc": 1479
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 186.4118,
+    "Pfou_source_amont_maxi": 1479
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.0085
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.01,
+    "R_dim": 1,
+    "theta_amont": 16.1,
+    "T_air_lim": -5.1,
+    "Pfou_pc_brut": 1221.48,
+    "Pabs_pc": 522
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 213.272,
+    "Pfou_source_amont_maxi": 372.43020895522386
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.01
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.111,
+    "R_dim": 1,
+    "theta_amont": 25.2,
+    "T_air_lim": 3.8,
+    "Pfou_pc_brut": 667.2,
+    "Pabs_pc": 834
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 2389.6524,
+    "Pfou_source_amont_maxi": 667.2
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.111
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.075,
+    "R_dim": 1,
+    "theta_amont": 17.9,
+    "T_air_lim": 9.5,
+    "Pfou_pc_brut": 2456.76,
+    "Pabs_pc": 694
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 633.78,
+    "Pfou_source_amont_maxi": 883.29968503937
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.075
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.103,
+    "R_dim": 1,
+    "theta_amont": 17,
+    "T_air_lim": 29.9,
+    "Pfou_pc_brut": 771.21,
+    "Pabs_pc": 451
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 1336.6722,
+    "Pfou_source_amont_maxi": 843.4352258302583
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.103
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.024,
+    "R_dim": 2,
+    "theta_amont": 25.2,
+    "T_air_lim": -8.1,
+    "Pfou_pc_brut": 1438,
+    "Pabs_pc": 1438
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 401.9976,
+    "Pfou_source_amont_maxi": 1438
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.012
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.02,
+    "R_dim": 3,
+    "theta_amont": 23.8,
+    "T_air_lim": 1.5,
+    "Pfou_pc_brut": 1444.2,
+    "Pabs_pc": 996
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 149.55866666666665,
+    "Pfou_source_amont_maxi": 481.9112592592593
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.006666666666666667
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.096,
+    "R_dim": 3,
+    "theta_amont": 22,
+    "T_air_lim": 8.9,
+    "Pfou_pc_brut": 5331.97,
+    "Pabs_pc": 1477
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 421.7152,
+    "Pfou_source_amont_maxi": 583.2919049808429
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.032
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.008,
+    "R_dim": 1,
+    "theta_amont": 16.7,
+    "T_air_lim": 99,
+    "Pfou_pc_brut": 2391.84,
+    "Pabs_pc": 906
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 662.3504,
+    "Pfou_source_amont_maxi": 480.3860043956044
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.008
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.049,
+    "R_dim": 1,
+    "theta_amont": 23.3,
+    "T_air_lim": -99,
+    "Pfou_pc_brut": 1160.44,
+    "Pabs_pc": 268
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 6028.6562,
+    "Pfou_source_amont_maxi": 7839.063467267268
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.049
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.03,
+    "R_dim": 1,
+    "theta_amont": 12.6,
+    "T_air_lim": 1.6,
+    "Pfou_pc_brut": 1178.82,
+    "Pabs_pc": 999
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 331.98,
+    "Pfou_source_amont_maxi": 2176.3133333333335
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.03
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.092,
+    "R_dim": 1,
+    "theta_amont": 22.9,
+    "T_air_lim": 25.5,
+    "Pfou_pc_brut": 2433.32,
+    "Pabs_pc": 958
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 240.6352,
+    "Pfou_source_amont_maxi": 172.65915480225988
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.092
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.04,
+    "R_dim": 1,
+    "theta_amont": 10.2,
+    "T_air_lim": 99,
+    "Pfou_pc_brut": 1016.09,
+    "Pabs_pc": 731
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 3573.312,
+    "Pfou_source_amont_maxi": 2078.202376569038
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.04
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.051,
+    "R_dim": 1,
+    "theta_amont": 14.3,
+    "T_air_lim": 33.7,
+    "Pfou_pc_brut": 1093.65,
+    "Pabs_pc": 317
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 995.3364,
+    "Pfou_source_amont_maxi": 771.6652988764044
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.051
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.052,
+    "R_dim": 3,
+    "theta_amont": 27,
+    "T_air_lim": -0.7,
+    "Pfou_pc_brut": 563.75,
+    "Pabs_pc": 275
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 483.01413333333335,
+    "Pfou_source_amont_maxi": 943.0275936507936
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.017333333333333333
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.018,
+    "R_dim": 1,
+    "theta_amont": 10.1,
+    "T_air_lim": -5.7,
+    "Pfou_pc_brut": 1877.96,
+    "Pabs_pc": 1412
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 286.1064,
+    "Pfou_source_amont_maxi": 1153.0954909090908
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.018
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.077,
+    "R_dim": 2,
+    "theta_amont": 13,
+    "T_air_lim": 2.2,
+    "Pfou_pc_brut": 1304.02,
+    "Pabs_pc": 1154
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 418.2948,
+    "Pfou_source_amont_maxi": 3635.947107692308
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.0385
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.085,
+    "R_dim": 2,
+    "theta_amont": 5.4,
+    "T_air_lim": 2.2,
+    "Pfou_pc_brut": 1611.36,
+    "Pabs_pc": 746
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 136.816,
+    "Pfou_source_amont_maxi": 254.7608275862069
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.0425
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.11,
+    "R_dim": 2,
+    "theta_amont": 29,
+    "T_air_lim": 11,
+    "Pfou_pc_brut": 670.5,
+    "Pabs_pc": 298
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 995.94,
+    "Pfou_source_amont_maxi": 1792.692
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.055
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.014,
+    "R_dim": 2,
+    "theta_amont": 23.9,
+    "T_air_lim": -99,
+    "Pfou_pc_brut": 387.73,
+    "Pabs_pc": 203
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 865.4618,
+    "Pfou_source_amont_maxi": 1816.5187230769232
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.007
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.034,
+    "R_dim": 3,
+    "theta_amont": 7.9,
+    "T_air_lim": 0.8,
+    "Pfou_pc_brut": 1043.46,
+    "Pabs_pc": 279
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 80.94946666666667,
+    "Pfou_source_amont_maxi": 110.49306763990268
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.011333333333333334
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.083,
+    "R_dim": 1,
+    "theta_amont": 11.8,
+    "T_air_lim": -99,
+    "Pfou_pc_brut": 895.52,
+    "Pabs_pc": 386
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 9251.5784,
+    "Pfou_source_amont_maxi": 16260.349915151515
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.083
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.096,
+    "R_dim": 1,
+    "theta_amont": 25.5,
+    "T_air_lim": 2.5,
+    "Pfou_pc_brut": 3393.4,
+    "Pabs_pc": 940
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 2221.248,
+    "Pfou_source_amont_maxi": 3072.3008735632184
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.096
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.005,
+    "R_dim": 1,
+    "theta_amont": 19.5,
+    "T_air_lim": -99,
+    "Pfou_pc_brut": 3735.6,
+    "Pabs_pc": 1132
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 596.055,
+    "Pfou_source_amont_maxi": 855.209347826087
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.005
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.094,
+    "R_dim": 1,
+    "theta_amont": 17.4,
+    "T_air_lim": -9.1,
+    "Pfou_pc_brut": 1889.72,
+    "Pabs_pc": 476
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 2505.946,
+    "Pfou_source_amont_maxi": 3349.698861952862
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.094
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.109,
+    "R_dim": 1,
+    "theta_amont": 23.6,
+    "T_air_lim": -1.7,
+    "Pfou_pc_brut": 3866.92,
+    "Pabs_pc": 1396
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 2774.2462,
+    "Pfou_source_amont_maxi": 4341.616934463277
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.109
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.055,
+    "R_dim": 1,
+    "theta_amont": 15,
+    "T_air_lim": 41.3,
+    "Pfou_pc_brut": 1292,
+    "Pabs_pc": 1292
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 1455.179,
+    "Pfou_source_amont_maxi": 727.5895
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.055
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.033,
+    "R_dim": 3,
+    "theta_amont": 25.9,
+    "T_air_lim": 99,
+    "Pfou_pc_brut": 2423.85,
+    "Pabs_pc": 565
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 808.9246,
+    "Pfou_source_amont_maxi": 656.0087965973535
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.011
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.055,
+    "R_dim": 1,
+    "theta_amont": 10.9,
+    "T_air_lim": -3.7,
+    "Pfou_pc_brut": 1250.97,
+    "Pabs_pc": 483
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 807.818,
+    "Pfou_source_amont_maxi": 1315.8796352201257
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.055
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.019,
+    "R_dim": 1,
+    "theta_amont": 17.9,
+    "T_air_lim": -0.2,
+    "Pfou_pc_brut": 469.43,
+    "Pabs_pc": 299
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 345.9634,
+    "Pfou_source_amont_maxi": 952.9167333333334
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.019
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.1,
+    "R_dim": 1,
+    "theta_amont": 28.5,
+    "T_air_lim": 6.3,
+    "Pfou_pc_brut": 1315.44,
+    "Pabs_pc": 648
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 2233.32,
+    "Pfou_source_amont_maxi": 4401.5918446601945
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.1
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "q_m_air_extrait": 0.082,
+    "R_dim": 1,
+    "theta_amont": 24.3,
+    "T_air_lim": -6.3,
+    "Pfou_pc_brut": 412,
+    "Pabs_pc": 412
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 2524.2552,
+    "Pfou_source_amont_maxi": 412
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.082
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "q_m_air_extrait": 0.093,
+    "R_dim": 3,
+    "theta_amont": 28.7,
+    "T_air_lim": 1.8,
+    "Pfou_pc_brut": 3906.16,
+    "Pabs_pc": 1244
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 838.9034,
+    "Pfou_source_amont_maxi": 1230.9143345794394
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.031
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "service": "cooling",
+    "q_m_air_extrait": 0.107,
+    "R_dim": 1,
+    "theta_amont": 5.6,
+    "T_air_lim": 99,
+    "Pfou_pc_brut": 1650.32,
+    "Pabs_pc": 842
+   },
+   "expect": {
+    "Pech_source_amont_maxi": 10053.7628,
+    "Pfou_source_amont_maxi": 6657.221313513513
+   },
+   "intermediate": {
+    "q_m_air_extrait_act": 0.107
+   }
+  }
+ ]
+}

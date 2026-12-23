@@ -1,0 +1,1422 @@
+{
+ "component": "heat-pump-air-source",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-01",
+   "why": "Outdoor air, cold, heating, one machine without duct. Temperatures of the other sources are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": -7.3,
+    "theta_et": 9,
+    "T_air_extrait": 17
+   },
+   "expect": {
+    "theta_amont": -7.3
+   }
+  },
+  {
+   "id": "reader-03",
+   "why": "Outdoor air, hot, cooling, ducted machine. Temperatures of the other sources are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 34.6,
+    "theta_et": 9,
+    "T_air_extrait": 17
+   },
+   "expect": {
+    "theta_amont": 34.6
+   }
+  },
+  {
+   "id": "reader-08a",
+   "why": "Garage, cold weather, two hot water machines ran in the hour before. Temperatures of the other sources are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": -3.4,
+    "theta_et": -1.13,
+    "T_air_extrait": 17
+   },
+   "expect": {
+    "theta_amont": -1.13
+   }
+  },
+  {
+   "id": "reader-08b",
+   "why": "The same garage, nothing ran in the hour before. Temperatures of the other sources are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": -3.4,
+    "theta_et": 1.12,
+    "T_air_extrait": 17
+   },
+   "expect": {
+    "theta_amont": 1.12
+   }
+  },
+  {
+   "id": "reader-09a",
+   "why": "Garage, hot weather. Temperatures of the other sources are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": 33.1,
+    "theta_et": 29.53,
+    "T_air_extrait": 17
+   },
+   "expect": {
+    "theta_amont": 29.53
+   }
+  },
+  {
+   "id": "reader-09c",
+   "why": "The same. Temperatures of the other sources are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": 21.0,
+    "theta_et": 18.75,
+    "T_air_extrait": 17
+   },
+   "expect": {
+    "theta_amont": 18.75
+   }
+  },
+  {
+   "id": "reader-11",
+   "why": "Extract air, mild, limit not reached, half load. Temperatures of the other sources are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "air": "extract",
+    "theta_ext": -8,
+    "theta_et": 9,
+    "T_air_extrait": 20.6
+   },
+   "expect": {
+    "theta_amont": 20.6
+   }
+  },
+  {
+   "id": "reader-15b",
+   "why": "Cooling, limit passed. Temperatures of the other sources are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "air": "extract",
+    "theta_ext": -8,
+    "theta_et": 9,
+    "T_air_extrait": 28.3
+   },
+   "expect": {
+    "theta_amont": 28.3
+   }
+  },
+  {
+   "id": "reader-16a",
+   "why": "Extract air colder than the limit: no heat to take. Temperatures of the other sources are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "air": "extract",
+    "theta_ext": -8,
+    "theta_et": 9,
+    "T_air_extrait": 3.1
+   },
+   "expect": {
+    "theta_amont": 3.1
+   }
+  },
+  {
+   "id": "reader-25",
+   "why": "Very cold extract air after a heat exchanger, with the conventional limit of -99 degC (p. 1708). Temperatures of the other sources are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "air": "extract",
+    "theta_ext": -8,
+    "theta_et": 9,
+    "T_air_extrait": 1.5
+   },
+   "expect": {
+    "theta_amont": 1.5
+   }
+  },
+  {
+   "id": "reader-23b",
+   "why": "Extract fan of two groups, cold weather, from the ventilation sheet to the limit. Temperatures of the other sources are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "air": "extract",
+    "theta_ext": -2.6,
+    "theta_et": 9,
+    "T_air_extrait": 17.4305895246544
+   },
+   "expect": {
+    "theta_amont": 17.4305895246544
+   }
+  },
+  {
+   "id": "outdoor-air-in-winter",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": -3.5,
+    "theta_et": 8.2,
+    "T_air_extrait": 19.4
+   },
+   "expect": {
+    "theta_amont": -3.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "air-of-a-garage-in-winter",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": -3.5,
+    "theta_et": 8.2,
+    "T_air_extrait": 19.4
+   },
+   "expect": {
+    "theta_amont": 8.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "stale-air-in-winter",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": -3.5,
+    "theta_et": 8.2,
+    "T_air_extrait": 19.4
+   },
+   "expect": {
+    "theta_amont": 19.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "outdoor-air-in-summer",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 31,
+    "theta_et": 27.5,
+    "T_air_extrait": 26.3
+   },
+   "expect": {
+    "theta_amont": 31
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "air-of-a-garage-in-summer",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": 31,
+    "theta_et": 27.5,
+    "T_air_extrait": 26.3
+   },
+   "expect": {
+    "theta_amont": 27.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "stale-air-in-summer",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 31,
+    "theta_et": 27.5,
+    "T_air_extrait": 26.3
+   },
+   "expect": {
+    "theta_amont": 26.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "garage-colder-than-outdoors",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": -3.5,
+    "theta_et": -5.1,
+    "T_air_extrait": 19.4
+   },
+   "expect": {
+    "theta_amont": -5.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "stale-air-behind-a-heat-exchanger",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": -3.5,
+    "theta_et": 8.2,
+    "T_air_extrait": 3.1
+   },
+   "expect": {
+    "theta_amont": 3.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-9",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": -12.6,
+    "theta_et": 23.3,
+    "T_air_extrait": 21.5
+   },
+   "expect": {
+    "theta_amont": 21.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-10",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": -4.7,
+    "theta_et": 22.3,
+    "T_air_extrait": 15.8
+   },
+   "expect": {
+    "theta_amont": 22.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-11",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 7.4,
+    "theta_et": 9.4,
+    "T_air_extrait": 5.6
+   },
+   "expect": {
+    "theta_amont": 7.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": 19.3,
+    "theta_et": 10.9,
+    "T_air_extrait": 17.8
+   },
+   "expect": {
+    "theta_amont": 10.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 28.3,
+    "theta_et": 27.4,
+    "T_air_extrait": 17
+   },
+   "expect": {
+    "theta_amont": 28.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 33.2,
+    "theta_et": -2.1,
+    "T_air_extrait": 23.2
+   },
+   "expect": {
+    "theta_amont": 33.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 17.4,
+    "theta_et": 3.7,
+    "T_air_extrait": 29.8
+   },
+   "expect": {
+    "theta_amont": 17.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 8.6,
+    "theta_et": 28.6,
+    "T_air_extrait": 12.8
+   },
+   "expect": {
+    "theta_amont": 8.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": -8.9,
+    "theta_et": 9.4,
+    "T_air_extrait": 23.9
+   },
+   "expect": {
+    "theta_amont": -8.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": -11.2,
+    "theta_et": 5.6,
+    "T_air_extrait": 12.1
+   },
+   "expect": {
+    "theta_amont": -11.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 6.6,
+    "theta_et": -4.4,
+    "T_air_extrait": 18.3
+   },
+   "expect": {
+    "theta_amont": 6.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 8.3,
+    "theta_et": 29.9,
+    "T_air_extrait": 14.4
+   },
+   "expect": {
+    "theta_amont": 14.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": -6.6,
+    "theta_et": 1.1,
+    "T_air_extrait": 16.9
+   },
+   "expect": {
+    "theta_amont": 1.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 29.3,
+    "theta_et": 22,
+    "T_air_extrait": 29.3
+   },
+   "expect": {
+    "theta_amont": 29.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 6.8,
+    "theta_et": 6.9,
+    "T_air_extrait": 19.8
+   },
+   "expect": {
+    "theta_amont": 6.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": 11.9,
+    "theta_et": 31.4,
+    "T_air_extrait": 12.1
+   },
+   "expect": {
+    "theta_amont": 31.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": 26.9,
+    "theta_et": 21.3,
+    "T_air_extrait": 22.1
+   },
+   "expect": {
+    "theta_amont": 21.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": -7.2,
+    "theta_et": 0.8,
+    "T_air_extrait": 31.9
+   },
+   "expect": {
+    "theta_amont": 31.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": -4.1,
+    "theta_et": 16.8,
+    "T_air_extrait": 17.2
+   },
+   "expect": {
+    "theta_amont": 16.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 11,
+    "theta_et": 3.4,
+    "T_air_extrait": 22
+   },
+   "expect": {
+    "theta_amont": 22
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": 34.3,
+    "theta_et": 19,
+    "T_air_extrait": 11.2
+   },
+   "expect": {
+    "theta_amont": 19
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": -14.5,
+    "theta_et": 5,
+    "T_air_extrait": 23.5
+   },
+   "expect": {
+    "theta_amont": 23.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 13.5,
+    "theta_et": 23.9,
+    "T_air_extrait": 13.4
+   },
+   "expect": {
+    "theta_amont": 13.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": 37.6,
+    "theta_et": 32.9,
+    "T_air_extrait": 25.6
+   },
+   "expect": {
+    "theta_amont": 32.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": -12.4,
+    "theta_et": 9.2,
+    "T_air_extrait": 18.1
+   },
+   "expect": {
+    "theta_amont": 18.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 14.8,
+    "theta_et": 19.2,
+    "T_air_extrait": 16.9
+   },
+   "expect": {
+    "theta_amont": 16.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 17.9,
+    "theta_et": 7.9,
+    "T_air_extrait": 27.8
+   },
+   "expect": {
+    "theta_amont": 27.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": -7.5,
+    "theta_et": 28,
+    "T_air_extrait": 27.2
+   },
+   "expect": {
+    "theta_amont": -7.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": -3.6,
+    "theta_et": 31.4,
+    "T_air_extrait": 9.5
+   },
+   "expect": {
+    "theta_amont": 9.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 8.9,
+    "theta_et": 19.3,
+    "T_air_extrait": 15.3
+   },
+   "expect": {
+    "theta_amont": 15.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": 1.2,
+    "theta_et": 10.7,
+    "T_air_extrait": 14
+   },
+   "expect": {
+    "theta_amont": 10.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 3.8,
+    "theta_et": 21.7,
+    "T_air_extrait": 8.6
+   },
+   "expect": {
+    "theta_amont": 3.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": -6.3,
+    "theta_et": -4.6,
+    "T_air_extrait": 31.7
+   },
+   "expect": {
+    "theta_amont": -6.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": 2.7,
+    "theta_et": -1.4,
+    "T_air_extrait": 15
+   },
+   "expect": {
+    "theta_amont": -1.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": 31.8,
+    "theta_et": 31.1,
+    "T_air_extrait": 5.1
+   },
+   "expect": {
+    "theta_amont": 31.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 1.6,
+    "theta_et": 13.6,
+    "T_air_extrait": 16.4
+   },
+   "expect": {
+    "theta_amont": 16.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 21.3,
+    "theta_et": 31.8,
+    "T_air_extrait": 13.8
+   },
+   "expect": {
+    "theta_amont": 13.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": 37.5,
+    "theta_et": 22.5,
+    "T_air_extrait": 15.5
+   },
+   "expect": {
+    "theta_amont": 22.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": -6.4,
+    "theta_et": 34.2,
+    "T_air_extrait": 6.4
+   },
+   "expect": {
+    "theta_amont": 6.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": -8.1,
+    "theta_et": 10.2,
+    "T_air_extrait": 29.1
+   },
+   "expect": {
+    "theta_amont": 29.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": -7.6,
+    "theta_et": 13.5,
+    "T_air_extrait": 15.3
+   },
+   "expect": {
+    "theta_amont": 15.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": -3.6,
+    "theta_et": 28.6,
+    "T_air_extrait": 23.6
+   },
+   "expect": {
+    "theta_amont": 23.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": 26.1,
+    "theta_et": 9.1,
+    "T_air_extrait": 6.1
+   },
+   "expect": {
+    "theta_amont": 9.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": -11.7,
+    "theta_et": 9.8,
+    "T_air_extrait": 21.3
+   },
+   "expect": {
+    "theta_amont": 21.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 25.7,
+    "theta_et": -4.1,
+    "T_air_extrait": 18.7
+   },
+   "expect": {
+    "theta_amont": 25.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": -5.2,
+    "theta_et": 12.5,
+    "T_air_extrait": 12.8
+   },
+   "expect": {
+    "theta_amont": -5.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 19.4,
+    "theta_et": 22.6,
+    "T_air_extrait": 26.1
+   },
+   "expect": {
+    "theta_amont": 26.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 25.4,
+    "theta_et": -0.4,
+    "T_air_extrait": 5.6
+   },
+   "expect": {
+    "theta_amont": 5.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 1.5,
+    "theta_et": 29.7,
+    "T_air_extrait": 17.3
+   },
+   "expect": {
+    "theta_amont": 17.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": 4.2,
+    "theta_et": -0.1,
+    "T_air_extrait": 5.3
+   },
+   "expect": {
+    "theta_amont": -0.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 16.7,
+    "theta_et": 29.2,
+    "T_air_extrait": 19.7
+   },
+   "expect": {
+    "theta_amont": 16.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": 8.7,
+    "theta_et": 30.7,
+    "T_air_extrait": 27.3
+   },
+   "expect": {
+    "theta_amont": 30.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 5.1,
+    "theta_et": 34.1,
+    "T_air_extrait": 28.2
+   },
+   "expect": {
+    "theta_amont": 5.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 11.7,
+    "theta_et": 3.4,
+    "T_air_extrait": 25.7
+   },
+   "expect": {
+    "theta_amont": 25.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 1,
+    "theta_et": 29.8,
+    "T_air_extrait": 31.2
+   },
+   "expect": {
+    "theta_amont": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 33.2,
+    "theta_et": 16.4,
+    "T_air_extrait": 12
+   },
+   "expect": {
+    "theta_amont": 33.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 5.2,
+    "theta_et": -3.1,
+    "T_air_extrait": 21.5
+   },
+   "expect": {
+    "theta_amont": 5.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": -14.7,
+    "theta_et": 27.6,
+    "T_air_extrait": 8.6
+   },
+   "expect": {
+    "theta_amont": 8.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": -9.6,
+    "theta_et": 22.8,
+    "T_air_extrait": 14.9
+   },
+   "expect": {
+    "theta_amont": 22.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": 27.4,
+    "theta_et": 20.3,
+    "T_air_extrait": 24.4
+   },
+   "expect": {
+    "theta_amont": 20.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": 19.6,
+    "theta_et": 29.7,
+    "T_air_extrait": 13.4
+   },
+   "expect": {
+    "theta_amont": 29.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 0.6,
+    "theta_et": 25.4,
+    "T_air_extrait": 19.7
+   },
+   "expect": {
+    "theta_amont": 19.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": -7.4,
+    "theta_et": 33.9,
+    "T_air_extrait": 6.7
+   },
+   "expect": {
+    "theta_amont": -7.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 32.1,
+    "theta_et": 9.9,
+    "T_air_extrait": 20
+   },
+   "expect": {
+    "theta_amont": 32.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": -11.8,
+    "theta_et": 12.9,
+    "T_air_extrait": 7.7
+   },
+   "expect": {
+    "theta_amont": 7.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": -9.8,
+    "theta_et": 9.5,
+    "T_air_extrait": 27.4
+   },
+   "expect": {
+    "theta_amont": 9.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 6.8,
+    "theta_et": 7.4,
+    "T_air_extrait": 16.4
+   },
+   "expect": {
+    "theta_amont": 6.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": 6.1,
+    "theta_et": 22.9,
+    "T_air_extrait": 29.6
+   },
+   "expect": {
+    "theta_amont": 22.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": 13.6,
+    "theta_et": 19.2,
+    "T_air_extrait": 11.9
+   },
+   "expect": {
+    "theta_amont": 19.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": 36.5,
+    "theta_et": 8.7,
+    "T_air_extrait": 23.6
+   },
+   "expect": {
+    "theta_amont": 8.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": -2.3,
+    "theta_et": 12.9,
+    "T_air_extrait": 17.5
+   },
+   "expect": {
+    "theta_amont": -2.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 15.8,
+    "theta_et": 16.6,
+    "T_air_extrait": 19.6
+   },
+   "expect": {
+    "theta_amont": 15.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": 18.1,
+    "theta_et": -5,
+    "T_air_extrait": 18.2
+   },
+   "expect": {
+    "theta_amont": -5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 12.9,
+    "theta_et": 11.8,
+    "T_air_extrait": 8.7
+   },
+   "expect": {
+    "theta_amont": 8.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 12.8,
+    "theta_et": 8.4,
+    "T_air_extrait": 7.3
+   },
+   "expect": {
+    "theta_amont": 12.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 25.4,
+    "theta_et": 24.9,
+    "T_air_extrait": 27
+   },
+   "expect": {
+    "theta_amont": 25.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 22.9,
+    "theta_et": 24.7,
+    "T_air_extrait": 24.8
+   },
+   "expect": {
+    "theta_amont": 24.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 0.6,
+    "theta_et": 19.6,
+    "T_air_extrait": 18.4
+   },
+   "expect": {
+    "theta_amont": 18.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 19.4,
+    "theta_et": 0.1,
+    "T_air_extrait": 23.2
+   },
+   "expect": {
+    "theta_amont": 19.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "air": "unheated-space",
+    "theta_ext": 10.2,
+    "theta_et": 19.3,
+    "T_air_extrait": 19.4
+   },
+   "expect": {
+    "theta_amont": 19.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "air": "outdoor",
+    "theta_ext": 29.9,
+    "theta_et": 30.5,
+    "T_air_extrait": 29.6
+   },
+   "expect": {
+    "theta_amont": 29.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 14.1,
+    "theta_et": 32.6,
+    "T_air_extrait": 26.7
+   },
+   "expect": {
+    "theta_amont": 26.7
+   },
+   "intermediate": {}
+  }
+ ]
+}

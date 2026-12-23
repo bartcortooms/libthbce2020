@@ -1,0 +1,3826 @@
+{
+ "component": "heat-pump-air-source-fans",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-01",
+   "why": "Outdoor air, cold, heating, one machine without duct",
+   "origin": "independent-reading",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 0,
+    "P_ngen": [
+     6200
+    ],
+    "tau_charge_gnr": [
+     0.85
+    ],
+    "phi_rejet_gnr_previous": [
+     -3100
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0
+    ]
+   },
+   "intermediate": {
+    "Rat_Pngen": [
+     1.0
+    ],
+    "tau_charge": 0.85,
+    "Rat_Phirejet": [
+     1.0
+    ],
+    "phi_rejet": -3100.0
+   }
+  },
+  {
+   "id": "reader-02a",
+   "why": "Outdoor air, mild, two ducted machines",
+   "origin": "independent-reading",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 90,
+    "P_ngen": [
+     4000,
+     6000
+    ],
+    "tau_charge_gnr": [
+     0.6,
+     0.25
+    ],
+    "phi_rejet_gnr_previous": [
+     -900,
+     -2100
+    ]
+   },
+   "expect": {
+    "W_aux_am": 35.1,
+    "W_aux_am_gnr": [
+     10.53,
+     24.57
+    ]
+   },
+   "intermediate": {
+    "Rat_Pngen": [
+     0.4,
+     0.6
+    ],
+    "tau_charge": 0.39,
+    "Rat_Phirejet": [
+     0.3,
+     0.7
+    ],
+    "phi_rejet": -3000.0
+   }
+  },
+  {
+   "id": "reader-02b",
+   "why": "Outdoor air, mild, two ducted machines",
+   "origin": "independent-reading",
+   "readings": {
+    "how-machines-share-the-fan": "nominal-power"
+   },
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 90,
+    "P_ngen": [
+     4000,
+     6000
+    ],
+    "tau_charge_gnr": [
+     0.6,
+     0.25
+    ],
+    "phi_rejet_gnr_previous": [
+     -900,
+     -2100
+    ]
+   },
+   "expect": {
+    "W_aux_am": 35.1,
+    "W_aux_am_gnr": [
+     14.04,
+     21.06
+    ]
+   },
+   "intermediate": {
+    "Rat_Pngen": [
+     0.4,
+     0.6
+    ],
+    "tau_charge": 0.39,
+    "phi_rejet": -3000.0
+   }
+  },
+  {
+   "id": "reader-02c",
+   "why": "Outdoor air, mild, two ducted machines",
+   "origin": "independent-reading",
+   "readings": {
+    "how-machines-share-the-fan": "load-of-this-hour"
+   },
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 90,
+    "P_ngen": [
+     4000,
+     6000
+    ],
+    "tau_charge_gnr": [
+     0.6,
+     0.25
+    ],
+    "phi_rejet_gnr_previous": [
+     -900,
+     -2100
+    ]
+   },
+   "expect": {
+    "W_aux_am": 35.1,
+    "W_aux_am_gnr": [
+     21.6,
+     13.5
+    ]
+   },
+   "intermediate": {
+    "Rat_Pngen": [
+     0.4,
+     0.6
+    ],
+    "tau_charge": 0.39,
+    "phi_rejet": -3000.0
+   }
+  },
+  {
+   "id": "reader-03",
+   "why": "Outdoor air, hot, cooling, ducted machine",
+   "origin": "independent-reading",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 120,
+    "P_ngen": [
+     5200
+    ],
+    "tau_charge_gnr": [
+     0.45
+    ],
+    "phi_rejet_gnr_previous": [
+     3400
+    ]
+   },
+   "expect": {
+    "W_aux_am": 54.0,
+    "W_aux_am_gnr": [
+     54.0
+    ]
+   },
+   "intermediate": {
+    "Rat_Pngen": [
+     1.0
+    ],
+    "tau_charge": 0.45,
+    "Rat_Phirejet": [
+     1.0
+    ],
+    "phi_rejet": 3400.0
+   }
+  },
+  {
+   "id": "reader-04",
+   "why": "No demand in this hour nor the one before: (1452) second line",
+   "origin": "independent-reading",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 90,
+    "P_ngen": [
+     4000,
+     6000
+    ],
+    "tau_charge_gnr": [
+     0,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   },
+   "intermediate": {
+    "Rat_Pngen": [
+     0.4,
+     0.6
+    ],
+    "tau_charge": 0.0,
+    "phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-05",
+   "why": "Machine 1 works now, machine 2 worked in the hour before: all the fan energy goes to the idle machine",
+   "origin": "independent-reading",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 90,
+    "P_ngen": [
+     4000,
+     6000
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     -1500
+    ]
+   },
+   "expect": {
+    "W_aux_am": 18.0,
+    "W_aux_am_gnr": [
+     0.0,
+     18.0
+    ]
+   },
+   "intermediate": {
+    "Rat_Pngen": [
+     0.4,
+     0.6
+    ],
+    "tau_charge": 0.2,
+    "Rat_Phirejet": [
+     0.0,
+     1.0
+    ],
+    "phi_rejet": -1500.0
+   }
+  },
+  {
+   "id": "reader-06a",
+   "why": "One machine cooled and one made hot water in the hour before: a negative share",
+   "origin": "independent-reading",
+   "readings": {
+    "heat-in-both-directions": "as-printed"
+   },
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 90,
+    "P_ngen": [
+     4000,
+     6000
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     1800,
+     -600
+    ]
+   },
+   "expect": {
+    "W_aux_am": 34.2,
+    "W_aux_am_gnr": [
+     51.3,
+     -17.1
+    ]
+   },
+   "intermediate": {
+    "Rat_Pngen": [
+     0.4,
+     0.6
+    ],
+    "tau_charge": 0.38,
+    "Rat_Phirejet": [
+     1.5,
+     -0.5
+    ],
+    "phi_rejet": 1200.0
+   }
+  },
+  {
+   "id": "reader-06b",
+   "why": "The same with absolute values",
+   "origin": "independent-reading",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 90,
+    "P_ngen": [
+     4000,
+     6000
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     1800,
+     -600
+    ]
+   },
+   "expect": {
+    "W_aux_am": 34.2,
+    "W_aux_am_gnr": [
+     25.65,
+     8.55
+    ]
+   },
+   "intermediate": {
+    "Rat_Pngen": [
+     0.4,
+     0.6
+    ],
+    "tau_charge": 0.38,
+    "Rat_Phirejet": [
+     0.75,
+     0.25
+    ],
+    "phi_rejet_abs": 2400.0
+   }
+  },
+  {
+   "id": "reader-07a",
+   "why": "Three identical machines and one other on one ducted source. The nominal power is that of one of the equal machines",
+   "origin": "independent-reading",
+   "readings": {
+    "equal-machines": "one-machine"
+   },
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 80,
+    "P_ngen": [
+     3000,
+     5000
+    ],
+    "tau_charge_gnr": [
+     0.7,
+     0.2
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 31.0,
+    "W_aux_am_gnr": [
+     11.625,
+     19.375
+    ]
+   },
+   "intermediate": {
+    "Rat_Pngen": [
+     0.375,
+     0.625
+    ],
+    "tau_charge": 0.3875,
+    "phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-07b",
+   "why": "The same. The nominal power is that of all equal machines together",
+   "origin": "independent-reading",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 80,
+    "P_ngen": [
+     9000,
+     5000
+    ],
+    "tau_charge_gnr": [
+     0.7,
+     0.2
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 41.7142857142857,
+    "W_aux_am_gnr": [
+     26.8163265306122,
+     14.8979591836735
+    ]
+   },
+   "intermediate": {
+    "Rat_Pngen": [
+     0.642857142857143,
+     0.357142857142857
+    ],
+    "tau_charge": 0.521428571428571,
+    "phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "one-machine-without-ducts",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 60,
+    "P_ngen": [
+     1500
+    ],
+    "tau_charge_gnr": [
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     -1000
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 1500,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -1000,
+    "phi_rejet_abs": 1000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.4
+   }
+  },
+  {
+   "id": "one-machine-with-ducts",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 60,
+    "P_ngen": [
+     1500
+    ],
+    "tau_charge_gnr": [
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     -1000
+    ]
+   },
+   "expect": {
+    "W_aux_am": 24,
+    "W_aux_am_gnr": [
+     24
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 1500,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -1000,
+    "phi_rejet_abs": 1000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.4
+   }
+  },
+  {
+   "id": "full-load",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 60,
+    "P_ngen": [
+     1500
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     -1000
+    ]
+   },
+   "expect": {
+    "W_aux_am": 60,
+    "W_aux_am_gnr": [
+     60
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 1500,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -1000,
+    "phi_rejet_abs": 1000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 1
+   }
+  },
+  {
+   "id": "no-load",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 60,
+    "P_ngen": [
+     1500
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     -1000
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 1500,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -1000,
+    "phi_rejet_abs": 1000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0
+   }
+  },
+  {
+   "id": "first-hour",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 60,
+    "P_ngen": [
+     1500
+    ],
+    "tau_charge_gnr": [
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 24,
+    "W_aux_am_gnr": [
+     24
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 1500,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 0.4
+   }
+  },
+  {
+   "id": "ducts-without-extra-power",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 0,
+    "P_ngen": [
+     1500
+    ],
+    "tau_charge_gnr": [
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     -1000
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 1500,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -1000,
+    "phi_rejet_abs": 1000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.4
+   }
+  },
+  {
+   "id": "two-machines-that-heat",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 100,
+    "P_ngen": [
+     6000,
+     2000
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000,
+     -1000
+    ]
+   },
+   "expect": {
+    "W_aux_am": 62.5,
+    "W_aux_am_gnr": [
+     46.875,
+     15.625
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     0.75,
+     0.25
+    ],
+    "phi_rejet": -4000,
+    "phi_rejet_abs": 4000,
+    "Rat_Phirejet": [
+     0.75,
+     0.25
+    ],
+    "tau_charge": 0.625
+   }
+  },
+  {
+   "id": "two-machines-without-ducts",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 100,
+    "P_ngen": [
+     6000,
+     2000
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000,
+     -1000
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     0.75,
+     0.25
+    ],
+    "phi_rejet": -4000,
+    "phi_rejet_abs": 4000,
+    "Rat_Phirejet": [
+     0.75,
+     0.25
+    ],
+    "tau_charge": 0.625
+   }
+  },
+  {
+   "id": "two-machines-after-an-hour-of-rest",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 100,
+    "P_ngen": [
+     6000,
+     2000
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 62.5,
+    "W_aux_am_gnr": [
+     46.875,
+     15.625
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     0.75,
+     0.25
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0,
+     0
+    ],
+    "tau_charge": 0.625
+   }
+  },
+  {
+   "id": "machine-that-rested-pays-nothing",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 100,
+    "P_ngen": [
+     6000,
+     2000
+    ],
+    "tau_charge_gnr": [
+     0,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 25,
+    "W_aux_am_gnr": [
+     25,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     0.75,
+     0.25
+    ],
+    "phi_rejet": -3000,
+    "phi_rejet_abs": 3000,
+    "Rat_Phirejet": [
+     1,
+     0
+    ],
+    "tau_charge": 0.25
+   }
+  },
+  {
+   "id": "two-machines-that-cool",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 100,
+    "P_ngen": [
+     6000,
+     2000
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     4000,
+     1000
+    ]
+   },
+   "expect": {
+    "W_aux_am": 62.5,
+    "W_aux_am_gnr": [
+     50,
+     12.5
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     0.75,
+     0.25
+    ],
+    "phi_rejet": 5000,
+    "phi_rejet_abs": 5000,
+    "Rat_Phirejet": [
+     0.8,
+     0.2
+    ],
+    "tau_charge": 0.625
+   }
+  },
+  {
+   "id": "one-heated-and-one-cooled",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 100,
+    "P_ngen": [
+     6000,
+     2000
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     200,
+     -300
+    ]
+   },
+   "expect": {
+    "W_aux_am": 62.5,
+    "W_aux_am_gnr": [
+     25,
+     37.5
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     0.75,
+     0.25
+    ],
+    "phi_rejet": -100,
+    "phi_rejet_abs": 500,
+    "Rat_Phirejet": [
+     0.4,
+     0.6
+    ],
+    "tau_charge": 0.625
+   }
+  },
+  {
+   "id": "heating-and-cooling-cancel",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 100,
+    "P_ngen": [
+     6000,
+     2000
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     300,
+     -300
+    ]
+   },
+   "expect": {
+    "W_aux_am": 62.5,
+    "W_aux_am_gnr": [
+     31.25,
+     31.25
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     0.75,
+     0.25
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 600,
+    "Rat_Phirejet": [
+     0.5,
+     0.5
+    ],
+    "tau_charge": 0.625
+   }
+  },
+  {
+   "id": "machine-without-nominal-power",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 100,
+    "P_ngen": [
+     6000,
+     0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 50,
+    "W_aux_am_gnr": [
+     50,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 6000,
+    "Rat_Pngen": [
+     1,
+     0
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0,
+     0
+    ],
+    "tau_charge": 0.5
+   }
+  },
+  {
+   "id": "refused-negative-fan-power",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": -1,
+    "P_ngen": [
+     1500
+    ],
+    "tau_charge_gnr": [
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     -1000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-nominal-power",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 60,
+    "P_ngen": [
+     1500,
+     -500
+    ],
+    "tau_charge_gnr": [
+     0.4,
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     -1000,
+     -1000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-nominal-power",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 60,
+    "P_ngen": [
+     0
+    ],
+    "tau_charge_gnr": [
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     -1000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-machine",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 60,
+    "P_ngen": [],
+    "tau_charge_gnr": [],
+    "phi_rejet_gnr_previous": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-load",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 60,
+    "P_ngen": [
+     1500
+    ],
+    "tau_charge_gnr": [
+     -0.1
+    ],
+    "phi_rejet_gnr_previous": [
+     -1000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 41,
+    "P_ngen": [
+     8600
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     1393
+    ]
+   },
+   "expect": {
+    "W_aux_am": 41,
+    "W_aux_am_gnr": [
+     41
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8600,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 1393,
+    "phi_rejet_abs": 1393,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 1
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 19,
+    "P_ngen": [
+     2800,
+     7100
+    ],
+    "tau_charge_gnr": [
+     0.05,
+     0.19
+    ],
+    "phi_rejet_gnr_previous": [
+     -4535,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 2.8576767676767676,
+    "W_aux_am_gnr": [
+     2.8576767676767676,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 9900,
+    "Rat_Pngen": [
+     0.2828282828282828,
+     0.7171717171717171
+    ],
+    "phi_rejet": -4535,
+    "phi_rejet_abs": 4535,
+    "Rat_Phirejet": [
+     1,
+     0
+    ],
+    "tau_charge": 0.1504040404040404
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 21,
+    "P_ngen": [
+     2200,
+     3900
+    ],
+    "tau_charge_gnr": [
+     0,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     -2100,
+     -497
+    ]
+   },
+   "expect": {
+    "W_aux_am": 13.426229508196721,
+    "W_aux_am_gnr": [
+     10.856789359727808,
+     2.569440148468914
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 6100,
+    "Rat_Pngen": [
+     0.36065573770491804,
+     0.639344262295082
+    ],
+    "phi_rejet": -2597,
+    "phi_rejet_abs": 2597,
+    "Rat_Phirejet": [
+     0.8086253369272237,
+     0.19137466307277629
+    ],
+    "tau_charge": 0.639344262295082
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 162,
+    "P_ngen": [
+     1400,
+     4000,
+     6100
+    ],
+    "tau_charge_gnr": [
+     0.84,
+     0.18,
+     0.21
+    ],
+    "phi_rejet_gnr_previous": [
+     -2831,
+     -5226,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 44.754260869565215,
+    "W_aux_am_gnr": [
+     15.725370798279648,
+     29.02889007128557,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 11500,
+    "Rat_Pngen": [
+     0.12173913043478261,
+     0.34782608695652173,
+     0.5304347826086957
+    ],
+    "phi_rejet": -8057,
+    "phi_rejet_abs": 8057,
+    "Rat_Phirejet": [
+     0.3513714782176989,
+     0.6486285217823011,
+     0
+    ],
+    "tau_charge": 0.2762608695652174
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 153,
+    "P_ngen": [
+     3400,
+     4700
+    ],
+    "tau_charge_gnr": [
+     0.57,
+     0.79
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     -165
+    ]
+   },
+   "expect": {
+    "W_aux_am": 106.74111111111111,
+    "W_aux_am_gnr": [
+     0,
+     106.74111111111111
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8100,
+    "Rat_Pngen": [
+     0.41975308641975306,
+     0.5802469135802469
+    ],
+    "phi_rejet": -165,
+    "phi_rejet_abs": 165,
+    "Rat_Phirejet": [
+     0,
+     1
+    ],
+    "tau_charge": 0.6976543209876543
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 165,
+    "P_ngen": [
+     8300,
+     2300,
+     2100
+    ],
+    "tau_charge_gnr": [
+     0,
+     1,
+     0.26
+    ],
+    "phi_rejet_gnr_previous": [
+     3458,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 12700,
+    "Rat_Pngen": [
+     0.6535433070866141,
+     0.18110236220472442,
+     0.16535433070866143
+    ],
+    "phi_rejet": 3458,
+    "phi_rejet_abs": 3458,
+    "Rat_Phirejet": [
+     1,
+     0,
+     0
+    ],
+    "tau_charge": 0.22409448818897637
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 132,
+    "P_ngen": [
+     2200
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     -5248
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 2200,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -5248,
+    "phi_rejet_abs": 5248,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 1
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 148,
+    "P_ngen": [
+     4200
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 4200,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 0
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 20,
+    "P_ngen": [
+     8500
+    ],
+    "tau_charge_gnr": [
+     0.88
+    ],
+    "phi_rejet_gnr_previous": [
+     3973
+    ]
+   },
+   "expect": {
+    "W_aux_am": 17.6,
+    "W_aux_am_gnr": [
+     17.6
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8500,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 3973,
+    "phi_rejet_abs": 3973,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.88
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 58,
+    "P_ngen": [
+     2400,
+     7900
+    ],
+    "tau_charge_gnr": [
+     0.25,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     5424
+    ]
+   },
+   "expect": {
+    "W_aux_am": 47.86407766990291,
+    "W_aux_am_gnr": [
+     0,
+     47.86407766990291
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 10300,
+    "Rat_Pngen": [
+     0.23300970873786409,
+     0.7669902912621359
+    ],
+    "phi_rejet": 5424,
+    "phi_rejet_abs": 5424,
+    "Rat_Phirejet": [
+     0,
+     1
+    ],
+    "tau_charge": 0.8252427184466019
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 23,
+    "P_ngen": [
+     9000,
+     5100
+    ],
+    "tau_charge_gnr": [
+     0.7,
+     0.37
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     -1107
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 14100,
+    "Rat_Pngen": [
+     0.6382978723404256,
+     0.3617021276595745
+    ],
+    "phi_rejet": -1107,
+    "phi_rejet_abs": 1107,
+    "Rat_Phirejet": [
+     0,
+     1
+    ],
+    "tau_charge": 0.5806382978723404
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 120,
+    "P_ngen": [
+     2300,
+     8300,
+     4200
+    ],
+    "tau_charge_gnr": [
+     0,
+     0,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     -1174,
+     4753
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 14800,
+    "Rat_Pngen": [
+     0.1554054054054054,
+     0.5608108108108109,
+     0.28378378378378377
+    ],
+    "phi_rejet": 3579,
+    "phi_rejet_abs": 5927,
+    "Rat_Phirejet": [
+     0,
+     0.19807659861650076,
+     0.8019234013834993
+    ],
+    "tau_charge": 0
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 183,
+    "P_ngen": [
+     5800
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     -1372
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 5800,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -1372,
+    "phi_rejet_abs": 1372,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 165,
+    "P_ngen": [
+     7500,
+     8500
+    ],
+    "tau_charge_gnr": [
+     1,
+     0.07
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 83.4796875,
+    "W_aux_am_gnr": [
+     39.131103515625,
+     44.348583984375
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 16000,
+    "Rat_Pngen": [
+     0.46875,
+     0.53125
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0,
+     0
+    ],
+    "tau_charge": 0.5059375
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 128,
+    "P_ngen": [
+     8500
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     5864
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8500,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 5864,
+    "phi_rejet_abs": 5864,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 89,
+    "P_ngen": [
+     7400,
+     8400,
+     7600
+    ],
+    "tau_charge_gnr": [
+     0.05,
+     0,
+     0.73
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     1110,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 22.508632478632478,
+    "W_aux_am_gnr": [
+     0,
+     22.508632478632478,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 23400,
+    "Rat_Pngen": [
+     0.3162393162393162,
+     0.358974358974359,
+     0.3247863247863248
+    ],
+    "phi_rejet": 1110,
+    "phi_rejet_abs": 1110,
+    "Rat_Phirejet": [
+     0,
+     1,
+     0
+    ],
+    "tau_charge": 0.25290598290598293
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 122,
+    "P_ngen": [
+     8500
+    ],
+    "tau_charge_gnr": [
+     0.24
+    ],
+    "phi_rejet_gnr_previous": [
+     -924
+    ]
+   },
+   "expect": {
+    "W_aux_am": 29.28,
+    "W_aux_am_gnr": [
+     29.28
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8500,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -924,
+    "phi_rejet_abs": 924,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.24
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 113,
+    "P_ngen": [
+     2900
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 113,
+    "W_aux_am_gnr": [
+     113
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 2900,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 1
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 149,
+    "P_ngen": [
+     7900,
+     6700
+    ],
+    "tau_charge_gnr": [
+     0.16,
+     0.13
+    ],
+    "phi_rejet_gnr_previous": [
+     -4524,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 21.788698630136988,
+    "W_aux_am_gnr": [
+     21.788698630136988,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 14600,
+    "Rat_Pngen": [
+     0.541095890410959,
+     0.4589041095890411
+    ],
+    "phi_rejet": -4524,
+    "phi_rejet_abs": 4524,
+    "Rat_Phirejet": [
+     1,
+     0
+    ],
+    "tau_charge": 0.14623287671232876
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 116,
+    "P_ngen": [
+     4800,
+     8200
+    ],
+    "tau_charge_gnr": [
+     1,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     4887,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 42.83076923076923,
+    "W_aux_am_gnr": [
+     42.83076923076923,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 13000,
+    "Rat_Pngen": [
+     0.36923076923076925,
+     0.6307692307692307
+    ],
+    "phi_rejet": 4887,
+    "phi_rejet_abs": 4887,
+    "Rat_Phirejet": [
+     1,
+     0
+    ],
+    "tau_charge": 0.36923076923076925
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 36,
+    "P_ngen": [
+     1700,
+     8800
+    ],
+    "tau_charge_gnr": [
+     0.91,
+     0.89
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     -4779
+    ]
+   },
+   "expect": {
+    "W_aux_am": 32.156571428571425,
+    "W_aux_am_gnr": [
+     0,
+     32.156571428571425
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 10500,
+    "Rat_Pngen": [
+     0.1619047619047619,
+     0.8380952380952381
+    ],
+    "phi_rejet": -4779,
+    "phi_rejet_abs": 4779,
+    "Rat_Phirejet": [
+     0,
+     1
+    ],
+    "tau_charge": 0.8932380952380953
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 188,
+    "P_ngen": [
+     6700
+    ],
+    "tau_charge_gnr": [
+     0.51
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 95.88,
+    "W_aux_am_gnr": [
+     95.88
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 6700,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 0.51
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 156,
+    "P_ngen": [
+     7500,
+     5300
+    ],
+    "tau_charge_gnr": [
+     0,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     -3163,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 64.59375,
+    "W_aux_am_gnr": [
+     64.59375,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 12800,
+    "Rat_Pngen": [
+     0.5859375,
+     0.4140625
+    ],
+    "phi_rejet": -3163,
+    "phi_rejet_abs": 3163,
+    "Rat_Phirejet": [
+     1,
+     0
+    ],
+    "tau_charge": 0.4140625
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 44,
+    "P_ngen": [
+     7100
+    ],
+    "tau_charge_gnr": [
+     0.52
+    ],
+    "phi_rejet_gnr_previous": [
+     -1081
+    ]
+   },
+   "expect": {
+    "W_aux_am": 22.88,
+    "W_aux_am_gnr": [
+     22.88
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 7100,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -1081,
+    "phi_rejet_abs": 1081,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.52
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 95,
+    "P_ngen": [
+     7800
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 95,
+    "W_aux_am_gnr": [
+     95
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 7800,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 1
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 94,
+    "P_ngen": [
+     7100
+    ],
+    "tau_charge_gnr": [
+     0.78
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 73.32,
+    "W_aux_am_gnr": [
+     73.32
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 7100,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 0.78
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 68,
+    "P_ngen": [
+     4800,
+     8900
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     -292
+    ]
+   },
+   "expect": {
+    "W_aux_am": 56.08759124087591,
+    "W_aux_am_gnr": [
+     0,
+     56.08759124087591
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 13700,
+    "Rat_Pngen": [
+     0.35036496350364965,
+     0.6496350364963503
+    ],
+    "phi_rejet": -292,
+    "phi_rejet_abs": 292,
+    "Rat_Phirejet": [
+     0,
+     1
+    ],
+    "tau_charge": 0.8248175182481752
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 195,
+    "P_ngen": [
+     5300,
+     3700,
+     2500
+    ],
+    "tau_charge_gnr": [
+     0.17,
+     1,
+     0.56
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     3768,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 101.75608695652174,
+    "W_aux_am_gnr": [
+     0,
+     101.75608695652174,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 11500,
+    "Rat_Pngen": [
+     0.4608695652173913,
+     0.3217391304347826,
+     0.21739130434782608
+    ],
+    "phi_rejet": 3768,
+    "phi_rejet_abs": 3768,
+    "Rat_Phirejet": [
+     0,
+     1,
+     0
+    ],
+    "tau_charge": 0.5218260869565218
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 105,
+    "P_ngen": [
+     6600,
+     2000
+    ],
+    "tau_charge_gnr": [
+     0.06,
+     0.15
+    ],
+    "phi_rejet_gnr_previous": [
+     -647,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 8.497674418604651,
+    "W_aux_am_gnr": [
+     8.497674418604651,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8600,
+    "Rat_Pngen": [
+     0.7674418604651163,
+     0.23255813953488372
+    ],
+    "phi_rejet": -647,
+    "phi_rejet_abs": 647,
+    "Rat_Phirejet": [
+     1,
+     0
+    ],
+    "tau_charge": 0.08093023255813954
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 56,
+    "P_ngen": [
+     2400,
+     3100
+    ],
+    "tau_charge_gnr": [
+     0.92,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     -2348
+    ]
+   },
+   "expect": {
+    "W_aux_am": 54.04509090909091,
+    "W_aux_am_gnr": [
+     0,
+     54.04509090909091
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 5500,
+    "Rat_Pngen": [
+     0.43636363636363634,
+     0.5636363636363636
+    ],
+    "phi_rejet": -2348,
+    "phi_rejet_abs": 2348,
+    "Rat_Phirejet": [
+     0,
+     1
+    ],
+    "tau_charge": 0.9650909090909091
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 124,
+    "P_ngen": [
+     7300
+    ],
+    "tau_charge_gnr": [
+     0.8
+    ],
+    "phi_rejet_gnr_previous": [
+     -3795
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 7300,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -3795,
+    "phi_rejet_abs": 3795,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.8
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 70,
+    "P_ngen": [
+     5500,
+     2600
+    ],
+    "tau_charge_gnr": [
+     0.34,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     -4710,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 16.160493827160494,
+    "W_aux_am_gnr": [
+     16.160493827160494,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8100,
+    "Rat_Pngen": [
+     0.6790123456790124,
+     0.32098765432098764
+    ],
+    "phi_rejet": -4710,
+    "phi_rejet_abs": 4710,
+    "Rat_Phirejet": [
+     1,
+     0
+    ],
+    "tau_charge": 0.2308641975308642
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 167,
+    "P_ngen": [
+     2800
+    ],
+    "tau_charge_gnr": [
+     0.02
+    ],
+    "phi_rejet_gnr_previous": [
+     3591
+    ]
+   },
+   "expect": {
+    "W_aux_am": 3.34,
+    "W_aux_am_gnr": [
+     3.34
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 2800,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 3591,
+    "phi_rejet_abs": 3591,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.02
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 17,
+    "P_ngen": [
+     6000
+    ],
+    "tau_charge_gnr": [
+     0.49
+    ],
+    "phi_rejet_gnr_previous": [
+     2505
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 6000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 2505,
+    "phi_rejet_abs": 2505,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.49
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 189,
+    "P_ngen": [
+     5200
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 5200,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 0
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 138,
+    "P_ngen": [
+     7700,
+     1100
+    ],
+    "tau_charge_gnr": [
+     0.26,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     -1933
+    ]
+   },
+   "expect": {
+    "W_aux_am": 31.395,
+    "W_aux_am_gnr": [
+     0,
+     31.395
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8800,
+    "Rat_Pngen": [
+     0.875,
+     0.125
+    ],
+    "phi_rejet": -1933,
+    "phi_rejet_abs": 1933,
+    "Rat_Phirejet": [
+     0,
+     1
+    ],
+    "tau_charge": 0.2275
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 106,
+    "P_ngen": [
+     4300
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 4300,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 0
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 178,
+    "P_ngen": [
+     1900,
+     2500,
+     1000
+    ],
+    "tau_charge_gnr": [
+     0.06,
+     0.21,
+     0.78
+    ],
+    "phi_rejet_gnr_previous": [
+     -794,
+     -5670,
+     -3584
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 5400,
+    "Rat_Pngen": [
+     0.35185185185185186,
+     0.46296296296296297,
+     0.18518518518518517
+    ],
+    "phi_rejet": -10048,
+    "phi_rejet_abs": 10048,
+    "Rat_Phirejet": [
+     0.07902070063694268,
+     0.5642914012738853,
+     0.35668789808917195
+    ],
+    "tau_charge": 0.2627777777777778
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 43,
+    "P_ngen": [
+     6600,
+     4100,
+     3800
+    ],
+    "tau_charge_gnr": [
+     0.65,
+     1,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     -3635,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 36.149655172413794,
+    "W_aux_am_gnr": [
+     36.149655172413794,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 14500,
+    "Rat_Pngen": [
+     0.45517241379310347,
+     0.2827586206896552,
+     0.2620689655172414
+    ],
+    "phi_rejet": -3635,
+    "phi_rejet_abs": 3635,
+    "Rat_Phirejet": [
+     1,
+     0,
+     0
+    ],
+    "tau_charge": 0.8406896551724138
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 115,
+    "P_ngen": [
+     4100
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 4100,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 1
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 17,
+    "P_ngen": [
+     6900,
+     7700,
+     7100
+    ],
+    "tau_charge_gnr": [
+     1,
+     1,
+     0.62
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 14.886359447004608,
+    "W_aux_am_gnr": [
+     4.733450699738793,
+     5.2822565779693775,
+     4.870652169296439
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 21700,
+    "Rat_Pngen": [
+     0.31797235023041476,
+     0.3548387096774194,
+     0.3271889400921659
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0,
+     0,
+     0
+    ],
+    "tau_charge": 0.8756682027649769
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 88,
+    "P_ngen": [
+     3100
+    ],
+    "tau_charge_gnr": [
+     0.05
+    ],
+    "phi_rejet_gnr_previous": [
+     -5350
+    ]
+   },
+   "expect": {
+    "W_aux_am": 4.4,
+    "W_aux_am_gnr": [
+     4.4
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 3100,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -5350,
+    "phi_rejet_abs": 5350,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.05
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 152,
+    "P_ngen": [
+     7400
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 7400,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 0
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 123,
+    "P_ngen": [
+     2100
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 123,
+    "W_aux_am_gnr": [
+     123
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 2100,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 1
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 30,
+    "P_ngen": [
+     2400,
+     8600,
+     2000
+    ],
+    "tau_charge_gnr": [
+     1,
+     0,
+     0.72
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     2222,
+     3782
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 13000,
+    "Rat_Pngen": [
+     0.18461538461538463,
+     0.6615384615384615,
+     0.15384615384615385
+    ],
+    "phi_rejet": 6004,
+    "phi_rejet_abs": 6004,
+    "Rat_Phirejet": [
+     0,
+     0.37008660892738177,
+     0.6299133910726182
+    ],
+    "tau_charge": 0.2953846153846154
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 195,
+    "P_ngen": [
+     4100
+    ],
+    "tau_charge_gnr": [
+     0.78
+    ],
+    "phi_rejet_gnr_previous": [
+     2387
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 4100,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 2387,
+    "phi_rejet_abs": 2387,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.78
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 182,
+    "P_ngen": [
+     1300,
+     3800,
+     2800
+    ],
+    "tau_charge_gnr": [
+     0,
+     1,
+     0.94
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     -3222,
+     -1763
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 7900,
+    "Rat_Pngen": [
+     0.16455696202531644,
+     0.4810126582278481,
+     0.35443037974683544
+    ],
+    "phi_rejet": -4985,
+    "phi_rejet_abs": 4985,
+    "Rat_Phirejet": [
+     0,
+     0.6463390170511535,
+     0.3536609829488465
+    ],
+    "tau_charge": 0.8141772151898734
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 16,
+    "P_ngen": [
+     6900,
+     6800,
+     4900
+    ],
+    "tau_charge_gnr": [
+     0,
+     0.71,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 18600,
+    "Rat_Pngen": [
+     0.3709677419354839,
+     0.3655913978494624,
+     0.26344086021505375
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0,
+     0,
+     0
+    ],
+    "tau_charge": 0.5230107526881721
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 178,
+    "P_ngen": [
+     4800
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     -4541
+    ]
+   },
+   "expect": {
+    "W_aux_am": 178,
+    "W_aux_am_gnr": [
+     178
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 4800,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -4541,
+    "phi_rejet_abs": 4541,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 1
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 150,
+    "P_ngen": [
+     3900
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 3900,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 1
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 195,
+    "P_ngen": [
+     9000
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 9000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 1
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 197,
+    "P_ngen": [
+     3600
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 3600,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 0
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 31,
+    "P_ngen": [
+     1700
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     3062
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 1700,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 3062,
+    "phi_rejet_abs": 3062,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 69,
+    "P_ngen": [
+     2400,
+     2800,
+     2800
+    ],
+    "tau_charge_gnr": [
+     0.6,
+     0.36,
+     0.85
+    ],
+    "phi_rejet_gnr_previous": [
+     -4940,
+     -2778,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     0.3,
+     0.35,
+     0.35
+    ],
+    "phi_rejet": -7718,
+    "phi_rejet_abs": 7718,
+    "Rat_Phirejet": [
+     0.6400621922777922,
+     0.35993780772220785,
+     0
+    ],
+    "tau_charge": 0.6035
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 46,
+    "P_ngen": [
+     2400
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     -417
+    ]
+   },
+   "expect": {
+    "W_aux_am": 46,
+    "W_aux_am_gnr": [
+     46
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 2400,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -417,
+    "phi_rejet_abs": 417,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 1
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 112,
+    "P_ngen": [
+     4400
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     -5846
+    ]
+   },
+   "expect": {
+    "W_aux_am": 112,
+    "W_aux_am_gnr": [
+     112
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 4400,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -5846,
+    "phi_rejet_abs": 5846,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 1
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 162,
+    "P_ngen": [
+     8400,
+     6300
+    ],
+    "tau_charge_gnr": [
+     0.2,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     2463,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 18.514285714285716,
+    "W_aux_am_gnr": [
+     18.514285714285716,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 14700,
+    "Rat_Pngen": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "phi_rejet": 2463,
+    "phi_rejet_abs": 2463,
+    "Rat_Phirejet": [
+     1,
+     0
+    ],
+    "tau_charge": 0.11428571428571428
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 34,
+    "P_ngen": [
+     1400
+    ],
+    "tau_charge_gnr": [
+     0.1
+    ],
+    "phi_rejet_gnr_previous": [
+     -4164
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 1400,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -4164,
+    "phi_rejet_abs": 4164,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.1
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 26,
+    "P_ngen": [
+     8500,
+     6800
+    ],
+    "tau_charge_gnr": [
+     0.8,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     -834
+    ]
+   },
+   "expect": {
+    "W_aux_am": 23.11111111111111,
+    "W_aux_am_gnr": [
+     0,
+     23.11111111111111
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 15300,
+    "Rat_Pngen": [
+     0.5555555555555556,
+     0.4444444444444444
+    ],
+    "phi_rejet": -834,
+    "phi_rejet_abs": 834,
+    "Rat_Phirejet": [
+     0,
+     1
+    ],
+    "tau_charge": 0.8888888888888888
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 110,
+    "P_ngen": [
+     8500
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8500,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 0
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 172,
+    "P_ngen": [
+     6800,
+     5800,
+     2100
+    ],
+    "tau_charge_gnr": [
+     0.35,
+     1,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     -3093,
+     0,
+     -2883
+    ]
+   },
+   "expect": {
+    "W_aux_am": 95.71156462585034,
+    "W_aux_am_gnr": [
+     49.53746141026692,
+     0,
+     46.17410321558342
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 14700,
+    "Rat_Pngen": [
+     0.46258503401360546,
+     0.3945578231292517,
+     0.14285714285714285
+    ],
+    "phi_rejet": -5976,
+    "phi_rejet_abs": 5976,
+    "Rat_Phirejet": [
+     0.517570281124498,
+     0,
+     0.482429718875502
+    ],
+    "tau_charge": 0.5564625850340136
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 60,
+    "P_ngen": [
+     5300
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     -5700
+    ]
+   },
+   "expect": {
+    "W_aux_am": 60,
+    "W_aux_am_gnr": [
+     60
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 5300,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -5700,
+    "phi_rejet_abs": 5700,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 1
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 32,
+    "P_ngen": [
+     5400
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 5400,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 0
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "no",
+    "P_vent_gaine": 55,
+    "P_ngen": [
+     7100,
+     6200,
+     4200
+    ],
+    "tau_charge_gnr": [
+     0,
+     0.41,
+     0.15
+    ],
+    "phi_rejet_gnr_previous": [
+     -4230,
+     -3658,
+     -3396
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 17500,
+    "Rat_Pngen": [
+     0.4057142857142857,
+     0.35428571428571426,
+     0.24
+    ],
+    "phi_rejet": -11284,
+    "phi_rejet_abs": 11284,
+    "Rat_Phirejet": [
+     0.37486706841545553,
+     0.3241758241758242,
+     0.30095710740872034
+    ],
+    "tau_charge": 0.18125714285714287
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 15,
+    "P_ngen": [
+     1300,
+     3900,
+     2500
+    ],
+    "tau_charge_gnr": [
+     0,
+     0.5,
+     0.27
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     811,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 5.113636363636363,
+    "W_aux_am_gnr": [
+     0,
+     5.113636363636363,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 7700,
+    "Rat_Pngen": [
+     0.16883116883116883,
+     0.5064935064935064,
+     0.3246753246753247
+    ],
+    "phi_rejet": 811,
+    "phi_rejet_abs": 811,
+    "Rat_Phirejet": [
+     0,
+     1,
+     0
+    ],
+    "tau_charge": 0.3409090909090909
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 158,
+    "P_ngen": [
+     2300
+    ],
+    "tau_charge_gnr": [
+     0.8
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 126.4,
+    "W_aux_am_gnr": [
+     126.4
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 2300,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 0.8
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 10,
+    "P_ngen": [
+     6300
+    ],
+    "tau_charge_gnr": [
+     0.92
+    ],
+    "phi_rejet_gnr_previous": [
+     -4237
+    ]
+   },
+   "expect": {
+    "W_aux_am": 9.2,
+    "W_aux_am_gnr": [
+     9.2
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 6300,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -4237,
+    "phi_rejet_abs": 4237,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.92
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 57,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     0.64
+    ],
+    "phi_rejet_gnr_previous": [
+     -1105
+    ]
+   },
+   "expect": {
+    "W_aux_am": 36.48,
+    "W_aux_am_gnr": [
+     36.48
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -1105,
+    "phi_rejet_abs": 1105,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.64
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 44,
+    "P_ngen": [
+     6400,
+     3700
+    ],
+    "tau_charge_gnr": [
+     0,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 10100,
+    "Rat_Pngen": [
+     0.6336633663366337,
+     0.36633663366336633
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0,
+     0
+    ],
+    "tau_charge": 0
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 115,
+    "P_ngen": [
+     4000
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 115,
+    "W_aux_am_gnr": [
+     115
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 4000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 1
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "ducted": "yes",
+    "P_vent_gaine": 196,
+    "P_ngen": [
+     6100
+    ],
+    "tau_charge_gnr": [
+     0.41
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_aux_am": 80.36,
+    "W_aux_am_gnr": [
+     80.36
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 6100,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 0.41
+   }
+  }
+ ]
+}

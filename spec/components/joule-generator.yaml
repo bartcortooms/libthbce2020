@@ -1,6 +1,6 @@
 id: joule-generator
 title: Electric heater for rooms or for hot water
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -27,8 +27,8 @@ constants:
 
 inputs:
   id_fougen: { unit: choice, one_of: [heating, hot-water], meaning: 'what the heater is for: rooms (1) or hot water (3). An electric heater cannot do both (p. 692). See the readings functions-of-the-table and use-of-the-demand' }
-  Q_req: { unit: Wh, from: generation-control, meaning: 'heat asked of this heater in this hour, with what was left from earlier. For the element in a tank it comes from the control of the tank (sheet 9.10) instead' }
-  P_ngen: { unit: W, meaning: 'nominal power of the heater. See the readings power-in-kilowatts and several-heaters' }
+  Q_req: { unit: Wh, from: generation-control, meaning: 'heat asked of this heater in this hour, with what was left from earlier. For the element in a tank it is Q_req_sto_base of tank-thermostat instead, for one tank (sheet 9.10)' }
+  P_ngen: { unit: W, meaning: 'nominal power of the heater, or of all equal heaters together. For a tank it is the power of the heater of one tank, also if there are several tanks. See the readings power-in-kilowatts and several-heaters' }
 
 equations:
   eta_gnr: { unit: '1', eq: '1065', page: 692, is: '1', meaning: 'efficiency. See the reading names-of-the-efficiency' }
@@ -81,7 +81,7 @@ readings:
     where: Sheet 8.18 as a whole, pp. 690–693, against Rat_dim, p. 658, Eqs. 1017 and 1018, p. 674, and Table 262, p. 1014
     options:
       power-of-all:
-        says: Pass the power of all of them together as P_ngen.
+        says: Pass the power of all of them together as P_ngen. Tanks are the exception. Each has its own heater, so pass the power of one.
       power-of-one:
         says: Pass the power of one, as the sheet prints it. The others then add nothing, and the heat they could give is asked again in the next hour.
       number-of-heaters:
@@ -91,6 +91,7 @@ readings:
       Sheet 8.17 has a number of equal generators and uses it to share the demand, so all of them must work. Figure 112 (p. 674) says that a sheet describes one generator or a number of equal ones, and sheet 8.18 has no such number.
       Table 262 does list one, Rdim, for this same heater in a home delivered without heating. It is 1 there. Sheets 8.19 and 8.20 divide the demand by theirs (Eq. 1081, p. 704, and Eq. 1140, p. 722). For a heater without losses, dividing the demand and then multiplying the energies by the number of heaters is the same as adding up their powers.
       Only the input differs. If the heaters are described one by one, run the component for each.
+      A set of equal tanks is different: Eq. 1952 (p. 1159) divides the demand by their number and Eq. 1960 (p. 1163) multiplies the electricity by it, so the heater of one tank has the power of one.
     in_2012: Pages 672 to 675 have no number of heaters either.
     status: No official answer known.
   heater-without-power:
