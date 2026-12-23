@@ -1,5 +1,6 @@
 // Why a figure moved, in two or three sentences written from the two years. The lesson of the setting comes first, when
 // these years show it. Otherwise the sentences give what was measured on the way of the change, and no other cause.
+import { describedBy } from './own.ts'
 import { L, n } from './i18n.ts'
 import { annual } from './energy.ts'
 import { digits, figuresOf, mains, names, visible } from './figures.ts'
@@ -93,8 +94,13 @@ function ofNeed(key: Setting, a: NeedRun, b: NeedRun) {
     )
   return [...out, needWords(a, b)]
 }
-/** The useful area a run was made for. Only the rectangle has more than one. */
-const areaOf = ({ inputs }: Run) => (['rectangle', 'shell'].includes(inputs.example) ? inputs.size : 76)
+/** The useful area a run was made for. The drawn houses have one of their own. */
+const areaOf = ({ inputs }: Run) =>
+  inputs.example === 'mine'
+    ? describedBy(inputs).answers.area
+    : ['rectangle', 'shell'].includes(inputs.example)
+      ? inputs.size
+      : 76
 
 const inSummer = (hour: number) => {
   const month = monthOfDay(legal(hour)[0])
