@@ -92,6 +92,7 @@ A study or a declaration of your own has at most its climate to set, and the pag
 - **A figure is there before the first answer.** Every question has an assumed value and says so. An answer replaces it, and **supposer · assume** gives it back. The headline and the list count what is still assumed.
 - **Three questions come first**: department, outside dimensions, storeys. Four folded parts hold the rest: orientation, shape and roof; windows and neighbours on each side; area, rooms and altitude; insulation and equipment.
 - **What is not decided gives a range.** Each open setting is calculated at every choice, then the best of all together and the worst of all together. Both ends are calculated years.
+- **How far it can be is said under the figures.** The Bbio was up to about 30 % away from [real studies](any-shape.md#how-close-the-form-of-the-atelier-comes-to-a-real-study) of houses described this way, in both directions, and the DH was always too high, by 14 to 160 %.
 - **An answer is not a trial.** It changes the house and the one it is compared with. The settings of the list are tried as in any house.
 
 | Question | What it can be | What the calculation does with it |
