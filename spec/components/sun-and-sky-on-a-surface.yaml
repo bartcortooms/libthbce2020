@@ -1,6 +1,6 @@
 id: sun-and-sky-on-a-surface
 title: Sun and sky on an unshaded surface
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -41,12 +41,12 @@ constants:
   gamma_day: { unit: '1', value: '0.0001', eq: '18', page: 41, meaning: height of the sun in radians from which it is day }
 
 inputs:
-  I_Dn: { unit: W/m**2, meaning: 'direct solar irradiance on a plane facing the sun. Table 1 (p. 28) calls it RdirnDn among the weather data and IDn among the results, with the same description. It gives 1370 as the maximum, which is not enforced: the formulas hold above it too' }
-  I_di: { unit: W/m**2, meaning: 'diffuse solar irradiance on a horizontal plane, the same from every part of the sky. Table 1 calls it Rdiff and Idi, in the same way and with the same maximum' }
+  I_Dn: { unit: W/m**2, from: outdoor-climate, meaning: 'direct solar irradiance on a plane facing the sun. Table 1 (p. 28) calls it RdirnDn among the weather data and IDn among the results, with the same description. It gives 1370 as the maximum, which is not enforced: the formulas hold above it too' }
+  I_di: { unit: W/m**2, from: outdoor-climate, meaning: 'diffuse solar irradiance on a horizontal plane, the same from every part of the sky. Table 1 calls it Rdiff and Idi, in the same way and with the same maximum' }
   gamma: { unit: '1', meaning: 'height of the sun above the horizon in radians: 0 at the horizon, π/2 overhead. It may be negative at night. See the readings moment-of-the-sun-position and sun-below-the-horizon' }
   psi: { unit: '1', meaning: 'azimuth of the sun in radians: 0 in the south, negative in the morning (east), positive in the afternoon (west). A full turn more or less is the same direction. See the readings azimuth-or-hour-angle and range-of-the-azimuths' }
-  T_eciel: { unit: degC, meaning: 'temperature of the sky, as the weather gives it. The altitude correction of p. 31 lists no sky temperature. See the readings unit-of-the-sky-temperature and sky-temperature-at-altitude' }
-  T_e: { unit: degC, meaning: 'outdoor air temperature at the site, after the altitude correction of p. 31' }
+  T_eciel: { unit: degC, from: outdoor-climate, meaning: 'temperature of the sky. See the reading unit-of-the-sky-temperature. Whether it follows the altitude is a reading of outdoor-climate' }
+  T_e: { unit: degC, from: outdoor-climate, meaning: 'outdoor air temperature at the site, after the altitude correction of p. 31' }
   alpha: { unit: '1', meaning: 'direction that the surface faces, in degrees: 0 south, 90 west, 180 north, 270 or −90 east. A horizontal surface has none, and any value within the domain gives the same irradiances. Unlike the sun, it is given in degrees' }
   beta: { unit: '1', meaning: 'slope in degrees: 0 faces up, 90 is vertical, 180 faces down' }
   alb: { unit: '1', meaning: 'share of the sunlight that the ground reflects. Table 2 (p. 35) gives the conventional value 0.2' }
@@ -258,25 +258,6 @@ readings:
       full turn, so no result depends on the way of counting.
     in_2012: Table 1, p. 39, prints −π and +π as the limits for the sun, and Table 2, p. 44, 0 to 360 degrees for the surface.
     status: No official answer known. The choice changes no result that both options give.
-  sky-temperature-at-altitude:
-    kind: gap
-    question: Does the sky temperature follow the altitude correction of the air temperature?
-    where: §3.1.3, p. 31, and Table 1, pp. 28–29
-    options:
-      as-given:
-        says: >
-          The sky temperature of the weather is used unchanged, as p. 31 says of outputs that have the name of an input. The
-          air is 0.5, 2.5 or 4.5 K colder at the site, so the difference with a cold sky shrinks by as much.
-      same-difference:
-        says: >
-          Add dTeciel, the difference between sky and air in Table 1, to the corrected air temperature. The text does not print
-          this. The sky temperature is an input, so the caller would do it.
-    chosen: as-given
-    because: >
-      It is what p. 31 prints, and its list of corrections has no sky temperature. Against it, Table 1 declares dTeciel
-      and no formula of the two sheets uses it, which hints at the other option.
-    in_2012: Table 1, pp. 39–40, has dTeciel too, and p. 41 the same list of corrections, without a sky temperature.
-    status: No official answer known.
   ground-seen-from-below:
     kind: contradiction
     question: How much of the ground does a surface see that faces downwards?

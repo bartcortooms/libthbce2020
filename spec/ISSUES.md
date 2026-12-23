@@ -8,7 +8,7 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 15 |
 | Contradictions | Two places in the text disagree | 54 |
-| Gaps | The text does not say what to do, or leaves something undefined | 54 |
+| Gaps | The text does not say what to do, or leaves something undefined | 53 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 14 |
 
 ## Errors
@@ -1328,17 +1328,6 @@ Status: No official answer known.
 - `no-direct-sunlight`: Take the direct terms and I_Dh as 0 when the sun is down. The text does not print this. The domain excludes the case, so this option cannot be calculated here.
 
 In 2012: Table 1, p. 39, has the same minimum, and Eqs. 1, 2, 5, 7 and 10, pp. 47 and 49, have no test either.
-
-Status: No official answer known.
-
-### Does the sky temperature follow the altitude correction of the air temperature?
-
-[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `sky-temperature-at-altitude` · §3.1.3, p. 31, and Table 1, pp. 28–29
-
-- `as-given` **(chosen)**: The sky temperature of the weather is used unchanged, as p. 31 says of outputs that have the name of an input. The air is 0.5, 2.5 or 4.5 K colder at the site, so the difference with a cold sky shrinks by as much.
-- `same-difference`: Add dTeciel, the difference between sky and air in Table 1, to the corrected air temperature. The text does not print this. The sky temperature is an input, so the caller would do it.
-
-In 2012: Table 1, pp. 39–40, has dTeciel too, and p. 41 the same list of corrections, without a sky temperature.
 
 Status: No official answer known.
 

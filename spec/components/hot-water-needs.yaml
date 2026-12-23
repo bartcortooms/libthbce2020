@@ -55,7 +55,7 @@ inputs:
   corr_e: { unit: '1', per: emitter, meaning: 'correction for the taps, showers and baths (Eq. 1678, p. 1048). Below 1 they save water, above 1 they use more. For dwellings the tables of sheet 9.5 give 0.8928 to 1.02' }
   p_a_ECS: { unit: '1', meaning: 'seasonal factor of the week s of month m, from the scenarios. The workbook has 0.95, 1 and 1.05, and 0 in the last week of December. See the reading factors-or-indicators' }
   p_s_ECS: { unit: '1', meaning: 'share of the weekly water that falls in hour h of day j of the week, from the scenarios. See the reading weekly-total-of-the-key' }
-  theta_cw: { unit: degC, meaning: 'temperature of the cold water in this hour, from the weather. See the reading altitude-of-the-cold-water. The text sets no bound. Above 40 °C the need would be negative' }
+  theta_cw: { unit: degC, from: outdoor-climate, meaning: 'temperature of the cold water in this hour, from the weather. See the reading altitude-of-the-cold-water. The text sets no bound. Above 40 °C the need would be negative' }
 
 equations:
   A_gr_em: { unit: m**2, per: emitter, eq: '1682', page: 1055, is: Rat_eme * A_gr, meaning: 'floor area that the emitter serves. Eq. 1674 (p. 1046) prints the same' }
