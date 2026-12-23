@@ -1,0 +1,11516 @@
+{
+ "component": "balanced-ventilation-flows",
+ "version": "0.1.2",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-house-default-equal-extract",
+   "why": "A house with default ducts of an unknown class. Each side has the whole default area",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 112,
+    "q_spec_conv_pointe": [
+     180
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     105
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ],
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "q_spec": -150.950506853269,
+    "q_cond": -169.927027413075,
+    "A_cond": 5.6,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     105
+    ],
+    "q_max": [
+     -180
+    ],
+    "q_min": [
+     -105
+    ],
+    "q_regul": [
+     -111.25
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep": -144.625,
+    "dP": 80,
+    "q_fuites": -25.302027413075
+   }
+  },
+  {
+   "id": "reader-house-default-equal-supply",
+   "why": "A house with default ducts of an unknown class. Each side has the whole default area",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 112,
+    "q_spec_conv_pointe": [
+     180
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     105
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ],
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "q_spec": 150.950506853269,
+    "q_cond": 169.927027413075,
+    "A_cond": 5.6,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     105
+    ],
+    "q_max": [
+     180
+    ],
+    "q_min": [
+     105
+    ],
+    "q_regul": [
+     111.25
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep": 144.625,
+    "dP": 80,
+    "q_fuites": 25.302027413075
+   }
+  },
+  {
+   "id": "reader-house-given-unequal-extract",
+   "why": "A house with its own ducts of class B on each side, and more air drawn out than blown in",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 0,
+    "q_spec_conv_pointe": [
+     165
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     90
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1
+    ],
+    "Cletres": "B",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 7.5,
+    "Ratfuitevc_projet": 0.4
+   },
+   "expect": {
+    "q_spec": -112.494787672362,
+    "q_cond": -115.205719180906,
+    "A_cond": 7.5,
+    "Ratfuitevc": 0.4,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     90
+    ],
+    "q_max": [
+     -165
+    ],
+    "q_min": [
+     -90
+    ],
+    "q_regul": [
+     -96.25
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep": -110.6875,
+    "dP": 80,
+    "q_fuites": -4.51821918090625
+   }
+  },
+  {
+   "id": "reader-house-given-unequal-supply",
+   "why": "A house with its own ducts of class B on each side, and more air drawn out than blown in",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 0,
+    "q_spec_conv_pointe": [
+     150
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     80
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1
+    ],
+    "Cletres": "B",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 9.25,
+    "Ratfuitevc_projet": 0.6
+   },
+   "expect": {
+    "q_spec": 102.051815527204,
+    "q_cond": 104.280803656451,
+    "A_cond": 9.25,
+    "Ratfuitevc": 0.6,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     80
+    ],
+    "q_max": [
+     150
+    ],
+    "q_min": [
+     80
+    ],
+    "q_regul": [
+     85.8333333333333
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep": 98.7083333333333,
+    "dP": 80,
+    "q_fuites": 5.5724703231177
+   }
+  },
+  {
+   "id": "reader-flat-default-unequal-extract",
+   "why": "A flat with default ducts of class A and timers",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 0,
+    "q_spec_conv_pointe": [
+     135
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     75
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     0
+    ],
+    "n_timed": [
+     1
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1
+    ],
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "q_spec": -98.8097423312013,
+    "q_cond": -108.494484662403,
+    "A_cond": 6.75,
+    "Ratfuitevc": 0.5,
+    "Dugd": [
+     7
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     75
+    ],
+    "q_max": [
+     -135
+    ],
+    "q_min": [
+     -75
+    ],
+    "q_regul": [
+     -77.5
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep": -89.125,
+    "dP": 160,
+    "q_fuites": -19.3694846624027
+   }
+  },
+  {
+   "id": "reader-flat-default-unequal-supply",
+   "why": "A flat with default ducts of class A and timers",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 0,
+    "q_spec_conv_pointe": [
+     125
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     70
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     0
+    ],
+    "n_timed": [
+     1
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1
+    ],
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "q_spec": 92.1027706770383,
+    "q_cond": 101.07012468741,
+    "A_cond": 6.25,
+    "Ratfuitevc": 0.5,
+    "Dugd": [
+     7
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     70
+    ],
+    "q_max": [
+     125
+    ],
+    "q_min": [
+     70
+    ],
+    "q_regul": [
+     72.2916666666667
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep": 83.1354166666667,
+    "dP": 160,
+    "q_fuites": 17.9347080207432
+   }
+  },
+  {
+   "id": "reader-flat-given-equal-extract",
+   "why": "A flat with its own ducts of class C",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 0,
+    "q_spec_conv_pointe": [
+     120
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     60
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ],
+    "Cletres": "C",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 4.2,
+    "Ratfuitevc_projet": 0.35
+   },
+   "expect": {
+    "q_spec": -84.9686937029421,
+    "q_cond": -85.8391248655488,
+    "A_cond": 4.2,
+    "Ratfuitevc": 0.35,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     60
+    ],
+    "q_max": [
+     -120
+    ],
+    "q_min": [
+     -60
+    ],
+    "q_regul": [
+     -65
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep": -84.5,
+    "dP": 160,
+    "q_fuites": -1.33912486554883
+   }
+  },
+  {
+   "id": "reader-flat-given-equal-supply",
+   "why": "A flat with its own ducts of class C",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 0,
+    "q_spec_conv_pointe": [
+     120
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     60
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ],
+    "Cletres": "C",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 5.6,
+    "Ratfuitevc_projet": 0.8
+   },
+   "expect": {
+    "q_spec": 85.9283998565854,
+    "q_cond": 86.2854998207318,
+    "A_cond": 5.6,
+    "Ratfuitevc": 0.8,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     60
+    ],
+    "q_max": [
+     120
+    ],
+    "q_min": [
+     60
+    ],
+    "q_regul": [
+     65
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep": 84.5,
+    "dP": 160,
+    "q_fuites": 1.78549982073177
+   }
+  },
+  {
+   "id": "reader-flat-default-area-from-mean-extract",
+   "why": "The flat with default ducts, with their area from the mean flow",
+   "origin": "independent-reading",
+   "readings": {
+    "ducts-in-collective-housing": "weekly-mean"
+   },
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 0,
+    "q_spec_conv_pointe": [
+     135
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     75
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     0
+    ],
+    "n_timed": [
+     1
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1
+    ],
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "q_spec": -94.6847594864304,
+    "q_cond": -100.244518972861,
+    "A_cond": 3.875,
+    "Ratfuitevc": 0.5,
+    "Dugd": [
+     7
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     75
+    ],
+    "q_max": [
+     -135
+    ],
+    "q_min": [
+     -75
+    ],
+    "q_regul": [
+     -77.5
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep": -89.125,
+    "dP": 160,
+    "q_fuites": -11.1195189728608
+   }
+  },
+  {
+   "id": "reader-flat-default-area-from-mean-supply",
+   "why": "The flat with default ducts, with their area from the mean flow",
+   "origin": "independent-reading",
+   "readings": {
+    "ducts-in-collective-housing": "weekly-mean"
+   },
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 0,
+    "q_spec_conv_pointe": [
+     125
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     70
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     0
+    ],
+    "n_timed": [
+     1
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1
+    ],
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "q_spec": 88.3215364026649,
+    "q_cond": 93.5076561386632,
+    "A_cond": 3.61458333333333,
+    "Ratfuitevc": 0.5,
+    "Dugd": [
+     7
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     70
+    ],
+    "q_max": [
+     125
+    ],
+    "q_min": [
+     70
+    ],
+    "q_regul": [
+     72.2916666666667
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep": 83.1354166666667,
+    "dP": 160,
+    "q_fuites": 10.3722394719965
+   }
+  },
+  {
+   "id": "reader-hours-supply-28-extract",
+   "why": "Two manual devices for the outlets, whose hours count for the inlets too",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "q_spec_conv_pointe": [
+     180
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     105
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     2
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1
+    ],
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "q_spec": -137.384109590453,
+    "q_cond": -144.161438361812,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     28
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     105
+    ],
+    "q_max": [
+     -180
+    ],
+    "q_min": [
+     -105
+    ],
+    "q_regul": [
+     -117.5
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep": -135.125,
+    "dP": 80,
+    "q_fuites": -9.03643836181249
+   }
+  },
+  {
+   "id": "reader-hours-supply-28-supply",
+   "why": "Two manual devices for the outlets, whose hours count for the inlets too",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "q_spec_conv_pointe": [
+     180
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     105
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     2
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1
+    ],
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "q_spec": 137.384109590453,
+    "q_cond": 144.161438361812,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     28
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     105
+    ],
+    "q_max": [
+     180
+    ],
+    "q_min": [
+     105
+    ],
+    "q_regul": [
+     117.5
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep": 135.125,
+    "dP": 80,
+    "q_fuites": 9.03643836181249
+   }
+  },
+  {
+   "id": "reader-hours-supply-14-supply",
+   "why": "The same inlets with one manual device",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "q_spec_conv_pointe": [
+     180
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     105
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1
+    ],
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "q_spec": 130.196609590453,
+    "q_cond": 136.973938361812,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     105
+    ],
+    "q_max": [
+     180
+    ],
+    "q_min": [
+     105
+    ],
+    "q_regul": [
+     111.25
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep": 127.9375,
+    "dP": 80,
+    "q_fuites": 9.03643836181249
+   }
+  },
+  {
+   "id": "reader-hours-supply-0-supply",
+   "why": "The same inlets without any device",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "q_spec_conv_pointe": [
+     180
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     105
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     0
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1
+    ],
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "q_spec": 123.009109590453,
+    "q_cond": 129.786438361812,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     105
+    ],
+    "q_max": [
+     180
+    ],
+    "q_min": [
+     105
+    ],
+    "q_regul": [
+     105
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep": 120.75,
+    "dP": 80,
+    "q_fuites": 9.03643836181249
+   }
+  },
+  {
+   "id": "reader-two-outlets-extract",
+   "why": "Two outlets that share the default ducts of a house. The reader divides the area over them, which gives the same sum",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "q_spec_conv_pointe": [
+     120,
+     30
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45,
+     30
+    ],
+    "Qvarep_spec": [
+     0,
+     0
+    ],
+    "n_manual": [
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     0
+    ],
+    "composants": [
+     "self-regulating",
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1,
+     1
+    ],
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "q_spec": -95.6966095904531,
+    "q_cond": -102.473938361812,
+    "Dugd": [
+     14,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_max": [
+     -120,
+     -30
+    ],
+    "q_min": [
+     -45,
+     -30
+    ],
+    "q_regul": [
+     -51.25,
+     -30
+    ]
+   }
+  },
+  {
+   "id": "reader-cdep-per-side-extract",
+   "why": "Certified outlets and inlets without a certificate",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 90,
+    "q_spec_conv_pointe": [
+     150
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     90
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1
+    ],
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "q_spec": -111.283198631408,
+    "q_cond": -117.382794525631,
+    "A_cond": 4.5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     90
+    ],
+    "q_max": [
+     -150
+    ],
+    "q_min": [
+     -90
+    ],
+    "q_regul": [
+     -95
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep": -109.25,
+    "dP": 80,
+    "q_fuites": -8.13279452563124
+   }
+  },
+  {
+   "id": "reader-cdep-per-side-supply",
+   "why": "Certified outlets and inlets without a certificate",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 90,
+    "q_spec_conv_pointe": [
+     150
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     90
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ],
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "q_spec": 125.533198631408,
+    "q_cond": 131.632794525631,
+    "A_cond": 4.5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     90
+    ],
+    "q_max": [
+     150
+    ],
+    "q_min": [
+     90
+    ],
+    "q_regul": [
+     95
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep": 123.5,
+    "dP": 80,
+    "q_fuites": 8.13279452563124
+   }
+  },
+  {
+   "id": "reader-class-C-extract",
+   "why": "Ducts of class C. The reader tries this value for class D",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 90,
+    "q_spec_conv_pointe": [
+     150
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     90
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1
+    ],
+    "Cletres": "C",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "q_spec": -109.475910959045,
+    "q_cond": -110.153643836181,
+    "A_cond": 4.5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     90
+    ],
+    "q_max": [
+     -150
+    ],
+    "q_min": [
+     -90
+    ],
+    "q_regul": [
+     -95
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep": -109.25,
+    "dP": 80,
+    "q_fuites": -0.903643836181249
+   }
+  },
+  {
+   "id": "reader-class-C-supply",
+   "why": "Ducts of class C. The reader tries this value for class D",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 90,
+    "q_spec_conv_pointe": [
+     150
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     90
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1
+    ],
+    "Cletres": "C",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "q_spec": 109.475910959045,
+    "q_cond": 110.153643836181,
+    "A_cond": 4.5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     90
+    ],
+    "q_max": [
+     150
+    ],
+    "q_min": [
+     90
+    ],
+    "q_regul": [
+     95
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep": 109.25,
+    "dP": 80,
+    "q_fuites": 0.903643836181249
+   }
+  },
+  {
+   "id": "reader-base-zero-extract",
+   "why": "No normal flow. The leaks count all week",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 90,
+    "q_spec_conv_pointe": [
+     120
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     0
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1
+    ],
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "q_spec": -13.5331986314078,
+    "q_cond": -19.6327945256312,
+    "A_cond": 4.5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     0
+    ],
+    "q_max": [
+     -120
+    ],
+    "q_min": [
+     0
+    ],
+    "q_regul": [
+     -10
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep": -11.5,
+    "dP": 80,
+    "q_fuites": -8.13279452563124
+   }
+  },
+  {
+   "id": "reader-base-zero-supply",
+   "why": "No normal flow. The leaks count all week",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 90,
+    "q_spec_conv_pointe": [
+     120
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     0
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1
+    ],
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "q_spec": 13.5331986314078,
+    "q_cond": 19.6327945256312,
+    "A_cond": 4.5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     0
+    ],
+    "q_max": [
+     120
+    ],
+    "q_min": [
+     0
+    ],
+    "q_regul": [
+     10
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep": 11.5,
+    "dP": 80,
+    "q_fuites": 8.13279452563124
+   }
+  },
+  {
+   "id": "reader-humidity-controlled-extract",
+   "why": "A system that follows humidity. The mean flow is that of its assessment",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 95,
+    "q_spec_conv_pointe": [
+     135
+    ],
+    "debit_de_base": [
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     0
+    ],
+    "Qvarep_spec": [
+     62
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.1
+    ],
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "q_spec": -70.3461541109305,
+    "q_cond": -76.7846164437219,
+    "A_cond": 4.75,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     55.3636363636364
+    ],
+    "q_max": [
+     -135
+    ],
+    "q_min": [
+     -55.3636363636364
+    ],
+    "q_regul": [
+     -62
+    ],
+    "Cdep": [
+     1.1
+    ],
+    "q_dep": -68.2,
+    "dP": 80,
+    "q_fuites": -8.58461644372187
+   }
+  },
+  {
+   "id": "reader-humidity-controlled-supply",
+   "why": "A system that follows humidity. The mean flow is that of its assessment",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 95,
+    "q_spec_conv_pointe": [
+     120
+    ],
+    "debit_de_base": [
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     0
+    ],
+    "Qvarep_spec": [
+     58
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.1
+    ],
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "q_spec": 65.9461541109305,
+    "q_cond": 72.3846164437219,
+    "A_cond": 4.75,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     52.3636363636364
+    ],
+    "q_max": [
+     120
+    ],
+    "q_min": [
+     52.3636363636364
+    ],
+    "q_regul": [
+     58
+    ],
+    "Cdep": [
+     1.1
+    ],
+    "q_dep": 63.8,
+    "dP": 80,
+    "q_fuites": 8.58461644372187
+   }
+  },
+  {
+   "id": "reader-of-extract-ventilation-house-403",
+   "why": "Carried over from extract-ventilation-of-a-dwelling. A house with two outlets and default ducts of class A.",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 113.4,
+    "q_spec_conv_pointe": [
+     120,
+     30
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45,
+     18
+    ],
+    "Qvarep_spec": [
+     0,
+     0
+    ],
+    "n_manual": [
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     0
+    ],
+    "composants": [
+     "self-regulating",
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1,
+     1
+    ],
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "Dugd": [
+     14,
+     14
+    ],
+    "A_cond": 5.67,
+    "Ratfuitevc": 0.25,
+    "q_spec": -83.3493302755738,
+    "q_cond": -91.0348211022954
+   },
+   "intermediate": {
+    "q_max": [
+     -120,
+     -30
+    ],
+    "q_min": [
+     -45,
+     -18
+    ],
+    "q_regul": [
+     -51.25,
+     -19
+    ],
+    "Cdep": [
+     1.15,
+     1.15
+    ],
+    "q_dep_bouche": [
+     -58.9375,
+     -21.85
+    ],
+    "q_dep": -80.7875,
+    "dP": 80,
+    "q_fuites": -10.2473211022954
+   }
+  },
+  {
+   "id": "reader-of-extract-ventilation-house-Cep-timer",
+   "why": "Carried over from extract-ventilation-of-a-dwelling. The same house with timers",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 113.4,
+    "q_spec_conv_pointe": [
+     120,
+     30
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45,
+     18
+    ],
+    "Qvarep_spec": [
+     0,
+     0
+    ],
+    "n_manual": [
+     0,
+     0
+    ],
+    "n_timed": [
+     1,
+     1
+    ],
+    "composants": [
+     "self-regulating",
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1,
+     1
+    ],
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "Dugd": [
+     7,
+     7
+    ],
+    "A_cond": 5.67,
+    "Ratfuitevc": 0.25,
+    "q_spec": -79.1805802755738,
+    "q_cond": -86.8660711022954
+   },
+   "intermediate": {
+    "q_max": [
+     -120,
+     -30
+    ],
+    "q_min": [
+     -45,
+     -18
+    ],
+    "q_regul": [
+     -48.125,
+     -18.5
+    ],
+    "Cdep": [
+     1.15,
+     1.15
+    ],
+    "q_dep_bouche": [
+     -55.34375,
+     -21.275
+    ],
+    "q_dep": -76.61875,
+    "dP": 80,
+    "q_fuites": -10.2473211022954
+   }
+  },
+  {
+   "id": "reader-of-extract-ventilation-house-timer-user-area",
+   "why": "Carried over from extract-ventilation-of-a-dwelling. Own ducts of class B, one manual device and one timer, two lines of Table 58",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 0,
+    "q_spec_conv_pointe": [
+     135,
+     30
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45,
+     15
+    ],
+    "Qvarep_spec": [
+     0,
+     0
+    ],
+    "n_manual": [
+     1,
+     0
+    ],
+    "n_timed": [
+     0,
+     1
+    ],
+    "composants": [
+     "default",
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1,
+     1
+    ],
+    "Cletres": "B",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 5.1,
+    "Ratfuitevc_projet": 0.4
+   },
+   "expect": {
+    "Dugd": [
+     14,
+     7
+    ],
+    "A_cond": 5.1,
+    "Ratfuitevc": 0.4,
+    "q_spec": -87.4477056172065,
+    "q_cond": -89.2911390430162
+   },
+   "intermediate": {
+    "q_max": [
+     -135,
+     -30
+    ],
+    "q_min": [
+     -45,
+     -15
+    ],
+    "q_regul": [
+     -52.5,
+     -15.625
+    ],
+    "Cdep": [
+     1.3,
+     1.15
+    ],
+    "q_dep_bouche": [
+     -68.25,
+     -17.96875
+    ],
+    "q_dep": -86.21875,
+    "dP": 80,
+    "q_fuites": -3.07238904301625
+   }
+  },
+  {
+   "id": "reader-of-extract-ventilation-house-central-control-14",
+   "why": "Carried over from extract-ventilation-of-a-dwelling. Ducts of class C, 14 h for each outlet",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 113.4,
+    "q_spec_conv_pointe": [
+     120,
+     30
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45,
+     18
+    ],
+    "Qvarep_spec": [
+     0,
+     0
+    ],
+    "n_manual": [
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     0
+    ],
+    "composants": [
+     "self-regulating",
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1,
+     1
+    ],
+    "Cletres": "C",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "Dugd": [
+     14,
+     14
+    ],
+    "A_cond": 5.67,
+    "Ratfuitevc": 0.25,
+    "q_spec": -81.0721478083971,
+    "q_cond": -81.9260912335884
+   },
+   "intermediate": {
+    "q_max": [
+     -120,
+     -30
+    ],
+    "q_min": [
+     -45,
+     -18
+    ],
+    "q_regul": [
+     -51.25,
+     -19
+    ],
+    "Cdep": [
+     1.15,
+     1.15
+    ],
+    "q_dep_bouche": [
+     -58.9375,
+     -21.85
+    ],
+    "q_dep": -80.7875,
+    "dP": 80,
+    "q_fuites": -1.13859123358837
+   }
+  },
+  {
+   "id": "reader-of-extract-ventilation-house-central-control-28",
+   "why": "Carried over from extract-ventilation-of-a-dwelling. One control for both outlets, 28 h for each (note 3, p. 337)",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 113.4,
+    "q_spec_conv_pointe": [
+     120,
+     30
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45,
+     18
+    ],
+    "Qvarep_spec": [
+     0,
+     0
+    ],
+    "n_manual": [
+     2,
+     2
+    ],
+    "n_timed": [
+     0,
+     0
+    ],
+    "composants": [
+     "self-regulating",
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1,
+     1
+    ],
+    "Cletres": "C",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "Dugd": [
+     28,
+     28
+    ],
+    "A_cond": 5.67,
+    "Ratfuitevc": 0.25,
+    "q_spec": -89.4096478083971,
+    "q_cond": -90.2635912335884
+   },
+   "intermediate": {
+    "q_max": [
+     -120,
+     -30
+    ],
+    "q_min": [
+     -45,
+     -18
+    ],
+    "q_regul": [
+     -57.5,
+     -20
+    ],
+    "Cdep": [
+     1.15,
+     1.15
+    ],
+    "q_dep_bouche": [
+     -66.125,
+     -23
+    ],
+    "q_dep": -89.125,
+    "dP": 80,
+    "q_fuites": -1.13859123358837
+   }
+  },
+  {
+   "id": "reader-of-extract-ventilation-collective-default-area",
+   "why": "Carried over from extract-ventilation-of-a-dwelling. A flat with default ducts and two lines of Table 58",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 0,
+    "q_spec_conv_pointe": [
+     105,
+     15,
+     30
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45,
+     15,
+     20
+    ],
+    "Qvarep_spec": [
+     0,
+     0,
+     0
+    ],
+    "n_manual": [
+     0,
+     0,
+     1
+    ],
+    "n_timed": [
+     1,
+     1,
+     0
+    ],
+    "composants": [
+     "default",
+     "default",
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1,
+     1,
+     1
+    ],
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "Dugd": [
+     7,
+     7,
+     14
+    ],
+    "A_cond": 7.5,
+    "Ratfuitevc": 0.5,
+    "q_spec": -132.110395364448,
+    "q_cond": -159.012457395563
+   },
+   "intermediate": {
+    "q_max": [
+     -105,
+     -15,
+     -30
+    ],
+    "q_min": [
+     -45,
+     -15,
+     -20
+    ],
+    "q_regul": [
+     -47.5,
+     -15,
+     -20.8333333333333
+    ],
+    "Cdep": [
+     1.3,
+     1.3,
+     1.15
+    ],
+    "q_dep_bouche": [
+     -61.75,
+     -19.5,
+     -23.9583333333333
+    ],
+    "q_dep": -105.208333333333,
+    "dP": 160,
+    "q_fuites": -53.8041240622296
+   }
+  },
+  {
+   "id": "reader-of-extract-ventilation-attached-house-as-MI",
+   "why": "Carried over from extract-ventilation-of-a-dwelling. An attached house with the default ducts of a house, class DEF",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 113.4,
+    "q_spec_conv_pointe": [
+     120,
+     30
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45,
+     18
+    ],
+    "Qvarep_spec": [
+     0,
+     0
+    ],
+    "n_manual": [
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     0
+    ],
+    "composants": [
+     "self-regulating",
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1,
+     1
+    ],
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "Dugd": [
+     14,
+     14
+    ],
+    "A_cond": 5.67,
+    "Ratfuitevc": 0.25,
+    "q_spec": -87.1920756889346,
+    "q_cond": -106.405802755738
+   },
+   "intermediate": {
+    "q_max": [
+     -120,
+     -30
+    ],
+    "q_min": [
+     -45,
+     -18
+    ],
+    "q_regul": [
+     -51.25,
+     -19
+    ],
+    "Cdep": [
+     1.15,
+     1.15
+    ],
+    "q_dep_bouche": [
+     -58.9375,
+     -21.85
+    ],
+    "q_dep": -80.7875,
+    "dP": 80,
+    "q_fuites": -25.6183027557384
+   }
+  },
+  {
+   "id": "reader-of-extract-ventilation-two-groups-SHAB-group-1",
+   "why": "Carried over from extract-ventilation-of-a-dwelling. Group 1 of a house with two groups",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 70.2,
+    "q_spec_conv_pointe": [
+     120
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1
+    ],
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "Dugd": [
+     14
+    ],
+    "A_cond": 3.51,
+    "Ratfuitevc": 0.25,
+    "q_spec": -62.9022373312452,
+    "q_cond": -74.7964493249809
+   },
+   "intermediate": {
+    "q_max": [
+     -120
+    ],
+    "q_min": [
+     -45
+    ],
+    "q_regul": [
+     -51.25
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep_bouche": [
+     -58.9375
+    ],
+    "q_dep": -58.9375,
+    "dP": 80,
+    "q_fuites": -15.8589493249809
+   }
+  },
+  {
+   "id": "reader-of-extract-ventilation-two-groups-SHAB-group-2",
+   "why": "Carried over from extract-ventilation-of-a-dwelling. Group 2 of a house with two groups",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 43.2,
+    "q_spec_conv_pointe": [
+     30,
+     15
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     18,
+     15
+    ],
+    "Qvarep_spec": [
+     0,
+     0
+    ],
+    "n_manual": [
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     0
+    ],
+    "composants": [
+     "self-regulating",
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1,
+     1
+    ],
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "Dugd": [
+     14,
+     14
+    ],
+    "A_cond": 2.16,
+    "Ratfuitevc": 0.25,
+    "q_spec": -41.5398383576894,
+    "q_cond": -48.8593534307575
+   },
+   "intermediate": {
+    "q_max": [
+     -30,
+     -15
+    ],
+    "q_min": [
+     -18,
+     -15
+    ],
+    "q_regul": [
+     -19,
+     -15
+    ],
+    "Cdep": [
+     1.15,
+     1.15
+    ],
+    "q_dep_bouche": [
+     -21.85,
+     -17.25
+    ],
+    "q_dep": -39.1,
+    "dP": 80,
+    "q_fuites": -9.75935343075749
+   }
+  },
+  {
+   "id": "reader-of-extract-ventilation-hygro-same-Dugd",
+   "why": "Carried over from extract-ventilation-of-a-dwelling. A system that follows humidity. The mean flow is that of its assessment",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 113.4,
+    "q_spec_conv_pointe": [
+     135
+    ],
+    "debit_de_base": [
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     0
+    ],
+    "Qvarep_spec": [
+     62.5
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.08
+    ],
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "Dugd": [
+     14
+    ],
+    "A_cond": 5.67,
+    "Ratfuitevc": 0.25,
+    "q_spec": -70.0618302755738,
+    "q_cond": -77.7473211022954
+   },
+   "intermediate": {
+    "q_max": [
+     -135
+    ],
+    "q_min": [
+     -55.9090909090909
+    ],
+    "q_regul": [
+     -62.5
+    ],
+    "Cdep": [
+     1.08
+    ],
+    "q_dep_bouche": [
+     -67.5
+    ],
+    "q_dep": -67.5,
+    "dP": 80,
+    "q_fuites": -10.2473211022954,
+    "q_spec_conv_base": [
+     55.9090909090909
+    ]
+   }
+  },
+  {
+   "id": "reader-of-extract-ventilation-hygro-other-Dugd",
+   "why": "Carried over from extract-ventilation-of-a-dwelling. A normal flow made with 7 h, given as a flow for hygiene, and 14 h in Eq. 403",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 113.4,
+    "q_spec_conv_pointe": [
+     135
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     59.3478260869565
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.08
+    ],
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "Dugd": [
+     14
+    ],
+    "A_cond": 5.67,
+    "Ratfuitevc": 0.25,
+    "q_spec": -73.4661781016608,
+    "q_cond": -81.1516689283823
+   },
+   "intermediate": {
+    "q_max": [
+     -135
+    ],
+    "q_min": [
+     -59.3478260869565
+    ],
+    "q_regul": [
+     -65.6521739130435
+    ],
+    "Cdep": [
+     1.08
+    ],
+    "q_dep_bouche": [
+     -70.904347826087
+    ],
+    "q_dep": -70.904347826087,
+    "dP": 80,
+    "q_fuites": -10.2473211022954
+   }
+  },
+  {
+   "id": "reader-of-extract-ventilation-hygro-negative-base-403",
+   "why": "Carried over from extract-ventilation-of-a-dwelling. A normal flow below 0 is kept",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 113.4,
+    "q_spec_conv_pointe": [
+     135
+    ],
+    "debit_de_base": [
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     0
+    ],
+    "Qvarep_spec": [
+     20
+    ],
+    "n_manual": [
+     2
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.08
+    ],
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0
+   },
+   "expect": {
+    "Dugd": [
+     28
+    ],
+    "A_cond": 5.67,
+    "Ratfuitevc": 0.25,
+    "q_spec": -24.1618302755738,
+    "q_cond": -31.8473211022954
+   },
+   "intermediate": {
+    "q_max": [
+     -135
+    ],
+    "q_min": [
+     3
+    ],
+    "q_regul": [
+     -20
+    ],
+    "Cdep": [
+     1.08
+    ],
+    "q_dep_bouche": [
+     -21.6
+    ],
+    "q_dep": -21.6,
+    "dP": 80,
+    "q_fuites": -10.2473211022954,
+    "q_spec_conv_base": [
+     -3
+    ]
+   }
+  },
+  {
+   "id": "reader-of-extract-ventilation-zero-terminal-test-group",
+   "why": "Carried over from extract-ventilation-of-a-dwelling. An outlet without flow. The condition dP = 0 is tried on the whole network",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 0,
+    "q_spec_conv_pointe": [
+     120,
+     0
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45,
+     0
+    ],
+    "Qvarep_spec": [
+     0,
+     0
+    ],
+    "n_manual": [
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     0
+    ],
+    "composants": [
+     "self-regulating",
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1,
+     1
+    ],
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 5.5,
+    "Ratfuitevc_projet": 0.25
+   },
+   "expect": {
+    "Dugd": [
+     14,
+     14
+    ],
+    "A_cond": 5.5,
+    "Ratfuitevc": 0.25,
+    "q_spec": -65.1500513737461,
+    "q_cond": -83.7877054949844
+   },
+   "intermediate": {
+    "q_max": [
+     -120,
+     0
+    ],
+    "q_min": [
+     -45,
+     0
+    ],
+    "q_regul": [
+     -51.25,
+     0
+    ],
+    "Cdep": [
+     1.15,
+     1.15
+    ],
+    "q_dep_bouche": [
+     -58.9375,
+     0
+    ],
+    "q_dep": -58.9375,
+    "dP": 80,
+    "q_fuites": -24.8502054949844
+   }
+  },
+  {
+   "id": "house",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105,
+     30,
+     15
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45,
+     30,
+     15
+    ],
+    "Qvarep_spec": [
+     0,
+     0,
+     0
+    ],
+    "n_manual": [
+     1,
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     0,
+     0
+    ],
+    "composants": [
+     "default",
+     "default",
+     "default"
+    ],
+    "Cdep_eval": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -129.1477739761328,
+    "q_cond": -146.09109590453124,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14,
+     14,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45,
+     30,
+     15
+    ],
+    "q_max": [
+     -105,
+     -30,
+     -15
+    ],
+    "q_min": [
+     -45,
+     -30,
+     -15
+    ],
+    "q_regul": [
+     -50,
+     -30,
+     -15
+    ],
+    "Cdep": [
+     1.3,
+     1.3,
+     1.3
+    ],
+    "q_dep_bouche": [
+     -65,
+     -39,
+     -19.5
+    ],
+    "q_dep": -123.5,
+    "dP": 80,
+    "q_fuites": -22.59109590453123
+   }
+  },
+  {
+   "id": "house-supply",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     60,
+     45,
+     45
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     38,
+     26,
+     26
+    ],
+    "Qvarep_spec": [
+     0,
+     0,
+     0
+    ],
+    "n_manual": [
+     2,
+     2,
+     2
+    ],
+    "n_timed": [
+     0,
+     0,
+     0
+    ],
+    "composants": [
+     "default",
+     "default",
+     "default"
+    ],
+    "Cdep_eval": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": 135.6477739761328,
+    "q_cond": 152.59109590453124,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     28,
+     28,
+     28
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     38,
+     26,
+     26
+    ],
+    "q_max": [
+     60,
+     45,
+     45
+    ],
+    "q_min": [
+     38,
+     26,
+     26
+    ],
+    "q_regul": [
+     41.666666666666664,
+     29.166666666666668,
+     29.166666666666668
+    ],
+    "Cdep": [
+     1.3,
+     1.3,
+     1.3
+    ],
+    "q_dep_bouche": [
+     54.166666666666664,
+     37.916666666666664,
+     37.916666666666664
+    ],
+    "q_dep": 130,
+    "dP": 80,
+    "q_fuites": 22.59109590453123
+   }
+  },
+  {
+   "id": "house-supply-same-flows-as-the-outlets",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     105,
+     30,
+     15
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45,
+     30,
+     15
+    ],
+    "Qvarep_spec": [
+     0,
+     0,
+     0
+    ],
+    "n_manual": [
+     1,
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     0,
+     0
+    ],
+    "composants": [
+     "default",
+     "default",
+     "default"
+    ],
+    "Cdep_eval": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": 129.1477739761328,
+    "q_cond": 146.09109590453124,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14,
+     14,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45,
+     30,
+     15
+    ],
+    "q_max": [
+     105,
+     30,
+     15
+    ],
+    "q_min": [
+     45,
+     30,
+     15
+    ],
+    "q_regul": [
+     50,
+     30,
+     15
+    ],
+    "Cdep": [
+     1.3,
+     1.3,
+     1.3
+    ],
+    "q_dep_bouche": [
+     65,
+     39,
+     19.5
+    ],
+    "q_dep": 123.5,
+    "dP": 80,
+    "q_fuites": 22.59109590453123
+   }
+  },
+  {
+   "id": "house-supply-with-own-ducts",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "B",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 7.5,
+    "Ratfuitevc_projet": 0.6,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     60,
+     45
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     38,
+     26
+    ],
+    "Qvarep_spec": [
+     0,
+     0
+    ],
+    "n_manual": [
+     2,
+     2
+    ],
+    "n_timed": [
+     0,
+     0
+    ],
+    "composants": [
+     "default",
+     "default"
+    ],
+    "Cdep_eval": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": 94.79426484187708,
+    "q_cond": 96.60155251423959,
+    "A_cond": 7.5,
+    "Ratfuitevc": 0.6,
+    "Dugd": [
+     28,
+     28
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     38,
+     26
+    ],
+    "q_max": [
+     60,
+     45
+    ],
+    "q_min": [
+     38,
+     26
+    ],
+    "q_regul": [
+     41.666666666666664,
+     29.166666666666668
+    ],
+    "Cdep": [
+     1.3,
+     1.3
+    ],
+    "q_dep_bouche": [
+     54.166666666666664,
+     37.916666666666664
+    ],
+    "q_dep": 92.08333333333333,
+    "dP": 80,
+    "q_fuites": 4.518219180906246
+   }
+  },
+  {
+   "id": "flat-supply",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 100,
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     60,
+     45
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     38,
+     26
+    ],
+    "Qvarep_spec": [
+     0,
+     0
+    ],
+    "n_manual": [
+     2,
+     2
+    ],
+    "n_timed": [
+     0,
+     0
+    ],
+    "composants": [
+     "default",
+     "default"
+    ],
+    "Cdep_eval": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": 99.61591070204548,
+    "q_cond": 107.14848807075762,
+    "A_cond": 5.25,
+    "Ratfuitevc": 0.5,
+    "Dugd": [
+     28,
+     28
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     38,
+     26
+    ],
+    "q_max": [
+     60,
+     45
+    ],
+    "q_min": [
+     38,
+     26
+    ],
+    "q_regul": [
+     41.666666666666664,
+     29.166666666666668
+    ],
+    "Cdep": [
+     1.3,
+     1.3
+    ],
+    "q_dep_bouche": [
+     54.166666666666664,
+     37.916666666666664
+    ],
+    "q_dep": 92.08333333333333,
+    "dP": 160,
+    "q_fuites": 15.065154737424296
+   }
+  },
+  {
+   "id": "flat-supply-with-own-ducts",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 7.5,
+    "Ratfuitevc_projet": 0.6,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     60
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     38
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     2
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": 86.44914110400444,
+    "q_cond": 107.97079072889629,
+    "A_cond": 7.5,
+    "Ratfuitevc": 0.6,
+    "Dugd": [
+     28
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     38
+    ],
+    "q_max": [
+     60
+    ],
+    "q_min": [
+     38
+    ],
+    "q_regul": [
+     41.666666666666664
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     54.166666666666664
+    ],
+    "q_dep": 54.166666666666664,
+    "dP": 160,
+    "q_fuites": 53.804124062229626
+   }
+  },
+  {
+   "id": "supply-that-follows-humidity",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     150
+    ],
+    "debit_de_base": [
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     48.5
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.12
+    ]
+   },
+   "expect": {
+    "q_spec": 59.96777397613281,
+    "q_cond": 76.91109590453124,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     39.27272727272727
+    ],
+    "q_max": [
+     150
+    ],
+    "q_min": [
+     39.27272727272727
+    ],
+    "q_regul": [
+     48.5
+    ],
+    "Cdep": [
+     1.12
+    ],
+    "q_dep_bouche": [
+     54.32
+    ],
+    "q_dep": 54.32,
+    "dP": 80,
+    "q_fuites": 22.59109590453123
+   }
+  },
+  {
+   "id": "group-without-inlets",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [],
+    "debit_de_base": [],
+    "q_base_hygiene": [],
+    "Qvarep_spec": [],
+    "n_manual": [],
+    "n_timed": [],
+    "composants": [],
+    "Cdep_eval": []
+   },
+   "expect": {
+    "q_spec": 0,
+    "q_cond": 0,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": []
+   },
+   "intermediate": {
+    "q_spec_conv_base": [],
+    "q_max": [],
+    "q_min": [],
+    "q_regul": [],
+    "Cdep": [],
+    "q_dep_bouche": [],
+    "q_dep": 0,
+    "dP": 0,
+    "q_fuites": 0
+   }
+  },
+  {
+   "id": "inlets-without-flow",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     0
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     0
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": 0,
+    "q_cond": 0,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     0
+    ],
+    "q_max": [
+     0
+    ],
+    "q_min": [
+     0
+    ],
+    "q_regul": [
+     0
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     0
+    ],
+    "q_dep": 0,
+    "dP": 0,
+    "q_fuites": 0
+   }
+  },
+  {
+   "id": "hours-from-an-assessment",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105,
+     30
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45,
+     30
+    ],
+    "Qvarep_spec": [
+     0,
+     0
+    ],
+    "n_manual": [
+     0,
+     1
+    ],
+    "n_timed": [
+     1.5,
+     0
+    ],
+    "composants": [
+     "default",
+     "default"
+    ],
+    "Cdep_eval": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -108.02277397613281,
+    "q_cond": -124.96609590453123,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     10.5,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45,
+     30
+    ],
+    "q_max": [
+     -105,
+     -30
+    ],
+    "q_min": [
+     -45,
+     -30
+    ],
+    "q_regul": [
+     -48.75,
+     -30
+    ],
+    "Cdep": [
+     1.3,
+     1.3
+    ],
+    "q_dep_bouche": [
+     -63.375,
+     -39
+    ],
+    "q_dep": -102.375,
+    "dP": 80,
+    "q_fuites": -22.59109590453123
+   }
+  },
+  {
+   "id": "normal-flow-above-the-high-flow",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     120
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -160.0227739761328,
+    "q_cond": -176.96609590453124,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     120
+    ],
+    "q_max": [
+     -105
+    ],
+    "q_min": [
+     -120
+    ],
+    "q_regul": [
+     -118.75
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     -154.375
+    ],
+    "q_dep": -154.375,
+    "dP": 80,
+    "q_fuites": -22.59109590453123
+   }
+  },
+  {
+   "id": "flat-outlet-with-a-high-flow-but-no-hours",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105,
+     30
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45,
+     0
+    ],
+    "Qvarep_spec": [
+     0,
+     0
+    ],
+    "n_manual": [
+     1,
+     0
+    ],
+    "n_timed": [
+     0,
+     0
+    ],
+    "composants": [
+     "default",
+     "default"
+    ],
+    "Cdep_eval": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -89.21185582800334,
+    "q_cond": -113.42371165600666,
+    "A_cond": 6.75,
+    "Ratfuitevc": 0.5,
+    "Dugd": [
+     14,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45,
+     0
+    ],
+    "q_max": [
+     -105,
+     -30
+    ],
+    "q_min": [
+     -45,
+     0
+    ],
+    "q_regul": [
+     -50,
+     0
+    ],
+    "Cdep": [
+     1.3,
+     1.3
+    ],
+    "q_dep_bouche": [
+     -65,
+     0
+    ],
+    "q_dep": -65,
+    "dP": 160,
+    "q_fuites": -48.42371165600667
+   }
+  },
+  {
+   "id": "house-with-one-outlet",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -70.64777397613281,
+    "q_cond": -87.59109590453123,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45
+    ],
+    "q_max": [
+     -105
+    ],
+    "q_min": [
+     -45
+    ],
+    "q_regul": [
+     -50
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     -65
+    ],
+    "q_dep": -65,
+    "dP": 80,
+    "q_fuites": -22.59109590453123
+   }
+  },
+  {
+   "id": "self-regulating-outlets",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105,
+     30,
+     15
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45,
+     30,
+     15
+    ],
+    "Qvarep_spec": [
+     0,
+     0,
+     0
+    ],
+    "n_manual": [
+     1,
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     0,
+     0
+    ],
+    "composants": [
+     "self-regulating",
+     "self-regulating",
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -114.89777397613281,
+    "q_cond": -131.84109590453124,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14,
+     14,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45,
+     30,
+     15
+    ],
+    "q_max": [
+     -105,
+     -30,
+     -15
+    ],
+    "q_min": [
+     -45,
+     -30,
+     -15
+    ],
+    "q_regul": [
+     -50,
+     -30,
+     -15
+    ],
+    "Cdep": [
+     1.15,
+     1.15,
+     1.15
+    ],
+    "q_dep_bouche": [
+     -57.5,
+     -34.5,
+     -17.25
+    ],
+    "q_dep": -109.25,
+    "dP": 80,
+    "q_fuites": -22.59109590453123
+   }
+  },
+  {
+   "id": "timer-in-the-kitchen",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105,
+     30,
+     15
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45,
+     30,
+     15
+    ],
+    "Qvarep_spec": [
+     0,
+     0,
+     0
+    ],
+    "n_manual": [
+     0,
+     1,
+     1
+    ],
+    "n_timed": [
+     1,
+     0,
+     0
+    ],
+    "composants": [
+     "default",
+     "default",
+     "default"
+    ],
+    "Cdep_eval": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -125.89777397613281,
+    "q_cond": -142.84109590453124,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     7,
+     14,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45,
+     30,
+     15
+    ],
+    "q_max": [
+     -105,
+     -30,
+     -15
+    ],
+    "q_min": [
+     -45,
+     -30,
+     -15
+    ],
+    "q_regul": [
+     -47.5,
+     -30,
+     -15
+    ],
+    "Cdep": [
+     1.3,
+     1.3,
+     1.3
+    ],
+    "q_dep_bouche": [
+     -61.75,
+     -39,
+     -19.5
+    ],
+    "q_dep": -120.25,
+    "dP": 80,
+    "q_fuites": -22.59109590453123
+   }
+  },
+  {
+   "id": "one-switch-for-all-outlets",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105,
+     45,
+     15
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45,
+     30,
+     15
+    ],
+    "Qvarep_spec": [
+     0,
+     0,
+     0
+    ],
+    "n_manual": [
+     2,
+     2,
+     2
+    ],
+    "n_timed": [
+     0,
+     0,
+     0
+    ],
+    "composants": [
+     "default",
+     "default",
+     "default"
+    ],
+    "Cdep_eval": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -138.8977739761328,
+    "q_cond": -155.84109590453124,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     28,
+     28,
+     28
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45,
+     30,
+     15
+    ],
+    "q_max": [
+     -105,
+     -45,
+     -15
+    ],
+    "q_min": [
+     -45,
+     -30,
+     -15
+    ],
+    "q_regul": [
+     -55,
+     -32.5,
+     -15
+    ],
+    "Cdep": [
+     1.3,
+     1.3,
+     1.3
+    ],
+    "q_dep_bouche": [
+     -71.5,
+     -42.25,
+     -19.5
+    ],
+    "q_dep": -133.25,
+    "dP": 80,
+    "q_fuites": -22.59109590453123
+   }
+  },
+  {
+   "id": "manual-and-timed-device-together",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     1
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -73.89777397613281,
+    "q_cond": -90.84109590453123,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     21
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45
+    ],
+    "q_max": [
+     -105
+    ],
+    "q_min": [
+     -45
+    ],
+    "q_regul": [
+     -52.5
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     -68.25
+    ],
+    "q_dep": -68.25,
+    "dP": 80,
+    "q_fuites": -22.59109590453123
+   }
+  },
+  {
+   "id": "no-device",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     0
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -64.14777397613281,
+    "q_cond": -81.09109590453123,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45
+    ],
+    "q_max": [
+     -105
+    ],
+    "q_min": [
+     -45
+    ],
+    "q_regul": [
+     -45
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     -58.5
+    ],
+    "q_dep": -58.5,
+    "dP": 80,
+    "q_fuites": -22.59109590453123
+   }
+  },
+  {
+   "id": "constant-flow",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     30
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     30
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -44.64777397613281,
+    "q_cond": -61.59109590453123,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     30
+    ],
+    "q_max": [
+     -30
+    ],
+    "q_min": [
+     -30
+    ],
+    "q_regul": [
+     -30
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     -39
+    ],
+    "q_dep": -39,
+    "dP": 80,
+    "q_fuites": -22.59109590453123
+   }
+  },
+  {
+   "id": "three-constant-flows",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     30,
+     15,
+     30
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     30,
+     15,
+     30
+    ],
+    "Qvarep_spec": [
+     0,
+     0,
+     0
+    ],
+    "n_manual": [
+     1,
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     0,
+     0
+    ],
+    "composants": [
+     "default",
+     "default",
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -98.64777397613281,
+    "q_cond": -115.59109590453123,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14,
+     14,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     30,
+     15,
+     30
+    ],
+    "q_max": [
+     -30,
+     -15,
+     -30
+    ],
+    "q_min": [
+     -30,
+     -15,
+     -30
+    ],
+    "q_regul": [
+     -30,
+     -15,
+     -30
+    ],
+    "Cdep": [
+     1.3,
+     1.3,
+     1.15
+    ],
+    "q_dep_bouche": [
+     -39,
+     -19.5,
+     -34.5
+    ],
+    "q_dep": -93,
+    "dP": 80,
+    "q_fuites": -22.59109590453123
+   }
+  },
+  {
+   "id": "flat-with-constant-flows",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 100,
+    "Cletres": "B",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     30,
+     15,
+     30
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     30,
+     15,
+     30
+    ],
+    "Qvarep_spec": [
+     0,
+     0,
+     0
+    ],
+    "n_manual": [
+     1,
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     0,
+     0
+    ],
+    "composants": [
+     "default",
+     "default",
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -94.79347080207432,
+    "q_cond": -96.58694160414865,
+    "A_cond": 3.75,
+    "Ratfuitevc": 0.5,
+    "Dugd": [
+     14,
+     14,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     30,
+     15,
+     30
+    ],
+    "q_max": [
+     -30,
+     -15,
+     -30
+    ],
+    "q_min": [
+     -30,
+     -15,
+     -30
+    ],
+    "q_regul": [
+     -30,
+     -15,
+     -30
+    ],
+    "Cdep": [
+     1.3,
+     1.3,
+     1.15
+    ],
+    "q_dep_bouche": [
+     -39,
+     -19.5,
+     -34.5
+    ],
+    "q_dep": -93,
+    "dP": 160,
+    "q_fuites": -3.5869416041486417
+   }
+  },
+  {
+   "id": "constant-flows-and-own-ducts",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "C",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 7.5,
+    "Ratfuitevc_projet": 0.6,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     30,
+     15
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     30,
+     15
+    ],
+    "Qvarep_spec": [
+     0,
+     0
+    ],
+    "n_manual": [
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     0
+    ],
+    "composants": [
+     "default",
+     "default"
+    ],
+    "Cdep_eval": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -59.403643836181246,
+    "q_cond": -60.00607306030208,
+    "A_cond": 7.5,
+    "Ratfuitevc": 0.6,
+    "Dugd": [
+     14,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     30,
+     15
+    ],
+    "q_max": [
+     -30,
+     -15
+    ],
+    "q_min": [
+     -30,
+     -15
+    ],
+    "q_regul": [
+     -30,
+     -15
+    ],
+    "Cdep": [
+     1.3,
+     1.3
+    ],
+    "q_dep_bouche": [
+     -39,
+     -19.5
+    ],
+    "q_dep": -58.5,
+    "dP": 80,
+    "q_fuites": -1.506073060302082
+   }
+  },
+  {
+   "id": "follows-humidity",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     150
+    ],
+    "debit_de_base": [
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     48.5
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.12
+    ]
+   },
+   "expect": {
+    "q_spec": -59.96777397613281,
+    "q_cond": -76.91109590453124,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     39.27272727272727
+    ],
+    "q_max": [
+     -150
+    ],
+    "q_min": [
+     -39.27272727272727
+    ],
+    "q_regul": [
+     -48.5
+    ],
+    "Cdep": [
+     1.12
+    ],
+    "q_dep_bouche": [
+     -54.32
+    ],
+    "q_dep": -54.32,
+    "dP": 80,
+    "q_fuites": -22.59109590453123
+   }
+  },
+  {
+   "id": "follows-humidity-with-28-hours",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     150
+    ],
+    "debit_de_base": [
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     48.5
+    ],
+    "n_manual": [
+     2
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.12
+    ]
+   },
+   "expect": {
+    "q_spec": -59.96777397613281,
+    "q_cond": -76.91109590453124,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     28
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     28.2
+    ],
+    "q_max": [
+     -150
+    ],
+    "q_min": [
+     -28.2
+    ],
+    "q_regul": [
+     -48.5
+    ],
+    "Cdep": [
+     1.12
+    ],
+    "q_dep_bouche": [
+     -54.32
+    ],
+    "q_dep": -54.32,
+    "dP": 80,
+    "q_fuites": -22.59109590453123
+   }
+  },
+  {
+   "id": "follows-humidity-negative-normal-flow",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     150
+    ],
+    "debit_de_base": [
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     20
+    ],
+    "n_manual": [
+     2
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.12
+    ]
+   },
+   "expect": {
+    "q_spec": -28.047773976132806,
+    "q_cond": -44.99109590453123,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     28
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     -6
+    ],
+    "q_max": [
+     -150
+    ],
+    "q_min": [
+     6
+    ],
+    "q_regul": [
+     -20
+    ],
+    "Cdep": [
+     1.12
+    ],
+    "q_dep_bouche": [
+     -22.4
+    ],
+    "q_dep": -22.4,
+    "dP": 80,
+    "q_fuites": -22.59109590453123
+   }
+  },
+  {
+   "id": "follows-humidity-without-certified-parts",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     150
+    ],
+    "debit_de_base": [
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     48.5
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1.12
+    ]
+   },
+   "expect": {
+    "q_spec": -68.69777397613281,
+    "q_cond": -85.64109590453123,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     39.27272727272727
+    ],
+    "q_max": [
+     -150
+    ],
+    "q_min": [
+     -39.27272727272727
+    ],
+    "q_regul": [
+     -48.5
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     -63.05
+    ],
+    "q_dep": -63.05,
+    "dP": 80,
+    "q_fuites": -22.59109590453123
+   }
+  },
+  {
+   "id": "ducts-of-class-A",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105,
+     30
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45,
+     30
+    ],
+    "Qvarep_spec": [
+     0,
+     0
+    ],
+    "n_manual": [
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     0
+    ],
+    "composants": [
+     "default",
+     "default"
+    ],
+    "Cdep_eval": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -106.25910959045312,
+    "q_cond": -113.03643836181249,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45,
+     30
+    ],
+    "q_max": [
+     -105,
+     -30
+    ],
+    "q_min": [
+     -45,
+     -30
+    ],
+    "q_regul": [
+     -50,
+     -30
+    ],
+    "Cdep": [
+     1.3,
+     1.3
+    ],
+    "q_dep_bouche": [
+     -65,
+     -39
+    ],
+    "q_dep": -104,
+    "dP": 80,
+    "q_fuites": -9.036438361812491
+   }
+  },
+  {
+   "id": "ducts-of-class-B",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "B",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105,
+     30
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45,
+     30
+    ],
+    "Qvarep_spec": [
+     0,
+     0
+    ],
+    "n_manual": [
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     0
+    ],
+    "composants": [
+     "default",
+     "default"
+    ],
+    "Cdep_eval": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -104.75303653015104,
+    "q_cond": -107.01214612060416,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45,
+     30
+    ],
+    "q_max": [
+     -105,
+     -30
+    ],
+    "q_min": [
+     -45,
+     -30
+    ],
+    "q_regul": [
+     -50,
+     -30
+    ],
+    "Cdep": [
+     1.3,
+     1.3
+    ],
+    "q_dep_bouche": [
+     -65,
+     -39
+    ],
+    "q_dep": -104,
+    "dP": 80,
+    "q_fuites": -3.012146120604164
+   }
+  },
+  {
+   "id": "ducts-of-class-C",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "C",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105,
+     30
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45,
+     30
+    ],
+    "Qvarep_spec": [
+     0,
+     0
+    ],
+    "n_manual": [
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     0
+    ],
+    "composants": [
+     "default",
+     "default"
+    ],
+    "Cdep_eval": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -104.25101217671701,
+    "q_cond": -105.00404870686805,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45,
+     30
+    ],
+    "q_max": [
+     -105,
+     -30
+    ],
+    "q_min": [
+     -45,
+     -30
+    ],
+    "q_regul": [
+     -50,
+     -30
+    ],
+    "Cdep": [
+     1.3,
+     1.3
+    ],
+    "q_dep_bouche": [
+     -65,
+     -39
+    ],
+    "q_dep": -104,
+    "dP": 80,
+    "q_fuites": -1.0040487068680548
+   }
+  },
+  {
+   "id": "own-ducts",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "B",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 7.5,
+    "Ratfuitevc_projet": 0.6,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105,
+     30,
+     15
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45,
+     30,
+     15
+    ],
+    "Qvarep_spec": [
+     0,
+     0,
+     0
+    ],
+    "n_manual": [
+     1,
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     0,
+     0
+    ],
+    "composants": [
+     "default",
+     "default",
+     "default"
+    ],
+    "Cdep_eval": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -126.21093150854375,
+    "q_cond": -128.01821918090624,
+    "A_cond": 7.5,
+    "Ratfuitevc": 0.6,
+    "Dugd": [
+     14,
+     14,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45,
+     30,
+     15
+    ],
+    "q_max": [
+     -105,
+     -30,
+     -15
+    ],
+    "q_min": [
+     -45,
+     -30,
+     -15
+    ],
+    "q_regul": [
+     -50,
+     -30,
+     -15
+    ],
+    "Cdep": [
+     1.3,
+     1.3,
+     1.3
+    ],
+    "q_dep_bouche": [
+     -65,
+     -39,
+     -19.5
+    ],
+    "q_dep": -123.5,
+    "dP": 80,
+    "q_fuites": -4.518219180906246
+   }
+  },
+  {
+   "id": "own-ducts-all-in-the-heated-volume",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "A",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 7.5,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -78.55465754271874,
+    "q_cond": -78.55465754271874,
+    "A_cond": 7.5,
+    "Ratfuitevc": 1,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45
+    ],
+    "q_max": [
+     -105
+    ],
+    "q_min": [
+     -45
+    ],
+    "q_regul": [
+     -50
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     -65
+    ],
+    "q_dep": -65,
+    "dP": 80,
+    "q_fuites": -13.554657542718738
+   }
+  },
+  {
+   "id": "own-ducts-all-outside",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "A",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 7.5,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -65,
+    "q_cond": -78.55465754271874,
+    "A_cond": 7.5,
+    "Ratfuitevc": 0,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45
+    ],
+    "q_max": [
+     -105
+    ],
+    "q_min": [
+     -45
+    ],
+    "q_regul": [
+     -50
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     -65
+    ],
+    "q_dep": -65,
+    "dP": 80,
+    "q_fuites": -13.554657542718738
+   }
+  },
+  {
+   "id": "no-ducts",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0.6,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -65,
+    "q_cond": -65,
+    "A_cond": 0,
+    "Ratfuitevc": 0.6,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45
+    ],
+    "q_max": [
+     -105
+    ],
+    "q_min": [
+     -45
+    ],
+    "q_regul": [
+     -50
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     -65
+    ],
+    "q_dep": -65,
+    "dP": 80,
+    "q_fuites": 0
+   }
+  },
+  {
+   "id": "flat",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105,
+     30,
+     15
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45,
+     30,
+     15
+    ],
+    "Qvarep_spec": [
+     0,
+     0,
+     0
+    ],
+    "n_manual": [
+     1,
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     0,
+     0
+    ],
+    "composants": [
+     "default",
+     "default",
+     "default"
+    ],
+    "Cdep_eval": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -150.4020620311148,
+    "q_cond": -177.30412406222962,
+    "A_cond": 7.5,
+    "Ratfuitevc": 0.5,
+    "Dugd": [
+     14,
+     14,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45,
+     30,
+     15
+    ],
+    "q_max": [
+     -105,
+     -30,
+     -15
+    ],
+    "q_min": [
+     -45,
+     -30,
+     -15
+    ],
+    "q_regul": [
+     -50,
+     -30,
+     -15
+    ],
+    "Cdep": [
+     1.3,
+     1.3,
+     1.3
+    ],
+    "q_dep_bouche": [
+     -65,
+     -39,
+     -19.5
+    ],
+    "q_dep": -123.5,
+    "dP": 160,
+    "q_fuites": -53.804124062229626
+   }
+  },
+  {
+   "id": "flat-follows-humidity",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 100,
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     150
+    ],
+    "debit_de_base": [
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     48.5
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.12
+    ]
+   },
+   "expect": {
+    "q_spec": -65.08082481244593,
+    "q_cond": -75.84164962489186,
+    "A_cond": 7.5,
+    "Ratfuitevc": 0.5,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     39.27272727272727
+    ],
+    "q_max": [
+     -150
+    ],
+    "q_min": [
+     -39.27272727272727
+    ],
+    "q_regul": [
+     -48.5
+    ],
+    "Cdep": [
+     1.12
+    ],
+    "q_dep_bouche": [
+     -54.32
+    ],
+    "q_dep": -54.32,
+    "dP": 160,
+    "q_fuites": -21.52164962489185
+   }
+  },
+  {
+   "id": "flat-with-own-ducts",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 7.5,
+    "Ratfuitevc_projet": 0.6,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -97.28247443733778,
+    "q_cond": -118.80412406222963,
+    "A_cond": 7.5,
+    "Ratfuitevc": 0.6,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45
+    ],
+    "q_max": [
+     -105
+    ],
+    "q_min": [
+     -45
+    ],
+    "q_regul": [
+     -50
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     -65
+    ],
+    "q_dep": -65,
+    "dP": 160,
+    "q_fuites": -53.804124062229626
+   }
+  },
+  {
+   "id": "group-without-outlets",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [],
+    "debit_de_base": [],
+    "q_base_hygiene": [],
+    "Qvarep_spec": [],
+    "n_manual": [],
+    "n_timed": [],
+    "composants": [],
+    "Cdep_eval": []
+   },
+   "expect": {
+    "q_spec": 0,
+    "q_cond": 0,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": []
+   },
+   "intermediate": {
+    "q_spec_conv_base": [],
+    "q_max": [],
+    "q_min": [],
+    "q_regul": [],
+    "Cdep": [],
+    "q_dep_bouche": [],
+    "q_dep": 0,
+    "dP": 0,
+    "q_fuites": 0
+   }
+  },
+  {
+   "id": "outlets-without-flow",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     0
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     0
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": 0,
+    "q_cond": 0,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     0
+    ],
+    "q_max": [
+     0
+    ],
+    "q_min": [
+     0
+    ],
+    "q_regul": [
+     0
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     0
+    ],
+    "q_dep": 0,
+    "dP": 0,
+    "q_fuites": 0
+   }
+  },
+  {
+   "id": "group-without-area",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 0,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -65,
+    "q_cond": -65,
+    "A_cond": 0,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45
+    ],
+    "q_max": [
+     -105
+    ],
+    "q_min": [
+     -45
+    ],
+    "q_regul": [
+     -50
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     -65
+    ],
+    "q_dep": -65,
+    "dP": 80,
+    "q_fuites": 0
+   }
+  },
+  {
+   "id": "high-flow-all-week",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     12
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": -142.1477739761328,
+    "q_cond": -159.09109590453124,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     168
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45
+    ],
+    "q_max": [
+     -105
+    ],
+    "q_min": [
+     -45
+    ],
+    "q_regul": [
+     -105
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     -136.5
+    ],
+    "q_dep": -136.5,
+    "dP": 80,
+    "q_fuites": -22.59109590453123
+   }
+  },
+  {
+   "id": "excess-of-0",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     0
+    ]
+   },
+   "expect": {
+    "q_spec": 0,
+    "q_cond": 0,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45
+    ],
+    "q_max": [
+     -105
+    ],
+    "q_min": [
+     -45
+    ],
+    "q_regul": [
+     -50
+    ],
+    "Cdep": [
+     0
+    ],
+    "q_dep_bouche": [
+     0
+    ],
+    "q_dep": 0,
+    "dP": 0,
+    "q_fuites": 0
+   }
+  },
+  {
+   "id": "mean-flow-of-0",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     150
+    ],
+    "debit_de_base": [
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.12
+    ]
+   },
+   "expect": {
+    "q_spec": 0,
+    "q_cond": 0,
+    "A_cond": 5,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     -13.636363636363637
+    ],
+    "q_max": [
+     -150
+    ],
+    "q_min": [
+     13.636363636363637
+    ],
+    "q_regul": [
+     0
+    ],
+    "Cdep": [
+     1.12
+    ],
+    "q_dep_bouche": [
+     0
+    ],
+    "q_dep": 0,
+    "dP": 0,
+    "q_fuites": 0
+   }
+  },
+  {
+   "id": "refused-negative-area",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": -1,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-high-flow",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     -105
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-hygiene-flow",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     -45
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-mean-flow",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     150
+    ],
+    "debit_de_base": [
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     -1
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.12
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-number-of-devices",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     -1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-number-of-timers",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     -1
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-than-a-week",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     13
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-follows-humidity-without-normal-hours",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     150
+    ],
+    "debit_de_base": [
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     48.5
+    ],
+    "n_manual": [
+     12
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.12
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-excess",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 0,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     -1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-duct-area",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": -1,
+    "Ratfuitevc_projet": 0.6,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-share-below-0",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 7.5,
+    "Ratfuitevc_projet": -0.1,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-share-above-1",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 7.5,
+    "Ratfuitevc_projet": 1.1,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45
+    ],
+    "Qvarep_spec": [
+     0
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 129.2,
+    "Cletres": "A",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 13,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     69.7,
+     58.7,
+     30.3
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "assessment",
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     37.8,
+     58.7,
+     30.3
+    ],
+    "Qvarep_spec": [
+     38.2,
+     19.9,
+     52.1
+    ],
+    "n_manual": [
+     2,
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     2,
+     1
+    ],
+    "composants": [
+     "default",
+     "evaluation",
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.19,
+     1.22,
+     1.14
+    ]
+   },
+   "expect": {
+    "q_spec": 139.72366666666667,
+    "q_cond": 177.02785934981253,
+    "A_cond": 13,
+    "Ratfuitevc": 0,
+    "Dugd": [
+     28,
+     28,
+     21
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     37.8,
+     12.14,
+     55.214285714285715
+    ],
+    "q_max": [
+     69.7,
+     58.7,
+     30.3
+    ],
+    "q_min": [
+     37.8,
+     12.14,
+     55.214285714285715
+    ],
+    "q_regul": [
+     43.11666666666667,
+     19.9,
+     52.1
+    ],
+    "Cdep": [
+     1.3,
+     1.22,
+     1.14
+    ],
+    "q_dep_bouche": [
+     56.05166666666667,
+     24.278,
+     59.394
+    ],
+    "q_dep": 139.72366666666667,
+    "dP": 160,
+    "q_fuites": 37.30419268314588
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 107.8,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 2,
+    "Ratfuitevc_projet": 0.11,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     63.1
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     43
+    ],
+    "Qvarep_spec": [
+     54.1
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     1
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1.02
+    ]
+   },
+   "expect": {
+    "q_spec": -53.33338321979937,
+    "q_cond": -61.37581336181249,
+    "A_cond": 2,
+    "Ratfuitevc": 0.11,
+    "Dugd": [
+     21
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     43
+    ],
+    "q_max": [
+     -63.1
+    ],
+    "q_min": [
+     -43
+    ],
+    "q_regul": [
+     -45.5125
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep_bouche": [
+     -52.339375
+    ],
+    "q_dep": -52.339375,
+    "dP": 80,
+    "q_fuites": -9.036438361812491
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 172.1,
+    "Cletres": "C",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 15.4,
+    "Ratfuitevc_projet": 0.84,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     10.1
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     10.1
+    ],
+    "Qvarep_spec": [
+     13
+    ],
+    "n_manual": [
+     0
+    ],
+    "n_timed": [
+     2
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.2
+    ]
+   },
+   "expect": {
+    "q_spec": -14.717674814409031,
+    "q_cond": -15.212470017153608,
+    "A_cond": 15.4,
+    "Ratfuitevc": 0.84,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     10.1
+    ],
+    "q_max": [
+     -10.1
+    ],
+    "q_min": [
+     -10.1
+    ],
+    "q_regul": [
+     -10.1
+    ],
+    "Cdep": [
+     1.2
+    ],
+    "q_dep_bouche": [
+     -12.12
+    ],
+    "q_dep": -12.12,
+    "dP": 80,
+    "q_fuites": -3.0924700171536084
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 30.7,
+    "Cletres": "C",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 7.3,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     23.7,
+     54,
+     59.6
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene",
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     23.7,
+     50,
+     59.6
+    ],
+    "Qvarep_spec": [
+     38.4,
+     24.9,
+     32.2
+    ],
+    "n_manual": [
+     0,
+     1,
+     1
+    ],
+    "n_timed": [
+     2,
+     2,
+     2
+    ],
+    "composants": [
+     "self-regulating",
+     "self-regulating",
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.12,
+     1.12,
+     1.02
+    ]
+   },
+   "expect": {
+    "q_spec": -119.46008240499913,
+    "q_cond": -120.5544981433316,
+    "A_cond": 6.865,
+    "Ratfuitevc": 0.5,
+    "Dugd": [
+     14,
+     28,
+     28
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     23.7,
+     50,
+     26.72
+    ],
+    "q_max": [
+     -23.7,
+     -54,
+     -59.6
+    ],
+    "q_min": [
+     -23.7,
+     -50,
+     -26.72
+    ],
+    "q_regul": [
+     -23.7,
+     -50.666666666666664,
+     -32.2
+    ],
+    "Cdep": [
+     1.15,
+     1.15,
+     1.02
+    ],
+    "q_dep_bouche": [
+     -27.255,
+     -58.266666666666666,
+     -32.844
+    ],
+    "q_dep": -118.36566666666667,
+    "dP": 160,
+    "q_fuites": -2.1888314766649266
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 26.8,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 5,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     44.1
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     44.1
+    ],
+    "Qvarep_spec": [
+     47.2
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1.17
+    ]
+   },
+   "expect": {
+    "q_spec": -73.30609590453123,
+    "q_cond": -73.30609590453123,
+    "A_cond": 5,
+    "Ratfuitevc": 1,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     44.1
+    ],
+    "q_max": [
+     -44.1
+    ],
+    "q_min": [
+     -44.1
+    ],
+    "q_regul": [
+     -44.1
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep_bouche": [
+     -50.715
+    ],
+    "q_dep": -50.715,
+    "dP": 80,
+    "q_fuites": -22.59109590453123
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 137.8,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 9.1,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     58.2,
+     54.6
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     58.2,
+     54.6
+    ],
+    "Qvarep_spec": [
+     24.4,
+     33.1
+    ],
+    "n_manual": [
+     0,
+     0
+    ],
+    "n_timed": [
+     2,
+     0
+    ],
+    "composants": [
+     "self-regulating",
+     "default"
+    ],
+    "Cdep_eval": [
+     1.13,
+     1.26
+    ]
+   },
+   "expect": {
+    "q_spec": 137.91,
+    "q_cond": 203.19233719550527,
+    "A_cond": 9.1,
+    "Ratfuitevc": 0,
+    "Dugd": [
+     14,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     58.2,
+     54.6
+    ],
+    "q_max": [
+     58.2,
+     54.6
+    ],
+    "q_min": [
+     58.2,
+     54.6
+    ],
+    "q_regul": [
+     58.2,
+     54.6
+    ],
+    "Cdep": [
+     1.15,
+     1.3
+    ],
+    "q_dep_bouche": [
+     66.93,
+     70.98
+    ],
+    "q_dep": 137.91,
+    "dP": 160,
+    "q_fuites": 65.28233719550528
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 35,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 11.5,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     29.6
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     49.8
+    ],
+    "Qvarep_spec": [
+     22.4
+    ],
+    "n_manual": [
+     0
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1.24
+    ]
+   },
+   "expect": {
+    "q_spec": 59.24672089164648,
+    "q_cond": 65.17688356658593,
+    "A_cond": 1.75,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     49.8
+    ],
+    "q_max": [
+     29.6
+    ],
+    "q_min": [
+     49.8
+    ],
+    "q_regul": [
+     49.8
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep_bouche": [
+     57.27
+    ],
+    "q_dep": 57.27,
+    "dP": 80,
+    "q_fuites": 7.906883566585931
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 162.2,
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 11.2,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     11.8,
+     32.3,
+     47.1
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     11.8,
+     32.3,
+     47.1
+    ],
+    "Qvarep_spec": [
+     34.9,
+     32.1,
+     37
+    ],
+    "n_manual": [
+     2,
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     0,
+     1
+    ],
+    "composants": [
+     "evaluation",
+     "default",
+     "default"
+    ],
+    "Cdep_eval": [
+     1.3,
+     1.01,
+     1.02
+    ]
+   },
+   "expect": {
+    "q_spec": 122.22427575571497,
+    "q_cond": 133.21710302285987,
+    "A_cond": 8.11,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     28,
+     14,
+     21
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     11.8,
+     32.3,
+     47.1
+    ],
+    "q_max": [
+     11.8,
+     32.3,
+     47.1
+    ],
+    "q_min": [
+     11.8,
+     32.3,
+     47.1
+    ],
+    "q_regul": [
+     11.8,
+     32.3,
+     47.1
+    ],
+    "Cdep": [
+     1.3,
+     1.3,
+     1.3
+    ],
+    "q_dep_bouche": [
+     15.34,
+     41.99,
+     61.23
+    ],
+    "q_dep": 118.56,
+    "dP": 80,
+    "q_fuites": 14.657103022859863
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 40.6,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 11.2,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     24
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     24
+    ],
+    "Qvarep_spec": [
+     46.7
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1.03
+    ]
+   },
+   "expect": {
+    "q_spec": -35.50432992497837,
+    "q_cond": -39.80865984995674,
+    "A_cond": 1.2,
+    "Ratfuitevc": 0.5,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     24
+    ],
+    "q_max": [
+     -24
+    ],
+    "q_min": [
+     -24
+    ],
+    "q_regul": [
+     -24
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     -31.2
+    ],
+    "q_dep": -31.2,
+    "dP": 160,
+    "q_fuites": -8.60865984995674
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 72.3,
+    "Cletres": "C",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 13.2,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     56.6,
+     33.7
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     56.6,
+     11
+    ],
+    "Qvarep_spec": [
+     41.6,
+     15.8
+    ],
+    "n_manual": [
+     0,
+     1
+    ],
+    "n_timed": [
+     0,
+     0
+    ],
+    "composants": [
+     "default",
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.26,
+     1.27
+    ]
+   },
+   "expect": {
+    "q_spec": -93.646,
+    "q_cond": -96.29668858613167,
+    "A_cond": 13.2,
+    "Ratfuitevc": 0,
+    "Dugd": [
+     0,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     56.6,
+     14.172727272727272
+    ],
+    "q_max": [
+     -56.6,
+     -33.7
+    ],
+    "q_min": [
+     -56.6,
+     -14.172727272727272
+    ],
+    "q_regul": [
+     -56.6,
+     -15.8
+    ],
+    "Cdep": [
+     1.3,
+     1.27
+    ],
+    "q_dep_bouche": [
+     -73.58,
+     -20.066
+    ],
+    "q_dep": -93.646,
+    "dP": 80,
+    "q_fuites": -2.6506885861316642
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 57.2,
+    "Cletres": "B",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 8.2,
+    "Ratfuitevc_projet": 0.36,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     13.8,
+     132,
+     41.1
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene",
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     13.8,
+     12.6,
+     41.1
+    ],
+    "Qvarep_spec": [
+     25.6,
+     39.4,
+     12
+    ],
+    "n_manual": [
+     1,
+     2,
+     1
+    ],
+    "n_timed": [
+     2,
+     0,
+     0
+    ],
+    "composants": [
+     "evaluation",
+     "self-regulating",
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.25,
+     1.28,
+     1.28
+    ]
+   },
+   "expect": {
+    "q_spec": -70.4157368952464,
+    "q_cond": -71.70794758098558,
+    "A_cond": 2.86,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     28,
+     28,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     13.8,
+     12.6,
+     9.354545454545455
+    ],
+    "q_max": [
+     -13.8,
+     -132,
+     -41.1
+    ],
+    "q_min": [
+     -13.8,
+     -12.6,
+     -9.354545454545455
+    ],
+    "q_regul": [
+     -13.8,
+     -32.5,
+     -12
+    ],
+    "Cdep": [
+     1.25,
+     1.15,
+     1.28
+    ],
+    "q_dep_bouche": [
+     -17.25,
+     -37.375,
+     -15.36
+    ],
+    "q_dep": -69.985,
+    "dP": 80,
+    "q_fuites": -1.7229475809855819
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 168,
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 1.4,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     39.6
+    ],
+    "debit_de_base": [
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     39.6
+    ],
+    "Qvarep_spec": [
+     15.4
+    ],
+    "n_manual": [
+     0
+    ],
+    "n_timed": [
+     2
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.15
+    ]
+   },
+   "expect": {
+    "q_spec": 20.550857750485726,
+    "q_cond": 23.391715500971447,
+    "A_cond": 1.98,
+    "Ratfuitevc": 0.5,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     13.2
+    ],
+    "q_max": [
+     39.6
+    ],
+    "q_min": [
+     13.2
+    ],
+    "q_regul": [
+     15.4
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep_bouche": [
+     17.71
+    ],
+    "q_dep": 17.71,
+    "dP": 160,
+    "q_fuites": 5.681715500971449
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 191.8,
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 5.4,
+    "Ratfuitevc_projet": 0.4,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     60.7
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     50.5
+    ],
+    "Qvarep_spec": [
+     15.8
+    ],
+    "n_manual": [
+     0
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1.21
+    ]
+   },
+   "expect": {
+    "q_spec": 69.9829721944891,
+    "q_cond": 82.98188877795636,
+    "A_cond": 9.59,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     50.5
+    ],
+    "q_max": [
+     60.7
+    ],
+    "q_min": [
+     50.5
+    ],
+    "q_regul": [
+     50.5
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     65.65
+    ],
+    "q_dep": 65.65,
+    "dP": 80,
+    "q_fuites": 17.33188877795636
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 81.3,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 18.3,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     22.5,
+     36.3
+    ],
+    "debit_de_base": [
+     "assessment",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     29.6,
+     52.7
+    ],
+    "Qvarep_spec": [
+     44.1,
+     28.6
+    ],
+    "n_manual": [
+     1,
+     2
+    ],
+    "n_timed": [
+     1,
+     0
+    ],
+    "composants": [
+     "evaluation",
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1.29,
+     1.05
+    ]
+   },
+   "expect": {
+    "q_spec": -118.94230690926264,
+    "q_cond": -132.71722763705057,
+    "A_cond": 4.065,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     21,
+     28
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     47.18571428571428,
+     52.7
+    ],
+    "q_max": [
+     -22.5,
+     -36.3
+    ],
+    "q_min": [
+     -47.18571428571428,
+     -52.7
+    ],
+    "q_regul": [
+     -44.1,
+     -49.96666666666667
+    ],
+    "Cdep": [
+     1.29,
+     1.15
+    ],
+    "q_dep_bouche": [
+     -56.889,
+     -57.461666666666666
+    ],
+    "q_dep": -114.35066666666667,
+    "dP": 80,
+    "q_fuites": -18.36656097038389
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 54.5,
+    "Cletres": "B",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 5.8,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     13.6
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     13.6
+    ],
+    "Qvarep_spec": [
+     59.9
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.07
+    ]
+   },
+   "expect": {
+    "q_spec": -14.877216038776144,
+    "q_cond": -15.202432077552286,
+    "A_cond": 0.68,
+    "Ratfuitevc": 0.5,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     13.6
+    ],
+    "q_max": [
+     -13.6
+    ],
+    "q_min": [
+     -13.6
+    ],
+    "q_regul": [
+     -13.6
+    ],
+    "Cdep": [
+     1.07
+    ],
+    "q_dep_bouche": [
+     -14.552
+    ],
+    "q_dep": -14.552,
+    "dP": 160,
+    "q_fuites": -0.650432077552287
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 147.4,
+    "Cletres": "B",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 14.2,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     19.2
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     53
+    ],
+    "Qvarep_spec": [
+     26.8
+    ],
+    "n_manual": [
+     0
+    ],
+    "n_timed": [
+     2
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1.04
+    ]
+   },
+   "expect": {
+    "q_spec": 73.79282831584916,
+    "q_cond": 73.79282831584916,
+    "A_cond": 14.2,
+    "Ratfuitevc": 1,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     53
+    ],
+    "q_max": [
+     19.2
+    ],
+    "q_min": [
+     53
+    ],
+    "q_regul": [
+     50.18333333333333
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     65.23833333333333
+    ],
+    "q_dep": 65.23833333333333,
+    "dP": 80,
+    "q_fuites": 8.554494982515827
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 119.6,
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 9.4,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     54.3,
+     51
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     54.3,
+     51
+    ],
+    "Qvarep_spec": [
+     13.1,
+     49.6
+    ],
+    "n_manual": [
+     1,
+     1
+    ],
+    "n_timed": [
+     1,
+     2
+    ],
+    "composants": [
+     "evaluation",
+     "default"
+    ],
+    "Cdep_eval": [
+     1.01,
+     1.29
+    ]
+   },
+   "expect": {
+    "q_spec": -128.69709901833704,
+    "q_cond": -136.25119803667408,
+    "A_cond": 5.265,
+    "Ratfuitevc": 0.5,
+    "Dugd": [
+     21,
+     28
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     54.3,
+     51
+    ],
+    "q_max": [
+     -54.3,
+     -51
+    ],
+    "q_min": [
+     -54.3,
+     -51
+    ],
+    "q_regul": [
+     -54.3,
+     -51
+    ],
+    "Cdep": [
+     1.01,
+     1.3
+    ],
+    "q_dep_bouche": [
+     -54.843,
+     -66.3
+    ],
+    "q_dep": -121.143,
+    "dP": 160,
+    "q_fuites": -15.108198036674079
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 33.3,
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 17.9,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     101.1,
+     31.2
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     44.4,
+     30
+    ],
+    "Qvarep_spec": [
+     48.4,
+     17.6
+    ],
+    "n_manual": [
+     0,
+     0
+    ],
+    "n_timed": [
+     2,
+     1
+    ],
+    "composants": [
+     "default",
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.23,
+     1.27
+    ]
+   },
+   "expect": {
+    "q_spec": -102.77828349362089,
+    "q_cond": -105.03513397448356,
+    "A_cond": 1.665,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14,
+     7
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     44.4,
+     30
+    ],
+    "q_max": [
+     -101.1,
+     -31.2
+    ],
+    "q_min": [
+     -44.4,
+     -30
+    ],
+    "q_regul": [
+     -49.125,
+     -30.05
+    ],
+    "Cdep": [
+     1.3,
+     1.27
+    ],
+    "q_dep_bouche": [
+     -63.8625,
+     -38.1635
+    ],
+    "q_dep": -102.026,
+    "dP": 80,
+    "q_fuites": -3.00913397448356
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 85.2,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 9.8,
+    "Ratfuitevc_projet": 0.19,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     91
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     22.9
+    ],
+    "Qvarep_spec": [
+     51.2
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1.18
+    ]
+   },
+   "expect": {
+    "q_spec": 37.67315342766515,
+    "q_cond": 52.10886371066061,
+    "A_cond": 4.26,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     22.9
+    ],
+    "q_max": [
+     91
+    ],
+    "q_min": [
+     22.9
+    ],
+    "q_regul": [
+     28.575
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep_bouche": [
+     32.86125
+    ],
+    "q_dep": 32.86125,
+    "dP": 80,
+    "q_fuites": 19.24761371066061
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 90.3,
+    "Cletres": "C",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 17.8,
+    "Ratfuitevc_projet": 0.88,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     25.4,
+     69.2
+    ],
+    "debit_de_base": [
+     "assessment",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     25.4,
+     22.1
+    ],
+    "Qvarep_spec": [
+     51.8,
+     33.1
+    ],
+    "n_manual": [
+     1,
+     1
+    ],
+    "n_timed": [
+     1,
+     1
+    ],
+    "composants": [
+     "evaluation",
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.1,
+     1.01
+    ]
+   },
+   "expect": {
+    "q_spec": -85.47403899557547,
+    "q_cond": -86.15403098230185,
+    "A_cond": 4.515,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     21,
+     21
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     55.57142857142857,
+     22.1
+    ],
+    "q_max": [
+     -25.4,
+     -69.2
+    ],
+    "q_min": [
+     -55.57142857142857,
+     -22.1
+    ],
+    "q_regul": [
+     -51.8,
+     -27.9875
+    ],
+    "Cdep": [
+     1.1,
+     1.01
+    ],
+    "q_dep_bouche": [
+     -56.98,
+     -28.267375
+    ],
+    "q_dep": -85.247375,
+    "dP": 80,
+    "q_fuites": -0.9066559823018534
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 127.2,
+    "Cletres": "C",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 2.3,
+    "Ratfuitevc_projet": 0.57,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     36.8
+    ],
+    "debit_de_base": [
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     36.8
+    ],
+    "Qvarep_spec": [
+     30.9
+    ],
+    "n_manual": [
+     2
+    ],
+    "n_timed": [
+     1
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.24
+    ]
+   },
+   "expect": {
+    "q_spec": 38.635287488784044,
+    "q_cond": 39.59314995513616,
+    "A_cond": 6.36,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     35
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     29.347368421052632
+    ],
+    "q_max": [
+     36.8
+    ],
+    "q_min": [
+     29.347368421052632
+    ],
+    "q_regul": [
+     30.9
+    ],
+    "Cdep": [
+     1.24
+    ],
+    "q_dep_bouche": [
+     38.316
+    ],
+    "q_dep": 38.316,
+    "dP": 80,
+    "q_fuites": 1.2771499551361656
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 39,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 10.3,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     122.2,
+     28,
+     101.8
+    ],
+    "debit_de_base": [
+     "assessment",
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     35.2,
+     28,
+     16.4
+    ],
+    "Qvarep_spec": [
+     14.5,
+     10.5,
+     40.2
+    ],
+    "n_manual": [
+     0,
+     1,
+     2
+    ],
+    "n_timed": [
+     1,
+     1,
+     2
+    ],
+    "composants": [
+     "evaluation",
+     "default",
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.25,
+     1.22,
+     1.12
+    ]
+   },
+   "expect": {
+    "q_spec": -99.0076318506918,
+    "q_cond": -105.61552740276719,
+    "A_cond": 1.95,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     7,
+     21,
+     42
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     9.817391304347826,
+     28,
+     16.4
+    ],
+    "q_max": [
+     -122.2,
+     -28,
+     -101.8
+    ],
+    "q_min": [
+     -9.817391304347826,
+     -28,
+     -16.4
+    ],
+    "q_regul": [
+     -14.5,
+     -28,
+     -37.75
+    ],
+    "Cdep": [
+     1.25,
+     1.3,
+     1.12
+    ],
+    "q_dep_bouche": [
+     -18.125,
+     -36.4,
+     -42.28
+    ],
+    "q_dep": -96.805,
+    "dP": 80,
+    "q_fuites": -8.81052740276718
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 120.5,
+    "Cletres": "C",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 6.1,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     18.5
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     18.5
+    ],
+    "Qvarep_spec": [
+     53.6
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1.26
+    ]
+   },
+   "expect": {
+    "q_spec": 22.499939422379025,
+    "q_cond": 22.499939422379025,
+    "A_cond": 6.1,
+    "Ratfuitevc": 1,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     18.5
+    ],
+    "q_max": [
+     18.5
+    ],
+    "q_min": [
+     18.5
+    ],
+    "q_regul": [
+     18.5
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep_bouche": [
+     21.275
+    ],
+    "q_dep": 21.275,
+    "dP": 80,
+    "q_fuites": 1.2249394223790266
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 83.9,
+    "Cletres": "B",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 3.3,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     31
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     31
+    ],
+    "Qvarep_spec": [
+     39.3
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1.14
+    ]
+   },
+   "expect": {
+    "q_spec": -40.931797648796724,
+    "q_cond": -42.82719059518689,
+    "A_cond": 4.195,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     31
+    ],
+    "q_max": [
+     -31
+    ],
+    "q_min": [
+     -31
+    ],
+    "q_regul": [
+     -31
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     -40.3
+    ],
+    "q_dep": -40.3,
+    "dP": 80,
+    "q_fuites": -2.5271905951868936
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 169,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 17.1,
+    "Ratfuitevc_projet": 0.15,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     97.3
+    ],
+    "debit_de_base": [
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     49.9
+    ],
+    "Qvarep_spec": [
+     41.9
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1.04
+    ]
+   },
+   "expect": {
+    "q_spec": 66.05923219902452,
+    "q_cond": 131.7315479934968,
+    "A_cond": 17.1,
+    "Ratfuitevc": 0.15,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     36.86363636363637
+    ],
+    "q_max": [
+     97.3
+    ],
+    "q_min": [
+     36.86363636363637
+    ],
+    "q_regul": [
+     41.9
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     54.47
+    ],
+    "q_dep": 54.47,
+    "dP": 80,
+    "q_fuites": 77.2615479934968
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 81,
+    "Cletres": "A",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 3.8,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     58
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     58
+    ],
+    "Qvarep_spec": [
+     44.1
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     1
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1.26
+    ]
+   },
+   "expect": {
+    "q_spec": 75.4,
+    "q_cond": 82.2676931549775,
+    "A_cond": 3.8,
+    "Ratfuitevc": 0,
+    "Dugd": [
+     21
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     58
+    ],
+    "q_max": [
+     58
+    ],
+    "q_min": [
+     58
+    ],
+    "q_regul": [
+     58
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     75.4
+    ],
+    "q_dep": 75.4,
+    "dP": 80,
+    "q_fuites": 6.867693154977494
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 109.1,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 15,
+    "Ratfuitevc_projet": 0.78,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     49.6
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     49.6
+    ],
+    "Qvarep_spec": [
+     10.6
+    ],
+    "n_manual": [
+     0
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1.03
+    ]
+   },
+   "expect": {
+    "q_spec": -148.41443353707822,
+    "q_cond": -172.08824812445926,
+    "A_cond": 15,
+    "Ratfuitevc": 0.78,
+    "Dugd": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     49.6
+    ],
+    "q_max": [
+     -49.6
+    ],
+    "q_min": [
+     -49.6
+    ],
+    "q_regul": [
+     -49.6
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     -64.48
+    ],
+    "q_dep": -64.48,
+    "dP": 160,
+    "q_fuites": -107.60824812445925
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 190.4,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 18.2,
+    "Ratfuitevc_projet": 0.91,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     21.7,
+     130.3
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     21.7,
+     27.9
+    ],
+    "Qvarep_spec": [
+     46.9,
+     50
+    ],
+    "n_manual": [
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     0
+    ],
+    "composants": [
+     "default",
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1.17,
+     1.12
+    ]
+   },
+   "expect": {
+    "q_spec": -80.8616949838902,
+    "q_cond": -113.1217799355608,
+    "A_cond": 9.52,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     21.7,
+     27.9
+    ],
+    "q_max": [
+     -21.7,
+     -130.3
+    ],
+    "q_min": [
+     -21.7,
+     -27.9
+    ],
+    "q_regul": [
+     -21.7,
+     -36.43333333333333
+    ],
+    "Cdep": [
+     1.3,
+     1.15
+    ],
+    "q_dep_bouche": [
+     -28.21,
+     -41.89833333333333
+    ],
+    "q_dep": -70.10833333333333,
+    "dP": 80,
+    "q_fuites": -43.01344660222746
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 33,
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 10.5,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     109.6,
+     58.2
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     43.7,
+     58.2
+    ],
+    "Qvarep_spec": [
+     48.5,
+     49.5
+    ],
+    "n_manual": [
+     1,
+     2
+    ],
+    "n_timed": [
+     0,
+     1
+    ],
+    "composants": [
+     "self-regulating",
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.2,
+     1.05
+    ]
+   },
+   "expect": {
+    "q_spec": 118.4259228315162,
+    "q_cond": 120.6624413260648,
+    "A_cond": 1.65,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14,
+     35
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     43.7,
+     58.2
+    ],
+    "q_max": [
+     109.6,
+     58.2
+    ],
+    "q_min": [
+     43.7,
+     58.2
+    ],
+    "q_regul": [
+     49.19166666666667,
+     58.2
+    ],
+    "Cdep": [
+     1.15,
+     1.05
+    ],
+    "q_dep_bouche": [
+     56.57041666666667,
+     61.11
+    ],
+    "q_dep": 117.68041666666667,
+    "dP": 80,
+    "q_fuites": 2.9820246593981223
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 112.9,
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 11.9,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     20.3,
+     61.3,
+     99.5
+    ],
+    "debit_de_base": [
+     "assessment",
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     20.3,
+     56.5,
+     52.6
+    ],
+    "Qvarep_spec": [
+     45.5,
+     58.7,
+     34.9
+    ],
+    "n_manual": [
+     1,
+     2,
+     0
+    ],
+    "n_timed": [
+     0,
+     2,
+     0
+    ],
+    "composants": [
+     "evaluation",
+     "default",
+     "default"
+    ],
+    "Cdep_eval": [
+     1.04,
+     1.1,
+     1.21
+    ]
+   },
+   "expect": {
+    "q_spec": 193.26053472762158,
+    "q_cond": 200.9121389104863,
+    "A_cond": 5.645,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14,
+     42,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     47.79090909090909,
+     56.5,
+     52.6
+    ],
+    "q_max": [
+     20.3,
+     61.3,
+     99.5
+    ],
+    "q_min": [
+     47.79090909090909,
+     56.5,
+     52.6
+    ],
+    "q_regul": [
+     45.5,
+     57.7,
+     52.6
+    ],
+    "Cdep": [
+     1.04,
+     1.3,
+     1.3
+    ],
+    "q_dep_bouche": [
+     47.32,
+     75.01,
+     68.38
+    ],
+    "q_dep": 190.71,
+    "dP": 80,
+    "q_fuites": 10.202138910486305
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 142.9,
+    "Cletres": "A",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 7.2,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     57,
+     50.9
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     57,
+     50.9
+    ],
+    "Qvarep_spec": [
+     21.7,
+     22
+    ],
+    "n_manual": [
+     1,
+     1
+    ],
+    "n_timed": [
+     2,
+     2
+    ],
+    "composants": [
+     "self-regulating",
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.22,
+     1.24
+    ]
+   },
+   "expect": {
+    "q_spec": 105.84247124100999,
+    "q_cond": 105.84247124100999,
+    "A_cond": 7.2,
+    "Ratfuitevc": 1,
+    "Dugd": [
+     28,
+     28
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     57,
+     16.22
+    ],
+    "q_max": [
+     57,
+     50.9
+    ],
+    "q_min": [
+     57,
+     16.22
+    ],
+    "q_regul": [
+     57,
+     22
+    ],
+    "Cdep": [
+     1.15,
+     1.24
+    ],
+    "q_dep_bouche": [
+     65.55,
+     27.28
+    ],
+    "q_dep": 92.83,
+    "dP": 80,
+    "q_fuites": 13.012471241009989
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 133.1,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 7.6,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     20.7
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     20.7
+    ],
+    "Qvarep_spec": [
+     49.9
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.19
+    ]
+   },
+   "expect": {
+    "q_spec": 28.345484560293844,
+    "q_cond": 32.057969120587686,
+    "A_cond": 1.035,
+    "Ratfuitevc": 0.5,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     20.7
+    ],
+    "q_max": [
+     20.7
+    ],
+    "q_min": [
+     20.7
+    ],
+    "q_regul": [
+     20.7
+    ],
+    "Cdep": [
+     1.19
+    ],
+    "q_dep_bouche": [
+     24.633
+    ],
+    "q_dep": 24.633,
+    "dP": 160,
+    "q_fuites": 7.424969120587688
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 102.9,
+    "Cletres": "B",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 15.2,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     102.3,
+     81.4
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     18.4,
+     28.1
+    ],
+    "Qvarep_spec": [
+     36.4,
+     43.6
+    ],
+    "n_manual": [
+     2,
+     2
+    ],
+    "n_timed": [
+     0,
+     1
+    ],
+    "composants": [
+     "default",
+     "default"
+    ],
+    "Cdep_eval": [
+     1.29,
+     1.2
+    ]
+   },
+   "expect": {
+    "q_spec": -93.06375,
+    "q_cond": -107.60281996881582,
+    "A_cond": 15.2,
+    "Ratfuitevc": 0,
+    "Dugd": [
+     28,
+     35
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     18.4,
+     28.1
+    ],
+    "q_max": [
+     -102.3,
+     -81.4
+    ],
+    "q_min": [
+     -18.4,
+     -28.1
+    ],
+    "q_regul": [
+     -32.38333333333333,
+     -39.204166666666666
+    ],
+    "Cdep": [
+     1.3,
+     1.3
+    ],
+    "q_dep_bouche": [
+     -42.098333333333336,
+     -50.96541666666667
+    ],
+    "q_dep": -93.06375,
+    "dP": 160,
+    "q_fuites": -14.539069968815829
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 120.8,
+    "Cletres": "A",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 4.3,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     92.4
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     33.1
+    ],
+    "Qvarep_spec": [
+     42.1
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     1
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1.15
+    ]
+   },
+   "expect": {
+    "q_spec": -52.66625,
+    "q_cond": -60.437586991158746,
+    "A_cond": 4.3,
+    "Ratfuitevc": 0,
+    "Dugd": [
+     21
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     33.1
+    ],
+    "q_max": [
+     -92.4
+    ],
+    "q_min": [
+     -33.1
+    ],
+    "q_regul": [
+     -40.5125
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     -52.66625
+    ],
+    "q_dep": -52.66625,
+    "dP": 80,
+    "q_fuites": -7.771336991158743
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 123.1,
+    "Cletres": "C",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 8.3,
+    "Ratfuitevc_projet": 0.73,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     104.3
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     37.1
+    ],
+    "Qvarep_spec": [
+     37.8
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     2
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1.12
+    ]
+   },
+   "expect": {
+    "q_spec": 63.09899598953864,
+    "q_cond": 64.02598395815457,
+    "A_cond": 6.155,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     28
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     37.1
+    ],
+    "q_max": [
+     104.3
+    ],
+    "q_min": [
+     37.1
+    ],
+    "q_regul": [
+     48.3
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     62.79
+    ],
+    "q_dep": 62.79,
+    "dP": 80,
+    "q_fuites": 1.2359839581545753
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 183.9,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 19.8,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     98.7
+    ],
+    "debit_de_base": [
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     53.5
+    ],
+    "Qvarep_spec": [
+     48.8
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     2
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.09
+    ]
+   },
+   "expect": {
+    "q_spec": -63.57825634210823,
+    "q_cond": -94.73702536843294,
+    "A_cond": 9.195,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     28
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     38.82
+    ],
+    "q_max": [
+     -98.7
+    ],
+    "q_min": [
+     -38.82
+    ],
+    "q_regul": [
+     -48.8
+    ],
+    "Cdep": [
+     1.09
+    ],
+    "q_dep_bouche": [
+     -53.192
+    ],
+    "q_dep": -53.192,
+    "dP": 80,
+    "q_fuites": -41.54502536843293
+   }
+  },
+  {
+   "id": "random-91",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 111.7,
+    "Cletres": "B",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 9.9,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     18.4
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     42.6
+    ],
+    "Qvarep_spec": [
+     43.4
+    ],
+    "n_manual": [
+     2
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1.12
+    ]
+   },
+   "expect": {
+    "q_spec": -50.97780847084538,
+    "q_cond": -53.501233883381516,
+    "A_cond": 5.585,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     28
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     42.6
+    ],
+    "q_max": [
+     -18.4
+    ],
+    "q_min": [
+     -42.6
+    ],
+    "q_regul": [
+     -38.56666666666667
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     -50.13666666666666
+    ],
+    "q_dep": -50.13666666666666,
+    "dP": 80,
+    "q_fuites": -3.3645672167148515
+   }
+  },
+  {
+   "id": "random-92",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 146.4,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 9.6,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     38.8,
+     50.8
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     38.8,
+     50.8
+    ],
+    "Qvarep_spec": [
+     59.1,
+     31.7
+    ],
+    "n_manual": [
+     0,
+     2
+    ],
+    "n_timed": [
+     1,
+     1
+    ],
+    "composants": [
+     "evaluation",
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1.01,
+     1.21
+    ]
+   },
+   "expect": {
+    "q_spec": 105.87634110105843,
+    "q_cond": 130.68136440423373,
+    "A_cond": 7.32,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     7,
+     35
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     38.8,
+     50.8
+    ],
+    "q_max": [
+     38.8,
+     50.8
+    ],
+    "q_min": [
+     38.8,
+     50.8
+    ],
+    "q_regul": [
+     38.8,
+     50.8
+    ],
+    "Cdep": [
+     1.01,
+     1.15
+    ],
+    "q_dep_bouche": [
+     39.188,
+     58.42
+    ],
+    "q_dep": 97.608,
+    "dP": 80,
+    "q_fuites": 33.07336440423372
+   }
+  },
+  {
+   "id": "random-93",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 133.9,
+    "Cletres": "B",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 4.2,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     119.8
+    ],
+    "debit_de_base": [
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     23.2
+    ],
+    "Qvarep_spec": [
+     26
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.04
+    ]
+   },
+   "expect": {
+    "q_spec": 28.048315913872244,
+    "q_cond": 31.073263655488976,
+    "A_cond": 6.695,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     17.472727272727273
+    ],
+    "q_max": [
+     119.8
+    ],
+    "q_min": [
+     17.472727272727273
+    ],
+    "q_regul": [
+     26
+    ],
+    "Cdep": [
+     1.04
+    ],
+    "q_dep_bouche": [
+     27.04
+    ],
+    "q_dep": 27.04,
+    "dP": 80,
+    "q_fuites": 4.033263655488976
+   }
+  },
+  {
+   "id": "random-94",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 124.9,
+    "Cletres": "C",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 8.1,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     102,
+     45.9,
+     85.8
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "assessment",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     60,
+     27.7,
+     36.7
+    ],
+    "Qvarep_spec": [
+     36.2,
+     40.6,
+     58.4
+    ],
+    "n_manual": [
+     1,
+     2,
+     1
+    ],
+    "n_timed": [
+     1,
+     2,
+     2
+    ],
+    "composants": [
+     "evaluation",
+     "evaluation",
+     "default"
+    ],
+    "Cdep_eval": [
+     1.23,
+     1.1,
+     1.25
+    ]
+   },
+   "expect": {
+    "q_spec": -183.5793475420529,
+    "q_cond": -184.51989016821153,
+    "A_cond": 6.245,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     21,
+     42,
+     28
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     60,
+     38.833333333333336,
+     36.7
+    ],
+    "q_max": [
+     -102,
+     -45.9,
+     -85.8
+    ],
+    "q_min": [
+     -60,
+     -38.833333333333336,
+     -36.7
+    ],
+    "q_regul": [
+     -65.25,
+     -40.6,
+     -44.88333333333333
+    ],
+    "Cdep": [
+     1.23,
+     1.1,
+     1.3
+    ],
+    "q_dep_bouche": [
+     -80.2575,
+     -44.66,
+     -58.348333333333336
+    ],
+    "q_dep": -183.26583333333335,
+    "dP": 80,
+    "q_fuites": -1.2540568348782004
+   }
+  },
+  {
+   "id": "random-95",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 55.1,
+    "Cletres": "B",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 19.4,
+    "Ratfuitevc_projet": 0.49,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     54.4
+    ],
+    "debit_de_base": [
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     54.4
+    ],
+    "Qvarep_spec": [
+     32.5
+    ],
+    "n_manual": [
+     0
+    ],
+    "n_timed": [
+     1
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.07
+    ]
+   },
+   "expect": {
+    "q_spec": -36.075864155104576,
+    "q_cond": -37.376728310209145,
+    "A_cond": 2.72,
+    "Ratfuitevc": 0.5,
+    "Dugd": [
+     7
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     31.547826086956523
+    ],
+    "q_max": [
+     -54.4
+    ],
+    "q_min": [
+     -31.547826086956523
+    ],
+    "q_regul": [
+     -32.5
+    ],
+    "Cdep": [
+     1.07
+    ],
+    "q_dep_bouche": [
+     -34.775
+    ],
+    "q_dep": -34.775,
+    "dP": 160,
+    "q_fuites": -2.601728310209148
+   }
+  },
+  {
+   "id": "random-96",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 126,
+    "Cletres": "C",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 1.7,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     47.5,
+     49.2
+    ],
+    "debit_de_base": [
+     "assessment",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     47.5,
+     51.4
+    ],
+    "Qvarep_spec": [
+     53,
+     33.5
+    ],
+    "n_manual": [
+     0,
+     1
+    ],
+    "n_timed": [
+     0,
+     0
+    ],
+    "composants": [
+     "evaluation",
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.15,
+     1.2
+    ]
+   },
+   "expect": {
+    "q_spec": -122.72627534266344,
+    "q_cond": -123.67510137065375,
+    "A_cond": 6.3,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     0,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     53,
+     51.4
+    ],
+    "q_max": [
+     -47.5,
+     -49.2
+    ],
+    "q_min": [
+     -53,
+     -51.4
+    ],
+    "q_regul": [
+     -53,
+     -51.21666666666667
+    ],
+    "Cdep": [
+     1.15,
+     1.2
+    ],
+    "q_dep_bouche": [
+     -60.95,
+     -61.46
+    ],
+    "q_dep": -122.41,
+    "dP": 80,
+    "q_fuites": -1.2651013706537488
+   }
+  },
+  {
+   "id": "random-97",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 175.2,
+    "Cletres": "C",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 19.6,
+    "Ratfuitevc_projet": 0.39,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     12.2
+    ],
+    "debit_de_base": [
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     12.2
+    ],
+    "Qvarep_spec": [
+     34
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.15
+    ]
+   },
+   "expect": {
+    "q_spec": -41.53720725529887,
+    "q_cond": -45.34924937256119,
+    "A_cond": 19.6,
+    "Ratfuitevc": 0.39,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     35.981818181818184
+    ],
+    "q_max": [
+     -12.2
+    ],
+    "q_min": [
+     -35.981818181818184
+    ],
+    "q_regul": [
+     -34
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep_bouche": [
+     -39.1
+    ],
+    "q_dep": -39.1,
+    "dP": 160,
+    "q_fuites": -6.24924937256119
+   }
+  },
+  {
+   "id": "random-98",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 116.2,
+    "Cletres": "C",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 5.6,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     24,
+     54.8,
+     59.9
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene",
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     24,
+     52.4,
+     23.4
+    ],
+    "Qvarep_spec": [
+     55.4,
+     47.4,
+     35.3
+    ],
+    "n_manual": [
+     0,
+     0,
+     1
+    ],
+    "n_timed": [
+     0,
+     0,
+     0
+    ],
+    "composants": [
+     "default",
+     "evaluation",
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.27,
+     1.24,
+     1.1
+    ]
+   },
+   "expect": {
+    "q_spec": 136.13053455169222,
+    "q_cond": 136.13053455169222,
+    "A_cond": 5.6,
+    "Ratfuitevc": 1,
+    "Dugd": [
+     0,
+     0,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     24,
+     52.4,
+     33.06363636363636
+    ],
+    "q_max": [
+     24,
+     54.8,
+     59.9
+    ],
+    "q_min": [
+     24,
+     52.4,
+     33.06363636363636
+    ],
+    "q_regul": [
+     24,
+     52.4,
+     35.3
+    ],
+    "Cdep": [
+     1.3,
+     1.24,
+     1.1
+    ],
+    "q_dep_bouche": [
+     31.2,
+     64.976,
+     38.83
+    ],
+    "q_dep": 135.006,
+    "dP": 80,
+    "q_fuites": 1.1245345516922212
+   }
+  },
+  {
+   "id": "random-99",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 158.3,
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 13.7,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     55.5
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     55.5
+    ],
+    "Qvarep_spec": [
+     39.7
+    ],
+    "n_manual": [
+     0
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1.11
+    ]
+   },
+   "expect": {
+    "q_spec": 67.40117048168729,
+    "q_cond": 78.12968192674917,
+    "A_cond": 7.915,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     55.5
+    ],
+    "q_max": [
+     55.5
+    ],
+    "q_min": [
+     55.5
+    ],
+    "q_regul": [
+     55.5
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep_bouche": [
+     63.825
+    ],
+    "q_dep": 63.825,
+    "dP": 80,
+    "q_fuites": 14.304681926749176
+   }
+  },
+  {
+   "id": "random-100",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 156.8,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 8.3,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     19
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     19
+    ],
+    "Qvarep_spec": [
+     28.9
+    ],
+    "n_manual": [
+     0
+    ],
+    "n_timed": [
+     2
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1.16
+    ]
+   },
+   "expect": {
+    "q_spec": -25.25759452394121,
+    "q_cond": -28.665189047882418,
+    "A_cond": 0.95,
+    "Ratfuitevc": 0.5,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     19
+    ],
+    "q_max": [
+     -19
+    ],
+    "q_min": [
+     -19
+    ],
+    "q_regul": [
+     -19
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep_bouche": [
+     -21.85
+    ],
+    "q_dep": -21.85,
+    "dP": 160,
+    "q_fuites": -6.815189047882419
+   }
+  },
+  {
+   "id": "random-101",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 164.3,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 10.4,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     122.7,
+     55.6
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     59.5,
+     33.4
+    ],
+    "Qvarep_spec": [
+     45.9,
+     39.9
+    ],
+    "n_manual": [
+     0,
+     1
+    ],
+    "n_timed": [
+     0,
+     0
+    ],
+    "composants": [
+     "self-regulating",
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.04,
+     1.23
+    ]
+   },
+   "expect": {
+    "q_spec": -164.49147948142496,
+    "q_cond": -164.49147948142496,
+    "A_cond": 10.4,
+    "Ratfuitevc": 1,
+    "Dugd": [
+     0,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     59.5,
+     38.472727272727276
+    ],
+    "q_max": [
+     -122.7,
+     -55.6
+    ],
+    "q_min": [
+     -59.5,
+     -38.472727272727276
+    ],
+    "q_regul": [
+     -59.5,
+     -39.9
+    ],
+    "Cdep": [
+     1.15,
+     1.23
+    ],
+    "q_dep_bouche": [
+     -68.425,
+     -49.077
+    ],
+    "q_dep": -117.502,
+    "dP": 80,
+    "q_fuites": -46.98947948142496
+   }
+  },
+  {
+   "id": "random-102",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 187.2,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 5.8,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     58.7,
+     34.2,
+     43.5
+    ],
+    "debit_de_base": [
+     "assessment",
+     "assessment",
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     58.7,
+     34.2,
+     30.3
+    ],
+    "Qvarep_spec": [
+     27.8,
+     25.2,
+     35.1
+    ],
+    "n_manual": [
+     1,
+     1,
+     0
+    ],
+    "n_timed": [
+     0,
+     0,
+     0
+    ],
+    "composants": [
+     "evaluation",
+     "evaluation",
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.13,
+     1.08,
+     1.09
+    ]
+   },
+   "expect": {
+    "q_spec": 123.09467124925622,
+    "q_cond": 123.09467124925622,
+    "A_cond": 5.8,
+    "Ratfuitevc": 1,
+    "Dugd": [
+     14,
+     14,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     24.990909090909092,
+     24.381818181818183,
+     35.1
+    ],
+    "q_max": [
+     58.7,
+     34.2,
+     43.5
+    ],
+    "q_min": [
+     24.990909090909092,
+     24.381818181818183,
+     35.1
+    ],
+    "q_regul": [
+     27.8,
+     25.2,
+     35.1
+    ],
+    "Cdep": [
+     1.13,
+     1.08,
+     1.09
+    ],
+    "q_dep_bouche": [
+     31.414,
+     27.216,
+     38.259
+    ],
+    "q_dep": 96.889,
+    "dP": 80,
+    "q_fuites": 26.205671249256227
+   }
+  },
+  {
+   "id": "random-103",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 198,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 1.9,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     123,
+     80
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     47.3,
+     59.9
+    ],
+    "Qvarep_spec": [
+     23.9,
+     21.1
+    ],
+    "n_manual": [
+     0,
+     2
+    ],
+    "n_timed": [
+     1,
+     0
+    ],
+    "composants": [
+     "self-regulating",
+     "default"
+    ],
+    "Cdep_eval": [
+     1.28,
+     1.27
+    ]
+   },
+   "expect": {
+    "q_spec": 151.42988413940964,
+    "q_cond": 184.9776615576385,
+    "A_cond": 9.9,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     7,
+     28
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     47.3,
+     59.9
+    ],
+    "q_max": [
+     123,
+     80
+    ],
+    "q_min": [
+     47.3,
+     59.9
+    ],
+    "q_regul": [
+     50.454166666666666,
+     63.25
+    ],
+    "Cdep": [
+     1.15,
+     1.3
+    ],
+    "q_dep_bouche": [
+     58.02229166666667,
+     82.225
+    ],
+    "q_dep": 140.24729166666665,
+    "dP": 80,
+    "q_fuites": 44.730369890971836
+   }
+  },
+  {
+   "id": "random-104",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 69.8,
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 19.7,
+    "Ratfuitevc_projet": 0.47,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     16.2,
+     75.2
+    ],
+    "debit_de_base": [
+     "assessment",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     16.2,
+     30.2
+    ],
+    "Qvarep_spec": [
+     52.2,
+     55.4
+    ],
+    "n_manual": [
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     0
+    ],
+    "composants": [
+     "default",
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.08,
+     1.08
+    ]
+   },
+   "expect": {
+    "q_spec": 106.10285849413629,
+    "q_cond": 110.83343397654512,
+    "A_cond": 3.49,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     55.472727272727276,
+     30.2
+    ],
+    "q_max": [
+     16.2,
+     75.2
+    ],
+    "q_min": [
+     55.472727272727276,
+     30.2
+    ],
+    "q_regul": [
+     52.2,
+     33.95
+    ],
+    "Cdep": [
+     1.3,
+     1.08
+    ],
+    "q_dep_bouche": [
+     67.86,
+     36.666
+    ],
+    "q_dep": 104.526,
+    "dP": 80,
+    "q_fuites": 6.30743397654512
+   }
+  },
+  {
+   "id": "random-105",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 114.1,
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 11.1,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     47.1,
+     23.6,
+     62.1
+    ],
+    "debit_de_base": [
+     "assessment",
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     47.1,
+     23.6,
+     58.9
+    ],
+    "Qvarep_spec": [
+     52.7,
+     25.8,
+     48.9
+    ],
+    "n_manual": [
+     1,
+     1,
+     1
+    ],
+    "n_timed": [
+     1,
+     0,
+     0
+    ],
+    "composants": [
+     "default",
+     "evaluation",
+     "default"
+    ],
+    "Cdep_eval": [
+     1.11,
+     1.23,
+     1.28
+    ]
+   },
+   "expect": {
+    "q_spec": -177.0323107093737,
+    "q_cond": -184.76524283749472,
+    "A_cond": 5.705,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     21,
+     14,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     53.5,
+     23.6,
+     58.9
+    ],
+    "q_max": [
+     -47.1,
+     -23.6,
+     -62.1
+    ],
+    "q_min": [
+     -53.5,
+     -23.6,
+     -58.9
+    ],
+    "q_regul": [
+     -52.7,
+     -23.6,
+     -59.166666666666664
+    ],
+    "Cdep": [
+     1.3,
+     1.23,
+     1.3
+    ],
+    "q_dep_bouche": [
+     -68.51,
+     -29.028,
+     -76.91666666666667
+    ],
+    "q_dep": -174.45466666666667,
+    "dP": 80,
+    "q_fuites": -10.310576170828053
+   }
+  },
+  {
+   "id": "random-106",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 121.3,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 19.2,
+    "Ratfuitevc_projet": 0.2,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     47.8
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     47.8
+    ],
+    "Qvarep_spec": [
+     48.9
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     1
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.03
+    ]
+   },
+   "expect": {
+    "q_spec": 56.084749833049095,
+    "q_cond": 76.63699933219638,
+    "A_cond": 6.065,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     21
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     47.8
+    ],
+    "q_max": [
+     47.8
+    ],
+    "q_min": [
+     47.8
+    ],
+    "q_regul": [
+     47.8
+    ],
+    "Cdep": [
+     1.03
+    ],
+    "q_dep_bouche": [
+     49.234
+    ],
+    "q_dep": 49.234,
+    "dP": 80,
+    "q_fuites": 27.402999332196384
+   }
+  },
+  {
+   "id": "random-107",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 67.2,
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 6.8,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     53.1
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     53.1
+    ],
+    "Qvarep_spec": [
+     26.2
+    ],
+    "n_manual": [
+     2
+    ],
+    "n_timed": [
+     2
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1
+    ]
+   },
+   "expect": {
+    "q_spec": 62.5831216447845,
+    "q_cond": 67.137486579138,
+    "A_cond": 3.36,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     42
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     53.1
+    ],
+    "q_max": [
+     53.1
+    ],
+    "q_min": [
+     53.1
+    ],
+    "q_regul": [
+     53.1
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep_bouche": [
+     61.065
+    ],
+    "q_dep": 61.065,
+    "dP": 80,
+    "q_fuites": 6.072486579137995
+   }
+  },
+  {
+   "id": "random-108",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 173.8,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 15,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     111.4
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     33.5
+    ],
+    "Qvarep_spec": [
+     17.3
+    ],
+    "n_manual": [
+     0
+    ],
+    "n_timed": [
+     1
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.08
+    ]
+   },
+   "expect": {
+    "q_spec": -59.66476473510794,
+    "q_cond": -79.64402947021587,
+    "A_cond": 5.57,
+    "Ratfuitevc": 0.5,
+    "Dugd": [
+     7
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     33.5
+    ],
+    "q_max": [
+     -111.4
+    ],
+    "q_min": [
+     -33.5
+    ],
+    "q_regul": [
+     -36.74583333333333
+    ],
+    "Cdep": [
+     1.08
+    ],
+    "q_dep_bouche": [
+     -39.6855
+    ],
+    "q_dep": -39.6855,
+    "dP": 160,
+    "q_fuites": -39.95852947021587
+   }
+  },
+  {
+   "id": "random-109",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 40.1,
+    "Cletres": "C",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 1.1,
+    "Ratfuitevc_projet": 0.36,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     23.5
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     23.5
+    ],
+    "Qvarep_spec": [
+     30.8
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.27
+    ]
+   },
+   "expect": {
+    "q_spec": -30.032318061549983,
+    "q_cond": -30.21963612309997,
+    "A_cond": 1.175,
+    "Ratfuitevc": 0.5,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     23.5
+    ],
+    "q_max": [
+     -23.5
+    ],
+    "q_min": [
+     -23.5
+    ],
+    "q_regul": [
+     -23.5
+    ],
+    "Cdep": [
+     1.27
+    ],
+    "q_dep_bouche": [
+     -29.845
+    ],
+    "q_dep": -29.845,
+    "dP": 160,
+    "q_fuites": -0.37463612309996924
+   }
+  },
+  {
+   "id": "random-110",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 117.6,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 7.2,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     15.6,
+     55.1
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     15.6,
+     55.1
+    ],
+    "Qvarep_spec": [
+     16,
+     38.7
+    ],
+    "n_manual": [
+     1,
+     0
+    ],
+    "n_timed": [
+     2,
+     0
+    ],
+    "composants": [
+     "self-regulating",
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1.26,
+     1.13
+    ]
+   },
+   "expect": {
+    "q_spec": 93.98483857066545,
+    "q_cond": 106.6646771413309,
+    "A_cond": 3.535,
+    "Ratfuitevc": 0.5,
+    "Dugd": [
+     28,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     15.6,
+     55.1
+    ],
+    "q_max": [
+     15.6,
+     55.1
+    ],
+    "q_min": [
+     15.6,
+     55.1
+    ],
+    "q_regul": [
+     15.6,
+     55.1
+    ],
+    "Cdep": [
+     1.15,
+     1.15
+    ],
+    "q_dep_bouche": [
+     17.94,
+     63.365
+    ],
+    "q_dep": 81.305,
+    "dP": 160,
+    "q_fuites": 25.3596771413309
+   }
+  },
+  {
+   "id": "random-111",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 46,
+    "Cletres": "B",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 6.2,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     19
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     19
+    ],
+    "Qvarep_spec": [
+     32.4
+    ],
+    "n_manual": [
+     0
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.16
+    ]
+   },
+   "expect": {
+    "q_spec": -22.386396803869477,
+    "q_cond": -23.425587215477915,
+    "A_cond": 2.3,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     19
+    ],
+    "q_max": [
+     -19
+    ],
+    "q_min": [
+     -19
+    ],
+    "q_regul": [
+     -19
+    ],
+    "Cdep": [
+     1.16
+    ],
+    "q_dep_bouche": [
+     -22.04
+    ],
+    "q_dep": -22.04,
+    "dP": 80,
+    "q_fuites": -1.3855872154779154
+   }
+  },
+  {
+   "id": "random-112",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 193.9,
+    "Cletres": "C",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 16.8,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     120.3,
+     107.5
+    ],
+    "debit_de_base": [
+     "assessment",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     16.8,
+     17.6
+    ],
+    "Qvarep_spec": [
+     16,
+     39.7
+    ],
+    "n_manual": [
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     0
+    ],
+    "composants": [
+     "evaluation",
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.29,
+     1.22
+    ]
+   },
+   "expect": {
+    "q_spec": 53.0676228831668,
+    "q_cond": 54.88341243300027,
+    "A_cond": 11.39,
+    "Ratfuitevc": 0.5,
+    "Dugd": [
+     14,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     6.5181818181818185,
+     17.6
+    ],
+    "q_max": [
+     120.3,
+     107.5
+    ],
+    "q_min": [
+     6.5181818181818185,
+     17.6
+    ],
+    "q_regul": [
+     16,
+     25.091666666666665
+    ],
+    "Cdep": [
+     1.29,
+     1.22
+    ],
+    "q_dep_bouche": [
+     20.64,
+     30.611833333333333
+    ],
+    "q_dep": 51.25183333333333,
+    "dP": 160,
+    "q_fuites": 3.631579099666936
+   }
+  },
+  {
+   "id": "random-113",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 44.6,
+    "Cletres": "B",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 16,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     120.4,
+     58.5,
+     18.4
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "assessment",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     47.5,
+     47,
+     18.4
+    ],
+    "Qvarep_spec": [
+     14.4,
+     50.4,
+     21.3
+    ],
+    "n_manual": [
+     2,
+     1,
+     1
+    ],
+    "n_timed": [
+     0,
+     1,
+     1
+    ],
+    "composants": [
+     "default",
+     "evaluation",
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1.12,
+     1.1,
+     1.13
+    ]
+   },
+   "expect": {
+    "q_spec": -154.145,
+    "q_cond": -163.78386758593334,
+    "A_cond": 16,
+    "Ratfuitevc": 0,
+    "Dugd": [
+     28,
+     21,
+     21
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     47.5,
+     49.24285714285714,
+     18.4
+    ],
+    "q_max": [
+     -120.4,
+     -58.5,
+     -18.4
+    ],
+    "q_min": [
+     -47.5,
+     -49.24285714285714,
+     -18.4
+    ],
+    "q_regul": [
+     -59.65,
+     -50.4,
+     -18.4
+    ],
+    "Cdep": [
+     1.3,
+     1.1,
+     1.15
+    ],
+    "q_dep_bouche": [
+     -77.545,
+     -55.44,
+     -21.16
+    ],
+    "q_dep": -154.145,
+    "dP": 80,
+    "q_fuites": -9.638867585933324
+   }
+  },
+  {
+   "id": "random-114",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 101,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 14.2,
+    "Ratfuitevc_projet": 1,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     67.7
+    ],
+    "debit_de_base": [
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     24.7
+    ],
+    "Qvarep_spec": [
+     24.2
+    ],
+    "n_manual": [
+     2
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "default"
+    ],
+    "Cdep_eval": [
+     1.15
+    ]
+   },
+   "expect": {
+    "q_spec": -43.601797330043155,
+    "q_cond": -55.7435946600863,
+    "A_cond": 3.385,
+    "Ratfuitevc": 0.5,
+    "Dugd": [
+     28
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     15.5
+    ],
+    "q_max": [
+     -67.7
+    ],
+    "q_min": [
+     -15.5
+    ],
+    "q_regul": [
+     -24.2
+    ],
+    "Cdep": [
+     1.3
+    ],
+    "q_dep_bouche": [
+     -31.46
+    ],
+    "q_dep": -31.46,
+    "dP": 160,
+    "q_fuites": -24.283594660086305
+   }
+  },
+  {
+   "id": "random-115",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 106.7,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 18.2,
+    "Ratfuitevc_projet": 0.77,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     57.8,
+     89.3
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     57.8,
+     47.5
+    ],
+    "Qvarep_spec": [
+     45.7,
+     43.5
+    ],
+    "n_manual": [
+     1,
+     1
+    ],
+    "n_timed": [
+     1,
+     0
+    ],
+    "composants": [
+     "self-regulating",
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1.11,
+     1.11
+    ]
+   },
+   "expect": {
+    "q_spec": -188.41915693455346,
+    "q_cond": -207.33242242582702,
+    "A_cond": 18.2,
+    "Ratfuitevc": 0.77,
+    "Dugd": [
+     21,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     57.8,
+     47.5
+    ],
+    "q_max": [
+     -57.8,
+     -89.3
+    ],
+    "q_min": [
+     -57.8,
+     -47.5
+    ],
+    "q_regul": [
+     -57.8,
+     -50.983333333333334
+    ],
+    "Cdep": [
+     1.15,
+     1.15
+    ],
+    "q_dep_bouche": [
+     -66.47,
+     -58.630833333333335
+    ],
+    "q_dep": -125.10083333333333,
+    "dP": 80,
+    "q_fuites": -82.23158909249368
+   }
+  },
+  {
+   "id": "random-116",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 115.5,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 18.4,
+    "Ratfuitevc_projet": 0.32,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     24.3,
+     40.4,
+     128.6
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "hygiene",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     24.3,
+     12.5,
+     37.6
+    ],
+    "Qvarep_spec": [
+     41.3,
+     46.3,
+     20.7
+    ],
+    "n_manual": [
+     2,
+     2,
+     1
+    ],
+    "n_timed": [
+     2,
+     2,
+     2
+    ],
+    "composants": [
+     "self-regulating",
+     "default",
+     "default"
+    ],
+    "Cdep_eval": [
+     1.29,
+     1.07,
+     1.12
+    ]
+   },
+   "expect": {
+    "q_spec": 148.46244120384264,
+    "q_cond": 204.9943995953416,
+    "A_cond": 18.4,
+    "Ratfuitevc": 0.32,
+    "Dugd": [
+     42,
+     42,
+     28
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     24.3,
+     12.5,
+     37.6
+    ],
+    "q_max": [
+     24.3,
+     40.4,
+     128.6
+    ],
+    "q_min": [
+     24.3,
+     12.5,
+     37.6
+    ],
+    "q_regul": [
+     24.3,
+     19.475,
+     52.766666666666666
+    ],
+    "Cdep": [
+     1.15,
+     1.3,
+     1.3
+    ],
+    "q_dep_bouche": [
+     27.945,
+     25.3175,
+     68.59666666666666
+    ],
+    "q_dep": 121.85916666666667,
+    "dP": 80,
+    "q_fuites": 83.13523292867492
+   }
+  },
+  {
+   "id": "random-117",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 93.7,
+    "Cletres": "C",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 7,
+    "Ratfuitevc_projet": 0.99,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     29.9
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     29.9
+    ],
+    "Qvarep_spec": [
+     18.6
+    ],
+    "n_manual": [
+     2
+    ],
+    "n_timed": [
+     1
+    ],
+    "composants": [
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.13
+    ]
+   },
+   "expect": {
+    "q_spec": 35.99655602815557,
+    "q_cond": 36.01887477591471,
+    "A_cond": 7,
+    "Ratfuitevc": 0.99,
+    "Dugd": [
+     35
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     29.9
+    ],
+    "q_max": [
+     29.9
+    ],
+    "q_min": [
+     29.9
+    ],
+    "q_regul": [
+     29.9
+    ],
+    "Cdep": [
+     1.13
+    ],
+    "q_dep_bouche": [
+     33.787
+    ],
+    "q_dep": 33.787,
+    "dP": 160,
+    "q_fuites": 2.2318747759147106
+   }
+  },
+  {
+   "id": "random-118",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 42,
+    "Cletres": "DEF",
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": 12.3,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     22.3,
+     42.9
+    ],
+    "debit_de_base": [
+     "assessment",
+     "assessment"
+    ],
+    "q_base_hygiene": [
+     22.3,
+     42.9
+    ],
+    "Qvarep_spec": [
+     29.4,
+     41.5
+    ],
+    "n_manual": [
+     2,
+     1
+    ],
+    "n_timed": [
+     0,
+     0
+    ],
+    "composants": [
+     "evaluation",
+     "evaluation"
+    ],
+    "Cdep_eval": [
+     1.03,
+     1.01
+    ]
+   },
+   "expect": {
+    "q_spec": -72.197,
+    "q_cond": -127.77109592514682,
+    "A_cond": 12.3,
+    "Ratfuitevc": 0,
+    "Dugd": [
+     28,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     30.82,
+     41.372727272727275
+    ],
+    "q_max": [
+     -22.3,
+     -42.9
+    ],
+    "q_min": [
+     -30.82,
+     -41.372727272727275
+    ],
+    "q_regul": [
+     -29.4,
+     -41.5
+    ],
+    "Cdep": [
+     1.03,
+     1.01
+    ],
+    "q_dep_bouche": [
+     -30.282,
+     -41.915
+    ],
+    "q_dep": -72.197,
+    "dP": 80,
+    "q_fuites": -55.57409592514683
+   }
+  },
+  {
+   "id": "random-119",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 67.5,
+    "Cletres": "A",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 7.3,
+    "Ratfuitevc_projet": 0.37,
+    "Isouf": "1",
+    "q_spec_conv_pointe": [
+     28.9,
+     19.4,
+     57.9
+    ],
+    "debit_de_base": [
+     "hygiene",
+     "assessment",
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     28.9,
+     19.4,
+     55.2
+    ],
+    "Qvarep_spec": [
+     37.2,
+     40.7,
+     59.4
+    ],
+    "n_manual": [
+     1,
+     1,
+     1
+    ],
+    "n_timed": [
+     2,
+     0,
+     0
+    ],
+    "composants": [
+     "default",
+     "evaluation",
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1.05,
+     1.22,
+     1.06
+    ]
+   },
+   "expect": {
+    "q_spec": 152.48764897355585,
+    "q_cond": 157.06234589422343,
+    "A_cond": 3.375,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     28,
+     14,
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     28.9,
+     42.63636363636363,
+     55.2
+    ],
+    "q_max": [
+     28.9,
+     19.4,
+     57.9
+    ],
+    "q_min": [
+     28.9,
+     42.63636363636363,
+     55.2
+    ],
+    "q_regul": [
+     28.9,
+     40.7,
+     55.425
+    ],
+    "Cdep": [
+     1.3,
+     1.22,
+     1.15
+    ],
+    "q_dep_bouche": [
+     37.57,
+     49.654,
+     63.73875
+    ],
+    "q_dep": 150.96275,
+    "dP": 80,
+    "q_fuites": 6.099595894223432
+   }
+  },
+  {
+   "id": "random-120",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 89.9,
+    "Cletres": "C",
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": 8.2,
+    "Ratfuitevc_projet": 0,
+    "Isouf": "0",
+    "q_spec_conv_pointe": [
+     45.1
+    ],
+    "debit_de_base": [
+     "hygiene"
+    ],
+    "q_base_hygiene": [
+     45.1
+    ],
+    "Qvarep_spec": [
+     19.8
+    ],
+    "n_manual": [
+     1
+    ],
+    "n_timed": [
+     0
+    ],
+    "composants": [
+     "self-regulating"
+    ],
+    "Cdep_eval": [
+     1.04
+    ]
+   },
+   "expect": {
+    "q_spec": -52.0906599468686,
+    "q_cond": -52.76763978747438,
+    "A_cond": 4.495,
+    "Ratfuitevc": 0.25,
+    "Dugd": [
+     14
+    ]
+   },
+   "intermediate": {
+    "q_spec_conv_base": [
+     45.1
+    ],
+    "q_max": [
+     -45.1
+    ],
+    "q_min": [
+     -45.1
+    ],
+    "q_regul": [
+     -45.1
+    ],
+    "Cdep": [
+     1.15
+    ],
+    "q_dep_bouche": [
+     -51.865
+    ],
+    "q_dep": -51.865,
+    "dP": 80,
+    "q_fuites": -0.9026397874743812
+   }
+  }
+ ]
+}

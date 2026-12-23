@@ -12,7 +12,7 @@ A component is one calculation of the method, small enough to be read, implement
 | `equations` | One formula per name, **in the order in which they can be calculated**. A formula uses only constants, inputs, state and names above it |
 | `indexes`, `tables`, `functions` | Lists of elements, printed tables and formulas with arguments. See below. Only where needed |
 | `from`, on an input or a state | Where the value comes from. See [Links](#links) |
-| `runs` | Only on a component that is calculated several times in one time step: its runs, each with a name |
+| `runs` | Only on a component that is calculated several times for the same hour, day or building, with other inputs: its runs, each with a name |
 | `outputs` | The names whose values a test case checks |
 | `readings` | Places where the text is unclear, incomplete or contradictory. `kind` is `error`, `contradiction`, `gap` or `wording`; [ISSUES.md](ISSUES.md) lists them all and explains the kinds |
 | `domain` | Conditions that must hold. Refuse anything outside them, never return a number. A condition can use a name from `equations`: check it as soon as that name is calculated, and the others first |
@@ -39,7 +39,7 @@ Formulas use ordinary infix notation, with the usual precedence:
 - `a if condition else b`, where only the branch that applies is evaluated;
 - `< <= > >= == !=`, `and`, `or`, `not`.
 
-An input that is missing, infinite or not a number is outside the domain of every component. There is no assignment, loop or rounding. A name always means the number of its declared unit: `C_mq` in kJ/K is 16500, not 16500000.
+An input that is missing, infinite or not a number is outside the domain of every component. This also holds for an input that has no effect with the choices made: it must be given, and every condition on it applies, unless the condition itself makes an exception. There is no assignment, loop or rounding. A name always means the number of its declared unit: `C_mq` in kJ/K is 16500, not 16500000.
 
 ### Lists
 
@@ -49,11 +49,11 @@ An input that is missing, infinite or not a number is outside the domain of ever
 - `max_over(wall, U)` and `min_over(wall, U)`, which need at least one;
 - `count(wall)`.
 
-A formula with `per: wall` cannot contain `sum_over(wall, ...)`. The sum needs an equation of its own.
+A formula or condition with `per: wall` cannot contain `sum_over(wall, ...)`. The sum needs an equation of its own. It can contain `count(wall)`, which is always the length of the whole list.
 
 ### Choices and tables
 
-A quantity whose unit is `choice` holds one of the words in its `one_of`. The words yes, no, on, off, true and false must be quoted there (`['yes', 'no']`), because YAML 1.1 readers turn them into booleans. Compare it with a quoted word: `use == 'Th-D'`. `T53[inertia]` reads the entry of table `T53` for that choice, and `T[a, b]` reads a table with two keys, in the order of its `by`.
+A quantity whose unit is `choice` holds one of the words in its `one_of`. The words yes, no, on, off, true and false must be quoted there (`['yes', 'no']`), because YAML 1.1 readers turn them into booleans. Compare it with a quoted word: `use == 'Th-D'`. `T53[inertia]` reads the entry of table `T53` for that choice, and `T[a, b]` reads a table with several keys, in the order of its `by`. There may be more than two. A number finds the key that is written the same way: 1 finds '1'.
 
 An equation can have the unit `choice` too. Its formula then gives one of the words in its `one_of`, and a test case expects exactly that word.
 
@@ -95,6 +95,8 @@ Page 16 of the Annexe says: « Les résultats de calculs, intermédiaires ou fin
 - `rises`: adding `by` to each input in `of` never lowers an output, or one of those in `outputs`.
 
 In the last three, all inputs in `of` change at the same time, in every element.
+
+`true` and `when` hold in exact arithmetic. With floating-point numbers two sides that are equal can come out in the wrong order: allow a difference of 1e-12 of the largest value. YAML 1.1 readers also turn the key `true` into a boolean: look for both.
 
 A property with `when` applies only if that condition holds, and one with `per` to each element for which it holds.
 

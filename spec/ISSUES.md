@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 55 |
-| Contradictions | Two places in the text disagree | 253 |
-| Gaps | The text does not say what to do, or leaves something undefined | 316 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 115 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 60 |
+| Contradictions | Two places in the text disagree | 265 |
+| Gaps | The text does not say what to do, or leaves something undefined | 343 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 134 |
 
 ## Errors
 
@@ -46,6 +46,26 @@ Status: No official answer known for 2020. The previous official text prints the
 In 2012: Eq. 857, p. 489, is another formula for the daylight. It divides by the area once.
 
 Status: Units and algebra.
+
+### How warm is the stale air behind the exchanger if the two flows are not equal?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `unequal-flows` · Eq. 513, p. 380, next to Eq. 512, and Eq. 506, p. 379
+
+- `as-printed` **(chosen)**: It loses as many kelvins as the fresh air gains.
+- `same-heat`: It loses as much heat as the fresh air gains. The threshold for frost follows from that too.
+
+In 2012: Eq. 676, p. 416, is the same for an exchanger with a fixed efficiency. For the detailed method Eq. 675 does weigh the two flows. A remark on p. 415 refers the efficiency on temperatures to the flow of fresh air, which speaks for the second option.
+
+Status: Shown from the equations. No official correction known.
+
+### Is the flow of the extracted air for the heat pump negative?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `sign-of-the-extracted-air` · Eq. 456, p. 372, against Eqs. 1453 and 1454, p. 929
+
+- `as-printed`: Yes, like every flow that leaves.
+- `positive` **(chosen)**: No. Take the size of the flow.
+
+Status: Shown from the equations. No official correction known.
 
 ### Are the points of a month found from the needs of that month or of the whole year?
 
@@ -496,6 +516,39 @@ In 2012: The method has no restart (Eq. 67, p. 86).
 
 Status: Shown from the equations. No official answer known.
 
+### Do the pipes warm the building in an hour in which the pump does not run?
+
+[Solar collectors that heat a tank of water](components/solar-loop.yaml), `losses-while-the-pump-stands-still` · Eq. 1973, p. 1170, with the title of 9.15.3.1, p. 1167
+
+- `as-printed`: Yes, in every hour. The temperature is the one the loop would have if the pump ran.
+- `only-while-running` **(chosen)**: No. The loss is 0 while the pump stands still.
+
+In 2012: Eq. 1509, p. 1002, has no condition either.
+
+Status: No official answer known. The chosen option departs from the print. The energy balance is the reason, and not a sentence of the page.
+
+### What is the sign of the second-order loss when the loop is colder than the outdoor air?
+
+[Solar collectors that heat a tank of water](components/solar-loop.yaml), `second-order-loss-of-a-cold-loop` · Eqs. 1963, 1964, 1966 and 1967, p. 1168
+
+- `as-printed` **(chosen)**: Always a loss, because the difference in temperature is squared.
+- `with-its-sign`: A gain when the loop is the colder one, as for the first-order term.
+
+In 2012: Eqs. 1500, 1501, 1503 and 1504, p. 1000, are the same.
+
+Status: No official answer known.
+
+### Does the −1 in Fopt belong to the denominator?
+
+[Power of a set of solar panels before the inverter](components/solar-panels.yaml), `reflection-at-the-glass` · The definition of Fopt(x), p. 1351
+
+- `as-printed`: Yes. The fraction bar covers cos(…) − 1.
+- `beside-the-fraction` **(chosen)**: No. Fopt is 1 − 0.05 × (1 / cos(…) − 1).
+
+In 2012: Page 1137 prints 1/cos(…) on one line with the −1 after it, inside the outer bracket. That is the chosen formula.
+
+Status: No official answer known for 2020. The previous official text prints the chosen formula.
+
 ### What does the minimum in Eqs. 2544 and 2545 compare?
 
 [Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `garbled-minimum` · Eqs. 2544 and 2545, p. 1401, with the paragraph on the maximum above them and Table 339, p. 1398
@@ -762,6 +815,70 @@ In 2012: The light has no types there (Table 74, p. 482). It does not help.
 
 Status: No official answer known.
 
+### Which part of sheet 6.2 gives the flows of balanced ventilation in a home?
+
+[Volume of air on one side of the balanced ventilation of a dwelling](components/balanced-ventilation-flows.yaml), `section-for-homes` · The titles on pp. 331, 336, 338 and 341, against the section on homes, p. 332, and Eqs. 390, 420 and 443, pp. 360, 365 and 369
+
+- `as-other-homes` **(chosen)**: The equations for homes, with a high and a normal flow and the hours of Table 57.
+- `as-an-air-handling-unit`: The equations titled "Cas des CTA et des VMC double flux", with an active flow CH and a neutral flow ZN. Not calculated here, because a home has neither.
+
+In 2012: The titles on pp. 373 and 374 exclude only units with a variable air flow, so balanced ventilation in a home fell under Eqs. 526 to 529, 543 and 544 (pp. 374 and 377), which are the equations used here.
+
+Status: Read in both sheets and in the previous official text. Two independent readings of the pages made this choice. No official correction known.
+
+### Which flow gives the default area of the ducts in collective housing?
+
+[Volume of air on one side of the balanced ventilation of a dwelling](components/balanced-ventilation-flows.yaml), `ducts-in-collective-housing` · Eqs. 424 to 427, p. 340
+
+- `high-flow` **(chosen)**: The high flow, as in Eqs. 424 and 425.
+- `weekly-mean`: The mean flow of Eq. 403, the only one that the calculation gives a home.
+- `refuse`: There is no default. The project must give its own area. Not calculated here.
+
+In 2012: Eqs. 560 and 561, p. 381, use the highest flow for every system but units with a variable air flow, which have Eqs. 566 and 567 (p. 382).
+
+Status: Read in the sheet and in the previous official text. No official answer known for 2020.
+
+### Does the exchanger stop when it could freeze and has no coil to prevent that?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `frost-without-a-coil` · The words before Eq. 509 against the title and the first paragraph of §6.3.3.4.6.4, all on p. 379
+
+- `stops` **(chosen)**: Yes, in every season. In that hour nothing warms the fresh air before the supply fan.
+- `never`: No. The section is only for units with a coil, as its title says.
+- `only-in-the-heating-season`: Yes, but only in the heating season, the only time in which the section is called.
+
+In 2012: Page 409 describes this kind of system without a coil against frost, and pp. 414 and 415 calculate it without a check for frost. For larger units p. 418 has no check either if the coil is absent. So the rule is new in 2020, and the 2012 text speaks for the second option.
+
+Status: No official answer known.
+
+### Which mass flows enter the air balance, those of sheet 6.3 or those of sheet 5.6?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `mass-flow-of-the-group` · Eqs. 429 and 451, pp. 367 and 371, against Eqs. 156 and 157, p. 155
+
+- `sheet-5-6` **(chosen)**: Those of sheet 5.6. It multiplies the volume flows by the density of moist air, and uses the temperature of this hour for the air blown in. Sheet 6.3 keeps its own flows for the unit.
+- `sheet-6-3`: Those of sheet 6.3, with dry air at 20 °C as reference, and the density of the previous hour for the air blown in.
+
+Status: No official answer known.
+
+### At which temperature does air weigh 1.2 kg/m³?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `reference-temperature` · Table 61, p. 352, against Table 21, p. 141
+
+- `each-sheet-its-own` **(chosen)**: At 20 °C in the equations of sheet 6.3, and at 19 °C in those of sheet 5.6.
+- `nineteen`: At 19 °C everywhere.
+
+In 2012: Table 63, p. 408, has 20 °C in this sheet too.
+
+Status: No official answer known.
+
+### How is the power of the fans shared if one unit serves several zones of collective housing?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `unit-for-several-zones` · The first paragraph of chapter 6, p. 321, against Eq. 570, p. 386
+
+- `by-floor-area` **(chosen)**: Over the zones by floor area, and then over the groups of each zone by the air blown in. Run the component once per zone, with its groups and its part of the four fan powers. No formula changes.
+- `by-supplied-air`: Over all groups by the air blown in. Run it once for the unit, with the groups of all zones. No formula changes.
+
+Status: No official answer known.
+
 ### Does the flow change between occupied and empty hours?
 
 [Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `constant-flow` · §6.1.3, p. 324, against pp. 334 to 336
@@ -974,6 +1091,50 @@ Status: The equation. No official answer known.
 In 2012: Nothing comparable was found.
 
 Status: Settled by the edition.
+
+### Is the power in Eq. 1473 in kilowatts, and then divided by 1000 all the same?
+
+[Substation that takes heat or cold from a district network](components/district-network-substation.yaml), `power-in-the-exchange-coefficient` · Eq. 1473, p. 938, against P_Ess in Table 246, p. 936, and Eqs. 1468 and 1470, p. 937
+
+- `as-printed` **(chosen)**: Yes. A substation of 10 kW has (10 / 1000) to the power 1/3, or 0.215, times Bss.
+- `power-in-watts`: No. The division by 1000 is there to turn watts into kilowatts, so the number of kilowatts counts. For 10 kW it is 2.15 times Bss. All losses are ten times as large.
+
+In 2012: Eq. 1310, p. 885, and Table 193, p. 883, are the same.
+
+Status: No official answer known. The chosen option follows the print, and leaves the losses ten times smaller than the other. Judged by the physics alone, one of our readers found the larger ones more likely.
+
+### Is P_Ess the power of one substation or of all together?
+
+[Substation that takes heat or cold from a district network](components/district-network-substation.yaml), `power-of-one-or-of-all` · Table 246, p. 936, against p. 938
+
+- `of-one` **(chosen)**: Of one. All together give R_dim times as much.
+- `of-all`: Of all. Pass P_Ess / R_dim.
+
+In 2012: Table 193, p. 883, and p. 885 are the same.
+
+Status: The formulas settle it.
+
+### Is R_dim a whole number of substations, or a ratio that can be 1.5?
+
+[Substation that takes heat or cold from a district network](components/district-network-substation.yaml), `number-of-substations` · Table 246, p. 935, against the sentence above Eq. 1467, p. 937
+
+- `whole-number` **(chosen)**: A whole number of equal substations.
+- `ratio`: Any number of at least 1. The formulas would work, but the domain excludes this.
+
+In 2012: Table 193, p. 882, and p. 884 are the same.
+
+Status: The text itself settles it.
+
+### Do the losses warm the rooms if the substation stands inside the heated volume?
+
+[Substation that takes heat or cold from a district network](components/district-network-substation.yaml), `substation-in-the-heated-volume` · Eq. 1480 and the sentence above it, p. 939, against id_pos and phi_vc in Table 246, pp. 935–936
+
+- `never` **(chosen)**: No. phi_vc is 0 wherever it stands, as printed.
+- `if-inside`: Yes. Pass Q_ss on as phi_vc then. The sheet has no formula for it, so it is not calculated here.
+
+In 2012: Eq. 1317, p. 886, and Table 193, pp. 882–883, are the same.
+
+Status: No official answer known. The equation is clear.
 
 ### Is part B every other room, the night rooms, or only the rooms next to the stove?
 
@@ -2623,6 +2784,28 @@ In 2012: The method has no such table.
 
 Status: No official answer known.
 
+### Which temperature does the first kind of control look at?
+
+[Solar collectors that heat a tank of water](components/solar-loop.yaml), `which-temperature` · Type_regul_BS in Table 292, p. 1165, against 9.15.3.2.1, p. 1169
+
+- `difference-in-the-loop` **(chosen)**: The difference between the liquid that leaves the collectors and the liquid that leaves the exchanger.
+- `outdoor-temperature`: The outdoor temperature. The sheet has no formula for it.
+
+In 2012: Table 221, p. 997, and p. 1001 differ in the same way.
+
+Status: The text itself settles it.
+
+### Which control value does a solar water heater have that was tested as a whole?
+
+[Solar collectors that heat a tank of water](components/solar-loop.yaml), `control-value-of-a-kit` · Eq. 1968, p. 1169, against Eq. 2273, p. 1293
+
+- `two` **(chosen)**: 2 K, for a kit whose values come from the test of the whole.
+- `one`: 1 K, as every loop that serves only homes. Pass homes.
+
+In 2012: Table 221, p. 997, has 3 K for every loop. We have not looked for a rule for kits there.
+
+Status: No official answer known.
+
 ### Is the limit that of sheet 4.5?
 
 [Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `same-as-the-comfort-indicators` · The note on p. 1400, against §13.5.3.3, p. 1401, and Eq. 58, p. 76
@@ -3532,6 +3715,91 @@ In 2012: Page 501 gives one set of values in the same way, for use with the sum 
 
 Status: No official answer known. Open for collective housing whose group contains circulation areas.
 
+### Must a home get as much air as is drawn out of it?
+
+[Volume of air on one side of the balanced ventilation of a dwelling](components/balanced-ventilation-flows.yaml), `flow-of-the-inlets` · Eqs. 387 to 390, p. 332, and Table 56, pp. 327 and 328, against Eqs. 394, 395 and 398, p. 333
+
+- `supplied-by-the-caller` **(chosen)**: Not by rule. The caller gives the flow of each inlet.
+- `equal`: Yes, the inlets of the dwelling together have the flow of its outlets. No formula changes. The caller then gives such values.
+
+In 2012: The same on p. 374. Eqs. 526 to 529 have no link between the sides of a home. Eqs. 532 and 533 have it, but only for units with a variable air flow (CTA-DAV).
+
+Status: No official answer known.
+
+### How many hours a week does an inlet have the high flow?
+
+[Volume of air on one side of the balanced ventilation of a dwelling](components/balanced-ventilation-flows.yaml), `hours-of-the-inlets` · The second Table 57, p. 336, and note 3, p. 337
+
+- `all-devices-that-switch-it` **(chosen)**: The hours of all devices that raise its flow, added up as in note 3. No formula changes. The caller counts the devices.
+- `one-device`: 14 hours, the default for one manual device, whatever the outlets do. No formula changes.
+- `none`: 0 hours. An inlet without a switch always has the normal flow. No formula changes.
+
+In 2012: Page 377 has the same table and the same note.
+
+Status: No official answer known.
+
+### Which Cdep has the air blown in if only the outlets are certified?
+
+[Volume of air on one side of the balanced ventilation of a dwelling](components/balanced-ventilation-flows.yaml), `excess-of-the-inlets` · Table 58 and Eqs. 412 and 413, p. 338
+
+- `each-terminal-its-own` **(chosen)**: The inlets have the default, 1.3, and the outlets their 1.15.
+- `one-for-the-unit`: One value for both sides, the default unless all terminals are certified. No formula changes. The caller then gives default for the outlets too.
+
+Status: No official answer known.
+
+### Which indoor temperature opens the bypass of a unit that serves several groups?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `temperature-for-the-bypass` · §6.3.3.4.6.2, p. 377, "température intérieure moyenne", with the symbol θi,fin of a group in Eq. 494, p. 378
+
+- `mean-by-flow` **(chosen)**: The mean of the groups, weighted by the mass that each sends to the extract fan.
+- `coolest-group`: The bypass opens only if every group meets the conditions.
+- `plain-mean`: The mean of the groups, each counted once.
+
+In 2012: Eq. 659, p. 413, gives this mean for the same rule.
+
+Status: Read in the sheet and in the previous official text. No official answer known for 2020.
+
+### How much of the ducts, and of their leaks, is outside the heated volume?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `ducts-outside` · Acond,rep,ext and Acond,souf,ext, Table 61, p. 348, and Eq. 395, p. 360. The leaks qfuites,hvc, Table 61, p. 344, and Eqs. 429 and 451, pp. 367 and 371
+
+- `the-rest` **(chosen)**: The share that is not in the heated volume, 1 − Ratfuitevc.
+- `all`: All ducts, if nothing else is known. This is only about their area. The leaks stay as q_cond and q_spec give them.
+
+In 2012: Eqs. 652 and 672, pp. 411 and 415, have this formula in the same sheet.
+
+Status: Read in sheet 6.5 and in the previous official text.
+
+### What do the equations give for a group that the unit only supplies, or only extracts from?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `group-without-air` · Eqs. 469 and 470, p. 374, and Eq. 562, p. 385
+
+- `as-printed`: They divide by the flow and have no value.
+- `does-not-count` **(chosen)**: Without extraction the group adds nothing to the stale air. Without supply its supplied air has the temperature behind the fan, and there is none of it.
+- `as-around-the-ducts`: The same, but without supply the supplied air has the temperature around the ducts.
+
+In 2012: Eqs. 648, 649 and 670, pp. 411 and 415, divide by the flow too.
+
+Status: Algebra.
+
+### Does a rotary exchanger use electricity in an hour in which it stops because of frost?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `power-of-an-exchanger-in-frost` · Eq. 509, p. 379, against Eqs. 496 and 497, p. 378
+
+- `as-printed` **(chosen)**: Yes. Only the open bypass of Eq. 494 sets its electricity to 0.
+- `nothing`: No. It stands still, as with an open bypass.
+
+Status: No official answer known.
+
+### What density does the supplied air have before the first hour?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `first-hour` · ρair_souffle(h−1) in Eq. 420, p. 365
+
+- `supplied-by-the-caller` **(chosen)**: The component asks for it.
+- `reference`: That of air at 20 °C, 1.2 kg/m³. No formula changes.
+
+Status: No official answer known.
+
 ### When one system serves several groups, which extracted air warms the supplied air of a group?
 
 [Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `whose-extracted-air` · Eqs. 377 and 378, pp. 324–325
@@ -3672,6 +3940,40 @@ Status: Read from Eq. 30 and p. 1402. No official answer known.
 In 2012: Nothing comparable was found.
 
 Status: No official answer known.
+
+### What is the efficiency when no energy is taken from the network?
+
+[Substation that takes heat or cold from a district network](components/district-network-substation.yaml), `efficiency-without-demand` · Eq. 1477, p. 939
+
+- `as-printed`: Zero divided by zero. There is no result.
+- `zero` **(chosen)**: 0.
+- `one`: 1, because nothing is lost.
+
+In 2012: Eq. 1314, p. 886, is the same.
+
+Status: No official answer known.
+
+### May a network have its own temperature and coefficients, for example water at 70 °C?
+
+[Substation that takes heat or cold from a district network](components/district-network-substation.yaml), `other-networks` · Table 246, pp. 935–936, against Tables 247 and 248, pp. 938–939
+
+- `tables-only` **(chosen)**: No. The kind of network and the class of insulation decide the three values.
+- `own-values`: Yes. Table 246 lists the three as parameters with limits of 0 and infinity. This component has no input for them.
+
+In 2012: Tables 193 to 195, pp. 882–886, are the same.
+
+Status: No official answer known.
+
+### What is the load for heating if hot water took the whole hour?
+
+[Substation that takes heat or cold from a district network](components/district-network-substation.yaml), `no-time-left` · Eq. 1470, p. 937, with p. 677
+
+- `refused` **(chosen)**: There is no run. The formula divides by 0.
+- `load-of-zero`: The load and all energies are 0, and the whole demand is left over. This is not calculated here.
+
+In 2012: Eq. 1307, p. 884, divides by it too.
+
+Status: Page 677 settles it.
 
 ### How do the rooms that the stove does not serve enter the shares?
 
@@ -5745,6 +6047,182 @@ In 2012: Figure 29, p. 266, has another list, numbered up to 38 with gaps, and s
 
 Status: No official answer known.
 
+### Are the loads of a measured curve the power taken in or the power given, divided by the nominal power?
+
+[Power of solar panels after the inverter](components/solar-inverter.yaml), `load-of-the-curve` · Xi in the third case of ηOND, p. 1354, against Eq. 2374, p. 1354
+
+- `power-taken-in` **(chosen)**: The power taken in, as in Eq. 2374.
+- `power-given`: The power given to the grid. A load of 0.5 at an efficiency of 0.96 then belongs to 0.52 in Eq. 2374. The points would have to be moved first, and the loads that the text asks for would no longer be there, so this option cannot be calculated here.
+
+In 2012: Page 1140 prints the same.
+
+Status: No official answer known.
+
+### What if panels with two slopes or of two kinds share one inverter?
+
+[Power of solar panels after the inverter](components/solar-inverter.yaml), `different-panels-on-one-inverter` · Page 1343, and Figure 212, p. 1342
+
+- `an-inverter-each` **(chosen)**: Each set has a calculation of its own, with an inverter. The text does not say how to divide the nominal power of the real one between them. A share in proportion to N × Pc keeps the load of the inverter right when all sets get the same sun.
+- `one-load`: The inverter gets the sum of the powers. Give that sum as P_PV, and as its nominal power by default the sum of 0.8 × N × Pc. The formulas stay as they are.
+
+In 2012: Page 1130 prints the sentence of p. 1343 in the same words.
+
+Status: No official answer known. Without different panels on one inverter the two are the same.
+
+### Is Pc in the default 0.8 × N × Pc the peak power as entered, or the lower one for the calculation?
+
+[Power of solar panels after the inverter](components/solar-inverter.yaml), `peak-power-in-the-default` · The default of PAC NOM, p. 1354, and the four ways on p. 1349
+
+- `for-the-calculation` **(chosen)**: The lower one, after the factor 0.9 or 0.8. It is the result Pc of solar-panels.
+- `as-entered`: The one that was entered. Give Pc_saisie of solar-panels in the place of Pc. The formulas stay as they are.
+
+In 2012: Page 1140 prints the same sentence.
+
+Status: No official answer known.
+
+### Do the rooms lose the heat that a loop colder than the room takes from them?
+
+[Solar collectors that heat a tank of water](components/solar-loop.yaml), `heat-from-a-warmer-room` · Eq. 1964, p. 1168, against Eq. 1973, p. 1170
+
+- `never` **(chosen)**: No. phi_vc is at least 0, as printed.
+- `counted`: Yes, while the pump runs. phi_vc is then negative.
+
+In 2012: Eqs. 1501, p. 1000, and 1509, p. 1002, are the same.
+
+Status: No official answer known. The equation is clear.
+
+### What happens if the pump runs although the loop would cool the tank?
+
+[Solar collectors that heat a tank of water](components/solar-loop.yaml), `loop-that-cools-the-tank` · Eq. 1971 and the sentence under Eq. 1970, p. 1169
+
+- `as-printed` **(chosen)**: The tank loses that heat. Q_sol is negative.
+- `never-below-zero`: Q_sol is at least 0. The pump still uses electricity.
+- `pump-stops`: The pump stops too, with either control. Q_sol and the electricity are 0.
+
+In 2012: Eqs. 1506 and 1507, p. 1001, are the same.
+
+Status: No official answer known.
+
+### Does the pump stop when the tank has reached its highest temperature?
+
+[Solar collectors that heat a tank of water](components/solar-loop.yaml), `tank-at-its-highest-temperature` · p. 1186, against Eqs. 1970 and 1971, p. 1169
+
+- `tank-limits` **(chosen)**: The loop does not know. It returns its heat and the electricity of the pump, and the tank sheds what is too much (Eq. 1779 in tank-zones).
+- `pump-stops`: Yes. Q_sol, the electricity and phi_vc are then 0. This component has no input for the highest temperature, so it is not calculated here.
+
+Status: No official answer known.
+
+### Which solution of Eq. 1966 is the temperature of the loop?
+
+[Solar collectors that heat a tank of water](components/solar-loop.yaml), `root-of-the-equation` · Eq. 1966, p. 1168, with Table 293, p. 1167
+
+- `larger` **(chosen)**: The larger one, or the only one if a_2 is 0.
+- `smaller`: The smaller one. It lies below every temperature around the loop, so it is not calculated here.
+
+In 2012: Eq. 1503, p. 1000, and Table 222, p. 999, are the same.
+
+Status: No official answer known. The physics leaves one answer.
+
+### Where is the electricity of the pump counted if the tank is not only for hot water?
+
+[Solar collectors that heat a tank of water](components/solar-loop.yaml), `other-uses-of-the-tank` · Eq. 1972 and the sentence below it, p. 1170, with id_fousto in Table 292, p. 1165
+
+- `use-of-the-tank` **(chosen)**: For the use that the tank serves. Take P_p and count it for heating (1) or cooling (2). With heating and hot water (4), share it by the demand. For heating and cooling (5) do the same.
+- `printed-uses-only`: Only hot water (3) and heating with hot water (4) have a rule. For the others the electricity is counted nowhere.
+
+In 2012: Page 1001 has the same two rules, and Table 221, p. 997, the same five uses.
+
+Status: No official answer known.
+
+### May the user enter other values than those in the column for conventional values?
+
+[Solar collectors that heat a tank of water](components/solar-loop.yaml), `conventional-values` · Table 292, pp. 1165–1166
+
+- `parameters-only` **(chosen)**: Yes for the exchanger, the heat of the pump and the least sunlight. No for the flow of heat in the loop, which the table lists among the constants.
+- `all-fixed`: No. Pass 100 W/K for each m², 0.5 and 200 W/m².
+- `all-free`: Yes for the flow of heat too. This component has no input for it.
+
+In 2012: Table 221, p. 997, lists the flow of heat among the parameters, with 84 times the area.
+
+Status: No official answer known.
+
+### What is the factor for the angle of the sunlight, and does it change during the day?
+
+[Solar collectors that heat a tank of water](components/solar-loop.yaml), `angle-factor` · K_theta in Table 292, p. 1165, with Eqs. 1964 to 1967, p. 1168
+
+- `one-value` **(chosen)**: One value for the collectors, entered by the user, for all sunlight in all hours.
+- `each-hour`: A value for each hour, from the angle of the sun. The text has no formula for it. Pass that value.
+
+In 2012: Table 221, p. 997, is the same.
+
+Status: No official answer known.
+
+### Do the losses inside the building count as heat for the rooms if the tank and pipes stand outside the heated volume?
+
+[Solar collectors that heat a tank of water](components/solar-loop.yaml), `pipes-outside-the-heated-volume` · Eq. 1973, p. 1170, against Eqs. 2137 and 2139, p. 1228
+
+- `always` **(chosen)**: Yes, as printed.
+- `only-inside`: No. Pass 0 for phi_vc to generation-totals if the generation stands outside the heated volume.
+
+In 2012: Eq. 1509, p. 1002, is the same.
+
+Status: No official answer known.
+
+### Is Pc in Eq. 2366 the peak power as entered, or the lower one for the calculation?
+
+[Power of a set of solar panels before the inverter](components/solar-panels.yaml), `peak-power-in-the-efficiency` · Eq. 2366, p. 1350, and the four ways on p. 1349
+
+- `for-the-calculation` **(chosen)**: The lower one, after the factor 0.9 or 0.8.
+- `as-entered`: The one that was entered. The panel then stays a little cooler, because more of the sunlight leaves it as electricity.
+
+In 2012: Pages 1136 and 1137 print the same ways and the same formula, with the same doubt.
+
+Status: No official answer known.
+
+### May the user give a Γ of his own?
+
+[Power of a set of solar panels before the inverter](components/solar-panels.yaml), `own-correction-for-weak-light` · Γ in Table 327, p. 1347, against Table 329, p. 1350
+
+- `from-the-table` **(chosen)**: No. Table 329 gives it for each technology.
+- `own-value`: Yes, any value from 0 up. This component has no input for it, so this option cannot be calculated here.
+
+In 2012: Page 1135 prints the same table. Page 1134 gives Γ no limits.
+
+Status: No official answer known.
+
+### Can the peak power be certified while μ or the NOCT is only declared?
+
+[Power of a set of solar panels before the inverter](components/solar-panels.yaml), `one-way-for-all-three` · The four ways on p. 1349
+
+- `each-its-own` **(chosen)**: Yes. Each of the three has its own way.
+- `together`: No. One way holds for all three. Give the same word three times.
+
+In 2012: Page 1136 prints the same list, without the factor for Pc in the last way.
+
+Status: No official answer known. With one way for all three, both options give the same results.
+
+### Do the limits of Table 327 for μ and the NOCT hold for the values entered, or after the factors 1.10 and 1.20?
+
+[Power of a set of solar panels before the inverter](components/solar-panels.yaml), `limits-of-the-maker-data` · Table 327, p. 1347, and the ways on p. 1349
+
+- `as-entered` **(chosen)**: For the values entered. After the factor μ can reach 0.0072 and the NOCT 108 °C.
+- `after-the-factor`: For the values of the calculation too. They are cut down to the limits.
+
+In 2012: Page 1134 prints the same limits, and p. 1136 the same factors.
+
+Status: No official answer known.
+
+### What is the power when μ × (Tm − 25) is above 1?
+
+[Power of a set of solar panels before the inverter](components/solar-panels.yaml), `very-hot-panels` · Eq. 2372, p. 1350
+
+- `as-printed` **(chosen)**: Negative. The panels would take electricity.
+- `nothing`: Zero.
+
+In 2012: Page 1137 prints the same factor without a limit.
+
+Status: No official answer known.
+
 ### Is hleg in Eq. 2544 the legal time at the start or at the end of the hour?
 
 [Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `start-or-end-of-the-hour` · Eq. 2544, p. 1401, and Table 339, p. 1397, with pp. 31, 56, 62, 462, 1000, 1001 and 1112
@@ -6856,6 +7334,48 @@ In 2012: Eq. 251, p. 183, prints the same hyphen, set apart from the formula, wi
 
 Status: No official answer known for 2020. The previous official text prints the same.
 
+### What does the black square mean that is printed behind max and min?
+
+[Volume of air on one side of the balanced ventilation of a dwelling](components/balanced-ventilation-flows.yaml), `black-square-in-the-equations` · Eqs. 387 to 390, p. 332, and other equations of the sheet, such as 409 and 410, p. 338
+
+- `nothing` **(chosen)**: Nothing. It is a sign that went wrong in the print.
+- `hour`: It stands for the hour, (h). No formula changes, because the flows of a home are the same in every hour.
+
+Status: The meaning makes no difference here.
+
+### Does Eq. 505, which lowers the efficiency if more air is blown in than drawn out, also hold for the simplified method?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `efficiency-at-unequal-flows` · Eq. 505, p. 379, after the last case of the detailed method and without a heading of its own, against Eq. 498, p. 378
+
+- `detailed-method-only` **(chosen)**: No. The simplified method uses the efficiency of its documents as it is.
+- `both-methods`: Yes.
+
+In 2012: Page 415 separates the two. Eq. 667 weighs the flows for the detailed method, and Eq. 668 does not for the simplified one.
+
+Status: Settled by the text. The previous official text agrees.
+
+### Has the exchanger one efficiency, or one for heating and one for cooling?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `heating-and-cooling-efficiency` · εmodeCH_saisi, εmodeFR_saisi, idstatut_echangeur_ch and idstatut_echangeur_fr, pp. 360 and 361, against Table 61, p. 346
+
+- `one` **(chosen)**: One efficiency with one status, all year.
+- `two`: One for each. No formula changes. The caller then gives the value for the season.
+
+In 2012: Page 412 has one efficiency, with the same three kinds of support.
+
+Status: Settled by the table and the equations.
+
+### Which code stands for an exchanger that is given by an efficiency, 0 or 1?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `codes-of-the-exchanger` · Eqs. 496 and 498, p. 378, against idniveau_detail_echangeur in Table 61, p. 346
+
+- `as-the-equations` **(chosen)**: 1. In the equations type_échangeur is 0 without an exchanger, 1 for the simplified and 2 for the detailed method.
+- `as-the-table`: 0. In the table 0 is the simplified and 1 the detailed method. With that code Eq. 496 would find no exchanger. No formula changes.
+
+In 2012: Page 415 has the other order in its headings, niveau_détail_échangeur 0 for the detailed and 1 for the simplified method. So the 1 of the equations is not new.
+
+Status: Settled by the text.
+
 ### Over which groups does the sum for the building run?
 
 [Bbio of a zone or of the building](components/bbio-of-a-zone-or-building.yaml), `groups-of-the-building` · The paragraph for each building, p. 1360, which repeats that the groups belong to the zone
@@ -6932,6 +7452,39 @@ Status: Table 52 and p. 319 settle the symbol. No official answer known on the w
 In 2012: Nothing comparable was found.
 
 Status: Settled by p. 1383.
+
+### How can an energy be compared with a power, and a loss in Wh follow from W/K?
+
+[Substation that takes heat or cold from a district network](components/district-network-substation.yaml), `power-over-one-hour` · Eqs. 1468, 1470, 1471 and 1482, pp. 937–940
+
+- `one-hour` **(chosen)**: Each holds for one hour. A substation of 10 kW gives at most 10000 Wh in a time step.
+- `as-printed`: Wh are compared with W. The numbers are the same, but the units do not agree, so this is not calculated here.
+
+In 2012: Eqs. 1305, 1307 (p. 884), 1308 (p. 885) and 1319 (p. 887) leave it out too.
+
+Status: The text itself settles it.
+
+### Does the substation lose heat in an hour in which nothing is asked of it?
+
+[Substation that takes heat or cold from a district network](components/district-network-substation.yaml), `loss-without-demand` · Eqs. 1471 and 1482, pp. 938 and 940, with pp. 675 and 677
+
+- `yes-while-in-service` **(chosen)**: Yes, in every hour of the heating season, and in the rest of the year if it makes hot water. The loss does not depend on the demand.
+- `only-with-demand`: No. It loses heat only in the part of the hour in which it works.
+
+In 2012: Eqs. 1308, p. 885, and 1319, p. 887, are the same.
+
+Status: The text itself settles it.
+
+### Is the demand for cold a positive number?
+
+[Substation that takes heat or cold from a district network](components/district-network-substation.yaml), `sign-of-the-cold` · p. 940, which says that cooling is calculated as heating, with Eq. 994, p. 668, and Eq. 1468, p. 937
+
+- `size` **(chosen)**: Yes. It is the size of the need.
+- `negative`: No. The minimum then lets any demand through, also above the power of the substation. The domain excludes this.
+
+In 2012: Page 887 has the same sentence.
+
+Status: Eq. 994 settles it.
 
 ### Do the bathrooms and the rooms out of reach count in the condition?
 
@@ -7590,6 +8143,136 @@ Status: The text itself, by the name.
 In 2012: The method has no such rule.
 
 Status: The text itself, read as a whole.
+
+### Does an inverter with too much power switch off, or does it go on at its limit?
+
+[Power of solar panels after the inverter](components/solar-inverter.yaml), `off-or-limited` · LIM in Table 330, p. 1353, and its definition on p. 1354
+
+- `False`: It switches off. LIM is 0 and the hour gives nothing.
+- `limited`: It takes 1.15 times its nominal power and leaves the rest.
+
+In 2012: Pages 1139 and 1140 print the same words and values.
+
+Status: Settled by the values of p. 1354.
+
+### What is the efficiency at a load above the last point of the curve?
+
+[Power of solar panels after the inverter](components/solar-inverter.yaml), `beyond-the-last-point` · The three cases of ηOND, p. 1354
+
+- `line-extended` **(chosen)**: The last line goes on.
+- `last-value`: It stays at the value of the last point.
+
+In 2012: Page 1140 prints the same words.
+
+Status: Settled by p. 1354.
+
+### What if equal panels in one plane have several inverters?
+
+[Power of solar panels after the inverter](components/solar-inverter.yaml), `one-set-on-several-inverters` · The introductions of 12.1, p. 1340, and Figure 212, p. 1342
+
+- `panels-of-each-inverter` **(chosen)**: Each inverter has a calculation of its own, with N the number of panels on it.
+- `one-large-inverter`: All the panels with one inverter that has the nominal power of all together. The formulas stay as they are. The result is the same if the inverters are equal and have equally many panels.
+
+Status: Settled by p. 1340.
+
+### Which temperature of the tank counts for a loop without an exchanger?
+
+[Solar collectors that heat a tank of water](components/solar-loop.yaml), `tank-temperature-without-an-exchanger` · p. 1168, against p. 1169 and Δθce in Table 292, p. 1166
+
+- `same-as-with` **(chosen)**: θb_moy_ech, as for an exchanger that covers the zones into which the loop brings its heat.
+- `lower-part`: The temperature of the lower part of the tank, without the mean of before and after the draw. Pass that value.
+
+In 2012: Pages 1000 and 1001 have the same words and equations.
+
+Status: The equations settle the name. No page says how to calculate it without an exchanger.
+
+### Which condition does the control on sunlight replace?
+
+[Solar collectors that heat a tank of water](components/solar-loop.yaml), `condition-that-is-replaced` · The sentence above Eq. 1971, p. 1169
+
+- `the-one-on-temperature` **(chosen)**: Eq. 1971 replaces Eq. 1970. Only one of them counts.
+- `as-numbered`: Eq. 1972 replaces Eq. 1971. Eq. 1972 is about electricity, so this is not calculated here.
+
+In 2012: Page 1001 names Eqs. 1508 and 1507 for the conditions 1507 and 1506.
+
+Status: The text itself settles it.
+
+### How can a heat in Wh equal a sum of powers in W?
+
+[Solar collectors that heat a tank of water](components/solar-loop.yaml), `power-over-one-hour` · Eqs. 1964, 1965 and 1967, p. 1168, 1969, p. 1169, 1972 and 1973, p. 1170
+
+- `one-hour` **(chosen)**: Each holds for one hour. The pump runs for the whole hour or not at all.
+- `as-printed`: Wh are set equal to W. The numbers are the same, but the units do not agree, so this is not calculated here.
+
+In 2012: Eqs. 1501 and 1502, p. 1000, are the same.
+
+Status: The text itself settles it.
+
+### Is "Max(0,1 + Γ.Ln(…))" the larger of 0 and 1 + Γ × ln(…), or 0.1 + Γ × ln(…)?
+
+[Power of a set of solar panels before the inverter](components/solar-panels.yaml), `zero-comma-one` · Eq. 2372, p. 1350
+
+- `larger-of-two` **(chosen)**: The larger of 0 and 1 + Γ × ln(…). The comma separates the two.
+- `one-tenth`: The comma is a decimal comma. The maximum then has only one argument.
+
+In 2012: Page 1137 prints a space on both sides of the comma, so it separates 0 and 1.
+
+Status: Settled by the definition of the peak power in Table 327. The previous official text prints the comma as a separator.
+
+### Is "110⁻⁴" in the logarithm 110 to the power −4, or 1 × 10⁻⁴?
+
+[Power of a set of solar panels before the inverter](components/solar-panels.yaml), `least-irradiance` · Eq. 2372, p. 1350
+
+- `one-times-ten` **(chosen)**: 1 × 10⁻⁴ W/m². The multiplication sign was lost.
+- `as-printed`: 110⁻⁴, about 7 × 10⁻⁹ W/m². It changes no result, so no formula is given.
+
+In 2012: Page 1137 prints 110⁻⁴ too.
+
+Status: No answer is needed, because the result is the same.
+
+### Is S the area of one panel, or of all the panels?
+
+[Power of a set of solar panels before the inverter](components/solar-panels.yaml), `area-of-one-panel` · S in Table 327, p. 1348, and Eq. 2366, p. 1350
+
+- `one-panel` **(chosen)**: Of one panel.
+- `all-panels`: Of all the panels. The efficiency in the test is then N times too small if Pc is that of one panel.
+
+In 2012: Page 1134 prints the same words.
+
+Status: Settled by Table 327.
+
+### Is the difference of −13 °C that of the sky from the air, or of the air from the sky?
+
+[Power of a set of solar panels before the inverter](components/solar-panels.yaml), `direction-of-the-sky-difference` · ΔTc,r in Table 327, p. 1347, and Eq. 2367, p. 1350
+
+- `sky-less-air` **(chosen)**: The sky is 13 °C colder than the air in the test.
+- `air-less-sky`: The sky is 13 °C warmer than the air in the test. That is the printed value with the words of the table in their order.
+
+In 2012: Eq. 1764 (p. 1136) gives the temperature of the panel without the sky, so it has no such value.
+
+Status: Settled by Eq. 2367.
+
+### Do the factors 1.10 and 1.20 multiply the NOCT in °C, or its rise above the 20 °C of the test?
+
+[Power of a set of solar panels before the inverter](components/solar-panels.yaml), `factor-on-the-noct` · The four ways on p. 1349
+
+- `number-in-celsius` **(chosen)**: The number in °C. A declared 50 °C becomes 60 °C.
+- `rise-above-the-air`: The rise. A declared 50 °C becomes 56 °C.
+
+In 2012: Page 1136 prints the same factors in the same place.
+
+Status: Settled by the print of p. 1349.
+
+### Is the default for μ and the NOCT 1.20 times the least value, or the least value itself?
+
+[Power of a set of solar panels before the inverter](components/solar-panels.yaml), `default-above-the-minimum` · The last way on p. 1349, and μ_util_min and NOCT_util_min in Table 327, p. 1348
+
+- `one-and-a-fifth` **(chosen)**: 1.20 times the least value. The NOCT is 48 °C, and μ is 0.0051 for monocrystalline panels.
+- `least-value`: The least value, which is the lower limit for a declared value.
+
+In 2012: Page 1136 prints the same.
+
+Status: Settled by the print of p. 1349.
 
 ### In which uses does the limit stop adapting at night?
 
