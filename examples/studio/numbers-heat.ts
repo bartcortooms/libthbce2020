@@ -1,6 +1,6 @@
 // The calculation behind the pictures of DH.
 import { h } from './dom.ts'
-import { L, n, fixed, signed, p, stamp, monthNames, dayLabel } from './i18n.ts'
+import { L, n, fixed, signed, p, stamp, monthNames, dayLabel, upper } from './i18n.ts'
 import { go, state } from './store.ts'
 import { dhAccount } from './accounts.ts'
 import { computed, figuresOf } from './figures.ts'
@@ -25,7 +25,6 @@ const toPicture = (text: string, view: Partial<View>) =>
     },
     text
   )
-const upper = (text: string) => text[0].toUpperCase() + text.slice(1)
 
 interface HoursWords {
   caption: string

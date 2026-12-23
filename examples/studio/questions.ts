@@ -530,6 +530,11 @@ export const questions = (): Question[] => [
   }
 ]
 export const question = (id: string) => questions().find(item => item.id === id)
+/** The house of a question about equipment, for a visitor with the house `own`: theirs with panels, or another one. */
+export const guestName = (own: Inputs) =>
+  relevant('system', own)
+    ? L('votre maison en tout électrique', 'your all-electric house')
+    : L('la maison tout électrique', 'the all-electric house')
 export const titleOf = (item: Question, inputs: Inputs) =>
   typeof item.title === 'function' ? item.title(inputs) : item.title
 

@@ -1,6 +1,6 @@
 // Beside the picture: the house and its settings. On a phone they open as a sheet from the bottom bar, as the questions do.
 import { h, el, fill } from './dom.ts'
-import { L, n, fixed } from './i18n.ts'
+import { L, n, fixed, upper } from './i18n.ts'
 import { state, go, change, onScreen, reference } from './store.ts'
 import { groups, titles, shorts, choices, exacts, wordsFor } from './options.ts'
 import { mains, names, digits, tightest } from './figures.ts'
@@ -12,6 +12,7 @@ import { nameOf } from './houses.ts'
 import { phone } from './screen.ts'
 import { families, inFamily, isSection, largestBay, onTwoStoreys } from './model.ts'
 import { changesBetween } from './changes.ts'
+import { guestName } from './questions.ts'
 import type { Choice, Offered } from './options.ts'
 import type { Figure, Figures, Inputs, Setting, System } from './types.ts'
 
@@ -44,7 +45,7 @@ function house() {
     h(
       'h2',
       guest
-        ? L('La maison tout électrique', 'The all-electric house')
+        ? upper(guestName(state.aside!.inputs))
         : study
           ? L('La maison de l’étude', 'The house of the study')
           : L('La maison', 'The house')
