@@ -39,7 +39,8 @@ state:
   Phi_rejet_gnr_previous:
     unit: W
     per: generator
-    from: heat-pump-in-an-hour.phi_rejet
+    from: [heat-pump-in-an-hour.phi_rejet, heat-pump-hot-water-before-heating.phi_rejet]
+    take: all
     collect: { sum: run }
     meaning: >
       heat that this generator gave to the air of the space in the previous hour. A water heater takes heat, so the number is negative. It is positive while the generator

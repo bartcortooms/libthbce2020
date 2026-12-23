@@ -15,10 +15,10 @@ summary: >
   Some machines slow down when little is asked, and often work better then. Below a minimum load, and for simple machines always, the compressor goes on and off, and every start costs a little. Even at rest the machine uses some electricity.
 how_to_use: >
   Run it once per use and per hour, for a machine that only heats rooms or only makes hot water, after heat-pump-at-full-load and, for extracted air, heat-pump-extract-air-limit. heat-pump-part-load-data gives its fixed data once a year.
-  Keep phi_rejet for the next hour: unglazed-buffer-space, the sources in water and in the soil, their pumps and heat-pump-air-source-fans take it. For a single service it is also the sum of Eq. 1338 (p. 821). tau_charge goes to heat-pump-air-source-fans or heat-pump-source-pumps.
+  Keep phi_rejet for the next hour: unglazed-buffer-space, the sources in water and in the soil, their pumps and heat-pump-air-source-fans take it. For a single service it is also the sum of Eq. 1338 (p. 821). For a machine that also makes hot water, add that of heat-pump-hot-water-before-heating. tau_charge goes to heat-pump-air-source-fans or heat-pump-source-pumps.
   Q_cons already contains the power at rest. Never add W_aux_pro to it: see the reading power-at-rest-in-two-results. For a tank give Q_fou to tank-zones, and Q_cons and W_aux_pro to tank-totals. The electricity of pumps or fans at the source comes on top: W_aux_am_gnr of heat-pump-source-pumps or heat-pump-air-source-fans (p. 687), which generation-totals adds. Pass 0 for phi_vc to generation-totals: see the reading losses-to-the-rooms.
   R_puis_dispo is 1 for a machine with one service. A machine that also makes hot water makes it first. This component then does its heating, with the part of the hour that is left.
-  Its hot water in such an hour follows other formulas (Eqs. 1319 to 1323, p. 818) and needs a component of its own. That component must also give the part of the hour that the hot water takes, which p. 753 lists without an equation, and settle why Eqs. 1321 and 1322 count the electricity of a whole hour.
+  Its hot water follows other formulas (Eqs. 1319 to 1323, p. 818): use heat-pump-hot-water-before-heating for it, all year.
   Left out: cooling with its EER (Eqs. 1288, 1290, 1292, 1294, 1297, 1326 and 1334), and the rule that a machine that cools in this hour gives no heat (p. 813). Backup heaters take Q_rest.
   The links to heat-pump-water-heater-data hold for a heat pump water heater that was tested as a whole. For any other machine or tank, enter these inputs.
 
@@ -181,7 +181,7 @@ readings:
     because: >
       The equations of this sheet have no condition of season. But p. 819 says that the power at rest of a machine for heating only counts only in the heating season, because of the conditions in the sheet about the control of the generation. There, p. 677 switches the generators off for heating outside the season (p. 676 does so for cooling) and does not call this sheet. Without a call neither result exists.
       With 60 W at rest, the other options would add 60 Wh for each hour of summer.
-      A machine that also makes hot water stays on in summer. It is then called for hot water, and its power at rest counts there (iECS_seule, pp. 675 and 819), in the component that is still to come. This component is not called for its heating.
+      A machine that also makes hot water stays on in summer. It is then called for hot water, and its power at rest counts there (iECS_seule, pp. 675 and 819), in heat-pump-hot-water-before-heating. This component is not called for its heating.
     in_2012: Page 789 says it outright. Outside its season the machine is switched off and absorbs 0, and in its season it is always on.
     status: No official answer known for 2020. The previous official text gives 0.
   power-at-rest-beside-hot-water:

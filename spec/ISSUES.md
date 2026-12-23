@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 110 |
-| Contradictions | Two places in the text disagree | 463 |
-| Gaps | The text does not say what to do, or leaves something undefined | 629 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 282 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 112 |
+| Contradictions | Two places in the text disagree | 470 |
+| Gaps | The text does not say what to do, or leaves something undefined | 631 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 284 |
 
 ## Errors
 
@@ -676,6 +676,28 @@ Status: No official correction known for 2020. The previous official text prints
 In 2012: The pages that we read (pp. 786 to 790) have no such factor.
 
 Status: Shown from the equations. No official correction known. No effect on a machine with one service.
+
+### From which cell does the table of a machine from ground water to room air grow?
+
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `pivot-of-ground-water-to-air` · The pivot (2,4), p. 774, and Eq. 1249, p. 775, against Figure 122 and the sentence below it, p. 774
+
+- `at-8.5-and-20` **(chosen)**: From 8.5 °C upstream and 20 °C downstream, which is row 4 and column 2. The four other rows of column 2 are filled from it.
+- `as-the-numbers-say`: From row 2 and column 4, which is 10 °C downstream and 18.5 °C upstream. Without measured cells Eq. 1250 then has nothing to start from in the rows at 15 and 20 °C. This gives no table.
+
+In 2012: The same numbers, with the upstream temperature first (pp. 743 and 744). In that order they are right.
+
+Status: Shown from the equations. No official correction known.
+
+### If hot water takes only a part of the hour, does the machine use its full power for that part or for the whole hour?
+
+[Hot water in one hour from a heat pump that also heats the rooms](components/heat-pump-hot-water-before-heating.yaml), `electricity-for-a-part-of-the-hour` · Eqs. 1321 and 1322, p. 818, against p. 817 and Figure 139, p. 818
+
+- `part-of-the-hour` **(chosen)**: For that part. The full power counts for LR of the hour.
+- `whole-hour`: For the whole hour, however little hot water is asked for.
+- `whole-hour-unless-idle`: For the whole hour, as printed. But without hot water, because nothing is asked or the machine is past its limits, only the power at rest counts, as Section 8.23.3.7.6 has it.
+- `all-for-a-part-of-the-hour`: The whole result of Eqs. 1321 and 1322 is a power while the machine runs, and Eq. 1327 lacks the part LR of the hour. Then nothing is used in an hour without hot water, and the COP of Eq. 1323 stays as printed.
+
+Status: Shown from the equations. No official correction known.
 
 ### What does the second pump use if it has a variable speed?
 
@@ -3360,7 +3382,7 @@ Status: No official answer known.
 
 ### Does the table grow from the column or from the row of the pivot?
 
-[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `order-of-filling` · The sentence above Eq. 1239 against that equation, p. 763, and the same on pp. 767, 783, 785 and 787
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `order-of-filling` · The sentence above Eq. 1239 against that equation, p. 763, and the same on pp. 767, 771, 773, 775, 777, 779, 783, 785, 787, 789, 791 and 793
 
 - `column-first` **(chosen)**: First the column of the pivot, with the coefficients of the downstream temperatures. Then every row, starting from that column.
 - `row-first`: First the row of the pivot, with the coefficients of the upstream temperatures. Then every column, starting from that row. It differs only if some cells beside the pivot are entered and others not. This is not calculated here, because every column would need its own start for the rows at 51 and 60 °C. That takes some thirty formulas that the chosen option does not use.
@@ -3368,6 +3390,54 @@ Status: No official answer known.
 In 2012: The same sentence without the brackets (p. 724), and the same order in the equations (pp. 725, 731, 750 and 751).
 
 Status: The equations settle it. No official answer known.
+
+### Is the pivot of a machine from soil to water at 32.5 or at 20 °C downstream?
+
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `pivot-of-soil-to-water` · The sentence below Figure 124 against the figure, Table 171 and the pivot (2,3), p. 778
+
+- `at-32.5` **(chosen)**: At 32.5 °C, the second row.
+- `at-20`: At 20 °C. The table has no such row, so this cannot be calculated.
+
+Status: No official answer known.
+
+### Is the pivot of a water heater on soil at 4 or at 1.5 °C upstream?
+
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `pivot-of-hot-water-from-soil` · The pivot (5,2) against Figure 130, the sentence below it and Table 189, p. 790
+
+- `at-4` **(chosen)**: At 4 °C, the third column.
+- `at-1.5`: At 1.5 °C, the second column. Eq. 1261 then starts every row from a third column that is empty. This gives no table.
+
+Status: No official answer known.
+
+### At which upstream temperature is the second column of a machine on soil?
+
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `second-column-of-soil` · Figures 124, 125 and 130, pp. 778, 780 and 790, against Tables 172, 173, 175, 176, 190 and 191 and Eqs. 1254, 1255 and 1261, pp. 779 to 781 and 791
+
+- `at-1.5` **(chosen)**: At 1.5 °C, as in the figures.
+- `at-minus-1.5`: At −1.5 °C, as in the names of the coefficients, which print “-1;5”. Give −1.5 to heat-pump-at-full-load for this column.
+
+Status: No official answer known. Table 245 agrees with the choice.
+
+### Which row comes third if a maker enters three rows for a machine from soil to water?
+
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `third-row-of-soil-to-water` · Figure 124 against Table 171, p. 778
+
+- `water-at-51` **(chosen)**: That of 51 °C, and 23.5 °C comes fourth, as in the table.
+- `water-at-23.5`: That of 23.5 °C, and 51 °C comes fourth, as in the figure.
+
+Status: No official answer known.
+
+### Does the power absorbed follow the coefficients of the tables where these differ from the rule of 1 % for each degree?
+
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `power-with-a-warmer-source` · Tables 173, 176, 188 and 191, pp. 779, 781, 789 and 791, against p. 758
+
+- `as-in-the-tables` **(chosen)**: Yes. On soil the power does not depend on the source. For hot water from ground water it is 0.90 times that of the pivot at 18.5 °C, although it is 1.05 times at 13.5 °C.
+- `rule-for-ground-water`: The rule replaces the 0.90 by 1.10. On soil the tables hold.
+- `rule-everywhere`: The rule also holds on soil. The coefficients there are 0.92 at −4 °C, 0.975 at 1.5 °C and 1.025 at 6.5 °C.
+
+In 2012: The table for hot water from ground water prints 0.90 too (p. 763).
+
+Status: No official answer known.
 
 ### Can the pivot be a declared COP while other cells are certified or justified?
 
@@ -3379,6 +3449,25 @@ Status: The equations settle it. No official answer known.
 In 2012: The general text lists declared as one of the origins of the pivot, without a condition (p. 719). The equations use it only where nothing was measured (p. 724).
 
 Status: The equation settles it. No official answer known.
+
+### Does W_aux_pro hold the power at rest of the whole hour, and is it added to the electricity?
+
+[Hot water in one hour from a heat pump that also heats the rooms](components/heat-pump-hot-water-before-heating.yaml), `second-result` · Eq. 1337, p. 820, with Eq. 1960, p. 1163, against p. 819
+
+- `whole-hour-and-not-added` **(chosen)**: It holds the whole hour, as printed. Do not add it to Q_cons, which contains what belongs to the hot water.
+- `only-what-is-in-the-electricity`: It holds only the power at rest that Q_cons contains.
+- `added`: It holds the whole hour, and Eq. 1960 adds it to the electricity of a tank heater.
+
+Status: No official answer known. No effect as long as W_aux_pro is not added.
+
+### With which temperatures are the limits compared, those of the words or those of the equation?
+
+[Hot water in one hour from a heat pump that also heats the rooms](components/heat-pump-hot-water-before-heating.yaml), `temperature-that-is-tested` · The words on p. 814 against Eq. 1296, p. 814
+
+- `mean` **(chosen)**: Those of the equation, θaval(h) and θamont(h). They are the same temperatures as in the table of performances.
+- `flow`: Those of the words, the water that leaves the machine and the outside air. Pass these as theta_aval and theta_amont here, and the others to heat-pump-at-full-load.
+
+Status: No official answer known.
 
 ### Between which two places does R_b lie?
 
@@ -9288,6 +9377,25 @@ In 2012: The same gap (pp. 724, 730 and 731).
 
 Status: No official answer known.
 
+### How much of the electricity goes into the hot water, so that the source gives less?
+
+[Hot water in one hour from a heat pump that also heats the rooms](components/heat-pump-hot-water-before-heating.yaml), `heat-from-the-source` · Pcomp,LR and Pcompma,LR in Eq. 1333, p. 820, which pp. 817 and 818 do not give for this way of working
+
+- `compressor-alone` **(chosen)**: That of the compressor, the full power without the power at rest, for the part of the hour that it runs. The starts cost nothing.
+- `all-electricity`: All that the machine absorbs in this hour.
+- `with-the-starts`: That of the compressor, with the cost of the starts of Eq. 1302. The source then gives less, and that cost is in no electricity. This is not calculated here.
+
+Status: No official answer known.
+
+### Which part of the hour is gone for the heating?
+
+[Hot water in one hour from a heat pump that also heats the rooms](components/heat-pump-hot-water-before-heating.yaml), `time-that-hot-water-takes` · R_fonct,ecs and Rat_Fonct_ECS on pp. 753 and 813, which have no equation, with R_puis_dispo on p. 749
+
+- `the-load` **(chosen)**: The load LR, which is the time at full power.
+- `not-given`: The text does not say. The heating of this hour cannot be calculated.
+
+Status: No official answer known. The figure agrees with the choice.
+
 ### What is the temperature of the bath for soil below −5 °C or above 10 °C?
 
 [Temperature of the soil that a heat pump draws on through its own refrigerant pipes](components/heat-pump-soil-source.yaml), `outside-the-table` · Table 245, p. 934
@@ -14017,16 +14125,25 @@ In 2012: A similar check, in a method that has no correction for these values (p
 
 Status: No official answer known.
 
-### Which column is completed first for a water heater on extracted air?
+### Which column is completed first for a water heater on extracted air, ground water or brine?
 
-[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `pivot-column-of-extract-air` · The reference to Eq. 1256, p. 785, against the pivot (5,4), p. 784
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `pivot-column-of-extract-air` · The reference to Eq. 1256, pp. 785, 789 and 793, against the pivots (5,4), p. 784, and (5,2), pp. 788 and 792
 
-- `the-column-of-the-pivot` **(chosen)**: The fourth, at 20 °C, where the pivot is. Eq. 1256 gives the procedure, not the number of the column.
+- `the-column-of-the-pivot` **(chosen)**: The one with the pivot, the fourth for extracted air and the second for ground water and brine. Eq. 1256 gives the procedure, not the number of the column.
 - `the-third-column`: The third, as Eq. 1256 is written for outdoor air. Without entered values the third column would then start from an empty cell, and so would every row but that of the pivot. This gives no usable table. It is not calculated here.
 
-In 2012: The equation is written out for this machine, with the fourth column (p. 754).
+In 2012: The equation is written out, with the fourth column for extracted air (p. 754) and the second for ground water (p. 762).
 
 Status: The text itself settles it. No official answer known.
+
+### Does the largest useful COP also limit the cells beside the pivot?
+
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `cap-on-other-cells` · Val_util_max on p. 755, against p. 756 and Eq. 1238, p. 763
+
+- `only-a-declared-pivot` **(chosen)**: No. It limits a declared COP at the pivot, and gives the default there. Cells that are calculated from the pivot, and measured cells, can be higher.
+- `every-cell`: Yes. No cell of the table counts for more. COP_pivot is then the value before this limit.
+
+Status: The equation settles it. No official answer known.
 
 ### Is a declared COP capped before or after it is reduced by 20 %?
 
@@ -14038,6 +14155,16 @@ Status: The text itself settles it. No official answer known.
 In 2012: The same formula (p. 724).
 
 Status: The equation settles it. No official answer known.
+
+### When does a machine of the second kind stop, the one with a limit on both temperatures?
+
+[Hot water in one hour from a heat pump that also heats the rooms](components/heat-pump-hot-water-before-heating.yaml), `two-kinds-of-limit` · Lim_θ on p. 751 and Eq. 1296, p. 814
+
+- `both-passed` **(chosen)**: Only if both limits are passed in the same hour.
+- `either-passed`: If one of them is passed. Each temperature has its limit, and each stops the machine.
+- `side-of-the-heat-alone`: If both are passed, or if only the one on the side of the heat is, as the second line of the equation can be read on its own.
+
+Status: The text itself settles it. No official answer known.
 
 ### The text speaks of three ways to control the pumps, and gives two numbers. What is the third?
 

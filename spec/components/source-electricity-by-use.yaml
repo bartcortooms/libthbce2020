@@ -22,8 +22,8 @@ how_to_use: >
 inputs:
   id_fougen: { unit: choice, one_of: [heating, hot-water, heating-and-hot-water], meaning: 'what the machine can do (Table 110, p. 657): 1, 3 or 4' }
   Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of the generation' }
-  tau_charge_ecs: { unit: '1', from: heat-pump-in-an-hour.tau_charge, run: hot-water, meaning: 'load of the machine for hot water in this hour, also for a tank. 0 if it made none' }
-  R_fonctecs: { unit: '1', from: heat-pump-in-an-hour.tau_charge, run: hot-water, meaning: 'part of the hour that it needed at full power for hot water, the same as in demand-on-one-of-several-heaters, printed Rfont_ecs here. For a heat pump take tau_charge_ecs: p. 811 describes it as the time at full power, and Figure 139 (p. 818) draws it so. Then it can never be above the load or below that for hot water' }
+  tau_charge_ecs: { unit: '1', from: [heat-pump-hot-water-before-heating.tau_charge, heat-pump-in-an-hour.tau_charge], take: one, run: { heat-pump-in-an-hour: hot-water, heat-pump-hot-water-before-heating: hot-water }, meaning: 'load of the machine for hot water in this hour, also for a tank. 0 if it made none' }
+  R_fonctecs: { unit: '1', from: [heat-pump-hot-water-before-heating.tau_charge, heat-pump-in-an-hour.tau_charge], take: one, run: { heat-pump-in-an-hour: hot-water, heat-pump-hot-water-before-heating: hot-water }, meaning: 'part of the hour that it needed at full power for hot water, the same as in demand-on-one-of-several-heaters, printed Rfont_ecs here. For a heat pump take tau_charge_ecs: p. 811 describes it as the time at full power, and Figure 139 (p. 818) draws it so. Then it can never be above the load or below that for hot water' }
   tau_charge_ch: { unit: '1', from: heat-pump-in-an-hour.tau_charge, run: heating, meaning: 'load of the machine for heating: the part that it used of the power that hot water had left. 0 if it did not heat' }
   R_pui_dispo: { unit: '1', from: demand-on-one-of-several-heaters, run: heating, meaning: 'part of the hour that hot water left for heating, from the run for heating' }
 

@@ -17,7 +17,7 @@ how_to_use: >
   Run it once per machine, per use and per hour. It needs the two tables that heat-pump-performance-table makes once a year, the temperature of the source from heat-pump-air-source, heat-pump-water-source or heat-pump-soil-source and the temperature on the side of the heat.
   The results are for one machine and before any limit. They go to heat-pump-extract-air-limit, if the machine takes its heat from extracted air, and then to heat-pump-in-an-hour. For a tank with an exchanger run it twice in the hour, first at the temperature of the tank and then at theta_aval of exchanger-of-a-tank-heater. The two are separate results: only Pfou_pc_brut of the first goes to the exchanger, and only the second goes on to heat-pump-in-an-hour.
   Give the table with its temperatures. For the machines of heat-pump-performance-table these are its tables T_aval (rows) and T_amont (columns). Columns go from the coldest to the warmest, and rows in any order.
-  Cooling follows the same formulas with the EER in place of the COP (Eqs. 1288 and 1290, pp. 812 and 813). Its tables are not specified yet, and neither are those of machines on water or soil. They can be given here in the same way.
+  Cooling follows the same formulas with the EER in place of the COP (Eqs. 1288 and 1290, pp. 812 and 813). Its tables are not specified yet. They can be given here in the same way.
 
 indexes:
   row: 'rows of the table, one for each downstream temperature, printed i'
@@ -28,7 +28,7 @@ constants:
 inputs:
   theta_amont: { unit: degC, from: [heat-pump-air-source, heat-pump-water-source, heat-pump-soil-source], take: one, meaning: 'temperature of the source in this hour, printed θamont(h): of the air before the machine, of the water (mean of in and out) or of the soil. Below we say air for all of them' }
   theta_aval: { unit: degC, from: [exchanger-of-a-tank-heater, tank-temperature-at-the-exchanger.theta_b_moy_ech, temperature-of-a-generation.theta_aval_ch, temperature-of-a-generation.theta_aval_ecs], take: one, run: base, meaning: 'temperature on the side of the heat in this hour, printed θaval(h). For water it is the mean of what leaves the machine and what returns, and for air that which enters it, as in the table (p. 758). For a tank it is the temperature that the machine meets there, with the effect of the exchanger (p. 1161), from exchanger-of-a-tank-heater. That component first needs the power at the temperature of the tank: run this one first with theta_b_moy_ech of tank-temperature-at-the-exchanger, and again with the result of the exchanger. The link holds for the main heater. For a backup heater take its run backup' }
-  N_amont: { unit: '1', meaning: 'number of columns, printed Nθamont. 5 for outdoor air and for a heater on extracted air (p. 768), and 6 for a water heater on extracted or ambient air' }
+  N_amont: { unit: '1', meaning: 'number of columns, printed Nθamont. 5 for outdoor air, brine, a water loop and a heater on extracted air (p. 768), 4 for ground water and soil, and 6 for a water heater on extracted or ambient air. It is table N_amont of heat-pump-performance-table' }
   Val_theta_amont_1: { unit: degC, meaning: 'upstream temperature of column 1, the coldest, printed Valθamont(1)' }
   Val_theta_amont_2: { unit: degC, meaning: 'the same for column 2. No effect if there are fewer columns, as for the next ones' }
   Val_theta_amont_3: { unit: degC, meaning: 'the same for column 3' }
@@ -213,7 +213,7 @@ readings:
         says: The loop starts at the second temperature, so no line gives a result. This cannot be calculated.
         effect: not-calculated
     chosen: its-value
-    because: Just above and just below that temperature the page gives this value. Page 754 lets the number of temperatures be 1. A completed table of heat-pump-performance-table always has more.
+    because: Just above and just below that temperature the page gives this value. Page 754 lets the number of temperatures be 1. Of the machines in heat-pump-performance-table only one from soil to soil has a single row (p. 780).
     status: No official answer known.
 
 domain:
