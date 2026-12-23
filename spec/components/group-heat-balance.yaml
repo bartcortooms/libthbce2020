@@ -1,11 +1,15 @@
 id: group-heat-balance
 title: Hourly heat balance of a group
-version: 0.1.0
+version: 0.1.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
   section: 5.21.3.11 to 5.21.3.14
   sheet: 5.21 C_BAT_comportement thermique d'un groupe
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
 summary: >
   One group of rooms has three temperatures: its air, a fictitious surface point, and the mass of its heavy walls.
   Only the mass remembers the previous hour. Given the heat that enters each point during one hour, this component
@@ -40,25 +44,25 @@ constants:
 
 inputs:
   dt: { unit: h, meaning: length of the time step, 1 in this method }
-  H_gei: { unit: W/K, meaning: heat carried by entering air, per kelvin (Eq. 333) }
-  H_ges: { unit: W/K, meaning: glazing conductance between outdoors and the surface point (Eq. 341). The text sets no bound. A negative value is calculated like any other }
-  H_gemq: { unit: W/K, meaning: conductance of opaque walls and thermal bridges between outdoors and the mass (Eq. 339). That formula is negative when the walls conduct more than H_gmqs, and the mass temperature then drifts further every hour. }
-  H_gis: { unit: W/K, meaning: conductance between the air and the surface point (Eq. 323) }
-  H_gmqs: { unit: W/K, meaning: 'conductance between the mass and the surface point (Eq. 326). Eqs. 364 and 367 print H_gms for it.' }
-  C_mq: { unit: kJ/K, meaning: daily heat capacity of the group (Eq. 320) }
+  H_gei: { unit: W/K, from: group-exchanges, meaning: heat carried by entering air, per kelvin (Eq. 333) }
+  H_ges: { unit: W/K, from: group-exchanges, meaning: glazing conductance between outdoors and the surface point (Eq. 341). The text sets no bound. A negative value is calculated like any other }
+  H_gemq: { unit: W/K, from: group-exchanges, meaning: conductance of opaque walls and thermal bridges between outdoors and the mass (Eq. 339). That formula is negative in two cases. If the walls conduct more than H_gmqs, the mass temperature drifts further every hour. If their own conductance is negative, it does so only when U3 + H_gemq is negative too }
+  H_gis: { unit: W/K, from: group-exchanges, meaning: conductance between the air and the surface point (Eq. 323) }
+  H_gmqs: { unit: W/K, from: group-exchanges, meaning: 'conductance between the mass and the surface point (Eq. 326). Eqs. 364 and 367 print H_gms for it.' }
+  C_mq: { unit: kJ/K, from: group-exchanges, meaning: daily heat capacity of the group (Eq. 320) }
   A_baies: { unit: m**2, meaning: interior area of the windows of the group }
-  theta_ei_eq: { unit: degC, meaning: equivalent temperature of entering air (Eq. 338) }
-  theta_es: { unit: degC, meaning: equivalent outdoor temperature seen by the windows (Eq. 342) }
-  theta_em: { unit: degC, meaning: equivalent outdoor temperature seen by the opaque walls (Eq. 344) }
-  phi_i: { unit: W, meaning: heat released into the air, without the emitters (Eq. 346) }
-  phi_l: { unit: W, meaning: radiant heat reaching the inner face of the windows (Eq. 347) }
-  phi_la: { unit: W, meaning: radiant heat reaching the light interior walls. See the reading heat-on-the-light-walls. }
-  phi_mq: { unit: W, meaning: heat reaching the mass, without the emitters (Eq. 348) }
+  theta_ei_eq: { unit: degC, from: group-exchanges, meaning: equivalent temperature of entering air (Eq. 338) }
+  theta_es: { unit: degC, from: group-exchanges, meaning: equivalent outdoor temperature seen by the windows (Eq. 342) }
+  theta_em: { unit: degC, from: group-exchanges, meaning: equivalent outdoor temperature seen by the opaque walls (Eq. 344) }
+  phi_i: { unit: W, from: group-gains, meaning: heat released into the air, without the emitters (Eq. 346) }
+  phi_l: { unit: W, from: group-gains, meaning: radiant heat reaching the inner face of the windows (Eq. 347) }
+  phi_la: { unit: W, from: group-gains, meaning: radiant heat reaching the light interior walls. See the reading heat-on-the-light-walls. }
+  phi_mq: { unit: W, from: group-gains, meaning: heat reaching the mass, without the emitters (Eq. 348) }
   phi_sys_conv: { unit: W, meaning: convective heat from the emitters. Negative when cooling. }
-  phi_sys_rad_s: { unit: W, meaning: radiant heat from the emitters given to the surface point. Eq. 372 takes a share frs of it, which the text never defines. The caller decides }
-  phi_sys_rad_mq: { unit: W, meaning: radiant heat from the emitters given to the mass (Eq. 372) }
-  phi_mq_seq: { unit: W, meaning: 'effect of the 14-day heat storage (Eq. 355). Zero in Th-B and Th-C (§5.21.3.2, p. 312).' }
-  phi_mq_ann: { unit: W, meaning: 'effect of the yearly heat storage (Eq. 359). Zero in Th-B and Th-C (§5.21.3.2, p. 312).' }
+  phi_sys_rad_s: { unit: W, from: group-gains, meaning: radiant heat from the emitters given to the surface point. Eq. 372 takes a share frs of it, for which the text prints no formula }
+  phi_sys_rad_mq: { unit: W, from: group-gains, meaning: radiant heat from the emitters given to the mass (Eq. 372) }
+  phi_mq_seq: { unit: W, from: long-heat-storage, meaning: 'effect of the 14-day heat storage (Eq. 355). Zero in Th-B and Th-C (§5.21.3.2, p. 312).' }
+  phi_mq_ann: { unit: W, from: long-heat-storage, meaning: 'effect of the yearly heat storage (Eq. 359). Zero in Th-B and Th-C (§5.21.3.2, p. 312).' }
 
 state:
   theta_mq_previous:
@@ -133,7 +137,8 @@ readings:
       Eq. 366 is what remains when the air and the surface are eliminated from the three balances, and that elimination
       gives the term. Without it heat is not conserved, and a group whose temperatures all equal a non-zero outdoor
       temperature drifts away from it.
-    status: No official answer known.
+    in_2012: Eq. 506, p. 362, is this formula with the term H_ges × theta_es. It was lost in 2020.
+    status: No official answer known for 2020. The previous official text prints the term.
   no-entering-air:
     question: What happens in an hour without entering air (H_gei = 0)?
     where: Eqs. 362, 364, 366 and 367, pp. 318–319
@@ -179,7 +184,10 @@ readings:
       of l at the resolution point (it prints θl there, and only θs can be meant) and deducts a loss from the windows' part
       only. Table 52 (pp. 309–310) lists a share of sunlight frsd given to θs, and describes φl as reaching the windows and
       the other light walls. Against it, p. 316 says that φl reaches the windows and leaves out sunlight.
-    status: No official answer known.
+    in_2012: >
+      Eqs. 486, 488 and 490, p. 360, give θs the light walls' share of sunlight and of the other radiant gains, without a
+      loss. Only the windows' part is reduced, by the same amount as in Eq. 361.
+    status: No official answer known for 2020. The previous official text gives this heat to the surface point.
   operative-temperature-weight:
     question: Which temperature does p_top weight?
     where: Table 52, p. 309, against Eq. 371, p. 319
@@ -193,6 +201,9 @@ readings:
           theta_op_end: p_top * theta_s_end + (1 - p_top) * theta_i_end
     chosen: radiant-temperature
     because: The equation is explicit. The table's description also calls the result θs, so it is garbled.
+    in_2012: >
+      Eqs. 496 and 497, p. 361, apply a weight p_top to θs, with p_top = 0.5 × (1 + h_ci/h_rs). That gives the same
+      temperature as Eq. 371 with 0.5. The table kept the old description.
     status: No official answer known.
   mean-mass-temperature:
     question: Which average of the mass temperature enters case 1?
@@ -204,7 +215,8 @@ readings:
     because: >
       Eq. 365 is a Crank-Nicolson step, whose balance is written at that mean. Eqs. 356 and 360 define the averages of
       the two other masses the same way.
-    status: Not printed for this mass. No other reading conserves heat.
+    in_2012: Eq. 508, p. 362, prints this mean.
+    status: Not printed for this mass in 2020. No other reading conserves heat.
 
 domain:
   - { require: dt > 0, because: a time step has a length }

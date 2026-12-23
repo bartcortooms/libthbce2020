@@ -11,6 +11,7 @@ A component is one calculation of the method, small enough to be read, implement
 | `state` | Inputs that are results of the previous time step. `initial` says what is known about the first value |
 | `equations` | One formula per name, **in the order in which they can be calculated**. A formula uses only constants, inputs, state and names above it |
 | `indexes`, `tables`, `functions` | Lists of elements, printed tables and formulas with arguments. See below. Only where needed |
+| `from`, on an input | The component that calculates this input, under the same name and unit |
 | `outputs` | The names whose values a test case checks |
 | `readings` | Places where the text is unclear, incomplete or contradictory |
 | `domain` | Conditions that must hold. Refuse anything outside them, never return a number. A condition can use a name from `equations`: check it as soon as that name is calculated, and the others first |
@@ -19,7 +20,9 @@ A component is one calculation of the method, small enough to be read, implement
 
 ## A formula is printed first, then read
 
-`is` holds the formula **as the official text prints it**, in the notation below. Where the text cannot be followed literally, a reading lists the options. Exactly one is `chosen`, with its reason and status. An option that has `sets` replaces the formulas it names.
+`is` holds the formula **as the official text prints it**, in the notation below. Where the text cannot be followed literally, a reading lists the options. Exactly one is `chosen`, with its reason and status. An option that has `sets` replaces the formulas it names. An option without `sets` keeps the formulas as they are, or cannot be calculated here. Its text then says so.
+
+`in_2012` says what the previous official method, Th-BCE 2012 (arrêté du 30 avril 2013), prints at the same place. The 2020 text grew out of it. It is evidence of what the authors meant, not a rule for 2020.
 
 **To implement a component, start from every `is`, then apply the `sets` of each chosen option.** Two chosen options never replace the same formula. To follow another option, swap its `sets`. If your implementation departs from a chosen option, say so by the name of the reading.
 
@@ -64,7 +67,7 @@ Every name has a unit, and the units of every formula are checked, including the
 
 - `true`: this condition holds.
 - `zero`: this expression is zero, up to rounding, for every admissible input.
-- `shift`: adding `by` to each input in `of` adds `by` to every output, or to those in `outputs`.
+- `shift`: adding `by` to each input in `of` adds `by` to every output, or to those in `outputs`. The other outputs do not change.
 - `scale`: multiplying each input in `of` by `by` leaves every output unchanged, except those in `grows`, which are multiplied too, by `grows_by` if it is given.
 - `rises`: adding `by` to each input in `of` never lowers an output, or one of those in `outputs`.
 

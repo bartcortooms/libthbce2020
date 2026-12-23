@@ -6,6 +6,8 @@ Newest last. A change of direction is recorded here with its reason.
 
 **Prior work.** A search in French and English found no open, implementation-neutral and machine-readable specification of Th-BCE 2020, and no test cases that may be redistributed. The [rules for evaluating RE2020 software](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/reglement_evaluation_logiciels_re2020.pdf) describe official self-tests that publishers undertake not to pass on. We therefore never copy them, and every case here records its own origin. The closest model to follow is the United Kingdom's open [Home Energy Model](https://dev.azure.com/Sustenic/Home%20Energy%20Model%20Reference/_git/Home%20Energy%20Model), with its schemas and tests at every level.
 
+A second search the same day found code we had missed: [OpenBCE](https://github.com/normaxis-group/openbce) (Python, AGPL-3.0), a broad engine written from the published text, and [explorateur_Bbio_DH](https://github.com/Alliages/explorateur_Bbio_DH) (Python, GPL-3.0). They are programs, not specifications, and their licences do not allow their code here. OpenBCE keeps a register of readings and settles many of them by what best reproduces certified results. We do not: a reading here rests on the texts, and a difference from certified results is listed, not fitted.
+
 **The order of work, for one component.**
 
 1. Draft it from the library and the text.
@@ -42,3 +44,13 @@ An earlier version of this table said 1,263: the tool planted some errors twice.
 **The library** agrees with every case that has a result and follows the chosen readings.
 
 **Verdict: continue.** The steps find real faults, each for a kind of error the others miss. What this does not show: that the method scales to components with iterations, tables and long histories, and that our reading is that of the official engine. Every agent here is a language model from one family and may share a blind spot.
+
+### Six more components, and an older official text
+
+**The previous method answers questions that the current one raises.** The Th-BCE 2012 method, in the Bulletin officiel of 25 May 2013, has the same sheets under other numbers. Comparing the disputed places, from page images of both, showed that 2020 lost text in transcription. Eq. 506 of 2012 has the window term that Eq. 366 lacks. Eqs. 486 to 490 give the light walls their heat and print the share f_rs that 2020 only names. These are the options we had chosen from algebra. For other places 2012 prints the same doubtful formula, so it proves that the doubt is old and nothing more. A reading now has a field `in_2012`. It shows intent and is not a rule for 2020. **This step belongs before the blind reading's differences are resolved, for every component.**
+
+**Listing before looking.** The pilot's reviewer missed a reading that had been deleted. Reviewers now write their own list of ambiguities before they open the component. In the first trial, on the thermal bridges, the reviewer found all three planted errors, one of them a deleted reading. One trial is not a measurement.
+
+**What reviews still find.** After a blind reading and every automatic check, each review found real faults, and none in a formula. They were claims in the explanations: evidence against a choice left out, a sentence that could lead a caller to use the wrong density, an accuracy that fails when two inputs nearly coincide.
+
+**A mistake of ours.** `mutate.py` counted a case that must be refused as proof that an error was caught, and planted some errors twice. Both are corrected, and the numbers here are from the corrected tool.

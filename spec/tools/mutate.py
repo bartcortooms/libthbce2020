@@ -124,12 +124,16 @@ def judge(component, data, cases, truth, independent=()):
     if crashes == len(cases):
         return 'crash'
     for case in independent:
+        refused = case['expect'] == 'refused'
         try:
             wrong = changed.run(case['given'], case.get('readings'))
+            if refused:
+                return 'cases'
             if any(far(x, y) for n, v in case['expect'].items() for x, y in zip(flat(wrong[n]), flat(v))):
                 return 'cases'
         except (SpecError, ZeroDivisionError):
-            return 'cases'
+            if not refused:
+                return 'cases'
     return 'missed' if differs else 'silent'
 
 

@@ -3,7 +3,7 @@ import random
 import sys
 from fractions import Fraction
 
-from thspec import ROOT, Component, SpecError, element, evaluate, real
+from thspec import ROOT, Component, SpecError, element, evaluate, parse_unit, real
 import samples
 
 
@@ -70,8 +70,23 @@ def broken_properties(component, given, options=None):
     return broken
 
 
+def connections(component):
+    """An input that names its source must match an output there, in name and unit."""
+    faults = []
+    for name, item in (component.data.get('inputs') or {}).items():
+        source = ROOT / 'components' / f'{item.get("from")}.yaml'
+        if not item.get('from') or not source.exists():
+            continue
+        other = Component.load(source)
+        if name not in other.data['outputs']:
+            faults.append(f'{component.id}: {other.id} has no output {name}')
+        elif parse_unit(other.equations()[name]['unit']) != parse_unit(item['unit']):
+            faults.append(f'{component.id}: {name} has another unit in {other.id}')
+    return faults
+
+
 def check(component, tries=200, seed=1):
-    faults = component.check()
+    faults = component.check() + connections(component)
     if faults:
         return faults
     rng, seen = random.Random(seed), {}
