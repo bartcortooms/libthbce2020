@@ -9,6 +9,7 @@ import { changesBetween } from '../examples/studio/changes.ts'
 import { direction, electric, explain, offered, pairOf, question, questions, reasonFor } from '../examples/studio/questions.ts'
 import { choices, ranked, signature } from '../examples/studio/options.ts'
 import { linkOf, readLink, readStudy, snapshot } from '../examples/studio/studies.ts'
+import { inTwo } from '../examples/studio/asking.ts'
 import { answer, ask, askWhy, change, giveBack, go, keepAnswer, state } from '../examples/studio/store.ts'
 import { zones, siteOfZone, withHeatwave, openYears } from '../examples/studio/weather.ts'
 import { withSun } from '../examples/weather/sun.ts'
@@ -211,6 +212,14 @@ describe('The questions under the picture', () => {
     const own = system => ({ ...defaults, example: 'custom', system: 'floor-pv', json: JSON.stringify(declare({ ...defaults, system })) })
     expect(ids(own('floor-pv'))).not.toContain('pv')
     expect(ids(own('gas'))).toContain('pv')
+  })
+
+  it('put the conclusion of a reason first on a phone, and lose no word of it', () => {
+    const [first, rest] = inTwo('More sun comes in. More heat is lost. **The sun wins.**')
+    expect([first, rest]).toEqual(['**The sun wins.**', 'More sun comes in. More heat is lost.'])
+    expect(inTwo('Nothing moves. The method says so.')).toEqual(['Nothing moves.', 'The method says so.'])
+    // A long first sentence would push the picture down: it is read after it.
+    expect(inTwo('a'.repeat(140) + '. End.')[0]).toBe('')
   })
 
   it('count a move of two per cent at most as about the same', () => {
@@ -557,6 +566,10 @@ describe('Waiting for a year', () => {
 })
 
 describe('Atelier palette', () => {
+  it('gives heating one colour in the needs and in the purchases, and too much heat another', () => {
+    expect(palette['use-heating']).toBe(palette.heating)
+    expect(palette.excess).not.toBe(palette.heating)
+  })
   it('is defined in one place', () => {
     const folder = new URL('../examples/studio/', import.meta.url), found = []
     for (const file of [...readdirSync(folder).filter(name => name.endsWith('.ts') && name !== 'color.ts'), '../studio.ts', '../studio.css', '../studio.html']) {
