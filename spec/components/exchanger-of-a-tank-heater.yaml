@@ -19,6 +19,7 @@ how_to_use: >
   (5) This component gives theta_aval. (6) heat-pump-at-full-load again, with this theta_aval: only these results count from here on. (7) heat-pump-extract-air-limit, for extracted air only, then heat-pump-in-an-hour, with the same theta_aval and with Q_req.
   (8) tank-zones, run heating, with Q_fou of heat-pump-in-an-hour as Q_inj_1. (9) tank-totals, with its Q_cons. Equation 1946 (p. 1151) only gives Q_fou its name for the tank: Q_fou_sto_base, or Q_fou_sto_ap for a backup.
   The exchanger loses no heat to the rooms (p. 1151). An electric element needs no exchanger, and that of a solar loop is part of solar-loop. Page 1161 speaks of the temperature of the zone and not of the mean along the exchanger: see the reading zone-or-mean-for-the-base of tank-temperature-at-the-exchanger. Left out: a heater connected to the tank by pipes without an exchanger (p. 1088).
+  The links to heat-pump-water-heater-data hold for a heat pump water heater that was tested as a whole. For any other machine or tank, enter these inputs.
 
 constants:
   one_hour: { unit: h, value: '1', table: '285', page: 1116, meaning: 'length of a time step, printed (1h) in 2012' }
@@ -35,7 +36,7 @@ inputs:
   R_dim: { unit: '1', meaning: 'number of equal machines that warm this one tank together (2012, p. 989)' }
   origine_UA_hx: { unit: choice, one_of: [entered, unknown], meaning: 'whether the coefficient of the exchanger is entered. Enter unknown for a heat pump water heater whose data come from sheet 9.22. See the reading coefficient-that-is-not-known. The name and the words are ours' }
   UA_hx_saisi: { unit: W/K, meaning: 'coefficient of the exchanger that the user enters: heat that passes for each kelvin between the fluid of the heater and the tank, printed UAhx (Figure 197, p. 1150). No effect with unknown, for example 0. The name is ours' }
-  V_tot: { unit: L, meaning: 'volume of the whole tank, as in tank-losses. It counts only with unknown, but it must always be above 0. See the reading volume-that-counts' }
+  V_tot: { unit: L, from: heat-pump-water-heater-data, meaning: 'volume of the whole tank, as in tank-losses. It counts only with unknown, but it must always be above 0. See the reading volume-that-counts' }
 
 runs:
   base: { page: 1149, meaning: 'for the only or main heater of the tank. The names of the runs are ours' }

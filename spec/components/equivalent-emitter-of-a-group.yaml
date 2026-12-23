@@ -530,8 +530,10 @@ readings:
     because: >
       The sentence above Eq. 797 makes the shares 0, and Eq. 798 then gives 0 everywhere. This is not a harmless value: with it, Eqs. 802 to 809 would still heat the group, by radiation alone, and Eq. 810 would ask no energy for it. To prevent that, give no permission to heat
       (Aut_ch,eff = 0 in Eq. 809). The text does not say so. Sheet 8.33 is only for homes whose buyer installs the heating.
+      FAQ RE2020 038 of the ministry (5 February 2026) says that homes delivered without heating « doivent être évalué avec un système chauffage par défaut décrit au chapitre 8.33 », and refers to article 45 of the arrêté. That is wider than p. 1003, which speaks of works reserved for the buyer. Both stand. Other buildings without heating have no limit on their Cep: they are judged on Bbio, Ic construction and DH.
+      Chapter 8.33 (pp. 1003–1019) is not written here yet. Until it is, do not take the zeros for the Cep of such a home. Enter the default heating yourself, as the option default-electric says: that emitter, a direct electric heater with the power you chose, and pipes without losses (pp. 1012–1013). Follow the printed chapter for the rest, or give no Cep for that home.
     in_2012: Page 517 has the same sentence.
-    status: No official answer known.
+    status: For homes, FAQ RE2020 038 of the ministry (5 February 2026) asks for the default heating of chapter 8.33, so for the other option. The zeros are what p. 520 gives, and hold for other buildings. Both stand until chapter 8.33 is written here.
   emitters-that-only-cool:
     kind: gap
     question: Does an emitter that only cools count in Eq. 797 for heating?

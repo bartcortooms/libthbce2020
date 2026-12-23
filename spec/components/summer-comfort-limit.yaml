@@ -116,8 +116,10 @@ readings:
       and Table 339 has that constant for no other use. Both names are in what is printed. The third option would make Eq. 2543 useless.
       With a setpoint of 26 °C the maximum is reached at a running mean of 21.8 °C. The footnote gives 25 °C as the reason for a maximum, which
       is another temperature, but it only explains and prints no condition.
+      The guide of the ministries describes the same maximum above the setpoint of 26 °C: « capacité d’adaptation plafonnée à + 2°C »
+      (Guide RE2020 of the ministries and Cerema, version of September 2026, p. 73).
     in_2012: The method has Eq. 2543 with the setpoint of the hour (Eq. 50, p. 75) and no maximum.
-    status: The words of the page. No official answer known.
+    status: The words of the page, and the Guide RE2020 of the ministries and Cerema, version of September 2026, p. 73. No official correction known.
   start-or-end-of-the-hour:
     kind: gap
     question: Is hleg in Eq. 2544 the legal time at the start or at the end of the hour?
@@ -137,8 +139,11 @@ readings:
       last free hour ends at 23 h. Eq. 52 (p. 62) looks for absences by day in the hours numbered 7 to 22, and p. 56 numbers an hour by its end:
       the same 6 to 22 h. Against it, p. 462 defines hleg at the start of the hour, p. 31 wants it below 24, and p. 1112, on a
       heat pump, says that hour 4 runs from 4 to 5 h. None of them is about this sheet. The choice moves the limit in two hours of each day, 6 to 7 and 22 to 23 h, by up to 2 °C.
+      The guide of the ministries draws an example. Its limit is raised in the hours numbered 7 to 22, and an absence « de 9h à 17h » covers the hours
+      numbered 10 to 17, so a number there is the end of an hour (Guide RE2020 of the ministries and Cerema, version of September 2026, p. 73, and p. 74). That is 6 to 22 h. Its text says « 7h-22h », which differs in the
+      morning and agrees in the evening.
     in_2012: The limit does not depend on the hour of the day (Eq. 50, p. 75).
-    status: No official answer known.
+    status: No official answer known. The example in the Guide RE2020 of the ministries and Cerema, version of September 2026, p. 73, speaks for the choice, its text only in part.
   uses-with-a-night:
     kind: wording
     question: In which uses does the limit stop adapting at night?
@@ -160,8 +165,9 @@ readings:
       else falls under the other uses, for which Eq. 2545 has no night. Against it, people sleep in uses 8, 9 and 20 too,
       Table 4 marks them as lodging with 19, and the sheet on fans treats all six alike at night (p. 1000).
       The paragraph on the minimum just above speaks only of homes.
+      FAQ RE2020 008 of the ministry (on a page last changed on 20 October 2026) does not count hotels or health establishments among the « bâtiments à usage d’habitation ». So it agrees on uses 8, 9 and 20, and differs from p. 1401 on use 19. An answer does not replace the text, so both stand.
     in_2012: The limit does not depend on the use.
-    status: The list as printed. No official answer known.
+    status: The list as printed. No official answer known on this sheet. FAQ RE2020 008 of the ministry (on a page last changed on 20 October 2026) differs from it on use 19, and both stand.
   same-as-the-comfort-indicators:
     kind: contradiction
     question: Is the limit that of sheet 4.5?

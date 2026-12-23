@@ -272,8 +272,9 @@ readings:
     chosen: out-and-back
     because: >
       Table 280 calls it the total length of the loop. The note says that a loop is about twice as long as a pipe with a wire, and Eq. 1744 takes the average of the water that leaves and comes back. The input decides, so no formula changes.
+      FAQ RE2020 048 of the ministry (last changed on 19 June 2024) says the same of hot water between groups: « l’aller si la distribution est tracée, l’aller et le retour si la distribution est bouclée ».
     in_2012: The same note and equation (p. 962).
-    status: The text itself settles it.
+    status: The text itself settles it, and FAQ RE2020 048 of the ministry (last changed on 19 June 2024) confirms it.
 
 domain:
   - { require: count(ds_e) >= 1, because: 'a shared network supplies at least one network of a group (p. 1078)' }

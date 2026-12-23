@@ -68,7 +68,7 @@ inputs:
   P_vent_souf_normal: { unit: W, meaning: 'the same for the supply fan, Pvent_sou in balanced-ventilation-of-a-dwelling' }
 
 state:
-  theta_op_1: { unit: degC, per: group, from: group-heat-balance.theta_op_end, run: real-power, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1) (Table 75, p. 462)', initial: { is: theta_op_first, because: 'Not stated in this sheet. It follows from the first temperatures of the group: see the reading first-hour of group-heat-balance' } }
+  theta_op_1: { unit: degC, per: group, from: heating-and-cooling-need.theta, collect: { own: temperature }, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1) (Table 75, p. 462). It is the line θop,fin of theta there (Eq. 825, p. 528): that of group-heat-balance, less the variations of the emitter that runs. In Th-B they are 0', initial: { is: theta_op_first, because: 'Not stated in this sheet. It follows from the first temperatures of the group: see the reading first-hour of group-heat-balance' } }
   i_rafnoc_comm_1: { unit: '1', from: extra-ventilation.i_rafnoc_comm, meaning: '1 if the rooms called for cooling in the previous hour. See the reading memory-of-the-thermostat', initial: { is: 0, because: Not stated. See the reading first-hour } }
   i_rafnoc_active_1: { unit: '1', from: extra-ventilation.i_rafnoc_active, meaning: '1 if extra ventilation ran in the previous hour. Only one option of the reading memory-of-the-thermostat uses it', initial: { is: 0, because: The same } }
 

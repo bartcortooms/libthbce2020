@@ -141,8 +141,9 @@ readings:
       Table 84 has no value below 0, and Eq. 800 adds it to the setpoint. Eqs. 825 and 826 (p. 528) subtract the same sum from the operative temperature, so where Table 84 counts, people are cooler than the average of the room. Physics allows it: cold air stays low, and
       the class with the highest values, cooled floors and displacement of air, is the one where this should be strongest. If the values were penalties, class C, which takes all other cases, would be the most favourable one. The note on p. 517 defines
       the variation in time as negative and says nothing of the one in space. Against it, both variations raise the need for heating, and the one in time raises that for cooling. The text does not explain the sign.
+      FAQ RE2020 013 of the ministry (last changed on 19 June 2024) says of the variations in space, for heating and cooling alike, that they « viennent alors s’ajouter aux consignes de température initiales ». That fits an addition, but it does not discuss the sign.
     in_2012: Table 80, p. 514, has the same values, and p. 515 has a like note, also about time only.
-    status: Follows the equation. No official answer known. No effect if all ceilings are below 4 m and no value is justified.
+    status: Follows the equation. No official answer known. FAQ RE2020 013 of the ministry (last changed on 19 June 2024) is evidence for the choice, not an answer. No effect if all ceilings are below 4 m and no value is justified.
   ceiling-of-eight-metres:
     kind: gap
     question: Which column of Table 84 holds for a ceiling of exactly 8 m?

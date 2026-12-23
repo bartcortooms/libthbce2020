@@ -1,6 +1,6 @@
 id: season-day-totals
 title: Needs and discomfort of one day, for the seasons
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -32,8 +32,8 @@ inputs:
   dtheta_op_inc_C1_fr: { unit: K, per: hour, from: comfort-gaps, meaning: 'the same above the comfort limit of category 1 (Eq. 61, p. 77)' }
   Q_sys_ch: { unit: Wh, per: hour, from: heating-and-cooling-need.Q_sys_ch_brut, meaning: 'heat that the group needs from its emitters in this hour, before the season is applied (Table 8, p. 81). The same name means two things: Q_sys_ch of heating-and-cooling-need comes after the season and is not this one. Used in Th-B' }
   Q_sys_fr: { unit: Wh, per: hour, from: heating-and-cooling-need.Q_sys_fr_brut, meaning: 'the same for cooling, and Q_sys_fr there is another quantity too. Eq. 810 (p. 524) makes it zero or negative. Used in Th-B' }
-  Q_req_gen_ch: { unit: Wh, per: hour, from: generation-control.Q_req_tot_sr, meaning: 'heat that the group asks of the generators, with the losses of the pipes (Eq. 2499, p. 1389). Used in Th-C and Th-D. With one group it is Q_req_tot_sr of the heating run of generation-control, without what was left over (Eq. 1002, p. 669)' }
-  Q_req_gen_fr: { unit: Wh, per: hour, meaning: 'the same for cooling. Used in Th-C and Th-D' }
+  Q_req_gen_ch: { unit: Wh, per: hour, from: demand-of-a-group-on-the-generators, meaning: 'heat that the group asks of all its generators, with the losses of the pipes and without what was left over (Eqs. 1002, p. 669, and 2499, p. 1389). It is 0 while the heating is off for the season, see the reading needs-before-or-after-the-season. Used in Th-C and Th-D. With one group and one generation it is also Q_req_tot_sr of the heating run of generation-control' }
+  Q_req_gen_fr: { unit: Wh, per: hour, from: demand-of-a-group-on-the-generators, meaning: 'the same for cooling. Eq. 994 (p. 668) makes it zero or positive, unlike Q_sys_fr. The other sign gives the same result. Used in Th-C and Th-D' }
 
 equations:
   dtheta_op_inc_fr: { unit: K, per: hour, eq: '82, 83, 84', page: '91, 92', is: dtheta_op_inc_cons_fr, meaning: 'gap that counts as too warm. Eqs. 82 to 84 print Δθop_inc_cons,fr. See the reading limit-of-the-hot-gap' }
@@ -82,9 +82,9 @@ readings:
           B_fr: "abs(Q_sys_fr) if calculation == 'Th-B' else abs(Q_req_gen_fr)"
     chosen: size
     because: >
-      Cooling ends when the mean need falls to 2 Wh/m² or less (Eq. 90, p. 93). A mean of negative numbers always meets that, so every cooling season would end on day 246, in Th-B in every building,
-      and the four-week mean would decide nothing. Table 8 (p. 83) gives the threshold a lowest value of 0. Pages 356 and 390 also test the cooling need with < 0. We found no page that prints the sign of the
-      need at the generator. The size is right with either sign.
+      Cooling ends when the mean need falls to 2 Wh/m² or less (Eq. 90, p. 93). A mean of negative numbers always meets that, so in Th-B every cooling season would end on day 246, in every building,
+      and the four-week mean would decide nothing. Table 8 (p. 83) gives the threshold a lowest value of 0. Pages 356 and 390 also test the cooling need with < 0. At the generators Eq. 994 (p. 668) turns the sign, and the need is a positive number.
+      So the fault is only in Th-B. The size is right with either sign.
     in_2012: Eqs. 73 to 76 and 80, pp. 90–91, print the same sums and the same test. Eq. 874, p. 522, also gives a negative need.
     status: Shown from the equations. No official answer known.
   needs-before-or-after-the-season:
@@ -93,7 +93,7 @@ readings:
     where: Table 8, p. 81, against Eqs. 809 and 810, p. 524, and p. 80
     options:
       before:
-        says: Before, as Table 8 says of the needs at the emitters. For those at the generators, take them as the generators see them. Table 8 does not say it of them.
+        says: Before, as Table 8 says of the needs at the emitters. For those at the generators Table 8 does not say it. Take them as the generators see them, so after the season, which means 0 while the heating is off.
       after:
         says: After. The need is then 0 on a day without the season. To calculate it, pass Q_sys_ch and Q_sys_fr of heating-and-cooling-need.
         effect: elsewhere
@@ -132,7 +132,7 @@ readings:
         says: The one at the emitters, as in Th-B.
         sets:
           B_ch: "Q_req_gen_ch if calculation == 'Th-C' else Q_sys_ch"
-          B_fr: "Q_req_gen_fr if calculation == 'Th-C' else Q_sys_fr"
+          B_fr: "abs(Q_req_gen_fr) if calculation == 'Th-C' else abs(Q_sys_fr)"
     chosen: at-the-generators
     because: >
       The sections on the emitters are only for Bbio, as pp. 86 and 92 say. The other two are for the calculation of energy use, which Th-D is not either. The first exclusion is

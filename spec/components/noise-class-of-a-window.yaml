@@ -338,7 +338,8 @@ readings:
     because: >
       The sentence names dwellings and the reason, how sound bends at night. The figure gives the 250 m and no kind of room. Hotels are not named. Table 41 (p. 256) lists dwellings and lodging as two things, so we do not count lodging as dwelling, although people sleep there too. Adding 10 m to the height that is needed is the same as
       taking 10 m off the obstacle, as the figure does. At exactly 250 m nothing is added, because the sentence says more than 250 m. This component gets the result in alpha and in_sight.
-    status: No official answer known.
+      FAQ RE2020 008 of the ministry (on a page last changed on 20 October 2026) does not count hotels among the « bâtiments à usage d’habitation ». Lodging without a use of its own in RE2020 is housing if the private rooms have a kitchen.
+    status: No official answer known on the figure. FAQ RE2020 008 of the ministry (on a page last changed on 20 October 2026) is evidence that hotels are left out.
   ten-metres-for-which-test:
     kind: gap
     question: Do the 10 m also count when judging whether a far obstacle hides the road at all?
@@ -421,7 +422,8 @@ readings:
     because: >
       P. 245 classes window by window and by the situation of the window. P. 246 works by façade, but in the usual cases, and lets a usual window show whether all are in the same conditions of distance and view. So they can differ, and then
       one value cannot serve all. For the façade: both pages define the distance as that of the façade, and p. 246 as its shortest. That gives the noisier class where they differ, as on a long façade at an angle to the road.
-    status: No official answer known.
+      FAQ RE2020 014 of the ministry (last changed on 20 June 2024) says to « définir pour chaque baie sa classe propre d’exposition (BR1, BR2 ou BR3) ».
+    status: Answered by FAQ RE2020 014 of the ministry (last changed on 20 June 2024).
   roof-window-or-its-room:
     kind: wording
     question: Is the distance of a roof window that of its middle, or of the middle of the roof above its room?

@@ -246,9 +246,11 @@ readings:
         sets:
           crossing_flats: 1 if logements_traversants_ete == 1 or portes_detalonnees == 1 else 0
     chosen: both
-    because: The list has no "and" or "or". The two items form one description of the flats, and the second begins with "dont", so it goes on from the first. A gap under the doors lets no air across a flat with one facade.
+    because: >
+      The list has no "and" or "or". The two items form one description of the flats, and the second begins with "dont", so it goes on from the first. A gap under the doors lets no air across a flat with one facade.
+      FAQ RE2020 018 of the ministry (last changed on 7 November 2025) repeats the list with the same words and does not add "and" or "or" either.
     in_2012: Table 22, p. 174, only has an indicator that the user enters.
-    status: The words of the page. No official answer known.
+    status: No official answer known. FAQ RE2020 018 of the ministry (last changed on 7 November 2025) is evidence for the choice, not an answer.
   floors-above-open-air:
     kind: contradiction
     question: Does the lowest floor count as a roof?
@@ -264,8 +266,9 @@ readings:
       Table 31 has an area of horizontal walls without the lowest floor, called A_toit,perm and meant for the calculation of
       permeability. Figure 18 passes it to the calculation of the air flows. Table 21 also calls A_t the area of the roofs. A
       floor would otherwise leak at the height of the roof.
+      FAQ RE2020 153 of the ministry (27 June 2024) says that « seul le produit Q4Pa-surf* Atbat est exploité dans les calculs », with Atbat the area that loses heat « hors planchers bas ». It calls leaving out the lowest floors a convention. It does not speak of roofs.
     in_2012: Eqs. 291 and 292, p. 219, calculate the two areas as here, from walls and windows without the lowest floors.
-    status: Read in Table 31. FAQ RE2020 153, of 27 June 2024, says that the calculation uses Q4Pa_surf times the area without the lowest floors.
+    status: Read in Table 31. FAQ RE2020 153, of 27 June 2024, says that the calculation uses Q4Pa_surf times the area without the lowest floors. FAQ RE2020 141 of the ministry (27 June 2024) leaves them out of that area too.
   walls-beside-unheated-rooms:
     kind: contradiction
     question: Do walls to an unheated room count?
@@ -280,8 +283,9 @@ readings:
     chosen: all-that-lose-heat
     because: >
       Tables 21 and 31 define the areas by the loss of heat. Table 31 names them as those for the permeability. The words of p. 146 describe what a user enters.
+      FAQ RE2020 141 of the ministry (27 June 2024) says of the area for the leaks: « Toutes les surfaces déperditives décrites devront être prises en compte à l’exception des surfaces des planchers bas ». It means those described in the Th-Bat rules, which include walls to unheated rooms (p. 13 there).
     in_2012: Table 22, p. 174, and pp. 181 and 219 say the same.
-    status: No official answer known.
+    status: Answered by FAQ RE2020 141 of the ministry (27 June 2024).
   exactly-thirty-degrees:
     kind: gap
     question: Is a wall at exactly 30° from the vertical a facade or a roof?

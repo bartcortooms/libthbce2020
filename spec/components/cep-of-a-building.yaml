@@ -205,8 +205,10 @@ readings:
     because: >
       Table 333, Table 251 (p. 948) and Table 11 of Annexe II (page numbered 95) all give 1. The sentence below Table 11 makes the factor depend on the share for heating and hot water only. Against it, the sentence below Table 333 lets the factor depend on the share and
       mentions a separate one for cooling, and Table 332 lists that share for cooling. No formula of this sheet uses it.
+      The guide of the ministries says it in words: « Concernant les réseaux froids, le coefficient de conversion en énergie primaire non
+      renouvelable est égal à 1 » (Guide RE2020 of the ministries and Cerema, version of September 2026, p. 56).
     in_2012: Cep,nr does not exist. Eq. 1768, p. 1173, uses such a share for cooling networks in another indicator, the renewable part of the energy.
-    status: Three tables agree. No official answer known.
+    status: Three tables agree, and the Guide RE2020 of the ministries and Cerema, version of September 2026, p. 56, says the same.
   hot-water-from-a-network:
     kind: wording
     question: Which line of Table 333 holds for hot water from a district heating network?

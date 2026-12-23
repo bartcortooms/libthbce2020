@@ -20,7 +20,7 @@ how_to_use: >
   warm the air directly (p. 588). Take each emitter of a group, or all its emitters on the same shared network together, as one network then, because the text gives them a fictitious one (p. 588).
   Real shared pipes, as in a block of flats, are not covered: they lose heat and have a pump (Eqs. 905, 908 and 922 to 928, pp. 597 to 608). Their temperatures follow the same equations.
   Without length and pump, the losses and the electricity of a shared network are 0. Pass 0 for them to recovered-losses and energy-use-of-a-zone-or-building.
-  Also left out: the networks of air handling units, which have sheets of their own (8.11 and 8.12), cooling (Eqs. 909 to 917), coils in the supply air (Eq. 899, p. 596), the design flow, which only a pump uses (Eq. 902, p. 597), and the shares of the groups in the demand (Eq. 893, p. 594), which divide the results of the generation among several groups.
+  Also left out: the networks of air handling units, which have sheets of their own (8.11 and 8.12), cooling (Eqs. 909 to 917), coils in the supply air (Eq. 899, p. 596), the design flow, which only a pump uses (Eq. 902, p. 597), and the shares of the groups in the demand (Eq. 893, p. 594), which are in demand-of-a-group-on-the-generators.
 
 indexes:
   ds: { meaning: 'one heating network inside a group, printed ds, that this shared network supplies. Several can lie in one group' }
@@ -175,8 +175,9 @@ readings:
     chosen: water-without-length
     because: >
       Both notes say so, with individual heating as the example. Table 99 also has a type 2 for individual water networks. It is used only for the losses and the pump of the shared pipes (Eqs. 905, 914 and 917), and sheets 8.10 and 8.17 do not know it (pp. 607 and 657). With a length of 0 it gives the same as type 1.
+      FAQ RE2020 048 of the ministry (last changed on 19 June 2024) agrees that such a house has no pipes between groups: « une Maison Individuelle équipée de radiateurs reliés à une chaudière n’aura que des distributions du groupe ». It does not say how to describe that.
     in_2012: The same notes (pp. 579 and 588). Table 96 (p. 579) has no type 2.
-    status: The text itself settles it.
+    status: The text itself settles it. FAQ RE2020 048 of the ministry (last changed on 19 June 2024) is evidence for it, not an answer.
   lowest-flow-of-the-others:
     kind: gap
     question: Does the lowest flow of a network also count while that network is at rest?

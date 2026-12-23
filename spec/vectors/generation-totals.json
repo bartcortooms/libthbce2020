@@ -1,6 +1,6 @@
 {
  "component": "generation-totals",
- "version": "0.1.4",
+ "version": "0.1.5",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -28,7 +28,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 0,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2503,
@@ -63,7 +75,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 0,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -98,7 +122,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 2,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -133,7 +169,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 3,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 668.5,
@@ -168,7 +216,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 2,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -203,7 +263,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 0,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -238,7 +310,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 5,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -273,7 +357,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 6,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -308,7 +404,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 7,
     "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -343,7 +451,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 71,
     "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -378,7 +498,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 72,
     "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -413,7 +545,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 75,
     "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 1
+    "id_sousdim_long_ch_1": 1,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -451,7 +595,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 4,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -489,7 +645,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 5,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -527,7 +695,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 70,
     "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -565,7 +745,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 71,
     "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -600,7 +792,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 3,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -635,7 +839,19 @@
     "id_relance_ch": 1,
     "Nb_sousdim_ch_1": 4,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -670,7 +886,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 0,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -705,7 +933,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 3,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -740,7 +980,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 4,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 1803,
@@ -778,7 +1030,19 @@
     "id_relance_ch": 1,
     "Nb_sousdim_ch_1": 4,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -816,7 +1080,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 4,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -854,7 +1130,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 6,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -889,7 +1177,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 0,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -924,7 +1224,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 1,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 1003,
@@ -959,7 +1271,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 6,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -994,7 +1318,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 7,
     "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 1003,
@@ -1026,7 +1362,16 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 0,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0
+    ],
+    "part_aux_ch": [
+     0
+    ],
+    "part_aux_ecs": [
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 2903,
@@ -1057,7 +1402,16 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 1,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0
+    ],
+    "part_aux_ch": [
+     0
+    ],
+    "part_aux_ecs": [
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 1003,
@@ -1088,7 +1442,16 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 0,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0
+    ],
+    "part_aux_ch": [
+     0
+    ],
+    "part_aux_ecs": [
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_3_50": 305,
@@ -1118,7 +1481,16 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 0,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0
+    ],
+    "part_aux_ch": [
+     0
+    ],
+    "part_aux_ecs": [
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_3_50": 1805,
@@ -1151,7 +1523,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 2,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 0,
@@ -1186,7 +1570,19 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 4,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 0,
@@ -1224,7 +1620,22 @@
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 0,
     "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 0,
+    "W_aux_am_gnr": [
+     0,
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0,
+     0
+    ]
    },
    "expect": {
     "Q_cef_gen_1_50": 5155,
@@ -1254,6 +1665,18 @@
     ],
     "phi_vc_sto": [
      52.5
+    ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
     ],
     "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
@@ -1294,6 +1717,18 @@
     "phi_vc_sto": [
      52.5
     ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ],
     "Q_rep_ch": 450,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
@@ -1331,6 +1766,18 @@
      0
     ],
     "phi_vc_sto": [],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ],
     "Q_rep_ch": 0,
     "Q_rep_ecs": 120,
     "id_relance_ch": 0,
@@ -1368,6 +1815,18 @@
      0
     ],
     "phi_vc_sto": [],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ],
     "Q_rep_ch": 450,
     "Q_rep_ecs": 120,
     "id_relance_ch": 0,
@@ -1406,6 +1865,18 @@
     ],
     "phi_vc_sto": [
      52.5
+    ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
     ],
     "Q_rep_ch": 450,
     "Q_rep_ecs": 0,
@@ -1446,6 +1917,18 @@
     "phi_vc_sto": [
      52.5
     ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ],
     "Q_rep_ch": 450,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
@@ -1484,6 +1967,18 @@
     ],
     "phi_vc_sto": [
      52.5
+    ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
     ],
     "Q_rep_ch": 450,
     "Q_rep_ecs": 0,
@@ -1524,6 +2019,18 @@
     "phi_vc_sto": [
      52.5
     ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ],
     "Q_rep_ch": 450,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
@@ -1562,6 +2069,18 @@
     ],
     "phi_vc_sto": [
      52.5
+    ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
     ],
     "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
@@ -1602,6 +2121,18 @@
     "phi_vc_sto": [
      52.5
     ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ],
     "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
@@ -1641,6 +2172,18 @@
     "phi_vc_sto": [
      52.5
     ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ],
     "Q_rep_ch": 450,
     "Q_rep_ecs": 0,
     "id_relance_ch": 1,
@@ -1678,6 +2221,18 @@
      0
     ],
     "phi_vc_sto": [],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ],
     "Q_rep_ch": 0,
     "Q_rep_ecs": 120,
     "id_relance_ch": 1,
@@ -1720,6 +2275,18 @@
     "phi_vc_sto": [
      52.5
     ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ],
     "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
@@ -1740,6 +2307,363 @@
    }
   },
   {
+   "id": "heat-pump-with-a-pump-at-its-source",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     600
+    ],
+    "Q_cef_3_50": [
+     300
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0
+    ],
+    "phi_vc_sto": [],
+    "W_aux_am_gnr": [
+     80
+    ],
+    "part_aux_ch": [
+     0.75
+    ],
+    "part_aux_ecs": [
+     0.25
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 660,
+    "Q_cef_gen_3_50": 320,
+    "phi_vc_tot": 0,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "heat-pump-that-only-heats",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     600
+    ],
+    "Q_cef_3_50": [
+     300
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0
+    ],
+    "phi_vc_sto": [],
+    "W_aux_am_gnr": [
+     80
+    ],
+    "part_aux_ch": [
+     1
+    ],
+    "part_aux_ecs": [
+     0
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 680,
+    "Q_cef_gen_3_50": 300,
+    "phi_vc_tot": 0,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "heat-pump-that-only-makes-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     600
+    ],
+    "Q_cef_3_50": [
+     300
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0
+    ],
+    "phi_vc_sto": [],
+    "W_aux_am_gnr": [
+     80
+    ],
+    "part_aux_ch": [
+     0
+    ],
+    "part_aux_ecs": [
+     1
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 600,
+    "Q_cef_gen_3_50": 380,
+    "phi_vc_tot": 0,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "heat-pump-that-cooled",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     600
+    ],
+    "Q_cef_3_50": [
+     300
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0
+    ],
+    "phi_vc_sto": [],
+    "W_aux_am_gnr": [
+     80
+    ],
+    "part_aux_ch": [
+     0
+    ],
+    "part_aux_ecs": [
+     0
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 600,
+    "Q_cef_gen_3_50": 300,
+    "phi_vc_tot": 0,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "two-heat-pumps-and-a-loop",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     700,
+     300
+    ],
+    "Q_cef_3_50": [
+     0,
+     0
+    ],
+    "W_rechauffe": [
+     15
+    ],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     52.5
+    ],
+    "W_aux_am_gnr": [
+     40,
+     25
+    ],
+    "part_aux_ch": [
+     1,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     1
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 1040,
+    "Q_cef_gen_3_50": 40,
+    "phi_vc_tot": 52.5,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "refused-negative-electricity-at-the-source",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     600
+    ],
+    "Q_cef_3_50": [
+     300
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0
+    ],
+    "phi_vc_sto": [],
+    "W_aux_am_gnr": [
+     -1
+    ],
+    "part_aux_ch": [
+     0.75
+    ],
+    "part_aux_ecs": [
+     0.25
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-part-for-heating",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     600
+    ],
+    "Q_cef_3_50": [
+     300
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0
+    ],
+    "phi_vc_sto": [],
+    "W_aux_am_gnr": [
+     80
+    ],
+    "part_aux_ch": [
+     -0.1
+    ],
+    "part_aux_ecs": [
+     0.25
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-part-for-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     600
+    ],
+    "Q_cef_3_50": [
+     300
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0
+    ],
+    "phi_vc_sto": [],
+    "W_aux_am_gnr": [
+     80
+    ],
+    "part_aux_ch": [
+     0.75
+    ],
+    "part_aux_ecs": [
+     -0.1
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-parts-above-1",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     600
+    ],
+    "Q_cef_3_50": [
+     300
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0
+    ],
+    "phi_vc_sto": [],
+    "W_aux_am_gnr": [
+     80
+    ],
+    "part_aux_ch": [
+     0.75
+    ],
+    "part_aux_ecs": [
+     0.26
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": "refused"
+  },
+  {
    "id": "refused-electricity-from-a-heater",
    "origin": "evaluator",
    "given": {
@@ -1758,6 +2682,18 @@
     ],
     "phi_vc_sto": [
      52.5
+    ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
     ],
     "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
@@ -1787,6 +2723,18 @@
     ],
     "phi_vc_sto": [
      52.5
+    ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
     ],
     "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
@@ -1819,6 +2767,18 @@
     "phi_vc_sto": [
      52.5
     ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ],
     "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
@@ -1847,6 +2807,18 @@
     ],
     "phi_vc_sto": [
      52.5
+    ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
     ],
     "Q_rep_ch": -5,
     "Q_rep_ecs": 0,
@@ -1877,6 +2849,18 @@
     "phi_vc_sto": [
      52.5
     ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ],
     "Q_rep_ch": 0,
     "Q_rep_ecs": -5,
     "id_relance_ch": 0,
@@ -1905,6 +2889,18 @@
     ],
     "phi_vc_sto": [
      52.5
+    ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
     ],
     "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
@@ -1935,6 +2931,18 @@
     "phi_vc_sto": [
      52.5
     ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ],
     "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
@@ -1963,6 +2971,18 @@
     ],
     "phi_vc_sto": [
      52.5
+    ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
     ],
     "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
@@ -1993,6 +3013,18 @@
     "phi_vc_sto": [
      52.5
     ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ],
     "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
@@ -2022,6 +3054,18 @@
     "phi_vc_sto": [
      52.5
     ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ],
     "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
@@ -2032,23 +3076,30 @@
    "expect": "refused"
   },
   {
-   "id": "random-24",
+   "id": "random-33",
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     5527.6
+     0
     ],
     "Q_cef_3_50": [
-     254
+     1697.9
     ],
-    "W_rechauffe": [
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     0
+    ],
+    "part_aux_ch": [
+     0
+    ],
+    "part_aux_ecs": [
      0
     ],
     "phi_vc": [
-     51.5
+     0
     ],
     "phi_vc_sto": [
-     30
+     0
     ],
     "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
@@ -2058,9 +3109,9 @@
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 5527.6,
-    "Q_cef_gen_3_50": 254,
-    "phi_vc_tot": 81.5,
+    "Q_cef_gen_1_50": 0,
+    "Q_cef_gen_3_50": 1697.9,
+    "phi_vc_tot": 0,
     "Nb_sousdim_ch": 0,
     "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 0
@@ -2070,36 +3121,110 @@
    }
   },
   {
-   "id": "random-25",
+   "id": "random-34",
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     2464.8,
-     0
+     0,
+     5956.3,
+     2319.7
     ],
     "Q_cef_3_50": [
-     2382.5,
-     928.2
+     0,
+     1259.7,
+     0
     ],
     "W_rechauffe": [
+     146.9,
+     235.4
+    ],
+    "W_aux_am_gnr": [
+     0,
+     134.2,
+     379.2
+    ],
+    "part_aux_ch": [
+     0,
+     1,
+     1
+    ],
+    "part_aux_ecs": [
+     0,
+     0,
      0
     ],
     "phi_vc": [
-     0,
-     212.9
+     299.2,
+     6.3,
+     0
     ],
     "phi_vc_sto": [],
-    "Q_rep_ch": 278.2,
-    "Q_rep_ecs": 0,
+    "Q_rep_ch": 1793.9,
+    "Q_rep_ecs": 556.1,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 8789.4,
+    "Q_cef_gen_3_50": 1642,
+    "phi_vc_tot": 305.5,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     393.7,
+     4862.9
+    ],
+    "Q_cef_3_50": [
+     0,
+     0
+    ],
+    "W_rechauffe": [
+     0,
+     103.1
+    ],
+    "W_aux_am_gnr": [
+     0,
+     128
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     1
+    ],
+    "phi_vc": [
+     395.5,
+     336.4
+    ],
+    "phi_vc_sto": [
+     0,
+     60.1
+    ],
+    "Q_rep_ch": 2321.3,
+    "Q_rep_ecs": 436.4,
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 5,
     "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 2464.8,
-    "Q_cef_gen_3_50": 3310.7,
-    "phi_vc_tot": 212.9,
+    "Q_cef_gen_1_50": 5256.6,
+    "Q_cef_gen_3_50": 231.1,
+    "phi_vc_tot": 792,
     "Nb_sousdim_ch": 6,
     "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 0
@@ -2109,78 +3234,55 @@
    }
   },
   {
-   "id": "random-26",
+   "id": "random-36",
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
      0,
-     5124.1,
-     2809.1
-    ],
-    "Q_cef_3_50": [
-     586.3,
      0,
-     158
-    ],
-    "W_rechauffe": [],
-    "phi_vc": [
-     0,
-     0,
-     0
-    ],
-    "phi_vc_sto": [],
-    "Q_rep_ch": 1440.4,
-    "Q_rep_ecs": 680.6,
-    "id_relance_ch": 1,
-    "Nb_sousdim_ch_1": 0,
-    "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
-   },
-   "expect": {
-    "Q_cef_gen_1_50": 7933.2,
-    "Q_cef_gen_3_50": 744.3,
-    "phi_vc_tot": 0,
-    "Nb_sousdim_ch": 0,
-    "id_sousdim_court_ch": 0,
-    "id_sousdim_long_ch": 0
-   },
-   "intermediate": {
-    "insuffisant": 0
-   }
-  },
-  {
-   "id": "random-27",
-   "origin": "evaluator",
-   "given": {
-    "Q_cef_1_50": [
-     5091.5,
      0
     ],
     "Q_cef_3_50": [
      0,
-     0
+     1276.5,
+     824.8
     ],
     "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     109.3,
+     263.3,
+     212.2
+    ],
+    "part_aux_ch": [
+     1,
+     0.74,
+     1
+    ],
+    "part_aux_ecs": [
+     0,
+     0.26,
+     0
+    ],
     "phi_vc": [
      0,
-     133.1
+     206.4,
+     0
     ],
     "phi_vc_sto": [
-     0,
      0
     ],
-    "Q_rep_ch": 915.1,
+    "Q_rep_ch": 1091.6,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 6,
-    "id_sousdim_court_ch_1": 0,
+    "Nb_sousdim_ch_1": 5,
+    "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 5091.5,
-    "Q_cef_gen_3_50": 0,
-    "phi_vc_tot": 133.1,
-    "Nb_sousdim_ch": 7,
+    "Q_cef_gen_1_50": 516.342,
+    "Q_cef_gen_3_50": 2169.758,
+    "phi_vc_tot": 206.4,
+    "Nb_sousdim_ch": 6,
     "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 0
    },
@@ -2189,69 +3291,38 @@
    }
   },
   {
-   "id": "random-28",
+   "id": "random-37",
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
      0,
-     5059.4
+     0
     ],
     "Q_cef_3_50": [
-     824.8,
-     1376.5
+     0,
+     1388.2
     ],
     "W_rechauffe": [
-     236.8,
-     217.5
+     211.7
+    ],
+    "W_aux_am_gnr": [
+     66.5,
+     47.3
+    ],
+    "part_aux_ch": [
+     0.29,
+     0.67
+    ],
+    "part_aux_ecs": [
+     0.71,
+     0.33
     ],
     "phi_vc": [
-     73.4,
-     0
-    ],
-    "phi_vc_sto": [
      0,
      0
     ],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 0,
-    "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 5,
-    "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 0
-   },
-   "expect": {
-    "Q_cef_gen_1_50": 5059.4,
-    "Q_cef_gen_3_50": 2655.6,
-    "phi_vc_tot": 73.4,
-    "Nb_sousdim_ch": 0,
-    "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 0
-   },
-   "intermediate": {
-    "insuffisant": 0
-   }
-  },
-  {
-   "id": "random-29",
-   "origin": "evaluator",
-   "given": {
-    "Q_cef_1_50": [
-     1085.6,
-     161.5
-    ],
-    "Q_cef_3_50": [
-     1388.2,
-     1348
-    ],
-    "W_rechauffe": [],
-    "phi_vc": [
-     366.3,
-     0
-    ],
-    "phi_vc_sto": [
-     0
-    ],
-    "Q_rep_ch": 28.6,
+    "phi_vc_sto": [],
+    "Q_rep_ch": 466.3,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 0,
@@ -2259,9 +3330,9 @@
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 1247.1,
-    "Q_cef_gen_3_50": 2736.2,
-    "phi_vc_tot": 366.3,
+    "Q_cef_gen_1_50": 50.976,
+    "Q_cef_gen_3_50": 1662.724,
+    "phi_vc_tot": 0,
     "Nb_sousdim_ch": 1,
     "id_sousdim_court_ch": 0,
     "id_sousdim_long_ch": 0
@@ -2271,18 +3342,30 @@
    }
   },
   {
-   "id": "random-30",
+   "id": "random-38",
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     789.1,
-     0
+     1082.9,
+     4573.6
     ],
     "Q_cef_3_50": [
      1934,
      913.2
     ],
     "W_rechauffe": [
+     0
+    ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
      0
     ],
     "phi_vc": [
@@ -2300,7 +3383,7 @@
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 789.1,
+    "Q_cef_gen_1_50": 5656.5,
     "Q_cef_gen_3_50": 2847.2,
     "phi_vc_tot": 113.9,
     "Nb_sousdim_ch": 21,
@@ -2312,229 +3395,98 @@
    }
   },
   {
-   "id": "random-31",
+   "id": "random-39",
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     0,
-     5163,
-     0
+     953.8,
+     4913.8,
+     5075.7
     ],
     "Q_cef_3_50": [
-     382,
-     1965.6,
-     2030.4
+     0,
+     0,
+     2120.2
     ],
-    "W_rechauffe": [
-     0
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     174.7,
+     100.3,
+     365.2
+    ],
+    "part_aux_ch": [
+     0.36,
+     0,
+     0.8
+    ],
+    "part_aux_ecs": [
+     0.64,
+     1,
+     0.2
     ],
     "phi_vc": [
-     351,
-     0,
-     0
+     361.8,
+     334.9,
+     92.1
     ],
-    "phi_vc_sto": [],
-    "Q_rep_ch": 1160.7,
+    "phi_vc_sto": [
+     7.2
+    ],
+    "Q_rep_ch": 1693.1,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 5,
-    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_court_ch_1": 0,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 5163,
-    "Q_cef_gen_3_50": 4378,
-    "phi_vc_tot": 351,
+    "Q_cef_gen_1_50": 11298.352,
+    "Q_cef_gen_3_50": 2405.348,
+    "phi_vc_tot": 796,
     "Nb_sousdim_ch": 6,
-    "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 0
-   },
-   "intermediate": {
-    "insuffisant": 1
-   }
-  },
-  {
-   "id": "random-32",
-   "origin": "evaluator",
-   "given": {
-    "Q_cef_1_50": [
-     3128.9,
-     2339.8,
-     2121.9
-    ],
-    "Q_cef_3_50": [
-     817.6,
-     0,
-     0
-    ],
-    "W_rechauffe": [
-     0,
-     0
-    ],
-    "phi_vc": [
-     392.4,
-     373.8,
-     188
-    ],
-    "phi_vc_sto": [],
-    "Q_rep_ch": 992.8,
-    "Q_rep_ecs": 0,
-    "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 6,
-    "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
-   },
-   "expect": {
-    "Q_cef_gen_1_50": 7590.6,
-    "Q_cef_gen_3_50": 817.6,
-    "phi_vc_tot": 954.2,
-    "Nb_sousdim_ch": 7,
-    "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 0
-   },
-   "intermediate": {
-    "insuffisant": 1
-   }
-  },
-  {
-   "id": "random-33",
-   "origin": "evaluator",
-   "given": {
-    "Q_cef_1_50": [
-     3502.9,
-     0,
-     2657.9
-    ],
-    "Q_cef_3_50": [
-     1533.5,
-     2150.7,
-     1261.9
-    ],
-    "W_rechauffe": [],
-    "phi_vc": [
-     0,
-     375.6,
-     0
-    ],
-    "phi_vc_sto": [
-     83.9
-    ],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 0,
-    "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 6,
-    "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
-   },
-   "expect": {
-    "Q_cef_gen_1_50": 6160.8,
-    "Q_cef_gen_3_50": 4946.1,
-    "phi_vc_tot": 459.5,
-    "Nb_sousdim_ch": 0,
     "id_sousdim_court_ch": 0,
     "id_sousdim_long_ch": 0
    },
    "intermediate": {
-    "insuffisant": 0
+    "insuffisant": 1
    }
   },
   {
-   "id": "random-34",
+   "id": "random-40",
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     2979.8,
-     3447.4
+     638.2,
+     0
     ],
     "Q_cef_3_50": [
-     1960.1,
-     1574.8
-    ],
-    "W_rechauffe": [],
-    "phi_vc": [
-     230.3,
-     0
-    ],
-    "phi_vc_sto": [
-     0
-    ],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 449.9,
-    "id_relance_ch": 1,
-    "Nb_sousdim_ch_1": 72,
-    "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 0
-   },
-   "expect": {
-    "Q_cef_gen_1_50": 6427.2,
-    "Q_cef_gen_3_50": 3534.9,
-    "phi_vc_tot": 230.3,
-    "Nb_sousdim_ch": 0,
-    "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 0
-   },
-   "intermediate": {
-    "insuffisant": 0
-   }
-  },
-  {
-   "id": "random-35",
-   "origin": "evaluator",
-   "given": {
-    "Q_cef_1_50": [
-     1427.2
-    ],
-    "Q_cef_3_50": [
-     0
+     2356.8,
+     2250.3
     ],
     "W_rechauffe": [
-     153.2
+     0,
+     198.7
+    ],
+    "W_aux_am_gnr": [
+     23.1,
+     386.2
+    ],
+    "part_aux_ch": [
+     1,
+     0.34
+    ],
+    "part_aux_ecs": [
+     0,
+     0.66
     ],
     "phi_vc": [
-     0
+     13.9,
+     182.4
     ],
     "phi_vc_sto": [
-     82.1,
-     0
+     115.4
     ],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 0,
-    "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 71,
-    "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 0
-   },
-   "expect": {
-    "Q_cef_gen_1_50": 1427.2,
-    "Q_cef_gen_3_50": 153.2,
-    "phi_vc_tot": 82.1,
-    "Nb_sousdim_ch": 0,
-    "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 0
-   },
-   "intermediate": {
-    "insuffisant": 0
-   }
-  },
-  {
-   "id": "random-36",
-   "origin": "evaluator",
-   "given": {
-    "Q_cef_1_50": [
-     0
-    ],
-    "Q_cef_3_50": [
-     978.1
-    ],
-    "W_rechauffe": [],
-    "phi_vc": [
-     372.4
-    ],
-    "phi_vc_sto": [
-     91.5,
-     0
-    ],
-    "Q_rep_ch": 2369.9,
+    "Q_rep_ch": 2590.3,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 72,
@@ -2542,9 +3494,9 @@
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 0,
-    "Q_cef_gen_3_50": 978.1,
-    "phi_vc_tot": 463.9,
+    "Q_cef_gen_1_50": 792.608,
+    "Q_cef_gen_3_50": 5060.692,
+    "phi_vc_tot": 311.7,
     "Nb_sousdim_ch": 73,
     "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 1
@@ -2554,129 +3506,252 @@
    }
   },
   {
-   "id": "random-37",
-   "origin": "evaluator",
-   "given": {
-    "Q_cef_1_50": [
-     2617.4
-    ],
-    "Q_cef_3_50": [
-     1547.7
-    ],
-    "W_rechauffe": [],
-    "phi_vc": [
-     223.1
-    ],
-    "phi_vc_sto": [
-     0
-    ],
-    "Q_rep_ch": 2395.9,
-    "Q_rep_ecs": 0,
-    "id_relance_ch": 1,
-    "Nb_sousdim_ch_1": 71,
-    "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 0
-   },
-   "expect": {
-    "Q_cef_gen_1_50": 2617.4,
-    "Q_cef_gen_3_50": 1547.7,
-    "phi_vc_tot": 223.1,
-    "Nb_sousdim_ch": 0,
-    "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 0
-   },
-   "intermediate": {
-    "insuffisant": 0
-   }
-  },
-  {
-   "id": "random-38",
+   "id": "random-41",
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
      0,
-     3186.2
+     617.8,
+     0
     ],
     "Q_cef_3_50": [
-     1281.6,
-     1.7
-    ],
-    "W_rechauffe": [],
-    "phi_vc": [
-     -9.4,
-     229.6
-    ],
-    "phi_vc_sto": [],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 0,
-    "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 6,
-    "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
-   },
-   "expect": {
-    "Q_cef_gen_1_50": 3186.2,
-    "Q_cef_gen_3_50": 1283.3,
-    "phi_vc_tot": 220.2,
-    "Nb_sousdim_ch": 0,
-    "id_sousdim_court_ch": 0,
-    "id_sousdim_long_ch": 0
-   },
-   "intermediate": {
-    "insuffisant": 0
-   }
-  },
-  {
-   "id": "random-39",
-   "origin": "evaluator",
-   "given": {
-    "Q_cef_1_50": [
-     2192.1
-    ],
-    "Q_cef_3_50": [
-     1424.3
+     1673,
+     0,
+     0
     ],
     "W_rechauffe": [
-     91.6,
-     49.1
+     255.8
+    ],
+    "W_aux_am_gnr": [
+     124.3,
+     245.7,
+     329.9
+    ],
+    "part_aux_ch": [
+     0,
+     0,
+     0.38
+    ],
+    "part_aux_ecs": [
+     1,
+     1,
+     0.62
     ],
     "phi_vc": [
-     93.4
+     188.5,
+     221.3,
+     138.1
     ],
-    "phi_vc_sto": [],
+    "phi_vc_sto": [
+     21.3,
+     71.9
+    ],
     "Q_rep_ch": 0,
-    "Q_rep_ecs": 0,
+    "Q_rep_ecs": 523,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 71,
+    "Nb_sousdim_ch_1": 72,
     "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 2192.1,
-    "Q_cef_gen_3_50": 1565,
-    "phi_vc_tot": 93.4,
+    "Q_cef_gen_1_50": 743.162,
+    "Q_cef_gen_3_50": 2503.338,
+    "phi_vc_tot": 641.1,
+    "Nb_sousdim_ch": 73,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0
+    ],
+    "Q_cef_3_50": [
+     0
+    ],
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     204.3
+    ],
+    "part_aux_ch": [
+     0.5
+    ],
+    "part_aux_ecs": [
+     0.5
+    ],
+    "phi_vc": [
+     0
+    ],
+    "phi_vc_sto": [
+     47.9
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 73,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 1
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 102.15,
+    "Q_cef_gen_3_50": 102.15,
+    "phi_vc_tot": 47.9,
     "Nb_sousdim_ch": 0,
     "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 0
+    "id_sousdim_long_ch": 1
    },
    "intermediate": {
     "insuffisant": 0
    }
   },
   {
-   "id": "random-40",
+   "id": "random-43",
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     2146.5,
-     5437.2
+     0,
+     4819.3,
+     4017.7
     ],
     "Q_cef_3_50": [
-     171.8,
-     721.2
+     0,
+     0,
+     2102.8
+    ],
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     0,
+     0,
+     380
+    ],
+    "part_aux_ch": [
+     0,
+     0,
+     1
+    ],
+    "part_aux_ecs": [
+     0,
+     0,
+     0
+    ],
+    "phi_vc": [
+     193.2,
+     0,
+     163.2
+    ],
+    "phi_vc_sto": [
+     77.7,
+     0
+    ],
+    "Q_rep_ch": 1488.2,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 1,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 9217,
+    "Q_cef_gen_3_50": 2102.8,
+    "phi_vc_tot": 434.1,
+    "Nb_sousdim_ch": 2,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1399.9,
+     3643,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     2185.4,
+     0
+    ],
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     0,
+     122.3,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     1,
+     0
+    ],
+    "phi_vc": [
+     315.5,
+     0,
+     347.8
+    ],
+    "phi_vc_sto": [
+     0
+    ],
+    "Q_rep_ch": 2444.9,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 73,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 1
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 5042.9,
+    "Q_cef_gen_3_50": 2307.7,
+    "phi_vc_tot": 663.3,
+    "Nb_sousdim_ch": 74,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     433.4,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     541.7
     ],
     "W_rechauffe": [
-     165.1
+     90.8,
+     65.1
+    ],
+    "W_aux_am_gnr": [
+     375.4,
+     49.9
+    ],
+    "part_aux_ch": [
+     1,
+     0.12
+    ],
+    "part_aux_ecs": [
+     0,
+     0.88
     ],
     "phi_vc": [
      104.5,
@@ -2688,14 +3763,265 @@
     "Q_rep_ch": 0,
     "Q_rep_ecs": 335.2,
     "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 20,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 814.788,
+    "Q_cef_gen_3_50": 741.512,
+    "phi_vc_tot": 148.2,
+    "Nb_sousdim_ch": 21,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     4371.2,
+     2312.5
+    ],
+    "Q_cef_3_50": [
+     2090.4,
+     0
+    ],
+    "W_rechauffe": [
+     0
+    ],
+    "W_aux_am_gnr": [
+     56.9,
+     12.1
+    ],
+    "part_aux_ch": [
+     0,
+     1
+    ],
+    "part_aux_ecs": [
+     1,
+     0
+    ],
+    "phi_vc": [
+     255.9,
+     -6.4
+    ],
+    "phi_vc_sto": [
+     0
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 7,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 6695.8,
+    "Q_cef_gen_3_50": 2147.3,
+    "phi_vc_tot": 249.5,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0
+    ],
+    "Q_cef_3_50": [
+     0
+    ],
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     0
+    ],
+    "part_aux_ch": [
+     0
+    ],
+    "part_aux_ecs": [
+     0
+    ],
+    "phi_vc": [
+     0
+    ],
+    "phi_vc_sto": [
+     75.8
+    ],
+    "Q_rep_ch": 294.7,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 1,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 0,
+    "Q_cef_gen_3_50": 0,
+    "phi_vc_tot": 75.8,
+    "Nb_sousdim_ch": 2,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     5749.4,
+     1930.4
+    ],
+    "Q_cef_3_50": [
+     776.2,
+     2268.5
+    ],
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     214.2,
+     310
+    ],
+    "part_aux_ch": [
+     0.66,
+     0
+    ],
+    "part_aux_ecs": [
+     0.34,
+     1
+    ],
+    "phi_vc": [
+     390.4,
+     0
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 552.9,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 6,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 7821.172,
+    "Q_cef_gen_3_50": 3427.528,
+    "phi_vc_tot": 390.4,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1858,
+     2318
+    ],
+    "Q_cef_3_50": [
+     0,
+     1299.2
+    ],
+    "W_rechauffe": [
+     32
+    ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ],
+    "phi_vc": [
+     111.2,
+     1.9
+    ],
+    "phi_vc_sto": [
+     110.9
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 600.9,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 4176,
+    "Q_cef_gen_3_50": 1331.2,
+    "phi_vc_tot": 224,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     5046.6,
+     84
+    ],
+    "Q_cef_3_50": [
+     1410.8,
+     2016.7
+    ],
+    "W_rechauffe": [
+     0
+    ],
+    "W_aux_am_gnr": [
+     127.2,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     1,
+     0
+    ],
+    "phi_vc": [
+     141.7,
+     115.4
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 156.3,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 1,
     "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 7583.7,
-    "Q_cef_gen_3_50": 1058.1,
-    "phi_vc_tot": 148.2,
+    "Q_cef_gen_1_50": 5130.6,
+    "Q_cef_gen_3_50": 3554.7,
+    "phi_vc_tot": 257.1,
     "Nb_sousdim_ch": 2,
     "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 0
@@ -2705,37 +4031,46 @@
    }
   },
   {
-   "id": "random-41",
+   "id": "random-51",
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     2289.5,
-     0
+     542.3,
+     580.1
     ],
     "Q_cef_3_50": [
-     2356,
+     1588,
+     1315.7
+    ],
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     0,
      0
     ],
-    "W_rechauffe": [
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
      0,
      0
     ],
     "phi_vc": [
-     0,
+     89.5,
      0
     ],
     "phi_vc_sto": [],
-    "Q_rep_ch": 0,
+    "Q_rep_ch": 1862.1,
     "Q_rep_ecs": 0,
-    "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 7,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 0,
     "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 2289.5,
-    "Q_cef_gen_3_50": 2356,
-    "phi_vc_tot": 0,
+    "Q_cef_gen_1_50": 1122.4,
+    "Q_cef_gen_3_50": 2903.7,
+    "phi_vc_tot": 89.5,
     "Nb_sousdim_ch": 0,
     "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 0
@@ -2745,75 +4080,43 @@
    }
   },
   {
-   "id": "random-42",
+   "id": "random-52",
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     4515,
-     0,
-     0
+     3965.9
     ],
     "Q_cef_3_50": [
-     1802.2,
-     2387.7,
-     168.3
+     976.4
     ],
-    "W_rechauffe": [],
+    "W_rechauffe": [
+     232.8,
+     172.7
+    ],
+    "W_aux_am_gnr": [
+     0
+    ],
+    "part_aux_ch": [
+     0
+    ],
+    "part_aux_ecs": [
+     0
+    ],
     "phi_vc": [
-     0,
-     307.7,
-     0
+     245
     ],
-    "phi_vc_sto": [
-     0
-    ],
-    "Q_rep_ch": 0,
+    "phi_vc_sto": [],
+    "Q_rep_ch": 496.2,
     "Q_rep_ecs": 0,
-    "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 7,
-    "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 0
-   },
-   "expect": {
-    "Q_cef_gen_1_50": 4515,
-    "Q_cef_gen_3_50": 4358.2,
-    "phi_vc_tot": 307.7,
-    "Nb_sousdim_ch": 0,
-    "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 0
-   },
-   "intermediate": {
-    "insuffisant": 0
-   }
-  },
-  {
-   "id": "random-43",
-   "origin": "evaluator",
-   "given": {
-    "Q_cef_1_50": [
-     2628.9
-    ],
-    "Q_cef_3_50": [
-     2299.8
-    ],
-    "W_rechauffe": [],
-    "phi_vc": [
-     0
-    ],
-    "phi_vc_sto": [
-     58.4
-    ],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 0,
-    "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 73,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 145,
     "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 1
    },
    "expect": {
-    "Q_cef_gen_1_50": 2628.9,
-    "Q_cef_gen_3_50": 2299.8,
-    "phi_vc_tot": 58.4,
+    "Q_cef_gen_1_50": 3965.9,
+    "Q_cef_gen_3_50": 1381.9,
+    "phi_vc_tot": 245,
     "Nb_sousdim_ch": 0,
     "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 1
@@ -2823,39 +4126,54 @@
    }
   },
   {
-   "id": "random-44",
+   "id": "random-53",
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
+     5779,
      0,
-     2789.8
+     709.2
     ],
     "Q_cef_3_50": [
-     0,
-     339.2
+     1339.6,
+     1445.1,
+     0
     ],
-    "W_rechauffe": [
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     378,
+     180.3,
+     330.9
+    ],
+    "part_aux_ch": [
+     1,
+     0.29,
+     1
+    ],
+    "part_aux_ecs": [
      0,
+     0.71,
      0
     ],
     "phi_vc": [
      0,
+     48.1,
      0
     ],
     "phi_vc_sto": [
-     100.2
+     75.4
     ],
-    "Q_rep_ch": 1875.2,
-    "Q_rep_ecs": 544.7,
+    "Q_rep_ch": 1825.3,
+    "Q_rep_ecs": 0,
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 5,
     "id_sousdim_court_ch_1": 0,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 2789.8,
-    "Q_cef_gen_3_50": 339.2,
-    "phi_vc_tot": 100.2,
+    "Q_cef_gen_1_50": 7249.387,
+    "Q_cef_gen_3_50": 2912.713,
+    "phi_vc_tot": 123.5,
     "Nb_sousdim_ch": 6,
     "id_sousdim_court_ch": 0,
     "id_sousdim_long_ch": 0
@@ -2865,171 +4183,7 @@
    }
   },
   {
-   "id": "random-45",
-   "origin": "evaluator",
-   "given": {
-    "Q_cef_1_50": [
-     4004.3,
-     0
-    ],
-    "Q_cef_3_50": [
-     2219,
-     599.9
-    ],
-    "W_rechauffe": [
-     5.1
-    ],
-    "phi_vc": [
-     226.8,
-     332.9
-    ],
-    "phi_vc_sto": [
-     0
-    ],
-    "Q_rep_ch": 2638.2,
-    "Q_rep_ecs": 0,
-    "id_relance_ch": 1,
-    "Nb_sousdim_ch_1": 165,
-    "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 1
-   },
-   "expect": {
-    "Q_cef_gen_1_50": 4004.3,
-    "Q_cef_gen_3_50": 2824,
-    "phi_vc_tot": 559.7,
-    "Nb_sousdim_ch": 0,
-    "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 1
-   },
-   "intermediate": {
-    "insuffisant": 0
-   }
-  },
-  {
-   "id": "random-46",
-   "origin": "evaluator",
-   "given": {
-    "Q_cef_1_50": [
-     4050.9,
-     0,
-     0
-    ],
-    "Q_cef_3_50": [
-     0,
-     950.9,
-     1588
-    ],
-    "W_rechauffe": [],
-    "phi_vc": [
-     -16.4,
-     157.1,
-     0
-    ],
-    "phi_vc_sto": [],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 338.4,
-    "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 0,
-    "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 0
-   },
-   "expect": {
-    "Q_cef_gen_1_50": 4050.9,
-    "Q_cef_gen_3_50": 2538.9,
-    "phi_vc_tot": 140.7,
-    "Nb_sousdim_ch": 1,
-    "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 0
-   },
-   "intermediate": {
-    "insuffisant": 1
-   }
-  },
-  {
-   "id": "random-47",
-   "origin": "evaluator",
-   "given": {
-    "Q_cef_1_50": [
-     404.5,
-     1803.4
-    ],
-    "Q_cef_3_50": [
-     2391.6,
-     143
-    ],
-    "W_rechauffe": [],
-    "phi_vc": [
-     -10.2,
-     81
-    ],
-    "phi_vc_sto": [],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 0,
-    "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 27,
-    "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 0
-   },
-   "expect": {
-    "Q_cef_gen_1_50": 2207.9,
-    "Q_cef_gen_3_50": 2534.6,
-    "phi_vc_tot": 70.8,
-    "Nb_sousdim_ch": 0,
-    "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 0
-   },
-   "intermediate": {
-    "insuffisant": 0
-   }
-  },
-  {
-   "id": "random-48",
-   "origin": "evaluator",
-   "given": {
-    "Q_cef_1_50": [
-     738.7,
-     5496.9,
-     5779
-    ],
-    "Q_cef_3_50": [
-     0,
-     437.3,
-     1518.7
-    ],
-    "W_rechauffe": [
-     0,
-     20.7
-    ],
-    "phi_vc": [
-     0,
-     376.2,
-     90.7
-    ],
-    "phi_vc_sto": [
-     77.3,
-     0
-    ],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 0,
-    "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 0,
-    "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 0
-   },
-   "expect": {
-    "Q_cef_gen_1_50": 12014.6,
-    "Q_cef_gen_3_50": 1976.7,
-    "phi_vc_tot": 544.2,
-    "Nb_sousdim_ch": 0,
-    "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 0
-   },
-   "intermediate": {
-    "insuffisant": 0
-   }
-  },
-  {
-   "id": "random-49",
+   "id": "random-54",
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
@@ -3044,6 +4198,18 @@
      288.2,
      86
     ],
+    "W_aux_am_gnr": [
+     0,
+     191.3
+    ],
+    "part_aux_ch": [
+     0,
+     1
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ],
     "phi_vc": [
      126.4,
      0
@@ -3054,12 +4220,12 @@
     "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 6,
+    "Nb_sousdim_ch_1": 0,
     "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 4239.5,
+    "Q_cef_gen_1_50": 4430.8,
     "Q_cef_gen_3_50": 374.2,
     "phi_vc_tot": 126.4,
     "Nb_sousdim_ch": 0,
@@ -3071,252 +4237,54 @@
    }
   },
   {
-   "id": "random-50",
+   "id": "random-55",
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     5933.6,
+     0,
      0
     ],
     "Q_cef_3_50": [
-     400.7,
+     1876.4,
      0
     ],
     "W_rechauffe": [
+     0,
+     261.6
+    ],
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
      0
     ],
     "phi_vc": [
-     0,
-     346.1
+     277.7,
+     32.3
     ],
     "phi_vc_sto": [
-     85.3
+     0,
+     0
     ],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 503.3,
+    "Q_rep_ch": 665.1,
+    "Q_rep_ecs": 0,
     "id_relance_ch": 1,
     "Nb_sousdim_ch_1": 71,
     "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 5933.6,
-    "Q_cef_gen_3_50": 400.7,
-    "phi_vc_tot": 431.4,
+    "Q_cef_gen_1_50": 0,
+    "Q_cef_gen_3_50": 2138,
+    "phi_vc_tot": 310,
     "Nb_sousdim_ch": 0,
     "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 0
-   },
-   "intermediate": {
-    "insuffisant": 0
-   }
-  },
-  {
-   "id": "random-51",
-   "origin": "evaluator",
-   "given": {
-    "Q_cef_1_50": [
-     0,
-     1329.4
-    ],
-    "Q_cef_3_50": [
-     1670.2,
-     1651.1
-    ],
-    "W_rechauffe": [],
-    "phi_vc": [
-     354.9,
-     0
-    ],
-    "phi_vc_sto": [
-     80.1
-    ],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 0,
-    "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 72,
-    "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 0
-   },
-   "expect": {
-    "Q_cef_gen_1_50": 1329.4,
-    "Q_cef_gen_3_50": 3321.3,
-    "phi_vc_tot": 435,
-    "Nb_sousdim_ch": 0,
-    "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 0
-   },
-   "intermediate": {
-    "insuffisant": 0
-   }
-  },
-  {
-   "id": "random-52",
-   "origin": "evaluator",
-   "given": {
-    "Q_cef_1_50": [
-     758.1,
-     4516.4
-    ],
-    "Q_cef_3_50": [
-     1577,
-     0
-    ],
-    "W_rechauffe": [
-     18.2,
-     0
-    ],
-    "phi_vc": [
-     353.1,
-     7.9
-    ],
-    "phi_vc_sto": [
-     5.1,
-     47.4
-    ],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 0,
-    "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 5,
-    "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
-   },
-   "expect": {
-    "Q_cef_gen_1_50": 5274.5,
-    "Q_cef_gen_3_50": 1595.2,
-    "phi_vc_tot": 413.5,
-    "Nb_sousdim_ch": 0,
-    "id_sousdim_court_ch": 0,
-    "id_sousdim_long_ch": 0
-   },
-   "intermediate": {
-    "insuffisant": 0
-   }
-  },
-  {
-   "id": "random-53",
-   "origin": "evaluator",
-   "given": {
-    "Q_cef_1_50": [
-     0,
-     1749.3,
-     0
-    ],
-    "Q_cef_3_50": [
-     2071.5,
-     0,
-     0
-    ],
-    "W_rechauffe": [
-     0,
-     0
-    ],
-    "phi_vc": [
-     249.3,
-     0,
-     396.3
-    ],
-    "phi_vc_sto": [
-     80.3,
-     43.1
-    ],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 702.4,
-    "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 0,
-    "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
-   },
-   "expect": {
-    "Q_cef_gen_1_50": 1749.3,
-    "Q_cef_gen_3_50": 2071.5,
-    "phi_vc_tot": 769,
-    "Nb_sousdim_ch": 1,
-    "id_sousdim_court_ch": 0,
-    "id_sousdim_long_ch": 0
-   },
-   "intermediate": {
-    "insuffisant": 1
-   }
-  },
-  {
-   "id": "random-54",
-   "origin": "evaluator",
-   "given": {
-    "Q_cef_1_50": [
-     5121.4,
-     0,
-     804.4
-    ],
-    "Q_cef_3_50": [
-     0,
-     0,
-     1032.6
-    ],
-    "W_rechauffe": [
-     86.2
-    ],
-    "phi_vc": [
-     53.6,
-     0,
-     160.5
-    ],
-    "phi_vc_sto": [
-     39.5
-    ],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 769.9,
-    "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 6,
-    "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
-   },
-   "expect": {
-    "Q_cef_gen_1_50": 5925.8,
-    "Q_cef_gen_3_50": 1118.8,
-    "phi_vc_tot": 253.6,
-    "Nb_sousdim_ch": 7,
-    "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 0
-   },
-   "intermediate": {
-    "insuffisant": 1
-   }
-  },
-  {
-   "id": "random-55",
-   "origin": "evaluator",
-   "given": {
-    "Q_cef_1_50": [
-     1717.1,
-     0,
-     0
-    ],
-    "Q_cef_3_50": [
-     0,
-     1218.5,
-     0
-    ],
-    "W_rechauffe": [],
-    "phi_vc": [
-     0,
-     0,
-     20.7
-    ],
-    "phi_vc_sto": [],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 0,
-    "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 5,
-    "id_sousdim_court_ch_1": 0,
-    "id_sousdim_long_ch_1": 0
-   },
-   "expect": {
-    "Q_cef_gen_1_50": 1717.1,
-    "Q_cef_gen_3_50": 1218.5,
-    "phi_vc_tot": 20.7,
-    "Nb_sousdim_ch": 0,
-    "id_sousdim_court_ch": 0,
     "id_sousdim_long_ch": 0
    },
    "intermediate": {
@@ -3328,36 +4296,48 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     2051,
-     3180.4
+     3390.7,
+     1661.9
     ],
     "Q_cef_3_50": [
-     2339.2,
-     1369.8
+     0,
+     2220.5
     ],
     "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     36.4,
+     219.2
+    ],
+    "part_aux_ch": [
+     1,
+     0.21
+    ],
+    "part_aux_ecs": [
+     0,
+     0.79
+    ],
     "phi_vc": [
-     203.3,
-     0
+     33,
+     296.1
     ],
     "phi_vc_sto": [],
-    "Q_rep_ch": 460.1,
-    "Q_rep_ecs": 133.5,
-    "id_relance_ch": 1,
-    "Nb_sousdim_ch_1": 7,
+    "Q_rep_ch": 1755.1,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 73,
     "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 1
    },
    "expect": {
-    "Q_cef_gen_1_50": 5231.4,
-    "Q_cef_gen_3_50": 3709,
-    "phi_vc_tot": 203.3,
-    "Nb_sousdim_ch": 0,
+    "Q_cef_gen_1_50": 5135.032,
+    "Q_cef_gen_3_50": 2393.668,
+    "phi_vc_tot": 329.1,
+    "Nb_sousdim_ch": 74,
     "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 0
+    "id_sousdim_long_ch": 1
    },
    "intermediate": {
-    "insuffisant": 0
+    "insuffisant": 1
    }
   },
   {
@@ -3365,33 +4345,51 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     3422.9,
-     0
+     399.1,
+     4630.7,
+     4811.1
     ],
     "Q_cef_3_50": [
-     1413.2,
+     0,
+     0,
+     417
+    ],
+    "W_rechauffe": [
+     181.2,
      0
     ],
-    "W_rechauffe": [],
-    "phi_vc": [
+    "W_aux_am_gnr": [
      0,
-     195.9
+     355.5,
+     0
     ],
-    "phi_vc_sto": [
-     62.1,
-     82.3
+    "part_aux_ch": [
+     0,
+     1,
+     0
     ],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 0,
-    "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 7,
+    "part_aux_ecs": [
+     0,
+     0,
+     0
+    ],
+    "phi_vc": [
+     121.7,
+     0,
+     7.7
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 2033.2,
+    "Q_rep_ecs": 54.8,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 20,
     "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 3422.9,
-    "Q_cef_gen_3_50": 1413.2,
-    "phi_vc_tot": 340.3,
+    "Q_cef_gen_1_50": 10196.4,
+    "Q_cef_gen_3_50": 598.2,
+    "phi_vc_tot": 129.4,
     "Nb_sousdim_ch": 0,
     "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 0
@@ -3405,30 +4403,43 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     0
+     928.3,
+     2531.9
     ],
     "Q_cef_3_50": [
+     1706.3,
      0
     ],
-    "W_rechauffe": [
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     342.2,
+     6
+    ],
+    "part_aux_ch": [
+     0.82,
      0
+    ],
+    "part_aux_ecs": [
+     0.18,
+     1
     ],
     "phi_vc": [
-     50.5
+     141.4,
+     338.5
     ],
     "phi_vc_sto": [],
-    "Q_rep_ch": 1754.8,
-    "Q_rep_ecs": 398.4,
+    "Q_rep_ch": 1242.7,
+    "Q_rep_ecs": 696.8,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 73,
+    "Nb_sousdim_ch_1": 150,
     "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 1
    },
    "expect": {
-    "Q_cef_gen_1_50": 0,
-    "Q_cef_gen_3_50": 0,
-    "phi_vc_tot": 50.5,
-    "Nb_sousdim_ch": 74,
+    "Q_cef_gen_1_50": 3740.804,
+    "Q_cef_gen_3_50": 1773.896,
+    "phi_vc_tot": 479.9,
+    "Nb_sousdim_ch": 151,
     "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 1
    },
@@ -3441,35 +4452,44 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     4701.2
+     0
     ],
     "Q_cef_3_50": [
-     124.1
+     774.2
     ],
     "W_rechauffe": [
+     86.2
+    ],
+    "W_aux_am_gnr": [
+     0
+    ],
+    "part_aux_ch": [
+     0
+    ],
+    "part_aux_ecs": [
      0
     ],
     "phi_vc": [
-     0
+     53.6
     ],
     "phi_vc_sto": [],
-    "Q_rep_ch": 1446.5,
+    "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
-    "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 72,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 71,
     "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 4701.2,
-    "Q_cef_gen_3_50": 124.1,
-    "phi_vc_tot": 0,
-    "Nb_sousdim_ch": 73,
+    "Q_cef_gen_1_50": 0,
+    "Q_cef_gen_3_50": 860.4,
+    "phi_vc_tot": 53.6,
+    "Nb_sousdim_ch": 0,
     "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 1
+    "id_sousdim_long_ch": 0
    },
    "intermediate": {
-    "insuffisant": 1
+    "insuffisant": 0
    }
   },
   {
@@ -3477,41 +4497,56 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     1679.6,
-     413.3
+     1362.4,
+     3824.3,
+     2719.7
     ],
     "Q_cef_3_50": [
-     0,
-     655.9
+     1416.3,
+     2209.2,
+     155.5
     ],
     "W_rechauffe": [
-     0,
-     236.9
+     0
+    ],
+    "W_aux_am_gnr": [
+     200.6,
+     32.1,
+     0
+    ],
+    "part_aux_ch": [
+     0.67,
+     0.37,
+     0
+    ],
+    "part_aux_ecs": [
+     0.33,
+     0.63,
+     0
     ],
     "phi_vc": [
-     241.9,
-     238.2
+     376.3,
+     338.1,
+     0
     ],
-    "phi_vc_sto": [
-     79.2
-    ],
-    "Q_rep_ch": 2801,
+    "phi_vc_sto": [],
+    "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 7,
+    "Nb_sousdim_ch_1": 73,
     "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 1
    },
    "expect": {
-    "Q_cef_gen_1_50": 2092.9,
-    "Q_cef_gen_3_50": 892.8,
-    "phi_vc_tot": 559.3,
-    "Nb_sousdim_ch": 8,
+    "Q_cef_gen_1_50": 8052.679,
+    "Q_cef_gen_3_50": 3867.421,
+    "phi_vc_tot": 714.4,
+    "Nb_sousdim_ch": 0,
     "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 0
+    "id_sousdim_long_ch": 1
    },
    "intermediate": {
-    "insuffisant": 1
+    "insuffisant": 0
    }
   },
   {
@@ -3519,31 +4554,46 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     0
+     3180.4,
+     4777.4
     ],
     "Q_cef_3_50": [
-     0
+     1369.8,
+     1276.5
     ],
     "W_rechauffe": [
      0
     ],
+    "W_aux_am_gnr": [
+     0,
+     148.3
+    ],
+    "part_aux_ch": [
+     0,
+     0.86
+    ],
+    "part_aux_ecs": [
+     0,
+     0.14
+    ],
     "phi_vc": [
-     349.8
+     41.9,
+     181.2
     ],
     "phi_vc_sto": [
-     0
+     9.3
     ],
     "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 0,
+    "Nb_sousdim_ch_1": 72,
     "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 0,
-    "Q_cef_gen_3_50": 0,
-    "phi_vc_tot": 349.8,
+    "Q_cef_gen_1_50": 8085.338,
+    "Q_cef_gen_3_50": 2667.062,
+    "phi_vc_tot": 232.4,
     "Nb_sousdim_ch": 0,
     "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 0
@@ -3557,33 +4607,47 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     2238.3,
-     5986.8
+     3083.2,
+     4099.7
     ],
     "Q_cef_3_50": [
-     1135.6,
-     644.7
+     1307.9,
+     0
     ],
-    "W_rechauffe": [],
-    "phi_vc": [
+    "W_rechauffe": [
+     0
+    ],
+    "W_aux_am_gnr": [
+     73.5,
+     270.2
+    ],
+    "part_aux_ch": [
+     1,
+     1
+    ],
+    "part_aux_ecs": [
      0,
      0
     ],
-    "phi_vc_sto": [
-     0
+    "phi_vc": [
+     0,
+     159.7
     ],
-    "Q_rep_ch": 2354.1,
-    "Q_rep_ecs": 0,
+    "phi_vc_sto": [
+     117.8
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 420.4,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 20,
+    "Nb_sousdim_ch_1": 1,
     "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 8225.1,
-    "Q_cef_gen_3_50": 1780.3,
-    "phi_vc_tot": 0,
-    "Nb_sousdim_ch": 21,
+    "Q_cef_gen_1_50": 7526.6,
+    "Q_cef_gen_3_50": 1307.9,
+    "phi_vc_tot": 277.5,
+    "Nb_sousdim_ch": 2,
     "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 0
    },
@@ -3596,41 +4660,56 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     3500.1,
-     1956.7,
-     4064.4
+     0,
+     0,
+     0
     ],
     "Q_cef_3_50": [
-     1256.5,
-     2187.9,
-     1646
+     2309.2,
+     1686.9,
+     2381.7
     ],
     "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     301,
+     370.1,
+     190.2
+    ],
+    "part_aux_ch": [
+     1,
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     1,
+     1
+    ],
     "phi_vc": [
      0,
-     281.5,
-     215.6
+     0,
+     -1.7
     ],
     "phi_vc_sto": [
      0
     ],
-    "Q_rep_ch": 1573.7,
-    "Q_rep_ecs": 0,
-    "id_relance_ch": 1,
-    "Nb_sousdim_ch_1": 7,
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 399.4,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 71,
     "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 9521.2,
-    "Q_cef_gen_3_50": 5090.4,
-    "phi_vc_tot": 497.1,
-    "Nb_sousdim_ch": 0,
+    "Q_cef_gen_1_50": 301,
+    "Q_cef_gen_3_50": 6938.1,
+    "phi_vc_tot": -1.7,
+    "Nb_sousdim_ch": 72,
     "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 0
    },
    "intermediate": {
-    "insuffisant": 0
+    "insuffisant": 1
    }
   },
   {
@@ -3638,32 +4717,55 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
+     0,
+     5905.9,
      0
     ],
     "Q_cef_3_50": [
+     0,
+     1448,
+     891.3
+    ],
+    "W_rechauffe": [
+     257.8
+    ],
+    "W_aux_am_gnr": [
+     324.4,
+     376.2,
      0
     ],
-    "W_rechauffe": [],
+    "part_aux_ch": [
+     0,
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     1,
+     1,
+     0
+    ],
     "phi_vc": [
-     395.9
+     0,
+     132.8,
+     51.6
     ],
     "phi_vc_sto": [
-     55.8
+     45.4
     ],
     "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
-    "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 73,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 6,
     "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 1
+    "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 0,
-    "Q_cef_gen_3_50": 0,
-    "phi_vc_tot": 451.7,
+    "Q_cef_gen_1_50": 5905.9,
+    "Q_cef_gen_3_50": 3297.7,
+    "phi_vc_tot": 229.8,
     "Nb_sousdim_ch": 0,
     "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 1
+    "id_sousdim_long_ch": 0
    },
    "intermediate": {
     "insuffisant": 0
@@ -3674,41 +4776,53 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     2657.7,
-     1089.8,
-     2755.5
+     0,
+     2667.9
     ],
     "Q_cef_3_50": [
-     845.6,
-     30.3,
-     2187.6
+     1883.3,
+     592.4
     ],
-    "W_rechauffe": [],
-    "phi_vc": [
-     149.9,
+    "W_rechauffe": [
+     251.2
+    ],
+    "W_aux_am_gnr": [
      0,
-     120.8
+     246.4
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     1
+    ],
+    "phi_vc": [
+     336,
+     102.7
     ],
     "phi_vc_sto": [
-     26.3
+     113,
+     0
     ],
-    "Q_rep_ch": 0,
+    "Q_rep_ch": 2734.8,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 20,
+    "Nb_sousdim_ch_1": 1,
     "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 6503,
-    "Q_cef_gen_3_50": 3063.5,
-    "phi_vc_tot": 297,
-    "Nb_sousdim_ch": 0,
+    "Q_cef_gen_1_50": 2667.9,
+    "Q_cef_gen_3_50": 2973.3,
+    "phi_vc_tot": 551.7,
+    "Nb_sousdim_ch": 2,
     "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 0
    },
    "intermediate": {
-    "insuffisant": 0
+    "insuffisant": 1
    }
   },
   {
@@ -3716,41 +4830,39 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     0,
-     1825.1,
-     2795.6
-    ],
-    "Q_cef_3_50": [
-     474.8,
-     0,
-     2270.2
-    ],
-    "W_rechauffe": [
-     79.3
-    ],
-    "phi_vc": [
-     0,
-     0,
      0
     ],
-    "phi_vc_sto": [
-     0,
-     86.3
+    "Q_cef_3_50": [
+     545.6
     ],
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     224.8
+    ],
+    "part_aux_ch": [
+     1
+    ],
+    "part_aux_ecs": [
+     0
+    ],
+    "phi_vc": [
+     230.3
+    ],
+    "phi_vc_sto": [],
     "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 164,
+    "Nb_sousdim_ch_1": 71,
     "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 1
+    "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 4620.7,
-    "Q_cef_gen_3_50": 2824.3,
-    "phi_vc_tot": 86.3,
+    "Q_cef_gen_1_50": 224.8,
+    "Q_cef_gen_3_50": 545.6,
+    "phi_vc_tot": 230.3,
     "Nb_sousdim_ch": 0,
     "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 1
+    "id_sousdim_long_ch": 0
    },
    "intermediate": {
     "insuffisant": 0
@@ -3761,44 +4873,45 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     0,
-     0,
-     0
+     2342.5
     ],
     "Q_cef_3_50": [
-     0,
-     0,
-     352.5
+     0
     ],
-    "W_rechauffe": [
-     146.7
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     202.4
+    ],
+    "part_aux_ch": [
+     0
+    ],
+    "part_aux_ecs": [
+     1
     ],
     "phi_vc": [
-     283.2,
-     393.4,
      0
     ],
     "phi_vc_sto": [
-     0,
-     0
+     55.6,
+     83
     ],
-    "Q_rep_ch": 837.4,
+    "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 72,
-    "id_sousdim_court_ch_1": 1,
+    "Nb_sousdim_ch_1": 1,
+    "id_sousdim_court_ch_1": 0,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 0,
-    "Q_cef_gen_3_50": 499.2,
-    "phi_vc_tot": 676.6,
-    "Nb_sousdim_ch": 73,
-    "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 1
+    "Q_cef_gen_1_50": 2342.5,
+    "Q_cef_gen_3_50": 202.4,
+    "phi_vc_tot": 138.6,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
    },
    "intermediate": {
-    "insuffisant": 1
+    "insuffisant": 0
    }
   },
   {
@@ -3806,36 +4919,49 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     847.7,
-     5962.9
+     1802.6,
+     0
     ],
     "Q_cef_3_50": [
-     0,
-     496.5
+     1376.5,
+     0
     ],
     "W_rechauffe": [
-     248
+     296.6,
+     92.1
+    ],
+    "W_aux_am_gnr": [
+     137.5,
+     69.6
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     1,
+     1
     ],
     "phi_vc": [
-     0,
-     333.3
+     85.2,
+     0
     ],
     "phi_vc_sto": [
-     93.3
+     44
     ],
     "Q_rep_ch": 0,
-    "Q_rep_ecs": 792.2,
-    "id_relance_ch": 1,
-    "Nb_sousdim_ch_1": 71,
-    "id_sousdim_court_ch_1": 1,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 6810.6,
-    "Q_cef_gen_3_50": 744.5,
-    "phi_vc_tot": 426.6,
+    "Q_cef_gen_1_50": 1802.6,
+    "Q_cef_gen_3_50": 1972.3,
+    "phi_vc_tot": 129.2,
     "Nb_sousdim_ch": 0,
-    "id_sousdim_court_ch": 1,
+    "id_sousdim_court_ch": 0,
     "id_sousdim_long_ch": 0
    },
    "intermediate": {
@@ -3847,36 +4973,47 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     3626.6,
-     5179.1
+     0,
+     3891.9
     ],
     "Q_cef_3_50": [
+     114.8,
+     956.7
+    ],
+    "W_rechauffe": [
+     200.7
+    ],
+    "W_aux_am_gnr": [
      0,
      0
     ],
-    "W_rechauffe": [],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ],
     "phi_vc": [
-     12,
+     0,
      0
     ],
-    "phi_vc_sto": [
-     0,
-     95.9
-    ],
-    "Q_rep_ch": 1927.6,
-    "Q_rep_ecs": 0,
+    "phi_vc_sto": [],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 154,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 120,
+    "Nb_sousdim_ch_1": 20,
     "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 1
+    "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 8805.7,
-    "Q_cef_gen_3_50": 0,
-    "phi_vc_tot": 107.9,
-    "Nb_sousdim_ch": 121,
+    "Q_cef_gen_1_50": 3891.9,
+    "Q_cef_gen_3_50": 1272.2,
+    "phi_vc_tot": 0,
+    "Nb_sousdim_ch": 21,
     "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 1
+    "id_sousdim_long_ch": 0
    },
    "intermediate": {
     "insuffisant": 1
@@ -3887,37 +5024,54 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     5719.5,
+     2785,
+     3493.3,
      0
     ],
     "Q_cef_3_50": [
-     1749.3,
-     1490.4
+     0,
+     0,
+     0
     ],
     "W_rechauffe": [
-     214.8,
-     215.4
+     0
+    ],
+    "W_aux_am_gnr": [
+     0,
+     297,
+     368.7
+    ],
+    "part_aux_ch": [
+     0,
+     0.85,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0.15,
+     1
     ],
     "phi_vc": [
-     238.6,
-     -13.6
+     185.9,
+     141.2,
+     162.5
     ],
     "phi_vc_sto": [
-     29.2
+     0
     ],
     "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
-    "id_relance_ch": 1,
-    "Nb_sousdim_ch_1": 1,
-    "id_sousdim_court_ch_1": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 71,
+    "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 5719.5,
-    "Q_cef_gen_3_50": 3669.9,
-    "phi_vc_tot": 254.2,
+    "Q_cef_gen_1_50": 6530.75,
+    "Q_cef_gen_3_50": 413.25,
+    "phi_vc_tot": 489.6,
     "Nb_sousdim_ch": 0,
-    "id_sousdim_court_ch": 0,
+    "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 0
    },
    "intermediate": {
@@ -3929,41 +5083,52 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     990.5,
-     798.3
+     2110.8,
+     4652.2
     ],
     "Q_cef_3_50": [
-     1827.8,
-     0
+     2112.4,
+     551.1
     ],
     "W_rechauffe": [
-     97.2,
-     263.8
+     225.3
+    ],
+    "W_aux_am_gnr": [
+     0,
+     87.7
+    ],
+    "part_aux_ch": [
+     0,
+     0.91
+    ],
+    "part_aux_ecs": [
+     0,
+     0.09
     ],
     "phi_vc": [
-     0,
-     130.2
+     137.6,
+     0
     ],
     "phi_vc_sto": [
      0
     ],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 0,
+    "Q_rep_ch": 1829.6,
+    "Q_rep_ecs": 638.4,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 72,
+    "Nb_sousdim_ch_1": 71,
     "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 1788.8,
-    "Q_cef_gen_3_50": 2188.8,
-    "phi_vc_tot": 130.2,
-    "Nb_sousdim_ch": 0,
+    "Q_cef_gen_1_50": 6842.807,
+    "Q_cef_gen_3_50": 2896.693,
+    "phi_vc_tot": 137.6,
+    "Nb_sousdim_ch": 72,
     "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 0
    },
    "intermediate": {
-    "insuffisant": 0
+    "insuffisant": 1
    }
   },
   {
@@ -3971,41 +5136,51 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     1657.4,
-     2356.1,
-     2509.6
+     5484.3,
+     0
     ],
     "Q_cef_3_50": [
      0,
-     0,
-     123.6
-    ],
-    "W_rechauffe": [],
-    "phi_vc": [
-     53.2,
-     40.6,
      0
     ],
-    "phi_vc_sto": [
-     34.9
+    "W_rechauffe": [
+     52.3,
+     0
     ],
-    "Q_rep_ch": 2731.2,
-    "Q_rep_ecs": 696.3,
-    "id_relance_ch": 1,
-    "Nb_sousdim_ch_1": 7,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 1847.8,
+    "Q_rep_ecs": 753.1,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 5,
     "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 6523.1,
-    "Q_cef_gen_3_50": 123.6,
-    "phi_vc_tot": 128.7,
-    "Nb_sousdim_ch": 0,
+    "Q_cef_gen_1_50": 5484.3,
+    "Q_cef_gen_3_50": 52.3,
+    "phi_vc_tot": 0,
+    "Nb_sousdim_ch": 6,
     "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 0
    },
    "intermediate": {
-    "insuffisant": 0
+    "insuffisant": 1
    }
   },
   {
@@ -4013,37 +5188,49 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     0,
+     5594.6,
      0
     ],
     "Q_cef_3_50": [
-     2318.8,
-     1157.5
+     0,
+     510.3
     ],
     "W_rechauffe": [
-     236.1
+     231
+    ],
+    "W_aux_am_gnr": [
+     384.8,
+     56.3
+    ],
+    "part_aux_ch": [
+     0.63,
+     0
+    ],
+    "part_aux_ecs": [
+     0.37,
+     1
     ],
     "phi_vc": [
-     57,
-     0
+     295.4,
+     349.2
     ],
     "phi_vc_sto": [
-     0
+     103.9
     ],
-    "Q_rep_ch": 2469.6,
+    "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
     "id_relance_ch": 1,
-    "Nb_sousdim_ch_1": 89,
+    "Nb_sousdim_ch_1": 71,
     "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 1
+    "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 0,
-    "Q_cef_gen_3_50": 3712.4,
-    "phi_vc_tot": 57,
+    "Q_cef_gen_1_50": 5837.024,
+    "Q_cef_gen_3_50": 939.976,
+    "phi_vc_tot": 748.5,
     "Nb_sousdim_ch": 0,
     "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 1
+    "id_sousdim_long_ch": 0
    },
    "intermediate": {
     "insuffisant": 0
@@ -4054,33 +5241,43 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     3510
+     5224.2,
+     0
     ],
     "Q_cef_3_50": [
-     2001.6
+     2338.6,
+     771.1
     ],
-    "W_rechauffe": [
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
      0,
-     95
+     61.9
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     1
     ],
     "phi_vc": [
-     135.5
+     348.9,
+     0
     ],
-    "phi_vc_sto": [
-     56.9
-    ],
-    "Q_rep_ch": 1337.2,
-    "Q_rep_ecs": 0,
+    "phi_vc_sto": [],
+    "Q_rep_ch": 2637.9,
+    "Q_rep_ecs": 298.3,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 62,
+    "Nb_sousdim_ch_1": 71,
     "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 3510,
-    "Q_cef_gen_3_50": 2096.6,
-    "phi_vc_tot": 192.4,
-    "Nb_sousdim_ch": 63,
+    "Q_cef_gen_1_50": 5224.2,
+    "Q_cef_gen_3_50": 3171.6,
+    "phi_vc_tot": 348.9,
+    "Nb_sousdim_ch": 72,
     "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 0
    },
@@ -4093,41 +5290,52 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     2097.4,
      0,
-     1491.6
+     3691.5
     ],
     "Q_cef_3_50": [
-     1706.1,
-     2018.3,
-     846.4
+     2185,
+     0
     ],
-    "W_rechauffe": [],
+    "W_rechauffe": [
+     288.4
+    ],
+    "W_aux_am_gnr": [
+     0,
+     134.9
+    ],
+    "part_aux_ch": [
+     0,
+     1
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ],
     "phi_vc": [
      0,
-     284.5,
-     188.4
+     0
     ],
     "phi_vc_sto": [
-     12.6
+     58.4
     ],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 0,
+    "Q_rep_ch": 2757.1,
+    "Q_rep_ecs": 19,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 5,
+    "Nb_sousdim_ch_1": 0,
     "id_sousdim_court_ch_1": 0,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 3589,
-    "Q_cef_gen_3_50": 4570.8,
-    "phi_vc_tot": 485.5,
-    "Nb_sousdim_ch": 0,
+    "Q_cef_gen_1_50": 3826.4,
+    "Q_cef_gen_3_50": 2473.4,
+    "phi_vc_tot": 58.4,
+    "Nb_sousdim_ch": 1,
     "id_sousdim_court_ch": 0,
     "id_sousdim_long_ch": 0
    },
    "intermediate": {
-    "insuffisant": 0
+    "insuffisant": 1
    }
   },
   {
@@ -4135,37 +5343,55 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     5385.3,
-     3180.9,
-     3798.4
+     0,
+     4939,
+     5621.3
     ],
     "Q_cef_3_50": [
-     127.7,
-     1758.3,
-     1738.2
+     586.3,
+     1404.2,
+     0
     ],
-    "W_rechauffe": [],
-    "phi_vc": [
-     293.6,
+    "W_rechauffe": [
+     295.1
+    ],
+    "W_aux_am_gnr": [
      0,
-     375.2
+     0,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0,
+     0
+    ],
+    "phi_vc": [
+     237.4,
+     127.5,
+     258.5
     ],
     "phi_vc_sto": [
-     17.2
+     45.1,
+     56.9
     ],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 400.8,
+    "Q_rep_ch": 1337.2,
+    "Q_rep_ecs": 0,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 0,
+    "Nb_sousdim_ch_1": 6,
     "id_sousdim_court_ch_1": 0,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 12364.6,
-    "Q_cef_gen_3_50": 3624.2,
-    "phi_vc_tot": 686,
-    "Nb_sousdim_ch": 1,
-    "id_sousdim_court_ch": 0,
+    "Q_cef_gen_1_50": 10560.3,
+    "Q_cef_gen_3_50": 2285.6,
+    "phi_vc_tot": 725.4,
+    "Nb_sousdim_ch": 7,
+    "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 0
    },
    "intermediate": {
@@ -4177,33 +5403,53 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     498.8
+     0,
+     4264.9,
+     5045.6
     ],
     "Q_cef_3_50": [
-     949.6
+     492.4,
+     517.4,
+     611.9
     ],
     "W_rechauffe": [
+     0,
+     30.2
+    ],
+    "W_aux_am_gnr": [
+     0,
+     0,
+     59.6
+    ],
+    "part_aux_ch": [
+     0,
+     0,
+     1
+    ],
+    "part_aux_ecs": [
+     0,
+     0,
      0
     ],
     "phi_vc": [
+     0,
+     0,
      0
     ],
-    "phi_vc_sto": [
-     41.4
-    ],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 730.8,
+    "phi_vc_sto": [],
+    "Q_rep_ch": 2692.7,
+    "Q_rep_ecs": 477.5,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 71,
-    "id_sousdim_court_ch_1": 1,
+    "Nb_sousdim_ch_1": 5,
+    "id_sousdim_court_ch_1": 0,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 498.8,
-    "Q_cef_gen_3_50": 949.6,
-    "phi_vc_tot": 41.4,
-    "Nb_sousdim_ch": 72,
-    "id_sousdim_court_ch": 1,
+    "Q_cef_gen_1_50": 9370.1,
+    "Q_cef_gen_3_50": 1651.9,
+    "phi_vc_tot": 0,
+    "Nb_sousdim_ch": 6,
+    "id_sousdim_court_ch": 0,
     "id_sousdim_long_ch": 0
    },
    "intermediate": {
@@ -4215,45 +5461,56 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     2984.6,
-     5473.3,
-     3535
+     0,
+     5645.4,
+     1449.2
     ],
     "Q_cef_3_50": [
-     19.2,
-     471.3,
+     0,
+     0,
      0
     ],
     "W_rechauffe": [
-     186.6,
-     276
+     192.4
     ],
-    "phi_vc": [
-     0,
-     0,
-     346.9
+    "W_aux_am_gnr": [
+     250.7,
+     371.6,
+     321.6
     ],
-    "phi_vc_sto": [
-     100.8,
+    "part_aux_ch": [
+     1,
+     0.27,
+     1
+    ],
+    "part_aux_ecs": [
+     0,
+     0.73,
      0
     ],
-    "Q_rep_ch": 0,
+    "phi_vc": [
+     146.1,
+     115.8,
+     4.8
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 518.6,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 72,
+    "Nb_sousdim_ch_1": 71,
     "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 11992.9,
-    "Q_cef_gen_3_50": 953.1,
-    "phi_vc_tot": 447.7,
-    "Nb_sousdim_ch": 0,
+    "Q_cef_gen_1_50": 7767.232,
+    "Q_cef_gen_3_50": 463.668,
+    "phi_vc_tot": 266.7,
+    "Nb_sousdim_ch": 72,
     "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 0
    },
    "intermediate": {
-    "insuffisant": 0
+    "insuffisant": 1
    }
   },
   {
@@ -4264,32 +5521,45 @@
      0
     ],
     "Q_cef_3_50": [
-     940.7
+     1194.1
     ],
-    "W_rechauffe": [],
+    "W_rechauffe": [
+     177.1,
+     0
+    ],
+    "W_aux_am_gnr": [
+     218
+    ],
+    "part_aux_ch": [
+     0.46
+    ],
+    "part_aux_ecs": [
+     0.54
+    ],
     "phi_vc": [
-     367.6
+     0
     ],
     "phi_vc_sto": [
-     89.1
+     0,
+     101.8
     ],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 0,
+    "Q_rep_ch": 912.8,
+    "Q_rep_ecs": 828,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 1,
-    "id_sousdim_court_ch_1": 1,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 0,
-    "Q_cef_gen_3_50": 940.7,
-    "phi_vc_tot": 456.7,
-    "Nb_sousdim_ch": 0,
-    "id_sousdim_court_ch": 1,
+    "Q_cef_gen_1_50": 100.28,
+    "Q_cef_gen_3_50": 1488.92,
+    "phi_vc_tot": 101.8,
+    "Nb_sousdim_ch": 1,
+    "id_sousdim_court_ch": 0,
     "id_sousdim_long_ch": 0
    },
    "intermediate": {
-    "insuffisant": 0
+    "insuffisant": 1
    }
   },
   {
@@ -4297,31 +5567,46 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     4888.8
-    ],
-    "Q_cef_3_50": [
-     393.1
-    ],
-    "W_rechauffe": [],
-    "phi_vc": [
+     696,
      0
     ],
-    "phi_vc_sto": [
-     51.8
+    "Q_cef_3_50": [
+     0,
+     0
     ],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 321.2,
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     349.6,
+     0
+    ],
+    "part_aux_ch": [
+     1,
+     0
+    ],
+    "part_aux_ecs": [
+     0,
+     0
+    ],
+    "phi_vc": [
+     324.2,
+     91.2
+    ],
+    "phi_vc_sto": [
+     108.3
+    ],
+    "Q_rep_ch": 2162.7,
+    "Q_rep_ecs": 782,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 5,
-    "id_sousdim_court_ch_1": 0,
+    "Nb_sousdim_ch_1": 1,
+    "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 4888.8,
-    "Q_cef_gen_3_50": 393.1,
-    "phi_vc_tot": 51.8,
-    "Nb_sousdim_ch": 6,
-    "id_sousdim_court_ch": 0,
+    "Q_cef_gen_1_50": 1045.6,
+    "Q_cef_gen_3_50": 0,
+    "phi_vc_tot": 523.7,
+    "Nb_sousdim_ch": 2,
+    "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 0
    },
    "intermediate": {
@@ -4333,34 +5618,40 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     961.7,
-     219.7
+     4764.8
     ],
     "Q_cef_3_50": [
-     0,
-     543.4
+     1955.6
     ],
     "W_rechauffe": [],
-    "phi_vc": [
-     0,
-     209.9
+    "W_aux_am_gnr": [
+     344.6
     ],
-    "phi_vc_sto": [
+    "part_aux_ch": [
      0
     ],
-    "Q_rep_ch": 1235.5,
-    "Q_rep_ecs": 742.2,
+    "part_aux_ecs": [
+     1
+    ],
+    "phi_vc": [
+     217
+    ],
+    "phi_vc_sto": [
+     71
+    ],
+    "Q_rep_ch": 2426.6,
+    "Q_rep_ecs": 0,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 0,
-    "id_sousdim_court_ch_1": 0,
+    "Nb_sousdim_ch_1": 7,
+    "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 1181.4,
-    "Q_cef_gen_3_50": 543.4,
-    "phi_vc_tot": 209.9,
-    "Nb_sousdim_ch": 1,
-    "id_sousdim_court_ch": 0,
+    "Q_cef_gen_1_50": 4764.8,
+    "Q_cef_gen_3_50": 2300.2,
+    "phi_vc_tot": 288,
+    "Nb_sousdim_ch": 8,
+    "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 0
    },
    "intermediate": {
@@ -4373,37 +5664,59 @@
    "given": {
     "Q_cef_1_50": [
      0,
-     524.1
+     0,
+     2437.3
     ],
     "Q_cef_3_50": [
-     1244.1,
-     1550.2
+     95.1,
+     324.6,
+     272.4
     ],
-    "W_rechauffe": [],
-    "phi_vc": [
-     247.8,
-     207.3
+    "W_rechauffe": [
+     124.1,
+     231.8
     ],
-    "phi_vc_sto": [
+    "W_aux_am_gnr": [
+     0,
+     399.7,
+     240
+    ],
+    "part_aux_ch": [
+     0,
+     0,
+     1
+    ],
+    "part_aux_ecs": [
+     0,
+     1,
      0
     ],
-    "Q_rep_ch": 2905.3,
+    "phi_vc": [
+     18.7,
+     0,
+     16.6
+    ],
+    "phi_vc_sto": [
+     62.7,
+     77.8
+    ],
+    "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 0,
-    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 524.1,
-    "Q_cef_gen_3_50": 2794.3,
-    "phi_vc_tot": 455.1,
-    "Nb_sousdim_ch": 1,
-    "id_sousdim_court_ch": 0,
+    "Q_cef_gen_1_50": 2677.3,
+    "Q_cef_gen_3_50": 1447.7,
+    "phi_vc_tot": 175.8,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 0
    },
    "intermediate": {
-    "insuffisant": 1
+    "insuffisant": 0
    }
   },
   {
@@ -4411,32 +5724,48 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     2927
+     3477.5,
+     3248.7
     ],
     "Q_cef_3_50": [
-     0
+     0,
+     571.3
     ],
     "W_rechauffe": [],
-    "phi_vc": [
-     336.9
-    ],
-    "phi_vc_sto": [
+    "W_aux_am_gnr": [
+     338.9,
      0
     ],
-    "Q_rep_ch": 2096.4,
-    "Q_rep_ecs": 550.8,
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     1,
+     0
+    ],
+    "phi_vc": [
+     285.2,
+     245.9
+    ],
+    "phi_vc_sto": [
+     0,
+     36
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
     "id_relance_ch": 1,
-    "Nb_sousdim_ch_1": 7,
+    "Nb_sousdim_ch_1": 73,
     "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 0
+    "id_sousdim_long_ch_1": 1
    },
    "expect": {
-    "Q_cef_gen_1_50": 2927,
-    "Q_cef_gen_3_50": 0,
-    "phi_vc_tot": 336.9,
+    "Q_cef_gen_1_50": 6726.2,
+    "Q_cef_gen_3_50": 910.2,
+    "phi_vc_tot": 567.1,
     "Nb_sousdim_ch": 0,
     "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 0
+    "id_sousdim_long_ch": 1
    },
    "intermediate": {
     "insuffisant": 0
@@ -4447,38 +5776,41 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     1767.1,
-     5081.2,
-     5356.8
+     3246.3
     ],
     "Q_cef_3_50": [
-     1633.6,
-     1431.8,
-     909.9
+     0
     ],
-    "W_rechauffe": [
-     299.1
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     239
+    ],
+    "part_aux_ch": [
+     0
+    ],
+    "part_aux_ecs": [
+     1
     ],
     "phi_vc": [
-     0.3,
-     -2.8,
-     383.4
+     -2.8
     ],
-    "phi_vc_sto": [],
+    "phi_vc_sto": [
+     51.4
+    ],
     "Q_rep_ch": 0,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 73,
-    "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 1
+    "Nb_sousdim_ch_1": 6,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 12205.1,
-    "Q_cef_gen_3_50": 4274.4,
-    "phi_vc_tot": 380.9,
+    "Q_cef_gen_1_50": 3246.3,
+    "Q_cef_gen_3_50": 239,
+    "phi_vc_tot": 48.6,
     "Nb_sousdim_ch": 0,
-    "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 1
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
    },
    "intermediate": {
     "insuffisant": 0
@@ -4489,59 +5821,38 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     3065.9,
+     4701,
+     0,
+     3349.4
+    ],
+    "Q_cef_3_50": [
+     1626.3,
+     2086,
+     156.6
+    ],
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     223.1,
+     201.4,
+     0
+    ],
+    "part_aux_ch": [
+     0.42,
+     1,
+     0
+    ],
+    "part_aux_ecs": [
+     0.58,
      0,
      0
     ],
-    "Q_cef_3_50": [
-     1880.5,
-     0,
-     1340
-    ],
-    "W_rechauffe": [],
     "phi_vc": [
-     399.4,
-     245.1,
-     7.2
+     83.7,
+     315.9,
+     149.7
     ],
     "phi_vc_sto": [],
-    "Q_rep_ch": 0,
-    "Q_rep_ecs": 862.5,
-    "id_relance_ch": 1,
-    "Nb_sousdim_ch_1": 20,
-    "id_sousdim_court_ch_1": 1,
-    "id_sousdim_long_ch_1": 0
-   },
-   "expect": {
-    "Q_cef_gen_1_50": 3065.9,
-    "Q_cef_gen_3_50": 3220.5,
-    "phi_vc_tot": 651.7,
-    "Nb_sousdim_ch": 0,
-    "id_sousdim_court_ch": 1,
-    "id_sousdim_long_ch": 0
-   },
-   "intermediate": {
-    "insuffisant": 0
-   }
-  },
-  {
-   "id": "random-86",
-   "origin": "evaluator",
-   "given": {
-    "Q_cef_1_50": [
-     0
-    ],
-    "Q_cef_3_50": [
-     1650.9
-    ],
-    "W_rechauffe": [],
-    "phi_vc": [
-     304.9
-    ],
-    "phi_vc_sto": [
-     0
-    ],
-    "Q_rep_ch": 0,
+    "Q_rep_ch": 270.8,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 20,
@@ -4549,9 +5860,67 @@
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 0,
-    "Q_cef_gen_3_50": 1650.9,
-    "phi_vc_tot": 304.9,
+    "Q_cef_gen_1_50": 8345.502,
+    "Q_cef_gen_3_50": 3998.298,
+    "phi_vc_tot": 549.3,
+    "Nb_sousdim_ch": 21,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0,
+     162.9,
+     5342.9
+    ],
+    "Q_cef_3_50": [
+     0,
+     1203.6,
+     1505.3
+    ],
+    "W_rechauffe": [
+     0,
+     246.3
+    ],
+    "W_aux_am_gnr": [
+     66.4,
+     0,
+     55.7
+    ],
+    "part_aux_ch": [
+     0,
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     1,
+     0,
+     1
+    ],
+    "phi_vc": [
+     0,
+     100.1,
+     94.2
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 7,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 5505.8,
+    "Q_cef_gen_3_50": 3077.3,
+    "phi_vc_tot": 194.3,
     "Nb_sousdim_ch": 0,
     "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 0
@@ -4565,39 +5934,50 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     162.9,
-     5342.9,
-     2251.8
+     0,
+     2532.9
     ],
     "Q_cef_3_50": [
-     1203.6,
-     1505.3,
-     0
+     0,
+     27.6
     ],
     "W_rechauffe": [],
-    "phi_vc": [
-     278.1,
+    "W_aux_am_gnr": [
+     0,
+     361.8
+    ],
+    "part_aux_ch": [
      0,
      0
     ],
-    "phi_vc_sto": [],
-    "Q_rep_ch": 0,
+    "part_aux_ecs": [
+     0,
+     1
+    ],
+    "phi_vc": [
+     1.2,
+     182.2
+    ],
+    "phi_vc_sto": [
+     115.9
+    ],
+    "Q_rep_ch": 376.3,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 9,
-    "id_sousdim_court_ch_1": 1,
+    "Nb_sousdim_ch_1": 1,
+    "id_sousdim_court_ch_1": 0,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 7757.6,
-    "Q_cef_gen_3_50": 2708.9,
-    "phi_vc_tot": 278.1,
-    "Nb_sousdim_ch": 0,
-    "id_sousdim_court_ch": 1,
+    "Q_cef_gen_1_50": 2532.9,
+    "Q_cef_gen_3_50": 389.4,
+    "phi_vc_tot": 299.3,
+    "Nb_sousdim_ch": 2,
+    "id_sousdim_court_ch": 0,
     "id_sousdim_long_ch": 0
    },
    "intermediate": {
-    "insuffisant": 0
+    "insuffisant": 1
    }
   },
   {
@@ -4605,32 +5985,38 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     0
+     2878
     ],
     "Q_cef_3_50": [
+     1753.1
+    ],
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
      0
     ],
-    "W_rechauffe": [
-     138.2,
+    "part_aux_ch": [
+     0
+    ],
+    "part_aux_ecs": [
      0
     ],
     "phi_vc": [
-     -15.4
+     310.2
     ],
     "phi_vc_sto": [
-     12
+     0
     ],
-    "Q_rep_ch": 2653.8,
-    "Q_rep_ecs": 364.8,
+    "Q_rep_ch": 75.8,
+    "Q_rep_ecs": 547.7,
     "id_relance_ch": 0,
     "Nb_sousdim_ch_1": 73,
     "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 1
    },
    "expect": {
-    "Q_cef_gen_1_50": 0,
-    "Q_cef_gen_3_50": 138.2,
-    "phi_vc_tot": -3.4,
+    "Q_cef_gen_1_50": 2878,
+    "Q_cef_gen_3_50": 1753.1,
+    "phi_vc_tot": 310.2,
     "Nb_sousdim_ch": 74,
     "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 1
@@ -4644,35 +6030,441 @@
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     0,
-     3159.2
+     423.3
     ],
     "Q_cef_3_50": [
+     179.5
+    ],
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     365.1
+    ],
+    "part_aux_ch": [
+     0.12
+    ],
+    "part_aux_ecs": [
+     0.88
+    ],
+    "phi_vc": [
+     0
+    ],
+    "phi_vc_sto": [
+     0,
+     0
+    ],
+    "Q_rep_ch": 2141.1,
+    "Q_rep_ecs": 592.6,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 71,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 467.112,
+    "Q_cef_gen_3_50": 500.788,
+    "phi_vc_tot": 0,
+    "Nb_sousdim_ch": 72,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     3378.8
+    ],
+    "Q_cef_3_50": [
+     1654.3
+    ],
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     0
+    ],
+    "part_aux_ch": [
+     0
+    ],
+    "part_aux_ecs": [
+     0
+    ],
+    "phi_vc": [
+     362.6
+    ],
+    "phi_vc_sto": [
+     117.9
+    ],
+    "Q_rep_ch": 1106.2,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 71,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 3378.8,
+    "Q_cef_gen_3_50": 1654.3,
+    "phi_vc_tot": 480.5,
+    "Nb_sousdim_ch": 72,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-91",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1075.9,
+     534.5,
+     3040.4
+    ],
+    "Q_cef_3_50": [
+     226,
      0,
      0
     ],
     "W_rechauffe": [
-     24.8,
-     277.1
+     31.3
+    ],
+    "W_aux_am_gnr": [
+     158.6,
+     0,
+     143.3
+    ],
+    "part_aux_ch": [
+     0,
+     0,
+     1
+    ],
+    "part_aux_ecs": [
+     1,
+     0,
+     0
     ],
     "phi_vc": [
-     308.6,
-     -11.8
+     318.5,
+     173.2,
+     0
     ],
     "phi_vc_sto": [
-     4
+     66.4,
+     84.7
     ],
-    "Q_rep_ch": 0,
+    "Q_rep_ch": 214.2,
     "Q_rep_ecs": 0,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 163,
+    "Nb_sousdim_ch_1": 6,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 4794.1,
+    "Q_cef_gen_3_50": 415.9,
+    "phi_vc_tot": 642.8,
+    "Nb_sousdim_ch": 7,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-92",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1713.3
+    ],
+    "Q_cef_3_50": [
+     638.7
+    ],
+    "W_rechauffe": [
+     138.8,
+     89.2
+    ],
+    "W_aux_am_gnr": [
+     2.1
+    ],
+    "part_aux_ch": [
+     0
+    ],
+    "part_aux_ecs": [
+     1
+    ],
+    "phi_vc": [
+     273.5
+    ],
+    "phi_vc_sto": [
+     16.7
+    ],
+    "Q_rep_ch": 1436.3,
+    "Q_rep_ecs": 264.5,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 6,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 1713.3,
+    "Q_cef_gen_3_50": 868.8,
+    "phi_vc_tot": 290.2,
+    "Nb_sousdim_ch": 7,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-93",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0
+    ],
+    "Q_cef_3_50": [
+     1626.3
+    ],
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     63.2
+    ],
+    "part_aux_ch": [
+     0
+    ],
+    "part_aux_ecs": [
+     1
+    ],
+    "phi_vc": [
+     0
+    ],
+    "phi_vc_sto": [
+     52.1
+    ],
+    "Q_rep_ch": 1577.8,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 1,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 0,
+    "Q_cef_gen_3_50": 1689.5,
+    "phi_vc_tot": 52.1,
+    "Nb_sousdim_ch": 2,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-94",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     883.2
+    ],
+    "Q_cef_3_50": [
+     1331.7
+    ],
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     274.2
+    ],
+    "part_aux_ch": [
+     1
+    ],
+    "part_aux_ecs": [
+     0
+    ],
+    "phi_vc": [
+     383.2
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 2992.5,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 72,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 1157.4,
+    "Q_cef_gen_3_50": 1331.7,
+    "phi_vc_tot": 383.2,
+    "Nb_sousdim_ch": 73,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-95",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     265.3,
+     4595.4
+    ],
+    "Q_cef_3_50": [
+     2037.4,
+     2106.5
+    ],
+    "W_rechauffe": [
+     31.3,
+     0
+    ],
+    "W_aux_am_gnr": [
+     14.2,
+     153.5
+    ],
+    "part_aux_ch": [
+     0,
+     0.42
+    ],
+    "part_aux_ecs": [
+     1,
+     0.58
+    ],
+    "phi_vc": [
+     259.1,
+     0
+    ],
+    "phi_vc_sto": [
+     17.4,
+     4.3
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 566.3,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 71,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 4925.17,
+    "Q_cef_gen_3_50": 4278.43,
+    "phi_vc_tot": 280.8,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-96",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     3469.1,
+     0
+    ],
+    "Q_cef_3_50": [
+     40.1,
+     1577.5
+    ],
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     215.4,
+     0
+    ],
+    "part_aux_ch": [
+     0,
+     0
+    ],
+    "part_aux_ecs": [
+     1,
+     0
+    ],
+    "phi_vc": [
+     199.6,
+     80.9
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 269.3,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 73,
     "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 1
    },
    "expect": {
-    "Q_cef_gen_1_50": 3159.2,
-    "Q_cef_gen_3_50": 301.9,
-    "phi_vc_tot": 300.8,
+    "Q_cef_gen_1_50": 3469.1,
+    "Q_cef_gen_3_50": 1833,
+    "phi_vc_tot": 280.5,
+    "Nb_sousdim_ch": 74,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-97",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     997.3,
+     3855.3,
+     2866.4
+    ],
+    "Q_cef_3_50": [
+     2192.5,
+     0,
+     1145.1
+    ],
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     0,
+     303.2,
+     17.3
+    ],
+    "part_aux_ch": [
+     0,
+     1,
+     1
+    ],
+    "part_aux_ecs": [
+     0,
+     0,
+     0
+    ],
+    "phi_vc": [
+     135.6,
+     58.3,
+     30.2
+    ],
+    "phi_vc_sto": [
+     54.8
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 73,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 1
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 8039.5,
+    "Q_cef_gen_3_50": 3337.6,
+    "phi_vc_tot": 278.9,
     "Nb_sousdim_ch": 0,
     "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 1
@@ -4682,46 +6474,147 @@
    }
   },
   {
-   "id": "random-90",
+   "id": "random-98",
    "origin": "evaluator",
    "given": {
     "Q_cef_1_50": [
-     0,
-     491.6,
-     689.3
+     1890.4
     ],
     "Q_cef_3_50": [
+     791.1
+    ],
+    "W_rechauffe": [
      0,
-     102,
+     147.4
+    ],
+    "W_aux_am_gnr": [
+     359.2
+    ],
+    "part_aux_ch": [
      0
     ],
-    "W_rechauffe": [],
+    "part_aux_ecs": [
+     1
+    ],
     "phi_vc": [
-     0,
-     256.4,
-     0
+     225.4
     ],
     "phi_vc_sto": [
-     0,
-     68
+     0
     ],
-    "Q_rep_ch": 983.6,
-    "Q_rep_ecs": 0,
+    "Q_rep_ch": 2856.1,
+    "Q_rep_ecs": 387.3,
     "id_relance_ch": 0,
-    "Nb_sousdim_ch_1": 1,
-    "id_sousdim_court_ch_1": 0,
+    "Nb_sousdim_ch_1": 20,
+    "id_sousdim_court_ch_1": 1,
     "id_sousdim_long_ch_1": 0
    },
    "expect": {
-    "Q_cef_gen_1_50": 1180.9,
-    "Q_cef_gen_3_50": 102,
-    "phi_vc_tot": 324.4,
-    "Nb_sousdim_ch": 2,
-    "id_sousdim_court_ch": 0,
+    "Q_cef_gen_1_50": 1890.4,
+    "Q_cef_gen_3_50": 1297.7,
+    "phi_vc_tot": 225.4,
+    "Nb_sousdim_ch": 21,
+    "id_sousdim_court_ch": 1,
     "id_sousdim_long_ch": 0
    },
    "intermediate": {
     "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-99",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     5375.5,
+     2653.7
+    ],
+    "Q_cef_3_50": [
+     1905.5,
+     1261.4
+    ],
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     301.1,
+     387.6
+    ],
+    "part_aux_ch": [
+     0,
+     0.1
+    ],
+    "part_aux_ecs": [
+     1,
+     0.9
+    ],
+    "phi_vc": [
+     317.3,
+     0
+    ],
+    "phi_vc_sto": [
+     79.7
+    ],
+    "Q_rep_ch": 2957.4,
+    "Q_rep_ecs": 537.3,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 199,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 1
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 8067.96,
+    "Q_cef_gen_3_50": 3816.84,
+    "phi_vc_tot": 397,
+    "Nb_sousdim_ch": 200,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-100",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     4305.7
+    ],
+    "Q_cef_3_50": [
+     0
+    ],
+    "W_rechauffe": [],
+    "W_aux_am_gnr": [
+     161.2
+    ],
+    "part_aux_ch": [
+     0
+    ],
+    "part_aux_ecs": [
+     1
+    ],
+    "phi_vc": [
+     187.7
+    ],
+    "phi_vc_sto": [
+     69.3
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 173,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 1
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 4305.7,
+    "Q_cef_gen_3_50": 161.2,
+    "phi_vc_tot": 257,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
    }
   }
  ]

@@ -62,8 +62,9 @@ readings:
     because: >
       Page 1362 speaks of all thermal bridges of the junctions. The Th-Bat rules allow the small ones to be neglected and do not require it. With them the ratio is never lower. Bridges inside a wall, such as studs and
       fixings, do not count in either option: they belong to the U of that wall (p. 20). Nor do bridges at a point, which have no length.
+      FAQ RE2020 017 of the ministry (last changed on 19 June 2024) asks for « tous les ponts thermiques de liaisons entre au moins deux parois, dont l’une au moins est en contact avec l’extérieur ou un local non chauffé », and leaves out those inside a wall. It does not mention the small ones.
     in_2012: Page 108 also speaks of all thermal bridges.
-    status: Both are allowed by the Th-Bat rules.
+    status: Both are allowed by the Th-Bat rules. FAQ RE2020 017 of the ministry (last changed on 19 June 2024) is evidence for the choice, not an answer on the small ones.
   which-reduction:
     kind: wording
     question: Is b the reduction factor that the calculation finds for each hour?
@@ -92,9 +93,11 @@ readings:
         effect: elsewhere
         in: caller
     chosen: all
-    because: Page 1362 speaks of all thermal bridges. The Th-Bat rules (§1.4.1, p. 19) make no difference between vertical and horizontal ones.
+    because: >
+      Page 1362 speaks of all thermal bridges. The Th-Bat rules (§1.4.1, p. 19) make no difference between vertical and horizontal ones.
+      FAQ RE2020 017 of the ministry (last changed on 19 June 2024) also says « tous les ponts thermiques de liaisons ».
     in_2012: Page 108 also says all.
-    status: Settled by p. 1362.
+    status: Settled by p. 1362. FAQ RE2020 017 of the ministry (last changed on 19 June 2024) confirms it.
 
 domain:
   - { require: SREF > 0, because: the loss is divided by it }

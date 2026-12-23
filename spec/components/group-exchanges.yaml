@@ -1,6 +1,6 @@
 id: group-exchanges
 title: Exchanges of a group with the outdoors and inside itself
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -17,7 +17,7 @@ summary: >
 how_to_use: >
   Run it once per group and per hour, then pass H_gei, H_ges, H_gemq, H_gis, H_gmqs, C_mq, theta_ei_eq, theta_es and
   theta_em to group-heat-balance under the same names. A_tparois and A_mq serve Eqs. 349 to 352, which share out the
-  radiant heat. H_gis, H_gmqs, C_mq and the two areas do not change during the year. Eq. 314 (p_top) is in
+  radiant heat. A_mq_surf and C_mq_surf serve long-heat-storage. None of these four, nor H_gis, H_gmqs and C_mq, changes during the year. Eq. 314 (p_top) is in
   group-heat-balance, the only place that uses it.
 
 indexes:
@@ -114,7 +114,7 @@ equations:
       meaning: heat of the sun and the cold sky through the walls and thermal bridges }
   theta_em: { unit: degC, eq: '344', page: 316, is: theta_ei + phi_sh * (1 / H_gemq + 1 / H_gmqs), meaning: equivalent outdoor temperature seen by the opaque walls }
 
-outputs: [H_gei, H_ges, H_gemq, H_gis, H_gmqs, C_mq, theta_ei_eq, theta_es, theta_em, A_tparois, A_mq]
+outputs: [H_gei, H_ges, H_gemq, H_gis, H_gmqs, C_mq, theta_ei_eq, theta_es, theta_em, A_tparois, A_mq, A_mq_surf, C_mq_surf]
 
 readings:
   area-of-the-heavy-surface:
@@ -178,9 +178,9 @@ readings:
       Te θei,moy, and p. 163 calls the values θei(h) outdoor temperatures. The entering air can come from another group or
       from a ventilation system, and that does not change what the outside of a wall faces.
     in_2012: >
-      Eqs. 478 and 480, p. 359, print the same θei, and the table of that sheet does not define it either. Another sheet does, as the
-      temperature of the outdoor air (Table 44, p. 312). Figure 61, p. 351, writes θeieq where the air enters, not θei.
-    status: No official answer known for 2020. The previous official text uses θei for outdoor air.
+      Eqs. 478 and 480, p. 359, print the same θei, and the table of that sheet does not define it either. Two other sheets do, and
+      differ: « Température de l'air extérieur » (Table 35, p. 237) and « Température équivalente de l'air extérieur » (Table 44, p. 312). The second speaks for the other option. Figure 61, p. 351, writes θeieq where the air enters, not θei.
+    status: No official answer known for 2020. The previous official text defines θei as the outdoor temperature in one table and as an equivalent one in another.
   sign-of-the-cold-sky:
     kind: contradiction
     question: Is the heat due to the cold sky negative, or a positive loss?

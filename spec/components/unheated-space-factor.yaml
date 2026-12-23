@@ -175,7 +175,8 @@ readings:
     chosen: unheated
     because: >
       The definition on p. 7 belongs to this factor. Annexe III says "moins de 12°C". Below 12 °C both agree: the space is unheated, although it has heating. No formula changes.
-    status: No official answer known.
+      FAQ RE2020 004 of the ministry (last changed on 8 October 2026) agrees with p. 7: heated spaces are those that « en utilisation normale, sont chauffés à une température supérieure à 12°C ». Annexe III, p. 118, still says otherwise.
+    status: Answered by FAQ RE2020 004 of the ministry (last changed on 8 October 2026). It differs from Annexe III, p. 118, and does not replace it. Both stand.
   open-space:
     kind: gap
     question: Does a space with large permanent openings count as outdoors, with a factor 1?

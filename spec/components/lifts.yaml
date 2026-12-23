@@ -480,7 +480,8 @@ readings:
     chosen: flats
     because: >
       The page says habitation. Table 4 (p. 57) has another word, hébergement, for the wider group. Against it, the weekends and holidays of Eq. 2295 do not fit a hotel or a hospital. It matters if the standby has steps, or if the night is longer than the standstill.
-    status: No official answer known.
+      FAQ RE2020 008 of the ministry (on a page last changed on 20 October 2026) lists the « bâtiments à usage d’habitation »: houses, collective housing, lodging without a use of its own in RE2020 if the private rooms have a kitchen, and holiday residences with a kitchen. Hotels and health establishments are not on it.
+    status: No official answer known on this sheet. FAQ RE2020 008 of the ministry (on a page last changed on 20 October 2026) is evidence for the choice.
   nights-at-the-weekend:
     kind: gap
     question: Are the nights of weekends and holidays counted twice?

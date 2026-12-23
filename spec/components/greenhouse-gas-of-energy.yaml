@@ -80,7 +80,9 @@ readings:
     because: >
       This Annexe takes the imported energy from Annexe III. There, p. 1385 adds the lump sum to the imported energy of the year, as electricity for cooling. The sentence on that page about what follows names Cep only, and nothing in section 4.3 says
       that the lump sum is left out.
-    status: Follows from p. 1385 of Annexe III. No official answer known.
+      The guide of the ministries names the indicator for greenhouse gas too: « Ajout d’un forfait de froid aux calculs des indicateurs
+      Cep/Cep,nr/Icénergie » (Guide RE2020 of the ministries and Cerema, version of September 2026, p. 88, Illustration 18).
+    status: Follows from p. 1385 of Annexe III. The Guide RE2020 of the ministries and Cerema, version of September 2026, p. 88, says the same.
   plug-loads:
     kind: wording
     question: Does the energy of plug loads count?

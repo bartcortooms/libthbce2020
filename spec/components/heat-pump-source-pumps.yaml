@@ -14,7 +14,7 @@ summary: >
   Water from the ground does not come by itself. One pump moves it through the probes, the well or the loop, and with an exchanger a second pump moves the water between the exchanger and the machine. This component gives the electricity of these pumps in one hour, and the part of each heat pump if several share them.
   Pumps can run in every hour of the season, or only when the machine works, at full or at variable speed.
 how_to_use: >
-  Run it once per source and per hour, after the load of all heat pumps on that source is known, and only in hours in which they may run (p. 687 and the note on p. 927). It takes the place of heat-pump-air-source-fans. Then add W_aux_am_gnr to the electricity of each machine (Eqs. 1054 and 1055, p. 687). Keep tau_charge for the next hour of heat-pump-ground-water-exchanger.
+  Run it once per source and per hour, after the load of all heat pumps on that source is known, and only in hours in which they may run (p. 687 and the note on p. 927). It takes the place of heat-pump-air-source-fans. Then give W_aux_am_gnr to generation-totals, which adds it to the electricity of each machine (Eqs. 1054 and 1055, p. 687). Keep tau_charge for the next hour of heat-pump-ground-water-exchanger.
   For refrigerant pipes in the soil the result is 0 (Eq. 1465, p. 934). The pump and the fan of a cooling tower are not here (Eqs. 1449 to 1451, p. 928): p. 927 says that towers serve machines that only cool.
 
 indexes:

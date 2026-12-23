@@ -249,8 +249,9 @@ readings:
       Page 225 lets the direction run from 0° to 360°. The east ends just below 315°, which is −45° on the circle, so the
       four ranges then cover it exactly once. The method itself brings an azimuth back between −π and π elsewhere (p. 39).
       Table 45 (p. 274) names one angle for each direction, such as 0° for the south. The ranges are in the equations and the text.
+      FAQ RE2020 086 of the ministry (last changed on 20 June 2024) says that a program needs the real direction: « on doit décrire l’orientation réelle des parois ». It does not give the ranges.
     in_2012: The same ranges in Eqs. 434 to 440, pp. 324–325, and the same 0° to 360° on p. 293. It does not help.
-    status: No official answer known. Geometry supports the chosen option.
+    status: No official answer known. FAQ RE2020 086 of the ministry (last changed on 20 June 2024) is evidence for the choice, not an answer. Geometry supports the chosen option.
   no-vertical-windows:
     kind: gap
     question: What are the shares by direction in a group without vertical windows?

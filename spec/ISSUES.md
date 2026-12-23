@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 107 |
-| Contradictions | Two places in the text disagree | 428 |
-| Gaps | The text does not say what to do, or leaves something undefined | 575 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 249 |
+| Contradictions | Two places in the text disagree | 429 |
+| Gaps | The text does not say what to do, or leaves something undefined | 579 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 252 |
 
 ## Errors
 
@@ -512,8 +512,8 @@ Status: Settled by p. 432.
 [Where the heat gains of a group go](components/group-gains.yaml), `sunlight-on-the-light-walls` · Eq. 351, p. 316, against Eqs. 347 and 348, p. 316
 
 - `after-the-air-share` **(chosen)**: The share f_rld of what is left after the air has taken f_sa, as Eq. 348 does for the mass.
-- `of-all-sunlight`: The share f_rld of the whole of F_s1.
-- `as-printed`: Nothing. The text defines f_rld and never uses it, so this part of the sunlight disappears. To run the text exactly as printed, take this option for the other radiant heat too.
+- `of-all-sunlight`: The share f_rld of the whole of F_s1. This makes heat, because the air has already taken a tenth of it.
+- `as-printed`: Nothing. The text defines f_rld and never uses it, so this part of the sunlight disappears. To run the text exactly as printed, take this option for the other radiant heat too, and windows-only-net for the emitters.
 
 In 2012: Eq. 486, p. 360, gives θs the heat f_rsd × (1 − f_sa) × F_s1. Eq. 490 defines f_rsd by the formula that Eq. 351 now prints for f_rld.
 
@@ -545,7 +545,7 @@ Status: No official answer known for 2020. The previous official text prints the
 
 [Hourly heat balance of a group](components/group-heat-balance.yaml), `heat-on-the-light-walls` · Eq. 361, p. 318, and Eqs. 347 and 351, p. 316, against §5.21.1, p. 306
 
-- `as-printed`: Eqs. 347 and 361 carry the windows' share only. The light walls' share of sunlight (Eq. 351) is defined and used nowhere. Their share of the other radiant gains is not even defined. Both heats disappear.
+- `as-printed`: Eqs. 347 and 361 carry the windows' share only. The light walls' share of sunlight (Eq. 351) is defined and used nowhere. Their share of the other radiant gains is not even defined. Both heats disappear, whatever group-gains gives as phi_la. With the-loss-of-the-windows in group-gains phi_la is 0, and this option changes nothing.
 - `give-it-to-the-surface-point` **(chosen)**: Add it to phi_s without any loss.
 
 In 2012: Eqs. 486, 488 and 490, p. 360, give θs the light walls' share of sunlight and of the other radiant gains, without a loss. Only the windows' part is reduced, by the same amount as in Eq. 361.
@@ -1040,7 +1040,7 @@ Status: No official answer known. The 2012 text agrees.
 
 In 2012: The method has Eq. 2543 with the setpoint of the hour (Eq. 50, p. 75) and no maximum.
 
-Status: The words of the page. No official answer known.
+Status: The words of the page, and the Guide RE2020 of the ministries and Cerema, version of September 2026, p. 73. No official correction known.
 
 ### Is the height of the sun in radians or in degrees in the formula for the direct illuminance?
 
@@ -1066,7 +1066,7 @@ Status: Geometry. No official answer known.
 
 ### Which number selects the day programme?
 
-[Thermostat and permitted hours of an electric hot water tank](components/tank-thermostat.yaml), `number-of-the-day-programme` · Eqs. 1811 and 1812, p. 1109, against Table 284, p. 1101
+[Thermostat and permitted hours of a hot water tank with an electric element or a heat pump](components/tank-thermostat.yaml), `number-of-the-day-programme` · Eqs. 1811 and 1812, p. 1109, against Table 284, p. 1101
 
 - `two` **(chosen)**: 2, as the table says.
 - `one`: 1, as Eq. 1812 prints. It would then select the night programme as well.
@@ -1115,7 +1115,7 @@ Status: No official correction known.
 
 In 2012: Eq. 421, p. 318, prints the same bounds.
 
-Status: No official answer known. Two editions agree on the bounds.
+Status: No official answer known. FAQ RE2020 086 of the ministry (last changed on 20 June 2024) is evidence for the choice, not an answer. Two editions agree on the bounds.
 
 ### Is the nominal power in the loss formula multiplied by 1000?
 
@@ -1404,7 +1404,7 @@ Status: The words of sheet 6.2 for other uses. No effect on homes with the weekl
 
 In 2012: Page 375 sends homes to §8.2.3.1.1.2, the section with their highest and lowest flows, and p. 376 to the weekly mean of Eqs. 543 and 544.
 
-Status: Read in the sheet and in the previous official text. No official correction known.
+Status: Answered by FAQ RE2020 006 of the ministry (last changed on 20 June 2024).
 
 ### Does the high flow of a home run in hours of its own, or is it spread over the week?
 
@@ -1415,7 +1415,7 @@ Status: Read in the sheet and in the previous official text. No official correct
 
 In 2012: Page 377 has the mean of Eqs. 543 and 544 with the same note, and no hourly formula. Table 68, p. 453, has the same hours for hybrid ventilation.
 
-Status: Read in the sheet and in the previous official text. No official answer known.
+Status: Read in the sheet and in the previous official text. No answer names the two pairs of equations. FAQ RE2020 006 of the ministry (last changed on 20 June 2024) is evidence for the mean.
 
 ### Does the Bbio count 14 hours at the high flow in every home?
 
@@ -1427,7 +1427,7 @@ Status: Read in the sheet and in the previous official text. No official answer 
 
 In 2012: Page 377 has both notes, and its table has no line for the Bbio.
 
-Status: The words of the page. No official answer known.
+Status: Answered by FAQ RE2020 006 of the ministry (last changed on 20 June 2024).
 
 ### Does a home with humidity-controlled ventilation get other flows in the Bbio?
 
@@ -1438,7 +1438,7 @@ Status: The words of the page. No official answer known.
 
 In 2012: Page 377 has a note like note 4, and p. 373 says that flows in the Bbio are hygiene flows.
 
-Status: No official answer known.
+Status: Answered by FAQ RE2020 006 of the ministry (last changed on 20 June 2024).
 
 ### Does the Bbio system use the formulas for ventilation with both a supply and an extract fan?
 
@@ -1460,7 +1460,7 @@ Status: The words of the page, and the previous official text.
 
 In 2012: Page 367 names the same single system.
 
-Status: The words of p. 324.
+Status: The words of p. 324. For homes, answered by FAQ RE2020 006 of the ministry (last changed on 20 June 2024).
 
 ### Does the flow in a building that is not a home change with occupancy?
 
@@ -1759,7 +1759,7 @@ Status: No official answer known for 2020. The previous official text prints the
 
 In 2012: Cep,nr does not exist. Eq. 1768, p. 1173, uses such a share for cooling networks in another indicator, the renewable part of the energy.
 
-Status: Three tables agree. No official answer known.
+Status: Three tables agree, and the Guide RE2020 of the ministries and Cerema, version of September 2026, p. 56, says the same.
 
 ### Does wood count in Cep,nr?
 
@@ -2933,8 +2933,8 @@ Status: No official answer known for 2020. The previous official text has the sa
 [Where the heat gains of a group go](components/group-gains.yaml), `window-loss-of-the-light-walls` · Eq. 361, p. 318, with Table 52, p. 310
 
 - `no-loss` **(chosen)**: Keep it apart from phi_l. Only the heat on the windows is reduced by Eq. 361.
-- `the-loss-of-the-windows`: Add it to phi_l, as Table 52 describes φl. Eq. 361 then reduces all of it by the factor printed for the windows. To treat the emitters alike, take the option the-loss-of-the-windows for them too.
-- `a-loss-spread-over-both`: Treat windows and light walls as one surface of area A_tparois − A_mq, and divide by that area in Eq. 361. For all radiant heat but sunlight the result is that of no-loss. Sunlight on the light walls then loses a part, taken off here. It has no value if A_mq = A_tparois.
+- `the-loss-of-the-windows`: Add it to phi_l, as Table 52 describes φl. Eq. 361 then reduces all of it by the factor printed for the windows. To treat the emitters alike, take the option the-loss-of-the-windows for them too. In a group without windows it has no value if any heat reaches the light walls. It leaves nothing for heat-on-the-light-walls in group-heat-balance to decide.
+- `a-loss-spread-over-both`: Treat windows and light walls as one surface of area A_tparois − A_mq, and divide by that area in Eq. 361. For all radiant heat but sunlight the result is that of no-loss, provided that the light walls receive the-remainder. Sunlight on the light walls then loses a part, taken off here. It has no value if A_mq = A_tparois.
 
 In 2012: Eqs. 486, 488 and 490, p. 360, take a loss H_ges / h_is off the other radiant heat only. Its size does not grow with the light walls. Sunlight loses nothing.
 
@@ -2983,7 +2983,7 @@ Status: No official answer known.
 
 In 2012: The same ranges in Eqs. 434 to 440, pp. 324–325, and the same 0° to 360° on p. 293. It does not help.
 
-Status: No official answer known. Geometry supports the chosen option.
+Status: No official answer known. FAQ RE2020 086 of the ministry (last changed on 20 June 2024) is evidence for the choice, not an answer. Geometry supports the chosen option.
 
 ### Below which slope does a window count as horizontal in the horizontal share?
 
@@ -3133,7 +3133,7 @@ Status: No official answer known.
 
 [Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `rest-hours-of-a-tank` · Eq. 1324, p. 818, and p. 675, against step 3 on p. 1160
 
-- `every-hour` **(chosen)**: In every hour in which its hot water service is switched on. Pass 1 for en_service, also in summer, and 0 only while the plant is off for hot water (pp. 674 and 675).
+- `every-hour` **(chosen)**: In every hour in which its hot water service is switched on. Pass 1 for en_service in all hours, also in summer. On days without hot water that holds too, with the chosen option of days-without-hot-water in tank-thermostat.
 - `only-when-allowed`: Only in hours in which the control of the tank lets it work. Pass i_active_base of tank-thermostat for en_service.
 
 In 2012: Page 789 says that a machine is switched on during its season and off outside it.
@@ -3476,7 +3476,7 @@ Status: No official answer known.
 
 In 2012: The table of plugs calls five uses homes (pp. 954–955), health establishments with beds among them. The equation has the same two cases (Eq. 1427, p. 953).
 
-Status: No official answer known.
+Status: No official answer known on this equation. FAQ RE2020 008 of the ministry (on a page last changed on 20 October 2026) is evidence against the choice for use 19.
 
 ### Is the number of cold plugs fixed by the use, or does the user enter it?
 
@@ -3896,7 +3896,7 @@ Status: No official answer known.
 - `homes-only` **(chosen)**: For rooms used as dwellings. Elsewhere its real height counts, also in hotels and hostels.
 - `all-rooms`: For all rooms, as the figure draws it.
 
-Status: No official answer known.
+Status: No official answer known on the figure. FAQ RE2020 008 of the ministry (on a page last changed on 20 October 2026) is evidence that hotels are left out.
 
 ### Are distance and view those of the façade or of each window?
 
@@ -3905,7 +3905,7 @@ Status: No official answer known.
 - `window` **(chosen)**: Those of each window. Where all windows of a façade are in the same conditions, one stands for all.
 - `facade`: Those of the façade, with its shortest distance, for all its vertical windows.
 
-Status: No official answer known.
+Status: Answered by FAQ RE2020 014 of the ministry (last changed on 20 June 2024).
 
 ### Do zones A, B and C of an airport count?
 
@@ -4172,7 +4172,7 @@ Status: No official answer known.
 
 In 2012: Page 108 also says all.
 
-Status: Settled by p. 1362.
+Status: Settled by p. 1362. FAQ RE2020 017 of the ministry (last changed on 19 June 2024) confirms it.
 
 ### Does the electricity used by a boiler or another heater itself, for its fan or controls, count as heat for the group?
 
@@ -4351,7 +4351,7 @@ Status: No official answer known. The previous official text supports the choice
 
 [Needs and discomfort of one day, for the seasons](components/season-day-totals.yaml), `needs-before-or-after-the-season` · Table 8, p. 81, against Eqs. 809 and 810, p. 524, and p. 80
 
-- `before` **(chosen)**: Before, as Table 8 says of the needs at the emitters. For those at the generators, take them as the generators see them. Table 8 does not say it of them.
+- `before` **(chosen)**: Before, as Table 8 says of the needs at the emitters. For those at the generators Table 8 does not say it. Take them as the generators see them, so after the season, which means 0 while the heating is off.
 - `after`: After. The need is then 0 on a day without the season. To calculate it, pass Q_sys_ch and Q_sys_fr of heating-and-cooling-need.
 
 In 2012: Table 8, p. 80, has the same words.
@@ -5058,7 +5058,7 @@ Status: No official answer known.
 
 ### Does the thermostat look at the water before or after the draws of the hour?
 
-[Thermostat and permitted hours of an electric hot water tank](components/tank-thermostat.yaml), `before-or-after-the-draw` · The introduction of §9.10.3.2, p. 1109, against §9.10.3.2.2, p. 1109, and Eqs. 1813 and 1814, p. 1110
+[Thermostat and permitted hours of a hot water tank with an electric element or a heat pump](components/tank-thermostat.yaml), `before-or-after-the-draw` · The introduction of §9.10.3.2, p. 1109, against §9.10.3.2.2, p. 1109, and Eqs. 1813 and 1814, p. 1110
 
 - `before` **(chosen)**: Before, at the start of the hour.
 - `after`: After the last draw. The temperature one hour earlier, in the third condition, stays the same.
@@ -5069,7 +5069,7 @@ Status: No official answer known.
 
 ### Is hleg here the legal time at the start or at the end of the hour?
 
-[Thermostat and permitted hours of an electric hot water tank](components/tank-thermostat.yaml), `start-or-end-of-the-hour` · Eqs. 1811 and 1812, p. 1109, with pp. 1111 and 1112, against the calendar, p. 31
+[Thermostat and permitted hours of a hot water tank with an electric element or a heat pump](components/tank-thermostat.yaml), `start-or-end-of-the-hour` · Eqs. 1811 and 1812, p. 1109, with pp. 1111 and 1112, against the calendar, p. 31
 
 - `start` **(chosen)**: At the start. The night programme works from 0 to 5 h and the day programme from 11 to 17 h.
 - `end`: At the end. Pass Hleg of legal-time, or 24 for the hour that ends at midnight, with the same result. The night programme then works from 23 to 4 h, and the day programme from 10 to 16 h.
@@ -5080,7 +5080,7 @@ Status: No official answer known.
 
 ### How can Eqs. 1814 and 1815 use a loss in W as an energy?
 
-[Thermostat and permitted hours of an electric hot water tank](components/tank-thermostat.yaml), `losses-in-watts` · Eqs. 1814 and 1815, p. 1110, with Table 284, p. 1101
+[Thermostat and permitted hours of a hot water tank with an electric element or a heat pump](components/tank-thermostat.yaml), `losses-in-watts` · Eqs. 1814 and 1815, p. 1110, with Table 284, p. 1101
 
 - `over-one-hour` **(chosen)**: The loss lasts for the whole hour.
 - `as-printed`: Use the number as it is. The result is the same, but the units do not agree, so this is not calculated here. A time step lasts one hour, so a loss in W and its heat in Wh have the same number.
@@ -5108,6 +5108,17 @@ Status: No official answer known for 2020. The previous official text prints the
 - `only-if-still-cool`: At the start of the hour, and the water at the sensor must also be below 55 °C after the base.
 
 In 2012: Eq. 1493 (p. 987) prints i − 1 in the second condition and h − 1 and h − 2 in the third, after the same words “at the start of the time step”. The third option follows that print.
+
+Status: No official answer known.
+
+### Is the power at rest of a heat pump added to its electricity?
+
+[What an electric hot water tank gave, used and lost](components/tank-totals.yaml), `power-at-rest-of-a-heat-pump` · Eq. 1960, p. 1163, with Eqs. 1336 and 1337, p. 820, and Table 110, p. 661
+
+- `not-added` **(chosen)**: No. Q_cons contains it.
+- `added`: Yes, as printed for every kind of heater.
+
+In 2012: Eq. 1516, p. 1008, adds the two in the same way.
 
 Status: No official answer known.
 
@@ -5315,7 +5326,7 @@ Status: No official answer known.
 - `unheated` **(chosen)**: Yes. A heated space is heated to more than 12 °C.
 - `heated`: No. An unheated space is heated to less than 12 °C, or not at all.
 
-Status: No official answer known.
+Status: Answered by FAQ RE2020 004 of the ministry (last changed on 8 October 2026). It differs from Annexe III, p. 118, and does not replace it. Both stand.
 
 ### Does a veranda have a fixed factor or one for each hour?
 
@@ -5728,7 +5739,7 @@ Status: No official answer known.
 
 In 2012: Eqs. 291 and 292, p. 219, calculate the two areas as here, from walls and windows without the lowest floors.
 
-Status: Read in Table 31. FAQ RE2020 153, of 27 June 2024, says that the calculation uses Q4Pa_surf times the area without the lowest floors.
+Status: Read in Table 31. FAQ RE2020 153, of 27 June 2024, says that the calculation uses Q4Pa_surf times the area without the lowest floors. FAQ RE2020 141 of the ministry (27 June 2024) leaves them out of that area too.
 
 ### Do walls to an unheated room count?
 
@@ -5739,7 +5750,7 @@ Status: Read in Table 31. FAQ RE2020 153, of 27 June 2024, says that the calcula
 
 In 2012: Table 22, p. 174, and pp. 181 and 219 say the same.
 
-Status: No official answer known.
+Status: Answered by FAQ RE2020 141 of the ministry (27 June 2024).
 
 ### What if the groups of a zone have different permeabilities?
 
@@ -6036,7 +6047,7 @@ Status: Read in the two Annexes together. No sentence says it outright, and no o
 
 In 2012: Page 373 says that all uses get their hygiene flow, likewise without a value.
 
-Status: No answer in this text. The ministry has an answer to a question on these flows, FAQ RE2020-006. It exists but was not read here, and may settle the normal flow.
+Status: Settled in part by FAQ RE2020 006 (28 December 2021, updated 20 June 2024). The flow of a home in the Bbio is the hygiene flow of the rules on ventilation, which set minimum flows of extracted air: the order of 24 March 1982, amended on 28 October 1983, and for hostels that of 26 July 1982. It counts the high flow for 14 hours a week, and is not lowered for the system that will be installed. The answer names no article, gives no amount and does not mention the air blown in. So the normal flow and the supply stay open.
 
 ### How is the flow of a home shared between its groups, or that of a system between several homes?
 
@@ -6462,7 +6473,7 @@ Status: No official answer known.
 
 In 2012: Nothing comparable was found.
 
-Status: No official answer known.
+Status: The Guide RE2020 of the ministries and Cerema, version of September 2026, p. 88, says that it is the maximum of the regulation. The sheet itself gives no number.
 
 ### Does the sum replace the need everywhere?
 
@@ -6473,6 +6484,15 @@ Status: No official answer known.
 
 Status: Settled by the order of the sheet.
 
+### Does the heat for the coils of an air handling unit count in the demand of a group?
+
+[Heat and cold that one group asks of all its generators](components/demand-of-a-group-on-the-generators.yaml), `networks-of-air-handling-units` · Eqs. 999 and 2499, pp. 669 and 1389, with p. 656
+
+- `counted` **(chosen)**: Yes. Their shared networks stand in the list like the others.
+- `left-out`: No. Leave these networks out of the list.
+
+Status: No official answer known. No effect on a house without such a unit.
+
 ### Do a heat pump and its backup heater work one after the other, or do they share the demand?
 
 [What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `heat-pump-and-backup` · p. 654, with Table 110, p. 658, §8.17.3.6, p. 673, and p. 537
@@ -6482,7 +6502,7 @@ Status: Settled by the order of the sheet.
 
 In 2012: The same modes (p. 635) and the same rule for tanks (p. 652).
 
-Status: No official answer known.
+Status: No official answer known on how they share the demand. That the backup counts is answered by FAQ RE2020 230 of the ministry (20 October 2026).
 
 ### Does a heater for hot water work outside its months if there is demand?
 
@@ -7146,7 +7166,7 @@ Status: No official answer known on what to do.
 
 In 2012: Page 517 has the same sentence.
 
-Status: No official answer known.
+Status: For homes, FAQ RE2020 038 of the ministry (5 February 2026) asks for the default heating of chapter 8.33, so for the other option. The zeros are what p. 520 gives, and hold for other buildings. Both stand until chapter 8.33 is written here.
 
 ### Does an emitter that only cools count in Eq. 797 for heating?
 
@@ -7493,7 +7513,7 @@ Status: No official answer known for 2020. The previous official text names atta
 
 In 2012: Eq. 559, p. 381, has the same indexes and no note.
 
-Status: No official answer known.
+Status: No official answer known. For a house with two kitchens FAQ RE2020 233 of the ministry (11 December 2026) gives each system the living area of its part. That is evidence against the choice.
 
 ### If one system serves several zones of collective housing, does the rule to share by floor area also change the air drawn out of each group?
 
@@ -7696,7 +7716,7 @@ Status: No official answer known.
 
 In 2012: Page 692 has the same two ways.
 
-Status: No official answer known. The page is clear on the ways.
+Status: No official answer known. The page is clear on the ways. FAQ RE2020 046 of the ministry (last changed on 20 June 2024) is evidence against the choice, without a figure to use.
 
 ### Which part of the losses at rest goes through the walls if nothing is known of a fan or a damper?
 
@@ -7726,6 +7746,15 @@ Status: The text itself settles it, in sheet 8.17.
 - `warm-up`: What a calculation of the hours before gives. Pass those values.
 
 Status: The text itself settles it.
+
+### What is left if the heater gave a little more than it was asked, only through rounding?
+
+[What a heater is asked for in one hour](components/generation-control.yaml), `remainder-of-rounding` · Eq. 1028, p. 677
+
+- `nothing` **(chosen)**: Nothing. The domain accepts at most a billionth more.
+- `as-printed`: The small negative number. The next demand is then lower by it.
+
+Status: Our choice. It changes no result by more than rounding.
 
 ### What happens to heat that is still missing when the heater is switched off for the season?
 
@@ -7890,7 +7919,7 @@ Status: No official answer known.
 - `not-counted`: The text does not name it, and it is not counted.
 - `counted` **(chosen)**: Count it as electricity for cooling.
 
-Status: Follows from p. 1385 of Annexe III. No official answer known.
+Status: Follows from p. 1385 of Annexe III. The Guide RE2020 of the ministries and Cerema, version of September 2026, p. 88, says the same.
 
 ### Which year does the yearly dynamic result stand for?
 
@@ -8163,7 +8192,7 @@ Status: No official answer known for 2020. The previous official text has the sa
 
 - `net-of-the-window-loss` **(chosen)**: What does not reach the mass, less what the windows lose. The windows' share, reduced as in Eq. 361, plus the light walls' share. The area of the windows cancels out.
 - `all-but-the-mass`: Everything that does not reach the mass. Nothing is lost through the windows.
-- `windows-only-net`: The windows' share, reduced as in Eq. 361. This is what Eqs. 347 and 361 print for the other radiant gains, so it goes with as-printed in other-radiant-heat-on-the-light-walls. The light walls' share disappears.
+- `windows-only-net`: The windows' share, reduced as in Eq. 361. This is what Eqs. 347 and 361 print for the other radiant gains, so it goes with as-printed in sunlight-on-the-light-walls and other-radiant-heat-on-the-light-walls here, and in heat-on-the-light-walls of group-heat-balance. The light walls' share disappears.
 - `windows-only`: The windows' share of Eq. 349 without any loss, if f_rs is another name of f_rl,baies. The light walls' share disappears.
 - `light-walls-only`: The light walls' share alone, if f_rs is f_rld without the exclusion of the windows. The windows' share disappears.
 - `the-loss-of-the-windows`: What does not reach the mass, all of it reduced by the factor of Eq. 361. It treats the emitters as the option of the same name in window-loss-of-the-light-walls treats the other radiant gains.
@@ -8652,7 +8681,7 @@ Status: No official answer known. No effect on a machine that only heats rooms.
 - `not-this-way` **(chosen)**: Sheet 9.22 has no status for them, so this component refuses them. Use the general rules, with a declared COP or the default in heat-pump-performance-table, and the default loss in tank-losses.
 - `declared-pivot`: Use IdCET all the same, and give its COP the status declared. The COP is then reduced by a fifth and capped. Not calculated here.
 
-Status: No official answer known.
+Status: No official answer known on declared results. FAQ RE2020 036 of the ministry (last changed on 9 September 2025) differs from p. 1270 on certified tests, and both stand.
 
 ### What is the source of a water heater that takes air from a heated room?
 
@@ -8946,7 +8975,7 @@ Status: No official answer known.
 
 In 2012: Pages 937 and 938 say the same.
 
-Status: No official answer known.
+Status: Answered by FAQ RE2020 229 of the ministry (last changed on 20 October 2026) if the kinds of taps differ between showers and baths and the other points. No official answer known for other mixtures.
 
 ### To which share does a tap belong that fits two groups, such as a thermostatic tap with a sensor?
 
@@ -8991,7 +9020,7 @@ Status: No official answer known. Our confidence is low.
 
 In 2012: Pages 939 and 940 print the same.
 
-Status: No official answer known.
+Status: Answered by FAQ RE2020 229 of the ministry (last changed on 20 October 2026).
 
 ### Which volume of a bath decides, the water it can hold or the water in a normal bath?
 
@@ -9186,7 +9215,7 @@ Status: No official answer known.
 - `flats` **(chosen)**: Flats only, use 2.
 - `all-lodging`: All uses in which people stay the night: also hotels, homes for the elderly and hospital wards.
 
-Status: No official answer known.
+Status: No official answer known on this sheet. FAQ RE2020 008 of the ministry (on a page last changed on 20 October 2026) is evidence for the choice.
 
 ### Are the nights of weekends and holidays counted twice?
 
@@ -9372,7 +9401,7 @@ Status: No official answer known.
 
 In 2012: Eq. 91, p. 109, also adds only the lighting of the groups.
 
-Status: No page says it in words.
+Status: No page says it in words. FAQ RE2020 004 of the ministry (last changed on 8 October 2026) is evidence for the choice. For the Cep it contradicts the printed sheets on car parks, and both stand.
 
 ### In which band does a distance lie that is exactly a limit, such as 65 m?
 
@@ -10649,7 +10678,7 @@ Status: No official answer known.
 
 In 2012: The limit does not depend on the hour of the day (Eq. 50, p. 75).
 
-Status: No official answer known.
+Status: No official answer known. The example in the Guide RE2020 of the ministries and Cerema, version of September 2026, p. 73, speaks for the choice, its text only in part.
 
 ### What is Δθconf_adapt outside the summer comfort calculation?
 
@@ -10759,9 +10788,18 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### Does the heater of a tank stay off on a day on which no water is heated, as in the holidays of a school?
+
+[Thermostat and permitted hours of a hot water tank with an electric element or a heat pump](components/tank-thermostat.yaml), `days-without-hot-water` · §9.10.3.2, pp. 1109 and 1110, and pp. 1156 to 1161, against pp. 674 and 678
+
+- `stays-warm` **(chosen)**: No. Only the programme and the thermostat decide. The tank keeps losing heat, and the heater replaces it.
+- `switched-off`: Yes, if id_encl of generation-control is 0. Pass 0 to the heater instead of Q_req_sto_base, and 0 for en_service to a heat pump. The tank then cools, and is heated again on the first day with hot water.
+
+Status: No official answer known.
+
 ### Must Eq. 1814 hold as well as Eq. 1813, or is one of them enough?
 
-[Thermostat and permitted hours of an electric hot water tank](components/tank-thermostat.yaml), `second-condition` · The sentence above Eq. 1814, p. 1110
+[Thermostat and permitted hours of a hot water tank with an electric element or a heat pump](components/tank-thermostat.yaml), `second-condition` · The sentence above Eq. 1814, p. 1110
 
 - `both` **(chosen)**: Both must hold. After a draw, the heater still waits if the sensor read more than about 55 °C.
 - `either`: One is enough.
@@ -10774,7 +10812,7 @@ Status: No official answer known. The 2012 text agrees.
 
 ### In which zone is the temperature sensor?
 
-[Thermostat and permitted hours of an electric hot water tank](components/tank-thermostat.yaml), `zone-of-the-sensor` · Table 284, p. 1102, with Eq. 1947, p. 1156, and Figure 183, p. 1086
+[Thermostat and permitted hours of a hot water tank with an electric element or a heat pump](components/tank-thermostat.yaml), `zone-of-the-sensor` · Table 284, p. 1102, with Eq. 1947, p. 1156, and Figure 183, p. 1086
 
 - `entered` **(chosen)**: The zone that the user enters.
 - `with-the-heater`: Zone 1, with the heater. Pass 1.
@@ -10785,7 +10823,7 @@ Status: No official answer known.
 
 ### What did the sensor read one hour before the start of the calculation?
 
-[Thermostat and permitted hours of an electric hot water tank](components/tank-thermostat.yaml), `temperature-before-the-first-hour` · Eq. 1813, p. 1110, with the note on p. 1092
+[Thermostat and permitted hours of a hot water tank with an electric element or a heat pump](components/tank-thermostat.yaml), `temperature-before-the-first-hour` · Eq. 1813, p. 1110, with the note on p. 1092
 
 - `fifty` **(chosen)**: 50 °C, like the whole tank at the start. The water is then not rising.
 - `cooler`: Less, for example the 0 of a memory that was never filled. The water then counts as rising.
@@ -10810,6 +10848,28 @@ Status: No official answer known.
 - `entered` **(chosen)**: In the zone that the user enters. It heats that zone and all zones above it.
 - `third-zone`: Always in zone 3, so that the two upper zones are its part of the tank. Pass 3.
 - `always-the-upper-half`: In the zone that the user enters, but the part of the tank that it heats is always the two upper zones.
+
+Status: No official answer known.
+
+### If there are several equal tanks and several equal machines, which number multiplies the electricity?
+
+[What an electric hot water tank gave, used and lost](components/tank-totals.yaml), `machines-and-tanks` · nb_assembl in Eq. 1960, p. 1163, and Rdim in Eqs. 1295 and 1327, pp. 814 and 820
+
+- `each-its-own` **(chosen)**: Both, one after the other. Rdim counts the machines that warm one tank together, and heat-pump-in-an-hour has multiplied by it. Nb_assembl counts the tanks, and multiplies here.
+- `machines-of-all-tanks`: Only one of them. If Rdim already counts the machines of all tanks, pass Q_cons and W_aux_pro divided by the number of tanks.
+
+In 2012: Eq. 1516, p. 1008, has the same factor for the tanks.
+
+Status: No official answer known. No effect with one tank and one machine.
+
+### Does the electricity of the fans or pumps at the source of a heat pump count if the machine warms a tank?
+
+[What an electric hot water tank gave, used and lost](components/tank-totals.yaml), `pumps-and-fans-at-the-source` · Eq. 1960, p. 1163, and its first note, against §8.17.3.8, p. 687
+
+- `in-the-generation` **(chosen)**: Yes, but not here. generation-totals adds it.
+- `nowhere`: No. Eq. 1960 replaces what the machine hands over and does not name it. Pass 0 for W_aux_am_gnr to generation-totals.
+
+In 2012: Page 670 has the same step for every machine with a source, and Eq. 1516 (p. 1008) does not name this electricity either.
 
 Status: No official answer known.
 
@@ -11168,7 +11228,7 @@ Status: No official answer known.
 - `default-only`: 0.2 only for want of a calculation with Formula 4. The rest is the same.
 - `after-the-tertiary-list`: 0.2 only beside an office or another building that is no dwelling.
 
-Status: No official answer known.
+Status: Answered by FAQ RE2020 218 of the ministry (last changed on 29 January 2026). It does not speak of a dwelling next door.
 
 ### How is an attic ventilated whose openings are exactly 0.0003 or 0.003 of its area?
 
@@ -11491,18 +11551,18 @@ Status: No official answer known for 2020. The previous official text prints the
 - `every-occupied-hour`: It follows Figure 62 at night too, and keeps its value in an absence.
 - `every-hour`: It follows Figure 62 in every hour. In an absence no window opens by hand anyway.
 - `shut`: It is 0 outside the hours that the sentence names. No manual window is then open at night.
-- `whole-opening-in-lodgings`: In homes and lodgings the whole opening of the last hour of the evening stays until the morning, with the noise and the outdoor temperature of that hour. Elsewhere Figure 62 counts at night too. This needs i_hebergement and Rouv of the previous hour, so it is not calculated here.
+- `whole-opening-in-lodgings`: In homes and lodgings a manual window keeps its whole opening of the last hour of the evening until the morning, with the noise and the outdoor temperature of that hour, as in 2012. The hours are those outside the sentence on p. 262. An absence shuts the window, and it then stays shut until the morning. Figure 62 goes on in every hour, so that the morning starts from the value of the night. Elsewhere, and for the share of an automatic window that people operate, it counts at night too.
 
-In 2012: Eq. 351, p. 247, keeps the whole opening at night in homes and lodgings, and calculates it in every hour elsewhere. Eq. 345 (p. 244) follows the figure in an absence too.
+In 2012: Eq. 351, p. 247, keeps the whole opening at night in homes and lodgings, and calculates it in every hour elsewhere. Eq. 345 (p. 244) follows the figure in an absence too, with one exception: if nobody was there in the previous hour, and the room cools down but is still at or above theta_fer1, the value is 0.5.
 
-Status: No official answer known.
+Status: No official answer known. FAQ RE2020 018 (7 January 2022, updated 7 November 2025) speaks of cooling at night through open windows, « surventilation nocturne par ouverture des fenêtres ». That speaks against shut and does not choose between the others.
 
 ### Which opening of the previous hour does Figure 62 start from?
 
 [How far a window is opened against the heat](components/window-opening.yaml), `which-previous-opening` · Figure 62, p. 262, and Table 41, p. 258
 
 - `by-room-temperature` **(chosen)**: The one that the room temperature asked for, Rouv_op_man or Rouv_op_auto, each with its own memory.
-- `of-the-window`: The opening of the window itself, Rouv. The other factors of Eq. 240 would then count again in every hour, and the window would close by itself. It needs Rouv of the previous hour, so this option is not calculated here.
+- `of-the-window`: The opening of the window itself, Rouv. The other factors of Eq. 240 would then count again in every hour, and the window would close by itself. This option is not calculated here.
 
 In 2012: Eqs. 345 and 346, pp. 244–245, use the previous ratio by room temperature. Eq. 351, p. 247, uses the previous Rouv, for the nights only.
 
@@ -11559,8 +11619,8 @@ Status: No official answer known for 2020. The previous official text prints the
 
 [How far a window is opened against the heat](components/window-opening.yaml), `first-hour` · Table 41, p. 256, and Figure 62, p. 262
 
-- `shut-and-steady` **(chosen)**: Both openings are 0, and the temperature of two hours ago equals the first known temperature.
-- `open-and-steady`: The same with both openings at 1.
+- `shut-and-steady` **(chosen)**: The openings are 0, and the temperature of two hours ago equals the first known temperature.
+- `open-and-steady`: The same with the openings at 1.
 
 Status: No official answer known.
 
@@ -11662,7 +11722,7 @@ Status: No official answer known.
 
 In 2012: Table 127, p. 709, says nothing about it either. Page 690 has the same rules for gas radiators.
 
-Status: No official answer known.
+Status: No official answer known. FAQ RE2020 046 of the ministry (last changed on 20 June 2024) is evidence against the choice, without a figure to use.
 
 ### What happens with a power or an efficiency of 0, or above 100?
 
@@ -11762,17 +11822,6 @@ Status: A limit of this component. No official answer known.
 In 2012: Page 132 gives the same 19 °C in the sheet on buffer spaces.
 
 Status: No official answer known.
-
-### Do Eqs. 171 and 172 look at each opening or at the total of the group?
-
-[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `each-opening-or-their-sum` · Eqs. 171 and 172, pp. 157–158
-
-- `each-opening` **(chosen)**: At each opening. Air that enters windward and leaves leeward counts in both.
-- `total-of-the-group`: At the totals of Eq. 169. Only the difference then counts as fresh air.
-
-In 2012: Eqs. 283 and 284, p. 193, are the same.
-
-Status: No official answer known. The previous official text prints the same.
 
 ### Which week of the scenarios holds in the last 25 hours of the year?
 
@@ -12018,7 +12067,7 @@ Status: Settled by the number. No effect on the result.
 - `indicator-of-this-calculation` **(chosen)**: Yes, in Th-D only. Pass is_climatise_gr = 0 there for every group. In Th-C a cooled group with fans is refused.
 - `indicator-of-the-project`: No. Pass the value of the project in every calculation. Such a group is always refused if it has fans.
 
-Status: No official answer known.
+Status: No official answer known. FAQ RE2020 011 of the ministry (last changed on 20 June 2024) is evidence for the choice, not an answer.
 
 ### Do the tests on the areas use the share that the user gives, or the one after the limit of 15 m² per fan?
 
@@ -12257,7 +12306,7 @@ Status: Settled by the text.
 
 In 2012: Nothing comparable was found.
 
-Status: Settled by p. 1383.
+Status: Settled by p. 1383. FAQ RE2020 010, 027 and 032 of the ministry, all last changed on 20 June 2024, are evidence for what counts as cooling. None of them speaks of the lump sum.
 
 ### Is the cold that dries the air added to the need for cold or taken from it?
 
@@ -12269,6 +12318,17 @@ Status: Settled by p. 1383.
 In 2012: Eq. 891, p. 526, prints the same sum.
 
 Status: Settled by p. 550.
+
+### Does heat that the heaters could not give in the hour before count again?
+
+[Heat and cold that one group asks of all its generators](components/demand-of-a-group-on-the-generators.yaml), `what-was-left-over` · Eqs. 1002 and 1003, p. 669, with Table 110, p. 660
+
+- `without` **(chosen)**: No. Only the demand of this hour counts.
+- `with`: Yes, the demand that the heaters see. The same heat would then count in every hour in which it is still missing.
+
+In 2012: Eq. 1050, p. 648, has the same name.
+
+Status: The text itself settles it.
 
 ### What becomes of the demand on a heater of a cascade that is not switched on?
 
@@ -12418,7 +12478,7 @@ Status: Settled by the sentence on p. 1390.
 
 In 2012: Table 80, p. 514, has the same values, and p. 515 has a like note, also about time only.
 
-Status: Follows the equation. No official answer known. No effect if all ceilings are below 4 m and no value is justified.
+Status: Follows the equation. No official answer known. FAQ RE2020 013 of the ministry (last changed on 19 June 2024) is evidence for the choice, not an answer. No effect if all ceilings are below 4 m and no value is justified.
 
 ### What if the shares add up to less than 1, because some rooms have no cooling?
 
@@ -12788,6 +12848,17 @@ In 2012: Eq. 1177, p. 697, uses QPX too, and Eq. 1157, p. 693, has the higher he
 
 Status: The text itself settles it.
 
+### Eq. 1054 adds the electricity at the source to the auxiliaries of the machine, and Eq. 1055 adds it to its consumption. Does it count twice?
+
+[Energy and warnings of all heaters together](components/generation-totals.yaml), `electricity-at-the-source-once` · Eqs. 1054 and 1055, p. 687, with Table 110, p. 659, and Eq. 2497, p. 1389
+
+- `once` **(chosen)**: No. The auxiliaries are a result of their own, which this component does not give. Only the consumption goes on.
+- `twice`: Yes, if somebody adds the auxiliaries to the consumption afterwards.
+
+In 2012: Eqs. 1096 and 1097, p. 670, print the same two steps.
+
+Status: The text itself settles it.
+
 ### Does a warning go out when the heaters can meet the demand again?
 
 [Energy and warnings of all heaters together](components/generation-totals.yaml), `warning-that-stays` · Eqs. 1060 and 1061, p. 688, with Table 110, p. 659
@@ -12911,9 +12982,9 @@ Status: No official answer known for 2020. The previous official text has one na
 - `outdoor-air` **(chosen)**: The temperature of the outdoor air.
 - `entering-air`: The equivalent temperature of the entering air, because Figure 65 writes θei where the air enters.
 
-In 2012: Eqs. 478 and 480, p. 359, print the same θei, and the table of that sheet does not define it either. Another sheet does, as the temperature of the outdoor air (Table 44, p. 312). Figure 61, p. 351, writes θeieq where the air enters, not θei.
+In 2012: Eqs. 478 and 480, p. 359, print the same θei, and the table of that sheet does not define it either. Two other sheets do, and differ: « Température de l'air extérieur » (Table 35, p. 237) and « Température équivalente de l'air extérieur » (Table 44, p. 312). The second speaks for the other option. Figure 61, p. 351, writes θeieq where the air enters, not θei.
 
-Status: No official answer known for 2020. The previous official text uses θei for outdoor air.
+Status: No official answer known for 2020. The previous official text defines θei as the outdoor temperature in one table and as an equivalent one in another.
 
 ### Can any heat pump take its heat from any unheated space?
 
@@ -13038,7 +13109,7 @@ Status: The text itself settles it.
 - `measured-with-a-status-for-the-cell` **(chosen)**: Statut_donnees is 1, measured, in both cases. The word certified or justified goes to the pivot in the table COR.
 - `number-of-the-same-order`: Certified is 1 and justified is 2. Then 2 would mean that no measured value exists, and a justified test would count for nothing. Not calculated here.
 
-Status: The text itself settles it.
+Status: The text itself settles it. FAQ RE2020 036 of the ministry (last changed on 9 September 2025) is evidence for it, not an answer.
 
 ### Is the power absorbed corrected too, if the test is only justified?
 
@@ -13102,7 +13173,7 @@ Status: Settled by p. 168.
 
 In 2012: Eq. 866, p. 518, and Table 77, p. 511, print the same.
 
-Status: Settled by Table 81. No effect in Th-B.
+Status: Settled by Table 81. FAQ RE2020 013 of the ministry (last changed on 19 June 2024) is evidence for it, not an answer. No effect in Th-B.
 
 ### Is the change of the setpoint through presence detection also taken off the operative temperature?
 
@@ -13146,7 +13217,7 @@ Status: The text itself settles it.
 
 In 2012: The same note and equation (p. 962).
 
-Status: The text itself settles it.
+Status: The text itself settles it, and FAQ RE2020 048 of the ministry (last changed on 19 June 2024) confirms it.
 
 ### Does one calculation cover the network or one group?
 
@@ -13166,7 +13237,7 @@ Status: The equations settle it.
 
 In 2012: Eq. 1408, p. 938, prints the index too.
 
-Status: The text itself settles it.
+Status: The text itself settles it, and FAQ RE2020 229 of the ministry (last changed on 20 October 2026) confirms it.
 
 ### To which share does an ordinary mechanical mixer tap (mitigeur mécanique) belong?
 
@@ -13177,7 +13248,7 @@ Status: The text itself settles it.
 
 In 2012: Table 206, p. 938, is the same. The first share was called autre and the second mit_thermo (p. 934).
 
-Status: The text itself settles it.
+Status: The text itself settles it, and FAQ RE2020 229 of the ministry (last changed on 20 October 2026) confirms it.
 
 ### Which bath counts if a hot water system serves several kinds?
 
@@ -13188,7 +13259,7 @@ Status: The text itself settles it.
 
 In 2012: The note under Table 208, p. 940, is the same.
 
-Status: No official answer known for collective housing.
+Status: For one dwelling, answered by FAQ RE2020 229 of the ministry (last changed on 20 October 2026). For several dwellings on one system no official answer is known, and the words of that FAQ are evidence against the choice.
 
 ### Is the humidity of a group that gives air that of this hour or of the previous one?
 
@@ -13353,7 +13424,7 @@ Status: The text settles it.
 
 In 2012: The same words (pp. 566 and 570).
 
-Status: No official answer known.
+Status: Answered by FAQ RE2020 048 of the ministry (last changed on 19 June 2024).
 
 ### Are the monthly needs those of one month, or a rate per year?
 
@@ -13375,7 +13446,7 @@ Status: Settled by the equations.
 
 In 2012: Eqs. 87 to 92, pp. 108–109, divide by one area of the building, SHON RT, whatever the use.
 
-Status: Settled by p. 57 and the equations.
+Status: Settled by p. 57 and the equations. FAQ RE2020 224 of the ministry (on a page last changed on 20 October 2026) is evidence for it, not an answer.
 
 ### Can a roof window that sees the road have a partial view?
 
@@ -13531,7 +13602,7 @@ Status: Settled by Eq. 2527.
 
 In 2012: The same notes (pp. 579 and 588). Table 96 (p. 579) has no type 2.
 
-Status: The text itself settles it.
+Status: The text itself settles it. FAQ RE2020 048 of the ministry (last changed on 19 June 2024) is evidence for it, not an answer.
 
 ### Does the generation supply this heat as heating or as hot water?
 
@@ -13551,7 +13622,7 @@ Status: No official answer known.
 
 In 2012: The same sentence and average for shared heating pipes (Eqs. 979 and 981, p. 589).
 
-Status: The text itself settles it, though the table does not say it in so many words.
+Status: The text itself settles it, though the table does not say it in so many words. FAQ RE2020 048 of the ministry (last changed on 19 June 2024) has the same rule for other networks.
 
 ### Over what does the sum run?
 
@@ -13573,7 +13644,7 @@ Status: Settled by the Th-Bat rules.
 
 In 2012: Page 108 also speaks of all thermal bridges.
 
-Status: Both are allowed by the Th-Bat rules.
+Status: Both are allowed by the Th-Bat rules. FAQ RE2020 017 of the ministry (last changed on 19 June 2024) is evidence for the choice, not an answer on the small ones.
 
 ### Is b the reduction factor that the calculation finds for each hour?
 
@@ -13915,7 +13986,7 @@ Status: Settled by the print of p. 1349.
 
 In 2012: The limit does not depend on the use.
 
-Status: The list as printed. No official answer known.
+Status: The list as printed. No official answer known on this sheet. FAQ RE2020 008 of the ministry (on a page last changed on 20 October 2026) differs from it on use 19, and both stand.
 
 ### Do fans raise the limit or lower the temperature that people feel?
 
@@ -13996,7 +14067,7 @@ Status: The text itself settles it.
 
 ### May the heater work from 23 to 24 h at night?
 
-[Thermostat and permitted hours of an electric hot water tank](components/tank-thermostat.yaml), `hour-from-23-to-24` · Eq. 1811, p. 1109, against p. 1111
+[Thermostat and permitted hours of a hot water tank with an electric element or a heat pump](components/tank-thermostat.yaml), `hour-from-23-to-24` · Eq. 1811, p. 1109, against p. 1111
 
 - `False`: No. 23 is not more than 23, as the equation prints.
 - `True`: Yes. The night programme then has six hours, from 23 to 5 h.
@@ -14007,7 +14078,7 @@ Status: No official answer known.
 
 ### Which losses count in Eq. 1814, those of this hour or of the one before?
 
-[Thermostat and permitted hours of an electric hot water tank](components/tank-thermostat.yaml), `which-losses` · Eq. 1814 against Eq. 1815, both p. 1110
+[Thermostat and permitted hours of a hot water tank with an electric element or a heat pump](components/tank-thermostat.yaml), `which-losses` · Eq. 1814 against Eq. 1815, both p. 1110
 
 - `hour-before` **(chosen)**: Those of the hour before, as printed.
 - `this-hour`: Those of this hour, which belong to the temperature that the equation compares (Eq. 1770, p. 1092).
@@ -14402,6 +14473,17 @@ In 2012: Page 172 has the same convention, and Eqs. 265 to 278, pp. 190–192, t
 
 Status: Read in other sheets of the same text (6.2 and 13.1). No official answer known.
 
+### Do Eqs. 171 and 172 look at each opening or at the total of the group?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `each-opening-or-their-sum` · Eqs. 171 and 172, pp. 157–158
+
+- `each-opening` **(chosen)**: At each opening. Air that enters windward and leaves leeward counts in both.
+- `total-of-the-group`: At the totals of Eq. 169. Only the difference then counts as fresh air.
+
+In 2012: Eqs. 283 and 284, p. 193, are the same.
+
+Status: No official answer known. The previous official text prints the same.
+
 ### Which flow through the leaks does H_v_def take?
 
 [The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `flow-in-H_v_def` · The equation numbered (34), p. 156, and Table 21, p. 139
@@ -14466,4 +14548,4 @@ Status: The words of the page.
 
 In 2012: Table 22, p. 174, only has an indicator that the user enters.
 
-Status: The words of the page. No official answer known.
+Status: No official answer known. FAQ RE2020 018 of the ministry (last changed on 7 November 2025) is evidence for the choice, not an answer.

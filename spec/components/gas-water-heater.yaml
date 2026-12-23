@@ -56,7 +56,7 @@ inputs:
   Wveille_saisi: { unit: W, meaning: 'electric power without load, in the same way, without a pilot light. See the reading unknown-electricity-at-rest' }
   P_veilleuse: { unit: W, meaning: 'gas used by the pilot light, a small flame that always burns. 0 without one. The page gives no default and does not name the heating value. The name is ours' }
   theta_fonct_min: { unit: degC, meaning: 'lowest temperature of the water. 20 °C if it is not known. See the reading lowest-temperature' }
-  Q_req: { unit: Wh, from: generation-control, meaning: 'heat asked for hot water in this hour, with what was left from earlier (Eqs. 1016 and 1020, pp. 673 and 675)' }
+  Q_req: { unit: Wh, from: [generation-control, demand-on-one-of-several-heaters], run: { generation-control: hot-water, demand-on-one-of-several-heaters: hot-water }, meaning: 'heat asked for hot water in this hour, with what was left from earlier (Eqs. 1016 and 1020, pp. 673 and 675)' }
   theta_aval_ecs: { unit: degC, from: temperature-of-a-generation, meaning: 'average temperature of the water that the heater makes (Eq. 1009, p. 671). It is also used in hours without demand' }
   theta_amb: { unit: degC, from: air-around-the-generation, meaning: temperature of the air around the heater }
   id_encl: { unit: '1', from: [zone-schedules.i_ecs, hot-water-pipes-between-groups], meaning: '1 on a day on which water is heated (Eq. 1007, p. 670), as in generation-control' }
@@ -500,9 +500,11 @@ readings:
         effect: elsewhere
         in: caller
     chosen: default
-    because: Page 721 names only two ways for these heaters, a certified value and the default. Page 716 gives the default to a value that is not known, which is not quite this case. The input decides, so no formula changes.
+    because: >
+      Page 721 names only two ways for these heaters, a certified value and the default. Page 716 gives the default to a value that is not known, which is not quite this case. The input decides, so no formula changes.
+      FAQ RE2020 046 of the ministry (last changed on 20 June 2024) says in general that for values without a certificate, justified or declared, « la valeur retenue est dégradée de manière plus ou moins importante ». That speaks for the other option, but it gives no figure and does not name these heaters.
     in_2012: Page 692 has the same two ways.
-    status: No official answer known. The page is clear on the ways.
+    status: No official answer known. The page is clear on the ways. FAQ RE2020 046 of the ministry (last changed on 20 June 2024) is evidence against the choice, without a figure to use.
   unknown-walls:
     kind: gap
     question: Which part of the losses at rest goes through the walls if nothing is known of a fan or a damper?

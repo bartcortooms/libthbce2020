@@ -31,7 +31,7 @@ constants:
   P_max_table: { unit: kW, value: '100', table: '141', page: 744, meaning: 'largest nominal power that the table allows. The name is ours' }
 
 inputs:
-  Q_req: { unit: Wh, from: generation-control, meaning: 'heat asked of all these stoves in this hour, with what was left from earlier' }
+  Q_req: { unit: Wh, from: [generation-control, demand-on-one-of-several-heaters], run: { generation-control: heating, demand-on-one-of-several-heaters: heating }, meaning: 'heat asked of all these stoves in this hour, with what was left from earlier' }
   P_ngen: { unit: kW, meaning: 'nominal power of one stove, measured by the standard for its kind: NF EN 13240 for stoves, NF EN 13229 for inserts, NF EN 14785 for pellets, NF EN 15250 for slow release of heat (p. 744). The sheet has no default. See the readings several-powers and value-that-is-not-known' }
   eta_H_sys_n: { unit: '1', meaning: 'average efficiency in percent, measured by the same standard: 80 and not 0.8, which would be accepted and would mean 0.8 %. The sheet has no default. See the readings heating-value and proof-of-the-value' }
   P_aux_vent: { unit: W, meaning: 'electric power of the auxiliaries of one stove while it burns. Table 141 names the fan. 0 for a stove without electricity. The sheet has no default' }
@@ -252,8 +252,9 @@ readings:
     because: >
       This sheet names four test standards and says nothing about certificates or declared values. Sheet 8.20 does so for gas stoves, warm air heaters and radiant heaters: there a justified value is lowered by 10 %, and a value declared by the maker is multiplied by 0.8, with an upper limit of 86 % (Eq. 1132, p. 720).
       Those rules are given for the types of that sheet only.
+      FAQ RE2020 046 of the ministry (last changed on 20 June 2024) says in general that for values without a certificate, justified or declared, « la valeur retenue est dégradée de manière plus ou moins importante ». That speaks for the other option, but it gives no figure and does not name stoves.
     in_2012: Table 127, p. 709, says nothing about it either. Page 690 has the same rules for gas radiators.
-    status: No official answer known.
+    status: No official answer known. FAQ RE2020 046 of the ministry (last changed on 20 June 2024) is evidence against the choice, without a figure to use.
   limits-of-the-table:
     kind: gap
     question: What happens with a power or an efficiency of 0, or above 100?

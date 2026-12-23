@@ -22,7 +22,7 @@ how_to_use: >
   Table 337 also lists Qw_bruts (p. 1386). No equation of the sheet uses it, so it is not an input here.
   The lump sum for cooling of sheet 13.3 is not part of it. Page 1384 adds it to the results of the year.
   Eqs. 2498 and 2499 (p. 1389) of the same sheet add up the heat that a group asks for, not the energy it uses. They are not calculated here. The first gives the needs that sheet 13.2 shows. The second gives Q_req_gen_ch and Q_req_gen_fr
-  of season-day-totals, and generation-control says where they come from in a house.
+  of season-day-totals, and demand-of-a-group-on-the-generators calculates them.
 
 indexes:
   amount: { meaning: 'the energy that one generation uses for one group, one use and one kind of energy: one cell of Table 338, p. 1389. Several may have the same use and energy' }

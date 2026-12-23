@@ -95,7 +95,7 @@ inputs:
   Qv_air_br_p_max: { unit: m**3/h, per: fan, meaning: air moved by one fan at full speed }
 
 state:
-  theta_op_1: { unit: degC, from: group-heat-balance.theta_op_end, run: real-power, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1)', initial: { is: theta_op_first, because: Not stated in this sheet. It decides nothing while the fans are not allowed } }
+  theta_op_1: { unit: degC, from: heating-and-cooling-need.theta, collect: { own: temperature }, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1). It is the line θop,fin of theta there (Eq. 825, p. 528): that of group-heat-balance, less the variations of the emitter that runs. In Th-B they are 0', initial: { is: theta_op_first, because: Not stated in this sheet. It decides nothing while the fans are not allowed } }
   theta_i_1: { unit: degC, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour, θi(h−1). See the reading end-or-mean', initial: { is: theta_i_first, because: The same } }
   theta_rm_1: { unit: degC, from: group-heat-balance.theta_rm_end, run: real-power, meaning: 'mean radiant temperature of the group at the end of the previous hour, θrm(h−1). It is not the running mean of the outdoor temperature, which has the same symbol', initial: { is: theta_rm_first, because: The same } }
   position_previous: { unit: '1', per: fan, from: ceiling-fans.position, meaning: 'position of the previous hour: 0 off, 1 middle, 2 full speed', initial: { is: 0, because: Not stated. It matters only if fans are allowed in the first hour of the year } }
@@ -267,7 +267,8 @@ readings:
       Page 993 tests the indicator Isclimatisé, and p. 1399 sets the same indicator to 0 for this calculation. Against it, p. 993 speaks of introducing fans, which can mean what may be entered at all. No page says
       whether a program must refuse such fans or ignore them. We refuse, as p. 994 does with another wrong entry, so that nobody takes a result without them for one with them. The
       formulas are the same: it is a matter of which number is passed.
-    status: No official answer known.
+      FAQ RE2020 011 of the ministry (last changed on 20 June 2024) says that comfort is judged « après désactivation des systèmes de climatisation lorsqu’ils sont présents ». It does not mention fans.
+    status: No official answer known. FAQ RE2020 011 of the ministry (last changed on 20 June 2024) is evidence for the choice, not an answer.
   start-or-end-of-the-hour:
     kind: gap
     question: Is hlég in this sheet the legal time at the start or at the end of the hour?

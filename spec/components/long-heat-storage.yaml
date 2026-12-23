@@ -60,8 +60,8 @@ constants:
 
 inputs:
   A_gr: { unit: m**2, meaning: 'useful floor area of the group. See the reading area-of-the-exchange-surfaces' }
-  A_mq_surf: { unit: '1', meaning: 'exchange area of the daily mass per m² of floor (Table 53, p. 313, or entered). No effect with the chosen readings' }
-  C_mq_surf: { unit: kJ/(K*m**2), meaning: 'daily heat capacity per m² of floor (Table 53, p. 313, or entered)' }
+  A_mq_surf: { unit: '1', from: group-exchanges, meaning: 'exchange area of the daily mass per m² of floor (Table 53, p. 313, or entered). No effect with the chosen readings' }
+  C_mq_surf: { unit: kJ/(K*m**2), from: group-exchanges, meaning: 'daily heat capacity per m² of floor (Table 53, p. 313, or entered)' }
   inertia_seq:
     unit: choice
     one_of: [custom, default, very-light, light, medium, heavy]

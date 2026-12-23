@@ -49,7 +49,7 @@ inputs:
   Waux_nom_saisi: { unit: W, meaning: 'electric power at nominal power as measured. Table 123 (p. 712) gives it in Wh, for an hour. No effect with the status default' }
   Wveille_saisi: { unit: W, meaning: 'electric power without load, in the same way, without a pilot light. See the reading unknown-electricity-at-rest' }
   P_veilleuse: { unit: W, meaning: 'gas used by the pilot light, a small flame that always burns. 0 without one. The page gives no default and does not name the heating value. The name is ours' }
-  Q_req: { unit: Wh, from: generation-control, meaning: 'heat asked for the rooms in this hour, with what was left from earlier (Eq. 1026, p. 677)' }
+  Q_req: { unit: Wh, from: generation-control, run: heating, meaning: 'heat asked for the rooms in this hour, with what was left from earlier (Eq. 1026, p. 677)' }
   Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of the generation (Eq. 839, p. 554)' }
 
 tables:

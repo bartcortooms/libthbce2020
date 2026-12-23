@@ -48,13 +48,17 @@ inputs:
   P_ngen: { unit: W, meaning: 'nominal power of one of them, for heating and hot water alike (p. 657 and the note on p. 674). No effect in a cascade. Convert the power of a boiler, which its sheet has in kW. See the reading power-of-a-heat-pump' }
   R_dim_autre: { unit: '1', per: autre, meaning: number of equal heaters that count as the other one }
   P_ngen_autre: { unit: W, per: autre, meaning: nominal power of one of them }
-  en_service: { unit: '1', from: generation-control, meaning: '1 if the generation works for this service today: in the heating season (pp. 677 and 680), or on a day on which water is heated (pp. 674 and 678). Take the run for the same service' }
+  en_service: { unit: '1', from: generation-control, run: same, meaning: '1 if the generation works for this service today: in the heating season (pp. 677 and 680), or on a day on which water is heated (pp. 674 and 678).' }
   Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of the generation' }
   IMOIS: { unit: '1', from: legal-time, meaning: 'month of the calendar, 1 to 12, printed Imois' }
-  Q_req_tot_ar: { unit: Wh, from: generation-control, meaning: 'demand of the generation for this service, with what was left over from the hour before (Eqs. 1014 and 1016, p. 673)' }
-  Q_req_tot_sr: { unit: Wh, from: generation-control, meaning: 'demand of this hour alone (Eqs. 993 and 995, p. 668). It only counts for hot water without priority. See the reading rest-without-new-demand' }
+  Q_req_tot_ar: { unit: Wh, from: generation-control, run: same, meaning: 'demand of the generation for this service, with what was left over from the hour before (Eqs. 1014 and 1016, p. 673)' }
+  Q_req_tot_sr: { unit: Wh, from: generation-control, run: same, meaning: 'demand of this hour alone (Eqs. 993 and 995, p. 668). It only counts for hot water without priority. See the reading rest-without-new-demand' }
   Q_rest_prec: { unit: Wh, from: [heat-pump-in-an-hour.Q_rest, joule-generator.Q_rest, combustion-boiler.Q_rest_ch, combustion-boiler.Q_rest_ecs, gas-water-heater.Q_rest, tank-totals.Q_rest_ECS], meaning: 'in a cascade, what the heater just before this one could not give in this hour. If that heater was not switched on, take Q_dem of its run instead. See the reading heater-that-is-passed-over. No effect on the first heater or without priority, for example 0' }
   R_fonctecs: { unit: '1', from: [joule-generator, combustion-boiler, gas-water-heater], meaning: 'part of this hour that this heater needed at full power for hot water, printed Rfonct_ecs, also for water in a tank (p. 673). 0 if it made none. For an electric heat pump it is tau_charge of its run for hot water: p. 811 describes it as the time at full power, Figure 139 (p. 818) draws it so, and the sheet prints no equation. No effect in a run for hot water, for example 0. See the reading time-for-a-tank' }
+
+runs:
+  heating: { page: '677, 680', meaning: 'for heating. The names of the runs are ours' }
+  hot-water: { page: '675, 678', meaning: 'for hot water' }
 
 equations:
   n_avant: { unit: '1', basis: 'The loops on pp. 678 to 681 begin with number 1 and go on with the next higher one. The name is ours', is: 'sum_over(autre, 1 if id_priorite_autre < id_priorite else 0)', meaning: 'number of heaters that come before this one. 0 for the first. See the reading order-that-does-not-begin-with-1' }
@@ -103,8 +107,9 @@ readings:
     because: >
       The mode is a property of the generation, and the sheet has no value to take if nobody gives one. Page 654 orders the heaters of a cascade by their performance, and p. 537 describes a backup that is called when the first heater lacks power, and names the cascade for it. With a tank the text allows nothing else (pp. 667 and 673).
       Without priority an electric backup would give its part in every hour of the year. The input decides, so no formula changes. If the description of the building says which mode it has, take that.
+      FAQ RE2020 230 of the ministry (20 October 2026) says that every backup heater (« appoint ») counts in the calculation. Only emergency equipment (« secours ») does not. That is a heater which is not needed in normal use, which only people can start by hand, close to it, and which stops by itself at most 12 hours later (Annexe II, 2.3.12). So give the electric element of a heat pump as a heater here. The FAQ does not say how the two share the demand.
     in_2012: The same modes (p. 635) and the same rule for tanks (p. 652).
-    status: No official answer known.
+    status: No official answer known on how they share the demand. That the backup counts is answered by FAQ RE2020 230 of the ministry (20 October 2026).
   name-in-the-first-step:
     kind: error
     question: Does a cascade begin with the whole demand or only with what was left over from the hour before?

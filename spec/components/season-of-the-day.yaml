@@ -224,6 +224,8 @@ readings:
     because: >
       Annexe II says that Bbio counts cooling needs even if the building has no cooling system, and that the calculation is made without the equipment. Without a season these needs would not count. Page 90 speaks of a group without a
       system and makes no exception for Bbio. The component takes i_clim as it is given and does not correct it: with 0 in Th-B it calculates the other option.
+      The guide of the ministries says of the needs, not of the season: « la RE 2020 est réaliste et comptabilise systématiquement les besoins de
+      froid, même si aucun équipement de climatisation n’est installé pour les couvrir » (Guide RE2020 of the ministries and Cerema, version of September 2026, p. 61).
     in_2012: Page 88 has the same sentence as p. 90. The other texts of that edition were not looked at.
     status: Annexe II, for the needs. That it also settles i_clim here is our conclusion. No official answer known.
   summer-without-cooling:

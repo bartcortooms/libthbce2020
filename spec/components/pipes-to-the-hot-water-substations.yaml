@@ -193,8 +193,9 @@ readings:
     chosen: out-and-back
     because: >
       The table calls it the length of the network. The sentence above Eq. 2880 has a way out and a way back of the same length, and Eq. 2883 multiplies the length once by the average of both temperatures. That is the loss of both only if the length holds both. The sheet on shared hot water pipes notes that a network that goes round is about twice as long as a single pipe (p. 1080). The input decides, so no formula changes.
+      FAQ RE2020 048 of the ministry (last changed on 19 June 2024) asks for both ways in every pipe network for heating, and in a hot water network that goes round: « l’aller et le retour si la distribution est bouclée ». It does not name this sheet.
     in_2012: The same sentence and average for shared heating pipes (Eqs. 979 and 981, p. 589).
-    status: The text itself settles it, though the table does not say it in so many words.
+    status: The text itself settles it, though the table does not say it in so many words. FAQ RE2020 048 of the ministry (last changed on 19 June 2024) has the same rule for other networks.
 
 domain:
   - { require: count(ds_e) >= 1, because: 'a shared network supplies at least one network of a group (p. 1540)' }

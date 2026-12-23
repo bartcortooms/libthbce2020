@@ -1,0 +1,3522 @@
+{
+ "component": "demand-of-a-group-on-the-generators",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "house-of-one-group",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     1800
+    ],
+    "Q_sys_ds_req": [
+     1800
+    ],
+    "Q_sys_dp": [
+     1800
+    ],
+    "Rat_surf_dess": [
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 1800,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1
+    ],
+    "Q_req_ch_dp": [
+     1800
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "no-demand",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     0
+    ],
+    "Q_sys_ds_req": [
+     0
+    ],
+    "Q_sys_dp": [
+     0
+    ],
+    "Rat_surf_dess": [
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1
+    ],
+    "Q_req_ch_dp": [
+     0
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "one-of-two-groups",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     600
+    ],
+    "Q_sys_ds_req": [
+     2400
+    ],
+    "Q_sys_dp": [
+     2400
+    ],
+    "Rat_surf_dess": [
+     0.4
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 600,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.25
+    ],
+    "Q_req_ch_dp": [
+     600
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "one-of-two-groups-with-losses-of-the-shared-pipes",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     600
+    ],
+    "Q_sys_ds_req": [
+     2400
+    ],
+    "Q_sys_dp": [
+     2600
+    ],
+    "Rat_surf_dess": [
+     0.4
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 650,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.25
+    ],
+    "Q_req_ch_dp": [
+     650
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "shared-pipes-that-only-lose-heat",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     0
+    ],
+    "Q_sys_ds_req": [
+     0
+    ],
+    "Q_sys_dp": [
+     200
+    ],
+    "Rat_surf_dess": [
+     0.4
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 80,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.4
+    ],
+    "Q_req_ch_dp": [
+     80
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "neighbours-that-are-heated",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     0
+    ],
+    "Q_sys_ds_req": [
+     1500
+    ],
+    "Q_sys_dp": [
+     1650
+    ],
+    "Rat_surf_dess": [
+     0.4
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0
+    ],
+    "Q_req_ch_dp": [
+     0
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "radiators-and-a-stove",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     700,
+     900
+    ],
+    "Q_sys_ds_req": [
+     700,
+     900
+    ],
+    "Q_sys_dp": [
+     700,
+     900
+    ],
+    "Rat_surf_dess": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 1600,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1,
+     1
+    ],
+    "Q_req_ch_dp": [
+     700,
+     900
+    ],
+    "Q_req_fr_dp": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "two-generations-for-several-groups",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     600,
+     500
+    ],
+    "Q_sys_ds_req": [
+     2400,
+     1000
+    ],
+    "Q_sys_dp": [
+     2600,
+     1000
+    ],
+    "Rat_surf_dess": [
+     0.4,
+     0.3
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 1150,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.25,
+     0.5
+    ],
+    "Q_req_ch_dp": [
+     650,
+     500
+    ],
+    "Q_req_fr_dp": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "cooling",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     -300
+    ],
+    "Q_sys_ds_req": [
+     -1200
+    ],
+    "Q_sys_dp": [
+     -1300
+    ],
+    "Rat_surf_dess": [
+     0.4
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 325
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.25
+    ],
+    "Q_req_ch_dp": [
+     0
+    ],
+    "Q_req_fr_dp": [
+     325
+    ]
+   }
+  },
+  {
+   "id": "heating-and-cooling-in-one-hour",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     600,
+     -300
+    ],
+    "Q_sys_ds_req": [
+     2400,
+     -1200
+    ],
+    "Q_sys_dp": [
+     2600,
+     -1300
+    ],
+    "Rat_surf_dess": [
+     0.4,
+     0.4
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 650,
+    "Q_req_gen_fr": 325
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.25,
+     0.25
+    ],
+    "Q_req_ch_dp": [
+     650,
+     0
+    ],
+    "Q_req_fr_dp": [
+     0,
+     325
+    ]
+   }
+  },
+  {
+   "id": "cooling-that-only-gains-heat",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     0
+    ],
+    "Q_sys_ds_req": [
+     0
+    ],
+    "Q_sys_dp": [
+     -50
+    ],
+    "Rat_surf_dess": [
+     0.4
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 20
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.4
+    ],
+    "Q_req_ch_dp": [
+     0
+    ],
+    "Q_req_fr_dp": [
+     20
+    ]
+   }
+  },
+  {
+   "id": "network-that-reaches-no-floor-of-the-group",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     0
+    ],
+    "Q_sys_ds_req": [
+     0
+    ],
+    "Q_sys_dp": [
+     200
+    ],
+    "Rat_surf_dess": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0
+    ],
+    "Q_req_ch_dp": [
+     0
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "no-network",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [],
+    "Q_sys_gr": [],
+    "Q_sys_ds_req": [],
+    "Q_sys_dp": [],
+    "Rat_surf_dess": []
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [],
+    "Q_req_ch_dp": [],
+    "Q_req_fr_dp": []
+   }
+  },
+  {
+   "id": "refused-negative-heating",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     -5
+    ],
+    "Q_sys_ds_req": [
+     100
+    ],
+    "Q_sys_dp": [
+     100
+    ],
+    "Rat_surf_dess": [
+     0.4
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-positive-cooling",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     -5
+    ],
+    "Q_sys_ds_req": [
+     -100
+    ],
+    "Q_sys_dp": [
+     100
+    ],
+    "Rat_surf_dess": [
+     0.4
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-heating-of-all",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     0
+    ],
+    "Q_sys_ds_req": [
+     -100
+    ],
+    "Q_sys_dp": [
+     100
+    ],
+    "Rat_surf_dess": [
+     0.4
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-heating-of-the-shared-network",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     5
+    ],
+    "Q_sys_ds_req": [
+     100
+    ],
+    "Q_sys_dp": [
+     -100
+    ],
+    "Rat_surf_dess": [
+     0.4
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-positive-cooling-of-the-group",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     5
+    ],
+    "Q_sys_ds_req": [
+     -100
+    ],
+    "Q_sys_dp": [
+     -100
+    ],
+    "Rat_surf_dess": [
+     0.4
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-positive-cooling-of-all",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     0
+    ],
+    "Q_sys_ds_req": [
+     100
+    ],
+    "Q_sys_dp": [
+     -100
+    ],
+    "Rat_surf_dess": [
+     0.4
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-group-that-asks-more-than-all",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     101
+    ],
+    "Q_sys_ds_req": [
+     100
+    ],
+    "Q_sys_dp": [
+     110
+    ],
+    "Rat_surf_dess": [
+     0.4
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-share-of-area-above-1",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     50
+    ],
+    "Q_sys_ds_req": [
+     100
+    ],
+    "Q_sys_dp": [
+     100
+    ],
+    "Rat_surf_dess": [
+     1.1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-share-of-area",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     50
+    ],
+    "Q_sys_ds_req": [
+     100
+    ],
+    "Q_sys_dp": [
+     100
+    ],
+    "Rat_surf_dess": [
+     -0.1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling",
+     "heating",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     -1163,
+     0,
+     800
+    ],
+    "Q_sys_ds_req": [
+     -1163,
+     0,
+     800
+    ],
+    "Q_sys_dp": [
+     -1163,
+     0,
+     800
+    ],
+    "Rat_surf_dess": [
+     0.45,
+     1,
+     0.54
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 800,
+    "Q_req_gen_fr": 1163
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1,
+     1,
+     1
+    ],
+    "Q_req_ch_dp": [
+     0,
+     0,
+     800
+    ],
+    "Q_req_fr_dp": [
+     1163,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling",
+     "cooling",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     -3706,
+     0,
+     3936
+    ],
+    "Q_sys_ds_req": [
+     -3706,
+     0,
+     3936
+    ],
+    "Q_sys_dp": [
+     -3751,
+     0,
+     3936
+    ],
+    "Rat_surf_dess": [
+     0.8,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 3936,
+    "Q_req_gen_fr": 3751
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1,
+     1,
+     1
+    ],
+    "Q_req_ch_dp": [
+     0,
+     0,
+     3936
+    ],
+    "Q_req_fr_dp": [
+     3751,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     0
+    ],
+    "Q_sys_ds_req": [
+     0
+    ],
+    "Q_sys_dp": [
+     -294
+    ],
+    "Rat_surf_dess": [
+     0.15
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 44.1
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.15
+    ],
+    "Q_req_ch_dp": [
+     0
+    ],
+    "Q_req_fr_dp": [
+     44.1
+    ]
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     713
+    ],
+    "Q_sys_ds_req": [
+     6487
+    ],
+    "Q_sys_dp": [
+     6487
+    ],
+    "Rat_surf_dess": [
+     0.62
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 713,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.10991213195622013
+    ],
+    "Q_req_ch_dp": [
+     713
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     0
+    ],
+    "Q_sys_ds_req": [
+     4169
+    ],
+    "Q_sys_dp": [
+     4335
+    ],
+    "Rat_surf_dess": [
+     0.26
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0
+    ],
+    "Q_req_ch_dp": [
+     0
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "heating",
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     3779,
+     0,
+     -655
+    ],
+    "Q_sys_ds_req": [
+     4641,
+     0,
+     -1334
+    ],
+    "Q_sys_dp": [
+     4641,
+     0,
+     -1334
+    ],
+    "Rat_surf_dess": [
+     0.24,
+     0.54,
+     0.33
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 3779,
+    "Q_req_gen_fr": 655
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.8142641672053437,
+     0.54,
+     0.4910044977511244
+    ],
+    "Q_req_ch_dp": [
+     3779,
+     0,
+     0
+    ],
+    "Q_req_fr_dp": [
+     0,
+     0,
+     655
+    ]
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "heating",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     437,
+     0,
+     2120
+    ],
+    "Q_sys_ds_req": [
+     437,
+     4130,
+     2120
+    ],
+    "Q_sys_dp": [
+     437,
+     4130,
+     2120
+    ],
+    "Rat_surf_dess": [
+     1,
+     0.82,
+     0.39
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 2557,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1,
+     0,
+     1
+    ],
+    "Q_req_ch_dp": [
+     437,
+     0,
+     2120
+    ],
+    "Q_req_fr_dp": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling",
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     -1218,
+     -1817
+    ],
+    "Q_sys_ds_req": [
+     -6005,
+     -5108
+    ],
+    "Q_sys_dp": [
+     -6005,
+     -5108
+    ],
+    "Rat_surf_dess": [
+     0.34,
+     0.26
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 3035
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.20283097418817653,
+     0.35571652310101803
+    ],
+    "Q_req_ch_dp": [
+     0,
+     0
+    ],
+    "Q_req_fr_dp": [
+     1218,
+     1817
+    ]
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling",
+     "cooling",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     0,
+     -2633,
+     2783
+    ],
+    "Q_sys_ds_req": [
+     -3435,
+     -2633,
+     2783
+    ],
+    "Q_sys_dp": [
+     -3435,
+     -2810,
+     2783
+    ],
+    "Rat_surf_dess": [
+     0.37,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 2783,
+    "Q_req_gen_fr": 2810
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0,
+     1,
+     1
+    ],
+    "Q_req_ch_dp": [
+     0,
+     0,
+     2783
+    ],
+    "Q_req_fr_dp": [
+     0,
+     2810,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "heating",
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     3868,
+     2955,
+     -1333
+    ],
+    "Q_sys_ds_req": [
+     3868,
+     8553,
+     -1333
+    ],
+    "Q_sys_dp": [
+     3868,
+     8553,
+     -1333
+    ],
+    "Rat_surf_dess": [
+     0.22,
+     0.35,
+     0.51
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 6823,
+    "Q_req_gen_fr": 1333
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1,
+     0.3454928095405121,
+     1
+    ],
+    "Q_req_ch_dp": [
+     3868,
+     2955,
+     0
+    ],
+    "Q_req_fr_dp": [
+     0,
+     0,
+     1333
+    ]
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     0,
+     3478
+    ],
+    "Q_sys_ds_req": [
+     -850,
+     3478
+    ],
+    "Q_sys_dp": [
+     -850,
+     3695
+    ],
+    "Rat_surf_dess": [
+     0.55,
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 3695,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0,
+     1
+    ],
+    "Q_req_ch_dp": [
+     0,
+     3695
+    ],
+    "Q_req_fr_dp": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     0
+    ],
+    "Q_sys_ds_req": [
+     1176
+    ],
+    "Q_sys_dp": [
+     1414
+    ],
+    "Rat_surf_dess": [
+     0.88
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0
+    ],
+    "Q_req_ch_dp": [
+     0
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     2641
+    ],
+    "Q_sys_ds_req": [
+     2641
+    ],
+    "Q_sys_dp": [
+     2641
+    ],
+    "Rat_surf_dess": [
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 2641,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1
+    ],
+    "Q_req_ch_dp": [
+     2641
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     1393
+    ],
+    "Q_sys_ds_req": [
+     1393
+    ],
+    "Q_sys_dp": [
+     1393
+    ],
+    "Rat_surf_dess": [
+     0.49
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 1393,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1
+    ],
+    "Q_req_ch_dp": [
+     1393
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling",
+     "cooling",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     -3507,
+     -3778,
+     0
+    ],
+    "Q_sys_ds_req": [
+     -3507,
+     -6606,
+     1378
+    ],
+    "Q_sys_dp": [
+     -3507,
+     -6606,
+     1378
+    ],
+    "Rat_surf_dess": [
+     1,
+     0.44,
+     0.67
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 7285
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1,
+     0.5719043293975175,
+     0
+    ],
+    "Q_req_ch_dp": [
+     0,
+     0,
+     0
+    ],
+    "Q_req_fr_dp": [
+     3507,
+     3778,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     -1854
+    ],
+    "Q_sys_ds_req": [
+     -2531
+    ],
+    "Q_sys_dp": [
+     -2531
+    ],
+    "Rat_surf_dess": [
+     0.91
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 1854
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.7325167917819044
+    ],
+    "Q_req_ch_dp": [
+     0
+    ],
+    "Q_req_fr_dp": [
+     1854
+    ]
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     255,
+     0
+    ],
+    "Q_sys_ds_req": [
+     255,
+     0
+    ],
+    "Q_sys_dp": [
+     255,
+     0
+    ],
+    "Rat_surf_dess": [
+     1,
+     0.31
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 255,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1,
+     0.31
+    ],
+    "Q_req_ch_dp": [
+     255,
+     0
+    ],
+    "Q_req_fr_dp": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling",
+     "cooling",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     -2422,
+     -1047,
+     0
+    ],
+    "Q_sys_ds_req": [
+     -2422,
+     -1047,
+     4819
+    ],
+    "Q_sys_dp": [
+     -2422,
+     -1047,
+     4819
+    ],
+    "Rat_surf_dess": [
+     0.25,
+     1,
+     0.56
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 3469
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1,
+     1,
+     0
+    ],
+    "Q_req_ch_dp": [
+     0,
+     0,
+     0
+    ],
+    "Q_req_fr_dp": [
+     2422,
+     1047,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     1355,
+     2070
+    ],
+    "Q_sys_ds_req": [
+     6632,
+     2085
+    ],
+    "Q_sys_dp": [
+     6774,
+     2085
+    ],
+    "Rat_surf_dess": [
+     0.85,
+     0.13
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 3454.0123642943304,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.2043124246079614,
+     0.9928057553956835
+    ],
+    "Q_req_ch_dp": [
+     1384.0123642943306,
+     2070
+    ],
+    "Q_req_fr_dp": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     2248,
+     0
+    ],
+    "Q_sys_ds_req": [
+     4060,
+     3055
+    ],
+    "Q_sys_dp": [
+     4060,
+     3257
+    ],
+    "Rat_surf_dess": [
+     0.19,
+     0.27
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 2248,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.5536945812807882,
+     0
+    ],
+    "Q_req_ch_dp": [
+     2248,
+     0
+    ],
+    "Q_req_fr_dp": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     0
+    ],
+    "Q_sys_ds_req": [
+     0
+    ],
+    "Q_sys_dp": [
+     0
+    ],
+    "Rat_surf_dess": [
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1
+    ],
+    "Q_req_ch_dp": [
+     0
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     0
+    ],
+    "Q_sys_ds_req": [
+     0
+    ],
+    "Q_sys_dp": [
+     -2
+    ],
+    "Rat_surf_dess": [
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 2
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1
+    ],
+    "Q_req_ch_dp": [
+     0
+    ],
+    "Q_req_fr_dp": [
+     2
+    ]
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     290
+    ],
+    "Q_sys_ds_req": [
+     290
+    ],
+    "Q_sys_dp": [
+     510
+    ],
+    "Rat_surf_dess": [
+     0.94
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 510,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1
+    ],
+    "Q_req_ch_dp": [
+     510
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     309,
+     0
+    ],
+    "Q_sys_ds_req": [
+     309,
+     0
+    ],
+    "Q_sys_dp": [
+     309,
+     259
+    ],
+    "Rat_surf_dess": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 568,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1,
+     1
+    ],
+    "Q_req_ch_dp": [
+     309,
+     259
+    ],
+    "Q_req_fr_dp": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "heating",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     1960,
+     1765,
+     0
+    ],
+    "Q_sys_ds_req": [
+     6828,
+     1765,
+     0
+    ],
+    "Q_sys_dp": [
+     6888,
+     1765,
+     0
+    ],
+    "Rat_surf_dess": [
+     0.36,
+     0.06,
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 3742.223198594025,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.28705330990041006,
+     1,
+     1
+    ],
+    "Q_req_ch_dp": [
+     1977.2231985940246,
+     1765,
+     0
+    ],
+    "Q_req_fr_dp": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     0
+    ],
+    "Q_sys_ds_req": [
+     0
+    ],
+    "Q_sys_dp": [
+     0
+    ],
+    "Rat_surf_dess": [
+     0.44
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.44
+    ],
+    "Q_req_ch_dp": [
+     0
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     0
+    ],
+    "Q_sys_ds_req": [
+     0
+    ],
+    "Q_sys_dp": [
+     12
+    ],
+    "Rat_surf_dess": [
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 12,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1
+    ],
+    "Q_req_ch_dp": [
+     12
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling",
+     "heating",
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     -2831,
+     809,
+     -1393
+    ],
+    "Q_sys_ds_req": [
+     -2831,
+     913,
+     -1393
+    ],
+    "Q_sys_dp": [
+     -2831,
+     913,
+     -1421
+    ],
+    "Rat_surf_dess": [
+     1,
+     0.94,
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 809,
+    "Q_req_gen_fr": 4252
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1,
+     0.8860898138006572,
+     1
+    ],
+    "Q_req_ch_dp": [
+     0,
+     809,
+     0
+    ],
+    "Q_req_fr_dp": [
+     2831,
+     0,
+     1421
+    ]
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     0,
+     -2847
+    ],
+    "Q_sys_ds_req": [
+     1709,
+     -2847
+    ],
+    "Q_sys_dp": [
+     1709,
+     -2847
+    ],
+    "Rat_surf_dess": [
+     0.25,
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 2847
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0,
+     1
+    ],
+    "Q_req_ch_dp": [
+     0,
+     0
+    ],
+    "Q_req_fr_dp": [
+     0,
+     2847
+    ]
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     3376
+    ],
+    "Q_sys_ds_req": [
+     5455
+    ],
+    "Q_sys_dp": [
+     5585
+    ],
+    "Rat_surf_dess": [
+     0.39
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 3456.454628780935,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.6188817598533456
+    ],
+    "Q_req_ch_dp": [
+     3456.454628780935
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     2017
+    ],
+    "Q_sys_ds_req": [
+     2017
+    ],
+    "Q_sys_dp": [
+     2017
+    ],
+    "Rat_surf_dess": [
+     0.07
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 2017,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1
+    ],
+    "Q_req_ch_dp": [
+     2017
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     2740
+    ],
+    "Q_sys_ds_req": [
+     8569
+    ],
+    "Q_sys_dp": [
+     8726
+    ],
+    "Rat_surf_dess": [
+     0.19
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 2790.2018905356517,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.3197572645582915
+    ],
+    "Q_req_ch_dp": [
+     2790.2018905356517
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     3296
+    ],
+    "Q_sys_ds_req": [
+     3296
+    ],
+    "Q_sys_dp": [
+     3296
+    ],
+    "Rat_surf_dess": [
+     0.86
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 3296,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1
+    ],
+    "Q_req_ch_dp": [
+     3296
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     3189
+    ],
+    "Q_sys_ds_req": [
+     3189
+    ],
+    "Q_sys_dp": [
+     3189
+    ],
+    "Rat_surf_dess": [
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 3189,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1
+    ],
+    "Q_req_ch_dp": [
+     3189
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     -1145,
+     151
+    ],
+    "Q_sys_ds_req": [
+     -2366,
+     2194
+    ],
+    "Q_sys_dp": [
+     -2366,
+     2367
+    ],
+    "Rat_surf_dess": [
+     0.21,
+     0.77
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 162.90656335460346,
+    "Q_req_gen_fr": 1145
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.48393913778529163,
+     0.06882406563354604
+    ],
+    "Q_req_ch_dp": [
+     0,
+     162.90656335460346
+    ],
+    "Q_req_fr_dp": [
+     1145,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     0,
+     0
+    ],
+    "Q_sys_ds_req": [
+     0,
+     1675
+    ],
+    "Q_sys_dp": [
+     0,
+     1675
+    ],
+    "Rat_surf_dess": [
+     1,
+     0.32
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1,
+     0
+    ],
+    "Q_req_ch_dp": [
+     0,
+     0
+    ],
+    "Q_req_fr_dp": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     112,
+     2122
+    ],
+    "Q_sys_ds_req": [
+     112,
+     2122
+    ],
+    "Q_sys_dp": [
+     235,
+     2310
+    ],
+    "Rat_surf_dess": [
+     0.63,
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 2545,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1,
+     1
+    ],
+    "Q_req_ch_dp": [
+     235,
+     2310
+    ],
+    "Q_req_fr_dp": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "cooling",
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     566,
+     -529,
+     -111
+    ],
+    "Q_sys_ds_req": [
+     566,
+     -529,
+     -111
+    ],
+    "Q_sys_dp": [
+     566,
+     -529,
+     -111
+    ],
+    "Rat_surf_dess": [
+     1,
+     0.94,
+     0.32
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 566,
+    "Q_req_gen_fr": 640
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1,
+     1,
+     1
+    ],
+    "Q_req_ch_dp": [
+     566,
+     0,
+     0
+    ],
+    "Q_req_fr_dp": [
+     0,
+     529,
+     111
+    ]
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     3424
+    ],
+    "Q_sys_ds_req": [
+     6671
+    ],
+    "Q_sys_dp": [
+     6671
+    ],
+    "Rat_surf_dess": [
+     0.36
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 3424,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.5132663768550442
+    ],
+    "Q_req_ch_dp": [
+     3424
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     2055
+    ],
+    "Q_sys_ds_req": [
+     2055
+    ],
+    "Q_sys_dp": [
+     2055
+    ],
+    "Rat_surf_dess": [
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 2055,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1
+    ],
+    "Q_req_ch_dp": [
+     2055
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     981
+    ],
+    "Q_sys_ds_req": [
+     981
+    ],
+    "Q_sys_dp": [
+     1191
+    ],
+    "Rat_surf_dess": [
+     0.37
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 1191,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1
+    ],
+    "Q_req_ch_dp": [
+     1191
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "heating",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     3748,
+     0,
+     2412
+    ],
+    "Q_sys_ds_req": [
+     3748,
+     0,
+     5096
+    ],
+    "Q_sys_dp": [
+     4038,
+     0,
+     5096
+    ],
+    "Rat_surf_dess": [
+     0.29,
+     0.14,
+     0.68
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 6450,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1,
+     0.14,
+     0.47331240188383045
+    ],
+    "Q_req_ch_dp": [
+     4038,
+     0,
+     2412
+    ],
+    "Q_req_fr_dp": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     -3660,
+     1568
+    ],
+    "Q_sys_ds_req": [
+     -5562,
+     1568
+    ],
+    "Q_sys_dp": [
+     -5562,
+     1568
+    ],
+    "Rat_surf_dess": [
+     0.71,
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 1568,
+    "Q_req_gen_fr": 3660
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.6580366774541532,
+     1
+    ],
+    "Q_req_ch_dp": [
+     0,
+     1568
+    ],
+    "Q_req_fr_dp": [
+     3660,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     0
+    ],
+    "Q_sys_ds_req": [
+     0
+    ],
+    "Q_sys_dp": [
+     0
+    ],
+    "Rat_surf_dess": [
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1
+    ],
+    "Q_req_ch_dp": [
+     0
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     -3507
+    ],
+    "Q_sys_ds_req": [
+     -3507
+    ],
+    "Q_sys_dp": [
+     -3507
+    ],
+    "Rat_surf_dess": [
+     0.83
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 3507
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1
+    ],
+    "Q_req_ch_dp": [
+     0
+    ],
+    "Q_req_fr_dp": [
+     3507
+    ]
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     -3322
+    ],
+    "Q_sys_ds_req": [
+     -3322
+    ],
+    "Q_sys_dp": [
+     -3322
+    ],
+    "Rat_surf_dess": [
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 3322
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1
+    ],
+    "Q_req_ch_dp": [
+     0
+    ],
+    "Q_req_fr_dp": [
+     3322
+    ]
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     1283,
+     -1962
+    ],
+    "Q_sys_ds_req": [
+     1283,
+     -1962
+    ],
+    "Q_sys_dp": [
+     1283,
+     -1962
+    ],
+    "Rat_surf_dess": [
+     0.18,
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 1283,
+    "Q_req_gen_fr": 1962
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1,
+     1
+    ],
+    "Q_req_ch_dp": [
+     1283,
+     0
+    ],
+    "Q_req_fr_dp": [
+     0,
+     1962
+    ]
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     0,
+     -40
+    ],
+    "Q_sys_ds_req": [
+     0,
+     -40
+    ],
+    "Q_sys_dp": [
+     0,
+     -40
+    ],
+    "Rat_surf_dess": [
+     1,
+     0.79
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 40
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1,
+     1
+    ],
+    "Q_req_ch_dp": [
+     0,
+     0
+    ],
+    "Q_req_fr_dp": [
+     0,
+     40
+    ]
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     2698
+    ],
+    "Q_sys_ds_req": [
+     2698
+    ],
+    "Q_sys_dp": [
+     2698
+    ],
+    "Rat_surf_dess": [
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 2698,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1
+    ],
+    "Q_req_ch_dp": [
+     2698
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     1041
+    ],
+    "Q_sys_ds_req": [
+     1041
+    ],
+    "Q_sys_dp": [
+     1080
+    ],
+    "Rat_surf_dess": [
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 1080,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1
+    ],
+    "Q_req_ch_dp": [
+     1080
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     2845
+    ],
+    "Q_sys_ds_req": [
+     7134
+    ],
+    "Q_sys_dp": [
+     7175
+    ],
+    "Rat_surf_dess": [
+     0.91
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 2861.3505747126437,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.39879450518643117
+    ],
+    "Q_req_ch_dp": [
+     2861.3505747126437
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     -1903
+    ],
+    "Q_sys_ds_req": [
+     -7577
+    ],
+    "Q_sys_dp": [
+     -7737
+    ],
+    "Rat_surf_dess": [
+     0.69
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 1943.1847696977695
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.25115481061105976
+    ],
+    "Q_req_ch_dp": [
+     0
+    ],
+    "Q_req_fr_dp": [
+     1943.1847696977695
+    ]
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     2876,
+     2325
+    ],
+    "Q_sys_ds_req": [
+     2876,
+     2325
+    ],
+    "Q_sys_dp": [
+     2876,
+     2325
+    ],
+    "Rat_surf_dess": [
+     0.81,
+     0.56
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 5201,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1,
+     1
+    ],
+    "Q_req_ch_dp": [
+     2876,
+     2325
+    ],
+    "Q_req_fr_dp": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "heating",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     2758,
+     0,
+     1531
+    ],
+    "Q_sys_ds_req": [
+     2758,
+     0,
+     1531
+    ],
+    "Q_sys_dp": [
+     2758,
+     0,
+     1531
+    ],
+    "Rat_surf_dess": [
+     1,
+     0.83,
+     0.13
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 4289,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1,
+     0.83,
+     1
+    ],
+    "Q_req_ch_dp": [
+     2758,
+     0,
+     1531
+    ],
+    "Q_req_fr_dp": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     0
+    ],
+    "Q_sys_ds_req": [
+     0
+    ],
+    "Q_sys_dp": [
+     0
+    ],
+    "Rat_surf_dess": [
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1
+    ],
+    "Q_req_ch_dp": [
+     0
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling",
+     "heating",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     -1645,
+     3424,
+     3341
+    ],
+    "Q_sys_ds_req": [
+     -1645,
+     3424,
+     3341
+    ],
+    "Q_sys_dp": [
+     -1786,
+     3424,
+     3341
+    ],
+    "Rat_surf_dess": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 6765,
+    "Q_req_gen_fr": 1786
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1,
+     1,
+     1
+    ],
+    "Q_req_ch_dp": [
+     0,
+     3424,
+     3341
+    ],
+    "Q_req_fr_dp": [
+     1786,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "heating",
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     3503,
+     1895,
+     -764
+    ],
+    "Q_sys_ds_req": [
+     3758,
+     1895,
+     -764
+    ],
+    "Q_sys_dp": [
+     3758,
+     1895,
+     -1014
+    ],
+    "Rat_surf_dess": [
+     0.12,
+     0.24,
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 5398,
+    "Q_req_gen_fr": 1014
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.9321447578499201,
+     1,
+     1
+    ],
+    "Q_req_ch_dp": [
+     3503,
+     1895,
+     0
+    ],
+    "Q_req_fr_dp": [
+     0,
+     0,
+     1014
+    ]
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     -2712
+    ],
+    "Q_sys_ds_req": [
+     -2712
+    ],
+    "Q_sys_dp": [
+     -2712
+    ],
+    "Rat_surf_dess": [
+     0.79
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 2712
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1
+    ],
+    "Q_req_ch_dp": [
+     0
+    ],
+    "Q_req_fr_dp": [
+     2712
+    ]
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     3900,
+     1332
+    ],
+    "Q_sys_ds_req": [
+     3900,
+     1332
+    ],
+    "Q_sys_dp": [
+     3900,
+     1510
+    ],
+    "Rat_surf_dess": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 5410,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1,
+     1
+    ],
+    "Q_req_ch_dp": [
+     3900,
+     1510
+    ],
+    "Q_req_fr_dp": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     629
+    ],
+    "Q_sys_ds_req": [
+     629
+    ],
+    "Q_sys_dp": [
+     629
+    ],
+    "Rat_surf_dess": [
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 629,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1
+    ],
+    "Q_req_ch_dp": [
+     629
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     705
+    ],
+    "Q_sys_ds_req": [
+     705
+    ],
+    "Q_sys_dp": [
+     705
+    ],
+    "Rat_surf_dess": [
+     0.41
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 705,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1
+    ],
+    "Q_req_ch_dp": [
+     705
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     0
+    ],
+    "Q_sys_ds_req": [
+     0
+    ],
+    "Q_sys_dp": [
+     0
+    ],
+    "Rat_surf_dess": [
+     0.13
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.13
+    ],
+    "Q_req_ch_dp": [
+     0
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     259,
+     -3342
+    ],
+    "Q_sys_ds_req": [
+     5794,
+     -3342
+    ],
+    "Q_sys_dp": [
+     5980,
+     -3342
+    ],
+    "Rat_surf_dess": [
+     0.35,
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 267.31446323783223,
+    "Q_req_gen_fr": 3342
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.044701415257162584,
+     1
+    ],
+    "Q_req_ch_dp": [
+     267.31446323783223,
+     0
+    ],
+    "Q_req_fr_dp": [
+     0,
+     3342
+    ]
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     699
+    ],
+    "Q_sys_ds_req": [
+     6013
+    ],
+    "Q_sys_dp": [
+     6013
+    ],
+    "Rat_surf_dess": [
+     0.29
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 699,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.11624812905371695
+    ],
+    "Q_req_ch_dp": [
+     699
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating"
+    ],
+    "Q_sys_gr": [
+     0
+    ],
+    "Q_sys_ds_req": [
+     0
+    ],
+    "Q_sys_dp": [
+     0
+    ],
+    "Rat_surf_dess": [
+     0.36
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.36
+    ],
+    "Q_req_ch_dp": [
+     0
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "heating",
+     "heating",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     1891,
+     3495,
+     0
+    ],
+    "Q_sys_ds_req": [
+     1891,
+     8329,
+     0
+    ],
+    "Q_sys_dp": [
+     1961,
+     8329,
+     0
+    ],
+    "Rat_surf_dess": [
+     1,
+     0.12,
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 5456,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     1,
+     0.4196182014647617,
+     1
+    ],
+    "Q_req_ch_dp": [
+     1961,
+     3495,
+     0
+    ],
+    "Q_req_fr_dp": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling"
+    ],
+    "Q_sys_gr": [
+     0
+    ],
+    "Q_sys_ds_req": [
+     -3305
+    ],
+    "Q_sys_dp": [
+     -3305
+    ],
+    "Rat_surf_dess": [
+     0.86
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 0,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0
+    ],
+    "Q_req_ch_dp": [
+     0
+    ],
+    "Q_req_fr_dp": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": [
+     "cooling",
+     "heating"
+    ],
+    "Q_sys_gr": [
+     0,
+     2687
+    ],
+    "Q_sys_ds_req": [
+     0,
+     2687
+    ],
+    "Q_sys_dp": [
+     0,
+     2687
+    ],
+    "Rat_surf_dess": [
+     0.59,
+     1
+    ]
+   },
+   "expect": {
+    "Q_req_gen_ch": 2687,
+    "Q_req_gen_fr": 0
+   },
+   "intermediate": {
+    "Rat_bes": [
+     0.59,
+     1
+    ],
+    "Q_req_ch_dp": [
+     0,
+     2687
+    ],
+    "Q_req_fr_dp": [
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}

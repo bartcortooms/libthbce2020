@@ -165,7 +165,7 @@ readings:
     chosen: watt-hours
     because: >
       One W/m² during one hour on one m² is 1 Wh. Table 77 gives Wh for the electricity and for the heats, and the table of
-      the Bbio calculation (p. 1356) gives Wh for the electricity of the group. Against it, Eqs. 787 and 789 and the
+      the Bbio calculation (p. 1356) gives Wh for the electricity of the group. Eq. 2381 (p. 1359) adds it up in the same way as Eqs. 2379 and 2380 add up the needs. Against it, Eqs. 787 and 789 and the
       formula under Eq. 790 all print the division.
     in_2012: >
       Eq. 860, p. 491, has the factor 1/1000, and Table 74, p. 484, gives the electricity in kWh, which agree. It gives the heats
@@ -226,7 +226,7 @@ readings:
           K3vn: Roplafond_gv * FFplpu + Roplafond_gv / RgrA_At * Romoyen / (1 - Romoyen)
     chosen: type-2
     because: >
-      The formulas for ordinary rooms on p. 484 use index 2, and so do the headings of Eqs. 264, 267 and 270 (pp. 277–278).
+      The formulas for ordinary rooms on p. 484 use index 2, and so do the headings of Eqs. 264, 267 and 270 (pp. 277–278) and the table on p. 230.
       Against it, Eq. 267 itself prints Flt2(1), and the text has three numberings to choose from. For ordinary rooms, evenly spread
       roof windows of a large hall, and its other windows, the formulas use 2, 1 and 0, p. 220 has 1, 2 and 0, and Table 76
       has 1, 0 and 2. The reading type-of-window of group-windows makes the same choice.

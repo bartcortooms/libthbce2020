@@ -149,8 +149,9 @@ readings:
     because: >
       The table speaks of the length of the network. Eqs. 875 and 877 use one length with the average of the two temperatures, and the text justifies that average with supply and return of equal length. That fits a length that holds
       both. The text never says so outright.
+      FAQ RE2020 048 of the ministry (last changed on 19 June 2024) says it outright, for heating and cooling: « la longueur à saisir pour les réseaux est la longueur totale du réseau, soit l’aller et le retour ».
     in_2012: The same words (pp. 566 and 570).
-    status: No official answer known.
+    status: Answered by FAQ RE2020 048 of the ministry (last changed on 19 June 2024).
   pipes-in-a-heated-floor:
     kind: gap
     question: Do the pipes inside a heated floor count in the length?

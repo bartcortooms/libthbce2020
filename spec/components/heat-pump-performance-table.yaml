@@ -19,6 +19,7 @@ how_to_use: >
   outdoor air to room air. For hot water, outdoor air, extracted air and ambient air. Machines on ground or water, on extracted air for heating, and cooling are left out.
   A list holds one value for each row of the printed table, in any order. Column 1 is the coldest source: −15, −7, 2, 7 and 20 °C for heating, −7, 2, 7, 20 and 35 °C for hot water from outdoor air,
   and 5, 10, 15, 20, 25 and 30 °C for the two others (table T_amont). The numbers of rows and columns are those of the page. The outputs for column 6 are 0 for heating and for hot water from outdoor air. This 0 means that the table has no such column: do not use it as a COP or as a power. The next step finds the values of each hour by linear interpolation between four cells (p. 756). It is not done here.
+  The links to heat-pump-water-heater-data hold for a heat pump water heater that was tested as a whole. For any other machine or tank, enter these inputs.
 
 indexes:
   row: 'rows of the printed table, one for each downstream temperature, printed i'
@@ -151,32 +152,32 @@ tables:
       dhw-ambient: { '1': '0.90', '2': '0.95', '3': '1', '4': '1.05', '5': '1.10', '6': '1.15' }
 
 inputs:
-  Sys_Thermo: { unit: choice, one_of: [heating-water, heating-air, dhw-outdoor, dhw-extract, dhw-ambient], meaning: 'type of machine and use. Heating from outdoor air to water (printed Sys_Thermo_Ch = 1) or to room air (2). Hot water from outdoor air (Sys_Thermo_Ecs = 1), extracted air (2) or ambient air (3). The pages for hot water print IdFluide_amont = 1 for air (pp. 782, 784 and 786). The list on p. 753 has 2 for air and 1 for water, as the pages for heating do. No formula here uses that number' }
-  Statut_donnees: { unit: choice, one_of: [measured, none], meaning: 'whether certified or justified values exist, printed Statut_données_PC: 1 is measured, 2 is none (p. 750)' }
+  Sys_Thermo: { unit: choice, one_of: [heating-water, heating-air, dhw-outdoor, dhw-extract, dhw-ambient], from: heat-pump-water-heater-data, meaning: 'type of machine and use. Heating from outdoor air to water (printed Sys_Thermo_Ch = 1) or to room air (2). Hot water from outdoor air (Sys_Thermo_Ecs = 1), extracted air (2) or ambient air (3). The pages for hot water print IdFluide_amont = 1 for air (pp. 782, 784 and 786). The list on p. 753 has 2 for air and 1 for water, as the pages for heating do. No formula here uses that number' }
+  Statut_donnees: { unit: choice, one_of: [measured, none], from: heat-pump-water-heater-data, meaning: 'whether certified or justified values exist, printed Statut_données_PC: 1 is measured, 2 is none (p. 750)' }
   Statut_val_pivot: { unit: choice, one_of: [declared, default], meaning: 'without measured values: whether the maker declares a COP at the pivot (1) or not (2) (p. 750). No effect if Statut_donnees is measured' }
   Val_COP: { unit: '1', meaning: 'COP at the pivot that the maker declares, before any correction. No effect in the other cases, but it must still be a number that is not negative, for example 0' }
   Val_Pabs: { unit: kW, meaning: 'power absorbed at the pivot, needed if Statut_donnees is none. There is no default for it. No effect if Statut_donnees is measured, for example 0' }
-  M_aval: { unit: '1', meaning: 'number of rows for which values are entered. They are the first ones in the printed order (table rang_aval). No effect without measured values, for example 1' }
-  M_amont: { unit: '1', meaning: 'the same for the columns (table rang_amont). Page 750 describes it with the words of the rows, but its list of values shows that columns are meant' }
+  M_aval: { unit: '1', from: heat-pump-water-heater-data, meaning: 'number of rows for which values are entered. They are the first ones in the printed order (table rang_aval). No effect without measured values, for example 1' }
+  M_amont: { unit: '1', from: heat-pump-water-heater-data, meaning: 'the same for the columns (table rang_amont). Page 750 describes it with the words of the rows, but its list of values shows that columns are meant' }
   theta_aval: { unit: choice, per: row, one_of: ['5', '10', '15', '20', '23.5', '25', '32.5', '35', '42.5', '45', '51', '55', '60', '65'], meaning: 'downstream temperature of the row in °C: the mean of the water that leaves and returns, or the air that enters (p. 758)' }
-  Performance_1: { unit: '1', per: row, meaning: 'COP measured at full load, at the temperature of this row and of column 1, before any correction. 0 if the cell is empty. The table above gives the temperature of each column' }
-  Performance_2: { unit: '1', per: row, meaning: 'the same for column 2' }
-  Performance_3: { unit: '1', per: row, meaning: 'the same for column 3' }
-  Performance_4: { unit: '1', per: row, meaning: 'the same for column 4' }
-  Performance_5: { unit: '1', per: row, meaning: 'the same for column 5' }
-  Performance_6: { unit: '1', per: row, meaning: 'the same for column 6' }
-  COR_1: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'status of the COP in column 1: certified (1), justified (2), or none for an empty cell. The list of inputs has no number for none (p. 750), and p. 762 speaks of zero' }
-  COR_2: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for column 2' }
-  COR_3: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for column 3' }
-  COR_4: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for column 4' }
-  COR_5: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for column 5' }
-  COR_6: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for column 6' }
-  Pabs_1: { unit: kW, per: row, meaning: 'power absorbed at full load in the same cell, with the compressor, the auxiliaries inside the machine, and all or part of the power that moves the air and water outside it, by type of machine (p. 758). 0 if the cell is empty' }
-  Pabs_2: { unit: kW, per: row, meaning: 'the same for column 2' }
-  Pabs_3: { unit: kW, per: row, meaning: 'the same for column 3' }
-  Pabs_4: { unit: kW, per: row, meaning: 'the same for column 4' }
-  Pabs_5: { unit: kW, per: row, meaning: 'the same for column 5' }
-  Pabs_6: { unit: kW, per: row, meaning: 'the same for column 6' }
+  Performance_1: { unit: '1', per: row, from: heat-pump-water-heater-data, meaning: 'COP measured at full load, at the temperature of this row and of column 1, before any correction. 0 if the cell is empty. The table above gives the temperature of each column' }
+  Performance_2: { unit: '1', per: row, from: heat-pump-water-heater-data, meaning: 'the same for column 2' }
+  Performance_3: { unit: '1', per: row, from: heat-pump-water-heater-data, meaning: 'the same for column 3' }
+  Performance_4: { unit: '1', per: row, from: heat-pump-water-heater-data, meaning: 'the same for column 4' }
+  Performance_5: { unit: '1', per: row, from: heat-pump-water-heater-data, meaning: 'the same for column 5' }
+  Performance_6: { unit: '1', per: row, from: heat-pump-water-heater-data, meaning: 'the same for column 6' }
+  COR_1: { unit: choice, per: row, one_of: [none, certified, justified], from: heat-pump-water-heater-data, meaning: 'status of the COP in column 1: certified (1), justified (2), or none for an empty cell. The list of inputs has no number for none (p. 750), and p. 762 speaks of zero' }
+  COR_2: { unit: choice, per: row, one_of: [none, certified, justified], from: heat-pump-water-heater-data, meaning: 'the same for column 2' }
+  COR_3: { unit: choice, per: row, one_of: [none, certified, justified], from: heat-pump-water-heater-data, meaning: 'the same for column 3' }
+  COR_4: { unit: choice, per: row, one_of: [none, certified, justified], from: heat-pump-water-heater-data, meaning: 'the same for column 4' }
+  COR_5: { unit: choice, per: row, one_of: [none, certified, justified], from: heat-pump-water-heater-data, meaning: 'the same for column 5' }
+  COR_6: { unit: choice, per: row, one_of: [none, certified, justified], from: heat-pump-water-heater-data, meaning: 'the same for column 6' }
+  Pabs_1: { unit: kW, per: row, from: heat-pump-water-heater-data, meaning: 'power absorbed at full load in the same cell, with the compressor, the auxiliaries inside the machine, and all or part of the power that moves the air and water outside it, by type of machine (p. 758). 0 if the cell is empty' }
+  Pabs_2: { unit: kW, per: row, from: heat-pump-water-heater-data, meaning: 'the same for column 2' }
+  Pabs_3: { unit: kW, per: row, from: heat-pump-water-heater-data, meaning: 'the same for column 3' }
+  Pabs_4: { unit: kW, per: row, from: heat-pump-water-heater-data, meaning: 'the same for column 4' }
+  Pabs_5: { unit: kW, per: row, from: heat-pump-water-heater-data, meaning: 'the same for column 5' }
+  Pabs_6: { unit: kW, per: row, from: heat-pump-water-heater-data, meaning: 'the same for column 6' }
 
 equations:
   rang_l:

@@ -103,8 +103,9 @@ readings:
     because: >
       The first reference is to §6.2.3.2.2.1, whose title excludes homes. A few lines lower, §6.2.3.2.1 sends homes to §6.2.3.2.2.2, which has Eq. 403.
       That section holds whether the home is occupied or not, and the table below it has a line for the Bbio.
+      FAQ RE2020 006 of the ministry (last changed on 20 June 2024) also sends homes to §6.2.3.2.2.2 for the Bbio.
     in_2012: Page 375 sends homes to §8.2.3.1.1.2, the section with their highest and lowest flows, and p. 376 to the weekly mean of Eqs. 543 and 544.
-    status: Read in the sheet and in the previous official text. No official correction known.
+    status: Answered by FAQ RE2020 006 of the ministry (last changed on 20 June 2024).
   weekly-mean-or-hour-by-hour:
     kind: contradiction
     question: Does the high flow of a home run in hours of its own, or is it spread over the week?
@@ -120,8 +121,9 @@ readings:
       Both pairs of equations give the same quantity, and no sentence says when each applies. Page 336 and note 1 on p. 337 give a number of hours per week for the
       Bbio, 14, which Eq. 403 uses and Eqs. 404 and 405 do not. Table 56 does not list the indicator. Page 324 calls the flow of the Bbio system constant, which fits a mean. The hours of Table 67 add up to 14 a week in houses, so
       both ways then give the same air in a week. In flats they add up to 28, which is not the 14 of the Bbio.
+      FAQ RE2020 006 of the ministry (last changed on 20 June 2024) asks for one flow that includes the 14 hours: « la valeur du débit hygiénique réglementaire tenant compte de ce fonctionnement ». That is a mean. It does not mention Eqs. 404 and 405.
     in_2012: Page 377 has the mean of Eqs. 543 and 544 with the same note, and no hourly formula. Table 68, p. 453, has the same hours for hybrid ventilation.
-    status: Read in the sheet and in the previous official text. No official answer known.
+    status: Read in the sheet and in the previous official text. No answer names the two pairs of equations. FAQ RE2020 006 of the ministry (last changed on 20 June 2024) is evidence for the mean.
   hours-at-the-high-flow:
     kind: contradiction
     question: Does the Bbio count 14 hours at the high flow in every home?
@@ -139,8 +141,9 @@ readings:
     because: >
       Note 1 and the last line of the table give 14 for the Bbio without an exception. The other lines and note 3 are about installed systems, which the
       Bbio does not look at, but note 3 does not say that it leaves the Bbio out.
+      FAQ RE2020 006 of the ministry (last changed on 20 June 2024) gives 14 for homes in the Bbio, also without an exception: « une durée d’utilisation du grand débit (Dugd) de 14 heures/semaine ».
     in_2012: Page 377 has both notes, and its table has no line for the Bbio.
-    status: The words of the page. No official answer known.
+    status: Answered by FAQ RE2020 006 of the ministry (last changed on 20 June 2024).
   humidity-controlled-ventilation:
     kind: contradiction
     question: Does a home with humidity-controlled ventilation get other flows in the Bbio?
@@ -156,8 +159,9 @@ readings:
     because: >
       Page 331 gives homes their hygiene flow in the Bbio, and sheet 6.1 (p. 324) gives every building one conventional system. The formula and the note do
       not mention the Bbio, but do not leave it out either. The formula is Eq. 403 solved for the normal flow. It returns the mean of the assessment only if both take the same Dugd, and can give a negative flow.
+      FAQ RE2020 006 of the ministry (last changed on 20 June 2024) asks for the hygiene flow « sans tenir compte d’une éventuelle réduction des débits qui serait générée par le système réel installé ».
     in_2012: Page 377 has a note like note 4, and p. 373 says that flows in the Bbio are hygiene flows.
-    status: No official answer known.
+    status: Answered by FAQ RE2020 006 of the ministry (last changed on 20 June 2024).
   formulas-for-two-fans:
     kind: contradiction
     question: Does the Bbio system use the formulas for ventilation with both a supply and an extract fan?
@@ -190,8 +194,9 @@ readings:
     because: >
       Page 324 names one system for the Bbio without an exception, and Eq. 414 (p. 338) gives the Bbio its own excess right below the case of airing by windows. The notes on natural ventilation and on airing describe those systems
       and do not mention the Bbio, but do not leave it out either. See also the reading humidity-controlled-ventilation.
+      FAQ RE2020 006 of the ministry (last changed on 20 June 2024) says it for homes: « Au stade du Bbio, le système de ventilation est conventionnel ».
     in_2012: Page 367 names the same single system.
-    status: The words of p. 324.
+    status: The words of p. 324. For homes, answered by FAQ RE2020 006 of the ministry (last changed on 20 June 2024).
   constant-or-by-occupancy:
     kind: contradiction
     question: Does the flow in a building that is not a home change with occupancy?
@@ -231,7 +236,10 @@ readings:
       The imaginary system of sheet 6.1 has a supply and an extract fan, so both sides need a value.
       Page 324 and Annexe II (p. 94) speak of one constant flow, supplied and extracted, which suggests equal amounts for the building but does not say so for each group.
     in_2012: Page 373 says that all uses get their hygiene flow, likewise without a value.
-    status: No answer in this text. The ministry has an answer to a question on these flows, FAQ RE2020-006. It exists but was not read here, and may settle the normal flow.
+    status: >
+      Settled in part by FAQ RE2020 006 (28 December 2021, updated 20 June 2024). The flow of a home in the Bbio is the hygiene flow of the rules on ventilation, which set minimum flows of extracted air: the order of 24 March 1982,
+      amended on 28 October 1983, and for hostels that of 26 July 1982. It counts the high flow for 14 hours a week, and is not lowered for the system that will be installed.
+      The answer names no article, gives no amount and does not mention the air blown in. So the normal flow and the supply stay open.
   part-of-each-group:
     kind: gap
     question: How is the flow of a home shared between its groups, or that of a system between several homes?

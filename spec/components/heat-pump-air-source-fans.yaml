@@ -14,7 +14,7 @@ summary: >
   A heat pump without ducts blows air over its cold side with a fan that already counts in its tested performance. If ducts bring the air, the fan needs more power to push it through them. This component gives that extra electricity
   for one hour. The fan follows the load of the machine. If several machines share the air, each gets a part.
 how_to_use: >
-  Run it once per source and per hour, after the load of all heat pumps on that source is known, and only in hours in which they may run (p. 687 and the note on p. 927). Then add W_aux_am_gnr to the electricity of each machine. Eq. 1055 (p. 687) divides it over the services. In an hour with load it prints the number of cooling, 2, for the part that belongs to heating: a question for the component that does this. With one machine the
+  Run it once per source and per hour, after the load of all heat pumps on that source is known, and only in hours in which they may run (p. 687 and the note on p. 927). Then give W_aux_am_gnr to generation-totals, which adds it to the electricity of each machine. Eq. 1055 (p. 687) divides it over the services: see source-electricity-by-use. With one machine the
   whole amount is for that machine.
   Ducts on the other side, for the air that is blown into the rooms, are not here: p. 913 puts those fans in the distribution. heat-pump-in-an-hour gives the load of each machine, tau_charge_gnr, and the heat that it exchanged with the air, phi_rejet.
 

@@ -85,7 +85,7 @@ class Year:
         self.climate = climate or weather()
         H = self.house
         self.always = {**H['without_effect']['values'], **H['not_there']['values'], **H['bbio'], **H['every_window'], **H['house'], **self.scenarios['values']}
-        self.openings = {w['name']: {'Rouv_op_man': 0, 'Rouv_op_auto': 0} for w in H['windows']}
+        self.openings = {w['name']: {'Rouv_op_man': 0, 'Rouv_op_auto': 0, 'Rouv_b': 0} for w in H['windows']}
         self.theta_rm, self.air_of_the_day = 0, []
         # The seasons: what holds now, the sums and dates carried from day to day, the finished days (the newest first) and the day that runs from 9 h
         self.season = dict(FIRST_SEASON)
@@ -175,7 +175,8 @@ class Year:
             one |= self.run('shutter-closing', one)
             one |= self.run('window-heat-and-light', one)
             old = self.openings[window['name']]
-            one |= self.run('window-opening', one, Rouv_op_man_1=old['Rouv_op_man'], Rouv_op_auto_1=old['Rouv_op_auto'])
+            one |= self.run('window-opening', one, Rouv_op_man_1=old['Rouv_op_man'], Rouv_op_auto_1=old['Rouv_op_auto'],
+                            Rouv_b_1=old.get('Rouv_b', 0))      # expected.json has no Rouv_b: only an option uses it
             rows.append(one)
         many = columns(rows)
         given = {name: many[name] for name in ('Rouv_b', 'Aouvmax_b', 'Rprot', 'Typo_PM', 'alpha_b', 'beta_b')}
@@ -185,7 +186,7 @@ class Year:
         if self.opened is None and any(share > 0 for share in many['Rouv_b']):
             self.opened = int(now['h'])
         now['Rprot_south'], now['Rouv_south'] = many['Rprot'][0], many['Rouv_b'][0]
-        return {row['name']: {'Rouv_op_man': row['Rouv_op_man'], 'Rouv_op_auto': row['Rouv_op_auto']} for row in rows}
+        return {row['name']: {name: row[name] for name in ('Rouv_op_man', 'Rouv_op_auto', 'Rouv_b')} for row in rows}
 
     def air(self, now):
         """The two fans of the Bbio, the leaks, and everything that enters together."""

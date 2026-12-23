@@ -25,7 +25,7 @@ inputs:
   tau_charge_ecs: { unit: '1', from: heat-pump-in-an-hour.tau_charge, meaning: 'load of the machine for hot water in this hour, from its run for hot water, also for a tank. 0 if it made none' }
   R_fonctecs: { unit: '1', meaning: 'part of the hour that it needed at full power for hot water, the same as in demand-on-one-of-several-heaters, printed Rfont_ecs here. For a heat pump take tau_charge_ecs: p. 811 describes it as the time at full power, and Figure 139 (p. 818) draws it so. Then it can never be above the load or below that for hot water' }
   tau_charge_ch: { unit: '1', from: heat-pump-in-an-hour.tau_charge, meaning: 'load of the machine for heating, from its run for heating: the part that it used of the power that hot water had left. 0 if it did not heat' }
-  R_pui_dispo: { unit: '1', from: demand-on-one-of-several-heaters, meaning: 'part of the hour that hot water left for heating, from the run for heating' }
+  R_pui_dispo: { unit: '1', from: demand-on-one-of-several-heaters, run: heating, meaning: 'part of the hour that hot water left for heating, from the run for heating' }
 
 equations:
   tau_charge_gnr: { unit: '1', basis: 'The updates after each call of the heater, printed without a number, pp. 675, 677, 679 and 680. For hot water the page multiplies by an available part of 1', is: tau_charge_ecs + R_pui_dispo * tau_charge_ch, meaning: 'load of the machine in the whole hour, for both services, printed τcharge with gnr above' }

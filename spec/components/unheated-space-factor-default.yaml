@@ -314,7 +314,8 @@ readings:
     because: >
       The row prints the factor itself and a dash for the air loss, so neither the tables nor Formula 7 can be entered. It spans the width of the table, below the three lists. Against it, §1.5.2.2 is about default values, and the row follows
       the list for buildings that are no dwellings. The rules say nothing of a dwelling next door. Page 13 counts only walls to the outside, the ground and unheated rooms. The caller gives 0.2 directly. No formula changes.
-    status: No official answer known.
+      FAQ RE2020 218 of the ministry (last changed on 29 January 2026) gives the same factor for the wall between homes and a heated ground floor: « égal à 0,2 lorsque la zone en rez-de-chaussée est à usage autre que d’habitation, et chauffée par intermittence ». There the two are zones of one building, so the row is not only for a building next door. A part that is delivered without heating is an unheated space, with a factor by §1.5.
+    status: Answered by FAQ RE2020 218 of the ministry (last changed on 29 January 2026). It does not speak of a dwelling next door.
   veranda:
     kind: contradiction
     question: Does a veranda have a fixed factor or one for each hour?

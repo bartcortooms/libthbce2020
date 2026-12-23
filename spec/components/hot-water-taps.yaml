@@ -104,9 +104,11 @@ readings:
         says: No. The equation prints the saving without the index i that the share has, so one saving holds for all groups. Nothing says which, so this is not calculated here.
         effect: not-calculated
     chosen: its-own
-    because: Table 273 gives each group a saving, and p. 1046 says that a saving belongs to each. With one saving for all the shares would have no effect, because they add up to 1. Eq. 2981 (p. 1610), its counterpart in part 16, prints the index.
+    because: >
+      Table 273 gives each group a saving, and p. 1046 says that a saving belongs to each. With one saving for all the shares would have no effect, because they add up to 1. Eq. 2981 (p. 1610), its counterpart in part 16, prints the index.
+      FAQ RE2020 229 of the ministry (last changed on 20 October 2026) calculates it like this: « 80 % × 5 % + 20 % × 0 % = 4 % ».
     in_2012: Eq. 1408, p. 938, prints the index too.
-    status: The text itself settles it.
+    status: The text itself settles it, and FAQ RE2020 229 of the ministry (last changed on 20 October 2026) confirms it.
   ordinary-mixer-taps:
     kind: wording
     question: To which share does an ordinary mechanical mixer tap (mitigeur mécanique) belong?
@@ -121,8 +123,9 @@ readings:
     chosen: with-ordinary-taps
     because: >
       Table 273 names it in its first row, and p. 1046 calls two-handle and mechanical mixer taps the reference, without a saving. The names of the shares mislead, and Table 271 describes the first share by two-handle taps only.
+      FAQ RE2020 229 of the ministry (last changed on 20 October 2026) puts a mixer tap of class C2 with the ordinary ones, because that class « n’est pas suffisant pour être considéré comme économe ».
     in_2012: Table 206, p. 938, is the same. The first share was called autre and the second mit_thermo (p. 934).
-    status: The text itself settles it.
+    status: The text itself settles it, and FAQ RE2020 229 of the ministry (last changed on 20 October 2026) confirms it.
   share-of-the-water:
     kind: gap
     question: How is the share of the hot water that runs through each group of taps found?
@@ -138,8 +141,9 @@ readings:
     because: >
       Page 1046 asks the user for the part of the needs that passes through each group, and says that the needs do not depend on the number of draw-off points. Only the inputs differ. A shower carries more
       water than a washbasin, so a count can be far off. The effect on the result is at most 7 %.
+      FAQ RE2020 229 of the ministry (last changed on 20 October 2026) gives a way for a common case. If showers and baths have one kind of tap and all other points another, « leur part respective peut être déterminée à partir du ratio conventionnel de besoins dédiés aux douches et aux bains », which is Table 274. In its example for flats, the economical mixer taps of showers and baths get 0.8 and the ordinary taps of sinks and washbasins 0.2. It does not say what to do if the showers themselves have several kinds.
     in_2012: Pages 937 and 938 say the same.
-    status: No official answer known.
+    status: Answered by FAQ RE2020 229 of the ministry (last changed on 20 October 2026) if the kinds of taps differ between showers and baths and the other points. No official answer known for other mixtures.
   tap-of-two-groups:
     kind: gap
     question: To which share does a tap belong that fits two groups, such as a thermostatic tap with a sensor?
@@ -206,8 +210,9 @@ readings:
     because: >
       The note keeps the least favourable appliance and makes no exception, and App_ecs has one value for each emitter (Table 271, p. 1044). The least favourable is the one with the lowest saving, so a home with a shower and a
       standard bath saves nothing here. The name of the first row, showers alone, says the same.
+      FAQ RE2020 229 of the ministry (last changed on 20 October 2026) says « en cas de présence de plusieurs appareils sanitaires différents dans un logement, le plus défavorable est retenu ». A home with a standard bath and a shower counts as one with a standard bath, as here. But it says so of one dwelling, not of all that share a system. That speaks for the other option in collective housing. It does not say how to combine the dwellings.
     in_2012: The note under Table 208, p. 940, is the same.
-    status: No official answer known for collective housing.
+    status: For one dwelling, answered by FAQ RE2020 229 of the ministry (last changed on 20 October 2026). For several dwellings on one system no official answer is known, and the words of that FAQ are evidence against the choice.
   small-baths:
     kind: contradiction
     question: Is there a value of its own for a small bath?
@@ -242,8 +247,9 @@ readings:
     because: >
       Page 1047 says that the factor concerns showers and baths only. If a sink counted, almost no home could have the saving of the first two rows. Against it, the row of standard baths ends with the words for other
       appliances, and does not say which.
+      FAQ RE2020 229 of the ministry (last changed on 20 October 2026) says that this correction « se limite uniquement aux baignoires, et aux douches ».
     in_2012: Pages 939 and 940 print the same.
-    status: No official answer known.
+    status: Answered by FAQ RE2020 229 of the ministry (last changed on 20 October 2026).
   volume-of-a-bath:
     kind: gap
     question: Which volume of a bath decides, the water it can hold or the water in a normal bath?

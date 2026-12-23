@@ -37,6 +37,9 @@ NAMED = {
     'hot-water-that-was-too-slow': {**WATER, 'Q_req_tot_ar_1': '3100', 'Q_fou_1': '2400', 'Q_req_1': '3100'},
     'hot-water-for-two-emitters': {**WATER, 'Q_sys': ['420.5', '95.25']},
     'day-without-hot-water': {**WATER, 'id_encl': '0', 'Aut_ch': '1', 'Q_sys': ['0'], 'Q_req_tot_ar_1': '300', 'Q_fou_1': '0', 'Q_req_1': '0'},
+    # What a sum of floats does: nothing is left, and not -0.000001
+    'heat-pump-and-backup-with-a-remainder-of-rounding': {**RADIATORS, 'Q_fou_1': '1750.000001'},
+    'refused-more-than-a-remainder-of-rounding': {**RADIATORS, 'Q_fou_1': '1750.000002'},
     'refused-more-heat-than-asked': {**RADIATORS, 'Q_fou_1': '1750.5'},
     'refused-negative-demand': {**RADIATORS, 'Q_sys': ['-1']},
     'refused-one-negative-demand': {**WATER, 'Q_sys': ['400', '-20']},

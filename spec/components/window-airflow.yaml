@@ -184,8 +184,9 @@ readings:
     because: >
       Page 269 groups the windows by ±45° around the four points of the compass, which leaves no gap. Table 41 counts the directions up to 270° for the east, so 330° is a usual
       value. As printed, turning a building would change the flow.
+      FAQ RE2020 086 of the ministry (last changed on 20 June 2024) says that a program needs the real direction: « on doit décrire l’orientation réelle des parois ». It does not give the bounds of the groups.
     in_2012: Eq. 421, p. 318, prints the same bounds.
-    status: No official answer known. Two editions agree on the bounds.
+    status: No official answer known. FAQ RE2020 086 of the ministry (last changed on 20 June 2024) is evidence for the choice, not an answer. Two editions agree on the bounds.
   windows-in-one-group:
     kind: gap
     question: What is Sors if fewer than two groups have open windows?

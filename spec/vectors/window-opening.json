@@ -1,6 +1,6 @@
 {
  "component": "window-opening",
- "version": "0.1.3",
+ "version": "0.1.4",
  "absolute": 1e-09,
  "cases": [
   {
@@ -33,7 +33,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -72,7 +74,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.392,
@@ -111,7 +115,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.392,
@@ -150,7 +156,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 24.9,
     "Rouv_op_man_1": 0.95,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.76,
@@ -192,7 +200,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 24.9,
     "Rouv_op_man_1": 0.95,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.8,
@@ -231,7 +241,9 @@
     "theta_op_1": 22.4,
     "theta_op_2": 22.9,
     "Rouv_op_man_1": 0.9,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.32,
@@ -273,7 +285,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -312,7 +326,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.24,
@@ -354,7 +370,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -396,7 +414,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -438,7 +458,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.168,
@@ -480,7 +502,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.168,
@@ -519,7 +543,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.24,
@@ -558,7 +584,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.072,
@@ -597,7 +625,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.072,
@@ -639,7 +669,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -681,7 +713,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -723,7 +757,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -765,7 +801,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -807,7 +845,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.392,
@@ -849,7 +889,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.392,
@@ -888,7 +930,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.24,
@@ -927,7 +971,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.168,
@@ -966,7 +1012,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.168,
@@ -1008,7 +1056,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -1050,7 +1100,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -1092,7 +1144,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -1131,7 +1185,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -1170,7 +1226,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.392,
@@ -1209,7 +1267,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.392,
@@ -1248,7 +1308,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -1287,7 +1349,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.168,
@@ -1326,7 +1390,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.168,
@@ -1368,7 +1434,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -1410,7 +1478,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.168,
@@ -1452,7 +1522,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.168,
@@ -1491,7 +1563,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.24,
@@ -1530,7 +1604,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.072,
@@ -1569,7 +1645,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.072,
@@ -1611,7 +1689,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -1653,7 +1733,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -1695,7 +1777,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -1737,7 +1821,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -1779,7 +1865,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 1.0,
@@ -1822,7 +1910,9 @@
     "theta_op_1": 23.6,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.576,
@@ -1865,7 +1955,9 @@
     "theta_op_1": 23.6,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.5472,
@@ -1908,7 +2000,9 @@
     "theta_op_1": 23.6,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.5472,
@@ -1952,7 +2046,9 @@
     "theta_op_1": 23.6,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.6,
@@ -1996,7 +2092,9 @@
     "theta_op_1": 23.6,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.564,
@@ -2040,7 +2138,9 @@
     "theta_op_1": 23.6,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.564,
@@ -2083,7 +2183,9 @@
     "theta_op_1": 23.6,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.8,
@@ -2126,7 +2228,9 @@
     "theta_op_1": 23.6,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.8,
@@ -2169,7 +2273,9 @@
     "theta_op_1": 23.6,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.8,
@@ -2213,7 +2319,9 @@
     "theta_op_1": 23.6,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.576,
@@ -2257,7 +2365,9 @@
     "theta_op_1": 23.6,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.5472,
@@ -2301,7 +2411,9 @@
     "theta_op_1": 23.6,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.5472,
@@ -2341,7 +2453,9 @@
     "theta_op_1": 26.2,
     "theta_op_2": 25.8,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.072,
@@ -2380,7 +2494,9 @@
     "theta_op_1": 26.2,
     "theta_op_2": 25.8,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.072,
@@ -2419,7 +2535,9 @@
     "theta_op_1": 26.2,
     "theta_op_2": 25.8,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.072,
@@ -2458,7 +2576,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -2497,7 +2617,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -2536,7 +2658,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -2575,7 +2699,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.392,
@@ -2614,7 +2740,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.392,
@@ -2653,7 +2781,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -2692,7 +2822,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -2731,7 +2863,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -2770,7 +2904,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -2809,7 +2945,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.1568,
@@ -2849,7 +2987,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -2891,7 +3031,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -2930,7 +3072,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.824,
@@ -2973,7 +3117,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.224,
@@ -3013,7 +3159,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -3052,7 +3200,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -3094,7 +3244,9 @@
     "theta_op_1": 22,
     "theta_op_2": 21.5,
     "Rouv_op_man_1": 0.4,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -3136,7 +3288,9 @@
     "theta_op_1": 22,
     "theta_op_2": 21.5,
     "Rouv_op_man_1": 0.4,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -3175,7 +3329,9 @@
     "theta_op_1": 23,
     "theta_op_2": 22.5,
     "Rouv_op_man_1": 0.4,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.32,
@@ -3217,7 +3373,9 @@
     "theta_op_1": 23,
     "theta_op_2": 22.5,
     "Rouv_op_man_1": 0.4,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -3256,7 +3414,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24.5,
     "Rouv_op_man_1": 0.4,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.8,
@@ -3299,7 +3459,9 @@
     "theta_op_1": 18,
     "theta_op_2": 17.5,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.34375,
@@ -3344,7 +3506,9 @@
     "theta_op_1": 18,
     "theta_op_2": 17.5,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.458333333333333,
@@ -3389,7 +3553,9 @@
     "theta_op_1": 18,
     "theta_op_2": 17.5,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.34375,
@@ -3433,7 +3599,9 @@
     "theta_op_1": 18,
     "theta_op_2": 17.5,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -3478,7 +3646,9 @@
     "theta_op_1": 18,
     "theta_op_2": 17.5,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -3523,7 +3693,9 @@
     "theta_op_1": 18,
     "theta_op_2": 17.5,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.4375,
@@ -3563,7 +3735,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -3602,7 +3776,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -3641,7 +3817,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -3680,7 +3858,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -3719,7 +3899,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -3761,7 +3943,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -3800,7 +3984,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -3839,7 +4025,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -3878,7 +4066,9 @@
     "theta_op_1": 17.4,
     "theta_op_2": 17.1,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.4,
@@ -3917,7 +4107,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -3959,7 +4151,9 @@
     "theta_op_1": 23,
     "theta_op_2": 22.9,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.4,
@@ -3998,7 +4192,9 @@
     "theta_op_1": 23,
     "theta_op_2": 22.9,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.8,
@@ -4040,7 +4236,9 @@
     "theta_op_1": 23,
     "theta_op_2": 22.9,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -4079,7 +4277,9 @@
     "theta_op_1": 23.4,
     "theta_op_2": 22.8,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.16,
@@ -4118,7 +4318,9 @@
     "theta_op_1": 24.2,
     "theta_op_2": 23.4,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.7
+    "Rouv_op_auto_1": 0.7,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.48,
@@ -4157,7 +4359,9 @@
     "theta_op_1": 23.8,
     "theta_op_2": 24.2,
     "Rouv_op_man_1": 0.6,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.48,
@@ -4196,7 +4400,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.8,
     "Rouv_op_man_1": 0.6,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -4235,7 +4441,9 @@
     "theta_op_1": 22.7,
     "theta_op_2": 24.4,
     "Rouv_op_man_1": 0.7,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -4274,7 +4482,9 @@
     "theta_op_1": 22.9,
     "theta_op_2": 22.7,
     "Rouv_op_man_1": 0.7,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -4316,7 +4526,9 @@
     "theta_op_1": 23.8,
     "theta_op_2": 24.2,
     "Rouv_op_man_1": 0.6,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.8,
@@ -4358,7 +4570,9 @@
     "theta_op_1": 24.4,
     "theta_op_2": 23.8,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -4400,7 +4614,9 @@
     "theta_op_1": 22.9,
     "theta_op_2": 22.7,
     "Rouv_op_man_1": 0.7,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -4442,7 +4658,9 @@
     "theta_op_1": 24.6,
     "theta_op_2": 23.2,
     "Rouv_op_man_1": 0.5,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -4484,7 +4702,9 @@
     "theta_op_1": 23.6,
     "theta_op_2": 24.6,
     "Rouv_op_man_1": 0.8,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -4523,7 +4743,9 @@
     "theta_op_1": 23.4,
     "theta_op_2": 23.6,
     "Rouv_op_man_1": 0.8,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.64,
@@ -4562,7 +4784,9 @@
     "theta_op_1": 24.6,
     "theta_op_2": 23.2,
     "Rouv_op_man_1": 0.5,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -4601,7 +4825,9 @@
     "theta_op_1": 23.6,
     "theta_op_2": 24.6,
     "Rouv_op_man_1": 0.5,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -4640,7 +4866,9 @@
     "theta_op_1": 23.4,
     "theta_op_2": 23.6,
     "Rouv_op_man_1": 0.5,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.4,
@@ -4682,7 +4910,9 @@
     "theta_op_1": 24.6,
     "theta_op_2": 23.2,
     "Rouv_op_man_1": 0.5,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -4724,7 +4954,9 @@
     "theta_op_1": 23.6,
     "theta_op_2": 24.6,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -4766,7 +4998,9 @@
     "theta_op_1": 23.4,
     "theta_op_2": 23.6,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.16,
@@ -4805,7 +5039,9 @@
     "theta_op_1": 24.6,
     "theta_op_2": 24,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0.2
+    "Rouv_op_auto_1": 0.2,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.64,
@@ -4847,7 +5083,9 @@
     "theta_op_1": 23.8,
     "theta_op_2": 24.6,
     "Rouv_op_man_1": 0.8,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.64,
@@ -4889,7 +5127,9 @@
     "theta_op_1": 22.6,
     "theta_op_2": 22.8,
     "Rouv_op_man_1": 0.8,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.48,
@@ -4928,7 +5168,9 @@
     "theta_op_1": 23.2,
     "theta_op_2": 22.6,
     "Rouv_op_man_1": 0.6,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.48,
@@ -4967,7 +5209,9 @@
     "theta_op_1": 23.8,
     "theta_op_2": 24.6,
     "Rouv_op_man_1": 0.8,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.64,
@@ -5006,7 +5250,9 @@
     "theta_op_1": 22.6,
     "theta_op_2": 22.8,
     "Rouv_op_man_1": 0.8,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.64,
@@ -5045,7 +5291,9 @@
     "theta_op_1": 23.2,
     "theta_op_2": 22.6,
     "Rouv_op_man_1": 0.8,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.64,
@@ -5087,7 +5335,9 @@
     "theta_op_1": 23.8,
     "theta_op_2": 24.6,
     "Rouv_op_man_1": 0.8,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -5129,7 +5379,9 @@
     "theta_op_1": 22.6,
     "theta_op_2": 22.8,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0,
@@ -5168,13 +5420,737 @@
     "theta_op_1": 23.2,
     "theta_op_2": 22.6,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.08,
     "Rouv_op_man": 0.1,
     "Cpr": 1.0,
     "Mod_ext_man": 1.0
+   }
+  },
+  {
+   "id": "whole-night-1-last-hour-of-the-evening",
+   "origin": "evaluator",
+   "why": "22 to 23 h is calculated: 0.5 within reach × 0.3 noise × 4/8 outside × 1/2 by the figure. The opening an hour ago does not count",
+   "readings": {
+    "nights-and-absences": "whole-opening-in-lodgings"
+   },
+   "given": {
+    "calculation": "Th-C",
+    "management": "manual",
+    "settings": "default",
+    "cooled": "no",
+    "expo_BR": "BR2",
+    "Hleg": 23,
+    "Hleg_deb": 22,
+    "Saison_gr": 2,
+    "Aut_fr_pro": 0,
+    "i_occ_zone": 1,
+    "i_hebergement": 1,
+    "Pocc": 0.5,
+    "theta_ext": 14,
+    "theta_iifr_plus": 26,
+    "theta_iifr": 26,
+    "dtheta_conf_adapt": 0,
+    "own_ouv2": 25,
+    "own_ouv1": 24,
+    "own_fer1": 22,
+    "own_fer2": 21,
+    "own_seuil_bas": 10,
+    "own_seuil_haut": 18,
+    "own_dtheta_ext_int": 2,
+    "theta_op_1": 24,
+    "theta_op_2": 23.5,
+    "Rouv_op_man_1": 0,
+    "Rouv_op_auto_1": 0.2,
+    "Rouv_b_1": 0.0875
+   },
+   "expect": {
+    "Rouv_b": 0.0375,
+    "Rouv_op_man": 0.5,
+    "Rouv_op_auto": 0.2,
+    "Cpr": 0.3,
+    "Mod_ext_man": 0.5
+   }
+  },
+  {
+   "id": "whole-night-2-from-23-h-it-stays",
+   "origin": "evaluator",
+   "why": "the hour before was night (2012, Eq. 351): 0.0375 stays, although 2/8 outside would halve it",
+   "readings": {
+    "nights-and-absences": "whole-opening-in-lodgings"
+   },
+   "given": {
+    "calculation": "Th-C",
+    "management": "manual",
+    "settings": "default",
+    "cooled": "no",
+    "expo_BR": "BR2",
+    "Hleg": 0,
+    "Hleg_deb": 23,
+    "Saison_gr": 2,
+    "Aut_fr_pro": 0,
+    "i_occ_zone": 1,
+    "i_hebergement": 1,
+    "Pocc": 0.5,
+    "theta_ext": 12,
+    "theta_iifr_plus": 26,
+    "theta_iifr": 26,
+    "dtheta_conf_adapt": 0,
+    "own_ouv2": 25,
+    "own_ouv1": 24,
+    "own_fer1": 22,
+    "own_fer2": 21,
+    "own_seuil_bas": 10,
+    "own_seuil_haut": 18,
+    "own_dtheta_ext_int": 2,
+    "theta_op_1": 23.8,
+    "theta_op_2": 24,
+    "Rouv_op_man_1": 0.5,
+    "Rouv_op_auto_1": 0.2,
+    "Rouv_b_1": 0.0375
+   },
+   "expect": {
+    "Rouv_b": 0.0375,
+    "Rouv_op_man": 0.5,
+    "Rouv_op_auto": 0.2,
+    "Cpr": 0.3,
+    "Mod_ext_man": 0.25
+   }
+  },
+  {
+   "id": "whole-night-2-the-same-as-kept",
+   "origin": "evaluator",
+   "why": "the chosen option with the same numbers: 0.5 × 0.3 × 2/8 × 0.5",
+   "readings": {
+    "nights-and-absences": "kept"
+   },
+   "given": {
+    "calculation": "Th-C",
+    "management": "manual",
+    "settings": "default",
+    "cooled": "no",
+    "expo_BR": "BR2",
+    "Hleg": 0,
+    "Hleg_deb": 23,
+    "Saison_gr": 2,
+    "Aut_fr_pro": 0,
+    "i_occ_zone": 1,
+    "i_hebergement": 1,
+    "Pocc": 0.5,
+    "theta_ext": 12,
+    "theta_iifr_plus": 26,
+    "theta_iifr": 26,
+    "dtheta_conf_adapt": 0,
+    "own_ouv2": 25,
+    "own_ouv1": 24,
+    "own_fer1": 22,
+    "own_fer2": 21,
+    "own_seuil_bas": 10,
+    "own_seuil_haut": 18,
+    "own_dtheta_ext_int": 2,
+    "theta_op_1": 23.8,
+    "theta_op_2": 24,
+    "Rouv_op_man_1": 0.5,
+    "Rouv_op_auto_1": 0.2,
+    "Rouv_b_1": 0.0375
+   },
+   "expect": {
+    "Rouv_b": 0.01875,
+    "Rouv_op_man": 0.5,
+    "Rouv_op_auto": 0.2,
+    "Cpr": 0.3,
+    "Mod_ext_man": 0.25
+   }
+  },
+  {
+   "id": "whole-night-2-the-same-in-an-office",
+   "origin": "evaluator",
+   "why": "no lodgings: calculated in every hour, 0.5 × 0.3 × 2/8 × 0.5",
+   "readings": {
+    "nights-and-absences": "whole-opening-in-lodgings"
+   },
+   "given": {
+    "calculation": "Th-C",
+    "management": "manual",
+    "settings": "default",
+    "cooled": "no",
+    "expo_BR": "BR2",
+    "Hleg": 0,
+    "Hleg_deb": 23,
+    "Saison_gr": 2,
+    "Aut_fr_pro": 0,
+    "i_occ_zone": 1,
+    "i_hebergement": 0,
+    "Pocc": 0.5,
+    "theta_ext": 12,
+    "theta_iifr_plus": 26,
+    "theta_iifr": 26,
+    "dtheta_conf_adapt": 0,
+    "own_ouv2": 25,
+    "own_ouv1": 24,
+    "own_fer1": 22,
+    "own_fer2": 21,
+    "own_seuil_bas": 10,
+    "own_seuil_haut": 18,
+    "own_dtheta_ext_int": 2,
+    "theta_op_1": 23.8,
+    "theta_op_2": 24,
+    "Rouv_op_man_1": 0.5,
+    "Rouv_op_auto_1": 0.2,
+    "Rouv_b_1": 0.0375
+   },
+   "expect": {
+    "Rouv_b": 0.01875,
+    "Rouv_op_man": 0.5,
+    "Rouv_op_auto": 0.2,
+    "Cpr": 0.3,
+    "Mod_ext_man": 0.25
+   }
+  },
+  {
+   "id": "whole-night-3-too-cold-outside",
+   "origin": "evaluator",
+   "why": "9 °C would shut it, but it stays. The figure goes on: 22.4 − 22 = 0.4",
+   "readings": {
+    "nights-and-absences": "whole-opening-in-lodgings"
+   },
+   "given": {
+    "calculation": "Th-C",
+    "management": "manual",
+    "settings": "default",
+    "cooled": "no",
+    "expo_BR": "BR2",
+    "Hleg": 4,
+    "Hleg_deb": 3,
+    "Saison_gr": 2,
+    "Aut_fr_pro": 0,
+    "i_occ_zone": 1,
+    "i_hebergement": 1,
+    "Pocc": 0.5,
+    "theta_ext": 9,
+    "theta_iifr_plus": 26,
+    "theta_iifr": 26,
+    "dtheta_conf_adapt": 0,
+    "own_ouv2": 25,
+    "own_ouv1": 24,
+    "own_fer1": 22,
+    "own_fer2": 21,
+    "own_seuil_bas": 10,
+    "own_seuil_haut": 18,
+    "own_dtheta_ext_int": 2,
+    "theta_op_1": 22.4,
+    "theta_op_2": 22.8,
+    "Rouv_op_man_1": 0.5,
+    "Rouv_op_auto_1": 0.2,
+    "Rouv_b_1": 0.0375
+   },
+   "expect": {
+    "Rouv_b": 0.0375,
+    "Rouv_op_man": 0.4,
+    "Rouv_op_auto": 0.2,
+    "Cpr": 0.3,
+    "Mod_ext_man": 0
+   }
+  },
+  {
+   "id": "whole-night-4-last-hour-of-the-night",
+   "origin": "evaluator",
+   "why": "7 to 8 h: Table 42 has day, but the hour before was night, so it stays",
+   "readings": {
+    "nights-and-absences": "whole-opening-in-lodgings"
+   },
+   "given": {
+    "calculation": "Th-C",
+    "management": "manual",
+    "settings": "default",
+    "cooled": "no",
+    "expo_BR": "BR2",
+    "Hleg": 8,
+    "Hleg_deb": 7,
+    "Saison_gr": 2,
+    "Aut_fr_pro": 0,
+    "i_occ_zone": 1,
+    "i_hebergement": 1,
+    "Pocc": 0.5,
+    "theta_ext": 16,
+    "theta_iifr_plus": 26,
+    "theta_iifr": 26,
+    "dtheta_conf_adapt": 0,
+    "own_ouv2": 25,
+    "own_ouv1": 24,
+    "own_fer1": 22,
+    "own_fer2": 21,
+    "own_seuil_bas": 10,
+    "own_seuil_haut": 18,
+    "own_dtheta_ext_int": 2,
+    "theta_op_1": 22.2,
+    "theta_op_2": 22.4,
+    "Rouv_op_man_1": 0.4,
+    "Rouv_op_auto_1": 0.2,
+    "Rouv_b_1": 0.0375
+   },
+   "expect": {
+    "Rouv_b": 0.0375,
+    "Rouv_op_man": 0.2,
+    "Rouv_op_auto": 0.2,
+    "Cpr": 0.7,
+    "Mod_ext_man": 0.75
+   }
+  },
+  {
+   "id": "whole-night-5-first-hour-of-the-day",
+   "origin": "evaluator",
+   "why": "calculated again, from the 0.2 that the figure reached at night: 0.5 × 0.7 × 6/8 × 0.2",
+   "readings": {
+    "nights-and-absences": "whole-opening-in-lodgings"
+   },
+   "given": {
+    "calculation": "Th-C",
+    "management": "manual",
+    "settings": "default",
+    "cooled": "no",
+    "expo_BR": "BR2",
+    "Hleg": 9,
+    "Hleg_deb": 8,
+    "Saison_gr": 2,
+    "Aut_fr_pro": 0,
+    "i_occ_zone": 1,
+    "i_hebergement": 1,
+    "Pocc": 0.5,
+    "theta_ext": 16,
+    "theta_iifr_plus": 26,
+    "theta_iifr": 26,
+    "dtheta_conf_adapt": 0,
+    "own_ouv2": 25,
+    "own_ouv1": 24,
+    "own_fer1": 22,
+    "own_fer2": 21,
+    "own_seuil_bas": 10,
+    "own_seuil_haut": 18,
+    "own_dtheta_ext_int": 2,
+    "theta_op_1": 22.6,
+    "theta_op_2": 22.2,
+    "Rouv_op_man_1": 0.2,
+    "Rouv_op_auto_1": 0.2,
+    "Rouv_b_1": 0.0375
+   },
+   "expect": {
+    "Rouv_b": 0.0525,
+    "Rouv_op_man": 0.2,
+    "Rouv_op_auto": 0.2,
+    "Cpr": 0.7,
+    "Mod_ext_man": 0.75
+   }
+  },
+  {
+   "id": "whole-night-absence-shuts-it",
+   "origin": "evaluator",
+   "why": "p. 260: people who are away have shut the windows. The figure goes on",
+   "readings": {
+    "nights-and-absences": "whole-opening-in-lodgings"
+   },
+   "given": {
+    "calculation": "Th-C",
+    "management": "manual",
+    "settings": "default",
+    "cooled": "no",
+    "expo_BR": "BR2",
+    "Hleg": 0,
+    "Hleg_deb": 23,
+    "Saison_gr": 2,
+    "Aut_fr_pro": 0,
+    "i_occ_zone": 0,
+    "i_hebergement": 1,
+    "Pocc": 0.5,
+    "theta_ext": 12,
+    "theta_iifr_plus": 26,
+    "theta_iifr": 26,
+    "dtheta_conf_adapt": 0,
+    "own_ouv2": 25,
+    "own_ouv1": 24,
+    "own_fer1": 22,
+    "own_fer2": 21,
+    "own_seuil_bas": 10,
+    "own_seuil_haut": 18,
+    "own_dtheta_ext_int": 2,
+    "theta_op_1": 23.8,
+    "theta_op_2": 24,
+    "Rouv_op_man_1": 0.5,
+    "Rouv_op_auto_1": 0.2,
+    "Rouv_b_1": 0.0375
+   },
+   "expect": {
+    "Rouv_b": 0,
+    "Rouv_op_man": 0.5,
+    "Rouv_op_auto": 0.2,
+    "Cpr": 0,
+    "Mod_ext_man": 0.25
+   }
+  },
+  {
+   "id": "whole-night-back-at-night-it-stays-shut",
+   "origin": "evaluator",
+   "why": "shut an hour ago, so shut until the morning",
+   "readings": {
+    "nights-and-absences": "whole-opening-in-lodgings"
+   },
+   "given": {
+    "calculation": "Th-C",
+    "management": "manual",
+    "settings": "default",
+    "cooled": "no",
+    "expo_BR": "BR2",
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "Saison_gr": 2,
+    "Aut_fr_pro": 0,
+    "i_occ_zone": 1,
+    "i_hebergement": 1,
+    "Pocc": 0.5,
+    "theta_ext": 12,
+    "theta_iifr_plus": 26,
+    "theta_iifr": 26,
+    "dtheta_conf_adapt": 0,
+    "own_ouv2": 25,
+    "own_ouv1": 24,
+    "own_fer1": 22,
+    "own_fer2": 21,
+    "own_seuil_bas": 10,
+    "own_seuil_haut": 18,
+    "own_dtheta_ext_int": 2,
+    "theta_op_1": 23.8,
+    "theta_op_2": 24,
+    "Rouv_op_man_1": 0.5,
+    "Rouv_op_auto_1": 0.2,
+    "Rouv_b_1": 0
+   },
+   "expect": {
+    "Rouv_b": 0,
+    "Rouv_op_man": 0.5,
+    "Rouv_op_auto": 0.2,
+    "Cpr": 0.3,
+    "Mod_ext_man": 0.25
+   }
+  },
+  {
+   "id": "whole-night-in-th-b-warmer-outside-than-the-limit",
+   "origin": "evaluator",
+   "why": "25.5 °C is above 26 − 1, which would shut it, but it stays",
+   "readings": {
+    "nights-and-absences": "whole-opening-in-lodgings"
+   },
+   "given": {
+    "calculation": "Th-B",
+    "management": "manual",
+    "settings": "default",
+    "cooled": "no",
+    "expo_BR": "BR1",
+    "Hleg": 2,
+    "Hleg_deb": 1,
+    "Saison_gr": 1,
+    "Aut_fr_pro": 1,
+    "i_occ_zone": 1,
+    "i_hebergement": 1,
+    "Pocc": 0.5,
+    "theta_ext": 25.5,
+    "theta_iifr_plus": 26,
+    "theta_iifr": 26,
+    "dtheta_conf_adapt": 0,
+    "own_ouv2": 25,
+    "own_ouv1": 24,
+    "own_fer1": 22,
+    "own_fer2": 21,
+    "own_seuil_bas": 10,
+    "own_seuil_haut": 18,
+    "own_dtheta_ext_int": 2,
+    "theta_op_1": 25.2,
+    "theta_op_2": 25,
+    "Rouv_op_man_1": 0.6,
+    "Rouv_op_auto_1": 0.2,
+    "Rouv_b_1": 0.1
+   },
+   "expect": {
+    "Rouv_b": 0.1,
+    "Rouv_op_man": 1,
+    "Rouv_op_auto": 0.2,
+    "Cpr": 1,
+    "Mod_ext_man": 0
+   }
+  },
+  {
+   "id": "whole-night-in-th-b-absence",
+   "origin": "evaluator",
+   "why": "Eq. 245 also forgets the value of the figure",
+   "readings": {
+    "nights-and-absences": "whole-opening-in-lodgings"
+   },
+   "given": {
+    "calculation": "Th-B",
+    "management": "manual",
+    "settings": "default",
+    "cooled": "no",
+    "expo_BR": "BR1",
+    "Hleg": 2,
+    "Hleg_deb": 1,
+    "Saison_gr": 1,
+    "Aut_fr_pro": 1,
+    "i_occ_zone": 0,
+    "i_hebergement": 1,
+    "Pocc": 0.5,
+    "theta_ext": 25.5,
+    "theta_iifr_plus": 26,
+    "theta_iifr": 26,
+    "dtheta_conf_adapt": 0,
+    "own_ouv2": 25,
+    "own_ouv1": 24,
+    "own_fer1": 22,
+    "own_fer2": 21,
+    "own_seuil_bas": 10,
+    "own_seuil_haut": 18,
+    "own_dtheta_ext_int": 2,
+    "theta_op_1": 25.2,
+    "theta_op_2": 25,
+    "Rouv_op_man_1": 0.6,
+    "Rouv_op_auto_1": 0.2,
+    "Rouv_b_1": 0.1
+   },
+   "expect": {
+    "Rouv_b": 0,
+    "Rouv_op_man": 0,
+    "Rouv_op_auto": 0.2,
+    "Cpr": 0,
+    "Mod_ext_man": 0
+   }
+  },
+  {
+   "id": "whole-night-in-th-b-automatic-counts-as-manual",
+   "origin": "evaluator",
+   "why": "p. 262: every window counts as manual in Th-B",
+   "readings": {
+    "nights-and-absences": "whole-opening-in-lodgings"
+   },
+   "given": {
+    "calculation": "Th-B",
+    "management": "automatic",
+    "settings": "default",
+    "cooled": "no",
+    "expo_BR": "BR1",
+    "Hleg": 2,
+    "Hleg_deb": 1,
+    "Saison_gr": 1,
+    "Aut_fr_pro": 1,
+    "i_occ_zone": 1,
+    "i_hebergement": 1,
+    "Pocc": 0.5,
+    "theta_ext": 25.5,
+    "theta_iifr_plus": 26,
+    "theta_iifr": 26,
+    "dtheta_conf_adapt": 0,
+    "own_ouv2": 25,
+    "own_ouv1": 24,
+    "own_fer1": 22,
+    "own_fer2": 21,
+    "own_seuil_bas": 10,
+    "own_seuil_haut": 18,
+    "own_dtheta_ext_int": 2,
+    "theta_op_1": 25.2,
+    "theta_op_2": 25,
+    "Rouv_op_man_1": 0.6,
+    "Rouv_op_auto_1": 0.4,
+    "Rouv_b_1": 0.1
+   },
+   "expect": {
+    "Rouv_b": 0.1,
+    "Rouv_op_man": 1,
+    "Rouv_op_auto": 0.4,
+    "Cpr": 1,
+    "Mod_ext_man": 0
+   }
+  },
+  {
+   "id": "whole-night-automatic-is-calculated",
+   "origin": "evaluator",
+   "why": "Eq. 246: 0.25 × 0.5 × 1/2 × 1/2 by hand and 0.75 × 1/2 × 1/2 by the control",
+   "readings": {
+    "nights-and-absences": "whole-opening-in-lodgings"
+   },
+   "given": {
+    "calculation": "Th-C",
+    "management": "automatic",
+    "settings": "default",
+    "cooled": "no",
+    "expo_BR": "BR1",
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "Saison_gr": 2,
+    "Aut_fr_pro": 0,
+    "i_occ_zone": 1,
+    "i_hebergement": 1,
+    "Pocc": 0.5,
+    "theta_ext": 14,
+    "theta_iifr_plus": 26,
+    "theta_iifr": 26,
+    "dtheta_conf_adapt": 0,
+    "own_ouv2": 25,
+    "own_ouv1": 24,
+    "own_fer1": 22,
+    "own_fer2": 21,
+    "own_seuil_bas": 10,
+    "own_seuil_haut": 18,
+    "own_dtheta_ext_int": 2,
+    "theta_op_1": 24,
+    "theta_op_2": 23.5,
+    "Rouv_op_man_1": 0,
+    "Rouv_op_auto_1": 0.2,
+    "Rouv_b_1": 0.9
+   },
+   "expect": {
+    "Rouv_b": 0.21875,
+    "Rouv_op_man": 0.5,
+    "Rouv_op_auto": 0.5,
+    "Cpr": 1,
+    "Mod_ext_man": 0.5
+   }
+  },
+  {
+   "id": "whole-night-cooled-group",
+   "origin": "evaluator",
+   "why": "p. 255: shut in the cooling season outside Th-B, also at night",
+   "readings": {
+    "nights-and-absences": "whole-opening-in-lodgings"
+   },
+   "given": {
+    "calculation": "Th-C",
+    "management": "manual",
+    "settings": "default",
+    "cooled": "yes",
+    "expo_BR": "BR2",
+    "Hleg": 0,
+    "Hleg_deb": 23,
+    "Saison_gr": 1,
+    "Aut_fr_pro": 1,
+    "i_occ_zone": 1,
+    "i_hebergement": 1,
+    "Pocc": 0.5,
+    "theta_ext": 12,
+    "theta_iifr_plus": 26,
+    "theta_iifr": 26,
+    "dtheta_conf_adapt": 0,
+    "own_ouv2": 25,
+    "own_ouv1": 24,
+    "own_fer1": 22,
+    "own_fer2": 21,
+    "own_seuil_bas": 10,
+    "own_seuil_haut": 18,
+    "own_dtheta_ext_int": 2,
+    "theta_op_1": 23.8,
+    "theta_op_2": 24,
+    "Rouv_op_man_1": 0.5,
+    "Rouv_op_auto_1": 0.2,
+    "Rouv_b_1": 0.3
+   },
+   "expect": {
+    "Rouv_b": 0,
+    "Rouv_op_man": 0.5,
+    "Rouv_op_auto": 0.2,
+    "Cpr": 0.3,
+    "Mod_ext_man": 0.25
+   }
+  },
+  {
+   "id": "whole-night-hours-named-by-their-end-22",
+   "origin": "evaluator",
+   "why": "the hour from 22 h is number 23 then, so the opening stays already",
+   "readings": {
+    "nights-and-absences": "whole-opening-in-lodgings",
+    "start-or-end-of-the-hour": "end"
+   },
+   "given": {
+    "calculation": "Th-C",
+    "management": "manual",
+    "settings": "default",
+    "cooled": "no",
+    "expo_BR": "BR2",
+    "Hleg": 23,
+    "Hleg_deb": 22,
+    "Saison_gr": 2,
+    "Aut_fr_pro": 0,
+    "i_occ_zone": 1,
+    "i_hebergement": 1,
+    "Pocc": 0.5,
+    "theta_ext": 14,
+    "theta_iifr_plus": 26,
+    "theta_iifr": 26,
+    "dtheta_conf_adapt": 0,
+    "own_ouv2": 25,
+    "own_ouv1": 24,
+    "own_fer1": 22,
+    "own_fer2": 21,
+    "own_seuil_bas": 10,
+    "own_seuil_haut": 18,
+    "own_dtheta_ext_int": 2,
+    "theta_op_1": 24,
+    "theta_op_2": 23.5,
+    "Rouv_op_man_1": 0,
+    "Rouv_op_auto_1": 0.2,
+    "Rouv_b_1": 0.1
+   },
+   "expect": {
+    "Rouv_b": 0.1,
+    "Rouv_op_man": 0.5,
+    "Rouv_op_auto": 0.2,
+    "Cpr": 0.3,
+    "Mod_ext_man": 0.5
+   }
+  },
+  {
+   "id": "whole-night-hours-named-by-their-end-7",
+   "origin": "evaluator",
+   "why": "and the hour from 7 h is number 8, so it is calculated: 0.5 × 0.7 × 6/8 × 0.2",
+   "readings": {
+    "nights-and-absences": "whole-opening-in-lodgings",
+    "start-or-end-of-the-hour": "end"
+   },
+   "given": {
+    "calculation": "Th-C",
+    "management": "manual",
+    "settings": "default",
+    "cooled": "no",
+    "expo_BR": "BR2",
+    "Hleg": 8,
+    "Hleg_deb": 7,
+    "Saison_gr": 2,
+    "Aut_fr_pro": 0,
+    "i_occ_zone": 1,
+    "i_hebergement": 1,
+    "Pocc": 0.5,
+    "theta_ext": 16,
+    "theta_iifr_plus": 26,
+    "theta_iifr": 26,
+    "dtheta_conf_adapt": 0,
+    "own_ouv2": 25,
+    "own_ouv1": 24,
+    "own_fer1": 22,
+    "own_fer2": 21,
+    "own_seuil_bas": 10,
+    "own_seuil_haut": 18,
+    "own_dtheta_ext_int": 2,
+    "theta_op_1": 22.6,
+    "theta_op_2": 22.2,
+    "Rouv_op_man_1": 0.2,
+    "Rouv_op_auto_1": 0.2,
+    "Rouv_b_1": 0.0375
+   },
+   "expect": {
+    "Rouv_b": 0.0525,
+    "Rouv_op_man": 0.2,
+    "Rouv_op_auto": 0.2,
+    "Cpr": 0.7,
+    "Mod_ext_man": 0.75
    }
   },
   {
@@ -5206,7 +6182,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24.5,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.35,
@@ -5272,7 +6250,9 @@
     "theta_op_1": 26,
     "theta_op_2": 24.5,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.7,
@@ -5338,7 +6318,9 @@
     "theta_op_1": 23.5,
     "theta_op_2": 24,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.35,
@@ -5404,7 +6386,9 @@
     "theta_op_1": 24.5,
     "theta_op_2": 25,
     "Rouv_op_man_1": 0.6,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.42,
@@ -5470,7 +6454,9 @@
     "theta_op_1": 25,
     "theta_op_2": 25.4,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0,
@@ -5536,7 +6522,9 @@
     "theta_op_1": 23.5,
     "theta_op_2": 23.2,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.7,
@@ -5602,7 +6590,9 @@
     "theta_op_1": 25,
     "theta_op_2": 25,
     "Rouv_op_man_1": 0.1,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.35,
@@ -5668,7 +6658,9 @@
     "theta_op_1": 23,
     "theta_op_2": 22,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0,
@@ -5734,7 +6726,9 @@
     "theta_op_1": 27,
     "theta_op_2": 24.5,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.105,
@@ -5800,7 +6794,9 @@
     "theta_op_1": 26,
     "theta_op_2": 24.5,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.35,
@@ -5866,7 +6862,9 @@
     "theta_op_1": 26,
     "theta_op_2": 24.5,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0,
@@ -5932,7 +6930,9 @@
     "theta_op_1": 26,
     "theta_op_2": 24.5,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.7,
@@ -5998,7 +6998,9 @@
     "theta_op_1": 26,
     "theta_op_2": 24.5,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0,
@@ -6064,7 +7066,9 @@
     "theta_op_1": 26,
     "theta_op_2": 24.5,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.49,
@@ -6130,7 +7134,9 @@
     "theta_op_1": 26,
     "theta_op_2": 24.5,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.21,
@@ -6196,7 +7202,9 @@
     "theta_op_1": 26,
     "theta_op_2": 24.5,
     "Rouv_op_man_1": 0.3,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.147,
@@ -6262,7 +7270,9 @@
     "theta_op_1": 22,
     "theta_op_2": 22.5,
     "Rouv_op_man_1": 0.8,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -6328,7 +7338,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24.5,
     "Rouv_op_man_1": 0.8,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0,
@@ -6394,7 +7406,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.7,
@@ -6460,7 +7474,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24,
     "Rouv_op_man_1": 0.8,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0,
@@ -6526,7 +7542,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0,
@@ -6592,7 +7610,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.7,
@@ -6658,7 +7678,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0,
@@ -6724,7 +7746,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -6790,7 +7814,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0.4
+    "Rouv_op_auto_1": 0.4,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.7,
@@ -6856,7 +7882,9 @@
     "theta_op_1": 24,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.1
+    "Rouv_op_auto_1": 0.1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.4475,
@@ -6922,7 +7950,9 @@
     "theta_op_1": 24,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.1
+    "Rouv_op_auto_1": 0.1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.5,
@@ -6988,7 +8018,9 @@
     "theta_op_1": 24,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.1
+    "Rouv_op_auto_1": 0.1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.5,
@@ -7054,7 +8086,9 @@
     "theta_op_1": 24,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.1
+    "Rouv_op_auto_1": 0.1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.1225,
@@ -7120,7 +8154,9 @@
     "theta_op_1": 24,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.1
+    "Rouv_op_auto_1": 0.1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.325,
@@ -7186,7 +8222,9 @@
     "theta_op_1": 24.3,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.1
+    "Rouv_op_auto_1": 0.1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.18159375,
@@ -7252,7 +8290,9 @@
     "theta_op_1": 21.6,
     "theta_op_2": 22,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.9
+    "Rouv_op_auto_1": 0.9,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.24375,
@@ -7318,7 +8358,9 @@
     "theta_op_1": 24,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.1
+    "Rouv_op_auto_1": 0.1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0,
@@ -7384,7 +8426,9 @@
     "theta_op_1": 24,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.1
+    "Rouv_op_auto_1": 0.1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.4475,
@@ -7450,7 +8494,9 @@
     "theta_op_1": 14,
     "theta_op_2": 13,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0,
@@ -7516,7 +8562,9 @@
     "theta_op_1": 16.19,
     "theta_op_2": 15.7,
     "Rouv_op_man_1": 0.17,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0,
@@ -7582,7 +8630,9 @@
     "theta_op_1": 26,
     "theta_op_2": 27,
     "Rouv_op_man_1": 0.25,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.7,
@@ -7648,7 +8698,9 @@
     "theta_op_1": 28,
     "theta_op_2": 29,
     "Rouv_op_man_1": 0.25,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.21,
@@ -7714,7 +8766,9 @@
     "theta_op_1": 25,
     "theta_op_2": 26,
     "Rouv_op_man_1": 0.25,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.7,
@@ -7780,7 +8834,9 @@
     "theta_op_1": 23,
     "theta_op_2": 22,
     "Rouv_op_man_1": 0.75,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0,
@@ -7846,7 +8902,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24,
     "Rouv_op_man_1": 0.75,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0,
@@ -7912,7 +8970,9 @@
     "theta_op_1": 22,
     "theta_op_2": 21,
     "Rouv_op_man_1": 0.75,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0,
@@ -7978,7 +9038,9 @@
     "theta_op_1": 24,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0.25,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.175,
@@ -8044,7 +9106,9 @@
     "theta_op_1": 24,
     "theta_op_2": 25,
     "Rouv_op_man_1": 0.75,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.525,
@@ -8110,7 +9174,9 @@
     "theta_op_1": 25,
     "theta_op_2": 25,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.35,
@@ -8176,7 +9242,9 @@
     "theta_op_1": 23.5,
     "theta_op_2": 23.5,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.7,
@@ -8242,7 +9310,9 @@
     "theta_op_1": 25,
     "theta_op_2": 26,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.895,
@@ -8308,7 +9378,9 @@
     "theta_op_1": 22,
     "theta_op_2": 21,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.75
+    "Rouv_op_auto_1": 0.75,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0,
@@ -8374,7 +9446,9 @@
     "theta_op_1": 23,
     "theta_op_2": 22,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.25
+    "Rouv_op_auto_1": 0.25,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.2115,
@@ -8440,7 +9514,9 @@
     "theta_op_1": 23,
     "theta_op_2": 24,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.75
+    "Rouv_op_auto_1": 0.75,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.5365,
@@ -8506,7 +9582,9 @@
     "theta_op_1": 24,
     "theta_op_2": 24,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.4475,
@@ -8572,7 +9650,9 @@
     "theta_op_1": 22.5,
     "theta_op_2": 22.5,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.699,
@@ -8638,7 +9718,9 @@
     "theta_op_1": 25,
     "theta_op_2": 26,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.25
+    "Rouv_op_auto_1": 0.25,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.498125,
@@ -8704,7 +9786,9 @@
     "theta_op_1": 24,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.25
+    "Rouv_op_auto_1": 0.25,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.1475,
@@ -8770,7 +9854,9 @@
     "theta_op_1": 22,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.75
+    "Rouv_op_auto_1": 0.75,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.3046875,
@@ -8836,7 +9922,9 @@
     "theta_op_1": 21,
     "theta_op_2": 20,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.75
+    "Rouv_op_auto_1": 0.75,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0,
@@ -8902,7 +9990,9 @@
     "theta_op_1": 24,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.1
+    "Rouv_op_auto_1": 0.1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.4475,
@@ -8968,7 +10058,9 @@
     "theta_op_1": 24,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.1
+    "Rouv_op_auto_1": 0.1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.4475,
@@ -9034,7 +10126,9 @@
     "theta_op_1": 24,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.1
+    "Rouv_op_auto_1": 0.1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0,
@@ -9100,7 +10194,9 @@
     "theta_op_1": 24.5,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.1
+    "Rouv_op_auto_1": 0.1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.50875,
@@ -9166,7 +10262,9 @@
     "theta_op_1": 24.3,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.1
+    "Rouv_op_auto_1": 0.1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.3144375,
@@ -9232,7 +10330,9 @@
     "theta_op_1": 24.3,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.1
+    "Rouv_op_auto_1": 0.1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0,
@@ -9298,7 +10398,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.7,
@@ -9364,7 +10466,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0,
@@ -9430,7 +10534,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24.5,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0,
@@ -9496,7 +10602,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24.5,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.5,
@@ -9562,7 +10670,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24.5,
     "Rouv_op_man_1": 0.5,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.35,
@@ -9628,7 +10738,9 @@
     "theta_op_1": 24,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.1
+    "Rouv_op_auto_1": 0.1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0.0865625,
@@ -9694,7 +10806,9 @@
     "theta_op_1": 24.3,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.1
+    "Rouv_op_auto_1": 0.1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": "refused"
   },
@@ -9727,7 +10841,9 @@
     "theta_op_1": 24.3,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.1
+    "Rouv_op_auto_1": 0.1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": "refused"
   },
@@ -9760,7 +10876,9 @@
     "theta_op_1": 24.3,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.1
+    "Rouv_op_auto_1": 0.1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": "refused"
   },
@@ -9793,7 +10911,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24.5,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": "refused"
   },
@@ -9826,7 +10946,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24.5,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": "refused"
   },
@@ -9859,7 +10981,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24.5,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": "refused"
   },
@@ -9892,7 +11016,79 @@
     "theta_op_1": 25,
     "theta_op_2": 24.5,
     "Rouv_op_man_1": 1.1,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-window-more-than-open-an-hour-ago",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-D",
+    "management": "manual",
+    "settings": "default",
+    "cooled": "no",
+    "expo_BR": "BR1",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "Saison_gr": 2,
+    "Aut_fr_pro": 0,
+    "i_occ_zone": 1,
+    "Pocc": 0.7,
+    "theta_ext": 22,
+    "theta_iifr_plus": 26,
+    "theta_iifr": 26,
+    "dtheta_conf_adapt": 1,
+    "own_ouv2": 25,
+    "own_ouv1": 24,
+    "own_fer1": 22,
+    "own_fer2": 21,
+    "own_seuil_bas": 8,
+    "own_seuil_haut": 16,
+    "own_dtheta_ext_int": 1,
+    "theta_op_1": 25,
+    "theta_op_2": 24.5,
+    "Rouv_op_man_1": 0,
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 1.1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-lodgings-neither-yes-nor-no",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-D",
+    "management": "manual",
+    "settings": "default",
+    "cooled": "no",
+    "expo_BR": "BR1",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "Saison_gr": 2,
+    "Aut_fr_pro": 0,
+    "i_occ_zone": 1,
+    "Pocc": 0.7,
+    "theta_ext": 22,
+    "theta_iifr_plus": 26,
+    "theta_iifr": 26,
+    "dtheta_conf_adapt": 1,
+    "own_ouv2": 25,
+    "own_ouv1": 24,
+    "own_fer1": 22,
+    "own_fer2": 21,
+    "own_seuil_bas": 8,
+    "own_seuil_haut": 16,
+    "own_dtheta_ext_int": 1,
+    "theta_op_1": 25,
+    "theta_op_2": 24.5,
+    "Rouv_op_man_1": 0,
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 0.5,
+    "Rouv_b_1": 0.4
    },
    "expect": "refused"
   },
@@ -9925,7 +11121,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24.5,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": "refused"
   },
@@ -9958,7 +11156,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24.5,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": "refused"
   },
@@ -9991,7 +11191,9 @@
     "theta_op_1": 24.3,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0.1
+    "Rouv_op_auto_1": 0.1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": "refused"
   },
@@ -10024,12 +11226,14 @@
     "theta_op_1": 25,
     "theta_op_2": 24.5,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": "refused"
   },
   {
-   "id": "random-80",
+   "id": "random-82",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-B",
@@ -10057,7 +11261,9 @@
     "theta_op_1": 25.5,
     "theta_op_2": 26.5,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 0,
+    "Rouv_b_1": 1
    },
    "expect": {
     "Rouv_b": 0.56,
@@ -10095,7 +11301,7 @@
    }
   },
   {
-   "id": "random-81",
+   "id": "random-83",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -10123,7 +11329,9 @@
     "theta_op_1": 29.3,
     "theta_op_2": 30.3,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0
    },
    "expect": {
     "Rouv_b": 1,
@@ -10161,7 +11369,7 @@
    }
   },
   {
-   "id": "random-82",
+   "id": "random-84",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -10189,7 +11397,9 @@
     "theta_op_1": 20.2,
     "theta_op_2": 21.2,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 1
    },
    "expect": {
     "Rouv_b": 0,
@@ -10227,7 +11437,7 @@
    }
   },
   {
-   "id": "random-83",
+   "id": "random-85",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -10255,7 +11465,9 @@
     "theta_op_1": 22.1,
     "theta_op_2": 22.4,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 0,
+    "Rouv_b_1": 1
    },
    "expect": {
     "Rouv_b": 0.25,
@@ -10293,7 +11505,7 @@
    }
   },
   {
-   "id": "random-84",
+   "id": "random-86",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-B",
@@ -10321,7 +11533,9 @@
     "theta_op_1": 22,
     "theta_op_2": 21,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 0.6
+    "Rouv_op_auto_1": 0.6,
+    "i_hebergement": 1,
+    "Rouv_b_1": 1
    },
    "expect": {
     "Rouv_b": 0,
@@ -10359,7 +11573,7 @@
    }
   },
   {
-   "id": "random-85",
+   "id": "random-87",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -10387,7 +11601,9 @@
     "theta_op_1": 25,
     "theta_op_2": 25,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 0,
+    "Rouv_b_1": 1
    },
    "expect": {
     "Rouv_b": 0,
@@ -10425,7 +11641,7 @@
    }
   },
   {
-   "id": "random-86",
+   "id": "random-88",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -10453,7 +11669,9 @@
     "theta_op_1": 23,
     "theta_op_2": 24,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 1
    },
    "expect": {
     "Rouv_b": 0,
@@ -10491,7 +11709,7 @@
    }
   },
   {
-   "id": "random-87",
+   "id": "random-89",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-C",
@@ -10519,7 +11737,9 @@
     "theta_op_1": 24.8,
     "theta_op_2": 23.8,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0
    },
    "expect": {
     "Rouv_b": 0,
@@ -10557,7 +11777,7 @@
    }
   },
   {
-   "id": "random-88",
+   "id": "random-90",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-C",
@@ -10585,7 +11805,9 @@
     "theta_op_1": 24.8,
     "theta_op_2": 24.4,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.1
    },
    "expect": {
     "Rouv_b": 0.28,
@@ -10623,7 +11845,7 @@
    }
   },
   {
-   "id": "random-89",
+   "id": "random-91",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -10651,7 +11873,9 @@
     "theta_op_1": 24.3,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 0,
+    "Rouv_b_1": 0.6
    },
    "expect": {
     "Rouv_b": 0.046,
@@ -10689,7 +11913,7 @@
    }
   },
   {
-   "id": "random-90",
+   "id": "random-92",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -10717,7 +11941,9 @@
     "theta_op_1": 19.1,
     "theta_op_2": 18.1,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.5
    },
    "expect": {
     "Rouv_b": 0,
@@ -10755,7 +11981,7 @@
    }
   },
   {
-   "id": "random-91",
+   "id": "random-93",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-C",
@@ -10783,7 +12009,9 @@
     "theta_op_1": 25.8,
     "theta_op_2": 26.1,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0
    },
    "expect": {
     "Rouv_b": 0,
@@ -10821,7 +12049,7 @@
    }
   },
   {
-   "id": "random-92",
+   "id": "random-94",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-C",
@@ -10849,7 +12077,9 @@
     "theta_op_1": 16.5,
     "theta_op_2": 16.1,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0.3
+    "Rouv_op_auto_1": 0.3,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.5
    },
    "expect": {
     "Rouv_b": 0.05,
@@ -10887,7 +12117,7 @@
    }
   },
   {
-   "id": "random-93",
+   "id": "random-95",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-C",
@@ -10915,7 +12145,9 @@
     "theta_op_1": 26.9,
     "theta_op_2": 26.5,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 0.1
+    "Rouv_op_auto_1": 0.1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0
    },
    "expect": {
     "Rouv_b": 0,
@@ -10953,7 +12185,7 @@
    }
   },
   {
-   "id": "random-94",
+   "id": "random-96",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-B",
@@ -10981,7 +12213,9 @@
     "theta_op_1": 22,
     "theta_op_2": 21,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 0,
+    "Rouv_b_1": 0.2
    },
    "expect": {
     "Rouv_b": 0,
@@ -11019,7 +12253,7 @@
    }
   },
   {
-   "id": "random-95",
+   "id": "random-97",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -11047,7 +12281,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24.6,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 1
    },
    "expect": {
     "Rouv_b": 0,
@@ -11085,7 +12321,7 @@
    }
   },
   {
-   "id": "random-96",
+   "id": "random-98",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-C",
@@ -11113,7 +12349,9 @@
     "theta_op_1": 22.5,
     "theta_op_2": 23.5,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 0,
+    "Rouv_b_1": 0.2
    },
    "expect": {
     "Rouv_b": 0.245,
@@ -11151,7 +12389,7 @@
    }
   },
   {
-   "id": "random-97",
+   "id": "random-99",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-C",
@@ -11179,7 +12417,9 @@
     "theta_op_1": 27.3,
     "theta_op_2": 26.9,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0.6
+    "Rouv_op_auto_1": 0.6,
+    "i_hebergement": 0,
+    "Rouv_b_1": 0.9
    },
    "expect": {
     "Rouv_b": 0,
@@ -11217,7 +12457,7 @@
    }
   },
   {
-   "id": "random-98",
+   "id": "random-100",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-B",
@@ -11245,7 +12485,9 @@
     "theta_op_1": 26.8,
     "theta_op_2": 25.8,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 1
    },
    "expect": {
     "Rouv_b": 0,
@@ -11283,7 +12525,7 @@
    }
   },
   {
-   "id": "random-99",
+   "id": "random-101",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-B",
@@ -11311,7 +12553,9 @@
     "theta_op_1": 22.5,
     "theta_op_2": 23.5,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 0,
+    "Rouv_b_1": 0.7
    },
    "expect": {
     "Rouv_b": 0,
@@ -11349,7 +12593,7 @@
    }
   },
   {
-   "id": "random-100",
+   "id": "random-102",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -11377,7 +12621,9 @@
     "theta_op_1": 24.1,
     "theta_op_2": 23.7,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0.8
+    "Rouv_op_auto_1": 0.8,
+    "i_hebergement": 1,
+    "Rouv_b_1": 1
    },
    "expect": {
     "Rouv_b": 0.3752,
@@ -11415,7 +12661,7 @@
    }
   },
   {
-   "id": "random-101",
+   "id": "random-103",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-C",
@@ -11443,7 +12689,9 @@
     "theta_op_1": 24,
     "theta_op_2": 23,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.4
    },
    "expect": {
     "Rouv_b": 0,
@@ -11481,7 +12729,7 @@
    }
   },
   {
-   "id": "random-102",
+   "id": "random-104",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-C",
@@ -11509,7 +12757,9 @@
     "theta_op_1": 23,
     "theta_op_2": 22.6,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 1
    },
    "expect": {
     "Rouv_b": 0,
@@ -11547,7 +12797,7 @@
    }
   },
   {
-   "id": "random-103",
+   "id": "random-105",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-C",
@@ -11575,7 +12825,9 @@
     "theta_op_1": 28.2,
     "theta_op_2": 27.8,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0
    },
    "expect": {
     "Rouv_b": 0.15,
@@ -11613,7 +12865,7 @@
    }
   },
   {
-   "id": "random-104",
+   "id": "random-106",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -11641,7 +12893,9 @@
     "theta_op_1": 24,
     "theta_op_2": 23,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 0.4
+    "Rouv_op_auto_1": 0.4,
+    "i_hebergement": 1,
+    "Rouv_b_1": 1
    },
    "expect": {
     "Rouv_b": 0,
@@ -11679,7 +12933,7 @@
    }
   },
   {
-   "id": "random-105",
+   "id": "random-107",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-C",
@@ -11707,7 +12961,9 @@
     "theta_op_1": 24.9,
     "theta_op_2": 23.9,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 1
    },
    "expect": {
     "Rouv_b": 0.11310040625,
@@ -11745,7 +13001,7 @@
    }
   },
   {
-   "id": "random-106",
+   "id": "random-108",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-C",
@@ -11773,7 +13029,9 @@
     "theta_op_1": 25,
     "theta_op_2": 24,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0.7
    },
    "expect": {
     "Rouv_b": 0.7375,
@@ -11811,7 +13069,7 @@
    }
   },
   {
-   "id": "random-107",
+   "id": "random-109",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -11839,7 +13097,9 @@
     "theta_op_1": 25.3,
     "theta_op_2": 24.9,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 1
    },
    "expect": {
     "Rouv_b": 0,
@@ -11877,7 +13137,7 @@
    }
   },
   {
-   "id": "random-108",
+   "id": "random-110",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -11905,7 +13165,9 @@
     "theta_op_1": 23.6,
     "theta_op_2": 23.6,
     "Rouv_op_man_1": 1,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 0,
+    "Rouv_b_1": 1
    },
    "expect": {
     "Rouv_b": 0.9,
@@ -11943,7 +13205,7 @@
    }
   },
   {
-   "id": "random-109",
+   "id": "random-111",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-C",
@@ -11971,7 +13233,9 @@
     "theta_op_1": 21,
     "theta_op_2": 20,
     "Rouv_op_man_1": 0.2,
-    "Rouv_op_auto_1": 0
+    "Rouv_op_auto_1": 0,
+    "i_hebergement": 1,
+    "Rouv_b_1": 1
    },
    "expect": {
     "Rouv_b": 0,
@@ -12009,7 +13273,7 @@
    }
   },
   {
-   "id": "random-110",
+   "id": "random-112",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-B",
@@ -12037,7 +13301,9 @@
     "theta_op_1": 18.1,
     "theta_op_2": 18.1,
     "Rouv_op_man_1": 0,
-    "Rouv_op_auto_1": 1
+    "Rouv_op_auto_1": 1,
+    "i_hebergement": 1,
+    "Rouv_b_1": 0
    },
    "expect": {
     "Rouv_b": 0,

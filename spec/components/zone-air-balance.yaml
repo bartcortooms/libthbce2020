@@ -554,7 +554,7 @@ readings:
     in_2012: Page 172 has the same convention and Eqs. 240 to 243, p. 178, the same densities.
     status: No official answer known. The previous official text prints the same.
   each-opening-or-their-sum:
-    kind: gap
+    kind: wording
     question: Do Eqs. 171 and 172 look at each opening or at the total of the group?
     where: Eqs. 171 and 172, pp. 157–158
     options:

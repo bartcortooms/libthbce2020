@@ -185,8 +185,9 @@ readings:
       counts health establishments with beds among buildings used as homes, and so did this very sheet in 2012. Against it, pp. 335 and 360 name only houses and collective
       housing after the same word, p. 65 lists only these as kinds of residential building, and the average of 80 m² suits a dwelling better. For use 19 the default is
       0.075 m of pipe per m² with this option and 0.05 with the other. Houses and collective housing are the same in both.
+      FAQ RE2020 008 of the ministry (on a page last changed on 20 October 2026) lists the « bâtiments à usage d’habitation »: houses, collective housing, lodging without a use of its own in RE2020 if the private rooms have a kitchen, and holiday residences with a kitchen. Health establishments with beds have a use of their own, so they are not on that list. That speaks for the other option. Page 1401 still names them as homes, and both stand.
     in_2012: The table of plugs calls five uses homes (pp. 954–955), health establishments with beds among them. The equation has the same two cases (Eq. 1427, p. 953).
-    status: No official answer known.
+    status: No official answer known on this equation. FAQ RE2020 008 of the ministry (on a page last changed on 20 October 2026) is evidence against the choice for use 19.
 
   number-of-plugs:
     kind: contradiction

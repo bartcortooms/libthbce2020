@@ -49,8 +49,8 @@ inputs:
   Wveille: { unit: W, from: boiler-performance, meaning: electric power without load }
   Waux_nom: { unit: W, from: boiler-performance, meaning: electric power at full load }
   Waux_int: { unit: W, from: boiler-performance, meaning: electric power at the power P_int }
-  Q_req_ecs: { unit: Wh, from: [generation-control.Q_req, tank-thermostat.Q_req_sto_base], meaning: 'heat asked for hot water in this hour, with what was left from earlier. 0 for a boiler that makes none' }
-  Q_req_ch: { unit: Wh, from: generation-control.Q_req, meaning: 'the same for the rooms' }
+  Q_req_ecs: { unit: Wh, from: [generation-control.Q_req, demand-on-one-of-several-heaters.Q_req, tank-thermostat.Q_req_sto_base], run: { generation-control: hot-water, demand-on-one-of-several-heaters: hot-water }, meaning: 'heat asked for hot water in this hour, with what was left from earlier. 0 for a boiler that makes none' }
+  Q_req_ch: { unit: Wh, from: [generation-control.Q_req, demand-on-one-of-several-heaters.Q_req], run: { generation-control: heating, demand-on-one-of-several-heaters: heating }, meaning: 'the same for the rooms' }
   theta_aval_ecs: { unit: degC, from: temperature-of-a-generation, meaning: 'average temperature of the water when the boiler makes hot water that is used at once (Eq. 1009, p. 671). If it warms a tank, the sheet of the tank gives it. No effect on the energies without hot water' }
   theta_aval_ch: { unit: degC, from: temperature-of-a-generation, meaning: 'the same when it heats the rooms (Eq. 1010, pp. 671–672): constant, or the highest design value during a restart, or that of the pipes' }
   theta_amb: { unit: degC, from: air-around-the-generation, meaning: temperature of the air around the boiler }

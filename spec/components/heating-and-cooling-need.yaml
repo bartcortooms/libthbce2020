@@ -29,7 +29,7 @@ how_to_use: >
   The runs. First run group-heat-balance three times from the same previous state, with
   phi_sys_conv and phi_sys_rad 0 and 0, then 10 × A_gr and 0, then 0 and 10 × A_gr (§5.21.3.14, p. 319). These are its runs without-power, convective-power and radiant-power. The names with (0,0), (10,0) and (0,10) are the
   results of those runs. Give theta_mq_end among the temperatures: what comes back for it is the state for the next hour. A fourth run
-  with phi_sys_conv and phi_sys_rad gives the same temperatures, except the operative ones if the emitters have variations: Eqs. 825 and 826 take those off. Then use theta from here, also for the next hour. Q_sys_ch and Q_sys_fr go to monthly-needs-of-a-group. The needs that the sheet on seasons sums up
+  with phi_sys_conv and phi_sys_rad gives the same temperatures, except the operative ones if the emitters have variations: Eqs. 825 and 826 take those off. Then use theta from here, also for the next hour. In Th-B the variations are 0 and nothing changes. In Th-C they count in every hour in which the emitters run, and so in Th-D, with the chosen option of emitter-in-summer-comfort. Q_sys_ch and Q_sys_fr go to monthly-needs-of-a-group. The needs that the sheet on seasons sums up
   (its Q_sys_ch and Q_sys_fr, p. 81) are not these but Q_sys_ch_brut and Q_sys_fr_brut.
   Cooling needs come out zero or negative, as Eq. 810 prints them. Both monthly-needs-of-a-group and season-day-totals take their size, see the reading sign-of-the-cooling-need there. Table 8 (p. 81) lists the needs in kWh and
   p. 510 in Wh. They are in Wh here, see unit-of-the-needs in season-day-totals. Two things that count for consumption only are not calculated here: the fans of the emitters (Eqs. 811 to 816, pp. 525 to 527),
@@ -268,9 +268,11 @@ readings:
           theta_ich: max(theta_iich, theta_iich_relance)
           theta_ifr: min(theta_iifr, theta_iifr_relance)
     chosen: corrected
-    because: Table 81, p. 512, calls θic the equivalent setpoint, the name that p. 511 gives to θi_eq. The test inside Eq. 802 uses θi_eq too, and that of Eq. 809 asks the same question again. In Th-B all corrections are 0 and both options give the same.
+    because: >
+      Table 81, p. 512, calls θic the equivalent setpoint, the name that p. 511 gives to θi_eq. The test inside Eq. 802 uses θi_eq too, and that of Eq. 809 asks the same question again. In Th-B all corrections are 0 and both options give the same.
+      FAQ RE2020 013 of the ministry (last changed on 19 June 2024) says that the variations in space are added to the initial setpoints « pour le calcul des besoins ». It does not name Eq. 809.
     in_2012: Eq. 866, p. 518, and Table 77, p. 511, print the same.
-    status: Settled by Table 81. No effect in Th-B.
+    status: Settled by Table 81. FAQ RE2020 013 of the ministry (last changed on 19 June 2024) is evidence for it, not an answer. No effect in Th-B.
   variations-of-zero:
     kind: contradiction
     question: Can the variation in time be 0 in Th-B?

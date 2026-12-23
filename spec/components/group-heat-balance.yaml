@@ -204,7 +204,7 @@ readings:
     where: Eq. 361, p. 318, and Eqs. 347 and 351, p. 316, against §5.21.1, p. 306
     options:
       as-printed:
-        says: Eqs. 347 and 361 carry the windows' share only. The light walls' share of sunlight (Eq. 351) is defined and used nowhere. Their share of the other radiant gains is not even defined. Both heats disappear.
+        says: Eqs. 347 and 361 carry the windows' share only. The light walls' share of sunlight (Eq. 351) is defined and used nowhere. Their share of the other radiant gains is not even defined. Both heats disappear, whatever group-gains gives as phi_la. With the-loss-of-the-windows in group-gains phi_la is 0, and this option changes nothing.
         with: { group-gains: { sunlight-on-the-light-walls: as-printed, other-radiant-heat-on-the-light-walls: as-printed, emitter-share-of-the-surface-point: windows-only-net } }
         effect: as-printed
       give-it-to-the-surface-point:
@@ -215,8 +215,9 @@ readings:
     because: >
       §5.21.1 defines the point l as the windows and the light walls together. The sentence above Eq. 361 injects the heat
       of l at the resolution point (it prints θl there, and only θs can be meant) and deducts a loss from the windows' part
-      only. Table 52 (pp. 309–310) lists a share of sunlight frsd given to θs, and describes φl as reaching the windows and
-      the other light walls. Against it, p. 316 says that φl reaches the windows and leaves out sunlight.
+      only. Page 316 says that the heat given to θl comprises a part of the sunlight. Table 52 (pp. 309–310) lists a share of
+      sunlight frsd given to θs, and describes φl as reaching the windows and the other light walls. As printed, heat
+      disappears. Against it, p. 316 says that φl reaches the windows and leaves out sunlight.
     in_2012: >
       Eqs. 486, 488 and 490, p. 360, give θs the light walls' share of sunlight and of the other radiant gains, without a
       loss. Only the windows' part is reduced, by the same amount as in Eq. 361.

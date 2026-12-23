@@ -1,6 +1,6 @@
 id: window-opening
 title: How far a window is opened against the heat
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -16,7 +16,7 @@ summary: >
   the hours before, the temperature outside, the noise in the street, the season and whether anyone is there.
 how_to_use: >
   Run it once per hour for each window that can open and gives on the outdoors. For any other window the text makes no such calculation:
-  it stays shut. Doors do not count (p. 255). Keep Rouv_op_man and Rouv_op_auto for the next hour. The area that is really open follows
+  it stays shut. Doors do not count (p. 255). Keep Rouv_op_man, Rouv_op_auto and Rouv_b for the next hour. The area that is really open follows
   from Rouv_b with Eqs. 248 to 250 (pp. 267–268), which also count the shutter, and the air flow from Eqs. 251 to 256. Neither is here.
   Opening a window for fresh air is another subject (p. 255). An automatic control may have settings of its own, which the project gives for
   each season: pass those of the season of this hour. With the default settings the six own_ inputs and own_dtheta_ext_int have no effect, but must still
@@ -52,6 +52,7 @@ inputs:
   Saison_gr: { unit: '1', from: season-of-the-day, meaning: 'season of the group on this day: 1 cooling, 2 between seasons, 3 heating without cooling, 4 heating with cooling allowed (p. 82). Printed Saison. The text of 2012 (p. 243) takes the season of the day before in the first hour of a day. This one says nothing of the kind' }
   Aut_fr_pro: { unit: '1', from: season-of-the-day, meaning: '1 on a day in the cooling season of the group, otherwise 0 (p. 82). This component does not check that it fits Saison_gr' }
   i_occ_zone: { unit: '1', from: zone-schedules, meaning: '1 if the zone is occupied in this hour, otherwise 0, from the scenarios of use. Eqs. 240 and 246 print i_occ' }
+  i_hebergement: { unit: '1', from: zone-schedules, meaning: '1 in a use where people live or stay the night, otherwise 0 (Table 41, p. 256). Only an option of the reading nights-and-absences uses it' }
   Pocc: { unit: '1', meaning: 'share of the windows, in an occupied group, where an occupant can act. Figure 34 (pp. 195 and 196) gives it for each use, such as 0.5 for a house and 0.7 for flats' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }
   theta_iifr_plus: { unit: degC, meaning: 'setpoint for cooling in normal occupation, from the scenarios of use (p. 52). The input of the same name of zone-schedules' }
@@ -66,10 +67,11 @@ inputs:
   own_dtheta_ext_int: { unit: K, meaning: 'own settings: how much cooler than the room it must be outside. May be negative' }
 
 state:
-  theta_op_1: { unit: degC, from: group-heat-balance.theta_op_end, run: real-power, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1)', initial: { is: theta_op_first, because: Not stated in this sheet. See the reading first-hour } }
-  theta_op_2: { unit: degC, from: group-heat-balance.theta_op_end, run: real-power, step: 2 hours, meaning: 'the same one hour earlier, so two hours before this one, θop,fin(h−2). Table 41 (p. 256) lists it, and no equation of the sheet prints it. See the reading path-between-the-branches', initial: { is: theta_op_first, because: Not stated in this sheet. See the reading first-hour } }
+  theta_op_1: { unit: degC, from: heating-and-cooling-need.theta, collect: { own: temperature }, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1). It is the line θop,fin of theta there (Eq. 825, p. 528): that of group-heat-balance, less the variations of the emitter that runs. In Th-B they are 0', initial: { is: theta_op_first, because: Not stated in this sheet. See the reading first-hour } }
+  theta_op_2: { unit: degC, from: heating-and-cooling-need.theta, collect: { own: temperature }, step: 2 hours, meaning: 'the same one hour earlier, so two hours before this one, θop,fin(h−2). Table 41 (p. 256) lists it, and no equation of the sheet prints it. See the reading path-between-the-branches', initial: { is: theta_op_first, because: Not stated in this sheet. See the reading first-hour } }
   Rouv_op_man_1: { unit: '1', from: window-opening.Rouv_op_man, meaning: 'Rouv_op_man of the previous hour', initial: { is: 0, because: Not stated in this sheet. See the reading first-hour } }
   Rouv_op_auto_1: { unit: '1', from: window-opening.Rouv_op_auto, meaning: 'Rouv_op_auto of the previous hour. No effect on a manual window', initial: { is: 0, because: Not stated in this sheet. See the reading first-hour } }
+  Rouv_b_1: { unit: '1', from: window-opening.Rouv_b, meaning: 'opening of the window in the previous hour (Table 41, p. 258). Only an option of the reading nights-and-absences uses it', initial: { is: 0, because: Not stated in this sheet. See the reading first-hour } }
 
 functions:
   mod_ext:
@@ -242,18 +244,26 @@ readings:
           Rouv_op_man_hors: '0'
       whole-opening-in-lodgings:
         says: >
-          In homes and lodgings the whole opening of the last hour of the evening stays until the morning, with the noise and the outdoor temperature of that hour. Elsewhere Figure 62 counts at night
-          too. This needs i_hebergement and Rouv of the previous hour, so it is not calculated here.
-        effect: not-calculated
+          In homes and lodgings a manual window keeps its whole opening of the last hour of the evening until the morning, with the noise and the outdoor temperature of that hour, as in 2012. The hours are those
+          outside the sentence on p. 262. An absence shuts the window, and it then stays shut until the morning. Figure 62 goes on in every hour, so that the morning starts from the value of the night. Elsewhere, and for the
+          share of an automatic window that people operate, it counts at night too.
+        sets:
+          eveil: '1'
+          Rouv_man: i_occ_zone * (Rouv_b_1 if main_seule == 1 and i_hebergement == 1 and not (heure_reveil > h_lever and heure_reveil < h_coucher) else Pocc * Cpr * Mod_ext_man * Rouv_op_man)
     chosen: kept
     because: >
       The sentence gives Figure 62 for occupied hours by day only. Table 42 has a value for occupied nights, which would have no use if the windows were
-      shut. Eq. 105 (p. 117) keeps the last opening of a buffer space while people sleep. Page 263 calls the 0 in an absence something that Th-B adds, so
+      shut. For a buffer space next to homes or lodgings, p. 117 keeps the last opening too while people sleep, in a part of the walls, and
+      shuts the rest. Eq. 105 there has no factor for the outdoor temperature in those hours, so this speaks for the last option as well. Page 263 calls the 0 in an absence something that Th-B adds, so
       it does not hold elsewhere. For the rest it sends Th-B to the algorithm for manual windows, so the nights are the same there. Against it, p. 263 can also be read as Figure 62 in every
       occupied hour of Th-B. And p. 260 says that people shut all windows when they leave: Eq. 240 does that, and does not say how they are found on return.
       For the last option speaks that Table 41 lists i_hebergement (p. 256), which no equation uses, and Rouv as the output of the previous hour (p. 258). Neither page says how they count.
-    in_2012: Eq. 351, p. 247, keeps the whole opening at night in homes and lodgings, and calculates it in every hour elsewhere. Eq. 345 (p. 244) follows the figure in an absence too.
-    status: No official answer known.
+    in_2012: >
+      Eq. 351, p. 247, keeps the whole opening at night in homes and lodgings, and calculates it in every hour elsewhere. Eq. 345 (p. 244) follows the figure in an absence too, with one exception: if nobody was
+      there in the previous hour, and the room cools down but is still at or above theta_fer1, the value is 0.5.
+    status: >
+      No official answer known. FAQ RE2020 018 (7 January 2022, updated 7 November 2025) speaks of cooling at night through open windows, « surventilation nocturne par ouverture des fenêtres ».
+      That speaks against shut and does not choose between the others.
   which-previous-opening:
     kind: gap
     question: Which opening of the previous hour does Figure 62 start from?
@@ -263,8 +273,7 @@ readings:
         says: The one that the room temperature asked for, Rouv_op_man or Rouv_op_auto, each with its own memory.
       of-the-window:
         says: >
-          The opening of the window itself, Rouv. The other factors of Eq. 240 would then count again in every hour, and the window would close by itself. It needs Rouv of the
-          previous hour, so this option is not calculated here.
+          The opening of the window itself, Rouv. The other factors of Eq. 240 would then count again in every hour, and the window would close by itself. This option is not calculated here.
         effect: not-calculated
     chosen: by-room-temperature
     because: >
@@ -434,9 +443,9 @@ readings:
     where: Table 41, p. 256, and Figure 62, p. 262
     options:
       shut-and-steady:
-        says: Both openings are 0, and the temperature of two hours ago equals the first known temperature.
+        says: The openings are 0, and the temperature of two hours ago equals the first known temperature.
       open-and-steady:
-        says: The same with both openings at 1.
+        says: The same with the openings at 1.
         effect: elsewhere
         in: caller
     chosen: shut-and-steady
@@ -452,9 +461,11 @@ domain:
   - { require: Saison_gr == 1 or Saison_gr == 2 or Saison_gr == 3 or Saison_gr == 4, because: 'p. 82 has four seasons' }
   - { require: Aut_fr_pro == 0 or Aut_fr_pro == 1, because: it is an indicator }
   - { require: i_occ_zone == 0 or i_occ_zone == 1, because: it is an indicator }
+  - { require: i_hebergement == 0 or i_hebergement == 1, because: it is an indicator }
   - { require: 0 <= Pocc and Pocc <= 1, because: 'it is a share (Table 41, p. 259)' }
   - { require: 0 <= Rouv_op_man_1 and Rouv_op_man_1 <= 1, because: 0 is shut and 1 is fully open }
   - { require: 0 <= Rouv_op_auto_1 and Rouv_op_auto_1 <= 1, because: 0 is shut and 1 is fully open }
+  - { require: 0 <= Rouv_b_1 and Rouv_b_1 <= 1, because: 0 is shut and 1 is fully open }
   - { require: dtheta_conf_adapt >= 0, because: 'Eq. 2546 (p. 1402) is a maximum with 0' }
   - { require: own_fer2 < own_fer1 and own_fer1 <= own_ouv1 and own_ouv1 < own_ouv2, because: 'Figure 62 (p. 262) has them in this order. The default values make the two in the middle equal' }
   - { require: own_seuil_bas < own_seuil_haut, because: 'Figure 61 (p. 261) has them in this order' }

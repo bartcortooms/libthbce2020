@@ -1,6 +1,6 @@
 {
  "component": "generation-control",
- "version": "0.2.5",
+ "version": "0.2.6",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -1374,6 +1374,45 @@
    "intermediate": {}
   },
   {
+   "id": "heat-pump-and-backup-with-a-remainder-of-rounding",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_sys": [
+     1830.5
+    ],
+    "Aut_ch": 1,
+    "id_encl": 1,
+    "Q_req_tot_ar_1": 1750,
+    "Q_fou_1": 1750.000001,
+    "Q_req_1": 1750
+   },
+   "expect": {
+    "en_service": 1,
+    "Q_rep_1": 0,
+    "Q_req_tot_sr": 1830.5,
+    "Q_req_tot_ar": 1830.5,
+    "Q_req": 1830.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-more-than-a-remainder-of-rounding",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_sys": [
+     1830.5
+    ],
+    "Aut_ch": 1,
+    "id_encl": 1,
+    "Q_req_tot_ar_1": 1750,
+    "Q_fou_1": 1750.000002,
+    "Q_req_1": 1750
+   },
+   "expect": "refused"
+  },
+  {
    "id": "refused-more-heat-than-asked",
    "origin": "evaluator",
    "given": {
@@ -1487,7 +1526,7 @@
    "expect": "refused"
   },
   {
-   "id": "random-22",
+   "id": "random-24",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -1510,7 +1549,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-23",
+   "id": "random-25",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -1534,7 +1573,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-24",
+   "id": "random-26",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -1557,7 +1596,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-25",
+   "id": "random-27",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -1580,7 +1619,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-26",
+   "id": "random-28",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -1603,7 +1642,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-27",
+   "id": "random-29",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -1626,7 +1665,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-28",
+   "id": "random-30",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -1649,7 +1688,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-29",
+   "id": "random-31",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -1674,7 +1713,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-30",
+   "id": "random-32",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -1698,7 +1737,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-31",
+   "id": "random-33",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -1722,7 +1761,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-32",
+   "id": "random-34",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -1745,7 +1784,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-33",
+   "id": "random-35",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -1768,7 +1807,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-34",
+   "id": "random-36",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -1791,7 +1830,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-35",
+   "id": "random-37",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -1814,7 +1853,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-36",
+   "id": "random-38",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -1839,7 +1878,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-37",
+   "id": "random-39",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -1863,7 +1902,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-38",
+   "id": "random-40",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -1886,7 +1925,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-39",
+   "id": "random-41",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -1909,7 +1948,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-40",
+   "id": "random-42",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -1932,7 +1971,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-41",
+   "id": "random-43",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -1955,7 +1994,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-42",
+   "id": "random-44",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -1978,7 +2017,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-43",
+   "id": "random-45",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -2001,7 +2040,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-44",
+   "id": "random-46",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -2024,7 +2063,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-45",
+   "id": "random-47",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -2048,7 +2087,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-46",
+   "id": "random-48",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -2071,7 +2110,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-47",
+   "id": "random-49",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -2094,7 +2133,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-48",
+   "id": "random-50",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -2118,7 +2157,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-49",
+   "id": "random-51",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -2142,7 +2181,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-50",
+   "id": "random-52",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -2165,7 +2204,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-51",
+   "id": "random-53",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -2190,7 +2229,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-52",
+   "id": "random-54",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -2213,7 +2252,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-53",
+   "id": "random-55",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -2236,7 +2275,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-54",
+   "id": "random-56",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -2259,7 +2298,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-55",
+   "id": "random-57",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -2282,7 +2321,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-56",
+   "id": "random-58",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -2305,7 +2344,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-57",
+   "id": "random-59",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -2328,7 +2367,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-58",
+   "id": "random-60",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -2351,7 +2390,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-59",
+   "id": "random-61",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -2375,7 +2414,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-60",
+   "id": "random-62",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -2399,7 +2438,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-61",
+   "id": "random-63",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -2423,7 +2462,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-62",
+   "id": "random-64",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -2446,7 +2485,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-63",
+   "id": "random-65",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -2471,7 +2510,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-64",
+   "id": "random-66",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -2494,7 +2533,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-65",
+   "id": "random-67",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -2517,7 +2556,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-66",
+   "id": "random-68",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -2540,7 +2579,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-67",
+   "id": "random-69",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -2563,7 +2602,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-68",
+   "id": "random-70",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -2587,7 +2626,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-69",
+   "id": "random-71",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -2610,7 +2649,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-70",
+   "id": "random-72",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -2634,7 +2673,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-71",
+   "id": "random-73",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -2657,7 +2696,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-72",
+   "id": "random-74",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -2681,7 +2720,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-73",
+   "id": "random-75",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -2706,7 +2745,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-74",
+   "id": "random-76",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -2729,7 +2768,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-75",
+   "id": "random-77",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -2752,7 +2791,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-76",
+   "id": "random-78",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -2775,7 +2814,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-77",
+   "id": "random-79",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -2799,7 +2838,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-78",
+   "id": "random-80",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -2823,7 +2862,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-79",
+   "id": "random-81",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -2846,7 +2885,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-80",
+   "id": "random-82",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -2870,7 +2909,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-81",
+   "id": "random-83",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -2889,52 +2928,6 @@
     "Q_req_tot_sr": 930.1,
     "Q_req_tot_ar": 930.1,
     "Q_req": 0
-   },
-   "intermediate": {}
-  },
-  {
-   "id": "random-82",
-   "origin": "evaluator",
-   "given": {
-    "id_fonction": "hot-water",
-    "Q_sys": [
-     0
-    ],
-    "Aut_ch": 1,
-    "id_encl": 1,
-    "Q_req_tot_ar_1": 0,
-    "Q_fou_1": 0,
-    "Q_req_1": 0
-   },
-   "expect": {
-    "en_service": 1,
-    "Q_rep_1": 0,
-    "Q_req_tot_sr": 0,
-    "Q_req_tot_ar": 0,
-    "Q_req": 0
-   },
-   "intermediate": {}
-  },
-  {
-   "id": "random-83",
-   "origin": "evaluator",
-   "given": {
-    "id_fonction": "hot-water",
-    "Q_sys": [
-     3486.3
-    ],
-    "Aut_ch": 0,
-    "id_encl": 1,
-    "Q_req_tot_ar_1": 5954.6,
-    "Q_fou_1": 5954.6,
-    "Q_req_1": 4376.2
-   },
-   "expect": {
-    "en_service": 1,
-    "Q_rep_1": 0,
-    "Q_req_tot_sr": 3486.3,
-    "Q_req_tot_ar": 3486.3,
-    "Q_req": 3486.3
    },
    "intermediate": {}
   },
@@ -2965,6 +2958,52 @@
    "id": "random-85",
    "origin": "evaluator",
    "given": {
+    "id_fonction": "hot-water",
+    "Q_sys": [
+     3486.3
+    ],
+    "Aut_ch": 0,
+    "id_encl": 1,
+    "Q_req_tot_ar_1": 5954.6,
+    "Q_fou_1": 5954.6,
+    "Q_req_1": 4376.2
+   },
+   "expect": {
+    "en_service": 1,
+    "Q_rep_1": 0,
+    "Q_req_tot_sr": 3486.3,
+    "Q_req_tot_ar": 3486.3,
+    "Q_req": 3486.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_sys": [
+     0
+    ],
+    "Aut_ch": 1,
+    "id_encl": 1,
+    "Q_req_tot_ar_1": 0,
+    "Q_fou_1": 0,
+    "Q_req_1": 0
+   },
+   "expect": {
+    "en_service": 1,
+    "Q_rep_1": 0,
+    "Q_req_tot_sr": 0,
+    "Q_req_tot_ar": 0,
+    "Q_req": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
     "id_fonction": "heating",
     "Q_sys": [
      1470.2
@@ -2985,7 +3024,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-86",
+   "id": "random-88",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -3008,7 +3047,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-87",
+   "id": "random-89",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -3031,7 +3070,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-88",
+   "id": "random-90",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -3055,7 +3094,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-89",
+   "id": "random-91",
    "origin": "evaluator",
    "given": {
     "id_fonction": "hot-water",
@@ -3078,7 +3117,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-90",
+   "id": "random-92",
    "origin": "evaluator",
    "given": {
     "id_fonction": "heating",
@@ -3098,6 +3137,52 @@
     "Q_req_tot_sr": 719.6,
     "Q_req_tot_ar": 719.6,
     "Q_req": 719.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-93",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_sys": [
+     0
+    ],
+    "Aut_ch": 0,
+    "id_encl": 1,
+    "Q_req_tot_ar_1": 4802.4,
+    "Q_fou_1": 4802.4,
+    "Q_req_1": 2592.7
+   },
+   "expect": {
+    "en_service": 1,
+    "Q_rep_1": 0,
+    "Q_req_tot_sr": 0,
+    "Q_req_tot_ar": 0,
+    "Q_req": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-94",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_sys": [
+     0
+    ],
+    "Aut_ch": 0,
+    "id_encl": 1,
+    "Q_req_tot_ar_1": 635.8,
+    "Q_fou_1": 0,
+    "Q_req_1": 420.9
+   },
+   "expect": {
+    "en_service": 0,
+    "Q_rep_1": 635.8,
+    "Q_req_tot_sr": 0,
+    "Q_req_tot_ar": 635.8,
+    "Q_req": 0
    },
    "intermediate": {}
   }

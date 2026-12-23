@@ -1,5 +1,5 @@
 id: tank-thermostat
-title: Thermostat and permitted hours of an electric hot water tank
+title: Thermostat and permitted hours of a hot water tank with an electric element or a heat pump
 version: 0.3.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
@@ -14,11 +14,12 @@ summary: >
   The heater of a hot water tank works only at the hours that its owner permits: always, at night, or in the middle of the day. Within those hours a thermostat switches it on, after hot water was drawn or when the water has become too cool.
   This component decides that for one hour, and says how much heat would bring the whole tank to 55 °C.
 how_to_use: >
-  Run it once per tank and per hour, after the last draw and before the heater. tank-draw gives the order of the whole hour. Give Q_req_sto_base to joule-generator as Q_req, with hot-water as id_fougen, and with the power of the heater of this one tank.
+  Run it once per tank and per hour, after the last draw and before the heater. tank-draw gives the order of the whole hour. Give Q_req_sto_base to joule-generator as Q_req, with hot-water as id_fougen, and with the power of the heater of this one tank. If a heat pump warms the tank, give it to exchanger-of-a-tank-heater, which has the order of that hour, and to heat-pump-in-an-hour.
   The heater gives at most its power, so a tank may need several hours.
   The thermostat reads the temperature at the start of the hour, before the draws, and the energy follows from the temperatures after them. See the reading before-or-after-the-draw. Keep theta_reg and phi_pertes_reg for the next hour.
   A tank that was heated completely stands at exactly 55 °C, which is a limit of the thermostat. See accuracy for what rounding does there.
   Left out: a backup heater (p. 1109), which has tank-thermostat-of-a-backup, a solar loop, which works whenever it can warm the tank (p. 1109), a backup with its own optimised control (pp. 1110–1113), and a tank that also heats the rooms, whose setpoint differs (p. 1156).
+  The links to heat-pump-water-heater-data hold for a heat pump water heater that was tested as a whole. For any other machine or tank, enter these inputs.
 
 constants:
   rho_w: { unit: kg/L, value: '1', table: '284', page: 1103, meaning: density of water }
@@ -37,8 +38,8 @@ constants:
 inputs:
   type_gest_base: { unit: choice, one_of: [permanent, night, day], meaning: 'hours at which the heater may work (Table 284, p. 1101): 0 always, 1 at night only, 2 by day only. See the reading number-of-the-day-programme' }
   hleg: { unit: h, from: legal-time.Hleg_deb, meaning: 'legal time at the start of the hour, a whole number from 0 to 23. 24 is always accepted too, and gives the same results as 0. It serves whoever counts the hours at their end. See the reading start-or-end-of-the-hour' }
-  Statut_dtheta: { unit: choice, one_of: [entered, default], meaning: 'whether the hysteresis is entered (1) or the default (2) (Table 284, p. 1102)' }
-  dtheta_base: { unit: K, meaning: 'hysteresis: how far the water may cool below 55 °C before the thermostat reacts. From 0 to 20 K (Table 284, p. 1102). No effect with default' }
+  Statut_dtheta: { unit: choice, one_of: [entered, default], from: heat-pump-water-heater-data, meaning: 'whether the hysteresis is entered (1) or the default (2) (Table 284, p. 1102)' }
+  dtheta_base: { unit: K, from: heat-pump-water-heater-data, meaning: 'hysteresis: how far the water may cool below 55 °C before the thermostat reacts. From 0 to 20 K (Table 284, p. 1102). No effect with default' }
   z_reg_base: { unit: '1', meaning: 'zone with the temperature sensor, from 1 at the bottom to 4 at the top. See the reading zone-of-the-sensor' }
   V_z: { unit: L, from: tank-losses, meaning: volume of each zone }
   V_p_h: { unit: L, from: tank-draw, run: draw-4, meaning: 'water drawn in this hour, printed Vp(h)' }
@@ -105,6 +106,23 @@ equations:
 outputs: [f_p, i_active_base, Q_req_sto_base, theta_reg, phi_pertes_reg]
 
 readings:
+  days-without-hot-water:
+    kind: gap
+    question: Does the heater of a tank stay off on a day on which no water is heated, as in the holidays of a school?
+    where: §9.10.3.2, pp. 1109 and 1110, and pp. 1156 to 1161, against pp. 674 and 678
+    options:
+      stays-warm:
+        says: No. Only the programme and the thermostat decide. The tank keeps losing heat, and the heater replaces it.
+      switched-off:
+        says: Yes, if id_encl of generation-control is 0. Pass 0 to the heater instead of Q_req_sto_base, and 0 for en_service to a heat pump. The tank then cools, and is heated again on the first day with hot water.
+        effect: elsewhere
+        in: caller
+    chosen: stays-warm
+    because: >
+      Pages 674 and 678 switch the heaters off for hot water outside its period. They belong to the main algorithm, which is for heaters without a tank (title of §8.17.3.7, p. 673, and p. 674). The tank comes before it (Figure 110, p. 667), and the tank steers its heater (p. 667). Its sheets list no indicator of the period and no condition for it.
+      Against it, a tank stands first in a cascade (p. 673), and p. 678 switches off all heaters of the cascade.
+      It has no effect in a house, where water is heated every day.
+    status: No official answer known.
   second-condition:
     kind: gap
     question: Must Eq. 1814 hold as well as Eq. 1813, or is one of them enough?

@@ -27,7 +27,7 @@ constants:
 
 inputs:
   id_fougen: { unit: choice, one_of: [heating, hot-water], meaning: 'what the heater is for: rooms (1) or hot water (3). An electric heater cannot do both (p. 692). See the readings functions-of-the-table and use-of-the-demand' }
-  Q_req: { unit: Wh, from: [generation-control, tank-thermostat.Q_req_sto_base, tank-thermostat-of-a-backup.Q_req_sto_ap], meaning: 'heat asked of this heater in this hour, with what was left from earlier. For the element in a tank it is Q_req_sto_base of tank-thermostat instead, for one tank (sheet 9.10). For a backup element it is Q_req_sto_ap of tank-thermostat-of-a-backup' }
+  Q_req: { unit: Wh, from: [generation-control, demand-on-one-of-several-heaters, tank-thermostat.Q_req_sto_base, tank-thermostat-of-a-backup.Q_req_sto_ap], run: { generation-control: heating, demand-on-one-of-several-heaters: heating }, meaning: 'heat asked of this heater in this hour, with what was left from earlier. The run heating is for a heater of the rooms. For hot water take the run hot-water. For the element in a tank it is Q_req_sto_base of tank-thermostat instead, for one tank (sheet 9.10). For a backup element it is Q_req_sto_ap of tank-thermostat-of-a-backup' }
   P_ngen: { unit: W, meaning: 'nominal power of the heater, or of all equal heaters together. For a tank it is the power of the heater of one tank, also if there are several tanks. See the readings power-in-kilowatts and several-heaters' }
 
 equations:

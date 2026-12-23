@@ -16,10 +16,11 @@ summary: >
 how_to_use: >
   Run it once per use and per hour, for a machine that only heats rooms or only makes hot water, after heat-pump-at-full-load and, for extracted air, heat-pump-extract-air-limit. heat-pump-part-load-data gives its fixed data once a year.
   Keep phi_rejet for the next hour: unglazed-buffer-space, the sources in water and in the soil, their pumps and heat-pump-air-source-fans take it. For a single service it is also the sum of Eq. 1338 (p. 821). tau_charge goes to heat-pump-air-source-fans or heat-pump-source-pumps.
-  Q_cons already contains the power at rest. Never add W_aux_pro to it: see the reading power-at-rest-in-two-results. The electricity of pumps or fans at the source comes on top: W_aux_am_gnr of heat-pump-source-pumps or heat-pump-air-source-fans (p. 687). Pass 0 for phi_vc to generation-totals: see the reading losses-to-the-rooms.
+  Q_cons already contains the power at rest. Never add W_aux_pro to it: see the reading power-at-rest-in-two-results. For a tank give Q_fou to tank-zones, and Q_cons and W_aux_pro to tank-totals. The electricity of pumps or fans at the source comes on top: W_aux_am_gnr of heat-pump-source-pumps or heat-pump-air-source-fans (p. 687), which generation-totals adds. Pass 0 for phi_vc to generation-totals: see the reading losses-to-the-rooms.
   R_puis_dispo is 1 for a machine with one service. A machine that also makes hot water makes it first. This component then does its heating, with the part of the hour that is left.
   Its hot water in such an hour follows other formulas (Eqs. 1319 to 1323, p. 818) and needs a component of its own. That component must also give the part of the hour that the hot water takes, which p. 753 lists without an equation, and settle why Eqs. 1321 and 1322 count the electricity of a whole hour.
   Left out: cooling with its EER (Eqs. 1288, 1290, 1292, 1294, 1297, 1326 and 1334), and the rule that a machine that cools in this hour gives no heat (p. 813). Backup heaters take Q_rest.
+  The links to heat-pump-water-heater-data hold for a heat pump water heater that was tested as a whole. For any other machine or tank, enter these inputs.
 
 constants:
   one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The page compares an energy in Wh with a power in W (Eqs. 1296 and 1298), and p. 749 gives W for the demand' }
@@ -28,13 +29,13 @@ constants:
 
 inputs:
   id_fougen: { unit: choice, one_of: [heating, hot-water], meaning: 'the use of this run. It only decides under which use the electricity is counted' }
-  air: { unit: choice, one_of: [outdoor, unheated-space, extract], meaning: 'where the air comes from, as in heat-pump-air-source. Only extracted air limits the power (p. 813). For a machine that takes its heat from water or soil enter outdoor: no page gives such a source a limit either, and the two words outdoor and unheated-space give the same result' }
-  Q_req: { unit: Wh, from: [generation-control.Q_req, tank-thermostat.Q_req_sto_base], meaning: 'heat asked of all equal machines together in this hour, with what was left from earlier. For a tank it is what the thermostat asks for one tank. See the reading rest-hours-of-a-tank' }
-  en_service: { unit: '1', from: generation-control, meaning: '1 if the machine is called in this hour, as in the heating season. 0 if it is not called, and then nothing may be asked. See the readings electricity-out-of-season and, for a tank, rest-hours-of-a-tank' }
-  R_puis_dispo: { unit: '1', meaning: 'part of the hour in which the machine is free for this use, 1 minus Rat_Fonct_ECS in Eq. 1293 (pp. 677 and 749). 1 for a machine with one service. No component gives it yet for a machine with two, and the sheet has no equation for Rat_Fonct_ECS' }
+  air: { unit: choice, one_of: [outdoor, unheated-space, extract], from: heat-pump-water-heater-data, meaning: 'where the air comes from, as in heat-pump-air-source. Only extracted air limits the power (p. 813). For a machine that takes its heat from water or soil enter outdoor: no page gives such a source a limit either, and the two words outdoor and unheated-space give the same result' }
+  Q_req: { unit: Wh, from: [generation-control.Q_req, demand-on-one-of-several-heaters.Q_req, tank-thermostat.Q_req_sto_base], run: { generation-control: heating, demand-on-one-of-several-heaters: heating }, meaning: 'heat asked of all equal machines together in this hour, with what was left from earlier. The run heating is for a heater of the rooms. For hot water take the run hot-water. For a tank it is what the thermostat asks for one tank. See the reading rest-hours-of-a-tank' }
+  en_service: { unit: '1', from: generation-control, run: heating, meaning: '1 if the machine is called in this hour, as in the heating season. 0 if it is not called, and then nothing may be asked. For hot water take the run hot-water, and for a tank pass 1 in every hour. See the readings electricity-out-of-season and, for a tank, rest-hours-of-a-tank' }
+  R_puis_dispo: { unit: '1', from: demand-on-one-of-several-heaters.R_pui_dispo, run: heating, meaning: 'part of the hour in which the machine is free for this use, 1 minus Rat_Fonct_ECS in Eq. 1293 (pp. 677 and 749). 1 for a machine with one service, and then no other component is needed. The pages of the control write Rpui_dispo. The sheet has no equation for Rat_Fonct_ECS: demand-on-one-of-several-heaters says what to take' }
   R_dim: { unit: '1', meaning: 'number of equal machines (p. 752)' }
   theta_amont: { unit: degC, from: [heat-pump-air-source, heat-pump-water-source, heat-pump-soil-source], meaning: 'temperature of the source: of the air before the machine, of the water (mean of in and out) or of the soil. It counts only for the limits of use' }
-  theta_aval: { unit: degC, from: temperature-of-a-generation.theta_aval_ch, meaning: 'temperature on the side of the heat, the same as in heat-pump-at-full-load. It counts only for the limits of use. See the reading temperature-that-is-tested' }
+  theta_aval: { unit: degC, from: [temperature-of-a-generation.theta_aval_ch, temperature-of-a-generation.theta_aval_ecs, exchanger-of-a-tank-heater], run: base, meaning: 'temperature on the side of the heat, the same as in the last run of heat-pump-at-full-load in this hour. For a tank the link holds for the main heater. It counts only for the limits of use. See the reading temperature-that-is-tested' }
   Pabs_pc: { unit: W, from: heat-pump-at-full-load, meaning: 'electric power that one machine absorbs at full load in this hour' }
   Pfou_pc_brut: { unit: W, from: heat-pump-at-full-load, meaning: 'heat that one machine gives then, before any limit (Eq. 1289, p. 813)' }
   Pfou_source_amont_maxi: { unit: W, from: heat-pump-extract-air-limit, meaning: 'greatest heat that one machine can give with the extracted air, for a whole hour. Page 813 prints Pprev in place of Pfou in Eq. 1291, a slip. No effect with other air, for example 0' }
@@ -310,7 +311,7 @@ readings:
     where: Eq. 1324, p. 818, and p. 675, against step 3 on p. 1160
     options:
       every-hour:
-        says: In every hour in which its hot water service is switched on. Pass 1 for en_service, also in summer, and 0 only while the plant is off for hot water (pp. 674 and 675).
+        says: In every hour in which its hot water service is switched on. Pass 1 for en_service in all hours, also in summer. On days without hot water that holds too, with the chosen option of days-without-hot-water in tank-thermostat.
       only-when-allowed:
         says: Only in hours in which the control of the tank lets it work. Pass i_active_base of tank-thermostat for en_service.
         effect: elsewhere
@@ -318,7 +319,7 @@ readings:
     chosen: every-hour
     because: >
       Page 675 calls a generator that only makes hot water also without a demand, and Section 8.23.3.7.6 then gives it its power at rest. That page is about hot water without a tank (p. 674), but no page says that a tank changes this. Against it, p. 1160 says that the generator is called if it is allowed to work, and without a call nothing is counted.
-      Not every hour of the year counts. Page 674 switches the generators off for hot water outside its period (idencl), and p. 675 lets some work in certain months only (ihivernal). The input decides, so no formula changes.
+      Page 674 switches the generators off for hot water outside its period (idencl), and p. 675 lets some work in certain months only (ihivernal). Both are for heaters without a tank. A tank may ask on such a day, and its machine must then be in service: see days-without-hot-water in tank-thermostat. The input decides, so no formula changes.
     in_2012: Page 789 says that a machine is switched on during its season and off outside it.
     status: No official answer known.
   power-at-rest-in-two-results:

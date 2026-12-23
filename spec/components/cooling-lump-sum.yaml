@@ -148,8 +148,10 @@ readings:
       The sheet gives a number for the low threshold and none for the high one. Page 1379 says that a building above it does not comply. That describes the maximum that the regulation sets for DH, so this is the
       number to supply. It is not in this Annexe. The table lists the threshold as a variable and not as a constant, so it may differ between groups.
       One number hints at 1250 °C.h: the largest lump sum of Table 334, 97.2, is 0.09 × (1250 - 350) × 1.2. We deduce this. The sheet does not say it, and it is no rule.
+      The guide of the ministries calls the high threshold DH_max, the maximum of the regulation: « Seuil haut : DH_max. Au-delà, le bâtiment est
+      non-règlementaire » (Guide RE2020 of the ministries and Cerema, version of September 2026, p. 88). For houses it gives 1250 °C.h in category 1 and 1850 in category 2 (p. 89).
     in_2012: Nothing comparable was found.
-    status: No official answer known.
+    status: The Guide RE2020 of the ministries and Cerema, version of September 2026, p. 88, says that it is the maximum of the regulation. The sheet itself gives no number.
   above-the-high-threshold:
     kind: contradiction
     question: Does a group above the high threshold get the lump sum?
@@ -180,10 +182,14 @@ readings:
         in: caller
     chosen: as-in-the-project
     because: >
+      The guide of the ministries says that in a cooled building « les consommations de climatisation sont prises en compte à la place de ce forfait »
+      (Guide RE2020 of the ministries and Cerema, version of September 2026, p. 88).
       Page 1399 switches the cooling off only to find the degree-hours, so a cooled group has them too. Page 1383 gives nothing to a group that is already cooled, because its cooling keeps it comfortable and its energy is already
       counted. If no group counted as cooled, that paragraph and the condition on p. 1379 would have no purpose.
+      FAQ RE2020 010 of the ministry (last changed on 20 June 2024) says that the energy of cooling equipment counts: « les consommations conventionnelles de ce système seront prises en compte ». A lump sum on top would count cooling twice.
+      The sheet does not say what equipment makes a group cooled. Two answers of the ministry help. A heat pump that can also cool counts as cooling, unless you can « prouver que le système ne pourra pas fonctionner en mode froid » (FAQ RE2020 027, last changed on 20 June 2024). Ceiling fans, adiabatic cooling and direct cooling by ground water are not air conditioning, because they cannot keep the setpoints (FAQ RE2020 032, last changed on 20 June 2024). So we give 1 for a group with such a heat pump, and 0 for a group that has only the others.
     in_2012: Nothing comparable was found.
-    status: Settled by p. 1383.
+    status: Settled by p. 1383. FAQ RE2020 010, 027 and 032 of the ministry, all last changed on 20 June 2024, are evidence for what counts as cooling. None of them speaks of the lump sum.
   two-tables-of-coefficients:
     kind: contradiction
     question: Which table gives the energy per degree-hour?

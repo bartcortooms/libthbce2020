@@ -288,8 +288,9 @@ readings:
     because: >
       The area of Eq. 421 has the index of a group and a system. With supply and extraction together, p. 339 also gives each side the whole default area. The note on p. 340 shares it only between outlets of one circuit. Against it, the ducts of a house
       then count twice, and "circuit (reprise/soufflage)" can also mean all extraction of the group. The area of the project itself avoids the question.
+      FAQ RE2020 233 of the ministry (11 December 2026) has a case of its own: a house with two kitchens. It is divided into parts with a kitchen and a bathroom each, calculated like grouped houses, with « une ventilation par sous-logement, caractérisée par sa surface habitable ». There each system has only the living area of its own part. It does not speak of two systems in one undivided home.
     in_2012: Eq. 559, p. 381, has the same indexes and no note.
-    status: No official answer known.
+    status: No official answer known. For a house with two kitchens FAQ RE2020 233 of the ministry (11 December 2026) gives each system the living area of its part. That is evidence against the choice.
   system-for-several-zones:
     kind: gap
     question: If one system serves several zones of collective housing, does the rule to share by floor area also change the air drawn out of each group?

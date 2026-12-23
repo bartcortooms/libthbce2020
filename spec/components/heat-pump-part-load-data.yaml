@@ -17,6 +17,7 @@ how_to_use: >
   Run it once per machine and per use, before the first hour of the year. Do not run it for the hot water of a machine that also heats or cools: it is refused. That use has no
   correction for part load (pp. 809 and 810), and W_aux_0 is the one of the heating (p. 808). A machine with several uses has one W_aux_0 for all of them (p. 808), so give all its runs the same Statut_taux, Taux and Pabs_pivot_ch.
   An input without effect must still be allowed: enter 1 for LRcontmin and for Ccp if the machine has no such value, not 0. The results are for one machine. This component does not say in which hours W_aux_0 counts (pp. 818 and 819). They go to the calculation of each hour, which also needs the power absorbed at the temperatures of that hour.
+  The links to heat-pump-water-heater-data hold for a heat pump water heater that was tested as a whole. For any other machine or tank, enter these inputs.
 
 constants:
   f_taux: { unit: '1', value: '1.1', section: 8.23.3.6.1, page: 808, meaning: factor on a share that was tested and not certified. The names of all these numbers but Deq are ours }
@@ -45,10 +46,10 @@ inputs:
   several_uses: { unit: choice, one_of: ['no', 'yes'], meaning: 'yes if the machine is reversible or serves two or three uses. The name is ours' }
   Pabs_pivot_usage: { unit: kW, from: heat-pump-performance-table.Pabs_pivot, meaning: 'power absorbed at the pivot for this use, printed {Pabs(ipivot, jpivot)}. For heating and hot water it is the output Pabs_pivot of heat-pump-performance-table. For cooling it is the same cell of the table for cooling, which that component leaves out. No effect if several_uses is yes' }
   Pabs_pivot_ch: { unit: kW, from: heat-pump-performance-table.Pabs_pivot, meaning: 'the same for heating. No effect if several_uses is no, for example 0' }
-  Statut_taux: { unit: choice, one_of: [certified, justified, default], meaning: 'where Taux comes from. A value that is only declared by the maker counts as default. See the reading numbers-of-the-status' }
-  Taux: { unit: '1', meaning: 'power that the machine uses at rest, divided by the power absorbed at the pivot, before any correction. No effect if Statut_taux is default, for example 0' }
+  Statut_taux: { unit: choice, one_of: [certified, justified, default], from: heat-pump-water-heater-data, meaning: 'where Taux comes from. A value that is only declared by the maker counts as default. See the reading numbers-of-the-status' }
+  Taux: { unit: '1', from: heat-pump-water-heater-data, meaning: 'power that the machine uses at rest, divided by the power absorbed at the pivot, before any correction. No effect if Statut_taux is default, for example 0' }
   Statut_fonct_part: { unit: choice, one_of: [declared, default], meaning: 'whether anything is known about part load (p. 751): declared is 1 and default 0. See the reading nothing-known-about-part-load' }
-  Fonc_compr: { unit: choice, one_of: [continuous, on-off], meaning: 'whether the compressor can slow down (1) or only switches on and off (2) (p. 751). No effect if Statut_fonct_part is default' }
+  Fonc_compr: { unit: choice, one_of: [continuous, on-off], from: heat-pump-water-heater-data, meaning: 'whether the compressor can slow down (1) or only switches on and off (2) (p. 751). No effect if Statut_fonct_part is default' }
   Statut_fonct_continu: { unit: choice, one_of: [certified, justified, default], meaning: 'where LRcontmin and Ccp come from: 0, 1 or 2 (pp. 751, 809 and 810). It matters only for a compressor that can slow down. See the reading values-for-each-use' }
   LRcontmin: { unit: '1', meaning: 'smallest load at which the machine runs without stopping, as a share of full load, before any correction. No effect in the other cases, for example 1, but 0 is always refused' }
   Ccp: { unit: '1', meaning: 'COP or EER at that load divided by the one at full load, before any correction, printed CcpLRcontmin. No effect in the other cases, for example 1, but 0 is always refused' }

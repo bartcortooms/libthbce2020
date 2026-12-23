@@ -116,7 +116,8 @@ readings:
     chosen: measured-with-a-status-for-the-cell
     because: >
       Table 304 describes 1 as certified or measured values, and lists a table of corrections for justified ones, which no equation of the sheet fills. Table 143 has the same two levels, with 1 certified and 2 justified in COR.
-    status: The text itself settles it.
+      FAQ RE2020 036 of the ministry (last changed on 9 September 2025) lets all tests that follow the standard be used. With the other option a justified test would count for nothing.
+    status: The text itself settles it. FAQ RE2020 036 of the ministry (last changed on 9 September 2025) is evidence for it, not an answer.
   test-without-proof:
     kind: gap
     question: What if the test results are only declared by the maker, or there are none?
@@ -130,7 +131,8 @@ readings:
     chosen: not-this-way
     because: >
       The pages describe two cases only, certified and justified, and p. 1270 speaks of certified results alone. Page 1455 allows a declared pivot from IdCET, but for one named product. An absorbed power has no default (p. 758), so without any data the calculation cannot be made.
-    status: No official answer known.
+      FAQ RE2020 036 of the ministry (last changed on 9 September 2025) is wider than p. 1270. It says that « tous les résultats issus des essais conformes NF EN 16147 peuvent être utilisés », not only certified ones. Both stand. That fits the justified tests of p. 1288, but it does not say what to do with results that are only declared.
+    status: No official answer known on declared results. FAQ RE2020 036 of the ministry (last changed on 9 September 2025) differs from p. 1270 on certified tests, and both stand.
   pivot-of-indoor-air:
     kind: contradiction
     question: Does the pivot of a machine on indoor air stand at 15 or at 20 °C?
