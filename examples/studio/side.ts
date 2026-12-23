@@ -457,6 +457,8 @@ export function renderSide() {
     requestAnimationFrame(() => scrollTo(0, cameFrom))
   lastOpen = open
   last = open + state.panel
+  // An open sheet covers the bar, so the keyboard and a screen reader pass it by as well.
+  el('foot').inert = Boolean(open)
   const bar = (text: string, act: () => void) => h('button', { type: 'button', onclick: act }, text)
   fill(
     el('foot'),
