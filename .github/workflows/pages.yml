@@ -12,20 +12,12 @@ permissions:
 concurrency:
   # A pull request is checked beside the publication of main, not in its queue.
   group: pages-${{ github.ref }}
-  cancel-in-progress: false
+  # A new push to a pull request replaces its running check. On main every publication finishes.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-      - run: npm ci
-      - run: npm run check
+    uses: ./.github/workflows/checks.yml
 
   build:
     runs-on: ubuntu-latest
@@ -38,8 +30,6 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run lab
-      - run: npx playwright install --with-deps chromium-headless-shell
-      - run: npm run check:page
       - name: Stage only the standalone app
         run: |
           mkdir _site
@@ -48,8 +38,28 @@ jobs:
         with:
           path: _site
 
+  page:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/5, 2/5, 3/5, 4/5, 5/5]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run lab
+      - run: npx playwright install --with-deps chromium-headless-shell
+      - run: npm run check:page
+        env:
+          TEST_PART: ${{ matrix.part }}
+
   deploy:
-    needs: [check, build]
+    needs: [check, page, build]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
