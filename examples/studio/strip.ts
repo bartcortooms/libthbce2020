@@ -5,6 +5,7 @@ import { L, dayLabel, monthNames, monthStart, months, n, signed, stamp } from '.
 import { byMonth, most, paint, reading } from './band.ts'
 import { palette } from './color.ts'
 import { slim } from './screen.ts'
+import { skyOver } from './sky.ts'
 import {
   covers,
   daysShown,
@@ -126,7 +127,7 @@ function build() {
     dot = h('i.spot'),
     veil = h('i.veil', { hidden: true }),
     sweep = h('i.sweep', { hidden: true }),
-    track = h('div.canvas', canvas, ...shades, veil, sweep, ...frames, dot, ...grips),
+    track = h('div.canvas', canvas, skyOver(), ...shades, veil, sweep, ...frames, dot, ...grips),
     list = h('div.months'),
     head = h('div.timeHead'),
     foot = h('div.stripFoot'),

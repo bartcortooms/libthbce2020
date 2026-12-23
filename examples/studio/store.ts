@@ -43,6 +43,7 @@ export const state: State = {
   before: undefined,
   busy: false,
   progress: 0,
+  passes: 3,
   phase: '',
   error: '',
   notice: '',
@@ -89,8 +90,8 @@ let base: (Base & { run?: Run }) | undefined,
   /** The year being calculated is that of `base`. */
   underway = false
 listen({
-  progress(share, phase) {
-    Object.assign(state, { progress: share, phase })
+  progress(share, phase, passes) {
+    Object.assign(state, { progress: share, phase, passes })
     emit('progress')
   },
   failed(message) {
