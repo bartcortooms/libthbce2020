@@ -25,7 +25,7 @@ export interface ShapeObstacle {
 /** The side that goes from the vertex of the same index to the next one. */
 export interface ShapeSide {
   id: string
-  /** `HEATED_NEIGHBOUR` is a party wall with a heated building, over the full height, with no gap open to outdoor air. */
+  /** AMB-084. `HEATED_NEIGHBOUR` is a party wall with a heated building, over the full height, with no gap open to outdoor air. */
   beyond: 'OUTSIDE' | 'HEATED_NEIGHBOUR'
   obstacle?: ShapeObstacle
 }
@@ -348,7 +348,7 @@ export function measureShape(shape: HouseShape): ShapeSurfaces {
 }
 
 /**
- * Annexe III §3.2.3.14, Figure 10: 36 sectors of 10° around the normal of the surface. A long obstacle parallel to it
+ * AMB-085. Annexe III §3.2.3.14, Figure 10: 36 sectors of 10° around the normal of the surface. A long obstacle parallel to it
  * stands at the angle of Eq. 22, tan(angle) = height × cos(sector) / distance, taken in the middle of each sector.
  */
 function horizonOf(side: ShapeSide, centreM: number): object[] {
