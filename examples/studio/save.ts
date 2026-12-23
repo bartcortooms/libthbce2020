@@ -216,8 +216,8 @@ export function saveSheet(): Opened {
     way(
       L('L’enveloppe au format RSEE', 'The envelope in RSEE format'),
       L(
-        '.xml, sans équipements ni résultats. Relu par l’Atelier, essayé avec aucun autre logiciel. Ce n’est pas un dépôt réglementaire.',
-        '.xml, without equipment or results. Read back by the Atelier, tried with no other software. It is not a regulatory filing.'
+        '.xml, sans équipements ni résultats. L’Atelier sait le relire ; il n’a été essayé avec aucun autre logiciel. Ce n’est pas un dépôt réglementaire.',
+        '.xml, without equipment or results. The Atelier can read it back; it has not been tried in any other software. It is not a regulatory filing.'
       ),
       say =>
         button('second', save, L('L’enveloppe au format RSEE', 'The envelope in RSEE format'), () => {

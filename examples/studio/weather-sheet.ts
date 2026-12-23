@@ -50,7 +50,7 @@ const equipped = (inputs: Inputs) => {
 const placeOf = (inputs: Inputs) => {
   const site = siteOfDeclaration(declare(inputs)) as Site,
     zone = (site.climateZone ?? site.zone)!
-  return (inputs.example === 'custom' ? '' : cityOf(zone) + ', ') + 'zone ' + zone
+  return (inputs.example === 'custom' ? L('la ', '') : cityOf(zone) + ', ') + 'zone ' + zone
 }
 const open = (inputs: Inputs): Inputs => ({ ...inputs, climate: 'open' })
 const yearName = { bc: 'Th-BC', d: 'Th-D' }

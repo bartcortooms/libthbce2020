@@ -541,6 +541,41 @@ describe('The visitor’s own weather', () => {
 })
 
 describe('A reload', () => {
+  it(
+    'during a question on your own house forgets it before the answer and keeps the change after',
+    { timeout: 120000 },
+    async () => {
+      const { page, errors, close } = await visit(widths[2])
+      await choose(page, 'wall', 0)
+      const mine = await value(page)
+      const pick = async () => {
+        await page.locator('.moreAsks summary').click()
+        await page.locator('[data-key="ask-glazing"]').click()
+      }
+      await pick()
+      await page.locator('#asked').waitFor()
+      await page.waitForTimeout(600)
+      await page.reload()
+      await calculated(page)
+      expect(await value(page)).toBe(mine)
+      expect(await page.locator('.asked').count()).toBe(0)
+      expect(await page.locator('#verdict .changes li').count()).toBe(1)
+      await pick()
+      await page.locator('[data-key="guess-1"]').click()
+      await page.locator('.asked.done').waitFor({ timeout: 60000 })
+      await calculated(page)
+      const answered = await value(page)
+      expect(answered).not.toBe(mine)
+      await page.waitForTimeout(600)
+      await page.reload()
+      await calculated(page)
+      expect(await value(page)).toBe(answered)
+      expect(await page.locator('#verdict .changes li').count()).toBe(2)
+      expect(errors).toEqual([])
+      await close()
+    }
+  )
+
   it('finds the houses again in this tab, and only there', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
     await choose(page, 'wall', 0)
