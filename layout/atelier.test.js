@@ -693,11 +693,11 @@ describe('Nothing changes or misleads unannounced', () => {
         await page.locator('[data-key="ask-pv"]').click()
         await calculated(page)
         const place = await top(page, '#image .frame')
-        expect(await page.locator('h1').innerText()).toContain('La maison tout électrique')
+        expect(await page.locator('h1').innerText()).toContain('Votre maison en tout électrique')
         await page.locator('[data-key="guess-1"]').click()
         await page.locator('.asked.done').waitFor({ timeout: 30000 })
         await calculated(page)
-        expect(await page.locator('h1').innerText()).toContain('La maison tout électrique')
+        expect(await page.locator('h1').innerText()).toContain('Votre maison en tout électrique')
         expect(Math.abs((await top(page, '#image .frame')) - place)).toBeLessThanOrEqual(14)
         await page.getByRole('button', { name: 'Revenir à ma maison' }).first().click()
         await calculated(page)
@@ -873,9 +873,9 @@ describe('The equipment', () => {
         ])
         const radios = page.getByRole('radio'),
           tall = await radios.evaluateAll(list => list.map(node => node.offsetHeight))
-        expect(await radios.count()).toBe(17)
+        expect(await radios.count()).toBe(16)
         expect(await page.locator('.option small').count()).toBe(1)
-        expect(await page.locator('.option .cell').count()).toBe(51)
+        expect(await page.locator('.option .cell').count()).toBe(48)
         const lines = tall.slice(1)
         expect(Math.max(...lines)).toBeLessThanOrEqual(size[0] < 1181 ? 46 : 36)
         if (size[0] < 1181) expect(Math.min(...lines)).toBeGreaterThanOrEqual(44)
@@ -888,10 +888,61 @@ describe('The equipment', () => {
         await calculated(page)
         expect(await page.locator('.option[aria-checked="true"] small').innerText()).toContain('Panneaux électriques')
         await page.locator('.describe').click()
-        expect(await page.locator('.option small').count()).toBe(17)
+        expect(await page.locator('.option small').count()).toBe(16)
         await close()
       }
     )
+})
+
+describe('One choice changes one thing', () => {
+  for (const size of [widths[0], widths[2]])
+    it(`${size[0]} px: the type of house, the equipment and the shutters`, { timeout: 120000 }, async () => {
+      const { page, errors, close } = await visit(size),
+        phone = size[0] < 1181
+      // Every setting with its value, but for the one that is changed.
+      const settings = async but => {
+        if (phone) await page.locator('#foot button').nth(1).click()
+        const rows = await page.locator('.setting').evaluateAll(list => list.map(n => [n.dataset.key, n.innerText]))
+        if (phone) await page.locator('#aside > .close').click()
+        return rows.filter(([key]) => key !== 'set-' + but)
+      }
+      for (const [setting, choice] of [
+        ['shutters', 1],
+        ['shutters', 0],
+        ['system', 12],
+        ['shutters', 1]
+      ]) {
+        const before = await settings(setting)
+        await pickSetting(page, phone, setting, choice)
+        expect(await settings(setting), setting).toEqual(before)
+      }
+      // The effect of each type of house stands beside it before one is chosen.
+      // Its roof and its large window have other names: the values are what stays.
+      const values = async () =>
+        (await settings('example'))
+          .filter(([key]) => !/width|open/.test(key))
+          .map(([key, text]) => [key, text.split('\n')[1]])
+      const kept = await values()
+      if (phone) await page.locator('#foot button').nth(1).click()
+      await page.locator('[data-key="set-example"]').click()
+      expect(await page.locator('.house.choose > p').first().innerText()).toContain('Le reste ne change pas')
+      await page.locator('[data-key="exampleattic"]').click()
+      await calculated(page)
+      await page.locator('.back').click()
+      if (phone) await page.locator('#aside > .close').click()
+      expect(await values()).toEqual(kept)
+      await sound(page, 'an attic house')
+      expect(errors).toEqual([])
+      await close()
+    })
+  it('the types of house come with their figures', { timeout: 60000 }, async () => {
+    const { page, close } = await visit(widths[2])
+    await page.locator('[data-key="set-example"]').click()
+    expect(await page.locator('.option .cell').count()).toBe(15)
+    // A shell has a Bbio and nothing else.
+    expect((await page.locator('.option .cell').allInnerTexts()).filter(text => text === '–')).toHaveLength(2)
+    await close()
+  })
 })
 
 describe('At the edges', () => {
@@ -903,9 +954,9 @@ describe('At the edges', () => {
   it('four exceeded ceilings leave room for the changes beside the headline', { timeout: 60000 }, async () => {
     for (const size of [widths[2], widths[3]]) {
       const { page, close } = await visit(size)
-      await page.locator('[data-key="set-system"]').click()
-      await page.getByRole('radio').nth(2).click()
-      await calculated(page)
+      await choose(page, 'shutters', 1)
+      await page.locator('button.back').click()
+      await choose(page, 'system', 2)
       expect(await page.locator('h1').innerText()).toContain('quatre plafonds')
       const parts = await page.evaluate(() =>
         [...document.querySelectorAll('.verdictLine h1, .verdictLine .changes > *, .verdictLine > details > summary')]

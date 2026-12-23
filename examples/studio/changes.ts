@@ -2,7 +2,7 @@
 // A plain word always travels with the value the calculation uses.
 import { closedBehind } from './glazing.ts'
 import { L, n } from './i18n.ts'
-import { houses, systems } from './model.ts'
+import { houses, isSection, largestBay, systems } from './model.ts'
 import { cityOf } from './weather.ts'
 import { climateNames } from './climates.ts'
 import { compare, type Report } from '../../dist/index.js'
@@ -80,6 +80,8 @@ function reading(key: Setting, inputs: Inputs): Reading {
         number: String(value),
         unit: ''
       }
+    case 'shutters':
+      return { number: value ? L('oui', 'yes') : L('non', 'no'), unit: '' }
     case 'protectedU':
       return { number: n(value, 2), unit: uUnit }
     case 'width':
@@ -140,6 +142,7 @@ const labels = (): Record<Setting, string> => ({
   bay: L('Grande baie', 'Large window'),
   open: L('Ouverture de la baie', 'Opening of the large window'),
   side: L('Ouverture des autres fenêtres', 'Opening of the other windows'),
+  shutters: L('Volets roulants', 'Roller shutters'),
   protectedU: L('Uw volet fermé', 'Uw shutter closed'),
   turn: L('Rotation', 'Rotation'),
   filing: L('Date du permis', 'Permit date'),
@@ -153,9 +156,9 @@ export function relevant(key: Setting, inputs: Inputs) {
   if (type === 'custom') return ['example', 'json', 'climate', 'future'].includes(key)
   if (key === 'json') return false
   if (key === 'side') return ['rectangle', 'shell'].includes(type)
-  if (key === 'system') return type === 'rectangle'
+  if (key === 'system') return type !== 'shell'
   if (key === 'width') return type === 'rectangle' || type === 'shell'
-  if (key === 'protectedU') return type === 'rectangle' && ['shutters', 'typical'].includes(inputs.system)
+  if (key === 'protectedU') return inputs.shutters
   if (key === 'turn') return type === 'drawing'
   if (key === 'filing') return type === 'shell'
   return true
@@ -171,8 +174,16 @@ export function changesBetween(before: Inputs, after: Inputs) {
   const out: Change[] = []
   // New glazing brings its closed-shutter value along: one change, unless that value was also set by hand.
   const follows = before.glass !== after.glass && Math.abs(closedBehind(before, after.glass) - after.protectedU) < 1e-9
+  // A window too large for two storeys is made smaller with the change of house.
+  const shortened =
+    before.example !== after.example &&
+    isSection(after.example) &&
+    before.bay > largestBay(after.example) &&
+    after.bay === largestBay(after.example)
   for (const key of Object.keys(names) as Setting[]) {
-    if (key === 'protectedU' && follows) continue
+    // Without shutters there is no closed one, whatever value waits behind the setting.
+    if (key === 'protectedU' && (follows || !relevant(key, after))) continue
+    if (key === 'bay' && shortened) continue
     if (before[key] === after[key] || !(relevant(key, after) || relevant(key, before))) continue
     const from = reading(key, before),
       to = reading(key, after)
@@ -184,10 +195,19 @@ export function changesBetween(before: Inputs, after: Inputs) {
       before.protectedU !== after.protectedU &&
       relevant('protectedU', after) &&
       L('volet fermé ', 'shutter closed ') + n(before.protectedU, 2) + ' → ' + n(after.protectedU, 2)
+    const smaller =
+      key === 'example' &&
+      shortened &&
+      L('grande baie ', 'large window ') + n(before.bay, 1) + ' → ' + n(after.bay, 1) + ' m²'
+    const declared = [before.example, after.example].includes('custom')
     const back =
       key === 'example'
-        ? // Another house brings its own equipment and window: going back restores them together.
-          { example: before.example, system: before.system, bay: before.bay, json: before.json }
+        ? // A declaration brings everything of its own: going back restores all of it together.
+          {
+            example: before.example,
+            ...(declared || shortened ? { bay: before.bay } : {}),
+            ...(declared ? { system: before.system, shutters: before.shutters, json: before.json } : {})
+          }
         : key === 'glass'
           ? {
               glass: before.glass,
@@ -202,7 +222,7 @@ export function changesBetween(before: Inputs, after: Inputs) {
       label: names[key],
       back,
       text: key === 'json' ? to.number : words ? from.name + ' → ' + to.name : figures,
-      detail: [words && figures, closed].filter(Boolean).join(', ') || undefined
+      detail: [words && figures, closed, smaller].filter(Boolean).join(', ') || undefined
     })
   }
   return out

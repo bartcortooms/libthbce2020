@@ -1,6 +1,6 @@
 // The settings of the house as choices: plain words, the value the calculation uses, and what each choice changes.
 import { L, n } from './i18n.ts'
-import { defaults, houses, systems, systemKeys, isDrawn, isSection } from './model.ts'
+import { defaults, houses, systems, systemKeys, isDrawn, isSection, largestBay, onTwoStoreys } from './model.ts'
 import { steps, inertiaNames, relevant, kitName } from './changes.ts'
 import { climateNames } from './climates.ts'
 import { zones, climates, cityOf, stationOf, figuresOf } from './weather.ts'
@@ -28,6 +28,7 @@ export const titles = (inputs?: Inputs): Record<Offered, string> => ({
       ? L('Baie du séjour', 'Living-room window')
       : L('Grande baie au sud', 'Large south window'),
   open: L('Ouverture des fenêtres', 'How the windows open'),
+  shutters: L('Volets roulants', 'Roller shutters'),
   q4: L('Étanchéité à l’air', 'Airtightness'),
   inertia: L('Poids de la construction', 'Weight of the construction'),
   width: L('Largeur de la maison', 'Width of the house'),
@@ -47,7 +48,7 @@ export const groups = (inputs: Inputs) =>
     [
       [L('Où et quand', 'Where and when'), ['zone', 'future', 'filing']],
       [L('Le bâti', 'The fabric'), ['wall', 'roof', 'glass', 'q4', 'inertia']],
-      [L('Forme et fenêtres', 'Shape and windows'), ['example', 'width', 'turn', 'bay', 'open']],
+      [L('Forme et fenêtres', 'Shape and windows'), ['example', 'width', 'turn', 'bay', 'open', 'shutters']],
       [L('Équipements', 'Equipment'), ['system']]
     ] as [title: string, keys: Offered[]][]
   )
@@ -57,7 +58,7 @@ export const groups = (inputs: Inputs) =>
     ])
     .filter(([, keys]) => keys.length)
 
-/** The settings that "what matters most" compares. Another type of house brings its own equipment, so it is not one change. */
+/** The settings that "what matters most" compares. Another type of house also brings its other windows and its slab, so it is not one change. */
 export const ranked = (inputs: Inputs) =>
   groups(inputs)
     .flatMap(([, keys]) => keys)
@@ -66,7 +67,6 @@ export const ranked = (inputs: Inputs) =>
 type Exact = [field: NumberSetting, min: number, max: number, step: number, unit: string, digits: number, label: string]
 /** The exact values a setting accepts. */
 export function exacts(key: Offered, inputs: Inputs): Exact[] {
-  const bay = isSection(inputs.example) ? 10 : 16
   switch (key) {
     case 'wall':
       return [['wall', 0.08, 0.6, 0.01, 'W/(m²·K)', 2, L('U des murs', 'Wall U')]]
@@ -83,18 +83,17 @@ export function exacts(key: Offered, inputs: Inputs): Exact[] {
         ]
       ]
     case 'glass':
-      return [
-        ['glass', 0.7, 3, 0.05, 'W/(m²·K)', 2, L('Uw de la fenêtre', 'Window Uw')],
-        ...(relevant('protectedU', inputs)
-          ? [['protectedU', 0.6, 3, 0.02, 'W/(m²·K)', 2, L('Uw volet fermé', 'Uw shutter closed')] satisfies Exact]
-          : [])
-      ]
+      return [['glass', 0.7, 3, 0.05, 'W/(m²·K)', 2, L('Uw de la fenêtre', 'Window Uw')]]
+    case 'shutters':
+      return inputs.shutters
+        ? [['protectedU', 0.6, 3, 0.02, 'W/(m²·K)', 2, L('Uw volet fermé', 'Uw shutter closed')]]
+        : []
     case 'q4':
       return [['q4', 0.1, 1.7, 0.05, 'm³/(h·m²)', 2, 'Q4Pa-surf']]
     case 'width':
       return [['width', 6, 16, 0.5, 'm', 1, L('Largeur', 'Width')]]
     case 'bay':
-      return [['bay', 1, bay, 0.5, 'm²', 1, L('Surface de la baie', 'Area of the window')]]
+      return [['bay', 1, largestBay(inputs.example), 0.5, 'm²', 1, L('Surface de la baie', 'Area of the window')]]
     case 'open':
       return relevant('side', inputs)
         ? [
@@ -127,13 +126,11 @@ export function wordsFor(key: Offered, inputs: Inputs): Words {
     case 'roof':
       return [named, 'U = ' + n(value, 2) + U]
     case 'glass':
-      return [
-        named,
-        'Uw = ' +
-          n(value, 2) +
-          U +
-          (relevant('protectedU', inputs) ? L(', volet fermé ', ', shutter closed ') + n(inputs.protectedU, 2) : '')
-      ]
+      return [named, 'Uw = ' + n(value, 2) + U]
+    case 'shutters':
+      return value
+        ? [L('oui', 'yes'), L('Uw volet fermé = ', 'Uw shutter closed = ') + n(inputs.protectedU, 2) + U]
+        : [L('non', 'no'), L('fenêtres sans protection', 'windows without protection')]
     case 'q4':
       return [named, 'Q4Pa-surf = ' + n(value, 2) + ' m³/(h·m²)']
     case 'inertia':
@@ -188,27 +185,27 @@ export function wordsFor(key: Offered, inputs: Inputs): Words {
       const [, name, note] = houses().find(([id]) => id === value)!
       return [name, note]
     }
-    case 'system':
-      return value === 'typical'
-        ? [
-            kitName(value),
-            L('COP 4,5 à 7/35 °C, volets, ventilation hygro B', 'COP 4.5 at 7/35 °C, shutters, hygro B ventilation')
-          ]
-        : systems()[value]
+    case 'system': {
+      const [name, note] =
+          value === 'typical'
+            ? [
+                kitName(value),
+                L('COP 4,5 à 7/35 °C, ventilation hygroréglable B.', 'COP 4.5 at 7/35 °C, hygro B ventilation.')
+              ]
+            : systems()[value],
+        floors = isSection(inputs.example) && onTwoStoreys(value)
+      return [name, floors ? note + ' ' + floors : note]
+    }
     case 'filing':
       return [value || L('sans date', 'no date'), L('fixe l’édition du plafond', 'sets the edition of the ceiling')]
   }
 }
 
-/** The inputs that turn a house into another type of house, with equipment that type accepts. */
-function toExample(id: Example, inputs: Inputs): Patch {
-  const from = inputs.example
-  return {
-    example: id,
-    bay: defaults.bay,
-    ...(isDrawn(id) ? { system: 'electric' } : isDrawn(from) || from === 'custom' ? { system: defaults.system } : {})
-  }
-}
+/** The inputs that turn a house into another type of house. All else stays, unless it comes from a declaration. */
+const toExample = (id: Example, inputs: Inputs): Patch =>
+  inputs.example === 'custom'
+    ? { example: id, bay: defaults.bay, system: defaults.system, shutters: defaults.shutters }
+    : { example: id, bay: Math.min(inputs.bay, largestBay(id)) }
 const patches: Partial<Record<Offered, (inputs: Inputs) => Patch[]>> = {
   zone: () => zones.map(zone => ({ zone })),
   future: () => climates.map(future => ({ future })),
@@ -217,8 +214,9 @@ const patches: Partial<Record<Offered, (inputs: Inputs) => Patch[]>> = {
   roof: () => steps().roof.map(([roof]) => ({ roof })),
   q4: () => steps().q4.map(([q4]) => ({ q4 })),
   glass: inputs => steps().glass.map(([glass]) => ({ glass, protectedU: closedBehind(inputs, glass) })),
+  shutters: () => [true, false].map(shutters => ({ shutters })),
   inertia: () => [1, 2, 3, 4, 5].map(inertia => ({ inertia })),
-  bay: inputs => [3, 6, 8.5, 11, 13.5, 16].filter(bay => bay <= 10 || !isSection(inputs.example)).map(bay => ({ bay })),
+  bay: inputs => [3, 6, 8.5, 11, 13.5, 16].filter(bay => bay <= largestBay(inputs.example)).map(bay => ({ bay })),
   width: () => [7, 10, 13, 16].map(width => ({ width })),
   open: inputs =>
     relevant('side', inputs)

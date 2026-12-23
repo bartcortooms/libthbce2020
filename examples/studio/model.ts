@@ -13,12 +13,12 @@ import {
   exampleVariableFlow,
   exampleLogs,
   exampleGasWater,
-  exampleCombi,
-  exampleShading
+  exampleCombi
 } from '../../dist/index.js'
 import { L } from './i18n.ts'
 import { siteOfZone } from './weather.ts'
 import { rated, hygro, shuttered } from './typical.ts'
+import { equipped } from './equip.ts'
 import type { Declared, Example, Inputs, Site, System } from './types.ts'
 import type { BioclimaticDeclaration, Drawing, ExampleSystem, House } from '../../dist/index.js'
 
@@ -31,6 +31,7 @@ export const defaults: Readonly<Inputs> = Object.freeze({
   roof: 0.11,
   glass: 1.25,
   protectedU: 1.06,
+  shutters: true,
   open: 40,
   side: 80,
   turn: 0,
@@ -68,7 +69,6 @@ export const houses = (): [id: Example, name: string, note: string][] => [
   ['custom', L('JSON personnalisé', 'Custom JSON'), L('Votre déclaration', 'Your own declaration')]
 ]
 
-// The shutter's closed U-value follows its slider, so it is set in `declare`.
 const extra: Partial<Record<System, () => House>> = {
   typical: () => hygro(rated(exampleHouse('air-water'))),
   hygro: () => hygro(exampleHouse('electric')),
@@ -76,7 +76,6 @@ const extra: Partial<Record<System, () => House>> = {
   logs: exampleLogs,
   'gas-water': exampleGasWater,
   combi: exampleCombi,
-  shutters: exampleShading,
   'floor-cooling': exampleFloorCooling,
   'floor-pv': exampleFloorPv,
   'floor-cet': exampleFloorCet
@@ -86,8 +85,8 @@ export const systems = (): Record<System, [name: string, note: string]> => ({
   typical: [
     L('Maison neuve courante', 'Typical new house'),
     L(
-      'Pompe à chaleur air/eau certifiée (COP 4,5 à 7/35 °C) pour le chauffage et l’eau chaude, ventilation hygroréglable B, volets roulants.',
-      'Certified air-to-water heat pump (COP 4.5 at 7/35 °C) for heating and hot water, humidity-controlled ventilation (hygro B), roller shutters.'
+      'Pompe à chaleur air/eau certifiée (COP 4,5 à 7/35 °C) pour le chauffage et l’eau chaude, ventilation hygroréglable B.',
+      'Certified air-to-water heat pump (COP 4.5 at 7/35 °C) for heating and hot water, humidity-controlled ventilation (hygro B).'
     )
   ],
   hygro: [
@@ -113,13 +112,6 @@ export const systems = (): Record<System, [name: string, note: string]> => ({
     L(
       'Panneaux et ballon électriques, ventilation double flux avec échangeur à 75 %.',
       'Electric panels and tank with balanced ventilation and a 75% exchanger.'
-    )
-  ],
-  shutters: [
-    L('Électrique + volets roulants', 'Electric + shutters'),
-    L(
-      'Volets roulants extérieurs manuels sur chaque baie. U nu et U volet fermé déclarés séparément.',
-      'Manual exterior roller shutters on each window. Bare and shuttered U-values declared separately.'
     )
   ],
   'air-air': [
@@ -207,13 +199,13 @@ export const families = (): [id: string, name: string, packages: System[]][] => 
     L('Pompe à chaleur', 'Heat pump'),
     ['typical', 'air-air', 'air-water', 'variable-flow', 'floor-cooling', 'floor-cet', 'floor-pv']
   ],
-  ['electric', L('Tout électrique', 'All electric'), ['electric', 'electric-pv', 'hygro', 'double-flow', 'shutters']],
+  ['electric', L('Tout électrique', 'All electric'), ['electric', 'electric-pv', 'hygro', 'double-flow']],
   ['gas', L('Gaz', 'Gas'), ['gas', 'combi', 'gas-water']],
   ['wood', L('Bois', 'Wood'), ['logs', 'pellet']]
 ]
 /** What sets a package apart from the others of its family: short enough for one line beside its figures. */
 export const inFamily = (): Partial<Record<System, string>> => ({
-  typical: L('Avec volets', 'With shutters'),
+  typical: L('Air/eau certifiée', 'Certified unit'),
   'air-air': L('Air/air, clim', 'Air-to-air, AC'),
   'air-water': L('Radiateurs', 'Radiators'),
   'variable-flow': L('Loi d’eau', 'Outdoor reset'),
@@ -224,14 +216,12 @@ export const inFamily = (): Partial<Record<System, string>> => ({
   electric: L('Panneaux seuls', 'Panels only'),
   'electric-pv': L('Avec solaire', 'With solar'),
   'double-flow': L('Double flux', 'Heat recovery'),
-  shutters: L('Volets roulants', 'Roller shutters'),
   gas: L('Chaudière', 'Boiler'),
   combi: L('Chaudière mixte', 'Combi boiler'),
   'gas-water': L('Eau chaude seule', 'Hot water only'),
   logs: L('Poêle à bûches', 'Log stove'),
   pellet: L('Poêle à granulés', 'Pellet stove')
 })
-const shutterSystems: System[] = ['shutters', 'typical']
 export const systemKeys = (Object.keys(systems()) as System[]).filter(
   key => exampleSystems.includes(key as ExampleSystem) || key in extra
 )
@@ -240,6 +230,33 @@ type Drawn = 'drawing' | 'pitched' | 'attic'
 const drawings: Record<Drawn, () => Drawing> = { drawing: exampleDrawing, pitched: examplePitched, attic: exampleAttic }
 export const isDrawn = (example: Example): example is Drawn => example in drawings
 export const isSection = (example: Example) => example === 'pitched' || example === 'attic'
+/** The largest living-room window, in m²: a two-storey house is shorter. */
+export const largestBay = (example: Example) => (isSection(example) ? 10 : 16)
+
+/** What two storeys change in a package, or nothing. It is said before the choice is made. */
+export function onTwoStoreys(system: System) {
+  switch (system) {
+    case 'air-air':
+      return L(
+        'Sur deux niveaux, il y a une unité intérieure par étage.',
+        'On two storeys there is one indoor unit per floor.'
+      )
+    case 'floor-cooling':
+    case 'floor-cet':
+    case 'floor-pv':
+      return L(
+        'Sur deux niveaux, seule la dalle du rez-de-chaussée chauffe : le calcul ne connaît pas de plancher chauffant à l’étage.',
+        'On two storeys only the ground-floor slab heats: the calculation knows no heating floor upstairs.'
+      )
+    case 'logs':
+    case 'pellet':
+      return L(
+        'Sur deux niveaux, le poêle est dans le séjour, au rez-de-chaussée, et deux chambres et la salle de bains sont à l’étage.',
+        'On two storeys the stove stands in the living room downstairs. Two bedrooms and the bathroom are upstairs.'
+      )
+  }
+  return undefined
+}
 
 /** `target` is any part of a declaration that names its source. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the parts have no type in common, and the library declares them read-only
@@ -265,18 +282,19 @@ export function declare(inputs: Inputs): Declared {
       )
     return value
   }
-  const drawn = isDrawn(type)
+  const drawn = isDrawn(type),
+    kit = () => extra[inputs.system]?.() ?? exampleHouse(inputs.system as ExampleSystem)
   // Changed in place below, across the four kinds of house: the library checks the result.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let house: any =
     type === 'shell'
       ? exampleShell()
       : drawn
-        ? drawings[type]()
-        : inputs.system in extra
-          ? extra[inputs.system]!()
-          : exampleHouse(inputs.system as ExampleSystem)
-  if (type === 'rectangle' && inputs.system === 'typical') house = shuttered(house, inputs.protectedU)
+        ? inputs.system === 'electric'
+          ? drawings[type]()
+          : equipped(drawings[type](), kit())
+        : kit()
+  if (inputs.shutters) house = shuttered(house, inputs.protectedU)
   if (type === 'shell' && inputs.filing) {
     // Facts about the flat-roof teaching house only. Imported files own their filing.
     house.bbioFiling = {
@@ -302,8 +320,6 @@ export function declare(inputs: Inputs): Declared {
   change(top, 'uValue', inputs.roof, (type === 'attic' ? 'ceiling' : 'roof') + ' U in W/(m²·K)')
   const glazing = envelope.windowTypes.clear
   change(glazing, 'uValue', inputs.glass, 'window U in W/(m²·K)')
-  if (type === 'rectangle' && shutterSystems.includes(inputs.system))
-    change(glazing, 'uValueWithPM', inputs.protectedU, 'window U with shutter closed in W/(m²·K)')
   change(glazing, 'aouvMaxFraction', inputs.open / 100, 'maximum opening fraction')
   if (house.inertia?.daily && house.inertia.daily.inertiaClass !== inputs.inertia)
     house.inertia.daily.inertiaClass = inputs.inertia

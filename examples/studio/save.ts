@@ -1,8 +1,9 @@
 // « Enregistrer »: keep the house on screen or send it. The link comes first, then the file, then the formats for those
 // who work with the data. What was done is said on the row of the button that did it.
+import { guestName } from './questions.ts'
 import { compare } from '../../dist/index.js'
 import { h, download, named } from './dom.ts'
-import { L } from './i18n.ts'
+import { L, upper } from './i18n.ts'
 import { state, go, onScreen, openHouses, shown } from './store.ts'
 import { declare } from './model.ts'
 import { exportNotes, writeStudy } from './rsee.ts'
@@ -237,10 +238,7 @@ export function saveSheet(): Opened {
     body: [
       h(
         'p.which',
-        h(
-          'b.fileName',
-          guest ? L('La maison tout électrique', 'The all-electric house') : nameOf({ ...onScreen(), ...present })
-        ),
+        h('b.fileName', guest ? upper(guestName(state.aside!.inputs)) : nameOf({ ...onScreen(), ...present })),
         ' · ',
         natureOf(present)
       ),

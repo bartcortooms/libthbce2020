@@ -25,7 +25,7 @@ C’est un outil d’étude indépendant. Il n’est pas officiel, présente des
 | Voir comment un chiffre est calculé | Sous l’image : la formule, ses termes, chaque ligne du bilan, les équations de l’heure et la référence légale |
 | Garder ou montrer un résultat | Enregistrez l’étude ou partagez-la par un lien |
 
-Vous ne savez pas par où commencer ? Treize courtes expériences demandent une prédiction, calculent l’année et expliquent le résultat, par exemple « Des volets : mieux l’été, pas gratuit l’hiver ».
+Vous ne savez pas par où commencer ? Quatorze courtes expériences demandent une prédiction, calculent l’année et expliquent le résultat, par exemple « Des volets : mieux l’été, pas gratuit l’hiver ».
 
 ## À qui il s’adresse
 
