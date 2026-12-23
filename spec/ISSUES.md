@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 98 |
-| Contradictions | Two places in the text disagree | 410 |
-| Gaps | The text does not say what to do, or leaves something undefined | 528 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 232 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 102 |
+| Contradictions | Two places in the text disagree | 418 |
+| Gaps | The text does not say what to do, or leaves something undefined | 544 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 244 |
 
 ## Errors
 
@@ -353,6 +353,52 @@ Status: Shown from the equation. No official correction known.
 In 2012: Eqs. 773 and 774, p. 436, are the same.
 
 Status: Shown from the equations. No official correction known.
+
+### Is the efficiency divided by 100 before it is compared with 1?
+
+[Gas radiator, gas stove, radiant tube or radiant panel](components/gas-radiator.yaml), `percent-in-the-test` · Eq. 1120, p. 716, with Table 123, pp. 712 and 713
+
+- `percent` **(chosen)**: Yes. An efficiency of 111 % or more on PCI is refused for natural gas, and 109 % for LPG.
+- `as-printed`: No. Every appliance is then refused.
+
+In 2012: Eq. 1116, p. 682, prints the same quotient.
+
+Status: No official answer known.
+
+### Is the greatest power the number of kilowatts, taken as watts?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `kilowatts-as-watts` · Eq. 1139, p. 722, against Table 123, p. 711
+
+- `kilowatts` **(chosen)**: No. Multiply by 1000.
+- `as-printed`: Yes. A heater of 21 kW gives 21 Wh in an hour.
+
+In 2012: Eq. 1152, p. 693, prints the same. Eq. 1150, p. 692, has the 1000 for boilers.
+
+Status: No official answer known. The table and two equations agree.
+
+### How much gas does the flame use for the heat that is given?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `percent-in-the-gas-used` · Eq. 1145, p. 722, against the sentence above it, Eq. 1136, p. 721, and Eq. 1144, p. 722
+
+- `divided-by-the-efficiency` **(chosen)**: 100 times the heat, divided by the efficiency in percent. At 84 %, 1000 Wh takes 1190 Wh.
+- `as-printed`: The heat divided by the percentage. 1000 Wh takes 12 Wh.
+- `heat-and-losses`: The heat and the losses of Eq. 1144, as the sentence says. That is on the higher heating value, 1321 Wh for natural gas.
+- `heat-and-losses-on-pci`: The same sum, divided by PCSI. The flame takes 1190 Wh, and the gas for the rest of the hour is divided by PCSI too.
+
+In 2012: Eq. 1158, p. 693, is the heat and the losses, as in the sentence, which 2020 kept. The formula is new. Eq. 1157 also multiplied the losses of the flame by Rfonctecs.
+
+Status: No official answer known.
+
+### Is the efficiency divided by 100 before it is compared with 1?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `percent-in-the-test` · Eq. 1120, p. 716, with Table 123, pp. 712 and 713
+
+- `percent` **(chosen)**: Yes. An efficiency of 111 % or more on PCI is refused for natural gas, and 109 % for LPG.
+- `as-printed`: No. Every heater is then refused.
+
+In 2012: Eq. 1116, p. 682, prints the same quotient.
+
+Status: No official answer known.
 
 ### What is added to the demand of this hour, the whole demand of the hour before or only the part that was not met?
 
@@ -2252,6 +2298,95 @@ Status: No official answer known. Uncertain. In a zone that is empty for a part 
 In 2012: Eq. 876, pp. 523 and 524, and Table 77, p. 506, print the same.
 
 Status: Follows the equation. It hardly ever matters.
+
+### Is an efficiency of exactly 100 % on the higher heating value refused?
+
+[Gas radiator, gas stove, radiant tube or radiant panel](components/gas-radiator.yaml), `efficiency-of-exactly-100` · Eq. 1120 against the sentence above it, p. 716
+
+- `refused` **(chosen)**: Yes, as the formula and the message say.
+- `accepted`: No. Only more than 100 % is refused, as the sentence says. The domain excludes this.
+
+In 2012: Eq. 1116, p. 682, has > and its message only names values above one.
+
+Status: No official answer known.
+
+### Does the electricity of a fan that gives the heat to the room count here?
+
+[Gas radiator, gas stove, radiant tube or radiant panel](components/gas-radiator.yaml), `fan-in-the-room` · Table 128, p. 717, against §8.20.3.6.4, p. 721
+
+- `yes-it-counts` **(chosen)**: Yes. A radiator has 40 W for each fan, on the side of the flame and on the side of the room.
+- `only-the-flame`: No. Only what the making of the heat needs counts, so only the fan on the side of the flame.
+
+In 2012: Table 124, p. 702, and the sentences on p. 692 are the same.
+
+Status: No official answer known. The table is clear.
+
+### Does all electricity of the appliance warm the rooms?
+
+[Gas radiator, gas stove, radiant tube or radiant panel](components/gas-radiator.yaml), `electricity-in-the-heat` · Eq. 1164 against the sentences of §8.20.3.9, p. 725
+
+- `all` **(chosen)**: Yes, as printed.
+- `nothing`: No. Only the losses through the walls do.
+
+In 2012: The same sentences and Eq. 1177, p. 697.
+
+Status: No official answer known. The equation is clear.
+
+### Is an efficiency of exactly 100 % on the higher heating value refused?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `efficiency-of-exactly-100` · Eq. 1120 against the sentence above it, p. 716
+
+- `refused` **(chosen)**: Yes, as the formula and the message say.
+- `accepted`: No. Only more than 100 % is refused, as the sentence says. The domain excludes this.
+
+In 2012: Eq. 1116, p. 682, has > and its message only names values above one.
+
+Status: No official answer known.
+
+### Is the result of Eq. 1127 the heat that is lost at rest, or the gas that replaces it?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `loss-or-gas-at-rest` · Eq. 1127 and the sentence above it, p. 718, with Eqs. 1144, 1145 and 1158, pp. 722 and 724, and 1164, p. 725
+
+- `both` **(chosen)**: Both, as printed. The measured loss is divided by the efficiency, and the result counts as gas and as heat lost.
+- `heat`: The heat, for all uses. The measured loss is not divided by the efficiency. At 84 %, gas and losses at rest are then 16 % lower.
+- `each-its-own`: The gas is divided by the efficiency, and the heat that reaches the rooms is not.
+
+In 2012: Eq. 1119, p. 683, is the same and is used in the same way.
+
+Status: No official answer known. The equations are clear.
+
+### Does a heater that can be shut off lose less in the hour after a short run?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `rest-after-a-short-run` · Eq. 1160, p. 724, against the first paragraph of §8.20.3.8.1, p. 723
+
+- `as-printed` **(chosen)**: Yes. The loss counts only for the part of the hour before in which it burned.
+- `whole-hour`: No. It counts for the whole hour after any work, as the paragraph says for heating.
+
+In 2012: Eqs. 1166 and 1173, pp. 695–696, and the paragraph are the same.
+
+Status: No official answer known. The equation is clear.
+
+### What is the lowest temperature of the water if it is not known, 20 or 30 °C?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `lowest-temperature` · §8.20.3.2.2, p. 716, against Table 123, p. 711
+
+- `twenty` **(chosen)**: 20 °C.
+- `thirty`: 30 °C.
+
+In 2012: Page 682 has 20 °C for heaters that are not boilers, and 30 °C for a condensing boiler.
+
+Status: The text itself settles it.
+
+### Does all electricity of the heater warm the house?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `electricity-in-the-heat` · Eq. 1164 against the sentences of §8.20.3.9, p. 725
+
+- `all` **(chosen)**: Yes, as printed, at any load. The part that stands for a pilot light too.
+- `nothing`: No. Only the losses through the walls do.
+
+In 2012: The same sentences and Eq. 1177, p. 697.
+
+Status: No official answer known. The equation is clear.
 
 ### Does the only water heater of a house work in summer?
 
@@ -7101,6 +7236,175 @@ In 2012: Table 77, p. 506, has the same values and limits.
 
 Status: No official answer known.
 
+### Is the default electric power that at nominal power, or that of every hour?
+
+[Gas radiator, gas stove, radiant tube or radiant panel](components/gas-radiator.yaml), `auxiliaries-at-which-load` · Eq. 1124, p. 716, and Eq. 1137, p. 721
+
+- `at-nominal-power` **(chosen)**: At nominal power, Waux,nom. It falls with the load to that at rest.
+- `in-every-hour`: At every load. Pass it as Wveille_saisi too.
+
+In 2012: Eq. 1189, p. 700, and Eq. 1148, p. 692, leave it open too.
+
+Status: No official answer known.
+
+### May the default be used when a declared value, multiplied by 0.8, is worse?
+
+[Gas radiator, gas stove, radiant tube or radiant panel](components/gas-radiator.yaml), `default-better-than-declared` · The four ways, pp. 719–720
+
+- `as-the-status-says` **(chosen)**: No. The status follows from what is known. A declared 90 % becomes 72 %, below the default of 80 to 84 % for a radiator.
+- `best-of-both`: Yes. Pass the status default then.
+
+Status: No official answer known.
+
+### What is the default electric power of a radiant tube without a fan, or of a radiant panel?
+
+[Gas radiator, gas stove, radiant tube or radiant panel](components/gas-radiator.yaml), `missing-default-electricity` · Table 128, p. 717
+
+- `must-be-given` **(chosen)**: There is none. The value must be measured.
+- `zero`: 0. Pass the status measured and the value 0.
+
+In 2012: Table 124, p. 702, is the same.
+
+Status: No official answer known.
+
+### What is the electric power at rest if it is not known?
+
+[Gas radiator, gas stove, radiant tube or radiant panel](components/gas-radiator.yaml), `unknown-electricity-at-rest` · Eq. 1124 and Table 128, pp. 716–717, with Wveille in Table 123, p. 712
+
+- `must-be-given` **(chosen)**: There is no result.
+- `zero`: 0. Pass 0.
+
+In 2012: Table 124, p. 702, is the same.
+
+Status: No official answer known.
+
+### What does the appliance use outside the heating season?
+
+[Gas radiator, gas stove, radiant tube or radiant panel](components/gas-radiator.yaml), `outside-the-season` · Eq. 1156, p. 724, with p. 677
+
+- `nothing` **(chosen)**: Nothing. It is switched off.
+- `as-at-rest`: The electricity of an hour without demand, with that of a pilot light.
+
+Status: The text itself settles it, in sheet 8.17.
+
+### Is a water heater that works alone connected all the time, or can it be shut off?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `connection-of-a-single-heater` · idraccord_gnr in Table 123, p. 711, and p. 724
+
+- `isolated` **(chosen)**: It can be shut off, the default of the table. After one hour of rest it loses nothing more.
+- `permanent`: It stays connected, and loses heat in every hour of the day.
+
+In 2012: Page 696 has the same two cases, in the same words.
+
+Status: No official answer known.
+
+### Is a gas heater with a tank calculated as a heater that gives its heat at once, or with the sheets of the tanks?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `heater-with-a-tank` · Table 124, p. 715, and §8.20.3.7, p. 721, against p. 673
+
+- `as-one-heater` **(chosen)**: As one heater, here. The loss at rest is that of the whole appliance, tank included.
+- `tank-and-burner`: As a tank with a burner, with tank-draw and the components around it. This is not calculated here.
+
+In 2012: Table 111, p. 681, lists the type in the same way.
+
+Status: No official answer known.
+
+### What is the default efficiency of a heater without a tank of exactly 10 kW?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `exactly-10-kW` · Table 126, p. 717, with the lists on pp. 710 and 715
+
+- `as-above` **(chosen)**: 84 %, as above 10 kW.
+- `as-below`: 82 %, as below 10 kW.
+- `no-default`: There is none. The heater needs a certified value. Not calculated here.
+
+In 2012: Table 121, p. 701, is the same.
+
+Status: No official answer known.
+
+### What does the heater do if the water should be hotter than 100 °C?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `water-above-the-highest-temperature` · §8.20.3.2.1 and Eq. 1119, p. 716
+
+- `refused` **(chosen)**: Such an installation is refused.
+- `limited`: The heater works at 100 °C. The domain excludes this.
+
+In 2012: Eq. 1114, p. 682, has a lower limit only too. The default for the highest temperature of water heaters was 70 °C.
+
+Status: The text itself settles it.
+
+### What is the electric power at rest if it is not known?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `unknown-electricity-at-rest` · Eq. 1124 and Table 128, pp. 716–717, with Wveille in Table 123, p. 712
+
+- `zero` **(chosen)**: 0. Pass 0.
+- `must-be-given`: There is no result.
+
+In 2012: Table 124, p. 702, is the same.
+
+Status: No official answer known.
+
+### Which part of the losses goes through the walls if the heater has both a fan and a damper in the flue?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `fan-and-damper` · Table 131, p. 725
+
+- `damper` **(chosen)**: 1, that of the damper.
+- `fan`: 0.75, that of the fan.
+
+In 2012: Table 117, p. 697, is the same.
+
+Status: No official answer known.
+
+### Which temperature of the water counts for the loss at rest in an hour without demand?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `water-in-an-hour-without-demand` · Eqs. 1127 and 1157, pp. 718 and 724, with Eq. 1009, p. 671
+
+- `of-this-hour` **(chosen)**: That which the generation gives for this hour, theta_aval_ecs. It is the same all year.
+- `of-the-last-work`: That of the last hour of work, for as long as the rest lasts.
+
+In 2012: Eq. 1170, p. 696, is the same as Eq. 1157.
+
+Status: No official answer known.
+
+### What if the efficiency is known from a test or from the maker, but not certified?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `value-without-a-certificate` · The two ways on p. 721, against the four on pp. 719–720
+
+- `default` **(chosen)**: It is not used. The default counts.
+- `lowered`: It is lowered as for a gas radiator, to 0.9 or 0.8 times the value. Pass the result as if it were certified.
+
+In 2012: Page 692 has the same two ways.
+
+Status: No official answer known. The page is clear on the ways.
+
+### Which part of the losses at rest goes through the walls if nothing is known of a fan or a damper?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `unknown-walls` · idpertes_parois in Table 123, p. 712, and Table 131, p. 725
+
+- `must-be-given` **(chosen)**: There is no result.
+- `no-fan`: 0.50, the smallest part.
+
+In 2012: Table 117, p. 697, names no default either.
+
+Status: No official answer known.
+
+### What does the heater use on a day on which no water is heated?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `day-without-hot-water` · §8.20.3.8.2, p. 724, with p. 674
+
+- `nothing` **(chosen)**: Nothing. It is switched off.
+- `as-at-rest`: The losses and electricity of an hour without demand.
+
+Status: The text itself settles it, in sheet 8.17.
+
+### What did the heater do before the first hour of the calculation?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `first-hour` · Table 123, p. 713
+
+- `nothing` **(chosen)**: Nothing. Pass 0 for the state.
+- `warm-up`: What a calculation of the hours before gives. Pass those values.
+
+Status: The text itself settles it.
+
 ### What happens to heat that is still missing when the heater is switched off for the season?
 
 [What a heater is asked for in one hour](components/generation-control.yaml), `demand-outside-the-season` · pp. 674 and 677, with Eq. 1028, p. 677
@@ -11842,6 +12146,142 @@ Status: Settled by Eqs. 812 and 815.
 In 2012: Eq. 876, pp. 523 and 524, prints the same.
 
 Status: Settled by Table 81. The number does not change.
+
+### Is the reduction of 10 % for a tested value a part of the efficiency, or 10 points?
+
+[Gas radiator, gas stove, radiant tube or radiant panel](components/gas-radiator.yaml), `reduction-in-points` · The second way, pp. 719–720
+
+- `part-of-the-value` **(chosen)**: A part. A tested 90 % becomes 81 %.
+- `points`: Points. A tested 90 % becomes 80 %.
+
+In 2012: Page 690 has the same words.
+
+Status: The text itself settles it.
+
+### Is the efficiency tested as it is entered, or after the reduction for a tested or declared value?
+
+[Gas radiator, gas stove, radiant tube or radiant panel](components/gas-radiator.yaml), `test-before-the-reduction` · Eq. 1120 and the sentences above it, p. 716, with pp. 719–720
+
+- `as-entered` **(chosen)**: As entered. A declared 112 % is refused.
+- `after-the-reduction`: After the reduction. A declared 112 % is then used as 86 %.
+
+In 2012: Page 682 has the same words.
+
+Status: The text itself settles it.
+
+### Do the losses that warm the rooms include the heat of the water vapour in the flue gas?
+
+[Gas radiator, gas stove, radiant tube or radiant panel](components/gas-radiator.yaml), `heat-of-the-flue-gas` · Eqs. 1134 and 1164, pp. 720 and 725
+
+- `with-the-vapour` **(chosen)**: Yes. 30 % of the losses on the higher heating value count.
+- `without-the-vapour`: No. 30 % of the losses on the lower heating value count.
+
+In 2012: Eqs. 1145 and 1177, pp. 691 and 697, are the same.
+
+Status: The text itself settles it.
+
+### What is the default efficiency of a radiator of exactly 5 kW?
+
+[Gas radiator, gas stove, radiant tube or radiant panel](components/gas-radiator.yaml), `exactly-5-kW` · Table 126, p. 717, against the lists on pp. 710 and 715
+
+- `as-above` **(chosen)**: 82 or 84 %, as above 5 kW.
+- `as-below`: 80 %, as below 5 kW.
+
+In 2012: Table 121, p. 701, is the same.
+
+Status: The text itself settles it.
+
+### Which coefficients are in the two columns of Table 128?
+
+[Gas radiator, gas stove, radiant tube or radiant panel](components/gas-radiator.yaml), `columns-without-a-heading` · Table 128, p. 717, with Eq. 1124, p. 716
+
+- `in-order` **(chosen)**: G in W, and then H in W/kW. A radiant tube of 20 kW has 1080 W, and a radiator 40 W for each fan.
+- `other-order`: The other way round. The tube has 54 W, and a radiator of 5 kW has 200 W for each fan. Not calculated here.
+
+In 2012: Table 124, p. 702, has the same numbers, under the headings G (W) and H (W/kW).
+
+Status: No official answer known for 2020. The previous official text prints the headings.
+
+### How does the gas of a pilot light count, and in which part of the hour?
+
+[Gas radiator, gas stove, radiant tube or radiant panel](components/gas-radiator.yaml), `pilot-light` · The last sentence of §8.20.3.4, p. 717, with Eqs. 1137 and 1156, pp. 721 and 724
+
+- `as-electricity` **(chosen)**: As electricity at rest, divided by 2.58. It falls with the load, to nothing at full load. 129 W counts as 25 Wh in an hour at half load.
+- `as-electricity-in-every-hour`: As electricity, divided by 2.58, at every load. The same pilot light counts as 50 Wh.
+- `standby-divided-too`: As electricity at rest, but the standby electricity is divided by 2.58 with it. 10 W and a pilot light of 129 W then make 54 W instead of 60.
+- `as-gas`: As gas, in every hour of the season, and not as electricity.
+
+In 2012: Section 10.18.3, pp. 700–702, has no such sentence.
+
+Status: No official answer known. The sentence is clear on electricity, and the equations on when it counts.
+
+### Does a heater that can be shut off lose heat at rest in an hour in which it works?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `rest-of-a-working-hour` · Eqs. 1144 to 1146, pp. 722–723, with p. 724
+
+- `as-printed` **(chosen)**: Yes. The remainder of the hour counts at the full loss at rest, whatever the connection.
+- `only-if-connected`: No. Only a heater that stays connected does.
+
+In 2012: Eqs. 1157 and 1159, pp. 693–694, are the same in this respect.
+
+Status: The text itself settles it.
+
+### Is the default loss that for a difference of 30 K, or that of the hour?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `name-of-the-default-loss` · Eq. 1123, p. 716, which prints Qp0, against Table 123, p. 712, and Eq. 1127, p. 718
+
+- `at-30-K` **(chosen)**: That for 30 K, Qpo30. Eq. 1127 then brings it to the temperature of the hour.
+- `of-the-hour`: That of the hour, Qp0, at any temperature.
+
+In 2012: Eq. 1188, p. 700, prints Qp0 too.
+
+Status: The text itself settles it.
+
+### Which coefficients are in the two columns of Tables 127 and 128?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `columns-without-a-heading` · p. 717, with Eqs. 1123 and 1124, p. 716
+
+- `in-order` **(chosen)**: E and F in Table 127, G and H in Table 128.
+- `other-order`: The other way round. Not calculated here.
+
+In 2012: Tables 122 and 124, pp. 701–702, have the headings E and F, G and H. Table 122 has no row for heaters without a tank.
+
+Status: The text itself settles it.
+
+### How does the gas of a pilot light count, and in which part of the hour?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `pilot-light` · The last sentence of §8.20.3.4, p. 717, with Eqs. 1146 and 1163, pp. 723 and 725
+
+- `as-electricity` **(chosen)**: As electricity, divided by 2.58, and only while the burner is off.
+- `as-electricity-in-every-hour`: As electricity, divided by 2.58, in the whole hour, also while the burner works.
+- `standby-divided-too`: As electricity at rest, but the standby electricity is divided by 2.58 with it. 10 W and a pilot light of 129 W then make 54 W instead of 60.
+- `as-gas`: As gas, in every hour, and not as electricity.
+
+In 2012: Section 10.18.3, pp. 700–702, has no such sentence.
+
+Status: No official answer known. The sentence is clear on electricity, and the equations on when it counts.
+
+### Which part of the losses at rest reaches the rooms in an hour in which the heater also works?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `walls-in-a-working-hour` · Eq. 1164 and Tables 131 and 132, p. 725
+
+- `as-printed` **(chosen)**: 30 %, as for the losses of the flame.
+- `each-its-own`: That of Table 131, 50 to 100 %, and 30 % for the flame.
+
+In 2012: Eq. 1177 and Tables 117 and 118, p. 697, are the same.
+
+Status: The text itself settles it.
+
+### Do the losses that warm the house include the heat of the water vapour in the flue gas?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `heat-of-the-flue-gas` · Eqs. 1144 and 1164, pp. 722 and 725
+
+- `with-the-vapour` **(chosen)**: Yes. 30 % of the losses of the flame on the higher heating value count. At 84 %, 1000 Wh of heat gives the house 96.4 Wh.
+- `without-the-vapour`: No. 30 % of those on the lower heating value count. The same heat gives 57.1 Wh.
+
+In 2012: Eq. 1177, p. 697, uses QPX too, and Eq. 1157, p. 693, has the higher heating value in it.
+
+Status: The text itself settles it.
 
 ### Does a warning go out when the heaters can meet the demand again?
 
