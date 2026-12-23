@@ -358,8 +358,6 @@ function put(house: House) {
     notice: '',
     told: undefined
   })
-  // An envelope has no other picture.
-  if (house.study && ['dh', 'cep'].includes(state.fig)) Object.assign(state, { fig: 'bbio', layer: '', period: 'year' })
   if (run) {
     state.run = run
     return settle()

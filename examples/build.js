@@ -107,6 +107,20 @@ const packed = Object.fromEntries(
 const weather = '<script id="open-weather" type="application/json">' + JSON.stringify(packed) + '</script>'
 const fontNotice = '<script type="text/plain" id="font-licenses">' + licences.join('\n') + '</script>'
 
+/** What the example study prints: the year of its house, as the file of a study gives it. */
+const printedBy = ({ values, limits }, { detail }) => ({
+  bbio: values.bbio,
+  bbioMax: limits.bbio,
+  dh: values.dh,
+  dhMax: limits.dh,
+  cep: values.cep,
+  cepMax: limits.cep,
+  cepNr: values.cepNr,
+  cepNrMax: limits.cepNr,
+  heatingKWhM2: detail.components.heatingNeeds,
+  coolingKWhM2: detail.components.coolingNeeds,
+  lightingKWhM2: detail.components.lightingNeeds
+})
 /**
  * The page opens with the effect of every setting of its example house. They are whole-year runs of the code and weather in this very page, so they are made here, with it.
  * They are kept in `dist` under a digest of both: only a change of either calculates them again.
@@ -119,7 +133,7 @@ async function knownResults() {
   }
   const { siteOf, loadClimate, simulate } = await import('../dist/index.js')
   const { prepare } = await import('./studio/compile.ts')
-  const { defaults, declare, describedInputs, siteOfDeclaration } = await import('./studio/model.ts')
+  const { defaults, declare, describedInputs, exampleStudy, siteOfDeclaration } = await import('./studio/model.ts')
   const { openYears } = await import('./studio/weather.ts')
   const { settingsOf, possible, signature } = await import('./studio/options.ts')
   const { figuresOf } = await import('./studio/figures.ts')
@@ -132,33 +146,41 @@ async function knownResults() {
       ])
       .map(inputs => [signature(inputs), inputs])
   )
-  const id = createHash('sha256')
-      .update(worker)
-      .update(weather)
-      .update(JSON.stringify([...wanted].map(([name, inputs]) => [name, declare(inputs)])))
-      .digest('hex'),
+  const digest = houses =>
+      createHash('sha256').update(worker).update(weather).update(JSON.stringify(houses)).digest('hex'),
+    id = digest([...wanted].map(([name, inputs]) => [name, declare(inputs)])),
+    studyId = digest(declare(exampleStudy)),
     file = 'dist/known-results.json'
   const kept = await readFile(file, 'utf8').then(JSON.parse, () => undefined)
-  if (kept?.id === id) return kept.results
-  const results = {},
-    climates = new Map()
-  for (const [name, inputs] of wanted) {
+  if (kept?.id === id && kept.studyId === studyId) return kept
+  const climates = new Map()
+  async function yearOf(inputs) {
     const house = declare(inputs),
       place = [siteOfDeclaration(house).climateZone ?? siteOfDeclaration(house).zone, inputs.future],
       key = JSON.stringify([siteOf(house), inputs.future])
     if (!climates.has(key))
       climates.set(key, await loadClimate({ location: siteOf(house), ...(await openYears(...place)) }))
-    results[name] = figuresOf(await simulate(prepare(house, climates.get(key)), {}))
+    return simulate(prepare(house, climates.get(key)), {})
+  }
+  const results = kept?.id === id ? kept.results : {}
+  for (const [name, inputs] of wanted) {
+    if (results[name]) continue
+    results[name] = figuresOf(await yearOf(inputs))
     process.stdout.write(`\rCalculating the years shown at opening: ${Object.keys(results).length} of ${wanted.size}`)
   }
   process.stdout.write('\n')
-  await writeFile(file, JSON.stringify({ id, results }))
-  return results
+  const example = await yearOf(exampleStudy),
+    made = { id, results, studyId, study: printedBy(figuresOf(example), example.bbio) }
+  await writeFile(file, JSON.stringify(made))
+  return made
 }
-const known =
-  '<script id="known-results" type="application/json">' +
-  JSON.stringify(await knownResults()).replaceAll('<', '\\u003c') +
-  '</script>'
+const { results, study } = await knownResults()
+const known = Object.entries({ 'known-results': results, 'example-study': study })
+  .map(
+    ([id, data]) =>
+      `<script id="${id}" type="application/json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`
+  )
+  .join('')
 await page(
   'studio',
   'studio',

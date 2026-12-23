@@ -113,7 +113,6 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 .houses .link { align-self: start; margin-top: 2px; }
 .x { flex: none; width: 34px; height: 34px; border-radius: 5px; color: var(--faint); text-align: center; }
 .x:hover { background: var(--tint); color: var(--accent); }
-.standing .asWritten { color: var(--ink); }
 .fileName { overflow-wrap: anywhere; }
 /* It lies over the page and moves nothing in it. */
 #toast { position: fixed; left: 22px; bottom: 18px; z-index: 30; display: flex; align-items: center; gap: 4px 14px; max-width: min(560px, calc(100vw - 24px)); padding: 6px 6px 6px 16px; font-size: 13.5px; background: var(--paper); border: 1px solid var(--edge); border-left: 3px solid var(--accent); border-radius: 5px; box-shadow: 0 6px 22px rgb(23 32 43 / .18); }
@@ -574,6 +573,37 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .stepLimit { position: absolute; top: 0; bottom: 0; border-left: 2px dashed var(--over); opacity: .75; } .stepScale, .stepScale .stepTrack { min-height: 16px; } .stepScale em { position: absolute; font: 400 12px var(--ui); color: var(--over); white-space: nowrap; transform: translateX(-3px); } .stepScale em.end { transform: translateX(calc(-100% + 3px)); }
 .moves { font-size: 12px; color: var(--soft); margin-top: 3px; }
 .offscreen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* A study: what its file says stands first, then our calculation, then whose picture follows. */
+.studyLead { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 10px 34px; padding: 0 0 8px; border-bottom: 1px solid var(--rule); }
+.studyLead h2, .studyOnly h2 { font: 620 20px/1.2 var(--text); }
+.studySays p, .studyOnly p { margin-top: 5px; font-size: 13.5px; color: var(--soft); }
+.ours { font-size: 13px; } .studyLead ~ .stageHead { min-height: 0; margin: 9px 0 7px; } .studyLead ~ .stageHead > div:first-child { flex: 1; }
+@media (min-width: 1181px) { .studyLead ~ .stageHead > div:has(> .ours) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; } }
+.twoBar { display: grid; grid-template-columns: 88px minmax(0, 1fr) 46px 84px; align-items: center; gap: 0 10px; min-height: 30px; font-size: 13px; }
+.twoBar > b { text-align: right; font-size: 15px; } .twoBar > small { color: var(--faint); font-size: 12px; white-space: nowrap; }
+.twoTrack { position: relative; height: 16px; } .twoValue { display: flex; height: 100%; transition: width .5s; } .twoValue i { height: 100%; }
+.twoLimit { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); }
+.besideKeys { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 3px 0 0 98px; font-size: 12px; color: var(--soft); }
+.besideKeys i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; } .besideKeys .link { margin-left: auto; font-size: 12.5px; }
+.studyOnly { display: grid; justify-items: start; align-content: start; max-width: 780px; padding: 8px 0 30px; } .studyOnly > p { max-width: 640px; font-size: 14px; }
+.studyOnly .twoBars { width: 100%; margin: 24px 0 8px; } .studyOnly .twoBar { min-height: 50px; } .studyOnly .twoTrack { height: 26px; } .studyOnly .cannot { margin: 20px 0 12px; }
+.heatScale { position: relative; width: 100%; height: 112px; margin-top: 18px; font-size: 12.5px; }
+.heatZones { position: absolute; inset: 34px 0 auto; height: 16px; display: flex; background: var(--hair); } .heatZones i { height: 100%; } .heatZones .calm { background: var(--track-fill); } .heatZones .warm { background: var(--excess-pale); }
+.heatScale > span { position: absolute; padding-left: 6px; white-space: nowrap; border-left: 1px solid var(--mark); color: var(--soft); }
+.heatScale > .before { padding: 0 6px 0 0; border-left: 0; border-right: 1px solid var(--mark); transform: translateX(-100%); }
+.heatScale > .mine { top: 6px; height: 48px; border-color: var(--ink); border-width: 2px; color: var(--ink); font-size: 14px; line-height: 20px; }
+.heatScale > .threshold { top: 34px; padding-top: 18px; } .heatScale > .threshold.top { border-color: var(--ink); color: var(--ink); } .heatScale > .example { top: 34px; padding-top: 44px; border-style: dashed; border-width: 0 0 0 1px; } .heatScale > .example.before { border-width: 0 1px 0 0; }
+.unfolded { display: block; } .unfolded .face { fill: var(--element-colour); stroke: rgb(23 32 43 / .6); } .unfolded text { font-size: 12px; fill: var(--ink); pointer-events: none; }
+.net { margin: 6px 0 0; } .net svg { width: 100%; height: auto; } .net figcaption { font-size: 12.5px; color: var(--faint); margin-top: 4px; }
+.made { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 13px; } .made :is(th, td) { padding: 5px 0 5px 8px; text-align: right; vertical-align: baseline; border-bottom: 1px solid var(--hair); font-weight: 400; } .made th:first-child { padding-left: 0; text-align: left; } .made thead th { color: var(--faint); font-size: 12px; } .made td:last-child { color: var(--faint); } .made small { display: block; color: var(--faint); font-size: 11.5px; } .made td b { font-weight: 650; }
+.reasons { margin: 4px 0 8px; padding: 0; list-style: none; } .reasons li { padding: 5px 0; font-size: 13px; color: var(--soft); } .reasons li b { color: var(--ink); font-weight: 600; }
+.ofStudy > p { font-size: 13px; color: var(--soft); } .ofStudy h3 { margin-top: 18px; font-size: 14px; color: var(--ink); } .ofStudy .note { font-size: 12.5px; color: var(--faint); } .byNeed { margin: 8px 0 12px; font-size: 13px; } .byNeed summary { cursor: pointer; color: var(--accent); }
+.ways { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .ways .second.wide { padding-inline: 6px; }
+.tabValue .whose { margin-right: 6px; font-size: 12px; color: var(--faint); }
+#tabs.ofFile .tab::after { display: none; }
+.private { font-size: 13px; color: var(--soft); }
+#foot:has(.second) { grid-template-columns: 3fr 2fr; gap: 8px; }
+[data-narrow="true"] .studyLead { grid-template-columns: minmax(0, 1fr); } [data-narrow="true"] .twoBar { grid-template-columns: 82px minmax(0, 1fr) 40px; padding-bottom: 2px; } [data-narrow="true"] .twoBar > small { grid-column: 2 / -1; text-align: right; } [data-narrow="true"] .twoBar > small:empty { display: none; } [data-narrow="true"] .besideKeys { margin-left: 0; } [data-narrow="true"] .besideKeys .link { padding-block: 13px; }
 #foot { display: none; }
 
 @media (min-width: 1181px) and (max-width: 1400px) { .nrUnit { display: none; } }
