@@ -3,13 +3,14 @@
 import { h, fill, named } from './dom.ts'
 import { L, setLanguage } from './i18n.ts'
 import { state, add, draw, show, go, emit, onScreen } from './store.ts'
-import { defaults } from './model.ts'
-import { buildingName, contentOf, openStudy, readTitle, whyNot } from './rsee.ts'
+import { declare, defaults } from './model.ts'
+import { buildingName, contentOf, openStudy, readTitle, whyNot, writeStudy } from './rsee.ts'
 import { recognise, refuseBinary } from './recognise.ts'
 import { phone, toHeadline } from './screen.ts'
 import { readLink } from './studies.ts'
 import { untouched } from './houses.ts'
 import { askWeather, offerYears } from './weather-sheet.ts'
+import { isWorkbook } from './workbook.ts'
 import type { Opened } from './sheets.ts'
 import type { Study } from './studies.ts'
 import type { Origin, View, WeatherFiles } from './types.ts'
@@ -94,7 +95,7 @@ export async function openFiles(files: File[]) {
   refused = []
   working = true
   // Weather years first: a saved house that comes with them finds them.
-  const weather = (file: File) => Number(/\.csv$/i.test(file.name))
+  const weather = (file: File) => Number(/\.(csv|xlsx)$/i.test(file.name))
   for (const file of files.toSorted((a, b) => weather(b) - weather(a))) {
     const say = () => {
       reading = file.name
@@ -102,6 +103,11 @@ export async function openFiles(files: File[]) {
     }
     const slow = setTimeout(say, 300)
     try {
+      // The only workbook that means something here holds weather years: their sheet reads it.
+      if (isWorkbook(file.name)) {
+        years.push(file)
+        continue
+      }
       refuseBinary(file.name, await startOf(file))
       // A long file holds the page while it is read: the page says so first.
       if (file.size > 3e6) {
@@ -250,7 +256,9 @@ export function openSheet(): Opened {
         L(
           ' (.xml) montre ici par où passe sa chaleur, et son Bbio.',
           ' (.xml) shows here where its heat goes, and its Bbio.'
-        )
+        ),
+        ' ',
+        L('Demandez-le au constructeur ou au bureau d’études.', 'Ask the builder or the engineering office for it.')
       ),
       h(
         'div.drop',
@@ -263,6 +271,14 @@ export function openSheet(): Opened {
         status
       ),
       h(
+        'p',
+        h('button.link', { type: 'button', onclick: openExample }, L('Essayer avec un exemple', 'Try an example')),
+        L(
+          ' : l’enveloppe d’une maison inventée, sans résultats à comparer.',
+          ': the envelope of an invented house, without results to compare.'
+        )
+      ),
+      h(
         'p.note',
         L(
           'Le fichier est lu sur votre appareil et n’est envoyé nulle part. La maison affichée reste ouverte à côté.',
@@ -273,7 +289,13 @@ export function openSheet(): Opened {
       h(
         'ul.plainList',
         h('li', L('une maison enregistrée depuis l’Atelier (.json)', 'a house saved from the Atelier (.json)')),
-        h('li', L('vos années météo Th-BC et Th-D (.csv)', 'your Th-BC and Th-D weather years (.csv)')),
+        h(
+          'li',
+          L(
+            'vos années météo Th-BC et Th-D (.csv, ou le classeur .xlsx du ministère)',
+            'your Th-BC and Th-D weather years (.csv, or the .xlsx workbook of the ministry)'
+          )
+        ),
         h(
           'li',
           L(
@@ -309,6 +331,14 @@ export function openSheet(): Opened {
       if (!working) refused = []
     }
   }
+}
+/** The envelope of a house of the page, written as a study file and opened like one. */
+async function openExample() {
+  const made = await take(
+    L('Exemple d’étude', 'Example study') + '.xml',
+    writeStudy(declare({ ...defaults, example: 'pitched' })).xml
+  )
+  if (made && made !== 'weather') enter(made)
 }
 /** To the settings of the visitor's own house. */
 function setTheHouse() {

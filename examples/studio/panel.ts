@@ -2,6 +2,7 @@
 import { h } from './dom.ts'
 import { L, fixed, n, upper } from './i18n.ts'
 import { attempt, change, draw, go, startOf, state } from './store.ts'
+import { sizeOffer, sizeRange } from './equipment.ts'
 import { choices, exacts, titles } from './options.ts'
 import { digits, mains, names, tightest } from './figures.ts'
 import { figuresFor } from './results.ts'
@@ -114,6 +115,43 @@ function coolerWhenWarmer(list: Choice[], inputs: Inputs, dh: (i: number) => num
   if (at < 0) return ''
   const [less, more] = [at, at + 1].map(i => degrees[list[i].patch.future ?? inputs.future])
   return L(` Ici, ${more} donne même moins de DH que ${less}.`, ` Here ${more} even gives less DH than ${less}.`)
+}
+/** Any useful area, typed. The house keeps its rooms, and the page says so. */
+function anySize(start: Inputs, now: Inputs) {
+  const [min, max] = sizeRange,
+    fault = h('p.bad', { role: 'alert' })
+  return h(
+    'div.exact',
+    h('label', { for: 'exact-size' }, L('Une autre surface', 'Another area')),
+    h(
+      'form.typed',
+      {
+        novalidate: true,
+        onsubmit: event => {
+          event.preventDefault()
+          const size = (document.getElementById('exact-size') as HTMLInputElement).valueAsNumber
+          if (!Number.isInteger(size) || size < min || size > max) {
+            fault.textContent = L(`Un nombre entier de ${min} à ${max} m².`, `A whole number from ${min} to ${max} m².`)
+            return
+          }
+          const { patch, blocked } = sizeOffer(size, start)
+          fault.textContent = blocked ?? ''
+          if (!blocked) attempt('size', patch, guessing)
+        }
+      },
+      h('input#exact-size', { type: 'number', inputmode: 'numeric', min, max, step: 1, value: now.size }),
+      'm²',
+      h('button.second', { type: 'submit' }, L('Essayer', 'Try'))
+    ),
+    fault,
+    h(
+      'small',
+      L(
+        `De ${min} à ${max} m². La maison garde quatre pièces principales et la puissance de ses appareils.`,
+        `From ${min} to ${max} m². The house keeps four main rooms and the power of its equipment.`
+      )
+    )
+  )
 }
 export function panel(key: Offered) {
   const { inputs, files } = startOf(key),
@@ -296,6 +334,7 @@ export function panel(key: Offered) {
           })
         )
       : null,
+    key === 'size' ? anySize(inputs, tried ?? inputs) : null,
     key === 'filing'
       ? h(
           'div.exact',

@@ -545,6 +545,76 @@ describe('The visitor’s own weather', () => {
   })
 })
 
+describe('A visitor with no file at hand', () => {
+  it('downloads an example of a weather year, which opens as it is', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[3])
+    await page
+      .getByRole('button', { name: /climat d/ })
+      .first()
+      .click()
+    await command(page, 'Vos années météo…')
+    for (const year of ['Th-BC', 'Th-D']) {
+      const [file] = await Promise.all([
+        page.waitForEvent('download'),
+        page.getByRole('button', { name: 'Télécharger un modèle, ' + year }).click()
+      ])
+      expect(file.suggestedFilename()).toBe(`modele-H2b-${year}.csv`)
+      await page.locator(year === 'Th-D' ? '#year-d' : '#year-bc').setInputFiles({
+        name: file.suggestedFilename(),
+        mimeType: 'text/csv',
+        buffer: await readFile(await file.path())
+      })
+    }
+    await page.waitForFunction(() => document.querySelector('[data-key="use"]')?.disabled === false)
+    expect(errors).toEqual([])
+    await close()
+  })
+  it('opens an example study, and says that it has no results', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[0])
+    await command(page, 'Ouvrir')
+    await command(page, 'Essayer avec un exemple')
+    await page.waitForFunction(() => !document.querySelector('#sheet').open)
+    await calculated(page)
+    expect(await page.locator('#verdict').innerText()).toMatch(/Exemple d’étude/)
+    expect(errors).toEqual([])
+    await close()
+  })
+})
+
+describe('A useful area of one’s own', () => {
+  for (const size of [widths[0], widths[3]])
+    it(
+      size[0] + ' px: is typed, refused when out of range, and keeps the names apart',
+      { timeout: 60000 },
+      async () => {
+        const { page, errors, close } = await visit(size)
+        if (size[0] < 1181) await openSettings(page)
+        await command(page, /76 m²/)
+        await page.locator('#exact-size').fill('12')
+        await command(page, 'Essayer')
+        expect(await page.locator('.exact .bad').innerText()).toMatch(/40 à 200/)
+        await page.locator('#exact-size').fill('200')
+        await command(page, 'Essayer')
+        await page.locator('.trial.done').waitFor({ timeout: 40000 })
+        await calculated(page)
+        const hits = await page.evaluate(() => {
+          const box = node => node.getBoundingClientRect()
+          return [...document.querySelectorAll('.half')].flatMap(half => {
+            const title = box(half.querySelector('figcaption b'))
+            return [...half.querySelectorAll('g.name')]
+              .filter(
+                name => box(name).left < title.right && box(name).top < title.bottom - 2 && box(name).bottom > title.top
+              )
+              .map(name => name.textContent)
+          })
+        })
+        expect(hits).toEqual([])
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
+})
+
 describe('A reload', () => {
   it(
     'forgets a guess that waits for its answer, and keeps a change that was calculated',
@@ -963,8 +1033,11 @@ describe('A change on trial', () => {
               expect(
                 await page.evaluate(
                   () =>
-                    document.querySelector('#image .frame > svg').getBoundingClientRect().bottom -
-                    document.querySelector('#aside').getBoundingClientRect().top
+                    Math.max(
+                      ...[...document.querySelectorAll('#image .frame svg')].map(
+                        svg => svg.getBoundingClientRect().bottom
+                      )
+                    ) - document.querySelector('#aside').getBoundingClientRect().top
                 ),
                 where
               ).toBeLessThanOrEqual(0)

@@ -1,12 +1,13 @@
 {
   "name": "libthbce2020",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "license": "MIT",
   "files": [
     "dist/**/*.d.ts",
     "dist/**/*.js",
     "LICENSE",
+    "CHANGELOG.md",
     "bin",
     "docs"
   ],
@@ -26,6 +27,7 @@
     "test": "npm run build && tsc -p tests && tsc -p examples && vitest run --dir tests --maxWorkers=1 --testTimeout=30000",
     "check": "npm run lint && npm test",
     "check:page": "vitest run --dir layout --maxWorkers=1",
+    "results": "npm run build && vitest run --dir tests --maxWorkers=1 results.test.js -u",
     "benchmark": "npm run build && node benchmarks/hour.js",
     "lab": "npm run build && node examples/build.js",
     "studio": "npm run lab && node examples/serve.js",

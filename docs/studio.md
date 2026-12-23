@@ -76,7 +76,7 @@ One list beside the picture holds everything that can be changed. Each row gives
 
 - **The order is that of the gain still possible.** The settings that can lower the figure come first. Those already at their best, or nearly, follow with the worst they can do. The ones that move the figure by less than a hundredth of its ceiling are folded at the end. Bbio, DH and Cep each have their own order.
 - **Each length is a calculated year**: the house on screen with that setting alone changed. For Cep it is measured against the tighter of its two ceilings. A bar with a torn end is longer than its place: it would leave no room for the others.
-- **Place, climate, type of house, useful area and permit date stand above the list.** They move the ceilings too, so their effect cannot be read as a gain.
+- **Place, climate, type of house, useful area and permit date stand above the list.** They move the ceilings too, so their effect cannot be read as a gain. Any whole area from 40 to 200 m² can be typed. The windows keep their share of it; the four main rooms and the power of the equipment stay, and the page says so.
 - **The order holds still while you are on the list.** Values fill in where they stand. When they give another order, **Reclasser pour cette maison · Sort again for this house** applies it. Leaving the list or changing the figure does so too.
 
 The results for the opening house come with the page: `examples/build.js` calculates them with the code and weather of that same build. For any other house the page calculates what is missing by itself, first what is on screen: the choices of the open setting, then the list on the figure shown, then the same list for the house on trial, then the other figures. A list on one figure only needs that figure, and Bbio alone takes a fraction of a year with its energy. Two or three workers share this on a computer, one on a phone or where memory or processors are few. The year on screen always comes first. Until a value is known its bar is the previous one, faded.
@@ -160,9 +160,11 @@ A slab with heating pipes takes another surface resistance in the method. Its ro
 - an RE2020 study exported by a tool ([RSEE import](rsee.md#in-the-atelier)). When it describes several houses the page asks which one to open.
 - a house saved here, of this version or an earlier one, or the results of a year. A house saved before shutters were a setting keeps what it had: shutters with the certified heat pump or the former package of panels with shutters, none otherwise
 - a `House`, `Drawing`, `Shell` or `ShellDrawing` declaration as JSON. Its text can also be pasted.
-- Th-BC and Th-D weather years (.csv)
+- Th-BC and Th-D weather years (.csv, or the .xlsx workbook of the ministry as it is)
 
 A file that cannot be opened is named, with the reason and what to do. Nothing on screen changes.
+
+**Essayer avec un exemple · Try an example** opens the envelope of an invented house, written as an RSEE by the page itself. It has no results to compare.
 
 What opens is added to the open houses. The menu beside the headline goes from one to another, and each keeps its own changes and weather. A house taken off the list can be put back.
 
@@ -190,7 +192,7 @@ The record of one hour is saved where it is read, under the picture of that hour
 
 Sources, licences and how each file was converted are in [examples/weather](../examples/weather/README.md).
 
-**Your own files.** Open them, or choose **Vos années météo… · Your weather years…** under **Climat · Climate**: the raw Th-BC file, and for an equipped house the Th-D file as well. Each is checked before it is used, and a fault is given with its row or column. Semicolons and decimal commas, as a French spreadsheet writes them, are read too. To compare two sites, change the site in the declaration and choose the files of the second one. A site label alone does not bring its weather. Files stay on the device. Check their provenance yourself: a filename does not establish a climate zone. See the [weather guide](climate.md).
+**Your own files.** Open them, or choose **Vos années météo… · Your weather years…** under **Climat · Climate**: the raw Th-BC file, and for an equipped house the Th-D file as well. The ministry's workbook (.xlsx) opens as it is: the two sheets of the house's zone are found by their names, such as `H2b_Th-BC`, and a zone it does not hold is refused. The sheet also gives an example .csv to download, the page's own open year of that place. Each is checked before it is used, and a fault is given with its row or column. Semicolons and decimal commas, as a French spreadsheet writes them, are read too. To compare two sites, change the site in the declaration and choose the files of the second one. A site label alone does not bring its weather. Files stay on the device. Check their provenance yourself: a filename does not establish a climate zone. See the [weather guide](climate.md).
 
 The method counts zero-based UTC rows of the weather year, starting at midnight on 1 January. The page shows legal time, which schedules and the summer comfort limit use: UTC+1 in winter and UTC+2 in summer. One hour also gives its UTC hour and row number.
 

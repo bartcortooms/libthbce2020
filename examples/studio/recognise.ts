@@ -33,8 +33,8 @@ const refusals = {
     ),
   workbook: () =>
     L(
-      'Un classeur ne s’ouvre pas ici. Pour une année météo, enregistrez sa feuille en .csv depuis votre tableur.',
-      'A workbook cannot be opened here. For a weather year, save its sheet as .csv from your spreadsheet.'
+      'Ce classeur ne s’ouvre pas ici. Pour une année météo, enregistrez-le en .xlsx ou sa feuille en .csv depuis votre tableur.',
+      'This workbook cannot be opened here. For a weather year, save it as .xlsx or its sheet as .csv from your spreadsheet.'
     ),
   zip: () =>
     L(
