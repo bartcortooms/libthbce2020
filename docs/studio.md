@@ -16,7 +16,7 @@ Each figure is a calculation of its own, so the wait shows in the tabs: a thin l
 | Figures | Bbio, DH and Cep are the tabs that open the pictures. Each names what the figure measures (**Besoin du bâti · Building need**, **Inconfort d’été · Summer discomfort**, **Énergie consommée · Energy used**) and shows its value, unit and ceiling. Cep has two ceilings, its own and that of Cep,nr: the page shows the one the house is closest to, or exceeds the most, and the tab takes the name Cep,nr when it is that one. After a change the figure before stands first, smaller: 842 → 961. Between 350 and its ceiling, DH is orange and the tab gives both thresholds. |
 | Picture | The chosen figure over the year, a season, a month, three days, one hour or any days you choose. |
 | The year | A band of 8,760 hours under every picture, one column per day and one row per hour of legal time. It is the one control for time: see below. The whole year lies in the page, right under its picture. Closer than that it holds to the foot of the screen. The buttons under it lay other hourly series over the same year. |
-| Beside the picture | One companion at a time, for the same house and the same moment. **Changer la maison · Change the house** is the list of settings, ordered by what each can still gain on the figure on screen, with the answer to the change you are trying. See [below](#change-the-house). **Le calcul · The calculation** holds the sums that lead from the picture to the figure. See [below](#the-calculation-behind-the-picture). The ✕ gives the whole width to the picture, and the two buttons then stand beside the headline. On a phone both open from the foot of the screen, as a sheet. |
+| Beside the picture | One companion at a time, for the same house and the same moment. **Changer la maison · Change the house** is the list of settings, ordered by what each can still gain on the figure on screen, with the answer to the change you are trying. See [below](#change-the-house). **Le calcul · Calculation** holds the sums that lead from the picture to the figure. See [below](#the-calculation-behind-the-picture). The ✕ gives the whole width to the picture, and the two buttons then stand beside the headline. On a phone both open from the foot of the screen, as a sheet. |
 
 **The way back.** The Back button of the browser goes through the steps you took: the figure, the house, the companion, the description of your house. The time and a choice in the list are not steps. The address names the step, such as `#/exemple/dh/calcul`. `?fermes` in the address opens the page without a companion, to compare the two arrivals.
 
@@ -63,7 +63,7 @@ Drag the drawing to turn it. Select a wall, window or roof to open its setting. 
 
 ## The calculation behind the picture
 
-**Le calcul · The calculation** beside the picture, or **Voir le calcul · See the calculation** under it. Every view has one account that adds up to the figure, with the names and colours of the picture, and a second one after it. Point at a row, or reach it with the keyboard, and its part of the picture lights up; a click holds it.
+**Le calcul · Calculation** beside the picture, or **Voir le calcul · See the calculation** under it. Every view has one account that adds up to the figure, with the names and colours of the picture, and a second one after it. Point at a row, or reach it with the keyboard, and its part of the picture lights up; a click holds it.
 
 | | The account | After it |
 | --- | --- | --- |

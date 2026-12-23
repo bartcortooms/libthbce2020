@@ -63,7 +63,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
 /* Header and verdict */
 #top { display: flex; align-items: center; gap: 18px; height: 46px; padding: 0 22px; background: var(--paper); border-bottom: 1px solid var(--rule); }
 .brand { display: flex; gap: 12px; align-items: baseline; margin-right: auto; }
-.brand b { font: 650 18px var(--text); }
+.brand b { font: 650 18px var(--text); } .brand b i { font-style: normal; }
 #top nav { display: flex; gap: 20px; align-items: center; }
 #top .link { text-decoration: none; font-weight: 500; }
 #top .link:hover { text-decoration: underline; }
@@ -270,8 +270,9 @@ svg .note { font-size: 12.5px; font-weight: 600; }
 /* The sum under a picture. What marks a value stands outside the bar, so it never covers a name in it. */
 .sum { margin-top: 4px; }
 .sum > p { font-size: 13px; color: var(--soft); } .sum > p > strong { color: var(--ink); }
-.sumBar { position: relative; height: 26px; margin: 22px 0 8px; background: var(--ground); border-radius: 4px; }
-.sumBar.withBefore { margin-bottom: 25px; }
+.sumBar { position: relative; height: 26px; margin: 22px 0 23px; background: var(--ground); border-radius: 4px; }
+/* The mark of the house before hangs under the bar. Its room is always there: a change does not move the year. */
+@media (max-width: 959px) { .sumBar:not(.withBefore) { margin-bottom: 8px; } }
 .sumParts { position: absolute; inset: 0 auto 0 0; display: flex; gap: 2px; overflow: hidden; border-radius: 4px; transition: width .6s; }
 .sumParts i { font-style: normal; color: var(--ink); font-size: 12.5px; display: flex; align-items: center; text-indent: 7px; overflow: hidden; white-space: nowrap; min-width: 0; }
 .sumParts b { font-weight: 650; }
@@ -282,7 +283,7 @@ svg .note { font-size: 12.5px; font-weight: 600; }
 .sumBar .ceiling em { position: absolute; bottom: 100%; left: 0; transform: translateX(-50%); font: 600 12px var(--ui); white-space: nowrap; }
 .sumBar .was { position: absolute; top: calc(100% + 2px); width: 0; }
 .sumBar .was::before { content: ""; position: absolute; left: -5px; top: 0; border: 5px solid transparent; border-top: 0; border-bottom: 7px solid var(--ink); }
-.sumBar .was em { position: absolute; top: 5px; left: 9px; font: 500 12px var(--ui); color: var(--soft); white-space: nowrap; }
+.sumBar .was em { position: absolute; top: 3px; left: 9px; font: 500 12px var(--ui); color: var(--soft); white-space: nowrap; }
 
 .sumKeys { margin-bottom: 4px; }
 .replaying .sumKeys b { visibility: hidden; }
@@ -628,7 +629,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 @media (min-width: 960px) {
   /* Two lines of headline fit in this height: a long one wraps, and what was changed keeps its name and its ✕. */
   #verdict { padding-block: 3px; } .verdictLine { height: 44px; align-items: center; } .verdictLine h1 { line-height: 1.08; text-wrap: balance; }
-  .verdictLine:has(.changes) h1 { flex: 1 1 0; min-width: 0; } .verdictLine > .changes { flex: 0 0 auto; } .tab { min-height: 82px; }
+  .verdictLine:has(.changes) h1 { flex: 1 1 0; min-width: 0; } .verdictLine > .changes { flex: 0 0 auto; } .tab { min-height: 86px; }
 }
 @media (min-width: 960px) { .standing { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
 @media (min-width: 960px) and (max-width: 1400px) {
@@ -682,7 +683,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   #foot button { padding-inline: 6px; text-align: center; font-weight: 600; border-radius: 5px; background: var(--accent); color: var(--paper); } #foot button:only-child { grid-column: 1 / -1; } #foot button + button { background: var(--paper); color: var(--accent); border: 1px solid var(--edge); } #foot small { font-size: 12.5px; font-weight: 400; }
   #aside { position: fixed; inset: auto 0 0; height: 52dvh; max-width: 600px; margin-inline: auto; min-height: 0; overflow: auto; z-index: 40; border-top: 2px solid var(--accent); border-left: 0; box-shadow: 0 -8px 30px rgb(23 32 43 / .25); }
   .companion { position: sticky; top: 0; z-index: 3; padding-left: 14px; } .companion .close { min-width: 64px; color: var(--accent); }
-  .ownEntry { flex-wrap: wrap; } .ownEntry button { min-height: 44px; }
+  .ownEntry { flex-wrap: wrap; gap: 4px 10px; padding: 7px 8px 7px 10px; font-size: 13.5px; } .ownEntry > div { gap: 6px; } .ownEntry button { min-height: 44px; } .ownEntry .second { padding: 5px 9px; font-size: 13px; } .ownEntry.again { padding: 10px 0 0; font-size: 13px; }
   .own { grid-template-columns: minmax(0, 1fr); } .ownPlan { position: static; } .plan { max-height: 270px; } .ownHead { grid-template-columns: minmax(0, 1fr); } .ownHead .primary { grid-area: auto; text-align: center; margin-top: 6px; min-height: 44px; }
   .own .second, .ownHouse .second, .house .second.wide { min-height: 44px; } .ofStudy .link, .byNeed summary { padding-block: 13px; } .ask { min-height: 52px; } .ask :is(select, input) { min-height: 44px; font-size: 16px; } .given::after { inset: -14px -12px -10px; } .more > summary { padding-block: 13px; }
   .lever { min-height: 52px; } .lever.plain, .unmoved summary, .pending, .replies button, .leverState .link { min-height: 44px; } .context .chip { padding: 10px 14px; min-height: 44px; } .unmoved summary { padding: 13px 0; }
@@ -732,7 +733,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 @media (min-width: 960px) and (max-width: 1180px) {
   /* A tablet on its side, a small laptop: still two columns, with the upright picture. */
   .companion { gap: 12px; padding: 0 4px 0 14px; } .companion button { font-size: 13.5px; } .companion .close { min-width: 32px; } .ownEntry { flex-wrap: wrap; }
-  .tab .standing small, .tabName small, .nrName { display: none; } .standing { white-space: normal; line-height: 1.25; }
+  .tab .standing small, .tabName small, .spare { display: none; } .standing { white-space: normal; line-height: 1.25; }
   .tab { --side: 8px; padding-inline: 8px; } .tab:has(em) .tabValue b { font-size: 17px; } .tabValue em { font-size: 10.5px; letter-spacing: -.4px; }
   .verdictLine > p { display: none; } .verdictLine > .other { max-width: 150px; } [data-beside="calc"] .tabValue em, [data-beside="calc"] .verdictLine:has(.changes) .exactly { display: none; }
 }

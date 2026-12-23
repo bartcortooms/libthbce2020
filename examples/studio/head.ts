@@ -412,10 +412,9 @@ function standing(key: Figure, item: Figures) {
   if (warm(key, near))
     return h(
       'span.standing',
-      L(
-        `Entre ${n(allowanceFrom, 0)} et le plafond de ${n(limit, 0)}`,
-        `Between ${n(allowanceFrom, 0)} and the ceiling of ${n(limit, 0)}`
-      )
+      L('Entre ', 'Between ') + n(allowanceFrom, 0) + L(' et ', ' and '),
+      h('span.spare', L('le plafond de ', 'the ceiling of ')),
+      n(limit, 0)
     )
   // Cep has a second ceiling, for its non-renewable part. With wood the two values differ, so that value is given too.
   const second = by !== key,
@@ -428,7 +427,7 @@ function standing(key: Figure, item: Figures) {
       ? [
           L('le plafond ', 'the '),
           // Where there is little room the name of the tab is enough, unless the two values differ.
-          h('span', { class: apart ? '' : 'nrName' }, 'Cep,nr '),
+          h('span', { class: apart ? '' : 'spare' }, 'Cep,nr '),
           L('de ', 'ceiling of ') + n(limit, 1)
         ]
       : L('le plafond de ', 'the ceiling of ') + n(limit, digits[key]),

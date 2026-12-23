@@ -145,10 +145,10 @@ export const companions = (kind = '') =>
         studyOnScreen()
           ? studyName()
           : state.describing
-            ? L('Isolation et équipements', 'Insulation and equipment')
+            ? L('Isolation et équipements', 'Insulation, equipment')
             : L('Changer la maison', 'Change the house')
       ],
-      ['calc', L('Le calcul', 'The calculation')]
+      ['calc', L('Le calcul', 'Calculation')]
     ] as const
   ).map(([key, words]) =>
     h(

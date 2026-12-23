@@ -81,6 +81,8 @@ function figuresSoon() {
     if (late) return
     safely('tabs', renderTabs)
     safely('aside', renderSide)
+    // The range of what is still to be decided stands with the questions.
+    if (state.describing) safely('image', renderStage)
   }, 200)
 }
 on('figures', figuresSoon)

@@ -429,7 +429,8 @@ export function adopt(made: Omit<House, 'id'>) {
     house: House = id ? { ...made, id } : { ...made, id, ...asExample },
     known = openHouses().find(item => item.id === id)
   if (id) house.start = markOf(house)
-  if (known && markOf(known) === markOf(house) && known.content === house.content) return show(id)
+  // On a first visit nothing is calculated yet: a link to the example as it is starts its year like any other house.
+  if (state.run && known && markOf(known) === markOf(house) && known.content === house.content) return show(id)
   const kept = replacedHouses(),
     left = settleIn(house)
   // The note speaks of what was just replaced. What was replaced before stays within reach in the settings.

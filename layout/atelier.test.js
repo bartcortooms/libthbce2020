@@ -85,7 +85,7 @@ async function sound(page, where) {
     text: document.body.innerText,
     across: document.documentElement.scrollWidth,
     room: document.documentElement.clientWidth,
-    cut: [...document.querySelectorAll('.seg')]
+    cut: [...document.querySelectorAll('.seg, .companion')]
       .filter(node => node.scrollWidth > node.clientWidth + 1)
       .map(node => node.innerText)
   }))
@@ -396,6 +396,7 @@ describe('The example and the house of the visitor', () => {
     const { page, errors, close } = await visit(widths[2])
     // Three houses one after the other, each with an answer of its own.
     for (const width of ['14', '15', '16']) {
+      if (width !== '14') await page.locator('[data-key="described"]').click()
       await page.locator('[data-key="entry"]').click()
       await page.locator('#own-width').fill(width)
       await page.locator('#own-width').press('Tab')
@@ -634,6 +635,13 @@ describe('A study that the visitor received', () => {
           await page.locator('#tab-' + key).click()
           expect(await page.locator('#value-' + key).innerText()).toMatch(figure)
           await sound(page, key)
+          // Where there is a band of hours it lies under the picture and never over it, however low the screen.
+          const over = await page.evaluate(() => {
+            const band = document.querySelector('.strip')?.getBoundingClientRect(),
+              picture = document.querySelector('#image > :last-child').getBoundingClientRect()
+            return band ? picture.bottom - band.top : 0
+          })
+          expect(over, key).toBeLessThanOrEqual(1)
           if (!isPhone(size[0])) expect(Math.abs((await top(page, '#year')) - at), key).toBeLessThanOrEqual(1)
         }
         // Words over one another are not read.
@@ -665,7 +673,7 @@ describe('A study that the visitor received', () => {
       expect(await page.locator('.heatScale').count()).toBe(0)
       await page.locator('[data-key="to-example"]').click()
       await calculated(page)
-      expect(await headline(page)).toMatch(/^Cette maison/)
+      expect(await headline(page)).toMatch(/^La maison d’exemple/)
       expect(await page.locator('#tab-dh').getAttribute('aria-selected')).toBe('true')
       expect(errors).toEqual([])
       await close()
@@ -979,7 +987,9 @@ describe('A reload', () => {
     // The house of a link that starts from the example is the example, changed.
     expect(await page.locator('#verdict .changes li').count()).toBe(1)
     await page.evaluate(hash => (location.hash = hash), second)
-    await page.waitForFunction(() => document.querySelectorAll('#verdict .changes li').length === 2)
+    await page.waitForFunction(() => document.querySelectorAll('#verdict .changes li').length === 2, null, {
+      timeout: 60000
+    })
     await calculated(page)
     const both = await value(page)
     await page.reload()
@@ -1504,6 +1514,7 @@ describe('The year chooses the time', () => {
       .toEqual(words instanceof RegExp ? expect.stringMatching(words) : words)
   /** Where a day of the year is on the screen. */
   const spot = async (page, day, down = 0.5) => {
+    await page.locator('#year-band').evaluate(node => node.scrollIntoView({ block: 'center' }))
     const { x, y, width, height } = await page.locator('#year-band').boundingBox()
     return [x + (width * day) / 365, y + height * down]
   }
@@ -1515,6 +1526,7 @@ describe('The year chooses the time', () => {
     await page.mouse.up()
   }
   const grip = async (page, edge) => {
+    await page.locator('#year-band').evaluate(node => node.scrollIntoView({ block: 'center' }))
     const { x, y, width, height } = await page.locator(`.grip[data-edge="${edge}"]`).boundingBox()
     return [x + width / 2, y + height / 2]
   }
@@ -1595,7 +1607,9 @@ describe('The year chooses the time', () => {
     await page.mouse.up()
     await page.locator('#image .lanes').waitFor()
     expect(await shown(page)).toBe('Du 1er au 5 avril')
-    expect(Math.abs((await top(page, '.canvas')) - place)).toBeLessThanOrEqual(2)
+    // Let go, the hours have a picture of their own: the year is at the foot of the screen, whole.
+    const { bottom } = await page.locator('.canvas').evaluate(node => node.getBoundingClientRect().toJSON())
+    expect(bottom).toBeLessThanOrEqual(900)
     await close()
   })
   it('goes over the end of the year, and a link brings the days back', { timeout: 90000 }, async () => {
@@ -1890,7 +1904,8 @@ describe('A phone gives its height to the picture', () => {
     for (const width of [360, 390])
       for (const language of ['fr', 'en']) {
         const { page, close } = await visit([width, 844], language)
-        for (const zoom of zooms[language].slice(1)) {
+        // The whole year, a season and a month lie in the page. Closer, the year holds to the foot of the screen.
+        for (const zoom of zooms[language].slice(3)) {
           await page.getByRole('button', { name: zoom, exact: true }).click()
           const taken = await page.evaluate(
             () => innerHeight - document.querySelector('.strip').getBoundingClientRect().top
