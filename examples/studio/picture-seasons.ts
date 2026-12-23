@@ -44,7 +44,7 @@ export function seasonsPicture({ W, H, narrow, onPick, canPick }: Options) {
         onTurn: (azimuth: number) => halves[1 - i]?.flow.face(azimuth)
       },
       flow = opened()
-        ? openPicture({ ...common, season: id, full: tall * (narrow ? 0.4 : 0.36) })
+        ? openPicture({ ...common, season: id, full: tall * (narrow ? 0.4 : 0.42) })
         : flowPicture({
             ...common,
             form: narrow ? 'row' : 'upright',

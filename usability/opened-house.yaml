@@ -14,6 +14,11 @@
 # Each picture has 60 answers, 15 for each question. The opened house is understood better when it has at least six more
 # right answers than the closed one and is not behind by more than two on any question. Anything less is no difference.
 # (The number of runs was raised from 24 after a trial of four runs, which are not counted, showed what one costs.)
+#
+# Round 1, 23 December 2026: 57 right answers of 60 for the closed house, 59 for the opened one. No difference. Nearly
+# every answer quotes the kWh beside the names, so both pictures are read as lists.
+# Round 2, decided before it ran: the same questions with the kWh taken out of both pictures, names and shapes left, so
+# that the answer has to come from the drawing. The same rule decides.
 kibitzer: 1
 id: opened-house
 title: Where heat comes in and goes out, read from the picture

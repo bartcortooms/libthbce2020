@@ -53,7 +53,7 @@ Dotted terms open a short definition in place. **Glossaire · Glossary** in the 
 **The opened house, a candidate.** With `?maison=ouverte` in its address the page draws the year of Bbio on a house whose roof is cut back and whose near walls are cut low. No control on the page leads there, and the closed house with its ribbons stays the default. Each flow crosses the part it belongs to: the sun comes through the glass and falls on the floor, people and heating warm the rooms from inside, and the rest leaves through roof, duct, windows, walls, junctions and slab. The rules are:
 
 - An arrow carries the whole of its flow, drawn at one place that can be seen well: the heat lost by all the walls crosses one of them. The sun enters by the side that gets most of it. The names say “walls” and “windows”, and pointing at one lights every such part.
-- Winter and summer have one scale for the thickness, about two thirds of that of the ribbons, because the arrows share the picture with a larger house. The sun stands higher in summer; its angle is drawn, not calculated.
+- Winter and summer have one scale for the thickness, about three quarters of that of the ribbons, because the arrows share the picture with a larger house. The sun stands higher in summer; its angle is drawn, not calculated.
 - The viewer first stands in the north, so that the sun comes over the house and through the far windows. Turning moves the arrows to the sides that can then be seen. The names look for a free place by themselves.
 - A study without a plan gets a plain rectangle and the word “sketch”. Its flows are its own.
 - An attic that is not heated keeps its insulation on the ceiling: the roof above it has no colour.
