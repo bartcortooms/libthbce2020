@@ -19,6 +19,17 @@
 # every answer quotes the kWh beside the names, so both pictures are read as lists.
 # Round 2, decided before it ran: the same questions with the kWh taken out of both pictures, names and shapes left, so
 # that the answer has to come from the drawing. The same rule decides.
+#                                     round 1, with kWh      round 2, without
+#                                     closed    opened       closed    opened
+#   1 largest loss in winter            15        15            5         5
+#   2 free heat, and where it enters    14        15           15        15
+#   3 what warms it most in summer      13        14           15        11
+#   4 what to change first              15        15            8         6
+#   of 60                               57        59           43        37
+# The opened house is not understood better, so the closed one stays. Without the kWh, visitors on a computer take the
+# darkest part (the most heat per m²) for the largest loss, in both pictures; the opened house shows more of that colour,
+# and more of them would start with the walls. Several wrong answers on summer were read in the DH picture, which the
+# word “summer” leads to and which shows no house. Simulated visitors are weak evidence: no real person has answered.
 kibitzer: 1
 id: opened-house
 title: Where heat comes in and goes out, read from the picture

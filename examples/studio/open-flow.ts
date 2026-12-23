@@ -234,14 +234,29 @@ function placesOf(id: Path, [first]: Arrow[], thick: number, w: number): (Place 
       const left = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2
       return { name: { x, y, anchor }, cost, box: [left, y - 11, left + w, y + 18] as Box }
     },
-    beside = (p: Point, cost: number) => [at(p[0] + half, p[1], 'start', cost), at(p[0] - half, p[1], 'end', cost + 4)]
+    beside = (p: Point, cost: number) => [at(p[0] + half, p[1], 'start', cost), at(p[0] - half, p[1], 'end', cost + 4)],
+    // Where all is taken, a name steps a little away from its arrow.
+    apart = [0.15, 0.5, 0.85].flatMap(t =>
+      [-24, 0, 24].flatMap(dy =>
+        [14, 28].flatMap(dx => {
+          const [x, y] = mix(from, to, t)
+          return [
+            at(x + half + dx, y + dy, 'start', 120 + dx + Math.abs(dy)),
+            at(x - half - dx, y + dy, 'end', 120 + dx + Math.abs(dy))
+          ]
+        })
+      )
+    )
   if (id === 'sun') {
     const [dx, dy] = unit([to[0] - from[0], to[1] - from[1]]),
       wide = half / Math.max(0.35, Math.abs(dy)) + Math.abs(dx) * 8
-    return [0.22, 0.3, 0.38, 0.46, 0.54].flatMap((t, i) => {
-      const [x, y] = mix(from, to, t)
-      return [at(x - wide, y, 'end', i * 30), at(x + wide, y, 'start', i * 30 + 10)]
-    })
+    return [
+      ...[0.22, 0.3, 0.38, 0.46, 0.54].flatMap((t, i) => {
+        const [x, y] = mix(from, to, t)
+        return [at(x - wide, y, 'end', i * 30), at(x + wide, y, 'start', i * 30 + 10)]
+      }),
+      ...apart
+    ]
   }
   if (['heating', 'cooling', 'internal', 'storage'].includes(id)) {
     const high = to[1] < from[1] ? to : from,
@@ -252,7 +267,8 @@ function placesOf(id: Path, [first]: Arrow[], thick: number, w: number): (Place 
       ...beside(middle, 20),
       ...beside(mix(high, low, 0.1), 30),
       at(low[0], low[1] + 15, 'middle', 60),
-      ...beside(low, 70)
+      ...beside(low, 70),
+      ...apart
     ]
   }
   const down = to[1] > from[1],
@@ -267,7 +283,8 @@ function placesOf(id: Path, [first]: Arrow[], thick: number, w: number): (Place 
     ),
     at(to[0], to[1] + (down ? 15 : -20), 'middle', flat ? 10 : 34),
     at(to[0], to[1] + half + 12, ahead ? 'start' : 'end', 24),
-    at(to[0], to[1] - half - 16, ahead ? 'start' : 'end', 28)
+    at(to[0], to[1] - half - 16, ahead ? 'start' : 'end', 28),
+    ...apart
   ]
 }
 

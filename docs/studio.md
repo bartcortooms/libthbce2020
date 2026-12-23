@@ -58,7 +58,7 @@ Dotted terms open a short definition in place. **Glossaire · Glossary** in the 
 - A study without a plan gets a plain rectangle and the word “sketch”. Its flows are its own.
 - An attic that is not heated keeps its insulation on the ceiling: the roof above it has no colour.
 
-[A study with simulated visitors](../usability/opened-house.yaml) compares the two pictures.
+[A study with simulated visitors](../usability/opened-house.yaml) compared the two pictures and did not find the opened house easier to read, which is why it is not the default.
 
 **One scale.** The bands and the colour of the house keep one scale for the winter, the summer and one season alone, so their thickness can be compared. A single month would be a thread on it. The twelve months share a wider scale, and the picture says how many times wider. Days you choose have the scale of the months when they are at most 31 and hold no more than the fullest month, and otherwise that of a season. When they hold more than a season the bands are drawn thinner, and the picture says by how much. Heating is the same red in Bbio and Cep. Orange is heat that is too much.
 
