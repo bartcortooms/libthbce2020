@@ -4,6 +4,7 @@ thspec.py evaluates the same formulas exactly, and takes about a thousand times 
 """
 import ast
 import math
+from fractions import Fraction
 
 from thspec import FUNCTIONS, REDUCE, Component, names_in
 
@@ -75,7 +76,7 @@ class Python(ast.NodeTransformer):
 
 
 def floats(table):
-    return {key: floats(value) if isinstance(value, dict) else float(value) for key, value in table.items()}
+    return {key: floats(value) if isinstance(value, dict) else float(Fraction(str(value))) for key, value in table.items()}
 
 
 def source_of(component, options=None):
@@ -125,7 +126,7 @@ def compiled(component, options=None):
     """A function from a dict of inputs to a dict of outputs. It raises Refused outside the domain."""
     data = component.data
     space = {**HELP, 'Refused': Refused, **{f't_{k}': floats(v['values']) for k, v in component.scope.tables.items()},
-             **{f'v_{k}': float(v['value']) for k, v in (data.get('constants') or {}).items()}}
+             **{f'v_{k}': float(Fraction(str(v['value']))) for k, v in (data.get('constants') or {}).items()}}
     exec(compile(source_of(component, options), component.id, 'exec'), space)
     given = {**data['inputs'], **(data.get('state') or {})}
     words = {name: set(item['one_of']) for name, item in given.items() if item['unit'] == 'choice'}

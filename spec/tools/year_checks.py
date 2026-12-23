@@ -1,6 +1,8 @@
-"""Two checks of the year in year.py, for its options --exact and --links."""
+"""Three checks of the year in year.py, for its options --exact, --links and --house."""
+import copy
 from collections import defaultdict, deque
 
+import fast
 import year
 from thspec import Component
 
@@ -49,6 +51,10 @@ def exact(hours, options):
     return not components.wrong
 
 
+def exists(component):
+    return (year.ROOT / 'components' / f'{component}.yaml').exists()
+
+
 # What the `meaning` of these inputs adds to their link
 TWO_HOURS_AGO = {'window-opening.theta_op_2'}
 NOT_IN_A_TRIAL = {'group-heat-balance.phi_sys_conv', 'group-gains.phi_sys_rad'}
@@ -58,6 +64,7 @@ class Links(year.Components):
     """Looks for the value of every input and state that has a `from` among the results of that component.
 
     An input needs a result of this hour, or the last one if the component does not run every hour. A state needs the one before.
+    Of several sources a project has one, or one for each element: the value is wrong only if none of those that ran gives it.
     """
 
     def __init__(self, options=None):
@@ -67,19 +74,21 @@ class Links(year.Components):
         self.followed, self.unknown, self.wrong = defaultdict(int), set(), {}
 
     def make(self, component):
-        links = [(name, item, source, output, item.get('per'), name in (component.data.get('state') or {})) for name, item, source, output in component.links()]
-        runs = {source: list(Component.load(source).data.get('runs') or {}) for _, _, source, *_ in links}
+        links = {}
+        for name, item, source, output in component.links():
+            runs = list(Component.load(source).data.get('runs') or {}) if exists(source) else []
+            links.setdefault(name, (item, name in (component.data.get('state') or {}), []))[2].append((source, output, runs))
         quick = super().make(component)
 
         def followed(given):
-            for name, item, source, output, per, state in links:
+            for name, (item, state, sources) in links.items():
                 key = f'{component.id}.{name}'
-                wanted = self.wanted(key, item, source, output, state, per, given[name], runs[source])
-                if wanted is None:
+                found = self.follow(key, item, sources, state, given[name])
+                if found is None:
                     self.unknown.add(key)
                     continue
                 self.followed[key] += 1
-                if not wanted:
+                if not found:
                     self.wrong.setdefault(key, self.hour)
             result = quick(given)
             past = self.past[component.id]
@@ -89,6 +98,16 @@ class Links(year.Components):
             return result
         return followed
 
+    def follow(self, key, item, sources, state, value):
+        """Whether one of the sources gives the value, or None if none of them has run."""
+        def found(value):
+            answers = [self.wanted(key, item, source, output, state, item.get('per'), value, runs) for source, output, runs in sources]
+            return None if all(answer is None for answer in answers) else any(answers)
+        whole = found(value)
+        if whole is False and len(sources) > 1 and isinstance(value, list) and item.get('per') not in ('hour', 'day'):
+            return all(found([one]) for one in value)
+        return whole
+
     def wanted(self, key, item, source, output, state, per, value, runs):
         """Whether the value is right, or None if this check cannot tell."""
         def same(a, b):
@@ -96,7 +115,7 @@ class Links(year.Components):
         groups = [(hour, [result[output] for result in results]) for hour, results in self.past[source]]
         if per == 'hour' or per == 'day':
             # Many results of the past: of the last hours, the oldest first, or of the last days, the newest first
-            values = [v[runs.index(item['run'])] if item.get('run') else v[-1] for hour, v in groups if per == 'day' or hour < self.hour]
+            values = [v[runs.index(item['run'])] if runs else v[-1] for hour, v in groups if per == 'day' or hour < self.hour]
             if per == 'day':
                 values = values[::-1]
             n = len(value)
@@ -114,7 +133,7 @@ class Links(year.Components):
             return None
         if not state and hour < self.hour and len(groups) > 1 and hour - groups[-2][0] == 1:
             return False        # it runs every hour and has not run in this one
-        if item.get('run'):
+        if runs:
             at = runs.index(item['run'])
             results = results[at:at + 1]
         elif not per and len(results) > 1:
@@ -138,3 +157,106 @@ def links(options):
     print('never followed, because the component of `from` does not run in this year, or too many values: ' + ', '.join(sorted(never)))
     print('\n'.join(f'{name}: from hour {hour} on, not the value that `from` names' for name, hour in components.wrong.items()) or 'Every value came from where `from` says')
     return not components.wrong
+
+
+def places(value, path=()):
+    """Every value in house.json with where it stands. A list of numbers or words is one value."""
+    if isinstance(value, dict):
+        for name, inner in value.items():
+            if name not in ('about', 'name'):
+                yield from places(inner, (*path, name))
+    elif isinstance(value, list) and value and isinstance(value[0], dict):
+        for i, inner in enumerate(value):
+            yield from places(inner, (*path, i))
+    else:
+        yield path, value
+
+
+def others(name, value):
+    """Other values to try for an input, the likeliest first. A component refuses what it does not admit."""
+    many = isinstance(value, list)
+    if not value and many:
+        return [[0.01], []]
+    one = value[0] if many else value
+    if isinstance(one, str):
+        words = next(item['one_of'] for item in declared() if item['name'] == name and 'one_of' in item)
+        found = [w for w in words if w != one]
+    elif name == 'i':
+        return [value[::-1]]                                     # the numbers of 36 sectors, in another order
+    else:
+        found = [0.3, 1, 5, 0.01, 30] if one == 0 else [one * 0.9, one * 1.1, 0, one - 1, one + 1]
+    if many and len(value) > 1 and not isinstance(one, str):
+        return [[x + step for x in value] for step in (0.3, 0.01, 5)]
+    return [[w] * len(value) for w in found] if many else found
+
+
+def declared():
+    for path in sorted((year.ROOT / 'components').glob('*.yaml')):
+        for name, item in Component.load(path.stem).data['inputs'].items():
+            yield {'name': name, **item}
+
+
+def changed(house, path, value=None, drop=False):
+    house = copy.deepcopy(house)
+    inner = house
+    for step in path[:-1]:
+        inner = inner[step]
+    if drop:
+        del inner[path[-1]]
+    else:
+        inner[path[-1]] = value
+    return house
+
+
+def house(only=''):
+    """Leaves out and changes every value of house.json, one at a time. Those in without_effect must change nothing. Of the others it lists those that do.
+
+    First in the five days of expected.json, each from its given state, and in the whole year if those do not change.
+    `only` limits it to the values whose place begins so. The values in without_effect get their whole year together, to save time.
+    """
+    given, wanted, wrong, together = year.read('house'), year.read('expected'), [], year.read('house')
+    components, count = year.Components(), defaultdict(int)
+
+    def days(house):
+        return [row for day, start in wanted['days'].items() for row in year.one_day(int(day), start, components, house=house)]
+
+    def whole(house):
+        one = year.whole_year(components, house=house)[0]
+        return one.log, one.result()
+
+    usual_days, usual_year = days(given), whole(given)
+    for path, value in places(given):
+        where, idle = '.'.join(map(str, path)), path[0] == 'without_effect'
+        if not where.startswith(only):
+            continue
+        count['values'] += 1
+        try:
+            without = changed(given, path, drop=True)
+            days(without)
+            whole(without)
+            wrong.append(f'{where} can be left out')
+        except (KeyError, fast.Refused):
+            pass
+        for other in others(path[-1], value):
+            house = changed(given, path, other)
+            try:
+                same = days(house) == usual_days and (idle or whole(house) == usual_year)
+            except (fast.Refused, KeyError, ZeroDivisionError):
+                continue
+            count['changed'] += 1
+            if idle:
+                together = changed(together, path, other)
+            if idle and not same:
+                wrong.append(f'{where}: {other} instead of {value} changes the result')
+            if same and not idle:
+                count['changed nothing outside without_effect'] += 1
+                print(f'{where}: {other} instead of {value} changes nothing')
+            break
+        else:
+            count['no other value'] += 1
+            print(f'{where}: no other value was accepted')
+    if whole(together) != usual_year:
+        wrong.append('without_effect: all other values together change the year')
+    print(', '.join(f'{name}: {n}' for name, n in count.items()))
+    print('\n'.join(wrong) or 'The year stops without any one of these values, and those in without_effect change nothing')
+    return not wrong

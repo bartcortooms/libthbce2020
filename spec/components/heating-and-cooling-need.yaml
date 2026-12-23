@@ -1,10 +1,10 @@
 id: heating-and-cooling-need
-title: Heat or cold that a group needs in one hour, for Bbio and summer comfort
-version: 0.1.4
+title: Heat or cold that a group needs in one hour
+version: 0.3.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
-  section: 8.1.3.1.1, 8.1.3.2, 8.1.3.3 to 8.1.3.7 and 8.1.3.9, for the Th-B calculation, and for Th-D with the emitter of Th-B
+  section: 8.1.3.1.1, 8.1.3.3 to 8.1.3.7 and 8.1.3.9
   sheet: 8.1, the emission of heat and cold
   previous:
     text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
@@ -12,87 +12,124 @@ source:
     pages: pages of the PDF
 summary: >
   Would the rooms be too cold or too warm in this hour if nothing heated or cooled them? If so, how much power brings them exactly to the
-  setpoint? For Bbio the method imagines one emitter without losses or limit. It finds the power from three runs of the heat balance,
-  because the temperature rises in a straight line with the power. The season then decides whether that power is given.
+  setpoint? The emitters of a group count as one, which can give any power. For Bbio that one is imaginary and has no faults. For the energy use it is the average of the real ones: they heat
+  the room unevenly and drift around the setpoint, so the method heats to a slightly higher temperature. It finds the power from three runs of the heat balance,
+  because the temperature rises in a straight line with the power. The season then decides whether that power is given,
+  and each emitter gets its share, with its own back losses.
 how_to_use: >
-  Run it once per group and per hour, in the Th-B or the Th-D calculation. For Th-D see the end of this text. First run group-heat-balance three times from the same previous state, with
+  Run it once per group and per hour.
+
+  The emitters. In Th-B, p. 513 gives one conventional emitter for heating and one for cooling. Pass P_em_eq_ch, P_em_eq_fr, P_sd_eq_ch and P_sd_eq_fr = 0.5, the five variations delta_... = 0, and one emitter with id_em_chaud, id_em_froid, Rat_eff_ch and Rat_eff_fr = 1
+  and P_per = 0. Pass theta_iich_relance = 0 °C and theta_iifr_relance = 100 °C, which means no restart. See the readings variations-of-zero, presence-detection, restart-after-an-absence and homes-without-cooling. In the energy calculation (Th-C) take the values for heating from
+  equivalent-emitter-of-a-group, those for cooling from equivalent-cooling-emitter-of-a-group and the restart from restart-of-heating. If a group has no emitter that can heat, pass Aut_ch_pro = 0, and if it has none that can cool, i_clim = 0 or Aut_fr_pro = 0. Otherwise an hour with a need is refused. See the reading power-without-an-emitter.
+  In Th-B i_clim is 1 for every group, whatever the project has. The component does not know which calculation it serves: with 0 it follows Eq. 807 as printed, also in Th-B, and gives no cooling need.
+  The two restart temperatures always count as they are passed, whatever options are chosen. The readings only say what to pass.
+  For Th-D see the end of this text.
+
+  The runs. First run group-heat-balance three times from the same previous state, with
   phi_sys_conv and phi_sys_rad 0 and 0, then 10 × A_gr and 0, then 0 and 10 × A_gr (§5.21.3.14, p. 319). These are its runs without-power, convective-power and radiant-power. The names with (0,0), (10,0) and (0,10) are the
   results of those runs. Give theta_mq_end among the temperatures: what comes back for it is the state for the next hour. A fourth run
-  with phi_sys_conv and phi_sys_rad gives the same temperatures. Q_sys_ch and Q_sys_fr go to monthly-needs-of-a-group. The needs that the sheet on seasons sums up
+  with phi_sys_conv and phi_sys_rad gives the same temperatures, except the operative ones if the emitters have variations: Eqs. 825 and 826 take those off. Then use theta from here, also for the next hour. Q_sys_ch and Q_sys_fr go to monthly-needs-of-a-group. The needs that the sheet on seasons sums up
   (its Q_sys_ch and Q_sys_fr, p. 81) are not these but Q_sys_ch_brut and Q_sys_fr_brut.
   Cooling needs come out zero or negative, as Eq. 810 prints them. Both monthly-needs-of-a-group and season-day-totals take their size, see the reading sign-of-the-cooling-need there. Table 8 (p. 81) lists the needs in kWh and
-  p. 510 in Wh. They are in Wh here, see unit-of-the-needs in season-day-totals. In Th-B the emitter has no fans of its own (p. 513), and the need to dry the air (Eq. 828, p. 529) counts for consumption only.
-  In Th-D no group is cooled: a group with a cooling system counts as one without (p. 1399). Its cooling permission is then 0 all year (p. 90), and season-of-the-day gives that Aut_fr_pro with the chosen option of its reading cooling-season-in-summer-comfort. No more is needed: no cold is given,
-  a warm hour keeps the temperatures without emitters, and i_clim or the reading homes-without-cooling changes only Q_sys_fr_brut, which then counts for nothing. Heating is off in the adaptive comfort period (pp. 88 and 89) and follows
+  p. 510 in Wh. They are in Wh here, see unit-of-the-needs in season-day-totals. Two things that count for consumption only are not calculated here: the fans of the emitters (Eqs. 811 to 816, pp. 525 to 527),
+  for which fans-of-the-emitters takes Q_sys_ch_em, Q_sys_fr_em, id_bch and id_bfr, and the need to dry the air (Eqs. 817 to 823, pp. 527 and 528), which Eq. 828 (p. 529) adds to Q_sys_fr_em and Q_sys_fr. No component gives that yet.
+  In Th-D no group is cooled: a group with a cooling system counts as one without (p. 1399). Its cooling permission is then 0 all year (p. 90), and season-of-the-day gives that Aut_fr_pro with the chosen option of its reading cooling-season-in-summer-comfort. Pass i_clim = 0 too. No cold is given then, and
+  a warm hour keeps the temperatures without emitters. Heating is off in the adaptive comfort period (pp. 88 and 89) and follows
   Aut_ch_pro outside it. For its emitter see the reading emitter-in-summer-comfort, and for the need that counts for the seasons in Th-D the reading needs-in-summer-comfort in season-day-totals.
 
 indexes:
   temperature: { meaning: 'any temperature that the heat balance gives, at the end of the hour or its mean: air, surface point, mass, mean radiant or operative. The surface point is θs, which p. 510 calls operative and p. 505 secondary. Page 510 also lists θsd,fin and θsd,moy without an equation. They are not given here' }
+  emitter: 'an emitter of the group (index em), in the same order as in equivalent-emitter-of-a-group'
 
 constants:
-  P_em: { unit: '1', value: '0.5', eq: '§8.1.3.1.1', page: 513, meaning: 'share of the power that goes straight to the air, for heating and for cooling. Printed Pem and Pemconv. The share that is radiation is equal, so no result here can show it if the two are exchanged in Eqs. 804 or 827. Compare those with the page' }
-  P_sd: { unit: '1', value: '0.5', eq: '§8.1.3.1.1', page: 513, meaning: 'share of the air temperature in what the thermostat senses, for heating and for cooling. The rest is the mean radiant temperature. The two shares are equal, so no result here can show it if they are exchanged in Eqs. 801 or 805' }
-  P_per: { unit: '1', value: '0', eq: '§8.1.3.1.1', page: 513, meaning: losses at the back of the emitter }
-  delta_vs: { unit: K, value: '0', eq: '§8.1.3.1.1', page: 513, meaning: 'variation of the temperature in space, for heating and for cooling' }
-  delta_vt: { unit: K, value: '0', eq: '§8.1.3.1.1', page: 513, meaning: 'variation in time, for heating and for cooling' }
-  delta_presence_ch:
-    unit: K
-    value: '0'
-    eq: '800'
-    page: 521
-    meaning: correction for heating that reacts to people in the room
-    basis: Page 513 describes the emitter of the Bbio calculation and names no such device. It does not print this 0. See the reading presence-detection.
   p_10: { unit: W/m**2, value: '10', eq: '§8.1.3.4', page: 522, meaning: 'trial power per square metre. Page 522 writes 10 × Agr' }
   ten_watts: { unit: W, value: '10', eq: '806, 825, 826', page: '522, 528', meaning: 'the 10 of the equations, taken as a power. See the reading trial-power' }
+  rounding: { unit: '1', value: '1e-9', basis: Ours. No page has it., meaning: 'how far the shares of the emitters may be from 1 together, because shares such as 1/3 are rounded' }
   one_hour: { unit: h, value: '1', eq: '810', page: 524, meaning: length of a time step. The equation calls the result an energy in Wh }
 
 inputs:
   A_gr: { unit: m**2, meaning: useful floor area of the group (p. 509) }
   theta_iich: { unit: degC, from: zone-schedules, meaning: heating setpoint in this hour }
   theta_iifr: { unit: degC, from: zone-schedules, meaning: cooling setpoint in this hour }
-  Aut_ch_pro: { unit: '1', from: season-of-the-day, meaning: '1 if heating is allowed in this hour, otherwise 0. The permission of a day holds from 9 h legal time to 9 h the next day (pp. 86 and 88). In Bbio the permission of the group itself counts (Eq. 91, p. 93). For Th-D see effective-season-in-summer-comfort in season-of-the-day: with a generator that serves this group alone the two are the same' }
-  Aut_fr_pro: { unit: '1', from: season-of-the-day, meaning: 'the same for cooling. In Th-D always 0, see how_to_use' }
-  i_clim: { unit: '1', meaning: '1 if the group has a cooling system, otherwise 0. Only the option as-printed of the reading homes-without-cooling uses it' }
+  theta_iich_relance: { unit: degC, from: restart-of-heating, meaning: 'heating setpoint of the restart before people come back (p. 521). 0 °C if none is running, and in Th-B and Th-D' }
+  theta_iifr_relance: { unit: degC, from: restart-of-heating, meaning: 'the same for cooling. 100 °C if none is running, and in Th-B and Th-D' }
+  P_em_eq_ch: { unit: '1', from: equivalent-emitter-of-a-group, meaning: 'share of the heating power that goes straight to the air. In Th-B 0.5 (p. 513). The rest is radiation. Printed Pem and Pemconv' }
+  P_em_eq_fr: { unit: '1', from: equivalent-cooling-emitter-of-a-group, meaning: 'the same for cooling. In Th-B 0.5' }
+  P_sd_eq_ch: { unit: '1', from: equivalent-emitter-of-a-group, meaning: 'share of the air temperature in what the thermostat for heating senses. The rest is the mean radiant temperature. 0.5 (pp. 513 and 518)' }
+  P_sd_eq_fr: { unit: '1', from: equivalent-cooling-emitter-of-a-group, meaning: 'the same for cooling. 0.5 too' }
+  delta_vs_eq_ch: { unit: K, from: equivalent-emitter-of-a-group, meaning: 'variation of the temperature in space, for heating. In Th-B 0 (p. 513)' }
+  delta_vs_eq_fr: { unit: K, from: equivalent-cooling-emitter-of-a-group, meaning: 'the same for cooling. It is added to the setpoint, so a positive value raises it. In Th-B 0' }
+  delta_vt_eq_ch: { unit: K, from: equivalent-emitter-of-a-group, meaning: 'variation in time, for heating. In Th-B 0 (p. 513)' }
+  delta_vt_eq_fr: { unit: K, from: equivalent-cooling-emitter-of-a-group, meaning: 'the same for cooling, a negative number (p. 517). In Th-B 0' }
+  delta_presence_eq_ch: { unit: K, from: equivalent-emitter-of-a-group, meaning: 'change of the heating setpoint through presence detection. In Th-B 0, see the reading presence-detection' }
+  id_em_chaud: { unit: '1', per: emitter, meaning: '1 if the emitter can heat, otherwise 0 (p. 506)' }
+  id_em_froid: { unit: '1', per: emitter, meaning: '1 if it can cool, otherwise 0. In Th-B 1, see the reading homes-without-cooling' }
+  Rat_eff_ch: { unit: '1', per: emitter, from: equivalent-emitter-of-a-group, meaning: 'its share of the heating power. The shares add up to 1, also if some rooms have no emitter: the emitters then provide the whole need of the group. See rooms-without-heating in equivalent-emitter-of-a-group. In Th-B 1' }
+  Rat_eff_fr: { unit: '1', per: emitter, from: equivalent-cooling-emitter-of-a-group, meaning: 'its share of the cooling power, in the same way. In Th-B 1' }
+  P_per: { unit: '1', per: emitter, from: equivalent-emitter-of-a-group, meaning: 'share of its heat or cold that is lost behind it. In Th-B 0 (p. 513)' }
+  Aut_ch_pro: { unit: '1', from: season-of-the-day, meaning: '1 if heating is allowed in this hour, otherwise 0. In Th-C pass the effective permission Aut_ch_eff, which is shared by all groups on one generator (p. 524). The permission of a day holds from 9 h legal time to 9 h the next day (pp. 86 and 88). In Bbio the permission of the group itself counts (Eq. 91, p. 93). For Th-D see effective-season-in-summer-comfort in season-of-the-day: with a generator that serves this group alone the two are the same' }
+  Aut_fr_pro: { unit: '1', from: season-of-the-day, meaning: 'the same for cooling, in Th-C Aut_fr_eff. In Th-D always 0, see how_to_use' }
+  i_clim: { unit: '1', meaning: '1 if the group has a cooling system, otherwise 0. In Th-B 1 for every group: see the reading homes-without-cooling. In Th-D 0 (p. 1399)' }
   theta_i_moy_0_0: { unit: degC, from: group-heat-balance.theta_i_mean, run: without-power, meaning: 'mean air temperature of the hour without emitters, theta_i_mean of group-heat-balance' }
   theta_rm_moy_0_0: { unit: degC, from: group-heat-balance.theta_rm_mean, run: without-power, meaning: 'mean radiant temperature without emitters, theta_rm_mean there' }
   theta_i_moy_10_0: { unit: degC, from: group-heat-balance.theta_i_mean, run: convective-power, meaning: mean air temperature with the trial power given to the air }
   theta_rm_moy_10_0: { unit: degC, from: group-heat-balance.theta_rm_mean, run: convective-power, meaning: mean radiant temperature in that run }
   theta_i_moy_0_10: { unit: degC, from: group-heat-balance.theta_i_mean, run: radiant-power, meaning: mean air temperature with the trial power given as radiation }
   theta_rm_moy_0_10: { unit: degC, from: group-heat-balance.theta_rm_mean, run: radiant-power, meaning: mean radiant temperature in that run }
+  temperature_kind: { unit: choice, one_of: [operative, other], per: temperature, meaning: 'whether it is an operative temperature, at the end of the hour or its mean. The variations are taken off those only' }
   theta_0_0: { unit: degC, per: temperature, meaning: the temperature without emitters }
   theta_10_0: { unit: degC, per: temperature, meaning: the same one with the trial power given to the air }
   theta_0_10: { unit: degC, per: temperature, meaning: the same one with the trial power given as radiation }
 
 equations:
-  theta_i_eq_ch: { unit: degC, eq: '800', page: 521, is: theta_iich + delta_vs + delta_vt + delta_presence_ch, meaning: 'corrected heating setpoint, without the restart temperature. See the reading restart-after-an-absence' }
-  theta_i_eq_fr: { unit: degC, eq: '800', page: 521, is: theta_iifr + delta_vs + delta_vt, meaning: corrected cooling setpoint }
+  theta_i_eq_ch: { unit: degC, eq: '800', page: 521, is: 'max(theta_iich, theta_iich_relance) + delta_vs_eq_ch + delta_vt_eq_ch + delta_presence_eq_ch', meaning: 'corrected heating setpoint. See the reading restart-after-an-absence' }
+  theta_i_eq_fr: { unit: degC, eq: '800', page: 521, is: 'min(theta_iifr, theta_iifr_relance) + delta_vs_eq_fr + delta_vt_eq_fr', meaning: corrected cooling setpoint. See the reading ceiling-fans }
+  theta_ich: { unit: degC, eq: '802, 809', page: '521, 524', is: theta_i_eq_ch, meaning: 'the heating setpoint in Eqs. 802 and 809, which do not define this name. See the reading setpoint-to-reach' }
+  theta_ifr: { unit: degC, eq: '802, 809', page: '521, 524', is: theta_i_eq_fr, meaning: the cooling setpoint there }
   phi_essai: { unit: W, eq: '806', page: 522, is: ten_watts, meaning: 'the power that belongs to the trial runs. The name is ours' }
-  theta_sd_0: { unit: degC, eq: '801, 804, 805', page: '521, 522', is: P_sd * theta_i_moy_0_0 + (1 - P_sd) * theta_rm_moy_0_0, meaning: 'temperature that the thermostat senses without emitters, printed θsd_eq,ch and θsd_eq,fr in Eq. 801. The two are equal here, because P_sd is' }
+  theta_sd_eq_ch: { unit: degC, eq: '801', page: 521, is: P_sd_eq_ch * theta_i_moy_0_0 + (1 - P_sd_eq_ch) * theta_rm_moy_0_0, meaning: temperature that the thermostat for heating senses without emitters }
+  theta_sd_eq_fr: { unit: degC, eq: '801', page: 521, is: P_sd_eq_fr * theta_i_moy_0_0 + (1 - P_sd_eq_fr) * theta_rm_moy_0_0, meaning: temperature that the thermostat for cooling senses without emitters }
+  sollicite:
+    unit: choice
+    one_of: [heating, cooling, none]
+    eq: '802'
+    page: 521
+    is: "'heating' if theta_sd_eq_ch < theta_i_eq_ch else ('cooling' if theta_sd_eq_fr > theta_i_eq_fr else 'none')"
+    meaning: 'which of the two equivalent emitters is called for. Heating comes first. The name is ours, after the heading of §8.1.3.3.2'
+  P_sd: { unit: '1', eq: '802', page: 521, is: P_sd_eq_ch if sollicite == 'heating' else P_sd_eq_fr, meaning: 'share of the air temperature for that emitter. If none is called for the text gives no value and none is needed. We then take that of cooling' }
+  P_em: { unit: '1', eq: '802', page: 521, is: P_em_eq_ch if sollicite == 'heating' else P_em_eq_fr, meaning: share of its power that goes straight to the air. As for P_sd if none is called for }
+  theta_sd_0: { unit: degC, eq: '804, 805', page: 522, is: P_sd * theta_i_moy_0_0 + (1 - P_sd) * theta_rm_moy_0_0, meaning: temperature that its thermostat senses without emitters }
   theta_i_moy_10: { unit: degC, eq: '804', page: 522, is: P_em * theta_i_moy_10_0 + (1 - P_em) * theta_i_moy_0_10, meaning: mean air temperature with the trial power from this emitter }
   theta_rm_moy_10: { unit: degC, eq: '804', page: 522, is: P_em * theta_rm_moy_10_0 + (1 - P_em) * theta_rm_moy_0_10, meaning: mean radiant temperature then }
   theta_sd_10: { unit: degC, eq: '805', page: 522, is: P_sd * theta_i_moy_10 + (1 - P_sd) * theta_rm_moy_10, meaning: temperature that the thermostat senses then }
   a_0: { unit: W, eq: '806', page: 522, is: -phi_essai / (theta_sd_10 - theta_sd_0) * theta_sd_0, meaning: 'power at which the thermostat would sense 0 °C, by the straight line' }
   a_1: { unit: W/K, eq: '806', page: 522, is: phi_essai / (theta_sd_10 - theta_sd_0), meaning: power that warms the sensed temperature by 1 K }
   theta_ic:
-    { unit: degC, eq: '802', page: 521, is: theta_i_eq_ch if theta_sd_0 < theta_i_eq_ch else (theta_i_eq_fr if theta_sd_0 > theta_i_eq_fr else theta_sd_0),
-      meaning: 'temperature to reach. Heating comes first. If neither is needed the text uses no emitter, and Eqs. 802 to 807 have no value. We then take the temperature that is there, which gives a power of 0, and with it the temperatures without emitters, as p. 521 says. Eq. 802 prints θich and θifr. See the reading setpoint-to-reach' }
+    { unit: degC, eq: '802', page: 521, is: theta_ich if sollicite == 'heating' else (theta_ifr if sollicite == 'cooling' else theta_sd_0),
+      meaning: 'temperature to reach. If neither is needed the text uses no emitter, and Eqs. 802 to 807 have no value. We then take the temperature that is there, which gives a power of 0, and with it the temperatures without emitters, as p. 521 says. See the reading setpoint-to-reach' }
   phi_crois: { unit: W, eq: '807', page: 523, is: 'a_0 + a_1 * theta_ic if i_clim == 1 else max(a_0 + a_1 * theta_ic, 0 * a_0)', meaning: 'power that brings the sensed temperature to the setpoint, negative for cooling' }
   phi_crois_ch: { unit: W, eq: '808', page: 523, is: 'max(0 * phi_crois, phi_crois)', meaning: heating power }
   phi_crois_fr: { unit: W, eq: '808', page: 523, is: 'min(0 * phi_crois, phi_crois)', meaning: 'cooling power, zero or negative' }
   phi_util:
-    { unit: W, eq: '809', page: 524, is: phi_crois if (theta_sd_0 > theta_i_eq_fr and Aut_fr_pro == 1) or (theta_sd_0 < theta_i_eq_ch and Aut_ch_pro == 1) else 0 * phi_crois,
-      meaning: 'power that is given once the season is applied. Eq. 809 writes θsd,fr, θsd,ch, θifr and θich, which it does not define. We take the temperatures compared in Eq. 802' }
-  Q_sys_ch: { unit: Wh, eq: '810, 824', page: '524, 528', is: 'max(0 * phi_util, phi_util) / (1 - P_per) * one_hour', meaning: 'heating need of the hour, after the season is applied. Q_sys_ch in season-day-totals is another quantity: Q_sys_ch_brut. Eq. 810 also multiplies by id_em and Rat_eff, both 1 for the only heating emitter (Eq. 797, p. 520). Page 509 exchanges the descriptions of the needs of an emitter for heating and cooling' }
-  Q_sys_fr: { unit: Wh, eq: '810, 824', page: '524, 528', is: 'min(0 * phi_util, phi_util) / (1 - P_per) * one_hour', meaning: 'cooling need of the hour, after the season is applied, zero or negative. Q_sys_fr in season-day-totals is Q_sys_fr_brut. For id_em and Rat_eff see the reading homes-without-cooling' }
-  Q_sys_ch_brut: { unit: Wh, basis: 'Table 8, p. 81: the need before the seasons are applied. It is phi_crois_ch over one hour. The name is ours', is: phi_crois_ch * one_hour, meaning: heating need for the sheet on seasons }
+    { unit: W, eq: '809', page: 524, is: phi_crois if (theta_sd_eq_fr > theta_ifr and Aut_fr_pro == 1) or (theta_sd_eq_ch < theta_ich and Aut_ch_pro == 1) else 0 * phi_crois,
+      meaning: 'power that is given once the season is applied. Eq. 809 writes θsd,fr and θsd,ch, which it does not define. We take the sensed temperatures of Eq. 801. See the readings setpoint-to-reach and too-cold-and-too-warm' }
+  id_bch: { unit: '1', eq: '809', page: 524, is: phi_crois_ch / phi_crois if phi_util != 0 * phi_util else 0, meaning: '1 if the group is heated in this hour, otherwise 0' }
+  id_bfr: { unit: '1', eq: '809', page: 524, is: phi_crois_fr / phi_crois if phi_util != 0 * phi_util else 0, meaning: '1 if it is cooled, otherwise 0' }
+  Q_sys_ch_em: { unit: Wh, per: emitter, eq: '810', page: 524, is: 'id_em_chaud * Rat_eff_ch * max(0 * phi_util, phi_util) / (1 - P_per) * one_hour', meaning: 'heat that this emitter needs, with its back losses, printed Qsys_ch with em above. Page 509 exchanges the descriptions of the needs for heating and cooling' }
+  Q_sys_fr_em: { unit: Wh, per: emitter, eq: '810', page: 524, is: 'id_em_froid * Rat_eff_fr * min(0 * phi_util, phi_util) / (1 - P_per) * one_hour', meaning: 'cold that it needs, zero or negative. See the reading homes-without-cooling' }
+  Q_sys_ch: { unit: Wh, eq: '824', page: 528, is: 'sum_over(emitter, Q_sys_ch_em)', meaning: 'heating need of the hour, after the season is applied. Q_sys_ch in season-day-totals is another quantity: Q_sys_ch_brut' }
+  Q_sys_fr: { unit: Wh, eq: '824', page: 528, is: 'sum_over(emitter, Q_sys_fr_em)', meaning: 'cooling need of the hour, after the season is applied, zero or negative. Q_sys_fr in season-day-totals is Q_sys_fr_brut' }
+  Q_sys_ch_brut: { unit: Wh, basis: 'Table 8, p. 81: the need before the seasons are applied. It is phi_crois_ch over one hour, without back losses. The name is ours', is: phi_crois_ch * one_hour, meaning: 'heating need for the sheet on seasons. Season-day-totals uses it in Th-B, where nothing is lost' }
   Q_sys_fr_brut: { unit: Wh, basis: 'Table 8, p. 81, as above', is: phi_crois_fr * one_hour, meaning: cooling need for the sheet on seasons }
   phi_sys_conv: { unit: W, eq: '827', page: 529, is: P_em * phi_util, meaning: 'power given to the air, printed φutil-conv' }
   phi_sys_rad: { unit: W, eq: '827', page: 529, is: (1 - P_em) * phi_util, meaning: 'power given as radiation, printed φutil-rad' }
+  delta_op: { unit: K, eq: '825, 826', page: 528, is: id_bch * (delta_vt_eq_ch + delta_vs_eq_ch) + id_bfr * (delta_vs_eq_fr + delta_vt_eq_fr), meaning: 'what the last line takes off the operative temperatures: the variations of the emitter that runs, or 0. The name is ours. See the reading presence-in-the-operative-temperature' }
   theta:
-    { unit: degC, per: temperature, eq: '825, 826', page: 528, is: theta_0_0 + phi_sys_conv / phi_essai * (theta_10_0 - theta_0_0) + phi_sys_rad / phi_essai * (theta_0_10 - theta_0_0),
-      meaning: 'the temperature with the power that is given. In four of the ten lines the first plus sign is not printed. See the reading missing-plus-signs. The corrections of θop are zero for the emitter of Bbio' }
+    { unit: degC, per: temperature, eq: '825, 826', page: 528, is: theta_0_0 + phi_sys_conv / phi_essai * (theta_10_0 - theta_0_0) + phi_sys_rad / phi_essai * (theta_0_10 - theta_0_0) - (delta_op if temperature_kind == 'operative' else 0 * delta_op),
+      meaning: 'the temperature with the power that is given. In four of the ten lines the first plus sign is not printed. See the reading missing-plus-signs.' }
 
-outputs: [Q_sys_ch, Q_sys_fr, Q_sys_ch_brut, Q_sys_fr_brut, phi_sys_conv, phi_sys_rad, theta]
+outputs: [Q_sys_ch, Q_sys_fr, Q_sys_ch_brut, Q_sys_fr_brut, phi_sys_conv, phi_sys_rad, theta, Q_sys_ch_em, Q_sys_fr_em, id_bch, id_bfr]
 
 readings:
   emitter-in-summer-comfort:
@@ -101,16 +138,14 @@ readings:
     where: §§8.1.3.1.1 and 8.1.3.1.2, p. 513, which name Bbio and Th-C but not Th-D, and p. 168, which compares only Bbio and Cep
     options:
       as-in-bbio:
-        says: The conventional one, without variations or losses, and without a restart or presence detection.
+        says: The conventional one, without variations or losses, and without a restart or presence detection. To calculate it, pass the values of Th-B.
       of-the-project:
         says: >
-          The real one, as in Th-C. Not calculated here. Another component would have to work out Eqs. 795 to 799 (pp. 517–520) and give, for heating, the share of convection, the variations in space and time, the correction for presence, and the
-          share and back losses of each emitter. Here the correction of θop in the last line of Eqs. 825 and 826 (p. 528) would have to be added, the setpoint would take the restart temperature of Eq. 800, and Eq. 810 would need one line per emitter. Only the
-          share that the thermostat senses stays 0.5 (p. 518).
-    chosen: as-in-bbio
+          The real one, as in Th-C. Pass the values of equivalent-emitter-of-a-group. The restart stays off (see restart-of-heating).
+    chosen: of-the-project
     because: >
-      It is what can be calculated now, not what the pages support best. Page 513 reserves the conventional emitter for Bbio, which speaks for the real one. It reserves the real
-      variations for Th-C, but less strictly. Page 1396 says that the inputs are those of a Bbio or Cep calculation, which fits both. DH counts only hours in the adaptive comfort period (p. 1399), when heating is off, at most except before 9 h on its first day. The emitter can therefore change it only through the heat stored before that, and through the days on which the
+      Page 513 reserves the conventional emitter for the calculation of the Bbio coefficient, and Th-D is not that. Against it, p. 513 names only Th-C for the real variations, and Bbio leaves the equipment out, which Th-D partly does too. Page 1396 says that the inputs are
+      those of a Bbio or Cep calculation, which fits both. DH counts only hours in the adaptive comfort period (p. 1399), when heating is off, at most except before 9 h on its first day. The emitter can therefore change it only through the heat stored before that, and through the days on which the
       heating season ends or starts again. We have not calculated how much.
     in_2012: Page 512 has the same two sentences and names only Bbio and Th-C.
     status: No official answer known. Uncertain.
@@ -120,16 +155,15 @@ readings:
     where: Eq. 807, p. 523, §8.1.3.1.1, p. 513, and Eqs. 797 and 810, pp. 520 and 524, against Annexe II, §5.2.1, page numbered 93
     options:
       as-printed:
-        says: No. The power is never below 0 if the group has no cooling system.
+        says: No. The caller passes the real i_clim, and with 0 the power is never below 0.
       always:
-        says: Yes. The need is calculated for every group.
-        sets:
-          phi_crois: a_0 + a_1 * theta_ic
+        says: Yes. In Th-B the caller passes i_clim = 1 for every group.
     chosen: always
     because: >
       Annexe II of the same arrêté says that cooling needs are calculated even if the building has no cooling system, and that the equipment is absent from this calculation. Annexe III hides
       this need of a group without a system in three places: Eq. 807 cuts the power off at 0, p. 90 keeps the cooling permission at 0 all year, and p. 513 gives it no cooling emitter. Without one, p. 520 makes Rat_eff 0, and Eq. 810 multiplies
-      the need by it. All agree with Annexe II only if i_clim is 1 for every group in Th-B. This component then takes id_em and Rat_eff as 1. Pass i_clim = 1 to season-of-the-day too, or the season hides the need. No page of Annexe III that we read says so.
+      the need by it. All agree with Annexe II only if i_clim is 1 for every group in Th-B. Then give the conventional emitter id_em_froid and Rat_eff_fr = 1 in every group, and pass i_clim = 1 to season-of-the-day too, or the season hides the need. No page of Annexe III that we read says so.
+      In Th-C i_clim is what the project has, so Eq. 807 stays as it is printed: a group without a system is never cooled, even if it shares a generator with a cooled one.
     in_2012: Eq. 871, p. 520, prints the same condition, and Eq. 874, p. 522, the same Rat_eff.
     status: Settled by Annexe II for the need. How the sheets of Annexe III get there is ours.
   trial-power:
@@ -164,7 +198,7 @@ readings:
           Q_sys_fr_brut: Q_sys_fr
     chosen: two-needs
     because: >
-      Table 8 says of its Qsys that the seasons are left out of account, and p. 90 speaks of raw needs. Eqs. 809 and 810 set Qsys to 0 out of season. In season the two are equal.
+      Table 8 says of its Qsys that the seasons are left out of account, and p. 90 speaks of raw needs. Eqs. 809 and 810 set Qsys to 0 out of season. In season the two are equal if the emitters lose nothing behind them, as in Th-B.
     in_2012: 'Table 8, p. 80, also leaves the seasons out of account. Eq. 874, p. 522, has the same Qsys as Eq. 810.'
     status: Settled by Table 8.
   restart-after-an-absence:
@@ -173,9 +207,9 @@ readings:
     where: Eq. 800, p. 521, which takes the higher of the setpoint and a restart temperature, against p. 168
     options:
       left-out:
-        says: No. The restart temperatures do not count.
+        says: No. In Th-B pass 0 °C and 100 °C, which never win in Eq. 800.
       as-printed:
-        says: Yes. Take MAX(θiich; θiich_relance) and MIN(θiifr; θiifr_relance). This component has no such inputs, so this option is not calculated here. Pass those temperatures as the setpoints instead.
+        says: Yes. To calculate it, run restart-of-heating in Th-B too and pass its temperatures.
     chosen: left-out
     because: Page 168 lists the restart among the things that the calculation of Cep adds to that of Bbio. Eq. 800 serves both calculations.
     in_2012: Eq. 864, p. 518, prints the same MAX and MIN, without the correction for presence.
@@ -213,16 +247,17 @@ readings:
   setpoint-to-reach:
     kind: wording
     question: Is the temperature to reach the setpoint with or without the corrections?
-    where: Eq. 802, p. 521, which prints θich and θifr and defines them nowhere
+    where: Eq. 802, p. 521, and Eq. 809, p. 524, which print θich and θifr and define them nowhere
     options:
       corrected:
-        says: With them, so θi_eq,ch or θi_eq,fr.
+        says: With them, so θi_eq,ch or θi_eq,fr. Eq. 809 then compares with the same setpoints as Eq. 802.
       initial:
-        says: Without them, so θiich or θiifr.
+        says: Without them, so θiich or θiifr, also in the test of Eq. 809. A group between the two setpoints then gets no power, although an emitter is called for.
         sets:
-          theta_ic: theta_iich if theta_sd_0 < theta_i_eq_ch else (theta_iifr if theta_sd_0 > theta_i_eq_fr else theta_sd_0)
+          theta_ich: max(theta_iich, theta_iich_relance)
+          theta_ifr: min(theta_iifr, theta_iifr_relance)
     chosen: corrected
-    because: Table 81, p. 512, calls θic the equivalent setpoint, the name that p. 511 gives to θi_eq. In Th-B all corrections are 0 and both options give the same.
+    because: Table 81, p. 512, calls θic the equivalent setpoint, the name that p. 511 gives to θi_eq. The test inside Eq. 802 uses θi_eq too, and that of Eq. 809 asks the same question again. In Th-B all corrections are 0 and both options give the same.
     in_2012: Eq. 866, p. 518, and Table 77, p. 511, print the same.
     status: Settled by Table 81. No effect in Th-B.
   variations-of-zero:
@@ -233,7 +268,7 @@ readings:
       zero:
         says: Yes.
       limits-of-the-table:
-        says: No. The heating setpoint would rise by 0.2 K and the cooling setpoint fall by 0.4 K. Not calculated here.
+        says: No. The heating setpoint would rise by 0.2 K and the cooling setpoint fall by 0.4 K. To calculate it, pass these as delta_vt_eq_ch and delta_vt_eq_fr.
     chosen: zero
     because: Page 513 gives 0 K for the emitter of the Bbio calculation, and Annexe II of the same arrêté, §5.2.1 (page numbered 94), says that the variations in space and time are zero for it. The limits then concern the real emitters of the project.
     in_2012: The limits of Table 77, p. 507, are 0 for both.
@@ -246,7 +281,7 @@ readings:
       never:
         says: No.
       if-the-project-has-it:
-        says: Yes, by 0.15 K. To calculate it, pass a theta_iich that is 0.15 lower.
+        says: Yes, by 0.15 K. To calculate it, pass delta_presence_eq_ch = -0.15.
     chosen: never
     because: >
       Table 81 gives this device to an emitter. Page 513 replaces the emitters by one conventional emitter, and p. 168 says that only Cep takes the emission of the project. Annexe II, §5.2.1 (page numbered 93), leaves the
@@ -254,77 +289,235 @@ readings:
     in_2012: Eq. 864, p. 518, has no such term.
     status: No official answer known. Pages 168 and 513 support the choice.
   ceiling-fans:
-    kind: gap
-    question: Do ceiling fans change the cooling setpoint in Th-B?
+    kind: contradiction
+    question: Do ceiling fans change the cooling setpoint?
     where: Below Eq. 800, p. 521, which introduces δθconsfr, against the equation, which does not contain it
     options:
       never:
         says: No.
-      if-the-project-has-them:
+      as-the-text-suggests:
         says: Yes. The text does not say how. To calculate it, add the change to theta_iifr.
     chosen: never
-    because: Page 993 says that ceiling fans are modelled in Th-D and Th-C.
+    because: >
+      The equation has no such term, and the sheet on fans, to which p. 521 refers, does not calculate one (see ceiling-fans). It would also have nothing to change. Page 993 models fans in Th-D and Th-C only, so not in Bbio, and allows them only in groups
+      without cooling. With i_clim = 0 no cold is given, whatever the setpoint. In Th-D no group is cooled.
     in_2012: Eq. 864, p. 518, and the text below it do not mention fans.
-    status: Settled for Th-B by p. 993. What the term does in Th-C stays open.
+    status: Follows the equation. By p. 993 it has no effect in any calculation.
+  power-without-an-emitter:
+    kind: gap
+    question: What happens in a group that needs heat or cold and whose emitters cannot give it, or not all of it?
+    where: Eq. 810, p. 524, with Eqs. 797, 809 and 825, pp. 520, 524 and 528
+    options:
+      refuse:
+        says: The inputs contradict each other and are refused. The emitters that can heat must have all shares of the heating, and those that can cool all shares of the cooling.
+      as-printed:
+        says: The temperatures change as if the power were given, and the missing part of the energy is asked of nobody. Not calculated here.
+      no-power:
+        says: No power is given. To calculate it, pass Aut_ch_pro or Aut_fr_pro = 0.
+    chosen: refuse
+    because: >
+      Eqs. 802 to 809 do not look at the emitters. Eq. 810 multiplies the need of an emitter by 0 if it does not have the function, or has no share. Printed as it is, this heats a group for free. The text does not mention the case. The condition applies only to hours in which power is given.
+    in_2012: Eqs. 873 and 874, pp. 521 and 522, print the same.
+    status: No official answer known. The balance of heat supports the choice.
+
+  too-cold-and-too-warm:
+    kind: contradiction
+    question: What happens if the group is too cold for heating and too warm for cooling in the same hour, and only cooling is allowed?
+    where: Eq. 809, p. 524, against pp. 521 and 523
+    options:
+      nothing:
+        says: Nothing. Heating is called for, and it is not allowed.
+        sets:
+          phi_util: phi_crois if (sollicite == 'heating' and theta_sd_eq_ch < theta_ich and Aut_ch_pro == 1) or (sollicite == 'cooling' and theta_sd_eq_fr > theta_ifr and Aut_fr_pro == 1) else 0 * phi_crois
+      as-printed:
+        says: The group is heated, because the permission to cool satisfies Eq. 809.
+      cool:
+        says: The group is cooled, because heating is not allowed. Not calculated here.
+    chosen: nothing
+    because: >
+      This can happen with real emitters, whose variations raise the heating setpoint and lower the cooling setpoint until they cross. Page 521 then gives priority to heating. Page 523 says that heating power counts only in a season with heating.
+      Eq. 809 joins the two cases with or and does not ask which of them the power is for.
+    in_2012: Eq. 873, p. 521, and the sentences above it print the same.
+    status: Settled by p. 523 against as-printed. No effect in Th-B, where the setpoints cannot cross.
+  presence-in-the-operative-temperature:
+    kind: wording
+    question: Is the change of the setpoint through presence detection also taken off the operative temperature?
+    where: Last line of Eqs. 825 and 826, p. 528, against Eq. 800, p. 521
+    options:
+      as-printed:
+        says: No. Only the variations in space and time are.
+      taken-off-too:
+        says: Yes, like the other corrections of the setpoint.
+        sets:
+          delta_op: id_bch * (delta_vt_eq_ch + delta_vs_eq_ch + delta_presence_eq_ch) + id_bfr * (delta_vs_eq_fr + delta_vt_eq_fr)
+    chosen: as-printed
+    because: >
+      The text above the equations speaks of the drifts of the setpoints and does not say which it means. The difference makes sense: the variations are faults of the emitter, but rooms without people are really heated less.
+    in_2012: Eqs. 888 and 889, p. 526, have the same last line. There was no presence detection.
+    status: Follows the equations.
 
 domain:
   - { require: A_gr > 0, because: the trial power is per square metre }
-  - { require: theta_iifr >= theta_iich, because: 'otherwise a temperature could be too low and too high at once. Heating then comes first (p. 521), but either permission satisfies Eq. 809, so a group would be heated in a season of cooling only, against p. 523. We refuse such setpoints' }
+  - { require: theta_iifr >= theta_iich, because: 'the timetables of a group cannot ask for both at once. Our addition. This compares the two inputs, before the restart and the corrections of Eq. 800. The corrected setpoints may cross: see the reading too-cold-and-too-warm' }
+  - { require: P_em_eq_ch >= 0 and P_em_eq_ch <= 1 and P_em_eq_fr >= 0 and P_em_eq_fr <= 1, because: they are shares }
+  - { require: P_sd_eq_ch >= 0 and P_sd_eq_ch <= 1 and P_sd_eq_fr >= 0 and P_sd_eq_fr <= 1, because: 'they are shares (p. 508)' }
+  - { require: id_em_chaud == 0 or id_em_chaud == 1, per: emitter, because: it is an indicator }
+  - { require: id_em_froid == 0 or id_em_froid == 1, per: emitter, because: it is an indicator }
+  - { require: Rat_eff_ch >= 0 and Rat_eff_fr >= 0, per: emitter, because: they are shares }
+  - { require: P_per >= 0 and P_per < 1, per: emitter, because: 'at 1 nothing would reach the room and Eq. 810 would have no value' }
   - { require: Aut_ch_pro == 0 or Aut_ch_pro == 1, because: it is an indicator }
   - { require: Aut_fr_pro == 0 or Aut_fr_pro == 1, because: it is an indicator }
   - { require: i_clim == 0 or i_clim == 1, because: it is an indicator }
+  - { require: 'id_bch == 0 or abs(sum_over(emitter, id_em_chaud * Rat_eff_ch) - 1) <= rounding', because: 'heat that is given must be asked of an emitter that can heat. See the reading power-without-an-emitter' }
+  - { require: 'id_bfr == 0 or abs(sum_over(emitter, id_em_froid * Rat_eff_fr) - 1) <= rounding', because: the same for cold }
   - { require: theta_sd_10 > theta_sd_0, because: 'the trial power must warm the group. Without a difference there is no line, and with a negative one heating would cool' }
 
 properties:
-  - name: the raw need brings the thermostat exactly to the setpoint, in any season
-    zero: theta_sd_0 + (Q_sys_ch_brut + Q_sys_fr_brut) / one_hour / (A_gr * p_10) * (theta_sd_10 - theta_sd_0) - max(theta_iich, min(theta_iifr, theta_sd_0))
+  - name: heating brings the thermostat exactly to the corrected setpoint
+    when: >
+      Aut_ch_pro == 1 and P_sd_eq_ch * theta_i_moy_0_0 + (1 - P_sd_eq_ch) * theta_rm_moy_0_0 < max(theta_iich, theta_iich_relance) + delta_vs_eq_ch + delta_vt_eq_ch + delta_presence_eq_ch
+    zero: >
+      P_sd_eq_ch * (theta_i_moy_0_0 * A_gr * p_10 + phi_sys_conv * (theta_i_moy_10_0 - theta_i_moy_0_0) + phi_sys_rad * (theta_i_moy_0_10 - theta_i_moy_0_0)) + (1 - P_sd_eq_ch) * (theta_rm_moy_0_0 * A_gr * p_10 + phi_sys_conv * (theta_rm_moy_10_0 - theta_rm_moy_0_0) + phi_sys_rad * (theta_rm_moy_0_10 - theta_rm_moy_0_0)) - A_gr * p_10 * (max(theta_iich, theta_iich_relance) + delta_vs_eq_ch + delta_vt_eq_ch + delta_presence_eq_ch)
+  - name: cooling brings the thermostat exactly to the corrected setpoint
+    when: >
+      i_clim == 1 and Aut_fr_pro == 1 and P_sd_eq_ch * theta_i_moy_0_0 + (1 - P_sd_eq_ch) * theta_rm_moy_0_0 >= max(theta_iich, theta_iich_relance) + delta_vs_eq_ch + delta_vt_eq_ch + delta_presence_eq_ch and P_sd_eq_fr * theta_i_moy_0_0 + (1 - P_sd_eq_fr) * theta_rm_moy_0_0 > min(theta_iifr, theta_iifr_relance) + delta_vs_eq_fr + delta_vt_eq_fr
+    zero: >
+      P_sd_eq_fr * (theta_i_moy_0_0 * A_gr * p_10 + phi_sys_conv * (theta_i_moy_10_0 - theta_i_moy_0_0) + phi_sys_rad * (theta_i_moy_0_10 - theta_i_moy_0_0)) + (1 - P_sd_eq_fr) * (theta_rm_moy_0_0 * A_gr * p_10 + phi_sys_conv * (theta_rm_moy_10_0 - theta_rm_moy_0_0) + phi_sys_rad * (theta_rm_moy_0_10 - theta_rm_moy_0_0)) - A_gr * p_10 * (min(theta_iifr, theta_iifr_relance) + delta_vs_eq_fr + delta_vt_eq_fr)
+  - name: the raw need brings the thermostat exactly to the setpoint in any season
+    when: >
+      i_clim == 1 and P_sd_eq_ch == P_sd_eq_fr and min(theta_iifr, theta_iifr_relance) + delta_vs_eq_fr + delta_vt_eq_fr >= max(theta_iich, theta_iich_relance) + delta_vs_eq_ch + delta_vt_eq_ch + delta_presence_eq_ch
+    zero: >
+      theta_sd_0 + (Q_sys_ch_brut + Q_sys_fr_brut) / one_hour / (A_gr * p_10) * (theta_sd_10 - theta_sd_0) - max(max(theta_iich, theta_iich_relance) + delta_vs_eq_ch + delta_vt_eq_ch + delta_presence_eq_ch, min(min(theta_iifr, theta_iifr_relance) + delta_vs_eq_fr + delta_vt_eq_fr, theta_sd_0))
+  - name: the raw need for heat does so too with or without a cooling system
+    when: >
+      P_sd_eq_ch * theta_i_moy_0_0 + (1 - P_sd_eq_ch) * theta_rm_moy_0_0 < max(theta_iich, theta_iich_relance) + delta_vs_eq_ch + delta_vt_eq_ch + delta_presence_eq_ch
+    zero: >
+      theta_sd_0 + Q_sys_ch_brut / one_hour / (A_gr * p_10) * (theta_sd_10 - theta_sd_0) - (max(theta_iich, theta_iich_relance) + delta_vs_eq_ch + delta_vt_eq_ch + delta_presence_eq_ch)
   - name: a thermometer that senses what the thermostat senses shows the setpoint
     per: temperature
     when: >
-      Aut_ch_pro == 1 and Aut_fr_pro == 1 and abs(2 * theta_0_0 - theta_i_moy_0_0 - theta_rm_moy_0_0) == 0 * theta_sd_0
-      and abs(2 * theta_10_0 - theta_i_moy_10_0 - theta_rm_moy_10_0) == 0 * theta_sd_0 and abs(2 * theta_0_10 - theta_i_moy_0_10 - theta_rm_moy_0_10) == 0 * theta_sd_0
-    zero: theta - max(theta_iich, min(theta_iifr, theta_0_0))
-  - name: a temperature that rises by the same in both trial runs rises with the power, however it is given
+      i_clim == 1 and temperature_kind == 'other' and Aut_ch_pro == 1 and Aut_fr_pro == 1 and P_sd_eq_ch == P_sd_eq_fr and min(theta_iifr, theta_iifr_relance) + delta_vs_eq_fr + delta_vt_eq_fr >= max(theta_iich, theta_iich_relance) + delta_vs_eq_ch + delta_vt_eq_ch + delta_presence_eq_ch and theta_0_0 == P_sd_eq_ch * theta_i_moy_0_0 + (1 - P_sd_eq_ch) * theta_rm_moy_0_0 and theta_10_0 == P_sd_eq_ch * theta_i_moy_10_0 + (1 - P_sd_eq_ch) * theta_rm_moy_10_0 and theta_0_10 == P_sd_eq_ch * theta_i_moy_0_10 + (1 - P_sd_eq_ch) * theta_rm_moy_0_10
+    zero: >
+      theta - max(max(theta_iich, theta_iich_relance) + delta_vs_eq_ch + delta_vt_eq_ch + delta_presence_eq_ch, min(min(theta_iifr, theta_iifr_relance) + delta_vs_eq_fr + delta_vt_eq_fr, theta_0_0))
+  - name: if it is an operative temperature it shows the setpoint without the variations in a heated hour
     per: temperature
-    when: theta_10_0 == theta_0_10
-    zero: (theta - theta_0_0) * A_gr * p_10 - (phi_sys_conv + phi_sys_rad) * (theta_10_0 - theta_0_0)
+    when: >
+      temperature_kind == 'operative' and Aut_ch_pro == 1 and P_sd_eq_ch * theta_i_moy_0_0 + (1 - P_sd_eq_ch) * theta_rm_moy_0_0 < max(theta_iich, theta_iich_relance) + delta_vs_eq_ch + delta_vt_eq_ch + delta_presence_eq_ch and theta_0_0 == P_sd_eq_ch * theta_i_moy_0_0 + (1 - P_sd_eq_ch) * theta_rm_moy_0_0 and theta_10_0 == P_sd_eq_ch * theta_i_moy_10_0 + (1 - P_sd_eq_ch) * theta_rm_moy_10_0 and theta_0_10 == P_sd_eq_ch * theta_i_moy_0_10 + (1 - P_sd_eq_ch) * theta_rm_moy_0_10
+    zero: >
+      theta - max(theta_iich, theta_iich_relance) - delta_presence_eq_ch
+  - name: the same in a cooled hour
+    per: temperature
+    when: >
+      i_clim == 1 and temperature_kind == 'operative' and Aut_fr_pro == 1 and P_sd_eq_ch * theta_i_moy_0_0 + (1 - P_sd_eq_ch) * theta_rm_moy_0_0 >= max(theta_iich, theta_iich_relance) + delta_vs_eq_ch + delta_vt_eq_ch + delta_presence_eq_ch and P_sd_eq_fr * theta_i_moy_0_0 + (1 - P_sd_eq_fr) * theta_rm_moy_0_0 > min(theta_iifr, theta_iifr_relance) + delta_vs_eq_fr + delta_vt_eq_fr and P_sd_eq_ch == P_sd_eq_fr and theta_0_0 == P_sd_eq_ch * theta_i_moy_0_0 + (1 - P_sd_eq_ch) * theta_rm_moy_0_0 and theta_10_0 == P_sd_eq_ch * theta_i_moy_10_0 + (1 - P_sd_eq_ch) * theta_rm_moy_10_0 and theta_0_10 == P_sd_eq_ch * theta_i_moy_0_10 + (1 - P_sd_eq_ch) * theta_rm_moy_0_10
+    zero: >
+      theta - min(theta_iifr, theta_iifr_relance)
+  - name: a temperature that rises by the same in both trial runs rises with the power however it is given
+    per: temperature
+    when: >
+      temperature_kind == 'other' and theta_10_0 == theta_0_10
+    zero: >
+      (theta - theta_0_0) * A_gr * p_10 - (phi_sys_conv + phi_sys_rad) * (theta_10_0 - theta_0_0)
   - name: without power the temperatures are those without emitters
     per: temperature
-    when: phi_sys_conv == 0 * phi_sys_conv
-    zero: theta - theta_0_0
-  - name: the thermostat senses half air and half radiant temperature
-    zero: 2 * theta_sd_0 - theta_i_moy_0_0 - theta_rm_moy_0_0
+    when: >
+      phi_sys_conv + phi_sys_rad == 0 * phi_sys_conv
+    zero: >
+      theta - theta_0_0
   - name: between the setpoints nothing is needed
-    when: theta_sd_0 >= theta_iich and theta_sd_0 <= theta_iifr
-    zero: Q_sys_ch_brut - Q_sys_fr_brut
+    when: >
+      P_sd_eq_ch * theta_i_moy_0_0 + (1 - P_sd_eq_ch) * theta_rm_moy_0_0 >= max(theta_iich, theta_iich_relance) + delta_vs_eq_ch + delta_vt_eq_ch + delta_presence_eq_ch and P_sd_eq_fr * theta_i_moy_0_0 + (1 - P_sd_eq_fr) * theta_rm_moy_0_0 <= min(theta_iifr, theta_iifr_relance) + delta_vs_eq_fr + delta_vt_eq_fr
+    zero: >
+      abs(Q_sys_ch_brut) + abs(Q_sys_fr_brut) + abs(Q_sys_ch) + abs(Q_sys_fr)
   - name: never heat and cold in one hour
-    true: Q_sys_ch_brut == 0 * Q_sys_ch_brut or Q_sys_fr_brut == 0 * Q_sys_fr_brut
+    true: >
+      (Q_sys_ch_brut == 0 * Q_sys_ch_brut or Q_sys_fr_brut == 0 * Q_sys_fr_brut) and id_bch + id_bfr <= 1
   - name: heat is positive and cold negative
-    true: Q_sys_ch >= 0 and Q_sys_fr <= 0 and Q_sys_ch_brut >= 0 and Q_sys_fr_brut <= 0
+    true: >
+      Q_sys_ch >= 0 and Q_sys_fr <= 0 and Q_sys_ch_brut >= 0 and Q_sys_fr_brut <= 0
+  - name: a group that is too cold is not cooled
+    when: >
+      P_sd_eq_ch * theta_i_moy_0_0 + (1 - P_sd_eq_ch) * theta_rm_moy_0_0 < max(theta_iich, theta_iich_relance) + delta_vs_eq_ch + delta_vt_eq_ch + delta_presence_eq_ch
+    true: >
+      Q_sys_fr == 0 * Q_sys_fr and Q_sys_fr_brut == 0 * Q_sys_fr and phi_sys_conv + phi_sys_rad >= 0
   - name: no heat when heating is not allowed
-    when: Aut_ch_pro == 0
-    zero: Q_sys_ch
+    when: >
+      Aut_ch_pro == 0
+    true: >
+      Q_sys_ch == 0 * Q_sys_ch and id_bch == 0 and phi_sys_conv + phi_sys_rad <= 0
+  - name: no cold when cooling is not allowed
+    when: >
+      Aut_fr_pro == 0
+    true: >
+      Q_sys_fr == 0 * Q_sys_fr and id_bfr == 0 and phi_sys_conv + phi_sys_rad >= 0
   - name: a warm hour without cooling keeps the temperatures without emitters
     per: temperature
-    when: Aut_fr_pro == 0 and theta_sd_0 >= theta_iich
-    zero: theta - theta_0_0
-  - name: no cold when cooling is not allowed
-    when: Aut_fr_pro == 0
-    zero: Q_sys_fr
-  - name: in the heating season the need for heat is the raw one
-    when: Aut_ch_pro == 1
-    zero: Q_sys_ch_brut - Q_sys_ch
-  - name: in the cooling season the need for cold is the raw one
-    when: Aut_fr_pro == 1
-    zero: Q_sys_fr_brut - Q_sys_fr
-  - name: whether there is a cooling system does not matter
-    scale: { by: '0', of: [i_clim], grows: [] }
-  - name: the emitter gives what the group needs
-    zero: (phi_sys_conv + phi_sys_rad) * one_hour - Q_sys_ch - Q_sys_fr
-  - name: half of it as radiation
-    zero: phi_sys_conv - phi_sys_rad
+    when: >
+      Aut_fr_pro == 0 and P_sd_eq_ch * theta_i_moy_0_0 + (1 - P_sd_eq_ch) * theta_rm_moy_0_0 >= max(theta_iich, theta_iich_relance) + delta_vs_eq_ch + delta_vt_eq_ch + delta_presence_eq_ch
+    zero: >
+      theta - theta_0_0
+  - name: in a season with both the emitters give the raw need
+    when: >
+      Aut_ch_pro == 1 and Aut_fr_pro == 1
+    zero: >
+      (phi_sys_conv + phi_sys_rad) * one_hour - Q_sys_ch_brut - Q_sys_fr_brut
+  - name: in the heating season the emitters give the raw need for heat
+    when: >
+      Aut_ch_pro == 1 and Aut_fr_pro == 0
+    zero: >
+      (phi_sys_conv + phi_sys_rad) * one_hour - Q_sys_ch_brut
+  - name: what the emitters need less what they lose behind them is the heat or cold for the room
+    when: >
+      sum_over(emitter, id_em_chaud * Rat_eff_ch) == 1 and sum_over(emitter, id_em_froid * Rat_eff_fr) == 1
+    zero: >
+      sum_over(emitter, (Q_sys_ch_em + Q_sys_fr_em) * (1 - P_per)) - (phi_sys_conv + phi_sys_rad) * one_hour
+  - name: the need of the group is that of its emitters
+    zero: >
+      sum_over(emitter, Q_sys_ch_em) - Q_sys_ch + sum_over(emitter, Q_sys_fr_em) - Q_sys_fr
+  - name: an emitter that loses nothing needs its share
+    per: emitter
+    when: >
+      P_per == 0 and id_em_chaud == 1 and id_em_froid == 1
+    zero: >
+      Q_sys_ch_em + Q_sys_fr_em - (Rat_eff_ch if phi_sys_conv + phi_sys_rad > 0 * phi_sys_conv else Rat_eff_fr) * (phi_sys_conv + phi_sys_rad) * one_hour
+  - name: an emitter that cannot heat needs no heat
+    per: emitter
+    when: >
+      id_em_chaud == 0
+    zero: >
+      Q_sys_ch_em
+  - name: an emitter that cannot cool needs no cold
+    per: emitter
+    when: >
+      id_em_froid == 0
+    zero: >
+      Q_sys_fr_em
+  - name: heat reaches the air in the share of the heating emitter
+    when: >
+      P_sd_eq_ch * theta_i_moy_0_0 + (1 - P_sd_eq_ch) * theta_rm_moy_0_0 < max(theta_iich, theta_iich_relance) + delta_vs_eq_ch + delta_vt_eq_ch + delta_presence_eq_ch
+    zero: >
+      phi_sys_conv * (1 - P_em_eq_ch) - phi_sys_rad * P_em_eq_ch
+  - name: cold reaches the air in the share of the cooling emitter
+    when: >
+      P_sd_eq_ch * theta_i_moy_0_0 + (1 - P_sd_eq_ch) * theta_rm_moy_0_0 >= max(theta_iich, theta_iich_relance) + delta_vs_eq_ch + delta_vt_eq_ch + delta_presence_eq_ch and P_sd_eq_fr * theta_i_moy_0_0 + (1 - P_sd_eq_fr) * theta_rm_moy_0_0 > min(theta_iifr, theta_iifr_relance) + delta_vs_eq_fr + delta_vt_eq_fr
+    zero: >
+      phi_sys_conv * (1 - P_em_eq_fr) - phi_sys_rad * P_em_eq_fr
+  - name: in Bbio half of it is radiation
+    when: >
+      P_em_eq_ch == P_em_eq_fr and 2 * P_em_eq_ch == 1
+    zero: >
+      phi_sys_conv - phi_sys_rad
+  - name: a group without a cooling system is never cooled, whatever its season
+    when: >
+      i_clim == 0
+    true: >
+      id_bfr == 0 and Q_sys_fr == 0 * Q_sys_fr and Q_sys_fr_brut == 0 * Q_sys_fr and phi_sys_conv + phi_sys_rad >= 0
+  - name: a cold group is heated in its season whether or not it has cooling
+    when: >
+      Aut_ch_pro == 1 and P_sd_eq_ch * theta_i_moy_0_0 + (1 - P_sd_eq_ch) * theta_rm_moy_0_0 < max(theta_iich, theta_iich_relance) + delta_vs_eq_ch + delta_vt_eq_ch + delta_presence_eq_ch
+    true: >
+      id_bch == 1 and Q_sys_ch >= Q_sys_ch_brut * (1 - rounding)
   - name: one degree more on every thermometer and in every setpoint changes no need
-    shift: { by: '1', of: [theta_iich, theta_iifr, theta_i_moy_0_0, theta_rm_moy_0_0, theta_i_moy_10_0, theta_rm_moy_10_0, theta_i_moy_0_10, theta_rm_moy_0_10, theta_0_0, theta_10_0, theta_0_10], outputs: [theta] }
+    shift: { by: '1', of: [theta_iich, theta_iifr, theta_iich_relance, theta_iifr_relance, theta_i_moy_0_0, theta_rm_moy_0_0, theta_i_moy_10_0, theta_rm_moy_10_0, theta_i_moy_0_10, theta_rm_moy_0_10, theta_0_0, theta_10_0, theta_0_10], outputs: [theta] }
   - name: a higher heating setpoint never lowers the need for heat
     rises: { by: '1', of: [theta_iich], outputs: [Q_sys_ch, Q_sys_ch_brut] }
 

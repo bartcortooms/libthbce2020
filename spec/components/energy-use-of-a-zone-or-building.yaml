@@ -1,6 +1,6 @@
 id: energy-use-of-a-zone-or-building
 title: Energy that a group, a zone or a building uses in one hour
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -46,7 +46,7 @@ inputs:
   W_ventmoy: { unit: W, per: system, from: extract-fan.Cvent_g, meaning: 'electricity of the ventilation system for this group, as average power over the hour. For a system that blows air in too it is W_aux_v_gr of balanced-ventilation-of-a-dwelling instead. Table 337 (p. 1386) has Wh, which is the same number' }
   W_vent_loc_tot: { unit: Wh, per: group, meaning: 'electricity of the local fans of the heating and cooling devices of the group, for example fan coils' }
   W_abs_GA: { unit: Wh, per: group, from: ceiling-fans.W_abs_BA, meaning: 'electricity of the ceiling fans. See the reading ceiling-fans' }
-  W_aux_prim_e: { unit: Wh, per: dp_e, meaning: 'electricity of the pumps and of the wires that keep the pipes warm (p. 1076)' }
+  W_aux_prim_e: { unit: Wh, per: dp_e, from: hot-water-pipes-between-groups, meaning: 'electricity of the pumps and of the wires that keep the pipes warm (p. 1076). That component gives it for each network inside the groups. Pass all that belong to the group, zone or building' }
   W_aux_dp: { unit: Wh, per: dp, meaning: 'electricity of the pumps' }
   W_aux_ds: { unit: Wh, per: ds, from: losses-of-the-heating-pipes, meaning: 'electricity of the pumps' }
   W_aux_dCTA: { unit: Wh, per: dCTA, meaning: 'electricity of the pumps' }

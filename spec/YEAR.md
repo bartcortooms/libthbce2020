@@ -24,21 +24,36 @@ The text gives this order nowhere as a whole. It follows from what each calculat
 4. **The weather.** outdoor-climate. In the first hour of a day in UTC also running-mean-outdoor-temperature, from the 24 hours of the day before. Then yesterdays-highest-temperature.
 5. **Every wall, thermal bridge and window.** sun-and-sky-on-a-surface, shading-by-horizon, shading-by-masks. Then opaque-walls and thermal-bridges.
 6. **Every window.** shutter-closing, window-heat-and-light, window-opening. Then all windows together: window-airflow, group-windows and artificial-lighting.
-7. **The air.** bbio-ventilation-flows, bbio-ventilation, zone-air-balance, air-entering-a-group.
+7. **The air.** bbio-ventilation-flows, bbio-ventilation, zone-air-balance, air-entering-a-group. In the first hour also zone-wind-leaks, before zone-air-balance.
+
+   air-entering-a-group gets four flows in this house. `hall` and `group` are left out, because a zone with one group has no hall (reading `imaginary-hall` of zone-air-balance). Its `q_m_hall` is then 0 but for rounding.
+
+   | `origin` | `q_m` | `theta_o` and `omega_o` |
+   | --- | --- | --- |
+   | `leaks` | `q_m_neuf_def` of zone-air-balance | Not used |
+   | `inlets` | `q_m_neuf_EA` of zone-air-balance, 0 in the Bbio | `theta_ext` and not used |
+   | `windows` | `Qma_j` of window-airflow | Not used |
+   | `system` | `q_m_spec_souffle` of bbio-ventilation | `T_air_souffle` and `omega_air_souffle` |
 8. **The temperatures.** group-exchanges, then group-gains and group-heat-balance four times:
 
    | Run | Power of the emitters | What uses it |
    | --- | --- | --- |
    | `without-power` | None | comfort-gaps (the mean operative temperature) and heating-and-cooling-need |
-   | `convective-power` | 10 W/m², all to the air | heating-and-cooling-need |
-   | `radiant-power` | 10 W/m², all radiant | heating-and-cooling-need |
+   | `convective-power` | 10 W/m² × `A_gr`, all to the air: `phi_sys_conv` | heating-and-cooling-need |
+   | `radiant-power` | 10 W/m² × `A_gr`, all radiant: `phi_sys_rad` | heating-and-cooling-need |
    | `real-power` | What heating-and-cooling-need found | The next hour. Nothing else |
 
-   All four start from the same mass temperature. The first three are on p. 319. The fourth is ours: heating-and-cooling-need already gives the same temperatures.
+   group-gains gets the `phi_sys_rad` of the same run, so 0 in the first two. All four start from the same mass temperature. The first three are on p. 319. The fourth is ours: heating-and-cooling-need already gives the same temperatures.
 9. **The water.** water-balance-of-a-group, after heating and cooling (p. 548).
 10. **Only now the state is replaced,** all of it together.
 
-Three components do not depend on the hour: weekly-occupied-hours, window-factors (for a shutter) and zone-wind-leaks.
+Three components give the same in every hour, so once is enough:
+
+- weekly-occupied-hours, before the first hour.
+- window-factors, before the first hour, for each window. That holds without a venetian blind. Its input `gamma_p_b` then has no effect: give 0.
+- zone-wind-leaks, at step 7 of the first hour. It takes areas from opaque-walls and group-windows, and `i_hebergement` from zone-schedules, which do not change either.
+
+The floor above the crawl space sees no sun and no sky: opaque-walls gets 0 for its irradiances and its `Q_er_k` (its how_to_use).
 
 ## What the next hour receives
 
@@ -67,9 +82,11 @@ The air starts warmer than the mass. No component explains why, because the two 
 3. season-of-the-day decides whether the group may be heated and cooled until 9 h the next day.
 4. season-dates notes the days on which that changed.
 
-The first day of nine to nine starts at 9 h on day 1. Before it nothing has been decided: the hours take the values of day 1, which are heating allowed, cooling not, season 3 (how_to_use of season-of-the-day). All sums start at 0. The last day never ends and enters nothing.
+The first day of nine to nine starts at 9 h on day 1. At that moment no day has ended: leave out season-day-totals, and give season-running-sums an empty list of days. The other steps run as usual. On day 2 the list has one day, and from day 30 on 29. Before 9 h on day 1 nothing has been decided: the hours take the values of day 1, which are heating allowed, cooling not, season 3 (how_to_use of season-of-the-day). All sums start at 0. The last day never ends and enters nothing.
 
-Floating-point numbers can leave a sum just below 0, and season-of-the-day refuses that. Take it as 0 (how_to_use of season-running-sums).
+"At 9 h" is before the hour with `Hleg_deb` = 9. In this calculation the permission that the generators give (`Aut_ch_eff`) is that of the group (`Aut_ch_pro`). In the list of days it is the permission that held during that day of nine to nine.
+
+Floating-point numbers can leave a sum just below 0, and season-of-the-day refuses that. Take it as 0 (how_to_use of season-running-sums), and pass that 0 to the next day too. That second part is ours.
 
 ## Once a month and once a year
 
@@ -83,12 +100,41 @@ The last 25 hours of the year have no week in the timetables. They take week 1 o
 
 | File | Holds |
 | --- | --- |
-| [`house.json`](year/house.json) | Walls, windows, flows, and the values that a component wants although this house has no use for them |
-| [`scenarios.json`](year/scenarios.json) | Timetables and setpoints, in the same form as the official ones |
+| [`house.json`](year/house.json) | Every other input that no component calculates, see below |
+| [`scenarios.json`](year/scenarios.json) | Timetables and setpoints, in the same form as the official ones. `t_ch` is the heat of appliances, not of heating, and `t_w` the moisture |
 | [`weather.json`](year/weather.json) | Formulas for the weather of hour 1 to 8760, in the notation of [FORMAT.md](FORMAT.md). The results are rounded, so that every program starts from the same numbers. Check yours against `T_e` in the days below |
 | [`expected.json`](year/expected.json) | The results: the year, each month, the dates of the seasons, and five days hour by hour |
 
-In this year heating stops and starts again, cooling does too, windows open from day 123 on and the shutters move. The five days are:
+The parts of `house.json`:
+
+| Part | Holds |
+| --- | --- |
+| `house` | The zone and its only group |
+| `walls`, `bridges`, `windows` | One entry each. `every_wall`, `every_bridge` and `every_window` hold for all of that kind |
+| `not_there` | Values that say that something is absent, such as trees. They are not free to choose: a fin or trees with a height change the result |
+| `bbio` | What the Bbio fixes |
+| `without_effect` | Values that a component wants although nothing here uses them. Any other admissible value gives the same result in this house |
+
+- **Overhang.** Only the south window has one, 0.5 m deep and level with the top of the window (`d_hp` = 0). It does not shade the south wall or a thermal bridge. That is a choice for this house and not a rule.
+- **Thermal bridges** are vertical (`beta` = 90), also those of the roof and the floor.
+- All four windows can open.
+- A key without a letter at the end, such as `alpha`, `beta` or `d_hm`, is the input of sun-and-sky-on-a-surface, shading-by-horizon and shading-by-masks. `beta_k` and `beta_b` go there as `beta` too, and `alpha_b` as `alpha`.
+
+`tools/year.py --house` checks this file: it leaves out and changes each value in turn. The year needs every value, and those in `without_effect` change nothing. Some facts in the other parts change nothing either, because the Bbio does not use them (the solar factors under conditions e, all names that end in `_e` and `S_f_e_k`, `S_f_e_l`), or because this house has no use for them (the size of a window without overhang or fins).
+
+In this year heating stops twice and starts twice, and cooling starts once and stops once. Each change holds from 9 h legal time on that day:
+
+| Day | Heating | Cooling |
+| --- | --- | --- |
+| 1 | On | Off |
+| 114 | Off | Off |
+| 123 | Off | On |
+| 132 | On | On |
+| 139 | Off | On |
+| 246 | Off | Off |
+| 291 | On | Off |
+
+season-dates keeps only the last change of each kind, so days 114 and 132 are in none of its results. `changes_of_season` in `expected.json` has them all. Windows open from day 123 on, and the shutters move. The five days are:
 
 | Day | What it shows |
 | --- | --- |
@@ -97,6 +143,8 @@ In this year heating stops and starts again, cooling does too, windows open from
 | 139 | The last heating, open windows, and the season that changes at 9 h |
 | 199 | Cooling, open windows and shutters against the sun |
 | 291 | Heating is allowed again at 9 h |
+
+**What the numbers in `expected.json` mean.** A day is the day `j` in UTC, 1 to 365, so hour 1 of day 36 is hour 841 of the year. `Q_sys_ch` and `Q_sys_fr` are the needs of the group after the season, in Wh for the hour (the same number as the mean power in W). Cooling is negative or 0 there. In the months and the year it is positive, in kWh/m². `first_hour_with_a_window_open` is the first hour of the year in which `Rouv_b` of window-opening is above 0 for any window. Here it is hour 2944: hour 16 of day 123.
 
 ### What to compare
 
@@ -107,7 +155,7 @@ In this year heating stops and starts again, cooling does too, windows open from
 | Hours of a day, from its given state, seasons and running mean | 1e-6 in the unit of each column, 1e-3 W for the needs |
 | Hours in a run through the year | The same for days 1 and 36. Do not compare later days |
 | Needs per month and per year, and Bbio | 1e-5 kWh/m² or points |
-| Dates of the seasons, first hour with a window open | Equal |
+| All changes of season with their dates, first hour with a window open | Equal |
 
 These limits suit a program in double precision that finds the pressure of zone-air-balance to 1e-9 Pa. We added a random error of up to 1e-9 to every result of every component, three times: the Bbio moved by at most 3e-7 points and the needs of a day by 6e-5 W.
 
@@ -117,7 +165,16 @@ These limits suit a program in double precision that finds the pressure of zone-
 
 - **The formulas.** 37 of the 38 components in this year also exist as programs that were written from the component alone. With those in place of the formulas of `year.py`, the year gives the same Bbio to 1e-13 points and the same season dates. group-heat-balance has no such program for the whole component.
 - **The arithmetic.** `year.py --exact 300` repeats the calculations of 300 hours in exact arithmetic. None of the 23,464 results lies further from the exact one than 6e-12. That takes a minute and a half.
-- **The joining.** `year.py --links` follows every `from` in the components through the whole year: 234 inputs and states each hold the value that their link names, of the right run and the right hour. It cannot follow the needs into the months, nor anything that comes from the timetables or the weather.
+- **The joining.** `year.py --links` follows every `from` in the components through the whole year: 235 inputs and states each hold the value that their link names, of the right run and the right hour. It cannot follow the needs into the months, nor anything that comes from the timetables or the weather.
+- **Built again from this page.** A second AI agent that had only this page, FORMAT.md, the components and the three data files, but neither `year.py` nor `expected.json`, wrote the year anew. The Bbio agrees to 3e-14 points, with the same changes of season and the same first open window, and the hourly needs of days 36 and 199 to 4e-9 W. But it had to guess, and the guesses happened to be ours. Three mattered:
+
+  | Not stated then | Another guess gives |
+  | --- | --- |
+  | Slope of the thermal bridges | Bbio +1.28 if they are horizontal, and heating first stops on day 115 |
+  | Height of the overhang above the south window: called an input without effect | Bbio −1.8 with 0.5 m, and other season dates |
+  | Whether the overhang shades the south wall | Bbio +0.20 if it does, and heating stops on day 137 |
+
+  This page and `house.json` now state them, and what else was missing. Nobody has built the year from the corrected text yet.
 - **Another program.** The same `year.py`, given this house with other weather and the official timetables, which are not in this repository, was compared with the library in `src/`. The library uses two other readings: `nights-and-absences=every-occupied-hour` of window-opening and `factor-of-the-warm-gap=as-printed` of comfort-gaps. With those two in both, the Bbio is 53.863104 here and 53.863103 there. The library cannot take the timetables of `scenarios.json`, because its own are fixed in the code. So no test repeats this.
 - **Not shown.** One house in one invented year. The order of the hour has not been compared with an official example, because we know of none.
 

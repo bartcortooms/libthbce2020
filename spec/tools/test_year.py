@@ -72,11 +72,28 @@ class YearTest(unittest.TestCase):
         self.assertEqual(year.differences(found, wanted), [])
         found['months']['B_Ch_mois'][3] += 1e-4
         self.assertEqual(len(year.differences(found, wanted)), 1)
+        found = copy.deepcopy(wanted)
+        found['changes_of_season']['rows'][1][0] += 1            # the first stop of heating, which season-dates forgets
+        self.assertEqual(len(year.differences(found, wanted)), 1)
 
     def test_each_day_agrees_from_its_given_state(self):
         wanted = year.read('expected')
         for day in wanted['days']:
             self.assertEqual(year.day_differences(day, wanted), [], day)
+
+    def test_the_values_without_effect_have_none(self):
+        house, wanted, components = year.read('house'), year.read('expected'), year.Components()
+        for path, value in year_checks.places(house['without_effect']):
+            for option in year_checks.others(path[-1], value):
+                try:
+                    year.Year(components, house=year_checks.changed(house, ('without_effect', *path), option)).hour(1)
+                except fast.Refused:
+                    continue
+                house = year_checks.changed(house, ('without_effect', *path), option)
+                break
+        self.assertNotEqual(house, year.read('house'))
+        given = wanted['days']['199']
+        self.assertEqual(year.one_day(199, given, components, house=house), year.one_day(199, given, components))
 
     def test_a_day_notices_another_state(self):
         wanted = copy.deepcopy(year.read('expected'))
@@ -99,6 +116,29 @@ class YearTest(unittest.TestCase):
         one.state['theta_op_2'], one.state['theta_op_1'] = one.state['theta_op_1'], one.state['theta_op_2']
         one.hour(6)
         self.assertIn('window-opening.theta_op_1', components.wrong)
+
+    def test_a_link_with_several_sources(self):
+        components = year_checks.Links()
+        components.hour = 5
+        number = {'unit': '1'}
+        components.make(Component({'id': 'user', 'outputs': ['y'], 'equations': {'y': {**number, 'is': 'x'}},
+                                   'inputs': {'x': {**number, 'from': ['not-written-yet', 'group-heat-balance.theta_i_mean'], 'run': 'real-power'}}}))
+        runs = list(Component.load('group-heat-balance').data['runs'])
+        balance, stove, boiler = ('group-heat-balance', 't', runs), ('stove', 'Q', []), ('boiler', 'Q_1', [])
+        one, many = {'run': 'real-power'}, {'run': 'real-power', 'per': 'heater'}
+
+        def follow(item, sources, value):
+            return components.follow('user.x', item, sources, False, value)
+        self.assertIsNone(follow(one, [stove, boiler], 3))                            # neither has run
+        components.past['stove'].append((5, [{'Q': 3}]))
+        self.assertTrue(follow(one, [boiler, stove], 3))                              # one has, and it has no runs
+        self.assertFalse(follow(one, [boiler, stove], 4))
+        components.past['boiler'].append((5, [{'Q_1': 7}]))
+        self.assertTrue(follow(many, [stove, boiler], [7, 3]))                        # one source for each heater
+        self.assertFalse(follow(many, [stove, boiler], [7, 4]))
+        components.past['group-heat-balance'].append((5, [{'t': n} for n in range(len(runs))]))
+        self.assertTrue(follow(one, [stove, balance], runs.index('real-power')))      # the run counts for the source that has runs
+        self.assertFalse(follow(one, [stove, balance], runs.index('without-power')))
 
     def test_an_option_without_a_formula_is_refused(self):
         with self.assertRaises(SystemExit):

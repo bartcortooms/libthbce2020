@@ -1,0 +1,271 @@
+id: pipes-between-groups
+title: What the heating networks of the groups pass on to the generation
+version: 0.3.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.9.3 and 8.10.3
+  sheet: 8.9 C-DIST-Gestion/régulation des distributions intergroupes de chaud et de froid, and 8.10 C-Dist-Distribution intergroupes de chaud et de froid
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Between the heating networks of the groups and the heaters the method always places one more network, shared by the groups. A house has no such pipes, but the step remains, with a length of 0.
+  It loses no heat and has no pump. It adds up the heat asked, and gives the heaters one temperature: that of the mixed water, or the average air temperature of the rooms if the heaters warm the air directly.
+how_to_use: >
+  Run it once per hour for each shared network that heats, after losses-of-the-heating-pipes and after the heat balance of the hour. Then give its results to temperature-of-a-generation, and Q_sys_ch to generation-control as one element of Q_sys.
+  Every heating network of a group belongs to exactly one shared network (p. 588), and every shared network to exactly one generation (p. 603). See the reading one-shared-network-or-several of temperature-of-a-generation.
+  With id_type water it covers a house with radiators, a heated floor or both. With one network all values pass unchanged. With id_type air it covers heaters without water: electric heaters, stoves and small air conditioners (p. 595), and heat pumps that
+  warm the air directly (p. 588). Take each emitter of a group, or all its emitters on the same shared network together, as one network then, because the text gives them a fictitious one (p. 588).
+  Real shared pipes, as in a block of flats, are not covered: they lose heat and have a pump (Eqs. 905, 908 and 922 to 928, pp. 597 to 608). Their temperatures follow the same equations.
+  Without length and pump, the losses and the electricity of a shared network are 0. Pass 0 for them to recovered-losses and energy-use-of-a-zone-or-building.
+  Also left out: the networks of air handling units, which have sheets of their own (8.11 and 8.12), cooling (Eqs. 909 to 917), coils in the supply air (Eq. 899, p. 596), the design flow, which only a pump uses (Eq. 902, p. 597), and the shares of the groups in the demand (Eq. 893, p. 594), which divide the results of the generation among several groups.
+
+indexes:
+  ds: { meaning: 'one heating network inside a group, printed ds, that this shared network supplies. Several can lie in one group' }
+
+constants:
+  theta_amb_ch: { unit: degC, value: '20', table: '99', page: 592, meaning: 'conventional indoor temperature for a heating network. A shared network at rest takes it' }
+  theta_fictif: { unit: degC, value: '0', eq: '895, 897, 920', page: '595, 607', meaning: 'temperature written for a network that does not exist. It is no result: nothing may use it. The name is ours' }
+
+inputs:
+  id_type: { unit: choice, one_of: [air, water], meaning: 'kind of shared network (Table 99, p. 590): fictitious (0), for heaters that warm the air, or water (1 and 2). It is that of all networks of the groups that it supplies (Eq. 851, p. 573). See the reading house-without-shared-pipes' }
+  i_relance_ds: { unit: '1', per: ds, from: restart-of-heating.i_relance, meaning: '1 if a restart is running in the group of this network (Eq. 852, p. 573). See the reading restart-of-cooling' }
+  Q_sys_ch_ds: { unit: Wh, per: ds, from: [losses-of-the-heating-pipes, heating-and-cooling-need.Q_sys_ch_em], meaning: 'heat that the network asks for in this hour, with its losses (Eq. 880, p. 586). With air it is the demand of its emitter, or the sum if it has several (Eq. 872, p. 585)' }
+  A_gr: { unit: m**2, per: ds, meaning: useful floor area of the group of this network }
+  Rat_eff_ch_ds: { unit: '1', per: ds, meaning: 'share of the heating of that group that the emitters on this network provide: the sum of their Rat_eff_ch, from equivalent-emitter-of-a-group (Eq. 797, p. 520)' }
+  theta_i_mean: { unit: degC, per: ds, from: group-heat-balance, run: real-power, meaning: 'average air temperature in that group during this hour, printed θi,moy (Table 99, p. 589). The table adds “après croisement”, so it is the temperature with the heat of the emitters. It counts only with air' }
+  delta_fonct_ds: { unit: '1', per: ds, from: temperatures-of-the-heating-pipes.delta_fonct, meaning: '1 if water flows in the network, otherwise 0. No effect with air' }
+  q_eff_ds: { unit: m**3/h, per: ds, from: temperatures-of-the-heating-pipes.q_eff, meaning: 'flow of the network. For an intermittent network it is the flow while the pump runs, not the average of the hour (Eq. 856, p. 575). No effect with air' }
+  theta_dep_ds: { unit: degC, per: ds, from: temperatures-of-the-heating-pipes.theta_dep, meaning: temperature of the water that leaves for the emitters. No effect with air }
+  theta_ret_ds: { unit: degC, per: ds, from: temperatures-of-the-heating-pipes.theta_ret, meaning: temperature of the water that comes back. No effect with air }
+  q_resid_ds: { unit: m**3/h, per: ds, meaning: 'lowest flow of the network while it runs, the same q_resid as in temperatures-of-the-heating-pipes. No effect with air. See the reading lowest-flow-of-the-others' }
+  theta_dep_dim_ch: { unit: degC, per: ds, meaning: 'design departure temperature of the network. No effect with air. See the reading design-temperature-that-is-not-kept' }
+  theta_ret_dim_ch: { unit: degC, per: ds, meaning: 'design return temperature of the network. No effect with air. See the reading design-temperature-that-is-not-kept' }
+  dtheta_em_dim_ch: { unit: K, per: ds, meaning: 'design drop in temperature between departure and return, printed Δθem_dim_ch. It is needed for every network with water, also with a constant flow. No effect with air' }
+
+equations:
+  i_relance: { unit: '1', eq: '888', page: 593, is: 'max_over(ds, i_relance_ds)', meaning: 1 if a restart is running in at least one of the groups }
+  Q_sys_ds_req_ch: { unit: Wh, eq: '889', page: 593, is: 'sum_over(ds, Q_sys_ch_ds)', meaning: heat that all networks of the groups ask for }
+  Q_sys_ch: { unit: Wh, eq: '919, 928', page: '607, 608', is: Q_sys_ds_req_ch, meaning: 'heat that the shared network asks of the generation. Eq. 928 adds the losses of the shared pipes, which are 0 for a length of 0' }
+  A_dess_ds: { unit: m**2, per: ds, eq: '890', page: 593, is: Rat_eff_ch_ds * A_gr, meaning: 'floor area that the network serves. The name is ours. If a group has several networks here, the page adds them first' }
+  A_dess_ch: { unit: m**2, eq: '890', page: 593, is: 'sum_over(ds, A_dess_ds)', meaning: floor area that the shared network serves }
+  Rat_surf: { unit: '1', per: ds, eq: '891', page: 593, is: A_dess_ds / A_dess_ch, meaning: share of the network in that area }
+  theta_i_aval_eq: { unit: degC, eq: '898', page: 595, is: 'sum_over(ds, Rat_surf * theta_i_mean)', meaning: 'average air temperature that the heaters see, printed θi,aval,eq. The text gives it only for air. With water we calculate it too, and nothing uses it. See the reading weights-of-the-air' }
+  theta_max_ds: { unit: degC, per: ds, eq: '900', page: 597, is: 'max(theta_dep_dim_ch - dtheta_em_dim_ch / 2, theta_ret_dim_ch + dtheta_em_dim_ch / 2)', meaning: 'average of departure and return in the network under design conditions. The name is ours. See the readings mean-or-departure and design-temperature-that-is-not-kept' }
+  theta_max_ch: { unit: degC, eq: '895, 900', page: '595, 597', is: "theta_fictif if id_type == 'air' else max_over(ds, theta_max_ds)", meaning: 'highest temperature of the shared network under design conditions. The same in every hour. With air it is 0 °C and says nothing' }
+  delta_fonct: { unit: '1', eq: '897, 906', page: '595, 598', is: "0 if id_type == 'air' else max_over(ds, delta_fonct_ds)", meaning: '1 if water flows in at least one network. Eq. 904 (p. 597) prints the same' }
+  theta_dep:
+    unit: degC
+    eq: '897, 907'
+    page: '595, 598'
+    is: "theta_fictif if id_type == 'air' else (max_over(ds, theta_dep_ds) if delta_fonct > 0 else theta_amb_ch)"
+    meaning: 'temperature of the water that leaves the heaters. See the readings highest-or-lowest-departure and networks-at-rest'
+  q_resid: { unit: m**3/h, eq: '903', page: 597, is: 'sum_over(ds, q_resid_ds)', meaning: lowest flow in the shared network while it runs }
+  q_tot_req: { unit: m**3/h, eq: '907', page: 598, is: "sum_over(ds, q_eff_ds) if delta_fonct > 0 else 0 * q_resid", meaning: 'flow of all networks together' }
+  q_eff: { unit: m**3/h, eq: '907', page: 598, is: 'max(q_tot_req, q_resid) if delta_fonct > 0 else 0 * q_resid', meaning: flow of the shared network }
+  theta_ret:
+    unit: degC
+    eq: '897, 918'
+    page: '595, 602'
+    is: >
+      theta_fictif if id_type == 'air' else (theta_dep if delta_fonct == 0
+      else (sum_over(ds, q_eff_ds * theta_ret_ds) + max(0 * q_resid, q_resid - q_tot_req) * theta_dep) / q_eff)
+    meaning: 'temperature of the mixed water that comes back. What is missing up to the lowest flow comes back without having given heat (p. 602). It is a convention: if one network needs cooler water than another, flow times drop is more here than the heat asked. The demand remains Q_sys_ch. Page 602 speaks of mass flows and prints volume flows. With one density that is the same'
+  theta_moy: { unit: degC, eq: '920, 921', page: '607, 608', is: "theta_fictif if id_type == 'air' else (theta_ret + theta_dep) / 2", meaning: 'average of departure and return. 20 °C in an hour in which no water flows' }
+
+outputs: [i_relance, Q_sys_ch, A_dess_ch, theta_i_aval_eq, theta_max_ch, delta_fonct, theta_dep, theta_ret, q_eff, theta_moy]
+
+readings:
+  highest-or-lowest-departure:
+    kind: contradiction
+    question: Does the shared network leave at the highest or at the lowest temperature that the groups need?
+    where: Eq. 905, p. 597, against Eq. 907, p. 598, both for heating, with §8.9.1, p. 588
+    options:
+      highest:
+        says: At the highest.
+      lowest:
+        says: At the lowest, by Eq. 905.
+        sets:
+          theta_dep: "theta_fictif if id_type == 'air' else (min_over(ds, theta_dep_ds) if delta_fonct > 0 else theta_amb_ch)"
+    chosen: highest
+    because: >
+      The page prints the same step twice, one after the other, with MIN and then with MAX. The introduction of the sheet says that the departure is the highest temperature that the groups require. Water at the lowest one would be too cold for the others,
+      and a network at rest would bring it down to the temperature of its room. For cooling the lowest is right, and Eq. 914 (p. 600) prints it in the same words as Eq. 905.
+      The two equations also differ in the part of the hour in which the shared pipes lose heat, which has no effect with a length of 0. With one network there is no difference.
+    in_2012: Only the version with MAX (Eq. 967, p. 580), and the same introduction (p. 572).
+    status: The text itself settles it.
+  networks-at-rest:
+    kind: gap
+    question: Do networks at rest count in the highest departure temperature?
+    where: Eq. 907, p. 598, with Eqs. 859 to 861, pp. 576 and 577
+    options:
+      all-networks:
+        says: Yes, with the temperature of their room.
+      only-those-that-run:
+        says: No.
+        sets:
+          theta_dep: "theta_fictif if id_type == 'air' else (max_over(ds, theta_dep_ds if delta_fonct_ds == 1 else 0 * theta_dep_ds) if delta_fonct > 0 else theta_amb_ch)"
+    chosen: all-networks
+    because: >
+      Eq. 907 takes all networks and names no exception. Against it, the introduction speaks of the temperatures that the groups require (p. 588), and a network at rest requires none. The options differ only if a room at rest is warmer than the water in every network that runs.
+    in_2012: The same equation (Eq. 967, p. 580) and introduction (p. 572).
+    status: No official answer known.
+  weights-of-the-air:
+    kind: contradiction
+    question: Does the air of a group count by its whole useful area, or by the part that these heaters heat?
+    where: Eq. 898, p. 595, against the sentence above it, with Eqs. 890 and 891, p. 593
+    options:
+      area-served:
+        says: By the part, the useful area times the share of the heating.
+      useful-area:
+        says: By the whole area. Then pass one network for each group, so that no group counts twice.
+        sets:
+          theta_i_aval_eq: sum_over(ds, A_gr * theta_i_mean) / sum_over(ds, A_gr)
+    chosen: area-served
+    because: >
+      The sentence speaks of the useful areas. Eq. 898 prints Ratsurf, and Eq. 891 makes that the share in the area served. The two differ only with several groups, of which one also has other heaters, for example electric ones in the bathroom.
+    in_2012: The same equations (Eqs. 953 and 954, p. 577, and Eq. 961, p. 579), without the words on the useful areas.
+    status: No official answer known.
+  mean-or-departure:
+    kind: contradiction
+    question: Is the highest temperature of the network that of the departure, or the average of departure and return?
+    where: Eq. 900, p. 597, against the words above it
+    options:
+      mean:
+        says: The average, the design departure less half the drop.
+      departure:
+        says: The design departure.
+        sets:
+          theta_max_ds: max(theta_dep_dim_ch, theta_ret_dim_ch + dtheta_em_dim_ch)
+    chosen: mean
+    because: >
+      The equation is explicit, and page 671 defines the operating temperature of a generation as an average of departure and return. The words above the equation speak of the departure, and stood there
+      already when the equation gave the departure. The choice counts while heating restarts, and in the check of a constant temperature (Eq. 983, p. 665).
+    in_2012: Eq. 962 (p. 580) prints the departure, under the same words.
+    status: No official answer known.
+  design-temperature-that-is-not-kept:
+    kind: contradiction
+    question: Do both design temperatures count, or only the one that the control of the network keeps to?
+    where: Eq. 900, p. 597, against the words above it
+    options:
+      both:
+        says: Both, and the higher result counts.
+      the-one-that-is-kept:
+        says: Only one, the return with a constant return and otherwise the departure. For the other, pass the value that follows from it and the design drop.
+    chosen: both
+    because: >
+      The equation takes the higher of the two, and the control of the networks is not in the table of this sheet (Table 99, pp. 589 and 590). The words above it name one temperature for each control. If the design is consistent, so if departure less return is the design drop, both options give the same.
+      temperatures-of-the-heating-pipes ignores the temperature that is not kept. Do not leave a value there that was never thought about. The inputs decide, so no formula changes.
+    in_2012: The same words and the same MAX of two (Eq. 962, p. 580). For air handling units Eq. 1010 (p. 599) takes only one, by the control.
+    status: No official answer known.
+  house-without-shared-pipes:
+    kind: wording
+    question: How is a house described that has water pipes but none between groups?
+    where: The notes on pp. 595 and 607, with Tables 99 and 100, pp. 590 and 595
+    options:
+      water-without-length:
+        says: As a water network with a length of 0 and no pump.
+      fictitious:
+        says: As a fictitious network. Its water temperature is then 0 °C, so the heaters cannot be calculated.
+    chosen: water-without-length
+    because: >
+      Both notes say so, with individual heating as the example. Table 99 also has a type 2 for individual water networks. It is used only for the losses and the pump of the shared pipes (Eqs. 905, 914 and 917), and sheets 8.10 and 8.17 do not know it (pp. 607 and 657). With a length of 0 it gives the same as type 1.
+    in_2012: The same notes (pp. 579 and 588). Table 96 (p. 579) has no type 2.
+    status: The text itself settles it.
+  lowest-flow-of-the-others:
+    kind: gap
+    question: Does the lowest flow of a network also count while that network is at rest?
+    where: Eqs. 903 and 907, pp. 597 and 598, with Eq. 918, p. 602
+    options:
+      all-networks:
+        says: Yes. While one network runs, the lowest flows of all count.
+      only-those-that-run:
+        says: No. Then nothing passes by the emitters as long as each network keeps to its own lowest flow.
+        sets:
+          q_resid: sum_over(ds, delta_fonct_ds * q_resid_ds)
+    chosen: all-networks
+    because: >
+      Eq. 903 adds up all networks, once, among the design values. Page 602 expects a flow below the lowest one, with the rest passing to the return. If every running network had at least its own lowest flow, that could only happen through networks at rest. temperatures-of-the-heating-pipes applies the lowest flow only with variable flow.
+      For other networks pass 0, unless the pipes really have such a flow. The choice counts only with two networks or more.
+    in_2012: The same equations (Eqs. 965 and 967, p. 580, and Eq. 976, p. 583).
+    status: No official answer known.
+  restart-of-cooling:
+    kind: gap
+    question: Does a restart of cooling count as a restart for a heating network?
+    where: Eq. 888, p. 593, with Eq. 848, p. 561, and Eq. 1005, p. 670
+    options:
+      any-restart:
+        says: Yes. A group has one mark for both.
+      heating-only:
+        says: No. Pass 1 only if theta_iich_relance of restart-of-heating is above 0 °C.
+    chosen: any-restart
+    because: >
+      Eq. 848 gives one mark for heating and cooling, and the sheets pass it on unchanged. Eq. 1005 chooses the heating networks but not the kind of restart. In an hour in which cooling restarts, a heating network rarely asks for heat, and without demand the
+      temperature has no use. The input decides, so no formula changes.
+    in_2012: The same equations (Eq. 951, p. 577, and Eq. 1052, p. 649).
+    status: No official answer known.
+
+domain:
+  - { require: Q_sys_ch_ds >= 0, per: ds, because: 'it is a need for heat, zero or positive (Eq. 810, p. 524)' }
+  - { require: i_relance_ds == 0 or i_relance_ds == 1, per: ds, because: it is an indicator }
+  - { require: A_gr > 0, per: ds, because: it is a floor area }
+  - { require: Rat_eff_ch_ds >= 0, per: ds, because: it is a share }
+  - { require: A_dess_ch > 0, because: 'Eq. 891 divides by it, and a network that serves nothing has no temperature' }
+  - { require: "id_type == 'air' or delta_fonct_ds == 0 and q_eff_ds == 0 * q_eff_ds or delta_fonct_ds == 1 and q_eff_ds > 0 * q_eff_ds", per: ds, because: 'water flows or it does not (Eqs. 854 to 858, p. 575), and Eq. 918 divides by the flow' }
+  - { require: "id_type == 'air' or theta_ret_ds <= theta_dep_ds", per: ds, because: heating water does not come back warmer }
+  - { require: "id_type == 'air' or q_resid_ds >= 0 * q_resid_ds", per: ds, because: a flow is not negative }
+  - { require: "id_type == 'air' or dtheta_em_dim_ch > 0 * dtheta_em_dim_ch", per: ds, because: heating water comes back colder }
+
+properties:
+  - name: one network passes its temperatures on unchanged
+    when: "id_type == 'water' and count(ds) == 1 and delta_fonct == 1 and q_resid <= q_tot_req"
+    zero: theta_moy - sum_over(ds, theta_dep_ds + theta_ret_ds) / 2
+  - name: at rest the water has the conventional temperature
+    when: "id_type == 'water' and max_over(ds, delta_fonct_ds) == 0"
+    true: theta_dep == theta_amb_ch and theta_ret == theta_amb_ch and theta_moy == theta_amb_ch and q_eff == 0 * q_eff
+  - name: no group gets water that is too cold
+    when: delta_fonct_ds == 1
+    per: ds
+    true: id_type == 'air' or theta_dep >= theta_dep_ds
+  - name: the water comes back no warmer than it leaves, and no colder than the coldest return
+    when: "id_type == 'water' and delta_fonct == 1"
+    true: theta_ret <= theta_dep + abs(theta_dep) / 10 ** 9 and theta_ret >= min_over(ds, theta_ret_ds) - abs(theta_dep) / 10 ** 9
+  - name: the mixed water comes back as warm as its parts together
+    when: "id_type == 'water' and delta_fonct == 1"
+    zero: q_eff * (theta_dep - theta_ret) - sum_over(ds, q_eff_ds * (theta_dep - theta_ret_ds))
+  - name: no less water than the groups use, and no less than the lowest flow
+    when: "id_type == 'water' and delta_fonct == 1"
+    true: q_eff >= sum_over(ds, q_eff_ds) and q_eff >= q_resid and (q_eff == q_resid or q_eff == q_tot_req)
+  - name: heat is passed on without loss
+    zero: Q_sys_ch - sum_over(ds, Q_sys_ch_ds)
+  - name: the air that the heaters see lies between the coldest and the warmest group
+    true: theta_i_aval_eq >= min_over(ds, theta_i_mean) - abs(theta_i_aval_eq) / 10 ** 9 and theta_i_aval_eq <= max_over(ds, theta_i_mean) + abs(theta_i_aval_eq) / 10 ** 9
+  - name: the area shares add up to 1
+    zero: sum_over(ds, Rat_surf) - 1
+  - name: a network that does not exist has no water
+    when: "id_type == 'air'"
+    true: delta_fonct == 0 and q_eff == 0 * q_eff and theta_dep == 0 * theta_max_ch and theta_ret == 0 * theta_max_ch and theta_moy == 0 * theta_max_ch and theta_max_ch == 0 * theta_max_ch
+  - name: under design conditions every network is satisfied, by its departure and by its return
+    when: "id_type == 'water'"
+    per: ds
+    true: 2 * theta_max_ch >= 2 * theta_dep_dim_ch - dtheta_em_dim_ch - abs(theta_dep_dim_ch) / 10 ** 9 and 2 * theta_max_ch >= 2 * theta_ret_dim_ch + dtheta_em_dim_ch - abs(theta_dep_dim_ch) / 10 ** 9
+  - name: with one network the highest temperature lies half a drop below the departure or above the return
+    when: "id_type == 'water' and count(ds) == 1"
+    zero: sum_over(ds, (2 * (theta_dep_dim_ch - theta_max_ch) - dtheta_em_dim_ch) * (2 * (theta_max_ch - theta_ret_dim_ch) - dtheta_em_dim_ch))
+  - name: warmer water in every network is warmer water for the heaters
+    when: "id_type == 'water' and delta_fonct == 1"
+    shift: { by: '4', of: [theta_dep_ds, theta_ret_ds], outputs: [theta_dep, theta_ret, theta_moy] }
+  - name: a design that is warmer by 4 K has a maximum that is warmer by 4 K
+    when: "id_type == 'water'"
+    shift: { by: '4', of: [theta_dep_dim_ch, theta_ret_dim_ch], outputs: [theta_max_ch] }
+  - name: warmer rooms are seen by the heaters
+    shift: { by: '2', of: [theta_i_mean], outputs: [theta_i_aval_eq] }
+  - name: twice the house asks for twice the heat at the same temperatures
+    scale: { by: '2', of: [Q_sys_ch_ds, A_gr, q_eff_ds, q_resid_ds], grows: [Q_sys_ch, A_dess_ch, q_eff] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

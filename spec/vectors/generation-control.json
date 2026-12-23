@@ -1,6 +1,6 @@
 {
  "component": "generation-control",
- "version": "0.2.2",
+ "version": "0.2.4",
  "absolute": 1e-09,
  "relative": true,
  "cases": [

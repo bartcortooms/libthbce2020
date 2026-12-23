@@ -1,6 +1,6 @@
 id: generation-totals
 title: Energy and warnings of all heaters together
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -37,7 +37,7 @@ constants:
 inputs:
   Q_cef_1_50: { unit: Wh, per: gnr, from: [joule-generator, wood-stove], meaning: 'electricity that the heater used for heating. For a stove that of its fan' }
   Q_cef_3_50: { unit: Wh, per: gnr, from: joule-generator, meaning: 'electricity that the heater used for hot water. For the element of a tank take Q_cef_3_50 of tank-totals' }
-  W_rechauffe: { unit: Wh, per: dp_e, meaning: 'electricity of the heater that keeps a shared hot water loop warm (Eq. 1746, p. 1080)' }
+  W_rechauffe: { unit: Wh, per: dp_e, from: hot-water-pipes-between-groups, meaning: 'electricity of the heater that keeps a shared hot water loop warm (Eq. 1746, p. 1080)' }
   phi_vc: { unit: Wh, per: gnr, from: [joule-generator, wood-stove], meaning: heat that the heater loses inside the heated volume }
   phi_vc_sto: { unit: Wh, per: sto, from: tank-totals, meaning: 'heat that a set of equal tanks loses inside the heated volume (Eq. 1961, p. 1163). It is for all tanks of the set, and 0 if the generation stands outside' }
   Q_rep_ch: { unit: Wh, meaning: 'heating still missing at the end of this hour, Eq. 1028 (p. 677): Q_req_tot_ar of generation-control less Q_fou of the heater. generation-control itself gives it only in the next hour, as Q_rep_1. 0 without heating. See the reading heat-that-waits-for-the-season' }

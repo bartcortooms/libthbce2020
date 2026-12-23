@@ -49,7 +49,7 @@ An earlier version of this table said 1,263: the tool planted some errors twice.
 
 **The previous method answers questions that the current one raises.** The Th-BCE 2012 method, in the Bulletin officiel of 25 May 2013, has the same sheets under other numbers. Comparing the disputed places, from page images of both, showed that 2020 lost text in transcription. Eq. 506 of 2012 has the window term that Eq. 366 lacks. Eqs. 486 to 490 give the light walls their heat and print the share f_rs that 2020 only names. These are the options we had chosen from algebra. For other places 2012 prints the same doubtful formula, so it proves that the doubt is old and nothing more. A reading now has a field `in_2012`. It shows intent and is not a rule for 2020. **This step belongs before the blind reading's differences are resolved, for every component.**
 
-**Listing before looking.** The pilot's reviewer missed a reading that had been deleted. Reviewers now write their own list of ambiguities before they open the component. Sixty-one trials so far:
+**Listing before looking.** The pilot's reviewer missed a reading that had been deleted. Reviewers now write their own list of ambiguities before they open the component. Sixty-nine trials so far:
 
 | Component | Planted | Found | Missed |
 | --- | --- | --- | --- |
@@ -114,8 +114,16 @@ An earlier version of this table said 1,263: the tool planted some errors twice.
 | district-network-substation and solar-loop | 5 | 5 | – |
 | pipes-between-groups and temperature-of-a-generation | 5 | 4 | A deleted reading: whether the old temperature is kept as soon as some demand is left over, as a sentence says, or only without new demand, as the equation says. The reviewer did not notice that the two differ |
 | heat-pump-performance-table | 5 | 5 | – |
+| heat-pump-part-load-data | 5 | 5 | – |
+| hot-water-pipes-between-groups | 5 | 5 | – |
+| equivalent-cooling-emitter-of-a-group and fans-of-the-emitters | 5 | 4 | A deleted reading: whether the limit of −0.4 K also applies to a tested value. It was on the reviewer's own list, but not in the review |
+| car-park-fans and car-park-light | 5 | 5 | – |
+| grey-water-recovery and grey-water-lift-pump | 5 | 5 | – |
+| lifts and escalators | 5 | 5 | – |
+| boiler-performance and combustion-boiler | 5 | 4 | A deleted reading: a table of defaults does not separate condensing boilers from others. Neither the review nor the reviewer's own list had it |
+| tank-draw-with-a-separate-backup and shared-solar-loop | 5 | 5 | – |
 
-Of the 120 readings deleted in these trials, 105 were noticed. Nine of the fifteen others were on the reviewer's own list and were taken as answered because the component mentions the fact somewhere. From the seventeenth trial on, a reviewer must name the reading that asks the question. A mention elsewhere counts as missing. In the pilot it was one of two. The lists of planted errors lay in a folder beside those of the reviewers. The records of their work show that none opened one. The lists are now kept elsewhere. The numbers are small, but the pattern holds: a missing ambiguity is the error a review is most likely to pass.
+Of the 136 readings deleted in these trials, 119 were noticed. Ten of the seventeen others were on the reviewer's own list and were taken as answered because the component mentions the fact somewhere. From the seventeenth trial on, a reviewer must name the reading that asks the question. A mention elsewhere counts as missing. In the pilot it was one of two. The lists of planted errors lay in a folder beside those of the reviewers. The records of their work show that none opened one. The lists are now kept elsewhere. The numbers are small, but the pattern holds: a missing ambiguity is the error a review is most likely to pass.
 
 **What reviews still find.** After a blind reading and every automatic check, each review found real faults, and none in a formula. They were claims in the explanations: evidence against a choice left out, a sentence that could lead a caller to use the wrong density, an accuracy that fails when two inputs nearly coincide.
 

@@ -24,9 +24,9 @@ def close(a, b, size=1):
         for x, y in zip(a, b))
 
 
-def broken_properties(component, given, options=None):
-    """Names of the properties that one set of inputs breaks."""
-    env = component.run(given, options)
+def broken_properties(component, given, options=None, env=None):
+    """Names of the properties that one set of inputs breaks. Pass env if these inputs were run already."""
+    env = env or component.run(given, options)
     outputs, broken = component.data['outputs'], []
     given = {n: env[n] for n in given}
 

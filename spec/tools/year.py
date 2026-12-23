@@ -7,6 +7,7 @@
     python3 spec/tools/year.py --day 203                        that day (1 to 365), hour by hour
     python3 spec/tools/year.py --links                          follow every `from` of the components through the year
     python3 spec/tools/year.py --exact 300                      calculate 300 hours of the year in exact arithmetic too
+    python3 spec/tools/year.py --house                          leave out and change every value of house.json, one at a time (half an hour)
     python3 spec/tools/year.py --write                          write spec/year/expected.json again
 
 Ordinary floating-point numbers. A year is 8760 hours of about 75 calculations.
@@ -83,7 +84,7 @@ class Year:
         self.house, self.scenarios = house or read('house'), scenarios or read('scenarios')
         self.climate = climate or weather()
         H = self.house
-        self.always = {**H['without_effect']['values'], **H['bbio'], **H['every_window'], **H['house'], **self.scenarios['values']}
+        self.always = {**H['without_effect']['values'], **H['not_there']['values'], **H['bbio'], **H['every_window'], **H['house'], **self.scenarios['values']}
         self.openings = {w['name']: {'Rouv_op_man': 0, 'Rouv_op_auto': 0} for w in H['windows']}
         self.theta_rm, self.air_of_the_day = 0, []
         # The seasons: what holds now, the sums and dates carried from day to day, the finished days (the newest first) and the day that runs from 9 h
@@ -92,12 +93,12 @@ class Year:
                                           'Nb_h_occ_somme_fr', 'MG_dh_fr', 'MG_bfr')}
         self.dates = {name: 0 for name in ('j_debut_ch', 'j_fin_ch', 'j_debut_fr', 'j_fin_fr')}
         self.days, self.since_nine = [], None
-        self.log, self.running, self.season_of = [], {}, []
+        self.log, self.running, self.season_of, self.changes, self.opened = [], {}, [], [], None
         self.months = [{'Q_sys_ch': [], 'Q_sys_fr': [], 'C_ECL_GR': []} for _ in range(12)]
         # What does not change in the year
         week = [value for day in self.scenarios['tables']['p_occ']['week'] for value in day]
         self.always |= self.run('weekly-occupied-hours', self.always, p_s_occ=week)
-        self.factors = [self.run('window-factors', {**self.always, **w}, gamma_p_b=0) for w in H['windows']]
+        self.factors = [self.run('window-factors', {**self.always, **w}) for w in H['windows']]
         self.leaks = None
         self.state = {**FIRST, 'omega_i_fin': self.run('outdoor-climate', {**self.always, **self.climate(1)})['we'], **(first or {})}
 
@@ -109,8 +110,7 @@ class Year:
     def nine_o_clock(self, now):
         """Before the hour that starts at 9 h legal time: close the day of the seasons, and decide what the systems may do."""
         if self.since_nine is not None:
-            totals = self.run('season-day-totals', now, **columns(self.since_nine), Q_req_gen_ch=[0] * len(self.since_nine),
-                              Q_req_gen_fr=[0] * len(self.since_nine))
+            totals = self.run('season-day-totals', now, **columns(self.since_nine), **{k: [now[k]] * len(self.since_nine) for k in ('Q_req_gen_ch', 'Q_req_gen_fr')})
             season = self.season['Aut_ch_pro']
             self.days = [{**totals, 'Aut_ch_pro': season, 'Aut_ch_eff': season}, *self.days[:28]]
         self.since_nine = []
@@ -123,6 +123,8 @@ class Year:
         self.sums = {k: sums[k] for k in self.sums}
         previous = {'Aut_ch_pro_1': before['Aut_ch_pro'], 'Aut_fr_pro_1': before['Aut_fr_pro'], 'Nb_redemarrage_1': before['Nb_redemarrage']}
         self.season = self.run('season-of-the-day', {**now, **sums, **previous}, Aut_ch_eff_1=before['Aut_ch_pro'])
+        if not self.changes or any(self.season[k] != before[k] for k in ('Aut_ch_pro', 'Aut_fr_pro')):
+            self.changes.append([int(now['j']), *(int(self.season[k]) for k in ('Aut_ch_pro', 'Aut_fr_pro', 'Saison_gr'))])
         self.dates = self.run('season-dates', {**now, **self.season, **previous}, **{f'{k}_1': v for k, v in self.dates.items()})
 
     def midnight(self, now):
@@ -143,7 +145,7 @@ class Year:
 
     def sunlit(self, now, item, end):
         """Sun, sky and shade on one wall, thermal bridge or window. `end` is the last letter of its names, as in Drp_k."""
-        on = {**now, 'l_p': 1, 'h_p': 1, 'd_hm': 0, 'alpha': item[f'alpha_{end}'] if f'alpha_{end}' in item else item['alpha'], 'beta': item.get(f'beta_{end}', 90), **item}
+        on = {**now, **{name: item[f'{name}_{end}'] for name in ('alpha', 'beta') if f'{name}_{end}' in item}, **item}
         bare = self.run('sun-and-sky-on-a-surface', on)
         far = self.run('shading-by-horizon', on)
         lit = self.run('shading-by-masks', {**on, **bare, **far})
@@ -151,14 +153,16 @@ class Year:
 
     def envelope(self, now):
         """Walls and thermal bridges."""
-        outdoors = {'other_side': 'outdoors'}
         rows = []
-        for wall in self.house['walls']:
+        for one in self.house['walls']:
+            wall = {**{k: now[k] for k in ('S_f_c_v_k', 'S_f_e_v_k')}, **self.house['every_wall'], **one}
+            # The floor sees neither sun nor sky (how_to_use of opaque-walls)
             sun = self.sunlit(now, wall, 'k') if wall['beta_k'] < 180 else {f'{k}_k': 0 for k in (*SUN, 'Q_er')}
-            rows.append({**outdoors, 'Type_vegetal': 0, 'S_f_c_v_k': 0, 'S_f_e_v_k': 0, 'b_therm_k': 1, 'b_solaire_k': 1, **wall, **sun})
+            rows.append({**wall, **sun})
         walls = columns([{k: v for k, v in row.items() if k in self.components.names('opaque-walls')} for row in rows])
         now |= self.run('opaque-walls', now, **walls)
-        rows = [{**outdoors, 'b_therm_l': 1, 'b_solaire_l': 1, **bridge, **self.sunlit(now, bridge, 'l')} for bridge in self.house['bridges']]
+        bridges = [{**self.house['every_bridge'], **bridge} for bridge in self.house['bridges']]
+        rows = [{**bridge, **self.sunlit(now, bridge, 'l')} for bridge in bridges]
         bridges = columns([{k: v for k, v in row.items() if k in self.components.names('thermal-bridges')} for row in rows])
         now |= self.run('thermal-bridges', now, **bridges)
 
@@ -166,8 +170,8 @@ class Year:
         """For each window its shutter, its heat and light, and whether somebody opens it. Then the air through all of them together."""
         rows = []
         for window, factors in zip(self.house['windows'], self.factors):
-            one = {**now, 'other_side': 'outdoors', 'b_therm_b': 1, 'b_solaire_b': 1, 'b_ecl_b': 1, **window, **factors}
-            one |= self.sunlit(now, window, 'b')
+            one = {**now, **window, **factors}
+            one |= self.sunlit(now, {**self.house['every_window'], **window}, 'b')
             one |= self.run('shutter-closing', one)
             one |= self.run('window-heat-and-light', one)
             old = self.openings[window['name']]
@@ -175,9 +179,11 @@ class Year:
             rows.append(one)
         many = columns(rows)
         given = {name: many[name] for name in ('Rouv_b', 'Aouvmax_b', 'Rprot', 'Typo_PM', 'alpha_b', 'beta_b')}
-        now |= self.run('window-airflow', now, q_m_aeration=[], **given)
+        now |= self.run('window-airflow', now, **given)
         now |= self.run('group-windows', now, **{name: many[name] for name in self.components.names('group-windows')})
         now |= self.run('artificial-lighting', now)
+        if self.opened is None and any(share > 0 for share in many['Rouv_b']):
+            self.opened = int(now['h'])
         now['Rprot_south'], now['Rouv_south'] = many['Rprot'][0], many['Rouv_b'][0]
         return {row['name']: {'Rouv_op_man': row['Rouv_op_man'], 'Rouv_op_auto': row['Rouv_op_auto']} for row in rows}
 
@@ -189,13 +195,12 @@ class Year:
             areas = {name: [now[name]] for name in ('A_gr_opv', 'A_gr_ophh', 'A_baies_v', 'A_baies_h')}
             self.leaks = self.run('zone-wind-leaks', now, **areas)
         now |= self.leaks
-        # One group, and no air inlets: the Bbio supposes two fans
-        zone = self.run('zone-air-balance', now, regulation='fixed', dP_1=20, dP_2=100, T_AN=[now['theta_ext']], M=[0], M_prime=[0], r=[1],
+        zone = self.run('zone-air-balance', now, T_AN=[now['theta_ext']],
                         **{name: [now[name]] for name in ('q_m_spec_souffle', 'q_m_spec_repris', 'theta_i_fin', 'omega_i_fin')})
         now |= {name: value[0] if isinstance(value, list) else value for name, value in zone.items()}
         now |= self.run('air-entering-a-group', now, origin=['leaks', 'inlets', 'windows', 'system'],
                         q_m=[now['q_m_neuf_def'], now['q_m_neuf_EA'], now['Qma_j'], now['q_m_spec_souffle']],
-                        theta_o=[0, now['theta_ext'], 0, now['T_air_souffle']], omega_o=[0, 0, 0, now['omega_air_souffle']])
+                        theta_o=[0, now['theta_ext'], 0, now['T_air_souffle']], omega_o=[0, now['we'], 0, now['omega_air_souffle']])
 
     def balance(self, now, phi_sys_conv, phi_sys_rad):
         """The temperatures of the group with this power of the emitters."""
@@ -204,10 +209,10 @@ class Year:
 
     def group(self, now):
         """Three trial runs, the gaps to comfort, the need, and the run with the real power, which alone counts for the next hour."""
-        now |= self.run('group-exchanges', now, A_mq_surf_entered=0, C_mq_surf_entered=0)
+        now |= self.run('group-exchanges', now)
         trials = {name: self.balance(now, *(watts * now['A_gr'] for watts in power)) for name, power in TRIALS.items()}
         now |= self.run('comfort-gaps', now, theta_op_moy_0_0=trials['0_0']['theta_op_mean'])
-        now |= self.run('heating-and-cooling-need', now,
+        now |= self.run('heating-and-cooling-need', now, temperature_kind=['operative' if '_op_' in k else 'other' for k in TEMPERATURES],
                         **{f'theta_{x}_moy_{name}': run[f'theta_{x}_mean'] for name, run in trials.items() for x in ('i', 'rm')},
                         **{f'theta_{name}': [run[k] for k in TEMPERATURES] for name, run in trials.items()})
         now |= self.balance(now, now['phi_sys_conv'], now['phi_sys_rad'])
@@ -272,9 +277,9 @@ def whole_year(components=None, **changes):
     return year, starts
 
 
-def one_day(day, given, components=None):
+def one_day(day, given, components=None, **changes):
     """The 24 hours of a day in UTC, from the state before it. The seasons of its hours and its running mean are given, since they need the days before."""
-    year = Year(components, first=given['state'])
+    year = Year(components, first=given['state'], **changes)
     year.openings, year.theta_rm = given['openings'], given['theta_rm']
     year.nine_o_clock = year.midnight = lambda now: None
     for hour, season in enumerate(given['season_of_the_hours'], 24 * (day - 1) + 1):
@@ -308,7 +313,8 @@ def expected(year, starts):
         span = slice(24 * (day - 1), 24 * day)
         rows = [[float(f'{row[name]:.12g}') for name in HOURLY] for row in year.log[span]]
         days[str(day)] = {**start, 'theta_rm': year.running[day], 'season_of_the_hours': [season['Saison_gr'] for season in year.season_of[span]], 'hours': rows}
-    return {**year.result(), 'first_hour_with_a_window_open': next((row['h'] for row in year.log if row['Qma_j'] > 0), None), 'columns': list(HOURLY), 'days': days}
+    changes = {'columns': ['j', 'Aut_ch_pro', 'Aut_fr_pro', 'Saison_gr'], 'rows': year.changes}
+    return {**year.result(), 'changes_of_season': changes, 'first_hour_with_a_window_open': year.opened, 'columns': list(HOURLY), 'days': days}
 
 
 def differences(found, wanted):
@@ -324,6 +330,8 @@ def differences(found, wanted):
     for name, values in wanted['months'].items():
         for i, value in enumerate(values, 1):
             compare(f'{name} {i}', found['months'][name][i - 1], value, allowed['month'])
+    if found['changes_of_season'] != wanted['changes_of_season']:
+        faults.append(f"changes of season: {found['changes_of_season']['rows']} is not {wanted['changes_of_season']['rows']}")
     compare('first hour with a window open', found['first_hour_with_a_window_open'], wanted['first_hour_with_a_window_open'], 0)
     return faults
 
@@ -357,7 +365,9 @@ def print_result(result):
     for i, row in enumerate(zip(*result['months'].values()), 1):
         print(f'{i:5}' + ''.join(f'{value:9.3f}' for value in row))
     print(' year' + ''.join(f'{result["year"][k]:9.3f}' for k in ('B_Ch', 'B_Fr', 'B_Ecl')) + f'   Bbio {result["year"]["Bbio_pts"]:.3f} points')
-    print('heating allowed until day {j_fin_ch} and from day {j_debut_ch}, cooling from day {j_debut_fr} to day {j_fin_fr}'.format(**result['seasons']))
+    for day, heating, cooling, _ in result['changes_of_season']['rows']:
+        print(f'from 9 h on day {day:3}: heating {"on" if heating else "off"}, cooling {"on" if cooling else "off"}')
+    print('the last changes: heating allowed until day {j_fin_ch} and from day {j_debut_ch}, cooling from day {j_debut_fr} to day {j_fin_fr}'.format(**result['seasons']))
 
 
 def print_day(rows):
@@ -372,12 +382,16 @@ def main():
     parser.add_argument('--day', type=int, choices=range(1, 366), metavar='1..365')
     parser.add_argument('--links', action='store_true')
     parser.add_argument('--exact', type=int, metavar='HOURS')
+    parser.add_argument('--house', action='store_true')
     parser.add_argument('--check', action='store_true')
     parser.add_argument('--write', action='store_true')
     asked = parser.parse_args()
     options, begun = options_of(asked.reading), time.time()
-    if options and (asked.check or asked.write):
+    if options and (asked.check or asked.write or asked.house):
         parser.error('expected.json holds the year with the chosen readings only')
+    if asked.house:
+        import year_checks
+        return 0 if year_checks.house() else 1
     if asked.exact or asked.links:
         import year_checks
         return 0 if (year_checks.exact(asked.exact, options) if asked.exact else year_checks.links(options)) else 1

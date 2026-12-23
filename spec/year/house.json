@@ -44,24 +44,46 @@
       "U_k": 0.2,
       "Incl_k": "downward",
       "beta_k": 180,
-      "alpha": 0,
       "S_f_c_k": 0,
       "S_f_e_k": 0
     }
   ],
+  "every_wall": {
+    "other_side": "outdoors",
+    "b_therm_k": 1,
+    "b_solaire_k": 1,
+    "Type_vegetal": 0,
+    "l_p": 1,
+    "h_p": 1,
+    "d_hm": 0,
+    "d_hp": 0
+  },
   "bridges": [
-    {"name": "floor and roof, south", "alpha": 0, "l_l": 20, "Psi_l": 0.1, "S_f_c_l": 0.004, "S_f_e_l": 0.004},
-    {"name": "floor and roof, west", "alpha": 90, "l_l": 20, "Psi_l": 0.1, "S_f_c_l": 0.004, "S_f_e_l": 0.004},
-    {"name": "floor and roof, north", "alpha": 180, "l_l": 20, "Psi_l": 0.1, "S_f_c_l": 0.004, "S_f_e_l": 0.004},
-    {"name": "floor and roof, east", "alpha": 270, "l_l": 20, "Psi_l": 0.1, "S_f_c_l": 0.004, "S_f_e_l": 0.004}
+    {"name": "floor and roof, south", "alpha": 0, "beta": 90, "l_l": 20, "Psi_l": 0.1, "S_f_c_l": 0.004, "S_f_e_l": 0.004},
+    {"name": "floor and roof, west", "alpha": 90, "beta": 90, "l_l": 20, "Psi_l": 0.1, "S_f_c_l": 0.004, "S_f_e_l": 0.004},
+    {"name": "floor and roof, north", "alpha": 180, "beta": 90, "l_l": 20, "Psi_l": 0.1, "S_f_c_l": 0.004, "S_f_e_l": 0.004},
+    {"name": "floor and roof, east", "alpha": 270, "beta": 90, "l_l": 20, "Psi_l": 0.1, "S_f_c_l": 0.004, "S_f_e_l": 0.004}
   ],
+  "every_bridge": {
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "l_p": 1,
+    "h_p": 1,
+    "d_hm": 0,
+    "d_hp": 0
+  },
   "windows": [
-    {"name": "south", "A_b": 8, "alpha_b": 0, "l_p": 4, "h_p": 2, "d_hm": 0.5},
-    {"name": "west", "A_b": 4, "alpha_b": 90, "l_p": 2, "h_p": 2, "d_hm": 0},
-    {"name": "north", "A_b": 2, "alpha_b": 180, "l_p": 1, "h_p": 2, "d_hm": 0},
-    {"name": "east", "A_b": 4, "alpha_b": 270, "l_p": 2, "h_p": 2, "d_hm": 0}
+    {"name": "south", "A_b": 8, "alpha_b": 0, "l_p": 4, "h_p": 2, "d_hm": 0.5, "d_hp": 0},
+    {"name": "west", "A_b": 4, "alpha_b": 90, "l_p": 2, "h_p": 2, "d_hm": 0, "d_hp": 0},
+    {"name": "north", "A_b": 2, "alpha_b": 180, "l_p": 1, "h_p": 2, "d_hm": 0, "d_hp": 0},
+    {"name": "east", "A_b": 4, "alpha_b": 270, "l_p": 2, "h_p": 2, "d_hm": 0, "d_hp": 0}
   ],
   "every_window": {
+    "other_side": "outdoors",
+    "b_therm_b": 1,
+    "b_solaire_b": 1,
+    "b_ecl_b": 1,
     "beta_b": 90,
     "type_baie_l": 2,
     "Rouvmax_b": 0.4,
@@ -96,8 +118,21 @@
     "cooled": "no",
     "bare_factors_c": "given"
   },
+  "not_there": {
+    "about": "This house does not have these things, and these values say so. They are not free to choose: no fins, no plane, plants or buildings in front of the house, no inlets in its facades, no airing by a system.",
+    "values": {
+      "d_vg": 0,
+      "d_vd": 0,
+      "hp_E": 0,
+      "horizon": "none",
+      "trees": "none",
+      "M": [0],
+      "M_prime": [0],
+      "q_m_aeration": []
+    }
+  },
   "bbio": {
-    "about": "Fixed because this is the Bbio: no losses of systems, no adaptive comfort, a climate class that allows cooling, a mode that heats and cools, no store that is slower than a day.",
+    "about": "Fixed because this is the Bbio: no losses of systems, no adaptive comfort, a climate class that allows cooling, a mode that heats and cools, no store that is slower than a day. From theta_iich_relance on: no restart, and the one conventional emitter of p. 513.",
     "calculation": "Th-B",
     "is_confort_adaptatif": 0,
     "i_clim": 1,
@@ -106,7 +141,23 @@
     "phi_recup_rad": 0,
     "phi_mq_seq": 0,
     "phi_mq_ann": 0,
-    "dt": 1
+    "dt": 1,
+    "theta_iich_relance": 0,
+    "theta_iifr_relance": 100,
+    "P_em_eq_ch": 0.5,
+    "P_em_eq_fr": 0.5,
+    "P_sd_eq_ch": 0.5,
+    "P_sd_eq_fr": 0.5,
+    "delta_vs_eq_ch": 0,
+    "delta_vs_eq_fr": 0,
+    "delta_vt_eq_ch": 0,
+    "delta_vt_eq_fr": 0,
+    "delta_presence_eq_ch": 0,
+    "id_em_chaud": [1],
+    "id_em_froid": [1],
+    "Rat_eff_ch": [1],
+    "Rat_eff_fr": [1],
+    "P_per": [0]
   },
   "without_effect": {
     "about": "Inputs that this house does not have. The component wants a value, and any admissible one gives the same result.",
@@ -141,17 +192,11 @@
       "Tld_ap_dif_90": 0,
       "Tld_ap_ref_90": 0,
       "Tlid_ap_ref_90": 0,
-      "horizon": "none",
-      "trees": "none",
       "i": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36],
       "gamma_i": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
       "gamma_i_cad": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-      "d_vg": 0,
       "d_pg": 0,
-      "d_vd": 0,
       "d_pd": 0,
-      "d_hp": 0,
-      "hp_E": 0,
       "d_E": 1,
       "Jour_auto": 0,
       "Rprot1_auto": 0,
@@ -163,7 +208,18 @@
       "own_fer2": 1,
       "own_seuil_bas": 1,
       "own_seuil_haut": 2,
-      "own_dtheta_ext_int": 0
+      "own_dtheta_ext_int": 0,
+      "S_f_c_v_k": 0,
+      "S_f_e_v_k": 0,
+      "gamma_p_b": 0,
+      "regulation": "fixed",
+      "dP_1": 20,
+      "dP_2": 100,
+      "r": [1],
+      "A_mq_surf_entered": 0,
+      "C_mq_surf_entered": 0,
+      "Q_req_gen_ch": 0,
+      "Q_req_gen_fr": 0
     }
   }
 }

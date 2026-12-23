@@ -1,0 +1,602 @@
+id: equivalent-emitter-of-a-group
+title: One equivalent heating emitter for a group
+version: 0.1.2
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.1.3.1.2, 8.1.3.1.4 to 8.1.3.1.8 and 8.1.3.2, for heating
+  sheet: 8.1, the emission of heat and cold
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A home can have a heated floor in the living room, a radiator in the bedroom and a stove. The method replaces them by one imaginary heating
+  emitter. This component finds four things for each real one: how much of its heat goes straight to the air, how unevenly it heats
+  the room, how precisely it is controlled, and how much heat it loses behind it. It then takes the average of the first three, weighted by the part of the
+  heating that each emitter provides. The back losses stay with each emitter. A few tenths of a degree count: an emitter that heats unevenly must heat to a higher setpoint.
+how_to_use: >
+  Run it once per group. Nothing here changes during the year. It describes the emitters of the project, for energy use (Th-C). In Bbio do not run it: p. 513 gives a conventional emitter,
+  whose variation of 0 K in time lies below the limits here. For
+  summer comfort (Th-D) see the reading emitter-in-summer-comfort of heating-and-cooling-need. The averages go into Eqs. 800 to 805 and 825 to 827 of the same sheet, and
+  Rat_eff_ch and P_per into Eq. 810, once per emitter. heating-and-cooling-need has them all. If it also gets emitters that only cool, list those here with a Rat_s_ch of 0, so that both lists have the same order.
+
+  Give an emitter that serves two parts of the group with different values of Rat_t_ch as two emitters, one for each part. Every result for the group is a sum, so nothing else changes. The tables on
+  pp. 532 to 534 do this for a non-ducted air unit and for a wood stove, and give their Rat_t_ch. Where two emitters heat the same rooms with linked controls (pp. 540 and 541),
+  the text gives both the variations of one of them: of the second in base with backup, of the first in backup for cold weather. For both, then enter appliance, spatial_source,
+  class_em, h_sp, levels, delta_vs_own, temporal_source, full_stop, stove_control and delta_vt_own of that one. These inputs serve for the variations only.
+
+  Cooling is not covered. It has the same Eqs. 796 to 798, with other tables (84, 86 and part of 87), negative variations in time, and no presence detection.
+
+indexes:
+  emitter: 'a heating emitter of the group (index em): a kind of appliance with the rooms that it serves. Leave out an emitter that only cools. See the reading emitters-that-only-cool'
+
+constants:
+  P_sd_ch: { unit: '1', value: '0.5', eq: '§8.1.3.1.7', page: 518, meaning: 'share of the air temperature in what the thermostat senses. The rest is the radiant temperature. The same for every thermostat' }
+  delta_presence_ch: { unit: K, value: '-0.15', table: '81', page: 508, meaning: 'change of the heating setpoint if heating follows the presence of people, room by room' }
+  margin_tested: { unit: K, value: '0.5', eq: '§8.1.3.1.6', page: 517, meaning: 'added to a variation in time that was tested and not certified. The name is ours' }
+  limit_joule: { unit: K, value: '0.2', eq: '§8.1.3.1.6', page: 517, meaning: 'lowest certified variation in time of direct electric heating. The name is ours' }
+  limit_other: { unit: K, value: '0.4', eq: '§8.1.3.1.6', page: 517, meaning: 'the same for all other heating emitters. The name is ours' }
+  h_4: { unit: m, value: '4', table: '82', page: 514, meaning: 'ceiling height where the second column begins. The names of the three heights are ours' }
+  h_6: { unit: m, value: '6', table: '82', page: 514, meaning: ceiling height where the third column begins }
+  h_8: { unit: m, value: '8', table: '82', page: 514, meaning: ceiling height where the last column begins }
+  rounding: { unit: '1', value: '1e-9', basis: Ours. No page has it., meaning: 'how far the sum of the shares may exceed 1, because shares such as 1/3 are rounded' }
+
+tables:
+  T82:
+    unit: K
+    by: [class_em, height]
+    table: '82'
+    page: 514
+    meaning: variation in space by class of emitter and height of the ceiling
+    values:
+      A: { below-4: '0', 4-to-6: '0', 6-to-8: '0', above-8: '0' }
+      B1: { below-4: '0', 4-to-6: '0', 6-to-8: '0.5', above-8: '1.0' }
+      B2: { below-4: '0', 4-to-6: '0.6', 6-to-8: '1.7', above-8: '2.8' }
+      B3: { below-4: '0.2', 4-to-6: '0.8', 6-to-8: '1.2', above-8: '1.6' }
+      C: { below-4: '0.4', 4-to-6: '1.2', 6-to-8: '2.0', above-8: '2.8' }
+  T83:
+    unit: K
+    by: [levels]
+    table: '83'
+    page: 514
+    meaning: 'variation in space of a stove or insert, by the number of storeys that it heats'
+    values: { '1': '0.9', '2': '1.4' }
+  T85:
+    unit: '1'
+    by: [convection]
+    table: '85'
+    page: 515
+    meaning: 'share of the heat that goes straight to the air. The title is on p. 516. The table also has a first row, 0 for no heating emitter, which is not needed here'
+    values: { warm-air: '0.95', radiant-on-wall: '0.70', floor-or-stove: '0.50', heated-wall-or-ceiling-panel: '0.35', heated-ceiling-or-infrared: '0.20' }
+  T87:
+    unit: K
+    by: [full_stop]
+    table: '87'
+    page: 518
+    meaning: 'default variation in time for heating, by whether the control can stop the emitter completely'
+    values: { 'no': '2.0', 'yes': '1.8' }
+  T88:
+    unit: K
+    by: [stove_control]
+    table: '88'
+    page: 518
+    meaning: variation in time of a stove or insert
+    values: { room-thermostat: '2', manual: '2.5' }
+
+inputs:
+  Rat_s_ch: { unit: '1', per: emitter, meaning: 'floor area of the rooms that the emitter heats, divided by the floor area of the group. See the reading area-of-the-group' }
+  Rat_t_ch: { unit: '1', per: emitter, meaning: 'part of the heating of those rooms that this emitter provides. 1 if it is alone there. Sheet 8.2 (pp. 530–542) gives it for several emitters in the same rooms' }
+  appliance: { unit: choice, one_of: [stove-or-insert, joule, other], per: emitter, meaning: 'stove-or-insert has its own tables, also if it burns gas (p. 535). joule is direct electric heating, for which p. 517 allows a lower certified value' }
+  convection:
+    unit: choice
+    one_of: [warm-air, radiant-on-wall, floor-or-stove, heated-wall-or-ceiling-panel, heated-ceiling-or-infrared]
+    per: emitter
+    meaning: >
+      row of Table 85, p. 515. warm-air: convectors, fan coils, unit heaters. radiant-on-wall: radiant panels and hot water radiators. floor-or-stove: heated floors, low temperature gas radiant tubes, luminous gas
+      panels, inserts and wood stoves that do not store heat. heated-wall-or-ceiling-panel: heated walls, radiant ceiling panels, radiant cassettes at low or medium temperature, stoves that store heat.
+      heated-ceiling-or-infrared: heated ceilings and electric medium or short infrared. See the readings convection-of-a-gas-stove and emitter-in-no-row
+  spatial_source: { unit: choice, one_of: [class, justified], per: emitter, meaning: 'where the variation in space comes from: the class of the emitter, or a value that can be justified (p. 513). No effect on a stove or insert' }
+  class_em:
+    unit: choice
+    one_of: [A, B1, B2, B3, C]
+    per: emitter
+    meaning: >
+      class of the emitter (p. 513). A: heated floor. B1: air outlets that mix strongly, such as downward jets, nozzles and swirl diffusers. B2: blown air, beams fed with water (poutres climatiques), fan coils. B3: radiant emitters other than
+      floors, and heated ceilings. C: all others, convectors among them (p. 1012). See the reading class-of-a-water-radiator. No effect with a justified value or on a stove or insert
+  h_sp: { unit: m, per: emitter, meaning: 'height of the ceiling of the rooms that the emitter heats. The name is ours. No effect where the class has none. See the reading rooms-of-different-heights' }
+  levels: { unit: choice, one_of: ['1', '2'], per: emitter, meaning: 'storeys that a stove or insert heats. It has no effect on other emitters. See the reading stove-on-three-storeys' }
+  delta_vs_own: { unit: K, per: emitter, meaning: 'justified variation in space. Table 81 (p. 506) sets no limits. No effect unless spatial_source is justified' }
+  temporal_source: { unit: choice, one_of: [default, certified, tested], per: emitter, meaning: 'where the variation in time comes from: Table 87, a certified value, or a test by an accredited laboratory (p. 517). No effect on a stove or insert' }
+  full_stop: { unit: choice, one_of: ['yes', 'no'], per: emitter, meaning: 'whether the control and the emitter together can stop the heat completely. The text gives no test for it. No effect unless temporal_source is default, or on a stove or insert' }
+  stove_control: { unit: choice, one_of: [room-thermostat, manual], per: emitter, meaning: 'control of a stove or insert. No effect on other emitters. See the reading other-control-of-a-stove' }
+  delta_vt_own: { unit: K, per: emitter, meaning: 'certified or tested variation in time, as measured: the 0.5 K for a tested one is added here. No effect with the default' }
+  Id_detection_presence:
+    unit: '1'
+    per: emitter
+    meaning: >
+      1 if all emitters in the rooms that this one serves follow the presence of people, room by room, otherwise 0 (p. 508). The heating of a room must fall back at most
+      15 minutes after the last person has left. A switch at each entrance of each heated room counts too (p. 520).
+      The component cannot check that the other emitters of the room have the same value
+  loses_behind: { unit: choice, one_of: ['yes', 'no'], per: emitter, meaning: 'whether the emitter is built into a floor, wall or ceiling with outdoors, the ground, a crawl space or an unheated space on the other side. See the reading heated-walls-and-ceilings' }
+  R_i: { unit: m**2*K/W, per: emitter, meaning: 'thermal resistance between the heating layer and the room, surface resistance R_si included. No effect if loses_behind is no' }
+  U_e: { unit: W/(m**2*K), per: emitter, meaning: 'equivalent thermal transmittance of that floor. See the reading unheated-space-behind. No effect if loses_behind is no' }
+
+equations:
+  height_variation:
+    unit: K
+    per: emitter
+    basis: 'Table 82, p. 514. The name is ours'
+    is: "T82[class_em, 'below-4'] if h_sp < h_4 else (T82[class_em, '4-to-6'] if h_sp < h_6 else (T82[class_em, '6-to-8'] if h_sp < h_8 else T82[class_em, 'above-8']))"
+    meaning: variation in space by class. See the reading ceiling-of-eight-metres
+  delta_vs_ch:
+    unit: K
+    per: emitter
+    basis: '§8.1.3.1.2, pp. 513 and 514'
+    is: "T83[levels] if appliance == 'stove-or-insert' else (delta_vs_own if spatial_source == 'justified' else height_variation)"
+    meaning: >
+      variation in space of the emitter, printed δθvs_ch with the index em. Warm air collects under the ceiling, so the method raises the setpoint by this much. See the reading own-value-for-a-stove
+  P_emconv_ch: { unit: '1', per: emitter, basis: 'Table 85, p. 515', is: 'T85[convection]', meaning: 'share of the heat that goes straight to the air. The rest is radiation. Eq. 798 calls it Pem_ch' }
+  P_per: { unit: '1', per: emitter, eq: '795', page: 517, is: "R_i * U_e if loses_behind == 'yes' else 0", meaning: 'share of the heat that is lost behind the emitter. See the reading share-of-which-heat' }
+  vt_min: { unit: K, per: emitter, basis: '§8.1.3.1.6, p. 517. The name is ours', is: "limit_joule if appliance == 'joule' else limit_other", meaning: lowest certified variation in time that is accepted. See the reading limit-of-a-certified-value }
+  delta_vt_ch:
+    unit: K
+    per: emitter
+    basis: '§8.1.3.1.6, pp. 517 and 518'
+    is: "T88[stove_control] if appliance == 'stove-or-insert' else (T87[full_stop] if temporal_source == 'default' else (delta_vt_own + margin_tested if temporal_source == 'tested' else delta_vt_own))"
+    meaning: 'variation in time of the emitter, printed δθvt_ch with the index em: how far the control lets the temperature drift'
+  Rat_ch: { unit: '1', per: emitter, eq: '796', page: 519, is: Rat_s_ch * Rat_t_ch, meaning: 'part of the heating of the group that the emitter provides, if every square metre needs the same heat, which the text does not say' }
+  Rat_em_eq_ch: { unit: '1', eq: '798', page: 520, is: 'sum_over(emitter, Rat_ch)', meaning: 'part of the group that has heating. No equation of this sheet uses it. See the reading rooms-without-heating' }
+  Rat_eff_ch:
+    unit: '1'
+    per: emitter
+    eq: '797'
+    page: 520
+    is: Rat_ch / Rat_em_eq_ch if Rat_em_eq_ch > 0 else 0
+    meaning: 'the same part, among the emitters that are there. The sentence above the equation gives 0 where the sum is 0. Eqs. 798 and 799 write Ratch_eff. Table 81 (p. 509) calls it a whole number, a slip'
+  P_sd_eq_ch: { unit: '1', eq: '798', page: 520, is: 'sum_over(emitter, Rat_eff_ch * P_sd_ch)', meaning: 'share of the air temperature in what the equivalent thermostat senses. Table 81 (p. 511) calls it Psd_ch' }
+  P_em_eq_ch: { unit: '1', eq: '798', page: 520, is: 'sum_over(emitter, Rat_eff_ch * P_emconv_ch)', meaning: share of the heat of the equivalent emitter that goes straight to the air. Table 81 (p. 511) calls it Pemconv_eq_ch }
+  delta_vt_eq_ch: { unit: K, eq: '798', page: 520, is: 'sum_over(emitter, Rat_eff_ch * delta_vt_ch)', meaning: 'variation in time of the equivalent emitter. Table 81 (p. 511) leaves out eq' }
+  delta_vs_eq_ch: { unit: K, eq: '798', page: 520, is: 'sum_over(emitter, Rat_eff_ch * delta_vs_ch)', meaning: 'variation in space of the equivalent emitter. Table 81 (p. 511) leaves out eq' }
+  delta_presence_eq_ch: { unit: K, eq: '799', page: 520, is: 'sum_over(emitter, Rat_eff_ch * delta_presence_ch * Id_detection_presence)', meaning: 'change of the setpoint of the equivalent emitter through presence detection, 0 or negative. Table 81 does not list it. It holds in every hour: the text names no condition. The method of 2012 has no such equation (p. 517)' }
+
+outputs: [Rat_eff_ch, P_per, Rat_em_eq_ch, P_sd_eq_ch, P_em_eq_ch, delta_vt_eq_ch, delta_vs_eq_ch, delta_presence_eq_ch]
+
+readings:
+  ceiling-of-eight-metres:
+    kind: gap
+    question: Which column of Table 82 holds for a ceiling of exactly 8 m?
+    where: Table 82, p. 514
+    options:
+      last-column:
+        says: The last, with the higher ceilings.
+      third-column:
+        says: The third, with those from 6 m.
+        sets:
+          height_variation: "T82[class_em, 'below-4'] if h_sp < h_4 else (T82[class_em, '4-to-6'] if h_sp < h_6 else (T82[class_em, '6-to-8'] if h_sp <= h_8 else T82[class_em, 'above-8']))"
+    chosen: last-column
+    because: The third column ends at less than 8 m, and the last is for more than 8 m, so neither covers 8 m. A ceiling of 4 or 6 m belongs to the higher column. We treat 8 m alike.
+    in_2012: Table 78, p. 513, has the same headings and values.
+    status: No official answer known.
+  rooms-of-different-heights:
+    kind: gap
+    question: Which height counts if an emitter heats rooms with different ceilings?
+    where: §8.1.3.1.2, p. 513, which speaks of the height of the room served
+    options:
+      room-by-room:
+        says: Each its own. Give the emitter once for every height, with the floor area of those rooms in Rat_s_ch.
+      one-height:
+        says: One height for the emitter, for example the average weighted by floor area. The caller works it out.
+    chosen: room-by-room
+    because: Table 82 goes by the room, and Eq. 798 then weighs the values by floor area. The text has one value per emitter and does not mention this case. Nor does it say how to measure under a sloping roof.
+    in_2012: The same sentence, p. 512.
+    status: No official answer known. No effect if all ceilings are below 4 m.
+  class-of-a-water-radiator:
+    kind: gap
+    question: Is a hot water radiator a radiant emitter (class B3) or one of the other cases (class C)?
+    where: List of classes, p. 513, and Table 85, p. 515
+    options:
+      B3:
+        says: Radiant. The variation in space is 0.2 K under a ceiling below 4 m.
+      C:
+        says: One of the others. It is 0.4 K.
+    chosen: B3
+    because: >
+      Table 85 names hot water radiators among the radiant wall emitters, and class B3 is that of radiant emitters other than floors. Against it, the same table gives 70 % of their heat to the air, and the list of classes does not
+      name them. Page 1012 puts convectors in class C. Whoever fills in class_em decides, so no formula changes.
+    in_2012: The same list, p. 512, and the same table, p. 514.
+    status: No official answer known. Uncertain.
+  convection-of-a-gas-stove:
+    kind: gap
+    question: Which share of convection has a gas stove?
+    where: Table 85, p. 515, which names inserts and wood stoves, and §8.2.5, p. 535
+    options:
+      as-a-wood-stove:
+        says: 0.50, the row floor-or-stove.
+      as-warm-air:
+        says: 0.95, the row warm-air.
+    chosen: as-a-wood-stove
+    because: >
+      Page 535 sends gas stoves and inserts to what sheet 8.1 says about stoves and inserts, and that row of Table 85 has inserts without naming a fuel. Against it, the row says wood for stoves, and p. 535 speaks of appliances
+      that heat by convection. Whoever fills in convection decides, so no formula changes.
+    in_2012: The table has the same rows, p. 514.
+    status: No official answer known.
+  emitter-in-no-row:
+    kind: gap
+    question: Which share of convection has an emitter that Table 85 does not name, such as a beam that heats?
+    where: Table 85, p. 515, against the classes on p. 513 and Table 86, p. 517
+    options:
+      nearest-row:
+        says: The row of the emitters that heat in the same way. For a beam that is warm-air, 0.95.
+      as-a-cold-beam:
+        says: For a beam 0.80, the value of Table 86 for cooling. Not calculated here.
+    chosen: nearest-row
+    because: >
+      Page 513 puts beams for heating in class B2, together with blown air and fan coils, and Table 85 has fan coils in the row of 0.95. Against it, Table 86 separates cold beams from fan coils. The text has no row for other cases.
+      Whoever fills in convection decides, so no formula changes.
+    in_2012: The table has the same rows, p. 514.
+    status: No official answer known.
+  stove-on-three-storeys:
+    kind: gap
+    question: Which variation in space has a stove or insert that heats more than two storeys?
+    where: Table 83, p. 514, which has columns for one and two
+    options:
+      as-two:
+        says: 1.4 K, the value for two storeys. Enter 2 as levels.
+      refuse:
+        says: None. Such a stove cannot be described.
+    chosen: as-two
+    because: 1.4 K is the highest value that the table has. It is probably too low, since a second storey already adds 0.5 K. The text gives no way to a higher one.
+    in_2012: Table 79, p. 513, has the same two columns.
+    status: No official answer known.
+  stove-under-a-high-ceiling:
+    kind: wording
+    question: Does the height of the ceiling count for a stove or insert?
+    where: Tables 82 and 83, p. 514
+    options:
+      no:
+        says: No. Only the number of storeys counts.
+      higher-value:
+        says: The higher of the two tables counts. Give the class of the stove in class_em, for example C.
+        sets:
+          delta_vs_ch: "max(T83[levels], height_variation) if appliance == 'stove-or-insert' else (delta_vs_own if spatial_source == 'justified' else height_variation)"
+    chosen: 'no'
+    because: >
+      Page 514 gives Table 83 for the particular case of stoves and inserts, after Table 82, and it has no heights. The result is odd: above 8 m a stove has 0.9 K, and a convector 2.8 K.
+    in_2012: Tables 78 and 79, p. 513, have the same form.
+    status: Follows the text, which does not mention high ceilings. No effect below 4 m.
+  other-control-of-a-stove:
+    kind: gap
+    question: Which variation in time has a stove whose control is neither a room thermostat nor manual?
+    where: Table 88, p. 518, with §8.2.4.1, p. 533
+    options:
+      by-the-indoor-temperature:
+        says: 2 K if it follows the indoor temperature by itself, as with a room thermostat. Otherwise 2.5 K, as with manual control.
+      always-manual:
+        says: 2.5 K for everything without a room thermostat.
+    chosen: by-the-indoor-temperature
+    because: >
+      Table 88 has two rows. Page 533 describes wood stoves that are stopped by hand and adjust themselves to the indoor temperature, which is what a room thermostat does. It does not name a row of Table 88.
+      Whoever fills in stove_control decides, so no formula changes.
+    in_2012: Table 84, p. 516, has the same two rows.
+    status: No official answer known. It is a matter of 0.5 K.
+  own-value-for-a-stove:
+    kind: wording
+    question: May a stove or insert use a justified, certified or tested value instead of its tables?
+    where: Tables 83 and 88, pp. 514 and 518, against pp. 513 and 517
+    options:
+      tables-only:
+        says: No. Tables 83 and 88 always hold.
+      own-value-first:
+        says: Yes. The tables hold only where no such value is given.
+        sets:
+          delta_vs_ch: "delta_vs_own if spatial_source == 'justified' else (T83[levels] if appliance == 'stove-or-insert' else height_variation)"
+          delta_vt_ch: "(T88[stove_control] if appliance == 'stove-or-insert' else T87[full_stop]) if temporal_source == 'default' else (delta_vt_own + margin_tested if temporal_source == 'tested' else delta_vt_own)"
+    chosen: tables-only
+    because: >
+      Page 514 calls the values of Table 83 fixed, and p. 518 those of Table 88 conventional. Against it, p. 514 also calls the first ones default values, p. 513 allows a justified value without an exception, and p. 517 lists the certified value and Table 88 as
+      alternatives.
+    in_2012: Page 513 says that the values for the variation in space are proposed, where 2020 says fixed. Page 516 has the same sentence about time.
+    status: No official answer known. The change of one word since 2012 supports the choice.
+  limit-of-a-certified-value:
+    kind: contradiction
+    question: What is the lowest certified variation in time of an emitter that is not direct electric heating?
+    where: §8.1.3.1.6, p. 517, against Table 81, p. 508
+    options:
+      by-kind-of-emitter:
+        says: 0.4 K, and 0.2 K for direct electric heating.
+      one-limit:
+        says: 0.2 K for every emitter, as in Table 81.
+        sets:
+          vt_min: limit_joule
+    chosen: by-kind-of-emitter
+    because: Page 517 gives both limits in words. The table has one line for all heating emitters, so it can show only the lower one.
+    in_2012: No such limit. Table 77, p. 507, starts at 0, and p. 515 names none.
+    status: Settled by p. 517.
+  certified-value-below-the-limit:
+    kind: gap
+    question: What happens to a certified value below that limit?
+    where: §8.1.3.1.6, p. 517
+    options:
+      refuse:
+        says: It cannot be entered. The component refuses it.
+      raise-to-the-limit:
+        says: The limit is used instead. To calculate it, pass the limit as delta_vt_own.
+    chosen: refuse
+    because: >
+      The sentence is about the value that is entered. It does not say what someone with a better certificate must do, and entering the limit seems the only way for them. For a tested value see
+      limit-of-a-tested-value.
+    in_2012: Page 515 has no limit. Table 77, p. 507, allows no less than 0.
+    status: No official answer known.
+  limit-of-a-tested-value:
+    kind: gap
+    question: Does the limit of 0.2 or 0.4 K also hold for a tested value, before 0.5 K is added?
+    where: §8.1.3.1.6, p. 517
+    options:
+      no-limit:
+        says: No. The result is at least 0.5 K, which is above both limits.
+      before-the-addition:
+        says: Yes. The result is then at least 0.7 or 0.9 K. To calculate it, pass at least the limit as delta_vt_own.
+    chosen: no-limit
+    because: >
+      The sentence with the limits stands under the certified value, and the tested value comes after it as another alternative. Against it, the sentence speaks of the value entered, and a tested value is entered too. A limit that
+      holds after the addition changes nothing.
+    in_2012: Page 515 adds the same 0.5 K and has no limit.
+    status: No official answer known.
+  share-of-which-heat:
+    kind: wording
+    question: Is the back loss a share of the heat that the emitter receives or of the heat that the room receives?
+    where: §8.1.3.1.5, p. 517, with Table 81, p. 507, and Eq. 810, p. 524
+    options:
+      of-the-heat-received:
+        says: Of the heat that the emitter receives.
+      of-the-heat-given-to-the-room:
+        says: Of the heat that reaches the room. The value is converted here, so that Eq. 810 stays as it is.
+        sets:
+          P_per: "R_i * U_e / (1 + R_i * U_e) if loses_behind == 'yes' else 0"
+    chosen: of-the-heat-received
+    because: >
+      Page 517 speaks of the energy supplied to the group. But Eq. 810 divides the heat for the room by 1 − Pper, which is right only for a share of what the emitter receives, and Table 81 speaks of the energy emitted. Heat from a layer inside
+      a floor also splits in this way: the share R_i × U_e goes out, if U_e is the transmittance from room to outdoors.
+    in_2012: Page 515 has the same words and no formula for the loss.
+    status: Settled by Eq. 810.
+  percentage:
+    kind: wording
+    question: Is the back loss a fraction or a percentage?
+    where: §8.1.3.1.5, p. 517, with Eq. 795, Table 81, p. 507, and Eq. 810, p. 524
+    options:
+      fraction:
+        says: A fraction, 0.08 for a loss of 8 %.
+      percentage:
+        says: The number 8 for a loss of 8 %. The domain refuses it, because Eq. 810 would then give a negative demand.
+    chosen: fraction
+    because: Page 517 says that it is expressed as a percentage. But Eq. 795 gives a fraction, Table 81 allows 0 to 1, and Eq. 810 subtracts it from 1.
+    in_2012: Page 515 does not speak of a percentage.
+    status: Settled by Eqs. 795 and 810.
+  back-loss-of-the-equivalent:
+    kind: contradiction
+    question: Does the equivalent emitter have a back loss of its own?
+    where: §8.1.1, p. 504, against §8.1.3.1.8, p. 518
+    options:
+      none:
+        says: No. Each real emitter keeps its own.
+      one-for-the-group:
+        says: 'Yes, 1 − 1 / Σ (Rat_eff_ch / (1 − P_per)), which gives the same demand for the group as Eqs. 810 and 824. It is not the average of the losses. Not calculated here.'
+    chosen: none
+    because: >
+      Page 504 lists back losses and an operating temperature among the properties of the equivalent emission. Page 518 excepts the back losses, Eq. 798 has none, and Eq. 810 applies them to each emitter. No equation of the sheet gives an
+      operating temperature.
+    in_2012: Page 516 excepts the back losses too, and Eq. 863, p. 517, has none.
+    status: Settled by p. 518 and Eqs. 798 and 810.
+  floor-partly-over-a-heated-room:
+    kind: gap
+    question: What is the back loss of an emitter of which only a part has outdoors or an unheated space behind it?
+    where: §8.1.3.1.5, p. 517
+    options:
+      two-emitters:
+        says: Give the two parts as two emitters, each with its area and its own loss.
+      average:
+        says: One emitter with the average loss, weighted by area. The caller works it out and enters it through R_i and U_e.
+    chosen: two-emitters
+    because: >
+      The text does not mention this case. Eqs. 797 and 810 then treat the parts as they treat any two emitters. The average gives a slightly lower demand, because Eq. 810 divides by 1 − Pper: with losses of 0 and 20 % on equal parts,
+      1.111 instead of 1.125 times the heat for the room.
+    status: No official answer known.
+  heated-walls-and-ceilings:
+    kind: gap
+    question: What does a heated wall or ceiling lose behind it?
+    where: §8.1.3.1.5, p. 517
+    options:
+      same-formula:
+        says: The same product, with the resistance and the transmittance of that wall or ceiling.
+      nothing:
+        says: Nothing. To calculate it, set loses_behind to no.
+    chosen: same-formula
+    because: The text says that the losses of all emitters built into walls towards outdoors or an unheated space must be counted. It prints the formula under a line that names floors only. The reason for the formula holds for any flat layer.
+    in_2012: Page 515 has the same demand without a formula.
+    status: No official answer known.
+  unheated-space-behind:
+    kind: gap
+    question: Is the back loss smaller if an unheated space, and not outdoors, lies behind the emitter?
+    where: Eq. 795, p. 517, whose heading puts outdoors, crawl space, ground and unheated room together
+    options:
+      as-given:
+        says: Only as far as U_e contains it. No other reduction is made.
+      with-the-reduction-factor:
+        says: 'Yes, by the factor b_therm of that space. To calculate it, pass U_e × b_therm as U_e.'
+    chosen: as-given
+    because: Eq. 795 has no such factor. It calls U_e an equivalent transmittance, and does not say whether the unheated space is part of it.
+    in_2012: Page 515 prints no formula.
+    status: No official answer known.
+  conventional-values:
+    kind: gap
+    question: Are the 0.5 of the thermostat and the −0.15 K of presence detection fixed, or defaults that a project may replace?
+    where: Table 81, p. 508, which gives each a column of limits and a conventional value, and §8.1.3.1.7, p. 518
+    options:
+      fixed:
+        says: Fixed, for every emitter.
+      default:
+        says: Defaults. An emitter could have its own values, within 0 to 1 for the first and without limits for the second. Not calculated here.
+    chosen: fixed
+    because: >
+      Page 518 gives 0.5 whatever the control is. For −0.15 K no page of the sheet says so. We take the conventional value of the table in the same way, and the sheet names no source for another one. Against it, the table has limits for both, and
+      Eqs. 798 and 799 have them inside the sums, with the index of the emitter.
+    in_2012: Page 516 has the same sentence on 0.5, and Table 77, p. 507, the same limits. There was no presence detection.
+    status: Settled by p. 518 for the 0.5. No official answer known for the −0.15 K.
+  area-of-the-group:
+    kind: contradiction
+    question: Is the area that an emitter serves divided by the whole floor area of the group, or by the part that is heated?
+    where: Table 81, p. 508, against §8.1.3.1.8, p. 518
+    options:
+      whole-group:
+        says: The whole floor area, as p. 518 says.
+      heated-part:
+        says: Only the part with heating, as Table 81 can be read. To calculate it, pass Rat_s_ch with that area.
+    chosen: whole-group
+    because: >
+      Table 81 adds the words for heating to the group, which may only separate this ratio from the one for cooling. If the shares were of the heated part, their sum would be 1 in every group with heating, and Rat_em_eq_ch would say nothing.
+      As long as all emitters use the same area, only Rat_em_eq_ch differs, because Eq. 797 divides by the sum.
+    in_2012: Table 77, p. 507, and p. 516 have the same two wordings.
+    status: Page 518 supports the choice. No effect on the other results.
+  shares-above-one:
+    kind: gap
+    question: What happens if the shares add up to more than 1?
+    where: The sentence above Eq. 797, p. 520
+    options:
+      refuse:
+        says: The input is wrong, and is refused.
+      normalise:
+        says: Calculate Eq. 797 all the same. To do so, first divide each Rat_t_ch by the sum of the shares. Rat_em_eq_ch is then 1.
+    chosen: refuse
+    because: >
+      The sentence says that the sum must never exceed 1, and not what to do if it does. Eq. 797 would hide the error. The sentence writes Rat_em, which is defined nowhere. We take it as the Ratch of Eq. 796. In one room the values
+      of Rat_t_ch must not exceed 1 together either, but the inputs do not show which emitters share a room, so this is left to the caller.
+    in_2012: Page 517 has the same sentence.
+    status: No official answer known on what to do.
+  rooms-without-heating:
+    kind: wording
+    question: What if the shares add up to less than 1, because some rooms have no emitter?
+    where: Eqs. 797 and 798, p. 520, and Rat_em_eq_ch in Table 81, p. 511
+    options:
+      emitters-heat-it-all:
+        says: The emitters that are there provide the whole heating of the group. The shares are raised until they add up to 1.
+      only-their-part:
+        says: The shares stay as they are. The averages then fall short too, as if the missing part had an emitter with only zeros.
+        sets:
+          Rat_eff_ch: Rat_ch
+    chosen: emitters-heat-it-all
+    because: Eq. 797 divides by the sum. Table 81 describes Rat_em_eq_ch as the part of the energy of the group that heating provides, which could reduce the need, but no equation on pp. 520 to 529 uses it.
+    in_2012: Eqs. 862 and 863, p. 517, print the same.
+    status: Settled by Eq. 797.
+  group-without-emitters:
+    kind: gap
+    question: What is the equivalent emitter of a group without any heating?
+    where: §8.1.3.2, p. 520, with Eqs. 802, 809 and 810, pp. 521 and 524
+    options:
+      all-zero:
+        says: One with zeros only, as the text gives. The caller must see that it heats nothing.
+      default-electric:
+        says: 'In a home that is delivered without any heating, the direct electric convector of sheet 8.33 (p. 1003). Give it as an emitter: joule, warm-air, class C, default, full_stop yes, no loss behind it (p. 1012).'
+    chosen: all-zero
+    because: >
+      The sentence above Eq. 797 makes the shares 0, and Eq. 798 then gives 0 everywhere. This is not a harmless value: with it, Eqs. 802 to 809 would still heat the group, by radiation alone, and Eq. 810 would ask no energy for it. To prevent that, give no permission to heat
+      (Aut_ch,eff = 0 in Eq. 809). The text does not say so. Sheet 8.33 is only for homes whose buyer installs the heating.
+    in_2012: Page 517 has the same sentence.
+    status: No official answer known.
+  emitters-that-only-cool:
+    kind: gap
+    question: Does an emitter that only cools count in Eq. 797 for heating?
+    where: Eqs. 797 and 798, p. 520, with idem_chaud in Table 81, p. 506
+    options:
+      left-out:
+        says: No. Do not list it, or give it a Rat_s_ch of 0. Both give the same.
+      counted:
+        says: Yes, if a share for heating was entered for it. List it with that share. Heat would then disappear, because Eq. 810 multiplies its part by 0.
+    chosen: left-out
+    because: The sums of Eqs. 797 and 798 run over all emitters without a condition, while Eq. 810 has one. Only with a share of 0 is the whole need asked of an emitter. Whoever gives the list decides, so no formula changes.
+    in_2012: Eqs. 862 and 863, p. 517, have no condition either.
+    status: No official answer known. The balance of heat supports the choice.
+
+domain:
+  - { require: Rat_s_ch >= 0 and Rat_s_ch <= 1, per: emitter, because: 'a part of the group (Table 81, p. 508)' }
+  - { require: Rat_t_ch >= 0 and Rat_t_ch <= 1, per: emitter, because: 'a part of the heating (Table 81, p. 509)' }
+  - { require: Rat_em_eq_ch <= 1 + rounding, because: 'page 520 demands a sum of at most 1. See the reading shares-above-one. The margin for rounding is ours' }
+  - { require: h_sp > 0, per: emitter, because: a room has a height }
+  - { require: Id_detection_presence == 0 or Id_detection_presence == 1, per: emitter, because: it is a yes or a no }
+  - { require: temporal_source != 'certified' or delta_vt_ch >= vt_min, per: emitter, because: 'page 517 accepts no lower certified value. See the reading certified-value-below-the-limit. A stove or insert always meets this, because it takes its value from Table 88 and does not use delta_vt_own' }
+  - { require: temporal_source != 'tested' or delta_vt_ch >= margin_tested, per: emitter, because: 'a tested drift is not negative, so with the 0.5 K it is at least that. Our addition. A stove or insert always meets this too' }
+  - { require: R_i >= 0 and U_e >= 0, per: emitter, because: resistances and transmittances are not negative }
+  - { require: P_per < 1, per: emitter, because: 'R_i is only a part of the whole resistance 1 / U_e, so the product stays below 1. At 1 nothing would reach the room and Eq. 810 would have no value' }
+
+properties:
+  - name: the emitters together provide all the heat
+    when: Rat_em_eq_ch > 0
+    zero: sum_over(emitter, Rat_eff_ch) - 1
+  - name: without any emitter there is nothing
+    when: Rat_em_eq_ch == 0
+    true: P_sd_eq_ch == 0 and P_em_eq_ch == 0 and delta_vt_eq_ch == 0 and delta_vs_eq_ch == 0 and delta_presence_eq_ch == 0 and sum_over(emitter, Rat_eff_ch) == 0
+  - name: only the proportions between the emitters matter
+    scale: { by: '0.5', of: [Rat_t_ch], grows: [Rat_em_eq_ch] }
+  - name: heat to the air adds up over the emitters
+    zero: P_em_eq_ch * Rat_em_eq_ch - sum_over(emitter, P_emconv_ch * Rat_s_ch * Rat_t_ch)
+  - name: the variation in time is their weighted average
+    zero: delta_vt_eq_ch * Rat_em_eq_ch - sum_over(emitter, delta_vt_ch * Rat_s_ch * Rat_t_ch)
+  - name: the variation in space is their weighted average
+    zero: delta_vs_eq_ch * Rat_em_eq_ch - sum_over(emitter, delta_vs_ch * Rat_s_ch * Rat_t_ch)
+  - name: the equivalent emitter lies between the real ones
+    when: Rat_em_eq_ch > 0
+    true: >
+      P_em_eq_ch >= min_over(emitter, P_emconv_ch) and P_em_eq_ch <= max_over(emitter, P_emconv_ch) and delta_vt_eq_ch >= min_over(emitter, delta_vt_ch) and delta_vt_eq_ch <= max_over(emitter, delta_vt_ch)
+      and delta_vs_eq_ch >= min_over(emitter, delta_vs_ch) and delta_vs_eq_ch <= max_over(emitter, delta_vs_ch)
+  - name: the thermostat gives air and radiation the same weight
+    when: Rat_em_eq_ch > 0
+    zero: P_sd_eq_ch - (1 - P_sd_eq_ch)
+  - name: presence detection everywhere changes the setpoint by its full value
+    when: Rat_em_eq_ch > 0 and sum_over(emitter, Id_detection_presence) == count(emitter)
+    zero: delta_presence_eq_ch - delta_presence_ch
+  - name: presence detection counts for the part of the heating that has it
+    zero: delta_presence_eq_ch * Rat_em_eq_ch - delta_presence_ch * sum_over(emitter, Id_detection_presence * Rat_s_ch * Rat_t_ch)
+  - name: heat from a layer in a floor splits in inverse proportion to the resistances on both sides
+    per: emitter
+    when: loses_behind == 'yes' and U_e > 0
+    zero: (1 - P_per) * R_i - P_per * (1 / U_e - R_i)
+  - name: an emitter with only heated rooms around it loses nothing behind it
+    per: emitter
+    when: loses_behind == 'no'
+    zero: P_per
+  - name: under a higher ceiling the heat is never spread more evenly
+    rises: { by: '2', of: [h_sp], outputs: [delta_vs_eq_ch] }
+  - name: no control keeps the temperature closer than the lowest limit
+    per: emitter
+    true: "delta_vt_ch >= limit_joule and (appliance == 'joule' or delta_vt_ch >= limit_other)"
+  - name: a stove spreads its heat less evenly than any other emitter under a low ceiling
+    per: emitter
+    when: "appliance == 'stove-or-insert'"
+    true: "delta_vs_ch > T82['C', 'below-4']"
+  - name: a stove is controlled no more closely than the worst default of the others
+    per: emitter
+    when: "appliance == 'stove-or-insert'"
+    true: "delta_vt_ch >= T87['no']"
+  - name: a heated floor spreads its heat evenly under any ceiling
+    per: emitter
+    when: "class_em == 'A' and spatial_source == 'class' and appliance != 'stove-or-insert'"
+    zero: delta_vs_ch
+  - name: under a low ceiling no class is worse than class C
+    per: emitter
+    when: "h_sp < h_4 and spatial_source == 'class' and appliance != 'stove-or-insert'"
+    true: delta_vs_ch >= 0 and delta_vs_ch <= T82['C', 'below-4']
+  - name: a justified variation in space is used as it is
+    when: "Rat_em_eq_ch > 0 and sum_over(emitter, 1 if spatial_source == 'justified' and appliance != 'stove-or-insert' else 0) == count(emitter)"
+    shift: { by: '1', of: [delta_vs_own], outputs: [delta_vs_eq_ch] }
+  - name: a measured variation in time counts in full
+    when: "Rat_em_eq_ch > 0 and sum_over(emitter, 1 if temporal_source != 'default' and appliance != 'stove-or-insert' else 0) == count(emitter)"
+    shift: { by: '1', of: [delta_vt_own], outputs: [delta_vt_eq_ch] }
+  - name: a value that is only tested counts half a kelvin more
+    per: emitter
+    when: temporal_source == 'tested' and appliance != 'stove-or-insert'
+    zero: delta_vt_ch - delta_vt_own - margin_tested
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed.

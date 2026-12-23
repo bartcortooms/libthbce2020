@@ -1,6 +1,6 @@
 id: group-gains
 title: Where the heat gains of a group go
-version: 0.1.2
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -20,7 +20,8 @@ how_to_use: >
   Run it once per group and per hour. phi_i, phi_l, phi_la, phi_mq, phi_sys_rad_s and phi_sys_rad_mq are inputs of the
   component group-heat-balance, under the same names. phi_l is given before the loss through the windows, which that
   component deducts (Eq. 361). phi_sys_rad_s has it deducted already. The shares f_rs and f_rm serve all the runs of one
-  hour (§5.21.3.14). f_rs changes when H_ges does, for example when shutters close.
+  hour (§5.21.3.14). f_rs changes when H_ges does, for example when shutters close. phi_recup_conv and phi_recup_rad are the results of
+  recovered-losses for the hour before. Pass 0 for both in Th-B, and in the first hour of the year (reading first-hour).
 
 constants:
   f_sa: { unit: '1', value: '0.1', table: '52', page: 309, meaning: share of the sunlight that warms the air directly }
@@ -42,13 +43,15 @@ inputs:
   F_s3: { unit: W, from: group-windows, meaning: solar heat brought in by the ventilated air gap between the glazing and an interior blind. Table 52 calls it φs3 among the inputs and φsvl elsewhere }
   phi_int_conv: { unit: W, from: occupants-and-internal-gains, meaning: 'convective heat from appliances and other uses, without the occupants' }
   phi_int_occ_conv: { unit: W, from: occupants-and-internal-gains, meaning: convective heat from the occupants }
-  phi_recup_conv: { unit: W, meaning: 'recoverable losses of the systems, convective part. Negative if a cold system takes heat, which the text does not say' }
-  F_ecl_c: { unit: W, meaning: convective heat from the artificial lighting. The list above Eq. 346 leaves it out and the equation has it. See the reading unit-of-the-lighting-heat. }
+  F_ecl_c: { unit: W, from: artificial-lighting, meaning: convective heat from the artificial lighting. The list above Eq. 346 leaves it out and the equation has it. See the reading unit-of-the-lighting-heat. }
   phi_int_rad: { unit: W, from: occupants-and-internal-gains, meaning: 'radiant heat from appliances and other uses, without the occupants' }
   phi_int_occ_rad: { unit: W, from: occupants-and-internal-gains, meaning: radiant heat from the occupants }
-  phi_recup_rad: { unit: W, meaning: 'recoverable losses of the systems, radiant part. Negative as above' }
-  F_ecl_r: { unit: W, meaning: radiant heat from the artificial lighting. See the reading unit-of-the-lighting-heat. }
-  phi_sys_rad: { unit: W, meaning: 'radiant power of the emitters. It is not part of the gains (p. 317). Negative when cooling, which the text does not say' }
+  F_ecl_r: { unit: W, from: artificial-lighting, meaning: radiant heat from the artificial lighting. See the reading unit-of-the-lighting-heat. }
+  phi_sys_rad: { unit: W, from: heating-and-cooling-need, meaning: 'radiant power of the emitters. It is not part of the gains (p. 317). Negative when cooling, which the text does not say. The link holds for the run real-power of group-heat-balance. In its other runs it is 0 or the trial power' }
+
+state:
+  phi_recup_conv: { unit: W, from: recovered-losses, meaning: 'recoverable losses of the systems, convective part, from the hour before (p. 1339). 0 in Th-B, see the reading recovered-losses-in-bbio. Negative if cooling pipes take more heat from the room (Eq. 882, p. 587) than the other equipment gives', initial: Not stated in the text. See the reading first-hour }
+  phi_recup_rad: { unit: W, from: recovered-losses, meaning: 'recoverable losses of the systems, radiant part. From the hour before, 0 in Th-B and negative as above', initial: Not stated in the text. See the reading first-hour }
 
 equations:
   f_rl_baies: { unit: '1', eq: '349', page: 316, is: A_baies / A_tparois, meaning: 'share of the radiant gains, sunlight excepted, that reaches the windows' }
@@ -264,6 +267,35 @@ readings:
     because: The equations add it to powers in W. With the time step of one hour of this method, both are the same number.
     in_2012: The same print. Wh in the table of names (p. 353), added to powers in Eqs. 485 to 487 (p. 360).
     status: Units. It changes no result with a time step of one hour.
+
+  recovered-losses-in-bbio:
+    kind: gap
+    question: Do the losses of pipes, tanks and heaters warm the group in the Bbio?
+    where: Eqs. 346 to 348, p. 316, with §11.1, pp. 1333 and 1339, and Annexe II, §5.2.1, p. 93
+    options:
+      none:
+        says: No. Pass 0 for phi_recup_conv and phi_recup_rad in Th-B.
+      as-in-energy-use:
+        says: Yes, those of the systems of the project. The Bbio would then depend on them.
+    chosen: none
+    because: >
+      Annexe II says that the energy equipment is absent from the calculation of the Bbio, so nothing has losses to give. Here the equations print both terms without naming a calculation, and §11.1 does not say in which
+      calculations it runs. In the others its result goes to the next hour (p. 1339). The input decides, so no formula changes.
+    status: The words of Annexe II. This sheet does not repeat them.
+  first-hour:
+    kind: gap
+    question: How much heat from the systems does the group receive in the first hour of the year?
+    where: §11.1, pp. 1333 and 1339, and Table 52, p. 308
+    options:
+      nothing:
+        says: None. Pass 0 for phi_recup_conv and phi_recup_rad.
+      last-hour-of-the-year:
+        says: What the systems gave off in the last hour of the year.
+    chosen: nothing
+    because: >
+      The losses of an hour go to the next one, and the text does not say what comes before the first. 0 needs nothing from another
+      hour. The input decides, so no formula changes.
+    status: Ours. No official answer known.
 
 domain:
   - { require: A_baies >= 0, because: an area is not negative }

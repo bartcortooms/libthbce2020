@@ -1,10 +1,12 @@
 """python3 -m unittest discover -s spec/tools"""
+import random
 import unittest
 from types import SimpleNamespace
 from fractions import Fraction
 
 import yaml
 
+import samples
 import vectors
 from chain import broken_links
 from check import broken_properties, cut_texts
@@ -130,6 +132,33 @@ class Roots(unittest.TestCase):
         self.assertLess(abs(steep * 3 - 1), 1e-44)
         with self.assertRaises(SpecError):
             find_root('x * x + 1', 'x', Fraction(-1), Fraction(1), {}, Scope())
+
+
+class Memory(unittest.TestCase):
+    def test_results_that_are_remembered_are_those_that_are_calculated(self):
+        for name in ('tank-draw', 'solar-loop', 'group-windows'):
+            component = Component.load(name)
+            draw = samples.of(name).draw
+            for seed in range(5):
+                given = draw(random.Random(seed))
+
+                def result():
+                    try:
+                        return component.run(given)
+                    except SpecError as error:
+                        return str(error)
+                fresh = result()
+                component.memory = {}
+                self.assertEqual(result(), fresh)
+                filled = len(component.memory)
+                self.assertEqual(result(), fresh)
+                self.assertEqual(len(component.memory), filled)
+                del component.memory
+
+    def test_a_changed_table_is_noticed(self):
+        component = Component.load('solar-loop')
+        other = Component({**component.data, 'constants': {}})
+        self.assertNotEqual(component.surroundings, other.surroundings)
 
 
 class AtALimit(unittest.TestCase):

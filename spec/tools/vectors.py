@@ -108,9 +108,10 @@ def stale(component):
 
 
 if __name__ == '__main__':
-    if sys.argv[1:] == ['--check']:
+    if '--check' in sys.argv:
         bad = 0
-        for item in sorted((ROOT / 'components').glob('*.yaml')):
+        wanted = [ROOT / 'components' / f'{name}.yaml' for name in sys.argv[1:] if name != '--check']
+        for item in wanted or sorted((ROOT / 'components').glob('*.yaml')):
             found = stale(Component.load(item))
             bad += bool(found)
             print(f'{item.stem}: ' + ('ok' if not found else '; '.join(found[:10])))
