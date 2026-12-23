@@ -63,7 +63,7 @@ tables:
     values: { '1': '3', '2': '2', '3': '0' }
 
 inputs:
-  Type_pgrm_ch: { unit: choice, one_of: ['1', '2', '3'], meaning: 'programmer for heating (p. 559): 1 a clock with fixed times, 2 such a clock with a control by the room, 3 an optimiser. One for all emitters of the group. It comes from the project: Table 91 (p. 557) prints no conventional value. See the reading no-programmer' }
+  Type_pgrm_ch: { unit: choice, one_of: ['1', '2', '3'], from: default-heating-of-a-home, meaning: 'programmer for heating (p. 559): 1 a clock with fixed times, 2 such a clock with a control by the room, 3 an optimiser. One for all emitters of the group. It comes from the project: Table 91 (p. 557) prints no conventional value. See the reading no-programmer. The link holds for a home delivered without heating' }
   Type_pgrm_fr: { unit: choice, one_of: ['1', '2', '3'], meaning: 'programmer for cooling (p. 559): 1 and 2 as for heating, 3 no clock. No conventional value either' }
   n_ahead: { unit: '1', per: ahead, meaning: 'how many hours after the calculated hour: 0 for that hour itself, up to 6. The hours follow each other in the simulation. When the clocks change, look up each one at its own legal time' }
   p_ch: { unit: '1', per: ahead, from: zone-schedules, meaning: 'heating in that hour: 1 normal, 0 reduced for less than 48 hours, −1 for longer (Table 91, p. 557). It is the value that chooses the setpoint in Eq. 30 (p. 59). See the readings which-indicator and end-of-the-year' }

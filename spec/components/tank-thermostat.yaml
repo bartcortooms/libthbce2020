@@ -1,6 +1,6 @@
 id: tank-thermostat
 title: Thermostat and permitted hours of a hot water tank with an electric element or a heat pump
-version: 0.3.2
+version: 0.3.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -102,8 +102,9 @@ equations:
     is: rho_w * c_w * (N_zone * V_z * (theta_c_base - theta_moy)) + (phi_pertes_1 + phi_pertes_2 + phi_pertes_3 + phi_pertes_4) * one_hour
     meaning: 'heat that would bring the whole tank to 55 °C, with the losses of the hour: what stands before the 0 in Eq. 1815. The name is ours'
   Q_req_sto_base: { unit: Wh, eq: '1815', page: 1110, is: Q_manque if i_active_base == 1 and Q_manque > 0 else 0 * Q_manque, meaning: 'heat asked of the heater, the greater of Q_manque and 0. It is 0 while the heater does not work' }
+  en_service: { unit: '1', basis: 'The reading days-without-hot-water. The name is ours, as in generation-control', is: '1', meaning: '1 because the heater of a tank is in service in every hour of the year. heat-pump-in-an-hour takes it' }
 
-outputs: [f_p, i_active_base, Q_req_sto_base, theta_reg, phi_pertes_reg]
+outputs: [f_p, i_active_base, Q_req_sto_base, theta_reg, phi_pertes_reg, en_service]
 
 readings:
   days-without-hot-water:
@@ -285,6 +286,8 @@ domain:
   - { require: z_reg_base == 1 or z_reg_base == 2 or z_reg_base == 3 or z_reg_base == 4, because: the tank has four zones }
 
 properties:
+  - name: the heater of a tank is in service all year
+    true: en_service == 1
   - name: the heat asked brings the whole tank to 55 °C after its losses
     when: Q_req_sto_base > 0
     zero: rho_w * c_w * V_z * (theta_b1_drawn + theta_b2_drawn + theta_b3_drawn + theta_b4_drawn - theta_c_base - theta_c_base - theta_c_base - theta_c_base) - (phi_pertes_1 + phi_pertes_2 + phi_pertes_3 + phi_pertes_4) * one_hour + Q_req_sto_base

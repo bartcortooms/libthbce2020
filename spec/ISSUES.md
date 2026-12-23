@@ -11178,9 +11178,9 @@ Status: No official answer known.
 
 [Load of a heat pump for both services, and where its fans and pumps count](components/source-electricity-by-use.yaml), `hours-in-which-it-counts` · The sentence above Eq. 1053, p. 687, with Eq. 1055
 
-- `in-its-season` **(chosen)**: In every hour in which one of its services is in season, also without load. In other hours do not run this component, and count nothing.
-- `with-load`: Only in hours in which it works. Do not run it without load.
-- `always`: In all hours. As printed, a machine for heating alone then has electricity for hot water in summer. This is refused here.
+- `in-its-season` **(chosen)**: In every hour in which one of its services is in season, also without load. Outside the heating season nothing counts for a machine for heating alone, so both parts are 0. For a machine for hot water alone the caller leaves out the days without hot water.
+- `with-load`: Only in hours in which it works. Without load all parts are 0.
+- `always`: In all hours. As Eq. 1055 prints it, a machine for heating alone then has electricity for hot water in summer.
 
 In 2012: The same words and the same lines (p. 670).
 

@@ -34,7 +34,7 @@ constants:
 inputs:
   A_gr_em: { unit: m**2, per: ds_e, from: hot-water-needs, collect: { each: emitter }, meaning: 'floor area of the group that the emitter of this network serves' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
-  b_therm: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], meaning: 'reduction factor of the space through which the pipes outside the heated volume run, in this hour. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors. Without such pipes it has no effect. An unheated space can have a value above 1 or below 0, so no limit is set, as in hot-water-pipes-between-groups' }
+  b_therm: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction factor of the space through which the pipes outside the heated volume run, in this hour. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors. Without such pipes it has no effect. An unheated space can have a value above 1 or below 0, so no limit is set, as in hot-water-pipes-between-groups' }
   Mod_pertes: { unit: '1', from: hot-water-substation-of-a-dwelling, meaning: 'part of the hour in which the pipes are warm. It is always 1 there (Eq. 2875)' }
   Mod_circ: { unit: '1', from: hot-water-substation-of-a-dwelling, meaning: part of its power that the pump uses on average in this hour (Eqs. 2876 to 2879) }
   theta_dep: { unit: degC, from: hot-water-substation-of-a-dwelling.theta_in_prim, meaning: temperature at which the water leaves the generation }

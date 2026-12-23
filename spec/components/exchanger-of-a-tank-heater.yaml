@@ -30,7 +30,7 @@ constants:
   UA_hx_fixe: { unit: W/K, value: '800', basis: 'Th-BCE 2012, Table 219, p. 989', meaning: 'a constant coefficient that no formula of 2012 uses. It counts only in an option of the reading coefficient-that-is-not-known' }
 
 inputs:
-  Q_req_sto: { unit: Wh, from: [tank-thermostat.Q_req_sto_base, tank-thermostat-of-a-backup.Q_req_sto_ap], meaning: 'heat that the thermostat of one tank asks in this hour. Q_req_sto_base in the run base and Q_req_sto_ap in the run backup (Eq. 1945, p. 1149)' }
+  Q_req_sto: { unit: Wh, from: [tank-thermostat.Q_req_sto_base, tank-thermostat-of-a-backup.Q_req_sto_ap], take: one, meaning: 'heat that the thermostat of one tank asks in this hour. Q_req_sto_base in the run base and Q_req_sto_ap in the run backup (Eq. 1945, p. 1149)' }
   theta_b_moy_ech: { unit: degC, from: tank-temperature-at-the-exchanger, run: base, meaning: 'mean temperature of the tank along the exchanger in this hour, after the draws and before any heat goes in. The link holds for the run base. The run backup takes the run backup of that component' }
   P_max: { unit: W, from: heat-pump-at-full-load.Pfou_pc_brut, meaning: 'greatest heat that one machine can give at the temperatures of this hour (2012, p. 989). The link holds for a heat pump without limits, calculated with theta_b_moy_ech as downstream temperature. For another heater it is its power. With 0 theta_aval is the temperature of the tank. See the readings temperature-of-the-greatest-power and limits-of-the-machine' }
   R_dim: { unit: '1', meaning: 'number of equal machines that warm this one tank together (2012, p. 989)' }

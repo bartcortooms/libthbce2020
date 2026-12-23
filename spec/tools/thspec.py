@@ -430,6 +430,8 @@ class Component:
             return f'{self.id}: {name}: {other.id} has no output {output}'
         if other.units()[output] != parse_unit(item['unit']):
             return f'{self.id}: {name} has another unit in {other.id}'
+        if (item.get('collect') or {}).get('sum') == 'run':
+            return f'{self.id}: {name} names a run and adds them all up' if run else None
         if runs and run != 'same' and run not in runs:
             return f'{self.id}: {name} must say which run of {other.id} it takes: {", ".join(runs)}'
         if run == 'same' and not set(runs) & set(self.data.get('runs') or {}):

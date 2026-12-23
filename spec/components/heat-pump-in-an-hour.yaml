@@ -28,14 +28,14 @@ constants:
   theta_lim_max: { unit: degC, value: '100', table: '143', page: 751, meaning: highest value for the same }
 
 inputs:
-  id_fougen: { unit: choice, one_of: [heating, hot-water], meaning: 'the use of this run. It only decides under which use the electricity is counted' }
+  id_fougen: { unit: choice, one_of: [heating, hot-water], meaning: 'the use of this run. It has the name of the run. It only decides under which use the electricity is counted' }
   air: { unit: choice, one_of: [outdoor, unheated-space, extract], from: heat-pump-water-heater-data, meaning: 'where the air comes from, as in heat-pump-air-source. Only extracted air limits the power (p. 813). For a machine that takes its heat from water or soil enter outdoor: no page gives such a source a limit either, and the two words outdoor and unheated-space give the same result' }
-  Q_req: { unit: Wh, from: [generation-control.Q_req, demand-on-one-of-several-heaters.Q_req, tank-thermostat.Q_req_sto_base], run: { generation-control: heating, demand-on-one-of-several-heaters: heating }, meaning: 'heat asked of all equal machines together in this hour, with what was left from earlier. The run heating is for a heater of the rooms. For hot water take the run hot-water. For a tank it is what the thermostat asks for one tank. See the reading rest-hours-of-a-tank' }
-  en_service: { unit: '1', from: generation-control, run: heating, meaning: '1 if the machine is called in this hour, as in the heating season. 0 if it is not called, and then nothing may be asked. For hot water take the run hot-water, and for a tank pass 1 in every hour. See the readings electricity-out-of-season and, for a tank, rest-hours-of-a-tank' }
-  R_puis_dispo: { unit: '1', from: demand-on-one-of-several-heaters.R_pui_dispo, run: heating, meaning: 'part of the hour in which the machine is free for this use, 1 minus Rat_Fonct_ECS in Eq. 1293 (pp. 677 and 749). 1 for a machine with one service, and then no other component is needed. The pages of the control write Rpui_dispo. The sheet has no equation for Rat_Fonct_ECS: demand-on-one-of-several-heaters says what to take' }
+  Q_req: { unit: Wh, from: [exchanger-of-a-tank-heater, demand-on-one-of-several-heaters, generation-control], take: one, run: { exchanger-of-a-tank-heater: base, demand-on-one-of-several-heaters: same, generation-control: same }, meaning: 'heat asked of all equal machines together in this hour, with what was left from earlier. For a tank it is what the thermostat asks for one tank, which exchanger-of-a-tank-heater passes on. That link holds for the main heater. See the reading rest-hours-of-a-tank' }
+  en_service: { unit: '1', from: [tank-thermostat, generation-control], take: one, run: { generation-control: same }, meaning: '1 if the machine is called in this hour, as in the heating season. 0 if it is not called, and then nothing may be asked. For a tank it is 1 in every hour. See the readings electricity-out-of-season and, for a tank, rest-hours-of-a-tank' }
+  R_puis_dispo: { unit: '1', from: demand-on-one-of-several-heaters.R_pui_dispo, run: same, meaning: 'part of the hour in which the machine is free for this use, 1 minus Rat_Fonct_ECS in Eq. 1293 (pp. 677 and 749). 1 for a machine with one service, and then no other component is needed. The pages of the control write Rpui_dispo. The sheet has no equation for Rat_Fonct_ECS: demand-on-one-of-several-heaters says what to take' }
   R_dim: { unit: '1', meaning: 'number of equal machines (p. 752)' }
-  theta_amont: { unit: degC, from: [heat-pump-air-source, heat-pump-water-source, heat-pump-soil-source], meaning: 'temperature of the source: of the air before the machine, of the water (mean of in and out) or of the soil. It counts only for the limits of use' }
-  theta_aval: { unit: degC, from: [temperature-of-a-generation.theta_aval_ch, temperature-of-a-generation.theta_aval_ecs, exchanger-of-a-tank-heater], run: base, meaning: 'temperature on the side of the heat, the same as in the last run of heat-pump-at-full-load in this hour. For a tank the link holds for the main heater. It counts only for the limits of use. See the reading temperature-that-is-tested' }
+  theta_amont: { unit: degC, from: [heat-pump-air-source, heat-pump-water-source, heat-pump-soil-source], take: one, meaning: 'temperature of the source: of the air before the machine, of the water (mean of in and out) or of the soil. It counts only for the limits of use' }
+  theta_aval: { unit: degC, from: [exchanger-of-a-tank-heater, temperature-of-a-generation.theta_aval_ch, temperature-of-a-generation.theta_aval_ecs], take: one, run: base, meaning: 'temperature on the side of the heat, the same as in the last run of heat-pump-at-full-load in this hour. For a tank the link holds for the main heater. It counts only for the limits of use. See the reading temperature-that-is-tested' }
   Pabs_pc: { unit: W, from: heat-pump-at-full-load, meaning: 'electric power that one machine absorbs at full load in this hour' }
   Pfou_pc_brut: { unit: W, from: heat-pump-at-full-load, meaning: 'heat that one machine gives then, before any limit (Eq. 1289, p. 813)' }
   Pfou_source_amont_maxi: { unit: W, from: heat-pump-extract-air-limit, meaning: 'greatest heat that one machine can give with the extracted air, for a whole hour. Page 813 prints Pprev in place of Pfou in Eq. 1291, a slip. No effect with other air, for example 0' }
@@ -47,6 +47,10 @@ inputs:
   D_fou0: { unit: '1', from: heat-pump-part-load-data, meaning: 'time that the machine runs when the load comes close to 0, as a number of minutes' }
   LRcontmin_util: { unit: '1', from: heat-pump-part-load-data, meaning: 'smallest load without stops, printed LRcontmin. 1 for a compressor that only switches on and off (Fonc_compr = 2)' }
   Ccp_util: { unit: '1', from: heat-pump-part-load-data, meaning: 'COP at that load divided by the one at full load, printed CCPLRcontmin' }
+
+runs:
+  heating: { meaning: 'for the rooms, with heating as id_fougen. The names of the runs are ours' }
+  hot-water: { meaning: 'for hot water, with hot-water as id_fougen, also for a tank' }
 
 equations:
   Q_req_act: { unit: Wh, eq: '1295', page: 814, is: Q_req / R_dim, meaning: 'heat asked of one machine' }

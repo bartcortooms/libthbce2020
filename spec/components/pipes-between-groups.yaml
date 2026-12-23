@@ -1,6 +1,6 @@
 id: pipes-between-groups
 title: What the heating networks of the groups pass on to the generation
-version: 0.3.1
+version: 0.3.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -30,9 +30,9 @@ constants:
   theta_fictif: { unit: degC, value: '0', eq: '895, 897, 920', page: '595, 607', meaning: 'temperature written for a network that does not exist. It is no result: nothing may use it. The name is ours' }
 
 inputs:
-  id_type: { unit: choice, one_of: [air, water], meaning: 'kind of shared network (Table 99, p. 590): fictitious (0), for heaters that warm the air, or water (1 and 2). It is that of all networks of the groups that it supplies (Eq. 851, p. 573). See the reading house-without-shared-pipes' }
+  id_type: { unit: choice, one_of: [air, water], from: default-heating-of-a-home, meaning: 'kind of shared network (Table 99, p. 590): fictitious (0), for heaters that warm the air, or water (1 and 2). It is that of all networks of the groups that it supplies (Eq. 851, p. 573). See the reading house-without-shared-pipes. The link holds for a home delivered without heating' }
   i_relance_ds: { unit: '1', per: ds, from: restart-of-heating.i_relance, meaning: '1 if a restart is running in the group of this network (Eq. 852, p. 573). See the reading restart-of-cooling' }
-  Q_sys_ch_ds: { unit: Wh, per: ds, from: [losses-of-the-heating-pipes, heating-and-cooling-need.Q_sys_ch_em], collect: { sum: emitter }, meaning: 'heat that the network asks for in this hour, with its losses (Eq. 880, p. 586). With air it is the demand of its emitter, or the sum if it has several (Eq. 872, p. 585)' }
+  Q_sys_ch_ds: { unit: Wh, per: ds, from: [losses-of-the-heating-pipes, heating-and-cooling-need.Q_sys_ch_em], take: one, collect: { sum: emitter }, meaning: 'heat that the network asks for in this hour, with its losses (Eq. 880, p. 586). With air it is the demand of its emitter, or the sum if it has several (Eq. 872, p. 585)' }
   A_gr: { unit: m**2, per: ds, meaning: useful floor area of the group of this network }
   Rat_eff_ch_ds: { unit: '1', per: ds, from: equivalent-emitter-of-a-group.Rat_eff_ch, collect: { sum: emitter }, meaning: 'share of the heating of that group that the emitters on this network provide: the sum of their Rat_eff_ch, from equivalent-emitter-of-a-group (Eq. 797, p. 520)' }
   theta_i_mean: { unit: degC, per: ds, from: group-heat-balance, run: real-power, meaning: 'average air temperature in that group during this hour, printed θi,moy (Table 99, p. 589). The table adds “après croisement”, so it is the temperature with the heat of the emitters. It counts only with air' }
@@ -75,7 +75,7 @@ equations:
     meaning: 'temperature of the mixed water that comes back. What is missing up to the lowest flow comes back without having given heat (p. 602). It is a convention: if one network needs cooler water than another, flow times drop is more here than the heat asked. The demand remains Q_sys_ch. Page 602 speaks of mass flows and prints volume flows. With one density that is the same'
   theta_moy: { unit: degC, eq: '920, 921', page: '607, 608', is: "theta_fictif if id_type == 'air' else (theta_ret + theta_dep) / 2", meaning: 'average of departure and return. 20 °C in an hour in which no water flows' }
 
-outputs: [i_relance, Q_sys_ch, A_dess_ch, theta_i_aval_eq, theta_max_ch, delta_fonct, theta_dep, theta_ret, q_eff, theta_moy]
+outputs: [i_relance, Q_sys_ds_req_ch, Q_sys_ch, A_dess_ch, theta_i_aval_eq, theta_max_ch, delta_fonct, theta_dep, theta_ret, q_eff, theta_moy]
 
 readings:
   highest-or-lowest-departure:
@@ -269,7 +269,7 @@ properties:
   - name: warmer rooms are seen by the heaters
     shift: { by: '2', of: [theta_i_mean], outputs: [theta_i_aval_eq] }
   - name: twice the house asks for twice the heat at the same temperatures
-    scale: { by: '2', of: [Q_sys_ch_ds, A_gr, q_eff_ds, q_resid_ds], grows: [Q_sys_ch, A_dess_ch, q_eff] }
+    scale: { by: '2', of: [Q_sys_ch_ds, A_gr, q_eff_ds, q_resid_ds], grows: [Q_sys_ds_req_ch, Q_sys_ch, A_dess_ch, q_eff] }
 
 accuracy:
   absolute: '1e-9'

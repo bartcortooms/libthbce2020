@@ -26,8 +26,8 @@ constants:
 inputs:
   Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of this generation. 0 for one that heats no rooms (Eq. 839, p. 554). See the reading generation-for-hot-water-only' }
   Aut_fr: { unit: '1', from: season-of-a-generation, meaning: '1 in the cooling season of this generation. 0 if it cools nothing (Eq. 839, p. 554)' }
-  position: { unit: choice, one_of: [inside, outside], meaning: 'where the generation stands, printed id_pos: in the heated volume (1) or outside it (0) (Table 110, p. 658)' }
-  b_therm: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], meaning: 'reduction factor of the space around the generation. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors: see the reading outside-without-a-buffer-space. An unheated space can have a value above 1 for a while, so there is no upper limit here. No effect if the generation stands inside' }
+  position: { unit: choice, one_of: [inside, outside], from: default-heating-of-a-home, meaning: 'where the generation stands, printed id_pos: in the heated volume (1) or outside it (0) (Table 110, p. 658). The link holds for a home delivered without heating' }
+  b_therm: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction factor of the space around the generation. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors: see the reading outside-without-a-buffer-space. An unheated space can have a value above 1 for a while, so there is no upper limit here. No effect if the generation stands inside' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air. No effect if the generation stands inside }
 
 equations:

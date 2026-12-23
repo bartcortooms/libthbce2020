@@ -101,6 +101,7 @@ EFFECTS = ('as-printed', 'none', 'elsewhere', 'not-calculated')
 STEPS = ('hour', '2 hours', 'day', 'run')
 WINDOWS = ('year', 'month', 'day-before', 'nine-to-nine')
 COLLECT = ('own', 'each', 'sum')
+TAKE = ('one', 'all')
 
 
 def options(component):
@@ -152,7 +153,8 @@ def times(component):
     for name, item in {**inputs, **state}.items():
         if item.get('step', 'hour') not in STEPS:
             faults.append(f'{component.id}: {name}: the step is one of {", ".join(STEPS)}')
-    for name, item in state.items():
+    faults += [f'{component.id}: {name}: a value of an earlier hour or day is a state' for name, item in inputs.items() if item.get('step', 'run') != 'run']
+    for name, item in {**state, **{name: item for name, item in inputs.items() if 'initial' in item}}.items():
         first = item.get('initial')
         if item.get('per') in windows:
             continue            # the list is as long as the past
@@ -174,6 +176,14 @@ def times(component):
 def joins(component):
     """The same for `collect`: how a link takes values from a list of another kind."""
     faults, missing = [], []
+    for name, item in {**component.data['inputs'], **(component.data.get('state') or {})}.items():
+        label, take, several = f'{component.id}: {name}', item.get('take'), isinstance(item.get('from'), list)
+        if several and take is None:
+            missing.append(f'{label}: several sources and no take')
+        elif take is not None and (not several or take not in TAKE):
+            faults.append(f'{label}: take is one of {", ".join(TAKE)}, for several sources')
+        elif take == 'all' and not item.get('per') and 'sum' not in (item.get('collect') or {}):
+            faults.append(f'{label}: a single value cannot take all sources without a sum')
     for name, item, source, output in component.links():
         path = ROOT / 'components' / f'{source}.yaml'
         label, collect = f'{component.id}: {name}', item.get('collect') or {}
@@ -184,6 +194,8 @@ def joins(component):
             if there and there != item.get('per') and there not in collect.values():
                 missing.append(f'{label}: {source} gives {output} per {there}: no collect')
             wrong = [index for word, index in collect.items() if word != 'sum' and index != there]
+            if collect.get('sum') == 'run' and not Component.load(path).data.get('runs'):
+                faults.append(f'{label}: {source} has no runs to add up')
             if wrong and isinstance(item['from'], str):
                 faults.append(f'{label}: {source} does not give {output} per {", ".join(wrong)}')
     return faults, missing

@@ -81,16 +81,17 @@ An equation can have the unit `choice` too. Its formula then gives one of the wo
 - `from: legal-time` is its output of the same name.
 - `from: group-heat-balance.theta_i_mean` is its output `theta_i_mean`, which has another name here.
 - `run: without-power` says which of the `runs` of that component. If it has any, every link to it names one. `run: same` is the run with the name of the one being calculated here. `run: { tank-draw: draw-1 }` names one for each source.
-- `from: [joule-generator, combustion-boiler.Q_fou_1]` names several components, of which a project has one, or one for each element: here one for each heater. `run` then counts for those that have runs.
+- `from: [tank-totals, joule-generator, combustion-boiler]` names several components, and `take` says how many count. With `take: one` one of them gives the value, or the value of each element: of those that the project has for this service, heater, group or element, the first in the list. Here a tank comes before the heater in it. Of two results of one component, one for each service, that of the service being calculated counts. With `take: all` every source that the project has counts, joined in the order of the list, or added if `collect` says `sum`. `run` counts for those that have runs.
+- If a project does not run the source, the value comes from the building, the weather or the scenarios. `meaning` says when a link holds only for some projects.
 - On an input, it is the result for the hour or day that is being calculated. On a state, it is the result of an earlier one, see [Time](#time). The component itself can be the source.
 - Lists of the same index are joined element by element. An input with `per` whose source gives a single value takes one run of the source for each element: of each wall, each group or each hour.
-- Otherwise `collect` says how: `{ own: group }` takes the element for which this component is calculated, `{ each: emitter }` all elements one after the other, and `{ sum: system }` their sum. The word after `sum` is an index of the source, or what the source is calculated for.
+- Otherwise `collect` says how: `{ own: group }` takes the element for which this component is calculated, `{ each: emitter }` all elements one after the other, and `{ sum: system }` their sum. The word after `sum` is an index of the source, or what the source is calculated for. `{ sum: run }` adds up its runs, and then `run` is left out.
 
 An input without `from` comes from the building, the weather or the scenarios, or from several components. Its `meaning` says which.
 
 ### Time
 
-A state holds the result of the hour before. `step` says so where it is another one: `2 hours`, `day` for the day before, or `run` for the last run made before this one, in this hour or the one before. An input with `step: run` takes it from an earlier run too.
+A state holds the result of the hour before. `step` says so where it is another one: `2 hours`, `day` for the day before, or `run` for the last run made before this one, whenever that was. An input with `step: run` takes it from an earlier run too. It has an `initial` if there can be none.
 
 `initial: { is: 50, because: note on p. 1092 }` gives the value in the first step. `is` is a number, a word of `one_of`, or a name such as `theta_i_first`, which your caller supplies. The same name in two components is the same value.
 

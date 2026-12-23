@@ -85,40 +85,43 @@ tables:
     values: { room-thermostat: '2', manual: '2.5' }
 
 inputs:
-  Rat_s_ch: { unit: '1', per: emitter, from: [emitter-shares-with-a-stove.Rat_s_A, emitter-shares-with-a-stove.Rat_s_B, emitter-shares-with-a-stove.Rat_s_SDB, emitter-shares-with-a-stove.Rat_s_hors, emitter-shares-with-an-air-unit.Rat_s_A, emitter-shares-with-an-air-unit.Rat_s_B, emitter-shares-with-an-air-unit.Rat_s_SDB, emitter-shares-with-an-air-unit.Rat_s_hors], meaning: 'floor area of the rooms that the emitter heats, divided by the floor area of the group. See the reading area-of-the-group. The links hold for a house with a stove or a home with an air unit. The unit itself has the sum of two shares: see how_to_use of emitter-shares-with-an-air-unit. Otherwise it follows from the plans' }
-  Rat_t_ch: { unit: '1', per: emitter, from: [emitter-shares-with-a-stove.Rat_t_poele_A, emitter-shares-with-a-stove.Rat_t_poele_B, emitter-shares-with-a-stove.Rat_t_autre_A, emitter-shares-with-a-stove.Rat_t_autre_B, emitter-shares-with-an-air-unit.Rat_t_autre_B, emitter-shares-of-linked-emitters.Rat_t_1, emitter-shares-of-linked-emitters.Rat_t_2], meaning: 'part of the heating of those rooms that this emitter provides. 1 if it is alone there. Sheet 8.2 (pp. 530–542) gives it for several emitters in the same rooms. An air unit has Rat_ch_air of emitter-shares-with-an-air-unit, divided by its share of the floor' }
-  appliance: { unit: choice, one_of: [stove-or-insert, joule, other], per: emitter, meaning: 'stove-or-insert has its own tables, also if it burns gas (p. 535). joule is direct electric heating, for which p. 517 allows a lower certified value' }
+  Rat_s_ch: { unit: '1', per: emitter, from: [emitter-shares-with-a-stove.Rat_s_A, emitter-shares-with-a-stove.Rat_s_B, emitter-shares-with-a-stove.Rat_s_SDB, emitter-shares-with-a-stove.Rat_s_hors, emitter-shares-with-an-air-unit.Rat_s_A, emitter-shares-with-an-air-unit.Rat_s_B, emitter-shares-with-an-air-unit.Rat_s_SDB, emitter-shares-with-an-air-unit.Rat_s_hors, default-heating-of-a-home], take: all, meaning: 'floor area of the rooms that the emitter heats, divided by the floor area of the group. See the reading area-of-the-group. The links hold for a house with a stove or a home with an air unit. The unit itself has the sum of two shares: see how_to_use of emitter-shares-with-an-air-unit. Otherwise it follows from the plans' }
+  Rat_t_ch: { unit: '1', per: emitter, from: [emitter-shares-with-a-stove.Rat_t_poele_A, emitter-shares-with-a-stove.Rat_t_poele_B, emitter-shares-with-a-stove.Rat_t_autre_A, emitter-shares-with-a-stove.Rat_t_autre_B, emitter-shares-with-an-air-unit.Rat_t_autre_B, emitter-shares-of-linked-emitters.Rat_t_1, emitter-shares-of-linked-emitters.Rat_t_2, default-heating-of-a-home], take: all, meaning: 'part of the heating of those rooms that this emitter provides. 1 if it is alone there. Sheet 8.2 (pp. 530–542) gives it for several emitters in the same rooms. An air unit has Rat_ch_air of emitter-shares-with-an-air-unit, divided by its share of the floor' }
+  appliance: { unit: choice, one_of: [stove-or-insert, joule, other], per: emitter, from: default-heating-of-a-home, meaning: 'stove-or-insert has its own tables, also if it burns gas (p. 535). joule is direct electric heating, for which p. 517 allows a lower certified value. The link holds for a home delivered without heating' }
   convection:
     unit: choice
     one_of: [warm-air, radiant-on-wall, floor-or-stove, heated-wall-or-ceiling-panel, heated-ceiling-or-infrared]
     per: emitter
+    from: default-heating-of-a-home
     meaning: >
       row of Table 85, p. 515. warm-air: convectors, fan coils, unit heaters. radiant-on-wall: radiant panels and hot water radiators. floor-or-stove: heated floors, low temperature gas radiant tubes, luminous gas
       panels, inserts and wood stoves that do not store heat. heated-wall-or-ceiling-panel: heated walls, radiant ceiling panels, radiant cassettes at low or medium temperature, stoves that store heat.
-      heated-ceiling-or-infrared: heated ceilings and electric medium or short infrared. See the readings convection-of-a-gas-stove and emitter-in-no-row
-  spatial_source: { unit: choice, one_of: [class, justified], per: emitter, meaning: 'where the variation in space comes from: the class of the emitter, or a value that can be justified (p. 513). No effect on a stove or insert' }
+      heated-ceiling-or-infrared: heated ceilings and electric medium or short infrared. See the readings convection-of-a-gas-stove and emitter-in-no-row. The link holds for a home delivered without heating
+  spatial_source: { unit: choice, one_of: [class, justified], per: emitter, from: default-heating-of-a-home, meaning: 'where the variation in space comes from: the class of the emitter, or a value that can be justified (p. 513). No effect on a stove or insert. The link holds for a home delivered without heating' }
   class_em:
     unit: choice
     one_of: [A, B1, B2, B3, C]
     per: emitter
+    from: default-heating-of-a-home
     meaning: >
       class of the emitter (p. 513). A: heated floor. B1: air outlets that mix strongly, such as downward jets, nozzles and swirl diffusers. B2: blown air, beams fed with water (poutres climatiques), fan coils. B3: radiant emitters other than
-      floors, and heated ceilings. C: all others, convectors among them (p. 1012). See the reading class-of-a-water-radiator. No effect with a justified value or on a stove or insert
+      floors, and heated ceilings. C: all others, convectors among them (p. 1012). See the reading class-of-a-water-radiator. No effect with a justified value or on a stove or insert. The link holds for a home delivered without heating
   h_sp: { unit: m, per: emitter, meaning: 'height of the ceiling of the rooms that the emitter heats. The name is ours. No effect where the class has none. See the reading rooms-of-different-heights' }
   levels: { unit: choice, one_of: ['1', '2'], per: emitter, meaning: 'storeys that a stove or insert heats. It has no effect on other emitters. See the reading stove-on-three-storeys' }
   delta_vs_own: { unit: K, per: emitter, meaning: 'justified variation in space. Table 81 (p. 506) sets no limits. No effect unless spatial_source is justified' }
-  temporal_source: { unit: choice, one_of: [default, certified, tested], per: emitter, meaning: 'where the variation in time comes from: Table 87, a certified value, or a test by an accredited laboratory (p. 517). No effect on a stove or insert' }
-  full_stop: { unit: choice, one_of: ['yes', 'no'], per: emitter, meaning: 'whether the control and the emitter together can stop the heat completely. The text gives no test for it. No effect unless temporal_source is default, or on a stove or insert' }
+  temporal_source: { unit: choice, one_of: [default, certified, tested], per: emitter, from: default-heating-of-a-home, meaning: 'where the variation in time comes from: Table 87, a certified value, or a test by an accredited laboratory (p. 517). No effect on a stove or insert. The link holds for a home delivered without heating' }
+  full_stop: { unit: choice, one_of: ['yes', 'no'], per: emitter, from: default-heating-of-a-home, meaning: 'whether the control and the emitter together can stop the heat completely. The text gives no test for it. No effect unless temporal_source is default, or on a stove or insert. The link holds for a home delivered without heating' }
   stove_control: { unit: choice, one_of: [room-thermostat, manual], per: emitter, meaning: 'control of a stove or insert. No effect on other emitters. See the reading other-control-of-a-stove' }
-  delta_vt_own: { unit: K, per: emitter, meaning: 'certified or tested variation in time, as measured: the 0.5 K for a tested one is added here. No effect with the default' }
+  delta_vt_own: { unit: K, per: emitter, from: default-heating-of-a-home, meaning: 'certified or tested variation in time, as measured: the 0.5 K for a tested one is added here. No effect with the default. The link holds for a home delivered without heating' }
   Id_detection_presence:
     unit: '1'
     per: emitter
+    from: default-heating-of-a-home
     meaning: >
       1 if all emitters in the rooms that this one serves follow the presence of people, room by room, otherwise 0 (p. 508). The heating of a room must fall back at most
       15 minutes after the last person has left. A switch at each entrance of each heated room counts too (p. 520).
-      The component cannot check that the other emitters of the room have the same value
-  loses_behind: { unit: choice, one_of: ['yes', 'no'], per: emitter, meaning: 'whether the emitter is built into a floor, wall or ceiling with outdoors, the ground, a crawl space or an unheated space on the other side. See the reading heated-walls-and-ceilings' }
+      The component cannot check that the other emitters of the room have the same value. The link holds for a home delivered without heating
+  loses_behind: { unit: choice, one_of: ['yes', 'no'], per: emitter, from: default-heating-of-a-home, meaning: 'whether the emitter is built into a floor, wall or ceiling with outdoors, the ground, a crawl space or an unheated space on the other side. See the reading heated-walls-and-ceilings. The link holds for a home delivered without heating' }
   R_i: { unit: m**2*K/W, per: emitter, meaning: 'thermal resistance between the heating layer and the room, surface resistance R_si included. No effect if loses_behind is no' }
   U_e: { unit: W/(m**2*K), per: emitter, meaning: 'equivalent thermal transmittance of that floor. See the reading unheated-space-behind. No effect if loses_behind is no' }
 

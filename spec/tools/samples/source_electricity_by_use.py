@@ -1,6 +1,6 @@
 def draw(rng):
     kind = rng.choice(['heating', 'hot-water', 'heating-and-hot-water', 'heating-and-hot-water'])
-    season = '1' if kind == 'heating' else rng.choice(['0', '1', '1'])
+    season = rng.choice(['0', '1', '1'])
     water = '0' if kind == 'heating' else rng.choice(['0', '1', str(round(rng.random(), 3))])
     rooms = '0' if kind == 'hot-water' or season == '0' else rng.choice(['0', '1', str(round(rng.random(), 3))])
     return {
@@ -26,6 +26,8 @@ NAMED = {
     'time-below-the-load': {**BOTH, 'R_fonctecs': '0.2', 'R_pui_dispo': '0.8'},
     'machine-for-heating': ROOMS,
     'machine-for-heating-at-rest': {**ROOMS, 'tau_charge_ch': '0'},
+    'machine-for-heating-out-of-season': {**ROOMS, 'Aut_ch': '0', 'tau_charge_ch': '0'},
+    'refused-machine-for-heating-that-heats-out-of-season': {**ROOMS, 'Aut_ch': '0'},
     'machine-for-hot-water': WATER,
     'machine-for-hot-water-at-rest': {**REST, 'id_fougen': 'hot-water'},
     'machine-for-both-at-rest-in-winter': REST,
@@ -36,7 +38,6 @@ NAMED = {
     'refused-heating-machine-that-makes-hot-water': {**ROOMS, 'tau_charge_ecs': '0.1'},
     'refused-water-machine-that-heats': {**WATER, 'tau_charge_ch': '0.1'},
     'refused-heating-out-of-season': {**BOTH, 'Aut_ch': '0'},
-    'refused-heating-machine-out-of-season': {**ROOMS, 'Aut_ch': '0', 'tau_charge_ch': '0'},
     'refused-half-a-season': {**BOTH, 'Aut_ch': '0.5'},
     'refused-load-for-hot-water-above-1': {**BOTH, 'tau_charge_ecs': '1.1'},
     'refused-negative-load-for-hot-water': {**BOTH, 'tau_charge_ecs': '-0.1', 'R_fonctecs': '0'},

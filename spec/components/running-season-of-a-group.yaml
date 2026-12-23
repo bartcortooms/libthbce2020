@@ -15,7 +15,7 @@ summary: >
   This component gives the season in which the heating and the cooling of one group really run.
 how_to_use: >
   Run it once per group and per day, after season-of-a-generation has run for every generation that serves the group, and in the same hour. The result holds for the whole day. See the readings hour-of-the-change and which-clock there.
-  In Th-B pass no generation at all, and i_clim = 1 for every group. The results are then the seasons of the group itself, which is Eq. 91 (p. 93). They change at 9 h with those seasons. For Th-D see the reading summer-comfort.
+  In Th-B pass no generation at all, and i_clim = 1 for every group. The results are then the seasons of the group itself, which is Eq. 91 (p. 93). They change at 9 h with those seasons, so run it at the first hour of the year and then at 9 h. For Th-D see the reading summer-comfort.
   With the chosen readings, a group whose generations serve no other group keeps its own season, whatever id_raccord_reseau is. For cooling that needs i_clim = 1. So a house with one group has a result without knowing that value, for which Table 90 (p. 552) prints none by convention.
   Aut_ch_eff and Aut_fr_eff go to heating-and-cooling-need (Eq. 809, p. 524) and to restart-of-heating. season-of-the-day and season-running-sums take Aut_ch_eff of earlier days: that of day j is the value set on day j.
   A network between groups and an air handling unit have a season of their own: see season-of-a-network. A network inside a group takes that of the group (Figure 95, p. 566).
@@ -26,12 +26,12 @@ indexes:
 inputs:
   id_desservi_ch: { unit: '1', per: gen, meaning: '1 if the generation heats this group, otherwise 0. The same as in season-of-a-generation' }
   id_desservi_fr: { unit: '1', per: gen, meaning: the same for cooling }
-  id_raccord_reseau: { unit: '1', per: gen, meaning: '1 if its networks are always connected, 0 if each can be shut off at the generation (Table 90, p. 552, and p. 551). It comes from the project. See the readings one-type-per-generation and equipment-without-pipes' }
+  id_raccord_reseau: { unit: '1', per: gen, from: default-heating-of-a-home, meaning: '1 if its networks are always connected, 0 if each can be shut off at the generation (Table 90, p. 552, and p. 551). It comes from the project. See the readings one-type-per-generation and equipment-without-pipes. The link holds for a home delivered without heating' }
   Aut_ch: { unit: '1', per: gen, from: season-of-a-generation, meaning: '1 if the generation may heat today (Eq. 839), otherwise 0' }
   Aut_fr: { unit: '1', per: gen, from: season-of-a-generation, meaning: the same for cooling }
   i_clim: { unit: '1', meaning: '1 if the group has a cooling system, otherwise 0. The same as in season-of-the-day. In Th-B 1 for every group: see its reading cooling-in-bbio, which rests on Annexe II, §5.2.1, and not on this sheet' }
-  Aut_ch_pro: { unit: '1', from: season-of-the-day, meaning: '1 if the group is in its own heating season, otherwise 0. The same decision as in season-of-a-generation' }
-  Aut_fr_pro: { unit: '1', from: season-of-the-day, meaning: the same for cooling }
+  Aut_ch_pro: { unit: '1', from: season-of-the-day, step: run, initial: { is: 1, because: p. 85 }, meaning: '1 if the group is in its own heating season, otherwise 0. The same decision as in season-of-a-generation' }
+  Aut_fr_pro: { unit: '1', from: season-of-the-day, step: run, initial: { is: 0, because: p. 90 }, meaning: the same for cooling }
 
 equations:
   raccord_ch_gen: { unit: '1', per: gen, eq: '840', page: 554, is: id_raccord_reseau, meaning: 'the value whose maximum the condition above Eq. 840 tests, for the heating. The name is ours. See the reading one-test-for-two-services' }

@@ -50,6 +50,7 @@ state:
     unit: W
     per: generator
     from: heat-pump-in-an-hour.phi_rejet
+    collect: { sum: run }
     meaning: 'heat that the machine gave to the source in the hour before, in W. Page 821 (Eq. 1338) prints Wh for the hour, the same number. Negative when it heats rooms or water, positive when it cools rooms'
     initial: { is: 0, because: at the first hour of a season (note on p. 922). premier_pas does this }
   T_depart_amont_previous:

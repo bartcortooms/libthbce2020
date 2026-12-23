@@ -28,13 +28,14 @@ inputs:
   ducted: { unit: choice, one_of: ['no', 'yes'], meaning: 'whether ducts connect the machine with the air it takes heat from (p. 926)' }
   P_vent_gaine: { unit: W, meaning: 'power of the fans that serves to push the air through these ducts, for all machines on the source together. It has no default. No effect without ducts, but a negative number is then refused too. See the readings unit-of-the-power, equal-machines and fan-of-the-ventilation' }
   P_ngen: { unit: W, per: generator, meaning: 'nominal power of the machine. See the readings equal-machines and power-of-a-reversible-machine' }
-  tau_charge_gnr: { unit: '1', per: generator, from: heat-pump-in-an-hour.tau_charge, meaning: 'load of the machine: the part of its full power that it gives in this hour, for all its services together (Eq. 1331, p. 820, and p. 675)' }
+  tau_charge_gnr: { unit: '1', per: generator, from: source-electricity-by-use, meaning: 'load of the machine: the part of its full power that it gives in this hour, for all its services together (Eq. 1331, p. 820, and p. 675)' }
 
 state:
   phi_rejet_gnr_previous:
     unit: W
     per: generator
     from: heat-pump-in-an-hour.phi_rejet
+    collect: { sum: run }
     meaning: 'heat that the machine gave to the source in the hour before (Eq. 1338, p. 821, in Wh for the hour, the same number). Negative when it heats rooms or water, positive when it cools rooms'
     initial: { is: 0, because: 'The text gives none. With 0 for all, Eq. 1452 divides by nominal power' }
 

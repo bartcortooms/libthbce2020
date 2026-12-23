@@ -106,7 +106,7 @@ inputs:
   i_occ_zone: { unit: '1', from: zone-schedules, meaning: '1 if the zone is occupied in this hour, otherwise 0 (Eq. 49, p. 62)' }
   i_occ_gpm: { unit: '1', from: occupancy-for-shutters, meaning: 'the same for movable protections: 1 occupied, 0 empty during the day, −1 empty at night or in holidays (Eq. 53, p. 62). No effect with automatic management. See the reading two-indicators-of-occupancy' }
   Etp_ev: { unit: lx, from: shading-by-masks, meaning: 'total light on the window from outside, after shading. Printed Etp*' }
-  b_ecl_b: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], meaning: 'reduction of the light by a buffer space (Eq. 113, p. 124, or Eq. 129, p. 127). 1 without a buffer space. See the reading several-buffer-spaces' }
+  b_ecl_b: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction of the light by a buffer space (Eq. 113, p. 124, or Eq. 129, p. 127). 1 without a buffer space. See the reading several-buffer-spaces' }
   V_ventc: { unit: m/s, from: outdoor-climate, meaning: corrected wind speed }
   Topj_1_max: { unit: degC, from: yesterdays-highest-temperature, meaning: 'highest operative temperature of the group on the day before (Eq. 175, p. 187). Used by one option of the reading every-day-or-hot-days only' }
   Jour_auto: { unit: '1', from: shutter-automation, meaning: '1 by day and 0 at night, according to the clock of the automatic control. Eq. 184 (p. 192) for this blind is the same as Eq. 182 for shutters, but the clock may have other hours. No effect with manual management' }

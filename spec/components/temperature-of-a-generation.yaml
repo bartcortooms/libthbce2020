@@ -38,8 +38,8 @@ constants:
   theta_wm_max: { unit: degC, value: '100', table: '110', page: 658, meaning: 'highest value that the table allows for theta_wm_ch and theta_wm_ecs. The name is ours' }
 
 inputs:
-  id_type: { unit: choice, one_of: [air, water], meaning: 'what the heaters warm: the air (fictitious networks, idtype = 0) or water (1). All heating networks of a generation are of the same type (p. 664)' }
-  id_gestion_ch: { unit: choice, one_of: [constant, as-the-networks], meaning: 'whether the heaters keep a constant temperature all heating season (1) or follow the networks (2) (Table 110, p. 658). No effect with air' }
+  id_type: { unit: choice, one_of: [air, water], from: default-heating-of-a-home, meaning: 'what the heaters warm: the air (fictitious networks, idtype = 0) or water (1). All heating networks of a generation are of the same type (p. 664). The link holds for a home delivered without heating' }
+  id_gestion_ch: { unit: choice, one_of: [constant, as-the-networks], from: default-heating-of-a-home, meaning: 'whether the heaters keep a constant temperature all heating season (1) or follow the networks (2) (Table 110, p. 658). No effect with air. The link holds for a home delivered without heating' }
   theta_wm_ch: { unit: degC, meaning: 'constant temperature of the heaters, the average of departure and return (Table 110, p. 658, and p. 671). It counts only with id_gestion_ch constant, and only with water. Otherwise pass any value from 0 to 100 °C' }
   theta_wm_ecs: { unit: degC, from: pipes-to-the-hot-water-substations.theta_moy, meaning: 'temperature of the heaters for hot water that is heated while it is used (Table 110, p. 658). See the reading value-for-hot-water. Pass any value from 0 to 100 °C if there is no such heater, and do not use the result. The link holds for substations in the flats. In other cases the project gives it' }
   i_relance: { unit: '1', per: dp, from: pipes-between-groups, meaning: '1 if a restart is running in a group that the network supplies (Eq. 888, p. 593)' }

@@ -56,10 +56,10 @@ inputs:
   Wveille_saisi: { unit: W, meaning: 'electric power without load, in the same way, without a pilot light. See the reading unknown-electricity-at-rest' }
   P_veilleuse: { unit: W, meaning: 'gas used by the pilot light, a small flame that always burns. 0 without one. The page gives no default and does not name the heating value. The name is ours' }
   theta_fonct_min: { unit: degC, meaning: 'lowest temperature of the water. 20 °C if it is not known. See the reading lowest-temperature' }
-  Q_req: { unit: Wh, from: [generation-control, demand-on-one-of-several-heaters], run: { generation-control: hot-water, demand-on-one-of-several-heaters: hot-water }, meaning: 'heat asked for hot water in this hour, with what was left from earlier (Eqs. 1016 and 1020, pp. 673 and 675)' }
+  Q_req: { unit: Wh, from: [demand-on-one-of-several-heaters, generation-control], take: one, run: { generation-control: hot-water, demand-on-one-of-several-heaters: hot-water }, meaning: 'heat asked for hot water in this hour, with what was left from earlier (Eqs. 1016 and 1020, pp. 673 and 675)' }
   theta_aval_ecs: { unit: degC, from: temperature-of-a-generation, meaning: 'average temperature of the water that the heater makes (Eq. 1009, p. 671). It is also used in hours without demand' }
   theta_amb: { unit: degC, from: air-around-the-generation, meaning: temperature of the air around the heater }
-  id_encl: { unit: '1', from: [zone-schedules.i_ecs, hot-water-pipes-between-groups], meaning: '1 on a day on which water is heated (Eq. 1007, p. 670), as in generation-control' }
+  id_encl: { unit: '1', from: [hot-water-pipes-between-groups, zone-schedules.i_ecs], take: one, meaning: '1 on a day on which water is heated (Eq. 1007, p. 670), as in generation-control' }
 
 state:
   id_a_fonctionne_1: { unit: '1', from: gas-water-heater.id_a_fonctionne, meaning: 'id_a_fonctionne of the hour before: 3 if the heater worked, 0 if not', initial: { is: 0, because: 'Table 123, p. 713' } }
