@@ -1,0 +1,146 @@
+id: source-electricity-by-use
+title: Load of a heat pump for both services, and where its fans and pumps count
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.17.3.7.2 and 8.17.3.8
+  sheet: 8.17 C_GEN_Gestion/régulation de la génération
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A heat pump may need fans or pumps to bring it the heat of the air, the ground or water. Their electricity must be counted under heating or under hot water.
+  This component says how hard a heat pump worked in one hour for both services together, and which part of that electricity belongs to each.
+how_to_use: >
+  Run it once per hour for each heat pump, after its hot water and its heating. Give tau_charge_gnr to heat-pump-air-source-fans or heat-pump-source-pumps, which return the electricity W_aux_am_gnr of this machine.
+  Multiply that by part_aux_ch and add it to the electricity for heating, and by part_aux_ecs and add it to the electricity for hot water (Eq. 1055, p. 687). Eq. 1054 (p. 687) also adds it to the auxiliaries of the machine, which is a result of its own: do not count it twice.
+  A machine for heating alone has the load 0 for hot water, and one for hot water alone the load 0 for heating.
+  Left out: a machine that cooled in this hour, whose fans and pumps count under cooling (Eq. 1055).
+
+inputs:
+  id_fougen: { unit: choice, one_of: [heating, hot-water, heating-and-hot-water], meaning: 'what the machine can do (Table 110, p. 657): 1, 3 or 4' }
+  Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of the generation' }
+  tau_charge_ecs: { unit: '1', from: heat-pump-in-an-hour.tau_charge, meaning: 'load of the machine for hot water in this hour, from its run for hot water, also for a tank. 0 if it made none' }
+  R_fonctecs: { unit: '1', meaning: 'part of the hour that it needed at full power for hot water, the same as in demand-on-one-of-several-heaters, printed Rfont_ecs here. For a heat pump take tau_charge_ecs: p. 811 describes it as the time at full power, and Figure 139 (p. 818) draws it so. Then it can never be above the load or below that for hot water' }
+  tau_charge_ch: { unit: '1', from: heat-pump-in-an-hour.tau_charge, meaning: 'load of the machine for heating, from its run for heating: the part that it used of the power that hot water had left. 0 if it did not heat' }
+  R_pui_dispo: { unit: '1', from: demand-on-one-of-several-heaters, meaning: 'part of the hour that hot water left for heating, from the run for heating' }
+
+equations:
+  tau_charge_gnr: { unit: '1', basis: 'The updates after each call of the heater, printed without a number, pp. 675, 677, 679 and 680. For hot water the page multiplies by an available part of 1', is: tau_charge_ecs + R_pui_dispo * tau_charge_ch, meaning: 'load of the machine in the whole hour, for both services, printed τcharge with gnr above' }
+  Rat_ecs: { unit: '1', eq: '1055', page: 687, is: R_fonctecs / tau_charge_gnr if tau_charge_gnr > 0 else 0, meaning: 'part of hot water in the load of the hour. The name is ours. See the reading time-or-load' }
+  part_aux_fr: { unit: '1', eq: '1055', page: 687, is: 1 - Rat_ecs if tau_charge_gnr > 0 else 0, meaning: 'part that the page adds to cooling, in the cell Qcef(2;50), although the machine did not cool. The names with part are ours. See the reading heating-booked-as-cooling' }
+  part_aux_ecs: { unit: '1', eq: '1055', page: 687, is: "Rat_ecs if tau_charge_gnr > 0 else (1 if id_fougen == 'hot-water' or Aut_ch == 0 else 0)", meaning: 'part for hot water, the cell Qcef(3;50). Without load it is everything for a machine that can only make hot water in this hour' }
+  part_aux_ch: { unit: '1', eq: '1055', page: 687, is: "0 if tau_charge_gnr > 0 or id_fougen == 'hot-water' or Aut_ch == 0 else 1", meaning: 'part for heating, the cell Qcef(1;50). As printed it is only for hours without load' }
+
+outputs: [tau_charge_gnr, part_aux_fr, part_aux_ecs, part_aux_ch]
+
+readings:
+  heating-booked-as-cooling:
+    kind: error
+    question: Does the electricity of the fans and pumps of a machine that heats the rooms count under heating or under cooling?
+    where: Eq. 1055, p. 687
+    options:
+      heating:
+        says: Under heating.
+        sets:
+          part_aux_fr: 0 * tau_charge_gnr
+          part_aux_ch: "1 - Rat_ecs if tau_charge_gnr > 0 else (0 if id_fougen == 'hot-water' or Aut_ch == 0 else 1)"
+      cooling-as-printed:
+        says: Under cooling. The page prints the number 2 for the part that hot water leaves.
+        effect: as-printed
+    chosen: heating
+    because: >
+      The line stands under “otherwise”, for a machine that has not cooled in this hour. The sentence above asks for a share by the load of each service, and the only other service with a load is heating. As printed, a house without cooling would use electricity for cooling. Without load the same equation uses the number 1.
+    in_2012: Eq. 1097, p. 670, prints the number 1.
+    status: No official answer known. The 2012 text agrees.
+  time-or-load:
+    kind: contradiction
+    question: Is the electricity divided by the load of each service or by the time that hot water takes?
+    where: Eq. 1055 against the sentence above Eq. 1054, p. 687
+    options:
+      time:
+        says: By the time that hot water would take at full power, as the equation prints.
+      load:
+        says: By the loads, as the sentence says.
+        sets:
+          Rat_ecs: tau_charge_ecs / tau_charge_gnr if tau_charge_gnr > 0 else 0
+    chosen: time
+    because: >
+      The equation is more precise than the sentence. For a heat pump both are the same number: the load for hot water is the part of the full power that was used, over the whole hour.
+      Against it, if the time were below the load, a machine for hot water alone would have a part for heating.
+    in_2012: The same sentence and the same formula (Eq. 1097, p. 670).
+    status: No official answer known.
+  load-in-the-time-left:
+    kind: gap
+    question: Is the load for heating a part of the whole hour or of the time that hot water has left?
+    where: The updates after the call of the heater, pp. 677 and 680
+    options:
+      of-the-time-left:
+        says: Of the time that is left. So it is multiplied by that time, as the page prints.
+      of-the-whole-hour:
+        says: Of the whole hour. The loads are simply added.
+        sets:
+          tau_charge_gnr: tau_charge_ecs + tau_charge_ch
+    chosen: of-the-time-left
+    because: >
+      The page multiplies, which is only right for a load in the time that is left. heat-pump-in-an-hour gives it so. The sheet of another heater may divide by the power of the whole hour: then the time would count twice.
+    in_2012: The same line (pp. 657 and 661).
+    status: No official answer known.
+  hours-in-which-it-counts:
+    kind: gap
+    question: In which hours do the fans and pumps of the source count?
+    where: The sentence above Eq. 1053, p. 687, with Eq. 1055
+    options:
+      in-its-season:
+        says: In every hour in which one of its services is in season, also without load. In other hours do not run this component, and count nothing.
+      with-load:
+        says: Only in hours in which it works. Do not run it without load.
+        effect: elsewhere
+        in: caller
+      always:
+        says: In all hours. As printed, a machine for heating alone then has electricity for hot water in summer. This is refused here.
+        effect: not-calculated
+    chosen: in-its-season
+    because: >
+      The page says that it is calculated only in the periods in which the machine works, and does not define them. It uses the same word for the season of a service (pp. 676 and 677). Eq. 1055 has a line for hours without load, so load cannot be the condition. The caller decides, so no formula changes.
+    in_2012: The same words and the same lines (p. 670).
+    status: No official answer known.
+
+domain:
+  - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }
+  - { require: tau_charge_ecs >= 0 and tau_charge_ecs <= 1, because: it is a part of the full power }
+  - { require: tau_charge_ch >= 0 and tau_charge_ch <= 1, because: it is a part of the power that is left }
+  - { require: R_pui_dispo >= 0 and R_pui_dispo <= 1, because: it is a part of an hour }
+  - { require: R_fonctecs >= 0 and R_fonctecs <= tau_charge_gnr, because: 'hot water cannot take a larger part of the load than there is. The part for heating would be negative' }
+  - { require: tau_charge_ch == 0 or abs(R_pui_dispo + R_fonctecs - 1) <= 1e-9, because: 'heating has the time that hot water leaves (p. 677). The small difference is for rounding' }
+  - { require: "id_fougen != 'heating' or tau_charge_ecs == 0", because: a machine for the rooms alone makes no hot water }
+  - { require: "id_fougen != 'hot-water' or tau_charge_ch == 0", because: a machine for hot water alone does not heat the rooms }
+  - { require: Aut_ch == 1 or tau_charge_ch == 0, because: 'outside the heating season no heater works for the rooms (pp. 677 and 680)' }
+  - { require: "id_fougen != 'heating' or Aut_ch == 1", because: 'fans and pumps are only calculated in the periods in which the machine works (p. 687). Do not run it outside the season of a machine for heating alone. As printed, its electricity would go to hot water' }
+
+properties:
+  - name: the parts together are everything
+    zero: part_aux_fr + part_aux_ecs + part_aux_ch - 1
+  - name: no part is negative
+    true: part_aux_fr >= 0 and part_aux_ecs >= 0 and part_aux_ch >= 0
+  - name: nothing goes to cooling
+    zero: part_aux_fr
+  - name: a machine for hot water alone has nothing for heating
+    when: "id_fougen == 'hot-water' and R_fonctecs == tau_charge_ecs"
+    true: part_aux_ch == 0 and part_aux_ecs == 1
+  - name: a machine for heating alone has nothing for hot water
+    when: "id_fougen == 'heating' and R_fonctecs == 0"
+    true: part_aux_ecs == 0 and part_aux_ch == 1
+  - name: the load of an hour is never more than full
+    when: R_pui_dispo + tau_charge_ecs <= 1
+    true: tau_charge_gnr <= 1
+  - name: hot water pays for the time that it took
+    when: tau_charge_gnr > 0
+    zero: part_aux_ecs * tau_charge_gnr - R_fonctecs
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

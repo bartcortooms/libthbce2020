@@ -1,0 +1,2369 @@
+{
+ "component": "source-electricity-by-use",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-both-uses",
+   "why": "Hot water and heating in the hour, R_font_ecs = load for hot water",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.3,
+    "R_fonctecs": 0.3,
+    "tau_charge_ch": 0.6,
+    "R_pui_dispo": 0.7
+   },
+   "expect": {
+    "tau_charge_gnr": 0.72,
+    "part_aux_ecs": 0.416666666666667,
+    "part_aux_fr": 0.583333333333333,
+    "part_aux_ch": 0
+   },
+   "readings": {
+    "heating-booked-as-cooling": "cooling-as-printed"
+   }
+  },
+  {
+   "id": "reader-both-uses-heating",
+   "why": "Hot water and heating in the hour, R_font_ecs = load for hot water",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.3,
+    "R_fonctecs": 0.3,
+    "tau_charge_ch": 0.6,
+    "R_pui_dispo": 0.7
+   },
+   "expect": {
+    "tau_charge_gnr": 0.72,
+    "part_aux_ecs": 0.416666666666667,
+    "part_aux_fr": 0,
+    "part_aux_ch": 0.583333333333333
+   }
+  },
+  {
+   "id": "reader-both-uses-plain",
+   "why": "Hot water and heating in the hour, R_font_ecs = load for hot water",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.3,
+    "R_fonctecs": 0.3,
+    "tau_charge_ch": 0.6,
+    "R_pui_dispo": 0.7
+   },
+   "expect": {
+    "tau_charge_gnr": 0.9,
+    "part_aux_ecs": 0.333333333333333,
+    "part_aux_fr": 0.666666666666667,
+    "part_aux_ch": 0
+   },
+   "readings": {
+    "heating-booked-as-cooling": "cooling-as-printed",
+    "load-in-the-time-left": "of-the-whole-hour"
+   }
+  },
+  {
+   "id": "reader-both-uses-heating-plain",
+   "why": "Hot water and heating in the hour, R_font_ecs = load for hot water",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.3,
+    "R_fonctecs": 0.3,
+    "tau_charge_ch": 0.6,
+    "R_pui_dispo": 0.7
+   },
+   "expect": {
+    "tau_charge_gnr": 0.9,
+    "part_aux_ecs": 0.333333333333333,
+    "part_aux_fr": 0,
+    "part_aux_ch": 0.666666666666667
+   },
+   "readings": {
+    "load-in-the-time-left": "of-the-whole-hour"
+   }
+  },
+  {
+   "id": "reader-R_font-below-load",
+   "why": "R_font_ecs smaller than the load for hot water: time or load as the key",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.45,
+    "R_fonctecs": 0.36,
+    "tau_charge_ch": 0.5,
+    "R_pui_dispo": 0.64
+   },
+   "expect": {
+    "tau_charge_gnr": 0.77,
+    "part_aux_ecs": 0.467532467532468,
+    "part_aux_fr": 0.532467532467532,
+    "part_aux_ch": 0
+   },
+   "readings": {
+    "heating-booked-as-cooling": "cooling-as-printed"
+   }
+  },
+  {
+   "id": "reader-R_font-below-load-heating",
+   "why": "R_font_ecs smaller than the load for hot water: time or load as the key",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.45,
+    "R_fonctecs": 0.36,
+    "tau_charge_ch": 0.5,
+    "R_pui_dispo": 0.64
+   },
+   "expect": {
+    "tau_charge_gnr": 0.77,
+    "part_aux_ecs": 0.467532467532468,
+    "part_aux_fr": 0,
+    "part_aux_ch": 0.532467532467532
+   }
+  },
+  {
+   "id": "reader-R_font-below-load-load",
+   "why": "R_font_ecs smaller than the load for hot water: time or load as the key",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.45,
+    "R_fonctecs": 0.36,
+    "tau_charge_ch": 0.5,
+    "R_pui_dispo": 0.64
+   },
+   "expect": {
+    "tau_charge_gnr": 0.77,
+    "part_aux_ecs": 0.584415584415584,
+    "part_aux_fr": 0.415584415584416,
+    "part_aux_ch": 0
+   },
+   "readings": {
+    "heating-booked-as-cooling": "cooling-as-printed",
+    "time-or-load": "load"
+   }
+  },
+  {
+   "id": "reader-R_font-below-load-heating-load",
+   "why": "R_font_ecs smaller than the load for hot water: time or load as the key",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.45,
+    "R_fonctecs": 0.36,
+    "tau_charge_ch": 0.5,
+    "R_pui_dispo": 0.64
+   },
+   "expect": {
+    "tau_charge_gnr": 0.77,
+    "part_aux_ecs": 0.584415584415584,
+    "part_aux_fr": 0,
+    "part_aux_ch": 0.415584415584416
+   },
+   "readings": {
+    "time-or-load": "load"
+   }
+  },
+  {
+   "id": "reader-heating-only-hour",
+   "why": "No hot water in the hour",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0.7,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0.7,
+    "part_aux_ecs": 0,
+    "part_aux_fr": 1,
+    "part_aux_ch": 0
+   },
+   "readings": {
+    "heating-booked-as-cooling": "cooling-as-printed"
+   }
+  },
+  {
+   "id": "reader-heating-only-hour-heating",
+   "why": "No hot water in the hour",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0.7,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0.7,
+    "part_aux_ecs": 0,
+    "part_aux_fr": 0,
+    "part_aux_ch": 1
+   }
+  },
+  {
+   "id": "reader-heating-heater",
+   "why": "Heater for heating only, loaded",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0.55,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0.55,
+    "part_aux_ecs": 0,
+    "part_aux_fr": 1,
+    "part_aux_ch": 0
+   },
+   "readings": {
+    "heating-booked-as-cooling": "cooling-as-printed"
+   }
+  },
+  {
+   "id": "reader-heating-heater-heating",
+   "why": "Heater for heating only, loaded",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0.55,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0.55,
+    "part_aux_ecs": 0,
+    "part_aux_fr": 0,
+    "part_aux_ch": 1
+   }
+  },
+  {
+   "id": "reader-hot-water-only-hour",
+   "why": "Double heater, no heating demand, heating season",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.35,
+    "R_fonctecs": 0.35,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0.65
+   },
+   "expect": {
+    "tau_charge_gnr": 0.35,
+    "part_aux_ecs": 1,
+    "part_aux_fr": 0,
+    "part_aux_ch": 0
+   },
+   "readings": {
+    "heating-booked-as-cooling": "cooling-as-printed"
+   }
+  },
+  {
+   "id": "reader-hot-water-heater",
+   "why": "Heater for hot water only, loaded, heating season",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.62,
+    "R_fonctecs": 0.62,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0.38
+   },
+   "expect": {
+    "tau_charge_gnr": 0.62,
+    "part_aux_ecs": 1,
+    "part_aux_fr": 0,
+    "part_aux_ch": 0
+   },
+   "readings": {
+    "heating-booked-as-cooling": "cooling-as-printed"
+   }
+  },
+  {
+   "id": "reader-hot-water-heater-R_font-below",
+   "why": "Heater for hot water only with R_font_ecs below its load: a rest goes to a use that it does not have",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.5,
+    "R_fonctecs": 0.4,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0.6
+   },
+   "expect": {
+    "tau_charge_gnr": 0.5,
+    "part_aux_ecs": 0.8,
+    "part_aux_fr": 0.2,
+    "part_aux_ch": 0
+   },
+   "readings": {
+    "heating-booked-as-cooling": "cooling-as-printed"
+   }
+  },
+  {
+   "id": "reader-hot-water-heater-R_font-below-heating",
+   "why": "Heater for hot water only with R_font_ecs below its load: a rest goes to a use that it does not have",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.5,
+    "R_fonctecs": 0.4,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0.6
+   },
+   "expect": {
+    "tau_charge_gnr": 0.5,
+    "part_aux_ecs": 0.8,
+    "part_aux_fr": 0,
+    "part_aux_ch": 0.2
+   }
+  },
+  {
+   "id": "reader-hot-water-heater-R_font-below-load",
+   "why": "Heater for hot water only with R_font_ecs below its load: a rest goes to a use that it does not have",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.5,
+    "R_fonctecs": 0.4,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0.6
+   },
+   "expect": {
+    "tau_charge_gnr": 0.5,
+    "part_aux_ecs": 1,
+    "part_aux_fr": 0,
+    "part_aux_ch": 0
+   },
+   "readings": {
+    "heating-booked-as-cooling": "cooling-as-printed",
+    "time-or-load": "load"
+   }
+  },
+  {
+   "id": "reader-double-heater-summer",
+   "why": "Double heater loaded outside the heating season",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 0.28,
+    "R_fonctecs": 0.28,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0.72
+   },
+   "expect": {
+    "tau_charge_gnr": 0.28,
+    "part_aux_ecs": 1,
+    "part_aux_fr": 0,
+    "part_aux_ch": 0
+   },
+   "readings": {
+    "heating-booked-as-cooling": "cooling-as-printed"
+   }
+  },
+  {
+   "id": "reader-full-hour-of-hot-water",
+   "why": "R_font_ecs = 1, R_pui_dispo = 0: heating not called",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 1,
+    "R_fonctecs": 1,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_ecs": 1,
+    "part_aux_fr": 0,
+    "part_aux_ch": 0
+   },
+   "readings": {
+    "heating-booked-as-cooling": "cooling-as-printed"
+   }
+  },
+  {
+   "id": "reader-both-full",
+   "why": "Full load in both parts of the hour: total load 1",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.25,
+    "R_fonctecs": 0.25,
+    "tau_charge_ch": 1,
+    "R_pui_dispo": 0.75
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_ecs": 0.25,
+    "part_aux_fr": 0.75,
+    "part_aux_ch": 0
+   },
+   "readings": {
+    "heating-booked-as-cooling": "cooling-as-printed"
+   }
+  },
+  {
+   "id": "reader-both-full-heating",
+   "why": "Full load in both parts of the hour: total load 1",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.25,
+    "R_fonctecs": 0.25,
+    "tau_charge_ch": 1,
+    "R_pui_dispo": 0.75
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_ecs": 0.25,
+    "part_aux_fr": 0,
+    "part_aux_ch": 0.75
+   }
+  },
+  {
+   "id": "reader-barely-loaded",
+   "why": "Load just above 0, heating only: the other side of the threshold",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0.0001,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0.0001,
+    "part_aux_ecs": 0,
+    "part_aux_fr": 1,
+    "part_aux_ch": 0
+   },
+   "readings": {
+    "heating-booked-as-cooling": "cooling-as-printed"
+   }
+  },
+  {
+   "id": "reader-barely-loaded-heating",
+   "why": "Load just above 0, heating only: the other side of the threshold",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0.0001,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0.0001,
+    "part_aux_ecs": 0,
+    "part_aux_fr": 0,
+    "part_aux_ch": 1
+   }
+  },
+  {
+   "id": "reader-no-load-double-in-season",
+   "why": "No load, double heater, heating season",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_ch": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0
+   }
+  },
+  {
+   "id": "reader-no-load-double-summer",
+   "why": "No load, double heater, outside the heating season",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_ch": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1
+   }
+  },
+  {
+   "id": "reader-no-load-hot-water-heater",
+   "why": "No load, hot water heater, heating season",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_ch": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1
+   }
+  },
+  {
+   "id": "reader-no-load-hot-water-heater-summer",
+   "why": "No load, both conditions for hot water true",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_ch": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1
+   }
+  },
+  {
+   "id": "reader-no-load-heating-heater",
+   "why": "No load, heating heater, heating season",
+   "origin": "independent-reading",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_ch": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0
+   }
+  },
+  {
+   "id": "hot-water-and-heating",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.3,
+    "R_fonctecs": 0.3,
+    "tau_charge_ch": 0.5,
+    "R_pui_dispo": 0.7
+   },
+   "expect": {
+    "tau_charge_gnr": 0.65,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0.46153846153846156,
+    "part_aux_ch": 0.5384615384615384
+   },
+   "intermediate": {
+    "Rat_ecs": 0.46153846153846156
+   }
+  },
+  {
+   "id": "full-hour-for-both",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.3,
+    "R_fonctecs": 0.3,
+    "tau_charge_ch": 1,
+    "R_pui_dispo": 0.7
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0.3,
+    "part_aux_ch": 0.7
+   },
+   "intermediate": {
+    "Rat_ecs": 0.3
+   }
+  },
+  {
+   "id": "hot-water-all-hour",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 1,
+    "R_fonctecs": 1,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "time-below-the-load",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.3,
+    "R_fonctecs": 0.2,
+    "tau_charge_ch": 0.5,
+    "R_pui_dispo": 0.8
+   },
+   "expect": {
+    "tau_charge_gnr": 0.7,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0.2857142857142857,
+    "part_aux_ch": 0.7142857142857143
+   },
+   "intermediate": {
+    "Rat_ecs": 0.2857142857142857
+   }
+  },
+  {
+   "id": "machine-for-heating",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0.62,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0.62,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "machine-for-heating-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "machine-for-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.3,
+    "R_fonctecs": 0.3,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0.7
+   },
+   "expect": {
+    "tau_charge_gnr": 0.3,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "machine-for-hot-water-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "machine-for-both-at-rest-in-winter",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "machine-for-both-at-rest-in-summer",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "refused-time-above-the-load",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.1,
+    "R_fonctecs": 0.5,
+    "tau_charge_ch": 0.2,
+    "R_pui_dispo": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-time-that-does-not-add-up",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.3,
+    "R_fonctecs": 0.3,
+    "tau_charge_ch": 0.5,
+    "R_pui_dispo": 0.6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-time",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.3,
+    "R_fonctecs": -0.1,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-heating-machine-that-makes-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.1,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0.62,
+    "R_pui_dispo": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-water-machine-that-heats",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.3,
+    "R_fonctecs": 0.3,
+    "tau_charge_ch": 0.1,
+    "R_pui_dispo": 0.7
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-heating-out-of-season",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 0.3,
+    "R_fonctecs": 0.3,
+    "tau_charge_ch": 0.5,
+    "R_pui_dispo": 0.7
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-heating-machine-out-of-season",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-season",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 0.5,
+    "tau_charge_ecs": 0.3,
+    "R_fonctecs": 0.3,
+    "tau_charge_ch": 0.5,
+    "R_pui_dispo": 0.7
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-load-for-hot-water-above-1",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 1.1,
+    "R_fonctecs": 0.3,
+    "tau_charge_ch": 0.5,
+    "R_pui_dispo": 0.7
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-load-for-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": -0.1,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0.5,
+    "R_pui_dispo": 0.7
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-load-for-heating-above-1",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.3,
+    "R_fonctecs": 0.3,
+    "tau_charge_ch": 1.1,
+    "R_pui_dispo": 0.7
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-load-for-heating",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.3,
+    "R_fonctecs": 0.1,
+    "tau_charge_ch": -0.1,
+    "R_pui_dispo": 0.7
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-than-an-hour",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.3,
+    "R_fonctecs": 0.3,
+    "tau_charge_ch": 0.5,
+    "R_pui_dispo": 1.1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-part-of-the-hour",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.3,
+    "R_fonctecs": 0.1,
+    "tau_charge_ch": 0.5,
+    "R_pui_dispo": -0.1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 1,
+    "R_fonctecs": 1,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.965,
+    "R_fonctecs": 0.965,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0.035
+   },
+   "expect": {
+    "tau_charge_gnr": 0.965,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 0.182,
+    "R_fonctecs": 0.182,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0.818
+   },
+   "expect": {
+    "tau_charge_gnr": 0.182,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 1,
+    "R_fonctecs": 1,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.586,
+    "R_fonctecs": 0.586,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0.414
+   },
+   "expect": {
+    "tau_charge_gnr": 0.586,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 0.786,
+    "R_fonctecs": 0.786,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0.214
+   },
+   "expect": {
+    "tau_charge_gnr": 0.786,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 0.806,
+    "R_fonctecs": 0.806,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0.194
+   },
+   "expect": {
+    "tau_charge_gnr": 0.806,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 1,
+    "R_fonctecs": 1,
+    "tau_charge_ch": 1,
+    "R_pui_dispo": 0
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0.92,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0.92,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 1,
+    "R_fonctecs": 1,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 0.86,
+    "R_fonctecs": 0.86,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0.14
+   },
+   "expect": {
+    "tau_charge_gnr": 0.86,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 1,
+    "R_fonctecs": 1,
+    "tau_charge_ch": 0.882,
+    "R_pui_dispo": 0
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 1,
+    "R_fonctecs": 1,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 1,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 1,
+    "R_fonctecs": 1,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 0.291,
+    "R_fonctecs": 0.291,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0.709
+   },
+   "expect": {
+    "tau_charge_gnr": 0.291,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 1,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.152,
+    "R_fonctecs": 0.152,
+    "tau_charge_ch": 1,
+    "R_pui_dispo": 0.848
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0.152,
+    "part_aux_ch": 0.848
+   },
+   "intermediate": {
+    "Rat_ecs": 0.152
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0.733,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0.733,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.218,
+    "R_fonctecs": 0.218,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0.782
+   },
+   "expect": {
+    "tau_charge_gnr": 0.218,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.117,
+    "R_fonctecs": 0.117,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0.883
+   },
+   "expect": {
+    "tau_charge_gnr": 0.117,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 1,
+    "R_fonctecs": 1,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 1,
+    "R_fonctecs": 1,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 1,
+    "R_fonctecs": 1,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 1,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 1,
+    "R_fonctecs": 1,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 1,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0.438,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0.438,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.417,
+    "R_fonctecs": 0.417,
+    "tau_charge_ch": 1,
+    "R_pui_dispo": 0.583
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0.417,
+    "part_aux_ch": 0.583
+   },
+   "intermediate": {
+    "Rat_ecs": 0.417
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0.374,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0.374,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 1,
+    "R_fonctecs": 1,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 1,
+    "R_fonctecs": 1,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0.04,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0.04,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 0.817,
+    "R_fonctecs": 0.817,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0.183
+   },
+   "expect": {
+    "tau_charge_gnr": 0.817,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 1,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 0.359,
+    "R_fonctecs": 0.359,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0.641
+   },
+   "expect": {
+    "tau_charge_gnr": 0.359,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 0.996,
+    "R_fonctecs": 0.996,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0.004
+   },
+   "expect": {
+    "tau_charge_gnr": 0.996,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 1,
+    "R_fonctecs": 1,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.737,
+    "R_fonctecs": 0.737,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0.263
+   },
+   "expect": {
+    "tau_charge_gnr": 0.737,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 1,
+    "R_fonctecs": 1,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 1,
+    "R_fonctecs": 1,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 0.711,
+    "R_fonctecs": 0.711,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0.289
+   },
+   "expect": {
+    "tau_charge_gnr": 0.711,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 1,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.687,
+    "R_fonctecs": 0.687,
+    "tau_charge_ch": 1,
+    "R_pui_dispo": 0.313
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0.687,
+    "part_aux_ch": 0.313
+   },
+   "intermediate": {
+    "Rat_ecs": 0.687
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0.503,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0.503,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 0,
+    "tau_charge_ecs": 1,
+    "R_fonctecs": 1,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 1,
+    "R_fonctecs": 1,
+    "tau_charge_ch": 0.682,
+    "R_pui_dispo": 0
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0.076,
+    "R_fonctecs": 0.076,
+    "tau_charge_ch": 1,
+    "R_pui_dispo": 0.924
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0.076,
+    "part_aux_ch": 0.924
+   },
+   "intermediate": {
+    "Rat_ecs": 0.076
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 0,
+    "R_fonctecs": 0,
+    "tau_charge_ch": 0.11,
+    "R_pui_dispo": 1
+   },
+   "expect": {
+    "tau_charge_gnr": 0.11,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0,
+    "part_aux_ch": 1
+   },
+   "intermediate": {
+    "Rat_ecs": 0
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "tau_charge_ecs": 1,
+    "R_fonctecs": 1,
+    "tau_charge_ch": 1,
+    "R_pui_dispo": 0
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1
+   }
+  }
+ ]
+}

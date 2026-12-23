@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 102 |
-| Contradictions | Two places in the text disagree | 420 |
-| Gaps | The text does not say what to do, or leaves something undefined | 560 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 247 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 106 |
+| Contradictions | Two places in the text disagree | 427 |
+| Gaps | The text does not say what to do, or leaves something undefined | 574 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 249 |
 
 ## Errors
 
@@ -268,6 +268,28 @@ Status: Shown from the equations and settled by p. 1384.
 In 2012: Nothing comparable was found.
 
 Status: Shown from the equations and Table 335.
+
+### Does a cascade begin with the whole demand or only with what was left over from the hour before?
+
+[What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `name-in-the-first-step` · Eqs. 1029 and 1030, p. 678, against Figure 108, p. 654
+
+- `whole-demand` **(chosen)**: With the whole demand, with what was left over.
+- `what-was-left`: With what was left over, because the page prints the name Qrep. This is not calculated here.
+
+In 2012: Eq. 1072, p. 658, prints Qreq_tot_ar.
+
+Status: No official answer known. The 2012 text agrees.
+
+### What is the next heater of a cascade asked for?
+
+[What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `what-the-next-heater-is-asked` · The lines Rreq = Rrest, pp. 678 and 680, against Figure 108, p. 654
+
+- `what-is-left` **(chosen)**: What the heater before it could not give.
+- `whole-demand-again`: The whole demand again. The page sets Rreq, a name that nothing uses, so Qreq keeps its value.
+
+In 2012: Pages 658, 660 and 661 print Qreq = Qrest.
+
+Status: No official answer known. The 2012 text agrees.
 
 ### In which unit is the energy of the year?
 
@@ -554,6 +576,17 @@ Status: No official answer known.
 In 2012: Eqs. 435, 437, 439 and 441, pp. 324–325, print the same product under the same headings. The formula is old, which speaks against this option.
 
 Status: No official answer known for 2020. The previous official text prints the formula that we do not follow.
+
+### Does the heat that a cascade gives to the rooms count as heating or as cooling?
+
+[Heat that several heaters gave together, and what is left](components/heat-of-several-heaters.yaml), `heat-under-the-name-of-cooling` · The updates after the call of the heater, p. 680, against p. 677
+
+- `heating` **(chosen)**: As heating.
+- `cooling-as-printed`: As cooling. Page 680 adds it to Qfou_fr, and Qfou_ch stays 0. This is not calculated here.
+
+In 2012: Page 661 prints Qfou_ch.
+
+Status: No official answer known. The 2012 text agrees.
 
 ### What is the unit of Pvent,gaine?
 
@@ -976,6 +1009,17 @@ Status: No official answer known.
 In 2012: Page 1137 prints 1/cos(…) on one line with the −1 after it, inside the outer bracket. That is the chosen formula.
 
 Status: No official answer known for 2020. The previous official text prints the chosen formula.
+
+### Does the electricity of the fans and pumps of a machine that heats the rooms count under heating or under cooling?
+
+[Load of a heat pump for both services, and where its fans and pumps count](components/source-electricity-by-use.yaml), `heating-booked-as-cooling` · Eq. 1055, p. 687
+
+- `heating` **(chosen)**: Under heating.
+- `cooling-as-printed`: Under cooling. The page prints the number 2 for the part that hot water leaves.
+
+In 2012: Eq. 1097, p. 670, prints the number 1.
+
+Status: No official answer known. The 2012 text agrees.
 
 ### What does the minimum in Eqs. 2544 and 2545 compare?
 
@@ -1894,6 +1938,59 @@ Status: The equation. No official answer known.
 In 2012: Nothing comparable was found.
 
 Status: Settled by the edition.
+
+### Is a heater for the rooms calculated in an hour in which nothing is asked of it?
+
+[What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `heater-without-demand` · pp. 677 and 680, with p. 667
+
+- `calculated` **(chosen)**: Yes, in every hour of the heating season in which it has time left. Its sheet says what it uses without load.
+- `not-calculated`: No. It is only calculated if it is asked for heat.
+
+In 2012: The same condition and the same words in brackets (p. 661). Without priority the brackets do not say it (pp. 656 and 657).
+
+Status: No official answer known.
+
+### In which months does a heater for hot water work that Table 110 calls all-year, winter or summer?
+
+[What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `numbers-of-the-seasons` · Table 110, p. 657, against the conditions on pp. 675 and 678
+
+- `by-the-words` **(chosen)**: All year: every month. Winter: October to May. Summer: May to October.
+- `by-the-numbers`: The number of the table goes into the condition. All-year is 1 and works from October to May, winter is 2 and works from May to October, and summer is 3 and never works.
+
+In 2012: There is no such value (p. 635).
+
+Status: No official answer known.
+
+### Without priority, is hot water that was left over made in an hour without new demand?
+
+[What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `rest-without-new-demand` · p. 675 against p. 678, with Eq. 1004, p. 669
+
+- `it-waits` **(chosen)**: Not by a heater for both services in the heating season. The condition tests Qreq_ecs, which Eq. 1004 defines without what was left over. The rest waits for the next demand.
+- `it-is-made`: Yes. The demand with what was left over is tested, as in a cascade.
+
+In 2012: Page 655 tests Qreq, with what was left over, as p. 659 does for a cascade.
+
+Status: No official answer known. The 2012 text speaks for the other option.
+
+### Without priority, is a heater asked for its part of the demand or of the total power?
+
+[What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `part-of-the-demand-or-of-the-power` · Eqs. 1020 and 1026, pp. 675 and 677, against Figure 107, p. 654
+
+- `of-the-demand` **(chosen)**: Of the demand.
+- `of-the-power`: Of the total nominal power, as Figure 107 prints. This is not calculated here.
+
+In 2012: Eqs. 1068 and 1070 (pp. 655 and 656) divide the demand too.
+
+Status: The text itself settles it.
+
+### Can the heaters work in cascade for one service and without priority for the other?
+
+[What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `one-mode-for-all-services` · p. 673, against Table 110, p. 658
+
+- `one-mode` **(chosen)**: No. The mode belongs to the generation. Pass the same one for both services.
+- `one-for-each-service`: Yes. Page 673 lets the mode depend on idpriorite_ch and idpriorite_ecs, which exist for each service. Pass a mode for each.
+
+Status: No official answer known.
 
 ### Is the power in Eq. 1473 in kilowatts, and then divided by 1000 all the same?
 
@@ -2890,6 +2987,17 @@ Status: No official answer known. Geometry supports the chosen option.
 In 2012: Eqs. 443 and 444, p. 325, print the same two limits, and p. 299 the same convention. It does not help.
 
 Status: No official answer known. Taking below-60-degrees changes part_baies_horiz only.
+
+### Which heater does not count during a restart, the last one or the first?
+
+[Heat that several heaters gave together, and what is left](components/heat-of-several-heaters.yaml), `highest-number-or-highest-priority` · §8.17.3.5.6, p. 670
+
+- `the-last` **(chosen)**: The one with the highest number, which works last.
+- `the-first`: The one with the highest priority, which has the lowest number and works first.
+
+In 2012: The rule is not there (p. 649).
+
+Status: No official answer known.
 
 ### If the ventilation also blows air in through a heat exchanger, does the heat pump get the stale air before or behind that exchanger?
 
@@ -4678,6 +4786,17 @@ In 2012: Table 221, p. 997, has 3 K for every loop. We have not looked for a rul
 
 Status: No official answer known.
 
+### Is the electricity divided by the load of each service or by the time that hot water takes?
+
+[Load of a heat pump for both services, and where its fans and pumps count](components/source-electricity-by-use.yaml), `time-or-load` · Eq. 1055 against the sentence above Eq. 1054, p. 687
+
+- `time` **(chosen)**: By the time that hot water would take at full power, as the equation prints.
+- `load`: By the loads, as the sentence says.
+
+In 2012: The same sentence and the same formula (Eq. 1097, p. 670).
+
+Status: No official answer known.
+
 ### Is the limit that of sheet 4.5?
 
 [Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `same-as-the-comfort-indicators` · The note on p. 1400, against §13.5.3.3, p. 1401, and Eq. 58, p. 76
@@ -6335,6 +6454,84 @@ Status: No official answer known.
 - `in-the-fans-too`: Also where the sheet uses the name before, in Eqs. 812, 820 and 822. Not calculated here, because the drying follows from those equations.
 
 Status: Settled by the order of the sheet.
+
+### Do a heat pump and its backup heater work one after the other, or do they share the demand?
+
+[What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `heat-pump-and-backup` · p. 654, with Table 110, p. 658, §8.17.3.6, p. 673, and p. 537
+
+- `one-after-the-other` **(chosen)**: One after the other, in cascade. The heat pump has number 1.
+- `by-their-power`: They share every demand by their power, without priority.
+
+In 2012: The same modes (p. 635) and the same rule for tanks (p. 652).
+
+Status: No official answer known.
+
+### Does a heater for hot water work outside its months if there is demand?
+
+[What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `demand-outside-the-months` · The condition with “ou” and “et”, pp. 675 and 678
+
+- `only-in-its-months` **(chosen)**: No. The months hold for every call. The demand passes to the next heater of a cascade.
+- `demand-is-enough`: Yes, if “et” binds closer than “ou”, as is usual. The months then only decide whether it is calculated without demand.
+
+In 2012: Neither the table (p. 635) nor the condition (pp. 655 and 659) has months. A demand is enough.
+
+Status: No official answer known.
+
+### In which months can a heater for rooms and hot water make hot water?
+
+[What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `months-of-a-heater-for-both` · Table 110, p. 657, with pp. 675 and 678
+
+- `all-year` **(chosen)**: In all months. The value is only for a heater for hot water alone.
+- `as-entered`: In the months that are entered, as for a heater for hot water alone.
+- `in-no-month`: In none. The value does not exist for such a heater, so the 0 with which the page starts remains.
+
+In 2012: There is no such value (p. 635).
+
+Status: No official answer known.
+
+### Which power of a heat pump counts for its part of a shared demand?
+
+[What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `power-of-a-heat-pump` · Table 110, p. 657, with Eqs. 1017 and 1018, p. 674
+
+- `one-nominal-power` **(chosen)**: The one nominal power that is entered for the heater, the same in every hour and for both services.
+- `power-of-the-hour`: The heat that it can give at the temperatures of the hour. This is not calculated here.
+
+In 2012: The same one value (p. 635).
+
+Status: No official answer known.
+
+### Without priority, who gives the part of a heater that cannot work in this hour, or that is too weak for it?
+
+[What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `part-of-a-heater-that-is-off` · Eqs. 1018, 1020 and 1026, pp. 674, 675 and 677, with Eq. 1028, p. 677
+
+- `nobody` **(chosen)**: Nobody in this hour. The part of each heater depends only on the nominal powers, and what is missing is asked again in the next hour.
+- `the-others`: The other heaters, by their power. This is not calculated here.
+
+In 2012: The same equations (Eqs. 1068, 1070 and 1071, pp. 655 to 657).
+
+Status: No official answer known.
+
+### What is the order if no heater has number 1?
+
+[What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `order-that-does-not-begin-with-1` · The first line of each loop, pp. 678 and 680
+
+- `lowest-first` **(chosen)**: The heater with the lowest number comes first.
+- `nobody-works`: The loop begins with number 1, so without it no heater is called. This is not calculated here.
+
+In 2012: The loop for hot water names number 1 (p. 659), the one for heating does not (p. 660).
+
+Status: No official answer known.
+
+### What happens in a cascade if two different heaters have the same number?
+
+[What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `two-heaters-with-the-same-number` · The last line of each loop, pp. 679 and 681
+
+- `refused` **(chosen)**: It is refused. Give them different numbers.
+- `one-is-passed-over`: The loop goes on with the next higher number, so one of the two never works. This is not calculated here.
+
+In 2012: The same words (pp. 660 and 661).
+
+Status: No official answer known.
 
 ### What is the efficiency when no energy is taken from the network?
 
@@ -8052,6 +8249,62 @@ Status: No official answer known.
 
 - `the-same` **(chosen)**: One area per window serves everywhere. A_baies goes to group-gains and group-heat-balance as it is.
 - `another-area`: Table 52 describes A_baies as the interior area of the windows. Page 225 calls A_b the area of the window and does not say how it is measured, or whether the frame counts. If the two differ, a second area per window is needed, which the sheets do not list. The option cannot be calculated here.
+
+Status: No official answer known.
+
+### What becomes of the demand on the heater that does not count during a restart?
+
+[Heat that several heaters gave together, and what is left](components/heat-of-several-heaters.yaml), `demand-in-a-restart` · §8.17.3.5.6, p. 670, with Eq. 1034, p. 681
+
+- `asked-again` **(chosen)**: Its heat was not given, so the demand is asked again in the next hour.
+- `given-for-nothing`: The heater works, and what it gives is not asked again. Neither that heat nor its consumption appears in the results. In this option pass Q_req_tot_ar less Q_rep to generation-control in place of Q_fou_tot.
+
+In 2012: The rule is not there (p. 649).
+
+Status: No official answer known.
+
+### Does the heater that is left out in a restart work without being counted, or does it not work at all?
+
+[Heat that several heaters gave together, and what is left](components/heat-of-several-heaters.yaml), `not-called-or-not-counted` · §8.17.3.5.6, p. 670
+
+- `not-counted` **(chosen)**: Its sheet is calculated, and its heat and its consumption are then left out. Its losses, its load and the pumps of its source stay as calculated.
+- `not-called`: Its sheet is not calculated in this hour. Pass 0 for its heat and its consumption, and take 0 for its losses, its load and its pumps too.
+
+In 2012: The rule is not there (p. 649).
+
+Status: No official answer known.
+
+### Does the rule for the restart also hold for a cascade with only one heater for the rooms?
+
+[Heat that several heaters gave together, and what is left](components/heat-of-several-heaters.yaml), `only-heater-in-a-restart` · §8.17.3.5.6, p. 670, with p. 673
+
+- `not-for-a-single-heater` **(chosen)**: No. The only heater for the rooms always counts.
+- `as-printed`: Yes. The only heater has the highest number, so its heat does not count while the heating restarts.
+
+In 2012: The rule is not there (p. 649).
+
+Status: No official answer known.
+
+### In a cascade, is what is missing kept apart for hot water and heating?
+
+[Heat that several heaters gave together, and what is left](components/heat-of-several-heaters.yaml), `one-rest-for-two-services` · Eqs. 1029, 1030 and 1034, pp. 678 and 681
+
+- `apart` **(chosen)**: Yes. Each service begins with its own demand and ends with its own rest.
+- `one-value`: No. The first step stands once before both, and the last once after both, so Qrest is that of the last heater for heating, for both services. This is not calculated here.
+
+In 2012: The same steps (Eqs. 1072 and 1079, pp. 658 and 661).
+
+Status: No official answer known.
+
+### What happens if the heaters give more than they were asked for?
+
+[Heat that several heaters gave together, and what is left](components/heat-of-several-heaters.yaml), `heater-that-gives-more` · Eq. 1028, p. 677
+
+- `refused` **(chosen)**: It is refused.
+- `less-in-the-next-hour`: The rest is negative, as the equation gives, and lowers the demand of the next hour. This is not calculated here.
+- `nothing-is-left`: The rest is 0. This is not calculated here.
+
+In 2012: The same equation (Eq. 1071, p. 657).
 
 Status: No official answer known.
 
@@ -10337,6 +10590,29 @@ In 2012: Page 1137 prints the same factor without a limit.
 
 Status: No official answer known.
 
+### Is the load for heating a part of the whole hour or of the time that hot water has left?
+
+[Load of a heat pump for both services, and where its fans and pumps count](components/source-electricity-by-use.yaml), `load-in-the-time-left` · The updates after the call of the heater, pp. 677 and 680
+
+- `of-the-time-left` **(chosen)**: Of the time that is left. So it is multiplied by that time, as the page prints.
+- `of-the-whole-hour`: Of the whole hour. The loads are simply added.
+
+In 2012: The same line (pp. 657 and 661).
+
+Status: No official answer known.
+
+### In which hours do the fans and pumps of the source count?
+
+[Load of a heat pump for both services, and where its fans and pumps count](components/source-electricity-by-use.yaml), `hours-in-which-it-counts` · The sentence above Eq. 1053, p. 687, with Eq. 1055
+
+- `in-its-season` **(chosen)**: In every hour in which one of its services is in season, also without load. In other hours do not run this component, and count nothing.
+- `with-load`: Only in hours in which it works. Do not run it without load.
+- `always`: In all hours. As printed, a machine for heating alone then has electricity for hot water in summer. This is refused here.
+
+In 2012: The same words and the same lines (p. 670).
+
+Status: No official answer known.
+
 ### Is hleg in Eq. 2544 the legal time at the start or at the end of the hour?
 
 [Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `start-or-end-of-the-hour` · Eq. 2544, p. 1401, and Table 339, p. 1397, with pp. 31, 56, 62, 462, 1000, 1001 and 1112
@@ -11966,6 +12242,28 @@ Status: Settled by p. 1383.
 In 2012: Eq. 891, p. 526, prints the same sum.
 
 Status: Settled by p. 550.
+
+### What becomes of the demand on a heater of a cascade that is not switched on?
+
+[What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `heater-that-is-passed-over` · The lines Rreq = Rrest, pp. 678 and 680, which stand inside the condition for the call
+
+- `passes-on-whole` **(chosen)**: The next heater finds the same demand. Pass Q_dem of the heater that was passed over as Q_rest_prec.
+- `is-left-until-the-next-hour`: The next heater gets nothing of it. Pass 0.
+
+In 2012: The same place in the loop (pp. 660 and 661).
+
+Status: The text itself settles it.
+
+### Does the time that a heater needs for a tank of hot water also leave less for the rooms?
+
+[What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `time-for-a-tank` · §8.17.3.6, p. 673, with pp. 667 and 680
+
+- `yes-it-does` **(chosen)**: Yes. Pass for R_fonctecs what the heater needed for the tank.
+- `only-direct-hot-water`: No. Pass 0 with a tank, because Rfonct_ecs is only set where the heater is called for hot water directly.
+
+In 2012: The same rule (p. 652).
+
+Status: The text itself settles it.
 
 ### How can an energy be compared with a power, and a loss in Wh follow from W/K?
 
