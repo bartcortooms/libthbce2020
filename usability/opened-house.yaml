@@ -11,8 +11,9 @@
 # 2 the sun through the windows (2 564 kWh in winter); 3 the sun through the windows (2 363 kWh in summer); 4 a change
 # that acts on one of these flows (the air, the windows or their sun) with a reason that the picture gives.
 # An answer that names another flow first is wrong, even when it mentions the right one later.
-# The opened house is understood better when it has at least three more right answers over all questions than the closed
-# one, and is not behind by more than one on any question. Anything less is no difference.
+# Each picture has 60 answers, 15 for each question. The opened house is understood better when it has at least six more
+# right answers than the closed one and is not behind by more than two on any question. Anything less is no difference.
+# (The number of runs was raised from 24 after a trial of four runs, which are not counted, showed what one costs.)
 kibitzer: 1
 id: opened-house
 title: Where heat comes in and goes out, read from the picture
@@ -92,4 +93,4 @@ personas:
     share: 0.3
 
 budget: { max_total: 5, currency: EUR, llm_max_usd: 1 }
-simulate: { max_steps: 6, runs_per_persona: 2 }
+simulate: { max_steps: 6, runs_per_persona: 5 }
