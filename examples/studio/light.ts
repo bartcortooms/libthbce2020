@@ -37,8 +37,12 @@ export function light(part: string | undefined) {
 }
 const rowAt = (target: EventTarget | null) => (target as Element | null)?.closest?.<HTMLElement>('#numbers tbody tr')
 export function bindLight() {
+  let on: HTMLElement | null | undefined
   const show = (target: EventTarget | null) => {
     const row = rowAt(target)
+    // Outside the accounts the picture lights what is pointed at in it.
+    if (!row && !on) return
+    on = row
     light((row && partOf(row)) ?? held)
   }
   document.addEventListener('pointerover', event => show(event.target))

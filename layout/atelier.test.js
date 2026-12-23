@@ -1707,6 +1707,8 @@ describe('The year chooses the time', () => {
     await calculated(page)
     await page.touchscreen.tap(...(await spot(page, 219.5)))
     await becomes(page, /^Du \d+ .*août/)
+    // The page goes to the picture of these days by itself, just after it is drawn.
+    await page.waitForTimeout(300)
     expect(await page.locator('.canvas').evaluate(node => getComputedStyle(node).touchAction)).toBe('pan-y')
     // Touch events of the browser itself: the finger keeps what it holds while the page is drawn again under it.
     const client = await context.newCDPSession(page),
