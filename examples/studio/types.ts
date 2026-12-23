@@ -318,8 +318,6 @@ export interface Trial {
 export interface State extends View, Kept {
   busy: boolean
   progress: number
-  /** How many times the year is gone through, and the name of the pass under way. */
-  passes: number
   phase: string
   error: string
   notice: string
