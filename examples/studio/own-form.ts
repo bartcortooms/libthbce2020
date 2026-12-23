@@ -405,13 +405,13 @@ const more = (key: string, title: string, body: Child) =>
     h('summary', { 'data-key': 'more-' + key }, title),
     body
   )
-/** What it is not, said once where the figures are read. */
+/** What it is not, said once where the figures are read. The comparison is in docs/any-shape.md. */
 const honest = () =>
   h(
     'p.honest',
     L(
-      'Une estimation, pas un résultat certifié. Une maison ancienne est jugée ici selon les règles du neuf d’aujourd’hui : ce n’est pas son DPE.',
-      'An estimate, not a certified result. An older house is judged here by today’s rules for new ones: this is not its DPE.'
+      'Une estimation, pas un résultat certifié. Pour les maisons neuves de cinq dossiers réels, décrites de cette façon, le Bbio s’est écarté de celui de l’étude jusqu’à 30 % environ, vers le haut ou vers le bas : près d’un plafond, il ne dit pas si la maison passe. Une maison ancienne est jugée ici selon les règles du neuf d’aujourd’hui : ce n’est pas son DPE.',
+      'An estimate, not a certified result. For the new houses of five real projects, described this way, the Bbio was up to about 30% away from the one in the study, above or below: near a ceiling, it does not say whether the house passes. An older house is judged here by today’s rules for new ones: this is not its DPE.'
     )
   )
 let last: { name: string; node: HTMLElement } | undefined
