@@ -4,8 +4,10 @@ import { L, language, setLanguage } from './studio/i18n.ts'
 import { state, on, emit, runNow, wantRecord, draw, go } from './studio/store.ts'
 import { embed } from './studio/results.ts'
 import { onPhoneChange, phone, reflows } from './studio/screen.ts'
-import { catchDrops, restoreFromLink } from './studio/files.ts'
+import { catchDrops, restoreFromLink } from './studio/open.ts'
+import { keepLater, keepOnLeaving, restoreSession } from './studio/session.ts'
 import { renderTop, renderVerdict, renderTabs } from './studio/head.ts'
+import { renderToast } from './studio/houses.ts'
 import { renderStage, renderBusy } from './studio/stage.ts'
 import { renderSide } from './studio/side.ts'
 import { renderNumbers } from './studio/numbers.ts'
@@ -32,6 +34,7 @@ const parts: [id: string, act: () => void][] = [
   ['image', renderStage],
   ['aside', renderSide],
   ['numbers', renderNumbers],
+  ['toast', renderToast],
   ['sheet', renderSheet]
 ]
 let drawn: true | undefined
@@ -40,6 +43,7 @@ function everything() {
   wantRecord(state.near === 2 && state.fig !== 'what')
   closeTerm()
   for (const [id, act] of parts) safely(id, act)
+  keepLater()
 }
 /** Several changes of one gesture are drawn together. */
 on('draw', () => {
@@ -80,8 +84,12 @@ addEventListener('hashchange', restoreFromLink)
 catchDrops()
 /** What lies open over the page closes on a click elsewhere or with Escape. */
 const closeDetails = (except?: EventTarget | null) =>
-  document.querySelectorAll(phone() ? '#none' : '#verdict .pop[open], .moreAsks[open]').forEach(node => {
-    if (!node.contains(except as Node)) (node as HTMLDetailsElement).open = false
+  document.querySelectorAll(phone() ? '.houses[open]' : '#verdict .pop[open], .moreAsks[open]').forEach(node => {
+    if (node.contains(except as Node)) return
+    const held = node.contains(document.activeElement)
+    ;(node as HTMLDetailsElement).open = false
+    // Closed from the keyboard, it hands the focus back to its own button.
+    if (held && !except) node.querySelector('summary')?.focus()
   })
 document.addEventListener('pointerdown', event => closeDetails(event.target))
 document.addEventListener('keydown', event => {
@@ -95,5 +103,8 @@ embed()
 bindSheet()
 bindTerms()
 setLanguage(language())
-if (!restoreFromLink()) runNow()
+// A reload prefers what this tab held to the link it came from. Another link adds its house.
+const link = restoreSession()
+if ((link === location.hash || !restoreFromLink()) && link === undefined) runNow()
+keepOnLeaving()
 emit('language')

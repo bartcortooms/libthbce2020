@@ -11,6 +11,14 @@ export const touch = () => matchMedia('(hover: none)').matches
 /** The visitor asked for less motion. */
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
+/** After another house came on screen, the keyboard and the reader's eye go to what the page says of it. */
+export const toHeadline = () =>
+  // The page is drawn, and a sheet over it closed, after the gesture that led here.
+  setTimeout(() => {
+    if (phone()) scrollTo(0, 0)
+    el('headline')?.focus({ preventScroll: true })
+  })
+
 /** Below this width of its column a picture can be drawn narrow. */
 const wide = 880
 /** The picture is drawn narrow on a phone, and wherever its column is no wider than one. */

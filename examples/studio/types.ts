@@ -11,7 +11,10 @@ import type {
   Explanation,
   HeatBudget,
   Progress,
-  Report
+  Report,
+  RseeAutomaticProtection,
+  RseeBuilding,
+  RseeImport
 } from '../../dist/index.js'
 
 /** What `Object.entries` gives for an object whose keys are known. */
@@ -229,7 +232,8 @@ export type Tab = Figure | 'what'
 export type Near = 0 | 1 | 2
 /** The part of the year in the picture of Bbio: a name, or a month from 0. */
 export type Period = 'year' | 'winter' | 'summer' | number
-export type Sheet = '' | 'glossary' | 'origin' | 'files' | 'json' | 'study' | 'ask' | 'house'
+export type Sheet =
+  '' | 'glossary' | 'origin' | 'open' | 'which' | 'paste' | 'save' | 'json' | 'study' | 'weather' | 'ask' | 'house'
 export interface View {
   fig: Tab
   near: Near
@@ -247,7 +251,7 @@ export interface View {
 }
 /** The visitor's guess: the figure falls, hardly moves or rises. */
 export type Guess = -1 | 0 | 1
-/** What a question or an opened file puts away and brings back. */
+/** What a question puts away and brings back. */
 export interface Kept {
   inputs: Inputs
   files: WeatherFiles
@@ -256,9 +260,43 @@ export interface Kept {
   aside: Aside | undefined
 }
 export interface Aside extends Kept {
-  name?: string
   guest?: boolean
 }
+/**
+ * An RSEE study as it was opened. `text` is the file: it stays in memory and is not found again after a reload.
+ * `json` is the declaration made from it, which carries no trace of the results written in the file.
+ */
+export interface OpenedStudy {
+  text: string | undefined
+  buildings: readonly RseeBuilding[]
+  position: number
+  settings: RseeAutomaticProtection | undefined
+  last: RseeImport
+  json: string
+}
+/** A house without its year: what a comparison starts from. */
+export interface Base {
+  inputs: Inputs
+  files: WeatherFiles
+}
+/** Where a house comes from. The visitor's own one is always there. */
+export type Origin = 'own' | 'study' | 'saved' | 'declaration' | 'link'
+/** One of the open houses, as it was when another one took the screen. */
+export interface House extends Base {
+  id: number
+  origin: Origin
+  /** The name of its file. The visitor's own house has none. */
+  name: string
+  /** What was opened: the same content is not opened twice. */
+  content: string
+  study?: OpenedStudy | undefined
+  run?: Run | undefined
+  before?: Run | undefined
+  /** The house it is compared with, while the year of that one is not calculated. */
+  from?: Base | undefined
+}
+/** Said in a corner of the page, with a way back. */
+export type Told = { what: 'restored' } | { what: 'removed'; house: House; at: number; shown: boolean }
 /** The two houses of a question. `guest` says that they are not the house on screen. */
 export interface Pair {
   from: Inputs
@@ -285,6 +323,10 @@ export interface State extends View, Kept {
   notice: string
   warning: string
   asked: Asked | undefined
+  /** The open houses. The first is the visitor's own, and `house` is the one on screen. */
+  houses: House[]
+  house: number
+  told: Told | undefined
   /** The hour left for one that counts for DH, so that the other pictures find it again. */
   moved: { from: number; to: number } | undefined
 }

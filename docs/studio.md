@@ -101,16 +101,28 @@ The [L-shaped example](drawing.md) uses drawn corners and positioned openings. T
 
 ⚡ These compare packages of equipment, so they run on an all-electric house without shutters unless yours has electric panels. The page says so. Your house is kept, and **Revenir à ma maison · Back to my house** brings it back. With your own weather files only the questions about your own house are offered.
 
-## Files
+## Opening and saving
 
-**Fichiers · Files** holds everything that comes in or goes out.
+**Ouvrir · Open** takes a file, chosen or dropped anywhere on the page. It is recognised by its content:
 
-- **Open**: one button takes an RE2020 study exported by a tool ([RSEE import](rsee.md#in-the-atelier)), a study saved here, a `House`, `Drawing`, `Shell` or `ShellDrawing` as JSON, or weather files. If you had changed the house, it is kept aside.
-- **The declaration**: everything the calculation knows about the house, with the source of each value, as text you can edit. The compiler checks it and reports the first problem.
-- **Keep and share**: a study file, or a link for the built-in houses with the bundled weather. Both hold the settings, the starting house, the picture and the language, never results. The year is recalculated when opened. A link made from a copy on disk opens the online version. Studies and links saved by earlier versions still open with their values.
-- **Export**: the annual report with the comparison, the declaration and the record of the selected hour, unrounded. **L’enveloppe en RSEE · The envelope as an RSEE** writes the house in the [format of RE2020 tools](rsee.md#write-a-house-as-an-rsee), without equipment or results, and lists what the file leaves out.
+- an RE2020 study exported by a tool ([RSEE import](rsee.md#in-the-atelier)). When it describes several houses the page asks which one to open.
+- a house saved here, of this version or an earlier one, or the results of a year
+- a `House`, `Drawing`, `Shell` or `ShellDrawing` declaration as JSON. Its text can also be pasted.
+- Th-BC and Th-D weather years (.csv)
 
-Weather files are not saved with a study. The page asks for them again when it is reopened.
+A file that cannot be opened is named, with the reason and what to do. Nothing on screen changes.
+
+What opens is added to the open houses. The menu beside the headline goes from one to another, and each keeps its own changes and weather. A house taken off the list can be put back.
+
+**Enregistrer · Save** keeps the house on screen or sends it:
+
+- **A link**, for the built-in houses with the bundled weather. A link made from a copy on disk opens the online version.
+- **A file**, for every house. Link and file hold the settings, the starting house, the picture and the language, never results. The year is recalculated when opened. Weather files are not in it: the page asks for them again.
+- **Data and technical formats**: the results of the year with the comparison, unrounded, the declaration as text to read, edit, copy or save, and the envelope in the [format of RE2020 tools](rsee.md#write-a-house-as-an-rsee), without equipment or results.
+
+The record of one hour is saved where it is read, under the picture of that hour.
+
+**After a reload** the open houses are found again. The browser keeps them for this tab only, until it is closed. Weather files and the original XML are not kept: the comparison and the report of a study are, but choosing another of its buildings needs the file again. **Repartir de l’exemple · Start again from the example** erases them.
 
 ## Weather and records
 
@@ -126,7 +138,7 @@ Weather files are not saved with a study. The page asks for them again when it i
 
 Sources, licences and how each file was converted are in [examples/weather](../examples/weather/README.md).
 
-**Your own files.** Choose them under **Fichiers · Files**: the raw Th-BC file, and for an equipped house the Th-D file as well. To compare two sites, change the site in the declaration and choose the files of the second one. A site label alone does not bring its weather. Files stay on the device. Check their provenance yourself: a filename does not establish a climate zone. See the [weather guide](climate.md).
+**Your own files.** Open them, or choose **Vos années météo… · Your weather years…** under **Climat · Climate**: the raw Th-BC file, and for an equipped house the Th-D file as well. Each is checked before it is used, and a fault is given with its row or column. Semicolons and decimal commas, as a French spreadsheet writes them, are read too. To compare two sites, change the site in the declaration and choose the files of the second one. A site label alone does not bring its weather. Files stay on the device. Check their provenance yourself: a filename does not establish a climate zone. See the [weather guide](climate.md).
 
 The method counts zero-based UTC rows of the weather year, starting at midnight on 1 January. The page shows legal time, which schedules and the summer comfort limit use: UTC+1 in winter and UTC+2 in summer. One hour also gives its UTC hour and row number.
 

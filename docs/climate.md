@@ -26,7 +26,7 @@ The zone and scenario are declarations. A file's contents cannot prove its origi
 
 ## Where the weather comes from
 
-The API has two entry points. `teachingClimate` generates an invented year pair. The example studies start with this option. `loadClimate` takes your own uncorrected CSV text. The CLI reads local files and the Atelier accepts them under **Fichiers · Files**. A missing scenario stays missing.
+The API has two entry points. `teachingClimate` generates an invented year pair. The example studies start with this option. `loadClimate` takes your own uncorrected CSV text. The CLI reads local files and the Atelier accepts them under **Ouvrir · Open**. A missing scenario stays missing.
 
 The [ministry's RE2020 weather page](https://rt-re-batiment.developpement-durable.gouv.fr/documents-complementaires-a706.html) describes the conventional years derived from Météo-France observations for 2000–2018. It restricts those data to RE2020 regulatory calculations and prohibits sharing them, including extracts. Keep them outside version control. The ministry workbook must be converted to hourly CSV before loading. An open typical year from the same station can differ substantially, especially in the choice and timing of hot weather. Use the same input files on both sides when comparing calculation methods.
 
@@ -96,7 +96,7 @@ Each CSV has a header and 8,760 consecutive UTC hours numbered 0 through 8759. T
 | Hr0, DirVent | optional %, degrees | relativeHumidityPct (station value), windDirectionDeg |
 | EDn, Edi | optional lux | directNormalLux, diffuseHorizontalLux |
 
-The CSV loader accepts comma-delimited rows and decimal points. For example, a header for both scenarios could be `h,Te0,Teciel,Teau,we0,IDn,Idi,Gamma,Psi,Vent`. If illuminance is absent, the loader derives it using the direct and diffuse irradiance and the sun's elevation in degrees.
+The CSV loader accepts comma-delimited rows and decimal points. The Atelier also takes semicolons with decimal commas and rewrites them first: the source in its report says so, and the digest is that of the rewritten text. For example, a header for both scenarios could be `h,Te0,Teciel,Teau,we0,IDn,Idi,Gamma,Psi,Vent`. If illuminance is absent, the loader derives it using the direct and diffuse irradiance and the sun's elevation in degrees.
 
 Arrêté du 4 août 2021, Annexe III §3.1.2 and §3.1.3.4–5 define the climate quantities and corrections. For site altitude up to and including 400 m, the method uses 100 m as the correction height. Above 400 m through 800 m it uses 500 m. Above 800 m it uses 900 m.
 
