@@ -123,6 +123,7 @@ readings:
     options:
       as-printed:
         says: 'h_zone + 0.5 h_plafond. No page defines h_plafond. As the ceiling height of a storey it would add half a storey to the height of the zone, and the level of the floor would not count. Not calculated here.'
+        effect: not-calculated
       middle-of-the-zone:
         says: h_plancher + 0.5 h_zone, the height of the floor plus half that of the zone.
       zone-plus-half-the-floor:
@@ -160,6 +161,7 @@ readings:
     options:
       as-printed:
         says: Those for normal shelter, which is always assumed. The table has no such row above 50 m, so they cannot be read.
+        effect: not-calculated
       open-row:
         says: Those of the only row for that height, which is for an open site.
       row-below:
@@ -182,6 +184,7 @@ readings:
         says: No. Half of the leaks of the facades are always windward and half leeward, also in a zone with one facade.
       by-sector:
         says: Yes. A facade within 60° of the wind is windward and the others are leeward. Not calculated here, because no input gives directions.
+        effect: not-calculated
     chosen: fixed-halves
     because: >
       Tables 27 to 29 share the leaks equally without asking for a direction, and the footnote says that the direction is not considered further. Its 60° only
@@ -197,6 +200,7 @@ readings:
         says: No. The height of the zone decides for all its groups.
       group:
         says: Yes. Not calculated here, because the inputs give only the height of the zone.
+        effect: not-calculated
     chosen: zone
     because: The page defines h_moy for the zone, and the sentence speaks of the height of the zone "et donc" of the group. It does say that a coefficient of a group can have different values, which also fits groups of different zones.
     in_2012: Page 180 has the same sentence.
@@ -210,6 +214,7 @@ readings:
         says: No. The column for more than 80° from the vertical holds for every use.
       real-slope:
         says: Yes. A roof at 45° gets −0.20 and not −0.60 with normal shelter. Not calculated here, because no input gives the slope.
+        effect: not-calculated
     chosen: always-flat
     because: The note says so, "quel que soit l'usage". The other two columns are then never used.
     in_2012: Page 180 took the column for 30° to 60° for houses and flats, and that for more than 80° for the others.
@@ -251,6 +256,7 @@ readings:
     options:
       as-defined:
         says: 'Yes, if it is above open air. A "toit" is any opaque wall more than 30° from the vertical. Not calculated here, because the lowest floors are not among the inputs.'
+        effect: not-calculated
       without-the-lowest-floor:
         says: No. Only what faces up counts.
     chosen: without-the-lowest-floor
@@ -269,6 +275,8 @@ readings:
         says: Yes. Every wall of the envelope that loses heat counts.
       outdoors-only:
         says: No. Page 146 speaks of opaque walls that face outdoors. Not calculated here. Give smaller areas to follow it.
+        effect: elsewhere
+        in: caller
     chosen: all-that-lose-heat
     because: >
       Tables 21 and 31 define the areas by the loss of heat. Table 31 names them as those for the permeability. The words of p. 146 describe what a user enters.
@@ -283,6 +291,8 @@ readings:
         says: A facade.
       roof:
         says: A roof. Not calculated here, because the inputs are already sorted.
+        effect: elsewhere
+        in: [opaque-walls, group-windows]
     chosen: facade
     because: Page 146 leaves out equality. The sheets that calculate the areas count a slope of 60° from the horizontal, so 30° from the vertical, as vertical.
     in_2012: Page 181 leaves it out too.
@@ -294,6 +304,7 @@ readings:
     options:
       as-printed:
         says: 0/0, which has no value.
+        effect: as-printed
       zero:
         says: 0. The group then has no such leak.
         sets:

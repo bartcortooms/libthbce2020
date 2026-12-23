@@ -40,8 +40,8 @@ inputs:
   theta_entrant: { unit: degC, from: [outdoor-climate.theta_cw, central-solar-tank.theta_entrant_dec], run: before-the-draws, meaning: 'temperature of the water that enters the tank. Without a loop it is the cold water (p. 1159). In a home behind a central solar tank it is the water of the loop (Eq. 2073, p. 1204)' }
   theta_depart_aval_ECS: { unit: degC, from: hot-water-pipes-between-groups.theta_depart_prim_e, meaning: 'temperature that the water must have when it leaves for the pipes, printed θdépart,aval,ECS. Without shared pipes pass 53. See the reading temperature-to-deliver' }
   V_z: { unit: L, from: tank-losses, meaning: 'volume of the smallest zone, printed Vz,min. The four zones of this tank are equal' }
-  Q_report_before: { unit: Wh, from: tank-draw.Q_w_sto_unit_report, run: draw-1, meaning: 'energy still missing after the pass before, printed Q_w_sto_unit_report(i−1). The link is that of draw-2. draw-3 takes it from draw-2, and draw-4 from draw-3. No effect in the first pass' }
-  V_p_before: { unit: L, from: tank-draw.V_p_h, run: draw-1, meaning: 'water drawn in the earlier passes of this hour, in the same way. No effect in the first pass. The name is ours' }
+  Q_report_before: { unit: Wh, from: tank-draw.Q_w_sto_unit_report, run: draw-1, step: run, meaning: 'energy still missing after the pass before, printed Q_w_sto_unit_report(i−1). The link is that of draw-2. draw-3 takes it from draw-2, and draw-4 from draw-3. No effect in the first pass' }
+  V_p_before: { unit: L, from: tank-draw.V_p_h, run: draw-1, step: run, meaning: 'water drawn in the earlier passes of this hour, in the same way. No effect in the first pass. The name is ours' }
 
 runs:
   draw-1: { page: 1105, meaning: 'the first pass. passage is first, and the top of the tank is as it was at the end of the previous hour' }
@@ -50,8 +50,8 @@ runs:
   draw-4: { page: '1106, 1157', meaning: 'the fourth and last, because Nb_iter_vp is 4 for a tank with one heater (Eq. 1950). The names of the runs are ours, and those of tank-zones' }
 
 state:
-  theta_b4_before: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: 'temperature of the top zone before this pass. Water is drawn there (z_p,ecs = 4, p. 1102). The link holds for draw-1. The next passes take it from the run of tank-zones before them', initial: 50 °C (note on p. 1092) }
-  Q_report_hour_1: { unit: Wh, from: tank-draw.Q_w_sto_unit_report, run: draw-4, meaning: 'energy still missing at the end of the previous hour, for one tank. Used only by the other option of energy-left-over', initial: '0. Nothing was asked before the calculation starts' }
+  theta_b4_before: { unit: degC, from: tank-zones.theta_b4, run: heating, step: run, meaning: 'temperature of the top zone before this pass. Water is drawn there (z_p,ecs = 4, p. 1102). The link holds for draw-1. The next passes take it from the run of tank-zones before them', initial: { is: 50, because: note on p. 1092 } }
+  Q_report_hour_1: { unit: Wh, from: tank-draw.Q_w_sto_unit_report, run: draw-4, meaning: 'energy still missing at the end of the previous hour, for one tank. Used only by the other option of energy-left-over', initial: { is: 0, because: Nothing was asked before the calculation starts } }
 
 equations:
   Q_w_sto_unit_h: { unit: Wh, eq: '1952', page: 1159, is: Q_req_ECS / Nb_assembl, meaning: 'energy asked of one tank in this hour, printed Q_w_sto_unit(h)' }
@@ -87,6 +87,8 @@ readings:
           Q_w_sto_unit_h: Q_req_ECS / Nb_assembl + Q_report_hour_1
       nobody:
         says: It is lost, if the equations are taken literally and the generation does not add it. Pass Q_req_tot_sr as Q_req_ECS.
+        effect: elsewhere
+        in: caller
     chosen: the-generation
     because: >
       The pages for this tank fit the generation. Neither Eq. 1793 nor Eq. 1952 adds the rest, and Eqs. 1953 and 1954 give back what was left and what was supplied, which the generation needs to carry it over (reading hot-water-that-a-tank-could-not-give of generation-control). Page 1108 says that Q_w_sto_unit(h) can be above 0 only because of energy carried over, so the rest is in it before the first pass.
@@ -103,6 +105,8 @@ readings:
         says: 53 °C, the value of the sheet on the pipes.
       forty-eight:
         says: 48 °C, the value of the sheet on the taps. Pass 48.
+        effect: elsewhere
+        in: caller
     chosen: fifty-three
     because: >
       Without a shared network, Eq. 1762 takes the highest temperature of the pipes of the groups. Two tables give that quantity a conventional value, and they differ. The sheet on the pipes defines it, so its value goes first, as in the reading temperature-of-the-pipes of hot-water-pipes-of-a-group.

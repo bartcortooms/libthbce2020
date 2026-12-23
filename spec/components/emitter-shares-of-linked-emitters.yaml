@@ -127,6 +127,7 @@ readings:
           configuration: "'base-and-backup' if fonctionnement == 'backup-for-cold-weather' and systeme_1 == 'warm-air' else fonctionnement"
       always-the-convention:
         says: That of base-and-backup for every system that blows or stirs air.
+        effect: as-printed
       as-it-works:
         says: That of the way in which the systems really work.
         sets:
@@ -149,6 +150,8 @@ readings:
         says: At the design temperature, like the power needed.
       nominal:
         says: The nominal power. To calculate it, pass that. For a heat pump it is higher, and can lead to another column.
+        effect: elsewhere
+        in: caller
     chosen: at-the-design-temperature
     because: The notes ask for the power that is available for these rooms, without a temperature. Figures 89 and 90 mark the available power of the first system on the axis at the design temperature, where they also mark the power needed.
     status: No official answer known. The figures support the choice.
@@ -161,8 +164,11 @@ readings:
         says: Not in houses and flats. In other buildings yes, with systeme_1 warm-air if the unit is the first system.
       only-not-in-houses:
         says: Not in houses. In flats and other buildings yes.
+        effect: elsewhere
+        in: caller
       never:
         says: In no building.
+        effect: not-calculated
     chosen: not-in-homes
     because: >
       Page 536 leaves these units out in houses only, and the table on p. 530 opens the shares to all uses. For flats, p. 530 and the heading of §8.2.3 give them the rules of that section too. But §8.2.3 is for a unit that is alone in its room, so for a unit beside another heater
@@ -191,6 +197,7 @@ readings:
         says: Those of the column for 0.9, however large the ratio.
       no-shares-from-1:
         says: The same up to 1. From 1 on the first system can do without the second, and the text gives no shares. To follow it, do not run the component for such rooms.
+        effect: not-calculated
     chosen: highest-column
     because: >
       Page 541 asks for the nearest column and forbids to extrapolate. Neither page gives an upper limit, while both give a lower one. Against it, p. 536 says that a base system always gives less than is needed. But it explains this by a lower setpoint, not by a lack of power.
@@ -204,8 +211,12 @@ readings:
         says: The text gives none, so the component refuses.
       swap-the-two:
         says: The other system is then the base. To calculate it, exchange the two.
+        effect: elsewhere
+        in: caller
       base-and-backup-below-half:
         says: From 0.3 to 0.5 a system with help in cold weather gets the shares of base-and-backup. To calculate it, pass that way of working.
+        effect: elsewhere
+        in: caller
     chosen: none
     because: Page 541 says that the system cannot count as a base below this limit, and not what it is then.
     status: No official answer known.
@@ -218,6 +229,8 @@ readings:
         says: The first. It has 0.77 or 0.64, and the second, which runs in the mid-season, 0.23 or 0.36.
       second:
         says: The second. To calculate it, exchange the two results.
+        effect: elsewhere
+        in: caller
     chosen: first
     because: Figure 91 draws emitter 1 between the design temperature and the point of change, and emitter 2 above it. In the example on p. 539 the first would then be the boiler and the second the heat pump.
     status: Settled by Figure 91.
@@ -230,6 +243,8 @@ readings:
         says: No. The order of the generators inside the generation already decides which of them provides the heat. Describe the emitters without shares for this, and do not run the component.
       always:
         says: Yes, in every case.
+        effect: elsewhere
+        in: caller
     chosen: not-then
     because: The page says that the method already handles generators of one generation (sheet 8.17), and gives the shares for different sources or generators. This component cannot see it, so the caller must check.
     status: The text supports the choice.
@@ -242,6 +257,8 @@ readings:
         says: No. The text gives none for cooling.
       cooling-too:
         says: Yes, with the same numbers. To calculate it, pass the results as Rat_t_fr.
+        effect: elsewhere
+        in: caller
     chosen: heating-only
     because: Both places speak of heating, and the shares depend on the power needed for heating.
     status: No official answer known.

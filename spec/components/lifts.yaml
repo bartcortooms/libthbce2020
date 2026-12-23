@@ -243,6 +243,7 @@ readings:
     options:
       as-printed:
         says: The cabin and the counterweight together, G + F(X). It costs energy on the way down and gives it back on the way up.
+        effect: as-printed
       difference:
         says: The difference between them, G − F(X), as in the lines for steady speed.
         sets:
@@ -259,6 +260,7 @@ readings:
     options:
       as-printed:
         says: 'It helps: the term is + (G − F(X)), as on the way down.'
+        effect: as-printed
       hinders:
         says: 'It hinders: the term is − (G − F(X)), as at steady speed on the way up.'
         sets:
@@ -274,6 +276,7 @@ readings:
     options:
       as-printed:
         says: The trip less V²/2a.
+        effect: as-printed
       less-both-ends:
         says: The trip less V²/a, which is V²/2a for speeding up and the same again for braking.
         sets:
@@ -292,6 +295,7 @@ readings:
         says: The same formula. The distance at steady speed is then negative.
       refuse:
         says: The method does not cover such a lift. Refuse it.
+        effect: not-calculated
     chosen: same-formula
     because: >
       The page has no condition. It happens when Z is less than V²/a, which is 2 m for a lift of 1 m/s and 5.2 m for one of 2.5 m/s. The second line can then give a small amount for
@@ -304,6 +308,7 @@ readings:
     options:
       as-printed:
         says: 'A share of one second in the whole year: the share is not multiplied by a time.'
+        effect: as-printed
       share-of-the-standstill:
         says: The share times the standstill. By day that is T1 at every stop, but not more than the stop lasts. By night the same for one stop a night.
         sets:
@@ -323,6 +328,7 @@ readings:
     options:
       as-printed:
         says: 'The sum of the nights of its zones, each times the part of the trips of that zone that this lift makes.'
+        effect: as-printed
       weighted-mean:
         says: The mean of the nights of its zones, with these parts as weights.
         sets:
@@ -392,6 +398,8 @@ readings:
         says: Not by default. The light is a part of Pti, and Pti does not fall if nothing is known.
       timer:
         says: 'Yes, after Tempec. To calculate it, take first-step with Pti as by default, dP1 = Pec and T1 = 120 s.'
+        effect: elsewhere
+        in: caller
     chosen: always-on
     because: >
       The page defines a time for the light and no formula uses it. The note below Eq. 2275 says that by default the power does not fall.
@@ -405,6 +413,7 @@ readings:
         says: 'Yes. Then it is other.'
       must-be-given:
         says: No. Refuse a lift of unknown kind.
+        effect: not-calculated
     chosen: other
     because: >
       Page 1295 calls the kind Autre the one by default, and Tables 311, 313 and 314 have values for it. Against it, p. 1304 lists TechMax, which must be the same thing, among the parameters without a default.
@@ -419,6 +428,7 @@ readings:
         says: Yes. Then it is that of Table 314.
       must-be-given:
         says: No. Refuse a lift without it, unless it is hydraulic.
+        effect: not-calculated
     chosen: table
     because: >
       Page 1295 says that a default exists, and Table 314 can serve for nothing else: its note makes only the hydraulic value compulsory. Against it, p. 1304 lists Cp among the parameters without a default.
@@ -432,8 +442,11 @@ readings:
         says: Refuse it. The table starts at two floors above the lowest stop.
       count-as-two:
         says: 'It counts as a lift with one stop more. To calculate it, give netage = 2.'
+        effect: elsewhere
+        in: caller
       count-as-one:
         says: 'Calculate with netage = 1, below the limit of the table. The component does not do this.'
+        effect: not-calculated
     chosen: not-covered
     because: >
       The limit is printed. All equations work with 1, and such lifts are common, in a building with one floor above the ground. Against it, Eq. 2286 then gives a mean trip of 0.73 times the height, though every trip has the whole height. With 2 it is 0.83.
@@ -447,6 +460,8 @@ readings:
         says: The most people that the timetables put in the zone at one moment.
       nominal:
         says: 'The nominal density times the area, whatever the timetables. To calculate it, give that number as NB.'
+        effect: elsewhere
+        in: caller
     chosen: peak
     because: >
       The equation takes the largest value in the year of a sum over the rooms, of the number of people that the scenarios give. The table of symbols takes the nominal density from the same chapter, which goes into that number. The two are the same if all rooms are full at one moment.
@@ -488,6 +503,7 @@ readings:
     options:
       as-printed:
         says: Zero divided by zero. Leave such zones out.
+        effect: as-printed
       nothing:
         says: Nothing.
         sets:
@@ -504,6 +520,8 @@ readings:
         says: The method has no number of trips for it. The component does not accept the use 1.
       as-a-flat:
         says: It counts as a lift in a block of flats. To calculate it, give the use 2.
+        effect: elsewhere
+        in: caller
     chosen: not-covered
     because: The table starts at use 2, and nothing on the pages names houses.
     status: No official answer known.
@@ -516,6 +534,8 @@ readings:
         says: 'Nothing. What is known of the five numbers decides, by the rules of p. 1304.'
       all-or-nothing:
         says: 'With 0 all five numbers take their default, also those that are known. To calculate it, give nothing for veille_connue.'
+        effect: elsewhere
+        in: caller
     chosen: the-rules-decide
     because: No rule and no equation uses ScVeille. The rules of p. 1304 name each case. Page 1295 says that by default there is no standby, which the defaults of the steps give already.
     status: Settled by p. 1304, unless somebody gives 0 together with known numbers.
@@ -526,6 +546,7 @@ readings:
     options:
       as-printed:
         says: Nothing can be calculated. The equation divides by Tmobh, which is 0.
+        effect: as-printed
       standby-only:
         says: 'The standstill, spread evenly over the year.'
         sets:
@@ -558,6 +579,7 @@ readings:
         says: 'Five: 0, 0.25, 0.5, 0.75 and 1.'
       two:
         says: Two, the empty and the full cabin.
+        effect: not-calculated
     chosen: five
     because: The line calls X boolean. The table and the sum in Eq. 2301 have five values, and with two of them the shares do not add up to 1.
     status: Settled by Eq. 2301.
@@ -570,6 +592,7 @@ readings:
         says: One trip up and one down, in J.
       year:
         says: The whole year, in Wh, as the table has it.
+        effect: not-calculated
     chosen: one-round-trip
     because: Eq. 2302 multiplies it by half the number of starts and divides by 3600. The sentence above Eq. 2301 speaks of a mean trip up and down.
     status: Settled by Eq. 2302.
@@ -582,6 +605,7 @@ readings:
         says: m for the height, m/s² for the two others.
       table:
         says: m² for the height and m²/s for the two others.
+        effect: not-calculated
     chosen: list
     because: Pages 1300 and 1302 have m/s² for both, and a height divided by a speed must give a time in Eq. 2291.
     status: Settled by pp. 1300 and 1302.

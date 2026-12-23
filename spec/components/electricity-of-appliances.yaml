@@ -52,6 +52,7 @@ readings:
     options:
       as-printed:
         says: As the equation stands, without a factor. The number is then in watt-hours.
+        effect: as-printed
       kilowatt-hours:
         says: Divide by 1000.
         sets:
@@ -66,6 +67,7 @@ readings:
     options:
       as-printed:
         says: By none. The result is then the energy of the whole zone.
+        effect: as-printed
       zone:
         says: By the reference area of the zone.
         sets:
@@ -76,6 +78,7 @@ readings:
           surface_annuel: SREF_bat
       useful-area-of-the-rooms:
         says: By the sum of the areas of its rooms. For homes that is the useful area, while the reference area is the living area. Not calculated here.
+        effect: not-calculated
     chosen: zone
     because: >
       Table 12 describes the result as the use of the zone per m² of SREF, in kWh/m², so a division is missing. The sheet speaks of no other surface than those of the zone. Against it, the table does not say whose SREF it means, and the similar Eq. 794 prints
@@ -90,6 +93,7 @@ readings:
         says: 'Yes, as far as the timetables count its heat: Q_max_proc enters whole.'
       without-process:
         says: 'No. To calculate it, pass Q_max_proc without that part. The text does not say how large it is.'
+        effect: not-calculated
     chosen: all-of-the-heat
     because: >
       Both texts set this electricity equal to all internal heat that does not come from the occupants, and the equation takes it whole. Against it, the list in Annexe II ends by excluding process equipment, and p. 95 here has no such words.
@@ -103,8 +107,11 @@ readings:
         says: No. This component refuses it.
       counts-as-zero:
         says: 'It counts as no electricity. To calculate it, pass 0.'
+        effect: elsewhere
+        in: caller
       as-the-heat:
         says: 'Yes, and the electricity is then negative too. Not calculated here.'
+        effect: not-calculated
     chosen: not-below-zero
     because: Table 12 starts the value at 0. Table 3 has the same quantity for the heat gains and lets it be negative. A device that uses less than no electricity makes no sense, and the text has no rule for the electricity of one that takes heat from the room.
     status: Table 12. The official workbook was searched and has no negative value.

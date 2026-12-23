@@ -39,7 +39,7 @@ state:
     per: generator
     from: heat-pump-in-an-hour.phi_rejet
     meaning: 'heat that the machine gave to the source in the hour before, in W. Page 821 (Eq. 1338) prints Wh for the hour, the same number. Negative when it heats rooms or water, positive when it cools rooms'
-    initial: 'The text gives none for most sources. With 0 for all, Eq. 1452 divides by nominal power'
+    initial: { is: 0, because: 'The text gives none for most sources. With 0 for all, Eq. 1452 divides by nominal power' }
 
 equations:
   P_ngen_tot: { unit: W, basis: 'The sum in Eqs. 1402, p. 919, and 1458, p. 933. The name is ours', is: 'sum_over(generator, P_ngen)', meaning: nominal power of all machines on the source }
@@ -101,6 +101,7 @@ readings:
             else (P_pompes_inter * one_hour if id_gest_pompe_captage_cont_var == 'on-off' else P_pompes_inter * max(tau_charge, charge_min) * one_hour)))
       power-of-the-first-pump:
         says: The same formula with the power of the first pump, which the page prints. The name before the equals sign is then a slip.
+        effect: as-printed
       nothing-new:
         says: Nothing. The line repeats the first pump, name and all, and the second one has no value. We then take 0.
         sets:
@@ -121,6 +122,7 @@ readings:
         says: Always, on demand at full speed, and on demand in proportion to the load. The second and third are both number 2, and the second choice tells them apart.
       a-third-number:
         says: There is a number 3 with formulas of its own, which are missing.
+        effect: not-calculated
     chosen: variable-speed-is-the-third
     because: Page 912 describes the third way as running in proportion to the demand, and that is what Eqs. 1413 and 1445 do for number 2 with variable speed, above three tenths of the load.
     in_2012: The same three ways (p. 864) and the same equations (p. 878).
@@ -134,6 +136,8 @@ readings:
         says: Only what the tested performance of the machine does not contain. That is the part for the pipes, if the tests contain the part for the exchanger of the machine.
       always-the-whole-pump:
         says: The whole power of every pump.
+        effect: elsewhere
+        in: caller
     chosen: only-what-the-tests-leave-out
     because: >
       Table 243 says that it depends on the type. Page 913 says that the tests of machines from water to air and from water to water contain the part for the exchanger of the machine, whether the pump is built in or not. Page 912 adds that tests of gas machines may contain nothing. The input decides, so no formula changes.
@@ -147,8 +151,12 @@ readings:
         says: Yes, in every hour in which the machine may be called. For hot water that is the whole year.
       heating-and-cooling-seasons:
         says: No. Only in the heating season and the cooling season. Do not run this component in other hours.
+        effect: elsewhere
+        in: caller
       only-with-a-load-in-summer:
         says: Outside those seasons they run only in hours with a load. Pass on-demand then.
+        effect: elsewhere
+        in: caller
     chosen: while-the-machine-may-run
     because: >
       The note says that the calculation is not called outside the heating and cooling seasons. Read strictly, a machine that makes hot water in summer would have no pumps. Page 687 calls it in the periods in which the generator runs. Against it, p. 926 defines permanent as during the season of heating or cooling.
@@ -162,6 +170,7 @@ readings:
     options:
       as-printed:
         says: By the heat with its sign. With −300 W and +200 W the shares are 3 and −2, so one machine uses negative electricity.
+        effect: as-printed
       by-amount:
         says: By the amount of heat, without the sign. The shares are then 0.6 and 0.4.
         sets:
@@ -198,6 +207,7 @@ readings:
         says: No. The electricity is 0 for every machine on soil.
       if-not-built-in:
         says: Yes. Page 913 asks to count it. Add its electricity outside this component, because no equation gives it.
+        effect: not-calculated
     chosen: never
     because: >
       Eq. 1465 gives 0, and p. 930 says that all power to move the fluid is in the electricity of the machine. Refrigerant pipes have no pump for water. Against it, p. 913 says of machines from soil to water that the pump is generally built in, and that it must be taken into account if it is not.

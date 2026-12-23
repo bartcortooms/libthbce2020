@@ -8,7 +8,7 @@ A component is one calculation of the method, small enough to be read, implement
 | --- | --- |
 | `source` | The official text: its name, the SHA-256 of the edition that was read, and the section. It may be another document than Annexe III. Pages and equation numbers refer to that document and edition. Other editions number them differently |
 | `constants`, `inputs` | Named quantities, each with its unit. Your caller supplies the inputs |
-| `state` | Inputs that are results of the previous time step. `initial` says what is known about the first value |
+| `state` | Inputs that are results of an earlier time step. See [Time](#time) |
 | `equations` | One formula per name, **in the order in which they can be calculated**. A formula uses only constants, inputs, state and names above it |
 | `indexes`, `tables`, `functions` | Lists of elements, printed tables and formulas with arguments. See below. Only where needed |
 | `from`, on an input or a state | Where the value comes from. See [Links](#links) |
@@ -18,10 +18,20 @@ A component is one calculation of the method, small enough to be read, implement
 | `domain` | Conditions that must hold. Refuse anything outside them, never return a number. A condition can use a name from `equations`: check it as soon as that name is calculated, and the others first |
 | `properties` | Statements that are true of every result, whatever the inputs |
 | `accuracy` | How far a result may lie from the expected one |
+| `version` | The last number rises when a formula, condition, value, unit, input or output changes, so when an implementation has to be looked at again. A text, a link or an `effect` does not raise it. The test cases name the version they belong to |
 
 ## A formula is printed first, then read
 
-`is` holds the formula **as the official text prints it**, in the notation below. Where the text cannot be followed literally, a reading lists the options. Exactly one is `chosen`, with its reason and status. An option that has `sets` replaces the formulas it names. An option without `sets` keeps the formulas as they are, or cannot be calculated here. Its text then says so.
+`is` holds the formula **as the official text prints it**, in the notation below. Where the text cannot be followed literally, a reading lists the options. Exactly one is `chosen`, with its reason and status. An option that has `sets` replaces the formulas it names. An option without `sets` that is not chosen says in `effect` what following it would mean:
+
+| `effect` | Meaning |
+| --- | --- |
+| `as-printed` | Every `is` stays as it is. The chosen option has `sets`, this one has not |
+| `none` | The results are the same. `says` gives the reason |
+| `elsewhere` | The formulas here stay, the difference lies `in: caller` (other inputs) or `in:` the component or components named |
+| `not-calculated` | This specification cannot calculate it. Do not offer it as a setting |
+
+`with: { group-exchanges: { sign-of-the-cold-sky: signed } }` names options of other readings, here or in other components, that belong to this one: follow them together. One alone mixes two ways of reading the text, and its result can be nonsense. Take only the options named here, not those that they name in turn.
 
 `in_2012` says what the previous official method, Th-BCE 2012 (arrêté du 30 avril 2013), prints at the same place. The 2020 text grew out of it. It is evidence of what the authors meant, not a rule for 2020.
 
@@ -37,7 +47,9 @@ Formulas use ordinary infix notation, with the usual precedence:
 - `min(a, b, ...)`, `max(a, b, ...)`, `abs(x)`, `sqrt(x)`, `exp(x)` and the natural `log(x)`;
 - `sin`, `cos`, `tan`, `asin`, `acos` and `atan`, always in radians, `pi()`, and `floor(x)`, the largest whole number not above `x`;
 - `a if condition else b`, where only the branch that applies is evaluated;
-- `< <= > >= == !=`, `and`, `or`, `not`.
+- `< <= > >= == !=`, `and`, `or`, `not`. `and` and `or` stop as soon as the answer is known.
+
+**An operation without a result is a refusal**, like a condition of `domain` that does not hold: a division by zero, a root or logarithm outside its range, a row that a table does not have, an empty cell, `max_over` of an empty list, a balance without a solution. Only what is evaluated counts, so a branch that does not apply refuses nothing.
 
 An input that is missing, infinite or not a number is outside the domain of every component. This also holds for an input that has no effect with the choices made: it must be given, and every condition on it applies, unless the condition itself makes an exception. There is no assignment, loop or rounding. A name always means the number of its declared unit: `C_mq` in kJ/K is 16500, not 16500000.
 
@@ -47,7 +59,8 @@ An input that is missing, infinite or not a number is outside the domain of ever
 
 - `sum_over(wall, U * A)`, which is 0 without any wall;
 - `max_over(wall, U)` and `min_over(wall, U)`, which need at least one;
-- `count(wall)`.
+- `count(wall)`;
+- `distinct(age)`, true if no two values of the whole list `age` are equal.
 
 A formula or condition with `per: wall` cannot contain `sum_over(wall, ...)`. The sum needs an equation of its own. It can contain `count(wall)`, which is always the length of the whole list.
 
@@ -67,16 +80,34 @@ An equation can have the unit `choice` too. Its formula then gives one of the wo
 
 - `from: legal-time` is its output of the same name.
 - `from: group-heat-balance.theta_i_mean` is its output `theta_i_mean`, which has another name here.
-- `run: without-power` says which of the `runs` of that component. If it has any, every link to it names one.
+- `run: without-power` says which of the `runs` of that component. If it has any, every link to it names one. `run: same` is the run with the name of the one being calculated here. `run: { tank-draw: draw-1 }` names one for each source.
 - `from: [joule-generator, combustion-boiler.Q_fou_1]` names several components, of which a project has one, or one for each element: here one for each heater. `run` then counts for those that have runs.
-- On an input, it is the result for the hour or day that is being calculated. On a state, it is the result of an earlier one: the one before, unless `meaning` says otherwise. The component itself can be the source.
-- An input with `per` takes one result for each element: of each wall, each group or each hour.
+- On an input, it is the result for the hour or day that is being calculated. On a state, it is the result of an earlier one, see [Time](#time). The component itself can be the source.
+- Lists of the same index are joined element by element. An input with `per` whose source gives a single value takes one run of the source for each element: of each wall, each group or each hour.
+- Otherwise `collect` says how: `{ own: group }` takes the element for which this component is calculated, `{ each: emitter }` all elements one after the other, and `{ sum: system }` their sum. The word after `sum` is an index of the source, or what the source is calculated for.
 
 An input without `from` comes from the building, the weather or the scenarios, or from several components. Its `meaning` says which.
 
+### Time
+
+A state holds the result of the hour before. `step` says so where it is another one: `2 hours`, `day` for the day before, or `run` for the last run made before this one, in this hour or the one before. An input with `step: run` takes it from an earlier run too.
+
+`initial: { is: 50, because: note on p. 1092 }` gives the value in the first step. `is` is a number, a word of `one_of`, or a name such as `theta_i_first`, which your caller supplies. The same name in two components is the same value.
+
+`window` on an index says which steps a list over time holds: `year`, `month`, `day-before`, `nine-to-nine` (from 9 h to 9 h), or `[-29, -1]`, the first and the last, counted from now.
+
 ### A value found by a balance
 
-An equation can have `zero` and `between` instead of `is`. Its value is the number between the two ends for which `zero` is 0. `because` says why there is exactly one. **How to find it is your choice.** `accuracy` says how close you must come.
+An equation can have `zero` and `between` instead of `is`. Its value is the number between the two ends for which `zero` is 0. For example:
+
+```yaml
+zero: DTLM - ecart_log(dT_e, dT_s)
+between: [0 * dT_e, theta_in_prim_ECS - theta_cw]
+direction: falls
+solvable: DTLM < DTLM_max or Q_2nd_total == 0
+```
+
+Check `solvable` first, and refuse if it does not hold. If it does, there is exactly one solution, and `because` says why. From the first end to the second, `zero` `rises` from negative to positive, or `falls`. An end can be the solution itself. Rounding can then put `zero` on the wrong side at that end: the solution is that end, not a refusal. **How to find it is your choice.** `accuracy` says how close you must come.
 
 ## Units
 

@@ -187,6 +187,8 @@ readings:
         says: Each its own. Give the emitter once for every height, with the floor area of those rooms in Rat_s_ch.
       one-height:
         says: One height for the emitter, for example the average weighted by floor area. The caller works it out.
+        effect: elsewhere
+        in: caller
     chosen: room-by-room
     because: Table 82 goes by the room, and Eq. 798 then weighs the values by floor area. The text has one value per emitter and does not mention this case. Nor does it say how to measure under a sloping roof.
     in_2012: The same sentence, p. 512.
@@ -200,6 +202,8 @@ readings:
         says: Radiant. The variation in space is 0.2 K under a ceiling below 4 m.
       C:
         says: One of the others. It is 0.4 K.
+        effect: elsewhere
+        in: caller
     chosen: B3
     because: >
       Table 85 names hot water radiators among the radiant wall emitters, and class B3 is that of radiant emitters other than floors. Against it, the same table gives 70 % of their heat to the air, and the list of classes does not
@@ -215,6 +219,8 @@ readings:
         says: 0.50, the row floor-or-stove.
       as-warm-air:
         says: 0.95, the row warm-air.
+        effect: elsewhere
+        in: caller
     chosen: as-a-wood-stove
     because: >
       Page 535 sends gas stoves and inserts to what sheet 8.1 says about stoves and inserts, and that row of Table 85 has inserts without naming a fuel. Against it, the row says wood for stoves, and p. 535 speaks of appliances
@@ -230,6 +236,7 @@ readings:
         says: The row of the emitters that heat in the same way. For a beam that is warm-air, 0.95.
       as-a-cold-beam:
         says: For a beam 0.80, the value of Table 86 for cooling. Not calculated here.
+        effect: not-calculated
     chosen: nearest-row
     because: >
       Page 513 puts beams for heating in class B2, together with blown air and fan coils, and Table 85 has fan coils in the row of 0.95. Against it, Table 86 separates cold beams from fan coils. The text has no row for other cases.
@@ -245,6 +252,7 @@ readings:
         says: 1.4 K, the value for two storeys. Enter 2 as levels.
       refuse:
         says: None. Such a stove cannot be described.
+        effect: not-calculated
     chosen: as-two
     because: 1.4 K is the highest value that the table has. It is probably too low, since a second storey already adds 0.5 K. The text gives no way to a higher one.
     in_2012: Table 79, p. 513, has the same two columns.
@@ -274,6 +282,8 @@ readings:
         says: 2 K if it follows the indoor temperature by itself, as with a room thermostat. Otherwise 2.5 K, as with manual control.
       always-manual:
         says: 2.5 K for everything without a room thermostat.
+        effect: elsewhere
+        in: caller
     chosen: by-the-indoor-temperature
     because: >
       Table 88 has two rows. Page 533 describes wood stoves that are stopped by hand and adjust themselves to the indoor temperature, which is what a room thermostat does. It does not name a row of Table 88.
@@ -322,6 +332,8 @@ readings:
         says: It cannot be entered. The component refuses it.
       raise-to-the-limit:
         says: The limit is used instead. To calculate it, pass the limit as delta_vt_own.
+        effect: elsewhere
+        in: caller
     chosen: refuse
     because: >
       The sentence is about the value that is entered. It does not say what someone with a better certificate must do, and entering the limit seems the only way for them. For a tested value see
@@ -337,6 +349,8 @@ readings:
         says: No. The result is at least 0.5 K, which is above both limits.
       before-the-addition:
         says: Yes. The result is then at least 0.7 or 0.9 K. To calculate it, pass at least the limit as delta_vt_own.
+        effect: elsewhere
+        in: caller
     chosen: no-limit
     because: >
       The sentence with the limits stands under the certified value, and the tested value comes after it as another alternative. Against it, the sentence speaks of the value entered, and a tested value is entered too. A limit that
@@ -369,6 +383,7 @@ readings:
         says: A fraction, 0.08 for a loss of 8 %.
       percentage:
         says: The number 8 for a loss of 8 %. The domain refuses it, because Eq. 810 would then give a negative demand.
+        effect: not-calculated
     chosen: fraction
     because: Page 517 says that it is expressed as a percentage. But Eq. 795 gives a fraction, Table 81 allows 0 to 1, and Eq. 810 subtracts it from 1.
     in_2012: Page 515 does not speak of a percentage.
@@ -382,6 +397,7 @@ readings:
         says: No. Each real emitter keeps its own.
       one-for-the-group:
         says: 'Yes, 1 − 1 / Σ (Rat_eff_ch / (1 − P_per)), which gives the same demand for the group as Eqs. 810 and 824. It is not the average of the losses. Not calculated here.'
+        effect: not-calculated
     chosen: none
     because: >
       Page 504 lists back losses and an operating temperature among the properties of the equivalent emission. Page 518 excepts the back losses, Eq. 798 has none, and Eq. 810 applies them to each emitter. No equation of the sheet gives an
@@ -397,6 +413,8 @@ readings:
         says: Give the two parts as two emitters, each with its area and its own loss.
       average:
         says: One emitter with the average loss, weighted by area. The caller works it out and enters it through R_i and U_e.
+        effect: elsewhere
+        in: caller
     chosen: two-emitters
     because: >
       The text does not mention this case. Eqs. 797 and 810 then treat the parts as they treat any two emitters. The average gives a slightly lower demand, because Eq. 810 divides by 1 − Pper: with losses of 0 and 20 % on equal parts,
@@ -411,6 +429,8 @@ readings:
         says: The same product, with the resistance and the transmittance of that wall or ceiling.
       nothing:
         says: Nothing. To calculate it, set loses_behind to no.
+        effect: elsewhere
+        in: caller
     chosen: same-formula
     because: The text says that the losses of all emitters built into walls towards outdoors or an unheated space must be counted. It prints the formula under a line that names floors only. The reason for the formula holds for any flat layer.
     in_2012: Page 515 has the same demand without a formula.
@@ -424,6 +444,8 @@ readings:
         says: Only as far as U_e contains it. No other reduction is made.
       with-the-reduction-factor:
         says: 'Yes, by the factor b_therm of that space. To calculate it, pass U_e × b_therm as U_e.'
+        effect: elsewhere
+        in: caller
     chosen: as-given
     because: Eq. 795 has no such factor. It calls U_e an equivalent transmittance, and does not say whether the unheated space is part of it.
     in_2012: Page 515 prints no formula.
@@ -437,6 +459,7 @@ readings:
         says: Fixed, for every emitter.
       default:
         says: Defaults. An emitter could have its own values, within 0 to 1 for the first and without limits for the second. Not calculated here.
+        effect: not-calculated
     chosen: fixed
     because: >
       Page 518 gives 0.5 whatever the control is. For −0.15 K no page of the sheet says so. We take the conventional value of the table in the same way, and the sheet names no source for another one. Against it, the table has limits for both, and
@@ -452,6 +475,8 @@ readings:
         says: The whole floor area, as p. 518 says.
       heated-part:
         says: Only the part with heating, as Table 81 can be read. To calculate it, pass Rat_s_ch with that area.
+        effect: elsewhere
+        in: caller
     chosen: whole-group
     because: >
       Table 81 adds the words for heating to the group, which may only separate this ratio from the one for cooling. If the shares were of the heated part, their sum would be 1 in every group with heating, and Rat_em_eq_ch would say nothing.
@@ -467,6 +492,8 @@ readings:
         says: The input is wrong, and is refused.
       normalise:
         says: Calculate Eq. 797 all the same. To do so, first divide each Rat_t_ch by the sum of the shares. Rat_em_eq_ch is then 1.
+        effect: elsewhere
+        in: caller
     chosen: refuse
     because: >
       The sentence says that the sum must never exceed 1, and not what to do if it does. Eq. 797 would hide the error. The sentence writes Rat_em, which is defined nowhere. We take it as the Ratch of Eq. 796. In one room the values
@@ -497,6 +524,8 @@ readings:
         says: One with zeros only, as the text gives. The caller must see that it heats nothing.
       default-electric:
         says: 'In a home that is delivered without any heating, the direct electric convector of sheet 8.33 (p. 1003). Give it as an emitter: joule, warm-air, class C, default, full_stop yes, no loss behind it (p. 1012).'
+        effect: elsewhere
+        in: caller
     chosen: all-zero
     because: >
       The sentence above Eq. 797 makes the shares 0, and Eq. 798 then gives 0 everywhere. This is not a harmless value: with it, Eqs. 802 to 809 would still heat the group, by radiation alone, and Eq. 810 would ask no energy for it. To prevent that, give no permission to heat
@@ -512,6 +541,7 @@ readings:
         says: No. Do not list it, or give it a Rat_s_ch of 0. Both give the same.
       counted:
         says: Yes, if a share for heating was entered for it. List it with that share. Heat would then disappear, because Eq. 810 multiplies its part by 0.
+        effect: not-calculated
     chosen: left-out
     because: The sums of Eqs. 797 and 798 run over all emitters without a condition, while Eq. 810 has one. Only with a share of 0 is the whole need asked of an emitter. Whoever gives the list decides, so no formula changes.
     in_2012: Eqs. 862 and 863, p. 517, have no condition either.

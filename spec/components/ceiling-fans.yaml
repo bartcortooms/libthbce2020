@@ -74,7 +74,7 @@ inputs:
   i_occ_zone: { unit: '1', from: zone-schedules, meaning: '1 if the zone is occupied in this hour, otherwise 0' }
   Hleg: { unit: h, from: legal-time, meaning: 'legal time at the end of the hour. 0 and 24 both mean midnight and give the same' }
   Hleg_deb: { unit: h, from: legal-time, meaning: 'legal time at the start of the hour, from the same component as Hleg and not calculated here. Always give it: the domain checks that it fits Hleg. Only one option of the reading start-or-end-of-the-hour uses it' }
-  is_confort_adaptatif: { unit: '1', from: adaptive-comfort-period, meaning: '1 on a day in the adaptive comfort period, otherwise 0. That component gives a list of days: take the day of this hour' }
+  is_confort_adaptatif: { unit: '1', from: adaptive-comfort-period, collect: { own: day }, meaning: '1 on a day in the adaptive comfort period, otherwise 0. That component gives a list of days: take the day of this hour' }
   Aut_fr_pro: { unit: '1', from: season-of-the-day, meaning: '1 if the group is in its cooling season. In Th-C take the season for i_clim = 0, since the group has no cooling: it is 0 all year (p. 90). See the reading energy-use-without-a-cooling-season' }
   is_climatise_gr: { unit: '1', meaning: '1 if the group has cooling, otherwise 0. See the reading cooled-groups' }
   theta_iifr_plus: { unit: degC, meaning: 'cooling setpoint in normal occupation, from the scenarios of use. The input of the same name of zone-schedules' }
@@ -95,10 +95,10 @@ inputs:
   Qv_air_br_p_max: { unit: m**3/h, per: fan, meaning: air moved by one fan at full speed }
 
 state:
-  theta_op_1: { unit: degC, from: group-heat-balance.theta_op_end, run: real-power, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1)', initial: Not stated in this sheet. It decides nothing while the fans are not allowed }
-  theta_i_1: { unit: degC, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour, θi(h−1). See the reading end-or-mean', initial: The same }
-  theta_rm_1: { unit: degC, from: group-heat-balance.theta_rm_end, run: real-power, meaning: 'mean radiant temperature of the group at the end of the previous hour, θrm(h−1). It is not the running mean of the outdoor temperature, which has the same symbol', initial: The same }
-  position_previous: { unit: '1', per: fan, from: ceiling-fans.position, meaning: 'position of the previous hour: 0 off, 1 middle, 2 full speed', initial: 'Not stated. 0, off. It matters only if fans are allowed in the first hour of the year' }
+  theta_op_1: { unit: degC, from: group-heat-balance.theta_op_end, run: real-power, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1)', initial: { is: theta_op_first, because: Not stated in this sheet. It decides nothing while the fans are not allowed } }
+  theta_i_1: { unit: degC, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour, θi(h−1). See the reading end-or-mean', initial: { is: theta_i_first, because: The same } }
+  theta_rm_1: { unit: degC, from: group-heat-balance.theta_rm_end, run: real-power, meaning: 'mean radiant temperature of the group at the end of the previous hour, θrm(h−1). It is not the running mean of the outdoor temperature, which has the same symbol', initial: { is: theta_rm_first, because: The same } }
+  position_previous: { unit: '1', per: fan, from: ceiling-fans.position, meaning: 'position of the previous hour: 0 off, 1 middle, 2 full speed', initial: { is: 0, because: Not stated. It matters only if fans are allowed in the first hour of the year } }
 
 equations:
   hleg: { unit: h, basis: 'Table 256, p. 990, says only legal time at step h', is: Hleg, meaning: legal time that the conditions on the hour use. See the reading start-or-end-of-the-hour }
@@ -217,6 +217,7 @@ readings:
           autorise_saison: "is_confort_adaptatif if calculation == 'Th-D' else Aut_fr_pro"
       cooling-season-only:
         says: In the cooling season of the group, in both calculations.
+        effect: as-printed
       both-conditions:
         says: In Th-D only when both hold, in Th-C in the cooling season.
         sets:
@@ -237,6 +238,8 @@ readings:
         says: 'No. They need the cooling season of the group, and a group without cooling has none. The component takes Aut_fr_pro as season-of-the-day gives it.'
       season-as-if-cooled:
         says: 'Yes, in the season that the group would have with cooling. It is a matter of which number is passed: run season-of-the-day with i_clim = 1 for this purpose.'
+        effect: elsewhere
+        in: caller
       comfort-period:
         says: Yes, on the days of the adaptive comfort period, as in Th-D.
         sets:
@@ -257,6 +260,8 @@ readings:
         says: Yes, in Th-D only. Pass is_climatise_gr = 0 there for every group. In Th-C a cooled group with fans is refused.
       indicator-of-the-project:
         says: No. Pass the value of the project in every calculation. Such a group is always refused if it has fans.
+        effect: elsewhere
+        in: caller
     chosen: indicator-of-this-calculation
     because: >
       Page 993 tests the indicator Isclimatisé, and p. 1399 sets the same indicator to 0 for this calculation. Against it, p. 993 speaks of introducing fans, which can mean what may be entered at all. No page says
@@ -288,6 +293,7 @@ readings:
     options:
       as-printed:
         says: When hlég is above 22 and at most 6. No number is both, so never.
+        effect: as-printed
       after-22-or-before-6:
         says: When hlég is above 22 or at most 6.
         sets:
@@ -304,6 +310,7 @@ readings:
     options:
       as-printed:
         says: One. The power of one fan is taken as the use of the type.
+        effect: as-printed
       all-of-them:
         says: All. The power is multiplied by the number of fans of the type.
         sets:
@@ -325,6 +332,7 @@ readings:
           Rat_teste: Rat_br_p_fourni
       after-the-limit:
         says: The share after the limit.
+        effect: as-printed
     chosen: given-by-the-user
     because: >
       The sentence above the tests says that they check the value given by the user, and rooms that are larger than the occupied area are an error of input, however few fans hang there. Against
@@ -390,6 +398,7 @@ readings:
     options:
       as-printed:
         says: 'The minimum is taken over no fans and has no value. With the share of Table 257 in its place it is 0 divided by 0 in the uses without a night.'
+        effect: as-printed
       zero:
         says: 0. Fans that are not there have no effect.
         sets:
@@ -406,6 +415,8 @@ readings:
         says: That of the air inside the group, measured between the inner faces of its walls, floor and ceiling.
       another-volume:
         says: Another one, such as the volume by outer dimensions. No formula changes. The caller then gives that value.
+        effect: elsewhere
+        in: caller
     chosen: air-inside
     because: >
       The table says only volume of the group. Eq. 1657 counts how often the fans move the air of the part that they serve, so it needs the air that is there. A larger
@@ -420,6 +431,7 @@ readings:
         says: They are fixed for each use of a zone.
       own-value:
         says: A project can give its own. No page says under which conditions, so this option is not calculated.
+        effect: not-calculated
     chosen: table
     because: >
       Page 995 says that the values of the table are used, and that they follow from the conventional scenarios. Against it, the title calls them defaults, and Table 256
@@ -434,6 +446,8 @@ readings:
         says: Those at the end.
       mean:
         says: Its means. To calculate it, pass theta_i_mean and theta_rm_mean of group-heat-balance as theta_i_1 and theta_rm_1.
+        effect: elsewhere
+        in: caller
     chosen: end
     because: >
       Table 52 marks the means of these temperatures with « moy » and leaves the values at the end without a mark, and Eq. 1659 has no mark. Against it, this sheet writes « fin » with the operative temperature
@@ -448,6 +462,8 @@ readings:
         says: As warm as it is. The operative temperature of the heat balance decides.
       with-the-fans:
         says: 'As cool as it feels. No formula changes: take dtheta_op_BA of the previous hour off theta_op_1. A fan can then switch itself off.'
+        effect: elsewhere
+        in: caller
     chosen: without-the-fans
     because: >
       Table 256 calls the quantity the operative temperature of the group at the end of the hour, and no equation of the sheet takes the effect off it. The effect goes to the comfort limit instead (Eq. 2547, p. 1403).
@@ -462,6 +478,8 @@ readings:
         says: Yes. The indicator is ihebergement of Table 4, which is 1 for houses and flats too.
       lodging-proper:
         says: 'No. Only hotels and establishments with beds. No formula changes: pass i_hebergement = 0 for a home.'
+        effect: elsewhere
+        in: caller
     chosen: homes-too
     because: >
       This sheet does not define ihergement. The sentence above it names residential use and lodging together, Table 4 gives ihebergement = 1 to uses 1, 2, 8, 9, 19 and 20, and Table 75 describes it as lodging or dwelling.
@@ -475,6 +493,8 @@ readings:
         says: No. There is no such change, and nothing is passed on.
       same-as-the-effect:
         says: 'Yes. It is dtheta_op_BA under another name. No formula changes here: the other sheet would add it to its setpoint.'
+        effect: elsewhere
+        in: heating-and-cooling-need
     chosen: not-given
     because: >
       Page 521 says that δθconsfr^BA is calculated in this sheet when a group has fans. This sheet has no quantity of that name, and Eq. 800 just above that sentence does not
@@ -489,6 +509,8 @@ readings:
         says: To the previous one, h−1, as the equation prints.
       this-hour:
         says: To this one, h, as the table lists them. To calculate it, pass the results of this hour, and run this step after the heat balance.
+        effect: elsewhere
+        in: caller
     chosen: previous
     because: >
       The equation is explicit, twice. The table lists θi(h) and θrm(h), and also a θop,fin(h−2) that no formula uses, so it does not follow the formulas closely.
@@ -506,6 +528,8 @@ readings:
           Qv_air_br_p: "Qv_regle if tenu == 1 and Us_p != 'day' else (0 * Qv_regle if arret_force == 1 else Qv_regle)"
       back-to-23-h:
         says: 'No, but afterwards it goes back to its position of 23 h. No formula changes: for the hours after the gap, pass that position as position_previous.'
+        effect: elsewhere
+        in: caller
     chosen: 'off'
     because: >
       Page 999 has the fans off in an empty zone in all cases, and says that the control by temperature is modelled only if none of those conditions holds. The lines on the night belong to that control.
@@ -537,8 +561,11 @@ readings:
         says: 'The flow that it really had: 0 if it was forced off, the middle one if the night kept it from full speed. A fan that was off starts again only when the start temperature is reached.'
       last-setting:
         says: 'The setting before it was forced off, as if somebody had cut the power. It is a matter of which number is passed as position_previous.'
+        effect: elsewhere
+        in: caller
       before-the-limit-of-the-night:
         says: The flow that the temperature asked for. A studio fan could then go back to full speed at 6 h between two limits. The control and the fan left alone at night would need two memories, so this option is not calculated.
+        effect: not-calculated
     chosen: real-flow
     because: >
       Eqs. 1651 to 1653 set Qvair_br_p(h) itself to 0, the minimum on p. 1000 replaces it too, and Eq. 1654 takes the same symbol at h−1. In a room 1 °C below the start temperature, a fan that ran before

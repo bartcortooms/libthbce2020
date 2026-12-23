@@ -84,6 +84,8 @@ readings:
         says: No. Each heater with the taps it supplies is an emitter.
       one-per-type-of-heater:
         says: Yes. All taps of the group on heaters of one type are one emitter.
+        effect: elsewhere
+        in: caller
     chosen: one-per-hot-water-system
     because: >
       Page 1045 defines the emitter in this sheet, and asks that all its taps are linked to one and the same generation. It also ties each emitter to a single pipe network. Page 1023, which only introduces the sheet, says one and the
@@ -100,6 +102,7 @@ readings:
         says: Yes. Each share is multiplied by the saving of its own group.
       one-for-all:
         says: No. The equation prints the saving without the index i that the share has, so one saving holds for all groups. Nothing says which, so this is not calculated here.
+        effect: not-calculated
     chosen: its-own
     because: Table 273 gives each group a saving, and p. 1046 says that a saving belongs to each. With one saving for all the shares would have no effect, because they add up to 1. Eq. 2981 (p. 1610), its counterpart in part 16, prints the index.
     in_2012: Eq. 1408, p. 938, prints the index too.
@@ -113,6 +116,8 @@ readings:
         says: To part_melangeur, with a saving of 0. Only thermostatic mixer taps and the economical types C3 and CH3 belong to part_mitigeur.
       with-mixer-taps:
         says: To part_mitigeur, as its name suggests. A home with ordinary mixer taps would then need 5 % less hot water. Only the inputs change.
+        effect: elsewhere
+        in: caller
     chosen: with-ordinary-taps
     because: >
       Table 273 names it in its first row, and p. 1046 calls two-handle and mechanical mixer taps the reference, without a saving. The names of the shares mislead, and Table 271 describes the first share by two-handle taps only.
@@ -127,6 +132,8 @@ readings:
         says: Estimate the water that each group carries. The text gives no way to do it.
       by-the-number:
         says: Count the taps. Two thermostatic taps out of four give 0.5.
+        effect: elsewhere
+        in: caller
     chosen: by-the-water
     because: >
       Page 1046 asks the user for the part of the needs that passes through each group, and says that the needs do not depend on the number of draw-off points. Only the inputs differ. A shower carries more
@@ -142,6 +149,8 @@ readings:
         says: To part_temporisateur, if it is electronic or closes by itself.
       thermostatic:
         says: To part_mitigeur, if it is thermostatic or economical.
+        effect: elsewhere
+        in: caller
     chosen: timed-or-electronic
     because: >
       The one mixed kind that Table 273 names, a mixer tap with a push button, is among the timed taps. Against it, p. 1046 sorts taps by their main function and does not say which function that is. Only the inputs differ, and the
@@ -157,8 +166,10 @@ readings:
         says: Such shares are refused, apart from a small margin for rounding.
       scaled:
         says: Each share is divided by their sum. The domain excludes this.
+        effect: not-calculated
       rest-as-ordinary-taps:
         says: What is missing counts as ordinary taps. Eq. 1676 as printed does this if the sum is below 1. The domain excludes this as well.
+        effect: not-calculated
     chosen: refused
     because: Page 1046 says that the sum must be 1. It gives no margin and no way to correct the shares. For the floor areas p. 1045 asks for an error message, but here the text asks for none.
     in_2012: Page 938 says the same.
@@ -190,6 +201,7 @@ readings:
         says: The least favourable of all that the system serves. One large bath in one flat then counts for every flat on the same system.
       worst-of-each-dwelling:
         says: The least favourable of each dwelling, and then an average over the dwellings. This component has one appliance per emitter, so it cannot calculate this.
+        effect: not-calculated
     chosen: worst-of-the-emitter
     because: >
       The note keeps the least favourable appliance and makes no exception, and App_ecs has one value for each emitter (Table 271, p. 1044). The least favourable is the one with the lowest saving, so a home with a shower and a
@@ -209,6 +221,8 @@ readings:
           gain_app: "T275['showers'] if App_ecs == 'none' else T275['standard-bath'] if App_ecs == 'small-bath' else T275[App_ecs]"
       row-numbers:
         says: The three values are the numbers of the rows, so 2 is a small bath and 3 a standard one. A large bath then has no code. Only the word passed for App_ecs differs.
+        effect: elsewhere
+        in: caller
     chosen: four-kinds
     because: Table 275 defines the small bath by its volume and gives it a saving, which would otherwise be without use. Table 271 only lists codes, and describes 2 as a standard bath and 3 as a large one, which rules out row numbers. We use words in their place.
     in_2012: 'The same two tables: Table 204, p. 934, with three codes, and Table 208, p. 940, with four rows.'
@@ -222,6 +236,8 @@ readings:
         says: No. Only showers and baths are compared.
       as-other-appliances:
         says: Yes, as an appliance of another kind, with a saving of 0. Pass standard-bath for a home with showers and a sink.
+        effect: elsewhere
+        in: caller
     chosen: left-out
     because: >
       Page 1047 says that the factor concerns showers and baths only. If a sink counted, almost no home could have the saving of the first two rows. Against it, the row of standard baths ends with the words for other
@@ -237,6 +253,8 @@ readings:
         says: What it holds when full, as its maker states it.
       in-use:
         says: The water in use, with a person in it. More baths are then small ones.
+        effect: elsewhere
+        in: caller
     chosen: capacity
     because: The table prints V and a number of litres, and does not define V. The volume of the product is what can be read from its data sheet. Only the input differs.
     in_2012: Table 208, p. 940, is the same.
@@ -254,6 +272,7 @@ readings:
           Rat_douches_bains: "Rat_lodging if Usage_zone == 'lodging-or-sport' else Rat_nursery if Usage_zone == 'nursery' else T274[Usage_zone]"
       entered:
         says: The user enters the part, up to 0.9, in any building. This component has no input for it.
+        effect: not-calculated
     chosen: none
     because: >
       Table 274 is the table of this sheet, and its last row takes in every use that is not named. Against it, Table 271 gives 0.9 as the highest value, which Table 274 does not reach, and p. 1610 prints these percentages
@@ -269,6 +288,8 @@ readings:
         says: No.
       may-be-entered:
         says: Yes, if Idcorr is 1. Then pass the value entered, Corr_util, as corr_e of hot-water-needs, without this component.
+        effect: elsewhere
+        in: hot-water-needs
     chosen: always-calculated
     because: >
       This sheet defines the factor. Its Eq. 1678 has no second case, and its Table 271 lists neither name. Against it, other places still have the choice. Figure 179 has both names among the data that are entered. Part 16, for heat
@@ -285,8 +306,10 @@ readings:
         says: Nothing. No formula of the sheet uses Iecs.
       one-on-other-days:
         says: The factor counts only on the days with Iecs = 1. On other days it is 1.
+        effect: not-calculated
       zero-on-other-days:
         says: On other days the factor is 0, so no hot water is needed.
+        effect: not-calculated
     chosen: not-used
     because: Every formula is printed without it, and p. 1047 says that the savings apply alike in all hours. Figure 179 (p. 1022) shows the sheet passing the indicator on to the pipes and the generation. If the need of those days is 0 anyway, all three give the same need.
     in_2012: Table 204, p. 934, lists it too, and Eqs. 1405 to 1411, pp. 937–940, do not use it.

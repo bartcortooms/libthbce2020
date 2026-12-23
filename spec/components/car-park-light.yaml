@@ -94,6 +94,7 @@ readings:
           heure: h_jour - 1
       end:
         says: The end. The hour from 9 to 10 is hour 10, and the one before midnight is hour 0 of the same day.
+        effect: as-printed
     chosen: start
     because: >
       Page 1331 explains its ranges in words: {9; 18} is 9 to 19 h, {7; 21} is 7 to 22 h and {0; 23} is all day. Only the start of each hour, with the last one counted, gives these words. The numbers 0 to 23 fit it too.
@@ -110,6 +111,7 @@ readings:
           ajout_O: '1'
       excluded:
         says: 'No, as the brackets in the algorithm have it. {9; 18} runs until 18 h.'
+        effect: as-printed
     chosen: included
     because: >
       Page 1331 writes the closing time beside each range: 19 h, 22 h and all day. With the brackets a car park for homes would close for one hour a day. {0; 0} is then an exception, since the page says that it means never open.
@@ -125,6 +127,7 @@ readings:
           ajout_D: '1'
       excluded:
         says: 'No. {20; 23} runs until 23 h.'
+        effect: as-printed
     chosen: included
     because: >
       The page writes both kinds of range in the same way, and gives words only for the opening hours. The highest number is 23, so without its hour a range could never reach midnight. Against it, Table 322 calls the number the hour at which the range closes, and Eq. 2351 has the open bracket.
@@ -137,6 +140,7 @@ readings:
     options:
       cannot-be-written:
         says: 'Not at all. {0; 0} is never a range.'
+        effect: as-printed
       with-yes:
         says: 'As {0; 0}, with yes. It is then a range of one hour, as {5; 5} is.'
         sets:
@@ -171,6 +175,7 @@ readings:
         says: 'No. NbjO is 1 on every day, and the hours follow from the kind of use. Give 1. NbjO = 0 remains a valid input, for whoever follows the other option.'
       given:
         says: 'Yes, whole weeks and opening hours. Give 0 on the closed days. The component has no input for the hours.'
+        effect: not-calculated
     chosen: none
     because: >
       Page 1331 fixes NbjO and the hours for each kind of use, and Table 322 lists them as internal. Figure 211 (p. 1332) does not ask for them.
@@ -185,6 +190,8 @@ readings:
         says: All zones of the buildings that share it.
       zones-of-its-use:
         says: 'Only those of the use that the car park serves. To calculate it, give only these.'
+        effect: elsewhere
+        in: caller
     chosen: all-zones
     because: >
       Page 1327 describes a car park for the whole project and shares its light over each zone of the buildings. Page 1326 shares the fans over the different zones of the building. Against it, a car park is made for each kind of use (p. 1323), and p. 1327 also speaks of the zone that belongs to the car park.

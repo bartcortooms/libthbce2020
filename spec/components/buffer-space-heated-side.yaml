@@ -28,11 +28,11 @@ inputs:
     meaning: >
       conductance of the windows between this group and the space, without the effect of the space: the first sum of Eq. 106. The text gives no formula for one window (Table 19,
       p. 119). It is H_ges_b of window-heat-and-light (Eqs. 210 and 211, p. 232) with b_therm_b = 1. See the reading shutters-of-the-window. 0 without a window
-  H_Th_set_op: { unit: W/K, per: group, from: opaque-walls.H_Th_set_k, meaning: 'the same for the opaque walls: the sum of H_Th_set_k of opaque-walls (Eq. 296, p. 293) over the walls between this group and the space' }
-  H_Th_set_pt: { unit: W/K, per: group, from: thermal-bridges.H_Th_set_l, meaning: 'the same for the thermal bridges: the sum of H_Th_set_l of thermal-bridges. Eq. 305 (p. 301) prints it without "set", which that component explains' }
+  H_Th_set_op: { unit: W/K, per: group, from: opaque-walls.H_Th_set_k, collect: { sum: wall }, meaning: 'the same for the opaque walls: the sum of H_Th_set_k of opaque-walls (Eq. 296, p. 293) over the walls between this group and the space' }
+  H_Th_set_pt: { unit: W/K, per: group, from: thermal-bridges.H_Th_set_l, collect: { sum: bridge }, meaning: 'the same for the thermal bridges: the sum of H_Th_set_l of thermal-bridges. Eq. 305 (p. 301) prints it without "set", which that component explains' }
 
 state:
-  theta_i_fin: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour, theta_i_end of group-heat-balance', initial: '19 °C (Table 19, p. 119)' }
+  theta_i_fin: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour, theta_i_end of group-heat-balance', initial: { is: 19, because: 'Table 19, p. 119' } }
 
 equations:
   H_et_th_int:
@@ -60,6 +60,7 @@ readings:
     options:
       total:
         says: By the total conductance, as printed. The fraction then reduces to the sum of the temperatures.
+        effect: as-printed
       own:
         says: By the conductance of the group itself, so that the result is an average.
         sets:
@@ -79,8 +80,12 @@ readings:
         says: No. It is calculated once, without closed shutters.
       previous-hour:
         says: Yes. The caller gives the value of the previous hour every hour.
+        effect: elsewhere
+        in: caller
       this-hour:
         says: Yes. The caller gives the value of this hour every hour.
+        effect: elsewhere
+        in: caller
     chosen: once
     because: >
       Page 123 says that Eqs. 106 and 107 are calculated at the start of the simulation. Eq. 124 (p. 127) prints the total without an hour, and so does

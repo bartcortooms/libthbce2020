@@ -59,7 +59,7 @@ inputs:
   Hleg: { unit: h, from: legal-time, meaning: 'legal time at the end of the hour. 0 and 24 both mean midnight and give the same' }
   Hleg_deb: { unit: h, from: legal-time, meaning: 'legal time at the start of the hour. Only one option of the reading start-or-end-of-the-hour uses it' }
   theta_rm: { unit: degC, from: running-mean-outdoor-temperature, meaning: 'running mean of the outdoor temperature on this day (Eq. 1, p. 32)' }
-  is_confort_adaptatif: { unit: '1', from: adaptive-comfort-period, meaning: '1 on a day in the adaptive comfort period, otherwise 0. Only one option of the reading outside-the-period uses it' }
+  is_confort_adaptatif: { unit: '1', from: adaptive-comfort-period, collect: { own: day }, meaning: '1 on a day in the adaptive comfort period, otherwise 0. Only one option of the reading outside-the-period uses it' }
   theta_iifr_plus: { unit: degC, meaning: 'cooling setpoint in normal occupation, from the scenarios of use. It holds in every hour, also when the zone is empty and the setpoint of the hour is another (Eq. 30, p. 59). Printed θiifr+' }
   dtheta_corr_syst: { unit: K, from: ceiling-fans.dtheta_op_BA, meaning: 'how much warmer people accept it in this hour because of fans or other systems that change what they feel, 0 without them. A negative number says that they accept less, which damper air could cause. See the reading sign-of-the-correction. For fans it is the Δθop^BA of their sheet (Eq. 1661, p. 1001). See the reading what-the-correction-contains' }
 
@@ -246,6 +246,7 @@ readings:
         says: That of the fans alone, Δθop^BA. It is a matter of which number is passed.
       air-speed-and-humidity:
         says: That of the fans and one of humidity together. No page gives the second or says how to join them, so this option is not calculated.
+        effect: not-calculated
     chosen: fans-only
     because: >
       Only the sheet on fans gives such a number, and Figure 215 sends it here. The figure also has a box for humidity that feeds the same
@@ -279,6 +280,8 @@ readings:
         says: That of the day in UTC, for which running-mean-outdoor-temperature gives it.
       legal-day:
         says: That of the new legal day. It is only a matter of which number is passed as theta_rm, so this option is not calculated.
+        effect: elsewhere
+        in: caller
     chosen: utc-day
     because: >
       Eq. 1 (p. 32) and Eq. 57 (p. 76) calculate the mean from the days of the weather file and hold it for the 24 hours. No page

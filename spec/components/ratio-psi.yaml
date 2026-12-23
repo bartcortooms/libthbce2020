@@ -42,6 +42,7 @@ readings:
         says: Over every bridge of every group, each with its own length.
       total-length:
         says: Over the groups. Each has one ψ, one b and its total length, which works only if all bridges of a group are alike. Not calculated here.
+        effect: not-calculated
     chosen: every-bridge
     because: The Th-Bat rules, to which the text above the equation refers, print ψ × b × l of the bridge concerned under one sum (§1.4.1, Formula 1, p. 19).
     in_2012: Eq. 86, p. 108, leaves the same l free.
@@ -55,6 +56,8 @@ readings:
         says: Yes, every junction between walls or floors.
       without-the-smallest:
         says: No. Those below 0.03 W/(m·K) may be neglected. To calculate it, leave them out.
+        effect: elsewhere
+        in: caller
     chosen: all-junctions
     because: >
       Page 1362 speaks of all thermal bridges of the junctions. The Th-Bat rules allow the small ones to be neglected and do not require it. With them the ratio is never lower. Bridges inside a wall, such as studs and
@@ -70,6 +73,7 @@ readings:
         says: No. It is the fixed factor of the Th-Bat rules.
       hourly:
         says: Yes. The ratio would then change from hour to hour, and the text names no hour. Not calculated here.
+        effect: not-calculated
     chosen: fixed
     because: >
       The Th-Bat rules define b below their Formula 1 (§1.4.1, p. 19). A bridge with a wall that touches the outdoors, a crawl space or an unheated cellar has 1. For other unheated spaces p. 19 refers to a part 0, which does not exist. For the same sentence p. 20 has part 1.5, which gives the factor (p. 21).
@@ -85,6 +89,8 @@ readings:
         says: All.
       vertical:
         says: Only vertical ones. To calculate it, leave out the others.
+        effect: elsewhere
+        in: caller
     chosen: all
     because: Page 1362 speaks of all thermal bridges. The Th-Bat rules (§1.4.1, p. 19) make no difference between vertical and horizontal ones.
     in_2012: Page 108 also says all.

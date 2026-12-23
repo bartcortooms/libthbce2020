@@ -115,6 +115,7 @@ readings:
             else (theta_dep_dim_fr + abs(dtheta_em_dim_fr) / 2 if id_gest_fr == 'constant-departure' else theta_ret_dim_fr - abs(dtheta_em_dim_fr) / 2)
       as-printed:
         says: Subtract half of the difference in both cases, with the sign that it is given.
+        effect: as-printed
       signed-as-in-2012:
         says: Subtract it from the departure and add it to the return. This is halfway too if the difference is departure less return, which is negative for cooling.
         sets:
@@ -154,6 +155,8 @@ readings:
         says: Every emitter that blows air of the room over a cold coil, also if its fans are counted elsewhere, for example in the power of an air conditioner.
       only-with-declared-fans:
         says: Only an emitter with local fans, whose Gest_VCV is not none in fans-of-the-emitters. To calculate it, give all others batterie none.
+        effect: elsewhere
+        in: caller
     chosen: every-coil-in-room-air
     because: >
       Page 546 speaks of cooling emitters that recirculate air, and Eq. 817 has a case for an air conditioner. What dries the air is the coil, not where its electricity is counted. Against it, p. 527 introduces the humidity for emitters with local fans, and p. 525 says that Gestvcv above 0 shows these.
@@ -171,6 +174,7 @@ readings:
           Q_m_besoin: "-Q_sys_fr_em / one_hour / (C_a * (theta_i_mean - theta_batt_dim)) if batterie == 'constant' and theta_i_mean > theta_batt_dim else 0 * Q_m_recirc"
       as-printed:
         says: The equation divides by zero if both are equal, and gives a negative flow if the room is colder.
+        effect: as-printed
     chosen: no-air
     because: >
       A flow cannot be negative. Such a coil dries nothing whatever the flow, unless the air is already more humid than saturated air: it is at least as warm as the air, and Eq. 829 (p. 546) takes water away only above the humidity of saturated air at the coil.
@@ -189,6 +193,7 @@ readings:
             else max(theta_batt_dim, theta_i_mean + Q_sys_fr_em / one_hour / (C_a * Q_m_recirc_eff))
       as-printed:
         says: The equation divides by zero, so none.
+        effect: as-printed
     chosen: design-temperature
     because: If there is a need, this is the limit of the equation for ever smaller flows. Without one the limit is the temperature of the room, or the design temperature if that is higher. So without a need the temperature jumps at a flow of 0. We accept that, because a coil without air takes no water from it, and no other result changes.
     in_2012: Eq. 883, p. 525, is the same.
@@ -217,6 +222,8 @@ readings:
         says: No. 9 °C holds for every one.
       own-value:
         says: Yes, if it is known. To calculate it, pass a hydraulic network with constant-departure, that temperature and a difference of 0.
+        effect: elsewhere
+        in: caller
     chosen: always-9
     because: >
       The equation has no other case, and names no source for another value. Against it, the text gives 9 °C for lack of information, and Table 81 lists the design temperature of the coil among the properties of the control, from 0 to 25 °C and without a conventional value.
@@ -231,6 +238,8 @@ readings:
         says: None. The value does not occur when a network cools.
       as-constant-departure:
         says: The same as with a constant departure. To calculate it, pass constant-departure.
+        effect: elsewhere
+        in: caller
     chosen: not-covered
     because: The sheet on the pipes describes only the cases 1 and 2 for cooling (Eqs. 868 and 869, p. 579), although its table allows 3 as well (p. 571). For heating, 3 lets the departure follow the outdoor temperature. Against it, p. 571 describes the design departure temperature, for heating and for cooling, as that of a constant departure or of one that follows the outdoor temperature.
     in_2012: Table 77, p. 508, and Eq. 881, p. 524, are the same.
@@ -244,6 +253,7 @@ readings:
         says: No. It is the need of Eq. 810.
       with:
         says: Yes, the sum of Eq. 828, which has the same name. Not calculated here.
+        effect: not-calculated
     chosen: without
     because: The text above Eq. 822 calls it the sensible need. Eq. 828 comes after the drying has been calculated, and the drying needs the results found here.
     status: Settled by the text.

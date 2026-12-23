@@ -34,7 +34,7 @@ inputs:
   calculation: { unit: choice, one_of: [Th-B, Th-C, Th-D], meaning: 'Bbio, energy use or summer comfort' }
   j: { unit: '1', from: legal-time, meaning: 'day of the simulation, 1 to 365' }
   i_clim: { unit: '1', meaning: '1 if the group has a cooling system, otherwise 0 (p. 90). In Th-B always 1, see the reading cooling-in-bbio' }
-  is_confort_adaptatif: { unit: '1', from: adaptive-comfort-period, meaning: '1 on a day in the adaptive comfort period, otherwise 0. Take that of day j. Used in Th-D only. See the reading hour-of-the-indicator' }
+  is_confort_adaptatif: { unit: '1', from: adaptive-comfort-period, collect: { own: day }, meaning: '1 on a day in the adaptive comfort period, otherwise 0. Take that of day j. Used in Th-D only. See the reading hour-of-the-indicator' }
   Nb_h_occ_ref: { unit: h, from: weekly-occupied-hours, meaning: occupied hours of an ordinary week }
   jours_ch: { unit: '1', from: season-running-sums, meaning: days with heating among the last seven }
   Nb_h_occ_somme_ch: { unit: h, from: season-running-sums, meaning: occupied hours in the days of the cold sum }
@@ -46,9 +46,9 @@ inputs:
   Aut_ch_eff_1: { unit: '1', from: running-season-of-a-group.Aut_ch_eff, meaning: '1 if the heating of the group really could run yesterday (Eqs. 839 to 841 in Th-C): the value set on day j − 1. Not used in Th-B' }
 
 state:
-  Aut_ch_pro_1: { unit: '1', from: season-of-the-day.Aut_ch_pro, meaning: yesterday's Aut_ch_pro, initial: '1, the initial value on p. 85. It is not used before day 57' }
-  Aut_fr_pro_1: { unit: '1', from: season-of-the-day.Aut_fr_pro, meaning: yesterday's Aut_fr_pro, initial: '0. It is not used before day 8' }
-  Nb_redemarrage_1: { unit: '1', from: season-of-the-day.Nb_redemarrage, meaning: 'restarts of the heating this spring, up to yesterday', initial: '0. The text does not print it' }
+  Aut_ch_pro_1: { unit: '1', from: season-of-the-day.Aut_ch_pro, step: day, meaning: yesterday's Aut_ch_pro, initial: { is: 1, because: the initial value on p. 85. It is not used before day 57 } }
+  Aut_fr_pro_1: { unit: '1', from: season-of-the-day.Aut_fr_pro, step: day, meaning: yesterday's Aut_fr_pro, initial: { is: 0, because: It is not used before day 8 } }
+  Nb_redemarrage_1: { unit: '1', from: season-of-the-day.Nb_redemarrage, step: day, meaning: 'restarts of the heating this spring, up to yesterday', initial: { is: 0, because: The text does not print it } }
 
 equations:
   en_confort_adaptatif: { unit: '1', eq: '76, 77, 80, 88', page: '88, 89, 93', is: "1 if calculation == 'Th-D' and is_confort_adaptatif >= 0 else 0", meaning: 'the condition on the adaptive comfort period, printed with ≥ 0. The name is ours' }
@@ -90,6 +90,7 @@ readings:
     options:
       as-printed:
         says: On all days. The equations test whether the indicator is ≥ 0, and it is 0 or 1.
+        effect: as-printed
       in-the-period:
         says: On the days of the period, when the indicator is 1.
         sets:
@@ -111,6 +112,7 @@ readings:
           climatise: "0 if calculation == 'Th-D' else i_clim"
       as-in-the-project:
         says: Yes. The season of the group follows Eqs. 87 to 90, with the conditions for Th-D. Only the equipment stays off.
+        effect: as-printed
       every-group:
         says: Yes, every group, also one without cooling. The season follows Eqs. 87 to 90 for all, so that two groups which differ only in their equipment are treated alike.
         sets:
@@ -148,8 +150,11 @@ readings:
         says: From 9 h legal time until 9 h the next day. In Th-D heating can still run in the hours before 9 h on the first day of the period.
       from-midnight:
         says: For all hours of day j, as the introduction and the index j suggest. The sums of day j end at 9 h, so the first nine hours would need them before they are known.
+        effect: not-calculated
       never-in-the-period:
         says: From 9 h, but in Th-D heating also stops with the first hour of the period. The caller has to do that for these hours.
+        effect: elsewhere
+        in: caller
     chosen: from-nine
     because: >
       Pages 88 and 92 start both tests at 9 h, and pp. 86 and 91 keep the sums they use until 9 h the next day. No sentence says the same of the permission itself. Page 80 speaks of the start of each day, as in 2012. Page 85 says that heating is
@@ -177,8 +182,10 @@ readings:
         says: Yes. It needs a cold sum at the threshold. In spring Eq. 78 counts every return and does not ask why the heating had stopped, so a later stop is final. The same holds if the last day of the first eight weeks lies in the period.
       only-after-a-stop-by-need:
         says: No. Only a return after a stop for lack of need counts. That takes a memory of why the heating stopped, for which the text has no variable, so it is not calculated here.
+        effect: not-calculated
       suspended:
         says: No. The season goes on under the period, and heating is back on the first day after it, as in the first eight weeks. This needs the same memory and is not calculated here.
+        effect: not-calculated
     chosen: counted
     because: >
       The equations have one counter and one condition. Page 85 allows one return after a stop by the algorithms and does not mention the period there. In autumn no counter is tested: after a stop by the period heating can start
@@ -194,6 +201,8 @@ readings:
         says: Yes, by the same equations. Heating is allowed for the first eight weeks, can stop from day 57 on, and can start again when the rooms are cold.
       never:
         says: No, as for a group without cooling. No input here says that there is no heating system, so the caller then sets Aut_ch_pro to 0.
+        effect: elsewhere
+        in: caller
     chosen: the-same-rules
     because: >
       Page 90 makes the exception for cooling only. The season also steers the people and the controls in the building (p. 80), so it has a meaning without equipment. In Th-B the equipment is absent anyway and the need is counted, so there is no such group. In Th-C
@@ -209,6 +218,8 @@ readings:
         says: Yes. The caller passes i_clim = 1 in Th-B, whatever the project has.
       only-with-a-system:
         says: No. The caller passes 0 for a group without one, as in Th-C, and its permission is 0 all year.
+        effect: elsewhere
+        in: caller
     chosen: every-group
     because: >
       Annexe II says that Bbio counts cooling needs even if the building has no cooling system, and that the calculation is made without the equipment. Without a season these needs would not count. Page 90 speaks of a group without a
@@ -236,8 +247,10 @@ readings:
           It is not known, but it is at least half of 40 °C.h, whatever the share. Below that no season starts. A sum of half or more on a day on which it is tested is refused.
       half:
         says: Half of 40 °C.h. Such a sum then starts the season. This option is not calculated.
+        effect: not-calculated
       refuse:
         says: There is none, so there is no result, not even on days on which no start is tested. This option is not calculated.
+        effect: not-calculated
     chosen: only-where-it-decides
     because: >
       The share is 0 divided by 0, and the text gives no value. The equations take the larger of it and 0.5, so below half the result does not depend on it. On the other days they do not use the threshold at all. Discomfort counts in occupied
@@ -280,6 +293,7 @@ readings:
         says: It stops on day 183.
       the-week-first:
         says: It runs for a week, as p. 85 says for the second stop. This option is not calculated.
+        effect: not-calculated
     chosen: the-ban-wins
     because: Eq. 79 has no condition, and the picture on p. 85 has no heating from day 183. The week concerns a stop that the algorithm decides, and this is a fixed date.
     in_2012: The method has no restart.
@@ -293,6 +307,7 @@ readings:
         says: No. Only Eq. 88 has that condition. In the first week cooling is off, and from day 246 on it does not start again.
       whenever:
         says: Yes. Page 90 names the first day of the period without a limit. This option is not calculated.
+        effect: not-calculated
     chosen: days-8-to-182-only
     because: Eqs. 87 and 90 print no such start, and p. 90 itself gives the first week the value 0. The question has no effect with the choice in cooling-season-in-summer-comfort, only with its other options.
     in_2012: The method has no such period.

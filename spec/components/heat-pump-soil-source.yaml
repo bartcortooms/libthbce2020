@@ -37,7 +37,7 @@ state:
     per: generator
     from: heat-pump-in-an-hour.phi_rejet
     meaning: 'heat that the machine gave to the source in the hour before, in W. Page 821 (Eq. 1338) prints Wh for the hour, the same number. It is negative or 0, because these machines only heat. See the reading machine-that-cools'
-    initial: 'The sheet gives none. Use 0 at the first hour of a season, as the note on p. 922 says for ground water'
+    initial: { is: 0, because: 'The sheet gives none. Use 0 at the first hour of a season, as the note on p. 922 says for ground water' }
 
 equations:
   phi_rejet: { unit: W, eq: '1460', page: 933, is: 'sum_over(generator, phi_rejet_gnr_previous)', meaning: heat given to the soil by all machines in the hour before }
@@ -86,6 +86,8 @@ readings:
         says: Between the undisturbed soil and the soil next to the pipes.
       fluid-to-evaporator:
         says: Between the upstream fluid and the evaporator or condenser, as in Table 244.
+        effect: elsewhere
+        in: caller
     chosen: soil-around-the-pipes
     because: >
       Eq. 1463 starts from the soil and gives a soil temperature that is lowered by the heat taken, by the sentence above it. The difference between the soil and the machine is already in Table 245 and in the tests. Against it, Table 244 describes something else, and p. 933 calls θb the temperature near the probes. Table 243 describes the same symbol for probes with water as the resistance between the fluid and the natural ground.
@@ -100,6 +102,7 @@ readings:
         says: No. A machine that gave heat to the soil is refused.
       cooling-too:
         says: Yes, with the same formulas. Not calculated here.
+        effect: not-calculated
     chosen: heating-only
     because: Page 930 says that the sheet is only for machines that heat rooms or water. Against it, Table 244 lists cooling among the kinds of machine and gives the heat a positive sign for it. It shares both descriptions with the sheet on water.
     status: The introduction on p. 930 settles it.

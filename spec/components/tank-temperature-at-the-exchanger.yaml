@@ -37,10 +37,10 @@ runs:
   backup: { page: 1096, meaning: 'for the exchanger of a backup heater inside the same tank, if there is one' }
 
 state:
-  theta_b1_prev: { unit: degC, from: tank-zones.theta_b1, run: heating, meaning: 'temperature of zone 1 at the end of the previous hour, printed θbz(h−1)', initial: 50 °C (note on p. 1092) }
-  theta_b2_prev: { unit: degC, from: tank-zones.theta_b2, run: heating, meaning: the same for zone 2, initial: 50 °C (note on p. 1092) }
-  theta_b3_prev: { unit: degC, from: tank-zones.theta_b3, run: heating, meaning: the same for zone 3, initial: 50 °C (note on p. 1092) }
-  theta_b4_prev: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: the same for zone 4, initial: 50 °C (note on p. 1092) }
+  theta_b1_prev: { unit: degC, from: tank-zones.theta_b1, run: heating, meaning: 'temperature of zone 1 at the end of the previous hour, printed θbz(h−1)', initial: { is: 50, because: note on p. 1092 } }
+  theta_b2_prev: { unit: degC, from: tank-zones.theta_b2, run: heating, meaning: the same for zone 2, initial: { is: 50, because: note on p. 1092 } }
+  theta_b3_prev: { unit: degC, from: tank-zones.theta_b3, run: heating, meaning: the same for zone 3, initial: { is: 50, because: note on p. 1092 } }
+  theta_b4_prev: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: the same for zone 4, initial: { is: 50, because: note on p. 1092 } }
 
 functions:
   height:
@@ -112,6 +112,7 @@ readings:
       as-printed:
         says: >
           The formula prints hrel_ech = 0. Any other exchanger goes to Eq. 1782, whose loop starts at the second zone. hrel_rest is then negative for a low exchanger. If the exchanger starts in zone 4, the page gives no value, and the result here is that of zone 4.
+        effect: as-printed
     chosen: one-zone
     because: >
       The words in brackets explain the condition as “the exchanger belongs to only one zone”, and give the inequality for it. hrel_rest is defined as a height that remains in the highest zone, so it cannot be negative. As printed, an exchanger half as high as its zone would meet water at twice the
@@ -127,6 +128,8 @@ readings:
         says: Before. The second temperature in the mean is the one after the draws, for both exchangers.
       after-the-base:
         says: After. The second temperature is the latest one, after the heat of the base and the losses. In the run backup, pass the results of the run base of tank-zones as theta_b1_drawn to theta_b4_drawn.
+        effect: elsewhere
+        in: caller
     chosen: after-the-draws
     because: >
       The sentence says “before the injection of power”, and does not make an exception for the backup. Against it, the backup is called after the base, once the temperatures have been calculated again, and i − 1 in Eq. 1785 would normally be the latest pass. After a sunny hour the water at the backup can be warmer than this mean.
@@ -142,6 +145,8 @@ readings:
         says: The mean along the exchanger, as calculated here.
       one-zone:
         says: The temperature of zone z_base. Pass 0 as hrel_ech.
+        effect: elsewhere
+        in: caller
     chosen: mean
     because: >
       Page 1149 lists the average temperature at the exchanger among the data that the heater of a tank receives, and the rules on p. 1096 name the base first. The sentence on p. 1161 seems to describe the usual case in short. Against it, that sentence is clear, and stands in the order of calculation. Both agree for an exchanger in one zone. It does not concern the solar loop, whose equations name the mean (p. 1168).
@@ -156,6 +161,8 @@ readings:
         says: Those after the last draw.
       one-pass-earlier:
         says: Those before the last draw. Pass them.
+        effect: elsewhere
+        in: caller
     chosen: after-the-last-draw
     because: The sentence says “after the draws”, once the loop has ended. Page 1159 also uses i − 1 for the last pass of the loop. The input decides, so no formula changes.
     in_2012: The same sentence and formula (Eq. 1474, p. 975).
@@ -169,6 +176,8 @@ readings:
         says: Of the tank. An exchanger over the lower half has 0.5.
       of-the-zone:
         says: Of the zone in which it starts. Multiply it by the share of that zone in the tank and pass the result.
+        effect: elsewhere
+        in: caller
     chosen: of-the-tank
     because: >
       The table says only “relative”, measured from the bottom of the zone. But Eqs. 1781 and 1782 compare it with hrel_z, which is a volume divided by that of the whole tank, and with sums of several zones. As a share of one zone it could not reach into the next. The input decides, so no formula changes.
@@ -184,6 +193,8 @@ readings:
         says: The text has no value, so it must be entered.
       one-zone:
         says: 0, an exchanger in one zone.
+        effect: elsewhere
+        in: caller
     chosen: must-be-entered
     because: The table gives the limits 0 and 1 and a dash for the conventional value, as for the other values that the user enters. The lowest zone is the coldest, so 0 is the most favourable value for a base heater and should not be assumed in silence.
     status: No official answer known.

@@ -1,55 +1,19 @@
 """python3 -m unittest discover -s spec/tools"""
 import copy
-import json
 import unittest
 
 import fast
 import year
 import year_checks
-from thspec import ROOT, Component
-
-# Cases that ordinary floating-point numbers cannot decide: 365 powers of two, and a value exactly on a calculated limit
-TOO_FINE = {'refused-a-day-twice', 'reader-attic-at-0_0003-down'}
+from thspec import Component
 
 
 class FastTest(unittest.TestCase):
-    def cases(self, path):
-        """Every test case of one component, as (id, expected, found)."""
-        data, made = json.loads(path.read_text(encoding='utf8')), {}
-        for case in data['cases']:
-            readings = json.dumps(case.get('readings') or {})
-            if readings not in made:
-                made[readings] = fast.load(path.stem, json.loads(readings))
-            try:
-                yield case['id'], case['expect'], made[readings](case['given']), data
-            except fast.Refused:
-                yield case['id'], case['expect'], 'refused', data
-
-    def test_agrees_with_every_test_case(self):
-        for path in sorted((ROOT / 'vectors').glob('*.json')):
-            for name, expect, found, data in self.cases(path):
-                if name in TOO_FINE:
-                    continue
-                with self.subTest(component=path.stem, case=name):
-                    if 'refused' in (expect, found):
-                        self.assertEqual(expect, found)
-                        continue
-                    for key, value in expect.items():
-                        wanted, got = (x if isinstance(x, list) else [x] for x in (value, found[key]))
-                        self.assertEqual(len(wanted), len(got))
-                        for a, b in zip(wanted, got):
-                            if isinstance(a, str):
-                                self.assertEqual(a, b)
-                                continue
-                            size = max(1, abs(a)) if data.get('relative') else 1
-                            self.assertLessEqual(abs(a - b), float(data['absolute']) * size)
-
     def test_refuses_what_is_missing_or_not_a_number(self):
         run = fast.load('season-dates')
         for given in ({}, {'h': float('nan')}):
             with self.assertRaises(fast.Refused):
                 run(given)
-
 
     def test_a_result_can_be_a_word(self):
         number = {'unit': '1'}

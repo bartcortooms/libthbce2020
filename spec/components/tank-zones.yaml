@@ -33,9 +33,9 @@ constants:
 
 inputs:
   V_z: { unit: L, from: tank-losses, meaning: volume of each zone }
-  V_p: { unit: L, from: [tank-draw, tank-draw-with-a-separate-backup], run: draw-1, meaning: 'water drawn in this run, printed Vp in Eqs. 1773 and 1776 and Vp(i) on p. 1105. The link holds for draw-1. The other draws take it from the run of tank-draw with the same name (Eqs. 1794, 1795, 1797 and 1798, pp. 1105–1106). 0 in the runs base and heating. See the readings volume-of-the-run, unit-of-the-volume-drawn and cutting-the-draw' }
+  V_p: { unit: L, from: [tank-draw, tank-draw-with-a-separate-backup], run: same, meaning: 'water drawn in this run, printed Vp in Eqs. 1773 and 1776 and Vp(i) on p. 1105. Each draw takes it from the run with the same name (Eqs. 1794, 1795, 1797 and 1798, pp. 1105–1106). 0 in the runs base and heating. See the readings volume-of-the-run, unit-of-the-volume-drawn and cutting-the-draw' }
   theta_entrant: { unit: degC, from: [outdoor-climate.theta_cw, grey-water-recovery, central-solar-tank.theta_entrant_dec], run: before-the-draws, meaning: 'temperature of the water that enters at the bottom. In the usual case it is cold water from the mains (p. 1159), otherwise water that waste water has warmed, or that comes from a central solar tank. See the readings water-from-a-loop and preheated-water. Without a draw it has no effect' }
-  Q_inj_1: { unit: Wh, from: [joule-generator.Q_fou, solar-loop.Q_sol], meaning: 'heat that the only or main heater, or the sun, gives to zone 1 in this hour. For an electric heater it is what it really supplies (Eq. 1067, p. 692), printed Qfou there and Qfou,sto,base in Table 281. For several tanks on one solar loop it is Q_sol_unit of shared-solar-loop. The links hold for the run heating of a tank without a backup, and for the run base of a tank with one. In all other runs it is 0' }
+  Q_inj_1: { unit: Wh, from: [joule-generator.Q_fou, solar-loop.Q_sol, shared-solar-loop.Q_sol_unit, central-solar-tank.Q_fou_unit], run: { shared-solar-loop: after-the-loop, central-solar-tank: after-the-draws }, collect: { own: ensemble }, meaning: 'heat that the only or main heater, or the sun, gives to zone 1 in this hour. For an electric heater it is what it really supplies (Eq. 1067, p. 692), printed Qfou there and Qfou,sto,base in Table 281. For several tanks on one solar loop it is Q_sol_unit of shared-solar-loop. The links hold for the run heating of a tank without a backup, and for the run base of a tank with one. In all other runs it is 0' }
   Q_inj_ap: { unit: Wh, from: joule-generator.Q_fou, meaning: 'heat that the backup heater gives to zone z_ap in this hour, Qinj of Eq. 1786 for that zone. The link holds for the run heating of a tank with an electric backup inside. In all other runs, and without a backup, it is 0. The name is ours' }
   z_ap: { unit: '1', meaning: 'zone in which the backup gives its heat, from 1 at the bottom to 4 at the top (Table 284, p. 1102). See the reading zone-of-the-backup in tank-thermostat-of-a-backup. It has no effect if Q_inj_ap is 0. Pass 3 for a tank without a backup' }
   phi_pertes_1: { unit: W, from: tank-losses, meaning: 'heat lost by zone 1 in this hour. The link holds for the run heating of a tank without a backup, and for the run base of a tank with one. In all other runs it is 0. See the reading losses-with-a-backup' }
@@ -53,10 +53,10 @@ runs:
   heating: { page: '1097, 1161', meaning: 'the last run of every hour. Without a backup: V_p and Q_inj_ap are 0, Q_inj_1 is the heat supplied, and the losses count. It starts from the results of the last draw, or from the end of the previous hour if there was none. With a backup: only Q_inj_ap counts, V_p, Q_inj_1 and the losses are 0, and it starts from the results of base. Only this run passes its state on to the next hour. The names of the runs are ours' }
 
 state:
-  theta_b1_before: { unit: degC, from: tank-zones.theta_b1, run: heating, meaning: 'temperature of zone 1 before this run, printed θbz(i−1). The link holds for the first run of an hour, which starts from the end of the previous hour. The other runs start from the run before, as runs says', initial: '50 °C (note on p. 1092). In 2012 the same note stood beside a table that said 55 °C (pp. 971 and 968)' }
-  theta_b2_before: { unit: degC, from: tank-zones.theta_b2, run: heating, meaning: the same for zone 2, initial: 50 °C (note on p. 1092) }
-  theta_b3_before: { unit: degC, from: tank-zones.theta_b3, run: heating, meaning: the same for zone 3, initial: 50 °C (note on p. 1092) }
-  theta_b4_before: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: 'the same for zone 4, at the top', initial: 50 °C (note on p. 1092) }
+  theta_b1_before: { unit: degC, from: tank-zones.theta_b1, run: heating, step: run, meaning: 'temperature of zone 1 before this run, printed θbz(i−1). The link holds for the first run of an hour, which starts from the end of the previous hour. The other runs start from the run before, as runs says', initial: { is: 50, because: note on p. 1092. In 2012 the same note stood beside a table that said 55 °C (pp. 971 and 968) } }
+  theta_b2_before: { unit: degC, from: tank-zones.theta_b2, run: heating, step: run, meaning: the same for zone 2, initial: { is: 50, because: note on p. 1092 } }
+  theta_b3_before: { unit: degC, from: tank-zones.theta_b3, run: heating, step: run, meaning: the same for zone 3, initial: { is: 50, because: note on p. 1092 } }
+  theta_b4_before: { unit: degC, from: tank-zones.theta_b4, run: heating, step: run, meaning: 'the same for zone 4, at the top', initial: { is: 50, because: note on p. 1092 } }
 
 functions:
   pushed_up:
@@ -121,7 +121,8 @@ readings:
       over-one-hour:
         says: The loss lasts for the whole hour. Multiply it by the length of the time step.
       as-printed:
-        says: Subtract the two numbers as they are. The result is the same.
+        says: 'Subtract the two numbers as they are. The result is the same. A time step lasts one hour, so a loss in W and its heat in Wh have the same number.'
+        effect: none
     chosen: over-one-hour
     because: Only equal units can be subtracted, and dividing by a heat capacity in Wh/K gives a temperature only for an energy in Wh. The time step of the method is one hour, so the numbers are the same. The table of the sheet that assembles the tank gives the loss in Wh (Table 290, p. 1154).
     in_2012: 'The same equation (Eq. 1475, p. 976). There the table gave both in W (pp. 968 and 969), so the hour was missing in both.'
@@ -135,6 +136,7 @@ readings:
         says: In litres, as p. 1087 says.
       cubic-metres:
         says: In m³, as p. 1090 says for a draw. It must then be converted before Eqs. 1773 and 1776, with the same result.
+        effect: none
     chosen: litres
     because: >
       Eqs. 1773 and 1776 subtract it from the volume of a zone, which is in litres (p. 1087). The table of the control of the tank gives litres too (p. 1103).
@@ -150,6 +152,7 @@ readings:
         says: Of this run, Vp(i).
       of-the-hour:
         says: Of the whole hour, Vp(h), in every run. The same water is then drawn up to four times.
+        effect: not-calculated
     chosen: of-the-run
     because: >
       The equations print Vp without an index, and Table 281 lists only Vp(h). But both equations lead from run i−1 to run i, under a heading that speaks of the draw during run i (p. 1093). Table 281 limits the volume of each run to the smallest zone (p. 1090).
@@ -165,6 +168,7 @@ readings:
         says: Each run draws what is still needed, but at most one zone. So the first runs draw whole zones and the last one the rest.
       equal-parts:
         says: All runs draw the same volume. The temperatures then differ.
+        effect: not-calculated
     chosen: as-much-as-possible-each-time
     because: >
       This sheet says only that a run never draws more than the smallest zone and that the last one completes the draw. It leaves the rest to the sheet on the control of the tank. There Eqs. 1794 and 1797
@@ -179,7 +183,8 @@ readings:
       zones-that-exist:
         says: Only the zones up to the fourth.
       all-four-every-time:
-        says: All four zones, from the bottom, whatever the zone at which the loop has arrived. The result is the same.
+        says: 'All four zones, from the bottom, whatever the zone at which the loop has arrived. The result is the same. The zones below the one at which the loop has arrived are always in order, so comparing them again changes nothing.'
+        effect: none
     chosen: zones-that-exist
     because: >
       The condition of the loop names the zones a to a + 3, and from a = 2 on the last of them does not exist. The three tests inside the loop do
@@ -196,6 +201,7 @@ readings:
         says: No. They count once in the hour, after the last draw. Pass 0 for them in the draws.
       in-every-pass:
         says: Yes, in every pass. Not calculated here, because the text gives no way to divide them among the passes.
+        effect: not-calculated
     chosen: once-after-the-draws
     because: >
       The list on p. 1092 puts the draw, the heat and the losses in one step and says that steps can be repeated. But p. 1159 says that the temperatures
@@ -212,6 +218,7 @@ readings:
         says: In the first, with the heat of the main heater or the sun. Pass 0 for them with the heat of the backup.
       with-the-backup:
         says: In the second. The backup then decides on warmer water. Not calculated here, because the domain keeps the losses and the heat of the backup apart.
+        effect: not-calculated
     chosen: with-the-base
     because: >
       The note warns against counting them twice and leaves the choice to the sheet that assembles the tank. Sheet 9.16 counts them with the sun and says that they are 0 in the pass of the backup, because they were counted before. Sheet 9.14, for a single house, does not say it, so there it is an inference from the other sheet.
@@ -225,6 +232,8 @@ readings:
         says: Yes. Do the run that counts the losses in every hour, with 0 for the heat.
       only-with-the-heater:
         says: No. Skip that run when the heater is off.
+        effect: elsewhere
+        in: caller
     chosen: losses-always
     because: >
       Page 1097 says that this paragraph concludes the calculation of every hour, and the losses do not depend on the heater. Against it, p. 1161 mentions the new calculation of the temperatures only
@@ -246,6 +255,7 @@ readings:
           theta_h3: theta_d3 + (Q_inj_1 + heat_in(Q_inj_ap, z_ap, 3) - phi_pertes_3 * one_hour) / (rho_w * c_w * V_z)
       several-zones:
         says: Each zone that the heater crosses gets a share. Not calculated here, because the text gives no shares.
+        effect: not-calculated
     chosen: lowest-zone
     because: >
       Page 1097 says that a heat flow is calculated for each zone. But p. 1095 gives all the heat to one zone, however high the exchanger is, and Eq. 1947 puts the
@@ -262,6 +272,7 @@ readings:
         says: It disappears. The heater has used its electricity all the same.
       heater-supplies-less:
         says: The heater stops at the maximum and uses less. Take the heat that was cut off away from its supply and its electricity. Not calculated here.
+        effect: not-calculated
     chosen: lost
     because: >
       Eq. 1779 only lowers the temperatures, and no equation gives the difference back. The sheet of the electric heater does not know the temperature of the tank. A real thermostat would stop the heater.
@@ -278,6 +289,7 @@ readings:
         says: The one given by the maker. If there is none, 100 °C, the highest value that the table allows.
       not-below-the-setpoint:
         says: The same, but refuse a value below the setpoint of 55 °C.
+        effect: not-calculated
     chosen: that-of-the-product
     because: >
       The table gives limits and no conventional value. The setpoint of a tank for hot water only is 55 °C, and Eq. 1815 asks for just the heat that brings the whole tank to it. So a tank that starts at 50 °C, in air
@@ -293,6 +305,8 @@ readings:
         says: Pass the mean of the cold water and the water that returns, weighted by their flows (Eq. 1951). If nothing flows, that is 0/0. Pass the cold water then.
       cold-water:
         says: Pass the cold water also with a loop.
+        effect: elsewhere
+        in: caller
     chosen: mixture
     because: >
       Eq. 1951 prints the mixture for a loop. If neither water flows, nothing is drawn, and with V_p = 0 this temperature has no effect. A home with its own water heater and no loop takes the cold water. The input decides, so no formula changes.
@@ -306,6 +320,8 @@ readings:
         says: This component takes the preheated temperature (Eq. 1774). The volume drawn still follows from the cold water (Eq. 1791), so pass that to tank-draw.
       preheated-in-both:
         says: Both take the preheated temperature. The volume drawn is then larger.
+        effect: elsewhere
+        in: tank-draw
     chosen: each-as-printed
     because: >
       Eq. 1774 holds if the recovery serves the supply of the tank, alone or with the mixing taps. If it serves only the taps, the water that enters is cold (Eq. 1775). Page 1094 shows that θentrant,ecs of Eq. 1791 is the cold water: it

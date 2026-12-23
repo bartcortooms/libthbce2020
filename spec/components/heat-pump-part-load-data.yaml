@@ -115,8 +115,11 @@ readings:
         says: 0 is certified, 1 justified and 2 default.
       as-figure-225:
         says: 0 is default, 1 justified and 2 certified.
+        effect: elsewhere
+        in: caller
       as-table-143:
         says: 0 is default and 1 declared. No other number exists, and no page says how a declared value is corrected.
+        effect: not-calculated
     chosen: as-page-808
     because: >
       Page 808 stands beside the equations and corrects the value for each number. Statut_fonct_continu counts in the same way (pp. 751, 809 and 810). The two others put the default at 0. This specification uses words, so no formula changes. A program that reads numbers
@@ -229,6 +232,8 @@ readings:
         says: One pair for each use. Each run gets its own.
       one-for-all:
         says: One pair for the machine. Enter the same values in every run. No formula changes.
+        effect: elsewhere
+        in: caller
     chosen: one-for-each-use
     because: >
       Page 809 introduces them for each mode, defines the second with the COP or the EER, and says that they stay defined for heating and cooling (p. 810). The list of inputs has them once, without a mode, under a heading that names only hot water alone and heating.
@@ -244,6 +249,7 @@ readings:
         says: Always 0.5 minutes.
       entered:
         says: A value from 0 to 60 minutes, with 0.5 as the usual one. It would be one more input. This is not calculated here.
+        effect: not-calculated
     chosen: fixed
     because: >
       Page 808 says that it is fixed at 0.5 by convention, and Figure 224 sets it without asking (p. 1690). The list of inputs has it with limits of 0 and 60, but with 0.5 in the column of conventional values.

@@ -110,6 +110,7 @@ readings:
           R_pint_def: "(T118['c3', colonne] + T118['c4', colonne] * log_P) / PCSI"
       as-printed:
         says: A number below 1. The same boiler has 0.859.
+        effect: as-printed
     chosen: percent
     because: >
       Table 114 gives both efficiencies in percent. Eqs. 1078 and 1079 add a correction in percent to them, and Eqs. 1087 and 1088 divide 100 % by the result. With 0.859 and condensing, water of 35 °C would give 0.859 + 7 = 7.859, so the boiler would have nine times its nominal power (Eq. 1082, p. 704).
@@ -127,8 +128,10 @@ readings:
           Q_po_30_def: "W_per_kW * T118['c5', colonne] * (P_ngen / one_kW) ** T118['c6', colonne] * P_ngen / cent"
       as-printed:
         says: No, as the equation stands. The same boiler loses 25.6 kW while idle, more than it can give.
+        effect: as-printed
       law-of-2012:
         says: Take the default of the 2012 method, P_ngen × (E + F × log P_ngen) / 100. It is 223 W for this boiler if it has a fan (E = 1.75, F = −0.55). Not calculated here, because it needs to know whether there is a fan.
+        effect: not-calculated
     chosen: percent
     because: >
       As printed, an idle boiler of up to 32 kW would lose more than its nominal power, with water at 50 °C in a room at 20 °C. The factor 1000 only turns kW into W, so nothing on the page makes c5 a share of the power. Divided by 100 the loss is 1.2 % of 22 kW, close to the older formula.
@@ -180,6 +183,7 @@ readings:
         says: Yes. Only the size of a gas or oil boiler counts. They still differ in combustion-boiler, through the temperature of the water.
       condensing-only:
         says: No. The defaults are for condensing boilers, and the others have none. The caller must then refuse them.
+        effect: not-calculated
     chosen: same
     because: >
       The heading of the column says gas or oil boiler and names no kind, while other tables of the sheet keep the two apart. Against it, 103 % of the lower heating value at part load is more than an ordinary boiler can reach without condensing. A classic boiler with unknown data then does better than it should.
@@ -194,6 +198,7 @@ readings:
         says: Yes, as the message says.
       accepted:
         says: No. Only more than 100 % is refused, as the sentence says. The domain excludes this.
+        effect: not-calculated
     chosen: refused
     because: The message covers values equal to or above one. The other combustion sheet tests for that too (Eq. 1120, p. 716). A boiler without any loss does not exist.
     in_2012: Eqs. 1115 and 1116, p. 682, refuse only above one. For boilers the first tests the efficiency at the lowest water temperature. See the reading efficiency-above-100 of combustion-boiler.
@@ -223,6 +228,8 @@ readings:
         says: There is no result.
       thirty-percent:
         says: Pass 0.3 × P_ngen.
+        effect: elsewhere
+        in: caller
     chosen: must-be-given
     because: >
       The table has a dash in the column for defaults, and §8.19.3.1.4 has no formula. Against it, the table describes the value as the power at 30 % load, so 0.3 × P_ngen is the natural estimate. The input decides, so no formula changes.
@@ -237,6 +244,8 @@ readings:
         says: No. The status follows from what is known. A declared 88 % becomes 70.4 %, below the default of 85.9 % for a gas boiler of 22 kW.
       best-of-both:
         says: Yes. Pass the status default then.
+        effect: elsewhere
+        in: caller
     chosen: as-the-status-says
     because: The page gives the default to a value about which there is no information. It does not say what to do if the information makes the result worse, and nothing in the calculation checks it. The input decides, so no formula changes.
     in_2012: Page 684 lowers a declared value too, and never leaves more than 90 % and 93 % (on PCI). It has the declared values only for boilers above 400 kW. For smaller ones a value without a certificate is replaced by the default.

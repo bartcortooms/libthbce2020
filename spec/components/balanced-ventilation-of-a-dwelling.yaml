@@ -78,9 +78,9 @@ inputs:
   we: { unit: '1', from: outdoor-climate, meaning: 'kg of water vapour per kg of dry outdoor air, printed ωext. Can come out slightly below 0' }
 
 state:
-  theta_i_fin: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour (Table 61, p. 343)', initial: Not stated in this sheet. See the reading first-hour of zone-air-balance }
-  omega_i_fin: { unit: '1', per: group, from: water-balance-of-a-group.omega_i_end, meaning: 'kg of water vapour per kg of dry air in the group at the end of the previous hour (Table 61, p. 343)', initial: Not stated in this sheet. The reading first-hour of water-balance-of-a-group chooses the outdoor air of the first hour }
-  rho_air_souffle_1: { unit: kg/m**3, per: group, from: balanced-ventilation-of-a-dwelling.rho_air_souffle, meaning: 'density of the air blown into the group in the previous hour, printed ρair_souffle(h−1)', initial: Not stated on the pages read. See the reading first-hour }
+  theta_i_fin: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour (Table 61, p. 343)', initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance } }
+  omega_i_fin: { unit: '1', per: group, from: water-balance-of-a-group.omega_i_end, meaning: 'kg of water vapour per kg of dry air in the group at the end of the previous hour (Table 61, p. 343)', initial: { is: omega_i_first, because: Not stated in this sheet. The reading first-hour of water-balance-of-a-group chooses the outdoor air of the first hour } }
+  rho_air_souffle_1: { unit: kg/m**3, per: group, from: balanced-ventilation-of-a-dwelling.rho_air_souffle, meaning: 'density of the air blown into the group in the previous hour, printed ρair_souffle(h−1)', initial: { is: rho_air_souffle_first, because: Not stated on the pages read. See the reading first-hour } }
 
 functions:
   rho_dry:
@@ -280,6 +280,7 @@ readings:
     options:
       as-printed:
         says: They divide by the flow and have no value.
+        effect: as-printed
       does-not-count:
         says: Without extraction the group adds nothing to the stale air. Without supply its supplied air has the temperature behind the fan, and there is none of it.
         sets:
@@ -342,6 +343,8 @@ readings:
         says: One efficiency with one status, all year.
       two:
         says: One for each. No formula changes. The caller then gives the value for the season.
+        effect: elsewhere
+        in: caller
     chosen: one
     because: >
       Table 61 has a single εsaisi, "en mode ventilation seule", and a single status. Equations 396 to 398 use only that εsaisi, and Eq. 498 calls the result constant. The names with CH and FR stand only in the words around the equations.
@@ -356,6 +359,8 @@ readings:
         says: Over the zones by floor area, and then over the groups of each zone by the air blown in. Run the component once per zone, with its groups and its part of the four fan powers. No formula changes.
       by-supplied-air:
         says: Over all groups by the air blown in. Run it once for the unit, with the groups of all zones. No formula changes.
+        effect: elsewhere
+        in: caller
     chosen: by-floor-area
     because: >
       Page 321 gives this rule for homes, "au prorata de la surface des zones desservies", and says that the model works per zone. Equation 570 then shares what a zone has over its groups. Against it, Eq. 570 names no zones and runs over all groups that the unit serves, and each zone then has a bypass of its own.
@@ -383,6 +388,7 @@ readings:
     options:
       as-printed:
         says: Yes, like every flow that leaves.
+        effect: as-printed
       positive:
         says: No. Take the size of the flow.
         sets:
@@ -399,7 +405,8 @@ readings:
       as-the-equations:
         says: '1. In the equations type_échangeur is 0 without an exchanger, 1 for the simplified and 2 for the detailed method.'
       as-the-table:
-        says: '0. In the table 0 is the simplified and 1 the detailed method. With that code Eq. 496 would find no exchanger. No formula changes.'
+        says: '0. In the table 0 is the simplified and 1 the detailed method. With that code Eq. 496 would find no exchanger. No formula changes. This component does not use the code, so all results are the same.'
+        effect: none
     chosen: as-the-equations
     because: >
       The headings on p. 378 explain their codes in words, so the text settles it. The table has another name, and no code for a missing exchanger. A third code, idtype_echangeur, is the direction of the two flows. This component needs none of them: give epsilon_saisi 0 if there is no exchanger.
@@ -414,6 +421,8 @@ readings:
         says: The component asks for it.
       reference:
         says: That of air at 20 °C, 1.2 kg/m³. No formula changes.
+        effect: elsewhere
+        in: caller
     chosen: supplied-by-the-caller
     because: >
       We found no first value in the sheet. The density of Eq. 564 at the temperature of the first indoor air is a natural value to supply. Its effect fades quickly, because the density of one hour only enters the next through the warming by the fan and the cooling in the ducts.

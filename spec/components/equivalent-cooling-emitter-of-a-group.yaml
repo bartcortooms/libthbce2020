@@ -134,6 +134,8 @@ readings:
           delta_vs_eq_fr: '-sum_over(emitter, Rat_eff_fr * delta_vs_fr)'
       table-raises-own-value-lowers:
         says: Table 84 raises it, but a justified value that is given as a positive number lowers it. To calculate it, pass the opposite as delta_vs_own.
+        effect: elsewhere
+        in: caller
     chosen: raises
     because: >
       Table 84 has no value below 0, and Eq. 800 adds it to the setpoint. Eqs. 825 and 826 (p. 528) subtract the same sum from the operative temperature, so where Table 84 counts, people are cooler than the average of the room. Physics allows it: cold air stays low, and
@@ -165,6 +167,8 @@ readings:
         says: Each its own. Give the emitter once for every height, with the floor area of those rooms in Rat_s_fr.
       one-height:
         says: One height for the emitter, for example the average weighted by floor area. The caller works it out.
+        effect: elsewhere
+        in: caller
     chosen: room-by-room
     because: Table 84 goes by the room, and Eq. 798 then weighs the values by floor area. The text has one value per emitter and does not mention this case.
     in_2012: The same sentence, p. 514.
@@ -178,6 +182,8 @@ readings:
         says: The row of the emitters that cool in the same way. For every beam that is cold-beam, 0.80.
       beam-that-blows-is-blown-air:
         says: The same, but 0.95 for a beam that blows in air.
+        effect: elsewhere
+        in: caller
     chosen: nearest-row
     because: >
       Table 86 has a row for beams and does not divide it. Against it, p. 515 puts beams in one class with blown air. The text has no row for other cases. For a radiator with cold water no row is near: cooled-wall is a guess.
@@ -193,6 +199,8 @@ readings:
         says: It cannot be entered. The component refuses it.
       lower-to-the-limit:
         says: The limit is used instead. To calculate it, pass −0.4 K as delta_vt_own.
+        effect: elsewhere
+        in: caller
     chosen: refuse
     because: The sentence is about the value that is entered. It does not say what someone with a better certificate must do, and entering the limit seems the only way for them.
     in_2012: Page 515 has no limit. Table 77, p. 507, allows up to 0.
@@ -206,6 +214,8 @@ readings:
         says: No. The result is at most −0.5 K, which is beyond the limit.
       before-the-addition:
         says: Yes. The result is then at most −0.9 K. To calculate it, pass at most −0.4 K as delta_vt_own.
+        effect: elsewhere
+        in: caller
     chosen: no-limit
     because: >
       The sentence with the limit stands under the certified value, and the tested value comes after it as another alternative. Against it, the sentence speaks of the value entered, and a tested value is entered too. A limit that
@@ -221,6 +231,7 @@ readings:
         says: Yes. P_per is the value that equivalent-emitter-of-a-group calculates, also for an emitter that only cools.
       each-its-own:
         says: No. The surface resistance R_si inside R_i differs between a warm and a cold floor. Not calculated here.
+        effect: not-calculated
     chosen: one-value
     because: Page 517 speaks of heat or cold and prints one formula. Table 81 (p. 507) has one Pper, and Eq. 810 uses it for both needs. The text names R_si without saying for which direction of the heat.
     in_2012: Page 515 also has one Pper for heat and cold, and Eq. 874, p. 522, uses it for both. It prints no formula for the loss.
@@ -234,6 +245,7 @@ readings:
         says: Fixed, for every emitter.
       default:
         says: A default. An emitter could have its own value, from 0 to 1. Not calculated here.
+        effect: not-calculated
     chosen: fixed
     because: Page 518 gives 0.5 whatever the control is. Against it, the table has limits, and Eq. 798 has the value inside the sum, with the index of the emitter.
     in_2012: Page 516 has the same sentence, and Table 77, p. 507, the same limits.
@@ -247,6 +259,8 @@ readings:
         says: The whole floor area, as p. 518 says.
       cooled-part:
         says: Only the part with cooling, as Table 81 can be read. To calculate it, pass Rat_s_fr with that area.
+        effect: elsewhere
+        in: caller
     chosen: whole-group
     because: >
       Table 81 adds the words for cooling to the group, which may only separate this ratio from the one for heating. If the shares were of the cooled part, their sum would be 1 in every group with cooling, and Rat_em_eq_fr would say nothing.
@@ -262,6 +276,8 @@ readings:
         says: The input is wrong, and is refused.
       normalise:
         says: Calculate Eq. 797 all the same. To do so, first divide each Rat_t_fr by the sum of the shares. Rat_em_eq_fr is then 1.
+        effect: elsewhere
+        in: caller
     chosen: refuse
     because: >
       The sentence says that the sum must never exceed 1, and not what to do if it does. Eq. 797 would hide the error. In one room the values of Rat_t_fr must not exceed 1 together either, but the inputs do not show which emitters share a
@@ -293,6 +309,7 @@ readings:
         says: One with zeros only, as the text gives. The caller must see that it cools nothing.
       none:
         says: There is none, and the sheet is not applied for cooling. Not calculated here.
+        effect: not-calculated
     chosen: all-zero
     because: The sentence above Eq. 797 makes the shares 0, and Eq. 798 then gives 0 everywhere. These zeros would not stop Eqs. 802 to 809 from cooling the group. Whether it is cooled follows from i_clim and the cooling season, in heating-and-cooling-need.
     in_2012: Page 517 has the same sentence.
@@ -306,6 +323,7 @@ readings:
         says: No. Give it a Rat_s_fr of 0.
       counted:
         says: Yes, if a share for cooling was entered for it. List it with that share. Cold would then disappear, because Eq. 810 multiplies its part by 0.
+        effect: not-calculated
     chosen: left-out
     because: The sums of Eqs. 797 and 798 run over all emitters without a condition, while Eq. 810 has one. Only with a share of 0 is the whole need asked of an emitter. Whoever gives the list decides, so no formula changes.
     in_2012: Eqs. 862 and 863, p. 517, have no condition either.

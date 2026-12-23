@@ -842,7 +842,7 @@ Status: No official answer known.
 
 In 2012: The summer correction (p. 1163) uses the two-week capacity with one plain resistance Rms, between the inner surfaces and the room (p. 354), and subtracts nothing. It is another calculation, so this is weak support for own-exchange-area.
 
-Status: No official answer known. The FAQ RE2020 of the ministry says nothing about it (copy of 23 December 2026, newest entry of 29 September 2026).
+Status: No official answer known. The FAQ RE2020 of the ministry says nothing about it (answers up to 24 September 2026).
 
 ### What if a slow mass is so heavy beside the daily one that the temperatures swing wider and wider?
 
@@ -851,7 +851,7 @@ Status: No official answer known. The FAQ RE2020 of the ministry says nothing ab
 - `calculate` **(chosen)**: Calculate every hour as the equations say. Whoever calculates the year watches the temperatures.
 - `refuse-a-heavy-slow-mass`: Refuse a group in which a slow mass adds more than 4.5 times the daily capacity.
 
-Status: No official answer known. The FAQ RE2020 of the ministry says nothing about it (copy of 23 December 2026, newest entry of 29 September 2026).
+Status: No official answer known. The FAQ RE2020 of the ministry says nothing about it (answers up to 24 September 2026).
 
 ### Does a slow mass with a resistance of 0 exchange everything or nothing?
 
@@ -860,7 +860,7 @@ Status: No official answer known. The FAQ RE2020 of the ministry says nothing ab
 - `as-printed` **(chosen)**: Nothing. The notes set the conductance to 0 when the resistance is 0.
 - `follow-the-limit`: As the resistance goes to 0 the conductance grows without limit, and the average of the mass over the hour becomes the mean that drives it. The heat flow becomes 2 × rate_ms × (theta_ms_previous - drive_ms).
 
-Status: The text gives the rule. Its physical fault has no official answer known. The FAQ RE2020 of the ministry says nothing about it (copy of 23 December 2026, newest entry of 29 September 2026).
+Status: The text gives the rule. Its physical fault has no official answer known. The FAQ RE2020 of the ministry says nothing about it (answers up to 24 September 2026).
 
 ### In which unit are the needs that are weighed?
 
@@ -1143,7 +1143,7 @@ Status: No official answer known for 2020. The previous official text prints it.
 
 [The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `labels-high-and-low` · Tables 26 and 29, pp. 150 and 152
 
-- `as-printed`: The row for the high openings holds the flows marked b, for low, and the other row those marked h. One cell of Table 29 repeats vb where sb belongs.
+- `as-printed`: The row for the high openings holds the flows marked b, for low, and the other row those marked h. One cell of Table 29 repeats vb where sb belongs. All four places have the same share, so no result changes.
 - `by-altitude` **(chosen)**: b is at z_b and h is at z_h.
 
 In 2012: Tables 26 and 29, pp. 185 and 187, have the same flows in the same rows and also print z_b beside high and z_h beside low. 2020 corrected the altitudes and not the flows.
@@ -2945,7 +2945,7 @@ Status: No official answer known for 2020. The previous official text gives the 
 [Where the heat gains of a group go](components/group-gains.yaml), `unit-of-the-lighting-heat` · Table 52, p. 307, against Eqs. 346 to 348, p. 316
 
 - `average-power` **(chosen)**: A power in W, the average over the time step.
-- `energy-of-the-step`: An energy in Wh, as Table 52 prints. Divide it by the length of the step before passing it here.
+- `energy-of-the-step`: An energy in Wh, as Table 52 prints. Divide it by the length of the step before passing it here. The time step of this method is always one hour, so the number and all results stay the same.
 
 In 2012: The same print. Wh in the table of names (p. 353), added to powers in Eqs. 485 to 487 (p. 360).
 
@@ -3302,7 +3302,7 @@ Status: Settled by Annexe II for the need. How the sheets of Annexe III get ther
 
 [Heat or cold that a group needs in one hour](components/heating-and-cooling-need.yaml), `trial-power` · Eqs. 373, 806, 825 and 826, pp. 320, 522 and 528, against pp. 319, 505 and 522
 
-- `ten-watts`: 10 W for the whole group, as p. 320 writes above the columns of the results of the runs.
+- `ten-watts`: 10 W for the whole group, as p. 320 writes above the columns of the results of the runs. The caller must then use 10 W in the trial runs of group-heat-balance too.
 - `per-square-metre` **(chosen)**: 10 W/m², so 10 × A_gr for the group. The power that comes out is then in W.
 
 In 2012: Page 519 has the same contradiction. Just above Eq. 868 it prints 10 × Agr for the runs, and Eq. 870 prints 10. Table 77, p. 511, also has 10 kW.
@@ -3791,7 +3791,7 @@ Status: No official answer known.
 - `no-extra-capacity`: Replace a negative difference by 0.
 - `raise-the-capacity`: Raise C_ms to C_mq, and C_ma to C_ms. The yearly difference is then smaller too.
 
-Status: No official answer known. Regular classes of the official rules are refused here until there is one. The FAQ RE2020 of the ministry says nothing about it (copy of 23 December 2026, newest entry of 29 September 2026).
+Status: No official answer known. Regular classes of the official rules are refused here until there is one. The FAQ RE2020 of the ministry says nothing about it (answers up to 24 September 2026).
 
 ### Is the two-week capacity of the class light 250 or 260 kJ/(K·m²)?
 
@@ -3800,7 +3800,7 @@ Status: No official answer known. Regular classes of the official rules are refu
 - `annexe-iii` **(chosen)**: 250, as Table 54 prints it.
 - `th-bat-rules`: 260, as both tables of the rules for the inputs print it. The other classes are the same in both texts.
 
-Status: No official answer known. The FAQ RE2020 of the ministry says nothing about it (copy of 23 December 2026, newest entry of 29 September 2026).
+Status: No official answer known. The FAQ RE2020 of the ministry says nothing about it (answers up to 24 September 2026).
 
 ### Does the daily mass follow the whole temperature, or only its difference from the slow one?
 
@@ -3858,7 +3858,7 @@ Status: No official answer known.
 [How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `obstacles-to-deduct` · The first paragraph of §5.11.6 against its definitions, p. 247, and the figure on p. 248
 
 - `very-protective-only` **(chosen)**: No. Only very protective obstacles are left out.
-- `both-kinds`: Yes. Both kinds are left out. Then alpha is another angle, so this cannot be calculated here.
+- `both-kinds`: Yes. Both kinds are left out. Then alpha is another angle. The caller measures it so.
 
 Status: No official answer known. The definitions and the figure agree.
 
@@ -4190,7 +4190,7 @@ Status: No official answer known.
 [Heat from pipes, tanks, pumps and fans that warms a group](components/recovered-losses.yaml), `energy-or-power` · Table 324, p. 1336, against Table 52, p. 308
 
 - `energy-of-the-hour` **(chosen)**: An energy in Wh, as Table 324 prints. Divide it by the length of the hour to get the power that group-gains takes.
-- `average-power`: A power in W, as Table 52 prints. The numbers are the same.
+- `average-power`: A power in W, as Table 52 prints. The numbers are the same. The time step is one hour, so an energy in Wh and an average power in W are the same number.
 
 In 2012: The same print, Wh in the table of names (p. 1123).
 
@@ -5083,7 +5083,7 @@ Status: No official answer known.
 [Thermostat and permitted hours of an electric hot water tank](components/tank-thermostat.yaml), `losses-in-watts` · Eqs. 1814 and 1815, p. 1110, with Table 284, p. 1101
 
 - `over-one-hour` **(chosen)**: The loss lasts for the whole hour.
-- `as-printed`: Use the number as it is. The result is the same, but the units do not agree, so this is not calculated here.
+- `as-printed`: Use the number as it is. The result is the same, but the units do not agree, so this is not calculated here. A time step lasts one hour, so a loss in W and its heat in Wh have the same number.
 
 Status: Units. It changes no result with a time step of one hour.
 
@@ -5125,7 +5125,7 @@ Status: No official answer known.
 [Temperatures of the four zones of an electric hot water tank](components/tank-zones.yaml), `losses-in-watts` · Eq. 1786, p. 1097, with Table 281, pp. 1087 and 1089
 
 - `over-one-hour` **(chosen)**: The loss lasts for the whole hour. Multiply it by the length of the time step.
-- `as-printed`: Subtract the two numbers as they are. The result is the same.
+- `as-printed`: Subtract the two numbers as they are. The result is the same. A time step lasts one hour, so a loss in W and its heat in Wh have the same number.
 
 In 2012: The same equation (Eq. 1475, p. 976). There the table gave both in W (pp. 968 and 969), so the hour was missing in both.
 
@@ -5826,7 +5826,7 @@ Status: Algebra. No interpretation needed.
 
 [Air flow through one air inlet](components/air-inlets.yaml), `unit-of-the-coefficients` · Table 21, p. 139
 
-- `as-printed`: The table prints a dash, as for a number without a unit.
+- `as-printed`: The table prints a dash, as for a number without a unit. The number is the same with or without the unit, so no result changes.
 - `from-the-formula` **(chosen)**: m³/s per square root of a pascal.
 
 In 2012: Table 22, p. 175, prints the same dash.
@@ -9101,7 +9101,7 @@ Status: No official answer known. Sheet 8.17 answers it for heaters without a ta
 [Electric heater for rooms or for hot water](components/joule-generator.yaml), `use-of-the-demand` · id_fonction and id_fougen in Table 112, p. 690, with p. 674
 
 - `always-the-same` **(chosen)**: It does not happen. One input holds both.
-- `use-of-the-heater`: id_fougen decides where the electricity is counted.
+- `use-of-the-heater`: id_fougen decides where the electricity is counted. The formulas already follow id_fougen, the only input for the use, so nothing changes.
 - `use-of-the-heat`: id_fonction decides. Pass it as id_fougen.
 
 In 2012: Table 108, p. 672, describes both in the same way.
@@ -10818,7 +10818,7 @@ Status: No official answer known.
 [Temperatures of the four zones of an electric hot water tank](components/tank-zones.yaml), `zones-above-the-top` · Eq. 1778, p. 1094
 
 - `zones-that-exist` **(chosen)**: Only the zones up to the fourth.
-- `all-four-every-time`: All four zones, from the bottom, whatever the zone at which the loop has arrived. The result is the same.
+- `all-four-every-time`: All four zones, from the bottom, whatever the zone at which the loop has arrived. The result is the same. The zones below the one at which the loop has arrived are always in order, so comparing them again changes nothing.
 
 In 2012: The same condition (Eq. 1468, p. 973).
 
@@ -11932,7 +11932,7 @@ Status: Settled by the table and the equations.
 [Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `codes-of-the-exchanger` · Eqs. 496 and 498, p. 378, against idniveau_detail_echangeur in Table 61, p. 346
 
 - `as-the-equations` **(chosen)**: 1. In the equations type_échangeur is 0 without an exchanger, 1 for the simplified and 2 for the detailed method.
-- `as-the-table`: 0. In the table 0 is the simplified and 1 the detailed method. With that code Eq. 496 would find no exchanger. No formula changes.
+- `as-the-table`: 0. In the table 0 is the simplified and 1 the detailed method. With that code Eq. 496 would find no exchanger. No formula changes. This component does not use the code, so all results are the same.
 
 In 2012: Page 415 has the other order in its headings, niveau_détail_échangeur 0 for the detailed and 1 for the simplified method. So the 1 of the equations is not new.
 
@@ -12007,7 +12007,7 @@ Status: Settled by Eq. 2343.
 [Electricity of the fans of a car park in one hour, and the share of each zone](components/car-park-fans.yaml), `mean-or-maximum` · Table 320, p. 1322, with Eq. 2337, p. 1325
 
 - `mean-over-maximum` **(chosen)**: The mean amount of gas in the car park divided by the highest.
-- `maximum-over-mean`: The highest divided by the mean, as the table says.
+- `maximum-over-mean`: The highest divided by the mean, as the table says. The number 0.5 and the equation that divides by it are printed and stay as they are, so the result is the same.
 
 Status: Settled by the number. No effect on the result.
 
@@ -12297,7 +12297,7 @@ Status: The text itself settles it.
 [Substation that takes heat or cold from a district network](components/district-network-substation.yaml), `power-over-one-hour` · Eqs. 1468, 1470, 1471 and 1482, pp. 937–940
 
 - `one-hour` **(chosen)**: Each holds for one hour. A substation of 10 kW gives at most 10000 Wh in a time step.
-- `as-printed`: Wh are compared with W. The numbers are the same, but the units do not agree, so this is not calculated here.
+- `as-printed`: Wh are compared with W. The numbers are the same, but the units do not agree, so this is not calculated here. A time step lasts one hour, so a power in W and its energy in Wh have the same number.
 
 In 2012: Eqs. 1305, 1307 (p. 884), 1308 (p. 885) and 1319 (p. 887) leave it out too.
 
@@ -13206,7 +13206,7 @@ Status: Settled by Table 21, Eq. 174 and p. 548.
 [Electric heater for rooms or for hot water](components/joule-generator.yaml), `power-over-one-hour` · Eqs. 1067 and 1069, p. 692, with Table 112, p. 690
 
 - `one-hour-at-full-power` **(chosen)**: The power stands for the energy of one hour at full power. A heater of 1000 W gives at most 1000 Wh in a time step.
-- `as-printed`: Q_req in Wh is compared with P_max in W. The numbers are the same, but the units do not agree, so this is not calculated here.
+- `as-printed`: Q_req in Wh is compared with P_max in W. The numbers are the same, but the units do not agree, so this is not calculated here. A time step is one hour, so the energy of one hour at full power is the same number as the power.
 
 In 2012: Eqs. 1109 and 1111, p. 674, leave it out too.
 
@@ -13833,7 +13833,7 @@ Status: The text itself settles it.
 [Solar collectors that heat a tank of water](components/solar-loop.yaml), `power-over-one-hour` · Eqs. 1964, 1965 and 1967, p. 1168, 1969, p. 1169, 1972 and 1973, p. 1170
 
 - `one-hour` **(chosen)**: Each holds for one hour. The pump runs for the whole hour or not at all.
-- `as-printed`: Wh are set equal to W. The numbers are the same, but the units do not agree, so this is not calculated here.
+- `as-printed`: Wh are set equal to W. The numbers are the same, but the units do not agree, so this is not calculated here. A time step lasts one hour, so a power in W and its energy in Wh have the same number.
 
 In 2012: Eqs. 1501 and 1502, p. 1000, are the same.
 
@@ -13855,7 +13855,7 @@ Status: Settled by the definition of the peak power in Table 327. The previous o
 [Power of a set of solar panels before the inverter](components/solar-panels.yaml), `least-irradiance` · Eq. 2372, p. 1350
 
 - `one-times-ten` **(chosen)**: 1 × 10⁻⁴ W/m². The multiplication sign was lost.
-- `as-printed`: 110⁻⁴, about 7 × 10⁻⁹ W/m². It changes no result, so no formula is given.
+- `as-printed`: 110⁻⁴, about 7 × 10⁻⁹ W/m². It changes no result, so no formula is given. With Γ = 0.07 the factor is already 0 below 0.0006 W/m², far above both values, and with Γ = 0 it is always 1.
 
 In 2012: Page 1137 prints 110⁻⁴ too.
 
@@ -14121,7 +14121,7 @@ Status: The text itself settles it.
 [Water temperatures and flow in the heating pipes of a group](components/temperatures-of-the-heating-pipes.yaml), `which-demand` · Eqs. 854 to 857, p. 575, with Table 95, p. 570, and Eq. 880, p. 586
 
 - `of-the-emitters` **(chosen)**: That of the emitters, before the losses.
-- `with-the-losses`: With the losses. They depend on the temperatures found here, so both sheets must be solved together. Not calculated here.
+- `with-the-losses`: With the losses. They depend on the temperatures found here, so both sheets must be solved together. The caller has to do that, and give the demand it finds.
 
 In 2012: The same symbols and words (pp. 554, 559 and 570).
 
@@ -14352,7 +14352,7 @@ Status: No official answer known.
 [Wood stove or insert that heats a house](components/wood-stove.yaml), `power-over-one-hour` · Eqs. 1226 to 1228 and 1234, pp. 746–747
 
 - `one-hour-at-full-power` **(chosen)**: The power stands for the energy of one hour. A stove of 6 kW gives at most 6000 Wh in a time step.
-- `as-printed`: Wh are compared with W. The numbers are the same, but the units do not agree, so this is not calculated here.
+- `as-printed`: Wh are compared with W. The numbers are the same, but the units do not agree, so this is not calculated here. A time step is one hour, so the energy of one hour at full power is the same number as the power.
 
 In 2012: Eqs. 1199 to 1201 (p. 711) and 1207 (p. 712) leave it out too.
 

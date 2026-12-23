@@ -18,7 +18,7 @@ how_to_use: >
   heating-and-cooling-need gives. The three needs of the twelve months go to bbio-of-a-group, and SREF_gr to bbio-of-a-zone-or-building.
 
 indexes:
-  hour: { meaning: one hour of the month }
+  hour: { meaning: one hour of the month, window: month }
 
 constants:
   one_hour: { unit: h, value: '1', eq: 2379 to 2381, page: 1359, meaning: 'length of a time step, which turns a mean power into the energy of the hour' }
@@ -51,6 +51,7 @@ readings:
     options:
       as-printed:
         says: As the equations stand, without a factor. The numbers are then watt-hours.
+        effect: as-printed
       kilowatt-hours:
         says: Divide by 1000.
         sets:
@@ -69,6 +70,7 @@ readings:
     options:
       as-printed:
         says: The need goes in as Eq. 810 gives it, zero or negative. Cooling then lowers Bbio. The next components refuse a negative need, so this option ends here.
+        effect: as-printed
       size:
         says: The size of the need goes in.
         sets:
@@ -88,6 +90,8 @@ readings:
         says: Those of the calendar, 31 days for January.
       scenarios:
         says: Those of the scenarios. To calculate it, pass the hours to which legal-time gives this month m, and add the last 25, which have none, to month 12.
+        effect: elsewhere
+        in: caller
     chosen: calendar
     because: >
       Page 1356 calls m the month of the simulation, and the same sheet uses IMOIS, the number of the month in Table 1 (p. 28), for its winter means (Eqs. 2407 and 2408, p. 1362). It does not say whether the month follows
@@ -104,6 +108,7 @@ readings:
         says: The need of one month in kWh/m². Twelve of them add up to the year.
       yearly-rate:
         says: A rate per year, twelve times as high. Not calculated here.
+        effect: not-calculated
     chosen: of-one-month
     because: Eqs. 2382 to 2384 add the twelve values to get the year.
     in_2012: Page 109 also calls the points of the year a sum of twelve months.
@@ -117,6 +122,8 @@ readings:
         says: That of the zone, which its groups share. In a building with flats and offices the living area of the flats and the useful area of the offices are added up.
       building:
         says: One use for the whole building. To calculate it, pass that use for every group.
+        effect: elsewhere
+        in: caller
     chosen: zone
     because: Page 57 gives each zone exactly one use and none to a group or a building. Eqs. 2377 and 2378 add up areas that are already chosen.
     in_2012: Eqs. 87 to 92, pp. 108–109, divide by one area of the building, SHON RT, whatever the use.
@@ -130,6 +137,7 @@ readings:
         says: It has no result. The component refuses it.
       energy-counts:
         says: Its energy still counts for the zone, whose area is not 0. Not calculated here, because the next components take needs per square metre of the group.
+        effect: not-calculated
     chosen: refused
     because: The equations give such a group no value, and the text does not mention it. We do not guess a value that would change the Bbio of the building without a sign.
     in_2012: Eqs. 87, p. 108, and 204, p. 165, divide only by the area of the building or the zone. There the energy of such a group would count.
@@ -143,6 +151,7 @@ readings:
         says: No. Only the light of the groups counts.
       all-light:
         says: Yes. Those sheets give it per zone or per car park, not per group. Not calculated here.
+        effect: not-calculated
     chosen: groups-only
     because: >
       Table 331 (p. 1356) lists only the lighting of the group under the assumptions of Th-B, and Annexe II, §5.2.1 (page numbered 93), speaks of the lighting of the rooms. The sheet that adds up the energy used lists the shared parts and the car parks

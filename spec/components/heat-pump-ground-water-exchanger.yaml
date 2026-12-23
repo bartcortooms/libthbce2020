@@ -45,18 +45,18 @@ state:
     unit: '1'
     from: heat-pump-source-pumps.tau_charge
     meaning: 'mean load of the machines in the hour before (Eq. 1441, p. 926). See the reading load-of-which-hour'
-    initial: 'The text gives none. Use 0 for the first hour of a season, as its note takes the heat before it as 0 (p. 922). The caller must do this: premier_pas does not'
+    initial: { is: 0, because: 'The text gives none. Use 0 for the first hour of a season, as its note takes the heat before it as 0 (p. 922). The caller must do this: premier_pas does not' }
   phi_rejet_gnr_previous:
     unit: W
     per: generator
     from: heat-pump-in-an-hour.phi_rejet
     meaning: 'heat that the machine gave to the source in the hour before, in W. Page 821 (Eq. 1338) prints Wh for the hour, the same number. Negative when it heats rooms or water, positive when it cools rooms'
-    initial: '0 at the first hour of a season (note on p. 922). premier_pas does this'
+    initial: { is: 0, because: at the first hour of a season (note on p. 922). premier_pas does this }
   T_depart_amont_previous:
     unit: degC
     from: heat-pump-ground-water-exchanger.T_depart_amont
     meaning: 'temperature of the water that left the machine in the hour before, printed Tdépartamont(h−1) and Tdépartamont,prev'
-    initial: '12 °C at the first hour of a season (note on p. 922). premier_pas does this'
+    initial: { is: 12, because: at the first hour of a season (note on p. 922). premier_pas does this }
 
 equations:
   phi_rejet: { unit: W, eq: '1404', page: '919, 922', is: "sum_over(generator, phi_rejet_gnr_previous) if premier_pas == 'no' else 0", meaning: 'heat given to the source by all machines in the hour before. 0 at the first hour of a season (note on p. 922)' }
@@ -110,6 +110,7 @@ readings:
           T_retour_marche: T_dep + epsilon * (theta_b - T_dep) * rapport_min
       as-printed:
         says: No. It multiplies the temperature of the water from the machine only.
+        effect: as-printed
     chosen: whole-difference
     because: >
       As printed, an exchanger with 10 °C on both sides and half as much ground water would still warm the water by 5 K times ε, and the result would depend on where the scale of temperature starts. Where the second circuit has the smaller flow of heat the ratio is 1, and both options are equal.
@@ -126,6 +127,7 @@ readings:
           Q_m_inter_reel: Qv_inter_nom * rho_inter * part_du_debit / s_par_h
       as-printed:
         says: That of water, ρeau.
+        effect: as-printed
     chosen: of-its-own-fluid
     because: At full load a pump with variable speed gives the nominal flow, just like a pump that switches on and off. As printed the same volume of the same fluid would have another mass. With water in the second circuit the options are equal.
     in_2012: Eq. 1259 (p. 873) prints ρinter.
@@ -139,6 +141,8 @@ readings:
         says: That of the hour before.
       this-hour:
         says: That of this hour. Pass it as tau_charge_previous, and repeat the hour until load and temperature agree.
+        effect: elsewhere
+        in: caller
     chosen: hour-before
     because: >
       Eq. 1008 (p. 671) gives the temperature of the source from the heat of the hour before alone. The load is final only later (p. 687). Eq. 1424 divides that same heat by the flow, which is right only if both belong to one hour. Against it, the symbol τcharge stands without an hour in Eqs. 1412 and 1413, and Table 243 (p. 914) describes the load as that of
@@ -158,6 +162,7 @@ readings:
           T_retour_amont: T_retour_marche if C_min > 0 else theta_b
       last-return:
         says: The last temperature behind the exchanger. Not calculated here, because the sheet keeps no such value and gives none for the first hour of a season.
+        effect: not-calculated
     chosen: as-it-left
     because: >
       Eq. 1414 gives only the water that leaves the machine, and the rest stands under “otherwise”. Eq. 1422 without exchange gives the same as our option, and that temperature is the only one that the sheet carries from hour to hour. Against it, the machine that starts first draws the water that stood behind the exchanger, which was warmer in winter. With the load of the hour before,
@@ -173,6 +178,8 @@ readings:
         says: That of the hour before, φrejet(h−1), as printed.
       this-hour:
         says: That of this hour. Run the last equation again after the machines, with that heat.
+        effect: elsewhere
+        in: caller
     chosen: hour-before
     because: The equation prints it, and Eq. 1008 (p. 671) gives the source nothing else. Against it, the sentence says that the result is for the next hour, and by then the heat of this hour is known. The water then follows the machine one hour late, and if the flow follows the load of this hour (see load-of-which-hour), the heat of the last hour before a stop never reaches it. With our option there it does. The input decides, so no formula changes.
     in_2012: Eq. 1270 (p. 874) is the same.
@@ -202,6 +209,8 @@ readings:
         says: At the first hour of each heating or cooling season, for every machine. For a machine that only makes hot water, at the first hour of the year.
       after-every-stop:
         says: At the first hour after any period in which the source was not used.
+        effect: elsewhere
+        in: caller
     chosen: heating-and-cooling-seasons
     because: >
       The note names these two seasons and nothing else. The start of the year for hot water is ours: some first value is needed. The input decides, so no formula changes.

@@ -82,6 +82,7 @@ readings:
     options:
       as-printed:
         says: Undefined.
+        effect: as-printed
       none:
         says: None.
         sets:
@@ -102,6 +103,7 @@ readings:
     options:
       as-printed:
         says: Undefined.
+        effect: as-printed
       zero:
         says: 0, as the note does for TAC.
         sets:
@@ -135,6 +137,7 @@ readings:
         says: Yes. Plug loads are one of the uses here.
       without:
         says: No. Take the W_elec_IMP of the plug loads off the result.
+        effect: not-calculated
     chosen: with
     because: >
       The name says all uses, and Table 337 (p. 1387) and the sentence above Eq. 2527 count plug loads among the uses of electricity. In Eqs. 2514 and 2518 the same sum has to leave them out: see plug-loads-among-the-uses in energy-use-of-a-zone-or-building.
@@ -150,6 +153,7 @@ readings:
         says: Left out here. Multiply TAC by the production that you attribute to the zone. The imports of a zone do not need it.
       by-use:
         says: Divide it by the electricity that each zone uses, as Eq. 2525 does between buildings. Not calculated here.
+        effect: not-calculated
     chosen: not-calculated
     because: >
       Eqs. 2520 to 2522 give the electricity made together with heat for a group, a zone and the building. Eqs. 2523 to 2525 give the solar electricity for the building only. Table 332 (p. 1366) lists that of a zone, without a formula.
@@ -166,6 +170,7 @@ readings:
         says: Only what is used in the same hour, plug loads included.
       all:
         says: All of it, as in 2012. Not calculated here.
+        effect: not-calculated
     chosen: same-hour
     because: Eq. 2527 takes the smaller of production and use in each hour, and the sentence above it says that plug loads are included.
     in_2012: Eqs. 133 and 134, p. 115, take all production of the year off the energy used. This is a change of the method.

@@ -17,7 +17,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class SpecError(Exception):
-    pass
+    """A refusal, or a formula that means nothing."""
+
+
+class SpecFault(ArithmeticError):
+    """The specification says that something always holds, and here it does not. Never a refusal."""
 
 
 # --- Units: a scale and exponents of (kg, m, s, K, person, lm). A number is always held in its declared unit. ---
@@ -99,6 +103,7 @@ def parse(text):
 REDUCE = {'sum_over', 'max_over', 'min_over', 'count'}
 
 
+# distinct(name) is true if no two values of a list are equal
 def names(tree):
     calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call)]
     called = {id(n.func) for n in calls} | {id(n.args[0]) for n in calls if ast.unparse(n.func) in REDUCE}
@@ -131,6 +136,14 @@ class Scope:
 
 
 def evaluate(text, env, scope=Scope()):
+    """The value of a formula. An operation without a result, such as a division by zero, is a refusal."""
+    try:
+        return calculate(text, env, scope)
+    except (ZeroDivisionError, ValueError, OverflowError) as error:
+        raise SpecError(f'no result: {" ".join(str(text).split())} ({error})') from error
+
+
+def calculate(text, env, scope):
     source = ' '.join(str(text).split())
 
     def walk(n, env=env):
@@ -176,12 +189,15 @@ def evaluate(text, env, scope=Scope()):
             return True
         if isinstance(n, ast.Subscript):
             table = scope.tables[n.value.id]['values']
+            wanted = ast.unparse(n)
             for key in n.slice.elts if isinstance(n.slice, ast.Tuple) else [n.slice]:
                 key = walk(key)
                 key = str(key) if isinstance(key, Fraction) else key
                 if key not in table:
                     raise SpecError(f'{n.value.id} has no entry for {key}')
                 table = table[key]
+            if not table:
+                raise SpecError(f'{wanted}: an empty cell')
             return Fraction(table)
         if isinstance(n, ast.Call) and n.func.id in REDUCE:
             index = n.args[0].id
@@ -202,7 +218,10 @@ def evaluate(text, env, scope=Scope()):
             function = scope.functions[n.func.id]
             inner = {k: v for k, v in env.items() if k in scope.functions[n.func.id]['constants']}
             inner.update(zip(function['of'], [walk(a) for a in n.args]))
-            return evaluate(function['is'], inner, scope)
+            return calculate(function['is'], inner, scope)
+        if isinstance(n, ast.Call) and n.func.id == 'distinct':
+            values = env[n.args[0].id]
+            return len(set(values)) == len(values)
         if isinstance(n, ast.Call) and n.func.id in FUNCTIONS:
             args = [walk(a) for a in n.args]
             if n.func.id in ('min', 'max'):
@@ -214,7 +233,7 @@ def evaluate(text, env, scope=Scope()):
             if n.func.id == 'floor':
                 return Fraction(int(mpmath.floor(real(args[0]))))
             value = getattr(mpmath, n.func.id)(real(args[0]))
-            if isinstance(value, mpmath.mpc):
+            if isinstance(value, mpmath.mpc) or not mpmath.isfinite(value):
                 raise SpecError(f'no real value: {ast.unparse(n)}')
             return value
         raise SpecError(f'not allowed in a formula: {ast.unparse(n)}')
@@ -226,8 +245,8 @@ def element(env, scope, index, i):
     return {name: (value[i] if scope.per.get(name) == index else value) for name, value in env.items()}
 
 
-def find_root(formula, name, low, high, env, scope):
-    """Where the formula is zero, to 45 digits. The ends must give opposite signs, and always enclose the solution.
+def find_root(formula, name, low, high, env, scope, direction=None):
+    """Where the formula is zero, to 45 digits. It `rises` or `falls` through zero between the ends, which always enclose the solution.
 
     Each step takes the straight line between the ends (the Illinois rule), or the middle when that shrinks them too slowly.
     """
@@ -237,6 +256,14 @@ def find_root(formula, name, low, high, env, scope):
     at_a, at_b = at(a), at(b)
     if at_a == 0 or at_b == 0:
         return a if at_a == 0 else b
+    if direction:
+        sign = 1 if direction == 'rises' else -1
+        if sign * at_a > 0 or sign * at_b < 0:
+            # What rounds to the wrong side of zero at an end is a solution at that end. More than that is an error.
+            end, value, other = (a, at_a, at_b) if sign * at_a > 0 else (b, at_b, at_a)
+            if abs(value) > mpmath.mpf(10) ** -40 * (1 + abs(other)):
+                raise SpecFault(f'{name}: `solvable` holds, but the balance does not go through zero as `direction` says')
+            return end
     if (at_a > 0) == (at_b > 0):
         raise SpecError(f'{name}: no change of sign between the given ends')
     weight_a, weight_b, moved, slow, width = at_a, at_b, '', 0, abs(b - a)
@@ -313,6 +340,10 @@ def unit_of(text, units, scope=Scope(), index=None):
             if n.func.id != 'count' and n.args[0].id == index:
                 raise SpecError(f'{ast.unparse(n)} stands in a formula for one {index}, which sees only its own values')
             return ONE if n.func.id == 'count' else unit_of(ast.unparse(n.args[1]), units, scope, n.args[0].id)
+        if isinstance(n, ast.Call) and n.func.id == 'distinct':
+            if len(n.args) != 1 or not isinstance(n.args[0], ast.Name) or scope.per.get(n.args[0].id) in (None, index):
+                raise SpecError(f'{ast.unparse(n)}: the name of one whole list expected')
+            return ONE
         if isinstance(n, ast.Call) and n.func.id in scope.functions:
             function = scope.functions[n.func.id]
             if len(n.args) != len(function['of']):
@@ -338,6 +369,12 @@ def unit_of(text, units, scope=Scope(), index=None):
 
 # --- Components --------------------------------------------------------------------------------------------------
 GIVEN = ('constants', 'inputs', 'state')
+
+
+def run_of(item, source):
+    """The run of the component `source` that a link takes. `run` is one name, or one for each source that has runs."""
+    run = item.get('run')
+    return run.get(source) if isinstance(run, dict) else run
 
 
 class Component:
@@ -388,14 +425,16 @@ class Component:
 
     def broken_link(self, name, item, output, other):
         """What is wrong with one link to the component `other`, or None."""
-        runs = other.data.get('runs') or {}
+        runs, run = other.data.get('runs') or {}, run_of(item, other.id)
         if output not in other.data['outputs']:
             return f'{self.id}: {name}: {other.id} has no output {output}'
         if other.units()[output] != parse_unit(item['unit']):
             return f'{self.id}: {name} has another unit in {other.id}'
-        if runs and item.get('run') not in runs:
+        if runs and run != 'same' and run not in runs:
             return f'{self.id}: {name} must say which run of {other.id} it takes: {", ".join(runs)}'
-        if item.get('run') and not runs and isinstance(item['from'], str):
+        if run == 'same' and not set(runs) & set(self.data.get('runs') or {}):
+            return f'{self.id}: {name}: {other.id} has no run with the name of one here'
+        if run and not runs and (isinstance(item['from'], str) or isinstance(item['run'], dict)):
             return f'{self.id}: {name} names a run, and {other.id} has only one'
         return None
 
@@ -473,12 +512,17 @@ class Component:
             for name, item in (attempt(f'reading {options}', lambda o=options: self.equations(o)) or {}).items():
                 if 'zero' in item:
                     # A value defined by a balance: its own name may appear, and its two ends must be known.
+                    before = set().union(*map(names_in, [*item['between'], item.get('solvable', '0')])) - known
                     known.add(name)
                     ends = [attempt(name, lambda e=e: unit_in(e)) for e in item['between']]
                     attempt(name, lambda i=item: unit_in(i['zero']))
+                    if 'solvable' in item:
+                        attempt(f'{name}: solvable', lambda i=item: unit_in(i['solvable']))
+                    if item.get('direction', 'rises') not in ('rises', 'falls'):
+                        faults.append(f'{self.id}: the direction of {name} is rises or falls')
                     if any(e not in (None, units[name]) for e in ends):
                         faults.append(f'{self.id}: the ends of {name} have another unit')
-                    missing = names_in(item['zero']) - known - set(self.scope.tables)
+                    missing = (names_in(item['zero']) - known | before) - set(self.scope.tables)
                     if missing:
                         faults.append(f'{self.id}: {name} uses {", ".join(sorted(missing))} before it is known')
                     continue
@@ -508,7 +552,7 @@ class Component:
         used = set().union(*(names_in(i.get('is') or i['zero']) for o in variants for i in self.equations(o).values()),
                            *(names_in(i['is']) for i in self.scope.functions.values()),
                            *(names_in(r['require']) for r in self.data.get('domain') or []),
-                           *(names_in(e) for i in self.data['equations'].values() for e in i.get('between', [])))
+                           *(names_in(e) for i in self.data['equations'].values() for e in [*i.get('between', []), i.get('solvable', '0')]))
         for section in GIVEN:
             for name in self.data.get(section) or {}:
                 if name not in used:
@@ -554,8 +598,10 @@ class Component:
             if 'zero' in item:
                 def balance(item=item, name=name):
                     low, high = (evaluate(e, env, self.scope) for e in item['between'])
-                    return find_root(item['zero'], name, low, high, env, self.scope)
-                env[name] = self.remembered((name, item['zero'], *item['between']), None, env, balance)
+                    return find_root(item['zero'], name, low, high, env, self.scope, item.get('direction'))
+                if 'solvable' in item and not holds({'require': item['solvable']}):
+                    raise SpecError(f'{name} has no solution: {item["solvable"]}')
+                env[name] = self.remembered((name, item['zero'], *item['between'], item.get('direction', '0')), None, env, balance)
             elif item.get('per'):
                 env[name] = self.remembered((item['is'],), item['per'], env, lambda item=item: [
                     evaluate(item['is'], element(env, self.scope, item['per'], i), self.scope) for i in range(env['size of ' + item['per']])])

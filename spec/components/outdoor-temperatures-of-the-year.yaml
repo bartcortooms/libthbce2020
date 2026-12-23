@@ -18,7 +18,7 @@ how_to_use: >
   The hours can come in any order, but every month must have at least one. Test cases have far fewer hours than a year.
 
 indexes:
-  hour: { meaning: an hour of the year }
+  hour: { meaning: an hour of the year, window: year }
 
 inputs:
   theta_ext: { unit: degC, per: hour, from: outdoor-climate, meaning: 'outdoor air temperature at the site (Table 69, p. 434). See the reading temperature-at-the-site' }
@@ -90,6 +90,8 @@ readings:
         says: Those of the site, after the correction for altitude.
       sea-level:
         says: Those of the weather file. To calculate it, pass Te0 of the file as theta_ext.
+        effect: elsewhere
+        in: caller
     chosen: site
     because: >
       Table 69 has one outdoor temperature, θext(h), the one that the air of the duct has. The same table has a class of altitude, 0 to 2, that no formula of the sheet uses. It could mean that a
@@ -105,6 +107,7 @@ readings:
         says: The year of weather that this calculation uses, as in every other calculation.
       table-of-2012:
         says: Fixed values by climate zone and altitude. Only the previous method prints them. This component does not have them.
+        effect: not-calculated
     chosen: weather-of-the-calculation
     because: The 2020 sheet prints no other source, and the discomfort of Th-D is counted over a year too (see summer-degree-hours).
     in_2012: Page 464 says that summer comfort is calculated on a hot sequence of a few days, from which no monthly means can be taken, and prints a table instead. The 2020 sheet has neither.
@@ -118,6 +121,8 @@ readings:
         says: Those of the calendar.
       scenarios:
         says: Those of the scenarios, which have 4 or 5 whole weeks. To calculate it, pass the output m of legal-time as IMOIS. An hour for which m is 0 has to be left out.
+        effect: elsewhere
+        in: caller
     chosen: calendar
     because: The page speaks of the weather. The months of the scenarios (p. 56) serve to look up what people do.
     in_2012: Page 464 does not say either.

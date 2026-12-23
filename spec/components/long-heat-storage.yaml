@@ -1,6 +1,6 @@
 id: long-heat-storage
 title: Heat stored over two weeks and over the year
-version: 0.4.0
+version: 0.4.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -45,6 +45,7 @@ indexes:
   past_hour:
     meaning: >
       an hour before this one, the most recent first. 336 are enough for the chosen readings. Three options of hours-in-the-means need 337. Before that many have passed, give all there are.
+    window: [-337, -1]
 
 constants:
   h_ci: { unit: W/(m**2*K), value: '2.5', eq: '311', page: 312, meaning: interior convective exchange coefficient }
@@ -94,12 +95,12 @@ state:
     unit: degC
     from: long-heat-storage.theta_ms_end
     meaning: temperature of the two-week mass at the end of the previous hour
-    initial: 18 °C (note under Eq. 354, p. 318). See the reading first-hour.
+    initial: { is: 18, because: 'note under Eq. 354, p. 318. See the reading first-hour.' }
   theta_ma_previous:
     unit: degC
     from: long-heat-storage.theta_ma_end
     meaning: temperature of the yearly mass at the end of the previous hour
-    initial: 18 °C (note under Eq. 358, p. 318). See the reading first-hour.
+    initial: { is: 18, because: 'note under Eq. 358, p. 318. See the reading first-hour.' }
 
 tables:
   T54:
@@ -320,7 +321,7 @@ readings:
       happens with regular classes. By the points of the Th-Bat rules, 15 to 22 in all make a group light over two weeks
       (Table 109, p. 367), and 13 or more of them for the daily storage make it heavy or very heavy (Table 102, p. 363).
       Every such group is refused. For heavy the only cause is the 250 of Table 54: see capacity-of-the-class-light.
-    status: No official answer known. Regular classes of the official rules are refused here until there is one. The FAQ RE2020 of the ministry says nothing about it (copy of 23 December 2026, newest entry of 29 September 2026).
+    status: No official answer known. Regular classes of the official rules are refused here until there is one. The FAQ RE2020 of the ministry says nothing about it (answers up to 24 September 2026).
   slow-mass-with-more-exchange-area:
     kind: error
     question: What is the resistance between the daily mass and a slow mass, when the printed difference can be 0 or negative?
@@ -383,7 +384,7 @@ readings:
     in_2012: >
       The summer correction (p. 1163) uses the two-week capacity with one plain resistance Rms, between the inner surfaces
       and the room (p. 354), and subtracts nothing. It is another calculation, so this is weak support for own-exchange-area.
-    status: No official answer known. The FAQ RE2020 of the ministry says nothing about it (copy of 23 December 2026, newest entry of 29 September 2026).
+    status: No official answer known. The FAQ RE2020 of the ministry says nothing about it (answers up to 24 September 2026).
   slow-mass-that-overshoots:
     kind: error
     question: What if a slow mass is so heavy beside the daily one that the temperatures swing wider and wider?
@@ -409,7 +410,7 @@ readings:
       also those that lose enough heat, as with open windows in summer. The losses are not known here, and each hour taken
       alone is right. So this is a warning and no refusal: a year in which the free temperature swings wider without a
       cause outside is no result.
-    status: No official answer known. The FAQ RE2020 of the ministry says nothing about it (copy of 23 December 2026, newest entry of 29 September 2026).
+    status: No official answer known. The FAQ RE2020 of the ministry says nothing about it (answers up to 24 September 2026).
   equal-exchange-areas:
     kind: error
     question: Does a slow mass with a resistance of 0 exchange everything or nothing?
@@ -429,7 +430,7 @@ readings:
       without a resistance between them would exchange most, not least. With a daily area of 2.5 a two-week class medium
       (2.5) then stores nothing at all, while the class light (2) does, although medium has twice the capacity (areas from Table 110 of
       the Th-Bat rules, p. 367).
-    status: The text gives the rule. Its physical fault has no official answer known. The FAQ RE2020 of the ministry says nothing about it (copy of 23 December 2026, newest entry of 29 September 2026).
+    status: The text gives the rule. Its physical fault has no official answer known. The FAQ RE2020 of the ministry says nothing about it (answers up to 24 September 2026).
   capacity-of-the-class-light:
     kind: contradiction
     question: Is the two-week capacity of the class light 250 or 260 kJ/(K·m²)?
@@ -446,7 +447,7 @@ readings:
       Annexe III defines this calculation, and 250 can be used beside the daily classes up to medium. Against it, the Th-Bat rules printed 260 in 2017 (p. 13) and
       2022 (p. 294) too, and 260 is also the daily capacity of the class heavy (Table 53), so with 260
       a heavy group that is light over two weeks has no extra capacity, where 250 gives a negative one that must be refused. Beside very heavy both must be refused.
-    status: No official answer known. The FAQ RE2020 of the ministry says nothing about it (copy of 23 December 2026, newest entry of 29 September 2026).
+    status: No official answer known. The FAQ RE2020 of the ministry says nothing about it (answers up to 24 September 2026).
   mass-without-any-link:
     kind: gap
     question: What is the temperature of a slow mass with neither extra capacity nor extra resistance?
@@ -634,12 +635,7 @@ domain:
   - { require: age >= 1 and age == floor(age), per: past_hour, because: 'the means contain earlier hours only, and whole ones' }
   - { require: 'hour <= hours_per_day or sum_over(past_hour, 1 if age <= hours_per_day else 0) == hours_per_day', because: the mean needs 24 hours }
   - { require: 'hour <= hours_per_day * NBj_seq or sum_over(past_hour, 1 if age <= hours_per_day * NBj_seq else 0) == hours_per_day * NBj_seq', because: the mean needs 336 hours }
-  - require: hour <= hours_per_day or sum_over(past_hour, 2 ** (-age) if age <= hours_per_day else 0) == 1 - 2 ** (-hours_per_day)
-    because: >
-      each of the 24 hours must be there once. A program simply looks for a repeated age. The sum says the same: 24 of these
-      powers of two add up to 1/2 + 1/4 + ... + 2^-24 only if all are different
-  - require: hour <= hours_per_day * NBj_seq or sum_over(past_hour, 2 ** (-age) if age <= hours_per_day * NBj_seq else 0) == 1 - 2 ** (-hours_per_day * NBj_seq)
-    because: each of the 336 hours must be there once. Look for a repeated age here too. The sum needs more digits than an ordinary number has
+  - { require: distinct(age), because: each hour must be there once }
   - { require: dC_m_sq >= 0, because: the text says so. See the reading capacity-that-decreases }
   - { require: dC_m_as >= 0, because: the text says so. See the reading capacity-that-decreases }
 

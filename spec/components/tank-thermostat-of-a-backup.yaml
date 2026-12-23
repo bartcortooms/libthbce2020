@@ -56,11 +56,11 @@ inputs:
   phi_pertes_4: { unit: W, from: tank-losses, meaning: the same for zone 4 }
 
 state:
-  theta_b1_prev: { unit: degC, from: tank-zones.theta_b1, run: heating, meaning: 'temperature of zone 1 at the end of the previous hour, after the backup, printed θbz(h−1)', initial: 50 °C (note on p. 1092) }
-  theta_b2_prev: { unit: degC, from: tank-zones.theta_b2, run: heating, meaning: the same for zone 2, initial: 50 °C (note on p. 1092) }
-  theta_b3_prev: { unit: degC, from: tank-zones.theta_b3, run: heating, meaning: the same for zone 3, initial: 50 °C (note on p. 1092) }
-  theta_b4_prev: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: the same for zone 4, initial: 50 °C (note on p. 1092) }
-  theta_reg_1: { unit: degC, from: tank-thermostat-of-a-backup.theta_reg, meaning: 'temperature that the sensor read one hour earlier, printed θb(zreg)(h−2)', initial: '50 °C. The text gives none. See temperature-before-the-first-hour in tank-thermostat' }
+  theta_b1_prev: { unit: degC, from: tank-zones.theta_b1, run: heating, meaning: 'temperature of zone 1 at the end of the previous hour, after the backup, printed θbz(h−1)', initial: { is: 50, because: note on p. 1092 } }
+  theta_b2_prev: { unit: degC, from: tank-zones.theta_b2, run: heating, meaning: the same for zone 2, initial: { is: 50, because: note on p. 1092 } }
+  theta_b3_prev: { unit: degC, from: tank-zones.theta_b3, run: heating, meaning: the same for zone 3, initial: { is: 50, because: note on p. 1092 } }
+  theta_b4_prev: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: the same for zone 4, initial: { is: 50, because: note on p. 1092 } }
+  theta_reg_1: { unit: degC, from: tank-thermostat-of-a-backup.theta_reg, meaning: 'temperature that the sensor read one hour earlier, printed θb(zreg)(h−2)', initial: { is: 50, because: The text gives none. See temperature-before-the-first-hour in tank-thermostat } }
 
 functions:
   zone_of:
@@ -128,6 +128,7 @@ readings:
           Q_manque: rho_w * c_w * (V_chauffe * (theta_c_ap - theta_moy))
       as-printed:
         says: Yes, as Eq. 1815 prints for the base. The water then ends a little above 55 °C.
+        effect: as-printed
     chosen: left-out
     because: >
       The equation is written for the base. There the losses are taken from the tank in the same step as its heat goes in, and the heat must cover them. The step of the base comes before that of the backup, and the temperatures in the equation are those of the latest step, so they hold the losses already. In the step of the backup the losses count as 0, because they were counted before. Page 1188 says so for sheet 9.16. For sheet 9.14 it follows from the note on p. 1097, and the sheet itself does not say it.
@@ -177,6 +178,7 @@ readings:
           i_active_ap: 1 if f_p == 1 and demande == 1 else 0
       as-printed:
         says: The thermostat alone decides i_active,appoint. The programme only sets the heat to 0.
+        effect: as-printed
     chosen: 'off'
     because: >
       The programme permits or forbids the heater to give heat, and a heater that may not work is not at work. The page itself sets only the energy to 0. The heat is the same with both, so only the output i_active_ap differs.
@@ -190,6 +192,7 @@ readings:
         says: No. It is only for a tank without a backup.
       'yes':
         says: Yes. After a draw, the backup waits if the sensor read more than about 55 °C. Not calculated here, because it needs the losses of the hour before.
+        effect: not-calculated
     chosen: 'no'
     because: >
       The sentence above it limits it to the case of a base alone. Against it, the last sentence of the section speaks of “the condition above” for the backup, and Eq. 1814 is the nearest one. It can matter only after a draw. The backup is then switched on, but asks for heat only if its water is below 55 °C.
@@ -204,6 +207,8 @@ readings:
         says: In the zone that the user enters. It heats that zone and all zones above it.
       third-zone:
         says: Always in zone 3, so that the two upper zones are its part of the tank. Pass 3.
+        effect: elsewhere
+        in: caller
       always-the-upper-half:
         says: In the zone that the user enters, but the part of the tank that it heats is always the two upper zones.
         sets:

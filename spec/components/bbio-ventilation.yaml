@@ -40,8 +40,8 @@ inputs:
   q_spec_repris: { unit: m**3/h, from: bbio-ventilation-flows, meaning: 'air drawn out of the group (Eq. 428, p. 341, likewise), as a negative number: sheet 6.2 gives it a minus sign (Eqs. 389 and 399, pp. 332 and 334)' }
 
 state:
-  theta_i_fin: { unit: degC, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour (Table 55)', initial: Not stated in this sheet. See the reading first-hour of zone-air-balance }
-  omega_i_fin: { unit: '1', from: water-balance-of-a-group.omega_i_end, meaning: 'kg of water vapour per kg of dry air in the group at the end of the previous hour (Table 21, p. 137)', initial: 'Not stated in this sheet. The reading first-hour of water-balance-of-a-group chooses the outdoor air of the first hour' }
+  theta_i_fin: { unit: degC, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour (Table 55)', initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance } }
+  omega_i_fin: { unit: '1', from: water-balance-of-a-group.omega_i_end, meaning: 'kg of water vapour per kg of dry air in the group at the end of the previous hour (Table 21, p. 137)', initial: { is: omega_i_first, because: Not stated in this sheet. The reading first-hour of water-balance-of-a-group chooses the outdoor air of the first hour } }
 
 functions:
   rho_moist:
@@ -80,6 +80,7 @@ readings:
     options:
       as-printed:
         says: Eq. 376 repeats Eq. 375, the power of the supply fan. Nothing then defines Textr1, so Eq. 377 cannot be calculated.
+        effect: not-calculated
       air-of-the-group:
         says: That of the air in the group at the end of the previous hour, θi,fin.
     chosen: air-of-the-group
@@ -97,6 +98,7 @@ readings:
         says: The air of that group. In effect every group has its own exchanger.
       mixed:
         says: The air of all groups, mixed in proportion to their flows. All groups then get the same supplied air. Not calculated here, because it needs the other groups.
+        effect: not-calculated
     chosen: own-group
     because: >
       The sheet has no formula that mixes groups, and Eq. 377 gives Textr2 the index of the group. Page 171 says that this component is
@@ -112,6 +114,7 @@ readings:
         says: It may. The caller gives the flow of this hour.
       one-flow:
         says: No. The same flow holds in every hour. Not calculated here, because the flows are inputs.
+        effect: not-calculated
     chosen: flow-of-the-hour
     because: >
       Page 324 speaks of a constant flow, but Table 55 lists the indicator Ivent, and pp. 334 to 336 give uses other than homes a flow in occupied hours and another in empty ones, also in the Bbio.
@@ -125,6 +128,7 @@ readings:
     options:
       as-printed:
         says: 0/0, which has no value.
+        effect: not-calculated
       nothing:
         says: Nothing.
     chosen: nothing
@@ -157,6 +161,7 @@ readings:
         says: Yes, in every hour.
       bypass:
         says: No. Air passes by it when that cools the group better.
+        effect: not-calculated
     chosen: all-year
     because: The page does not speak of it. We infer it from what is absent. The sheet has no bypass, no season and no setpoint among its inputs, and the efficiency is fixed.
     in_2012: The sheet on pp. 365–368 has none either.
@@ -168,6 +173,7 @@ readings:
     options:
       as-printed:
         says: The volume flow in m³/h. Times J/(kg·K) this does not give W/K, the unit in Table 55. Not calculated here, because a formula with the wrong unit cannot be written in this format. The result would be about 3,000 times too high.
+        effect: not-calculated
       mass-flow:
         says: The mass flow of the supplied air in kg/s.
       mass-flow-extracted:
@@ -195,6 +201,8 @@ readings:
         says: No. Give zone-air-balance a module M of 0 for every group in Th-B. Leaks still count.
       as-designed:
         says: Yes, with the modules of the project. Air then enters through them besides the air that the fans move.
+        effect: elsewhere
+        in: zone-air-balance
     chosen: none
     because: >
       Page 324 replaces the system by one with a supply and an extract fan, and Annexe II (p. 94) says the same. Annexe II describes the inlets in the facade as a part of the ventilation systems (p. 36). Its list of what

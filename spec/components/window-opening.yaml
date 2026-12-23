@@ -66,10 +66,10 @@ inputs:
   own_dtheta_ext_int: { unit: K, meaning: 'own settings: how much cooler than the room it must be outside. May be negative' }
 
 state:
-  theta_op_1: { unit: degC, from: group-heat-balance.theta_op_end, run: real-power, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1)', initial: Not stated in this sheet. See the reading first-hour }
-  theta_op_2: { unit: degC, from: group-heat-balance.theta_op_end, run: real-power, meaning: 'the same one hour earlier, so two hours before this one, θop,fin(h−2). Table 41 (p. 256) lists it, and no equation of the sheet prints it. See the reading path-between-the-branches', initial: Not stated in this sheet. See the reading first-hour }
-  Rouv_op_man_1: { unit: '1', from: window-opening.Rouv_op_man, meaning: 'Rouv_op_man of the previous hour', initial: Not stated in this sheet. See the reading first-hour }
-  Rouv_op_auto_1: { unit: '1', from: window-opening.Rouv_op_auto, meaning: 'Rouv_op_auto of the previous hour. No effect on a manual window', initial: Not stated in this sheet. See the reading first-hour }
+  theta_op_1: { unit: degC, from: group-heat-balance.theta_op_end, run: real-power, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1)', initial: { is: theta_op_first, because: Not stated in this sheet. See the reading first-hour } }
+  theta_op_2: { unit: degC, from: group-heat-balance.theta_op_end, run: real-power, step: 2 hours, meaning: 'the same one hour earlier, so two hours before this one, θop,fin(h−2). Table 41 (p. 256) lists it, and no equation of the sheet prints it. See the reading path-between-the-branches', initial: { is: theta_op_first, because: Not stated in this sheet. See the reading first-hour } }
+  Rouv_op_man_1: { unit: '1', from: window-opening.Rouv_op_man, meaning: 'Rouv_op_man of the previous hour', initial: { is: 0, because: Not stated in this sheet. See the reading first-hour } }
+  Rouv_op_auto_1: { unit: '1', from: window-opening.Rouv_op_auto, meaning: 'Rouv_op_auto of the previous hour. No effect on a manual window', initial: { is: 0, because: Not stated in this sheet. See the reading first-hour } }
 
 functions:
   mod_ext:
@@ -189,10 +189,12 @@ readings:
         says: >
           Once it starts to open, the window follows the branch on the right in both directions until it is fully open, and then the one on the left until it is shut. It
           would have to remember the branch, so this option is not calculated here.
+        effect: not-calculated
       half-open-after-an-absence:
         says: >
           As by-the-direction, but a manual window is half open when a room cools down, is not yet at the closing branch and was empty in the previous hour. It needs
           the occupation of that hour, so this option is not calculated here.
+        effect: not-calculated
     chosen: by-the-direction
     because: >
       The page prints a figure with arrows and no formula. Table 41 lists the temperature of two hours ago, which a rule by direction
@@ -242,6 +244,7 @@ readings:
         says: >
           In homes and lodgings the whole opening of the last hour of the evening stays until the morning, with the noise and the outdoor temperature of that hour. Elsewhere Figure 62 counts at night
           too. This needs i_hebergement and Rouv of the previous hour, so it is not calculated here.
+        effect: not-calculated
     chosen: kept
     because: >
       The sentence gives Figure 62 for occupied hours by day only. Table 42 has a value for occupied nights, which would have no use if the windows were
@@ -262,6 +265,7 @@ readings:
         says: >
           The opening of the window itself, Rouv. The other factors of Eq. 240 would then count again in every hour, and the window would close by itself. It needs Rouv of the
           previous hour, so this option is not calculated here.
+        effect: not-calculated
     chosen: by-room-temperature
     because: >
       Figure 62 has the ratio by room temperature on its axis. Against it, the only previous opening that Table 41 describes is Rouv, although its symbol there bears the mark (h).
@@ -316,6 +320,7 @@ readings:
     options:
       as-the-equations:
         says: Yes. No equation looks at it.
+        effect: as-printed
       shut-in-the-cooling-season:
         says: No, on no day of the cooling season of the group, except in Th-B.
         sets:
@@ -323,6 +328,7 @@ readings:
       shut-while-cooling-is-on:
         says: >
           They are shut only in the hours in which the cooling setpoint is that of normal occupation. This needs the indicator Pfr_s of Table 41 (p. 256), which no equation uses, so it is not calculated here.
+        effect: not-calculated
     chosen: shut-in-the-cooling-season
     because: >
       Page 255 says that open windows and cooling do not go together, that a cooled building does not use them in the cooling season, and that Th-B is the
@@ -353,6 +359,7 @@ readings:
     options:
       as-eq-247:
         says: The same share as elsewhere. Eq. 247 makes no difference.
+        effect: as-printed
       none:
         says: None. The control operates the whole window.
         sets:
@@ -430,6 +437,8 @@ readings:
         says: Both openings are 0, and the temperature of two hours ago equals the first known temperature.
       open-and-steady:
         says: The same with both openings at 1.
+        effect: elsewhere
+        in: caller
     chosen: shut-and-steady
     because: >
       The year starts in winter, when a window is not opened against the heat. The first opening is forgotten as soon as people or the control find the room at theta_fer2 or below. Both

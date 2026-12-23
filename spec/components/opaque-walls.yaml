@@ -46,7 +46,7 @@ inputs:
     one_of: [Th-B, Th-C, Th-D]
     meaning: 'which calculation is running: heating, cooling and lighting needs (Th-B), energy use (Th-C) or summer comfort (Th-D)'
   is_confort_adaptatif:
-    { unit: '1', from: adaptive-comfort-period, meaning: 'the value of this day: 1 in every hour of a day in the adaptive comfort period (Eq. 2, p. 33), otherwise 0. Read in Th-D only, but give 0 or 1 in every calculation' }
+    { unit: '1', from: adaptive-comfort-period, collect: { own: day }, meaning: 'the value of this day: 1 in every hour of a day in the adaptive comfort period (Eq. 2, p. 33), otherwise 0. Read in Th-D only, but give 0 or 1 in every calculation' }
   h: { unit: h, meaning: 'number of the hour in the simulated year, a whole number: 1 for the first, 8760 for the last. Always count this way, also for the other option of the reading number-of-the-hour' }
   other_side:
     unit: choice
@@ -160,6 +160,7 @@ readings:
         says: >
           The formula gives the downward value at 120° and approaches the vertical value at 150°. The transmittance jumps at both ends.
           Exactly at 150° the text gives the downward value. Table 48 says "above" 150°, which would give the vertical one here.
+        effect: as-printed
       from-vertical-to-downward:
         says: The vertical value holds at 120° and the downward value at 150°, with a straight line between them.
         sets:
@@ -180,6 +181,7 @@ readings:
     options:
       as-printed:
         says: The formula for Rth divides by U_k and has no value, although Table 48 admits 0.
+        effect: as-printed
       zero:
         says: A wall that conducts nothing conducts nothing in any position. R_total_k is given as 0 there, and neither it nor Rth_k is used.
         sets:
@@ -309,6 +311,7 @@ readings:
     options:
       as-printed:
         says: The only value printed is 0. Taken for every wall, no wall would ever exchange heat with the sky.
+        effect: as-printed
       one-without-a-buffer:
         says: 0 holds for a wall next to a buffer space. Any other wall has 1.
         sets:
@@ -330,6 +333,7 @@ readings:
         says: Eq. 17 multiplies by the sky temperature minus the outdoor temperature. A colder sky gives a negative value, and Eq. 297 a negative heat.
       as-the-table:
         says: Table 48 describes a flux from the outdoor environment towards the sky. That would be positive under a cold sky, and Eq. 297 would need a minus sign.
+        with: { sun-and-sky-on-a-surface: { sign-of-the-sky-exchange: as-the-table }, thermal-bridges: { sign-of-the-sky-exchange: as-the-table }, window-heat-and-light: { sign-of-the-sky-exchange: as-the-table } }
         sets:
           phi_sh_vc_k: -(A_k * b_voute_k * (Q_er_k * U_k_beta / h_e))
     chosen: as-eq-17
@@ -363,6 +367,7 @@ readings:
         says: Every wall given for the group, as the equations print.
       only-those-that-lose-heat:
         says: Table 47 describes the areas as those of walls that lose heat. The sheets do not define the term, so this option cannot be calculated here.
+        effect: not-calculated
     chosen: every-wall-given
     because: The sums have no such condition. If only walls that lose heat are given, as how_to_use asks, the options agree.
     in_2012: Eqs. 449 and 450, pp. 331–332, and Table 49, p. 330, print the same.
@@ -377,6 +382,8 @@ readings:
         says: As a wall that leads outdoors, with other_side outdoors, both b equal to 1, no sun and no exchange with the sky. U_k is the equivalent transmittance Ue of the Th-Bat rules.
       as-a-buffer-space:
         says: As a wall beside a buffer space, with a b of its own for the space below.
+        effect: elsewhere
+        in: caller
     chosen: as-outdoors
     because: >
       Ue already counts the ground and the space below, not only the wall (pp. 243 and 253), so a b below 1 would count them twice. Page 20 sets b to 1 for these walls, in the mean loss of the envelope. The reading crawl-space-or-basement of

@@ -71,6 +71,7 @@ readings:
     options:
       not-counted:
         says: The text does not name it, and it is not counted.
+        effect: as-printed
       counted:
         says: Count it as electricity for cooling.
         sets:
@@ -91,6 +92,7 @@ readings:
           compte: "1 if poste != 'mobilier' else 0"
       counted:
         says: Yes, like any other use.
+        effect: as-printed
     chosen: not-counted
     because: >
       Section 1.1 says that the life-cycle analysis takes the uses of energy that the energy performance takes, and lists them. Plug loads stand there only for the share of the building's own electricity that it uses itself. Annexe III does deliver an amount for them
@@ -121,6 +123,7 @@ readings:
         says: No. Section 4.3 gives this contribution an impact in the operation phase only, and has no term for export.
       counted:
         says: Yes. Table 1 ticks the benefits and burdens of export for the contribution of energy. Not calculated here.
+        effect: not-calculated
     chosen: not-counted
     because: >
       Export has its own section and result, Eqs. 124 and 125 of section 4.7 (page numbered 91), which describes it as a benefit beyond the life cycle of the building. The page numbered 96 takes the indicator Ic énergie from section 4.3.2 alone, and the page numbered
@@ -135,6 +138,7 @@ readings:
         says: On the lower one, as Annexe III delivers it. DE must be for the same kilowatt-hour.
       higher:
         says: On the higher one. Then multiply the energy by the ratio of the two values first. Not calculated here.
+        effect: not-calculated
     chosen: lower
     because: >
       Annexe III calculates the energy of a boiler on the lower heating value (Eq. 1136, p. 721), and this section takes the energy from there. It calls DE an impact per kWh and does not say which. Check it for each fuel: a DE per kWh on the
@@ -149,6 +153,8 @@ readings:
         says: By its own. The result of the building is then the mean of the parts, weighted by their areas.
       area-of-the-building:
         says: By that of the whole building. The results of the parts then add up to that of the building. Give the whole area as SREF, and the energy per m² of the whole building, to calculate it.
+        effect: elsewhere
+        in: caller
     chosen: area-of-the-part
     because: >
       The paragraph applies the equations to a part and keeps only the energy of that part. It does not mention the area, and the list of symbols says that of the building. The method can be used for a part of a building as

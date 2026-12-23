@@ -28,7 +28,7 @@ inputs:
   theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }
   we: { unit: '1', from: outdoor-climate, meaning: 'kg of water vapour per kg of dry outdoor air, printed ωext. Can come out slightly below 0' }
   origin: { unit: choice, one_of: [leaks, inlets, windows, system, hall, group], per: flow, meaning: 'where the flow comes from. The words are ours' }
-  q_m: { unit: kg/s, per: flow, from: [zone-air-balance.q_m_neuf_def, zone-air-balance.q_m_neuf_EA, window-airflow.Qma_j, bbio-ventilation.q_m_spec_souffle, balanced-ventilation-of-a-dwelling.q_m_spec_souffle, zone-air-balance.q_m_hall], meaning: 'the flow, with the sign that its own component gives it. For hall and group this is q_m_hall, which is positive when the group that it belongs to takes air from the hall. The bold sentence on p. 158 says the opposite: see the reading direction-of-the-hall-flow of zone-air-balance. In the order of the list: leaks, inlets, windows, the ventilation system in the Bbio, the installed one, and the hall or another group' }
+  q_m: { unit: kg/s, per: flow, from: [zone-air-balance.q_m_neuf_def, zone-air-balance.q_m_neuf_EA, window-airflow.Qma_j, bbio-ventilation.q_m_spec_souffle, balanced-ventilation-of-a-dwelling.q_m_spec_souffle, zone-air-balance.q_m_hall], collect: { own: group }, meaning: 'the flow, with the sign that its own component gives it. For hall and group this is q_m_hall, which is positive when the group that it belongs to takes air from the hall. The bold sentence on p. 158 says the opposite: see the reading direction-of-the-hall-flow of zone-air-balance. In the order of the list: leaks, inlets, windows, the ventilation system in the Bbio, the installed one, and the hall or another group' }
   theta_o: { unit: degC, per: flow, meaning: 'temperature of the air where it comes from. Not used for leaks and windows: give any number. For another group or a real hall, theta_i_end of group-heat-balance in this hour. See the reading temperature-from-another-group' }
   omega_o: { unit: '1', per: flow, meaning: 'kg of water vapour per kg of dry air where it comes from. Not used for leaks, inlets and windows: give any number. For another group or a real hall, the value at the end of the previous hour. See the reading humidity-from-another-group' }
 
@@ -51,6 +51,8 @@ readings:
         says: That of this hour. The groups are calculated in the order of p. 134.
       previous-hour:
         says: That at the end of the previous hour. No formula changes. The caller then gives the old value, and the order of the groups no longer matters.
+        effect: elsewhere
+        in: caller
     chosen: this-hour
     because: >
       Page 134 calculates the groups that give air, then the hall with the temperatures just found, then the groups that take air, with the temperature of the hall. This holds for a real hall and for an imaginary one.
@@ -66,6 +68,8 @@ readings:
         says: That at the end of the previous hour. For an imaginary hall, the mixture of such values with the flows of this hour. See the reading mixed-now-or-an-hour-before of imaginary-hall.
       this-hour:
         says: That at the end of this hour. No formula changes. The caller then gives the new value.
+        effect: elsewhere
+        in: caller
     chosen: previous-hour
     because: >
       The lists have the mark fin, which Table 21 defines as the end of hour h − 1. Eq. 174 has the mark prev for the same air, and p. 548 says that the value of h − 1 serves the exchanges between groups.
@@ -96,6 +100,7 @@ readings:
     options:
       outdoor-temperature:
         says: At that of outdoors, like all air through the envelope.
+        effect: as-printed
       buffer-temperature:
         says: At that of the buffer space, with the outdoor humidity. Inlets on the outdoors get the outdoor temperature as theta_o.
         sets:
@@ -115,8 +120,11 @@ readings:
         says: Yes, as outdoor air. See also the reading airing-by-windows.
       not-counted:
         says: No. Only the flows of Eq. 173 count. Leave the entry out.
+        effect: elsewhere
+        in: caller
       heat-only:
         says: Only in the balance of heat, not in that of water. Not calculated here, because both balances take the same list.
+        effect: not-calculated
     chosen: a-flow-of-its-own
     because: >
       Page 159 names only air through the envelope, supplied air and the hall. Page 255 says that the flows through windows stay out of the balance of pressures and enter the heat model of the group. Page 271 gives Qma with the
@@ -132,6 +140,8 @@ readings:
         says: No. It is already in the flow through the windows, which is the larger of the two needs. Leave the entry of the system out.
       twice:
         says: Yes. Add q_m_spec_souffle of that system as well. No formula changes. The caller then gives both entries.
+        effect: elsewhere
+        in: caller
     chosen: once
     because: >
       Eq. 162 makes this air a supplied flow, and p. 159 counts every supplied flow. But Eq. 164 gives the same flow a second name, for the temperature of the groups, and p. 271 says that only one flow through the windows counts, the
@@ -147,6 +157,7 @@ readings:
         says: Both sums are 0. The next components decide what that means.
       refuse:
         says: Refuse the hour. Not calculated here, because a group without air is possible.
+        effect: not-calculated
     chosen: sums-of-zero
     because: >
       A sum of nothing is 0, and that is a correct answer here. The later equations divide by it. The readings no-entering-air of group-exchanges and no-air-enters of water-balance-of-a-group
@@ -162,6 +173,8 @@ readings:
         says: Yes, like in any other group.
       left-out:
         says: No. Leave the entry out for a hall.
+        effect: elsewhere
+        in: caller
     chosen: counted
     because: The list for a hall has this flow, the general line of Eq. 173 has it, and Eq. 174 counts its water for the hall. Only the line of Eq. 173 for the hall leaves it out.
     in_2012: Page 194 and Eqs. 285 and 286, p. 195, have the same difference.

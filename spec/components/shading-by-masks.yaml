@@ -218,6 +218,7 @@ readings:
         says: >
           Use the direction of the mask in phi_E for every slope. A building behind the ridge could then shade a sloping roof. The
           text has no input for this direction unless the surface is horizontal, so this option cannot be calculated here.
+        effect: not-calculated
     chosen: direction-of-the-surface
     because: >
       Table 2 makes alpha the direction of the mask only for a horizontal surface, and Eq. 22 is printed for every slope. Against it,
@@ -234,6 +235,8 @@ readings:
         says: Pages 42 and 44 name the walls of a buffer space without more.
       glazing-only:
         says: Page 34 names only the glazed ones. Give depths of 0 for the opaque ones. The formulas are the same.
+        effect: elsewhere
+        in: caller
     chosen: every-wall
     because: The two sections that hold the formulas say so. Against it, page 34 is the more precise. Page 34 is an introduction and may use another word without intent.
     in_2012: The same difference, p. 43 against pp. 50 and 52.
@@ -267,6 +270,7 @@ readings:
         says: >
           One factor for the part with a blind (hp1 in Figure 8) and one for the rest (hp2). The figures draw the two parts,
           and p. 50 speaks of the protected part. No equation or list of inputs has hp1 or hp2, so this option cannot be calculated here.
+        effect: not-calculated
     chosen: whole-surface
     because: >
       Eqs. 19 to 21 use l_p and h_p, which Table 2 calls the width and height of the surface. The sheet on windows takes one
@@ -305,6 +309,8 @@ readings:
       one-of-each:
         says: >
           Pages 34 and 39 count six types and page 50 names six. Refuse a second mask of the same kind. The formulas are the same.
+        effect: elsewhere
+        in: caller
     chosen: any-list
     because: >
       Table 2 allows seven masks, one more than there are kinds, and Eqs. 23 and 24 multiply over a list. Multiplying is exact
@@ -338,6 +344,7 @@ readings:
         says: Calculate with a negative height if the direct irradiance and illuminance are 0, and refuse the hour if they are not.
       refuse:
         says: Table 1 gives 0 as the minimum height. Refuse every negative one, so that the weather must give 0 at night.
+        effect: not-calculated
     chosen: only-without-direct-sunlight
     because: >
       The same choice as in sun-and-sky-on-a-surface, which supplies the irradiances. A calculated height is negative at
@@ -354,6 +361,7 @@ readings:
         says: Accept −180 to 360 degrees for the surface and any azimuth for the sun.
       table-only:
         says: Refuse a surface azimuth outside 0 to 360 degrees, as Table 2 gives it, and a sun azimuth outside −π to π.
+        effect: not-calculated
     chosen: any-way-of-counting
     because: >
       The same choice as in sun-and-sky-on-a-surface. Page 278 uses negative azimuths for windows, and page 39 brings both

@@ -61,6 +61,7 @@ readings:
     options:
       as-printed:
         says: Half. All four lines of Eq. 61 multiply by (i + 1)/2 with the indicator for cold, which is 0 in a warm hour.
+        effect: as-printed
       whole-gap:
         says: The whole. Each line takes the indicator of its own limit, which is 1 when it is too warm.
         sets:
@@ -84,8 +85,12 @@ readings:
         says: The mean over this hour, without power in this hour. The hour starts from the real state of the group, which earlier hours may have heated or cooled.
       end-of-this-hour:
         says: That at the end of the same run. To calculate it, pass theta_op_end.
+        effect: elsewhere
+        in: caller
       whole-year-without-systems:
         says: The mean over this hour in a second simulation, in which nothing heats or cools the group from the start of the year. To calculate it, pass the temperature of that simulation.
+        effect: elsewhere
+        in: caller
     chosen: mean-of-this-hour
     because: >
       Table 52 lists θop,moy(0;0)(h) as the mean and θop(0;0)(h) as the value at the end, and Table 7 and p. 75 say mean. Page 319 defines the run with power 0 for one hour, beside the two runs with a trial power, and calls it
@@ -120,8 +125,12 @@ readings:
         says: That of the scenario of its zone, as if it were cooled. zone-schedules gives it.
       twenty-eight-in-homes:
         says: 28 °C in homes and 26 °C elsewhere while the zone is occupied, as p. 978 recalls for cooling from the ground, in groups without a cooling system (p. 971). To calculate it, pass 28 in homes.
+        effect: elsewhere
+        in: caller
       none:
         says: None, so it is never too warm. To calculate it, use 0 for the four warm gaps.
+        effect: elsewhere
+        in: caller
     chosen: as-in-the-scenario
     because: >
       Equation 30 gives three cooling setpoints to each zone and does not ask whether it is cooled. Page 1402 says that the setpoint belongs to the zone because it comes with the scenarios of occupation, and p. 1399 calculates
@@ -139,6 +148,8 @@ readings:
         says: Of this hour, as Eq. 58 prints. A reduced setpoint then raises the limits.
       of-normal-occupation:
         says: Of normal occupation, as Eq. 2543 prints. To calculate it, run the component again with theta_iifr_plus of zone-schedules as theta_iifr, and take only the results of the three categories from that run.
+        effect: elsewhere
+        in: caller
     chosen: of-this-hour
     because: >
       Each sheet names its setpoint in its own table and equation. No page says why they differ, and p. 1400 even calls the two calculations strictly identical. It matters only in an occupied hour with a reduced setpoint. The workbook of

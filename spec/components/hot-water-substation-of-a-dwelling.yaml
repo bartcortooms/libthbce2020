@@ -39,7 +39,7 @@ constants:
   one_hour: { unit: h, value: '1', eq: '2851', page: 1534, meaning: 'length of a time step, the printed 1. Eq. 2869 leaves it out' }
 
 inputs:
-  Q_w_2nd_e: { unit: Wh, per: ds_e, from: hot-water-pipes-of-a-group, meaning: 'heat that the network of the group asks for in this hour, with its own losses. Eqs. 2830 and 2846 print Q2nd-e' }
+  Q_w_2nd_e: { unit: Wh, per: ds_e, from: hot-water-pipes-of-a-group, collect: { each: emitter }, meaning: 'heat that the network of the group asks for in this hour, with its own losses. Eqs. 2830 and 2846 print Q2nd-e' }
   theta_2nd_e: { unit: degC, per: ds_e, meaning: 'temperature of the water in the network of the group, the same value as in hot-water-pipes-of-a-group. 53 °C by convention, see the reading temperature-of-the-pipes there' }
   theta_cw: { unit: degC, from: outdoor-climate, meaning: temperature of the cold water }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: 'temperature of the outdoor air. No effect for modules inside the heated volume' }
@@ -87,17 +87,19 @@ equations:
   theta_in_prim: { unit: degC, basis: 'The note on p. 1533 for the water that enters the module, and the description of θin_prim_nom on p. 1527', is: theta_in_prim_nom, meaning: 'temperature at which the water leaves for the modules. The table lists it as a result and no equation gives it. See the reading departure-temperature' }
   DTLM: { unit: K, eq: '2833, 2837', page: 1533, is: P_ECS_mod / UA_HX_ECS_mod, meaning: 'mean difference of temperature that the exchanger needs' }
   dT_e: { unit: K, eq: '2834', page: 1533, is: theta_in_prim_ECS - theta_2nd_moy, meaning: 'difference at the warm end: water from the shared pipes and hot water' }
+  DTLM_max: { unit: K, basis: 'Ours. The mean of Eq. 2833 for water that leaves the exchanger as warm as it came', is: 'ecart_log(dT_e, theta_in_prim_ECS - theta_cw)', meaning: 'limit that DTLM must stay below. See the reading exchanger-too-small' }
   dT_s:
     unit: K
     eq: '2833, 2835'
     page: 1533
     zero: DTLM - ecart_log(dT_e, dT_s)
     between: [0 * dT_e, theta_in_prim_ECS - theta_cw]
+    direction: falls
+    solvable: DTLM < DTLM_max or Q_2nd_total == 0
     because: >
-      The logarithmic mean of dT_e and dT_s rises with dT_s, from 0 when dT_s is 0. So it passes DTLM at most once. The domain rule on DTLM_max says that it has passed it before the water would leave the exchanger as warm as it came.
+      The logarithmic mean of dT_e and dT_s rises with dT_s, from 0 when dT_s is 0. So it passes DTLM at most once. `solvable` says that it has passed it before the water would leave the exchanger as warm as it came, or warmer. See the reading exchanger-too-small.
       In an hour without a draw DTLM is 0, and so is dT_s, as Eq. 2637 (p. 1492) prints for the modules of sheet 16.8. Nothing uses it then.
     meaning: 'difference at the cold end: water that goes back and cold water. See the reading printed-iteration. The table on p. 1528 describes it with the words for dT_e. Eq. 2835 settles it'
-  DTLM_max: { unit: K, basis: 'Ours. The mean of Eq. 2833 for water that leaves the exchanger as warm as it came', is: 'ecart_log(dT_e, theta_in_prim_ECS - theta_cw)', meaning: 'limit that DTLM must stay below. See the reading exchanger-too-small' }
   theta_out_prim_ECS: { unit: degC, eq: '2841, 2842', page: '1533, 1534', is: dT_s + theta_cw if P_ECS > 0 else theta_in_prim_ECS - dT_sans_puisage, meaning: temperature of the water that leaves the exchanger during a draw }
   q_prim_ECS: { unit: m**3/h, eq: '2844', page: 1534, is: P_ECS / (rho_eau * Cp_eau * (theta_in_prim_ECS - theta_out_prim_ECS)), meaning: 'flow from the shared pipes to all modules while the taps are open. The sentence above it speaks of each module, but P_ECS is that of all' }
   Temps_ECS: { unit: h, eq: '2846', page: 1534, is: Q_2nd_total / P_ECS, meaning: 'how long the taps are open in this hour. Pages 1536 and 1537 print TempsECS_seule' }
@@ -158,6 +160,7 @@ readings:
       as-printed:
         says: >
           By the printed loop: start with ΔTs = 50, and replace it again and again by ΔTe minus the printed fraction, until Idfin is 0.01 or less, 500 times at most. It cannot be written as a formula here, and it does not lead to the solution.
+        effect: not-calculated
       solve-the-equation:
         says: By solving Eq. 2833 for ΔTs, with any method.
     chosen: solve-the-equation
@@ -175,6 +178,7 @@ readings:
         says: The description is refused.
       as-printed:
         says: Calculate on. The flow of Eq. 2844 is then negative. The domain excludes this, so it is not calculated here.
+        effect: not-calculated
     chosen: no-result
     because: >
       Eq. 2833 always has a solution, but it can lie above theta_in_prim. No exchanger does that. It only says that this one is too small for 12 litres per minute at the asked temperature. Then no flow is large enough. The page gives an error message for a draw that lasts more than an hour (p. 1534), and none for this.
@@ -188,6 +192,7 @@ readings:
     options:
       as-printed:
         says: Eq. 2830 divides 0 by 0, and nothing after it has a value.
+        effect: as-printed
       no-power:
         says: The power and the time of the draws are 0. If no water passes the modules at all, the average return is that of Eq. 2842, 5 K below the departure.
         sets:
@@ -218,6 +223,7 @@ readings:
     options:
       as-printed:
         says: A temperature, θprim_ECS. It cannot be added to energies, and the sheet does not define it. It is not calculated here.
+        effect: not-calculated
       heat-of-the-draws:
         says: The heat Qprim_ECS of Eq. 2845 (Q_puisage here), as the formula in is has it.
     chosen: heat-of-the-draws
@@ -231,6 +237,7 @@ readings:
     options:
       as-printed:
         says: Of all. Eq. 2860 multiplies by the number of modules, and Eq. 2873 does so once more.
+        effect: as-printed
       of-one:
         says: Of one. The loss of all modules is divided by their number.
         sets:
@@ -279,6 +286,7 @@ readings:
     options:
       as-printed:
         says: No. It weights with the flows alone, as if both ran all the time.
+        effect: as-printed
       flow-and-time:
         says: Yes. Each flow counts with the part of the hour in which it runs, as in Eq. 2869.
         sets:
@@ -314,6 +322,7 @@ readings:
         says: At the entered temperature theta_in_prim_nom, in every hour.
       highest-that-is-asked:
         says: At the highest temperature that the groups need, or at the lowest setpoint of the generation. The page does not say which of the two, and gives no equation. It is not calculated here.
+        effect: not-calculated
     chosen: design-value
     because: >
       Three equations and a note use the entered value. If the water left at the temperature that the groups need, ΔTe would be 0 and the exchanger could pass no heat. Against it, the table has θin_prim with (h) as a result (p. 1528), which suggests that it can change from hour to hour.
@@ -327,6 +336,7 @@ readings:
         says: A kilogram.
       as-printed:
         says: A cubic metre, 1.16 Wh/(m³ K). Then the density in the equations is too much, and without it the power is a thousand times too small. It is not calculated here.
+        effect: not-calculated
     chosen: per-kilogram
     because: A kilogram of water holds 1.16 Wh per kelvin, and a cubic metre 1160 Wh. The equations multiply by the density.
     status: Physics.
@@ -339,6 +349,7 @@ readings:
         says: The coefficient UA_HX_ECS_mod. Multiply a, b and c by 0.9 before you pass them.
       something-else:
         says: The measured power or the temperatures, before the curve is fitted. The coefficients then come out otherwise.
+        effect: not-calculated
     chosen: the-exchange-coefficient
     because: >
       The page asks for a curve of the second order through 28 points at 720 l/h, with certified values as they are, and calculated values of the manufacturer with 10 % less. It does not say less of what. A smaller coefficient is the careful side, since the exchanger then cools the water less. Dividing by 1.1 is a third way to read 10 %, and takes off 9.1 %. The input decides, so no formula changes here.
@@ -371,6 +382,7 @@ readings:
         says: The network, with all its groups. All modules are alike.
       each-group:
         says: One group, with its own kind of module. The results are then added up before the shared pipes, but the page has no equation for that.
+        effect: not-calculated
     chosen: the-network
     because: >
       Nb_mod counts the modules on the shared network, and Eqs. 2830 and 2846 add up all networks that it supplies. The sentence at the start asks for one kind of module “common to each group”. That can mean the same for all groups, or one for each. The input decides, so no formula changes.
@@ -400,8 +412,12 @@ readings:
         says: Share it over the groups by floor area. Add all of it to what recovered-losses gives, half to phi_recup_conv and half to phi_recup_rad.
       as-decentralised-water-heaters:
         says: Pass the share of the group to recovered-losses as phi_dec_vc_gnr. Eq. 2359 takes 60 % of it, so 30 % of what the modules lose reaches the rooms.
+        effect: elsewhere
+        in: caller
       as-a-loss-of-the-generation:
         says: Add it to the losses of the generation, phi_vc_tot. Eq. 2362 takes 60 % of it too.
+        effect: elsewhere
+        in: caller
     chosen: straight-to-the-group
     because: >
       Table and equation call it the heat passed to the rooms (p. 1530), and the 50 % of p. 1537 already does what the 60 % does elsewhere. With both, two reductions would count for one loss. Against it, the sum in Eq. 2363 (p. 1339) has no term for modules, and p. 1537 says recoverable, not recovered.
@@ -417,6 +433,8 @@ readings:
         says: 'Hot water. Give C_aux_gene to energy-use-of-a-zone-or-building as an amount of ecs and elec.'
       pumps:
         says: The distribution. Add it to the electricity of the pumps.
+        effect: elsewhere
+        in: caller
     chosen: hot-water
     because: >
       The page calls it auxiliaries of the generation, and hot water is all that these modules make. The reading own-electricity-of-a-generator there does the same for a heater. Against it, the title of the sheet says distribution. No page says where C_aux_gene goes. Cep has the same factor for both uses, so only the division over the uses changes.
@@ -440,7 +458,6 @@ domain:
   - { require: P_ECS > 0 or Q_2nd_total == 0, because: 'hot water is warmer than cold water. Otherwise the draw has no power and no length' }
   - { require: UA_HX_ECS_mod > 0 or Q_2nd_total == 0, because: 'an exchanger passes heat to the colder side. The curve of Eq. 2832 can give a negative number far from the powers for which it was made. See the reading exchanger-too-small' }
   - { require: dT_e > 0 or Q_2nd_total == 0, because: 'the shared pipes must be warmer than the hot water that they make' }
-  - { require: DTLM < DTLM_max or Q_2nd_total == 0, because: 'otherwise the water would have to leave the exchanger as warm as it came, or warmer. See the reading exchanger-too-small' }
   - { require: Temps_ECS <= one_hour, because: 'p. 1534 asks for an error message if the draws last longer than the hour. The same number of modules then cannot give the hot water' }
 
 properties:

@@ -54,8 +54,8 @@ constants:
 
 inputs:
   T_position: { unit: choice, one_of: [taps-and-heater, heater, taps], meaning: 'where the preheated water goes: to the mixing taps and the hot water tank (0), to the tank only (1), or to the taps only (2) (p. 1242). One position for the whole emitter' }
-  V_uw_em: { unit: L, from: hot-water-needs, meaning: 'water at 40 °C that this emitter draws in this hour, after the correction for the taps. Take the value of this emitter. Page 1248 refers to 9.5.3.2 for the weekly volume. It is in 9.6.3.3' }
-  V_uw_gr: { unit: L, from: hot-water-needs.V_uw_em, meaning: 'the same for the whole group: the sum of V_uw_em of hot-water-needs (Eq. 2156, p. 1248). Used only by the other option of water-of-the-group. With one emitter it is V_uw_em' }
+  V_uw_em: { unit: L, from: hot-water-needs, collect: { own: emitter }, meaning: 'water at 40 °C that this emitter draws in this hour, after the correction for the taps. Take the value of this emitter. Page 1248 refers to 9.5.3.2 for the weekly volume. It is in 9.6.3.3' }
+  V_uw_gr: { unit: L, from: hot-water-needs.V_uw_em, collect: { sum: emitter }, meaning: 'the same for the whole group: the sum of V_uw_em of hot-water-needs (Eq. 2156, p. 1248). Used only by the other option of water-of-the-group. With one emitter it is V_uw_em' }
   Nb_autres_emetteurs: { unit: '1', meaning: 'showers and baths in the units of the other emitters of the group, added up as the reading identical-units says. Used only by the same option. 0 with one emitter. The name is ours' }
   Rat_douches_bains: { unit: '1', meaning: 'percentage of the hot water that is used for showers and baths, from 0 to 100 (Table 299, p. 1244). 80 in homes, 50 in offices and 0 for every other use (Table 274, p. 1047, which is T274 of hot-water-taps, as 0.8 and 0.5). With 0 nothing is recovered. Pass 80, not 0.8: that is accepted and means less than 1 %. See the reading share-of-the-showers' }
   theta_cw: { unit: degC, from: outdoor-climate, meaning: 'temperature of the cold water in this hour. The sheet also prints θef for it' }
@@ -76,7 +76,7 @@ state:
     from: tank-zones.theta_b4
     run: heating
     meaning: 'temperature of the hot water drawn from the tank in the previous hour, printed θec(h−1). Used for the flow of the cold water only. Pass 55 if there is no tank. See the reading temperature-of-the-hot-water'
-    initial: '55 °C, the default of Table 299 (p. 1244). The tank itself starts at 50 °C (p. 1092)'
+    initial: { is: 55, because: the default of Table 299 (p. 1244). The tank itself starts at 50 °C (p. 1092) }
 
 equations:
   Rat: { unit: '1', eq: '2161', page: 1249, is: (100 - Rat_douches_bains) / 100, meaning: share of the hot water that is used for showers and baths }
@@ -187,6 +187,7 @@ readings:
     options:
       as-printed:
         says: Rat is 100 less the percentage for showers and baths. In homes that is 0.2.
+        effect: as-printed
       the-share-itself:
         says: Rat is the percentage for showers and baths, divided by 100. In homes that is 0.8.
         sets:
@@ -206,6 +207,7 @@ readings:
     options:
       as-printed:
         says: No. Each kind of unit counts once in the sum, however many exchangers of that kind there are.
+        effect: as-printed
       all-of-them:
         says: Yes. Each kind counts as often as it is there.
         sets:
@@ -222,6 +224,7 @@ readings:
     options:
       as-printed:
         says: The water of the group is shared among all the showers and baths of the group.
+        effect: as-printed
       of-the-emitter:
         says: The water of the emitter is shared among its own showers and baths.
         sets:
@@ -242,6 +245,7 @@ readings:
         says: >
           With the positions heater and taps-and-heater it is included, because the last part of Eqs. 2182 and 2185 starts from all the water of the emitter. The other taps then get the
           preheated water too. With the position taps it is missing, because Eq. 2188 adds up only showers and baths.
+        effect: as-printed
       count-it-everywhere:
         says: >
           As printed, and with the position taps the other taps mix their water with cold water. The formula adds the units and the other taps. With one kind of unit it gives what the last parts of Eqs. 2182 and 2185 give.
@@ -271,6 +275,7 @@ readings:
     options:
       as-printed:
         says: The cold water of the previous hour less the cold water of this hour. That is 0 whenever the cold water keeps its temperature, so it has no value. It is not calculated here.
+        effect: not-calculated
       hot-water:
         says: The hot water of the previous hour less the cold water, as in Eq. 2179.
     chosen: hot-water
@@ -290,6 +295,8 @@ readings:
           theta_ec: theta_ec_previous
       always-55-in-the-flow:
         says: The flow takes 55 °C in every hour. To calculate it, pass 55 as theta_ec_previous.
+        effect: elsewhere
+        in: caller
     chosen: tank-for-the-flow-and-taps-for-the-need
     because: >
       Eqs. 2179 and 2180 and the loop take θec(h−1), and Eqs. 2181 to 2187 take θec(h). Table 299 lists only the first, as the water drawn from the tank in the previous hour. Eq. 1679 defines θec of an emitter as the
@@ -306,6 +313,7 @@ readings:
         says: The result is the flow and the temperature that no longer change.
       within-5-percent:
         says: It ends as soon as two flows in a row differ by no more than 5 %. It is not calculated here.
+        effect: not-calculated
     chosen: where-it-comes-to-rest
     because: >
       The page prints "ou" between the two conditions for going on, so the loop makes at least 1001 passes. That is the same as coming to rest. The sentence after it speaks of a margin of 5 %, which suggests "et". If
@@ -399,6 +407,7 @@ readings:
         says: The mean of theta_entrant over the emitters, weighted by Q_w_em. An emitter without recovery counts with the cold water.
       one-emitter-only:
         says: The text covers one emitter per tank. Do not calculate the others.
+        effect: not-calculated
     chosen: mean-by-need
     because: >
       Each emitter has its own θentrant, and the tank takes one. What it draws for each follows from the need (Eq. 1794, p. 1105), and as much flows in. The mean is what comes out if these waters mix. The caller works it out, so no formula changes.
@@ -413,6 +422,8 @@ readings:
         says: For each one. Two exchangers with one shower each and Nb_non_relies = 1 make four showers.
       for-the-emitter:
         says: For the emitter. The same numbers make three showers. To calculate it with one kind of unit, pass the number divided by Nb_echangeurs.
+        effect: elsewhere
+        in: caller
     chosen: for-each-exchanger
     because: >
       Page 1243 says both: the appliances in the emitter, and a parameter defined within the exchanger for those nearby. Eq. 2157 multiplies the whole unit by the number of exchangers, so only the first adds up. A shower that belongs to no
@@ -425,6 +436,7 @@ readings:
     options:
       as-printed:
         says: The number of showers is 0. The formulas then divide by 0 and take the root of −1, and have no value.
+        effect: as-printed
       nothing-flows:
         says: The flows are 0, the efficiency is 0 as Eq. 2215 says, and both waters keep their temperature.
         sets:
@@ -444,6 +456,7 @@ readings:
     options:
       as-printed:
         says: With both lengths 0 it divides 0 by 0 and has no value.
+        effect: as-printed
       no-loss:
         says: Any share will do, because F_am is 1 and nothing is lost.
         sets:
@@ -476,6 +489,7 @@ readings:
         says: The showers and baths of each unit get the water of their own exchanger, as Eq. 2184 says. The tank and the other taps get the mean of the units, weighted by the water that their showers and baths draw.
       one-kind-only:
         says: The text covers one kind of unit per emitter. It is not calculated here if there are more.
+        effect: not-calculated
     chosen: mean-by-volume
     because: >
       Eq. 2157 and the note on p. 1243 allow several kinds. The equations for the needs then print the product for one kind, without a sum, and the tank gets one temperature. The mean is what comes out if the waters are mixed. With one kind of
@@ -491,6 +505,7 @@ readings:
         says: The name on the right is the value from the certificate, the test or the maker. The one on the left is the value that is used. The factors apply once.
       as-printed:
         says: Both are the same number. That holds only if it is 0 or the factors are 1. It is not calculated here.
+        effect: not-calculated
     chosen: once
     because: >
       The sentence above speaks of the value that the user enters and of what it must be, and each line says where the values on the right come from. Whoever enters a value that has already been reduced must

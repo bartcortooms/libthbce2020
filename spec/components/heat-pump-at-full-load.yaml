@@ -192,8 +192,10 @@ readings:
         says: The first one whose upper end is not below the temperature. The loop then stops.
       the-interval-above:
         says: The next one, because the test for the rows compares with the lower end of the interval, i1. The last interval but one then has no rule. This is not calculated here.
+        effect: not-calculated
       the-last-interval:
         says: Always the last one, because the line that stops the loop stands outside the test and does not work. This is not calculated here.
+        effect: not-calculated
     chosen: the-interval-around-it
     because: >
       Page 756 asks for a linear interpolation between the values of the table. The two others extend a line from another interval, although the table has values on both sides. In Eq. 1283 the test has the index of the loop, j. In Eq. 1284 it has i with a small mark that can be read as i1, which has no value yet when the test comes. So the equations above do not hold the printed form of these two details. They hold the corrected one, the first option.
@@ -209,6 +211,7 @@ readings:
         says: The value of that row or column.
       nothing-defined:
         says: The loop starts at the second temperature, so no line gives a result. This cannot be calculated.
+        effect: not-calculated
     chosen: its-value
     because: Just above and just below that temperature the page gives this value. Page 754 lets the number of temperatures be 1. A completed table of heat-pump-performance-table always has more.
     status: No official answer known.

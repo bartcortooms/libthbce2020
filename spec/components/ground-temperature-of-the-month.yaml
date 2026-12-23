@@ -40,6 +40,8 @@ readings:
         says: Those of the source for which the formula is used, the ground or ground water in Eq. 1409 and the loop in Eq. 1438.
       of-the-soil:
         says: θmin_sol and θmax_sol, as both equations print. Table 243 does not have these names.
+        effect: elsewhere
+        in: caller
     chosen: of-the-source-in-hand
     because: 'Table 243 lists one pair with the index source and one with the index boucle, and the sentences above both equations describe these pairs. The index sol is in the table of the next sheet (Table 244, p. 931). The note below Eq. 1409 uses the index source. The input decides, so no formula changes.'
     in_2012: Eq. 1255 (p. 872) prints the index source, and Eq. 1284 (p. 877) the index boucle.
@@ -53,6 +55,8 @@ readings:
         says: That of the calendar. Pass IMOIS of legal-time.
       scenarios:
         says: That of the scenarios, which ends on other days. Pass m of legal-time.
+        effect: elsewhere
+        in: caller
     chosen: calendar
     because: Tables 243 and 244 describe it as the number of the month of the year, and the ground does not follow the use of the building. The sheets do not say more, nor how a day belongs to a month. The input decides, so no formula changes.
     in_2012: Eq. 1254 (p. 872) has the same symbol.
@@ -66,6 +70,7 @@ readings:
         says: From month to month. All days of a month have the same value.
       by-day:
         says: From day to day, along a smooth curve through the year. Not calculated here.
+        effect: not-calculated
     chosen: by-month
     because: The symbol has the day as its argument, but the formula takes only the number of the month, and pp. 920, 925 and 933 say that it is calculated month by month.
     in_2012: The same sentence and formula (p. 872).

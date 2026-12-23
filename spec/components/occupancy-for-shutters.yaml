@@ -1,6 +1,6 @@
 id: occupancy-for-shutters
 title: Whether an empty zone counts as empty by day or by night
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -80,6 +80,7 @@ readings:
         says: Yes. "De 7 à 22" includes 22, and an absence is filled up to its last hour.
       excluded:
         says: 'No, as in some programming languages. An absence that ends in hour 22 would be night, and the last hour of others would stay −1. This option is not calculated.'
+        effect: not-calculated
     chosen: included
     because: >
       That is ordinary French. The loop tests that h_fin is an empty hour, so it belongs to the absence. Without the last hour an absence of one hour would never count.
@@ -126,7 +127,7 @@ domain:
   - { require: p_s_occ == 0 or p_s_occ == 1, per: heure, because: Eq. 51 covers these two values }
   - { require: count(heure) == hours_per_day, because: a day of the table has 24 hours }
   - { require: h >= 1 and h <= hours_per_day and h == floor(h), per: heure, because: 'hours are numbered from 1 to 24 (p. 56)' }
-  - { require: 'sum_over(heure, 2 ** (-h)) == 1 - 2 ** (-hours_per_day)', because: 'each hour must be there once. A program simply looks for a repeated number. 24 of these powers of two add up to 1/2 + 1/4 + ... + 2^-24 only if all are different' }
+  - { require: distinct(h), because: each hour must be there once }
   - { require: h_jour >= 1 and h_jour <= hours_per_day and h_jour == floor(h_jour), because: 'hours are numbered from 1 to 24 (p. 56)' }
 
 properties:

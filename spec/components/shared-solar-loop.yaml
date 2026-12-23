@@ -50,8 +50,12 @@ readings:
         says: The volume of the lowest zone, as the equations print.
       whole-tank:
         says: The volume of the whole tank, as the sentence can be read. Pass that volume.
+        effect: elsewhere
+        in: caller
       zones-of-the-exchanger:
         says: The volume of all zones that the exchanger covers. Pass that volume.
+        effect: elsewhere
+        in: caller
     chosen: lowest-zone
     because: >
       Both equations print the volume of the zone z_base, and Eq. 1980 sets z_base to 1. Against it, the sentence speaks only of the volumes of the sets, the title above Eq. 2007 and p. 1179 speak of lower zones in the plural, and an exchanger can cover more than one zone (Eq. 1784, p. 1097).
@@ -67,6 +71,7 @@ readings:
         says: Yes. The tank sheds what is too much (Eq. 1779 in tank-zones), and the heat is lost.
       the-others-take-it:
         says: No. The other tanks share it. Not calculated here, because the page has no formula for it.
+        effect: not-calculated
     chosen: yes-it-does
     because: >
       Eq. 2008 has no condition. The page says that the loop supplies heat as long as the tank or the tanks do not pass their highest temperature. It does not say what happens if one does and another does not. The reading tank-at-its-highest-temperature of solar-loop makes the same choice for the loop as a whole.

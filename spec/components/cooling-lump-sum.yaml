@@ -100,6 +100,7 @@ readings:
     options:
       as-printed:
         says: By the area of its zone.
+        effect: as-printed
       area-of-the-group:
         says: By its own area, as Eq. 2495 does for a zone.
         sets:
@@ -175,6 +176,8 @@ readings:
         says: No. A group that has cooling in the project counts as cooled here.
       as-in-the-calculation-of-the-degree-hours:
         says: Yes. That calculation, Th-D, treats every group as uncooled, and the sheet takes the degree-hours from it. Give 0 for every group to calculate it.
+        effect: elsewhere
+        in: caller
     chosen: as-in-the-project
     because: >
       Page 1399 switches the cooling off only to find the degree-hours, so a cooled group has them too. Page 1383 gives nothing to a group that is already cooled, because its cooling keeps it comfortable and its energy is already
@@ -205,6 +208,7 @@ readings:
     options:
       as-printed:
         says: The coefficient is at least 0.09 and at most 0.016. The lump sum is in kWh/m² per degree-hour, and at most 97.2. Not calculated, because no number is at least 0.09 and at most 0.016.
+        effect: not-calculated
       not-used:
         says: The values are those of Table 335, the lump sum is in kWh/m² for the year, and nothing is limited to 97.2.
     chosen: not-used

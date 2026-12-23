@@ -54,13 +54,13 @@ inputs:
   Hleg_deb: { unit: h, from: legal-time, meaning: 'legal time at the start of the hour, 0 to 23. Used by options of that reading' }
 
 state:
-  theta_op_1: { unit: degC, per: group, from: group-heat-balance.theta_op_end, run: real-power, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1) in Eq. 98. See the reading temperature-of-the-rooms', initial: Not stated in this sheet. See the reading first-hour }
-  theta_et_previous: { unit: degC, from: glazed-buffer-space.theta_et, meaning: theta_et of glazed-buffer-space in the previous hour, initial: '10 °C (Table 19, p. 119)' }
-  i_occ_zone_previous: { unit: '1', per: group, from: zone-schedules.i_occ_zone, meaning: i_occ_zone of the previous hour. Table 14 (p. 104) lists it, initial: Not stated. See the reading first-hour }
-  theta_et_regul_previous: { unit: degC, from: glazed-buffer-space-control.theta_et_regul, meaning: theta_et_regul of the previous hour, initial: Not stated. See the reading first-hour }
-  Rprot_et_previous: { unit: '1', from: glazed-buffer-space-control.Rprot_et, meaning: Rprot_et of the previous hour, initial: Not stated. See the reading first-hour }
-  Rouv_et_req_previous: { unit: '1', from: glazed-buffer-space-control.Rouv_et_req, meaning: Rouv_et_req of the previous hour, initial: Not stated. See the reading first-hour }
-  Rouv_veille_previous: { unit: '1', from: glazed-buffer-space-control.Rouv_veille, meaning: Rouv_veille of the previous hour. See the reading which-opening-is-kept, initial: Not stated. See the reading first-hour }
+  theta_op_1: { unit: degC, per: group, from: group-heat-balance.theta_op_end, run: real-power, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1) in Eq. 98. See the reading temperature-of-the-rooms', initial: { is: theta_op_first, because: Not stated in this sheet. See the reading first-hour } }
+  theta_et_previous: { unit: degC, from: glazed-buffer-space.theta_et, meaning: theta_et of glazed-buffer-space in the previous hour, initial: { is: 10, because: 'Table 19, p. 119' } }
+  i_occ_zone_previous: { unit: '1', per: group, from: zone-schedules.i_occ_zone, meaning: i_occ_zone of the previous hour. Table 14 (p. 104) lists it, initial: { is: 1, because: Not stated. See the reading first-hour } }
+  theta_et_regul_previous: { unit: degC, from: glazed-buffer-space-control.theta_et_regul, meaning: theta_et_regul of the previous hour, initial: { is: 10, because: Not stated. See the reading first-hour } }
+  Rprot_et_previous: { unit: '1', from: glazed-buffer-space-control.Rprot_et, meaning: Rprot_et of the previous hour, initial: { is: 0, because: Not stated. See the reading first-hour } }
+  Rouv_et_req_previous: { unit: '1', from: glazed-buffer-space-control.Rouv_et_req, meaning: Rouv_et_req of the previous hour, initial: { is: 0, because: Not stated. See the reading first-hour } }
+  Rouv_veille_previous: { unit: '1', from: glazed-buffer-space-control.Rouv_veille, meaning: Rouv_veille of the previous hour. See the reading which-opening-is-kept, initial: { is: 0, because: Not stated. See the reading first-hour } }
 
 equations:
   chauffe: { unit: '1', basis: 'The first sum of Eq. 96, p. 112, named here', is: 'sum_over(group, Aut_ch_pro)', meaning: number of groups in their heating season }
@@ -132,6 +132,7 @@ readings:
     options:
       as-printed:
         says: Half open from fer1 up, and unchanged below it. The third line, for the values between fer2 and fer1, can never apply.
+        effect: as-printed
       half-open-after-an-absence:
         says: >
           Unchanged from fer1 up, except half open if every group was empty in the previous hour. Between fer2 and fer1 the opening closes along the branch on the left of the figure.
@@ -175,6 +176,7 @@ readings:
           Rouv_et_req: Rouv_et_req_previous if i_per_sommeil == 1 else Rouv_104
       goes-on:
         says: Yes, by Eq. 104 in every hour. The real opening then follows one hour behind.
+        effect: as-printed
     chosen: stops
     because: >
       Page 112 says that the control is no longer active at night in homes, and p. 117 that the last opening of the evening is kept. Eq. 105 does that only if the
@@ -188,6 +190,7 @@ readings:
     options:
       wanted:
         says: The one that they wanted, as printed. Walls that were shut in the evening because of the weather then open when people go to bed.
+        effect: as-printed
       real:
         says: The real one. Walls that were shut because of the weather stay shut.
         sets:
@@ -206,6 +209,7 @@ readings:
     options:
       all:
         says: All of them, as the equation prints.
+        effect: as-printed
       a-share:
         says: Only the share Part_ouv_et_inocc. The rest is shut.
         sets:
@@ -223,6 +227,7 @@ readings:
     options:
       end:
         says: Eq. 103 looks at the end of the hour. People sleep from 22 to 6 h.
+        effect: as-printed
       start:
         says: It looks at the start. They sleep from 23 to 7 h.
         sets:
@@ -265,6 +270,7 @@ readings:
         says: By the higher of the two, as Eq. 104 prints.
       theta_et:
         says: By that of the space, as the axis of the figure says. It would also need the temperature of the space two hours ago, which no table lists. Not calculated here.
+        effect: not-calculated
     chosen: theta_et_regul
     because: >
       The equation and p. 112 agree, and Figure 16 (p. 113) has theta_et_regul on the same axis for the blinds. Against it, §5.3.1 (p. 108) bases the control on the air temperature of the space.
@@ -279,6 +285,8 @@ readings:
         says: To the operative temperature, theta_op_1.
       air:
         says: To the air temperature at the end of the previous hour. The caller gives that instead.
+        effect: elsewhere
+        in: caller
     chosen: operative
     because: Eq. 98 and Table 15 of this sheet name it. Table 14 and the figure belong to the sheet that puts the parts together. No formula changes.
     in_2012: The same. Table 14 (p. 116) lists the air temperature, Table 15 (p. 121) the operative one.
@@ -292,6 +300,8 @@ readings:
         says: 15 m/s.
       none:
         says: There is no default. The project must give a limit.
+        effect: elsewhere
+        in: caller
     chosen: as-in-2012
     because: Table 15 leaves the column of conventional values empty and says nothing about it. A matter for the caller. No formula changes.
     in_2012: Table 15, p. 122, prints 15 m/s as the conventional value.
@@ -324,6 +334,8 @@ readings:
         says: Walls shut (0), blinds open (0), nobody absent (1), and the temperature people react to equal to 10 °C, that of the space. The rooms have their own initial temperature.
       free:
         says: Whatever the caller likes.
+        effect: elsewhere
+        in: caller
     chosen: shut-and-open
     because: >
       Table 19 (p. 119) gives 10 °C for the space, and no table gives the other values. The year starts at 1 h legal time (p. 56), while people sleep in homes. The walls then keep their first position until

@@ -40,7 +40,7 @@ inputs:
   i_occ_zone: { unit: '1', from: zone-schedules, meaning: '1 if the zone is occupied in this hour, otherwise 0. People who sleep are there. Eq. 812 writes idocc_zone' }
   id_bch: { unit: '1', from: heating-and-cooling-need, meaning: '1 if the group is heated in this hour, otherwise 0' }
   id_bfr: { unit: '1', from: heating-and-cooling-need, meaning: '1 if it is cooled, otherwise 0' }
-  rho_i_g: { unit: kg/m**3, from: zone-air-balance.rho_int, meaning: 'density of the air in the group at the end of the previous hour, printed ρi,g(h−1). See the reading density-of-the-previous-hour' }
+  rho_i_g: { unit: kg/m**3, from: zone-air-balance.rho_int, collect: { own: group }, meaning: 'density of the air in the group at the end of the previous hour, printed ρi,g(h−1). See the reading density-of-the-previous-hour' }
   Q_sys_ch_em: { unit: Wh, per: emitter, from: heating-and-cooling-need, meaning: 'heat that the emitter needs in this hour (Eq. 810, p. 524)' }
   Q_sys_fr_em: { unit: Wh, per: emitter, from: heating-and-cooling-need, meaning: 'cold that it needs, zero or negative. Before the drying of the air is added (Eq. 828, p. 529), which needs the flow found here' }
   Rat_eff_ch: { unit: '1', per: emitter, from: equivalent-emitter-of-a-group, meaning: 'its share of the heating of the group (Eq. 797, p. 520)' }
@@ -64,8 +64,8 @@ inputs:
   Q_v_recirc_PV: { unit: m**3/h, per: emitter, meaning: 'the same at low speed. For the super low speed Eq. 812 takes 0' }
 
 state:
-  i_occ_zone_1: { unit: '1', from: zone-schedules.i_occ_zone, meaning: i_occ_zone of the previous hour, initial: 'Not stated. We take 0, so that a manual fan gets a speed in the first hour with people' }
-  vitesse_1: { unit: choice, one_of: [stopped, super-low, low, middle, high], per: emitter, from: fans-of-the-emitters.vitesse, meaning: 'speed of the previous hour. No effect unless Gest_VCV is manual', initial: Not stated. We take stopped }
+  i_occ_zone_1: { unit: '1', from: zone-schedules.i_occ_zone, meaning: i_occ_zone of the previous hour, initial: { is: 0, because: 'Not stated. We take 0, so that a manual fan gets a speed in the first hour with people' } }
+  vitesse_1: { unit: choice, one_of: [stopped, super-low, low, middle, high], per: emitter, from: fans-of-the-emitters.vitesse, meaning: 'speed of the previous hour. No effect unless Gest_VCV is manual', initial: { is: stopped, because: Not stated. We take stopped } }
 
 equations:
   en_saison:
@@ -142,8 +142,10 @@ readings:
         says: At high speed, as in the last hour of the restart, until people next arrive in an empty zone in an hour without a restart.
       speed-before-the-restart:
         says: At the speed that it had before the restart. Not calculated here.
+        effect: not-calculated
       chosen-on-arrival:
         says: At the speed chosen from the need in the hour of arrival, also if the restart was then still running. Not calculated here.
+        effect: not-calculated
       by-the-need:
         says: >
           At low or middle speed, chosen from the need in the first hour after the restart. The option by-the-need of the next reading sets the same formula, and would replace this one. To follow both, choose from the need after high and also after stopped.
@@ -167,6 +169,7 @@ readings:
         says: It stays off, as in the hour before, until people next arrive or a restart runs.
       speed-of-the-last-season:
         says: At the speed that it had when its season last closed. Not calculated here.
+        effect: not-calculated
       by-the-need:
         says: >
           At low or middle speed, chosen from the need in the first hour of the season. To combine it with by-the-need of the previous reading, see there.
@@ -202,6 +205,7 @@ readings:
         says: No. Only the need of Eq. 810 counts.
       with:
         says: Yes, the sum of Eq. 828 counts. Not calculated here.
+        effect: not-calculated
     chosen: without
     because: Eq. 828 comes last in the sheet and gives the sum the same name, Qsys_fr. But the cold that dries the air depends on the flow of the fan, so using it here would go round in a circle.
     status: Settled by the order of the sheet.
@@ -231,6 +235,8 @@ readings:
         says: The one that follows from the temperature and humidity at the end of the previous hour. It is the rho_int that zone-air-balance calculates in this hour.
       result-of-the-previous-hour:
         says: The rho_int that zone-air-balance calculated one hour ago, from the state at the end of the hour before that. To calculate it, pass that value.
+        effect: elsewhere
+        in: caller
     chosen: end-of-the-previous-hour
     because: >
       The text of p. 526 speaks of the density of the air in the previous hour, and the air at the end of that hour is the latest that is known. Against it, Eq. 132 names no hour for its result, so h−1 can also point to the result of one hour ago.
@@ -244,6 +250,7 @@ readings:
         says: All of them together. The same holds for the flows. The caller adds them up.
       one-unit:
         says: One. The number of units would have to be multiplied in. Not calculated here.
+        effect: not-calculated
     chosen: all-units
     because: Table 81 calls Wvent_loc the use of the fans of the emitter (p. 512), Eq. 812 sets it equal to the power, and Eq. 815 adds the emitters without a number of units. An emitter is a kind of appliance with its rooms, which can have several units.
     in_2012: Table 77, p. 506, has the same words, and Eq. 878, p. 524, the same sum.
@@ -257,6 +264,7 @@ readings:
         says: The electricity of one hour in Wh.
       power:
         says: A power in W. The number is the same.
+        effect: none
     chosen: energy-of-an-hour
     because: Table 81 gives it in Wh. Eq. 812 sets it equal to a power, and for a fan that stops it even prints 0 W. A step lasts one hour, so the numbers agree.
     in_2012: Eq. 876, pp. 523 and 524, prints the same.
@@ -270,6 +278,7 @@ readings:
         says: Fixed, for every emitter.
       default:
         says: Defaults. An emitter could have its own thresholds. Not calculated here.
+        effect: not-calculated
     chosen: fixed
     because: The table calls them conventional, and the sheet names no source for other values. Against it, the table gives limits for them, and the symbols carry the index of the emitter.
     in_2012: Table 77, p. 506, has the same values and limits.

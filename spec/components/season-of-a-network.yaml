@@ -41,6 +41,8 @@ readings:
         says: Those in which they are really heated and cooled, Aut_ch_eff and Aut_fr_eff, as printed.
       own:
         says: Their own. Pass Aut_ch_pro and Aut_fr_pro instead.
+        effect: elsewhere
+        in: caller
     chosen: running
     because: >
       Both equations print them. Page 551 says that the principle is the same as for the generation, whose rule takes the own seasons. But then a group that is kept in season by others could be heated while its pipes are off. The input decides, so no formula changes.
@@ -56,6 +58,7 @@ readings:
         says: Yes, by name. The value for the service that it does not have must then not be used.
       only-its-function:
         says: No. Multiply the results by idfonction_ch and idfonction_fr of the network, but not those of an air handling unit itself. This option is not calculated.
+        effect: not-calculated
     chosen: as-printed
     because: >
       The equations have no such factor, although the functions of networks are inputs of this sheet. Networks between groups and the pipes of a unit are described with one function each: heating only or cooling only (pp. 588, 590 and 617). Then only one of the two values has a meaning.
@@ -72,6 +75,7 @@ readings:
         says: Yes. A group has one season for all its networks, whichever generation gave it.
       by-its-own-generation:
         says: No. A network follows its own generation. If that generation can shut it off, only the own seasons of its groups count. This option is not calculated.
+        effect: not-calculated
     chosen: as-printed
     because: >
       Eq. 842 takes the season of the group and does not look at the generation behind the network. Against it, p. 551 says that networks which can be shut off have their own dates. Take a group on boiler A, always connected and kept on by other groups, and on boiler B, which can be shut off.
@@ -88,6 +92,8 @@ readings:
       equivalent-season:
         says: >
           Yes, for passive cooling only. Run season-of-the-day once more for its groups with i_clim = 1, and give the largest Aut_fr_pro of these runs to the ventilation in the place of Aut_fr.
+        effect: elsewhere
+        in: caller
     chosen: never
     because: >
       Eq. 411 takes the largest Aut_fr_pro of the groups, and p. 90 makes Aut_fr_pro 0 all year in a group without a cooling system. Following both gives 0. Against it, p. 363 says that this equation is there to give such a unit an equivalent season for passive cooling, and it can never do so if p. 90 holds.

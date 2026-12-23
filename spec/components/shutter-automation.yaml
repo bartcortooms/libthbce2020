@@ -80,9 +80,9 @@ inputs:
   Toph_1limb_auto: { unit: degC, meaning: 'operative temperature below which it counts as cool. No conventional value' }
 
 state:
-  theta_op_1: { unit: degC, from: group-heat-balance.theta_op_end, run: real-power, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1). See the reading which-temperature', initial: Not stated in this sheet }
-  branche_previous: { unit: '1', from: shutter-automation.branche, meaning: 'branche of the previous hour', initial: Not stated. See the reading first-hour }
-  Rprot1_auto_previous: { unit: '1', from: shutter-automation.Rprot1_auto, meaning: 'Rprot1_auto of the previous hour. Used by one option of the reading what-is-remembered', initial: 'Not stated, and a matter for the caller' }
+  theta_op_1: { unit: degC, from: group-heat-balance.theta_op_end, run: real-power, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1). See the reading which-temperature', initial: { is: theta_op_first, because: Not stated in this sheet } }
+  branche_previous: { unit: '1', from: shutter-automation.branche, meaning: 'branche of the previous hour', initial: { is: 0, because: Not stated. See the reading first-hour } }
+  Rprot1_auto_previous: { unit: '1', from: shutter-automation.Rprot1_auto, meaning: 'Rprot1_auto of the previous hour. Used by one option of the reading what-is-remembered', initial: { is: Rprot1_auto_first, because: 'Not stated, and a matter for the caller' } }
 
 equations:
   homes: { unit: '1', basis: 'The two families of p. 205, named here.', is: 'F34_homes[Usage_number]', meaning: '1 for the table of homes (Figure 44), 0 for the other (Figure 45)' }
@@ -141,6 +141,7 @@ readings:
           heure_24: one_day if heure == 0 else heure
       zero:
         says: Hour 0, as p. 31 counts. The last hour before midnight can then never belong to the day, because no day starts before 1.
+        effect: as-printed
     chosen: twenty-four
     because: Table 33 gives 1 to 24 both for the hour and for the times it is compared with. Page 31 only says how the legal time is found.
     in_2012: Table 39, p. 250, also counts the hour from 1 to 24, and p. 41 has the same sentence as p. 31.
@@ -170,6 +171,8 @@ readings:
         says: Conventional. Figures 44 and 45 print it.
       own:
         says: The project gives it. The caller then replaces the values of M_Rprot1_auto. The formulas stay the same.
+        effect: elsewhere
+        in: caller
     chosen: conventional
     because: >
       Page 205 calls these values conventional and prints them for every use. Against it, p. 185 calls the tables input data "au moins initialement", p. 186 defines this one window by window, and
@@ -200,8 +203,11 @@ readings:
         says: The one at the end of the previous hour.
       mean-of-the-previous-hour:
         says: Its mean over the previous hour, as Table 33 describes the two limits. The caller gives it as theta_op_1. The formulas stay the same.
+        effect: elsewhere
+        in: caller
       mean-of-this-hour:
         says: Its mean over the present hour, as p. 206 says. It depends on how far the shutter is closed, so the two would have to be solved together. Not calculated here.
+        effect: not-calculated
     chosen: end-of-the-previous-hour
     because: Page 193 says it in words, the figures with the values print θop_fin(h−1), and Table 33 (p. 180) lists it as the input.
     in_2012: Page 264 says the same as p. 193, and p. 275 the same as p. 206.
@@ -250,6 +256,8 @@ readings:
         says: Yes. branche follows the temperature in every hour.
       stops:
         says: No. After the wind the control takes up what it had before. In such an hour the caller passes branche_previous on instead of branche. The formulas stay the same.
+        effect: elsewhere
+        in: caller
     chosen: goes-on
     because: >
       Page 193 lets the control depend on the temperature and on nothing else, and the wind replaces only the ratio. Against it, p. 209 evaluates the automatic ratio only when the wind is below its limit.
@@ -264,6 +272,7 @@ readings:
         says: No. Figures 44 and 45 hold in Th-D too.
       table-34:
         says: Yes, that of Table 34, in the adaptive period when the day before reached its limit. That table has no row for an automatic control, so this cannot be calculated.
+        effect: not-calculated
     chosen: same-table
     because: >
       Outside those days the equations keep the values of §5.9.3.3.2, which are the automatic ones. On those days they point to Table 34 without excluding an automatic control, but its rows for
@@ -278,6 +287,8 @@ readings:
         says: 0. The room counts as cool until it gets warmer than the upper limit.
       warm:
         says: 1. It counts as warm until it gets cooler than the lower limit.
+        effect: elsewhere
+        in: caller
     chosen: cool
     because: >
       The pages are silent. If the year starts in season 3, both columns of Figures 44 and 45 are equal, so the choice has an effect only if the

@@ -32,7 +32,7 @@ constants:
   one_hour: { unit: h, value: '1', eq: '2889', page: 1541, meaning: 'length of a time step, printed (.1h). Eqs. 2883, 2884 and 2887 leave it out' }
 
 inputs:
-  A_gr_em: { unit: m**2, per: ds_e, from: hot-water-needs, meaning: 'floor area of the group that the emitter of this network serves' }
+  A_gr_em: { unit: m**2, per: ds_e, from: hot-water-needs, collect: { each: emitter }, meaning: 'floor area of the group that the emitter of this network serves' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
   b_therm: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], meaning: 'reduction factor of the space through which the pipes outside the heated volume run, in this hour. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors. Without such pipes it has no effect. An unheated space can have a value above 1 or below 0, so no limit is set, as in hot-water-pipes-between-groups' }
   Mod_pertes: { unit: '1', from: hot-water-substation-of-a-dwelling, meaning: 'part of the hour in which the pipes are warm. It is always 1 there (Eq. 2875)' }
@@ -79,6 +79,7 @@ readings:
     options:
       as-printed:
         says: The page announces the total loss outside the heated volume, and prints θpertes_vc_gaines_MTA = 0 in its place. Only the pipes to the modules (Eq. 2887) are left. The main pipes lose nothing there.
+        effect: as-printed
       like-the-loss-inside:
         says: The main pipes and the pipes to the modules together, as Eq. 2883 has it inside.
         sets:
@@ -107,6 +108,8 @@ readings:
         says: At theta_moy, the average of departure and return, in each hour.
       entered-value:
         says: At the constant value for hot water that the user enters for the generation, as Eq. 1009 has it.
+        effect: elsewhere
+        in: caller
     chosen: average-of-the-pipes
     because: >
       The table says that this average decides how the heater behaves, and p. 1541 sends the results of the sheet to the generation. Page 671 also defines the working temperature as the average of departure and return at the generation. Against it, Eq. 1009 on the same page gives hot water that is made while it is used one entered value, and says nothing of modules.
@@ -139,6 +142,8 @@ readings:
         says: Always as hot water. The modules of this sheet heat no rooms.
       heating-when-rooms-are-heated:
         says: As heating in an hour in which the generation also has to heat rooms, otherwise as hot water.
+        effect: elsewhere
+        in: caller
     chosen: hot-water
     because: >
       The section sends the results to the heating mode if there are needs for heating to cover. It stands word for word in the sheet on modules that also heat (p. 1525), and there it makes sense. Here the network carries no heating, so the second sentence of the section applies in every hour.
@@ -153,6 +158,7 @@ readings:
         says: By the floor area that each network serves, as for shared hot water pipes.
       not-said:
         says: The sheet does not say. The caller decides, and W_aux_dp_e and the two losses are for the whole network.
+        effect: not-calculated
     chosen: by-floor-area
     because: >
       The sheet lists the floor area of the group among its inputs and uses it nowhere. The sheet on shared hot water pipes has the same input with the same description, and divides the electricity by it (Eqs. 1737 and 1750, pp. 1078 and 1081). recovered-losses divides the heat in that way too. A building with one group has nothing to divide.
@@ -166,6 +172,8 @@ readings:
         says: Yes. The average flow is above 0, and the equations ask nothing else.
       no:
         says: No. They lose heat only if water flows to the modules. This component does not get that flow, so it cannot calculate it. Pass 0 for q_moyen in such an hour, and Mod_circ as it was.
+        effect: elsewhere
+        in: caller
     chosen: as-printed
     because: >
       Eq. 2869 makes the average flow at least q_resid, so with such a valve it is never 0. Against it, p. 1526 says that the valve works when no water circulates in the modules, and then none flows in the short pipes either. If a flow keeps the exchangers warm the question does not arise.
@@ -180,6 +188,8 @@ readings:
         says: Both ways together.
       one-way:
         says: The way out only. Such a length would have to be doubled first.
+        effect: elsewhere
+        in: caller
     chosen: out-and-back
     because: >
       The table calls it the length of the network. The sentence above Eq. 2880 has a way out and a way back of the same length, and Eq. 2883 multiplies the length once by the average of both temperatures. That is the loss of both only if the length holds both. The sheet on shared hot water pipes notes that a network that goes round is about twice as long as a single pipe (p. 1080). The input decides, so no formula changes.

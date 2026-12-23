@@ -170,6 +170,7 @@ readings:
           All nine sums run over the windows of type 0. A window of type 0 has no light under index 1 or 2, so the six totals
           for those types are always 0, and the light of the other windows disappears. Eq. 267 moreover prints Flt2(1)
           twice, so Flt2(2) has no equation at all. The 0 that this option gives it is our completion.
+        effect: as-printed
       the-type-of-the-total:
         says: The total of type n runs over the windows of type n. Eq. 267 gives Flt2(2).
         sets:
@@ -216,10 +217,14 @@ readings:
         says: 0 for a large volume without even lighting from the roof, 1 for the roof windows that light one evenly, 2 for any other room.
       as-page-220:
         says: Types 1 and 2 are swapped. The formulas here stay the same, but the caller numbers the windows differently.
+        effect: elsewhere
+        in: caller
       as-table-76:
         says: >
           1 for ordinary rooms, 0 for roof windows that light a large volume evenly, 2 for the other windows of a large volume.
           Here too only the numbers that the caller gives change.
+        effect: elsewhere
+        in: caller
     chosen: as-table-35
     because: >
       Pages 230, 242, 274, 475 and 482 to 484 use the same numbers as Table 35, among them the formulas that turn these totals
@@ -234,6 +239,7 @@ readings:
     options:
       as-printed:
         says: South is from −45° to 45°. A direction given from 0° to 360° never falls between −45° and 0°, so a window at 330° faces no direction at all.
+        effect: as-printed
       full-circle:
         says: Angles that differ by 360° are the same direction. South is up to 45° and from 315°.
         sets:
@@ -252,6 +258,7 @@ readings:
     options:
       as-printed:
         says: The formulas divide by zero and have no value.
+        effect: as-printed
       zero:
         says: No window faces any direction, so each share is 0, and so is each area by direction.
         sets:
@@ -272,6 +279,7 @@ readings:
     options:
       as-printed:
         says: The formula divides by zero and has no value.
+        effect: as-printed
       zero:
         says: The share is 0.
         sets:
@@ -287,6 +295,7 @@ readings:
     options:
       as-printed:
         says: The area of all windows, roof windows included. They are then spread over the four directions.
+        effect: as-printed
       vertical-windows:
         says: The area of the vertical windows, by which the share was divided. The result is the area that really faces that way.
         sets:
@@ -348,6 +357,7 @@ readings:
           Table 52 describes A_baies as the interior area of the windows. Page 225 calls A_b the area of the
           window and does not say how it is measured, or whether the frame counts. If the two differ, a second area per window is needed, which the
           sheets do not list. The option cannot be calculated here.
+        effect: not-calculated
     chosen: the-same
     because: The symbol is the same, and we found no equation for another area.
     status: No official answer known.

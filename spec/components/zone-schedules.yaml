@@ -110,8 +110,12 @@ readings:
         says: Nothing that the text defines. The component refuses it.
       whole-week:
         says: The week counts as an ordinary one. To calculate it, pass 1.
+        effect: elsewhere
+        in: caller
       holidays:
         says: The week counts as one of holidays. To calculate it, pass 0 for the occupation and −1 for heating and cooling.
+        effect: elsewhere
+        in: caller
     chosen: undefined
     because: >
       The workbook has 0.5 in the last week of December for these factors, in these two uses only. The two tables have no such row, and Eq. 30 then gives no setpoint. The half probably
@@ -128,6 +132,8 @@ readings:
       zero-as-short:
         says: >
           0, from Table 3, put through Table 5 as it is printed. The setpoint in holidays is then that of less than 48 hours. To calculate it, pass 0.
+        effect: elsewhere
+        in: caller
       zero:
         says: 0, because Table 3 lets the factor run from 0 to 1 and calls it holidays or not. The setpoint is then that of more than 48 hours too.
         sets:
@@ -184,6 +190,8 @@ readings:
         says: Week 1 of month 1, as if the count started again. Pass its factors as the p_a_ inputs. The day and the hour stay those of legal-time, a Monday and one hour of a Tuesday.
       last-week-of-december:
         says: Week 4 of month 12, as if that week were longer. Pass its factors.
+        effect: elsewhere
+        in: caller
     chosen: first-week-of-january
     because: >
       The table has 52 weeks and legal-time gives no month or week after them, see its reading days-after-week-52. Page 56 obtains the month and the week by counting on from the first hour, and after the last week of a cycle comes the first.

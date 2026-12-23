@@ -97,11 +97,10 @@ NAMED = {
 
 AT_THE_LIMIT = {
     'domain: Temps_ECS <= one_hour -> Temps_ECS < one_hour': 'No fair case: in ordinary floating point a draw of exactly one hour can come out as 1.0000000000000002 h, by the order of the factors.',
-    'ecart_log(): x <= 0 -> x < 0': 'At 0 the logarithm has no value. The evaluator takes the limit instead, which is the same 0.',
     'domain: q_nom > 0 -> q_nom >= 0': 'Refused either way: the pump of variable speed divides by it.',
     'domain: lambda_iso_ech_ECS > 0 -> lambda_iso_ech_ECS >= 0': 'Refused either way: the resistance divides by it.',
     'domain: P_ECS > 0 -> P_ECS >= 0': 'Refused either way: the time of the draws divides by it.',
     'domain: UA_HX_ECS_mod > 0 -> UA_HX_ECS_mod >= 0': 'Refused either way: DTLM divides by it.',
     'domain: dT_e > 0 -> dT_e >= 0': 'Refused either way: at 0 DTLM_max is 0 too, and DTLM is not below it.',
-    'domain: DTLM < DTLM_max -> DTLM <= DTLM_max': 'Refused either way: the water would not cool, and the flow divides by how much it cools.',
+    'dT_s solvable: DTLM < DTLM_max -> DTLM <= DTLM_max': 'Refused either way: the water would not cool, and the flow divides by how much it cools.',
 }

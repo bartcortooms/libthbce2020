@@ -56,6 +56,8 @@ readings:
         says: That of its own generation, which never heats or cools rooms. Pass 0 and 0. The air is then at 23 °C all year.
       season-of-the-house:
         says: That of the house. Pass its seasons. The air is then at 20 °C in winter.
+        effect: elsewhere
+        in: caller
     chosen: season-of-the-generation
     because: >
       Page 670 uses the indicators of the generation, and Eq. 839 counts only the groups that the generation heats or cools. Against it, the words above the cases speak of the heating season in general, and the air of a heated room does not depend on which
@@ -72,6 +74,7 @@ readings:
         says: 23 °C, as when both may run.
       not-said:
         says: The sentence gives 23 °C for a mixed period, which may mean only that both run. Then the text gives nothing for this case, and it is not calculated here.
+        effect: not-calculated
     chosen: mean
     because: The formula stands under “otherwise”, which covers both cases. An uncooled house then has 23 °C all summer.
     in_2012: The same words and cases (p. 649).
@@ -85,6 +88,7 @@ readings:
         says: 1. The air around it is the outdoor air.
       not-covered:
         says: The text has no value, so such a generation is not calculated.
+        effect: not-calculated
     chosen: one
     because: Table 110 describes b_therm only for an unheated space, and p. 670 uses it for every place outside the heated volume. With 1 the formula gives the outdoor temperature, which is the air around it. The input decides, so no formula changes.
     in_2012: The same description (p. 633), and b_therm is used in the same way (p. 649).

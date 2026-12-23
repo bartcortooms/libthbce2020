@@ -139,6 +139,8 @@ readings:
     options:
       as-in-bbio:
         says: The conventional one, without variations or losses, and without a restart or presence detection. To calculate it, pass the values of Th-B.
+        effect: elsewhere
+        in: caller
       of-the-project:
         says: >
           The real one, as in Th-C. Pass the values of equivalent-emitter-of-a-group. The restart stays off (see restart-of-heating).
@@ -156,6 +158,8 @@ readings:
     options:
       as-printed:
         says: No. The caller passes the real i_clim, and with 0 the power is never below 0.
+        effect: elsewhere
+        in: caller
       always:
         says: Yes. In Th-B the caller passes i_clim = 1 for every group.
     chosen: always
@@ -172,7 +176,8 @@ readings:
     where: Eqs. 373, 806, 825 and 826, pp. 320, 522 and 528, against pp. 319, 505 and 522
     options:
       ten-watts:
-        says: 10 W for the whole group, as p. 320 writes above the columns of the results of the runs.
+        says: 10 W for the whole group, as p. 320 writes above the columns of the results of the runs. The caller must then use 10 W in the trial runs of group-heat-balance too.
+        effect: as-printed
       per-square-metre:
         says: 10 W/m², so 10 × A_gr for the group. The power that comes out is then in W.
         sets:
@@ -210,6 +215,8 @@ readings:
         says: No. In Th-B pass 0 °C and 100 °C, which never win in Eq. 800.
       as-printed:
         says: Yes. To calculate it, run restart-of-heating in Th-B too and pass its temperatures.
+        effect: elsewhere
+        in: caller
     chosen: left-out
     because: Page 168 lists the restart among the things that the calculation of Cep adds to that of Bbio. Eq. 800 serves both calculations.
     in_2012: Eq. 864, p. 518, prints the same MAX and MIN, without the correction for presence.
@@ -223,6 +230,7 @@ readings:
         says: A plus sign, as in the other lines.
       nothing:
         says: Nothing, so a multiplication. Kelvins would be multiplied by degrees, so this option is not calculated here.
+        effect: not-calculated
     chosen: plus
     because: The lines for the mass, the radiant and the operative temperature have the sign. Without it a power of 0 would give 0 °C, while p. 524 says that the temperatures are then those without emitters. The edition cuts off the right side of these lines. We complete each last difference like the first one, as 2012 prints it.
     in_2012: Eq. 888, p. 526, prints all plus signs for the end of the hour and Eq. 889 lacks the same two for the means. Both are printed to the end of the line.
@@ -236,8 +244,11 @@ readings:
         says: The mean of the hour, also to decide whether there is a need at all.
       end:
         says: The end of the hour. To calculate it, pass the temperatures at the end of each run in the place of the means.
+        effect: elsewhere
+        in: caller
       start:
         says: The start, to decide whether there is a need. No equation gives that temperature. Not calculated here.
+        effect: not-calculated
     chosen: mean
     because: >
       Eqs. 801 and 804 print the means, and pp. 504 and 522 speak of the mean temperature that the sensor sees. Table 81 says start for θsd_eq,ch and θsd_eq,fr and end for θsd_0 and θsd_10, although all are the same
@@ -269,6 +280,8 @@ readings:
         says: Yes.
       limits-of-the-table:
         says: No. The heating setpoint would rise by 0.2 K and the cooling setpoint fall by 0.4 K. To calculate it, pass these as delta_vt_eq_ch and delta_vt_eq_fr.
+        effect: elsewhere
+        in: caller
     chosen: zero
     because: Page 513 gives 0 K for the emitter of the Bbio calculation, and Annexe II of the same arrêté, §5.2.1 (page numbered 94), says that the variations in space and time are zero for it. The limits then concern the real emitters of the project.
     in_2012: The limits of Table 77, p. 507, are 0 for both.
@@ -282,6 +295,8 @@ readings:
         says: No.
       if-the-project-has-it:
         says: Yes, by 0.15 K. To calculate it, pass delta_presence_eq_ch = -0.15.
+        effect: elsewhere
+        in: caller
     chosen: never
     because: >
       Table 81 gives this device to an emitter. Page 513 replaces the emitters by one conventional emitter, and p. 168 says that only Cep takes the emission of the project. Annexe II, §5.2.1 (page numbered 93), leaves the
@@ -297,6 +312,7 @@ readings:
         says: No.
       as-the-text-suggests:
         says: Yes. The text does not say how. To calculate it, add the change to theta_iifr.
+        effect: not-calculated
     chosen: never
     because: >
       The equation has no such term, and the sheet on fans, to which p. 521 refers, does not calculate one (see ceiling-fans). It would also have nothing to change. Page 993 models fans in Th-D and Th-C only, so not in Bbio, and allows them only in groups
@@ -312,8 +328,11 @@ readings:
         says: The inputs contradict each other and are refused. The emitters that can heat must have all shares of the heating, and those that can cool all shares of the cooling.
       as-printed:
         says: The temperatures change as if the power were given, and the missing part of the energy is asked of nobody. Not calculated here.
+        effect: not-calculated
       no-power:
         says: No power is given. To calculate it, pass Aut_ch_pro or Aut_fr_pro = 0.
+        effect: elsewhere
+        in: caller
     chosen: refuse
     because: >
       Eqs. 802 to 809 do not look at the emitters. Eq. 810 multiplies the need of an emitter by 0 if it does not have the function, or has no share. Printed as it is, this heats a group for free. The text does not mention the case. The condition applies only to hours in which power is given.
@@ -331,8 +350,10 @@ readings:
           phi_util: phi_crois if (sollicite == 'heating' and theta_sd_eq_ch < theta_ich and Aut_ch_pro == 1) or (sollicite == 'cooling' and theta_sd_eq_fr > theta_ifr and Aut_fr_pro == 1) else 0 * phi_crois
       as-printed:
         says: The group is heated, because the permission to cool satisfies Eq. 809.
+        effect: as-printed
       cool:
         says: The group is cooled, because heating is not allowed. Not calculated here.
+        effect: not-calculated
     chosen: nothing
     because: >
       This can happen with real emitters, whose variations raise the heating setpoint and lower the cooling setpoint until they cross. Page 521 then gives priority to heating. Page 523 says that heating power counts only in a season with heating.

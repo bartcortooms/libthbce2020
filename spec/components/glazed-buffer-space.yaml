@@ -60,7 +60,7 @@ inputs:
   Rouv_et_eff: { unit: '1', from: glazed-buffer-space-control, meaning: 'how far the walls are open, as a share of what is possible (Eq. 105)' }
 
 state:
-  theta_et_previous: { unit: degC, from: glazed-buffer-space.theta_et, meaning: theta_et of the previous hour, initial: '10 °C (Table 19, p. 119)' }
+  theta_et_previous: { unit: degC, from: glazed-buffer-space.theta_et, meaning: theta_et of the previous hour, initial: { is: 10, because: 'Table 19, p. 119' } }
 
 equations:
   H_et_th_ext: { unit: W/K, eq: '115', page: 125, is: 'sum_over(face, A_ue * U_ue) + U_et_pb * A_et', meaning: conductance to outdoors through walls and floor. Thermal bridges are left out on purpose }
@@ -113,6 +113,7 @@ readings:
           b_therm: '1 if theta_i_eq == theta_ext else max(b_min, min(b_max, (theta_i_eq - theta_et) / (theta_i_eq - theta_ext)))'
       refuse:
         says: Eq. 126 divides by zero, so there is no result.
+        effect: as-printed
       by-the-side:
         says: It is −15 if the space is warmer than the rooms, 1 if it is colder and 0 if it is equal, which is what Eq. 126 gives when it is a trace colder outdoors.
         sets:
@@ -135,6 +136,7 @@ readings:
           b_therm_b: 1 if Q_v_surv_ouv > 0 else b_therm
       as-calculated:
         says: That of Eq. 126, in every hour.
+        effect: as-printed
     chosen: one
     because: >
       Page 178, which tells how the windows use the factors, names exactly this case. Against it, p. 118 applies the same factors to windows, walls and bridges alike, Eqs. 120 to 126 already
@@ -150,6 +152,7 @@ readings:
         says: No. The 200 is the same for every space.
       own-value:
         says: Yes. The 200 is for projects that know nothing better. The caller then replaces the constant.
+        effect: not-calculated
     chosen: fixed
     because: >
       Table 19 prints 200 in its column of conventional values. Against it, it lists the capacity among the properties of the space, with a range from 0, and Table 14 has the same
@@ -165,6 +168,8 @@ readings:
         says: As a flow in m³/h, by default 1 per m² of floor.
       air-changes:
         says: As air changes per hour. The caller multiplies them by the volume of the space.
+        effect: elsewhere
+        in: caller
     chosen: flow
     because: Eq. 122 adds a flow, Table 19 lists it, and Figure 15 (p. 107) names it among the inputs. Table 14 lists air changes but no volume to go with them.
     in_2012: The same. Table 14 (p. 117) lists air changes, Table 19 (p. 133) and p. 139 a flow with the same default.

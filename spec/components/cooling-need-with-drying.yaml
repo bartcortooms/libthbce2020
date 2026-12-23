@@ -43,6 +43,8 @@ readings:
         says: Added. Both are negative, so the need becomes larger.
       positive-number:
         says: The drying is given as a positive number. To calculate it, pass its opposite.
+        effect: elsewhere
+        in: caller
     chosen: added
     because: Eq. 836 prints a minus before a product that is never negative, and the text of p. 529 adds one need to the other.
     in_2012: Eq. 891, p. 526, prints the same sum.
@@ -56,6 +58,7 @@ readings:
         says: Only in what is calculated after it for the same hour.
       in-the-fans-too:
         says: Also where the sheet uses the name before, in Eqs. 812, 820 and 822. Not calculated here, because the drying follows from those equations.
+        effect: not-calculated
     chosen: after-the-emitters
     because: The equation comes last in the sheet, and p. 529 places it after the calculation of the drying.
     status: Settled by the order of the sheet.

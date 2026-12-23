@@ -52,6 +52,7 @@ readings:
       one-test:
         says: >
           Yes, as printed. If any generation of the group is permanently connected, only such generations count, for heating and for cooling. A group with a permanently connected boiler and a separate cooler that can be shut off is then never cooled.
+        effect: as-printed
       each-service:
         says: No. For heating only a permanent connection to a generation that heats the group counts, and for cooling only one that cools it. Otherwise the group keeps its own season for that service. It comes to the same as the larger of Eq. 840 and the own season.
         sets:
@@ -80,6 +81,7 @@ readings:
           Aut_fr_eff: 'i_clim * (max_over(gen, id_desservi_fr * id_raccord_reseau * Aut_fr) if raccord_fr > 0 else Aut_fr_pro)'
       from-the-generation:
         says: Yes, as printed, if id_desservi_fr is 1 for it, the connection is permanent and another group is in its cooling season.
+        effect: as-printed
     chosen: never
     because: >
       Page 363 says that Autfr,eff is always 0 for a ventilation unit without any cooled group. Eq. 843 makes that value from those of the groups, so theirs must be 0. That holds for Eq. 841 too. Page 90 makes the own season of such a group 0 all year, and then Eq. 841 gives 0 by itself.
@@ -99,6 +101,7 @@ readings:
           raccord_fr: max_over(gen, raccord_fr_gen) if count(gen) > 0 else 0
       refuse:
         says: There is no result, because there is nothing to take a maximum of.
+        effect: as-printed
     chosen: own-season
     because: >
       Eq. 841 is for every group that is not permanently connected to a generation, and this is one. It is also what Eq. 91 (p. 93) prints for the Bbio, where no equipment is modelled. In a group without equipment the season has nothing to switch on.
@@ -113,6 +116,8 @@ readings:
         says: 1 for all its groups. It is 0 only if every network can be shut off.
       by-group:
         says: 1 for a group whose own network cannot be shut off, and 0 for the others.
+        effect: elsewhere
+        in: caller
     chosen: permanent
     because: >
       Table 90 and Eq. 840 have one value for the generation. Page 551 describes isolation as being able to shut off the different networks independently of each other, and that is not so here. Against it, a network that can be shut off then stays on for the sake of the others.
@@ -128,6 +133,8 @@ readings:
         says: 0. Each group keeps its own season.
       permanent:
         says: 1. All groups on the same generation share a season.
+        effect: elsewhere
+        in: caller
     chosen: can-be-shut-off
     because: >
       Page 588 gives such equipment an imaginary network and does not say how it is connected. Nothing physical ties the rooms together, and p. 551 describes a permanent connection as pipes that cannot be shut off. It makes a difference only if one generation stands for the equipment of several groups.
@@ -154,6 +161,8 @@ readings:
         says: The season of the group itself. Pass no generation, as in Th-B.
       as-in-the-energy-calculation:
         says: The same as in Th-C. Pass the generations.
+        effect: elsewhere
+        in: caller
     chosen: own-season
     because: >
       Page 554 says that the rule applies only to the energy calculation (Th-C). Without it nothing joins the group to others. Against it, Eq. 91 is for the Bbio only, p. 456 knows a summer comfort calculation in the mode of the energy calculation (Th-DC), and Eq. 78 uses Autch,eff without an exception for Th-D.

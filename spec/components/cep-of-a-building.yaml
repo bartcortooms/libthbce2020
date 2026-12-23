@@ -47,7 +47,7 @@ inputs:
     one_of: [ch, fr, ecs, ecl, auxvent, auxdist, deplacement, mobilier]
     meaning: 'what the energy is for, with the words of p. 1366: heating, cooling, hot water, light, fans, pumps, lifts and plug loads. Lifts with escalators are deplacement here and depl in sheet 13.4 (Eq. 2513, p. 1391): the same use. The electricity that a generator uses beside its fuel belongs to the use that it serves (Annexe II, §5.2.2, page numbered 94). The light and fans of a car park are in ecl and auxvent on p. 1373, and in deplacement in Annexe II (page numbered 6). Cep is the same either way'
   energie: { unit: choice, per: amount, one_of: [gaz, fioul, charbon, bois, elec, reseau], meaning: 'kind of energy, with the words of p. 1366: gas, fuel oil, wood, electricity and district network. Coal is added: see the reading coal' }
-  Q_imp: { unit: Wh, per: amount, from: [own-electricity-of-a-building.W_elec_IMP, energy-use-of-a-zone-or-building.Q_cef_ch_gaz, energy-use-of-a-zone-or-building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building.Q_cef_ch_bois, energy-use-of-a-zone-or-building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building.Q_cef_fr_bois, energy-use-of-a-zone-or-building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building.Q_cef_ecs_reseau], meaning: 'energy imported. For electricity it is Welec-imp of the building for each use, for the rest Qcef (Table 332, p. 1366). Both come from the energy balance, sheet 13.4: W_elec_IMP of own-electricity-of-a-building, and the results Q_cef of energy-use-of-a-zone-or-building. Qcef has electricity too, before self-use: do not give that as well. Fuel is on the lower heating value (p. 721)' }
+  Q_imp: { unit: Wh, per: amount, from: [own-electricity-of-a-building.W_elec_IMP, energy-use-of-a-zone-or-building.Q_cef_ch_gaz, energy-use-of-a-zone-or-building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building.Q_cef_ch_bois, energy-use-of-a-zone-or-building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building.Q_cef_fr_bois, energy-use-of-a-zone-or-building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building.Q_cef_ecs_reseau], collect: { each: use }, meaning: 'energy imported. For electricity it is Welec-imp of the building for each use, for the rest Qcef (Table 332, p. 1366). Both come from the energy balance, sheet 13.4: W_elec_IMP of own-electricity-of-a-building, and the results Q_cef of energy-use-of-a-zone-or-building. Qcef has electricity too, before self-use: do not give that as well. Fuel is on the lower heating value (p. 721)' }
   Cef_fr_elec_refroidissement_bat: { unit: kWh/m**2, from: cooling-lump-sum, meaning: 'lump sum for cooling of the year. 0 for a month' }
   RatENR_rdch: { unit: '1', meaning: 'renewable and recovered share of the energy of the district heating network, from 0 to 1. 0 if there is none. Page 1371 refers to article 9 of the arrêté for it. The sheet has one share for the building and does not say what to do with two networks' }
   RatENR_rdfr: { unit: '1', meaning: 'the same for the district cooling network. Used only by one option of the reading renewable-share-of-a-cooling-network' }
@@ -103,6 +103,7 @@ readings:
     options:
       as-printed:
         says: As the equations stand, without a factor. The numbers are then watt-hours.
+        effect: as-printed
       kilowatt-hours:
         says: Divide by 1000.
         sets:
@@ -120,6 +121,7 @@ readings:
     options:
       as-printed:
         says: Not at all. The equations of this sheet have no such term. Eq. 2478 adds months, and the months have no part of the lump sum (p. 1384).
+        effect: as-printed
       added-once:
         says: Add it to the energy for cooling and to the electricity. Cep adds up kinds of energy, so it counts it once.
         sets:
@@ -145,6 +147,8 @@ readings:
         says: The energy imported. What the building makes and uses itself is left out. What it exports changes nothing.
       used:
         says: The energy used, whatever its origin. Give the energy used as Q_imp to calculate it.
+        effect: elsewhere
+        in: caller
     chosen: imported
     because: >
       Eq. 2478 adds the quantities marked imp. Table 332 (p. 1367) and Annexe II, §5.2.2 (page numbered 95), say it in words. For a single group Eqs. 2421 to 2426 (p. 1372) use the energy used, so with solar panels the Cep of a group is not
@@ -244,6 +248,7 @@ readings:
         says: Cep times the reference area, divided by the number of occupants. Not calculated here, but in the component cep-per-occupant.
       as-the-unit:
         says: Cep divided by the number of occupants, as the unit kWh per m² and per occupant suggests. Not calculated here.
+        effect: not-calculated
     chosen: whole-building
     because: Eq. 130 of Annexe II (page numbered 95) prints it, and Eq. 131 starts the number of occupants. The unit in Table 332 does not fit it.
     status: Settled by Annexe II.
@@ -254,6 +259,7 @@ readings:
     options:
       as-printed:
         says: The fuel of the building in Wh and the electricity of the zone in kWh/m². Not calculated here.
+        effect: not-calculated
       same-unit-and-area:
         says: Both for the building, in kWh/m². Not calculated here.
     chosen: same-unit-and-area
@@ -269,6 +275,7 @@ readings:
     options:
       as-printed:
         says: The sum over the generators of their energy in one hour, in Wh. Not calculated here.
+        effect: not-calculated
       as-the-other-energies:
         says: Add the hours of the year and divide by the area, as for every other energy. Give each kind of stove and fuel as an amount of its own, and O_Cef_imp holds the result.
     chosen: as-the-other-energies

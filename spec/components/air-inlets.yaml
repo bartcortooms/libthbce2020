@@ -87,6 +87,7 @@ readings:
     options:
       as-printed:
         says: Give dP_1 an infinite value. Eq. 144 then has no value, and infinity is not a number a caller can pass here.
+        effect: not-calculated
       named-kind:
         says: The caller names the kind. A fixed inlet follows the main piece at every positive pressure difference, and has no straight piece.
         sets:
@@ -126,7 +127,8 @@ readings:
     where: Table 21, p. 139
     options:
       as-printed:
-        says: The table prints a dash, as for a number without a unit.
+        says: 'The table prints a dash, as for a number without a unit. The number is the same with or without the unit, so no result changes.'
+        effect: none
       from-the-formula:
         says: m³/s per square root of a pascal.
     chosen: from-the-formula
@@ -140,6 +142,7 @@ readings:
     options:
       as-printed:
         says: Table 21 lets M, dP_1 and dP_2 go down to minus infinity.
+        effect: not-calculated
       refuse:
         says: Refuse a negative value.
     chosen: refuse
@@ -157,6 +160,7 @@ readings:
         says: >
           The upper piece stands under the heading dP_1 < dP, so it starts at dP_1. No pressure difference lies on the
           straight piece, and Eq. 144 is not needed. The flow jumps at dP_1 wherever C and C_prime differ. This option cannot be calculated here.
+        effect: not-calculated
       refuse:
         says: Refuse it. dP_1 must be below dP_2.
     chosen: refuse
@@ -173,6 +177,7 @@ readings:
     options:
       evaluate-anyway:
         says: The formulas still give a value. This option cannot be calculated here.
+        effect: not-calculated
       refuse:
         says: Refuse the inlet.
     chosen: refuse

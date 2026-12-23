@@ -77,7 +77,7 @@ inputs:
   q_m_aeration: { unit: kg/s, per: system, meaning: 'mass flow of outdoor air from airing the group by opening windows. Printed qm,aération^gr,s. An empty list if the group is not aired in this way' }
 
 state:
-  theta_i_fin: { unit: degC, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour, θi,fin(h−1)', initial: Not stated in this sheet. The reading first-hour of zone-air-balance is about the same value }
+  theta_i_fin: { unit: degC, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour, θi,fin(h−1)', initial: { is: theta_i_first, because: Not stated in this sheet. The reading first-hour of zone-air-balance is about the same value } }
 
 functions:
   in_group:
@@ -142,6 +142,7 @@ readings:
     options:
       as-eq-253:
         says: Those with a slope below 60°, in roofs.
+        effect: as-printed
       facades:
         says: Those with a slope of 60° or more, in façades.
         sets:
@@ -173,6 +174,7 @@ readings:
     options:
       as-printed:
         says: To none in the first way of grouping, whose groups run from −45° to 315°. The same holds for negative angles below −45°, and for all of them in the second way.
+        effect: as-printed
       by-direction:
         says: To the group of its real direction, so to the south in the first way. An angle and the same one plus 360° are equal.
         sets:
@@ -191,6 +193,7 @@ readings:
     options:
       outside-the-method:
         says: It is not defined. Eq. 252 divides by 0, and the note under it assumes at least two groups. The hour then has no result, so this option is not calculated here.
+        effect: not-calculated
       no-wind:
         says: 0. The wind does not drive air through the group, and only the difference in temperature counts. This holds too for a group with open windows in the roof only, or with none.
         sets:
@@ -256,6 +259,7 @@ readings:
         says: 0.75 as well.
       another-value:
         says: Another one. The text gives none, so this option is not calculated here.
+        effect: not-calculated
     chosen: always-this-value
     because: The note says for which buildings the value was made, and gives no other. The same item calls it conventional, and so does Table 41 (p. 259).
     in_2012: The method has no such coefficient.
@@ -269,8 +273,12 @@ readings:
         says: That of the house where it is smallest. If it is 4 m or less there, the general 1.5 m holds.
       whole-group:
         says: That between the lowest and the highest opening of all the houses together.
+        effect: elsewhere
+        in: caller
       one-group-each:
         says: None. Such houses must be separate groups.
+        effect: elsewhere
+        in: caller
     chosen: smallest
     because: >
       The exception holds only if the difference is above 4 m in each dwelling, and the text then speaks of "cette valeur" as if there were one. For tall rooms it names the smallest. The options
@@ -287,6 +295,8 @@ readings:
         says: Most of them.
       all:
         says: All of them.
+        effect: elsewhere
+        in: caller
     chosen: mostly
     because: >
       Table 41 defines the entry that decides, and says "majoritairement". Page 266 speaks of groups made up of tall rooms, which does not exclude a small room beside them. The options are a
@@ -302,6 +312,8 @@ readings:
         says: Of this hour, as window-opening has just calculated it.
       previous-hour:
         says: Of the previous hour. The caller then gives that value as Rouv_b.
+        effect: elsewhere
+        in: caller
     chosen: this-hour
     because: >
       Eq. 248 prints Rouv(h), and p. 265 calculates the flow once the opening of each window is known. Table 41 calls the same Rouv(h) an output of the previous step.
@@ -317,6 +329,7 @@ readings:
       each-share:
         says: >
           Each its own. Eqs. 239, 248 and 249 then run for each share, and the two open areas are added. This needs the two ratios and the shares, which are no inputs here, so it is not calculated.
+        effect: not-calculated
     chosen: average
     because: >
       Sheet 5.12 has one Rprot for each window (Table 39, p. 252), and Eq. 209 is where the text makes one ratio out of two. The choice matters because of the minimum in Eq. 248. With one share shut

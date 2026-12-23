@@ -126,6 +126,7 @@ readings:
         says: The useful area of the group, A_gr, as in Eqs. 313 and 320.
       reference-area:
         says: The reference area SREFgr that Table 52 lists. The component has no such input, so this option is not calculated here.
+        effect: not-calculated
     chosen: useful-area
     because: >
       Eq. 317 prints A alone. Table 52 defines A_mq_surf per m² of the useful area Agr, so only that area undoes the
@@ -189,6 +190,7 @@ readings:
         says: Negative when it cools the group. The printed plus signs then hold.
       positive-loss:
         says: Table 52 names cold radiation, which could be a positive loss. The plus signs before it would have to be minus signs.
+        with: { sun-and-sky-on-a-surface: { sign-of-the-sky-exchange: as-the-table } }
         sets:
           phi_sl: F_s2 - F_tvc
           phi_sh: phi_sh_s_op - phi_sh_vc_op + phi_sh_s_pt - phi_sh_vc_pt
@@ -225,6 +227,8 @@ readings:
         says: At that of the buffer space. Give this air as a flow of its own, with the outdoor humidity.
       outdoor-temperature:
         says: At that of outdoors, like all air through the envelope. The caller then gives theta_e for this flow. No formula changes.
+        effect: elsewhere
+        in: caller
     chosen: buffer-temperature
     because: >
       Table 52 names a buffer space among the sources of theta_a. The remark on p. 315 replaces the humidity of this air and
@@ -279,6 +283,7 @@ readings:
     options:
       as-printed:
         says: The averages divide by a flow of zero and have no value.
+        effect: as-printed
       dry-outdoor-air:
         says: Take dry air at the outdoor temperature. Eq. 338 then gives the outdoor temperature.
         sets:
@@ -298,6 +303,7 @@ readings:
     options:
       as-printed:
         says: Eq. 339 divides by H_TH_kpt, and Eq. 344 by H_gemq. Neither has a value.
+        effect: as-printed
       continuous-form:
         says: >
           Multiply Eq. 339 through by both conductances. By Eq. 339 the bracket of Eq. 344 is 1 / H_TH_kpt. The results are
@@ -319,6 +325,7 @@ readings:
     options:
       as-printed:
         says: The formula divides by H_ges and has no value.
+        effect: as-printed
       outdoor-temperature:
         says: The outdoor temperature.
         sets:

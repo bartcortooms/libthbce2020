@@ -34,9 +34,9 @@ inputs:
   theta_entrant: { unit: degC, from: outdoor-climate.theta_cw, meaning: 'temperature of the water that enters the tank. Without a loop it is the cold water (p. 1159). In sheet 9.16 it is always the cold water (Eq. 1986, p. 1180), printed θcw in Eqs. 2000 to 2006' }
   theta_depart_aval_ECS: { unit: degC, meaning: 'temperature that the hot water must have for the pipes, printed θmax^gen in Eqs. 2000 to 2005. It is θecs_max^gen of Eq. 1976 (p. 1178), the temperature of the pipes in the home, and not the one for heating in Eq. 1977. Sheet 9.10 calls it θcons,sortie. Pass 53. See the reading temperature-to-deliver' }
   V_z: { unit: L, from: tank-losses, meaning: 'volume of the smallest zone. See the reading zones-of-a-tank-for-preheating' }
-  Q_report_before: { unit: Wh, from: tank-draw-with-a-separate-backup.Q_w_sto_unit_report, run: draw-1, meaning: 'energy still missing after the pass before, printed Q_w_sto_unit_report(i−1). The link is that of draw-2. draw-3 takes it from draw-2, and draw-4 from draw-3. No effect in the first pass' }
-  V_p_before: { unit: L, from: tank-draw-with-a-separate-backup.V_p_h, run: draw-1, meaning: 'water drawn in the earlier passes of this hour, in the same way. No effect in the first pass. The name is ours' }
-  boucle_before: { unit: choice, one_of: [goes-on, left], from: tank-draw-with-a-separate-backup.boucle, run: draw-1, meaning: 'whether an earlier pass has left the loop, in the same way. No effect in the first pass. The name is ours' }
+  Q_report_before: { unit: Wh, from: tank-draw-with-a-separate-backup.Q_w_sto_unit_report, run: draw-1, step: run, meaning: 'energy still missing after the pass before, printed Q_w_sto_unit_report(i−1). The link is that of draw-2. draw-3 takes it from draw-2, and draw-4 from draw-3. No effect in the first pass' }
+  V_p_before: { unit: L, from: tank-draw-with-a-separate-backup.V_p_h, run: draw-1, step: run, meaning: 'water drawn in the earlier passes of this hour, in the same way. No effect in the first pass. The name is ours' }
+  boucle_before: { unit: choice, one_of: [goes-on, left], from: tank-draw-with-a-separate-backup.boucle, run: draw-1, step: run, meaning: 'whether an earlier pass has left the loop, in the same way. No effect in the first pass. The name is ours' }
 
 runs:
   draw-1: { page: 1184, meaning: 'the first pass. passage is first, and the top of the tank is as it was at the end of the previous hour' }
@@ -45,7 +45,7 @@ runs:
   draw-4: { page: '1157, 1185', meaning: 'the fourth and last, because Nb_iter_vp is 4 for a separate instantaneous backup (Eq. 1950). The names of the runs are ours, and those of tank-zones' }
 
 state:
-  theta_b4_before: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: 'temperature of the top zone before this pass, where the water is drawn. The link holds for draw-1. The next passes take it from the run of tank-zones before them', initial: 50 °C (note on p. 1092) }
+  theta_b4_before: { unit: degC, from: tank-zones.theta_b4, run: heating, step: run, meaning: 'temperature of the top zone before this pass, where the water is drawn. The link holds for draw-1. The next passes take it from the run of tank-zones before them', initial: { is: 50, because: note on p. 1092 } }
 
 equations:
   Q_w_sto_unit_h: { unit: Wh, eq: '1952, 1985', page: '1159, 1180', is: Q_req_ECS / Nb_assembl, meaning: 'energy asked of one tank in this hour, printed Qw_sto_unit-e' }
@@ -101,6 +101,7 @@ readings:
           boucle: "'goes-on'"
       until-the-water-has-passed:
         says: It goes on only if the zone was too small, and then only for the rest of the water. Not calculated here. It would need the water that still has to pass as one more result, and the text counts only the energy that is left.
+        effect: not-calculated
     chosen: stops
     because: >
       Under both equations for lukewarm water stands “Sortie de la boucle de puisage” (p. 1185), and p. 1107 says twice “la boucle itérative est interrompue”. Against it, p. 1184 says that the loop stops when all the energy has been drawn, and the condition above Eq. 2003 names only the number of passes and the energy left. (It prints the energy left after pass i, which must be that of the pass before.)
@@ -135,8 +136,12 @@ readings:
     options:
       heater-only:
         says: No. Q_req_ECS is the demand of this hour alone. The caller adds what the heater left over to what the tank leaves it now.
+        effect: elsewhere
+        in: caller
       tank-first:
         says: Yes. Q_req_ECS is the demand with what was left over, as Q_req of generation-control gives it.
+        effect: elsewhere
+        in: caller
       by-installation:
         says: The first for shared-loop, the second for one-tank.
     chosen: by-installation
@@ -157,6 +162,8 @@ readings:
         says: 53 °C, the value of the sheet on the pipes.
       forty-eight:
         says: 48 °C, the value of the sheet on the taps. Pass 48.
+        effect: elsewhere
+        in: caller
     chosen: fifty-three
     because: >
       Eq. 1976 takes the temperature of the pipes in the home, and the sheet on these pipes gives it as 53 °C. It is the same choice as in tank-draw and in hot-water-pipes-of-a-group. Use one value in all of them. Table 294 (p. 1173) also names an operating temperature for hot water with a separate heater, θwm_ECS, but the equations of the draw print θmax^gen. The input decides, so no formula changes.
@@ -186,6 +193,7 @@ readings:
         says: Yes. Pass V_z of tank-losses, a quarter of the tank.
       two-sizes:
         says: No. The two upper zones share f_aux of the tank and the two lower ones the rest. Pass the smallest of the two volumes. tank-zones covers only equal zones.
+        effect: not-calculated
     chosen: equal
     because: >
       The first item of the list is for a tank into which only one power goes, and the heater behind the tank puts nothing into it. Eq. 1950 agrees: for this tank it gives four passes, as for a tank with one heater. Against it, the second item says only “a backup heating system”. With the default f_aux of 0.5 both are the same. The input decides, so no formula changes.

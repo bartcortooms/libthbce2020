@@ -58,10 +58,10 @@ inputs:
   id_encl: { unit: '1', from: [zone-schedules.i_ecs, hot-water-pipes-between-groups], meaning: '1 on a day on which water is heated (Eq. 1007, p. 670), as in generation-control' }
 
 state:
-  R_fonctecs_1: { unit: '1', from: combustion-boiler.R_fonctecs, meaning: R_fonctecs of the hour before, initial: '0. See the reading first-hour' }
-  Q_fou_ch_1: { unit: Wh, from: combustion-boiler.Q_fou_ch, meaning: 'heat given to the rooms in the hour before. It only matters whether it is 0', initial: '0. See the reading first-hour' }
-  theta_aval_cr_ecs_1: { unit: degC, from: combustion-boiler.theta_aval_cr_ecs, meaning: theta_aval_cr_ecs of the hour before, initial: 'any temperature up to 100 °C. It has no effect if R_fonctecs_1 is 0' }
-  theta_aval_cr_ch_1: { unit: degC, from: combustion-boiler.theta_aval_cr_ch, meaning: theta_aval_cr_ch of the hour before, initial: 'any temperature up to 100 °C. It has no effect if Q_fou_ch_1 is 0' }
+  R_fonctecs_1: { unit: '1', from: combustion-boiler.R_fonctecs, meaning: R_fonctecs of the hour before, initial: { is: 0, because: See the reading first-hour } }
+  Q_fou_ch_1: { unit: Wh, from: combustion-boiler.Q_fou_ch, meaning: 'heat given to the rooms in the hour before. It only matters whether it is 0', initial: { is: 0, because: See the reading first-hour } }
+  theta_aval_cr_ecs_1: { unit: degC, from: combustion-boiler.theta_aval_cr_ecs, meaning: theta_aval_cr_ecs of the hour before, initial: { is: 50, because: any temperature up to 100 °C. It has no effect if R_fonctecs_1 is 0 } }
+  theta_aval_cr_ch_1: { unit: degC, from: combustion-boiler.theta_aval_cr_ch, meaning: theta_aval_cr_ch of the hour before, initial: { is: 50, because: any temperature up to 100 °C. It has no effect if Q_fou_ch_1 is 0 } }
 
 tables:
   T_theta_min:
@@ -217,6 +217,7 @@ readings:
           W_aux_mod_ch: (fx_ch * Waux_nom + (1 - fx_ch) * Waux_int) * t_h
       as-printed:
         says: Wveille and Waux_min, as in Eq. 1093.
+        effect: as-printed
       standby-to-full-load:
         says: Wveille and Waux_nom. The value at full load is right then, but the electricity still falls back to standby just above part load.
         sets:
@@ -291,6 +292,7 @@ readings:
           appel_ch: "1 if id_fougen != 'hot-water' and Aut_ch == 1 else 0"
       as-printed:
         says: The load is zero divided by zero. There is no result.
+        effect: as-printed
     chosen: nothing
     because: >
       Pages 677 and 686 call the boiler for heating only if some power is left, and p. 668 sets all results to 0 at the start of the hour. The loss is 0 either way (Eq. 1104). A boiler that burns at full load all hour does not stand by.
@@ -328,6 +330,7 @@ readings:
           ecart_ch_1: max(0, theta_aval_cr_ch_1 - theta_amb)
       as-printed:
         says: The larger of 0 and the power of a negative number. That number does not exist, so there is no result.
+        effect: as-printed
     chosen: no-loss
     because: The equation takes the larger of 0 and the loss, so it means a loss of 0. The water is at least at 30 °C, so this needs air above that, for example around a boiler outside the heated volume in summer.
     in_2012: Eq. 1119, p. 683, takes the larger inside the power. So does Eq. 1127, p. 718, of the other 2020 sheet.
@@ -341,6 +344,7 @@ readings:
         says: That of this hour. Only the temperature of the water is that of the hour before.
       hour-before:
         says: That of the hour before, as the water. Not calculated here.
+        effect: not-calculated
     chosen: this-hour
     because: Eq. 1080 has the temperature of the water as its argument and prints the air at the hour h. In the heated volume the air changes only with the season.
     in_2012: Eq. 1178, p. 697, keeps the whole loss of the last hour of work, so with the air of that hour.
@@ -380,6 +384,7 @@ readings:
           Q_rest_ch: Q_req_ch - Q_fou_ch
       as-printed:
         says: Of one, and the result is then multiplied by their number, as p. 708 asks for every energy.
+        effect: as-printed
       heat-of-one:
         says: Of one, and the result is not multiplied.
         sets:
@@ -437,6 +442,7 @@ readings:
           R_pint_ch: min(cent, R_pint + T120_alpha_int[type_chaudiere] * (T120_theta_int[type_chaudiere] - theta_aval_cr_ch))
       refused:
         says: Such a boiler is refused before the calculation.
+        effect: not-calculated
     chosen: as-printed
     because: >
       The only test, on p. 700, looks at the values as entered. A boiler cannot give more heat than its fuel holds, so the result is then wrong, but the text offers no limit. A condensing boiler passes the test and still exceeds 100 % if R_pn is above 92 %, or R_pint above 99.4 %, and the water is at 30 °C. The defaults stay below.
@@ -469,6 +475,7 @@ readings:
         says: Such an installation is refused.
       limited:
         says: The boiler works at 100 °C. The domain excludes this.
+        effect: not-calculated
     chosen: refused
     because: Eq. 1083 has a lower limit only. Page 665 has the program check beforehand that no heater is asked for more than its highest temperature (Eqs. 983 and 985).
     in_2012: Eq. 1114, p. 682, has a lower limit only too. The default for the highest temperature was 70 °C.
@@ -499,6 +506,7 @@ readings:
         says: Only the part that belongs to hot water. Without hot water in the hour before, nothing.
       warm-from-heating:
         says: The loss of a boiler that is still warm from heating, as Eq. 1105 gives in the season. Not calculated here.
+        effect: not-calculated
     chosen: as-printed
     because: The page says that the last work must have been for hot water, which does not hold in this hour. It is one hour a year.
     in_2012: Eq. 1173, p. 696, multiplies by the same part and so gives the same.
@@ -546,6 +554,7 @@ readings:
         says: No. The reduced efficiency stands above and below the line. Only the fuel rises.
       yes:
         says: Yes. The efficiency as entered stands below the line. Not calculated here.
+        effect: not-calculated
     chosen: no
     because: Page 700 applies the reduction to the entered value, and the equations have one name for the result. The correction for the temperature comes after it.
     in_2012: Page 684 gives the name Rpn to the lowered value too, and Eq. 1124, p. 686, divides by it.
@@ -559,6 +568,7 @@ readings:
         says: Yes.
       refused:
         says: No. The sheet has no values for it.
+        effect: not-calculated
     chosen: classic
     because: Table 111 has the type, but Tables 115 and 120 know only classic and condensing boilers. A low-temperature boiler does not condense. The input decides, so no formula changes.
     in_2012: The low-temperature boiler has exactly the values of the classic one of 2020, 40 °C as the lowest temperature (p. 682) and the slopes and temperatures of Tables 113 and 114 (p. 685).
@@ -572,6 +582,7 @@ readings:
         says: Nothing special. The boiler cycles at every load, and never reaches the losses or the electricity of full load.
       refused:
         says: Such a boiler is refused.
+        effect: not-calculated
     chosen: as-printed
     because: >
       The equations still give a result. It needs a P_int close to P_ngen and very low efficiencies. A condensing boiler of 10 kW and 9.5 kW at part load, with 20 % and 90 %, has 7.0 and 8.1 kW with water of 100 °C. A P_int of about 30 % of P_ngen does not come near it.
@@ -616,6 +627,8 @@ readings:
         says: Nothing. It is cold and loses nothing. Pass 0 for the heat and the part of the hour.
       warm-up:
         says: What a calculation of the hours before gives. Pass those values.
+        effect: elsewhere
+        in: caller
     chosen: nothing
     because: The sheet gives no first values. generation-control starts from 0 too. The state decides, so no formula changes.
     in_2012: Table 110, pp. 677–680, has no first values either.
@@ -629,6 +642,8 @@ readings:
         says: 1, that of the damper.
       fan:
         says: 0.75, that of the fan.
+        effect: elsewhere
+        in: caller
     chosen: damper
     because: The table numbers the cases from the most open to the most closed, and a shut damper stops the flow of air with or without a fan. The table does not say it. The input decides, so no formula changes.
     in_2012: Table 117, p. 697, is the same.

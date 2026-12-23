@@ -242,6 +242,7 @@ readings:
     options:
       only-the-six-heights:
         says: Eq. 212 allows the heights 0, 15, 30, 45, 60 and 75 degrees and no other. Any other height is refused.
+        effect: as-printed
       straight-line:
         says: >
           The factors change along a straight line from one height to the next. For slats that follow the sun this holds for diffuse and reflected light
@@ -271,6 +272,7 @@ readings:
     options:
       refused:
         says: The table ends at 0 and 75 degrees, so the hour cannot be calculated.
+        effect: as-printed
       nearest-end:
         says: Above 75 degrees the values of 75 hold, and below 0 those of 0. Slats that follow the sun then stand at 15 and at 90 degrees.
         sets:
@@ -279,6 +281,7 @@ readings:
         says: >
           Above 75 degrees the factors for direct sunlight and direct light go along a straight line to 0 at 90 degrees. The others would need a rule of their
           own, so this option is not calculated here.
+        effect: not-calculated
       line-extended:
         says: >
           The straight line between the last two heights goes on beyond them, up to 90 degrees and down to −90. Factors below 0
@@ -310,6 +313,7 @@ readings:
         says: >
           They stand at 45° in the share partGPM, and follow the sun in the rest. The window then has two sets of factors in Th-B and Th-C. The equations have room
           for one, so this option is not calculated here.
+        effect: not-calculated
     chosen: follow-the-sun-too
     because: >
       Page 234 sets the angle by the type of management, for all coefficients, and an overruled window keeps that type. Eqs. 219 to 221 have one
@@ -328,6 +332,7 @@ readings:
         says: >
           Only in the adaptive comfort period. In the other hours the slats would stand as in Th-B and Th-C. The tables for Th-D have a place for the factors of
           vertical slats only, so this option is not calculated here.
+        effect: not-calculated
     chosen: always
     because: >
       Page 234 says it for both kinds of management without a condition, p. 237 repeats it above Eq. 213, and the tables for Th-D on pp. 235 and 236 mark the row of 90° only. Page 217 calls
@@ -341,6 +346,7 @@ readings:
     options:
       as-printed:
         says: Eq. 215 subtracts 0.1, whatever is left. The factor is then below 0, and window-heat-and-light refuses it.
+        effect: as-printed
       not-below-zero:
         says: The factor is never below 0.
         sets:
@@ -370,6 +376,8 @@ readings:
           Sw3_sp_default: Sw3_sp_e
       by-the-th-s-rules:
         says: The page refers to the Th-S rules for the division. They are not part of Annexe III, so this option cannot be calculated here. A caller who has the three parts gives them as known values.
+        effect: elsewhere
+        in: caller
     chosen: from-the-heat-given-off
     because: >
       Annexe III does not say. Another document, the Th-Bat rules (edition of 29 April 2026), gives the parts for the windows of a

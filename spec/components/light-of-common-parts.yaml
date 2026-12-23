@@ -18,7 +18,7 @@ how_to_use: >
   Th-BCE 2012 has no such sheet: a search of its text for shared parts, halls and stairs finds none. So no reading here has an in_2012.
 
 indexes:
-  hour: { meaning: one hour of the year }
+  hour: { meaning: one hour of the year, window: year }
 
 constants:
   P_surf: { unit: W/m**2, value: '2.19', eq: '791', table: '80', page: '502, 503', meaning: 'power of the light for each m² of reference area. The name is ours' }
@@ -83,6 +83,7 @@ readings:
     options:
       as-printed:
         says: As the equation stands, without a factor. The number is then in watt-hours.
+        effect: as-printed
       kilowatt-hours:
         says: Divide by 1000.
         sets:
@@ -112,6 +113,8 @@ readings:
     options:
       as-printed:
         says: 'The numbers 0 to 8760 are 8,761 hours. To calculate it, pass one hour more.'
+        effect: elsewhere
+        in: caller
       hours-of-the-year:
         says: 8,760 hours.
     chosen: hours-of-the-year

@@ -73,7 +73,7 @@ inputs:
   nb_dist_2nd_e: { unit: '1', per: emitter, meaning: number of identical networks that serve the emitter }
 
 state:
-  Q_w_em_1: { unit: Wh, per: emitter, from: hot-water-needs.Q_w_em, meaning: 'Q_w_em of the hour before, printed with (h−1). Only whether it is 0 matters', initial: Not stated in this sheet. See the reading first-hour }
+  Q_w_em_1: { unit: Wh, per: emitter, from: hot-water-needs.Q_w_em, meaning: 'Q_w_em of the hour before, printed with (h−1). Only whether it is 0 matters', initial: { is: 0, because: Not stated in this sheet. See the reading first-hour } }
 
 equations:
   nb_bouchons: { unit: '1', basis: 'Table 279, p. 1072', is: 'T279[Usage_number]', meaning: 'cold plugs in an hour with a draw. See the reading number-of-plugs' }
@@ -133,8 +133,12 @@ readings:
         says: It is always 53 °C. The component does not fill it in. The caller passes 53 for theta_2nd_e.
       forty-eight:
         says: It is always 48 °C, the value of Table 271 in the sheet on the emission of hot water. Pass 48.
+        effect: elsewhere
+        in: caller
       entered:
         says: The user enters it. Pass that value.
+        effect: elsewhere
+        in: caller
     chosen: fixed
     because: >
       Table 278 puts it among the constants, with 53 °C as its conventional value. In 2012 the table had it among the parameters,
@@ -156,6 +160,7 @@ readings:
           L_vc_default: '(L_ref * (A_gr_em / A_ref) if habitation == 1 else l_other * A_gr_em) / nb_dist_2nd_e'
       each-one:
         says: As the equations print. Every network has the full default length, and the losses grow with the number of networks.
+        effect: as-printed
     chosen: all-together
     because: >
       Page 1071 says that the number of networks multiplies the entered length and not the default one. Table 278 describes the
@@ -192,6 +197,7 @@ readings:
         says: Fixed by the use, with the values of Table 279.
       entered:
         says: The user enters it. This component has no input for it, so T279 would have to be replaced.
+        effect: not-calculated
     chosen: from-the-table
     because: >
       Page 1072 calls the number conventional, says that it depends on the use, and gives one for every use. Against it, Table 278 lists it as a parameter from 0 up without a
@@ -258,6 +264,8 @@ readings:
         says: No. Pass 0 for Q_w_em_1.
       last-hour-of-the-year:
         says: As in the last hour of the year. Pass Q_w_em of that hour.
+        effect: elsewhere
+        in: caller
     chosen: nothing-drawn
     because: >
       The sheet gives no value. 0 needs nothing from another hour. The choice counts only if water is drawn in the first hour

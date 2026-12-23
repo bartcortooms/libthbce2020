@@ -45,9 +45,9 @@ inputs:
   id_relance_ch: { unit: '1', from: restart-of-heating.i_relance, meaning: '1 while the heating of the group restarts after an absence (Eq. 1005, p. 670, with one group). i_relance is also 1 when only the cooling restarts: pass 0 then' }
 
 state:
-  Nb_sousdim_ch_1: { unit: h, from: generation-totals.Nb_sousdim_ch, meaning: Nb_sousdim_ch of the hour before, initial: '0. The sheet gives no first value for the count, only for the warnings. Nothing was missing before the calculation starts' }
-  id_sousdim_court_ch_1: { unit: '1', from: generation-totals.id_sousdim_court_ch, meaning: the first warning as it stood in the hour before, initial: '0 (Table 110, p. 659)' }
-  id_sousdim_long_ch_1: { unit: '1', from: generation-totals.id_sousdim_long_ch, meaning: the second warning as it stood in the hour before, initial: '0 (Table 110, p. 659)' }
+  Nb_sousdim_ch_1: { unit: h, from: generation-totals.Nb_sousdim_ch, meaning: Nb_sousdim_ch of the hour before, initial: { is: 0, because: 'The sheet gives no first value for the count, only for the warnings. Nothing was missing before the calculation starts' } }
+  id_sousdim_court_ch_1: { unit: '1', from: generation-totals.id_sousdim_court_ch, meaning: the first warning as it stood in the hour before, initial: { is: 0, because: 'Table 110, p. 659' } }
+  id_sousdim_long_ch_1: { unit: '1', from: generation-totals.id_sousdim_long_ch, meaning: the second warning as it stood in the hour before, initial: { is: 0, because: 'Table 110, p. 659' } }
 
 equations:
   Q_cef_gen_1_50: { unit: Wh, eq: '1056', page: 688, is: 'sum_over(gnr, Q_cef_1_50)', meaning: 'electricity of the generation for heating, printed Qcef(po;en) with gen above it' }
@@ -122,6 +122,8 @@ readings:
         says: Yes, as printed. Heat that was missing in the last hour of the season gives the long warning after 73 hours.
       not-counted:
         says: No. Pass 0 for Q_rep_ch while the heating is off.
+        effect: elsewhere
+        in: caller
     chosen: counted
     because: >
       Eq. 1059 looks only at the heat that is missing and at the restart, not at the season. In that case the warning is false: a heater that is off is not too weak. It follows from the reading demand-outside-the-season of generation-control. The input decides, so no formula changes, and no energy depends on it.
@@ -137,6 +139,8 @@ readings:
         says: No. Pass 0 for Q_rep_ecs.
       counted:
         says: Yes. Pass for Q_rep_ecs what the tank could not give, Q_rest_ECS of tank-totals.
+        effect: elsewhere
+        in: caller
     chosen: not-counted
     because: >
       The page says that these warnings are only about the heaters, and that tanks are judged apart. Table 110 has Q_rep_ecs only for heaters that give their heat at once (p. 660). Against it, Eq. 1059 prints Q_rep_ecs without an exception, and generation-control does ask again what a tank could not give. The input decides, so no formula changes.
@@ -151,6 +155,8 @@ readings:
         says: One. The warning is then for the whole generation. Hours of heating and of hot water that take turns add up.
       per-heater:
         says: One for each heater. Run the count for each, with only the heat that is missing for its service.
+        effect: elsewhere
+        in: caller
     chosen: one-count
     because: >
       The page calls the warnings common to heating and hot water, and the count has no mark of a heater. Against it, Eqs. 1060 and 1061 and Table 110 write the warnings with gnr above them, as for one heater. If heating and hot water have a generation each, the two options give the same. The input decides, so no formula changes.

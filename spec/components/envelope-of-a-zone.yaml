@@ -81,6 +81,7 @@ readings:
     options:
       as-printed:
         says: Those that face south, in all four equations.
+        effect: as-printed
       own-direction:
         says: Those that face that way.
         sets:
@@ -98,6 +99,7 @@ readings:
     options:
       as-printed:
         says: The vertical walls per m² of floor, once more. The ratio of all opaque walls is then not defined. This component returns the printed value for A_op_surf_zn.
+        effect: as-printed
       all-opaque-walls:
         says: All opaque walls per m² of floor.
         sets:
@@ -116,8 +118,10 @@ readings:
         says: That of all windows below 60°, which Eq. 281 calls horizontal.
       flat-only:
         says: That of the windows at 0°, as Eq. 280 has it for a group. Not calculated here, because group-windows does not give their area.
+        effect: not-calculated
       none:
         says: There is none. The text defines four shares. Ignore Part_baies_horiz_zn then.
+        effect: not-calculated
     chosen: all-roof-windows
     because: >
       Eq. 281 gives an area per group, as the other shares use, and with it the five shares add up to 1. That holds only if the four areas by direction are those of vertical windows, as in the chosen option of the reading
@@ -133,6 +137,8 @@ readings:
         says: The one with which the calculation goes on, after the factor 1.2 and the addition of 0.3. It is the output of zone-wind-leaks.
       as-entered:
         says: The measured value. To calculate it, pass Q_4Pa_mesure.
+        effect: elsewhere
+        in: caller
     chosen: after-the-corrections
     because: The two corrections make the value that stands for this building, and the air flows are calculated with it. The text does not say which of the two it reports.
     in_2012: >
@@ -147,6 +153,8 @@ readings:
         says: 1 for CE1 and 2 for CE2.
       zero-and-one:
         says: 0 and 1, as the table lists. To calculate it, turn them into 1 and 2 first.
+        effect: elsewhere
+        in: caller
     chosen: one-and-two
     because: Eq. 2387 tests for 1 and 2, and p. 990 writes 1=CE1 and 2=CE2 for the same quantity.
     in_2012: Eqs. 173 and 174, p. 160, test for 1 and 2.
@@ -158,6 +166,7 @@ readings:
     options:
       as-printed:
         says: The text gives none. This component returns 0 then.
+        effect: as-printed
       every-use:
         says: The same sums.
         sets:
@@ -174,6 +183,7 @@ readings:
     options:
       undefined:
         says: They have no value, because the equations divide by 0. Such a zone is then refused.
+        effect: as-printed
       zero:
         says: They are 0.
         sets:

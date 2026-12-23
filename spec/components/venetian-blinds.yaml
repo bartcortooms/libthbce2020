@@ -98,7 +98,7 @@ tables:
 
 inputs:
   calculation: { unit: choice, one_of: [Th-B, Th-C, Th-D], meaning: 'which calculation is running: heating, cooling and lighting needs (Th-B), energy use (Th-C) or summer comfort (Th-D)' }
-  is_confort_adaptatif: { unit: '1', from: adaptive-comfort-period, meaning: '1 in every hour of a day in the adaptive comfort period (Eq. 2, p. 33), otherwise 0. Read in Th-D only, but give 0 or 1 in every calculation' }
+  is_confort_adaptatif: { unit: '1', from: adaptive-comfort-period, collect: { own: day }, meaning: '1 in every hour of a day in the adaptive comfort period (Eq. 2, p. 33), otherwise 0. Read in Th-D only, but give 0 or 1 in every calculation' }
   Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, printed Usage_zone. The component hot-water-needs names two of these uses in words. This is the number in Figure 34 (pp. 195 and 196): 1 houses, 2 flats, 3 offices, and so on. Figure 34 has no other rows: see the reading uses-without-a-row in shutter-closing' }
   side: { unit: choice, one_of: [outside, inside], meaning: 'where the blind hangs. Printed as Protext, true for outside' }
   management: { unit: choice, one_of: [manual, automatic], meaning: 'manual is type-GPM-sv 2. Automatic is type-GPM-sv 1, slats that follow the sun, or 3, slats fixed at 45° (p. 182). Both have the same ratios' }
@@ -216,6 +216,7 @@ readings:
         says: Those of the other calculations, for manual and for automatic management.
       automatic-table:
         says: Those of §5.9.3.3.2, to which the page refers. That section holds the tables of the automatic control only, so a manual blind would follow those. Not calculated here.
+        effect: not-calculated
     chosen: ordinary
     because: The first sentence of p. 216 refers to the same section for the way in which the other calculations work, and says that this one is much the same. shutter-closing has the same reading.
     in_2012: The method has no such rule.
@@ -281,6 +282,8 @@ readings:
         says: The method treats a window as lying behind one space at most. Give the value of that space.
       product:
         says: The light passes through all of them. The caller gives the product of their values. The formulas stay the same.
+        effect: elsewhere
+        in: caller
     chosen: one-space
     because: >
       Eq. 176 has one value for the window, and p. 118 applies the value of a space to each window between it and the heated rooms. Against it, Table 33 has a value for each space and window,
@@ -317,6 +320,8 @@ readings:
         says: Conventional. Figures 46 and 47 print it.
       own:
         says: The project gives it. The caller then replaces the values of M_Rprot1_auto_sv. The formulas stay the same.
+        effect: elsewhere
+        in: caller
     chosen: conventional
     because: >
       Page 205 calls these values conventional and prints them for every use. Against it, p. 185 calls such tables input data "au moins initialement", p. 194
@@ -332,6 +337,7 @@ readings:
         says: No. Figures 46 and 47 hold there too. Table 34 changes the ratio only where someone overrules the control.
       table-34:
         says: Yes, that of Table 34. It has no row for an automatic control, so this cannot be calculated.
+        effect: not-calculated
     chosen: same-table
     because: Eq. 205 points to Table 34 without excluding an automatic control, but both rows for these blinds carry the names of manual ratios.
     in_2012: Page 287 has one rule for both kinds of management.
@@ -395,6 +401,8 @@ readings:
         says: i_occ_gpm decides between day and night. i_occ_zone decides everything else.
       only-gpm:
         says: Use i_occ_gpm for both. The caller then gives i_occ_zone = 1 exactly when i_occ_gpm = 1. The formulas stay the same.
+        effect: elsewhere
+        in: caller
     chosen: each-as-printed
     because: Each equation names its indicator. Table 33 describes both as following the conventional scenarios, so they should agree.
     in_2012: Pages 263, 283 and 284 use the two in the same places.
@@ -408,6 +416,7 @@ readings:
         says: No. The list is for all movable protections together.
       as-the-list:
         says: Yes, as the list says. No table for venetian blinds has values for it, so this cannot be calculated.
+        effect: not-calculated
     chosen: no-effect
     because: The four equations name none of the three, and no ratio in the tables depends on them. The control with two temperatures (§5.9.3.2.8, p. 193) is for shutters and roller blinds only.
     in_2012: The list on p. 275 and Eqs. 372 to 375, pp. 283 and 284, are the same.

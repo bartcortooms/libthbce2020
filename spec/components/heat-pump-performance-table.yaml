@@ -1,6 +1,6 @@
 id: heat-pump-performance-table
 title: Performance of an electric heat pump at full load, for all pairs of temperatures
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -481,6 +481,7 @@ readings:
           P_nom: Pabs_pivot
       rated-by-the-maker:
         says: The rated heating power of the product. It would be one more input, which the list of inputs (pp. 750 to 754) does not have.
+        effect: not-calculated
     chosen: heat-after-correction
     because: >
       The page gives no formula and no symbol. It says "at 7 °C", which is the column of the pivot. The same rule for the powers calls it the thermal power (pp. 765 and 767), so it is heat and not electricity.
@@ -515,6 +516,7 @@ readings:
         says: At 15 °C, the third column.
       at-20:
         says: At 20 °C. The printed coefficients then have no base, because all of them compare with 15 °C. This cannot be calculated here.
+        effect: not-calculated
     chosen: at-15
     because: >
       The figure marks the cell at 15 °C, Table 183 starts with it, and the text gives its place as (5,3). Table 184, Table 185 and Eq. 1259 (p. 787) all start from 15 °C. Only the sentence says 20. It is the
@@ -529,6 +531,7 @@ readings:
     options:
       of-20-degrees:
         says: The one of 20 °C, as the last line of the equation prints. It is 1.1 for the COP. The powers follow the same procedure, which gives 1.05.
+        effect: as-printed
       of-30-degrees:
         says: The one of 30 °C, from the tables. It is 1.3 for the COP and 1.15 for the power.
         sets:
@@ -551,6 +554,7 @@ readings:
         says: The fourth, at 20 °C, where the pivot is. Eq. 1256 gives the procedure, not the number of the column.
       the-third-column:
         says: The third, as Eq. 1256 is written for outdoor air. Without entered values the third column would then start from an empty cell, and so would every row but that of the pivot. This gives no usable table. It is not calculated here.
+        effect: not-calculated
     chosen: the-column-of-the-pivot
     because: >
       The same sentence says that the column with the pivot is completed first, and refers to the equation for the procedure. Eq. 1258 then starts every row from the fourth column.
@@ -566,6 +570,7 @@ readings:
         says: First the column of the pivot, with the coefficients of the downstream temperatures. Then every row, starting from that column.
       row-first:
         says: First the row of the pivot, with the coefficients of the upstream temperatures. Then every column, starting from that row. It differs only if some cells beside the pivot are entered and others not. This is not calculated here, because every column would need its own start for the rows at 51 and 60 °C. That takes some thirty formulas that the chosen option does not use.
+        effect: not-calculated
     chosen: column-first
     because: >
       The sentence starts with the effect of the upstream temperatures, which can only be seen along a row. But its own brackets say the opposite: it goes along the column of the pivot, and then along all rows. The two
@@ -581,6 +586,7 @@ readings:
         says: No. With measured values the pivot is one of them. A declared COP counts only if nothing was measured.
       possible:
         says: Yes. The declared pivot, reduced and capped, then stands beside the measured cells. This is not calculated here. A table without a measured pivot is refused.
+        effect: not-calculated
     chosen: not-possible
     because: >
       Page 757 says that the user cannot enter a declared value for another cell than the pivot. This suggests that the pivot itself can be declared there. But the figure has a declared pivot only where nothing was measured,
@@ -609,7 +615,7 @@ readings:
 
 domain:
   - { require: 'count(row) == N_aval[Sys_Thermo]', because: 'the list holds all rows of the printed table, also the empty ones' }
-  - { require: 'sum_over(row, 2 ** rang_l) == 2 ** (N_aval[Sys_Thermo] + 1) - 2', because: 'each row is there once. The ranks go from 1 to the number of rows N, and N powers of 2 from 2 to 2 ** N add up to 2 ** (N + 1) − 2 only if all differ. A temperature that is not in the printed table of this machine has no rank and is refused' }
+  - { require: distinct(rang_l), because: 'each row must be there once. A temperature that is not in the printed table of this machine has no rank and is refused' }
   - { require: "M_aval == floor(M_aval) and M_aval >= 1 and M_aval <= N_aval[Sys_Thermo]", because: 'it counts rows, and the pivot is always there' }
   - { require: "M_amont == floor(M_amont) and M_amont >= 1 and M_amont <= N_amont[Sys_Thermo]", because: 'it counts columns, and the pivot is always there' }
   - { require: Val_COP >= 0 and Val_Pabs >= 0, because: 'the lower bound is 0 (p. 750)' }

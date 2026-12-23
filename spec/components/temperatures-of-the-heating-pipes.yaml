@@ -123,7 +123,9 @@ readings:
       of-the-emitters:
         says: That of the emitters, before the losses.
       with-the-losses:
-        says: With the losses. They depend on the temperatures found here, so both sheets must be solved together. Not calculated here.
+        says: With the losses. They depend on the temperatures found here, so both sheets must be solved together. The caller has to do that, and give the demand it finds.
+        effect: elsewhere
+        in: caller
     chosen: of-the-emitters
     because: >
       The equations write Qsys_ch(h) without em, and sheet 8.8 gives that symbol to the demand with the losses (Table 97, p. 583, and Eq. 880). But Table 95 lists only the demand of the emitters among the
@@ -139,6 +141,8 @@ readings:
         says: Yes. Add up the demand of all emitters on the network. Flow and temperatures are those of the whole network.
       one-each:
         says: No. Describe one network for each emitter, and pass one emitter here.
+        effect: elsewhere
+        in: caller
     chosen: add-them-up
     because: >
       Page 569 gives every emitter exactly one network, and does not say that a network has only one emitter. Against it, no equation has a sum, and p. 586 speaks of the couple of emitter and network. With one emitter the options are the same.
@@ -153,6 +157,7 @@ readings:
         says: The heat is spread over the whole hour. Divide by the length of the time step too.
       as-printed:
         says: Calculate with the numbers as they are. The result is the same.
+        effect: none
     chosen: over-one-hour
     because: The demand is in Wh, and density, specific heat and a difference in temperature turn that into m³. The time step is one hour, so the number does not change.
     in_2012: The same equations and units (pp. 554 to 556 and 559).
@@ -168,6 +173,7 @@ readings:
           theta_i: theta_i_mean
       end-of-the-hour:
         says: The temperature at the end of the hour, theta_i_end of group-heat-balance. Use it for theta_i.
+        effect: not-calculated
     chosen: average
     because: >
       Table 95 lists only the average, and the third case of the same equation prints it in the same place. The first case prints θi without a mark, and nothing explains it. For cooling, Eqs. 868 and 869 (p. 579) print θi
@@ -240,6 +246,7 @@ readings:
         says: No. The losses are added to the demand (Eq. 880, p. 586), and the temperatures stay as they are.
       colder-return:
         says: Yes. The flow then brings the losses too. They depend on the temperatures, so both sheets must be solved together. Not calculated here.
+        effect: not-calculated
     chosen: energy-only
     because: Page 576 takes one temperature for every point of the supply pipe, and Eq. 871 subtracts only the drop in the emitters.
     in_2012: The same sentence (p. 560) and the same equation (Eq. 934, p. 564).
@@ -271,6 +278,7 @@ readings:
         says: The equation is followed. The line then rises with the outdoor temperature.
       refused:
         says: Such a network is refused.
+        effect: not-calculated
     chosen: as-printed
     because: The page has no check. With the conventional 20 °C the case hardly arises, because a design departure below that heats no room.
     in_2012: The same equation (Eq. 924, p. 561).
@@ -284,6 +292,8 @@ readings:
         says: They are always 20 °C and 15 °C. The component does not fill them in. The caller passes these values.
       entered:
         says: The user can enter them. Pass those values, or 20 and 15 if nothing is known.
+        effect: elsewhere
+        in: caller
     chosen: fixed
     because: >
       The table gives these two a conventional value and no limits, and gives no such value to any other parameter. Against it, it lists them among the parameters and not among the constants, in the block of
@@ -351,6 +361,7 @@ readings:
         says: It uses as much as a pump of constant speed. Eq. 862 gives this by itself.
       refuse:
         says: Refuse the combination.
+        effect: not-calculated
     chosen: no-gain
     because: >
       The note says that variable speed is taken into account only with variable flow. It does not forbid the combination. With constant flow q_eff equals q_nom_ch, both formulas for variable speed give Mod_pertes, and so the note holds without a check.

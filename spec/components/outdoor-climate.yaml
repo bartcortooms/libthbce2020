@@ -187,6 +187,7 @@ readings:
         says: >
           Take the most that the air can hold at its corrected temperature. Table 1 lists the saturation pressure Pvs and the
           pressure P, but this sheet prints no formula with them, so this option cannot be calculated here.
+        effect: not-calculated
     chosen: as-it-comes
     because: >
       The two corrections are independent, and no equation of the sheet compares them. In warm air the humidity falls
@@ -225,6 +226,7 @@ readings:
           outside −20 to 50 °C, more than 25 g/kg of water vapour, more than 1370 W/m² of sunlight and a site below sea level.
       every-limit:
         says: Refuse everything outside the table. No formula changes, so this option is not calculated here.
+        effect: not-calculated
     chosen: only-the-impossible
     because: >
       The text does not say what happens outside the limits. The formulas hold there: the first case of p. 32 covers every
@@ -257,6 +259,7 @@ readings:
         says: >
           They correct the weather for the place of the building. The text prints no formula for that, so this option cannot be
           calculated here.
+        effect: not-calculated
     chosen: nothing
     because: >
       Table 1 lists Dmer and Durb, the relative humidity Hr0, the saturation pressure Pvs, the pressure P, the difference dTeciel and

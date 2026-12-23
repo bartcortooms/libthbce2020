@@ -50,6 +50,7 @@ readings:
     options:
       as-printed:
         says: The flow of the pump divided by the volume of water. Its unit is 1/h, so the formula above cannot hold it. It is not calculated here.
+        effect: not-calculated
       volume-by-flow:
         says: The volume divided by the flow, and 0 without water.
         sets:
@@ -98,8 +99,12 @@ readings:
         says: To hot water, with that of the generators.
       pumps:
         says: To the pumps of the water networks.
+        effect: elsewhere
+        in: energy-use-of-a-zone-or-building
       none:
         says: To none. It is a result that is only shown.
+        effect: elsewhere
+        in: energy-use-of-a-zone-or-building
     chosen: hot-water
     because: >
       The equations on p. 1390 have no term for it. Eq. 2503 has generators and Eq. 2505 networks of pipes to the rooms. The pump serves only the recovery for hot water, and Annexe II, §5.2.2 (page numbered 94), counts the auxiliaries of generators in
@@ -114,6 +119,8 @@ readings:
         says: It is the electricity that the pumps take.
       primary-energy:
         says: It is primary energy, as the text calls it. The number is the same, but it must not be multiplied by a primary energy factor again.
+        effect: elsewhere
+        in: cep-of-a-building
     chosen: electricity
     because: >
       Eq. 2220 multiplies the nominal power of the pump by a time, without a factor for primary energy. The sheet does not say whether that power is the electrical one. Against it, the text says primary energy three times.

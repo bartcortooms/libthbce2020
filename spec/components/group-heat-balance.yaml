@@ -76,7 +76,7 @@ state:
     from: group-heat-balance.theta_mq_end
     run: real-power
     meaning: mass temperature at the end of the previous hour
-    initial: Not stated by the text for this temperature. See the reading first-hour.
+    initial: { is: theta_mq_first, because: Not stated by the text for this temperature. See the reading first-hour. }
 
 equations:
   phi_s_windows:
@@ -139,6 +139,8 @@ readings:
         says: The component asks for it, because the text gives none.
       eighteen-degrees:
         says: 18 °C, as the notes give for the daily mean of this temperature and for the two slower masses.
+        effect: elsewhere
+        in: caller
     chosen: supplied-by-the-caller
     because: >
       The notes start other temperatures at 18 °C and do not name this one. 18 °C is the natural value to supply, since a mean
@@ -151,6 +153,7 @@ readings:
     options:
       as-printed:
         says: Eq. 366 has no H_ges × theta_es inside its brackets, although Eq. 367 has it.
+        effect: as-printed
       include-it:
         says: Add H_ges × theta_es inside the brackets, as in Eq. 367.
         sets:
@@ -169,6 +172,7 @@ readings:
     options:
       as-printed:
         says: The formulas divide by H_gei, and by U2 if there are no windows either, and have no value.
+        effect: as-printed
       continuous-form:
         says: Multiply through by H_gei and by U2. The result is identical when both are positive and has a value at zero.
         sets:
@@ -186,6 +190,7 @@ readings:
     options:
       as-printed:
         says: The formula divides by A_baies and has no value.
+        effect: as-printed
       zero:
         says: No window receives radiant heat (Eqs. 347 and 349 give phi_l = 0), so the result is 0.
         sets:
@@ -200,6 +205,8 @@ readings:
     options:
       as-printed:
         says: Eqs. 347 and 361 carry the windows' share only. The light walls' share of sunlight (Eq. 351) is defined and used nowhere. Their share of the other radiant gains is not even defined. Both heats disappear.
+        with: { group-gains: { sunlight-on-the-light-walls: as-printed, other-radiant-heat-on-the-light-walls: as-printed, emitter-share-of-the-surface-point: windows-only-net } }
+        effect: as-printed
       give-it-to-the-surface-point:
         says: Add it to phi_s without any loss.
         sets:

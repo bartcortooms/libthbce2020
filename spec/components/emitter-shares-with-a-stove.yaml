@@ -79,6 +79,7 @@ readings:
           S_tot: S_A + S_B + S_SDB + S_hors
       as-printed:
         says: They are left out of the sum below the line. In a house with such rooms the shares then add up to more than 1.
+        effect: as-printed
     chosen: as-a-fourth-part
     because: >
       The tables have three parts, and a house above 100 m² has a fourth. Pages 532 and 536 say that its emitters provide all of its heat, which is a share of 1. Page 518 divides by the whole floor area of the group, and p. 533 makes the house one group.
@@ -93,8 +94,10 @@ readings:
         says: Every other room that the heat can reach, up to 100 m² with part A, without bathrooms.
       night-rooms:
         says: Only the night rooms, as the head of a column on p. 533 says. A kitchen or office behind a door then has no part.
+        effect: not-calculated
       every-other-room:
         says: All other rooms, however large the house. Above 100 m² with part A this is refused here.
+        effect: not-calculated
     chosen: every-room-in-reach
     because: >
       Pages 533 and 534 say all other rooms without the bathrooms, but call A and B together a part of at most 100 m², and p. 532 limits it to rooms connected by a door. The word night stands in the head of the table and in the sentence above it, and Tables 350 (p. 1424) and 354 (p. 1428) use it for zone B too. But the same tables divide the area of the whole of part B, and Table 354 names it part B for the stove.
@@ -109,6 +112,8 @@ readings:
         says: Whole rooms, up to 100 m² together with part A. Whoever describes the house chooses them, and passes the others as S_hors.
       by-area:
         says: Exactly 100 m². To calculate it, pass 100 m² less S_A as S_B, and the rest as S_hors.
+        effect: elsewhere
+        in: caller
     chosen: whole-rooms
     because: >
       Page 532 speaks of rooms that are not served and need emitters of their own, which fits whole rooms. It does not say who chooses them, nor whether a room may be divided. It does not cover a day room above 100 m² either: beside a wood stove with a thermostat
@@ -123,8 +128,11 @@ readings:
         says: All of the heat of those rooms. Pass their area as part of S_A.
       not-covered:
         says: The text gives no shares for such a house.
+        effect: not-calculated
       half-all-the-same:
         says: Half, as the table has for part B. The other half is then provided by nobody. To calculate it, leave that emitter out of equivalent-emitter-of-a-group.
+        effect: elsewhere
+        in: caller
     chosen: all-of-it
     because: >
       One thermostat may serve rooms of up to 100 m² (p. 533), and p. 532 allows rooms without a control of their own, so a stove without other heaters seems to be allowed, except in bathrooms. The table is for a house where another system heats part B too. Ratt is the share among several emitters that serve the same rooms (p. 531),
@@ -137,10 +145,14 @@ readings:
     options:
       area-of-the-group:
         says: The one with which the area of the group is measured elsewhere, for all parts.
+        effect: elsewhere
+        in: caller
       living-area:
         says: The living area (surface habitable), as pp. 533 and 534 say for the group.
       useful-area:
         says: The useful area (surface utile), as pp. 518 and 531 say for the shares.
+        effect: elsewhere
+        in: caller
     chosen: living-area
     because: >
       Pages 533 and 534 say it for this very case, and Tables 350 (p. 1424) and 354 (p. 1428), for a wood stove with a chimney exchanger, divide by Shab. Against it, pp. 518 and 531 give the general rule with the useful area, and pp. 532 and 536 give the limit of 100 m² without a kind of area or as the actual area of the rooms.
@@ -155,8 +167,12 @@ readings:
         says: The room is then not part A, and the text gives no shares.
       shares-by-hand:
         says: Take the shares of a wood stove without a thermostat, for which p. 534 has another heater in part A. To calculate it, pass wood-by-hand.
+        effect: elsewhere
+        in: caller
       ignored:
         says: Take the shares of p. 533 all the same.
+        effect: elsewhere
+        in: caller
     chosen: not-covered
     because: Page 533 says that part A has no other emitter and nothing prepared for one. It does not say what follows if it has. This component cannot see it, so the caller must check.
     status: No official answer known.
@@ -169,8 +185,11 @@ readings:
         says: The shares stay the same, and wood is not the main energy.
       not-allowed:
         says: The table does not apply. The text gives no other one.
+        effect: not-calculated
       shares-by-hand:
         says: Take the shares of p. 534, where the stove is only a help. To calculate it, pass wood-by-hand.
+        effect: elsewhere
+        in: caller
     chosen: same-shares
     because: >
       Page 533 gives the condition for wood to count as the main energy, and the table stands in the next section, for every wood stove with a thermostat. Against it, the list that starts with this condition also defines parts A and B, on which the table rests, so the condition can be meant for the table too.
@@ -200,6 +219,7 @@ readings:
         says: Run the component for each stove, with the rooms of the other in S_hors. Use the shares of parts A and B of both runs, and count the bathrooms once.
       not-covered:
         says: The text gives no shares.
+        effect: not-calculated
     chosen: one-run-for-each
     because: >
       Pages 532 (wood) and 536 (gas, any other independent heater) allow it and have no table for it. Each stove then has parts A and B of its own, divided by the same whole area. Do not use Rat_ch_autres and bois_principal of such a run: they count the other stove among the other emitters. Add Rat_ch_poele of the two runs instead.
@@ -213,6 +233,8 @@ readings:
         says: Yes. The kind of stove gives both the shares here and the variation in time there.
       asked-apart:
         says: No. Page 532 also asks that the stove can be stopped by hand. A stove with a thermostat and without such a stop then has the shares of wood-by-hand, and still 2 K in Table 88. To calculate it, choose stove_control apart from poele.
+        effect: elsewhere
+        in: caller
     chosen: same
     because: >
       Both pages divide stoves in two by whether the indoor temperature controls them. Page 518 says that such a control measures the temperature of the room and adapts the heat to a setpoint. No page links the two wordings.
@@ -227,6 +249,8 @@ readings:
         says: No. Only the limit of 100 m² holds, which the sections on stoves repeat.
       for-stoves-too:
         says: Yes. A stove then helps to heat at most one storey above its own, and must be able to give 1.3 times the need of part A at the design temperature, or it serves only its own room. To calculate it, move the other rooms to S_hors.
+        effect: elsewhere
+        in: caller
     chosen: not-for-stoves
     because: >
       Page 531 gives these limits for the air units of its own section. The sections on stoves repeat the 100 m² and the doors, but neither the storey nor the factor 1.3. For wood, p. 532 only asks for a sensible size.
@@ -241,6 +265,8 @@ readings:
         says: The text gives none.
       shares-of-a-house:
         says: The same as in a house. To calculate it, run the component for the flat.
+        effect: elsewhere
+        in: caller
     chosen: not-covered
     because: The table on p. 530 and the first sentence of §8.2.4 name houses only for wood, while p. 530 names flats too for air units and gas stoves. No page forbids a wood stove in a flat, or says what to do then. This component cannot see it, so the caller must check.
     status: No official answer known.
@@ -253,6 +279,7 @@ readings:
         says: Yes, in houses and flats.
       houses-only:
         says: In houses only.
+        effect: not-calculated
     chosen: houses-and-flats
     because: The heading names houses only. The list of permitted uses on p. 535 and the table on p. 530 both name flats too.
     status: The text itself settles it.

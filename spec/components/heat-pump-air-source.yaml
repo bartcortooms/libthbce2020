@@ -44,6 +44,8 @@ readings:
         says: Behind it, as thrown out by the unit. It is colder in winter. Pass T_air_extrait of balanced-ventilation-of-a-dwelling.
       before-the-exchanger:
         says: Before it, just behind the extract fan. Pass that temperature, theta_extr2 in balanced-ventilation-of-a-dwelling.
+        effect: elsewhere
+        in: caller
     chosen: behind-the-exchanger
     because: >
       Table 61 describes θair,extrait as the temperature of the air that the unit rejects, used for machines on extract air, and Eq. 513 calculates the rejected air behind the exchanger. The sheet of the source is less exact: Table 243 speaks of the air after the effect of the
@@ -59,6 +61,8 @@ readings:
         says: No. Only a machine that makes hot water, and only a space that is not glazed.
       any:
         says: Yes, as Eq. 1406 has no condition. For a glazed space pass theta_et of glazed-buffer-space.
+        effect: elsewhere
+        in: caller
     chosen: hot-water-and-no-glass
     because: >
       Page 748 lists the air of an unheated space for hot water only, and p. 124 excludes glazed spaces by convention. Page 748 is about electric heat pumps, and Eq. 1406 stands in a sheet that other machines use too. The heat taken from a glazed space would be missing there, because the correction of
@@ -73,6 +77,8 @@ readings:
         says: That of the second calculation if there is one, with the mean temperature of the rooms in this hour.
       first-result:
         says: Always that of the first, with the rooms at the end of the hour before.
+        effect: elsewhere
+        in: caller
     chosen: last-result
     because: >
       Figure 72 lists the temperature and the flow of the stale air once, among the results after both calculations. Against it, the recalculated values have a name of their own (p. 388), and the sheet of the source does not use it. The systems of extract-fan and balanced-ventilation-of-a-dwelling have one calculation only, with the
@@ -87,6 +93,7 @@ readings:
         says: The sheet has no such source. It is not calculated here.
       temperature-of-the-room:
         says: The indoor temperature. Not calculated here, because no page says whether it is that at the end of the hour before or the mean of this hour.
+        effect: not-calculated
     chosen: not-covered
     because: Table 243 has three kinds of air, and the second is that of a volume that is not heated. Page 748 says the same. Pages 750 and 786 speak only of ambient air, without saying which room is meant. We found no page that takes the heat of such a machine out of a heated room.
     in_2012: The same three kinds (p. 867) and the same formulas (p. 871).

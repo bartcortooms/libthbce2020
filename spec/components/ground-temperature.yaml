@@ -71,6 +71,7 @@ readings:
         says: Hours. The factor 24 turns the polynomial, in days, into hours.
       none:
         says: None, as the table has it. The number stays the same.
+        effect: none
     chosen: hours
     because: Equation 721 subtracts VS from a number of hours.
     in_2012: The table of p. 461 has h for it.
@@ -100,6 +101,7 @@ readings:
         says: On 8 March at the surface, where JH is 1594, and later further down. Near 2 m it is in the last week of March.
       as-the-outdoor-air:
         says: At the surface in the coldest weather, some hours later. Page 433 says that the surface follows the outdoor air with a delay in hours. No page gives a formula for it, so it cannot be calculated here.
+        effect: not-calculated
     chosen: as-printed
     because: >
       The formula is complete and the pages offer no other. In French weather the coldest month is usually January or February, so 8 March is late by some weeks. The page does not explain it. A ground that lags too much is a little
@@ -148,6 +150,7 @@ readings:
         says: No. The kind of ground gives it.
       own-value:
         says: Yes, another value may replace that of the table. This component has no input for it.
+        effect: not-calculated
     chosen: table
     because: Table 69 lists gm as an internal variable and the kind of ground as the input. Nothing on the pages takes or checks another value. For ground of another kind, such as rock or dry clay, the pages have no value.
     in_2012: Page 465 has the same sentence, and the title of its table calls the values proposals.
@@ -161,6 +164,8 @@ readings:
         says: To its axis.
       top:
         says: To its top. To calculate the ground at the axis, half of the outer diameter would have to be added. The page does not ask for that.
+        effect: elsewhere
+        in: caller
     chosen: axis
     because: The model has one ground temperature for the whole duct, and its axis is the natural place. It is our choice. Near 2 m, a depth of 0.1 m more leaves about 0.015 less of the swing.
     in_2012: The table of p. 461 has the same words.

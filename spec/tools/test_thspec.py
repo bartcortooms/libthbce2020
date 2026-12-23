@@ -9,10 +9,11 @@ import yaml
 import samples
 import vectors
 from chain import broken_links
-from check import broken_properties, cut_texts
+from check import broken_properties, cut_texts, joins, options, times
 from compare import at_a_limit
 from mutate import comparisons, notices
-from thspec import Component, Scope, SpecError, unit_of, parse_unit, evaluate, find_root
+from fast import root
+from thspec import Component, Scope, SpecError, SpecFault, unit_of, parse_unit, evaluate, find_root
 
 TEXT = """
 id: toy
@@ -36,6 +37,7 @@ properties: [{ name: balance, zero: 'P - (total + g) * rise' }, { name: size, tr
 accuracy: { absolute: '1e-9', basis: x }
 """
 GIVEN = {'kind': 'heavy', 'U': ['0.1', '0.3'], 'A': [10, 20], 'P': 100}
+FLOATS = {**GIVEN, 'U': [0.1, 0.3]}
 
 
 def toy(**changes):
@@ -115,6 +117,16 @@ class Cases(unittest.TestCase):
         self.assertFalse(vectors.said('spring-day', True))
         self.assertTrue(vectors.said('refused-negative-wind', True))
 
+    def test_a_case_is_run_in_ordinary_floats_too(self):
+        good = {'H': [1, 6], 'total': 17.5, 'rise': 100 / 20.5}
+
+        def faults(expect, **given):
+            return vectors.in_floats(toy(), {'absolute': 1e-9, 'cases': [{'id': 'one', 'given': {**FLOATS, **given}, 'expect': expect}]})
+        self.assertEqual(faults(good), [])
+        self.assertEqual(faults('refused', P=-1), [])
+        self.assertIn('one: total: expected 18, in floats 17.5', faults({**good, 'total': 18}))
+        self.assertEqual(faults('refused'), ['one: expected refused, in floats a result'])
+
 
 class Lists(unittest.TestCase):
     def test_a_formula_for_one_wall_cannot_add_up_all_walls(self):
@@ -132,6 +144,117 @@ class Roots(unittest.TestCase):
         self.assertLess(abs(steep * 3 - 1), 1e-44)
         with self.assertRaises(SpecError):
             find_root('x * x + 1', 'x', Fraction(-1), Fraction(1), {}, Scope())
+
+
+class Balances(unittest.TestCase):
+    def balance(self, zero, solvable='P >= 0', direction='falls'):
+        return toy(a=("zero: 'P - loss(total, rise)', between: [0 * P / g, P / g], because: one",
+                      f"zero: '{zero}', between: [0 * P / g, P / g], direction: {direction}, solvable: {solvable}, because: one"))
+
+    def in_floats(self, component, given=FLOATS):
+        return vectors.in_floats(component, {'cases': [{'id': 'x', 'given': given, 'expect': {}}]})
+
+    def test_the_condition_is_checked_before_the_search(self):
+        component = self.balance('P - loss(total, rise)', solvable='P > 2 * P')
+        self.assertEqual(component.check(), [])
+        with self.assertRaisesRegex(SpecError, 'no solution'):
+            component.run(GIVEN)
+
+    def test_a_solution_can_lie_on_an_end(self):
+        self.assertEqual(self.balance('P - loss(total, rise)').run({**GIVEN, 'P': 0})['rise'], 0)
+        self.assertEqual(self.balance('P - g * rise').run(GIVEN)['rise'], Fraction(100, 3))
+
+    def test_a_promise_that_does_not_hold_is_a_fault_and_no_refusal(self):
+        for component in (self.balance('P + g * rise'), self.balance('P - loss(total, rise)', direction='rises')):
+            with self.assertRaises(SpecFault):
+                component.run(GIVEN)
+
+    def test_ordinary_floats_take_the_end_too(self):
+        self.assertEqual(root(lambda x: x - 1 + 1e-17, 1.0, 2.0, 1), 1.0)
+        self.assertEqual(root(lambda x: x + 1e-16, 0.0, 2.0, 1), 0.0)
+        self.assertEqual(root(lambda x: 2 - x + 1e-16, 0.0, 2.0, -1), 2.0)
+        with self.assertRaises(ValueError):
+            root(lambda x: x + 1, 0.0, 2.0)
+
+    def test_wrong_words_and_units(self):
+        self.assertTrue(any('rises or falls' in f for f in self.balance('P - loss(total, rise)', direction='up').check()))
+        self.assertTrue(self.balance('P - loss(total, rise)', solvable='P > g').check())
+
+
+class Refusals(unittest.TestCase):
+    def test_an_operation_without_a_result_is_a_refusal(self):
+        for formula in ('1 / (x - 1)', 'log(x - 1)', 'log(x - 2)', 'sqrt(x - 2)', 'asin(x + 1)', '(x - 1) ** (-1)'):
+            with self.assertRaises(SpecError, msg=formula):
+                evaluate(formula, {'x': Fraction(1)}, Scope())
+
+    def test_only_what_is_evaluated_counts(self):
+        self.assertEqual(evaluate('0 if x == 1 else 1 / (x - 1)', {'x': Fraction(1)}, Scope()), 0)
+        self.assertTrue(evaluate('x == 1 or 1 / (x - 1) > 0', {'x': Fraction(1)}, Scope()))
+        self.assertFalse(evaluate('x > 1 and 1 / (x - 1) > 0', {'x': Fraction(1)}, Scope()))
+
+    def test_an_empty_cell_and_a_row_that_is_not_there(self):
+        for old, new in (("heavy: '2.5'", "heavy: ''"), (", heavy: '2.5'", '')):
+            with self.assertRaises(SpecError):
+                toy(a=(old, new)).run(GIVEN)
+
+    def test_a_property_without_a_value_is_a_fault(self):
+        with self.assertRaises(SpecFault):
+            broken_properties(toy(a=("zero: 'P - (total + g) * rise'", "zero: 'P / (total - total)'")), GIVEN)
+
+
+class Distinct(unittest.TestCase):
+    RULE = ('{ require: P >= 0,', '{ require: "distinct(A)", because: x }, { require: P >= 0,')
+
+    def test_a_repeated_value_is_refused_exactly_and_in_floats(self):
+        component = toy(a=self.RULE)
+        self.assertEqual(component.check(), [])
+        component.run(GIVEN)
+        component.run({**GIVEN, 'U': [], 'A': []})
+        with self.assertRaises(SpecError):
+            component.run({**GIVEN, 'A': [10, 10]})
+        case = {'id': 'refused-twice', 'given': {**FLOATS, 'A': [10, 10]}, 'expect': 'refused'}
+        self.assertEqual(vectors.in_floats(component, {'cases': [case]}), [])
+
+    def test_it_takes_the_name_of_one_whole_list(self):
+        for rule in ('distinct(P)', 'distinct(A + A)', 'distinct(A, U)'):
+            self.assertTrue(toy(a=(self.RULE[0], self.RULE[1].replace('distinct(A)', rule))).check(), rule)
+
+
+class Notation(unittest.TestCase):
+    """What a component does not say is missing, what it says wrongly is a fault."""
+    def reading(self, option, chosen='{ says: x }'):
+        return toy(a=('outputs: [H', f'readings: {{ r: {{ chosen: a, options: {{ a: {chosen}, b: {option} }} }} }}\noutputs: [H'))
+
+    def test_an_option_without_a_formula_names_its_effect(self):
+        written = '{ says: x, sets: { H: U * A } }'
+        for option, chosen, faults, missing in (
+                ('{ says: y }', '{ says: x }', 0, 1), ('{ says: y }', written, 0, 1), ('{ says: y, effect: none }', '{ says: x }', 0, 0),
+                ('{ says: y, effect: as-printed }', written, 0, 0), ('{ says: y, effect: as-printed }', '{ says: x }', 1, 0),
+                ('{ says: y, effect: odd }', '{ says: x }', 1, 0), ('{ says: y, effect: elsewhere }', '{ says: x }', 0, 1),
+                ('{ says: y, effect: elsewhere, in: caller }', '{ says: x }', 0, 0), ('{ says: y, effect: elsewhere, in: nowhere }', '{ says: x }', 1, 0),
+                ('{ says: y, effect: none, in: caller }', '{ says: x }', 1, 0), ('{ says: y, effect: none, sets: { H: U * A } }', '{ says: x }', 1, 0),
+                ('{ says: y, sets: { H: U * A }, with: { nowhere: { r: a } } }', '{ says: x }', 1, 0),
+                ('{ says: y, sets: { H: U * A }, with: { group-exchanges: { sign-of-the-cold-sky: signed } } }', '{ says: x }', 0, 0)):
+            found = options(self.reading(option, chosen))
+            self.assertEqual([len(part) for part in found], [faults, missing], (option, found))
+
+    def test_states_say_when_and_how_they_start(self):
+        for fields, faults, missing in (
+                ('', 0, 1), ("initial: '0'", 0, 1), ("initial: { is: '0' }", 0, 0), ('initial: { is: first_power }, step: day', 0, 0),
+                ('initial: { is: P }', 0, 0), ('initial: { is: U }', 1, 0), ('initial: { is: 3 W }', 1, 0), ("initial: { is: '0' }, step: week", 1, 0)):
+            component = toy(a=('tables: { T:', f"state: {{ P_1: {{ unit: W, meaning: x{', ' if fields else ''}{fields} }} }}\ntables: {{ T:"),
+                            b=('because: one }', 'direction: falls, solvable: P >= 0, because: one }'))
+            self.assertEqual([len(part) for part in times(component)], [faults, missing], fields)
+
+    def test_a_balance_names_its_direction_and_condition(self):
+        self.assertEqual([len(part) for part in times(toy())], [0, 2])
+
+    def test_a_link_between_different_lists_says_how(self):
+        link = 'from: air-entering-a-group.q_entering'
+        for collect, faults, missing in (('', 0, 1), (', collect: { sum: flow }', 0, 0), (', collect: { own: flow }', 0, 0),
+                                         (', collect: { own: wall }', 1, 1), (', collect: { mean: flow }', 1, 0)):
+            component = toy(a=('P: { unit: W, meaning: x }', f'P: {{ unit: W, {link}{collect}, meaning: x }}'))
+            self.assertEqual([len(part) for part in joins(component)], [faults, missing], collect)
 
 
 class Memory(unittest.TestCase):

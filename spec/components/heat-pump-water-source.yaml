@@ -37,7 +37,7 @@ state:
     per: generator
     from: heat-pump-in-an-hour.phi_rejet
     meaning: 'heat that the machine gave to the source in the hour before, in W. Page 821 (Eq. 1338) prints Wh for the hour, the same number. Negative when it heats rooms or water, positive when it cools rooms'
-    initial: 'The text gives none for probes and loops. For ground water behind an exchanger it is 0 at the first hour of a season (note on p. 922), also if the machine ran just before. Give 0 there for the other sources too'
+    initial: { is: 0, because: 'The text gives none for probes and loops. For ground water behind an exchanger it is 0 at the first hour of a season (note on p. 922), also if the machine ran just before. Give 0 there for the other sources too' }
 
 equations:
   phi_rejet: { unit: W, eq: '1404', page: 919, is: 'sum_over(generator, phi_rejet_gnr_previous)', meaning: heat given to the source by all machines in the hour before }
@@ -87,6 +87,7 @@ readings:
         says: That of the heat of all machines in the hour before, as printed. All machines get the same temperature.
       own-mode-of-this-hour:
         says: Each machine gets the sign of what it does in this hour. Not calculated here, because Eq. 1440 gives one temperature to all.
+        effect: not-calculated
     chosen: sum-of-the-hour-before
     because: >
       The page tests the total heat of the hour before, and Eq. 1440 gives all machines on the source the same temperature. Against it, a machine that starts to cool right after an hour of heating gets water that is too cold for one hour, by the mean of the two differences. A machine that cools beside a larger one that heats gets it in every hour. If the two amounts cancel, there is no difference at all, although both run.
@@ -101,6 +102,7 @@ readings:
         says: The same as ΔθEvap_CH, the difference over the evaporator when the machine heats.
       condenser-in-heating:
         says: The difference on the side of the rooms, over the condenser. Not calculated here.
+        effect: not-calculated
     chosen: evaporator-in-heating
     because: The sentence right below on p. 923 gives the default of ΔθEvap_CH, and the same lines for a cooling tower print that name (p. 925). When a machine heats, its evaporator is on the side of the source.
     in_2012: Pages 875 and 877 print ΔθCond_CH too.
@@ -114,6 +116,8 @@ readings:
         says: It may be given. 5 K is the value without better knowledge.
       always:
         says: Always 5 K. Pass 5 for both.
+        effect: elsewhere
+        in: caller
     chosen: may-be-given
     because: >
       Page 923 calls it a default, and Table 243 (p. 915) lists both differences among the parameters. For a loop, p. 925 gives no value below Eq. 1439. Against it, the tables of performances assume a difference of 3 K for ground water (p. 770). Behind an exchanger, Eq. 1424 (p. 922) gives the real difference, and Eq. 1427 does not use it. The input decides, so no formula changes.
@@ -128,6 +132,7 @@ readings:
         says: As ground water, with or without an exchanger, if the water itself is pumped. As probes if a closed pipe lies in it.
       as-probes:
         says: Always as probes, number 1 in the table.
+        effect: not-calculated
     chosen: as-ground-water
     because: >
       Page 912 names probes, sea, lakes and ground water together, and calls their auxiliaries those of a capture circuit. Table 243 has no number for the sea or a lake. Number 1 is called capture only, but Eq. 1410 needs a length of pipe and a resistance, and pumped water has none. With a resistance of 0 the two options are equal. The input decides, so no formula changes.
@@ -142,6 +147,8 @@ readings:
         says: Of all probes on the source together.
       one-probe:
         says: Of one probe.
+        effect: elsewhere
+        in: caller
     chosen: all-probes
     because: >
       Eq. 1410 divides the heat of all machines by L, so L must be all the pipe that shares this heat. The table says only that it is the length of the capture pipe. It does not say whether a probe with a pipe down and up counts once or twice: R_b must then be given for a metre of the same length. The input decides, so no formula changes.

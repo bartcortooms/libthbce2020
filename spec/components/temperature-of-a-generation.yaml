@@ -51,7 +51,7 @@ inputs:
   Q_req_tot_ar_ch: { unit: Wh, from: generation-control.Q_req_tot_ar, meaning: 'demand of this hour with what was left over (Eq. 1014, p. 673), of the run for heating. It must contain only heat that was not given: see the reading what-is-carried-over of generation-control. With the whole demand of the hour before in it, the temperature would be kept after every hour with demand. A remainder of rounding is harmless, because it asks for almost no heat. See the reading order-of-the-demand' }
 
 state:
-  theta_aval_ch_1: { unit: degC, from: temperature-of-a-generation.theta_aval_ch, meaning: 'theta_aval_ch of the hour before', initial: 'The text gives none. Any value will do: it counts only if heat was left over, and generation-control starts without any. See the reading hour-before-outside-the-season' }
+  theta_aval_ch_1: { unit: degC, from: temperature-of-a-generation.theta_aval_ch, meaning: 'theta_aval_ch of the hour before', initial: { is: 50, because: 'The text gives none. Any value will do: it counts only if heat was left over, and generation-control starts without any. See the reading hour-before-outside-the-season' } }
 
 equations:
   Q_req_tot_sr_ch: { unit: Wh, eq: '993', page: 668, is: 'sum_over(dp, Q_sys_ch)', meaning: 'demand of this hour alone, the same as Q_req_tot_sr of generation-control' }
@@ -87,6 +87,7 @@ readings:
           theta_aval_ecs: theta_wm_ecs
       as-printed:
         says: It prints the names of heating on both sides. Hot water would then be made at the constant temperature of heating.
+        effect: as-printed
     chosen: hot-water
     because: >
       The sentence above it is about hot water. Table 110 (p. 658) has θwm_ecs for exactly this, Eq. 985 (p. 665) checks it, and p. 675 calls the heater with θaval_ecs. As printed, θwm_ch would also be needed where heating follows the networks and has no such value.
@@ -101,6 +102,7 @@ readings:
         says: At the value that the user enters.
       fixed:
         says: At a conventional value, which the text does not give here. Not calculated here.
+        effect: not-calculated
     chosen: entered
     because: >
       The table calls the temperature conventional, but its column for conventional values is empty. It has only the limits 0 and 100 °C. Eq. 985 (p. 665) asks for at least the highest temperature of the shared hot water pipes. The input decides, so no formula changes.
@@ -115,6 +117,8 @@ readings:
         says: One, with a length of 0. The water of the groups mixes, or their air counts by floor area.
       one-each:
         says: One for each network of a group. The warmest network then decides, or the air counts by demand.
+        effect: elsewhere
+        in: caller
     chosen: one
     because: >
       The text allows both. A group network has exactly one shared network, a shared network has one generation and may serve several group networks, and a generation may have several shared networks. The notes speak of one component with a length of 0. In a house the water of a heated floor and of radiators comes back to the same heater, and mixes.
@@ -174,6 +178,8 @@ readings:
         says: That of this hour. Eq. 1014 is calculated before Eq. 1010, although it stands after it.
       hour-before:
         says: The value that Eq. 1014 gave in the hour before, as the order on the pages would have it. Pass that value.
+        effect: elsewhere
+        in: caller
     chosen: this-hour
     because: >
       Eq. 1010 prints the demand of hour h. With the value of the hour before, the first hour without demand would keep the old temperature even if nothing was left over. Nothing in Eq. 1014 depends on the temperature of this hour, so it can come first. The input decides, so no formula changes.
@@ -188,6 +194,8 @@ readings:
         says: That of the hour just before. The equation holds in every hour of the year.
       last-heating-hour:
         says: That of the last hour of the season. Pass it.
+        effect: elsewhere
+        in: caller
     chosen: every-hour
     because: >
       The page prints h−1, and p. 677 switches off the heaters and not this calculation. It matters only if heat was still missing at the end of the season and is kept (see demand-outside-the-season of generation-control). As long as it waits, Eq. 1010 keeps the temperature from hour to hour, so both options give the same.

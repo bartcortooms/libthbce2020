@@ -24,7 +24,7 @@ from fractions import Fraction
 
 import samples
 from check import broken_properties, close, flat
-from thspec import GIVEN, ROOT, Component, SpecError, names_in, parse, parse_unit, real
+from thspec import GIVEN, ROOT, Component, SpecError, SpecFault, names_in, parse, parse_unit, real
 
 
 def variants(text, units):
@@ -127,6 +127,7 @@ def comparisons(component):
             used[name] = functions[name]
             texts.append(functions[name]['is'])
     places += [(f'{name}()', item, 'is') for name, item in used.items()]
+    places += [(f'{name} solvable', item, 'solvable') for name, item in chosen['equations'].items() if 'solvable' in item]
     places += [('domain', item, 'require') for item in chosen.get('domain') or []]
     for name, item, field in places:
         printed = item[field]
@@ -155,8 +156,10 @@ def notices(case, changed):
     refused = case['expect'] == 'refused'
     try:
         wrong = changed.run(case['given'], case.get('readings'))
-    except (SpecError, ZeroDivisionError):
+    except SpecError:
         return not refused
+    except SpecFault:
+        return True
     return refused or any(far(x, y) for n, v in {**({} if case.get('origin') == 'evaluator' else case.get('intermediate', {})), **case['expect']}.items() for x, y in zip(flat(wrong[n]), flat(v)))
 
 
@@ -171,7 +174,7 @@ def judge(component, data, cases, truth, independent=()):
             differs = differs or any(not close(wrong[n], right[n]) for n in component.data['outputs'])
             if broken_properties(changed, given, env=wrong):
                 return 'properties'
-        except (SpecError, ZeroDivisionError):
+        except (SpecError, SpecFault):
             differs = True
             crashes += 1
     if crashes == len(cases):

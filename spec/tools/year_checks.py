@@ -4,7 +4,7 @@ from collections import defaultdict, deque
 
 import fast
 import year
-from thspec import Component
+from thspec import Component, run_of
 
 
 class Exact(year.Components):
@@ -112,10 +112,12 @@ class Links(year.Components):
         """Whether the value is right, or None if this check cannot tell."""
         def same(a, b):
             return a == b or (not isinstance(a, str) and abs(a - b) <= 1e-9)
-        groups = [(hour, [result[output] for result in results]) for hour, results in self.past[source]]
+        groups, run = [(hour, [result[output] for result in results]) for hour, results in self.past[source]], run_of(item, source)
+        if run == 'same':
+            return None
         if per == 'hour' or per == 'day':
             # Many results of the past: of the last hours, the oldest first, or of the last days, the newest first
-            values = [v[runs.index(item['run'])] if runs else v[-1] for hour, v in groups if per == 'day' or hour < self.hour]
+            values = [v[runs.index(run)] if runs else v[-1] for hour, v in groups if per == 'day' or hour < self.hour]
             if per == 'day':
                 values = values[::-1]
             n = len(value)
@@ -134,7 +136,7 @@ class Links(year.Components):
         if not state and hour < self.hour and len(groups) > 1 and hour - groups[-2][0] == 1:
             return False        # it runs every hour and has not run in this one
         if runs:
-            at = runs.index(item['run'])
+            at = runs.index(run)
             results = results[at:at + 1]
         elif not per and len(results) > 1:
             if hour == self.hour:

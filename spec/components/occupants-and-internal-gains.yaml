@@ -143,6 +143,8 @@ readings:
         says: All the dwellings in the zone.
       one-if-not-attached:
         says: One, if the building counts as a detached house, even if it holds two dwellings. To calculate it, pass 1.
+        effect: elsewhere
+        in: caller
     chosen: as-many-as-there-are
     because: >
       Eq. 32 divides the area of the zone by this number to get an average dwelling, and is for all houses. Against it, Table 3 defines the number only for collective
@@ -161,6 +163,7 @@ readings:
         says: >
           Of the group, which can have its own mix. To calculate it, pass the shares of the group: in uses other than homes the zone's area cancels out,
           and the result is right for that group. In collective housing the number of adults would still need the share in the zone.
+        effect: not-calculated
     chosen: zone
     because: >
       Table 3 defines it so, and Eq. 29 multiplies it by the area of the zone. Eq. 42 then gives each group its part of the zone's total.
@@ -210,6 +213,7 @@ readings:
         says: Yes, any value from 0 to 1.
       zero-or-one:
         says: 'No, only 0 or 1, as p. 59 says. A half would have to become one of them, and nothing says which. To calculate it, pass 0 or 1.'
+        effect: not-calculated
     chosen: any-value
     because: Table 3 calls them real numbers from 0 to 1, and the workbook has 0.5 in some weeks for half of the uses, for example offices.
     in_2012: Page 65 has the same words.
@@ -223,6 +227,8 @@ readings:
         says: No. The factor of the week is 0, as in the workbook.
       as-when-people-are-out:
         says: 'Yes, 1.1 W/m² instead of 5.7, as when people are out. To calculate it, pass 1 for t_a_ch and 0.2 for t_s_ch.'
+        effect: elsewhere
+        in: caller
     chosen: none
     because: >
       The workbook is the data to which the text refers. Against it, p. 21 gives 1.1 W/m² when people sleep or are out, and p. 22 lists refrigeration as running all the time. Neither page
@@ -239,6 +245,8 @@ readings:
         says: Week 1 of month 1, as if the count started again. Pass its factors as the t_a_ inputs. The day and the hour stay those of legal-time, a Monday and one hour of a Tuesday.
       last-week-of-december:
         says: Week 4 of month 12, as if that week were longer. Pass its factors.
+        effect: elsewhere
+        in: caller
     chosen: first-week-of-january
     because: >
       The table has 52 weeks and legal-time gives no month or week after them, see its reading days-after-week-52. Page 56 obtains the month and the week by counting on from the first hour, and after the last week of a cycle comes the first.

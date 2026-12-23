@@ -1,9 +1,12 @@
-"""Check every component: python3 spec/tools/check.py [component ...]"""
+"""Check every component: python3 spec/tools/check.py [component ...]
+
+"missing:" stands before what a component does not say yet, such as the `effect` of an option. The rest is wrong.
+"""
 import random
 import sys
 from fractions import Fraction
 
-from thspec import ROOT, Component, SpecError, element, evaluate, real
+from thspec import ROOT, Component, SpecError, SpecFault, element, evaluate, parse_unit, real
 import samples
 
 
@@ -37,16 +40,23 @@ def broken_properties(component, given, options=None, env=None):
         """The values that a property looks at: once, or once for each element for which its condition holds."""
         index = prop.get('per')
         found = [element(env, component.scope, index, i) for i in range(env['size of ' + index])] if index else [env]
-        return [row for row in found if not prop.get('when') or evaluate(prop['when'], row, component.scope)]
+        return [row for row in found if not prop.get('when') or value(prop, 'when', row)]
+
+    def value(prop, part, row):
+        """A property holds for all admissible inputs, so it must have a value for them."""
+        try:
+            return evaluate(prop[part], row, component.scope)
+        except SpecError as error:
+            raise SpecFault(f'property {prop["name"]}: {error}') from error
 
     for prop in component.data.get('properties') or []:
         chosen = rows(prop)
         if not chosen:
             continue
         if 'zero' in prop:
-            good = all(close(evaluate(prop['zero'], row, component.scope), Fraction(0), 10 ** 6) for row in chosen)
+            good = all(close(value(prop, 'zero', row), Fraction(0), 10 ** 6) for row in chosen)
         elif 'true' in prop:
-            good = all(evaluate(prop['true'], row, component.scope) for row in chosen)
+            good = all(value(prop, 'true', row) for row in chosen)
         elif 'shift' in prop:
             by = Fraction(prop['shift']['by'])
             other = moved(prop['shift'], lambda v: v + by)
@@ -87,6 +97,104 @@ def cut_texts(component):
     return faults
 
 
+EFFECTS = ('as-printed', 'none', 'elsewhere', 'not-calculated')
+STEPS = ('hour', '2 hours', 'day', 'run')
+WINDOWS = ('year', 'month', 'day-before', 'nine-to-nine')
+COLLECT = ('own', 'each', 'sum')
+
+
+def options(component):
+    """What is wrong with the `effect` of an option, and which options without a formula lack one."""
+    faults, missing = [], []
+    for key, reading in component.readings.items():
+        printed = not reading['options'][reading['chosen']].get('sets')
+        for name, option in reading['options'].items():
+            label, effect = f'{component.id}: {key}: {name}', option.get('effect')
+            if name == reading['chosen'] or option.get('sets'):
+                if effect:
+                    faults.append(f'{label}: only an option that is neither chosen nor written out has an effect to name')
+            elif not effect:
+                missing.append(f'{label}: no effect')
+            elif effect not in EFFECTS:
+                faults.append(f'{label}: the effect is one of {", ".join(EFFECTS)}')
+            elif effect == 'as-printed' and printed:
+                faults.append(f'{label}: the chosen option keeps the printed formulas too')
+            for other, choices in (option.get('with') or {}).items():
+                found = Component.load(other).readings if (ROOT / 'components' / f'{other}.yaml').exists() else {}
+                faults += [f'{label}: with: there is no {other}.{r}={o}' for r, o in choices.items() if o not in found.get(r, {}).get('options', {})]
+            places = option.get('in') or []
+            places = [places] if isinstance(places, str) else places
+            if places and effect != 'elsewhere':
+                faults.append(f'{label}: `in` belongs to the effect elsewhere')
+            if effect == 'elsewhere' and not places:
+                missing.append(f'{label}: no `in`')
+            faults += [f'{label}: there is no component {place}' for place in places if place != 'caller' and not (ROOT / 'components' / f'{place}.yaml').exists()]
+    return faults, missing
+
+
+def is_number(text):
+    try:
+        Fraction(text)
+        return True
+    except ValueError:
+        return False
+
+
+def times(component):
+    """The same for states, lists over time and balances."""
+    faults, missing, data = [], [], component.data
+    indexes, inputs, state = data.get('indexes') or {}, data.get('inputs') or {}, data.get('state') or {}
+    windows = {name: item['window'] for name, item in indexes.items() if isinstance(item, dict) and 'window' in item}
+    for name, window in windows.items():
+        if window not in WINDOWS and not (isinstance(window, list) and len(window) == 2 and int(window[0]) <= int(window[1])):
+            faults.append(f'{component.id}: {name}: the window is one of {", ".join(WINDOWS)}, or [first, last]')
+    missing += [f'{component.id}: {name}: no window' for name in indexes if name in ('hour', 'day', 'month') and name not in windows]
+    for name, item in {**inputs, **state}.items():
+        if item.get('step', 'hour') not in STEPS:
+            faults.append(f'{component.id}: {name}: the step is one of {", ".join(STEPS)}')
+    for name, item in state.items():
+        first = item.get('initial')
+        if item.get('per') in windows:
+            continue            # the list is as long as the past
+        if not isinstance(first, dict) or 'is' not in first:
+            missing.append(f'{component.id}: {name}: no initial value')
+        elif item['unit'] == 'choice':
+            if first['is'] not in item['one_of']:
+                faults.append(f'{component.id}: {name}: the initial value is not in one_of')
+        elif not is_number(first['is']) and not first['is'].isidentifier():
+            faults.append(f'{component.id}: {name}: the initial value is a number or a name')
+        elif first['is'] in inputs and parse_unit(inputs[first['is']]['unit']) != parse_unit(item['unit']):
+            faults.append(f'{component.id}: {name}: the initial value has another unit')
+    for name, item in data['equations'].items():
+        if 'zero' in item:
+            missing += [f'{component.id}: {name}: no {field}' for field in ('direction', 'solvable') if field not in item]
+    return faults, missing
+
+
+def joins(component):
+    """The same for `collect`: how a link takes values from a list of another kind."""
+    faults, missing = [], []
+    for name, item, source, output in component.links():
+        path = ROOT / 'components' / f'{source}.yaml'
+        label, collect = f'{component.id}: {name}', item.get('collect') or {}
+        if not isinstance(collect, dict) or not set(collect) <= set(COLLECT):
+            faults.append(f'{label}: collect holds {", ".join(COLLECT)}')
+        elif path.exists():
+            there = Component.load(path).scope.per.get(output)
+            if there and there != item.get('per') and there not in collect.values():
+                missing.append(f'{label}: {source} gives {output} per {there}: no collect')
+            wrong = [index for word, index in collect.items() if word != 'sum' and index != there]
+            if wrong and isinstance(item['from'], str):
+                faults.append(f'{label}: {source} does not give {output} per {", ".join(wrong)}')
+    return faults, missing
+
+
+def notation(component):
+    """What is wrong, and what is missing."""
+    found = [part(component) for part in (options, times, joins)]
+    return [text for faults, _ in found for text in faults], [text for _, missing in found for text in missing]
+
+
 def connections(component):
     """An input or state that names its source must match an output there. A component that is not written yet is no fault."""
     paths = ((link, ROOT / 'components' / f'{link[2]}.yaml') for link in component.links())
@@ -97,7 +205,10 @@ def connections(component):
 def check(component, tries=None, seed=1):
     # A component that solves a balance is slow to calculate. mutate.py tries it further.
     tries = tries or (60 if any('zero' in item for item in component.data['equations'].values()) else 200)
-    faults = cut_texts(component) + component.check() + connections(component)
+    faults = cut_texts(component) + component.check()
+    if not faults:
+        wrong, missing = notation(component)
+        faults = [*connections(component), *wrong, *(f'missing: {text}' for text in missing)]
     if faults:
         return faults
     rng, seen = random.Random(seed), {}
@@ -108,6 +219,8 @@ def check(component, tries=None, seed=1):
             for name in broken_properties(component, given):
                 seen.setdefault(name, given)
             done += 1
+        except SpecFault as error:
+            return [f'{component.id}: {error}, for example with {given}']
         except SpecError:
             refused += 1
             if refused > 20 * tries:

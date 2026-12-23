@@ -208,6 +208,8 @@ readings:
         says: If it has no calculation of the losses of the space. A known air flow may still replace Table 6.
       always:
         says: Whenever it likes.
+        effect: elsewhere
+        in: caller
     chosen: without-the-losses
     because: >
       The page prefers Formula 4 ("de préférence") and gives the tables for want of a justification. It names no other condition and forbids nothing. A matter for the caller. No formula changes.
@@ -221,10 +223,16 @@ readings:
         says: If each opaque wall of that side has a transmittance of at most 0.5 W/(m²K). Doors and windows do not decide.
       everything:
         says: If each wall, door and window of that side has a transmittance of at most 0.5 W/(m²K).
+        effect: elsewhere
+        in: caller
       larger-part:
         says: If more than half of its area has a transmittance of at most 0.5 W/(m²K).
+        effect: elsewhere
+        in: caller
       on-average:
         says: If the average transmittance of the side, weighted by area, is at most 0.5 W/(m²K).
+        effect: elsewhere
+        in: caller
     chosen: every-opaque-wall
     because: >
       Page 7 defines "insulated" for one opaque wall, and the tables speak of the walls of a side. Nothing is said about a mixture. With "everything", an ordinary door would make every insulated wall count as bare, and the space as warmer: 0.75 instead of 0.95 in an ordinary garage.
@@ -239,6 +247,8 @@ readings:
         says: The inside value on both faces.
       inside-and-outside:
         says: One inside and one outside value, as for a wall to the outside.
+        effect: elsewhere
+        in: caller
     chosen: inside-twice
     because: >
       The note says so for a wall towards an unheated space, attic or crawl space. It counts here for the limit of 0.5 W/(m²K): a wall of 1.8 m²K/W has 0.49 with the first and 0.51 with the second. In
@@ -253,6 +263,7 @@ readings:
         says: W/(m²K).
       as-printed:
         says: W/(m.K). Then Formula 7 gives no loss in W/K. Not calculated here.
+        effect: not-calculated
     chosen: per-area
     because: Formula 7 multiplies the value by an area to get W/K, and Tables 2 to 5 head their columns with W/(m²K).
     status: No official correction known.
@@ -265,6 +276,7 @@ readings:
         says: A space of a house has 3 W/(m²K), as "autres dépendances" of flats and other buildings. An attic of any building has the values for the attic of a house.
       no-default:
         says: There is none. The flow must be known. Not calculated here.
+        effect: not-calculated
     chosen: as-other
     because: >
       The list for a house has garage, storeroom, veranda and attic only. All its rooms have 3, and so have the other annexes in both other lists. The list for other buildings has no attic, but the two lists that have one agree. Against it, "autres dépendances" there may mean the attic too, with 3.
@@ -278,6 +290,8 @@ readings:
         says: Its floor.
       roof:
         says: The slopes of the roof. The caller gives that area.
+        effect: elsewhere
+        in: caller
     chosen: floor
     because: The area of a room is usually that of its floor. With the larger area of the roof, an attic near a limit would count as less ventilated and so as warmer. No formula changes.
     status: No official answer known.
@@ -291,8 +305,11 @@ readings:
           0.2 if it is heated from time to time and is no dwelling, whatever its losses and whatever stands beside it. A dwelling, or a building that is heated all the time, is a heated space: its wall loses nothing.
       default-only:
         says: 0.2 only for want of a calculation with Formula 4. The rest is the same.
+        effect: elsewhere
+        in: caller
       after-the-tertiary-list:
         says: 0.2 only beside an office or another building that is no dwelling.
+        effect: not-calculated
     chosen: fixed
     because: >
       The row prints the factor itself and a dash for the air loss, so neither the tables nor Formula 7 can be entered. It spans the width of the table, below the three lists. Against it, §1.5.2.2 is about default values, and the row follows
@@ -307,6 +324,8 @@ readings:
         says: In the hourly calculation glazed-buffer-space gives its factors, if its outer surface is mostly glass. The default serves only where the rules ask for a fixed factor, as in Formulas 1 to 3.
       fixed:
         says: It has the factor of the tables all year, as an input of unglazed-buffer-space.
+        effect: elsewhere
+        in: caller
     chosen: each-hour
     because: >
       Annexe III names verandas first among the spaces with mostly glass and determines their factors "de manière dynamique". The tables of the Th-Bat rules know the veranda without saying where the result is used. A fixed factor
@@ -348,6 +367,7 @@ readings:
           part: 1 if U_V_ue > U_colonne[colonne] else 0
       no-value:
         says: There is no value in Tables 2 and 4. Use Formula 4. Not calculated here.
+        effect: not-calculated
     chosen: interpolate
     because: >
       The four tables have the same rows and columns, and nothing explains a difference. The note may close each pair of tables, 2 with 3 and 4 with 5. Against it, it stands under two tables only.
@@ -362,6 +382,7 @@ readings:
         says: No. A row holds for its whole range, limit included.
       interpolate:
         says: Yes, with each value at the upper limit of its row. Not calculated here.
+        effect: not-calculated
     chosen: steps
     because: >
       The rows are ranges that touch, so no ratio lies between them. The columns are single numbers. Against it, the note names no direction. The values of the first 13 rows also follow Formula 4 at the upper limit of the row, rounded to 0.05, if one ratio of the losses
@@ -377,8 +398,10 @@ readings:
         says: There is no value. Use Formula 4.
       last-column:
         says: The value under 9. Not calculated here.
+        effect: not-calculated
       extend:
         says: Go on along the line from 7 to 9, which can pass 1. Not calculated here.
+        effect: not-calculated
     chosen: refuse
     because: The tables end there, and the last column would make the space warmer than it is. No kind of space in Table 6 is above 9, so only a large known flow leads there.
     status: No official answer known.

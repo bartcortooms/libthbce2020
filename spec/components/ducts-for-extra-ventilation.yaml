@@ -57,8 +57,11 @@ readings:
         says: Yes. The project gives a flow for each terminal.
       same-at-every-terminal:
         says: No. The system has one value, and every terminal takes it. No formula changes. The caller then gives the same number for each terminal.
+        effect: elsewhere
+        in: caller
       shared:
         says: No. The value is that of the whole system, to be divided over the terminals. The sheet gives no rule for that, so it is not calculated here.
+        effect: not-calculated
     chosen: each-terminal
     because: >
       On the right of both equations the flow bears only the mark s of the system. Table 75 prints the same quantity with the marks g,s, and the sentence above the equations says that these flows are defined at the terminals and their ducts. Page 432 repeats that.
@@ -72,6 +75,7 @@ readings:
         says: The two flows. The larger one is multiplied by Ratdebcond.
       flow-and-area:
         says: The normal flow and the product of the other flow with Ratdebcond. It would compare m³/h with m², so it cannot be calculated here.
+        effect: not-calculated
     chosen: both-flows
     because: The equations print one closing bracket too many. Only the chosen reading has matching units, and it gives Eqs. 424 and 425 (p. 340) back when the extra flow is the smaller one.
     status: The units settle it.
@@ -82,6 +86,7 @@ readings:
     options:
       as-printed:
         says: Yes. Equations 760 and 761 replace the area by living area, with the 0.05 m² per m³/h of other buildings.
+        effect: as-printed
       by-living-area:
         says: No. The area stays 0.05 m² per m² of living area.
         sets:
@@ -118,6 +123,7 @@ readings:
         says: The high flow of the terminal, q_max of Eqs. 387 and 388.
       active-flow:
         says: The highest flow while heating or cooling air, qCH,max. A home has no such flow, so it is not calculated here.
+        effect: not-calculated
     chosen: high-flow
     because: Equations 760 and 761 print qmax without CH. Equations 426 and 427 ask for the other one for "une CTA ou une VMC double flux". balanced-ventilation-flows makes the same choice in its reading ducts-in-collective-housing.
     status: The equations of this sheet support the choice. No official answer known.
@@ -128,8 +134,10 @@ readings:
     options:
       always:
         says: Yes. The sentence above the equations has no condition on the source of the area.
+        effect: as-printed
       where-the-extra-flow-is-larger:
         says: For the terminals whose extra flow is above their high flow. This needs the area of the ducts of each terminal, so it is not calculated here.
+        effect: not-calculated
       keep-the-area:
         says: No. An area given by the project stays.
         sets:
@@ -147,6 +155,8 @@ readings:
         says: Yes. There is one area for the whole year.
       only-while-it-runs:
         says: No. In other hours the area of sheet 6.2 counts. No formula changes here. The caller then uses A_cond only in the hours with the extra flow.
+        effect: elsewhere
+        in: caller
     chosen: all-year
     because: The page says that the area is calculated again at the start of the simulation, not in each hour. Ducts do not shrink when the flow falls.
     status: The sentence on p. 465.

@@ -45,10 +45,10 @@ inputs:
   theta_amb: { unit: degC, from: air-around-the-generation, meaning: 'temperature of the air around the tank in this hour. It is found at the level of the generation (Table 281, p. 1087)' }
 
 state:
-  theta_b1_prev: { unit: degC, from: tank-zones.theta_b1, run: heating, meaning: 'temperature of zone 1, at the bottom, at the end of the previous hour, printed θbz(h−1)', initial: '50 °C (note on p. 1092). In 2012 the same note stood beside a table that said 55 °C (pp. 971 and 968)' }
-  theta_b2_prev: { unit: degC, from: tank-zones.theta_b2, run: heating, meaning: the same for zone 2, initial: 50 °C (note on p. 1092) }
-  theta_b3_prev: { unit: degC, from: tank-zones.theta_b3, run: heating, meaning: the same for zone 3, initial: 50 °C (note on p. 1092) }
-  theta_b4_prev: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: 'the same for zone 4, at the top', initial: 50 °C (note on p. 1092) }
+  theta_b1_prev: { unit: degC, from: tank-zones.theta_b1, run: heating, meaning: 'temperature of zone 1, at the bottom, at the end of the previous hour, printed θbz(h−1)', initial: { is: 50, because: note on p. 1092. In 2012 the same note stood beside a table that said 55 °C (pp. 971 and 968) } }
+  theta_b2_prev: { unit: degC, from: tank-zones.theta_b2, run: heating, meaning: the same for zone 2, initial: { is: 50, because: note on p. 1092 } }
+  theta_b3_prev: { unit: degC, from: tank-zones.theta_b3, run: heating, meaning: the same for zone 3, initial: { is: 50, because: note on p. 1092 } }
+  theta_b4_prev: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: 'the same for zone 4, at the top', initial: { is: 50, because: note on p. 1092 } }
 
 equations:
   V_z: { unit: L, basis: 'First item of the list on p. 1091, which has no number', is: V_tot / N_zone, meaning: 'volume of each zone. All are equal, because only one source heats the tank' }
@@ -87,6 +87,8 @@ readings:
         says: At its start, that is at the end of the previous hour, as Eq. 1770 prints.
       end-of-the-hour:
         says: At its end, as Table 281 describes the output. To get that value for the room, run this component again after the run heating of tank-zones, and pass its results as the four temperatures. The losses that cool the tank stay as they are, because the new temperatures depend on them.
+        effect: elsewhere
+        in: caller
     chosen: start-of-the-hour
     because: >
       Eq. 1770 is explicit, and the first step of the list above it says the same in words. The tank also loses exactly this heat (Eq. 1786, p. 1097), so nothing
@@ -122,6 +124,8 @@ readings:
         says: Yes. Pass on phi_pertes as it is. In such an hour the room loses heat to the tank.
       only-if-positive:
         says: No. Pass on 0 in an hour in which phi_pertes is negative.
+        effect: elsewhere
+        in: tank-totals
     chosen: also-when-negative
     because: >
       Eq. 1961 takes the losses of one tank times the number of tanks, and 0 if the generation stands outside the heated volume (p. 1153). It prints no limit. Leaving out negative losses
@@ -137,6 +141,7 @@ readings:
         says: In litres, all of them.
       cubic-metres:
         says: In m³, as p. 1089 prints for the smallest zone and p. 1153 for it and for the whole tank. They must then be converted first, with the same result.
+        effect: none
     chosen: litres
     because: >
       Page 1087 gives the tank and its zones in litres. The default losses change at 75 l (Table 282, p. 1091), which is the size of a small tank only in litres. The draw that the smallest zone limits is in litres too
@@ -152,6 +157,8 @@ readings:
         says: The user converts it as Eq. 1768 converts the default, and enters W/K.
       by-the-conditions-of-the-test:
         says: The user divides by the difference in temperature that the test really had, and enters W/K.
+        effect: elsewhere
+        in: caller
     chosen: by-the-user-as-for-the-default
     because: >
       The page wants W/K as input and sends the reader of both bullets to Table 282, which gives losses in kWh per day and the standards that measure them. It prints Eq. 1768 only after the default.

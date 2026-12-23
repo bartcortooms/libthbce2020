@@ -232,6 +232,7 @@ readings:
         says: Both are the closing ratio of the first protection.
       another-ratio:
         says: Rprot is a quantity of its own, for example with the second protection included. The sheet prints no formula for it, so this option cannot be calculated here.
+        effect: not-calculated
     chosen: the-same
     because: >
       Table 35 (p. 225) lists Rprot as the protection ratio of the window, and Eq. 209 is the only formula of the sheet
@@ -249,6 +250,7 @@ readings:
           are multiplied by the direct, the diffuse and the reflected illuminance, in that order.
       as-shown:
         says: The page is cut off after the first letters, and Eq. 236 shows no illuminance at all. It cannot be calculated.
+        effect: not-calculated
     chosen: completed
     because: >
       The text layer of the PDF holds the missing part, and it says the same. With the second protection open, the completed
@@ -264,6 +266,7 @@ readings:
         says: Eqs. 235 to 237 apply with closing ratios of 0 for the first protection, as Eq. 209 prints them. The caller must decide on partGPM and Rprot2.
       refused:
         says: The text provides for no such window, so it cannot be calculated. This option has no formulas here.
+        effect: not-calculated
     chosen: calculated
     because: >
       The equations of this sheet need nothing more. The text gives the caller no values, however: Eqs. 178 and 179 define partGPM for a window
@@ -299,6 +302,7 @@ readings:
         says: Eq. 17 multiplies by the sky temperature minus the outdoor temperature. A colder sky gives a negative value, and Eq. 222 a negative heat.
       as-the-table:
         says: Table 35 describes a flux from the outdoor environment towards the sky. That would be positive under a cold sky, and Eq. 222 would need a minus sign.
+        with: { opaque-walls: { sign-of-the-sky-exchange: as-the-table }, sun-and-sky-on-a-surface: { sign-of-the-sky-exchange: as-the-table }, thermal-bridges: { sign-of-the-sky-exchange: as-the-table } }
         sets:
           F_tvc_b: -(A_b * ((1 - Rprot) * (U_sp / h_e) + Rprot * (U_ap / h_e)) * Q_er_b) if other_side == 'outdoors' else 0
     chosen: as-eq-17
@@ -316,6 +320,8 @@ readings:
         says: >
           In Th-D the window is treated as if it led outdoors. This component does not know which calculation is running, so a
           caller follows this option by giving other_side outdoors and the three factors 1.
+        effect: elsewhere
+        in: caller
     chosen: in-every-calculation
     because: The sheet says that a buffer space changes the sunlight, the light and the heat loss of the window, and makes no exception.
     in_2012: >

@@ -1,6 +1,6 @@
 id: restart-of-heating
 title: Restart of heating and cooling before people come back
-version: 0.2.2
+version: 0.2.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -23,7 +23,7 @@ how_to_use: >
   A group without cooling passes Aut_fr_eff = 0. Its other inputs for cooling must still be admissible, and have no effect.
 
 indexes:
-  ahead: { meaning: 'the hour that is calculated and the six after it' }
+  ahead: { meaning: 'the hour that is calculated and the six after it', window: [0, 6] }
 
 constants:
   theta_ext_reg_sup: { unit: degC, value: '15', table: '91', page: 557, meaning: 'outdoor temperature at which the duration of an optimiser is 0 before rounding. See the readings nil-from-15-degrees and limit-for-the-fixed-hours' }
@@ -76,8 +76,8 @@ inputs:
   theta_iifr_plus: { unit: degC, meaning: 'cooling setpoint in normal occupation, likewise' }
 
 state:
-  theta_iich_relance_1: { unit: degC, from: restart-of-heating.theta_iich_relance, meaning: theta_iich_relance of the previous hour, initial: '0 °C (Eq. 845, p. 560). See the reading first-hour' }
-  theta_iifr_relance_1: { unit: degC, from: restart-of-heating.theta_iifr_relance, meaning: theta_iifr_relance of the previous hour, initial: '100 °C (Eq. 845, p. 560)' }
+  theta_iich_relance_1: { unit: degC, from: restart-of-heating.theta_iich_relance, meaning: theta_iich_relance of the previous hour, initial: { is: 0, because: 'Eq. 845, p. 560. See the reading first-hour' } }
+  theta_iifr_relance_1: { unit: degC, from: restart-of-heating.theta_iifr_relance, meaning: theta_iifr_relance of the previous hour, initial: { is: 100, because: 'Eq. 845, p. 560' } }
 
 equations:
   p_ch_h: { unit: '1', eq: '846', page: 560, is: 'sum_over(ahead, p_ch if n_ahead == 0 else 0)', meaning: 'heating in this hour, printed pch(h)' }
@@ -139,6 +139,8 @@ readings:
         says: Yes. They are pch and pfr of Eq. 30 (p. 59), which also choose the setpoint of the hour.
       week-only:
         says: No. They are pch_s and Pfr_s of Eq. 55, which follow the table of the week alone. To calculate it, pass p_ch_s and p_fr_s of zone-schedules as p_ch and p_fr.
+        effect: elsewhere
+        in: caller
     chosen: with-the-year
     because: >
       This sheet prints pch(t) without the s, and p. 556 wants restarts after weeks of absence, which the table of the week does not know. With it, an empty house would also be
@@ -194,6 +196,8 @@ readings:
         says: Yes. Only the season of the calculated hour counts. At the change of day the restart stops.
       season-of-the-return-too:
         says: No. To calculate it, pass 0 instead of 1 in p_ch for the hours of a day on which the heating season is closed, and the same in p_fr for cooling.
+        effect: elsewhere
+        in: caller
     chosen: season-of-this-hour
     because: >
       The page tests Autch,eff(j) and Autfr,eff(j), where j is the day of the simulation, while the return is up to six hours ahead. A return shortly after midnight on the first day out of season
@@ -209,6 +213,8 @@ readings:
         says: The sheet does not provide for it. The type must be given, and the component takes no default.
       no-restart:
         says: There is no restart. To calculate it, pass Aut_ch_eff = 0 to this component only.
+        effect: elsewhere
+        in: caller
     chosen: one-of-the-three
     because: >
       Page 559 lists three types as the possible ones, and Table 91 lets the number run from 1 to 3 without a conventional value. Cooling has a type without a clock, and it means permanent cooling, not the absence of a restart.
@@ -223,8 +229,10 @@ readings:
         says: The hour that is calculated.
       last-hour:
         says: The last hour before the return. Not calculated here.
+        effect: not-calculated
       whole-absence:
         says: The absence as a whole, so a long one stays long until people come back. Not calculated here, since the component does not see the hours before.
+        effect: not-calculated
     chosen: this-hour
     because: >
       The tables do not say what t is. The equations write the duration as Δtrelance(h), and test pch(h) and pfr(h) first. The choice matters only if the value changes between −1 and 0 within one absence.
@@ -260,6 +268,7 @@ readings:
         says: From the temperature at which less than half an hour is left. With a base temperature of −9 °C it is every temperature above 11 °C.
       from-15:
         says: Only from 15 °C, so between 11 and 15 °C there would still be some time. Not calculated here. It would be less than half an hour, and the hourly formulas have no use for that.
+        effect: not-calculated
     chosen: after-rounding
     because: >
       Table 91 calls 15 °C the limit beyond which the duration is nil, which it is, but rounding makes it nil earlier. The limit is 15 °C less a sixth of the distance to the base temperature.
@@ -294,6 +303,7 @@ readings:
         says: It is refused, because 0 °C and 100 °C stand for no restart.
       as-printed:
         says: Calculate it as printed. The previous value 0 °C is then not below the setpoint and is kept, so no restart ever begins. Not calculated here.
+        effect: not-calculated
     chosen: refused
     because: The sheet uses two ordinary temperatures as signs, which works only if every normal setpoint lies between them. No such setpoint is to be expected in a building.
     in_2012: Table 87, p. 541, and Eqs. 908 to 911, pp. 544–545, do the same.
@@ -343,6 +353,8 @@ readings:
         says: Those before it. The first hour is calculated like every other.
       of-the-first-hour:
         says: Those of the first hour. To calculate it, pass Aut_ch_eff = 0 and Aut_fr_eff = 0 in that hour.
+        effect: elsewhere
+        in: caller
     chosen: before-the-first-hour
     because: >
       Our own convention decides here, more than the page. Eqs. 846 and 847 need a value of the hour before, and this gives one to the first hour too, which legal-time numbers 1. The wording leans clearly the other way:
@@ -359,6 +371,8 @@ readings:
         says: The first hours of the same year, as if it began again. Pass their values.
       nobody-comes-back:
         says: No return. Pass 0 for the hours after the last.
+        effect: elsewhere
+        in: caller
     chosen: first-hours-of-the-year
     because: >
       The page does not say. The method describes one year, so the year itself is the only source of a next hour. The reading last-day-of-the-year of zone-schedules goes on with the first week of January in the same way.
@@ -374,6 +388,8 @@ readings:
         says: No, only in Th-C. Elsewhere take 0 °C, 100 °C and i_relance = 0.
       always:
         says: Yes. Run the component in every calculation, since Eq. 800 names no exception.
+        effect: elsewhere
+        in: caller
     chosen: energy-use-only
     because: Page 556 says that it is applied only when energy use is calculated, and p. 168 lists it among the things that Cep adds to Bbio. Neither page names Th-D, so for that calculation the word only on p. 556 decides.
     status: The text of p. 556.
@@ -381,7 +397,7 @@ readings:
 domain:
   - { require: count(ahead) == 7, because: 'Table 91 (p. 557) asks for the hours h to h+6' }
   - { require: n_ahead >= 0 and n_ahead <= 6 and n_ahead == floor(n_ahead), per: ahead, because: the hours are numbered from 0 to 6 }
-  - { require: 'sum_over(ahead, 2 ** n_ahead) == 127', because: 'each of the seven numbers must occur once. 127 is 1 + 2 + 4 + … + 64, and no other seven of these powers add up to it' }
+  - { require: distinct(n_ahead), because: each of the seven numbers must occur once }
   - { require: p_ch == -1 or p_ch == 0 or p_ch == 1, per: ahead, because: 'Table 91 (p. 557) gives a meaning to these three values. zone-schedules has no others' }
   - { require: p_fr == -1 or p_fr == 0 or p_fr == 1, per: ahead, because: the same }
   - { require: Aut_ch_eff == 0 or Aut_ch_eff == 1, because: it is an indicator }

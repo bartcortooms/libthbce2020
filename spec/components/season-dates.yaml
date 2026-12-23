@@ -22,12 +22,12 @@ inputs:
   Aut_fr_pro: { unit: '1', from: season-of-the-day, meaning: 1 if it is in its cooling season on day j }
 
 state:
-  Aut_ch_pro_1: { unit: '1', from: season-of-the-day.Aut_ch_pro, meaning: yesterday's Aut_ch_pro, initial: 'Not stated by the text. It has no effect on day 1, see the reading day-one' }
-  Aut_fr_pro_1: { unit: '1', from: season-of-the-day.Aut_fr_pro, meaning: yesterday's Aut_fr_pro, initial: 'Not stated either, and without effect' }
-  j_debut_ch_1: { unit: '1', from: season-dates.j_debut_ch, meaning: j_debut_ch found so far, initial: '0, our sign for no date. It holds for all four' }
-  j_fin_ch_1: { unit: '1', from: season-dates.j_fin_ch, meaning: j_fin_ch found so far, initial: '0' }
-  j_debut_fr_1: { unit: '1', from: season-dates.j_debut_fr, meaning: j_debut_fr found so far, initial: '0' }
-  j_fin_fr_1: { unit: '1', from: season-dates.j_fin_fr, meaning: j_fin_fr found so far, initial: '0' }
+  Aut_ch_pro_1: { unit: '1', from: season-of-the-day.Aut_ch_pro, step: day, meaning: yesterday's Aut_ch_pro, initial: { is: 1, because: 'Not stated by the text. It has no effect on day 1, see the reading day-one' } }
+  Aut_fr_pro_1: { unit: '1', from: season-of-the-day.Aut_fr_pro, step: day, meaning: yesterday's Aut_fr_pro, initial: { is: 0, because: 'Not stated either, and without effect' } }
+  j_debut_ch_1: { unit: '1', from: season-dates.j_debut_ch, step: day, meaning: j_debut_ch found so far, initial: { is: 0, because: our sign for no date. It holds for all four } }
+  j_fin_ch_1: { unit: '1', from: season-dates.j_fin_ch, step: day, meaning: j_fin_ch found so far, initial: { is: 0 } }
+  j_debut_fr_1: { unit: '1', from: season-dates.j_debut_fr, step: day, meaning: j_debut_fr found so far, initial: { is: 0 } }
+  j_fin_fr_1: { unit: '1', from: season-dates.j_fin_fr, step: day, meaning: j_fin_fr found so far, initial: { is: 0 } }
 
 equations:
   veille_ch: { unit: '1', basis: 'Aut_ch_pro(j − 1) in Eq. 92, p. 94. The name is ours', is: Aut_ch_pro_1, meaning: permission to compare with }
@@ -89,6 +89,7 @@ readings:
         says: 0, a number that is no day. Whoever shows the date should say that there is none.
       ends-of-the-year:
         says: Day 1 for a start and day 365 for an end. This option is not calculated.
+        effect: not-calculated
     chosen: zero
     because: >
       Eq. 92 gives a date only on a day of change, and the text says nothing about the other case. It happens without cooling, with cooling that still runs on day 365, and with heating that does not start in autumn. Day 365 would look like a real stop.
@@ -103,6 +104,7 @@ readings:
         says: Of a group. Run it for each.
       building:
         says: Of a building. The text gives no rule that would make one date of those of several groups.
+        effect: not-calculated
     chosen: group
     because: >
       The four symbols carry the mark of a group, and p. 94 says that the dates are unique for a group. Table 8 and the line above the equation say building.

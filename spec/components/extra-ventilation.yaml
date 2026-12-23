@@ -68,9 +68,9 @@ inputs:
   P_vent_souf_normal: { unit: W, meaning: 'the same for the supply fan, Pvent_sou in balanced-ventilation-of-a-dwelling' }
 
 state:
-  theta_op_1: { unit: degC, per: group, from: group-heat-balance.theta_op_end, run: real-power, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1) (Table 75, p. 462)', initial: 'Not stated in this sheet. It follows from the first temperatures of the group: see the reading first-hour of group-heat-balance' }
-  i_rafnoc_comm_1: { unit: '1', from: extra-ventilation.i_rafnoc_comm, meaning: '1 if the rooms called for cooling in the previous hour. See the reading memory-of-the-thermostat', initial: 'Not stated. 0. See the reading first-hour' }
-  i_rafnoc_active_1: { unit: '1', from: extra-ventilation.i_rafnoc_active, meaning: '1 if extra ventilation ran in the previous hour. Only one option of the reading memory-of-the-thermostat uses it', initial: The same }
+  theta_op_1: { unit: degC, per: group, from: group-heat-balance.theta_op_end, run: real-power, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1) (Table 75, p. 462)', initial: { is: theta_op_first, because: 'Not stated in this sheet. It follows from the first temperatures of the group: see the reading first-hour of group-heat-balance' } }
+  i_rafnoc_comm_1: { unit: '1', from: extra-ventilation.i_rafnoc_comm, meaning: '1 if the rooms called for cooling in the previous hour. See the reading memory-of-the-thermostat', initial: { is: 0, because: Not stated. See the reading first-hour } }
+  i_rafnoc_active_1: { unit: '1', from: extra-ventilation.i_rafnoc_active, meaning: '1 if extra ventilation ran in the previous hour. Only one option of the reading memory-of-the-thermostat uses it', initial: { is: 0, because: The same } }
 
 equations:
   Aut_fr_min: { unit: '1', eq: 762 and 765, page: 466, is: 'min_over(group, Aut_fr_pro)', meaning: '1 if every group is in its cooling season. The name is ours' }
@@ -123,8 +123,12 @@ readings:
         says: Never. The component takes Aut_fr_pro as season-of-the-day gives it, and that is 0 all year without a cooling system. Codes 1 and 3 then do nothing, and codes 2 and 4 always use the settings with _mis.
       season-as-if-cooled:
         says: 'In the season that the group would have with cooling. No formula changes here: run season-of-the-day with i_clim = 1 for this purpose.'
+        effect: elsewhere
+        in: caller
       comfort-period:
         says: On the days of the adaptive comfort period, for Th-D. No formula changes here. The caller then gives is_confort_adaptatif of adaptive-comfort-period for each group.
+        effect: elsewhere
+        in: caller
     chosen: never
     because: >
       Both pages are clear. Equation 762 needs Autfr_pro of every group, and p. 90 makes it zero all year for a group without a cooling system. Against it, p. 461 says that the function can also serve rooms without air conditioning, and it is meant for Th-D too, where season-of-the-day treats every group as uncooled.
@@ -157,10 +161,13 @@ readings:
         says: No. Only the four factors of Eq. 766 count.
       empty-rooms-only:
         says: It runs only in hours without occupation. This needs the occupation of the zone, so it is not calculated here.
+        effect: not-calculated
       not-while-cooling:
         says: It stops while the cooling system runs. This needs the state of the cooling, so it is not calculated here.
+        effect: not-calculated
       not-in-the-heating-season:
         says: With codes 2 and 4 it stops while the groups are in their heating season. This needs that season, so it is not calculated here.
+        effect: not-calculated
     chosen: no-other-condition
     because: >
       No equation has another condition, and p. 465 says that the function works in the same way for every use. For the second option speaks only that the title of the figure ends with "en inoccupation" and that some symbols contain "inocc". In a home people are in at night, so it would leave little.
@@ -191,6 +198,7 @@ readings:
         says: Yes. The function may then run in that one hour.
       refuse:
         says: No. Such settings are an error. This is a matter of the domain, and no formula changes.
+        effect: not-calculated
     chosen: one-hour
     because: The sentence says that the end must be later than the start. But the test that follows refuses only an end before the start, and Eq. 768 includes equal hours.
     status: The equations support the choice.
@@ -203,6 +211,7 @@ readings:
         says: 'With code 1 the pair for the cooling season, with code 2 both pairs, otherwise none.'
       both-pairs:
         says: With codes 1 and 2 both pairs. This is a matter of the domain, and no formula changes.
+        effect: not-calculated
     chosen: those-in-use
     because: >
       The test stands under the condition that the code is 1 or 2, and the note on p. 467 says that the hours are not used with codes 3 and 4. It names no season. With code 1 the pair for the rest of the year has no effect (Eq. 763), so an error in it would stop a calculation that is right.
@@ -216,6 +225,8 @@ readings:
         says: That of the fresh air as it reaches the system, θan.
       outdoor-air:
         says: That of the outdoor air. No formula changes. The caller then gives theta_ext in any case.
+        effect: elsewhere
+        in: caller
     chosen: fresh-air
     because: >
       The equation prints θan, and Table 75 lists it among the inputs and has no outdoor temperature there. This air decides whether the rooms are cooled. Against it, the figure has θext on its axis, and the table speaks of an outdoor sensor. Without a ground duct the two are equal.
@@ -229,6 +240,7 @@ readings:
         says: The operative temperature. The settings are compared with it as they are.
       as-the-sensor-sees-it:
         says: That of a sensor, which may follow the air more than the walls. The sheet gives no conversion, so it is not calculated here.
+        effect: not-calculated
     chosen: operative
     because: The table says "référentiel sonde" for both settings, but the equations and Figure 81 compare them with θop, without any correction.
     status: The equations support the choice. No official answer known.
@@ -257,6 +269,8 @@ readings:
         says: No. The leaks are those of sheet 6.2, which are 0 there.
       at-the-usual-pressure:
         says: Yes. No formula changes here. The caller then calculates q_rep_fuites or q_souf_fuites by Eq. 419 or 420 with the pressure of Table 60.
+        effect: elsewhere
+        in: caller
     chosen: none
     because: >
       Page 468 takes the leaks from sheet 6.2, and p. 339 sets the pressure and so the leaks to 0 if the ordinary flow is 0. Against it, these ducts are under pressure while the function runs. It matters only if all terminals of a group on one side work at the extra flow only.
@@ -288,6 +302,7 @@ readings:
         says: Yes. The lower setting then has no effect. The function is on while the coldest group is at or above the upper one.
       refuse:
         says: No. Such settings are an error. This is a matter of the domain, and no formula changes.
+        effect: not-calculated
     chosen: accept
     because: The equation gives a clear result, and the sheet tests the hours but not the temperatures. Figure 81 draws the stop below the start.
     status: No official answer known. Such settings are probably a mistake of the project.
@@ -298,6 +313,7 @@ readings:
     options:
       always-past-it:
         says: Yes, by convention. Every exchanger is out of use while the function runs.
+        effect: as-printed
       only-with-a-bypass:
         says: No. The exchanger then goes on exchanging heat, and warms the fresh air.
         sets:
@@ -331,6 +347,8 @@ readings:
         says: Yes. Equation 562 follows as in any hour. No formula changes here.
       no:
         says: No. The air reaches the rooms with the temperature behind the fan. No formula changes here. The caller then leaves Eq. 562 out.
+        effect: elsewhere
+        in: balanced-ventilation-of-a-dwelling
     chosen: 'yes'
     because: >
       Equation 778 sets the air blown in equal to the air behind the fan. Table 75 (p. 464) defines that temperature at the outlet of the system, and Eq. 560 has the same one before Eq. 562 counts the ducts for each terminal. Equation 778 is about air handling units and the parts that it switches off: ducts are not among them.
@@ -344,6 +362,8 @@ readings:
         says: No. The value is 0.
       yes:
         says: Yes. The value is 1. A state input changes, no formula.
+        effect: elsewhere
+        in: caller
     chosen: 'no'
     because: The year starts in winter, when rooms are not too warm. The value is forgotten as soon as the coldest group is below the lower temperature. Without an indoor sensor both settings are −20 °C (p. 468), and then it has no effect.
     status: No official answer known.

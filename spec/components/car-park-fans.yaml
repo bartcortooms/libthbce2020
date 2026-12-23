@@ -132,6 +132,8 @@ readings:
         says: Only the number that the motorcycles give. Then add the spaces for cars.
       total:
         says: The sum of all spaces.
+        effect: elsewhere
+        in: caller
     chosen: motorcycles
     because: >
       The rule stands in the line on motorcycles, before the line on other spaces. It makes no difference while the spaces for cars are whole. They need not be after sharing them over several uses, and the page does not say whether to round before or after that.
@@ -207,6 +209,8 @@ readings:
         says: Yes. Cars move in the same way on every day of the week.
       only-when-open:
         says: 'No. Not at weekends for offices, nor on Sundays for shops. To calculate it, give NbjO = 0 on these days.'
+        effect: elsewhere
+        in: caller
     chosen: every-day
     because: >
       The text above Table 321 says whatever the day, and lists all seven. The equations take only NbjO from the sheet on light, which is 1 on every day.
@@ -221,6 +225,8 @@ readings:
         says: The reference area of the 2020 method.
       SRT:
         says: 'S_RT, the area of the 2012 method. To calculate it, give that area.'
+        effect: elsewhere
+        in: caller
     chosen: SREF
     because: >
       The page prints S_RT and its table of symbols does not have it. The sheet on light shares by SREF in the same sentence (p. 1333), and p. 1323 shares the parking spaces by reference area.
@@ -234,6 +240,8 @@ readings:
         says: All zones of the buildings that share it.
       zones-of-its-use:
         says: 'Only those of the use that the car park serves. To calculate it, give only these.'
+        effect: elsewhere
+        in: caller
     chosen: all-zones
     because: >
       Page 1327 describes a car park for the whole project and shares its light over each zone of the buildings. Page 1326 shares the fans over the different zones of the building. Against it, a car park is made for each kind of use (p. 1323), and p. 1327 also speaks of the zone that belongs to the car park.
@@ -261,7 +269,8 @@ readings:
       mean-over-maximum:
         says: The mean amount of gas in the car park divided by the highest.
       maximum-over-mean:
-        says: The highest divided by the mean, as the table says.
+        says: 'The highest divided by the mean, as the table says. The number 0.5 and the equation that divides by it are printed and stay as they are, so the result is the same.'
+        effect: none
     chosen: mean-over-maximum
     because: >
       A maximum cannot be half of the mean. The table has the two words in the wrong order. Eq. 2337 divides by 0.5, so it asks for twice the air, which keeps the highest value below the limit when the mean is half of it. The result is the same: the number and the equation are printed.
@@ -275,6 +284,8 @@ readings:
         says: No. Npl starts at 1.
       take-one:
         says: 'It counts as one space. To calculate it, give Npl = 1.'
+        effect: elsewhere
+        in: caller
     chosen: refuse
     because: >
       Sharing the spaces over kinds of use by floor area can leave a small shop with 0.6 of a space, and the page allows numbers that are not whole. But both tables start at 1. A refusal shows the problem, and the user then decides.

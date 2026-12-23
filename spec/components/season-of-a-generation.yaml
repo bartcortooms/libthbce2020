@@ -45,8 +45,11 @@ readings:
         says: At the first hour of the next day, as p. 554 says. Take the decision that holds then. The equipment starts and stops 16 hours after the clock shows 9 in winter time, and 17 in summer time.
       with-the-decision:
         says: At once. Run this right after season-of-the-day, at 9 h, with the decision of day j. The result holds until 9 h the next day.
+        effect: elsewhere
+        in: caller
       from-midnight-with-the-decision-of-the-day:
         says: At the first hour of day j, with the decision of day j, as the index of Eq. 839 reads. That decision needs the hours up to 9 h, so it is not known yet and this cannot be calculated, except on days with a fixed season such as the first eight weeks.
+        effect: not-calculated
     chosen: first-hour-of-the-day
     because: >
       Page 554 fixes the hour with a formula, IHJ(h) = 1, and Table 90 lists IHJ as an input, which this sheet uses for nothing else. Page 88 fixes the other hour just as clearly, so both can only hold if the equipment follows later.
@@ -64,6 +67,8 @@ readings:
         says: If some path from the generation to the group can do it. The network between groups must have the function (idfonction_ch or idfonction_fr with dp above), and so must the network inside the group (with ds above) if the path goes to emitters. On a path through an air handling unit there is only the first.
       first-network-only:
         says: If a network between groups that leads to it has the function, whatever the network inside the group can do.
+        effect: elsewhere
+        in: caller
     chosen: whole-path
     because: >
       The page uses the two indicators without a formula. Table 90 lists the functions of both kinds of network as inputs of this sheet, and no formula of the sheet uses them, so they seem to be meant for this. Page 588 says that a network inside a group hangs on one network between groups with the same function, and that
@@ -79,6 +84,8 @@ readings:
         says: No. Only the own seasons of its groups count, as printed. Equations 839 to 841 are calculated once.
       repeated:
         says: Yes. Calculate again with Aut_ch_eff and Aut_fr_eff of the groups in the place of Aut_ch_pro and Aut_fr_pro, until nothing changes.
+        effect: elsewhere
+        in: caller
     chosen: own-seasons-only
     because: >
       The formula prints the own season, and p. 551 says that a generation stays on while a group is in its own season ("saison propre"). Against it, the same page says that all groups on a permanent connection share one season. If a group hangs on two such generations and only one is in season, the groups of the other

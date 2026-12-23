@@ -19,7 +19,7 @@ how_to_use: >
   Take from zone-air-balance the flows of this group. An hour in which no air enters counts with 0. The headings on p. 1364 begin with 13.1.3.7.2, but the 2012 text (p. 222) has the same three flows: no equation is lost.
 
 indexes:
-  hour: { meaning: one hour of the year }
+  hour: { meaning: one hour of the year, window: year }
 
 inputs:
   IMOIS: { unit: '1', per: hour, from: legal-time, meaning: 'number of the month of the calendar in which the hour lies, 1 to 12 (Table 1, p. 28). The text does not say in which clock, see the reading clock-of-the-month of legal-time. It matters only in the first and last hours of the two months. It is not the output m of that component' }
@@ -27,12 +27,12 @@ inputs:
   H_TH_b: { unit: W/K, per: hour, from: group-windows, meaning: 'conductance of all windows of the group in this hour (Eq. 257, p. 276), printed Hges_hiver here' }
   H_v_def: { unit: W/K, per: hour, from: zone-air-balance, meaning: 'heat carried by the air through the leaks of the zone, per kelvin (p. 156). See its reading flow-in-H_v_def there: it can be negative' }
   H_vent: { unit: W/K, per: hour, from: bbio-ventilation, meaning: 'heat that the conventional ventilation takes from the group, per kelvin (Eq. 382, p. 325, for one system). In Th-B there is one' }
-  Q_v_def_entr: { unit: m**3/h, per: hour, from: zone-air-balance, meaning: 'air that enters through the leaks' }
-  Q_v_def_sort: { unit: m**3/h, per: hour, from: zone-air-balance, meaning: 'air that leaves through the leaks, negative' }
-  Q_v_EA_entr: { unit: m**3/h, per: hour, from: zone-air-balance, meaning: 'air that enters through the air inlets' }
-  Q_v_EA_sort: { unit: m**3/h, per: hour, from: zone-air-balance, meaning: 'air that leaves through the air inlets, negative' }
-  q_spec_souffle: { unit: m**3/h, per: hour, from: bbio-ventilation-flows, meaning: 'air that the ventilation blows into the group. Eq. 2411 adds up all systems of the group. In Th-B there is one' }
-  q_spec_repris: { unit: m**3/h, per: hour, from: bbio-ventilation-flows, meaning: 'air that the ventilation draws out of the group, negative (p. 1364). Eq. 2411 adds up all systems of the group. In Th-B there is one' }
+  Q_v_def_entr: { unit: m**3/h, per: hour, from: zone-air-balance, collect: { own: group }, meaning: 'air that enters through the leaks' }
+  Q_v_def_sort: { unit: m**3/h, per: hour, from: zone-air-balance, collect: { own: group }, meaning: 'air that leaves through the leaks, negative' }
+  Q_v_EA_entr: { unit: m**3/h, per: hour, from: zone-air-balance, collect: { own: group }, meaning: 'air that enters through the air inlets' }
+  Q_v_EA_sort: { unit: m**3/h, per: hour, from: zone-air-balance, collect: { own: group }, meaning: 'air that leaves through the air inlets, negative' }
+  q_spec_souffle: { unit: m**3/h, per: hour, from: bbio-ventilation-flows, collect: { sum: system }, meaning: 'air that the ventilation blows into the group. Eq. 2411 adds up all systems of the group. In Th-B there is one' }
+  q_spec_repris: { unit: m**3/h, per: hour, from: bbio-ventilation-flows, collect: { sum: system }, meaning: 'air that the ventilation draws out of the group, negative (p. 1364). Eq. 2411 adds up all systems of the group. In Th-B there is one' }
 
 equations:
   n_mois_1: { unit: '1', basis: 'The number of hours behind the mean of Eqs. 2404, 2407 and 2408. The name is ours', is: 'sum_over(hour, 1 if IMOIS == 1 else 0)', meaning: hours in January }
@@ -79,6 +79,8 @@ readings:
         says: Those of the calendar, which IMOIS counts.
       scenarios:
         says: For Eq. 2404 those of the scenarios, which have 4 or 5 whole weeks. To calculate it, run the component a second time with the m of legal-time in the place of IMOIS, and take H_ges_hiver_gr from that run.
+        effect: elsewhere
+        in: caller
     chosen: calendar
     because: Page 1356 calls m the month of the simulation. The sentence above Eq. 2404 names January and February, and the two other means of the same section use IMOIS, the number of the month in Table 1 (p. 28).
     in_2012: Eq. 198, p. 163, prints IMOIS ≤ 2 for the windows too.
@@ -90,6 +92,7 @@ readings:
     options:
       undefined:
         says: They have no value, because the equations divide by 0 hours. Such a zone is then refused, also for its losses in winter.
+        effect: as-printed
       zero:
         says: They are 0.
         sets:
@@ -112,6 +115,8 @@ readings:
         says: That of the zone.
       group:
         says: That of the group. To calculate it, pass it as i_occ_zone.
+        effect: elsewhere
+        in: caller
     chosen: zone
     because: Page 1364 names iocczone for these means.
     in_2012: Page 222 names iocczone too.

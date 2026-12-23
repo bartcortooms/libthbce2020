@@ -60,6 +60,8 @@ readings:
           D_V_iu: UV_air * Q_iu
       always-0.33:
         says: 0.33 in both places. Here this is the same as the first option. unheated-space-factor-default would change.
+        effect: elsewhere
+        in: unheated-space-factor-default
     chosen: as-printed
     because: >
       Each formula can be followed as it stands, so nothing forces a choice. Yet Formula 7 calls both the same quantity, so one of the numbers must be off. Annexe III has 0.34 (Eq. 123, p. 127). So a known flow given here counts with 0.33, and one that goes through U_V_ue of unheated-space-factor-default with 0.34. The two differ by 3 %, and b by less than 0.01.
@@ -73,6 +75,8 @@ readings:
         says: Q_iu is 0, unless the project has a system that blows air from the house into the space.
       always-zero:
         says: It is 0 in every project. The caller gives 0.
+        effect: elsewhere
+        in: caller
     chosen: zero-unless-known
     because: The page prints a formula for it, which would have no use otherwise. It names no case. No formula changes.
     status: No official answer known.
@@ -85,6 +89,8 @@ readings:
         says: Yes. Its area times its transmittance is part of H_iu, and it is an opaque wall in the hourly calculation.
       left-out:
         says: No.
+        effect: elsewhere
+        in: caller
     chosen: as-a-wall
     because: >
       Diu covers the loss by transmission without an exception. Page 13 lets doors be neglected only beside insulated walls towards an unheated "volume intérieur", a space inside the building. Annexe III (p. 230) lets glazed windows and doors lead
@@ -99,6 +105,8 @@ readings:
         says: Yes, area times transmittance plus length times ψ.
       left-out:
         says: No, area times transmittance only.
+        effect: elsewhere
+        in: caller
     chosen: counted
     because: >
       Page 8 defines H as the heat that passes by transmission, and the rules count bridges as such in Formula 3 (p. 20). That definition speaks of the heated space and the outside, which fits neither of the two exactly.
@@ -113,8 +121,11 @@ readings:
         says: As if the other space were as cold as outdoors. The wall is part of H_ue and of A_ue, and air from there is part of Q_ue.
       left-out:
         says: Not at all.
+        effect: elsewhere
+        in: caller
       together:
         says: The temperatures of both spaces follow from one balance. Not calculated here.
+        effect: not-calculated
     chosen: as-outdoors
     because: >
       Aue counts the walls to the outside "ou d'un autre local non chauffé" and multiplies the air loss that goes into Due. Against it, Due itself is called the loss "vers l'extérieur", Que is air from the outside, and the tables on p. 22 speak of walls to the outside only.
@@ -129,6 +140,7 @@ readings:
         says: Yes, if the air flow is not known.
       only-in-the-tables:
         says: No, it serves only to enter Tables 2 to 5. The calculation needs a flow.
+        effect: not-calculated
     chosen: allowed
     because: >
       Page 26 says that these values "doivent être utilisées" if none is calculated, without limiting their use, and Formula 7 takes exactly this quantity. Against it, the section is about default values of b as a whole.
@@ -143,6 +155,8 @@ readings:
         says: One. H_iu and Q_iu are the sums over all heated rooms that touch the space.
       each:
         says: One for each group, with the walls of that group only.
+        effect: elsewhere
+        in: caller
     chosen: one
     because: >
       Annexe III defines the space at the level of the building and adds up the conductances to all groups (Eq. 107, p. 123). A space has one temperature. With one group at a time, D_iu is too small and each factor too high. No formula changes.
@@ -156,6 +170,8 @@ readings:
         says: Yes. A heated space is heated to more than 12 °C.
       heated:
         says: No. An unheated space is heated to less than 12 °C, or not at all.
+        effect: elsewhere
+        in: caller
     chosen: unheated
     because: >
       The definition on p. 7 belongs to this factor. Annexe III says "moins de 12°C". Below 12 °C both agree: the space is unheated, although it has heating. No formula changes.
@@ -169,6 +185,8 @@ readings:
         says: No. It has a factor like any other unheated space.
       outdoors:
         says: Yes, from 0.005 m² of openings per m³. The factor is then 1.
+        effect: elsewhere
+        in: caller
     chosen: still-a-space
     because: >
       The note defines an open space only to choose the surface resistances of the wall. Table 6 has values for strongly ventilated spaces such as public parking, which would be of no use if they counted as outdoors. No formula changes.
@@ -196,8 +214,12 @@ readings:
         says: No.
       counted:
         says: Yes, in both.
+        effect: elsewhere
+        in: caller
       loss-only:
         says: Its loss counts in H_ue. Its area does not count in A_ue.
+        effect: elsewhere
+        in: caller
     chosen: left-out
     because: >
       Page 21 speaks of the loss "vers l'extérieur" and of walls to the outside or to another unheated space, and names no ground. The simplified formula for the same spaces, on p. 240, excludes floors on the ground in so many words. Against it,
@@ -212,6 +234,8 @@ readings:
         says: No. Their factor is 1, and they are no buffer space in the hourly calculation.
       calculated:
         says: Yes, as for any unheated space.
+        effect: elsewhere
+        in: caller
     chosen: one
     because: >
       Pages 19 and 20 set 1 for walls and bridges beside them, and the transmittance Ue of such a floor already takes the space below into account (definition on p. 8). A factor on top would count it twice.
@@ -228,6 +252,7 @@ readings:
         says: >
           Add Ru to the resistance of the wall, which then faces outdoors with a factor 1. The outer envelope of the space must be uninsulated. It is for an insulated ceiling below an attic that is not in use
           (Table 58, p. 239), or for a small space beside the building, such as a garage (Formula 230, p. 240). Not calculated here.
+        effect: not-calculated
     chosen: factor
     because: >
       Page 239 calls the resistance a simplified way for both kinds of space and refers to this section as the more detailed one. Page 21 calls it approximate. Annexe III (p. 124) asks for the factor. Never use both: the space would count twice. Page 239 adds that
@@ -242,6 +267,7 @@ readings:
         says: No. Losses are not negative, so Formula 4 gives 0 to 1.
       by-a-heat-balance:
         says: Yes, for a space with a heat source such as a boiler. The rules print nothing for it. Not calculated here.
+        effect: not-calculated
     chosen: never
     because: Formula 4 is explicit. It does not count heat that is produced in the space, which leaves the losses too high there.
     status: Settled for Formula 4. No use of the lower limit −5 is known.

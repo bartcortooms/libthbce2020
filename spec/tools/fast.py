@@ -19,9 +19,14 @@ def power(base, exponent):
     return base ** exponent
 
 
-def root(at, low, high):
-    """Where a function with one change of sign between the ends is zero: halve the distance until floating point ends it."""
+def root(at, low, high, sign=0):
+    """Where a function that rises (sign 1) or falls (-1) through zero between the ends is zero: halve the distance until floating point ends it.
+
+    There is a solution, so an end that lies on the wrong side of zero, by rounding, is the solution.
+    """
     at_low, at_high = at(low), at(high)
+    if sign and (sign * at_low >= 0 or sign * at_high <= 0):
+        return low if sign * at_low >= 0 else high
     if at_low == 0 or at_high == 0:
         return low if at_low == 0 else high
     if (at_low > 0) == (at_high > 0):
@@ -65,6 +70,8 @@ class Python(ast.NodeTransformer):
 
     def visit_Call(self, node):
         name = node.func.id
+        if name == 'distinct':
+            return ast.Name(f'(len(set(v_{node.args[0].id})) == len(v_{node.args[0].id}))')
         if name in REDUCE:
             index = node.args[0].id
             if name == 'count':
@@ -111,7 +118,10 @@ def source_of(component, options=None):
         index = item.get('per')
         if 'zero' in item:
             low, high = map(python, item['between'])
-            lines.append(f"    v_{name} = _root(lambda v_{name}: {python(item['zero'])}, {low}, {high})")
+            if 'solvable' in item:
+                lines.append(f"    if not ({python(item['solvable'])}): raise Refused({name + ' has no solution'!r})")
+            sign = {'rises': 1, 'falls': -1}.get(item.get('direction'), 0)
+            lines.append(f"    v_{name} = _root(lambda v_{name}: {python(item['zero'])}, {low}, {high}, {sign})")
         elif index:
             lines.append(f"    v_{name} = [{python(item['is'], index)} for i_{index} in range(n_{index})]")
         else:

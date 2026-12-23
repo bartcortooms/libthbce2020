@@ -40,8 +40,8 @@ constants:
 
 inputs:
   Type_reseau: { unit: choice, one_of: [none, loop, traced], meaning: 'kind of shared network, printed Typeréseauintergroupe-e: no shared pipes (0), a loop with a pump (1) or a pipe with an electric wire (2) (Table 280, p. 1075)' }
-  Q_w_2nd_e: { unit: Wh, per: ds_e, from: hot-water-pipes-of-a-group, meaning: 'heat that the network of the group asks for in this hour, with its own losses. Eqs. 1752, 1761 and 1764 print Q2nd-e' }
-  A_gr_em: { unit: m**2, per: ds_e, from: hot-water-needs, meaning: 'floor area of the group that the emitter of this network serves' }
+  Q_w_2nd_e: { unit: Wh, per: ds_e, from: hot-water-pipes-of-a-group, collect: { each: emitter }, meaning: 'heat that the network of the group asks for in this hour, with its own losses. Eqs. 1752, 1761 and 1764 print Q2nd-e' }
+  A_gr_em: { unit: m**2, per: ds_e, from: hot-water-needs, collect: { each: emitter }, meaning: 'floor area of the group that the emitter of this network serves' }
   theta_2nd_e: { unit: degC, per: ds_e, meaning: 'temperature of the water in the network of the group, the same value as in hot-water-pipes-of-a-group. 53 °C by convention, see the reading temperature-of-the-pipes there' }
   i_ecs: { unit: '1', per: ds_e, from: zone-schedules, meaning: '1 on a day on which water is heated for the zone of that group, otherwise 0. It is 0 only in the holidays of buildings for teaching (Eq. 47, p. 62). Table 280 gives it for a day and Eq. 1736 prints an hour. It is the same all day, so that makes no difference' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
@@ -58,7 +58,7 @@ inputs:
   depart_ballon: { unit: '1', meaning: '1 if the loop leaves a central tank and backup heaters in the homes do the rest (CESCAI and the like, p. 1079), otherwise 0. No effect without a loop. The name is ours' }
 
 state:
-  theta_b4_centr_1: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: 'temperature of the top zone of that central tank at the end of the hour before, printed θb4centr(h−1). No effect if depart_ballon is 0', initial: 50 °C (note on p. 1092) }
+  theta_b4_centr_1: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: 'temperature of the top zone of that central tank at the end of the hour before, printed θb4centr(h−1). No effect if depart_ballon is 0', initial: { is: 50, because: note on p. 1092 } }
 
 equations:
   id_encl: { unit: '1', eq: '1736', page: 1078, is: '1 if max_over(ds_e, i_ecs) > 0 else 0', meaning: 'printed idencl-e: 1 on a day on which at least one of the networks of the groups works' }
@@ -121,6 +121,7 @@ readings:
           Rat_besoins_prim_e: Q_w_2nd_e / Q_2nd_total if Q_2nd_total != 0 * Q_2nd_total else Rat_surface_prim_e
       its-share-of-the-area:
         says: Its share of the area, as the note says of the networks of “the group”. If a group has several networks here, this formula fits only when all of them ask for nothing or none does.
+        effect: as-printed
     chosen: none
     because: >
       The sentence above the equation calls the result the part of the whole demand that belongs to each group. Such parts add up to 1. With the note taken literally they add up to more, and Eqs. 1001 and 1004 (p. 669) would then give the groups together
@@ -136,6 +137,7 @@ readings:
         says: No. Only the networks that this shared network supplies count.
       all-of-the-group:
         says: Yes. This component does not see those networks, so it cannot calculate it.
+        effect: not-calculated
     chosen: only-these-pipes
     because: >
       The sum above the line of Eq. 1739 names only the group, while Eq. 1737 also names the shared network. But the sentence above Eq. 1739 speaks of the part of each group in the whole demand of this shared network, and a demand elsewhere is no part of that.
@@ -184,6 +186,8 @@ readings:
         says: Yes, as for a loop. Pass phi_pertes_vc_prim_e to recovered-losses.
       not-recovered:
         says: No. Pass 0 to recovered-losses.
+        effect: elsewhere
+        in: recovered-losses
     chosen: recovered
     because: >
       The sheet calculates this loss apart for a wire too, Table 280 lists it as a result for every kind of network, and Eq. 2361 names no exception. The pipe gives the same heat to the rooms, whatever warms the water. Against it, pp. 1083 and 1084 say that these losses
@@ -247,6 +251,7 @@ readings:
           W_compense: max(0 * phi_pertes_prim_e, phi_pertes_prim_e)
       as-printed:
         says: A negative amount.
+        effect: as-printed
     chosen: at-least-0
     because: >
       The page sets the electricity equal to the losses, which can be negative (see loop-colder-than-the-rooms). A heater cannot give electricity back, and generation-totals and energy-use-of-a-zone-or-building refuse a negative amount.
@@ -262,6 +267,8 @@ readings:
         says: Both ways together.
       one-way:
         says: The way out only. Such a length would have to be doubled first.
+        effect: elsewhere
+        in: caller
     chosen: out-and-back
     because: >
       Table 280 calls it the total length of the loop. The note says that a loop is about twice as long as a pipe with a wire, and Eq. 1744 takes the average of the water that leaves and comes back. The input decides, so no formula changes.

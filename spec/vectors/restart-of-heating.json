@@ -1,6 +1,6 @@
 {
  "component": "restart-of-heating",
- "version": "0.2.2",
+ "version": "0.2.3",
  "absolute": 1e-09,
  "cases": [
   {

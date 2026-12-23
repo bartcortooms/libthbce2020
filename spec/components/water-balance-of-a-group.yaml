@@ -30,10 +30,10 @@ inputs:
   w_int_occ: { unit: kg/h, from: occupants-and-internal-gains, meaning: 'moisture of the people in the group (Eq. 40, p. 61). Table 89 writes Aω_int_occ' }
   w_int: { unit: kg/h, from: occupants-and-internal-gains, meaning: 'other moisture in the group (Eq. 44, p. 61). Table 89 writes Aω_int_hors_occ. 0 in homes (p. 22)' }
   V: { unit: m**3, meaning: 'volume of the group (Table 89, p. 544). See the reading which-volume' }
-  rho_int: { unit: kg/m**3, from: zone-air-balance, meaning: 'density of the air of the group, calculated in this hour from the temperature and humidity at the end of the previous one (Eq. 132, p. 142). Printed ρi,g(h−1). See the reading which-density' }
+  rho_int: { unit: kg/m**3, from: zone-air-balance, collect: { own: group }, meaning: 'density of the air of the group, calculated in this hour from the temperature and humidity at the end of the previous one (Eq. 132, p. 142). Printed ρi,g(h−1). See the reading which-density' }
 
 state:
-  omega_i_fin: { unit: '1', from: water-balance-of-a-group.omega_i_end, meaning: 'kg of water vapour per kg of dry air in the group at the end of the previous hour, printed ωi,g,fin(h−1). This is omega_i_end of that hour', initial: Not stated in the text. See the reading first-hour. }
+  omega_i_fin: { unit: '1', from: water-balance-of-a-group.omega_i_end, meaning: 'kg of water vapour per kg of dry air in the group at the end of the previous hour, printed ωi,g,fin(h−1). This is omega_i_end of that hour', initial: { is: omega_i_first, because: Not stated in the text. See the reading first-hour. } }
 
 equations:
   Aw_int_occ: { unit: kg/s, table: '89', page: 544, basis: 'The conversion is not printed. See the reading moisture-per-hour-or-per-second', is: w_int_occ / s_per_h, meaning: 'moisture of the people, printed Aω_int_occ' }
@@ -56,6 +56,8 @@ readings:
         says: That of the outdoor air in the first hour, we of outdoor-climate. The caller gives it as omega_i_fin.
       other-value:
         says: Any other plausible value, which the caller chooses and reports.
+        effect: elsewhere
+        in: caller
     chosen: outdoor-air
     because: >
       The two tables list the value of the previous hour and give no first one. Other sheets do give first values, such as 19 °C for the air of the groups (Table 19, p. 119), and none was found for humidity in a text
@@ -70,6 +72,7 @@ readings:
     options:
       as-printed:
         says: A division by zero, so no value.
+        effect: as-printed
       moisture-stays:
         says: All moisture given off in the group stays in its air.
         sets:
@@ -106,6 +109,7 @@ readings:
         says: Multiply the volume by the printed density, which includes the water vapour.
       dry-air:
         says: Divide that density by 1 + omega_i_fin. The flows must then be given in dry air too.
+        with: { zone-air-balance: { dry-or-moist-air: dry-air } }
         sets:
           m_air: V * rho_int / (1 + omega_i_fin)
     chosen: density-as-printed
@@ -124,6 +128,8 @@ readings:
         says: From the temperature and the humidity at the end of the previous hour. That is the rho_int which zone-air-balance gives in this hour.
       of-the-previous-hour:
         says: The rho_int that zone-air-balance gave in the previous hour, so made from the values one hour older. No formula changes. The caller then gives that value.
+        effect: elsewhere
+        in: caller
     chosen: end-of-the-previous-hour
     because: The note says that in step h + 1 the density follows from the humidity and the temperature of step h. The difference is small, about 0.3 % for each kelvin between the two hours.
     in_2012: Page 532 has the same note.
@@ -137,6 +143,8 @@ readings:
         says: That of the air inside the group, measured between the inner faces of its walls, floor and ceiling.
       another-volume:
         says: Another one, such as the volume by outer dimensions. No formula changes. The caller then gives that value.
+        effect: elsewhere
+        in: caller
     chosen: air-inside
     because: >
       The table says only volume of the group. In Eq. 829 it holds the air of the group, times the density of that air. The volume decides how fast the humidity follows,
@@ -152,6 +160,8 @@ readings:
         says: No. The scenarios are used as they are.
       taken-out:
         says: Yes. Leave out the moisture of such rooms. No formula changes. The caller then gives a lower w_int.
+        effect: elsewhere
+        in: caller
     chosen: not-again
     because: >
       Page 546 says that this vapour plays no part because it is extracted directly. In homes the moisture other than that of people is already 0 by convention (p. 22). For other uses Eq. 43 (p. 61) gives moisture per kind of room, and
@@ -167,6 +177,7 @@ readings:
         says: That at the end of the previous hour. Then no group waits for another one.
       this-hour:
         says: That of this hour, as the mark (h) of ωmaj suggests. Not calculated here, because all groups would then have to be solved together.
+        effect: not-calculated
     chosen: previous-hour
     because: >
       Page 548 says that the value at the end of the previous hour feeds the exchanges between groups, and Eq. 174 (pp. 159–160) prints the humidity of the other groups and of the hall with the mark prev. The mark (h) then is that of the flow. The price is small: a group gives off water at its humidity during the hour, and its neighbour
@@ -182,6 +193,7 @@ readings:
         says: Keep the value. Nothing condenses.
       limit-at-saturation:
         says: Limit it to the humidity of saturated air. Not calculated here, because the section on the Bbio gives no such value for the air of the group.
+        effect: not-calculated
     chosen: no-limit
     because: >
       The equations have no limit, and p. 548 says that in the Bbio no water is taken out on cold coils. A result slightly below 0 is kept for the same reason: it comes from an outdoor humidity below 0,

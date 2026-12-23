@@ -60,10 +60,10 @@ runs:
   after-the-draws: { page: '1205 to 1208', meaning: 'with the temperatures after the draws. All results count. The names of the runs are ours' }
 
 state:
-  theta_b1_centr_1: { unit: degC, from: tank-zones.theta_b1, run: heating, meaning: 'temperature of zone 1 of the central tank at the end of the hour before, printed θbz^centr(h−1)', initial: 50 °C (note on p. 1092) }
-  theta_b2_centr_1: { unit: degC, from: tank-zones.theta_b2, run: heating, meaning: the same for zone 2, initial: 50 °C (note on p. 1092) }
-  theta_b3_centr_1: { unit: degC, from: tank-zones.theta_b3, run: heating, meaning: the same for zone 3, initial: 50 °C (note on p. 1092) }
-  theta_b4_centr_1: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: 'the same for zone 4, at the top', initial: 50 °C (note on p. 1092) }
+  theta_b1_centr_1: { unit: degC, from: tank-zones.theta_b1, run: heating, meaning: 'temperature of zone 1 of the central tank at the end of the hour before, printed θbz^centr(h−1)', initial: { is: 50, because: note on p. 1092 } }
+  theta_b2_centr_1: { unit: degC, from: tank-zones.theta_b2, run: heating, meaning: the same for zone 2, initial: { is: 50, because: note on p. 1092 } }
+  theta_b3_centr_1: { unit: degC, from: tank-zones.theta_b3, run: heating, meaning: the same for zone 3, initial: { is: 50, because: note on p. 1092 } }
+  theta_b4_centr_1: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: 'the same for zone 4, at the top', initial: { is: 50, because: note on p. 1092 } }
 
 equations:
   theta_entrant_dec: { unit: degC, eq: '2073', page: 1204, is: theta_moy_prim_e, meaning: 'temperature of the water that enters the tanks of the flats, printed θentrant^dec. It is theta_entrant of tank-draw and of tank-zones for these tanks. See the reading water-that-enters-the-flats' }
@@ -110,8 +110,10 @@ readings:
           theta_entrant_dec: theta_cw
       each-in-its-place:
         says: Cold water for the volume drawn (tank-draw), and water from the loop for the temperatures after it (tank-zones), as Eq. 1774 (p. 1094) does for water that waste water has warmed. Not calculated here, because it needs two temperatures.
+        effect: not-calculated
       as-the-loop-and-taken-from-the-tank:
         says: As warm as the loop, and the heat of that water above the mains is also taken from the central tank. Not calculated here, because no page prints it. The draw fails on hot days as with as-the-loop.
+        effect: not-calculated
     chosen: as-the-loop
     because: >
       The sentence and Eq. 2073 say the same, both are clear, and 2012 prints them too. A flat in such a building does get its water from the loop. So the text is followed, although three things speak against it.
@@ -154,6 +156,7 @@ readings:
           phi_boucle: 0 * phi_pertes_vc_prim_e if Is_rechauf_bcl_e == 1 else phi_pertes_vc_prim_e + phi_pertes_hvc_prim_e
       tank-supplies-them-too:
         says: Yes, as printed.
+        effect: as-printed
     chosen: heater-supplies-them
     because: >
       The electricity of that heater is equal to the losses (Eq. 1746), and Eq. 1752 does not ask the generation for them a second time. Sheet 9.17 calls this installation a generation (p. 1197). If the tank gave them too, the same heat would be supplied twice.
@@ -201,6 +204,7 @@ readings:
         says: Yes. Run tank-zones for step 10 and again for step 12.
       only-after-the-sun:
         says: No. Zone 4 stays colder than the zones below it until step 12. The solar loop then sees a warmer zone 1.
+        effect: not-calculated
     chosen: mixed-in-both-steps
     because: >
       The sheet of the tank mixes the zones whenever one is warmer than the zone above it (Eq. 1778, pp. 1094–1095). Against it, step 12 has a sentence on stratification and step 10 has none. All the heat leaves one zone, so without mixing zone 4 could fall far below 0 °C. The runs of tank-zones decide, so no formula changes here.
@@ -231,6 +235,7 @@ readings:
         says: No. It stays in the central tank until the next hour.
       the-others-take-it:
         says: Yes. Not calculated here, because the page has no formula for it.
+        effect: not-calculated
     chosen: stays-in-the-central-tank
     because: Each set has its own minimum in Eq. 2078, and Eq. 2080 takes from the central tank only what the sets really take. The text does not discuss the case.
     in_2012: The same equations (Eqs. 1675, 1676 and 1678, pp. 1090 to 1092).
@@ -249,6 +254,7 @@ readings:
           Q_dispo_ens: Q_dispo * ((V_1 + V_2 + V_3 + V_4) * nb_sto / V_base)
       number-of-tanks:
         says: One volume for all sets, because the symbol has no index for the set. It then drops out, and the number of tanks decides. Not calculated here.
+        effect: not-calculated
     chosen: lowest-zone
     because: >
       The equation prints the zone z_base. The sheet does not define it for the tanks of the flats. We take zone 1, which gets the heat (p. 1206). Against it, Eq. 2078 brings the whole tank to the temperature of the loop. The figures differ only if the backup heats another share of the tank in one set than in another.
@@ -263,6 +269,8 @@ readings:
         says: No.
       several:
         says: Yes. Count identical tanks as one, and pass the volume of one zone of all of them together. The losses of these tanks must then be added up too.
+        effect: elsewhere
+        in: caller
     chosen: one
     because: Eq. 2065 fixes the number at 1, and no other equation of the sheet uses it. The table allows any number and gives 1 as the conventional value. The input decides, so no formula changes.
     in_2012: Eq. 1662 (p. 1087) also fixes the number at 1. We did not look up the table.
@@ -276,6 +284,8 @@ readings:
         says: 'θb_moy_ech, the result of tank-temperature-at-the-exchanger: the mean of before and after the heat was taken out, over the zones that the exchanger covers. Pass it the temperatures after step 10 in the place of those after the last draw.'
       lowest-zone:
         says: The temperature of zone 1 after step 10. Pass that value to solar-loop.
+        effect: elsewhere
+        in: solar-loop
     chosen: mean-at-the-exchanger
     because: >
       The figure sends θb_moy_ech from the central tank to the solar loop, and lists the height of its exchanger among the data. The equations of the solar loop take that quantity too (p. 1168). Against it, the words of step 11 name the lowest zone, at hour h. Eq. 2066 (p. 1202) also puts the exchanger in the lowest zone. If it covers only that zone (hrel_ech 0), just the moment differs. The input of solar-loop decides, so no formula changes here.

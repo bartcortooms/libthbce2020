@@ -31,7 +31,7 @@ inputs:
   theta_ext_by_pass_PC_ete: { unit: degC, meaning: 'the limit for the outdoor air in the rest of the year' }
 
 state:
-  theta_i_fin: { unit: degC, per: unit, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the rooms at the end of the previous hour, as the unit sees it (Table 74, p. 455). See the reading rooms-of-a-unit. The link holds for a unit with one group', initial: Not stated in these sheets. See the reading first-hour of zone-air-balance }
+  theta_i_fin: { unit: degC, per: unit, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the rooms at the end of the previous hour, as the unit sees it (Table 74, p. 455). See the reading rooms-of-a-unit. The link holds for a unit with one group', initial: { is: theta_i_first, because: Not stated in these sheets. See the reading first-hour of zone-air-balance } }
 
 equations:
   qm_air: { unit: kg/s, eq: '753', page: 456, is: 'sum_over(unit, q_m_air_neuf)', meaning: 'air that enters the duct for all units together, printed mair' }
@@ -57,6 +57,7 @@ readings:
     options:
       as-printed:
         says: It divides by the flow, which is 0, and has no value.
+        effect: as-printed
       plain-mean:
         says: The mean of the units, each counted once.
         sets:
@@ -76,6 +77,7 @@ readings:
           balanced-ventilation-of-a-dwelling, which weighs with the air drawn out.
       mean-of-the-groups:
         says: Another mean, for example one weighted by floor area. No page seen has it.
+        effect: not-calculated
     chosen: weighted-by-its-air
     because: Page 410 says that Eq. 671 is meant for the control of a ground duct. We found no such equation for a balanced unit. The mean of p. 377 serves a bypass with the same rules, and p. 449 says that this control is modelled on that one.
     status: Printed for one kind of unit. No official answer known for the other.

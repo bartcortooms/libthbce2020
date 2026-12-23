@@ -52,12 +52,12 @@ inputs:
   phi_pertes_4: { unit: W, from: tank-losses, meaning: 'the same for zone 4' }
 
 state:
-  theta_b1_prev: { unit: degC, from: tank-zones.theta_b1, run: heating, meaning: 'temperature of zone 1 at the end of the previous hour, printed θbz(h−1)', initial: 50 °C (note on p. 1092) }
-  theta_b2_prev: { unit: degC, from: tank-zones.theta_b2, run: heating, meaning: 'the same for zone 2', initial: 50 °C (note on p. 1092) }
-  theta_b3_prev: { unit: degC, from: tank-zones.theta_b3, run: heating, meaning: 'the same for zone 3', initial: 50 °C (note on p. 1092) }
-  theta_b4_prev: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: 'the same for zone 4', initial: 50 °C (note on p. 1092) }
-  theta_reg_1: { unit: degC, from: tank-thermostat.theta_reg, meaning: 'temperature that the sensor read one hour earlier, printed θb(zreg_base)(h−2)', initial: 50 °C. See the reading temperature-before-the-first-hour }
-  phi_pertes_reg_1: { unit: W, from: tank-thermostat.phi_pertes_reg, meaning: 'heat lost in the previous hour by the zone with the sensor, printed Φpertes,z_reg_base(h−1)', initial: '0. The text gives none. At 50 °C the condition holds with any heat loss, so the value has no effect' }
+  theta_b1_prev: { unit: degC, from: tank-zones.theta_b1, run: heating, meaning: 'temperature of zone 1 at the end of the previous hour, printed θbz(h−1)', initial: { is: 50, because: note on p. 1092 } }
+  theta_b2_prev: { unit: degC, from: tank-zones.theta_b2, run: heating, meaning: 'the same for zone 2', initial: { is: 50, because: note on p. 1092 } }
+  theta_b3_prev: { unit: degC, from: tank-zones.theta_b3, run: heating, meaning: 'the same for zone 3', initial: { is: 50, because: note on p. 1092 } }
+  theta_b4_prev: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: 'the same for zone 4', initial: { is: 50, because: note on p. 1092 } }
+  theta_reg_1: { unit: degC, from: tank-thermostat.theta_reg, meaning: 'temperature that the sensor read one hour earlier, printed θb(zreg_base)(h−2)', initial: { is: 50, because: See the reading temperature-before-the-first-hour } }
+  phi_pertes_reg_1: { unit: W, from: tank-thermostat.phi_pertes_reg, meaning: 'heat lost in the previous hour by the zone with the sensor, printed Φpertes,z_reg_base(h−1)', initial: { is: 0, because: 'The text gives none. At 50 °C the condition holds with any heat loss, so the value has no effect' } }
 
 equations:
   f_p:
@@ -155,6 +155,8 @@ readings:
         says: At the start. The night programme works from 0 to 5 h and the day programme from 11 to 17 h.
       end:
         says: At the end. Pass Hleg of legal-time, or 24 for the hour that ends at midnight, with the same result. The night programme then works from 23 to 4 h, and the day programme from 10 to 16 h.
+        effect: elsewhere
+        in: caller
     chosen: start
     because: >
       This sheet says so itself: p. 1112 calls 4 h the hour from 4 to 5, p. 1111 calls 0 h the first hour of the night, and it says that the night lasts from 0 to 5 h. These lines belong to the optimised control, which has the same equation for the night. Against it, the formula of p. 31 gives the end of the hour.
@@ -188,6 +190,7 @@ readings:
         says: '2, as the table says.'
       one:
         says: '1, as Eq. 1812 prints. It would then select the night programme as well.'
+        effect: not-calculated
     chosen: two
     because: Eqs. 1811 and 1812 give the same number to two programmes that exclude each other. The table gives them 1 and 2. Here the programme has a name, so no formula changes.
     in_2012: There is no day programme (pp. 978 and 983).
@@ -201,6 +204,8 @@ readings:
         says: The zone that the user enters.
       with-the-heater:
         says: Zone 1, with the heater. Pass 1.
+        effect: elsewhere
+        in: caller
     chosen: entered
     because: >
       The table lists the zone from 1 to 4 without a conventional value. Figure 198 (p. 1158) names the sensor of a backup heater among the data entered, and not this one. Eq. 1947 fixes the zone of the heater only. Against it, Figure 183 draws a small circle on a line into zone 1, beside the exchanger, which looks like a sensor. The text under it does not explain it. If the data of the house say nothing, zone 1 is the best supported value. It matters much: cold water reaches a sensor at the bottom first and one at the top last. With a weak heater and the sensor at the top, the top zone cools while the lowest one warms. The water at the sensor is then not rising, and between the two limits the heater stops although most of the tank is cold.
@@ -232,6 +237,8 @@ readings:
         says: 50 °C, like the whole tank at the start. The water is then not rising.
       cooler:
         says: Less, for example the 0 of a memory that was never filled. The water then counts as rising.
+        effect: elsewhere
+        in: caller
     chosen: fifty
     because: >
       The note gives 50 °C for the hour before and says nothing of the one before that. With a hysteresis below 5 K it makes no difference, because 50 °C is then below the lower limit. From 5 K on, a tank from which nothing is drawn is left alone with 50 °C before, and heated with less.
@@ -246,7 +253,8 @@ readings:
       over-one-hour:
         says: The loss lasts for the whole hour.
       as-printed:
-        says: Use the number as it is. The result is the same, but the units do not agree, so this is not calculated here.
+        says: 'Use the number as it is. The result is the same, but the units do not agree, so this is not calculated here. A time step lasts one hour, so a loss in W and its heat in Wh have the same number.'
+        effect: none
     chosen: over-one-hour
     because: A time step is one hour, so the numbers are the same. Table 290 (p. 1154) gives the losses of the tank in Wh.
     status: Units. It changes no result with a time step of one hour.

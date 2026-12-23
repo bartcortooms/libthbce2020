@@ -114,6 +114,7 @@ readings:
         says: It is spread. Eq. 403 counts it for 14 of the 168 hours, and every hour has the same flow.
       hour-by-hour:
         says: An indicator of the hour, CTRL_vent,granddebit, chooses the high or the normal flow. Not calculated here, because the sheet does not define the indicator. The nearest thing is Table 67, p. 425, for hybrid ventilation, with 11 to 12 h and 18 to 19 h in houses, 11 to 13 h and 18 to 20 h in flats.
+        effect: not-calculated
     chosen: spread
     because: >
       Both pairs of equations give the same quantity, and no sentence says when each applies. Page 336 and note 1 on p. 337 give a number of hours per week for the
@@ -130,8 +131,10 @@ readings:
         says: Yes.
       hours-added:
         says: No. If one device sets all outlets to the high flow, each command adds its hours, so a kitchen and a bathroom make 28. Not calculated here.
+        effect: not-calculated
       as-installed:
         says: No. The table has 7 hours with a timer, and 28 in flats with natural or hybrid ventilation. Not calculated here.
+        effect: not-calculated
     chosen: always-14
     because: >
       Note 1 and the last line of the table give 14 for the Bbio without an exception. The other lines and note 3 are about installed systems, which the
@@ -147,6 +150,8 @@ readings:
         says: No. It gets the flows that hygiene rules ask for.
       from-the-assessment:
         says: Yes. Its normal flow follows from the mean flow in the technical assessment of the product. Not calculated here. The caller can give that normal flow.
+        effect: elsewhere
+        in: caller
     chosen: same-as-any-home
     because: >
       Page 331 gives homes their hygiene flow in the Bbio, and sheet 6.1 (p. 324) gives every building one conventional system. The formula and the note do
@@ -162,6 +167,7 @@ readings:
         says: No. It uses the sections that p. 335 names, whose title is about systems other than these.
       formulas-for-two-fans:
         says: Yes, Eqs. 391 to 398 and 406 to 411. Not calculated here, because they need flows that the Bbio does not define. The excess would then follow §6.2.3.3.2, p. 338, which names no value for the Bbio.
+        effect: not-calculated
     chosen: formulas-for-other-systems
     because: >
       Page 335 names the sections for the Bbio by number. The Bbio system does have two fans (p. 324), so their title does not fit it. The other formulas have no hygiene flow for homes and no value for the Bbio.
@@ -179,6 +185,7 @@ readings:
         says: No. Every building gets the flows and the system of the Bbio, also one with natural ventilation or with fresh air by opening windows.
       installed:
         says: Yes, for those two. Not calculated here. Natural ventilation then has no flows to give (note 2, p. 332), and airing by windows has an excess of its own (p. 338).
+        effect: not-calculated
     chosen: conventional
     because: >
       Page 324 names one system for the Bbio without an exception, and Eq. 414 (p. 338) gives the Bbio its own excess right below the case of airing by windows. The notes on natural ventilation and on airing describe those systems
@@ -234,6 +241,8 @@ readings:
         says: Each group gets the flows of its own rooms.
       by-area:
         says: Each group gets a part by its floor area. No formula changes. The caller then gives that part.
+        effect: elsewhere
+        in: caller
     chosen: by-rooms
     because: >
       Page 331 defines the flows for the group, and p. 332 speaks of rules per room and of adding the flows up per group, though only for airing by windows. Page 321 shares by area, but between zones of collective housing
@@ -249,8 +258,10 @@ readings:
         says: Yes. As much air is blown in as is drawn out, in every group.
       every-mouth:
         says: Yes, and every mouth gets it. A group with two extraction mouths then loses twice as much air. Not calculated here, because the mouths are not an input.
+        effect: not-calculated
       one-of-the-two:
         says: No. Isouf makes a group one with extraction or one with supply. Not calculated here, because nothing says which groups get which.
+        effect: not-calculated
     chosen: both
     because: >
       Isouf describes a mouth, not a group, and each kind of mouth gets the whole flow for the area of the group. Giving that to several mouths
@@ -267,6 +278,7 @@ readings:
         says: To each group. A zone of three groups then moves at least 180 m³/h in empty hours.
       zone:
         says: To the zone or the system, shared among its groups. Not calculated here, because it needs the other groups.
+        effect: not-calculated
     chosen: group
     because: >
       The equation compares 60 with a flow for the area of the group, and p. 331 defines all flows for the group. The way a building is divided into groups
@@ -317,6 +329,7 @@ readings:
           occupied: 1 if I_vent > 0 else 0
       only-one-is-occupied:
         says: The flow of empty hours, unless the indicator is exactly 1.
+        effect: as-printed
       weighted:
         says: A mean of the two flows, weighted with the indicator.
         sets:

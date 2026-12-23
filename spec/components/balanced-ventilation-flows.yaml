@@ -121,6 +121,7 @@ readings:
         says: The equations for homes, with a high and a normal flow and the hours of Table 57.
       as-an-air-handling-unit:
         says: The equations titled "Cas des CTA et des VMC double flux", with an active flow CH and a neutral flow ZN. Not calculated here, because a home has neither.
+        effect: not-calculated
     chosen: as-other-homes
     because: >
       Against the choice stand the titles: the parts with the equations used here are for ventilation "autre que la CTA et que la VMC double flux", and p. 331 repeats it in a sentence. But everything that sheet 6.3 takes for a home belongs to them. Its system of type 1 takes the flows
@@ -142,6 +143,7 @@ readings:
           A_cond: "A_cond_projet if Is_surf_cond_def == '0' else (SHAB_gr * Ratsurfcond if Usage_number == '1' else sum_over(terminal, abs(q_regul)) * Ratdebcond)"
       refuse:
         says: There is no default. The project must give its own area. Not calculated here.
+        effect: not-calculated
     chosen: high-flow
     because: >
       For "une CTA ou une VMC double flux" Eqs. 426 and 427 print the highest active flow, CH,max. A home has no such flow: Table 56 (p. 328) gives it to the CTA. The high flow is the highest flow of a home, and the equations for the other systems have the same form with it.
@@ -157,6 +159,8 @@ readings:
         says: Not by rule. The caller gives the flow of each inlet.
       equal:
         says: Yes, the inlets of the dwelling together have the flow of its outlets. No formula changes. The caller then gives such values.
+        effect: elsewhere
+        in: caller
     chosen: supplied-by-the-caller
     because: >
       Equations 387 to 390 take separate values for the two sides, and Table 56 lists high and normal flows of its own for the air blown into a home. The strongest evidence for equal flows is on the next page: under "Cas des CTA et des VMC double flux", Eqs. 394, 395 and 398 set the air drawn out
@@ -173,8 +177,12 @@ readings:
         says: The hours of all devices that raise its flow, added up as in note 3. No formula changes. The caller counts the devices.
       one-device:
         says: 14 hours, the default for one manual device, whatever the outlets do. No formula changes.
+        effect: elsewhere
+        in: caller
       none:
         says: 0 hours. An inlet without a switch always has the normal flow. No formula changes.
+        effect: elsewhere
+        in: caller
     chosen: all-devices-that-switch-it
     because: >
       An inlet in a bedroom has no switch of its own. Its flow rises when a device in the kitchen or the bathroom raises that of the unit, so its working "n'est pas indépendant", the words of note 3. The note then gives each terminal the hours of all devices. Against it, the note gives outlets only as an example,
@@ -191,6 +199,8 @@ readings:
         says: The inlets have the default, 1.3, and the outlets their 1.15.
       one-for-the-unit:
         says: One value for both sides, the default unless all terminals are certified. No formula changes. The caller then gives default for the outlets too.
+        effect: elsewhere
+        in: caller
     chosen: each-terminal-its-own
     because: >
       The table goes by "composants", and a certificate says something about the component that has it. Equations 412 and 413 multiply the flow of each terminal. Against it, Cdep has no index of a terminal there, while the flows have one. The page also names the design of the whole installation as a reason for the excess,
@@ -205,6 +215,7 @@ readings:
         says: Nothing. It is a sign that went wrong in the print.
       hour:
         says: It stands for the hour, (h). No formula changes, because the flows of a home are the same in every hour.
+        effect: none
     chosen: nothing
     because: >
       Text and tables do not explain the square, and Table 56 (pp. 327 and 328) lists the flows on the right without it. Both options give the same numbers.

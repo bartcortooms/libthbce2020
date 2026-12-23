@@ -94,6 +94,7 @@ readings:
     options:
       as-printed:
         says: 'The mass of a mean hour times the share of this hour in the year, M / 8760 · T(h).'
+        effect: as-printed
       share-of-the-year:
         says: The mass of the year times that share.
         sets:
@@ -181,6 +182,8 @@ readings:
         says: Pstandby. Give the sum over all machines.
       Poff:
         says: 'Poff_m + Poff_d, which can be the power of standby, of waiting for people or of running empty. To calculate it, give this sum as Pstandby and ScVeille yes.'
+        effect: elsewhere
+        in: caller
     chosen: Pstandby
     because: >
       Eqs. 2322 and 2323 name it. Step 2 asks for the two Poff for just these hours, and no formula uses them. Page 1316 also names Pstartup, which is defined nowhere. Table 318 gives them the powers of running empty as a default, so a machine that runs empty all night would count as such with the other option and not with this one.
@@ -194,6 +197,8 @@ readings:
         says: For all escalators together.
       machine:
         says: 'For each machine. To calculate it, give 88 W times their number as Pstandby and ScVeille yes.'
+        effect: elsewhere
+        in: caller
     chosen: building
     because: >
       The equation gives the demand of the escalators of the building and prints 88 W. Table 318 describes Pstandby as the power of a machine, with the same 88. Page 1313 says that Pstandby has no default at all.
@@ -207,8 +212,12 @@ readings:
         says: One value for the machines up and one for those down, as for Pnoload.
       one-number:
         says: One number for both. To calculate it, give it twice.
+        effect: elsewhere
+        in: caller
       one-for-all:
         says: One number for all machines together. To calculate it, give half of it for each direction.
+        effect: elsewhere
+        in: caller
     chosen: by-direction
     because: The page has one symbol, and uses it for a machine up and for a machine down. Step 2 adds up the other power, Pnoload, by direction, and does not mention this one.
     status: No official answer known.
@@ -221,6 +230,7 @@ readings:
         says: Yes, the low power and the load.
       only-while-empty:
         says: 'Only in the part of the hour in which nobody rides. The page does not give this part, so it cannot be calculated.'
+        effect: not-calculated
     chosen: always
     because: Both equations print it. Table 318 defines this power without passengers, and says that the machine returns to its nominal speed when somebody comes.
     status: No official answer known.
@@ -233,6 +243,7 @@ readings:
         says: 'Add up what each machine takes when it is empty. Give Slowspeed yes, and as Pslowspeed the low power of those that slow down plus the Pnoload of the others, for each direction.'
       not-covered:
         says: The method covers only buildings in which all machines are alike.
+        effect: not-calculated
     chosen: add-up
     because: >
       Pages 1315 and 1316 add up the powers of all machines and have one Slowspeed for the building. Eqs. 2311 to 2314 are for one machine, and adding them up gives this. The limit of 0 on the way down then holds for the sum, and not for each machine.
@@ -246,6 +257,8 @@ readings:
         says: The most people that the timetables put in the zone at one moment.
       nominal:
         says: 'The nominal density times the area, whatever the timetables. To calculate it, give that number as NB.'
+        effect: elsewhere
+        in: caller
     chosen: peak
     because: >
       The equation takes the largest value in the year of a sum over the rooms, of the number of people that the scenarios give. The table of symbols takes the nominal density from the same chapter, which goes into that number. The two are the same if all rooms are full at one moment.
@@ -259,6 +272,8 @@ readings:
         says: 'Only in the open hours. In the closed ones it is at rest like an escalator, and if it slows down it takes Pslowspeed.'
       every-hour:
         says: Yes, day and night. To calculate it, give Pnoload as Pstandby.
+        effect: elsewhere
+        in: caller
     chosen: same-model
     because: The page says that walkways follow the same assumptions and that the model reduces to this with H = 0. That is true of Eq. 2321, and not of Eq. 2322.
     status: No official answer known.
@@ -271,6 +286,7 @@ readings:
         says: Table 310, in the sheet on lifts.
       table-311:
         says: Table 311.
+        effect: not-calculated
     chosen: table-310
     because: Table 311 (p. 1302) holds the efficiency of lifts. Table 310 (pp. 1300 and 1301) has trips by use, under the same symbol.
     status: Settled by the two tables.
@@ -283,6 +299,7 @@ readings:
         says: 'BVz · NBz, the trips of its people in a year.'
       trips-of-the-hour:
         says: 'The trips in this hour, BVz · NBz · Uz(h).'
+        effect: not-calculated
     chosen: trips-of-the-zone
     because: The sentence above speaks of the need for trips of each zone, which is what p. 1315 calls BV, here for all people. The symbol has no hour.
     status: Settled by that sentence.
@@ -295,6 +312,7 @@ readings:
         says: H_m.
       d-is-up:
         says: H_d.
+        effect: not-calculated
     chosen: m-is-up
     because: Page 1316 says so and gives an example. All other symbols with _m belong to the way up. The two lines of the table are swapped.
     status: Settled by p. 1316.

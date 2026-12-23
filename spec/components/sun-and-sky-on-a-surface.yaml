@@ -128,6 +128,7 @@ readings:
     options:
       radians:
         says: Table 1 gives γ in radians, and the formula names no other unit. The factor then stays between 2.4 and 20.4 lm/W.
+        effect: as-printed
       degrees:
         says: The formula wants degrees. The factor then rises from 2.4 lm/W at the horizon to about 109 at 69°, and is 66 at 90°.
         sets:
@@ -147,6 +148,7 @@ readings:
     options:
       as-printed:
         says: Eq. 6 has no condition. The cosine is negative, so the result lies between −90 and 0 degrees. With the sun exactly in the plane of the window, the equation divides by zero.
+        effect: as-printed
       as-eq-4:
         says: Use 90 degrees, as Eq. 4 does for any part of the envelope.
         sets:
@@ -171,6 +173,7 @@ readings:
           summer day) and a wall that faces north (180°), it is −300°, and Eq. 4
           treats the sun as behind the wall. For a wall that faces exactly north the text also leaves open whether its
           azimuth is −180° or 180°, and here the first would give 60°.
+        effect: as-printed
       brought-back:
         says: Bring the difference back too. The same sun is then at 60° from the direction of the wall, and in front of it.
         sets:
@@ -193,6 +196,7 @@ readings:
         says: >
           The list of outputs of Table 1 calls ψ the hour angle, counted from noon. The azimuth would then follow from the
           hour angle, the latitude and the date. The text prints no formula for that, so this option cannot be calculated here.
+        effect: not-calculated
     chosen: azimuth
     because: Eq. 7 is the angle between two directions only if ψ and α are both azimuths. Three other places describe an azimuth.
     in_2012: The same two descriptions, pp. 39 and 40, and the azimuth in Table 2, p. 44. It does not help.
@@ -208,6 +212,7 @@ readings:
         says: >
           Calculate the position for a chosen moment, such as the middle of the hour. Table 1 has a latitude and a longitude
           but the sheet prints no formula, so this option cannot be calculated here.
+        effect: not-calculated
     chosen: as-given
     because: >
       Table 1 lists γ and ψ among the data that come with the weather, and p. 31 passes such data on unchanged. The two
@@ -225,14 +230,17 @@ readings:
         says: Calculate with a negative height if there is no direct sunlight in that hour, and refuse the hour if there is.
       refuse:
         says: Table 1 gives 0 as the minimum height. Refuse every negative one, so that the weather must give 0 at night.
+        effect: not-calculated
       as-printed:
         says: >
           No equation tests the height. A negative one with direct sunlight would light a surface from below, make I_Dh
           negative and, below −0.19°, E_Dn too. The domain excludes it, so this option cannot be calculated here.
+        effect: not-calculated
       no-direct-sunlight:
         says: >
           Take the direct terms and I_Dh as 0 when the sun is down. The text does not print this. The domain excludes the
           case, so this option cannot be calculated here.
+        effect: not-calculated
     chosen: only-without-direct-sunlight
     because: >
       A calculated height is negative at night. The other case of Eq. 18 gives a sensible answer for it, and
@@ -251,6 +259,7 @@ readings:
         says: Accept −180 to 360 degrees for the surface and any azimuth for the sun, and bring both back into −π to π.
       table-only:
         says: Refuse a surface azimuth outside 0 to 360 degrees, as Table 2 gives it, and a sun azimuth outside −π to π.
+        effect: not-calculated
     chosen: any-way-of-counting
     because: >
       Page 278 defines a window that faces south by an azimuth from −45 to 45 degrees, so the text itself uses negative ones. Page
@@ -304,6 +313,7 @@ readings:
         says: The sky temperature minus the air temperature. A colder sky gives a negative value.
       as-the-table:
         says: Table 2 describes a flux from outdoors towards the sky. That would be positive under a cold sky.
+        with: { opaque-walls: { sign-of-the-sky-exchange: as-the-table }, thermal-bridges: { sign-of-the-sky-exchange: as-the-table }, window-heat-and-light: { sign-of-the-sky-exchange: as-the-table } }
         sets:
           Q_er: h_re * (T_e - T_eciel) * max(cos(beta_rad), 0)
     chosen: as-eq-17
@@ -323,6 +333,8 @@ readings:
         says: >
           The list of outputs of Table 1 gives K. Subtracting an air temperature in degrees Celsius from it would then
           be wrong by 273.15. A caller with a sky temperature in kelvins must convert it first.
+        effect: elsewhere
+        in: caller
     chosen: celsius
     because: Eq. 17 subtracts the air temperature, which every table gives in degrees Celsius.
     in_2012: K on p. 40, and degrees Celsius on pp. 39, 44 and 45, as in 2020.

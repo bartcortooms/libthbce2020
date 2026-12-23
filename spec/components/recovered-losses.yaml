@@ -57,7 +57,7 @@ inputs:
   Rat_surf_dp: { unit: '1', per: dp, meaning: 'floor area of this group divided by that of all groups that the network serves. See the reading area-share-of-heating-networks' }
   phi_pertes_vc_dp: { unit: Wh, per: dp, meaning: 'heat lost inside the heated volume by the whole shared network (Eq. 923, p. 608, for heating). Negative for cooling (Eq. 931, p. 609)' }
   phi_aux_vc_dp: { unit: Wh, per: dp, meaning: 'heat of the pump of that network. Sheet 8.10 sets it to 0 by convention, for heating (p. 608) and for cooling (Eq. 935, p. 609)' }
-  Rat_surface_prim_e: { unit: '1', per: dp_e, from: [hot-water-pipes-between-groups, pipes-to-the-hot-water-substations], meaning: 'floor area of this group served by the hot water network divided by the whole area that it serves. That component gives it for each network inside the groups: add up those of this group. See the reading area-share-of-hot-water-networks' }
+  Rat_surface_prim_e: { unit: '1', per: dp_e, from: [hot-water-pipes-between-groups, pipes-to-the-hot-water-substations], collect: { sum: ds_e }, meaning: 'floor area of this group served by the hot water network divided by the whole area that it serves. That component gives it for each network inside the groups: add up those of this group. See the reading area-share-of-hot-water-networks' }
   phi_pertes_vc_prim_e: { unit: Wh, per: dp_e, from: [hot-water-pipes-between-groups, pipes-to-the-hot-water-substations], meaning: heat lost inside the heated volume by the whole shared hot water network (sheet 9.8) }
   phi_aux_vc_dp_e: { unit: Wh, per: dp_e, from: [hot-water-pipes-between-groups, pipes-to-the-hot-water-substations], meaning: 'heat of the pump of that network. Sheet 9.8 sets it to 0 by convention (Table 280, p. 1077)' }
   Rat_surf_gen: { unit: '1', per: gen, meaning: 'floor area of this group divided by that of all groups that the generation serves, for all services together. See the reading area-share-of-a-generation' }
@@ -113,8 +113,12 @@ readings:
         says: Yes, as in Th-C. Run this component in both.
       th-c-only:
         says: No. Pass 0 for phi_recup_conv and phi_recup_rad in Th-D.
+        effect: elsewhere
+        in: caller
       fans-only-in-th-d:
         says: In Th-D only the heat of ceiling fans counts. Pass phi_th_BA_vc, and nothing for all other equipment.
+        effect: elsewhere
+        in: caller
     chosen: th-c-and-th-d
     because: >
       The sheet names no calculation, so it excludes none. The heat of ceiling fans enters the balance through this sheet only (Eq. 2355), and p. 993
@@ -132,6 +136,8 @@ readings:
         says: Yes, as far as the sheet of the heater includes it. Pass phi_vc_tot and phi_dec_vc_gnr as they come from there.
       left-out:
         says: No. Take it off phi_vc_tot and phi_dec_vc_gnr before passing them.
+        effect: elsewhere
+        in: caller
     chosen: included
     because: >
       Table 324 describes both inputs as losses and consumption of auxiliaries, and the sheet of the boilers adds this electricity to the
@@ -150,6 +156,8 @@ readings:
           and phi_aux_vc_dp the heat of its pump, printed φpertes_vc and φaux_vc in Table 105. If it both heats and cools, do so for each.
       left-out:
         says: No. This sheet has no term for them.
+        effect: elsewhere
+        in: caller
     chosen: as-shared-networks
     because: >
       Page 616 attributes the losses of these networks to the groups in proportion to a ratio, and Table 105 lists the heat that they
@@ -166,7 +174,8 @@ readings:
       energy-of-the-hour:
         says: An energy in Wh, as Table 324 prints. Divide it by the length of the hour to get the power that group-gains takes.
       average-power:
-        says: A power in W, as Table 52 prints. The numbers are the same.
+        says: 'A power in W, as Table 52 prints. The numbers are the same. The time step is one hour, so an energy in Wh and an average power in W are the same number.'
+        effect: none
     chosen: energy-of-the-hour
     because: The inputs of this sheet are energies in Wh, and the balance of the group adds powers in W. With the time step of one hour of this method, both are the same number.
     in_2012: The same print, Wh in the table of names (p. 1123).
@@ -203,6 +212,8 @@ readings:
         says: >
           Over the tanks, and over the shared heating networks, as printed under the sums. Pass 0 for a water heater without a tank and for the pump of
           a hot water network that has no heating network with its number.
+        effect: elsewhere
+        in: caller
     chosen: as-the-terms
     because: >
       A tank has no heat of a water heater, and a heating network has none of a hot water pump. The second sum of Eq. 2361, for the pipes of the same networks, runs over the hot
@@ -218,6 +229,8 @@ readings:
         says: The areas that the hot water emitters on that network serve, in this group and in all groups.
       whole-groups:
         says: The whole floor areas of the groups.
+        effect: elsewhere
+        in: caller
     chosen: served-by-hot-water
     because: >
       The three tables of the hot water sheets that define this ratio all use the areas of the emitters. Against it, p. 1338 shares losses by the floor
@@ -233,6 +246,7 @@ readings:
         says: In phi_vc_tot. No further term is needed.
       separate-term:
         says: In a term of its own, which the sheet forgot. Pass it as one more element of phi_vc_tot. Its share is not stated.
+        effect: not-calculated
     chosen: with-the-generation
     because: >
       Page 1334 lists this heat and the figure sends it to this sheet, but no equation names it. For solar installations with decentralised tanks, Eq. 2059 (p. 1196) puts it in the total of the generation. A
@@ -248,6 +262,8 @@ readings:
         says: Yes. Add the heat of Eq. 2113 to phi_vc_tot.
       left-out:
         says: No. Pass only the heat of the solar pipes, as Eq. 2112 prints.
+        effect: elsewhere
+        in: caller
     chosen: with-the-generation
     because: >
       Page 1213 says that the losses of the solar pipes and of the central tank are both shared among the groups. Eq. 1058 (p. 688) adds the tanks of any generation to its total, and p. 1333
@@ -263,6 +279,8 @@ readings:
         says: The floor area of the group, over that of all groups on the network.
       served-area:
         says: The area that the network serves in the group, over all that it serves, apart for heating and for cooling.
+        effect: elsewhere
+        in: caller
     chosen: whole-groups
     because: >
       Eq. 2360 uses the symbol that Table 324 and p. 592 define with the area of the group, and p. 1338 shares by the floor areas of the groups. Against it, p. 591 defines two ratios with the area served, under other names, and
@@ -279,6 +297,7 @@ readings:
         says: With its whole floor area, once, whatever the number of services.
       by-service:
         says: Each service has its own share, with the groups that it supplies. The text does not say how to divide the heat of the generation among the services.
+        effect: not-calculated
     chosen: in-full
     because: >
       Table 324 has one ratio for all services together, and Eq. 2362 uses one. Against it, p. 1173 defines the same symbol for hot water only, in the sheet on solar installations with
@@ -327,6 +346,8 @@ readings:
         says: They cool it. Pass the negative number that sheets 8.8 and 8.10 give, and a negative one for the cold that a generation or geocooling loses to the rooms.
       positive-amount:
         says: They warm it like heating pipes. Pass the number without its sign.
+        effect: elsewhere
+        in: caller
     chosen: negative
     because: >
       This sheet adds heating and cooling pipes and says nothing of a sign. The two equations that calculate the losses of cooling pipes limit them to at most 0. A

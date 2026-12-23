@@ -106,6 +106,7 @@ readings:
     options:
       as-printed:
         says: Yes. A flow in kg/s then becomes one in m³/h, Eq. 727 makes metres per hour of it, and Eq. 725 takes that number as the speed.
+        effect: as-printed
       per-second:
         says: No. The flow stays in m³/s and the speed is in m/s.
         sets:
@@ -125,6 +126,7 @@ readings:
     options:
       as-printed:
         says: They divide by the flow and by h_i, which are 0, and have no value.
+        effect: as-printed
       very-slow-air:
         says: The air becomes as warm as the ground. That is what the equations tend to as the flow goes to 0.
         sets:
@@ -180,6 +182,7 @@ readings:
         says: 1.22 kg/m³ and 1008 J/(kg·K), as the sheet on the duct prints.
       of-sheet-6-3:
         says: 1.2 kg/m³ at 20 °C and 1006 J/(kg·K), as the sheet of the unit has them. To calculate it, change the two constants.
+        effect: not-calculated
     chosen: of-sheet-6-8
     because: Each sheet has its own table of constants. The difference is 0.03 K in the example of the reading seconds-or-hours.
     in_2012: Page 462 has 1.22 and 1006 for the duct.
@@ -195,8 +198,10 @@ readings:
         says: >
           The result θair-out of Eq. 731. It depends on the answer that the control gives, so the equations go in a circle. With the bypass it equals the outdoor temperature, the test fails, and the bypass stays: that is always one solution.
           It cannot be calculated as it stands.
+        effect: not-calculated
       previous-hour:
         says: The result θair-out of the hour before. No page says so. After an hour with the bypass it is the outdoor temperature of that hour. This component does not have it.
+        effect: not-calculated
     chosen: as-if-not-bypassed
     because: >
       Page 432 describes the order. First the duct is calculated as if it were in use, then the control is applied to that potential temperature, and then the real one follows. Against it, p. 438 says that the control comes before the
@@ -210,6 +215,7 @@ readings:
     options:
       as-printed:
         says: That of winter, as Eq. 730 prints it.
+        effect: as-printed
       summer:
         says: That of summer.
         sets:
@@ -242,6 +248,7 @@ readings:
         says: With the air behind the duct.
       in-the-rooms:
         says: With the air in the rooms, as the table says. The sheet has no formula for it. Sheet 6.10 has one. See the reading which-control.
+        effect: not-calculated
     chosen: behind-the-duct
     because: Page 438 describes this control twice in words and once as an equation, always with the air behind the duct. The table seems to keep the words of sheet 6.10.
     in_2012: The table of p. 468 has the rooms, for a control that does use them (Eqs. 845 and 846).
@@ -277,6 +284,7 @@ readings:
         says: With the control outdoor, a very high limit in winter and the lowest limit, 0 °C, in summer. All air then passes the duct, except outside the heating season at 0 °C or less.
       not-foreseen:
         says: The method has no such duct. This component calculates every duct as if it had a bypass.
+        effect: not-calculated
     chosen: limits-that-never-act
     because: It needs no other formula. Sheet 6.10 does have a value for no bypass (p. 450), but in a control that we do not follow.
     in_2012: The table of p. 468 has the value 0 for no bypass.
@@ -292,6 +300,8 @@ readings:
           runs do this.
       this-hour:
         says: That of this hour, always. Use only the run flow-of-this-hour.
+        effect: elsewhere
+        in: caller
     chosen: as-the-unit-asks
     because: >
       Pages 364, 376 and 409 say it in words. The flow of a unit can depend on the temperature of its fresh air, so one of the two has to come first. In the first hour of the year there is no hour before, and no page seen gives a value. Take the
@@ -307,6 +317,8 @@ readings:
           First the run flow-of-the-previous-hour, once for all. Then every unit finds its flow of this hour. Then the run flow-of-this-hour, once, with all these flows, for the balanced units. A unit that just blows air in keeps the result of the first run.
       one-temperature:
         says: The same, but every unit takes the result of the second run.
+        effect: elsewhere
+        in: caller
     chosen: all-flows-first
     because: >
       No flow of this hour needs the second run, so nothing goes in a circle. It follows the sheet of each kind of unit. Against it, pp. 458 and 460 say that the temperature is the same for all units on the duct. That then holds only within one kind. The difference
@@ -322,6 +334,7 @@ readings:
         says: No. The fans of the unit move the air through the duct, and their power has to include its resistance.
       own-fan:
         says: Yes, a fan of its own, Cvent_pc in watts, which Table 64 lists. No page seen gives a formula or asks the project for it. This component does not have it.
+        effect: not-calculated
     chosen: none
     because: >
       Table 69 has no power, and p. 432 takes the powers of the fans from the unit. Page 1390 counts the auxiliaries of ground ducts within those of the unit, which fits both. Whoever knows the power of a separate fan must add it to the ventilation himself.

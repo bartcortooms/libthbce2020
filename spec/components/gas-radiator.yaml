@@ -130,6 +130,7 @@ readings:
           rendement_PCS: "(T126_A[ligne] if statut_R_pn == 'default' else R_pn_saisi) / (cent * PCSI)"
       as-printed:
         says: No. Every appliance is then refused.
+        effect: as-printed
     chosen: percent
     because: Table 123 lists Rpn twice, in percent among the data (p. 712) and as a number up to 1.2 among the results (p. 713). The formulas and the defaults use percent. With 80 the printed quotient is 72, and no appliance would pass.
     in_2012: Eq. 1116, p. 682, prints the same quotient.
@@ -143,6 +144,7 @@ readings:
         says: Yes, as the formula and the message say.
       accepted:
         says: No. Only more than 100 % is refused, as the sentence says. The domain excludes this.
+        effect: not-calculated
     chosen: refused
     because: The formula has ≥ and the message covers equal values, against the sentence. The page prints an error message and does not say that the calculation stops. We take it so. boiler-performance and gas-water-heater choose the same.
     in_2012: Eq. 1116, p. 682, has > and its message only names values above one.
@@ -186,6 +188,8 @@ readings:
         says: At nominal power, Waux,nom. It falls with the load to that at rest.
       in-every-hour:
         says: At every load. Pass it as Wveille_saisi too.
+        effect: elsewhere
+        in: caller
     chosen: at-nominal-power
     because: >
       The page calls it the power of the auxiliaries, Paux, and no equation uses that name. Eq. 1137 refers to these defaults and needs two values, and for warm-air heaters and tubes the default grows with the nominal power. Table 123 (p. 713) gives it in kW and Eq. 1124 in W. We take W, because 40 kW for a fan makes no sense. The input decides, so no formula changes.
@@ -230,6 +234,8 @@ readings:
         says: No. The status follows from what is known. A declared 90 % becomes 72 %, below the default of 80 to 84 % for a radiator.
       best-of-both:
         says: Yes. Pass the status default then.
+        effect: elsewhere
+        in: caller
     chosen: as-the-status-says
     because: Page 716 gives the default to a value that is not known. The page does not say what to do if the information makes the result worse. boiler-performance chooses the same. The input decides, so no formula changes.
     status: No official answer known.
@@ -242,6 +248,8 @@ readings:
         says: There is none. The value must be measured.
       zero:
         says: 0. Pass the status measured and the value 0.
+        effect: elsewhere
+        in: caller
     chosen: must-be-given
     because: >
       The table has a row for tubes with a fan, none for tubes without one and none for panels. 0 is likely for an appliance without a fan, but a warm-air heater without a fan has 4 W for each kW in the same table. The domain refuses the default. The input decides, so no formula changes.
@@ -256,6 +264,7 @@ readings:
         says: G in W, and then H in W/kW. A radiant tube of 20 kW has 1080 W, and a radiator 40 W for each fan.
       other-order:
         says: The other way round. The tube has 54 W, and a radiator of 5 kW has 200 W for each fan. Not calculated here.
+        effect: not-calculated
     chosen: in-order
     because: The equation names them in that order.
     in_2012: Table 124, p. 702, has the same numbers, under the headings G (W) and H (W/kW).
@@ -284,6 +293,8 @@ readings:
         says: There is no result.
       zero:
         says: 0. Pass 0.
+        effect: elsewhere
+        in: caller
     chosen: must-be-given
     because: The page has one default for the auxiliaries and does not say at which load. We use it as Waux_nom. An appliance without any fan or control has 0. The input decides, so no formula changes.
     in_2012: Table 124, p. 702, is the same.

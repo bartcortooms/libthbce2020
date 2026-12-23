@@ -121,7 +121,8 @@ readings:
       one-hour:
         says: Each holds for one hour. A substation of 10 kW gives at most 10000 Wh in a time step.
       as-printed:
-        says: Wh are compared with W. The numbers are the same, but the units do not agree, so this is not calculated here.
+        says: 'Wh are compared with W. The numbers are the same, but the units do not agree, so this is not calculated here. A time step lasts one hour, so a power in W and its energy in Wh have the same number.'
+        effect: none
     chosen: one-hour
     because: A time step is one hour (p. 28), so both give the same numbers.
     in_2012: Eqs. 1305, 1307 (p. 884), 1308 (p. 885) and 1319 (p. 887) leave it out too.
@@ -135,6 +136,8 @@ readings:
         says: Of one. All together give R_dim times as much.
       of-all:
         says: Of all. Pass P_Ess / R_dim.
+        effect: elsewhere
+        in: caller
     chosen: of-one
     because: >
       Page 938 describes it as the power of one substation. Eqs. 1467 and 1468 divide the demand by the number and then compare it with this power. The table speaks of the boiler room (chaufferie). With one substation there is no difference. The input decides, so no formula changes.
@@ -149,6 +152,7 @@ readings:
         says: A whole number of equal substations.
       ratio:
         says: Any number of at least 1. The formulas would work, but the domain excludes this.
+        effect: not-calculated
     chosen: whole-number
     because: Page 937 calls it the number of equal substations, and the table gives it the type of a whole number. The same table describes it as a ratio of dimensions.
     in_2012: Table 193, p. 882, and p. 884 are the same.
@@ -180,6 +184,8 @@ readings:
         says: No. phi_vc is 0 wherever it stands, as printed.
       if-inside:
         says: Yes. Pass Q_ss on as phi_vc then. The sheet has no formula for it, so it is not calculated here.
+        effect: elsewhere
+        in: generation-totals
     chosen: never
     because: >
       The page sets it to 0 by convention, twice, and takes all losses to be outside the heated volume. Against it, the table lists the position and describes phi_vc as losses that reach the heated rooms. No formula of the sheet uses the position. It still counts for the air around the substation, in air-around-the-generation.
@@ -192,6 +198,7 @@ readings:
     options:
       as-printed:
         says: Zero divided by zero. There is no result.
+        effect: as-printed
       zero:
         says: '0.'
         sets:
@@ -215,6 +222,7 @@ readings:
         says: No. The kind of network and the class of insulation decide the three values.
       own-values:
         says: Yes. Table 246 lists the three as parameters with limits of 0 and infinity. This component has no input for them.
+        effect: not-calculated
     chosen: tables-only
     because: >
       Page 938 gives the values of Bss by class and kind of network, and Table 248 does so for the other two. The sheet never says that a measured or declared value may replace them, and its column for conventional values is empty. Against it, a network of cooler water has no line of its own. It must then be taken as low-temperature water,
@@ -230,6 +238,7 @@ readings:
         says: There is no run. The formula divides by 0.
       load-of-zero:
         says: The load and all energies are 0, and the whole demand is left over. This is not calculated here.
+        effect: not-calculated
     chosen: refused
     because: Page 677 runs the heating only if some of the hour is left. Page 668 sets the results to 0 before, so both options give the same energies. The rest is then found by the control (Eq. 1028, p. 677).
     in_2012: Eq. 1307, p. 884, divides by it too.
@@ -243,6 +252,7 @@ readings:
         says: Yes. It is the size of the need.
       negative:
         says: No. The minimum then lets any demand through, also above the power of the substation. The domain excludes this.
+        effect: not-calculated
     chosen: size
     because: Eq. 994 gives the generation minus the sum of the cooling needs. These are zero or negative (Eq. 810, p. 524), so the demand is zero or positive. Page 676 tests it with > 0. The sheet itself does not mention a sign.
     in_2012: Page 887 has the same sentence.

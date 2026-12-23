@@ -75,6 +75,7 @@ readings:
           S_tot: S_A + S_B + S_SDB + S_hors
       as-printed:
         says: They are left out of the sum below the line. In a home with such rooms the shares then add up to more than 1.
+        effect: as-printed
     chosen: as-a-fourth-part
     because: Page 531 defines Rats as the area served, divided by the area of the whole group. The table has three parts, and a home above the limit has a fourth. Without such rooms both options are the same.
     status: No official answer known. Page 531 supports the choice.
@@ -87,6 +88,7 @@ readings:
         says: The unit heats part A alone, and the other emitters provide all heat of part B.
       no-shares:
         says: The table does not apply, and the text gives no other one.
+        effect: not-calculated
     chosen: only-its-own-room
     because: The text says that the unit is then taken to cover only the room where it stands. Someone must heat part B, and that leaves the other emitters.
     status: Settled by p. 531 for the unit. The share of the others follows from it.
@@ -99,6 +101,8 @@ readings:
         says: What it can give at the design outdoor temperature. That of a heat pump is then lower than on its label.
       nominal:
         says: The nominal power. To calculate it, pass that.
+        effect: elsewhere
+        in: caller
     chosen: at-the-design-temperature
     because: The text asks that the unit can cover the need at that temperature. It does not say how to prove it.
     status: No official answer known. The text supports the choice.
@@ -111,6 +115,7 @@ readings:
         says: Only those within 100 m² with part A, and at most one storey above the unit. The others are S_hors.
       every-other-room:
         says: All other rooms except bathrooms, however large the home. Above 100 m² with part A this is refused here.
+        effect: not-calculated
     chosen: rooms-in-reach
     because: >
       The method on p. 531 says all other rooms without the bathrooms. The definition above it says that part B is what the unit helps to heat, and that this is at most 100 m² in total and one storey up. The text does not say which rooms count if more are in reach. If the unit is too small to help in part B, the limit holds for part A only.
@@ -124,6 +129,8 @@ readings:
         says: No. Only parts A and B together are limited to 100 m².
       counted:
         says: Yes. To calculate it, move rooms from S_B to S_hors until S_A, S_B and S_SDB together are at most 100 m².
+        effect: elsewhere
+        in: caller
     chosen: not-counted
     because: The limit is on what the unit heats, and part B leaves the bathrooms out. For stoves the text says outright that bathrooms do not count (p. 532 for wood, p. 536 for gas). Against it, p. 531 has no such sentence for air units.
     status: No official answer known.
@@ -136,6 +143,7 @@ readings:
         says: Run the component for each flat, and multiply its results Rat_s, Rat_ch_air and Rat_ch_autres by the area of the flat divided by that of the group. The shares of all flats then add up to 1.
       one-run-for-all:
         says: Run it once with the areas and powers of all flats added up. This works only up to 100 m² in total.
+        effect: not-calculated
     chosen: scaled-to-the-group
     because: Page 531 defines Rats by the area of the whole group. The limits of 100 m² and of 1.3 times the need are for one unit, so they must be checked for each flat.
     status: No official answer known. The definition on p. 531 supports the choice.
@@ -148,6 +156,8 @@ readings:
         says: The text gives none.
       all-of-it:
         says: All of the heat. To calculate it, add its area to S_A.
+        effect: elsewhere
+        in: caller
     chosen: not-covered
     because: Page 531 says that other emitters provide the rest in part B, and p. 532 that the group must have them. A room behind a door is not part A either.
     status: No official answer known.
@@ -158,6 +168,7 @@ readings:
     options:
       one-part-a:
         says: Together. Part A is all rooms with a unit, and 100 m² is the limit for each unit. Up to 100 m² in total this component can calculate it.
+        effect: not-calculated
       one-run-for-each:
         says: >
           Apart. Run the component for each unit, with the rooms of the others in S_hors. Use the shares of parts A and B of every run, and count the bathrooms once. Rat_ch_autres of such a run also counts the other units.
@@ -173,6 +184,8 @@ readings:
         says: The useful area (surface utile), for all parts.
       living-area:
         says: The living area (surface habitable), as for a home with a wood stove. No formula changes.
+        effect: elsewhere
+        in: caller
     chosen: useful-area
     because: Page 531 names it for both the rooms and the group. It gives the 100 m² without a kind of area. Pages 533 and 534 speak of the living area, but for another kind of appliance. Measure all parts in the same way.
     status: The text itself settles the shares, not the limit.
@@ -183,10 +196,14 @@ readings:
     options:
       divided:
         says: Divide the electric powers and the air flows of its fans between the two lines, in proportion to Rat_s times Rat_t.
+        effect: elsewhere
+        in: caller
       one-line:
         says: Give the unit one line, with a Rat_s_ch of Rat_s_A + Rat_s_B and a Rat_t_ch of Rat_ch_air divided by that sum. Its fans then count once.
       twice:
         says: Give both lines the whole values. The fans then count twice.
+        effect: elsewhere
+        in: caller
     chosen: one-line
     because: >
       Page 532 asks for one emitter for the unit. The averages of the group are sums, so one line and two lines give the same. Eq. 815 adds the fans of all emitters, so whole values in two lines would count them double.
@@ -201,6 +218,8 @@ readings:
         says: No. For cooling the unit counts in the rooms where nothing else cools, with a share of 1, and the text does not say how far it reaches.
       cooling-too:
         says: Yes, with the same numbers. To calculate it, pass the results as Rat_s_fr and Rat_t_fr. A part of the cold of part B then has no emitter.
+        effect: elsewhere
+        in: caller
     chosen: heating-only
     because: The introduction limits the sheet to emitters for heating, and the shares of the other emitters are those of heaters.
     status: No official answer known.

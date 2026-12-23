@@ -112,6 +112,7 @@ readings:
           Hleg: Hleg_sum - one_day * floor(Hleg_sum / one_day)
       as-printed:
         says: Leave 24, 25 and 26, as the formula gives them.
+        effect: as-printed
       one-to-twenty-four:
         says: Subtract 24 only above 24. Midnight is 24.
         sets:
@@ -193,6 +194,7 @@ readings:
         says: >
           From the file, as the parameter EHLO of Table 1, which p. 31 passes on unchanged. The change could then fall on
           another hour. No formula gives it, so this option is not calculated here.
+        effect: not-calculated
     chosen: calendar
     because: >
       Page 56 ties the hours of the simulation to those of the scenarios by number, the same for every file. If a weather
@@ -208,6 +210,7 @@ readings:
         says: To UTC.
       solar-time:
         says: To the time that the sun gives at the site, as the word "solaire" says. It differs from UTC by the longitude and the season.
+        effect: not-calculated
     chosen: utc
     because: >
       Table 1 defines EHLO as the difference between legal time and UTC and calls IHJ an hour in UTC, and p. 56 sets UTC and legal
@@ -244,6 +247,7 @@ readings:
           s: 0 if semaine > fin_12 else s_52
       fifth-week-of-december:
         says: To a week 5 of month 12, which the table does not have.
+        effect: as-printed
       first-week-of-the-year:
         says: To week 1 of month 1, as if the year started again.
         sets:

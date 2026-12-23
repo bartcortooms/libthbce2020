@@ -36,8 +36,8 @@ inputs:
   theta_b4: { unit: degC, from: tank-zones, run: heating, meaning: temperature of the top zone at the end of the hour }
 
 state:
-  nbh_report_e_1: { unit: '1', from: tank-totals.nbh_report_e, meaning: nbh_report_e of the hour before, initial: '0 (p. 1095)' }
-  nbh_temp_sto_insuff_1: { unit: '1', from: tank-totals.nbh_temp_sto_insuff, meaning: nbh_temp_sto_insuff of the hour before, initial: '0 (p. 1162)' }
+  nbh_report_e_1: { unit: '1', from: tank-totals.nbh_report_e, meaning: nbh_report_e of the hour before, initial: { is: 0, because: p. 1095 } }
+  nbh_temp_sto_insuff_1: { unit: '1', from: tank-totals.nbh_temp_sto_insuff, meaning: nbh_temp_sto_insuff of the hour before, initial: { is: 0, because: p. 1162 } }
 
 equations:
   Q_rest_ECS: { unit: Wh, eq: '1953', page: 1159, is: Q_w_sto_unit_report, meaning: 'energy that the tanks together could not give. See the reading several-tanks' }
@@ -63,6 +63,7 @@ readings:
           Q_rest_ECS: Nb_assembl * Q_w_sto_unit_report
       one:
         says: Of one, as printed.
+        effect: as-printed
     chosen: all-of-them
     because: >
       Eq. 1952 divides the demand by the number of tanks, and Eq. 1954 subtracts the rest from the whole demand. As printed, two cold tanks that give nothing would count as having given half. Eq. 2010, for another assembly, multiplies. With one tank there is no difference.

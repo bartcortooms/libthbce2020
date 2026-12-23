@@ -80,8 +80,8 @@ inputs:
   Ratfuitevc_projet: { unit: '1', meaning: 'share of these ducts inside the heated volume, 0 to 1. Used with 0 only. The name is ours' }
 
 state:
-  theta_i_fin: { unit: degC, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour (Table 21, p. 139, takes the density of the air from the previous hour)', initial: Not stated in this sheet. See the reading first-hour of zone-air-balance }
-  omega_i_fin: { unit: '1', from: water-balance-of-a-group.omega_i_end, meaning: kg of water vapour per kg of dry air in the group at the end of the previous hour (Table 21), initial: Not stated in this sheet. The reading first-hour of water-balance-of-a-group chooses the outdoor air of the first hour }
+  theta_i_fin: { unit: degC, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour (Table 21, p. 139, takes the density of the air from the previous hour)', initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance } }
+  omega_i_fin: { unit: '1', from: water-balance-of-a-group.omega_i_end, meaning: kg of water vapour per kg of dry air in the group at the end of the previous hour (Table 21), initial: { is: omega_i_first, because: Not stated in this sheet. The reading first-hour of water-balance-of-a-group chooses the outdoor air of the first hour } }
 
 equations:
   Dugd:
@@ -141,6 +141,8 @@ readings:
         says: The installed one, as for consumption. This component applies.
       as-the-bbio:
         says: That of the Bbio. Use bbio-ventilation-flows and bbio-ventilation instead of this component.
+        effect: elsewhere
+        in: [bbio-ventilation-flows, bbio-ventilation]
     chosen: installed
     because: >
       No page says it outright, and sheet 6.2 never names Th-D. For the installed system: functions of installed equipment count in Th-D, namely stronger ventilation against heat (p. 461), ceiling fans (p. 993) and humidification (p. 1397).
@@ -157,6 +159,7 @@ readings:
         says: It is spread. Every hour has the weekly mean.
       hour-by-hour:
         says: An indicator of the hour, CTRLvent,granddebit, chooses the high or the normal flow. Not calculated here, because the sheet does not define the indicator.
+        effect: not-calculated
     chosen: spread
     because: >
       Both give the same quantity, and no sentence says when each applies. Three things speak for the mean. Table 57 gives hours per week for installed systems, which only Eq. 403 uses. Page 400 describes extract systems with a constant flow.
@@ -190,6 +193,8 @@ readings:
         says: Only when the network draws none. A fan that draws air through one outlet keeps all ducts under pressure.
       each-outlet:
         says: For each outlet by itself. No formula changes. The caller leaves the ducts of an outlet without flow out of A_cond_projet.
+        effect: elsewhere
+        in: caller
     chosen: whole-network
     because: >
       The flow has the index of the group and the system, not of an outlet, and the ducts of one fan share its pressure. Against it, p. 331 defines the flows for each outlet, and p. 339 speaks of the ducts of "l'objet bouche_conduit concerné", which can be one outlet with its duct.
@@ -209,6 +214,7 @@ readings:
           q_spec_rep_conv_base: "max(0, (h_week * Qvarep_spec - Dugd * q_spec_rep_conv_pointe) / (h_week - Dugd)) if debit_de_base == 'assessment' else q_base_hygiene"
       refuse:
         says: Refuse the data, because they contradict each other. Not calculated here.
+        effect: not-calculated
     chosen: keep-it
     because: >
       The formula is Eq. 403 solved for the normal flow, so the mean of Eq. 403 is Qvarepspec whatever the hours. Note 4 describes the regulated flow in that way, as the equivalent flow of the assessment. The normal flow has no other use here. Against it,
@@ -241,6 +247,8 @@ readings:
         says: Those of a house.
       as-collective-housing:
         says: Those of collective housing. No formula changes. The caller gives Usage_number 2.
+        effect: elsewhere
+        in: caller
     chosen: as-a-house
     because: >
       Table 4 has one use, "Maisons individuelles ou accolées", and keeps it apart from collective housing. Page 64 also sets a building of attached houses against collective housing. Against it, the rules on flows name attached houses (p. 332) and those on ducts do not. But Table 57 (p. 336) leaves them out as well, below a title that names them, so the short name seems to include them.
@@ -255,8 +263,10 @@ readings:
         says: 160 Pa in collective housing, and 80 Pa in a house, as for every mechanical extract system.
       as-low-pressure:
         says: 20 Pa. Not calculated here, because the inputs do not tell such a system apart.
+        effect: not-calculated
       medium-pressure:
         says: 40 Pa, as in 2012. Not calculated here, for the same reason.
+        effect: not-calculated
     chosen: as-high-pressure
     because: >
       Page 340 has two classes left. It counts mechanical single-flow systems as high pressure, and only natural ventilation by duct and hybrid ventilation as low pressure. The system of sheet 6.4 extracts with a fan. Against it, its name says low pressure,
@@ -272,6 +282,8 @@ readings:
         says: Yes. Each run takes the living area of the group.
       shared:
         says: No. The ducts are shared by normal flow, as between outlets of one circuit. No formula changes. The caller then divides the living area over the systems.
+        effect: elsewhere
+        in: caller
     chosen: each-system
     because: >
       The area of Eq. 421 has the index of a group and a system. With supply and extraction together, p. 339 also gives each side the whole default area. The note on p. 340 shares it only between outlets of one circuit. Against it, the ducts of a house
@@ -287,6 +299,8 @@ readings:
         says: No. Each group keeps the flows of its own outlets. Only the power and the flow of the fan are shared.
       all-flows:
         says: Yes. No formula changes. The caller then gives each zone its part, by floor area, of the outlets of the whole system.
+        effect: elsewhere
+        in: caller
     chosen: fan-only
     because: >
       Page 321 shares "la puissance des ventilateurs et les débits des ventilateurs", and p. 331 defines the flows of the outlets for each group. Against it, the flow of the fan is the sum of the outlets and leaks, so sharing one and not the other
@@ -301,8 +315,12 @@ readings:
         says: That of the group. The groups together then have the ducts of the whole house.
       dwelling:
         says: That of the dwelling, divided over all its outlets by their normal flow. No formula changes. The caller then gives each group its part of the living area.
+        effect: elsewhere
+        in: caller
       dwelling-in-each-group:
         says: That of the dwelling, for every group. No formula changes. The caller then gives each group the whole living area.
+        effect: elsewhere
+        in: caller
     chosen: group
     because: >
       The result of Eq. 421 has the index of a group and a system, the only area that Table 56 lists is that of the group (p. 327), and the flows are defined for the group (p. 331). Against it, a group of bedrooms without outlets
@@ -318,6 +336,8 @@ readings:
         says: No. With the default area comes the default share.
       separately:
         says: Yes. No formula changes. The caller then chooses 0 for Is_surf_cond_def and gives the result of Eq. 421 or 424 as the area.
+        effect: elsewhere
+        in: caller
     chosen: both-or-none
     because: >
       Page 339 has the user give the area and the share together. Against it, Table 60 calls the shares "par défaut" and the other values "conventionnel", which suggests that a share can be replaced alone. The case with default values speaks of the areas only.
@@ -332,8 +352,12 @@ readings:
         says: There is no value. The caller must choose another class.
       as-default:
         says: D stands for the default value DEF. No formula changes. The caller gives DEF.
+        effect: elsewhere
+        in: caller
       as-C:
         says: That of class C. No formula changes. The caller gives C.
+        effect: elsewhere
+        in: caller
     chosen: refuse
     because: >
       Table 59 has no value for D. Table 56 may mean DEF by it, since it does not list DEF, and D would then leak most of all. But A, B and C are classes that become tighter in that order. From A to C each class leaks a third of the one before it. If D went on like that, the value of C would overstate its leaks, but no page says so.

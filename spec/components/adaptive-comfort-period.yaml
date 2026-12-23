@@ -1,6 +1,6 @@
 id: adaptive-comfort-period
 title: Adaptive comfort period
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -26,7 +26,7 @@ how_to_use: >
   always 0 outside the period. See the reading threshold-or-setpoint.
 
 indexes:
-  day: { meaning: one day of the simulated year }
+  day: { meaning: one day of the simulated year, window: year }
 
 constants:
   theta_lim: { unit: degC, value: '16', section: 3.1.3, page: 32, meaning: 'running mean from which a day opens the period, also p. 33. The text prints the number without a name' }
@@ -109,6 +109,7 @@ readings:
         says: >
           The days on which the comfort limit is above the cooling setpoint. The setpoint is not an input here, so this option is not
           calculated.
+        effect: not-calculated
     chosen: sixteen-degrees
     because: >
       Page 32 calls the two equivalent. They are close and not equal: with a setpoint of 26 °C the limit of category 1,
@@ -134,6 +135,7 @@ readings:
           dernier_jour: 'days_per_year if sum_over(day, opens) == 0 else max_over(day, j if opens == 1 else 0)'
       refuse:
         says: The two variables never receive a value, so there is no result. This option is not calculated here.
+        effect: not-calculated
     chosen: no-period
     because: >
       The text gives the two variables no value then. It does say what the period consists of, warm days and what lies between
@@ -159,10 +161,7 @@ readings:
 domain:
   - { require: count(day) == days_per_year, because: 'the last day is only known at the end of the year. With a part of the year the result would look right and be wrong' }
   - { require: j >= 1 and j <= days_per_year and j == floor(j), per: day, because: 'days are counted from 1 to 365 (Table 1, p. 28)' }
-  - require: sum_over(day, 2 ** (-j)) == 1 - 2 ** (-days_per_year)
-    because: >
-      each day must be there once. A program simply looks for a repeated number. The sum says the same: 365 of these powers of two
-      add up to 1/2 + 1/4 + ... + 2^-365 only if all are different. It needs more digits than an ordinary number has
+  - { require: distinct(j), because: each day must be there once }
 
 properties:
   - name: every warm day is in the period

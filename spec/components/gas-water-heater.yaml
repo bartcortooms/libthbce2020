@@ -62,9 +62,9 @@ inputs:
   id_encl: { unit: '1', from: [zone-schedules.i_ecs, hot-water-pipes-between-groups], meaning: '1 on a day on which water is heated (Eq. 1007, p. 670), as in generation-control' }
 
 state:
-  id_a_fonctionne_1: { unit: '1', from: gas-water-heater.id_a_fonctionne, meaning: 'id_a_fonctionne of the hour before: 3 if the heater worked, 0 if not', initial: '0 (Table 123, p. 713)' }
-  R_fonctecs_1: { unit: '1', from: gas-water-heater.R_fonctecs, meaning: R_fonctecs of the hour before, initial: '0 (Table 123, p. 713)' }
-  Q_P0prev_1: { unit: Wh, from: gas-water-heater.Q_P0prev, meaning: 'Q_P0prev of the hour before: the loss at rest as it was in the last hour of work', initial: 'any value from 0. It has no effect if id_a_fonctionne_1 is 0' }
+  id_a_fonctionne_1: { unit: '1', from: gas-water-heater.id_a_fonctionne, meaning: 'id_a_fonctionne of the hour before: 3 if the heater worked, 0 if not', initial: { is: 0, because: 'Table 123, p. 713' } }
+  R_fonctecs_1: { unit: '1', from: gas-water-heater.R_fonctecs, meaning: R_fonctecs of the hour before, initial: { is: 0, because: 'Table 123, p. 713' } }
+  Q_P0prev_1: { unit: Wh, from: gas-water-heater.Q_P0prev, meaning: 'Q_P0prev of the hour before: the loss at rest as it was in the last hour of work', initial: { is: 0, because: any value from 0. It has no effect if id_a_fonctionne_1 is 0 } }
 
 tables:
   T125:
@@ -146,6 +146,7 @@ readings:
           P_max: W_per_kW * P_ngen
       as-printed:
         says: Yes. A heater of 21 kW gives 21 Wh in an hour.
+        effect: as-printed
     chosen: kilowatts
     because: Table 123 gives Pngen in kW and Pmax in W. Eqs. 1131 and 1133 (pp. 719 and 720) print the 1000 for the other heaters of the sheet. As printed, a heater of 21 kW would warm less than half a litre of water in an hour. Table 110 of the generation (p. 657) has a nominal power in W, which may explain the slip.
     in_2012: Eq. 1152, p. 693, prints the same. Eq. 1150, p. 692, has the 1000 for boilers.
@@ -161,6 +162,7 @@ readings:
           Q_cons_marche: cent * Q_fouact / R_pn + id_ECS_seule * (1 - R_fonctecs) * Q_P0
       as-printed:
         says: The heat divided by the percentage. 1000 Wh takes 12 Wh.
+        effect: as-printed
       heat-and-losses:
         says: The heat and the losses of Eq. 1144, as the sentence says. That is on the higher heating value, 1321 Wh for natural gas.
         sets:
@@ -186,6 +188,7 @@ readings:
           rendement_PCS: R_pn / (cent * PCSI)
       as-printed:
         says: No. Every heater is then refused.
+        effect: as-printed
     chosen: percent
     because: Table 123 lists Rpn twice, in percent among the data (p. 712) and as a number up to 1.2 among the results (p. 713). The formulas and the defaults use percent. With 84 the printed quotient is 76, and no heater would pass.
     in_2012: Eq. 1116, p. 682, prints the same quotient.
@@ -199,6 +202,7 @@ readings:
         says: Yes, as the formula and the message say.
       accepted:
         says: No. Only more than 100 % is refused, as the sentence says. The domain excludes this.
+        effect: not-calculated
     chosen: refused
     because: The formula has ≥ and the message covers equal values, against the sentence. The page prints an error message and does not say that the calculation stops. We take it so. boiler-performance chooses the same.
     in_2012: Eq. 1116, p. 682, has > and its message only names values above one.
@@ -265,6 +269,8 @@ readings:
         says: It can be shut off, the default of the table. After one hour of rest it loses nothing more.
       permanent:
         says: It stays connected, and loses heat in every hour of the day.
+        effect: elsewhere
+        in: caller
     chosen: isolated
     because: >
       The table describes how heaters are connected to each other, for heaters with an order of priority, and p. 724 speaks of that case only. For a heater alone only the default is left. Against it, a tank stays full of hot water and loses heat day and night. A default tank heater of 20 kW with water at 55 °C and air at 20 °C
@@ -280,6 +286,7 @@ readings:
         says: As one heater, here. The loss at rest is that of the whole appliance, tank included.
       tank-and-burner:
         says: As a tank with a burner, with tank-draw and the components around it. This is not calculated here.
+        effect: not-calculated
     chosen: as-one-heater
     because: >
       Sheet 8.20 has the type as a heater of its own, with an efficiency and a loss at rest, and gives the tank no volume. Page 673 speaks of assemblies of tanks and one or two heaters, and does not name this type. A tank calculated apart, with this loss at rest too, would lose its heat twice.
@@ -298,6 +305,7 @@ readings:
           ligne: "type_appareil if type_appareil != 'without-tank' else ('below-10-kW' if P_ngen <= P_limite else 'above-10-kW')"
       no-default:
         says: There is none. The heater needs a certified value. Not calculated here.
+        effect: not-calculated
     chosen: as-above
     because: All three places have < 10 and > 10. For gas radiators the lists on pp. 710 and 715 leave out the limit of 5 kW in the same way, and there Table 126 gives it to the higher row, with ≥.
     in_2012: Table 121, p. 701, is the same.
@@ -311,6 +319,8 @@ readings:
         says: 20 °C.
       thirty:
         says: 30 °C.
+        effect: elsewhere
+        in: caller
     chosen: twenty
     because: The paragraph is about these heaters by name, and the table has one value for all. It makes no difference if the water is at 30 °C or more, as hot water is. The input decides, so no formula changes.
     in_2012: Page 682 has 20 °C for heaters that are not boilers, and 30 °C for a condensing boiler.
@@ -324,6 +334,7 @@ readings:
         says: Such an installation is refused.
       limited:
         says: The heater works at 100 °C. The domain excludes this.
+        effect: not-calculated
     chosen: refused
     because: Eq. 1119 has a lower limit only. Page 665 has the program check beforehand that no heater is asked for more than its highest temperature (Eq. 985). combustion-boiler chooses the same.
     in_2012: Eq. 1114, p. 682, has a lower limit only too. The default for the highest temperature of water heaters was 70 °C.
@@ -352,6 +363,7 @@ readings:
         says: E and F in Table 127, G and H in Table 128.
       other-order:
         says: The other way round. Not calculated here.
+        effect: not-calculated
     chosen: in-order
     because: The equations name them in that order. The other way round, the default loss would grow with the logarithm of the power and be nothing at 1 kW.
     in_2012: Tables 122 and 124, pp. 701–702, have the headings E and F, G and H. Table 122 has no row for heaters without a tank.
@@ -393,6 +405,7 @@ readings:
         says: 0. Pass 0.
       must-be-given:
         says: There is no result.
+        effect: not-calculated
     chosen: zero
     because: >
       The page has one default for the auxiliaries and does not say at which load. We use it as Waux_nom. For water heaters it is 0, and it is not likely that a heater without electricity at full power uses some at rest. The input decides, so no formula changes.
@@ -453,6 +466,8 @@ readings:
         says: 1, that of the damper.
       fan:
         says: 0.75, that of the fan.
+        effect: elsewhere
+        in: caller
     chosen: damper
     because: A shut damper stops the flow of air with or without a fan. The table does not say it. combustion-boiler chooses the same. The input decides, so no formula changes.
     in_2012: Table 117, p. 697, is the same.
@@ -482,6 +497,8 @@ readings:
         says: It is not used. The default counts.
       lowered:
         says: It is lowered as for a gas radiator, to 0.9 or 0.8 times the value. Pass the result as if it were certified.
+        effect: elsewhere
+        in: caller
     chosen: default
     because: Page 721 names only two ways for these heaters, a certified value and the default. Page 716 gives the default to a value that is not known, which is not quite this case. The input decides, so no formula changes.
     in_2012: Page 692 has the same two ways.
@@ -495,6 +512,8 @@ readings:
         says: There is no result.
       no-fan:
         says: 0.50, the smallest part.
+        effect: elsewhere
+        in: caller
     chosen: must-be-given
     because: Table 123 only points to the tables of the values, and none has a default. The part doubles from the first row to the last. The input decides, so no formula changes.
     in_2012: Table 117, p. 697, names no default either.
@@ -523,6 +542,8 @@ readings:
         says: Nothing. Pass 0 for the state.
       warm-up:
         says: What a calculation of the hours before gives. Pass those values.
+        effect: elsewhere
+        in: caller
     chosen: nothing
     because: The table has 0 as the default for the indicator and the part of the hour. It has none for the loss, which then has no effect. The state decides, so no formula changes.
     status: The text itself settles it.

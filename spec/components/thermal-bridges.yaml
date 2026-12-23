@@ -39,7 +39,7 @@ inputs:
     one_of: [Th-B, Th-C, Th-D]
     meaning: 'which calculation is running: heating, cooling and lighting needs (Th-B), energy use (Th-C) or summer comfort (Th-D)'
   is_confort_adaptatif:
-    { unit: '1', from: adaptive-comfort-period, meaning: 'the value of this day: 1 on a day in the adaptive comfort period, otherwise 0. Eq. 302 writes it for j, which it does not define and which is read here as the day. Read in Th-D only, but give 0 or 1 in every calculation' }
+    { unit: '1', from: adaptive-comfort-period, collect: { own: day }, meaning: 'the value of this day: 1 on a day in the adaptive comfort period, otherwise 0. Eq. 302 writes it for j, which it does not define and which is read here as the day. Read in Th-D only, but give 0 or 1 in every calculation' }
   other_side:
     unit: choice
     one_of: [outdoors, buffer]
@@ -92,6 +92,7 @@ readings:
     options:
       per-metre:
         says: Table 50 gives m⁻¹ for the three solar factors. Eq. 300 would then give W/m² and not W, so this option cannot be calculated here.
+        effect: not-calculated
       metre:
         says: The factor is in metres, a width that receives the sun. The number is used as it is.
     chosen: metre
@@ -148,10 +149,12 @@ readings:
     options:
       as-printed:
         says: The only value printed is 0. Taken for every bridge, no bridge would ever exchange heat with the sky.
+        effect: as-printed
       zero-in-the-detailed-calculation:
         says: >
           The heading limits the paragraph to the detailed calculation, so 0 could hold for every detailed bridge and 1 for
           the simplified ones. Those are vertical and Eq. 17 gives them no exchange, so the results are those of as-printed.
+        effect: as-printed
       one-without-a-buffer:
         says: 0 holds for a bridge that leads to a buffer space. Any other bridge has 1.
         sets:
@@ -173,6 +176,7 @@ readings:
     options:
       as-printed:
         says: Both equations define HTh,l, and Eq. 305 is the value to use when there is no buffer space. HTh_set,l has no formula then, and HTh,l keeps its value because b_therm is 1.
+        effect: not-calculated
       replaces-eq-304:
         says: Taken one after the other, Eq. 305 replaces Eq. 304 for every bridge. b_therm then has no effect.
         sets:
@@ -198,6 +202,7 @@ readings:
         says: Eq. 17 multiplies by the sky temperature minus the outdoor temperature. A colder sky gives a negative value, and Eq. 306 a negative heat.
       as-the-table:
         says: Table 50 describes a flux from the outdoor environment towards the sky. That would be positive under a cold sky, and Eq. 306 would need a minus sign.
+        with: { opaque-walls: { sign-of-the-sky-exchange: as-the-table }, sun-and-sky-on-a-surface: { sign-of-the-sky-exchange: as-the-table }, window-heat-and-light: { sign-of-the-sky-exchange: as-the-table } }
         sets:
           phi_sh_vc_l: -(l_l * b_voute_l * (Q_er_l * Psi_l / h_e))
     chosen: as-eq-17
@@ -217,6 +222,7 @@ readings:
         says: >
           Drp *l is Drp × l. This gives I_sr,l the unit W/m that Table 50 prints. Eq. 300 would then contain the length
           twice, and Eq. 306 would give W·m. The option cannot be calculated here, because its units do not close.
+        effect: not-calculated
     chosen: part-of-the-name
     because: Table 50 lists Drp*l, Dfp*l, Rrp*l and Qer*l as names, and the figure on p. 297 prints l as a subscript.
     in_2012: Eqs. 458 and 463, pp. 346–347, print the star as a superscript with l on the line after it, and Table 52, p. 344, has the same names. It does not help.
@@ -232,10 +238,12 @@ readings:
         says: >
           Table 49 describes the length of the vertical bridges that lose heat, and gives it in m². Table 50 calls
           Psi_l that of a vertical bridge. The sheets give no test for "vertical", so this option cannot be calculated here.
+        effect: not-calculated
       heat-losing-only:
         says: >
           Tables 49 and 51 both speak of bridges that lose heat. The sheets do not define them, nor say whether a bridge
           behind a buffer space is one, so this option cannot be calculated here.
+        effect: not-calculated
     chosen: all
     because: >
       Eq. 310 sums without a condition. Its heading and the introduction of the sheet (p. 303) say total length. Table 51

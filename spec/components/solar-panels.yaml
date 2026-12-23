@@ -128,6 +128,7 @@ readings:
     options:
       as-printed:
         says: 'Yes. The fraction bar covers cos(…) − 1.'
+        effect: as-printed
       beside-the-fraction:
         says: 'No. Fopt is 1 − 0.05 × (1 / cos(…) − 1).'
         sets:
@@ -167,7 +168,8 @@ readings:
       one-times-ten:
         says: '1 × 10⁻⁴ W/m². The multiplication sign was lost.'
       as-printed:
-        says: '110⁻⁴, about 7 × 10⁻⁹ W/m². It changes no result, so no formula is given.'
+        says: '110⁻⁴, about 7 × 10⁻⁹ W/m². It changes no result, so no formula is given. With Γ = 0.07 the factor is already 0 below 0.0006 W/m², far above both values, and with Γ = 0 it is always 1.'
+        effect: none
     chosen: one-times-ten
     because: >
       A power of 110 has no evident meaning here. The choice cannot change a result. With Γ = 0.07 the factor is already 0 below 0.0006 W/m², and with Γ = 0 it is always 1.
@@ -265,6 +267,7 @@ readings:
         says: No. Table 329 gives it for each technology.
       own-value:
         says: Yes, any value from 0 up. This component has no input for it, so this option cannot be calculated here.
+        effect: not-calculated
     chosen: from-the-table
     because: >
       Page 1350 says that Γ is set by convention from the technology, and names no way to support another value. Against it, Table 327 gives it limits from 0 to infinity, and the title of Table 329 speaks of default values.
@@ -279,6 +282,8 @@ readings:
         says: Yes. Each of the three has its own way.
       together:
         says: No. One way holds for all three. Give the same word three times.
+        effect: elsewhere
+        in: caller
     chosen: each-its-own
     because: >
       The first way speaks of the certified value and the third says that the value is declared, in the singular. Against it, the page gives each way for the three

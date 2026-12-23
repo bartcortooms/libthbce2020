@@ -66,6 +66,8 @@ readings:
         says: It is fixed, one for each main room.
       free-entry:
         says: 'The user enters it, and the table is only a help. To calculate it, give the people of the homes as a zone in N_occ_zn and leave the list of homes empty.'
+        effect: elsewhere
+        in: caller
     chosen: fixed-by-the-rooms
     because: >
       The page says that the number is equal to that of the main rooms, and Eq. 131 of Annexe II (page numbered 95) calculates it so and calls it a convention. Against it, p. 1405 has it as an entry for the user, because the number in homes is not known, and says below the table
@@ -94,10 +96,16 @@ readings:
         says: The number in the programme of the building. Pass it.
       largest-of-the-timetable:
         says: 'The most people that the conventional timetable has in any hour: N_occ of occupants-and-internal-gains, added over the groups, largest of the year. Pass that.'
+        effect: elsewhere
+        in: caller
       nominal:
         says: 'The most that the rooms can hold in the timetables: area times N_occ_nom, added over the kinds of room, without the factors for the hour. Pass that.'
+        effect: elsewhere
+        in: caller
       mean-of-the-timetable:
         says: The mean of the hourly number over the year, or over the hours with people. Pass that.
+        effect: elsewhere
+        in: caller
     chosen: from-the-programme
     because: >
       Annexe II says that the programme defines it. Annexe III says that the values of the timetables may be used, which allows them and does not ask for them. It does not say how one number follows from
@@ -112,6 +120,8 @@ readings:
         says: There is no result until every zone has a number. A 0 says that the zone really has nobody.
       count-as-zero:
         says: 'The zone counts as empty. To calculate it, pass 0. Its energy is then shared among the people of the other zones.'
+        effect: elsewhere
+        in: caller
     chosen: ask-for-it
     because: The energy is that of the whole building, so a zone that is left out makes the result too high without a sign of it. The page gives 0 only if nobody is in the whole building, and does not speak of a missing number.
     status: No official answer known.

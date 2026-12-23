@@ -151,6 +151,7 @@ readings:
         says: >
           Divide, and take the number as Wh. The lamps then use a thousandth of their power. A lit home of 100 m² uses
           0.09 Wh in a dark hour, and its lamps give off 0.09 Wh of heat.
+        effect: as-printed
       watt-hours:
         says: Do not divide. The number is in Wh for the hour, that is the average power in W.
         sets:
@@ -160,6 +161,7 @@ readings:
           Divide, and take C_ECL_GR in kWh. The two heats must then be multiplied by 1000 before Eqs. 346 to 348 add them
           to powers in W. The electricity and the heat are those of watt-hours, in another unit. A name has one unit
           here, so this option has no formula.
+        effect: none
     chosen: watt-hours
     because: >
       One W/m² during one hour on one m² is 1 Wh. Table 77 gives Wh for the electricity and for the heats, and the table of
@@ -239,6 +241,7 @@ readings:
         says: Each part is already divided by the area. Einat_2 is their sum, which is the formula in bold with K1vn, K2vn and K3vn.
       twice:
         says: The sentence writes 1/Aeclnat2 × (the three parts). That gives lux per m², so its units do not close and it cannot be calculated here.
+        effect: not-calculated
     chosen: once
     because: The sentence says that its expression can be written as the formula in bold, and that is true only if the area divides once.
     in_2012: Eq. 857, p. 489, is another formula for the daylight. It divides by the area once.
@@ -254,6 +257,7 @@ readings:
         says: >
           Eq. 781 stands under the heading for Th-B. Under the heading for Th-C, rooms that are not shops or offices have
           their lighting as input data. The lamps of a dwelling would then be declared. The option needs an input that is not listed here.
+        effect: not-calculated
     chosen: in-every-calculation
     because: >
       The section on the consumption of dwellings (p. 500) repeats the value, names no calculation and calls the whole calculation conventional.
@@ -273,10 +277,12 @@ readings:
           The share of each room that daylight reaches is declared. Page 495 knows one kind of undivided control,
           Fr_Grad_ecl = 1, and treats every other value as divided, so the 0 that p. 481 gives to dwellings too. The two parts of a room
           then have their own C2. The option needs an input per room that is not listed here.
+        effect: not-calculated
       declared-share-undivided:
         says: >
           The share is declared, and 0 means undivided, as Table 77 (p. 476) says. The darker part then sets C2 for the
           whole room. It needs the same input.
+        effect: not-calculated
     chosen: the-values-of-page-500
     because: >
       Page 481 gives the power and the kinds of control for Th-B, and neither C1 nor the share. Page 500 gives both, names
@@ -299,6 +305,7 @@ readings:
           Page 60 divides collective housing into a dwelling room and a circulation room, and sheet 7.2 calculates the
           lighting of halls and stairs apart. If a group contains such areas, leave them out here. Their share
           is not an input, so the option cannot be calculated here.
+        effect: not-calculated
     chosen: the-whole-group
     because: >
       Page 500 gives one set of values for these two uses and names no kind of room. Table 78 has no rooms of dwellings. In a

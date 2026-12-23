@@ -148,6 +148,7 @@ readings:
           Pcomp_dispo: Pcomp_pc * R_puis_dispo
       whole-hour:
         says: No. Only the heat is reduced.
+        effect: as-printed
     chosen: time-left
     because: >
       As printed, a machine that heats at full load in the half hour that is left gives half of the heat for all the electricity of the hour. That half hour would use twice the power that the machine can absorb. Page 1691 describes the same step for a water heater of this kind and says that the factor limits the power given and the power absorbed.
@@ -170,6 +171,7 @@ readings:
           Pabs_LR: Pcomp_LR + Pcompma_LR + W_aux_h if en_service == 1 else 0 * W_aux_h
       power-at-rest-all-year:
         says: Yes, as Eqs. 1324 and 1337 are printed, in every hour of the year.
+        effect: as-printed
     chosen: nothing
     because: >
       The equations of this sheet have no condition of season. But p. 819 says that the power at rest of a machine for heating only counts only in the heating season, because of the conditions in the sheet about the control of the generation. There, p. 677 switches the generators off for heating outside the season (p. 676 does so for cooling) and does not call this sheet. Without a call neither result exists.
@@ -188,6 +190,7 @@ readings:
           W_aux_h: W_aux_0 * R_puis_dispo
       whole-hour:
         says: For the whole hour if there is any heating. For the time that is left if there is none, whether nothing is asked or the machine is past its limits.
+        effect: as-printed
       whole-hour-past-the-limits-too:
         says: For the time that is left only if nothing is asked, the one case that Eq. 1325 names. Past the limits of use Eq. 1324 holds, with the whole hour.
         sets:
@@ -265,6 +268,7 @@ readings:
         says: The same as a machine without limits.
       nothing-defined:
         says: The equation has no line for it. This cannot be calculated.
+        effect: not-calculated
     chosen: as-without-limits
     because: The words above the equation describe only when the machine stops, so otherwise it works.
     in_2012: The same gap (p. 729).
@@ -278,6 +282,8 @@ readings:
         says: Those of the equation, θaval(h), for water the mean of flow and return, and θamont(h), that of the source. They are the same temperatures as in the table of performances.
       flow:
         says: Those of the words, the water that leaves the machine and the outside air. Pass these as theta_aval and theta_amont here, and the others to heat-pump-at-full-load.
+        effect: elsewhere
+        in: caller
     chosen: mean
     because: >
       The equation names θaval(h), which the sheet has as an input (p. 749). It has no flow temperature. Against it, the words speak of the flow temperature of the network twice, and a maker states his limit for that. The mean is lower, so the machine keeps working for longer: with 45 °C out and 40 °C back, a limit of 43 °C is not passed. The words also speak of the outside temperature, which differs from θamont(h) for every source except outdoor air. The input decides, so no formula changes.
@@ -292,6 +298,7 @@ readings:
         says: It counts as one that only switches on and off. Ccp_util then has no effect.
       as-printed:
         says: Eq. 1308 divides by 1 − LRcontmin, which is 0. This cannot be calculated.
+        effect: not-calculated
     chosen: as-on-off
     because: >
       Page 751 gives a machine that switches on and off the value 1. A machine without any range below full load is one. heat-pump-part-load-data gives 1 in both cases, so this component does not ask for the kind of compressor again.
@@ -306,6 +313,8 @@ readings:
         says: In every hour in which its hot water service is switched on. Pass 1 for en_service, also in summer, and 0 only while the plant is off for hot water (pp. 674 and 675).
       only-when-allowed:
         says: Only in hours in which the control of the tank lets it work. Pass i_active_base of tank-thermostat for en_service.
+        effect: elsewhere
+        in: caller
     chosen: every-hour
     because: >
       Page 675 calls a generator that only makes hot water also without a demand, and Section 8.23.3.7.6 then gives it its power at rest. That page is about hot water without a tank (p. 674), but no page says that a tank changes this. Against it, p. 1160 says that the generator is called if it is allowed to work, and without a call nothing is counted.
@@ -321,6 +330,8 @@ readings:
         says: No. Q_cons contains it. Take Q_cons alone, or pass 0 for W_aux_pro in Eq. 1960.
       added:
         says: Yes, as Eq. 1960 adds the two for every kind of heater.
+        effect: elsewhere
+        in: caller
     chosen: inside
     because: >
       Eqs. 1303, 1310, 1317 and 1324 put the power at rest in the electricity, and Eq. 1337 gives the same power again. A sum would count it twice. Equation 1960 fits a boiler, whose electricity is not part of its fuel. The caller decides, so no formula changes.
@@ -352,6 +363,7 @@ readings:
         says: No. Pass 0 for phi_vc.
       unknown:
         says: Yes, but the text does not say how much. This cannot be calculated.
+        effect: not-calculated
     chosen: none
     because: >
       Page 748 announces recoverable losses, for the function that is not the main one, as a result of the sheet, and the control expects φvc from every generator (p. 675). No equation of the sheet gives them. The input of the next component decides, so no formula changes.
@@ -365,6 +377,7 @@ readings:
         says: There is no result. The rules of the domain refuse the hour, and with it the year.
       as-printed:
         says: The equations divide by zero or give a negative power of the compressor.
+        effect: not-calculated
     chosen: refused
     because: >
       The text has no rule. Eq. 1282 (p. 810) checks the minimum load once, with 0.3 times the power at the pivot, and an hour can still have less. Then Eq. 1307 has no meaning. Page 751 lets LRcontmin be 0, but Eq. 1314 divides by it. With the default values this does not happen: 2 % at rest and a minimum load of 0.4 ask for more than a twentieth of the power at the pivot.
