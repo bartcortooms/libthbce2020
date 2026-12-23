@@ -29,6 +29,7 @@ NAMED = {
     'restart-with-a-boiler': {**BOILER, 'id_relance_ch': '1'},
     'restart-of-three': {**RESTART, 'id_priorite': ['3', '9', '4'], 'Q_fou': ['2000', '1500', '2500.5'], 'Q_cef_50': ['600', '1500', '900'], 'Q_cef_engen': ['0', '0', '10']},
     'restart-of-a-single-heater': {**RESTART, 'id_priorite': ['1'], 'Q_fou': ['5250.5'], 'Q_cef_50': ['1700'], 'Q_cef_engen': ['0']},
+    'single-heater-restart-asked-again': {**RESTART, 'id_priorite': ['1'], 'Q_req_tot_ar': '3000', 'Q_fou': ['2500'], 'Q_cef_50': ['1000'], 'Q_cef_engen': ['0']},
     'restart-without-priority': {**RESTART, 'id_type_priorite': 'without-priority'},
     'same-number-without-priority': {**RESTART, 'id_type_priorite': 'without-priority', 'id_priorite': ['1', '1']},
     'hot-water-during-a-restart': {**RESTART, 'id_fonction': 'hot-water', 'Q_req_tot_ar': '8250.5'},

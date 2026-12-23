@@ -1,6 +1,6 @@
 id: generation-control
 title: What a heater is asked for in one hour
-version: 0.2.6
+version: 0.2.7
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -144,12 +144,11 @@ readings:
           one heater, and take the heat and the energies that count from there: Q_fou_tot goes back here as Q_fou_1, and Q_cef_50_compte and Q_cef_engen_compte go to generation-totals.
         effect: elsewhere
         in: heat-of-several-heaters
-        with: { heat-of-several-heaters: { only-heater-in-a-restart: as-printed } }
     chosen: without-priority
     because: >
-      The mode is a property of the generation (p. 658), and the text does not say what to choose for one heater. In a cascade the only heater gets the whole demand too, and what it leaves is carried over (Eq. 1034, p. 681). But p. 670 adds that during a restart, the heat and the
-      consumption of the heater with the highest priority number do not count in a cascade. With one heater nothing would then be heated, which cannot be the purpose of a restart.
-      There is no choice for a generation with a tank: it must be a cascade (pp. 667 and 673). For hot water that makes no difference, because the rule for the restart is about heating. If the radiators belonged to that generation, their only heater would be left out in a restart. See the readings one-generation-or-two and heater-left-out-in-a-restart.
+      The mode is a property of the generation (p. 658). The only place that fills it in for one heater, the default electric heating (Table 261, p. 1014), prints 1, without priority. In a cascade the only heater gets the whole demand too, and what it leaves is carried over (Eq. 1034, p. 681). But p. 670 adds that during a restart, the heat and the
+      consumption of the heater with the highest priority number do not count in a cascade. With one heater, all heat of the restart would be made only after it.
+      There is no choice for a generation with a tank: it must be a cascade (pp. 667 and 673). For hot water that makes no difference, because the rule for the restart is about heating. If the radiators belonged to that generation, their only heater would be left out in a restart. The same holds for a heat pump that warms a tank and the rooms. See the readings one-generation-or-two and heater-left-out-in-a-restart, and only-heater-in-a-restart of heat-of-several-heaters.
       Eqs. 1029 and 1030 (p. 678) print Qrep_tot_ar, a name that Table 110 does not have. We take it for Qreq_tot_ar, and set it anew for each service, which the page prints only once.
     in_2012: The three modes are the same (p. 653). Eq. 1072, p. 658, prints Qreq_tot_ar. The rule for the restart is not between Eqs. 1052 and 1053, p. 649.
     status: No official answer known.
@@ -164,13 +163,13 @@ readings:
         says: One, for both services. It must then be a cascade, because it has a tank. Pass Aut_ch of that one generation to air-around-the-generation and to the tank as well.
         effect: elsewhere
         in: [caller, heat-of-several-heaters]
-        with: { generation-control: { mode-of-a-single-heater: cascade }, heat-of-several-heaters: { only-heater-in-a-restart: as-printed } }
+        with: { generation-control: { mode-of-a-single-heater: cascade } }
     chosen: two
     because: >
       A generation is a set of heaters that supply energy together, for one or more uses (p. 653). Radiators and a tank share no use and do not help each other. A group may have several generations (Eq. 2497). Against it, one generation for both is allowed too: p. 664 only asks that each use has
       a heater, and priorities are set for each use apart (p. 667).
-      With one generation, four things change. The mode must be a cascade (pp. 667 and 673). During a restart the heat of the radiators would then not count (p. 670). The air around the tank is at 20 °C in the heating season and not at 23 °C (p. 670, air-around-the-generation), so in that season water at 55 °C loses 9 % more.
-      And weak hours of radiators and of a water heater without a tank are counted together (Eq. 1059, p. 688, generation-totals), with a restart ending both. The rule for the restart is the strongest reason against one generation. The text leaves the choice to whoever describes the house, so take what the description says if it says it.
+      With one generation, four things change. The mode must be a cascade (pp. 667 and 673). During a restart the heat of the radiators would then not count, and would be made after it (p. 670). The air around the tank is at 20 °C in the heating season and not at 23 °C (p. 670, air-around-the-generation), so in that season water at 55 °C loses 9 % more.
+      And weak hours of radiators and of a water heater without a tank are counted together (Eq. 1059, p. 688, generation-totals), with a restart ending both. That the heat of a restart comes later with one generation is a difference, but no reason for either. The text leaves the choice to whoever describes the house, so take what the description says if it says it.
     in_2012: The same definition (p. 630) and the same rule for tanks (pp. 646 and 652).
     status: No official answer known.
   equal-heaters:

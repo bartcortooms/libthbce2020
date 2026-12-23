@@ -1,6 +1,6 @@
 id: heat-of-several-heaters
 title: Heat that several heaters gave together, and what is left
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -12,11 +12,12 @@ source:
     pages: pages of the PDF
 summary: >
   After all heaters of a house have worked for an hour, this component adds up the heat that they gave and says how much is still missing. That is asked again in the next hour.
-  While the heating restarts after an absence, the text leaves one heater of a cascade out of the count: the last one, normally the backup.
+  While the heating restarts after an absence, the text leaves one heater of a cascade out of the count: the last one, normally the backup. If only one heater warms the rooms, it is that one, and its heat comes after the restart.
 how_to_use: >
   Run it once per service and per hour, after the last heater: demand-on-one-of-several-heaters and the sheet of each heater come first. A generation is the text's word for heaters that work together (p. 653).
   Give Q_fou_tot to generation-control in the next hour, as its Q_fou_1 for the same service. Give Q_rep to generation-totals, as Q_rep_ch or Q_rep_ecs, and the energies that count in place of those of the heaters.
   A heater that was not switched on gave 0 and used 0 (p. 668). A tank counts as a heater of its service: its Q_fou is Q_fou_ECS of tank-totals. For the warnings of generation-totals, what a tank could not give does not count: see its reading rest-of-a-tank.
+  Run it for a single heater too. In a cascade, which every generation with a tank is (pp. 667 and 673), the only heater for the rooms then gives nothing that counts in an hour of a restart. generation-control asks for that heat again in the next hour. See the reading only-heater-in-a-restart.
   The rule of the restart names only the heat and the consumption. Losses of the heaters into the rooms, the load, and the electricity of the pumps of a heat source are not changed here.
   In rounded arithmetic the sum of the heat can lie a little above or below the demand where nothing is missing. This component accepts a little above, and gives 0. For the rest, the caller decides: generation-totals counts every hour with a Q_rep above 0, so give it 0 for a Q_rep below about 1e-9 of the demand. Give generation-control at most the demand for Q_fou_1.
   Left out: cooling, heaters that take turns (mode 3, pp. 681–687), and the sharing among groups.
@@ -42,7 +43,7 @@ runs:
   hot-water: { page: '675, 679', meaning: 'for hot water' }
 
 equations:
-  id_exclu: { unit: '1', basis: 'The last line of §8.17.3.5.6, p. 670. The name is ours', is: 'max_over(gnr, id_priorite)', meaning: 'number of the heater that does not count in a restart: the last one, normally the backup. See the reading highest-number-or-highest-priority' }
+  id_exclu: { unit: '1', basis: 'The last line of §8.17.3.5.6, p. 670. The name is ours', is: 'max_over(gnr, id_priorite)', meaning: 'number of the heater that does not count in a restart: the last one, normally the backup, or the only one. See the reading highest-number-or-highest-priority' }
   hors_compte: { unit: '1', per: gnr, basis: '§8.17.3.5.6, p. 670. The name is ours', is: "1 if id_type_priorite == 'cascade' and id_fonction == 'heating' and id_relance_ch == 1 and id_priorite == id_exclu else 0", meaning: '1 if the heat and the consumption of this heater do not count in this hour. See the reading only-heater-in-a-restart' }
   Q_fou_compte: { unit: Wh, per: gnr, basis: '§8.17.3.5.6, p. 670. The name is ours', is: Q_fou if hors_compte == 0 else 0 * Q_fou, meaning: heat of the heater that counts }
   Q_cef_50_compte: { unit: Wh, per: gnr, basis: '§8.17.3.5.6, p. 670. The name is ours', is: Q_cef_50 if hors_compte == 0 else 0 * Q_cef_50, meaning: electricity of the heater that counts }
@@ -74,7 +75,7 @@ readings:
     chosen: asked-again
     because: >
       The page only says that the heat and the consumption are not taken into account. If the demand were met all the same, the house would get heat that no result shows, and the more its backup helps, the less it would use. Asked again, the demand waits for the next hours.
-      Eq. 1059 (p. 688) does not count hours of a restart as hours with weak heaters, which fits heat that is missing then. Against it, Eq. 1034 takes what the last heater of the cascade leaves, and the rule does not name that value. As Eq. 1034 prints, only what the last heater could not give would be asked again.
+      Eq. 1059 (p. 688) does not count hours of a restart as hours with weak heaters, which fits heat that is missing then. The exception for a restart in Eq. 1059 is new: Eq. 1101 of 2012 (p. 671) does not have it. It came with this rule, so its authors expected heat to be left over. Against it, Eq. 1034 takes what the last heater of the cascade leaves, and the rule does not name that value. As Eq. 1034 prints, only what the last heater could not give would be asked again.
       generation-control has chosen the same, in its reading heater-left-out-in-a-restart.
     in_2012: The rule is not there (p. 649).
     status: No official answer known.
@@ -100,15 +101,16 @@ readings:
     where: §8.17.3.5.6, p. 670, with p. 673
     options:
       not-for-a-single-heater:
-        says: No. The only heater for the rooms always counts.
+        says: No. The only heater for the rooms always counts, also in a restart.
         sets:
           hors_compte: "1 if id_type_priorite == 'cascade' and id_fonction == 'heating' and id_relance_ch == 1 and id_priorite == id_exclu and count(gnr) > 1 else 0"
       as-printed:
-        says: Yes. The only heater has the highest number, so its heat does not count while the heating restarts.
-        effect: as-printed
-    chosen: not-for-a-single-heater
+        says: Yes. The only heater has the highest number, so its heat does not count while the heating restarts. It is asked again in the next hour.
+    chosen: as-printed
     because: >
-      A generation with a tank must be a cascade (pp. 667 and 673), so a heat pump that warms a tank and the rooms is one, with a single heater for the rooms. As printed, no heat would count in any hour of a restart. The purpose can hardly be that a restart gives nothing. Against it, the page makes no exception.
+      Page 670 sets two conditions, a cascade and a restart. Both hold for a heat pump that warms a tank and the rooms, because a generation with a tank must be a cascade (pp. 667 and 673). The result can be calculated, and no energy is lost: what does not count is asked again. The rule was probably written for a heat pump with a backup, but no official text makes an exception for a single heater.
+      Against it, “plus élevé” compares, and an order needs two heaters (p. 654). And in a restart p. 672 runs the generation at its highest temperature, unless that is constant, which makes little sense if none of its heat counts. It is a close call.
+      The energy balance closes only if the heater is taken as not running in that hour, because the page leaves out its consumption too. The effect can be large. The heat pump for the rooms of an invented house was put in a cascade on its own. All its heat was then made later, within 12 hours, and the energy use fell from 81.3 to 77.5 kWh/m². That is not a gain of the machine: Eqs. 1010 and 1012 (pp. 671 and 672) ask for the hottest water in a restart, and for cooler water in the hours after it. With the hottest water there too, the result would be 3.2 higher than with the other option. With given-for-nothing in demand-in-a-restart it would be 13.9 lower. The ministry should be asked.
     in_2012: The rule is not there (p. 649).
     status: No official answer known.
   highest-number-or-highest-priority:
@@ -202,14 +204,14 @@ properties:
   - name: without priority every heater counts
     when: "id_type_priorite == 'without-priority'"
     true: sum_over(gnr, hors_compte) == 0
-  - name: a single heater always counts
-    when: count(gnr) == 1
-    true: sum_over(gnr, hors_compte) == 0
-  - name: in a restart exactly one of several heaters in a cascade is left out
-    when: "id_type_priorite == 'cascade' and id_fonction == 'heating' and id_relance_ch == 1 and count(gnr) > 1"
+  - name: in a restart exactly one heater of a cascade is left out, also if it is the only one
+    when: "id_type_priorite == 'cascade' and id_fonction == 'heating' and id_relance_ch == 1"
     true: sum_over(gnr, hors_compte) == 1
-  - name: the first heater of a cascade counts, also in a restart
-    when: id_priorite == 1
+  - name: the only heater of a cascade gives nothing that counts in a restart, and all is asked again
+    when: "id_type_priorite == 'cascade' and id_fonction == 'heating' and id_relance_ch == 1 and count(gnr) == 1"
+    true: Q_fou_tot == 0 and Q_rep == Q_req_tot_ar
+  - name: the first of several heaters in a cascade counts, also in a restart
+    when: id_priorite == 1 and count(gnr) > 1
     per: gnr
     true: hors_compte == 0
   - name: a heater that does not count uses nothing and gives nothing

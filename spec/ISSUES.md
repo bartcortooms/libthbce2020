@@ -8670,8 +8670,8 @@ Status: No official answer known.
 
 [Heat that several heaters gave together, and what is left](components/heat-of-several-heaters.yaml), `only-heater-in-a-restart` · §8.17.3.5.6, p. 670, with p. 673
 
-- `not-for-a-single-heater` **(chosen)**: No. The only heater for the rooms always counts.
-- `as-printed`: Yes. The only heater has the highest number, so its heat does not count while the heating restarts.
+- `not-for-a-single-heater`: No. The only heater for the rooms always counts, also in a restart.
+- `as-printed` **(chosen)**: Yes. The only heater has the highest number, so its heat does not count while the heating restarts. It is asked again in the next hour.
 
 In 2012: The rule is not there (p. 649).
 
