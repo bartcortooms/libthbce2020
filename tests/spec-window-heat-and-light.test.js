@@ -101,7 +101,7 @@ describe('the heat and light through one window', () => {
   const { absolute, cases: all } = cases('window-heat-and-light')
   // The library follows the chosen reading of every ambiguity, so it is not compared with the others.
   for (const { id, given, expect: wanted, intermediate: other } of all.filter(item => !item.readings && item.intermediate !== undefined)) {
-    const intermediate = { ...other, Rprot: wanted.Rprot }
+    const intermediate = { Rprot: wanted.Rprot, ...other }
     // The library refuses a window without area.
     if (given.A_b === 0) {
       it(`refuses ${id}`, () => { expect(() => windowResults(given, intermediate)).toThrow() })
