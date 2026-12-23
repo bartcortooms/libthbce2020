@@ -5,6 +5,7 @@ import { L } from './i18n.ts'
 import { siteOfZone } from './weather.ts'
 import { shuttered } from './typical.ts'
 import { equipment, equipped, sized } from './equip.ts'
+import { write, zoneFor, type Own } from './own.ts'
 import { intoShape } from './own-house.ts'
 import type { Declared, Example, Inputs, Site } from './types.ts'
 import type { BioclimaticDeclaration, Drawing, House, HouseShape } from '../../dist/index.js'
@@ -256,6 +257,13 @@ export function wingsOf(footprint: Point[]) {
     widths: [Math.abs(iy - corner[1]), Math.abs(ix - corner[0])] as const
   }
 }
+/** The settings of a described house, with the equipment of the example. */
+export const describedInputs = (own: Own): Inputs => ({
+  ...defaults,
+  example: 'mine',
+  own: write(own),
+  zone: zoneFor(own)
+})
 /** The massing of a house that is given by its shape. */
 function shapeMassing({
   outline,

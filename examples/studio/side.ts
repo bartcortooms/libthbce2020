@@ -9,6 +9,8 @@ import { contextRow, inOrder, keepOrder, leaveList, leverList } from './levers.t
 import { panel } from './panel.ts'
 import { answerLine, attend, trialPanel } from './trial.ts'
 import { comparedBox } from './rsee.ts'
+import { describeButton, ownForm, ownSummary } from './own-form.ts'
+import { rangeProbes } from './own-range.ts'
 import { phone } from './screen.ts'
 import type { Offered } from './options.ts'
 
@@ -22,6 +24,7 @@ function house(root: HTMLElement) {
     'section.house',
     h('h2', study ? L('La maison de l’étude', 'The house of the study') : L('Changer la maison', 'Change the house')),
     study,
+    inputs.example === 'mine' ? ownSummary() : study ? null : describeButton(),
     // Another type of house would take the place of the study: it is chosen on the visitor's own.
     contextRow(inputs, study ? ['example'] : []),
     custom
@@ -95,11 +98,11 @@ function scrollFor(place: string, setting: string, at: number) {
 }
 
 /** What is seen is calculated first. The list of a computer is always there; that of a phone is likely to be asked for. */
-function ask(setting: Offered | '') {
+function ask(setting: Offered | 'own' | '') {
   if (!state.run) return
   const first = inOrder(state.fig)
-  if (setting) look(startOf(setting), state.trial ? state : undefined, setting, first)
-  else look(state, undefined, undefined, first)
+  if (setting && setting !== 'own') look(startOf(setting), state.trial ? state : undefined, setting, first)
+  else look(state, undefined, undefined, first, state.inputs.example === 'mine' ? rangeProbes(state, state.fig) : [])
 }
 
 export function renderSide() {
@@ -107,14 +110,15 @@ export function renderSide() {
     open = small && state.sheet === 'house',
     root = el('aside')
   document.body.dataset.sheet = open ? 'house' : ''
-  if (state.panel && !settingsOf(state.inputs).includes(state.panel as Offered)) state.panel = ''
-  const setting = state.panel as Offered | '',
+  const describing = state.panel === 'own' && state.inputs.example === 'mine'
+  if (state.panel && !describing && !settingsOf(state.inputs).includes(state.panel as Offered)) state.panel = ''
+  const setting = state.panel as Offered | 'own' | '',
     // The sheet of a phone scrolls as a whole; beside the picture the settings scroll above the answer.
     scroller = () => (small ? root : (root.querySelector('.sideScroll') ?? root)),
     at = scroller().scrollTop
   root.hidden = small && !open
   root.setAttribute('aria-label', L('Réglages', 'Settings'))
-  if (setting) {
+  if (setting && setting !== 'own') {
     leaveList()
     keepOrder(startOf(setting))
   }
@@ -124,7 +128,7 @@ export function renderSide() {
   fill(
     root,
     h('button.close', { type: 'button', onclick: () => go({ sheet: '', panel: '' }) }, L('Fermer', 'Close')),
-    h('div.sideScroll', over, setting ? panel(setting) : house(root)),
+    h('div.sideScroll', over, setting === 'own' ? ownForm() : setting ? panel(setting) : house(root)),
     open ? null : answer
   )
   attend()

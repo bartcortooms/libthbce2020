@@ -4,10 +4,14 @@ import { setTimeout as pause } from 'node:timers/promises'
 import { URL } from 'node:url'
 import { deflateRawSync } from 'node:zlib'
 import { describe, expect, it, vi } from 'vitest'
-import { compile, loadClimate, simulate, siteOf, teachingClimate, tryCompile } from '../dist/index.js'
-import { declare, defaults, siteOfDeclaration } from '../examples/studio/model.ts'
+import { compile, loadClimate, measureShape, simulate, siteOf, teachingClimate, tryCompile } from '../dist/index.js'
+import { declare, defaults, describedInputs, massing, siteOfDeclaration } from '../examples/studio/model.ts'
 import { packages } from '../examples/studio/packages.ts'
-import { equipmentKeys, offers, refusal, sizeOffer } from '../examples/studio/equipment.ts'
+import { allowed, equipmentKeys, offers, refusal, sizeOffer } from '../examples/studio/equipment.ts'
+import { prepare } from '../examples/studio/compile.ts'
+import { departments } from '../examples/studio/departments.ts'
+import { airFlow, hasHygro } from '../examples/studio/fitted.ts'
+import { describedBy, fits, mostGlass, read, settle, shapeOf, sideNames, write } from '../examples/studio/own.ts'
 import { closedBehind, withGlass } from '../examples/studio/glazing.ts'
 import { changesBetween } from '../examples/studio/changes.ts'
 import { direction, lessonFor, lessons } from '../examples/studio/lessons.ts'
@@ -1695,4 +1699,148 @@ describe('Writing the house on screen as an RSEE', () => {
       }
     }
   )
+})
+
+describe('A described house', () => {
+  const area = own => measureShape(shapeOf(settle(own)))
+  it('gives every question an answer from the start, and keeps only what was said', () => {
+    const { own, answers } = describedBy(describedInputs({}))
+    expect(own).toEqual({})
+    for (const [key, value] of Object.entries(answers)) expect(fits(key, value), key).toBe(true)
+    // 12 × 9 m outside with walls of 35 cm: 11.3 × 8.3 m inside, of which 95 % is useful.
+    expect(answers.area).toBe(89)
+    expect(area({}).footprintM2).toBeCloseTo(11.3 * 8.3, 9)
+    expect(write(read('{"rooms":5,"width":10}'))).toBe(write(read('{"width":10,"rooms":5}')))
+    for (const text of [
+      '{"width":3}',
+      '{"width":"10"}',
+      '{"front":30}',
+      '{"place":"99"}',
+      '{"x":1}',
+      '[]',
+      '{"decided":["bay"]}'
+    ])
+      expect(() => read(text), text).toThrow()
+  })
+  it('knows the zone of every department', () => {
+    expect(departments.size).toBe(96)
+    for (const place of departments.keys()) expect(zones).toContain(describedInputs({ place }).zone)
+    expect(describedInputs({ place: '13' }).zone).toBe('H3')
+  })
+  it('measures an L, wherever its missing corner is', () => {
+    for (const corner of ['front-right', 'back-right', 'back-left', 'front-left']) {
+      const { footprintM2, perimeterM, bridgesM } = area({ width: 12, depth: 10, corner, cutWidth: 5, cutDepth: 4 })
+      expect(footprintM2, corner).toBeCloseTo(11.3 * 9.3 - 5 * 4, 9)
+      expect(perimeterM, corner).toBeCloseTo(2 * (11.3 + 9.3), 9)
+      expect(bridgesM.insideCorners, corner).toBeCloseTo(2.5, 9)
+    }
+  })
+  it('places the windows that were given, and no more than the walls take', () => {
+    for (const own of [
+      { frontGlass: 9, leftGlass: 2.5 },
+      { storeys: 'two', corner: 'back-left', backGlass: 12 },
+      { storeys: 'slopes', rightGlass: 6 },
+      { frontGlass: 60, storeys: 'two', width: 6 }
+    ]) {
+      const answers = settle(own),
+        shape = shapeOf(answers)
+      for (const name of sideNames) {
+        const placed = shape.levels
+          .flatMap(level => level.openings)
+          .filter(({ sideId }) => sideId.startsWith(name))
+          .reduce((sum, bay) => sum + bay.widthM * bay.heightM, 0)
+        expect(placed, name).toBeCloseTo(answers[name + 'Glass'], 9)
+        expect(placed).toBeLessThanOrEqual(mostGlass(answers, name) + 1e-9)
+      }
+    }
+    expect(settle({ leftBeside: 'joined', leftGlass: 5 }).leftGlass).toBe(0)
+  })
+  it('gives the air that the rooms ask for', () => {
+    // Arrêté du 24 mars 1982: 45 for the kitchen, 30 for the bathroom and for a single WC, and 90 in all for four
+    // main rooms; with two bathrooms and two WCs 45 + 2 × 30 + 2 × 15.
+    expect(airFlow({ rooms: 4, wet: 'one', floors: [90] })).toBe(105)
+    expect(airFlow({ rooms: 4, wet: 'shared', floors: [90] })).toBe(90)
+    expect(airFlow({ rooms: 5, wet: 'two-two', floors: [90] })).toBe(135)
+    expect(hasHygro({ rooms: 6, wet: 'shared', floors: [90] })).toBe(false)
+  })
+  it('refuses the equipment that the calculation refuses, and no other', { timeout: 60000 }, () => {
+    const houses = [
+      {},
+      { storeys: 'two' },
+      { storeys: 'slopes', width: 9, depth: 7 },
+      { corner: 'back-right', rooms: 5, wet: 'two-two', width: 11 },
+      { width: 15, depth: 9, rooms: 6, wet: 'shared' }
+    ]
+    let refused = 0
+    for (const own of houses)
+      for (const heat of ['pump', 'floor', 'air', 'gas', 'pellet', 'logs', 'panels'])
+        for (const water of ['same', 'heat-pump', 'tank', 'gas'])
+          for (const vent of ['hygro', 'fixed', 'recovery']) {
+            const inputs = { ...describedInputs(own), heat, water, vent, cooling: water === 'same' },
+              zone = siteOf(declare(describedInputs(own)))
+            let fault
+            try {
+              const house = declare(inputs)
+              prepare(house, teachingClimate(zone))
+            } catch (error) {
+              fault = error
+            }
+            const name = [JSON.stringify(own), heat, water, vent].join()
+            expect(Boolean(refusal(inputs)), name + ' ' + fault).toBe(Boolean(fault))
+            expect(refusal(allowed(inputs)), name).toBeUndefined()
+            refused += Number(Boolean(fault))
+          }
+    expect(refused).toBeGreaterThan(50)
+    expect(refused).toBeLessThan(300)
+  })
+  it('gives the same three figures as the example house of the same size', { timeout: 60000 }, async () => {
+    // One level of 10 × 8 m inside under a flat roof, with the windows of the example on the same sides.
+    const own = { width: 10.7, depth: 8.7, roof: 'flat', area: 76, rooms: 4 },
+      plain = declare(defaults),
+      house = declare(describedInputs(own)),
+      total = windows => windows.reduce((sum, { areaM2 }) => sum + areaM2, 0),
+      climate = teachingClimate(siteOf(plain))
+    expect(measureShape(house.shape).windowsM2).toBeCloseTo(total(plain.envelope.windows), 9)
+    const [a, b] = [
+      await simulate(compile(plain, climate)),
+      await simulate(prepare(house, teachingClimate(siteOf(house))))
+    ]
+    // The windows lie lower or higher in the wall, and the rooms ask for 105 m³/h in place of 90.
+    for (const key of ['bbio', 'dh', 'cep']) expect(Math.abs(b[key].value / a[key].value - 1), key).toBeLessThan(0.08)
+  })
+  it('is written in a file and in a link with its answers, and no draft of another house', () => {
+    const inputs = describedInputs({ place: '67', storeys: 'two', decided: ['wall'] }),
+      saved = snapshot(true, { ...session, inputs, before: undefined })
+    expect(saved.current.own).toBe('{"place":"67","storeys":"two","decided":["wall"]}')
+    expect(saved.current).not.toHaveProperty('json')
+    expect(readStudy(JSON.parse(JSON.stringify(saved)), true).current.own).toBe(saved.current.own)
+    for (const own of [undefined, '', '{"rooms":9}', 4])
+      expect(() => readStudy({ ...saved, current: { ...saved.current, own } }, true)).toThrow()
+    expect(snapshot(true, { ...session, before: undefined }).current).not.toHaveProperty('own')
+  })
+  it('is not another house because a setting is decided', () => {
+    const [a, b, c] = [{}, { decided: ['heat'] }, { rooms: 5 }].map(describedInputs)
+    expect(signature(a)).toBe(signature(b))
+    expect(changesBetween(a, b)).toEqual([])
+    expect(signature(a)).not.toBe(signature(c))
+    expect(settingsOf(a)).not.toContain('size')
+    expect(settingsOf(a)).toContain('wall')
+  })
+  it('is drawn with its corner, its neighbour and a ridge over the wider wing', () => {
+    const shape = massing(
+      declare(
+        describedInputs({ width: 12, depth: 10, corner: 'back-right', cutWidth: 5, cutDepth: 4, leftBeside: 'joined' })
+      )
+    )
+    expect(shape.footprint).toHaveLength(6)
+    expect(shape.joined.map(edge => shape.faces[edge])).toEqual(['left'])
+    // The wings are 6 and 7 m wide.
+    expect(shape.ridge).toBeCloseTo(2.5 + 3.5 * Math.tan((35 * Math.PI) / 180), 9)
+  })
+  it('can be written as a study, or the page says why not', () => {
+    for (const own of [{}, { storeys: 'slopes' }, { storeys: 'two', rightBeside: 'joined' }])
+      expect(writeStudy(declare(describedInputs(own))).xml).toContain('<Entree_Projet>')
+    // The format has no place for the light of a window beside an inside corner.
+    expect(() => writeStudy(declare(describedInputs({ corner: 'front-left' })))).toThrow(/angle rentrant/)
+  })
 })

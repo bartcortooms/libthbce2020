@@ -26,7 +26,7 @@ import { climateShort } from './climates.ts'
 import { cityOf } from './weather.ts'
 import { houses } from './model.ts'
 import { comparedBox, ofStudy } from './rsee.ts'
-import { housesMenu } from './houses.ts'
+import { describedAs, housesMenu } from './houses.ts'
 import type { Figure, Figures, Judged, Nearest, NeedRun, Run, View } from './types.ts'
 import type { Path } from './budget.ts'
 import type { Change } from './changes.ts'
@@ -151,6 +151,7 @@ function title(item: Figures | undefined) {
 function about() {
   const inputs = subject(),
     house = houses().find(([id]) => id === inputs.example)![1]
+  if (inputs.example === 'mine') return describedAs(inputs)
   return inputs.example === 'custom'
     ? L('Votre déclaration', 'Your declaration')
     : // A long headline leaves room for the start of this line only: the place comes first.

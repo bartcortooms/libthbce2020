@@ -47,8 +47,12 @@ export function airFlow({ rooms, wet }: Fit) {
     kitchen = rooms > 2 ? 45 : 30,
     bath = rooms > 2 ? 30 : 15,
     wc = withWc + wcs === 1 && rooms > 3 ? 30 : 15
-  return Math.max(15 + 15 * rooms + (rooms > 1 ? 15 : 0), kitchen + (withWc + withoutWc) * bath + wcs * wc)
+  return Math.max(leastFlow(rooms), kitchen + (withWc + withoutWc) * bath + wcs * wc)
 }
+/** The least flow in all for these main rooms (article 4), which a system that follows humidity goes with. */
+const leastFlow = (rooms: number) => 15 + 15 * rooms + (rooms > 1 ? 15 : 0)
+/** The power of the fan of a humidity-controlled system: 7 W in the example, for 90 m³/h. */
+export const hygroW = ({ rooms }: Fit) => (7 * leastFlow(rooms)) / 90
 /** The outlets of each assessed humidity-controlled system, by its main rooms and wet rooms. */
 const assessed: Partial<Record<Wet, readonly [rooms: number, mouths: string[]][]>> = {
   shared: [
@@ -101,8 +105,8 @@ function air(ventilation: Part, fit: Fit): Part {
       profile: `BAHIA_V12_HYGRO_B_F${fit.rooms}_${inName[fit.wet]}_PREMIUM_MW`,
       wetRoomInventory,
       applicabilityReference: note(`${fit.rooms} main rooms and the wet rooms of the description`),
-      fanBaseW: (ventilation.fanBaseW as number) * by,
-      fanPeakW: (ventilation.fanPeakW as number) * by,
+      fanBaseW: ((ventilation.fanBaseW as number) * leastFlow(fit.rooms)) / 90,
+      fanPeakW: ((ventilation.fanPeakW as number) * leastFlow(fit.rooms)) / 90,
       control: { kind: 'INDEPENDENT_TIMED_KITCHEN_AND_WC', source: note('timed peak in kitchen and WC') },
       composition: {
         extractor: 'EasyHOME HYGRO COMPACT Premium MW',

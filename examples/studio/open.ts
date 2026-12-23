@@ -2,11 +2,12 @@
 // holds is recognised, and when it cannot be opened the sheet says why and what to do.
 import { h, fill, named } from './dom.ts'
 import { L, setLanguage } from './i18n.ts'
+import { openMine } from './own-form.ts'
 import { state, add, draw, show, go, emit, onScreen } from './store.ts'
 import { declare, defaults } from './model.ts'
 import { buildingName, contentOf, openStudy, readTitle, whyNot, writeStudy } from './rsee.ts'
 import { recognise, refuseBinary } from './recognise.ts'
-import { phone, toHeadline } from './screen.ts'
+import { toHeadline } from './screen.ts'
 import { readLink } from './studies.ts'
 import { untouched } from './houses.ts'
 import { askWeather, offerYears } from './weather-sheet.ts'
@@ -314,10 +315,10 @@ export function openSheet(): Opened {
         h('b', L('Pas de fichier ?', 'No file?')),
         ' ',
         L(
-          'Partez de la maison d’exemple et rapprochez-la de la vôtre : lieu, surface, isolation, fenêtres. ',
-          'Start from the example house and bring it closer to yours: place, size, insulation, windows. '
+          'Trois questions suffisent pour voir une première estimation, avant ou après les travaux. ',
+          'Three questions are enough for a first estimate, before or after it is built. '
         ),
-        h('button.link', { type: 'button', onclick: setTheHouse }, L('Régler la maison', 'Set the house'))
+        h('button.link', { type: 'button', onclick: openMine }, L('Décrire ma maison', 'Describe my house'))
       )
     ],
     update,
@@ -339,12 +340,6 @@ async function openExample() {
     writeStudy(declare({ ...defaults, example: 'pitched' })).xml
   )
   if (made && made !== 'weather') enter(made)
-}
-/** To the settings of the visitor's own house. */
-function setTheHouse() {
-  if (onScreen().origin !== 'own') show(0)
-  go({ sheet: phone() ? 'house' : '', panel: '' })
-  if (!phone()) setTimeout(() => document.querySelector<HTMLElement>('#aside .setting')?.focus())
 }
 /** Reads what was pasted, as if it came from a file. */
 export async function openText(text: string) {

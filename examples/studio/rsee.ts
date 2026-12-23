@@ -756,8 +756,15 @@ export function writeStudy(house: Declared) {
     return exportRsee(declaration)
   } catch (error) {
     if (!(error instanceof RseeExportError)) throw error
+    // The one refusal that a house of the page can meet: an L with windows beside its inside corner.
+    const why = error.path.endsWith('bareLight.kind')
+      ? L(
+          'Ce format n’a pas de place pour la lumière d’une fenêtre à côté d’un angle rentrant.',
+          'This format has no place for the light of a window beside an inside corner.'
+        )
+      : error.message
     throw new Error(
-      L('Cette maison ne peut pas être écrite en RSEE. ', 'This house cannot be written as an RSEE. ') + error.message,
+      L('Cette maison ne peut pas être écrite en RSEE. ', 'This house cannot be written as an RSEE. ') + why,
       { cause: error }
     )
   }

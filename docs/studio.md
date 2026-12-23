@@ -83,6 +83,30 @@ The results for the opening house come with the page: `examples/build.js` calcul
 
 A study or a declaration of your own has at most its climate to set, and the page says so.
 
+### Describe your own house
+
+**Décrire ma maison · Describe my house**, above the list and in the Open sheet, opens a house of the visitor's own beside the example. It serves someone who has decided the shape and not the insulation or the equipment, and someone who has finished.
+
+- **A figure is there before the first answer.** Every question has an assumed value and says so. An answer replaces it, and **supposer · assume** gives it back. The headline and the list count what is still assumed.
+- **Three questions come first**: department, outside dimensions, storeys. Four folded parts hold the rest: orientation, shape and roof; windows and neighbours on each side; area, rooms and altitude; insulation and equipment.
+- **What is not decided gives a range.** Each open setting is calculated at every choice, then the best of all together and the worst of all together. Both ends are calculated years.
+- **An answer is not a trial.** It changes the house and the one it is compared with. The settings of the list are tried as in any house.
+
+| Question | What it can be | What the calculation does with it |
+| --- | --- | --- |
+| Department | The 96 of mainland France | Its zone, with the weather and the site of that zone's station |
+| Altitude | Up to 400 m, 400 to 800 m, above 800 m | The three classes of the method |
+| Shape | A rectangle or an L, sides of 5 to 20 m outside | Walls of 35 cm, areas and junctions from [`measureShape`](any-shape.md) |
+| Storeys | One, a full upper floor, or rooms under the slopes | Rooms under the slopes: a rectangle, a front that faces a cardinal point, a knee wall of 1 m, no roof windows |
+| Roof | Flat, or pitched over an unheated attic | |
+| Windows | An area for each side | Spread evenly over the walls and floors of that side, and never more than they take |
+| Beside each side | Nothing, a joined house, a house or trees at a distance | A party wall loses nothing. A house of 7 m or trees of 8 m, bare in winter, hide part of the sky |
+| Rooms | Two to seven main rooms, four sets of wet rooms | The air flow, the rooms around a stove |
+
+The equipment of the example is fitted into the rooms. A humidity-controlled system is offered where one is assessed for these rooms. A stove heats 100 m² at most and a split 100 m² a floor. When an answer rules out the present equipment, the page takes other equipment and says why.
+
+The page says that the result is an estimate and not certified, and that an older house is judged by the rules for new ones, which is not its DPE. The answers are kept as data in `examples/studio/own.ts`, apart from the form. They become a `HouseShape` of the library, which a plan editor or an import could write as well.
+
 ### Try a change
 
 Open a setting to see its choices with the physical value the calculation uses, such as `U = 0.15 W/(m²·K)`, and what each gives for the three figures. **Valeur exacte · Exact value** sets any value in its range. A choice is tried at once, and the answer stands under the settings, so the picture keeps its place. On a phone it opens the sheet, under the picture. It gives:
@@ -170,9 +194,9 @@ What opens is added to the open houses. The menu beside the headline goes from o
 
 **Enregistrer · Save** keeps the house on screen or sends it:
 
-- **A link**, for the built-in houses with the bundled weather. A link made from a copy on disk opens the online version.
+- **A link**, for the built-in houses and a described one, with the bundled weather. A link made from a copy on disk opens the online version.
 - **A file**, for every house. Link and file hold the settings, the starting house, the picture and the language, never results. The year is recalculated when opened. Weather files are not in it: the page asks for them again.
-- **Data and technical formats**: the results of the year with the comparison, unrounded, the declaration as text to read, edit, copy or save, and the envelope in the [format of RE2020 tools](rsee.md#write-a-house-as-an-rsee), without equipment or results.
+- **Data and technical formats**: the results of the year with the comparison, unrounded, the declaration as text to read, edit, copy or save, and the envelope in the [format of RE2020 tools](rsee.md#write-a-house-as-an-rsee), without equipment or results. A house with windows beside an inside corner cannot be written in that format, and the page says so.
 
 The record of one hour is saved where it is read, under the picture of that hour.
 

@@ -2,7 +2,7 @@
 // one of them changes. The tests compile every combination in every house and compare the answer with these rules.
 import { L, n } from './i18n.ts'
 import { describedBy } from './own.ts'
-import { airFlow, hasHygro } from './fitted.ts'
+import { airFlow, hasHygro, hygroW } from './fitted.ts'
 import type { Equipment, Heat, Inputs, Patch, Vent, Water } from './types.ts'
 
 export type EquipmentKey = keyof Equipment
@@ -64,10 +64,10 @@ const waters = (): Record<Water, Words> => ({
     L('200 L, sans résistance', '200 L, no immersion element')
   ]
 })
-const vents = (flow: number): Record<Vent, Words> => ({
+const vents = (flow: number, fanW: number): Record<Vent, Words> => ({
   hygro: [
     L('simple flux hygroréglable', 'extraction that follows humidity'),
-    L(`hygro B, ventilateur de ${n((7 * flow) / 90, 0)} W`, `hygro B, ${n((7 * flow) / 90, 0)} W fan`)
+    L(`hygro B, ventilateur de ${n(fanW, 0)} W`, `hygro B, ${n(fanW, 0)} W fan`)
   ],
   fixed: [
     L('simple flux à débit fixe', 'extraction at a fixed rate'),
@@ -122,7 +122,7 @@ export function equipmentWords(key: EquipmentKey, inputs: Inputs): Words {
         ? [L('la chaudière', 'the boiler'), L('à la demande, sans ballon', 'on demand, no tank')]
         : waters()[inputs.water]
     case 'vent':
-      return vents(flowOf(inputs))[inputs.vent]
+      return vents(flowOf(inputs), inputs.example === 'mine' ? hygroW(roomsOf(inputs)) : 7)[inputs.vent]
     case 'cooling':
       return !inputs.cooling
         ? [L('non', 'no'), L('aucun climatiseur', 'no air conditioner')]
@@ -243,6 +243,15 @@ export function offers(key: EquipmentKey, inputs: Inputs): Offer[] {
   })
 }
 
+/** The same house, with other equipment where the calculation refuses the present one beside the rest. */
+export function allowed(inputs: Inputs): Inputs {
+  const patches: Partial<Equipment>[] = [
+    { vent: 'fixed' },
+    { heat: 'pump', water: 'same' },
+    { vent: 'fixed', heat: 'pump', water: 'same' }
+  ]
+  return [{}, ...patches].map(patch => ({ ...inputs, ...patch })).find(house => !refusal(house)) ?? inputs
+}
 /** The useful areas on offer, in m². The example has 76. */
 export const sizes = [76, 100, 120]
 /** Any other area between these can be typed. */

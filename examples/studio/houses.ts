@@ -1,11 +1,14 @@
 // The open houses in words: their names, what they are, the menu that goes from one to another, and the note that
 // answers when one is taken off the list or found again.
 import { h, el, fill } from './dom.ts'
-import { L } from './i18n.ts'
+import { L, n } from './i18n.ts'
 import { state, go, draw, show, remove, putBack, startAgain, onScreen, openHouses } from './store.ts'
 import { changesBetween } from './changes.ts'
 import { declare, defaults, houses, siteOfDeclaration } from './model.ts'
 import { cityOf } from './weather.ts'
+import { describedBy } from './own.ts'
+import { assumedWords } from './own-form.ts'
+import { placeOf as placeOfHouse } from './options.ts'
 import { studySize } from './rsee.ts'
 import { toHeadline } from './screen.ts'
 import type { House, Inputs, Site } from './types.ts'
@@ -14,23 +17,28 @@ import type { House, Inputs, Site } from './types.ts'
 export const untouched = ({ inputs, before, from }: House) =>
   !before && !from && !changesBetween(defaults, inputs).length
 export const nameOf = (house: House) =>
-  house.origin !== 'own'
-    ? house.name
-    : untouched(house)
-      ? L('La maison d’exemple', 'The example house')
-      : L('Ma maison', 'My house')
+  house.origin === 'described'
+    ? L('Ma maison', 'My house')
+    : house.origin !== 'own'
+      ? house.name
+      : untouched(house)
+        ? L('La maison d’exemple', 'The example house')
+        : L('L’exemple modifié', 'The changed example')
 /** The way back to a house, named after it. */
 export const backTo = (house: House) =>
   house.origin !== 'own'
-    ? L('Revenir à ', 'Back to ') + house.name
+    ? L('Revenir à ', 'Back to ') + nameOf(house)
     : untouched(house)
       ? L('Revenir à l’exemple', 'Back to the example')
-      : L('Revenir à ma maison', 'Back to my house')
+      : L('Revenir à l’exemple modifié', 'Back to the changed example')
 
 export const placeOf = (inputs: Inputs) => {
   const site = siteOfDeclaration(declare(inputs)) as Site
   return 'zone ' + (site.climateZone ?? site.zone)
 }
+/** Where a described house stands, and how large it is. */
+export const describedAs = (inputs: Inputs) =>
+  placeOfHouse(inputs) + ', ' + n(describedBy(inputs).answers.area, 0) + ' m² · ' + assumedWords(inputs)
 /** What a house is, in a few words. */
 export function natureOf({ inputs, before, from, study }: House) {
   const start = before?.inputs ?? from?.inputs,
@@ -40,7 +48,9 @@ export function natureOf({ inputs, before, from, study }: House) {
       ? L('Étude RE2020 · enveloppe, ', 'RE2020 study · envelope, ') + studySize(study)
       : inputs.example === 'custom'
         ? L('Déclaration, ', 'Declaration, ') + placeOf(inputs)
-        : houses().find(([id]) => id === inputs.example)![1] + L(' à ', ' in ') + cityOf(inputs.zone)
+        : inputs.example === 'mine'
+          ? describedAs(inputs)
+          : houses().find(([id]) => id === inputs.example)![1] + L(' à ', ' in ') + cityOf(inputs.zone)
   return (
     what +
     (count ? ' · ' + count + L(' changement', ' change') + (count > 1 ? 's' : '') : '') +
@@ -126,7 +136,7 @@ export function housesMenu() {
                   'button.x',
                   {
                     type: 'button',
-                    'aria-label': L('Retirer ', 'Remove ') + house.name,
+                    'aria-label': L('Retirer ', 'Remove ') + nameOf(house),
                     title: L('Retirer de la liste', 'Remove from the list'),
                     onclick: () => {
                       shut()
@@ -181,7 +191,7 @@ export function renderToast() {
     root,
     told.what === 'removed'
       ? [
-          h('span', h('b', told.house.name), L(' retirée de la liste.', ' removed from the list.')),
+          h('span', h('b', nameOf(told.house)), L(' retirée de la liste.', ' removed from the list.')),
           action(L('Annuler', 'Undo'), putBack)
         ]
       : [

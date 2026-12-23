@@ -317,7 +317,7 @@ export function scene(massing: Massing, azimuth: number, uid: string, size: [wid
       const peak: Corner[] = gableEnd(a, b) ? [[lerp(a, b, 0.5), ridge!]] : []
       layers.push(
         s(
-          'g.el',
+          'g.neutral',
           s('path.unheated', {
             d: path(([[a, 0], [b, 0], [b, height], ...peak, [a, height]] as Corner[]).map(([p, z]) => P(p, z)))
           })
@@ -411,7 +411,7 @@ export function scene(massing: Massing, azimuth: number, uid: string, size: [wid
       const { corners, down } = plane
       if (!down) {
         const n = away(corners[0][0], corners[1][0]),
-          node = s('g.el') as Part
+          node = s('g.neutral') as Part
         if (n[1] >= 0) continue
         const outline = corners.map(([p, z]) => P(p, z))
         node.append(s('path.unheated', { d: path(outline) }))

@@ -3,11 +3,10 @@
 import { h } from './dom.ts'
 import { L, lower, n } from './i18n.ts'
 import { state, go, draw, reference } from './store.ts'
-import { cityOf } from './weather.ts'
 import { changesBetween } from './changes.ts'
 import { context, effectOf, lacking, levers, orderOf, slight } from './effects.ts'
 import { asOne, digits, mains, names, tightest } from './figures.ts'
-import { possible, settingsOf, titles, wordsFor } from './options.ts'
+import { placeOf, possible, settingsOf, titles, wordsFor } from './options.ts'
 import { touch } from './screen.ts'
 import type { Effect, Home, Order, Point } from './effects.ts'
 import type { Offered } from './options.ts'
@@ -259,7 +258,7 @@ export function contextRow(inputs: Inputs, leave: readonly Offered[] = []) {
     name = titles(inputs)
   const words = (key: Offered) =>
     key === 'zone'
-      ? cityOf(inputs.zone)
+      ? placeOf(inputs)
       : key === 'future' && inputs.climate !== 'csv' && inputs.future === 'now'
         ? L('climat d’aujourd’hui', 'today’s climate')
         : key === 'filing' && !inputs.filing
