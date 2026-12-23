@@ -1,0 +1,2998 @@
+{
+ "component": "group-exchanges",
+ "version": "0.1.2",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-01-base-outdoor",
+   "why": "Three flows of air and heat of every kind, class medium",
+   "origin": "independent-reading",
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.0215,
+     0.0125,
+     0.006
+    ],
+    "omega_a": [
+     0.0042,
+     0.0078,
+     0.0061
+    ],
+    "theta_a": [
+     4.3,
+     18.6,
+     31.5
+    ],
+    "H_Th_op": 47.3,
+    "H_Th_pt": 11.6,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": -21.4,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": -52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": -8.2,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_gei": 40.650652,
+    "H_ges": 24.9,
+    "H_gemq": 60.5979297180893,
+    "H_gis": 1433.25,
+    "H_gmqs": 2102.1,
+    "C_mq": 15246.0,
+    "theta_ei_eq": 12.8699727300807,
+    "theta_es": 5.99879518072289,
+    "theta_em": 5.01477079796265,
+    "A_tparois": 415.8,
+    "A_mq": 231.0
+   }
+  },
+  {
+   "id": "reader-01-base-theta-ei-eq",
+   "why": "The same, with θei read as the temperature of the entering air",
+   "origin": "independent-reading",
+   "readings": {
+    "outdoor-temperature-symbol": "entering-air"
+   },
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.0215,
+     0.0125,
+     0.006
+    ],
+    "omega_a": [
+     0.0042,
+     0.0078,
+     0.0061
+    ],
+    "theta_a": [
+     4.3,
+     18.6,
+     31.5
+    ],
+    "H_Th_op": 47.3,
+    "H_Th_pt": 11.6,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": -21.4,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": -52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": -8.2,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_gei": 40.650652,
+    "H_ges": 24.9,
+    "H_gemq": 60.5979297180893,
+    "H_gis": 1433.25,
+    "H_gmqs": 2102.1,
+    "C_mq": 15246.0,
+    "theta_ei_eq": 12.8699727300807,
+    "theta_es": 14.5687679108036,
+    "theta_em": 13.5847435280433,
+    "A_tparois": 415.8,
+    "A_mq": 231.0
+   }
+  },
+  {
+   "id": "reader-02-sky-positive-as-printed",
+   "why": "Positive values for the cold sky, added as printed. A check of the sum only: a cold sky does not warm a group",
+   "origin": "independent-reading",
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.0215,
+     0.0125,
+     0.006
+    ],
+    "omega_a": [
+     0.0042,
+     0.0078,
+     0.0061
+    ],
+    "theta_a": [
+     4.3,
+     18.6,
+     31.5
+    ],
+    "H_Th_op": 47.3,
+    "H_Th_pt": 11.6,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": 21.4,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": 52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": 8.2,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_gei": 40.650652,
+    "H_ges": 24.9,
+    "H_gemq": 60.5979297180893,
+    "H_gis": 1433.25,
+    "H_gmqs": 2102.1,
+    "C_mq": 15246.0,
+    "theta_ei_eq": 12.8699727300807,
+    "theta_es": 7.71767068273092,
+    "theta_em": 7.06230899830221,
+    "A_tparois": 415.8,
+    "A_mq": 231.0
+   }
+  },
+  {
+   "id": "reader-02-sky-positive-subtracted",
+   "why": "The same values, read as positive losses",
+   "origin": "independent-reading",
+   "readings": {
+    "sign-of-the-cold-sky": "positive-loss"
+   },
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.0215,
+     0.0125,
+     0.006
+    ],
+    "omega_a": [
+     0.0042,
+     0.0078,
+     0.0061
+    ],
+    "theta_a": [
+     4.3,
+     18.6,
+     31.5
+    ],
+    "H_Th_op": 47.3,
+    "H_Th_pt": 11.6,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": 21.4,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": 52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": 8.2,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_gei": 40.650652,
+    "H_ges": 24.9,
+    "H_gemq": 60.5979297180893,
+    "H_gis": 1433.25,
+    "H_gmqs": 2102.1,
+    "C_mq": 15246.0,
+    "theta_ei_eq": 12.8699727300807,
+    "theta_es": 5.99879518072289,
+    "theta_em": 5.01477079796265,
+    "A_tparois": 415.8,
+    "A_mq": 231.0
+   }
+  },
+  {
+   "id": "reader-04-class-1",
+   "why": "Class very-light of Table 53",
+   "origin": "independent-reading",
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "very-light",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.0215,
+     0.0125,
+     0.006
+    ],
+    "omega_a": [
+     0.0042,
+     0.0078,
+     0.0061
+    ],
+    "theta_a": [
+     4.3,
+     18.6,
+     31.5
+    ],
+    "H_Th_op": 47.3,
+    "H_Th_pt": 11.6,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": -21.4,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": -52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": -8.2,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_gei": 40.650652,
+    "H_ges": 24.9,
+    "H_gemq": 60.5979297180893,
+    "H_gis": 1433.25,
+    "H_gmqs": 2102.1,
+    "C_mq": 7392.0,
+    "theta_ei_eq": 12.8699727300807,
+    "theta_es": 5.99879518072289,
+    "theta_em": 5.01477079796265,
+    "A_tparois": 415.8,
+    "A_mq": 231.0
+   }
+  },
+  {
+   "id": "reader-04-class-2",
+   "why": "Class light of Table 53",
+   "origin": "independent-reading",
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "light",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.0215,
+     0.0125,
+     0.006
+    ],
+    "omega_a": [
+     0.0042,
+     0.0078,
+     0.0061
+    ],
+    "theta_a": [
+     4.3,
+     18.6,
+     31.5
+    ],
+    "H_Th_op": 47.3,
+    "H_Th_pt": 11.6,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": -21.4,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": -52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": -8.2,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_gei": 40.650652,
+    "H_ges": 24.9,
+    "H_gemq": 60.5979297180893,
+    "H_gis": 1433.25,
+    "H_gmqs": 2102.1,
+    "C_mq": 10164.0,
+    "theta_ei_eq": 12.8699727300807,
+    "theta_es": 5.99879518072289,
+    "theta_em": 5.01477079796265,
+    "A_tparois": 415.8,
+    "A_mq": 231.0
+   }
+  },
+  {
+   "id": "reader-04-class-4",
+   "why": "Class heavy of Table 53",
+   "origin": "independent-reading",
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "heavy",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.0215,
+     0.0125,
+     0.006
+    ],
+    "omega_a": [
+     0.0042,
+     0.0078,
+     0.0061
+    ],
+    "theta_a": [
+     4.3,
+     18.6,
+     31.5
+    ],
+    "H_Th_op": 47.3,
+    "H_Th_pt": 11.6,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": -21.4,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": -52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": -8.2,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_gei": 40.650652,
+    "H_ges": 24.9,
+    "H_gemq": 60.3081757738612,
+    "H_gis": 1433.25,
+    "H_gmqs": 2522.52,
+    "C_mq": 24024.0,
+    "theta_ei_eq": 12.8699727300807,
+    "theta_es": 5.99879518072289,
+    "theta_em": 5.01477079796265,
+    "A_tparois": 415.8,
+    "A_mq": 277.2
+   }
+  },
+  {
+   "id": "reader-04-class-5",
+   "why": "Class very-heavy of Table 53",
+   "origin": "independent-reading",
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "very-heavy",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.0215,
+     0.0125,
+     0.006
+    ],
+    "omega_a": [
+     0.0042,
+     0.0078,
+     0.0061
+    ],
+    "theta_a": [
+     4.3,
+     18.6,
+     31.5
+    ],
+    "H_Th_op": 47.3,
+    "H_Th_pt": 11.6,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": -21.4,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": -52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": -8.2,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_gei": 40.650652,
+    "H_ges": 24.9,
+    "H_gemq": 60.1028994050013,
+    "H_gis": 1433.25,
+    "H_gmqs": 2942.94,
+    "C_mq": 34188.0,
+    "theta_ei_eq": 12.8699727300807,
+    "theta_es": 5.99879518072289,
+    "theta_em": 5.01477079796265,
+    "A_tparois": 415.8,
+    "A_mq": 323.4
+   }
+  },
+  {
+   "id": "reader-04-class-0",
+   "why": "Inertia entered by the user",
+   "origin": "independent-reading",
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "custom",
+    "A_mq_surf_entered": 1.7,
+    "C_mq_surf_entered": 143.0,
+    "q_entering": [
+     0.0215,
+     0.0125,
+     0.006
+    ],
+    "omega_a": [
+     0.0042,
+     0.0078,
+     0.0061
+    ],
+    "theta_a": [
+     4.3,
+     18.6,
+     31.5
+    ],
+    "H_Th_op": 47.3,
+    "H_Th_pt": 11.6,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": -21.4,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": -52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": -8.2,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_gei": 40.650652,
+    "H_ges": 24.9,
+    "H_gemq": 61.4312945083938,
+    "H_gis": 1433.25,
+    "H_gmqs": 1429.428,
+    "C_mq": 13213.2,
+    "theta_ei_eq": 12.8699727300807,
+    "theta_es": 5.99879518072289,
+    "theta_em": 5.01477079796265,
+    "A_tparois": 415.8,
+    "A_mq": 157.08
+   }
+  },
+  {
+   "id": "reader-05-outdoor-air-only-outdoor",
+   "why": "All entering air comes from outdoors",
+   "origin": "independent-reading",
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.0215,
+     0.0138
+    ],
+    "omega_a": [
+     0.0042,
+     0.0042
+    ],
+    "theta_a": [
+     4.3,
+     4.3
+    ],
+    "H_Th_op": 47.3,
+    "H_Th_pt": 11.6,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": -21.4,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": -52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": -8.2,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_gei": 35.7831158,
+    "H_ges": 24.9,
+    "H_gemq": 60.5979297180893,
+    "H_gis": 1433.25,
+    "H_gmqs": 2102.1,
+    "C_mq": 15246.0,
+    "theta_ei_eq": 4.3,
+    "theta_es": 5.99879518072289,
+    "theta_em": 5.01477079796265,
+    "A_tparois": 415.8,
+    "A_mq": 231.0
+   }
+  },
+  {
+   "id": "reader-05-outdoor-air-only-eq",
+   "why": "The same: both readings of θei must agree",
+   "origin": "independent-reading",
+   "readings": {
+    "outdoor-temperature-symbol": "entering-air"
+   },
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.0215,
+     0.0138
+    ],
+    "omega_a": [
+     0.0042,
+     0.0042
+    ],
+    "theta_a": [
+     4.3,
+     4.3
+    ],
+    "H_Th_op": 47.3,
+    "H_Th_pt": 11.6,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": -21.4,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": -52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": -8.2,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_gei": 35.7831158,
+    "H_ges": 24.9,
+    "H_gemq": 60.5979297180893,
+    "H_gis": 1433.25,
+    "H_gmqs": 2102.1,
+    "C_mq": 15246.0,
+    "theta_ei_eq": 4.3,
+    "theta_es": 5.99879518072289,
+    "theta_em": 5.01477079796265,
+    "A_tparois": 415.8,
+    "A_mq": 231.0
+   }
+  },
+  {
+   "id": "reader-06-buffer-outdoor-humidity",
+   "why": "Air from a buffer space, with the outdoor humidity that the remark on p. 315 asks for",
+   "origin": "independent-reading",
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.0215,
+     0.0125
+    ],
+    "omega_a": [
+     0.0042,
+     0.0042
+    ],
+    "theta_a": [
+     4.3,
+     11.2
+    ],
+    "H_Th_op": 47.3,
+    "H_Th_pt": 11.6,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": -21.4,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": -52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": -8.2,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_gei": 34.465324,
+    "H_ges": 24.9,
+    "H_gemq": 60.5979297180893,
+    "H_gis": 1433.25,
+    "H_gmqs": 2102.1,
+    "C_mq": 15246.0,
+    "theta_ei_eq": 6.83676470588235,
+    "theta_es": 5.99879518072289,
+    "theta_em": 5.01477079796265,
+    "A_tparois": 415.8,
+    "A_mq": 231.0
+   }
+  },
+  {
+   "id": "reader-06-buffer-own-humidity",
+   "why": "The same air with its own humidity. A check of the mixture only: the text asks for the other",
+   "origin": "independent-reading",
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.0215,
+     0.0125
+    ],
+    "omega_a": [
+     0.0042,
+     0.0066
+    ],
+    "theta_a": [
+     4.3,
+     11.2
+    ],
+    "H_Th_op": 47.3,
+    "H_Th_pt": 11.6,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": -21.4,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": -52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": -8.2,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_gei": 34.520224,
+    "H_ges": 24.9,
+    "H_gemq": 60.5979297180893,
+    "H_gis": 1433.25,
+    "H_gmqs": 2102.1,
+    "C_mq": 15246.0,
+    "theta_ei_eq": 6.84370387341635,
+    "theta_es": 5.99879518072289,
+    "theta_em": 5.01477079796265,
+    "A_tparois": 415.8,
+    "A_mq": 231.0
+   }
+  },
+  {
+   "id": "reader-07-no-air-outdoor",
+   "why": "No entering air. The reader gives no value for H_gei and theta_ei_eq, which are 0/0 as printed",
+   "origin": "independent-reading",
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.0,
+     0.0
+    ],
+    "omega_a": [
+     0.0042,
+     0.0078
+    ],
+    "theta_a": [
+     4.3,
+     18.6
+    ],
+    "H_Th_op": 47.3,
+    "H_Th_pt": 11.6,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": -21.4,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": -52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": -8.2,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_ges": 24.9,
+    "H_gemq": 60.5979297180893,
+    "H_gis": 1433.25,
+    "H_gmqs": 2102.1,
+    "C_mq": 15246.0,
+    "theta_es": 5.99879518072289,
+    "theta_em": 5.01477079796265,
+    "A_tparois": 415.8,
+    "A_mq": 231.0
+   }
+  },
+  {
+   "id": "reader-08-outgoing-excluded",
+   "why": "The reader had a third flow, which leaves the group, and left it out",
+   "origin": "independent-reading",
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.0325,
+     0.0125
+    ],
+    "omega_a": [
+     0.0042,
+     0.0078
+    ],
+    "theta_a": [
+     4.3,
+     18.6
+    ],
+    "H_Th_op": 47.3,
+    "H_Th_pt": 11.6,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": -21.4,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": -52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": -8.2,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_gei": 45.69822,
+    "H_ges": 24.9,
+    "H_gemq": 60.5979297180893,
+    "H_gis": 1433.25,
+    "H_gmqs": 2102.1,
+    "C_mq": 15246.0,
+    "theta_ei_eq": 8.29083328628555,
+    "theta_es": 5.99879518072289,
+    "theta_em": 5.01477079796265,
+    "A_tparois": 415.8,
+    "A_mq": 231.0
+   }
+  },
+  {
+   "id": "reader-09-system-air-excluded",
+   "why": "The first case without its third flow. A check of the mixture only: which-flows keeps that flow",
+   "origin": "independent-reading",
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.0215,
+     0.0125
+    ],
+    "omega_a": [
+     0.0042,
+     0.0078
+    ],
+    "theta_a": [
+     4.3,
+     18.6
+    ],
+    "H_Th_op": 47.3,
+    "H_Th_pt": 11.6,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": -21.4,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": -52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": -8.2,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_gei": 34.547674,
+    "H_ges": 24.9,
+    "H_gemq": 60.5979297180893,
+    "H_gis": 1433.25,
+    "H_gmqs": 2102.1,
+    "C_mq": 15246.0,
+    "theta_ei_eq": 9.57890756118632,
+    "theta_es": 5.99879518072289,
+    "theta_em": 5.01477079796265,
+    "A_tparois": 415.8,
+    "A_mq": 231.0
+   }
+  },
+  {
+   "id": "reader-10-moist-flow",
+   "why": "The first case, with flows read as moist air",
+   "origin": "independent-reading",
+   "readings": {
+    "dry-or-moist-air": "moist-air"
+   },
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.0215,
+     0.0125,
+     0.006
+    ],
+    "omega_a": [
+     0.0042,
+     0.0078,
+     0.0061
+    ],
+    "theta_a": [
+     4.3,
+     18.6,
+     31.5
+    ],
+    "H_Th_op": 47.3,
+    "H_Th_pt": 11.6,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": -21.4,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": -52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": -8.2,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_gei": 40.4237897440187,
+    "H_ges": 24.9,
+    "H_gemq": 60.5979297180893,
+    "H_gis": 1433.25,
+    "H_gmqs": 2102.1,
+    "C_mq": 15246.0,
+    "theta_ei_eq": 12.8582526368712,
+    "theta_es": 5.99879518072289,
+    "theta_em": 5.01477079796265,
+    "A_tparois": 415.8,
+    "A_mq": 231.0
+   }
+  },
+  {
+   "id": "reader-11-hth-zero",
+   "why": "Walls that conduct nothing. The reader gives no value for H_gemq and theta_em, which have none as printed",
+   "origin": "independent-reading",
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.0215,
+     0.0125,
+     0.006
+    ],
+    "omega_a": [
+     0.0042,
+     0.0078,
+     0.0061
+    ],
+    "theta_a": [
+     4.3,
+     18.6,
+     31.5
+    ],
+    "H_Th_op": 0.0,
+    "H_Th_pt": 0.0,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": -21.4,
+    "phi_sh_s_op": 0.0,
+    "phi_sh_vc_op": 0.0,
+    "phi_sh_s_pt": 0.0,
+    "phi_sh_vc_pt": 0.0,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_gei": 40.650652,
+    "H_ges": 24.9,
+    "H_gis": 1433.25,
+    "H_gmqs": 2102.1,
+    "C_mq": 15246.0,
+    "theta_ei_eq": 12.8699727300807,
+    "theta_es": 5.99879518072289,
+    "A_tparois": 415.8,
+    "A_mq": 231.0
+   }
+  },
+  {
+   "id": "reader-11-hth-tiny",
+   "why": "Walls that conduct almost nothing and still pass heat",
+   "origin": "independent-reading",
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.0215,
+     0.0125,
+     0.006
+    ],
+    "omega_a": [
+     0.0042,
+     0.0078,
+     0.0061
+    ],
+    "theta_a": [
+     4.3,
+     18.6,
+     31.5
+    ],
+    "H_Th_op": 0.0006,
+    "H_Th_pt": 0.0004,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": -21.4,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": -52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": -8.2,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_gei": 40.650652,
+    "H_ges": 24.9,
+    "H_gemq": 0.00100000047571499,
+    "H_gis": 1433.25,
+    "H_gmqs": 2102.1,
+    "C_mq": 15246.0,
+    "theta_ei_eq": 12.8699727300807,
+    "theta_es": 5.99879518072289,
+    "theta_em": 42104.3,
+    "A_tparois": 415.8,
+    "A_mq": 231.0
+   }
+  },
+  {
+   "id": "reader-12-hth-below-hgmqs",
+   "why": "Walls that conduct slightly less than the room side",
+   "origin": "independent-reading",
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "custom",
+    "A_mq_surf_entered": 0.05,
+    "C_mq_surf_entered": 90.0,
+    "q_entering": [
+     0.0215,
+     0.0125,
+     0.006
+    ],
+    "omega_a": [
+     0.0042,
+     0.0078,
+     0.0061
+    ],
+    "theta_a": [
+     4.3,
+     18.6,
+     31.5
+    ],
+    "H_Th_op": 30.4,
+    "H_Th_pt": 11.6,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": -21.4,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": -52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": -8.2,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_gei": 40.650652,
+    "H_ges": 24.9,
+    "H_gemq": 42042.0,
+    "H_gis": 1433.25,
+    "H_gmqs": 42.042,
+    "C_mq": 8316.0,
+    "theta_ei_eq": 12.8699727300807,
+    "theta_es": 5.99879518072289,
+    "theta_em": 5.30238095238095,
+    "A_tparois": 415.8,
+    "A_mq": 4.62
+   }
+  },
+  {
+   "id": "reader-12-hth-equal-hgmqs",
+   "why": "Walls that conduct exactly as much as the room side. The reader finds a division by zero",
+   "origin": "independent-reading",
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "custom",
+    "A_mq_surf_entered": 0.05,
+    "C_mq_surf_entered": 90.0,
+    "q_entering": [
+     0.0215,
+     0.0125,
+     0.006
+    ],
+    "omega_a": [
+     0.0042,
+     0.0078,
+     0.0061
+    ],
+    "theta_a": [
+     4.3,
+     18.6,
+     31.5
+    ],
+    "H_Th_op": 30.442,
+    "H_Th_pt": 11.6,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": -21.4,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": -52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": -8.2,
+    "theta_e": 4.3
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-12-hth-above-hgmqs",
+   "why": "Walls that conduct more than the room side",
+   "origin": "independent-reading",
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "custom",
+    "A_mq_surf_entered": 0.05,
+    "C_mq_surf_entered": 90.0,
+    "q_entering": [
+     0.0215,
+     0.0125,
+     0.006
+    ],
+    "omega_a": [
+     0.0042,
+     0.0078,
+     0.0061
+    ],
+    "theta_a": [
+     4.3,
+     18.6,
+     31.5
+    ],
+    "H_Th_op": 47.3,
+    "H_Th_pt": 11.6,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": -21.4,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": -52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": -8.2,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_gei": 40.650652,
+    "H_ges": 24.9,
+    "H_gemq": -146.890129315459,
+    "H_gis": 1433.25,
+    "H_gmqs": 42.042,
+    "C_mq": 8316.0,
+    "theta_ei_eq": 12.8699727300807,
+    "theta_es": 5.99879518072289,
+    "theta_em": 5.01477079796265,
+    "A_tparois": 415.8,
+    "A_mq": 4.62
+   }
+  },
+  {
+   "id": "reader-13-no-windows",
+   "why": "No windows. The reader gives no value for theta_es, which has none as printed",
+   "origin": "independent-reading",
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.0215,
+     0.0125,
+     0.006
+    ],
+    "omega_a": [
+     0.0042,
+     0.0078,
+     0.0061
+    ],
+    "theta_a": [
+     4.3,
+     18.6,
+     31.5
+    ],
+    "H_Th_op": 47.3,
+    "H_Th_pt": 11.6,
+    "H_TH_b": 0.0,
+    "F_s2": 0.0,
+    "F_tvc": 0.0,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": -52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": -8.2,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_gei": 40.650652,
+    "H_ges": 0.0,
+    "H_gemq": 60.5979297180893,
+    "H_gis": 1433.25,
+    "H_gmqs": 2102.1,
+    "C_mq": 15246.0,
+    "theta_ei_eq": 12.8699727300807,
+    "theta_em": 5.01477079796265,
+    "A_tparois": 415.8,
+    "A_mq": 231.0
+   }
+  },
+  {
+   "id": "reader-14-negative-bridge",
+   "why": "Thermal bridges with a negative total",
+   "origin": "independent-reading",
+   "given": {
+    "A_gr": 92.4,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.0215,
+     0.0125,
+     0.006
+    ],
+    "omega_a": [
+     0.0042,
+     0.0078,
+     0.0061
+    ],
+    "theta_a": [
+     4.3,
+     18.6,
+     31.5
+    ],
+    "H_Th_op": 47.3,
+    "H_Th_pt": -3.7,
+    "H_TH_b": 24.9,
+    "F_s2": 63.7,
+    "F_tvc": -21.4,
+    "phi_sh_s_op": 88.5,
+    "phi_sh_vc_op": -52.1,
+    "phi_sh_s_pt": 13.9,
+    "phi_sh_vc_pt": -8.2,
+    "theta_e": 4.3
+   },
+   "expect": {
+    "H_gei": 40.650652,
+    "H_ges": 24.9,
+    "H_gemq": 44.5234685450571,
+    "H_gis": 1433.25,
+    "H_gmqs": 2102.1,
+    "C_mq": 15246.0,
+    "theta_ei_eq": 12.8699727300807,
+    "theta_es": 5.99879518072289,
+    "theta_em": 5.26559633027523,
+    "A_tparois": 415.8,
+    "A_mq": 231.0
+   }
+  },
+  {
+   "id": "winter-day",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 100,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.03,
+     0.01
+    ],
+    "omega_a": [
+     0.004,
+     0.004
+    ],
+    "theta_a": [
+     12,
+     5
+    ],
+    "theta_e": 5,
+    "H_Th_op": 40,
+    "H_Th_pt": 12,
+    "H_TH_b": 28,
+    "F_s2": 60,
+    "F_tvc": -25,
+    "phi_sh_s_op": 90,
+    "phi_sh_vc_op": -40,
+    "phi_sh_s_pt": 15,
+    "phi_sh_vc_pt": -6
+   },
+   "expect": {
+    "H_gei": 40.5328,
+    "H_ges": 28,
+    "H_gemq": 53.21637426900585,
+    "H_gis": 1551.1363636363637,
+    "H_gmqs": 2275,
+    "C_mq": 16500,
+    "theta_ei_eq": 10.25,
+    "theta_es": 6.25,
+    "theta_em": 6.134615384615385,
+    "A_tparois": 450,
+    "A_mq": 250
+   },
+   "intermediate": {
+    "A_mq_surf": 2.5,
+    "C_mq_surf": 165,
+    "A": 100,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0.03,
+     0.01
+    ],
+    "q_m_eq": 0.04,
+    "omega_eq": 0.004,
+    "h_a": [
+     22159.84,
+     15066.6
+    ],
+    "h_eq": 20386.53,
+    "H_TH_kpt": 52,
+    "theta_ei": 5,
+    "phi_sl": 35,
+    "phi_sh": 59
+   }
+  },
+  {
+   "id": "very-light",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 100,
+    "inertia": "very-light",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.03,
+     0.01
+    ],
+    "omega_a": [
+     0.004,
+     0.004
+    ],
+    "theta_a": [
+     12,
+     5
+    ],
+    "theta_e": 5,
+    "H_Th_op": 40,
+    "H_Th_pt": 12,
+    "H_TH_b": 28,
+    "F_s2": 60,
+    "F_tvc": -25,
+    "phi_sh_s_op": 90,
+    "phi_sh_vc_op": -40,
+    "phi_sh_s_pt": 15,
+    "phi_sh_vc_pt": -6
+   },
+   "expect": {
+    "H_gei": 40.5328,
+    "H_ges": 28,
+    "H_gemq": 53.21637426900585,
+    "H_gis": 1551.1363636363637,
+    "H_gmqs": 2275,
+    "C_mq": 8000,
+    "theta_ei_eq": 10.25,
+    "theta_es": 6.25,
+    "theta_em": 6.134615384615385,
+    "A_tparois": 450,
+    "A_mq": 250
+   },
+   "intermediate": {
+    "A_mq_surf": 2.5,
+    "C_mq_surf": 80,
+    "A": 100,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0.03,
+     0.01
+    ],
+    "q_m_eq": 0.04,
+    "omega_eq": 0.004,
+    "h_a": [
+     22159.84,
+     15066.6
+    ],
+    "h_eq": 20386.53,
+    "H_TH_kpt": 52,
+    "theta_ei": 5,
+    "phi_sl": 35,
+    "phi_sh": 59
+   }
+  },
+  {
+   "id": "light",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 100,
+    "inertia": "light",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.03,
+     0.01
+    ],
+    "omega_a": [
+     0.004,
+     0.004
+    ],
+    "theta_a": [
+     12,
+     5
+    ],
+    "theta_e": 5,
+    "H_Th_op": 40,
+    "H_Th_pt": 12,
+    "H_TH_b": 28,
+    "F_s2": 60,
+    "F_tvc": -25,
+    "phi_sh_s_op": 90,
+    "phi_sh_vc_op": -40,
+    "phi_sh_s_pt": 15,
+    "phi_sh_vc_pt": -6
+   },
+   "expect": {
+    "H_gei": 40.5328,
+    "H_ges": 28,
+    "H_gemq": 53.21637426900585,
+    "H_gis": 1551.1363636363637,
+    "H_gmqs": 2275,
+    "C_mq": 11000,
+    "theta_ei_eq": 10.25,
+    "theta_es": 6.25,
+    "theta_em": 6.134615384615385,
+    "A_tparois": 450,
+    "A_mq": 250
+   },
+   "intermediate": {
+    "A_mq_surf": 2.5,
+    "C_mq_surf": 110,
+    "A": 100,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0.03,
+     0.01
+    ],
+    "q_m_eq": 0.04,
+    "omega_eq": 0.004,
+    "h_a": [
+     22159.84,
+     15066.6
+    ],
+    "h_eq": 20386.53,
+    "H_TH_kpt": 52,
+    "theta_ei": 5,
+    "phi_sl": 35,
+    "phi_sh": 59
+   }
+  },
+  {
+   "id": "heavy",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 100,
+    "inertia": "heavy",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.03,
+     0.01
+    ],
+    "omega_a": [
+     0.004,
+     0.004
+    ],
+    "theta_a": [
+     12,
+     5
+    ],
+    "theta_e": 5,
+    "H_Th_op": 40,
+    "H_Th_pt": 12,
+    "H_TH_b": 28,
+    "F_s2": 60,
+    "F_tvc": -25,
+    "phi_sh_s_op": 90,
+    "phi_sh_vc_op": -40,
+    "phi_sh_s_pt": 15,
+    "phi_sh_vc_pt": -6
+   },
+   "expect": {
+    "H_gei": 40.5328,
+    "H_ges": 28,
+    "H_gemq": 53.00970873786408,
+    "H_gis": 1551.1363636363637,
+    "H_gmqs": 2730,
+    "C_mq": 26000,
+    "theta_ei_eq": 10.25,
+    "theta_es": 6.25,
+    "theta_em": 6.134615384615385,
+    "A_tparois": 450,
+    "A_mq": 300
+   },
+   "intermediate": {
+    "A_mq_surf": 3,
+    "C_mq_surf": 260,
+    "A": 100,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0.03,
+     0.01
+    ],
+    "q_m_eq": 0.04,
+    "omega_eq": 0.004,
+    "h_a": [
+     22159.84,
+     15066.6
+    ],
+    "h_eq": 20386.53,
+    "H_TH_kpt": 52,
+    "theta_ei": 5,
+    "phi_sl": 35,
+    "phi_sh": 59
+   }
+  },
+  {
+   "id": "very-heavy",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 100,
+    "inertia": "very-heavy",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.03,
+     0.01
+    ],
+    "omega_a": [
+     0.004,
+     0.004
+    ],
+    "theta_a": [
+     12,
+     5
+    ],
+    "theta_e": 5,
+    "H_Th_op": 40,
+    "H_Th_pt": 12,
+    "H_TH_b": 28,
+    "F_s2": 60,
+    "F_tvc": -25,
+    "phi_sh_s_op": 90,
+    "phi_sh_vc_op": -40,
+    "phi_sh_s_pt": 15,
+    "phi_sh_vc_pt": -6
+   },
+   "expect": {
+    "H_gei": 40.5328,
+    "H_ges": 28,
+    "H_gemq": 52.863070539419084,
+    "H_gis": 1551.1363636363637,
+    "H_gmqs": 3185,
+    "C_mq": 37000,
+    "theta_ei_eq": 10.25,
+    "theta_es": 6.25,
+    "theta_em": 6.134615384615385,
+    "A_tparois": 450,
+    "A_mq": 350
+   },
+   "intermediate": {
+    "A_mq_surf": 3.5,
+    "C_mq_surf": 370,
+    "A": 100,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0.03,
+     0.01
+    ],
+    "q_m_eq": 0.04,
+    "omega_eq": 0.004,
+    "h_a": [
+     22159.84,
+     15066.6
+    ],
+    "h_eq": 20386.53,
+    "H_TH_kpt": 52,
+    "theta_ei": 5,
+    "phi_sl": 35,
+    "phi_sh": 59
+   }
+  },
+  {
+   "id": "entered-values-beside-a-class-are-ignored",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 100,
+    "inertia": "medium",
+    "A_mq_surf_entered": 1.2,
+    "C_mq_surf_entered": 300,
+    "q_entering": [
+     0.03,
+     0.01
+    ],
+    "omega_a": [
+     0.004,
+     0.004
+    ],
+    "theta_a": [
+     12,
+     5
+    ],
+    "theta_e": 5,
+    "H_Th_op": 40,
+    "H_Th_pt": 12,
+    "H_TH_b": 28,
+    "F_s2": 60,
+    "F_tvc": -25,
+    "phi_sh_s_op": 90,
+    "phi_sh_vc_op": -40,
+    "phi_sh_s_pt": 15,
+    "phi_sh_vc_pt": -6
+   },
+   "expect": {
+    "H_gei": 40.5328,
+    "H_ges": 28,
+    "H_gemq": 53.21637426900585,
+    "H_gis": 1551.1363636363637,
+    "H_gmqs": 2275,
+    "C_mq": 16500,
+    "theta_ei_eq": 10.25,
+    "theta_es": 6.25,
+    "theta_em": 6.134615384615385,
+    "A_tparois": 450,
+    "A_mq": 250
+   },
+   "intermediate": {
+    "A_mq_surf": 2.5,
+    "C_mq_surf": 165,
+    "A": 100,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0.03,
+     0.01
+    ],
+    "q_m_eq": 0.04,
+    "omega_eq": 0.004,
+    "h_a": [
+     22159.84,
+     15066.6
+    ],
+    "h_eq": 20386.53,
+    "H_TH_kpt": 52,
+    "theta_ei": 5,
+    "phi_sl": 35,
+    "phi_sh": 59
+   }
+  },
+  {
+   "id": "entered-inertia",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 100,
+    "inertia": "custom",
+    "A_mq_surf_entered": 0.5,
+    "C_mq_surf_entered": 60,
+    "q_entering": [
+     0.03,
+     0.01
+    ],
+    "omega_a": [
+     0.004,
+     0.004
+    ],
+    "theta_a": [
+     12,
+     5
+    ],
+    "theta_e": 5,
+    "H_Th_op": 40,
+    "H_Th_pt": 12,
+    "H_TH_b": 28,
+    "F_s2": 60,
+    "F_tvc": -25,
+    "phi_sh_s_op": 90,
+    "phi_sh_vc_op": -40,
+    "phi_sh_s_pt": 15,
+    "phi_sh_vc_pt": -6
+   },
+   "expect": {
+    "H_gei": 40.5328,
+    "H_ges": 28,
+    "H_gemq": 58.70967741935484,
+    "H_gis": 1551.1363636363637,
+    "H_gmqs": 455,
+    "C_mq": 6000,
+    "theta_ei_eq": 10.25,
+    "theta_es": 6.25,
+    "theta_em": 6.134615384615385,
+    "A_tparois": 450,
+    "A_mq": 50
+   },
+   "intermediate": {
+    "A_mq_surf": 0.5,
+    "C_mq_surf": 60,
+    "A": 100,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0.03,
+     0.01
+    ],
+    "q_m_eq": 0.04,
+    "omega_eq": 0.004,
+    "h_a": [
+     22159.84,
+     15066.6
+    ],
+    "h_eq": 20386.53,
+    "H_TH_kpt": 52,
+    "theta_ei": 5,
+    "phi_sl": 35,
+    "phi_sh": 59
+   }
+  },
+  {
+   "id": "humid-and-dry-air-mixed",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 100,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.05,
+     0.02,
+     0
+    ],
+    "omega_a": [
+     0.018,
+     0.002,
+     0.01
+    ],
+    "theta_a": [
+     28,
+     18,
+     90
+    ],
+    "theta_e": 30,
+    "H_Th_op": 40,
+    "H_Th_pt": 12,
+    "H_TH_b": 28,
+    "F_s2": 60,
+    "F_tvc": -25,
+    "phi_sh_s_op": 90,
+    "phi_sh_vc_op": -40,
+    "phi_sh_s_pt": 15,
+    "phi_sh_vc_pt": -6
+   },
+   "expect": {
+    "H_gei": 72.1402,
+    "H_ges": 28,
+    "H_gemq": 53.21637426900585,
+    "H_gis": 1551.1363636363637,
+    "H_gmqs": 2275,
+    "C_mq": 16500,
+    "theta_ei_eq": 25.200839476463887,
+    "theta_es": 31.25,
+    "theta_em": 31.134615384615383,
+    "A_tparois": 450,
+    "A_mq": 250
+   },
+   "intermediate": {
+    "A_mq_surf": 2.5,
+    "C_mq_surf": 165,
+    "A": 100,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0.05,
+     0.02,
+     0
+    ],
+    "q_m_eq": 0.07,
+    "omega_eq": 0.013428571428571429,
+    "h_a": [
+     74090.32,
+     23173.88,
+     117187
+    ],
+    "h_eq": 59542.76571428571,
+    "H_TH_kpt": 52,
+    "theta_ei": 30,
+    "phi_sl": 35,
+    "phi_sh": 59
+   }
+  },
+  {
+   "id": "clear-night-below-outdoor-temperature",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 100,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.03,
+     0.01
+    ],
+    "omega_a": [
+     0.004,
+     0.004
+    ],
+    "theta_a": [
+     12,
+     5
+    ],
+    "theta_e": 5,
+    "H_Th_op": 40,
+    "H_Th_pt": 12,
+    "H_TH_b": 28,
+    "F_s2": 0,
+    "F_tvc": -25,
+    "phi_sh_s_op": 0,
+    "phi_sh_vc_op": -40,
+    "phi_sh_s_pt": 0,
+    "phi_sh_vc_pt": -6
+   },
+   "expect": {
+    "H_gei": 40.5328,
+    "H_ges": 28,
+    "H_gemq": 53.21637426900585,
+    "H_gis": 1551.1363636363637,
+    "H_gmqs": 2275,
+    "C_mq": 16500,
+    "theta_ei_eq": 10.25,
+    "theta_es": 4.107142857142857,
+    "theta_em": 4.115384615384615,
+    "A_tparois": 450,
+    "A_mq": 250
+   },
+   "intermediate": {
+    "A_mq_surf": 2.5,
+    "C_mq_surf": 165,
+    "A": 100,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0.03,
+     0.01
+    ],
+    "q_m_eq": 0.04,
+    "omega_eq": 0.004,
+    "h_a": [
+     22159.84,
+     15066.6
+    ],
+    "h_eq": 20386.53,
+    "H_TH_kpt": 52,
+    "theta_ei": 5,
+    "phi_sl": -25,
+    "phi_sh": -46
+   }
+  },
+  {
+   "id": "no-flow-in-the-list",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 100,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [],
+    "omega_a": [],
+    "theta_a": [],
+    "theta_e": 5,
+    "H_Th_op": 40,
+    "H_Th_pt": 12,
+    "H_TH_b": 28,
+    "F_s2": 60,
+    "F_tvc": -25,
+    "phi_sh_s_op": 90,
+    "phi_sh_vc_op": -40,
+    "phi_sh_s_pt": 15,
+    "phi_sh_vc_pt": -6
+   },
+   "expect": {
+    "H_gei": 0,
+    "H_ges": 28,
+    "H_gemq": 53.21637426900585,
+    "H_gis": 1551.1363636363637,
+    "H_gmqs": 2275,
+    "C_mq": 16500,
+    "theta_ei_eq": 5,
+    "theta_es": 6.25,
+    "theta_em": 6.134615384615385,
+    "A_tparois": 450,
+    "A_mq": 250
+   },
+   "intermediate": {
+    "A_mq_surf": 2.5,
+    "C_mq_surf": 165,
+    "A": 100,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [],
+    "q_m_eq": 0,
+    "omega_eq": 0,
+    "h_a": [],
+    "h_eq": 5030,
+    "H_TH_kpt": 52,
+    "theta_ei": 5,
+    "phi_sl": 35,
+    "phi_sh": 59
+   }
+  },
+  {
+   "id": "flows-of-zero",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 100,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0,
+     0
+    ],
+    "omega_a": [
+     0.004,
+     0.004
+    ],
+    "theta_a": [
+     12,
+     5
+    ],
+    "theta_e": 5,
+    "H_Th_op": 40,
+    "H_Th_pt": 12,
+    "H_TH_b": 28,
+    "F_s2": 60,
+    "F_tvc": -25,
+    "phi_sh_s_op": 90,
+    "phi_sh_vc_op": -40,
+    "phi_sh_s_pt": 15,
+    "phi_sh_vc_pt": -6
+   },
+   "expect": {
+    "H_gei": 0,
+    "H_ges": 28,
+    "H_gemq": 53.21637426900585,
+    "H_gis": 1551.1363636363637,
+    "H_gmqs": 2275,
+    "C_mq": 16500,
+    "theta_ei_eq": 5,
+    "theta_es": 6.25,
+    "theta_em": 6.134615384615385,
+    "A_tparois": 450,
+    "A_mq": 250
+   },
+   "intermediate": {
+    "A_mq_surf": 2.5,
+    "C_mq_surf": 165,
+    "A": 100,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0,
+     0
+    ],
+    "q_m_eq": 0,
+    "omega_eq": 0,
+    "h_a": [
+     22159.84,
+     15066.6
+    ],
+    "h_eq": 5030,
+    "H_TH_kpt": 52,
+    "theta_ei": 5,
+    "phi_sl": 35,
+    "phi_sh": 59
+   }
+  },
+  {
+   "id": "no-walls",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 100,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.03,
+     0.01
+    ],
+    "omega_a": [
+     0.004,
+     0.004
+    ],
+    "theta_a": [
+     12,
+     5
+    ],
+    "theta_e": 5,
+    "H_Th_op": 0,
+    "H_Th_pt": 0,
+    "H_TH_b": 28,
+    "F_s2": 60,
+    "F_tvc": -25,
+    "phi_sh_s_op": 0,
+    "phi_sh_vc_op": 0,
+    "phi_sh_s_pt": 0,
+    "phi_sh_vc_pt": 0
+   },
+   "expect": {
+    "H_gei": 40.5328,
+    "H_ges": 28,
+    "H_gemq": 0,
+    "H_gis": 1551.1363636363637,
+    "H_gmqs": 2275,
+    "C_mq": 16500,
+    "theta_ei_eq": 10.25,
+    "theta_es": 6.25,
+    "theta_em": 5,
+    "A_tparois": 450,
+    "A_mq": 250
+   },
+   "intermediate": {
+    "A_mq_surf": 2.5,
+    "C_mq_surf": 165,
+    "A": 100,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0.03,
+     0.01
+    ],
+    "q_m_eq": 0.04,
+    "omega_eq": 0.004,
+    "h_a": [
+     22159.84,
+     15066.6
+    ],
+    "h_eq": 20386.53,
+    "H_TH_kpt": 0,
+    "theta_ei": 5,
+    "phi_sl": 35,
+    "phi_sh": 0
+   }
+  },
+  {
+   "id": "no-windows",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 100,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.03,
+     0.01
+    ],
+    "omega_a": [
+     0.004,
+     0.004
+    ],
+    "theta_a": [
+     12,
+     5
+    ],
+    "theta_e": 5,
+    "H_Th_op": 40,
+    "H_Th_pt": 12,
+    "H_TH_b": 0,
+    "F_s2": 0,
+    "F_tvc": 0,
+    "phi_sh_s_op": 90,
+    "phi_sh_vc_op": -40,
+    "phi_sh_s_pt": 15,
+    "phi_sh_vc_pt": -6
+   },
+   "expect": {
+    "H_gei": 40.5328,
+    "H_ges": 0,
+    "H_gemq": 53.21637426900585,
+    "H_gis": 1551.1363636363637,
+    "H_gmqs": 2275,
+    "C_mq": 16500,
+    "theta_ei_eq": 10.25,
+    "theta_es": 5,
+    "theta_em": 6.134615384615385,
+    "A_tparois": 450,
+    "A_mq": 250
+   },
+   "intermediate": {
+    "A_mq_surf": 2.5,
+    "C_mq_surf": 165,
+    "A": 100,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0.03,
+     0.01
+    ],
+    "q_m_eq": 0.04,
+    "omega_eq": 0.004,
+    "h_a": [
+     22159.84,
+     15066.6
+    ],
+    "h_eq": 20386.53,
+    "H_TH_kpt": 52,
+    "theta_ei": 5,
+    "phi_sl": 0,
+    "phi_sh": 59
+   }
+  },
+  {
+   "id": "walls-conduct-more-than-the-room-side",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 100,
+    "inertia": "custom",
+    "A_mq_surf_entered": 0.5,
+    "C_mq_surf_entered": 60,
+    "q_entering": [
+     0.03,
+     0.01
+    ],
+    "omega_a": [
+     0.004,
+     0.004
+    ],
+    "theta_a": [
+     12,
+     5
+    ],
+    "theta_e": 5,
+    "H_Th_op": 500,
+    "H_Th_pt": 12,
+    "H_TH_b": 28,
+    "F_s2": 60,
+    "F_tvc": -25,
+    "phi_sh_s_op": 90,
+    "phi_sh_vc_op": -40,
+    "phi_sh_s_pt": 15,
+    "phi_sh_vc_pt": -6
+   },
+   "expect": {
+    "H_gei": 40.5328,
+    "H_ges": 28,
+    "H_gemq": -4087.0175438596493,
+    "H_gis": 1551.1363636363637,
+    "H_gmqs": 455,
+    "C_mq": 6000,
+    "theta_ei_eq": 10.25,
+    "theta_es": 6.25,
+    "theta_em": 5.115234375,
+    "A_tparois": 450,
+    "A_mq": 50
+   },
+   "intermediate": {
+    "A_mq_surf": 0.5,
+    "C_mq_surf": 60,
+    "A": 100,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0.03,
+     0.01
+    ],
+    "q_m_eq": 0.04,
+    "omega_eq": 0.004,
+    "h_a": [
+     22159.84,
+     15066.6
+    ],
+    "h_eq": 20386.53,
+    "H_TH_kpt": 512,
+    "theta_ei": 5,
+    "phi_sl": 35,
+    "phi_sh": 59
+   }
+  },
+  {
+   "id": "walls-with-a-negative-conductance",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 100,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.03,
+     0.01
+    ],
+    "omega_a": [
+     0.004,
+     0.004
+    ],
+    "theta_a": [
+     12,
+     5
+    ],
+    "theta_e": 5,
+    "H_Th_op": -30,
+    "H_Th_pt": 12,
+    "H_TH_b": 28,
+    "F_s2": 60,
+    "F_tvc": -25,
+    "phi_sh_s_op": 90,
+    "phi_sh_vc_op": -40,
+    "phi_sh_s_pt": 15,
+    "phi_sh_vc_pt": -6
+   },
+   "expect": {
+    "H_gei": 40.5328,
+    "H_ges": 28,
+    "H_gemq": -17.85870039249891,
+    "H_gis": 1551.1363636363637,
+    "H_gmqs": 2275,
+    "C_mq": 16500,
+    "theta_ei_eq": 10.25,
+    "theta_es": 6.25,
+    "theta_em": 1.7222222222222223,
+    "A_tparois": 450,
+    "A_mq": 250
+   },
+   "intermediate": {
+    "A_mq_surf": 2.5,
+    "C_mq_surf": 165,
+    "A": 100,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0.03,
+     0.01
+    ],
+    "q_m_eq": 0.04,
+    "omega_eq": 0.004,
+    "h_a": [
+     22159.84,
+     15066.6
+    ],
+    "h_eq": 20386.53,
+    "H_TH_kpt": -18,
+    "theta_ei": 5,
+    "phi_sl": 35,
+    "phi_sh": 59
+   }
+  },
+  {
+   "id": "refused-walls-conduct-as-much-as-the-room-side",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 100,
+    "inertia": "custom",
+    "A_mq_surf_entered": 0.5,
+    "C_mq_surf_entered": 60,
+    "q_entering": [
+     0.03,
+     0.01
+    ],
+    "omega_a": [
+     0.004,
+     0.004
+    ],
+    "theta_a": [
+     12,
+     5
+    ],
+    "theta_e": 5,
+    "H_Th_op": 400,
+    "H_Th_pt": 55,
+    "H_TH_b": 28,
+    "F_s2": 60,
+    "F_tvc": -25,
+    "phi_sh_s_op": 90,
+    "phi_sh_vc_op": -40,
+    "phi_sh_s_pt": 15,
+    "phi_sh_vc_pt": -6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-heavy-surface",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 100,
+    "inertia": "custom",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 60,
+    "q_entering": [
+     0.03,
+     0.01
+    ],
+    "omega_a": [
+     0.004,
+     0.004
+    ],
+    "theta_a": [
+     12,
+     5
+    ],
+    "theta_e": 5,
+    "H_Th_op": 40,
+    "H_Th_pt": 12,
+    "H_TH_b": 28,
+    "F_s2": 60,
+    "F_tvc": -25,
+    "phi_sh_s_op": 90,
+    "phi_sh_vc_op": -40,
+    "phi_sh_s_pt": 15,
+    "phi_sh_vc_pt": -6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-sun-through-walls-that-conduct-nothing",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 100,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.03,
+     0.01
+    ],
+    "omega_a": [
+     0.004,
+     0.004
+    ],
+    "theta_a": [
+     12,
+     5
+    ],
+    "theta_e": 5,
+    "H_Th_op": 0,
+    "H_Th_pt": 0,
+    "H_TH_b": 28,
+    "F_s2": 60,
+    "F_tvc": -25,
+    "phi_sh_s_op": 90,
+    "phi_sh_vc_op": -40,
+    "phi_sh_s_pt": 15,
+    "phi_sh_vc_pt": -6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-sun-through-windows-that-conduct-nothing",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 100,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.03,
+     0.01
+    ],
+    "omega_a": [
+     0.004,
+     0.004
+    ],
+    "theta_a": [
+     12,
+     5
+    ],
+    "theta_e": 5,
+    "H_Th_op": 40,
+    "H_Th_pt": 12,
+    "H_TH_b": 0,
+    "F_s2": 60,
+    "F_tvc": -25,
+    "phi_sh_s_op": 90,
+    "phi_sh_vc_op": -40,
+    "phi_sh_s_pt": 15,
+    "phi_sh_vc_pt": -6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-air-that-leaves",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 100,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.03,
+     -0.01
+    ],
+    "omega_a": [
+     0.004,
+     0.004
+    ],
+    "theta_a": [
+     12,
+     5
+    ],
+    "theta_e": 5,
+    "H_Th_op": 40,
+    "H_Th_pt": 12,
+    "H_TH_b": 28,
+    "F_s2": 60,
+    "F_tvc": -25,
+    "phi_sh_s_op": 90,
+    "phi_sh_vc_op": -40,
+    "phi_sh_s_pt": 15,
+    "phi_sh_vc_pt": -6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 310.7,
+    "inertia": "custom",
+    "A_mq_surf_entered": 3.7,
+    "C_mq_surf_entered": 130,
+    "q_entering": [
+     0.103
+    ],
+    "omega_a": [
+     0.0128
+    ],
+    "theta_a": [
+     7.9
+    ],
+    "theta_e": 12.4,
+    "H_Th_op": 10.3,
+    "H_Th_pt": 15.7,
+    "H_TH_b": 0,
+    "F_s2": 0,
+    "F_tvc": 0,
+    "phi_sh_s_op": 754.8,
+    "phi_sh_vc_op": -85.5,
+    "phi_sh_s_pt": 99.2,
+    "phi_sh_vc_pt": -16.3
+   },
+   "expect": {
+    "H_gei": 106.030672,
+    "H_ges": 0,
+    "H_gemq": 26.06478031376096,
+    "H_gis": 4819.380681818182,
+    "H_gmqs": 10461.269,
+    "C_mq": 40391,
+    "theta_ei_eq": 7.9,
+    "theta_es": 12.4,
+    "theta_em": 41.33076923076923,
+    "A_tparois": 1398.15,
+    "A_mq": 1149.59
+   },
+   "intermediate": {
+    "A_mq_surf": 3.7,
+    "C_mq_surf": 130,
+    "A": 310.7,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0.103
+    ],
+    "q_m_eq": 0.103,
+    "omega_eq": 0.0128,
+    "h_a": [
+     40132.4496
+    ],
+    "h_eq": 40132.4496,
+    "H_TH_kpt": 26,
+    "theta_ei": 12.4,
+    "phi_sl": 0,
+    "phi_sh": 752.2
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 207.9,
+    "inertia": "custom",
+    "A_mq_surf_entered": 1.4,
+    "C_mq_surf_entered": 148,
+    "q_entering": [
+     0,
+     0.01,
+     0
+    ],
+    "omega_a": [
+     0.0065,
+     0.0035,
+     0.0073
+    ],
+    "theta_a": [
+     6.7,
+     21.4,
+     39
+    ],
+    "theta_e": 11.8,
+    "H_Th_op": 90.8,
+    "H_Th_pt": 15,
+    "H_TH_b": 56.5,
+    "F_s2": 28.7,
+    "F_tvc": -5.5,
+    "phi_sh_s_op": 96.7,
+    "phi_sh_vc_op": -141.9,
+    "phi_sh_s_pt": 55,
+    "phi_sh_vc_pt": -8.5
+   },
+   "expect": {
+    "H_gei": 10.12405,
+    "H_ges": 56.5,
+    "H_gemq": 110.20201254814488,
+    "H_gis": 3224.8125,
+    "H_gmqs": 2648.646,
+    "C_mq": 30769.2,
+    "theta_ei_eq": 21.4,
+    "theta_es": 12.210619469026549,
+    "theta_em": 11.812287334593572,
+    "A_tparois": 935.55,
+    "A_mq": 291.06
+   },
+   "intermediate": {
+    "A_mq_surf": 1.4,
+    "C_mq_surf": 148,
+    "A": 207.9,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0,
+     0.01,
+     0
+    ],
+    "q_m_eq": 0.01,
+    "omega_eq": 0.0035,
+    "h_a": [
+     23069.8965,
+     30415.467,
+     58005.001
+    ],
+    "h_eq": 30415.467,
+    "H_TH_kpt": 105.8,
+    "theta_ei": 11.8,
+    "phi_sl": 23.2,
+    "phi_sh": 1.3
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 210.4,
+    "inertia": "very-heavy",
+    "A_mq_surf_entered": 2.6,
+    "C_mq_surf_entered": 15,
+    "q_entering": [
+     0.086
+    ],
+    "omega_a": [
+     0.0092
+    ],
+    "theta_a": [
+     -2.1
+    ],
+    "theta_e": -14.6,
+    "H_Th_op": -34.6,
+    "H_Th_pt": 18.6,
+    "H_TH_b": 30.9,
+    "F_s2": 241.3,
+    "F_tvc": -4.8,
+    "phi_sh_s_op": 356.6,
+    "phi_sh_vc_op": -145.9,
+    "phi_sh_s_pt": 42.2,
+    "phi_sh_vc_pt": -12.4
+   },
+   "expect": {
+    "H_gei": 87.963896,
+    "H_ges": 30.9,
+    "H_gemq": -15.961889109217477,
+    "H_gis": 3263.590909090909,
+    "H_gmqs": 6701.24,
+    "C_mq": 77848,
+    "theta_ei_eq": -2.1,
+    "theta_es": -6.946278317152103,
+    "theta_em": -29.63125,
+    "A_tparois": 946.8,
+    "A_mq": 736.4
+   },
+   "intermediate": {
+    "A_mq_surf": 3.5,
+    "C_mq_surf": 370,
+    "A": 210.4,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0.086
+    ],
+    "q_m_eq": 0.086,
+    "omega_eq": 0.0092,
+    "h_a": [
+     20852.0444
+    ],
+    "h_eq": 20852.0444,
+    "H_TH_kpt": -16,
+    "theta_ei": -14.6,
+    "phi_sl": 236.5,
+    "phi_sh": 240.5
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 339.1,
+    "inertia": "light",
+    "A_mq_surf_entered": 0.6,
+    "C_mq_surf_entered": 0,
+    "q_entering": [
+     0.102,
+     0
+    ],
+    "omega_a": [
+     0.0123,
+     0.0145
+    ],
+    "theta_a": [
+     28.2,
+     2.8
+    ],
+    "theta_e": 8,
+    "H_Th_op": -40,
+    "H_Th_pt": 6.9,
+    "H_TH_b": 44.4,
+    "F_s2": 58.3,
+    "F_tvc": -34.1,
+    "phi_sh_s_op": 282.7,
+    "phi_sh_vc_op": -22,
+    "phi_sh_s_pt": 32.2,
+    "phi_sh_vc_pt": -23.2
+   },
+   "expect": {
+    "H_gei": 104.907918,
+    "H_ges": 44.4,
+    "H_gemq": -32.95858763169358,
+    "H_gis": 5259.903409090909,
+    "H_gmqs": 7714.525,
+    "C_mq": 37301,
+    "theta_ei_eq": 28.2,
+    "theta_es": 8.545045045045045,
+    "theta_em": -0.14803625377643503,
+    "A_tparois": 1525.95,
+    "A_mq": 847.75
+   },
+   "intermediate": {
+    "A_mq_surf": 2.5,
+    "C_mq_surf": 110,
+    "A": 339.1,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0.102,
+     0
+    ],
+    "q_m_eq": 0.102,
+    "omega_eq": 0.0123,
+    "h_a": [
+     59753.9538,
+     39141.098
+    ],
+    "h_eq": 59753.9538,
+    "H_TH_kpt": -33.1,
+    "theta_ei": 8,
+    "phi_sl": 24.2,
+    "phi_sh": 269.7
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 198.1,
+    "inertia": "custom",
+    "A_mq_surf_entered": 3,
+    "C_mq_surf_entered": 435,
+    "q_entering": [
+     0.043,
+     0.199,
+     0
+    ],
+    "omega_a": [
+     0.0057,
+     0.0001,
+     0.0045
+    ],
+    "theta_a": [
+     -5.4,
+     3.4,
+     -2.2
+    ],
+    "theta_e": -2.3,
+    "H_Th_op": 109.7,
+    "H_Th_pt": 18.5,
+    "H_TH_b": 9.6,
+    "F_s2": 23.6,
+    "F_tvc": -0.5,
+    "phi_sh_s_op": 694.4,
+    "phi_sh_vc_op": -191.1,
+    "phi_sh_s_pt": 91.3,
+    "phi_sh_vc_pt": -27.4
+   },
+   "expect": {
+    "H_gei": 243.93695,
+    "H_ges": 9.6,
+    "H_gemq": 131.31277611635002,
+    "H_gis": 3072.8011363636365,
+    "H_gmqs": 5408.13,
+    "C_mq": 86173.5,
+    "theta_ei_eq": 1.8232913857453739,
+    "theta_es": 0.10625,
+    "theta_em": 2.1243369734789392,
+    "A_tparois": 891.45,
+    "A_mq": 594.3
+   },
+   "intermediate": {
+    "A_mq_surf": 3,
+    "C_mq_surf": 435,
+    "A": 198.1,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0.043,
+     0.199,
+     0
+    ],
+    "q_m_eq": 0.242,
+    "omega_eq": 0.0010950413223140495,
+    "h_a": [
+     8761.2726,
+     3671.0222,
+     9018.683
+    ],
+    "h_eq": 4575.488180165289,
+    "H_TH_kpt": 128.2,
+    "theta_ei": -2.3,
+    "phi_sl": 23.1,
+    "phi_sh": 567.2
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 139.9,
+    "inertia": "custom",
+    "A_mq_surf_entered": 3.6,
+    "C_mq_surf_entered": 10,
+    "q_entering": [
+     0,
+     0.016,
+     0.078,
+     0.154
+    ],
+    "omega_a": [
+     0.0168,
+     0.0038,
+     0.0075,
+     0.0029
+    ],
+    "theta_a": [
+     37.8,
+     1.6,
+     36.9,
+     17.6
+    ],
+    "theta_e": 1.5,
+    "H_Th_op": -52,
+    "H_Th_pt": 11.5,
+    "H_TH_b": 11.3,
+    "F_s2": 143.1,
+    "F_tvc": -25.9,
+    "phi_sh_s_op": 285.5,
+    "phi_sh_vc_op": -43.6,
+    "phi_sh_s_pt": 81.2,
+    "phi_sh_vc_pt": -14
+   },
+   "expect": {
+    "H_gei": 251.487092,
+    "H_ges": 11.3,
+    "H_gemq": -40.14524580718501,
+    "H_gis": 2170.0397727272725,
+    "H_gmqs": 4583.124,
+    "C_mq": 1399,
+    "theta_ei_eq": 22.67293547694289,
+    "theta_es": 11.871681415929203,
+    "theta_em": -6.132098765432099,
+    "A_tparois": 629.55,
+    "A_mq": 503.64
+   },
+   "intermediate": {
+    "A_mq_surf": 3.6,
+    "C_mq_surf": 10,
+    "A": 139.9,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0,
+     0.016,
+     0.078,
+     0.154
+    ],
+    "q_m_eq": 0.248,
+    "omega_eq": 0.00440483870967742,
+    "h_a": [
+     81188.9232,
+     11120.7264,
+     56377.8525,
+     25049.0032
+    ],
+    "h_eq": 34003.833105645164,
+    "H_TH_kpt": -40.5,
+    "theta_ei": 1.5,
+    "phi_sl": 117.2,
+    "phi_sh": 309.1
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 203.6,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 479,
+    "q_entering": [
+     0.067,
+     0,
+     0,
+     0.101
+    ],
+    "omega_a": [
+     0.0096,
+     0.0136,
+     0.0073,
+     0.0064
+    ],
+    "theta_a": [
+     17.6,
+     -8.9,
+     13.8,
+     29.7
+    ],
+    "theta_e": -5.7,
+    "H_Th_op": -6.4,
+    "H_Th_pt": 10.3,
+    "H_TH_b": 35.8,
+    "F_s2": 231.6,
+    "F_tvc": -92.7,
+    "phi_sh_s_op": 312.3,
+    "phi_sh_vc_op": -108,
+    "phi_sh_s_pt": 95.9,
+    "phi_sh_vc_pt": -23
+   },
+   "expect": {
+    "H_gei": 171.367968,
+    "H_ges": 35.8,
+    "H_gemq": 3.9032865168539326,
+    "H_gis": 3158.1136363636365,
+    "H_gmqs": 4631.9,
+    "C_mq": 33594,
+    "theta_ei_eq": 24.857749798375387,
+    "theta_es": -1.8201117318435753,
+    "theta_em": 65.37692307692308,
+    "A_tparois": 916.2,
+    "A_mq": 509
+   },
+   "intermediate": {
+    "A_mq_surf": 2.5,
+    "C_mq_surf": 165,
+    "A": 203.6,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0.067,
+     0,
+     0,
+     0.101
+    ],
+    "q_m_eq": 0.168,
+    "omega_eq": 0.007676190476190476,
+    "h_a": [
+     42014.7968,
+     24825.0968,
+     32317.1542,
+     46226.0464
+    ],
+    "h_eq": 44546.55995238095,
+    "H_TH_kpt": 3.9,
+    "theta_ei": -5.7,
+    "phi_sl": 138.9,
+    "phi_sh": 277.2
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 363.9,
+    "inertia": "custom",
+    "A_mq_surf_entered": 2.5,
+    "C_mq_surf_entered": 181,
+    "q_entering": [],
+    "omega_a": [],
+    "theta_a": [],
+    "theta_e": 38.8,
+    "H_Th_op": -1.4,
+    "H_Th_pt": 8.9,
+    "H_TH_b": 9.5,
+    "F_s2": 98.5,
+    "F_tvc": -99.5,
+    "phi_sh_s_op": 528.6,
+    "phi_sh_vc_op": -118.8,
+    "phi_sh_s_pt": 8.8,
+    "phi_sh_vc_pt": -18.2
+   },
+   "expect": {
+    "H_gei": 0,
+    "H_ges": 9.5,
+    "H_gemq": 7.506800685509099,
+    "H_gis": 5644.585227272727,
+    "H_gmqs": 8278.725,
+    "C_mq": 65865.9,
+    "theta_ei_eq": 38.8,
+    "theta_es": 38.694736842105264,
+    "theta_em": 92.18666666666667,
+    "A_tparois": 1637.55,
+    "A_mq": 909.75
+   },
+   "intermediate": {
+    "A_mq_surf": 2.5,
+    "C_mq_surf": 181,
+    "A": 363.9,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [],
+    "q_m_eq": 0,
+    "omega_eq": 0,
+    "h_a": [],
+    "h_eq": 39032.8,
+    "H_TH_kpt": 7.5,
+    "theta_ei": 38.8,
+    "phi_sl": -1,
+    "phi_sh": 400.4
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 126.6,
+    "inertia": "medium",
+    "A_mq_surf_entered": 0,
+    "C_mq_surf_entered": 144,
+    "q_entering": [
+     0,
+     0.08,
+     0
+    ],
+    "omega_a": [
+     0.0106,
+     0.0076,
+     0.0066
+    ],
+    "theta_a": [
+     -10,
+     -7,
+     0.4
+    ],
+    "theta_e": 23.8,
+    "H_Th_op": -26.9,
+    "H_Th_pt": 32,
+    "H_TH_b": 36.3,
+    "F_s2": 120.3,
+    "F_tvc": -29.1,
+    "phi_sh_s_op": 789.4,
+    "phi_sh_vc_op": -44.2,
+    "phi_sh_s_pt": 6.1,
+    "phi_sh_vc_pt": -6.7
+   },
+   "expect": {
+    "H_gei": 81.59264,
+    "H_ges": 36.3,
+    "H_gemq": 5.1090467991861015,
+    "H_gis": 1963.7386363636363,
+    "H_gmqs": 2880.15,
+    "C_mq": 20889,
+    "theta_ei_eq": -7,
+    "theta_es": 26.312396694214875,
+    "theta_em": 169.8,
+    "A_tparois": 569.7,
+    "A_mq": 316.5
+   },
+   "intermediate": {
+    "A_mq_surf": 2.5,
+    "C_mq_surf": 165,
+    "A": 126.6,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0,
+     0.08,
+     0
+    ],
+    "q_m_eq": 0.08,
+    "omega_eq": 0.0076,
+    "h_a": [
+     16246.02,
+     11860.644,
+     16907.2312
+    ],
+    "h_eq": 11860.644,
+    "H_TH_kpt": 5.1,
+    "theta_ei": 23.8,
+    "phi_sl": 91.2,
+    "phi_sh": 744.6
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 382.5,
+    "inertia": "custom",
+    "A_mq_surf_entered": 0.002,
+    "C_mq_surf_entered": 254,
+    "q_entering": [
+     0.029,
+     0.009
+    ],
+    "omega_a": [
+     0.0028,
+     0.0156
+    ],
+    "theta_a": [
+     35.7,
+     1.2
+    ],
+    "theta_e": 33.9,
+    "H_Th_op": -5.8,
+    "H_Th_pt": 32.6,
+    "H_TH_b": 58.3,
+    "F_s2": 19.4,
+    "F_tvc": -96.6,
+    "phi_sh_s_op": 210,
+    "phi_sh_vc_op": -18.7,
+    "phi_sh_s_pt": 36.9,
+    "phi_sh_vc_pt": -0.6
+   },
+   "expect": {
+    "H_gei": 38.633528,
+    "H_ges": 58.3,
+    "H_gemq": -9.404350127277768,
+    "H_gis": 5933.096590909091,
+    "H_gmqs": 6.9615,
+    "C_mq": 97155,
+    "theta_ei_eq": 27.385275183773018,
+    "theta_es": 32.57581475128645,
+    "theta_em": 42.39253731343283,
+    "A_tparois": 1721.25,
+    "A_mq": 0.765
+   },
+   "intermediate": {
+    "A_mq_surf": 0.002,
+    "C_mq_surf": 254,
+    "A": 382.5,
+    "h_rs": 6.6,
+    "h_is": 9.1,
+    "q_ma": [
+     0.029,
+     0.009
+    ],
+    "q_m_eq": 0.038,
+    "omega_eq": 0.005831578947368421,
+    "h_a": [
+     43097.1268,
+     40241.4576
+    ],
+    "h_eq": 42420.78409473684,
+    "H_TH_kpt": 26.8,
+    "theta_ei": 33.9,
+    "phi_sl": -77.2,
+    "phi_sh": 227.6
+   }
+  }
+ ]
+}
