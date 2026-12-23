@@ -1053,9 +1053,10 @@ describe('A changed figure', () => {
       // The widest pair that a house can show.
       for (const width of [360, 390, 1024, 1181, 1280, 1440]) {
         await page.setViewportSize({ width, height: 844 })
-        const out = await page.locator('.tab').evaluateAll(
-          (tabs, wide) =>
-            tabs.filter(tab => {
+        // Found and measured in one step: a new width draws the tabs again, and one taken away measures nothing.
+        const out = await page.evaluate(
+          wide =>
+            [...document.querySelectorAll('.tab')].filter(tab => {
               const value = tab.querySelector('.tabValue')
               if (!value) return false
               value.querySelector('em').childNodes[1].textContent = wide[0]
