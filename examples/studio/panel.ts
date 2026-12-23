@@ -6,6 +6,7 @@ import { sizeOffer, sizeRange } from './equipment.ts'
 import { choices, exacts, titles } from './options.ts'
 import { digits, mains, names, tightest } from './figures.ts'
 import { figuresFor } from './results.ts'
+import { describeButton } from './own-form.ts'
 import { isSection, largestBay } from './model.ts'
 import type { Choice, Offered } from './options.ts'
 import type { Figure, Future, Inputs, Patch, Setting } from './types.ts'
@@ -255,6 +256,7 @@ export function panel(key: Offered) {
     ),
     h('h2', name),
     intro ? h('p', intro) : null,
+    key === 'example' ? describeButton() : null,
     list.length
       ? [
           h(

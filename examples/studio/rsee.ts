@@ -2,7 +2,6 @@
 // house of it becomes an envelope-only declaration, and the import report says what was kept.
 import {
   bioclimaticDeclaration,
-  compile,
   exportRsee,
   importRsee,
   inspectRsee,
@@ -14,6 +13,7 @@ import { h } from './dom.ts'
 import { L, fixed, n } from './i18n.ts'
 import { refusedValue } from './messages.ts'
 import { state, go, onScreen, replace } from './store.ts'
+import { prepare } from './compile.ts'
 import { computed } from './figures.ts'
 import type {
   BioclimaticDeclaration,
@@ -751,13 +751,20 @@ export function writeStudy(house: Declared) {
   const declaration =
     (house as Partial<BioclimaticDeclaration>).building && !(house as Partial<DesignInput>).site
       ? (house as BioclimaticDeclaration)
-      : bioclimaticDeclaration(compile(house as DesignInput, teachingClimate(siteOf(house as DesignInput))))
+      : bioclimaticDeclaration(prepare(house, teachingClimate(siteOf(house))))
   try {
     return exportRsee(declaration)
   } catch (error) {
     if (!(error instanceof RseeExportError)) throw error
+    // The one refusal that a house of the page can meet: an L with windows beside its inside corner.
+    const why = error.path.endsWith('bareLight.kind')
+      ? L(
+          'Ce format n’a pas de place pour la lumière d’une fenêtre à côté d’un angle rentrant.',
+          'This format has no place for the light of a window beside an inside corner.'
+        )
+      : error.message
     throw new Error(
-      L('Cette maison ne peut pas être écrite en RSEE. ', 'This house cannot be written as an RSEE. ') + error.message,
+      L('Cette maison ne peut pas être écrite en RSEE. ', 'This house cannot be written as an RSEE. ') + why,
       { cause: error }
     )
   }

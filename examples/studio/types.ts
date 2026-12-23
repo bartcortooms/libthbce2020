@@ -13,7 +13,8 @@ import type {
   Report,
   RseeAutomaticProtection,
   RseeBuilding,
-  RseeImport
+  RseeImport,
+  ShapedHouse
 } from '../../dist/index.js'
 
 /** What `Object.entries` gives for an object whose keys are known. */
@@ -23,7 +24,7 @@ export type Entry<Shape> = { [Key in keyof Shape]-?: [Key, Shape[Key]] }[keyof S
 export type Zone = 'H1a' | 'H1b' | 'H1c' | 'H2a' | 'H2b' | 'H2c' | 'H2d' | 'H3'
 /** The climate of 2000–2018, or a warming level of France. */
 export type Future = 'now' | '2c' | '27c' | '4c'
-export type Example = 'rectangle' | 'shell' | 'drawing' | 'pitched' | 'attic' | 'custom'
+export type Example = 'rectangle' | 'shell' | 'drawing' | 'pitched' | 'attic' | 'mine' | 'custom'
 /**
  * What heats the rooms. The last three are not offered: they are the products of the packages of earlier versions, with
  * the default values of the method in place of a certificate, or water that follows the outdoor temperature.
@@ -64,13 +65,15 @@ export interface Inputs extends Equipment {
   zone: Zone
   future: Future
   json: string
+  /** What the visitor said of a house of their own, as text: see own.ts. Only for that kind of house. */
+  own: string
 }
 export type Setting = keyof Inputs
 /** The settings that are a number with a unit. */
 export type NumberSetting = { [Key in Setting]: Inputs[Key] extends number ? Key : never }[Setting]
 export type Patch = Partial<Inputs>
 /** What the library calculates: a house, or the envelope of one. */
-export type Declared = DesignInput | BioclimaticDeclaration
+export type Declared = DesignInput | ShapedHouse | BioclimaticDeclaration
 /** A place, as the compact houses and the expanded studies write it. */
 export interface Site {
   climateZone?: Zone | undefined
@@ -285,7 +288,7 @@ export interface Base {
   files: WeatherFiles
 }
 /** Where a house comes from. The visitor's own one is always there. */
-export type Origin = 'own' | 'study' | 'saved' | 'declaration' | 'link'
+export type Origin = 'own' | 'described' | 'study' | 'saved' | 'declaration' | 'link'
 /** One of the open houses, as it was when another one took the screen. */
 export interface House extends Base {
   id: number

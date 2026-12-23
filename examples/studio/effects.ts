@@ -101,9 +101,15 @@ export const lacking = (home: Home, fig: Figure) =>
 /**
  * What the page would like to know next, the most urgent first: the choices of the open setting, the list on the figure
  * on screen, then the same list for the house on trial, which is likely to be the next one. The other two figures wait
- * until those are there.
+ * until those are there. `last` holds other years that go with the list.
  */
-export function look(home: Home, trial: Home | undefined, open: Offered | undefined, first: readonly Offered[]) {
+export function look(
+  home: Home,
+  trial: Home | undefined,
+  open: Offered | undefined,
+  first: readonly Offered[],
+  last: Probe[] = []
+) {
   const { fig } = state,
     others = mains.filter(key => key !== fig),
     keys = [...new Set([...first, ...levers(home.inputs)])]
@@ -115,6 +121,7 @@ export function look(home: Home, trial: Home | undefined, open: Offered | undefi
     [
       ...(open ? [...probesOf(open, home, fig), ...probesOf(open, home)] : []),
       ...list(home, fig),
+      ...last,
       ...(trial ? list(trial, fig) : []),
       ...others.flatMap(key => list(home, key))
     ],

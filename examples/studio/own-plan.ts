@@ -1,0 +1,91 @@
+// The described house seen from above, beside the questions: its outline, its windows, what stands around it and the
+// north. It is drawn from the answers at once, while the picture of the page waits for its year.
+import { s } from './dom.ts'
+import { L, n } from './i18n.ts'
+import { sideNames, type Answers, type SideName } from './own.ts'
+import type { HouseShape } from '../../dist/index.js'
+
+/** The room for the plan and for what stands around it, in the units of the drawing. */
+const W = 300,
+  H = 176,
+  room = { w: 150, h: 92 }
+export const sideWords = (): Record<SideName, string> => ({
+  front: L('devant', 'front'),
+  right: L('à droite', 'right'),
+  back: L('derrière', 'back'),
+  left: L('à gauche', 'left')
+})
+export function planOf(answers: Answers, shape: HouseShape) {
+  const { width, depth, front } = answers,
+    k = Math.min(room.w / width, room.h / depth),
+    x = (value: number) => W / 2 + (value - width / 2) * k,
+    y = (value: number) => H / 2 - (value - depth / 2) * k,
+    points = shape.outline.map(({ xM, yM }) => [x(xM), y(yM)]),
+    [x0, x1, y0, y1] = [x(0), x(width), y(depth), y(0)],
+    parts: SVGElement[] = []
+  /** What stands beside a side: a block against the wall or a few steps away, or a row of trees. */
+  const around = (name: SideName) => {
+    const beside = answers[`${name}Beside`]
+    if (beside === 'open') return
+    const gap = beside === 'joined' ? 1 : 12,
+      upright = name === 'left' || name === 'right',
+      long = upright ? y1 - y0 : x1 - x0,
+      deep = 13,
+      // The place of the side nearest the house, going out.
+      at = { front: y1 + gap, back: y0 - gap - deep, left: x0 - gap - deep, right: x1 + gap }[name]
+    if (beside !== 'trees')
+      return parts.push(
+        s('rect.neighbour', {
+          x: upright ? at : x0,
+          y: upright ? y0 : at,
+          width: upright ? deep : long,
+          height: upright ? long : deep
+        })
+      )
+    const count = Math.max(2, Math.round(long / 15))
+    for (let i = 0; i < count; i++) {
+      const along = (upright ? y0 : x0) + (long * (i + 0.5)) / count
+      parts.push(
+        s('circle.tree', { cx: upright ? at + deep / 2 : along, cy: upright ? along : at + deep / 2, r: deep / 2 })
+      )
+    }
+  }
+  sideNames.forEach(around)
+  parts.push(s('polygon.walls', { points: points.map(point => point.map(value => value.toFixed(1)).join()).join(' ') }))
+  shape.sides.forEach(({ id }, i) => {
+    const [a, b] = [points[i], points[(i + 1) % points.length]],
+      from = shape.outline[i],
+      to = shape.outline[(i + 1) % points.length],
+      length = Math.hypot(to.xM - from.xM, to.yM - from.yM),
+      on = (metres: number) => [0, 1].map(axis => a[axis] + ((b[axis] - a[axis]) * metres) / length)
+    for (const bay of shape.levels.flatMap(level => level.openings))
+      if (bay.sideId === id) {
+        const [p, q] = [on(bay.startM), on(bay.startM + bay.widthM)]
+        parts.push(s('line.bay', { x1: p[0], y1: p[1], x2: q[0], y2: q[1] }))
+      }
+  })
+  const text = (at: number, down: number, words: string, anchor = 'middle', kind = '') =>
+    s('text', { x: at, y: down, 'text-anchor': anchor, class: kind }, words)
+  parts.push(
+    text(W / 2, H - 5, L('devant', 'front'), 'middle', 'front'),
+    text(W - 4, 12, n(width, 1) + ' × ' + n(depth, 1) + ' m', 'end', 'size'),
+    s(
+      'g',
+      { transform: `translate(24 26) rotate(${-front})` },
+      s('path.needle', { d: 'M0 -13L4.5 7L0 3.5L-4.5 7Z' }),
+      s('text', { y: -16, 'text-anchor': 'middle', transform: `rotate(${front} 0 -20)` }, 'N')
+    )
+  )
+  return s(
+    'svg.plan',
+    {
+      viewBox: `0 0 ${W} ${H}`,
+      role: 'img',
+      'aria-label': L(
+        `Plan vu de dessus, ${n(width, 1)} mètres sur ${n(depth, 1)}, le devant en bas.`,
+        `Plan seen from above, ${n(width, 1)} by ${n(depth, 1)} metres, the front at the bottom.`
+      )
+    },
+    ...parts
+  )
+}

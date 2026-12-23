@@ -426,6 +426,13 @@ export function replace(inputs: Inputs, from?: Inputs, { files = {}, fromFiles =
   base = from ? { inputs: { ...defaults, ...from }, files: fromFiles } : { inputs: state.inputs, files }
   begin()
 }
+/** An answer about a described house. The house it is compared with is the same one: the answer goes for both. */
+export function describe(next: (inputs: Inputs) => Inputs) {
+  keepTrial()
+  const { inputs, before, from } = present(),
+    start = before ?? from
+  replace(next(inputs), start && next(start.inputs), { files: state.files, fromFiles: start?.files ?? state.files })
+}
 /** The house on screen and the one it is compared with, when their weather has to be chosen again. */
 export const pairOnScreen = () => {
   const { inputs, before, from } = present()

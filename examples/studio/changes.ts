@@ -5,6 +5,7 @@ import { L, n } from './i18n.ts'
 import { defaults, houses, isDrawn, isSection, largestBay } from './model.ts'
 import { equipmentKeys, equipmentWords, refusal, sizeOffer } from './equipment.ts'
 import { cityOf } from './weather.ts'
+import { facts, placeName } from './own.ts'
 import { climateNames } from './climates.ts'
 import { compare, type Report } from '../../dist/index.js'
 import type { Future, Inputs, Patch, Run, Setting } from './types.ts'
@@ -90,7 +91,7 @@ const readings: Partial<Record<Setting, (inputs: Inputs) => Reading>> = {
         : [L('sud', 'south'), L('ouest', 'west'), L('nord', 'north'), L('est', 'east')][turn / 90]
     ),
   example: ({ example }) => plain(houses().find(([id]) => id === example)?.[1] ?? example),
-  zone: ({ zone }) => plain(cityOf(zone) ?? zone),
+  zone: inputs => plain((inputs.example === 'mine' && placeName(inputs)) || cityOf(inputs.zone) || inputs.zone),
   future: ({ future }) => plain(climateWord(future)),
   climate: ({ climate }) =>
     plain(climate === 'csv' ? L('vos fichiers', 'your files') : L('années fournies', 'bundled years')),
@@ -133,19 +134,23 @@ const labels = (): Record<Setting, string> => ({
   turn: L('Rotation', 'Rotation'),
   filing: L('Date du permis', 'Permit date'),
   climate: L('Météo', 'Weather'),
-  json: L('Déclaration JSON', 'JSON declaration')
+  json: L('Déclaration JSON', 'JSON declaration'),
+  own: L('Description', 'Description')
 })
 
 /** Which settings a given house actually uses: a change to one it ignores is not a change to the house. */
 export function relevant(key: Setting, inputs: Inputs) {
   const type = inputs.example
+  // What the visitor said of their house. What was decided moves nothing.
+  if (key === 'own') return type === 'mine'
   if (type === 'custom') return ['example', 'json', 'climate', 'future'].includes(key)
   if (key === 'json') return false
-  if (key === 'side') return ['rectangle', 'shell'].includes(type)
+  if (key === 'side') return ['rectangle', 'shell', 'mine'].includes(type)
   if (equipmentKeys.includes(key as EquipmentKey)) return type !== 'shell'
   if (key === 'width' || key === 'size') return type === 'rectangle' || type === 'shell'
   if (key === 'protectedU') return inputs.shutters
-  if (key === 'turn') return !isSection(type)
+  if (key === 'turn') return !isSection(type) && type !== 'mine'
+  if (key === 'bay') return type !== 'mine'
   if (key === 'filing') return type === 'shell'
   return true
 }
@@ -162,7 +167,8 @@ interface Bundles {
   /** Another heating can bring another hot water. */
   heated: boolean
 }
-const differs = (key: Setting, before: Inputs, after: Inputs) => before[key] !== after[key]
+const differs = (key: Setting, before: Inputs, after: Inputs) =>
+  key === 'own' && before.own && after.own ? facts(before.own) !== facts(after.own) : before[key] !== after[key]
 const shortens = (before: Inputs, after: Inputs) =>
   differs('example', before, after) &&
   isSection(after.example) &&
@@ -183,8 +189,10 @@ const bundlesOf = (before: Inputs, after: Inputs): Bundles => ({
   heated: heats(before, after)
 })
 /** Whether a setting is told with another one, or not used by this house. */
-function silent(key: Setting, after: Inputs, { follows, shortened, grown, heated }: Bundles) {
+function silent(key: Setting, before: Inputs, after: Inputs, { follows, shortened, grown, heated }: Bundles) {
   const withSize = grown && relevant('size', after)
+  // Another kind of house says it already.
+  if (key === 'own') return differs('example', before, after)
   if (key === 'bay') return withSize || shortened
   if (key === 'width') return withSize
   if (key === 'water') return heated
@@ -207,8 +215,8 @@ function along(key: Setting, before: Inputs, after: Inputs, { follows, shortened
 function backTo(key: Setting, before: Inputs, after: Inputs, { follows, shortened, grown, heated }: Bundles): Patch {
   if (key === 'example') {
     // A declaration brings everything of its own: going back restores all of it together.
-    if ([before.example, after.example].includes('custom'))
-      return picked(before, 'example', 'bay', 'shutters', 'json', 'size', 'width', 'turn', ...equipmentKeys)
+    if ([before.example, after.example].some(type => type === 'custom' || type === 'mine'))
+      return picked(before, 'example', 'bay', 'shutters', 'json', 'own', 'size', 'width', 'turn', ...equipmentKeys)
     return shortened ? picked(before, 'example', 'bay') : picked(before, 'example')
   }
   if (key === 'glass') {
@@ -230,7 +238,9 @@ export function changesBetween(before: Inputs, after: Inputs): Change[] {
   return (Object.keys(names) as Setting[])
     .filter(
       key =>
-        differs(key, before, after) && (relevant(key, after) || relevant(key, before)) && !silent(key, after, bundles)
+        differs(key, before, after) &&
+        (relevant(key, after) || relevant(key, before)) &&
+        !silent(key, before, after, bundles)
     )
     .map(key => {
       const from = reading(key, before),

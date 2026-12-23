@@ -9,6 +9,7 @@ The ES module entry point is `libthbce2020`. It accepts data, has no filesystem 
 | `Shell` or `ShellDrawing` | `compile(shell, climate)` | [Compact or drawn Th-B study](shell.md) without a list of installed products |
 | `House` | `compile(house, climate)` | A compact geometry, materials and one installed system |
 | `Drawing` | `compile(drawing, climate)` | Physical levels, polygons, bays, adjacencies, junctions and products |
+| `ShapedHouse` | `compileShape(house, climate)` | [A house described by its outline, levels, roof, neighbours and windows](any-shape.md), with the equipment of a compact house |
 | `StudyDeclaration` | `compileDeclaration(data, climate)` | Full inventories with actual component owners, service bindings and separate starts |
 | `BioclimaticDeclaration` | `compileBioclimatic(data, climate)` | Th-B alone, independent of installed equipment and filing date |
 | RSEE study file (XML) | `importRsee(xml)`, then `compileBioclimatic` | [The envelope of one house](rsee.md) from a study exported by an RE2020 tool |
