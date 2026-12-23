@@ -5,7 +5,8 @@ import type { CompactDirectJouleInput, CompactIndependentAirConditioner, Compact
 import type { ResidentialEquipment, ResidentialEvaluationWeather } from './residential-evaluation-types.js';
 import type { ResidentialGasRadiatorThCAnnualInput } from '../simulation/annual-thc.js';
 import type { ResidentialDhGasRadiatorAnnualInput } from '../simulation/annual-dh.js';
-import { captureGasOwnData, captureGasRadiatorHeatingInstallation, prepareGasRadiatorHeating, requireGasHeatingCheckpoint,
+import { captureOwnData } from '../core/own-data.js';
+import { captureGasRadiatorHeatingInstallation, prepareGasRadiatorHeating, requireGasHeatingCheckpoint,
   GAS_RADIATOR_TOPOLOGY, type GasHeatingCheckpoint, type GasRadiatorHeatingInstallation } from '../simulation/gas-radiator-heating.js';
 import { resolveDhSingleHydronicRadiatorEmitter } from '../core/thermal-model/dh-heating-emission.js';
 import { wattHours } from '../utils/units.js';
@@ -66,7 +67,7 @@ function nonnegative(value: unknown): value is number { return typeof value === 
 export function authorCompactGasRadiator(input: CompactGasRadiatorInput, weather: ResidentialEvaluationWeather,
   authorEnvelopeAndEcs: (base: CompactDirectJouleInput, weather: ResidentialEvaluationWeather) => CompactNativeFamilyResult): CompactNativeFamilyResult {
   const invalid = (inputPath: string, message: string): Extract<CompactNativeFamilyResult, { status: 'invalid' }> => ({ status: 'invalid', reasons: [{ inputPath, message }] });
-  try { input = captureGasOwnData(input, 'compact'); }
+  try { input = captureOwnData(input, 'compact'); }
   catch (error) { return invalid('installation', error instanceof Error ? error.message : String(error)); }
   if (input.photovoltaic !== undefined) {
     const reasons = validateCompactPhotovoltaic(input.photovoltaic);

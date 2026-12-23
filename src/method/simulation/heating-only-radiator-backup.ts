@@ -7,7 +7,7 @@
  */
 import { assessSharedHpJouleHeatingBackup, type SharedHpCascadeHeatPumpOwner,
   type SharedHpJouleHeatingBackupDeclaration } from '../core/generation/shared-hp-joule-heating-backup.js';
-import { captureGasOwnedField } from './gas-radiator-heating.js';
+import { captureOwnedField } from '../core/own-data.js';
 
 /** Keeps the owning refusal path and source/scope classification at public admission. */
 export class HeatingOnlyRadiatorBackupInputError extends Error {
@@ -30,7 +30,7 @@ export function captureHeatingOnlyRadiatorBackup(owner: object, radiator: boolea
   if (descriptor === undefined || descriptor.value === undefined) return undefined;
   if (!radiator) throw new HeatingOnlyRadiatorBackupInputError(path, 'UNSUPPORTED_SCOPE',
     'The heating backup is admitted only beside heating-only radiators and independently owned stored ECS.');
-  try { return captureGasOwnedField<SharedHpJouleHeatingBackupDeclaration>(owner, 'heatingBackup', path); }
+  try { return captureOwnedField<SharedHpJouleHeatingBackupDeclaration>(owner, 'heatingBackup', path); }
   catch (error) {
     throw new HeatingOnlyRadiatorBackupInputError(path, 'INVALID_DECLARATION',
       error instanceof Error ? error.message : String(error));

@@ -1,6 +1,6 @@
 /** REQ-088/089/098: independently owned DX cooling beside heating-only radiators and separate stored ECS. */
 import type { AirToAirCoolingGenerator } from '../core/generation/air-to-air-cooling.js';
-import { captureGasOwnedField, captureGasOwnData } from './gas-radiator-heating.js';
+import { captureOwnData, captureOwnedField } from '../core/own-data.js';
 
 /** Independent cooling transport inspects all technical data without reading class-backed building/weather. */
 export function captureRadiatorIndependentMode<T extends object>(input: T,
@@ -21,7 +21,7 @@ export function captureRadiatorIndependentMode<T extends object>(input: T,
     if (typeof field !== 'string' || own === undefined || !own.enumerable || !Object.hasOwn(own, 'value'))
       throw new Error(`${String(field)} requires original own technical data, never an accessor.`);
     if (own.value === undefined && optional.includes(field)) { Reflect.deleteProperty(fields, field); continue; }
-    fields[field] = { ...own, value: captureGasOwnData(own.value, field) };
+    fields[field] = { ...own, value: captureOwnData(own.value, field) };
   }
   return Object.create(Object.getPrototypeOf(input), fields) as T;
 }
@@ -35,7 +35,7 @@ export function captureRadiatorCoolingField<T>(owner: object, key: 'cooling' | '
     throw new Error(`${path} requires original enumerable own data, never an accessor or inherited operand.`);
   if (descriptor === undefined || descriptor.value === undefined) return undefined;
   if (!radiator) throw new Error(`${path} is admitted only beside heating-only radiators and separate stored ECS.`);
-  return captureGasOwnedField<T>(owner, key, path);
+  return captureOwnedField<T>(owner, key, path);
 }
 
 /** Each base owns a distinct generation; heating/ECS elements own real generator IDs only. */

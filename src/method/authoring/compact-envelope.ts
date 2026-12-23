@@ -1,5 +1,5 @@
 import { isRecord, named, positive, nonnegative, type NeedWithExpertReason } from './compact-input.js';
-import { captureGasOwnedField } from '../simulation/gas-radiator-heating.js';
+import { captureOwnedField } from '../core/own-data.js';
 import { HouseGeometryError } from './residential-house-geometry.js';
 import { prepareResidentialHouse, type PreparedHouseAssembly, type HouseDeclarationSource, type ResidentialHousePreparationInput } from './residential-house.js';
 import { annexAzimuthDegrees, orientationToRepositoryAzimuth } from '../core/solar/orientation-conventions.js';
@@ -348,7 +348,7 @@ export function captureCompactEnvelope(input: CompactEnvelopeInput): CapturedEnv
     if (kindDescriptor !== undefined && kindDescriptor.enumerable && 'value' in kindDescriptor && kindDescriptor.value === 'OCCUPIED_GABLE')
       return { status: 'invalid', reasons: [{ inputPath: 'envelope.roofBoundary.kind',
         message: 'The occupied-gable geometry and roof boundary must agree.' }] };
-    try { selectedAttic = captureGasOwnedField<CompactLostAtticDeclaration>(input.envelope, 'attic', 'envelope.attic'); }
+    try { selectedAttic = captureOwnedField<CompactLostAtticDeclaration>(input.envelope, 'attic', 'envelope.attic'); }
     catch (error) { return { status: 'invalid', reasons: [{ inputPath: 'envelope.attic', message: String(error) }] }; }
   }
   let screening: ReturnType<typeof resolveRegulatoryInfiltrationScreening> | undefined;
@@ -358,7 +358,7 @@ export function captureCompactEnvelope(input: CompactEnvelopeInput): CapturedEnv
     reasons.push({ inputPath: 'windExposure', message: error.message });
   }
   let geometry: CompactGeometry;
-  try { geometry = expertSelected ? captureGasOwnedField<CompactGeometry>(input, 'geometry', 'geometry') : input?.geometry; }
+  try { geometry = expertSelected ? captureOwnedField<CompactGeometry>(input, 'geometry', 'geometry') : input?.geometry; }
   catch (error) { return { status: 'invalid', reasons: [{ inputPath: 'geometry', message: String(error) }] }; }
   let physical: PreparedHouseAssembly | undefined;
   const physicalDescriptor = input === null || input === undefined ? undefined : Object.getOwnPropertyDescriptor(input, 'physicalHouse');
@@ -366,7 +366,7 @@ export function captureCompactEnvelope(input: CompactEnvelopeInput): CapturedEnv
     const absentOwnOptional = physicalDescriptor !== undefined && physicalDescriptor.enumerable &&
       'value' in physicalDescriptor && physicalDescriptor.value === undefined;
     if (!absentOwnOptional) try {
-      const declared = captureGasOwnedField<PreparedHouseAssembly>(input, 'physicalHouse', 'physicalHouse');
+      const declared = captureOwnedField<PreparedHouseAssembly>(input, 'physicalHouse', 'physicalHouse');
       if (!geometry || !input.envelope) return { status: 'invalid', reasons: [{ inputPath: 'house', message: 'Physical house assembly requires its actual geometry/regulatory and construction declarations.' }] };
       const levelOwned = declared.drawing.kind === 'ORTHOGONAL_PARTIAL_UPPER_STOREY' || declared.drawing.kind === 'RECTANGULAR_PITCHED_ROOF';
       if (levelOwned && (!declared.referenceSurface || !declared.levelReferenceSurfaces))
@@ -382,7 +382,7 @@ export function captureCompactEnvelope(input: CompactEnvelopeInput): CapturedEnv
           message: 'Each actual heated level needs exactly one owned useful-area/room declaration.' });
       } else reference = { shabM2: compactShab(geometry), mainRooms: compactMainRooms(geometry), source: geometry.source, floorAboveGroundM: geometry.floorAboveGroundM };
       const ceiling = declared.drawing.kind === 'RECTANGULAR_PITCHED_ROOF' && declared.drawing.occupancy === 'LOST_ATTIC'
-        ? captureGasOwnedField<HouseDeclarationSource & { uValue: number }>(input.envelope, 'ceiling', 'envelope.ceiling') : undefined;
+        ? captureOwnedField<HouseDeclarationSource & { uValue: number }>(input.envelope, 'ceiling', 'envelope.ceiling') : undefined;
       physical = prepareResidentialHouse({ house: declared.drawing,
         regulatorySurface: reference,
         envelope: { roofBoundary: input.envelope.roofBoundary, externalShading: input.envelope.externalShading, wallOffsetMeaning: declared.wallOffsetMeaning,
@@ -393,7 +393,7 @@ export function captureCompactEnvelope(input: CompactEnvelopeInput): CapturedEnv
           ...(ceiling === undefined ? {} : { ceiling }) } });
       if (physical.referenceSurface && (physical.referenceSurface.shabM2 !== compactShab(geometry) || physical.referenceSurface.mainRooms !== compactMainRooms(geometry)))
         throw new HouseGeometryError({ code: 'CONFLICTING_DECLARATION', inputPath: 'physicalHouse.referenceSurface', componentId: declared.drawing.id, message: 'Actual useful level sum and selected group/ECS normalization must agree.' });
-      const actualProducts = captureGasOwnedField<CompactResidentialConstructionInput['envelope']['windowTypes']>(input.envelope, 'windowTypes', 'envelope.windowTypes');
+      const actualProducts = captureOwnedField<CompactResidentialConstructionInput['envelope']['windowTypes']>(input.envelope, 'windowTypes', 'envelope.windowTypes');
       // Compare only the selected house product declarations, including their source/status. Both inputs
       // have already passed own-data capture; key order is not product identity and cannot change equality.
       const productData = (value: unknown): string => {
@@ -483,7 +483,7 @@ export function captureCompactEnvelope(input: CompactEnvelopeInput): CapturedEnv
           }
         }
         if (declared.drawing.occupancy === 'HEATED_GABLE' && input.envelope.roofBoundary.kind === 'OCCUPIED_GABLE') {
-          const roof = captureGasOwnedField<CompactResidentialConstructionInput['envelope']['roof']>(input.envelope, 'roof', 'envelope.roof');
+          const roof = captureOwnedField<CompactResidentialConstructionInput['envelope']['roof']>(input.envelope, 'roof', 'envelope.roof');
           if (!roof || !('slopes' in roof) || !Array.isArray(roof.slopes) || roof.slopes.length !== 2)
             throw new HouseGeometryError({ code: 'MISSING_FACT', inputPath: 'envelope.roof.slopes', componentId: declared.drawing.id,
               message: 'Actual two-slope source product declaration required.' });
@@ -1052,7 +1052,7 @@ export function buildCompactEnvelope(selected: CompactEnvelopeInput, facts: Capt
       physicalSources.set(occupiedRoofComponentId(index), product);
     }
     if (physicalPitch !== undefined && e.roofBoundary.kind === 'LOST_ATTIC')
-      physicalSources.set(roofId, captureGasOwnedField<HouseDeclarationSource & { uValue: number }>(e, 'ceiling', 'envelope.ceiling'));
+      physicalSources.set(roofId, captureOwnedField<HouseDeclarationSource & { uValue: number }>(e, 'ceiling', 'envelope.ceiling'));
     if (physical.derived.partialUpperStorey !== undefined) for (const patch of physical.derived.partialUpperStorey.roofPatches) {
       const product = physical.roofConstructions?.[patch.constructionId];
       if (!product) throw new Error('Validated roof construction lost before source attribution.');

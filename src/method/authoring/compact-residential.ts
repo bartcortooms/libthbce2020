@@ -10,7 +10,8 @@ import { THC_HOUSE_STATE_KEYS } from '../composition/installation-graph.js';
 import { captureThCSeasonalNetworkConnections, ThCSeasonalNetworkInputError, type ResidentialThCSeasonalNetworkConnections } from '../simulation/thc-seasonal-network-scope.js';
 import { isDhCeilingFanEnsemble } from '../core/thermal-model/dh-ceiling-fan-ensemble.js';
 import type { ManualLogStoveWithElectricPrincipalComponent, AirToAirHeatPumpComponent, IndependentAirToAirCoolerComponent, InstallationComponent, ReversibleAirToAirHeatPumpComponent, SharedAirWaterHeatPumpComponent, HeatingOnlyAirWaterHeatPumpComponent, ThermodynamicWaterHeaterComponent, VentilationComponent, InstalledCeilingFanComponent, ResidentialHouseDeclarations, ResidentialHouseThCDeclarations } from '../composition/installation-graph.js';
-import { captureGasOwnedField, GasOwnDataInputError, type GasDayCeilingFan } from '../simulation/gas-radiator-heating.js';
+import { captureOwnedField, OwnDataInputError } from '../core/own-data.js';
+import { type GasDayCeilingFan } from '../simulation/gas-radiator-heating.js';
 import { type PreparedHouseAssembly } from './residential-house.js';
 import { authorCompactStandaloneGasHotWater, type CompactStandaloneGasHotWaterInput } from './compact-standalone-gas-hot-water.js';
 import { authorCompactSharedGasRadiator, type CompactSharedGasRadiatorInput } from './compact-shared-gas-radiator.js';
@@ -1867,14 +1868,14 @@ function authorCompactResidentialFamily(input: CompactResidentialInput,
       if (key === 'installation' && (kind?.value === HP_INSTALLATION || kind?.value === RADIATOR_INSTALLATION)) {
         try {
           const installed = Object.getOwnPropertyDescriptors(record);
-          const hp = captureGasOwnedField<HpTechnical>(record, 'hp', 'installation.hp');
+          const hp = captureOwnedField<HpTechnical>(record, 'hp', 'installation.hp');
           installed.hp = { ...installed.hp, value: hp };
           descriptors.installation = { ...descriptor, value: Object.create(Object.getPrototypeOf(record), installed) };
-        } catch (error) { return { status: 'invalid', reasons: [{ inputPath: error instanceof GasOwnDataInputError ? error.inputPath : 'installation.hp', message: String(error) }] }; }
+        } catch (error) { return { status: 'invalid', reasons: [{ inputPath: error instanceof OwnDataInputError ? error.inputPath : 'installation.hp', message: String(error) }] }; }
       }
       if (key === 'ventilation' && (kind?.value === HP_VENTILATION || kind?.value === BAHIA_VENTILATION)) {
-        try { descriptors.ventilation = { ...descriptor, value: captureGasOwnedField(input, key, key) }; }
-        catch (error) { return { status: 'invalid', reasons: [{ inputPath: error instanceof GasOwnDataInputError ? error.inputPath : 'ventilation', message: String(error) }] }; }
+        try { descriptors.ventilation = { ...descriptor, value: captureOwnedField(input, key, key) }; }
+        catch (error) { return { status: 'invalid', reasons: [{ inputPath: error instanceof OwnDataInputError ? error.inputPath : 'ventilation', message: String(error) }] }; }
       }
     }
     input = Object.create(Object.getPrototypeOf(input), descriptors) as CompactResidentialInput;
@@ -1897,7 +1898,7 @@ function authorCompactResidentialFamily(input: CompactResidentialInput,
     if (coolingDescriptor !== undefined && coolingDescriptor.value !== undefined) {
       try {
         const installedDescriptors = Object.getOwnPropertyDescriptors(installation);
-        installedDescriptors.cooling = { ...coolingDescriptor, value: captureGasOwnedField(installation, 'cooling', 'installation.cooling') };
+        installedDescriptors.cooling = { ...coolingDescriptor, value: captureOwnedField(installation, 'cooling', 'installation.cooling') };
         descriptors.installation = { ...installationDescriptor, value: Object.create(Object.getPrototypeOf(installation), installedDescriptors) };
       } catch (error) { return { status: 'invalid', reasons: [{ inputPath: 'installation.cooling', message: String(error) }] }; }
     }
@@ -1910,7 +1911,7 @@ function authorCompactResidentialFamily(input: CompactResidentialInput,
       try {
         const installedDescriptors = Object.getOwnPropertyDescriptors(descriptors.installation.value);
         installedDescriptors.heatingBackup = { ...backupDescriptor,
-          value: captureGasOwnedField(installation, 'heatingBackup', 'installation.heatingBackup') };
+          value: captureOwnedField(installation, 'heatingBackup', 'installation.heatingBackup') };
         descriptors.installation = { ...installationDescriptor,
           value: Object.create(Object.getPrototypeOf(installation), installedDescriptors) };
       } catch (error) { return { status: 'invalid', reasons: [{ inputPath: 'installation.heatingBackup', message: String(error) }] }; }
@@ -1921,7 +1922,7 @@ function authorCompactResidentialFamily(input: CompactResidentialInput,
           (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value'))))
         return { status: 'invalid', reasons: [{ inputPath: key, message: 'Installed companion requires original enumerable own data.' }] };
       if (descriptor !== undefined && descriptor.value !== undefined) {
-        try { descriptors[key] = { ...descriptor, value: captureGasOwnedField(input, key, key) }; }
+        try { descriptors[key] = { ...descriptor, value: captureOwnedField(input, key, key) }; }
         catch (error) { return { status: 'invalid', reasons: [{ inputPath: key, message: String(error) }] }; }
       }
     }

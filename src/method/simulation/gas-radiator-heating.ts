@@ -1,3 +1,4 @@
+import { captureOwnData, captureOwnedField } from '../core/own-data.js';
 import type { DhCeilingFanSystem } from '../core/thermal-model/dh-ceiling-fan.js';
 import { prepareNaturalGasCondensingBoiler, calculateNaturalGasCondensingBoilerHour, type NaturalGasCondensingBoilerHourRequest, type PreparedNaturalGasCondensingBoiler, type NaturalGasCondensingBoilerDeclaration,
   type NaturalGasCondensingBoilerState } from '../core/generation/natural-gas-condensing-boiler.js';
@@ -29,49 +30,8 @@ export interface GasHeatingCheckpoint {
   readonly recoveredGenerationHeat: { readonly convective: WattHours; readonly radiative: WattHours };
 }
 
-/** Original declaration address retained across compact own-data capture boundaries. */
-export class GasOwnDataInputError extends Error {
-  constructor(readonly inputPath: string, message: string) {
-    super(`${inputPath} ${message}`);
-    this.name = 'GasOwnDataInputError';
-  }
-}
-
-/** Selected gas own-data transport, inspected completely before any dependent getter can run. */
-export function captureGasOwnData<T>(input: T, path: string): T {
-  const ancestors = new Set<object>();
-  const visit = (value: unknown, field: string): void => {
-    if (value === null || typeof value !== 'object') {
-      if (typeof value === 'number' && !Number.isFinite(value)) throw new GasOwnDataInputError(field, 'must be finite.');
-      if (!['string', 'number', 'boolean'].includes(typeof value)) throw new GasOwnDataInputError(field, 'must be explicit JSON data.');
-      return;
-    }
-    if (ancestors.has(value)) throw new GasOwnDataInputError(field, 'contains cyclic data.');
-    if (!Array.isArray(value) && ![Object.prototype, null].includes(Object.getPrototypeOf(value))) throw new GasOwnDataInputError(field, 'requires own plain data.');
-    ancestors.add(value);
-    for (const key of Reflect.ownKeys(value)) {
-      const descriptor = Object.getOwnPropertyDescriptor(value, key)!;
-      if (Array.isArray(value) && key === 'length') continue;
-      if (typeof key !== 'string' || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) throw new GasOwnDataInputError(field, 'contains hidden, symbolic or accessor operands.');
-      visit(descriptor.value, `${field}.${key}`);
-    }
-    ancestors.delete(value);
-  };
-  visit(input, path);
-  const captured = globalThis.structuredClone<T>(input);
-  const freeze = (value: unknown): void => {
-    if (value !== null && typeof value === 'object') { for (const child of Object.values(value)) freeze(child); Object.freeze(value); }
-  };
-  freeze(captured);
-  return captured;
-}
-export function captureGasOwnedField<T>(owner: object, key: string, path: string): T {
-  const descriptor = Object.getOwnPropertyDescriptor(owner, key);
-  if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) throw new GasOwnDataInputError(path, 'requires an enumerable own data field.');
-  return captureGasOwnData<T>(descriptor.value, path);
-}
 export function captureGasRadiatorHeatingInstallation(input: GasRadiatorHeatingInstallation): GasRadiatorHeatingInstallation {
-  return captureGasOwnData(input, 'gasHeatingInstallation');
+  return captureOwnData(input, 'gasHeatingInstallation');
 }
 
 /** §8.7 Eq901 / §8.17 Eq984: actual constant-return mean design, not a guessed boiler rating. */
@@ -145,7 +105,7 @@ export function captureGasDayCeilingFan(owner: object, key: 'ceilingFan' | 'comf
   if (!descriptor || !descriptor.enumerable || !('value' in descriptor)) throw new Error(`${path} requires stable enumerable own data.`);
   if (key === 'ceilingFan' && descriptor.value === undefined) return undefined;
   if (key === 'comfortEnhancement' && descriptor.value === 'NONE') return undefined;
-  const fan = captureGasOwnedField<DhCeilingFanSystem>(owner, key, path);
+  const fan = captureOwnedField<DhCeilingFanSystem>(owner, key, path);
   if (!fan || typeof fan !== 'object' || fan.kind !== 'RESIDENTIAL_CEILING_FAN' || fan.usage !== 'INDIVIDUAL_HOUSE' ||
       fan.count !== 1 || fan.period !== 'DAY' || fan.control !== 'MANUAL' || fan.mounting !== 'CEILING_FIXED' || fan.servedRoom?.activity !== 'DAY')
     throw new Error(`${path} requires one actual ceiling-fixed MANUAL DAY fan and DAY served room in the uncooled gas house.`);

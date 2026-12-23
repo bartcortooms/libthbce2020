@@ -36,6 +36,7 @@ Mainly people building or buying a house in France who are curious and not engin
 ## Making a change
 
 - `npm run studio` builds and serves the page. `npm run check` runs lint and every test, and is slow. `npm run format` lays out the Atelier's code. After `npm run lab`, `npm run check:page` opens the built page in Chromium (`npx playwright install chromium-headless-shell` once).
+- **Complexity:** lint refuses a function with a cyclomatic complexity above 20. Older functions above it are counted per file in `eslint-suppressions.json`. Do not raise those counts: split the function. After simplifying one, run `npm run lint:prune`.
 - **Calculation:** cite the article or equation, record an interpretation (AMB) in the matching `docs/choices-*.md`, and add a test with an independently derived value.
 - **Page:** look at it in a browser before and after a change of setting, at phone and desktop widths, in both languages. `layout/` checks that everything draws, that nothing overflows and that the page keeps still. It does not see whether it is good. Colours are defined only in `examples/studio/color.ts`.
 - **Libraries:** the Atelier may use an open-source library where it clearly adds something and the page still works offline as one file. The calculation library stays free of runtime dependencies.
