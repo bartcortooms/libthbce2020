@@ -35,7 +35,7 @@ python3 tests/tenders.py
 
 A missing file fails this explicit check. Running `npm run check` alone requires no tender documents. Passing the local check establishes internal consistency of the records only. It does not compare this library with the studies.
 
-That comparison exists for Bbio only. [Fifteen houses from two dossiers](rsee.md#houses-from-two-public-tender-dossiers) were imported and computed. By default their Bbio is 9 to 13 % above the public study, because the files hold no settings for the automatic shutters. With settings found by a search it is within 1.3 %. **No tender case has a comparison of Cep or DH in this library yet**, since the import carries no equipment.
+That comparison exists for Bbio only. [Fifteen houses from two dossiers](rsee.md#houses-from-two-public-tender-dossiers) were imported and computed. By default their Bbio is 9 to 13 % above the public study, because the files hold no settings for the automatic shutters. With settings found by a search it is within 1.3 %. **No tender case has a comparison of Cep or DH for the same declarations in this library yet**, since the import carries no equipment. The [form of the Atelier](any-shape.md#how-close-the-form-of-the-atelier-comes-to-a-real-study) was compared with 34 buildings of these dossiers. That measures the simple description, not the calculation.
 
 For a numerical comparison, map the declarations independently of their outputs. Preserve the study edition, site, group boundaries and installation. Use the matching conventional years. Report missing inputs and unsupported systems explicitly. Compare the same groups and periods, keeping case identities and raw results private.
 
