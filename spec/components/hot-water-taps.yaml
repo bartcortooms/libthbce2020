@@ -1,0 +1,356 @@
+id: hot-water-taps
+title: Water saved by the taps, showers and baths of a group
+version: 0.1.2
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.5.3.3 to 9.5.3.5, Eqs. 1675 to 1678 and Tables 273 to 275
+  sheet: 9.5 C_EMI_Emission_ECS
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  The method gives every home a fixed amount of hot water. Taps that save water make it a little smaller, and so does a home with showers and no
+  bath. A very large bath makes it larger. This component returns the factor by which the amount is multiplied.
+how_to_use: >
+  Run it once per group. The factor does not change during the year (p. 1047). Pass corr_e to hot-water-needs, with the same emitters in the same order.
+  The sheet does not name the calculations it serves (Th-B, Th-C or Th-D), and nothing in it depends on them.
+  An emitter here is what the text calls an equivalent emitter (p. 1045): all the taps, showers and baths of the group on one hot water system. See the reading what-one-emitter-is.
+  The sheet also shares the floor area among the emitters (Eqs. 1673 and 1674, p. 1046). hot-water-needs does that, because Eq. 1682 prints it again.
+  The last formula of the sheet (Eq. 1679, p. 1048) sets the temperature at the taps equal to that of the pipes and asks for an error message if it is below 40 °C.
+  hot-water-pipes-of-a-group has the pipes, the warning, and the question whether they are at 48 or 53 °C.
+  Some buildings that are not homes are calculated with a conventional water heater if they have none. Page 1294 lists them. It gives them showers, and the taps of the project, or economical mixer taps if there are none.
+
+indexes:
+  emitter: 'an equivalent hot water emitter: all the draw-off points of the group on one hot water system'
+
+tables:
+  T273:
+    unit: '1'
+    by: [category]
+    table: '273'
+    page: 1046
+    meaning: 'part of the water saved by each kind of tap: ordinary taps (melangeur), thermostatic and economical mixer taps (mitigeur), and timed and electronic taps (temporisateur). The keys follow the names of the shares in Eq. 1675'
+    values: { melangeur: '0', mitigeur: '0.05', temporisateur: '0.07' }
+  T274:
+    unit: '1'
+    by: [Usage_zone]
+    table: '274'
+    page: 1047
+    meaning: 'conventional part of the hot water that is used for showers and baths. The table has three rows: homes, offices, and other uses, which hold lodging-or-sport and nursery too. See the reading other-buildings'
+    values: { house: '0.8', collective: '0.8', office: '0.5', lodging-or-sport: '0', nursery: '0', other: '0' }
+  T275:
+    unit: '1'
+    by: [App_ecs]
+    table: '275'
+    page: 1047
+    meaning: 'part of the water for showers and baths that is saved. Below 0 more is used'
+    values: { showers: '0.05', small-bath: '0.025', standard-bath: '0', large-bath: '-0.025' }
+
+constants:
+  Rat_lodging: { unit: '1', value: '0.9', section: 16.13.4.3.1, page: 1610, meaning: 'part of the hot water used for showers and baths in hotels, lodgings and sports buildings, as part 16 prints it. The name is ours. It serves an option of the reading other-buildings only' }
+  Rat_nursery: { unit: '1', value: '0.5', section: 16.13.4.3.1, page: 1610, meaning: 'the same in day nurseries. It serves the same option only' }
+
+inputs:
+  Usage_zone: { unit: choice, one_of: [house, collective, office, lodging-or-sport, nursery, other], meaning: 'use of the zone: houses, attached or not (use 1), collective housing (use 2), offices (use 3), or another. lodging-or-sport is the night part of a hotel, a lodging or a sports building. nursery is day care of small children' }
+  part_melangeur: { unit: '1', per: emitter, meaning: 'share of the hot water that runs through ordinary taps: two-handle taps, ordinary mixer taps, and all that is in neither of the next two groups. See the readings ordinary-mixer-taps, share-of-the-water and shares-with-another-sum' }
+  part_mitigeur: { unit: '1', per: emitter, meaning: 'share that runs through thermostatic mixer taps, or through mechanical mixer taps that give cold water in the middle position (type C3 or CH3 of the ECAU or EChAU classes, p. 1046)' }
+  part_temporisateur: { unit: '1', per: emitter, meaning: 'share that runs through electronic taps and through taps that close by themselves. See the reading tap-of-two-groups' }
+  App_ecs: { unit: choice, per: emitter, one_of: [showers, small-bath, standard-bath, large-bath, none], meaning: 'the least favourable shower or bath on this hot water system: showers if there is no bath, small-bath up to 125 litres (baignoire sabot), standard-bath above 125 and up to 175 litres, and for whatever other kind of bath, large-bath above 175 litres. none if there is neither shower nor bath. See the readings several-baths and neither-shower-nor-bath' }
+
+equations:
+  corr_em:
+    unit: '1'
+    per: emitter
+    eq: '1676'
+    page: 1047
+    is: "1 - (part_melangeur * T273['melangeur'] + part_mitigeur * T273['mitigeur'] + part_temporisateur * T273['temporisateur'])"
+    meaning: factor for the taps. The sum over the three groups is written out here. Eq. 1675 (p. 1046) puts their shares in this order. See the reading gain-of-each-group
+  Rat_douches_bains: { unit: '1', basis: 'Table 274, p. 1047', is: 'T274[Usage_zone]', meaning: 'conventional part of the hot water used for showers and baths. See the reading other-buildings' }
+  gain_app: { unit: '1', per: emitter, basis: 'Table 275, p. 1047, with the second assumption of §9.5.3.4.1 on the same page', is: "T275['showers'] if App_ecs == 'none' else T275[App_ecs]", meaning: 'part of that water which is saved. See the reading neither-shower-nor-bath' }
+  corr_app: { unit: '1', per: emitter, eq: '1677', page: 1047, is: 1 - Rat_douches_bains * gain_app, meaning: factor for the showers and baths }
+  corr_e: { unit: '1', per: emitter, eq: '1678', page: 1048, is: corr_app * corr_em, meaning: 'factor for the hot water of the emitter, printed corr. Below 1 water is saved, above 1 more is used. There is one for each emitter, although p. 1042 speaks of a coefficient of the group. hot-water-needs takes it' }
+
+outputs: [corr_em, corr_app, corr_e]
+
+readings:
+  what-one-emitter-is:
+    kind: contradiction
+    question: Do flats that each have their own water heater, all of the same type, share one emitter?
+    where: §9.5.3.1 and Figure 182, p. 1045, against p. 1023
+    options:
+      one-per-hot-water-system:
+        says: No. Each heater with the taps it supplies is an emitter.
+      one-per-type-of-heater:
+        says: Yes. All taps of the group on heaters of one type are one emitter.
+    chosen: one-per-hot-water-system
+    because: >
+      Page 1045 defines the emitter in this sheet, and asks that all its taps are linked to one and the same generation. It also ties each emitter to a single pipe network. Page 1023, which only introduces the sheet, says one and the
+      same type of generator. Against our choice, the first example on p. 1045 counts as many emitters as there are different generations, which can mean different types. Only the inputs differ. With one emitter, one large bath counts for all these flats. With one
+      emitter each, it counts for its own flat. The caption of Figure 182 says one generation and then two, but the left drawing has two and the right one has one.
+    in_2012: Pages 914 and 936 differ in the same way. The caption of the figure on p. 936 has the numbers in the right order.
+    status: No official answer known.
+  gain-of-each-group:
+    kind: wording
+    question: Does each group of taps have its own saving in Eq. 1676?
+    where: Eq. 1676, p. 1047, against Table 273, p. 1046
+    options:
+      its-own:
+        says: Yes. Each share is multiplied by the saving of its own group.
+      one-for-all:
+        says: No. The equation prints the saving without the index i that the share has, so one saving holds for all groups. Nothing says which, so this is not calculated here.
+    chosen: its-own
+    because: Table 273 gives each group a saving, and p. 1046 says that a saving belongs to each. With one saving for all the shares would have no effect, because they add up to 1. Eq. 2981 (p. 1610), its counterpart in part 16, prints the index.
+    in_2012: Eq. 1408, p. 938, prints the index too.
+    status: The text itself settles it.
+  ordinary-mixer-taps:
+    kind: wording
+    question: To which share does an ordinary mechanical mixer tap (mitigeur mécanique) belong?
+    where: Table 271, pp. 1043–1044, against §9.5.3.3 and Table 273, p. 1046
+    options:
+      with-ordinary-taps:
+        says: To part_melangeur, with a saving of 0. Only thermostatic mixer taps and the economical types C3 and CH3 belong to part_mitigeur.
+      with-mixer-taps:
+        says: To part_mitigeur, as its name suggests. A home with ordinary mixer taps would then need 5 % less hot water. Only the inputs change.
+    chosen: with-ordinary-taps
+    because: >
+      Table 273 names it in its first row, and p. 1046 calls two-handle and mechanical mixer taps the reference, without a saving. The names of the shares mislead, and Table 271 describes the first share by two-handle taps only.
+    in_2012: Table 206, p. 938, is the same. The first share was called autre and the second mit_thermo (p. 934).
+    status: The text itself settles it.
+  share-of-the-water:
+    kind: gap
+    question: How is the share of the hot water that runs through each group of taps found?
+    where: §9.5.3.2 and §9.5.3.3, p. 1046
+    options:
+      by-the-water:
+        says: Estimate the water that each group carries. The text gives no way to do it.
+      by-the-number:
+        says: Count the taps. Two thermostatic taps out of four give 0.5.
+    chosen: by-the-water
+    because: >
+      Page 1046 asks the user for the part of the needs that passes through each group, and says that the needs do not depend on the number of draw-off points. Only the inputs differ. A shower carries more
+      water than a washbasin, so a count can be far off. The effect on the result is at most 7 %.
+    in_2012: Pages 937 and 938 say the same.
+    status: No official answer known.
+  tap-of-two-groups:
+    kind: gap
+    question: To which share does a tap belong that fits two groups, such as a thermostatic tap with a sensor?
+    where: §9.5.3.3 and Table 273, p. 1046
+    options:
+      timed-or-electronic:
+        says: To part_temporisateur, if it is electronic or closes by itself.
+      thermostatic:
+        says: To part_mitigeur, if it is thermostatic or economical.
+    chosen: timed-or-electronic
+    because: >
+      The one mixed kind that Table 273 names, a mixer tap with a push button, is among the timed taps. Against it, p. 1046 sorts taps by their main function and does not say which function that is. Only the inputs differ, and the
+      factor by 0.02 at most.
+    in_2012: Page 938 prints the same sentence and the same examples.
+    status: No official answer known.
+  shares-with-another-sum:
+    kind: gap
+    question: What if the three shares do not add up to 1?
+    where: §9.5.3.3, p. 1046
+    options:
+      refused:
+        says: Such shares are refused, apart from a small margin for rounding.
+      scaled:
+        says: Each share is divided by their sum. The domain excludes this.
+      rest-as-ordinary-taps:
+        says: What is missing counts as ordinary taps. Eq. 1676 as printed does this if the sum is below 1. The domain excludes this as well.
+    chosen: refused
+    because: Page 1046 says that the sum must be 1. It gives no margin and no way to correct the shares. For the floor areas p. 1045 asks for an error message, but here the text asks for none.
+    in_2012: Page 938 says the same.
+    status: No official answer known.
+  neither-shower-nor-bath:
+    kind: gap
+    question: What is the factor for a hot water system that serves no shower and no bath, such as a small heater for a kitchen?
+    where: §9.5.3.4.1 and Table 275, p. 1047, with Figure 182, p. 1045
+    options:
+      as-showers:
+        says: The factor of showers alone, 0.96 in a home.
+      no-saving:
+        says: The factor is 1. A sink is neither a shower nor a bath.
+        sets:
+          gain_app: "T275['standard-bath'] if App_ecs == 'none' else T275[App_ecs]"
+    chosen: as-showers
+    because: >
+      Page 1047 says that the appliances are of the kind showers only if there are no baths, and names no other condition. Page 1294 also puts showers in buildings without any hot water. Against it, the
+      same list on p. 1047 says that only showers and baths are concerned, the row of standard baths also holds whatever is other, and the four per cent reward nothing that saves water. In Figure 182 one
+      system seems to serve a single tap, without a word on this.
+    in_2012: Pages 939 and 940 print the same sentences and the same table.
+    status: No official answer known. Our confidence is low.
+  several-baths:
+    kind: wording
+    question: Which bath counts if a hot water system serves several kinds?
+    where: The note under Table 275, p. 1047
+    options:
+      worst-of-the-emitter:
+        says: The least favourable of all that the system serves. One large bath in one flat then counts for every flat on the same system.
+      worst-of-each-dwelling:
+        says: The least favourable of each dwelling, and then an average over the dwellings. This component has one appliance per emitter, so it cannot calculate this.
+    chosen: worst-of-the-emitter
+    because: >
+      The note keeps the least favourable appliance and makes no exception, and App_ecs has one value for each emitter (Table 271, p. 1044). The least favourable is the one with the lowest saving, so a home with a shower and a
+      standard bath saves nothing here. The name of the first row, showers alone, says the same.
+    in_2012: The note under Table 208, p. 940, is the same.
+    status: No official answer known for collective housing.
+  small-baths:
+    kind: contradiction
+    question: Is there a value of its own for a small bath?
+    where: Table 271, p. 1044, against Table 275, p. 1047
+    options:
+      four-kinds:
+        says: Yes. Table 275 has four rows.
+      three-kinds:
+        says: No. App_ecs has three values, for showers, a standard bath and a large bath. A small bath then has to pass as one of them, most likely as a standard bath.
+        sets:
+          gain_app: "T275['showers'] if App_ecs == 'none' else T275['standard-bath'] if App_ecs == 'small-bath' else T275[App_ecs]"
+      row-numbers:
+        says: The three values are the numbers of the rows, so 2 is a small bath and 3 a standard one. A large bath then has no code. Only the word passed for App_ecs differs.
+    chosen: four-kinds
+    because: Table 275 defines the small bath by its volume and gives it a saving, which would otherwise be without use. Table 271 only lists codes, and describes 2 as a standard bath and 3 as a large one, which rules out row numbers. We use words in their place.
+    in_2012: 'The same two tables: Table 204, p. 934, with three codes, and Table 208, p. 940, with four rows.'
+    status: No official answer known.
+  sinks-and-washbasins:
+    kind: gap
+    question: Do a sink and a washbasin count when the least favourable appliance is chosen?
+    where: The note and the third row of Table 275, with §9.5.3.4.1, p. 1047
+    options:
+      left-out:
+        says: No. Only showers and baths are compared.
+      as-other-appliances:
+        says: Yes, as an appliance of another kind, with a saving of 0. Pass standard-bath for a home with showers and a sink.
+    chosen: left-out
+    because: >
+      Page 1047 says that the factor concerns showers and baths only. If a sink counted, almost no home could have the saving of the first two rows. Against it, the row of standard baths ends with the words for other
+      appliances, and does not say which.
+    in_2012: Pages 939 and 940 print the same.
+    status: No official answer known.
+  volume-of-a-bath:
+    kind: gap
+    question: Which volume of a bath decides, the water it can hold or the water in a normal bath?
+    where: Table 275, p. 1047
+    options:
+      capacity:
+        says: What it holds when full, as its maker states it.
+      in-use:
+        says: The water in use, with a person in it. More baths are then small ones.
+    chosen: capacity
+    because: The table prints V and a number of litres, and does not define V. The volume of the product is what can be read from its data sheet. Only the input differs.
+    in_2012: Table 208, p. 940, is the same.
+    status: No official answer known.
+  other-buildings:
+    kind: contradiction
+    question: Which part of the hot water is used for showers and baths in hotels, lodgings, sports buildings and nurseries?
+    where: Table 274, p. 1047, against Table 271, p. 1043, and p. 1610
+    options:
+      none:
+        says: None. They fall under other uses, so the kind of shower or bath has no effect there.
+      as-in-part-16:
+        says: 90 % in the night part of hotels, in lodgings and in sports buildings, and 50 % in nurseries.
+        sets:
+          Rat_douches_bains: "Rat_lodging if Usage_zone == 'lodging-or-sport' else Rat_nursery if Usage_zone == 'nursery' else T274[Usage_zone]"
+      entered:
+        says: The user enters the part, up to 0.9, in any building. This component has no input for it.
+    chosen: none
+    because: >
+      Table 274 is the table of this sheet, and its last row takes in every use that is not named. Against it, Table 271 gives 0.9 as the highest value, which Table 274 does not reach, and p. 1610 prints these percentages
+      for heat pumps on waste water. So the rows may have been lost. The part is called conventional, which speaks against entering it. Homes and offices have the same value in the first two options.
+    in_2012: Table 207, p. 939, has the rows of the second option.
+    status: No official answer known. It has no effect in homes.
+  value-entered-directly:
+    kind: contradiction
+    question: May the user enter the factor instead of calculating it?
+    where: Figure 179, p. 1022, and p. 1279, against Table 271, pp. 1043–1044, and Eq. 1678, p. 1048. Also p. 1609 and Eqs. 2983 and 2984, p. 1611
+    options:
+      always-calculated:
+        says: No.
+      may-be-entered:
+        says: Yes, if Idcorr is 1. Then pass the value entered, Corr_util, as corr_e of hot-water-needs, without this component.
+    chosen: always-calculated
+    because: >
+      This sheet defines the factor. Its Eq. 1678 has no second case, and its Table 271 lists neither name. Against it, other places still have the choice. Figure 179 has both names among the data that are entered. Part 16, for heat
+      pumps on waste water, lists both (p. 1609) and prints both cases (Eqs. 2983 and 2984). Page 1279 sets Idcorr to 1 and Corr_util to 0 for the test of a heat pump water heater, to take away the effect of the taps. By Eq. 2984 a factor
+      of 0 would take away the need itself. These places may have kept the wording of 2012, or this sheet may have lost its second case.
+    in_2012: Eq. 1410, p. 940, has both cases, and Table 204, p. 934, lists Idcorr and Corr_util, with a value between 0 and 1.
+    status: No official answer known. Our confidence is moderate.
+  period-of-hot-water:
+    kind: gap
+    question: What does the indicator of the days with hot water do in this sheet?
+    where: Table 271, p. 1043, against Eqs. 1673 to 1679, pp. 1046–1048
+    options:
+      not-used:
+        says: Nothing. No formula of the sheet uses Iecs.
+      one-on-other-days:
+        says: The factor counts only on the days with Iecs = 1. On other days it is 1.
+      zero-on-other-days:
+        says: On other days the factor is 0, so no hot water is needed.
+    chosen: not-used
+    because: Every formula is printed without it, and p. 1047 says that the savings apply alike in all hours. Figure 179 (p. 1022) shows the sheet passing the indicator on to the pipes and the generation. If the need of those days is 0 anyway, all three give the same need.
+    in_2012: Table 204, p. 934, lists it too, and Eqs. 1405 to 1411, pp. 937–940, do not use it.
+    status: No official answer known.
+
+domain:
+  - { require: part_melangeur >= 0 and part_mitigeur >= 0 and part_temporisateur >= 0, per: emitter, because: 'a share is not negative (Table 271, pp. 1043–1044)' }
+  - { require: part_melangeur <= 1 and part_mitigeur <= 1 and part_temporisateur <= 1, per: emitter, because: 'a share is at most 1 (Table 271, pp. 1043–1044)' }
+  - { require: 'abs(part_melangeur + part_mitigeur + part_temporisateur - 1) <= 1 / 900', per: emitter, because: 'Page 1046 says that the three shares add up to 1. The margin is ours, the same as in hot-water-needs. It admits three shares of 0.333 and refuses three of 0.33. No decimal number equals 1/900, so rounding cannot decide a case. See the reading shares-with-another-sum' }
+
+properties:
+  - name: ordinary taps save nothing, so only the kind of bath counts
+    per: emitter
+    when: part_melangeur == 1 and part_mitigeur == 0 and part_temporisateur == 0
+    zero: corr_e - corr_app
+  - name: 100 litres through thermostatic taps become 95
+    per: emitter
+    when: part_mitigeur == 1 and part_temporisateur == 0
+    zero: 100 * corr_em - 95
+  - name: and through timed taps 93
+    per: emitter
+    when: part_temporisateur == 1 and part_mitigeur == 0
+    zero: 100 * corr_em - 93
+  - name: each kind of tap saves in proportion to its share
+    per: emitter
+    zero: 100 * (1 - corr_em) - 5 * (part_mitigeur + part_temporisateur) - 2 * part_temporisateur
+  - name: what the shares leave out counts as ordinary taps
+    when: "count(emitter) > 0 and max_over(emitter, part_melangeur) <= 0.9 and max_over(emitter, part_melangeur + part_mitigeur + part_temporisateur) <= 1"
+    shift: { by: '0.001', of: [part_melangeur], outputs: [] }
+  - name: taps never raise the need
+    per: emitter
+    true: corr_em <= 1
+  - name: in a home 80 litres of 100 are for bathing, and showers alone make that 76
+    per: emitter
+    when: "(Usage_zone == 'house' or Usage_zone == 'collective') and (App_ecs == 'showers' or App_ecs == 'none')"
+    zero: 100 * corr_app - 20 - 76
+  - name: a small bath makes it 78
+    per: emitter
+    when: "(Usage_zone == 'house' or Usage_zone == 'collective') and App_ecs == 'small-bath'"
+    zero: 100 * corr_app - 20 - 78
+  - name: and a large bath 82
+    per: emitter
+    when: "(Usage_zone == 'house' or Usage_zone == 'collective') and App_ecs == 'large-bath'"
+    zero: 100 * corr_app - 20 - 82
+  - name: a standard bath is the reference
+    per: emitter
+    when: "App_ecs == 'standard-bath'"
+    true: corr_app == 1
+  - name: in an office the effect is five eighths of that in a home
+    per: emitter
+    when: "Usage_zone == 'office'"
+    zero: "1000 * (1 - corr_app) - (25 if App_ecs == 'showers' or App_ecs == 'none' else 12.5 if App_ecs == 'small-bath' else 0 if App_ecs == 'standard-bath' else -12.5)"
+  - name: in other buildings the kind of bath has no effect
+    per: emitter
+    when: "Usage_zone != 'house' and Usage_zone != 'collective' and Usage_zone != 'office'"
+    zero: corr_e - corr_em
+  - name: the two savings do not add up, because the second is taken from what the first leaves
+    per: emitter
+    zero: 1 - corr_e - (1 - corr_em) - (1 - corr_app) + (1 - corr_em) * (1 - corr_app)
+  - name: the factor lies between 0.8928 and 1.02
+    per: emitter
+    when: part_melangeur + part_mitigeur + part_temporisateur == 1
+    true: 0.8928 <= corr_e and corr_e <= 1.02
+
+accuracy:
+  absolute: '1e-9'
+  basis: Rounding only. Every formula is a sum or a product of a few numbers near 1.

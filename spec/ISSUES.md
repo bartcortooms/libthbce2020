@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 42 |
-| Contradictions | Two places in the text disagree | 188 |
-| Gaps | The text does not say what to do, or leaves something undefined | 215 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 80 |
+| Contradictions | Two places in the text disagree | 195 |
+| Gaps | The text does not say what to do, or leaves something undefined | 228 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 86 |
 
 ## Errors
 
@@ -1212,6 +1212,52 @@ In 2012: The same difference between Eqs. 1430 and 1431 (p. 955).
 
 Status: No official answer known.
 
+### Do flats that each have their own water heater, all of the same type, share one emitter?
+
+[Water saved by the taps, showers and baths of a group](components/hot-water-taps.yaml), `what-one-emitter-is` · §9.5.3.1 and Figure 182, p. 1045, against p. 1023
+
+- `one-per-hot-water-system` **(chosen)**: No. Each heater with the taps it supplies is an emitter.
+- `one-per-type-of-heater`: Yes. All taps of the group on heaters of one type are one emitter.
+
+In 2012: Pages 914 and 936 differ in the same way. The caption of the figure on p. 936 has the numbers in the right order.
+
+Status: No official answer known.
+
+### Is there a value of its own for a small bath?
+
+[Water saved by the taps, showers and baths of a group](components/hot-water-taps.yaml), `small-baths` · Table 271, p. 1044, against Table 275, p. 1047
+
+- `four-kinds` **(chosen)**: Yes. Table 275 has four rows.
+- `three-kinds`: No. App_ecs has three values, for showers, a standard bath and a large bath. A small bath then has to pass as one of them, most likely as a standard bath.
+- `row-numbers`: The three values are the numbers of the rows, so 2 is a small bath and 3 a standard one. A large bath then has no code. Only the word passed for App_ecs differs.
+
+In 2012: The same two tables: Table 204, p. 934, with three codes, and Table 208, p. 940, with four rows.
+
+Status: No official answer known.
+
+### Which part of the hot water is used for showers and baths in hotels, lodgings, sports buildings and nurseries?
+
+[Water saved by the taps, showers and baths of a group](components/hot-water-taps.yaml), `other-buildings` · Table 274, p. 1047, against Table 271, p. 1043, and p. 1610
+
+- `none` **(chosen)**: None. They fall under other uses, so the kind of shower or bath has no effect there.
+- `as-in-part-16`: 90 % in the night part of hotels, in lodgings and in sports buildings, and 50 % in nurseries.
+- `entered`: The user enters the part, up to 0.9, in any building. This component has no input for it.
+
+In 2012: Table 207, p. 939, has the rows of the second option.
+
+Status: No official answer known. It has no effect in homes.
+
+### May the user enter the factor instead of calculating it?
+
+[Water saved by the taps, showers and baths of a group](components/hot-water-taps.yaml), `value-entered-directly` · Figure 179, p. 1022, and p. 1279, against Table 271, pp. 1043–1044, and Eq. 1678, p. 1048. Also p. 1609 and Eqs. 2983 and 2984, p. 1611
+
+- `always-calculated` **(chosen)**: No.
+- `may-be-entered`: Yes, if Idcorr is 1. Then pass the value entered, Corr_util, as corr_e of hot-water-needs, without this component.
+
+In 2012: Eq. 1410, p. 940, has both cases, and Table 204, p. 934, lists Idcorr and Corr_util, with a value between 0 and 1.
+
+Status: No official answer known. Our confidence is moderate.
+
 ### Which temperature of a group does its air bring to the hall?
 
 [Air of the imaginary hall between the groups of a zone](components/imaginary-hall.yaml), `temperature-of-the-giving-group` · Steps 1 to 3 on p. 134, against Table 21, p. 137, and Figure 18, p. 131, with Eq. (1), p. 158, and p. 133
@@ -1234,6 +1280,40 @@ Status: No official answer known.
 In 2012: The steps are on pp. 147–148, Eq. 169 is on p. 146 and Eq. 286 with the mark prev on p. 195.
 
 Status: Read in another sheet of the same text (5.5). No official answer known.
+
+### Is the nominal power in watts or in kilowatts?
+
+[Electric heater for rooms or for hot water](components/joule-generator.yaml), `power-in-kilowatts` · Table 112, p. 690, and p. 657, against Tables 261 and 262, pp. 1014–1015, and the boiler sheet, p. 695
+
+- `watts` **(chosen)**: In watts.
+- `kilowatts`: In kilowatts. Multiply by 1000 before passing it.
+
+In 2012: Table 108, p. 672, says W.
+
+Status: The text itself settles it for the formulas. Whoever reads the power from a file must check its unit there.
+
+### May an electric heater of this sheet cool, or serve both rooms and hot water?
+
+[Electric heater for rooms or for hot water](components/joule-generator.yaml), `functions-of-the-table` · Table 112, p. 690, against §8.18.3.1, p. 692
+
+- `one-of-two` **(chosen)**: No. It serves rooms or hot water. An installation with both has two heaters.
+- `all-five`: Yes, as the values 1 to 5 of the table allow. The text has no formulas for it.
+
+In 2012: The same table, p. 672, and the same sentence, p. 674.
+
+Status: The text itself settles it.
+
+### Do these formulas also hold for types 501 and 502, the direct electric generator for hot water and the electric tank?
+
+[Electric heater for rooms or for hot water](components/joule-generator.yaml), `type-for-hot-water` · Table 111, p. 666, against §8.18.3.1, p. 692, with p. 1155
+
+- `same-formulas` **(chosen)**: Yes, for type 501 and for the element in the tank of type 502. The sheets on tanks add the tank and its losses.
+- `not-for-tanks`: For type 501 only. The text then does not say how the element of an electric tank is calculated.
+- `type-500-only`: No. This sheet is for type 500, and the text does not say how the other two are calculated.
+
+In 2012: Table 107, p. 644, and p. 674 print the same types.
+
+Status: No official answer known.
 
 ### What is the legal time when the sum passes 24?
 
@@ -3306,6 +3386,85 @@ In 2012: Not stated either (p. 955).
 
 Status: Ours. No official answer known.
 
+### How is the share of the hot water that runs through each group of taps found?
+
+[Water saved by the taps, showers and baths of a group](components/hot-water-taps.yaml), `share-of-the-water` · §9.5.3.2 and §9.5.3.3, p. 1046
+
+- `by-the-water` **(chosen)**: Estimate the water that each group carries. The text gives no way to do it.
+- `by-the-number`: Count the taps. Two thermostatic taps out of four give 0.5.
+
+In 2012: Pages 937 and 938 say the same.
+
+Status: No official answer known.
+
+### To which share does a tap belong that fits two groups, such as a thermostatic tap with a sensor?
+
+[Water saved by the taps, showers and baths of a group](components/hot-water-taps.yaml), `tap-of-two-groups` · §9.5.3.3 and Table 273, p. 1046
+
+- `timed-or-electronic` **(chosen)**: To part_temporisateur, if it is electronic or closes by itself.
+- `thermostatic`: To part_mitigeur, if it is thermostatic or economical.
+
+In 2012: Page 938 prints the same sentence and the same examples.
+
+Status: No official answer known.
+
+### What if the three shares do not add up to 1?
+
+[Water saved by the taps, showers and baths of a group](components/hot-water-taps.yaml), `shares-with-another-sum` · §9.5.3.3, p. 1046
+
+- `refused` **(chosen)**: Such shares are refused, apart from a small margin for rounding.
+- `scaled`: Each share is divided by their sum. The domain excludes this.
+- `rest-as-ordinary-taps`: What is missing counts as ordinary taps. Eq. 1676 as printed does this if the sum is below 1. The domain excludes this as well.
+
+In 2012: Page 938 says the same.
+
+Status: No official answer known.
+
+### What is the factor for a hot water system that serves no shower and no bath, such as a small heater for a kitchen?
+
+[Water saved by the taps, showers and baths of a group](components/hot-water-taps.yaml), `neither-shower-nor-bath` · §9.5.3.4.1 and Table 275, p. 1047, with Figure 182, p. 1045
+
+- `as-showers` **(chosen)**: The factor of showers alone, 0.96 in a home.
+- `no-saving`: The factor is 1. A sink is neither a shower nor a bath.
+
+In 2012: Pages 939 and 940 print the same sentences and the same table.
+
+Status: No official answer known. Our confidence is low.
+
+### Do a sink and a washbasin count when the least favourable appliance is chosen?
+
+[Water saved by the taps, showers and baths of a group](components/hot-water-taps.yaml), `sinks-and-washbasins` · The note and the third row of Table 275, with §9.5.3.4.1, p. 1047
+
+- `left-out` **(chosen)**: No. Only showers and baths are compared.
+- `as-other-appliances`: Yes, as an appliance of another kind, with a saving of 0. Pass standard-bath for a home with showers and a sink.
+
+In 2012: Pages 939 and 940 print the same.
+
+Status: No official answer known.
+
+### Which volume of a bath decides, the water it can hold or the water in a normal bath?
+
+[Water saved by the taps, showers and baths of a group](components/hot-water-taps.yaml), `volume-of-a-bath` · Table 275, p. 1047
+
+- `capacity` **(chosen)**: What it holds when full, as its maker states it.
+- `in-use`: The water in use, with a person in it. More baths are then small ones.
+
+In 2012: Table 208, p. 940, is the same.
+
+Status: No official answer known.
+
+### What does the indicator of the days with hot water do in this sheet?
+
+[Water saved by the taps, showers and baths of a group](components/hot-water-taps.yaml), `period-of-hot-water` · Table 271, p. 1043, against Eqs. 1673 to 1679, pp. 1046–1048
+
+- `not-used` **(chosen)**: Nothing. No formula of the sheet uses Iecs.
+- `one-on-other-days`: The factor counts only on the days with Iecs = 1. On other days it is 1.
+- `zero-on-other-days`: On other days the factor is 0, so no hot water is needed.
+
+In 2012: Table 204, p. 934, lists it too, and Eqs. 1405 to 1411, pp. 937–940, do not use it.
+
+Status: No official answer known.
+
 ### Is the temperature of the mixture the mean by mass?
 
 [Air of the imaginary hall between the groups of a zone](components/imaginary-hall.yaml), `mean-by-mass` · Eq. (1), p. 158
@@ -3327,6 +3486,76 @@ Status: The formula as printed.
 In 2012: Eq. 169, p. 146, is the same.
 
 Status: Algebra.
+
+### How are several equal heaters calculated, such as the radiators of a house?
+
+[Electric heater for rooms or for hot water](components/joule-generator.yaml), `several-heaters` · Sheet 8.18 as a whole, pp. 690–693, against Rat_dim, p. 658, Eqs. 1017 and 1018, p. 674, and Table 262, p. 1014
+
+- `power-of-all` **(chosen)**: Pass the power of all of them together as P_ngen.
+- `power-of-one`: Pass the power of one, as the sheet prints it. The others then add nothing, and the heat they could give is asked again in the next hour.
+- `number-of-heaters`: Pass the number too. Divide the demand by it, and multiply the energies by it afterwards. The results are those of power-of-all, so this component has no input for it.
+
+In 2012: Pages 672 to 675 have no number of heaters either.
+
+Status: No official answer known.
+
+### What is the load of a heater with a power of 0?
+
+[Electric heater for rooms or for hot water](components/joule-generator.yaml), `heater-without-power` · Eq. 1069, p. 692, with Table 112, p. 690
+
+- `refused` **(chosen)**: Such a heater is refused.
+- `load-of-zero`: The load is 0 and all of the demand is left over. The formula divides by 0, so this is not calculated here.
+- `load-of-one`: The load is 1, because all of the power, which is none, is in use. This is not calculated here either.
+
+In 2012: Table 108, p. 672, and Eq. 1111, p. 674, are the same.
+
+Status: No official answer known.
+
+### What is the working time for hot water of a heater for rooms?
+
+[Electric heater for rooms or for hot water](components/joule-generator.yaml), `working-time-when-heating` · Eq. 1071, p. 692
+
+- `zero` **(chosen)**: 0. It gives no hot water.
+- `equal-to-the-load`: The load, as if Eq. 1071 held for both uses.
+
+In 2012: Eq. 1113, p. 674, stands under hot water too.
+
+Status: No official answer known. The table agrees.
+
+### What does the heater do if the demand is below 0?
+
+[Electric heater for rooms or for hot water](components/joule-generator.yaml), `negative-demand` · Eq. 1067, p. 692, with Table 112, p. 690
+
+- `refused` **(chosen)**: Such a demand is refused.
+- `as-printed`: The minimum lets it through, so the heat, the electricity and the load are negative. The domain excludes this.
+- `nothing-given`: The heater gives nothing. Eq. 1068 then still leaves a negative rest, unless that is set to 0 too. The domain excludes this as well.
+
+In 2012: Table 108, p. 672, and Eq. 1109, p. 674, are the same.
+
+Status: No official answer known.
+
+### Does the heat that is left over go to another heater or to the next hour?
+
+[Electric heater for rooms or for hot water](components/joule-generator.yaml), `what-becomes-of-the-rest` · Table 112, p. 691
+
+- `decided-elsewhere` **(chosen)**: This sheet only returns it. The control of the generation, or that of the tank, decides, and Q_req already holds what came from earlier.
+- `added-here`: This sheet keeps it and adds it to the demand of the next hour.
+
+In 2012: Table 108, p. 673, has the same description.
+
+Status: No official answer known. Sheet 8.17 answers it for heaters without a tank.
+
+### What if heat is asked for another use than the one the heater is for?
+
+[Electric heater for rooms or for hot water](components/joule-generator.yaml), `use-of-the-demand` · id_fonction and id_fougen in Table 112, p. 690, with p. 674
+
+- `always-the-same` **(chosen)**: It does not happen. One input holds both.
+- `use-of-the-heater`: id_fougen decides where the electricity is counted.
+- `use-of-the-heat`: id_fonction decides. Pass it as id_fougen.
+
+In 2012: Table 108, p. 672, describes both in the same way.
+
+Status: No official answer known.
 
 ### Does the offset come from the calendar of p. 56 or from the weather file?
 
@@ -5067,6 +5296,39 @@ In 2012: Page 41 prints the same correction, and p. 942 the same description.
 
 Status: The text itself, read as a whole.
 
+### Does each group of taps have its own saving in Eq. 1676?
+
+[Water saved by the taps, showers and baths of a group](components/hot-water-taps.yaml), `gain-of-each-group` · Eq. 1676, p. 1047, against Table 273, p. 1046
+
+- `its-own` **(chosen)**: Yes. Each share is multiplied by the saving of its own group.
+- `one-for-all`: No. The equation prints the saving without the index i that the share has, so one saving holds for all groups. Nothing says which, so this is not calculated here.
+
+In 2012: Eq. 1408, p. 938, prints the index too.
+
+Status: The text itself settles it.
+
+### To which share does an ordinary mechanical mixer tap (mitigeur mécanique) belong?
+
+[Water saved by the taps, showers and baths of a group](components/hot-water-taps.yaml), `ordinary-mixer-taps` · Table 271, pp. 1043–1044, against §9.5.3.3 and Table 273, p. 1046
+
+- `with-ordinary-taps` **(chosen)**: To part_melangeur, with a saving of 0. Only thermostatic mixer taps and the economical types C3 and CH3 belong to part_mitigeur.
+- `with-mixer-taps`: To part_mitigeur, as its name suggests. A home with ordinary mixer taps would then need 5 % less hot water. Only the inputs change.
+
+In 2012: Table 206, p. 938, is the same. The first share was called autre and the second mit_thermo (p. 934).
+
+Status: The text itself settles it.
+
+### Which bath counts if a hot water system serves several kinds?
+
+[Water saved by the taps, showers and baths of a group](components/hot-water-taps.yaml), `several-baths` · The note under Table 275, p. 1047
+
+- `worst-of-the-emitter` **(chosen)**: The least favourable of all that the system serves. One large bath in one flat then counts for every flat on the same system.
+- `worst-of-each-dwelling`: The least favourable of each dwelling, and then an average over the dwellings. This component has one appliance per emitter, so it cannot calculate this.
+
+In 2012: The note under Table 208, p. 940, is the same.
+
+Status: No official answer known for collective housing.
+
 ### Is the humidity of a group that gives air that of this hour or of the previous one?
 
 [Air of the imaginary hall between the groups of a zone](components/imaginary-hall.yaml), `humidity-of-the-giving-group` · Eq. (1), p. 158, with Table 21, p. 137, Eq. 174, pp. 159–160, and §8.3.3.3, p. 548
@@ -5077,6 +5339,39 @@ Status: The text itself, read as a whole.
 In 2012: Table 22, p. 173, the list on p. 194, Eq. 286 on p. 195 and p. 532 say the same.
 
 Status: Settled by Table 21, Eq. 174 and p. 548.
+
+### How can Eq. 1067 take the lower of an energy and a power?
+
+[Electric heater for rooms or for hot water](components/joule-generator.yaml), `power-over-one-hour` · Eqs. 1067 and 1069, p. 692, with Table 112, p. 690
+
+- `one-hour-at-full-power` **(chosen)**: The power stands for the energy of one hour at full power. A heater of 1000 W gives at most 1000 Wh in a time step.
+- `as-printed`: Q_req in Wh is compared with P_max in W. The numbers are the same, but the units do not agree, so this is not calculated here.
+
+In 2012: Eqs. 1109 and 1111, p. 674, leave it out too.
+
+Status: The text itself settles it.
+
+### Is the heat left over the demand less the electricity used, or less the heat given?
+
+[Electric heater for rooms or for hot water](components/joule-generator.yaml), `what-is-taken-off` · Eq. 1068, p. 692, against Table 112, p. 691
+
+- `electricity-used` **(chosen)**: Less the electricity used, as printed.
+- `heat-given`: Less the heat given, as the description asks.
+
+In 2012: Eq. 1110, p. 674, takes off the electricity too.
+
+Status: The text itself settles it. The result is the same.
+
+### Is eta_gnr of Eq. 1065 the efficiency eta_eff that the sheet returns?
+
+[Electric heater for rooms or for hot water](components/joule-generator.yaml), `names-of-the-efficiency` · Eq. 1065, p. 692, against Table 112, p. 691
+
+- `same` **(chosen)**: Yes. It is 1, also in an hour without demand.
+- `another-one`: No. Then no formula gives eta_eff, so this is not calculated here.
+
+In 2012: Table 108, p. 673, and Eq. 1107, p. 674, have the same two names.
+
+Status: The text itself settles it.
 
 ### Does the weekday change at midnight in legal time or in UTC?
 

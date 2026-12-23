@@ -1,0 +1,273 @@
+id: joule-generator
+title: Electric heater for rooms or for hot water
+version: 0.1.2
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.18.3
+  sheet: 8.18 C_GEN_Générateur direct à effet joule
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  An electric heater turns all its electricity into heat. In one hour it gives the heat that is asked of it, up to its power.
+  This component returns the heat given, the electricity used, and the heat that is still missing.
+how_to_use: >
+  Run it once per heater and per hour, in the season in which the heater may work. It serves electric convectors and radiators (type 500 in Table 111, p. 666) and
+  the electric backup of a heat pump or a solar installation (p. 690). We also use it for a water heater without a tank (type 501) and for the element in an electric tank (type 502). See the reading type-for-hot-water.
+  Q_rest is not lost: another heater takes it over in the same hour, or it is asked again in the next one (Table 112, p. 691). See the reading what-becomes-of-the-rest.
+  The sheet does not name the calculations it serves (Th-B, Th-C or Th-D), and nothing in it depends on them.
+  The heat goes to the room, the pipes or the tank through other sheets. The losses of a tank belong to the tank, and the uneven temperature of a heated room to its emitters.
+  W_aux_pro and phi_vc are always 0. They are outputs because other sheets add them up over all generators (Eq. 1058, p. 688, for phi_vc).
+  Eqs. 1667 to 1672 (p. 1015) print Eqs. 1065 to 1070 once more, for the electric heating that is assumed in a home delivered without any.
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Eqs. 1067 and 1069 leave it out. See the reading power-over-one-hour' }
+
+inputs:
+  id_fougen: { unit: choice, one_of: [heating, hot-water], meaning: 'what the heater is for: rooms (1) or hot water (3). An electric heater cannot do both (p. 692). See the readings functions-of-the-table and use-of-the-demand' }
+  Q_req: { unit: Wh, from: generation-control, meaning: 'heat asked of this heater in this hour, with what was left from earlier. For the element in a tank it comes from the control of the tank (sheet 9.10) instead' }
+  P_ngen: { unit: W, meaning: 'nominal power of the heater. See the readings power-in-kilowatts and several-heaters' }
+
+equations:
+  eta_gnr: { unit: '1', eq: '1065', page: 692, is: '1', meaning: 'efficiency. See the reading names-of-the-efficiency' }
+  W_aux_pro: { unit: Wh, eq: '1065', page: 692, is: 0 * Q_req, meaning: 'electricity of pumps, fans and controls of the heater. The page prints 0 Wh' }
+  phi_threcact: { unit: Wh, eq: '1065', page: 692, is: 0 * Q_req, meaning: heat lost by the heater to its surroundings. The page prints 0 Wh }
+  P_max: { unit: W, eq: '1066', page: 692, is: P_ngen, meaning: 'greatest power available. It does not depend on the weather. The sentence above the equation calls it nominal, a slip, because the heading says greatest' }
+  Q_fou: { unit: Wh, eq: '1067', page: 692, is: 'min(Q_req, P_max * one_hour)', meaning: heat given in this hour }
+  Q_cons: { unit: Wh, eq: '1067', page: 692, is: Q_fou, meaning: electricity used in this hour }
+  Q_rest: { unit: Wh, eq: '1068', page: 692, is: Q_req - Q_cons, meaning: 'heat still to be given. The equation takes off the electricity used, where the description (Table 112, p. 691) asks for the heat given. See the reading what-is-taken-off' }
+  tau_charge: { unit: '1', eq: '1069', page: 692, is: Q_fou / (P_max * one_hour), meaning: part of its power that the heater gives on average in this hour }
+  phi_vc: { unit: Wh, eq: '1070', page: 692, is: 0 * Q_req, meaning: 'losses of the heater that reach the heated rooms. The page prints 0 Wh. The heat of a radiator is Q_fou, and not a loss' }
+  R_fonctecs: { unit: '1', eq: '1071', page: 692, is: tau_charge if id_fougen == 'hot-water' else 0, meaning: 'part of the hour that the heater would need at full power for the hot water. Table 112 calls it a time. In hours it is the same number. Without hot water the text gives no value, and we take 0. See the reading working-time-when-heating' }
+  Q_cef_1_50: { unit: Wh, basis: 'Table 113 and §8.18.3.4, p. 693', is: Q_cons if id_fougen == 'heating' else 0 * Q_cons, meaning: 'electricity used for heating, printed Qcef(1;50): 1 is heating and 50 is electricity' }
+  Q_cef_3_50: { unit: Wh, basis: 'Table 113 and §8.18.3.4, p. 693', is: Q_cons if id_fougen == 'hot-water' else 0 * Q_cons, meaning: 'electricity used for hot water, printed Qcef(3;50). The other cells of the table are 0 for this heater' }
+
+outputs: [Q_fou, Q_cons, Q_rest, tau_charge, R_fonctecs, Q_cef_1_50, Q_cef_3_50, eta_gnr, W_aux_pro, phi_vc]
+
+readings:
+  power-over-one-hour:
+    kind: wording
+    question: How can Eq. 1067 take the lower of an energy and a power?
+    where: Eqs. 1067 and 1069, p. 692, with Table 112, p. 690
+    options:
+      one-hour-at-full-power:
+        says: The power stands for the energy of one hour at full power. A heater of 1000 W gives at most 1000 Wh in a time step.
+      as-printed:
+        says: Q_req in Wh is compared with P_max in W. The numbers are the same, but the units do not agree, so this is not calculated here.
+    chosen: one-hour-at-full-power
+    because: A time step is one hour (p. 28), so both give the same numbers. Eqs. 1081 and 1084 (p. 704), for a boiler, print the length of the time step at the same places.
+    in_2012: Eqs. 1109 and 1111, p. 674, leave it out too.
+    status: The text itself settles it.
+  power-in-kilowatts:
+    kind: contradiction
+    question: Is the nominal power in watts or in kilowatts?
+    where: Table 112, p. 690, and p. 657, against Tables 261 and 262, pp. 1014–1015, and the boiler sheet, p. 695
+    options:
+      watts:
+        says: In watts.
+      kilowatts:
+        says: In kilowatts. Multiply by 1000 before passing it.
+    chosen: watts
+    because: >
+      The table of this sheet and that of sheet 8.17 (p. 657) say W, and Eq. 1067 compares the power with an energy in Wh. Tables 261 and 262 say kW for one special case, a home delivered without heating. The boiler sheet has kW too (p. 695), but there Eq. 1082 (p. 704)
+      multiplies by 1000. Eq. 1066 does not, so a number in kW would leave almost all the demand unmet.
+    in_2012: Table 108, p. 672, says W.
+    status: The text itself settles it for the formulas. Whoever reads the power from a file must check its unit there.
+  several-heaters:
+    kind: gap
+    question: How are several equal heaters calculated, such as the radiators of a house?
+    where: Sheet 8.18 as a whole, pp. 690–693, against Rat_dim, p. 658, Eqs. 1017 and 1018, p. 674, and Table 262, p. 1014
+    options:
+      power-of-all:
+        says: Pass the power of all of them together as P_ngen.
+      power-of-one:
+        says: Pass the power of one, as the sheet prints it. The others then add nothing, and the heat they could give is asked again in the next hour.
+      number-of-heaters:
+        says: Pass the number too. Divide the demand by it, and multiply the energies by it afterwards. The results are those of power-of-all, so this component has no input for it.
+    chosen: power-of-all
+    because: >
+      Sheet 8.17 has a number of equal generators and uses it to share the demand, so all of them must work. Figure 112 (p. 674) says that a sheet describes one generator or a number of equal ones, and sheet 8.18 has no such number.
+      Table 262 does list one, Rdim, for this same heater in a home delivered without heating. It is 1 there. Sheets 8.19 and 8.20 divide the demand by theirs (Eq. 1081, p. 704, and Eq. 1140, p. 722). For a heater without losses, dividing the demand and then multiplying the energies by the number of heaters is the same as adding up their powers.
+      Only the input differs. If the heaters are described one by one, run the component for each.
+    in_2012: Pages 672 to 675 have no number of heaters either.
+    status: No official answer known.
+  heater-without-power:
+    kind: gap
+    question: What is the load of a heater with a power of 0?
+    where: Eq. 1069, p. 692, with Table 112, p. 690
+    options:
+      refused:
+        says: Such a heater is refused.
+      load-of-zero:
+        says: The load is 0 and all of the demand is left over. The formula divides by 0, so this is not calculated here.
+      load-of-one:
+        says: The load is 1, because all of the power, which is none, is in use. This is not calculated here either.
+    chosen: refused
+    because: Table 112 allows a power of 0, for which the load is 0 divided by 0. Table 110 of sheet 8.17 asks for at least 1 W (p. 657). A heater without power is the same as no heater. We accept values between 0 and 1 W too.
+    in_2012: Table 108, p. 672, and Eq. 1111, p. 674, are the same.
+    status: No official answer known.
+  working-time-when-heating:
+    kind: gap
+    question: What is the working time for hot water of a heater for rooms?
+    where: Eq. 1071, p. 692
+    options:
+      zero:
+        says: '0. It gives no hot water.'
+      equal-to-the-load:
+        says: The load, as if Eq. 1071 held for both uses.
+        sets:
+          R_fonctecs: tau_charge
+    chosen: zero
+    because: >
+      The equation stands under hot water only and is said to be added there. Sheet 8.17 gives heating the part 1 − Rfonctecs of the power (pp. 667 and 677), so any other value would keep a heater from giving its full power to the room. Table 112 names the time for hot water.
+    in_2012: Eq. 1113, p. 674, stands under hot water too.
+    status: No official answer known. The table agrees.
+  negative-demand:
+    kind: gap
+    question: What does the heater do if the demand is below 0?
+    where: Eq. 1067, p. 692, with Table 112, p. 690
+    options:
+      refused:
+        says: Such a demand is refused.
+      as-printed:
+        says: The minimum lets it through, so the heat, the electricity and the load are negative. The domain excludes this.
+      nothing-given:
+        says: The heater gives nothing. Eq. 1068 then still leaves a negative rest, unless that is set to 0 too. The domain excludes this as well.
+    chosen: refused
+    because: >
+      Table 112 gives the demand no lower limit. A negative one would earn electricity, which a heater cannot do. A demand for heat is not negative. Only cold water above 40 °C would make that of hot-water-needs negative. The text does not ask for a check.
+    in_2012: Table 108, p. 672, and Eq. 1109, p. 674, are the same.
+    status: No official answer known.
+  what-is-taken-off:
+    kind: wording
+    question: Is the heat left over the demand less the electricity used, or less the heat given?
+    where: Eq. 1068, p. 692, against Table 112, p. 691
+    options:
+      electricity-used:
+        says: Less the electricity used, as printed.
+      heat-given:
+        says: Less the heat given, as the description asks.
+        sets:
+          Q_rest: Q_req - Q_fou
+    chosen: electricity-used
+    because: Both give the same number, because Eq. 1067 makes the electricity equal to the heat. For a heater with losses only the second would be right, and the boiler sheet prints that one (Eq. 1085, p. 704). Do not copy Eq. 1068 to other heaters.
+    in_2012: Eq. 1110, p. 674, takes off the electricity too.
+    status: The text itself settles it. The result is the same.
+  names-of-the-efficiency:
+    kind: wording
+    question: Is eta_gnr of Eq. 1065 the efficiency eta_eff that the sheet returns?
+    where: Eq. 1065, p. 692, against Table 112, p. 691
+    options:
+      same:
+        says: Yes. It is 1, also in an hour without demand.
+      another-one:
+        says: No. Then no formula gives eta_eff, so this is not calculated here.
+    chosen: same
+    because: Table 112 describes eta_eff as the efficiency of the generator and does not list eta_gnr. The introduction (p. 690) gives the heater an efficiency of one. Eq. 1065 has no condition on the demand.
+    in_2012: Table 108, p. 673, and Eq. 1107, p. 674, have the same two names.
+    status: The text itself settles it.
+  what-becomes-of-the-rest:
+    kind: gap
+    question: Does the heat that is left over go to another heater or to the next hour?
+    where: Table 112, p. 691
+    options:
+      decided-elsewhere:
+        says: This sheet only returns it. The control of the generation, or that of the tank, decides, and Q_req already holds what came from earlier.
+      added-here:
+        says: This sheet keeps it and adds it to the demand of the next hour.
+    chosen: decided-elsewhere
+    because: >
+      The description names both ways and no formula of the sheet uses the rest of the hour before. Sheet 8.17 calculates the demand carried over for all generators together (Eq. 1028, p. 677) and corrects the demand for it before the heater is called
+      (p. 673). Adding it here too would count it twice.
+    in_2012: Table 108, p. 673, has the same description.
+    status: No official answer known. Sheet 8.17 answers it for heaters without a tank.
+  use-of-the-demand:
+    kind: gap
+    question: What if heat is asked for another use than the one the heater is for?
+    where: id_fonction and id_fougen in Table 112, p. 690, with p. 674
+    options:
+      always-the-same:
+        says: It does not happen. One input holds both.
+      use-of-the-heater:
+        says: id_fougen decides where the electricity is counted.
+      use-of-the-heat:
+        says: id_fonction decides. Pass it as id_fougen.
+    chosen: always-the-same
+    because: >
+      Table 112 has id_fonction for generators with several functions, and this heater has one (p. 692). Sheet 8.17 calls, for each use, the generators that take part in it (p. 674). It also says there that id_fonction
+      steers the calculation, so the third option would hold if the two ever differed. The text asks for no check.
+    in_2012: Table 108, p. 672, describes both in the same way.
+    status: No official answer known.
+  functions-of-the-table:
+    kind: contradiction
+    question: May an electric heater of this sheet cool, or serve both rooms and hot water?
+    where: Table 112, p. 690, against §8.18.3.1, p. 692
+    options:
+      one-of-two:
+        says: No. It serves rooms or hot water. An installation with both has two heaters.
+      all-five:
+        says: Yes, as the values 1 to 5 of the table allow. The text has no formulas for it.
+    chosen: one-of-two
+    because: Page 692 lists the values 1 and 3 as those allowed and rules out the combination. The table gives the values of all kinds of generators. It does the same for the kind of energy, 10 to 69, where p. 693 names only 50, electricity.
+    in_2012: The same table, p. 672, and the same sentence, p. 674.
+    status: The text itself settles it.
+  type-for-hot-water:
+    kind: contradiction
+    question: Do these formulas also hold for types 501 and 502, the direct electric generator for hot water and the electric tank?
+    where: Table 111, p. 666, against §8.18.3.1, p. 692, with p. 1155
+    options:
+      same-formulas:
+        says: Yes, for type 501 and for the element in the tank of type 502. The sheets on tanks add the tank and its losses.
+      not-for-tanks:
+        says: For type 501 only. The text then does not say how the element of an electric tank is calculated.
+      type-500-only:
+        says: No. This sheet is for type 500, and the text does not say how the other two are calculated.
+    chosen: same-formulas
+    because: >
+      Page 692 gives this sheet the type 500 and allows hot water for it, while Table 111 lists 500 for convectors and radiators, 501 for hot water and 502 for the electric tank. We found no other place in the text that names type 501 or 502. A direct electric water heater without
+      losses is what §8.18.3.3 describes. Page 1155 builds a tank with electric heating from a tank and a generator, and we found no other sheet for an electric element. Against it, p. 692 names type 500 only, and Table 111 gives the tank a number of its own.
+    in_2012: Table 107, p. 644, and p. 674 print the same types.
+    status: No official answer known.
+
+domain:
+  - { require: Q_req >= 0, because: 'a heater is asked for heat, not for cold. Eq. 1067 would return a negative demand as negative electricity' }
+  - { require: P_ngen > 0, because: 'the load is divided by it. See the reading heater-without-power' }
+
+properties:
+  - name: the heat given and the heat left over make up the demand
+    zero: Q_req - Q_fou - Q_rest
+  - name: all electricity becomes heat, and there is no other use or loss
+    zero: Q_cons + W_aux_pro - Q_fou - phi_vc - phi_threcact
+  - name: a heater that is strong enough gives all that is asked
+    when: P_ngen * one_hour >= Q_req
+    true: Q_rest == 0
+  - name: a heater that is too weak runs the whole hour at full power
+    when: P_ngen * one_hour <= Q_req
+    true: tau_charge == 1
+  - name: something is left over only at full power
+    true: Q_rest == 0 or tau_charge == 1
+  - name: nothing it returns is negative, and the load is at most 1
+    true: Q_fou >= 0 and Q_rest >= 0 and tau_charge >= 0 and tau_charge <= 1
+  - name: the electricity is counted once, for one use
+    zero: Q_cef_1_50 + Q_cef_3_50 - Q_cons
+  - name: a heater for rooms uses nothing for hot water
+    when: "id_fougen == 'heating'"
+    true: Q_cef_3_50 == 0 and R_fonctecs == 0
+  - name: a heater for hot water uses nothing for rooms, and the time it works gives its heat
+    when: "id_fougen == 'hot-water'"
+    zero: abs(Q_cef_1_50) + abs(R_fonctecs * P_ngen * one_hour - Q_fou)
+  - name: the efficiency is the heat given for the electricity used
+    zero: eta_gnr * Q_cons - Q_fou
+  - name: twice the demand on two equal heaters is twice the energy at the same load
+    scale: { by: '2', of: [Q_req, P_ngen], grows: [Q_fou, Q_cons, Q_rest, Q_cef_1_50, Q_cef_3_50, W_aux_pro, phi_vc] }
+  - name: a larger demand never lowers a result
+    rises: { by: '300', of: [Q_req] }
+  - name: more power never lowers the heat given
+    rises: { by: '300', of: [P_ngen], outputs: [Q_fou, Q_cons, Q_cef_1_50, Q_cef_3_50] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Where the demand equals what the heater can give, both branches of the minimum are equal.

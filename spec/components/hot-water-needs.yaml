@@ -1,6 +1,6 @@
 id: hot-water-needs
 title: Hot water that the dwellings of a group need in one hour
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -52,7 +52,7 @@ inputs:
   A_gr: { unit: m**2, meaning: 'useful floor area of the group (Table 276, p. 1050). The sheet does not say which area that is for a dwelling. Page 16 names the habitable area as the reference area of residential buildings, and Table 271 (p. 1043) speaks of the total area. See also the reading area-of-collective-housing' }
   Rat_eme: { unit: '1', per: emitter, meaning: 'share of that area which the emitter serves. The shares of a group add up to 1 (Eq. 1673, p. 1046)' }
   Nb_lgt_e: { unit: '1', per: emitter, meaning: 'number of dwellings that the emitter serves. Printed Nb_maison for houses and Nb_lgt-e or Nb_logement for collective housing. See the reading dwelling-with-two-systems' }
-  corr_e: { unit: '1', per: emitter, meaning: 'correction for the taps, showers and baths (Eq. 1678, p. 1048). Below 1 they save water, above 1 they use more. For dwellings the tables of sheet 9.5 give 0.8928 to 1.02' }
+  corr_e: { unit: '1', per: emitter, from: hot-water-taps, meaning: 'correction for the taps, showers and baths (Eq. 1678, p. 1048). Below 1 they save water, above 1 they use more. For dwellings the tables of sheet 9.5 give 0.8928 to 1.02' }
   p_a_ECS: { unit: '1', meaning: 'seasonal factor of the week s of month m, from the scenarios. The workbook has 0.95, 1 and 1.05, and 0 in the last week of December. See the reading factors-or-indicators' }
   p_s_ECS: { unit: '1', meaning: 'share of the weekly water that falls in hour h of day j of the week, from the scenarios. See the reading weekly-total-of-the-key' }
   theta_cw: { unit: degC, from: outdoor-climate, meaning: 'temperature of the cold water in this hour, from the weather. See the reading altitude-of-the-cold-water. The text sets no bound. Above 40 °C the need would be negative' }
