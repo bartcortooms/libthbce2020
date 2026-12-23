@@ -59,4 +59,5 @@ NAMED = {
     'refused-negative-area': zone('3', ((-1, 50, 20, 0, 1),)),
     'refused-negative-permeability': zone('3', ((100, 50, 20, 0, '-0.1'),)),
     'refused-negative-height': zone('3', OFFICES, h_zone=-1),
+    'zone-of-height-zero': zone('3', OFFICES, h_zone=0),
 }

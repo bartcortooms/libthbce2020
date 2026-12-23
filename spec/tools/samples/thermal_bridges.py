@@ -68,4 +68,5 @@ NAMED = {
     'refused-half-an-adaptive-day': {**ORDINARY, 'calculation': 'Th-D', 'is_confort_adaptatif': '0.5'},
     'refused-reduction-without-a-buffer': first('b_therm_l', '0.8'),
     'refused-less-sun-without-a-buffer': first('b_solaire_l', '0.5'),
+    'solar-factors-of-zero-and-one': {**ORDINARY, 'S_f_c_l': ['0', '1', '0'], 'S_f_e_l': ['1', '0', '1']},
 }

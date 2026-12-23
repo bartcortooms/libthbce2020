@@ -4301,7 +4301,121 @@
    "expect": "refused"
   },
   {
-   "id": "random-24",
+   "id": "slope-of-60-on-every-side",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_b": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "F_s1_b": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "F_s2_b": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "F_s3_b": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "F_tvc_b": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Flt1_b": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Flt2_b": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Flt3_b": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "type_baie_l": [
+     2,
+     2,
+     2,
+     2
+    ],
+    "A_b": [
+     1,
+     2,
+     4,
+     8
+    ],
+    "alpha_b": [
+     0,
+     90,
+     180,
+     270
+    ],
+    "beta_b": [
+     60,
+     60,
+     60,
+     60
+    ]
+   },
+   "expect": {
+    "H_TH_b": 0,
+    "F_s1": 0,
+    "F_s2": 0,
+    "F_s3": 0,
+    "F_tvc": 0,
+    "Flt1_0": 0,
+    "Flt1_1": 0,
+    "Flt1_2": 0,
+    "Flt2_0": 0,
+    "Flt2_1": 0,
+    "Flt2_2": 0,
+    "Flt3_0": 0,
+    "Flt3_1": 0,
+    "Flt3_2": 0,
+    "A_baies": 15,
+    "A_baies_v": 15,
+    "A_baies_h": 0,
+    "part_baies_sud": 0.06666666666666667,
+    "part_baies_nord": 0.26666666666666666,
+    "part_baies_ouest": 0.13333333333333333,
+    "part_baies_est": 0.5333333333333333,
+    "part_baies_horiz": 0,
+    "A_baies_sud": 1,
+    "A_baies_nord": 4,
+    "A_baies_ouest": 2,
+    "A_baies_est": 8
+   },
+   "intermediate": {
+    "A_share": 15,
+    "A_v_sud": 1,
+    "A_v_nord": 4,
+    "A_v_ouest": 2,
+    "A_v_est": 8,
+    "A_b_horiz": 0
+   }
+  },
+  {
+   "id": "random-25",
    "origin": "evaluator",
    "given": {
     "H_ges_b": [
@@ -4427,7 +4541,7 @@
    }
   },
   {
-   "id": "random-25",
+   "id": "random-26",
    "origin": "evaluator",
    "given": {
     "H_ges_b": [
@@ -4565,7 +4679,7 @@
    }
   },
   {
-   "id": "random-26",
+   "id": "random-27",
    "origin": "evaluator",
    "given": {
     "H_ges_b": [
@@ -4667,7 +4781,7 @@
    }
   },
   {
-   "id": "random-27",
+   "id": "random-28",
    "origin": "evaluator",
    "given": {
     "H_ges_b": [
@@ -4769,7 +4883,7 @@
    }
   },
   {
-   "id": "random-28",
+   "id": "random-29",
    "origin": "evaluator",
    "given": {
     "H_ges_b": [
@@ -4907,7 +5021,7 @@
    }
   },
   {
-   "id": "random-29",
+   "id": "random-30",
    "origin": "evaluator",
    "given": {
     "H_ges_b": [
@@ -4997,7 +5111,7 @@
    }
   },
   {
-   "id": "random-30",
+   "id": "random-31",
    "origin": "evaluator",
    "given": {
     "H_ges_b": [

@@ -8,6 +8,7 @@ import yaml
 import vectors
 from check import broken_properties, cut_texts
 from compare import at_a_limit
+from mutate import comparisons, notices
 from thspec import Component, Scope, SpecError, unit_of, parse_unit, evaluate, find_root
 
 TEXT = """
@@ -150,6 +151,34 @@ outputs: [open]
 
     def test_nor_one_away_from_the_limit(self):
         self.assertFalse(self.excused({'set': '19.9', 'room': '17.3'}, 0))
+
+
+class Comparisons(unittest.TestCase):
+    TOY = Component(yaml.safe_load("""
+id: toy
+inputs: { x: { unit: '1', meaning: x } }
+functions:
+  inner: { of: { v: '1' }, unit: '1', eq: '1', page: 1, is: 1 if v < 5 else 0 }
+  outer: { of: { v: '1' }, unit: '1', eq: '1', page: 1, is: 2 * inner(v) }
+  unused: { of: { v: '1' }, unit: '1', eq: '1', page: 1, is: 1 if v < 7 else 0 }
+equations: { y: { unit: '1', eq: '1', page: 1, is: 1 if x > 9 else 0 } }
+outputs: [y]
+readings:
+  one: { kind: gap, question: x, chosen: ours, because: x, options: { ours: { says: x, sets: { y: 1 if 1 <= x < 3 else outer(x) } } } }
+domain: [{ require: x >= 0, because: x }]
+"""))
+
+    def test_every_swap_in_what_the_chosen_formulas_use(self):
+        self.assertEqual([label for label, _ in comparisons(self.TOY)], [
+            'y: 1 <= x < 3 -> 1 < x < 3', 'y: 1 <= x < 3 -> 1 <= x <= 3', 'inner(): v < 5 -> v <= 5', 'domain: x >= 0 -> x > 0'])
+
+    def test_only_a_case_at_the_limit_notices_a_swap(self):
+        swaps = dict(comparisons(self.TOY))
+        function, domain = swaps['inner(): v < 5 -> v <= 5'], swaps['domain: x >= 0 -> x > 0']
+        self.assertTrue(notices({'given': {'x': '5'}, 'expect': {'y': 0}}, function))
+        self.assertFalse(notices({'given': {'x': '5.5'}, 'expect': {'y': 0}}, function))
+        self.assertTrue(notices({'given': {'x': '0'}, 'expect': {'y': 2}}, domain))
+        self.assertFalse(notices({'given': {'x': '-1'}, 'expect': 'refused'}, domain))
 
 
 if __name__ == '__main__':

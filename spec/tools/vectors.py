@@ -35,10 +35,20 @@ def said(name, refused):
     return name.startswith('refused') == refused
 
 
+def sorted_out(case, component):
+    """`expect` holds outputs only. What else a reader worked out goes to `intermediate`."""
+    if case['expect'] == 'refused':
+        return case
+    results, outputs = {**case.get('intermediate', {}), **case['expect']}, component.data['outputs']
+    rest = {n: v for n, v in results.items() if n not in outputs}
+    return {**{k: v for k, v in case.items() if k != 'intermediate'}, 'expect': {n: v for n, v in results.items() if n in outputs},
+            **({'intermediate': rest} if rest else {})}
+
+
 def write(component, count):
     path = ROOT / 'vectors' / f'{component.id}.json'
     old = json.loads(path.read_text(encoding='utf8'))['cases'] if path.exists() else []
-    kept = [case for case in old if case['origin'] != 'evaluator']
+    kept = [sorted_out(case, component) for case in old if case['origin'] != 'evaluator']
     rng, cases = random.Random(component.id), []
     for name, given in samples.of(component.id).NAMED.items():
         cases.append((name, given))
@@ -89,7 +99,8 @@ def stale(component):
             if values is not None or case['expect'] != 'refused':
                 faults.append(f'{case["id"]}: a refusal differs')
             continue
-        for name, wanted in case['expect'].items():
+        faults += [f'{case["id"]}: {name} is not an output' for name in case['expect'] if name not in component.data['outputs']]
+        for name, wanted in {**case.get('intermediate', {}), **case['expect']}.items():
             for x, y in zip(flat(values[name]), flat(wanted), strict=True):
                 if (x != y) if isinstance(y, str) else abs(float(real(x)) - y) > data['absolute'] * max(1, abs(y)):
                     faults.append(f'{case["id"]}: {name}')

@@ -73,4 +73,12 @@ NAMED = {
     'refused-hour-0': {**ORDINARY, 'h': '0'},
     'refused-half-an-hour': {**ORDINARY, 'h': '4000.5'},
     'refused-hour-after-the-year': {**ORDINARY, 'h': '8761'},
+    'sun-and-trees-at-the-horizon': {**MORNING, 'gamma': '0', 'gamma_i': ring(0), 'gamma_i_cad': ring(0)},
+    'north-surface-with-alpha-minus-180': {**ORDINARY, 'alpha': '-180'},
+}
+
+# Limits where no case can tell < from <=. Read by mutate.py.
+AT_THE_LIMIT = {
+    'domain: gamma >= -pi() / 2 -> gamma > -pi() / 2': 'No decimal number is equal to π/2.',
+    'domain: gamma <= pi() / 2 -> gamma < pi() / 2': 'No decimal number is equal to π/2.',
 }

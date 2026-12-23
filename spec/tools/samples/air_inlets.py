@@ -51,3 +51,11 @@ NAMED = {
     'refused-negative-second-module': {**REGULATING, 'M_prime': '-18'},
     'refused-backflow-above-one': {**FIXED, 'r': '1.1'},
 }
+
+# Limits where no case can tell < from <=. Read by mutate.py.
+AT_THE_LIMIT = {
+    'q_v_EA: dP < 0 -> dP <= 0': 'Both pieces give no flow at 0 Pa.',
+    'q_v_EA: dP <= dP_1 -> dP < dP_1': 'The two pieces meet here.',
+    'q_v_EA: dP <= dP_2 -> dP < dP_2': 'The two pieces meet here.',
+    'domain: dP_1 < dP_2 -> dP_1 <= dP_2': 'Refused either way: the straight piece divides by dP_2 − dP_1.',
+}

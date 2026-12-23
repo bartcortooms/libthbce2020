@@ -3500,7 +3500,114 @@
    "expect": "refused"
   },
   {
-   "id": "random-23",
+   "id": "solar-factors-of-zero-and-one",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     24,
+     10,
+     6
+    ],
+    "Psi_l": [
+     0.25,
+     0.5,
+     0.4
+    ],
+    "S_f_c_l": [
+     0,
+     1,
+     0
+    ],
+    "S_f_e_l": [
+     1,
+     0,
+     1
+    ],
+    "Drp_l": [
+     300,
+     120,
+     300
+    ],
+    "Dfp_l": [
+     50,
+     100,
+     50
+    ],
+    "Rrp_l": [
+     20,
+     0,
+     20
+    ],
+    "Q_er_l": [
+     0,
+     -60,
+     0
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     0.6
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     0.5
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     0,
+     2200,
+     0
+    ],
+    "phi_sh_vc_l": [
+     0,
+     -12,
+     0
+    ],
+    "H_Th_l": [
+     6,
+     5,
+     1.44
+    ],
+    "H_Th_set_l": [
+     6,
+     5,
+     2.4
+    ],
+    "H_Th_pt": 12.44,
+    "phi_sh_s_pt": 2200,
+    "phi_sh_vc_pt": -12,
+    "L_gr_pt": 40
+   },
+   "intermediate": {
+    "I_sr_l": [
+     370,
+     220,
+     370
+    ],
+    "b_voute_l": [
+     1,
+     1,
+     0
+    ],
+    "f_ce": 1,
+    "S_f_l": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-24",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-C",
@@ -3589,7 +3696,7 @@
    }
   },
   {
-   "id": "random-24",
+   "id": "random-25",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-B",
@@ -3696,7 +3803,7 @@
    }
   },
   {
-   "id": "random-25",
+   "id": "random-26",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -3821,7 +3928,7 @@
    }
   },
   {
-   "id": "random-26",
+   "id": "random-27",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -3910,7 +4017,7 @@
    }
   },
   {
-   "id": "random-27",
+   "id": "random-28",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-B",
@@ -4035,7 +4142,7 @@
    }
   },
   {
-   "id": "random-28",
+   "id": "random-29",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -4160,7 +4267,7 @@
    }
   },
   {
-   "id": "random-29",
+   "id": "random-30",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -4285,7 +4392,7 @@
    }
   },
   {
-   "id": "random-30",
+   "id": "random-31",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",

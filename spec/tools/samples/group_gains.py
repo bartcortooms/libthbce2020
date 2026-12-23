@@ -39,3 +39,8 @@ NAMED = {
     'refused-negative-window-area': {**ORDINARY, 'A_baies': '-1'},
     'refused-loss-through-absent-windows': {**ORDINARY, 'A_baies': '0'},
 }
+
+# Limits where no case can tell < from <=. Read by mutate.py.
+AT_THE_LIMIT = {
+    'domain: A_tparois > A_baies -> A_tparois >= A_baies': 'Refused either way: a formula divides by the area without the windows.',
+}

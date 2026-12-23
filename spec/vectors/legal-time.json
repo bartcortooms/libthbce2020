@@ -1123,7 +1123,475 @@
    "expect": "refused"
   },
   {
-   "id": "random-18",
+   "id": "last-week-of-month-1",
+   "origin": "evaluator",
+   "given": {
+    "h": 589
+   },
+   "expect": {
+    "j": 25,
+    "IHJ": 13,
+    "EHLO": 1,
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "m": 1,
+    "s": 4,
+    "jsem": 4,
+    "h_jour": 14,
+    "j_leg": 25
+   },
+   "intermediate": {
+    "Htsmd": 588,
+    "Hleg_sum": 14,
+    "depuis_minuit": 589,
+    "semaine": 4,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 1,
+    "s_52": 4
+   }
+  },
+  {
+   "id": "last-week-of-month-2",
+   "origin": "evaluator",
+   "given": {
+    "h": 1261
+   },
+   "expect": {
+    "j": 53,
+    "IHJ": 13,
+    "EHLO": 1,
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "m": 2,
+    "s": 4,
+    "jsem": 4,
+    "h_jour": 14,
+    "j_leg": 53
+   },
+   "intermediate": {
+    "Htsmd": 1260,
+    "Hleg_sum": 14,
+    "depuis_minuit": 1261,
+    "semaine": 8,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 2,
+    "s_52": 4
+   }
+  },
+  {
+   "id": "last-week-of-month-3",
+   "origin": "evaluator",
+   "given": {
+    "h": 2101
+   },
+   "expect": {
+    "j": 88,
+    "IHJ": 13,
+    "EHLO": 2,
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "m": 3,
+    "s": 5,
+    "jsem": 4,
+    "h_jour": 15,
+    "j_leg": 88
+   },
+   "intermediate": {
+    "Htsmd": 2100,
+    "Hleg_sum": 15,
+    "depuis_minuit": 2102,
+    "semaine": 13,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 3,
+    "s_52": 5
+   }
+  },
+  {
+   "id": "last-week-of-month-4",
+   "origin": "evaluator",
+   "given": {
+    "h": 2773
+   },
+   "expect": {
+    "j": 116,
+    "IHJ": 13,
+    "EHLO": 2,
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "m": 4,
+    "s": 4,
+    "jsem": 4,
+    "h_jour": 15,
+    "j_leg": 116
+   },
+   "intermediate": {
+    "Htsmd": 2772,
+    "Hleg_sum": 15,
+    "depuis_minuit": 2774,
+    "semaine": 17,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 4,
+    "s_52": 4
+   }
+  },
+  {
+   "id": "last-week-of-month-5",
+   "origin": "evaluator",
+   "given": {
+    "h": 3613
+   },
+   "expect": {
+    "j": 151,
+    "IHJ": 13,
+    "EHLO": 2,
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "m": 5,
+    "s": 5,
+    "jsem": 4,
+    "h_jour": 15,
+    "j_leg": 151
+   },
+   "intermediate": {
+    "Htsmd": 3612,
+    "Hleg_sum": 15,
+    "depuis_minuit": 3614,
+    "semaine": 22,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 5,
+    "s_52": 5
+   }
+  },
+  {
+   "id": "last-week-of-month-6",
+   "origin": "evaluator",
+   "given": {
+    "h": 4285
+   },
+   "expect": {
+    "j": 179,
+    "IHJ": 13,
+    "EHLO": 2,
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "m": 6,
+    "s": 4,
+    "jsem": 4,
+    "h_jour": 15,
+    "j_leg": 179
+   },
+   "intermediate": {
+    "Htsmd": 4284,
+    "Hleg_sum": 15,
+    "depuis_minuit": 4286,
+    "semaine": 26,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 6,
+    "s_52": 4
+   }
+  },
+  {
+   "id": "last-week-of-month-7",
+   "origin": "evaluator",
+   "given": {
+    "h": 4957
+   },
+   "expect": {
+    "j": 207,
+    "IHJ": 13,
+    "EHLO": 2,
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "m": 7,
+    "s": 4,
+    "jsem": 4,
+    "h_jour": 15,
+    "j_leg": 207
+   },
+   "intermediate": {
+    "Htsmd": 4956,
+    "Hleg_sum": 15,
+    "depuis_minuit": 4958,
+    "semaine": 30,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 7,
+    "s_52": 4
+   }
+  },
+  {
+   "id": "last-week-of-month-8",
+   "origin": "evaluator",
+   "given": {
+    "h": 5797
+   },
+   "expect": {
+    "j": 242,
+    "IHJ": 13,
+    "EHLO": 2,
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "m": 8,
+    "s": 5,
+    "jsem": 4,
+    "h_jour": 15,
+    "j_leg": 242
+   },
+   "intermediate": {
+    "Htsmd": 5796,
+    "Hleg_sum": 15,
+    "depuis_minuit": 5798,
+    "semaine": 35,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 8,
+    "s_52": 5
+   }
+  },
+  {
+   "id": "last-week-of-month-9",
+   "origin": "evaluator",
+   "given": {
+    "h": 6469
+   },
+   "expect": {
+    "j": 270,
+    "IHJ": 13,
+    "EHLO": 2,
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "m": 9,
+    "s": 4,
+    "jsem": 4,
+    "h_jour": 15,
+    "j_leg": 270
+   },
+   "intermediate": {
+    "Htsmd": 6468,
+    "Hleg_sum": 15,
+    "depuis_minuit": 6470,
+    "semaine": 39,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 9,
+    "s_52": 4
+   }
+  },
+  {
+   "id": "last-week-of-month-10",
+   "origin": "evaluator",
+   "given": {
+    "h": 7141
+   },
+   "expect": {
+    "j": 298,
+    "IHJ": 13,
+    "EHLO": 1,
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "m": 10,
+    "s": 4,
+    "jsem": 4,
+    "h_jour": 14,
+    "j_leg": 298
+   },
+   "intermediate": {
+    "Htsmd": 7140,
+    "Hleg_sum": 14,
+    "depuis_minuit": 7141,
+    "semaine": 43,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 10,
+    "s_52": 4
+   }
+  },
+  {
+   "id": "last-week-of-month-11",
+   "origin": "evaluator",
+   "given": {
+    "h": 7981
+   },
+   "expect": {
+    "j": 333,
+    "IHJ": 13,
+    "EHLO": 1,
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "m": 11,
+    "s": 5,
+    "jsem": 4,
+    "h_jour": 14,
+    "j_leg": 333
+   },
+   "intermediate": {
+    "Htsmd": 7980,
+    "Hleg_sum": 14,
+    "depuis_minuit": 7981,
+    "semaine": 48,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 11,
+    "s_52": 5
+   }
+  },
+  {
+   "id": "last-week-of-month-12",
+   "origin": "evaluator",
+   "given": {
+    "h": 8653
+   },
+   "expect": {
+    "j": 361,
+    "IHJ": 13,
+    "EHLO": 1,
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "m": 12,
+    "s": 4,
+    "jsem": 4,
+    "h_jour": 14,
+    "j_leg": 361
+   },
+   "intermediate": {
+    "Htsmd": 8652,
+    "Hleg_sum": 14,
+    "depuis_minuit": 8653,
+    "semaine": 52,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 12,
+    "s_52": 4
+   }
+  },
+  {
+   "id": "random-30",
    "origin": "evaluator",
    "given": {
     "h": 5869
@@ -1162,7 +1630,7 @@
    }
   },
   {
-   "id": "random-19",
+   "id": "random-31",
    "origin": "evaluator",
    "given": {
     "h": 1
@@ -1201,7 +1669,7 @@
    }
   },
   {
-   "id": "random-20",
+   "id": "random-32",
    "origin": "evaluator",
    "given": {
     "h": 3238
@@ -1240,7 +1708,7 @@
    }
   },
   {
-   "id": "random-21",
+   "id": "random-33",
    "origin": "evaluator",
    "given": {
     "h": 7033
@@ -1279,7 +1747,7 @@
    }
   },
   {
-   "id": "random-22",
+   "id": "random-34",
    "origin": "evaluator",
    "given": {
     "h": 7031
@@ -1318,7 +1786,7 @@
    }
   },
   {
-   "id": "random-23",
+   "id": "random-35",
    "origin": "evaluator",
    "given": {
     "h": 7045
@@ -1357,7 +1825,7 @@
    }
   },
   {
-   "id": "random-24",
+   "id": "random-36",
    "origin": "evaluator",
    "given": {
     "h": 7009
@@ -1396,7 +1864,7 @@
    }
   },
   {
-   "id": "random-25",
+   "id": "random-37",
    "origin": "evaluator",
    "given": {
     "h": 6565
@@ -1435,7 +1903,7 @@
    }
   },
   {
-   "id": "random-26",
+   "id": "random-38",
    "origin": "evaluator",
    "given": {
     "h": 5041
@@ -1474,7 +1942,7 @@
    }
   },
   {
-   "id": "random-27",
+   "id": "random-39",
    "origin": "evaluator",
    "given": {
     "h": 4357
@@ -1513,7 +1981,7 @@
    }
   },
   {
-   "id": "random-28",
+   "id": "random-40",
    "origin": "evaluator",
    "given": {
     "h": 7032
@@ -1552,7 +2020,7 @@
    }
   },
   {
-   "id": "random-29",
+   "id": "random-41",
    "origin": "evaluator",
    "given": {
     "h": 8734
@@ -1591,7 +2059,7 @@
    }
   },
   {
-   "id": "random-30",
+   "id": "random-42",
    "origin": "evaluator",
    "given": {
     "h": 3669

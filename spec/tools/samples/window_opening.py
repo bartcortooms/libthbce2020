@@ -125,3 +125,10 @@ NAMED = {
     'refused-own-temperatures-out-of-order': {**OWN, 'own_fer1': '24.5'},
     'refused-share-above-one': {**BASE, 'Pocc': '1.2'},
 }
+
+# Limits where no case can tell < from <=. Read by mutate.py.
+AT_THE_LIMIT = {
+    'by_direction(): theta <= ouv1 -> theta < ouv1': 'Both forms give the previous ratio.',
+    'by_direction(): theta >= fer1 -> theta > fer1': 'Both forms give the previous ratio.',
+    'mod_ext(): theta >= haut -> theta > haut': 'The slope gives 1 at its upper end.',
+}

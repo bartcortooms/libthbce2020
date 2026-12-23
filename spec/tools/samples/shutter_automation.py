@@ -78,4 +78,9 @@ NAMED = {
     'refused-limits-in-the-wrong-order': {**WARM, 'Toph_1limh_auto': '22'},
     'refused-negative-light': {**WARM, 'Etp_ev': '-1'},
     'refused-half-a-branch': {**WARM, 'branche_previous': '0.5'},
+    'hour-after-midnight': {**NIGHT, **hours(0)},
+    'set-times-from-hour-1-to-24': {**SET, **{f'Hj_debut_{n}': '1' for n in (1, 2, 3)}, **{f'Hj_fin_{n}': '24' for n in (1, 2, 3)}},
+    'set-times-from-hour-24-to-1': {**SET, **{f'Hj_debut_{n}': '24' for n in (1, 2, 3)}, **{f'Hj_fin_{n}': '1' for n in (1, 2, 3)}},
+    'light-limit-of-zero': {**WARM, 'Eclim_auto': '0'},
+    'equal-temperature-limits': {**WARM, 'Toph_1limb_auto': '25'},
 }

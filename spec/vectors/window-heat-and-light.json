@@ -3597,7 +3597,159 @@
    "expect": "refused"
   },
   {
-   "id": "random-31",
+   "id": "flat-window-without-heat-loss-over-a-dark-buffer",
+   "origin": "evaluator",
+   "given": {
+    "A_b": 2,
+    "beta_b": 0,
+    "U_sp_vert": 0,
+    "U_sp_horiz": 0,
+    "U_ap_vert": 0,
+    "U_ap_horiz": 0,
+    "other_side": "buffer",
+    "b_therm_b": 1,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0,
+    "protection": "shutter",
+    "management": "manual",
+    "partGPM": 1,
+    "Rprot1_partGPM": 0,
+    "Rprot1_1_partGPM": 0,
+    "second_protection": "absent",
+    "Rprot2": 0,
+    "Drp_b": 400,
+    "Dfp_b": 100,
+    "Rrp_b": 50,
+    "Erp_b": 40000,
+    "Efp_b": 12000,
+    "Errp_b": 5000,
+    "Q_er_b": 0,
+    "Sw1_sp": 0,
+    "Sw2_sp": 0,
+    "Sw3_sp": 0,
+    "Sw1_ap_dir": 0,
+    "Sw1_ap_dif": 0,
+    "Sw1_ap_ref": 0,
+    "Sw2_ap_dir": 0.04,
+    "Sw2_ap_dif": 0.04,
+    "Sw2_ap_ref": 0.04,
+    "Sw3_ap_dir": 0,
+    "Sw3_ap_dif": 0,
+    "Sw3_ap_ref": 0,
+    "Tli_sp": 0.5,
+    "Tlid_sp": 0,
+    "Tli_ap_dir": 0,
+    "Tlid_ap_dir": 0,
+    "Tld_ap_dif": 0,
+    "Tld_ap_ref": 0,
+    "Tlid_ap_ref": 0
+   },
+   "expect": {
+    "Rprot": 0,
+    "H_ges_b": 0,
+    "F_s1_b": 0,
+    "F_s2_b": 0,
+    "F_s3_b": 0,
+    "F_tvc_b": 0,
+    "Flt1_b": 0,
+    "Flt2_b": 0,
+    "Flt3_b": 0
+   },
+   "intermediate": {
+    "I_sr_b": 550,
+    "U_sp": 0,
+    "U_ap": 0,
+    "R_part": 0,
+    "R_rest": 0,
+    "Tlii_sp": 0.5,
+    "Tld_sp": 0.5,
+    "Tlii_ap_dir": 0,
+    "Tlii_ap_ref": 0,
+    "Tl_behind_2": 0.1,
+    "Tl_behind_2_diffused": 0.1,
+    "Tlii2": 0,
+    "share_2": 0,
+    "share_bare": 1
+   }
+  },
+  {
+   "id": "window-that-keeps-nothing-out",
+   "origin": "evaluator",
+   "given": {
+    "A_b": 2,
+    "beta_b": 90,
+    "U_sp_vert": 1.3,
+    "U_sp_horiz": 1.7,
+    "U_ap_vert": 1.1,
+    "U_ap_horiz": 1.4,
+    "other_side": "outdoors",
+    "b_therm_b": 1,
+    "b_solaire_b": 1,
+    "b_ecl_b": 1,
+    "protection": "roller-blind",
+    "management": "manual",
+    "partGPM": 0.7,
+    "Rprot1_partGPM": 0.6,
+    "Rprot1_1_partGPM": 0.2,
+    "second_protection": "absent",
+    "Rprot2": 0,
+    "Drp_b": 400,
+    "Dfp_b": 100,
+    "Rrp_b": 50,
+    "Erp_b": 40000,
+    "Efp_b": 12000,
+    "Errp_b": 5000,
+    "Q_er_b": 0,
+    "Sw1_sp": 0.5,
+    "Sw2_sp": 0.25,
+    "Sw3_sp": 0.25,
+    "Sw1_ap_dir": 0.5,
+    "Sw1_ap_dif": 0.5,
+    "Sw1_ap_ref": 0.5,
+    "Sw2_ap_dir": 0.25,
+    "Sw2_ap_dif": 0.25,
+    "Sw2_ap_ref": 0.25,
+    "Sw3_ap_dir": 0.25,
+    "Sw3_ap_dif": 0.25,
+    "Sw3_ap_ref": 0.25,
+    "Tli_sp": 1,
+    "Tlid_sp": 0,
+    "Tli_ap_dir": 1,
+    "Tlid_ap_dir": 0.1,
+    "Tld_ap_dif": 1,
+    "Tld_ap_ref": 1,
+    "Tlid_ap_ref": 0.1
+   },
+   "expect": {
+    "Rprot": 0.48,
+    "H_ges_b": 2.408,
+    "F_s1_b": 550,
+    "F_s2_b": 275,
+    "F_s3_b": 275,
+    "F_tvc_b": 0,
+    "Flt1_b": 76160,
+    "Flt2_b": 28320,
+    "Flt3_b": 9520
+   },
+   "intermediate": {
+    "I_sr_b": 550,
+    "U_sp": 1.3,
+    "U_ap": 1.1,
+    "R_part": 0.6,
+    "R_rest": 0.2,
+    "Tlii_sp": 1,
+    "Tld_sp": 1,
+    "Tlii_ap_dir": 0.9,
+    "Tlii_ap_ref": 0.9,
+    "Tl_behind_2": 0.1,
+    "Tl_behind_2_diffused": 0.1,
+    "Tlii2": 0,
+    "share_2": 0,
+    "share_bare": 0.52
+   }
+  },
+  {
+   "id": "random-33",
    "origin": "evaluator",
    "given": {
     "A_b": 2.6,
@@ -3673,7 +3825,7 @@
    }
   },
   {
-   "id": "random-32",
+   "id": "random-34",
    "origin": "evaluator",
    "given": {
     "A_b": 3.8,
@@ -3749,7 +3901,7 @@
    }
   },
   {
-   "id": "random-33",
+   "id": "random-35",
    "origin": "evaluator",
    "given": {
     "A_b": 5.1,
@@ -3825,7 +3977,7 @@
    }
   },
   {
-   "id": "random-34",
+   "id": "random-36",
    "origin": "evaluator",
    "given": {
     "A_b": 3.9,
@@ -3901,7 +4053,7 @@
    }
   },
   {
-   "id": "random-35",
+   "id": "random-37",
    "origin": "evaluator",
    "given": {
     "A_b": 6.8,
@@ -3977,7 +4129,7 @@
    }
   },
   {
-   "id": "random-36",
+   "id": "random-38",
    "origin": "evaluator",
    "given": {
     "A_b": 1.1,
@@ -4053,7 +4205,7 @@
    }
   },
   {
-   "id": "random-37",
+   "id": "random-39",
    "origin": "evaluator",
    "given": {
     "A_b": 7.7,
@@ -4129,7 +4281,7 @@
    }
   },
   {
-   "id": "random-38",
+   "id": "random-40",
    "origin": "evaluator",
    "given": {
     "A_b": 7.1,
@@ -4205,7 +4357,7 @@
    }
   },
   {
-   "id": "random-39",
+   "id": "random-41",
    "origin": "evaluator",
    "given": {
     "A_b": 4.5,
@@ -4281,7 +4433,7 @@
    }
   },
   {
-   "id": "random-40",
+   "id": "random-42",
    "origin": "evaluator",
    "given": {
     "A_b": 2.9,
@@ -4357,7 +4509,7 @@
    }
   },
   {
-   "id": "random-41",
+   "id": "random-43",
    "origin": "evaluator",
    "given": {
     "A_b": 4.1,
@@ -4433,7 +4585,7 @@
    }
   },
   {
-   "id": "random-42",
+   "id": "random-44",
    "origin": "evaluator",
    "given": {
     "A_b": 7.3,

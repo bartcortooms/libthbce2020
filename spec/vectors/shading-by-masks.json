@@ -3357,7 +3357,183 @@
    "expect": "refused"
   },
   {
-   "id": "random-49",
+   "id": "north-wall-counted-from-minus-180",
+   "origin": "evaluator",
+   "given": {
+    "Drp": 0,
+    "Dfp": 60,
+    "Rrp": 25,
+    "Erp": 0,
+    "Efp": 7200,
+    "Errp": 3000,
+    "gamma": 0.35,
+    "psi": 2.5,
+    "alpha": -180,
+    "beta": 90,
+    "l_p": 1.2,
+    "h_p": 1.4,
+    "d_vg": 0,
+    "d_pg": 0,
+    "d_vd": 0,
+    "d_pd": 0,
+    "d_hm": 0,
+    "d_hp": 0,
+    "d_E": 0,
+    "hp_E": 0,
+    "F_E_Az_dir": 1,
+    "F_E_Az_cad_dir": 1
+   },
+   "expect": {
+    "FfDir": 1,
+    "FfDif": 1,
+    "Drp_ev": 0,
+    "Dfp_ev": 60,
+    "Rrp_ev": 25,
+    "I_sr": 85,
+    "Erp_ev": 0,
+    "Efp_ev": 7200,
+    "Errp_ev": 3000,
+    "Etp_ev": 10200
+   },
+   "intermediate": {
+    "alpha_rad": -3.141592653589793,
+    "psi_k": 2.5,
+    "psi_prime": 2.5,
+    "phi": 5.641592653589793,
+    "phi_E": 5.641592653589793,
+    "d_lg": 0,
+    "F_vg_dir": 1,
+    "d_ld": 0,
+    "F_vd_dir": 1,
+    "d_h": 0,
+    "d_hg": 0,
+    "F_h_dir": 1,
+    "theta_g": 90,
+    "F_h_dif": 1,
+    "dh_E": 0,
+    "F_E_LV_dir": 1,
+    "FfRp": 1
+   }
+  },
+  {
+   "id": "south-wall-with-alpha-360",
+   "origin": "evaluator",
+   "given": {
+    "Drp": 450,
+    "Dfp": 60,
+    "Rrp": 25,
+    "Erp": 38000,
+    "Efp": 7200,
+    "Errp": 3000,
+    "gamma": 0.35,
+    "psi": 0.5,
+    "alpha": 360,
+    "beta": 90,
+    "l_p": 1.2,
+    "h_p": 1.4,
+    "d_vg": 1.5,
+    "d_pg": 0.4,
+    "d_vd": 1.5,
+    "d_pd": 0.4,
+    "d_hm": 1.5,
+    "d_hp": 0.3,
+    "d_E": 0,
+    "hp_E": 0,
+    "F_E_Az_dir": 1,
+    "F_E_Az_cad_dir": 1
+   },
+   "expect": {
+    "FfDir": 0.49995771012275847,
+    "FfDif": 0.37433408362199766,
+    "Drp_ev": 224.98096955524133,
+    "Dfp_ev": 22.460045017319857,
+    "Rrp_ev": 25,
+    "I_sr": 272.4410145725612,
+    "Erp_ev": 18998.392984664824,
+    "Efp_ev": 2695.205402078383,
+    "Errp_ev": 3000,
+    "Etp_ev": 24693.598386743204
+   },
+   "intermediate": {
+    "alpha_rad": 6.283185307179586,
+    "psi_k": 0.5,
+    "psi_prime": 0.5,
+    "phi": -5.783185307179586,
+    "phi_E": -5.783185307179586,
+    "d_lg": 0.8194537347656857,
+    "F_vg_dir": 0.6504552210285952,
+    "d_ld": 0,
+    "F_vd_dir": 1,
+    "d_h": 0.623921629739534,
+    "d_hg": 0.3,
+    "F_h_dir": 0.7686274073289042,
+    "theta_g": 33.690067525979785,
+    "F_h_dif": 0.37433408362199766,
+    "dh_E": 0,
+    "F_E_LV_dir": 1,
+    "FfRp": 1
+   }
+  },
+  {
+   "id": "refused-loggia-around-a-window-without-width",
+   "origin": "evaluator",
+   "given": {
+    "Drp": 0,
+    "Dfp": 60,
+    "Rrp": 25,
+    "Erp": 0,
+    "Efp": 7200,
+    "Errp": 3000,
+    "gamma": 0.35,
+    "psi": 2.5,
+    "alpha": 0,
+    "beta": 90,
+    "l_p": 0,
+    "h_p": 1.4,
+    "d_vg": 1,
+    "d_pg": 0,
+    "d_vd": 0,
+    "d_pd": 0,
+    "d_hm": 0,
+    "d_hp": 0,
+    "d_E": 0,
+    "hp_E": 0,
+    "F_E_Az_dir": 1,
+    "F_E_Az_cad_dir": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-overhang-behind-the-sun-without-height",
+   "origin": "evaluator",
+   "given": {
+    "Drp": 0,
+    "Dfp": 60,
+    "Rrp": 25,
+    "Erp": 0,
+    "Efp": 7200,
+    "Errp": 3000,
+    "gamma": 0.35,
+    "psi": 2.5,
+    "alpha": 0,
+    "beta": 90,
+    "l_p": 1.2,
+    "h_p": 0,
+    "d_vg": 0,
+    "d_pg": 0,
+    "d_vd": 0,
+    "d_pd": 0,
+    "d_hm": 1,
+    "d_hp": 0,
+    "d_E": 0,
+    "hp_E": 0,
+    "F_E_Az_dir": 1,
+    "F_E_Az_cad_dir": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-53",
    "origin": "evaluator",
    "given": {
     "Drp": 643.3,
@@ -3416,7 +3592,7 @@
    }
   },
   {
-   "id": "random-50",
+   "id": "random-54",
    "origin": "evaluator",
    "given": {
     "Drp": 258.5,
@@ -3475,7 +3651,7 @@
    }
   },
   {
-   "id": "random-51",
+   "id": "random-55",
    "origin": "evaluator",
    "given": {
     "Drp": 201.7,
@@ -3534,7 +3710,7 @@
    }
   },
   {
-   "id": "random-52",
+   "id": "random-56",
    "origin": "evaluator",
    "given": {
     "Drp": 70.5,
@@ -3593,7 +3769,7 @@
    }
   },
   {
-   "id": "random-53",
+   "id": "random-57",
    "origin": "evaluator",
    "given": {
     "Drp": 214,
@@ -3652,7 +3828,7 @@
    }
   },
   {
-   "id": "random-54",
+   "id": "random-58",
    "origin": "evaluator",
    "given": {
     "Drp": 477,
@@ -3711,7 +3887,7 @@
    }
   },
   {
-   "id": "random-55",
+   "id": "random-59",
    "origin": "evaluator",
    "given": {
     "Drp": 0,
@@ -3770,7 +3946,7 @@
    }
   },
   {
-   "id": "random-56",
+   "id": "random-60",
    "origin": "evaluator",
    "given": {
     "Drp": 616.1,
@@ -3829,7 +4005,7 @@
    }
   },
   {
-   "id": "random-57",
+   "id": "random-61",
    "origin": "evaluator",
    "given": {
     "Drp": 680.6,
@@ -3888,7 +4064,7 @@
    }
   },
   {
-   "id": "random-58",
+   "id": "random-62",
    "origin": "evaluator",
    "given": {
     "Drp": 197.4,
@@ -3947,7 +4123,7 @@
    }
   },
   {
-   "id": "random-59",
+   "id": "random-63",
    "origin": "evaluator",
    "given": {
     "Drp": 403.4,
@@ -4006,7 +4182,7 @@
    }
   },
   {
-   "id": "random-60",
+   "id": "random-64",
    "origin": "evaluator",
    "given": {
     "Drp": 193.6,
@@ -4065,7 +4241,7 @@
    }
   },
   {
-   "id": "random-61",
+   "id": "random-65",
    "origin": "evaluator",
    "given": {
     "Drp": 0,
@@ -4124,7 +4300,7 @@
    }
   },
   {
-   "id": "random-62",
+   "id": "random-66",
    "origin": "evaluator",
    "given": {
     "Drp": 0,
@@ -4183,7 +4359,7 @@
    }
   },
   {
-   "id": "random-63",
+   "id": "random-67",
    "origin": "evaluator",
    "given": {
     "Drp": 777.7,
@@ -4242,7 +4418,7 @@
    }
   },
   {
-   "id": "random-64",
+   "id": "random-68",
    "origin": "evaluator",
    "given": {
     "Drp": 682.1,
@@ -4301,7 +4477,7 @@
    }
   },
   {
-   "id": "random-65",
+   "id": "random-69",
    "origin": "evaluator",
    "given": {
     "Drp": 193.7,
@@ -4360,7 +4536,7 @@
    }
   },
   {
-   "id": "random-66",
+   "id": "random-70",
    "origin": "evaluator",
    "given": {
     "Drp": 244.1,
@@ -4419,7 +4595,7 @@
    }
   },
   {
-   "id": "random-67",
+   "id": "random-71",
    "origin": "evaluator",
    "given": {
     "Drp": 590.4,
@@ -4478,7 +4654,7 @@
    }
   },
   {
-   "id": "random-68",
+   "id": "random-72",
    "origin": "evaluator",
    "given": {
     "Drp": 282.7,
@@ -4537,7 +4713,7 @@
    }
   },
   {
-   "id": "random-69",
+   "id": "random-73",
    "origin": "evaluator",
    "given": {
     "Drp": 424.2,
@@ -4596,7 +4772,7 @@
    }
   },
   {
-   "id": "random-70",
+   "id": "random-74",
    "origin": "evaluator",
    "given": {
     "Drp": 0,

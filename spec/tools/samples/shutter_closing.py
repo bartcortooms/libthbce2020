@@ -93,4 +93,11 @@ NAMED = {
     'refused-negative-wind': {**ORDINARY, 'V_ventc': '-1'},
     'refused-closed-more-than-completely': {**AUTO, 'Rprot1_auto': '1.1'},
     'refused-comfort-period-2': {**HOT, 'is_confort_adaptatif': '2'},
+    'no-wind': {**ORDINARY, 'V_ventc': '0'},
+    'automatic-blind-with-a-wind-limit-of-zero': {**AUTO, 'protection': 'roller-blind', 'Vventlim_auto': '0'},
+}
+
+# Limits where no case can tell < from <=. Read by mutate.py.
+AT_THE_LIMIT = {
+    'R_light: Etp_b >= Eclman -> Etp_b > Eclman': 'The formula gives 1 at the limit.',
 }

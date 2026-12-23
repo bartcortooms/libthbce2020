@@ -5,6 +5,7 @@ A list is written with commas and without spaces.
 """
 import json
 import random
+import re
 import subprocess
 import sys
 from decimal import Decimal, InvalidOperation
@@ -26,6 +27,13 @@ def read(text, like):
     if isinstance(like, list):
         return [read(t, like[0] if like else 0.0) for t in text.split(',')] if text else []
     return text if isinstance(like, str) else float(text)
+
+
+def decimal(value):
+    """A drawn value as a program can read it: a fraction such as 1/3 becomes the nearest double. Both sides then calculate with that."""
+    if isinstance(value, list):
+        return [decimal(v) for v in value]
+    return repr(float(Fraction(value))) if isinstance(value, str) and re.fullmatch(r'-?\d+/\d+', value) else value
 
 
 def ask(command, cases):
@@ -74,10 +82,12 @@ def compare(component, command, count):
     allowed = float(component.data['accuracy']['absolute'])
     cases = json.loads((ROOT / 'vectors' / f'{component.id}.json').read_text(encoding='utf8'))['cases']
     todo = [(c['id'], c['given'], None if c['expect'] == 'refused' else c['expect']) for c in cases if not c.get('readings')]
+    partial = sum(expect == {} for _, _, expect in todo)
+    todo = [case for case in todo if case[2] != {}]
     written = len(todo)
     rng = random.Random('compare')
     for index in range(count):
-        given = samples.of(component.id).draw(rng)
+        given = {k: decimal(v) for k, v in samples.of(component.id).draw(rng).items()}
         try:
             values = component.run(given)
             wanted = {n: number(values[n]) for n in component.data['outputs']}
@@ -106,6 +116,8 @@ def compare(component, command, count):
             wrong.append(f'{name}: off by {gap}')
     refused = sum(w is None for _, _, w in todo)
     print(f'{component.id}: {written} written and {count} random cases, {refused} to refuse, {len(wrong)} wrong, largest difference {worst:.2e}')
+    if partial:
+        print(f'{partial} written cases left out: they only hold intermediate values')
     if limits:
         print(f'{len(limits)} random cases lie exactly at a limit, where rounding can decide: ' + ', '.join(limits[:5]))
     print('\n'.join(wrong[:20]))

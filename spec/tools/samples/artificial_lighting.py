@@ -35,3 +35,11 @@ NAMED = {
     'refused-negative-light': {**ORDINARY, 'Flt2_2': '-1'},
     'refused-part-of-an-hour': {**ORDINARY, 'I_ecl': '0.5'},
 }
+
+# Limits where no case can tell < from <=. Read by mutate.py.
+AT_THE_LIMIT = {
+    'C2: Einat_2 <= Ei_B -> Einat_2 < Ei_B': 'The two pieces of the curve meet here.',
+    'C2: Einat_2 <= Ei_G -> Einat_2 < Ei_G': 'The two pieces of the curve meet here.',
+    'C2: Einat_2 <= Ei_J -> Einat_2 < Ei_J': 'The two pieces of the curve meet here.',
+    'domain: A_gr > 0 -> A_gr >= 0': 'Refused either way: the daylight is divided by the floor area.',
+}

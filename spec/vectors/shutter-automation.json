@@ -2551,6 +2551,221 @@
     "Rprot1_auto_previous": 0.75
    },
    "expect": "refused"
+  },
+  {
+   "id": "hour-after-midnight",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "Saison_gr": 1,
+    "i_occ_zone": 1,
+    "Etp_ev": 0,
+    "b_ecl_b": 1,
+    "type_horl": "twilight",
+    "Hleg_deb": 0,
+    "Hleg": 1,
+    "Hj_debut_1": 8,
+    "Hj_debut_2": 7,
+    "Hj_debut_3": 6,
+    "Hj_fin_1": 18,
+    "Hj_fin_2": 20,
+    "Hj_fin_3": 22,
+    "Eclim_auto": 20000,
+    "Toph_1limh_auto": 25,
+    "Toph_1limb_auto": 23,
+    "theta_op_1": 26,
+    "branche_previous": 0,
+    "Rprot1_auto_previous": 0.75
+   },
+   "expect": {
+    "Jour_auto": 0,
+    "Rprot1_auto": 0.5,
+    "branche": 1
+   },
+   "intermediate": {
+    "homes": 1,
+    "saison_GPM": 3,
+    "Etp_b": 0,
+    "Hj_debut": 6,
+    "Hj_fin": 22,
+    "heure": 1,
+    "heure_24": 1,
+    "jour_horloge": 0,
+    "Etp_seuil": 0,
+    "colonne": 3
+   }
+  },
+  {
+   "id": "set-times-from-hour-1-to-24",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "Saison_gr": 1,
+    "i_occ_zone": 1,
+    "Etp_ev": 30000,
+    "b_ecl_b": 1,
+    "type_horl": "set-times",
+    "Hleg_deb": 14,
+    "Hleg": 15,
+    "Hj_debut_1": 1,
+    "Hj_debut_2": 1,
+    "Hj_debut_3": 1,
+    "Hj_fin_1": 24,
+    "Hj_fin_2": 24,
+    "Hj_fin_3": 24,
+    "Eclim_auto": 20000,
+    "Toph_1limh_auto": 25,
+    "Toph_1limb_auto": 23,
+    "theta_op_1": 26,
+    "branche_previous": 0,
+    "Rprot1_auto_previous": 0.75
+   },
+   "expect": {
+    "Jour_auto": 1,
+    "Rprot1_auto": 1,
+    "branche": 1
+   },
+   "intermediate": {
+    "homes": 1,
+    "saison_GPM": 3,
+    "Etp_b": 30000,
+    "Hj_debut": 1,
+    "Hj_fin": 24,
+    "heure": 15,
+    "heure_24": 15,
+    "jour_horloge": 1,
+    "Etp_seuil": 30000,
+    "colonne": 2
+   }
+  },
+  {
+   "id": "set-times-from-hour-24-to-1",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "Saison_gr": 1,
+    "i_occ_zone": 1,
+    "Etp_ev": 30000,
+    "b_ecl_b": 1,
+    "type_horl": "set-times",
+    "Hleg_deb": 14,
+    "Hleg": 15,
+    "Hj_debut_1": 24,
+    "Hj_debut_2": 24,
+    "Hj_debut_3": 24,
+    "Hj_fin_1": 1,
+    "Hj_fin_2": 1,
+    "Hj_fin_3": 1,
+    "Eclim_auto": 20000,
+    "Toph_1limh_auto": 25,
+    "Toph_1limb_auto": 23,
+    "theta_op_1": 26,
+    "branche_previous": 0,
+    "Rprot1_auto_previous": 0.75
+   },
+   "expect": {
+    "Jour_auto": 0,
+    "Rprot1_auto": 0.5,
+    "branche": 1
+   },
+   "intermediate": {
+    "homes": 1,
+    "saison_GPM": 3,
+    "Etp_b": 30000,
+    "Hj_debut": 24,
+    "Hj_fin": 1,
+    "heure": 15,
+    "heure_24": 15,
+    "jour_horloge": 0,
+    "Etp_seuil": 30000,
+    "colonne": 3
+   }
+  },
+  {
+   "id": "light-limit-of-zero",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "Saison_gr": 1,
+    "i_occ_zone": 1,
+    "Etp_ev": 30000,
+    "b_ecl_b": 1,
+    "type_horl": "twilight",
+    "Hleg_deb": 14,
+    "Hleg": 15,
+    "Hj_debut_1": 8,
+    "Hj_debut_2": 7,
+    "Hj_debut_3": 6,
+    "Hj_fin_1": 18,
+    "Hj_fin_2": 20,
+    "Hj_fin_3": 22,
+    "Eclim_auto": 0,
+    "Toph_1limh_auto": 25,
+    "Toph_1limb_auto": 23,
+    "theta_op_1": 26,
+    "branche_previous": 0,
+    "Rprot1_auto_previous": 0.75
+   },
+   "expect": {
+    "Jour_auto": 1,
+    "Rprot1_auto": 1,
+    "branche": 1
+   },
+   "intermediate": {
+    "homes": 1,
+    "saison_GPM": 3,
+    "Etp_b": 30000,
+    "Hj_debut": 6,
+    "Hj_fin": 22,
+    "heure": 15,
+    "heure_24": 15,
+    "jour_horloge": 1,
+    "Etp_seuil": 30000,
+    "colonne": 2
+   }
+  },
+  {
+   "id": "equal-temperature-limits",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "Saison_gr": 1,
+    "i_occ_zone": 1,
+    "Etp_ev": 30000,
+    "b_ecl_b": 1,
+    "type_horl": "twilight",
+    "Hleg_deb": 14,
+    "Hleg": 15,
+    "Hj_debut_1": 8,
+    "Hj_debut_2": 7,
+    "Hj_debut_3": 6,
+    "Hj_fin_1": 18,
+    "Hj_fin_2": 20,
+    "Hj_fin_3": 22,
+    "Eclim_auto": 20000,
+    "Toph_1limh_auto": 25,
+    "Toph_1limb_auto": 25,
+    "theta_op_1": 26,
+    "branche_previous": 0,
+    "Rprot1_auto_previous": 0.75
+   },
+   "expect": {
+    "Jour_auto": 1,
+    "Rprot1_auto": 1,
+    "branche": 1
+   },
+   "intermediate": {
+    "homes": 1,
+    "saison_GPM": 3,
+    "Etp_b": 30000,
+    "Hj_debut": 6,
+    "Hj_fin": 22,
+    "heure": 15,
+    "heure_24": 15,
+    "jour_horloge": 1,
+    "Etp_seuil": 30000,
+    "colonne": 2
+   }
   }
  ]
 }

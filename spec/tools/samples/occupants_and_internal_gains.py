@@ -56,4 +56,18 @@ NAMED = {
     'refused-half-occupied': hour('3', 400, OFFICES, occupied='0.5'),
     'refused-factor-above-one': hour('1', 90, HOUSE, factors=[[1, '1.5', 1, 1, 1, 1]]),
     'refused-negative-density': hour('3', 400, [['1', 0, '-0.1', '90', '0.05', '6', '0']]),
+    'group-without-floor': hour('1', 90, HOUSE, group='0'),
+    'kind-of-room-without-area': hour('3', 400, [['1', *OFFICES[0][1:]], ['0', *OFFICES[1][1:]]]),
+}
+
+# Limits where no case can tell < from <=. Read by mutate.py.
+AT_THE_LIMIT = {
+    'N_max_house: A_lgt_house < A_house_1 -> A_lgt_house <= A_house_1': 'Both formulas give the same number of people here.',
+    'N_max_house: A_lgt_house <= A_house_2 -> A_lgt_house < A_house_2': 'Both formulas give the same number of people here.',
+    'N_max_flat: A_lgt_flat < A_flat_1 -> A_lgt_flat <= A_flat_1': 'Both formulas give the same number of people here.',
+    'N_max_flat: A_lgt_flat <= A_flat_2 -> A_lgt_flat < A_flat_2': 'Both formulas give the same number of people here.',
+    'N_adeq: N_max < 1.75 -> N_max <= 1.75': 'Both formulas give 1.75 here.',
+    'domain: A_z > 0 * A_z -> A_z >= 0 * A_z': 'Refused either way: the group is divided by the zone.',
+    'domain: Nb_lgt > 0 -> Nb_lgt >= 0': 'Refused either way: the area is divided by it.',
+    'domain: abs(sum_over(local, Rat_loc) - 1) <= 1 / 900 -> abs(sum_over(local, Rat_loc) - 1) < 1 / 900': 'No sum of decimal shares differs from 1 by exactly 1/900.',
 }

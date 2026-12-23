@@ -32,3 +32,10 @@ NAMED = {
     'refused-negative-supply': hour(-90, -90),
     'refused-positive-extraction': hour(90, 90),
 }
+
+AT_THE_LIMIT = {
+    'domain: theta_ext > -T_0 -> theta_ext >= -T_0': 'Refused either way: a density divides by the temperature in kelvins.',
+    'domain: theta_i_fin > -T_0 -> theta_i_fin >= -T_0': 'Refused either way: a density divides by the temperature in kelvins.',
+    'domain: we > -(M_w / M_a) -> we >= -(M_w / M_a)': 'Refused either way: a density divides by 0.',
+    'domain: omega_i_fin > -(M_w / M_a) -> omega_i_fin >= -(M_w / M_a)': 'Refused either way: a density divides by 0.',
+}

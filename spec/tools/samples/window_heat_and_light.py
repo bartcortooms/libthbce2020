@@ -109,4 +109,16 @@ NAMED = {
     'refused-window-that-faces-down': {**SHUTTER, 'beta_b': '120'},
     'refused-reduction-without-a-buffer': {**SHUTTER, 'b_solaire_b': '0.5'},
     'refused-negative-area': {**SHUTTER, 'A_b': '-1'},
+    'flat-window-without-heat-loss-over-a-dark-buffer': {
+        **SHUTTER, 'beta_b': '0', 'other_side': 'buffer', 'b_solaire_b': '0', 'b_ecl_b': '0', 'Sw1_sp': '0', 'Sw2_sp': '0',
+        **{k: '0' for k in ('U_sp_vert', 'U_sp_horiz', 'U_ap_vert', 'U_ap_horiz')}},
+    'window-that-keeps-nothing-out': {
+        **CLOTH, **{f'Sw{n}_{part}': v for part in ('sp', 'ap_dir', 'ap_dif', 'ap_ref') for n, v in ((1, '0.5'), (2, '0.25'), (3, '0.25'))},
+        **{k: '1' for k in ('Tli_sp', 'Tli_ap_dir', 'Tld_ap_dif', 'Tld_ap_ref')}},
+}
+
+# Limits where no case can tell < from <=. Read by mutate.py.
+AT_THE_LIMIT = {
+    'at_slope(): beta < beta_1 -> beta <= beta_1': 'The two pieces meet here.',
+    'at_slope(): beta < beta_2 -> beta <= beta_2': 'The two pieces meet here.',
 }

@@ -2426,7 +2426,139 @@
    "expect": "refused"
   },
   {
-   "id": "random-37",
+   "id": "north-wall-counted-from-minus-180",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": -180,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 1.5707963267948966,
+    "gamma_p_k": 90,
+    "gamma_p_b": 90,
+    "Drp": 3.425981098274609e-59,
+    "Dfp": 45,
+    "Rrp": 29.57386844732708,
+    "E_Dn": 58703.410862746336,
+    "E_di": 11520,
+    "Erp": 3.3519462670002883e-57,
+    "Efp": 5760,
+    "Errp": 3164.9270874992244,
+    "Q_er": -4.396675742785749e-60,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": -3.141592653589793,
+    "beta_rad": 1.5707963267948966,
+    "alpha_k": -3.141592653589793,
+    "psi_k": 0.5,
+    "psi_prime": 0.5,
+    "phi_ev": -2.641592653589793,
+    "I_Dh": 205.7386844732708,
+    "gamma_E": 20.053522829578814,
+    "K_Dn": 97.83901810457722,
+    "K_di": 128,
+    "E_Dh": 20129.270874992242
+   }
+  },
+  {
+   "id": "black-ground",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 90,
+    "alb": 0,
+    "alb_ecl": 0
+   },
+   "expect": {
+    "theta": 0.44786260256545674,
+    "gamma_p_k": 20.827639821990072,
+    "gamma_p_b": 20.827639821990072,
+    "Drp": 540.8248434183067,
+    "Dfp": 45,
+    "Rrp": 0,
+    "E_Dn": 58703.410862746336,
+    "E_di": 11520,
+    "Erp": 52913.77164660885,
+    "Efp": 5760,
+    "Errp": 0,
+    "Q_er": -4.396675742785749e-60,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 0.7853981633974483,
+    "beta_rad": 1.5707963267948966,
+    "alpha_k": 0.7853981633974483,
+    "psi_k": 0.5,
+    "psi_prime": 0.5,
+    "phi_ev": -0.28539816339744833,
+    "I_Dh": 205.7386844732708,
+    "gamma_E": 20.053522829578814,
+    "K_Dn": 97.83901810457722,
+    "K_di": 128,
+    "E_Dh": 20129.270874992242
+   }
+  },
+  {
+   "id": "white-ground",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 90,
+    "alb": 1,
+    "alb_ecl": 1
+   },
+   "expect": {
+    "theta": 0.44786260256545674,
+    "gamma_p_k": 20.827639821990072,
+    "gamma_p_b": 20.827639821990072,
+    "Drp": 540.8248434183067,
+    "Dfp": 45,
+    "Rrp": 147.86934223663542,
+    "E_Dn": 58703.410862746336,
+    "E_di": 11520,
+    "Erp": 52913.77164660885,
+    "Efp": 5760,
+    "Errp": 15824.635437496121,
+    "Q_er": -4.396675742785749e-60,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 0.7853981633974483,
+    "beta_rad": 1.5707963267948966,
+    "alpha_k": 0.7853981633974483,
+    "psi_k": 0.5,
+    "psi_prime": 0.5,
+    "phi_ev": -0.28539816339744833,
+    "I_Dh": 205.7386844732708,
+    "gamma_E": 20.053522829578814,
+    "K_Dn": 97.83901810457722,
+    "K_di": 128,
+    "E_Dh": 20129.270874992242
+   }
+  },
+  {
+   "id": "random-40",
    "origin": "evaluator",
    "given": {
     "I_Dn": 587.3,
@@ -2470,7 +2602,7 @@
    }
   },
   {
-   "id": "random-38",
+   "id": "random-41",
    "origin": "evaluator",
    "given": {
     "I_Dn": 0.5,
@@ -2514,7 +2646,7 @@
    }
   },
   {
-   "id": "random-39",
+   "id": "random-42",
    "origin": "evaluator",
    "given": {
     "I_Dn": 95.2,
@@ -2558,7 +2690,7 @@
    }
   },
   {
-   "id": "random-40",
+   "id": "random-43",
    "origin": "evaluator",
    "given": {
     "I_Dn": 0,
@@ -2602,7 +2734,7 @@
    }
   },
   {
-   "id": "random-41",
+   "id": "random-44",
    "origin": "evaluator",
    "given": {
     "I_Dn": 0,
@@ -2646,7 +2778,7 @@
    }
   },
   {
-   "id": "random-42",
+   "id": "random-45",
    "origin": "evaluator",
    "given": {
     "I_Dn": 111.9,
@@ -2690,7 +2822,7 @@
    }
   },
   {
-   "id": "random-43",
+   "id": "random-46",
    "origin": "evaluator",
    "given": {
     "I_Dn": 469.9,
@@ -2734,7 +2866,7 @@
    }
   },
   {
-   "id": "random-44",
+   "id": "random-47",
    "origin": "evaluator",
    "given": {
     "I_Dn": 111.7,
@@ -2778,7 +2910,7 @@
    }
   },
   {
-   "id": "random-45",
+   "id": "random-48",
    "origin": "evaluator",
    "given": {
     "I_Dn": 0,
@@ -2822,7 +2954,7 @@
    }
   },
   {
-   "id": "random-46",
+   "id": "random-49",
    "origin": "evaluator",
    "given": {
     "I_Dn": 283.3,
@@ -2866,7 +2998,7 @@
    }
   },
   {
-   "id": "random-47",
+   "id": "random-50",
    "origin": "evaluator",
    "given": {
     "I_Dn": 513.4,
@@ -2910,7 +3042,7 @@
    }
   },
   {
-   "id": "random-48",
+   "id": "random-51",
    "origin": "evaluator",
    "given": {
     "I_Dn": 81.5,
@@ -2954,7 +3086,7 @@
    }
   },
   {
-   "id": "random-49",
+   "id": "random-52",
    "origin": "evaluator",
    "given": {
     "I_Dn": 0.5,
@@ -2998,7 +3130,7 @@
    }
   },
   {
-   "id": "random-50",
+   "id": "random-53",
    "origin": "evaluator",
    "given": {
     "I_Dn": 60.2,

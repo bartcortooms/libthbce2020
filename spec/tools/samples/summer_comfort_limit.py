@@ -48,3 +48,8 @@ NAMED = {
     'refused-start-and-end-do-not-fit': hour(Hleg='15', Hleg_deb='15'),
     'refused-indicator-of-one-half': hour(period='0.5'),
 }
+
+# Limits where no case can tell < from <=. Read by mutate.py.
+AT_THE_LIMIT = {
+    'domain: Hleg_deb < one_day -> Hleg_deb <= one_day': 'Refused either way: no end of the hour fits a start of 24.',
+}

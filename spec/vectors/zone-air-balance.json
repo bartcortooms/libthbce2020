@@ -11421,7 +11421,241 @@
    "expect": "refused"
   },
   {
-   "id": "random-48",
+   "id": "self-regulating-from-zero-pressure-to-a-closed-inlet",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5,
+    "we": 0.004,
+    "V_ventc": 3,
+    "z": 100,
+    "h_plancher": 0,
+    "h_zone": 2.5,
+    "delta_permea_verticale": 0,
+    "regulation": "self-regulating",
+    "dP_1": 0,
+    "dP_2": 30,
+    "Cp_v": [
+     0.25
+    ],
+    "Cp_s": [
+     -0.5
+    ],
+    "Cp_t": [
+     -0.6
+    ],
+    "C_def_facade": [
+     25
+    ],
+    "C_def_toit": [
+     20
+    ],
+    "T_AN": [
+     5
+    ],
+    "M": [
+     120
+    ],
+    "M_prime": [
+     0
+    ],
+    "r": [
+     1
+    ],
+    "q_m_spec_souffle": [
+     0
+    ],
+    "q_m_spec_repris": [
+     -0.03
+    ],
+    "theta_i_fin": [
+     20
+    ],
+    "omega_i_fin": [
+     0.006
+    ]
+   },
+   "expect": {
+    "P_ib": -70.55180747310925,
+    "q_m_def": [
+     0.03
+    ],
+    "q_m_EA": [
+     0
+    ],
+    "q_m_hall": [
+     9.641042401650747e-47
+    ],
+    "q_m_neuf_EA": [
+     0
+    ],
+    "q_m_neuf_def": [
+     0.03
+    ],
+    "q_m_neuf": [
+     0.03
+    ],
+    "q_m_traversant": [
+     0
+    ],
+    "Q_v_def_entr": [
+     85.89309392566719
+    ],
+    "Q_v_def_sort": [
+     0
+    ],
+    "Q_v_EA_entr": [
+     0
+    ],
+    "Q_v_EA_sort": [
+     0
+    ],
+    "H_v_def": 30.18,
+    "rho_int": [
+     1.1915708775651197
+    ]
+   },
+   "intermediate": {
+    "rho_ext": 1.257376991140456,
+    "rho_AN": [
+     1.257376991140456
+    ],
+    "rho_ext_m": 1.257376991140456,
+    "rho_int_m": [
+     1.1915708775651197
+    ],
+    "rho_AN_m": [
+     1.257376991140456
+    ],
+    "h_tirage": 2.5,
+    "z_0": 100,
+    "z_b": 100.625,
+    "z_h": 101.875,
+    "z_t": 102.5,
+    "z_EA_b": 102.3,
+    "z_EA_h": 102.3,
+    "P_n_vb": [
+     -63.54472203623074
+    ],
+    "P_n_vh": [
+     -64.3516695039483
+    ],
+    "P_n_sb": [
+     -67.78836938132977
+    ],
+    "P_n_sh": [
+     -68.59531684904734
+    ],
+    "P_n_t": [
+     -69.56461022891932
+    ],
+    "P_n_EA_vb": [
+     -64.62603164297226
+    ],
+    "P_n_EA_vh": [
+     -64.62603164297226
+    ],
+    "P_n_EA_sb": [
+     -68.86967898807131
+    ],
+    "P_n_EA_sh": [
+     -68.86967898807131
+    ],
+    "C_def_quarter": [
+     6.25
+    ],
+    "q_m_souffle_zone": 0,
+    "q_m_repris_zone": -0.03,
+    "P_n_low": -69.56461022891932,
+    "P_n_high": -63.54472203623074,
+    "C_def_zone": 45,
+    "q_m_excess": -0.03,
+    "P_low": -73.20166165513753,
+    "P_high": -62.54472203623074,
+    "dP_vb": [
+     7.007085436878507
+    ],
+    "dP_vh": [
+     6.200137969160944
+    ],
+    "dP_sb": [
+     2.763438091779467
+    ],
+    "dP_sh": [
+     1.9564906240619049
+    ],
+    "dP_t": [
+     0.9871972441899187
+    ],
+    "dP_EA_vb": [
+     5.925775830136973
+    ],
+    "dP_EA_vh": [
+     5.925775830136973
+    ],
+    "dP_EA_sb": [
+     1.6821284850379339
+    ],
+    "dP_EA_sh": [
+     1.6821284850379339
+    ],
+    "q_v_def_vb": [
+     22.886091287378644
+    ],
+    "q_v_def_vh": [
+     21.093448479756063
+    ],
+    "q_v_def_sb": [
+     12.307783375910759
+    ],
+    "q_v_def_sh": [
+     9.776840527314974
+    ],
+    "q_v_def_t": [
+     19.828930255306755
+    ],
+    "q_v_EA_vb": [
+     0
+    ],
+    "q_v_EA_vh": [
+     0
+    ],
+    "q_v_EA_sb": [
+     0
+    ],
+    "q_v_EA_sh": [
+     0
+    ],
+    "q_m_def_vb": [
+     0.007993456833858324
+    ],
+    "q_m_def_vh": [
+     0.007367337995069974
+    ],
+    "q_m_def_sb": [
+     0.004298756563558665
+    ],
+    "q_m_def_sh": [
+     0.003414770645859826
+    ],
+    "q_m_def_t": [
+     0.006925677961653211
+    ],
+    "q_m_EA_vb": [
+     0
+    ],
+    "q_m_EA_vh": [
+     0
+    ],
+    "q_m_EA_sb": [
+     0
+    ],
+    "q_m_EA_sh": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-49",
    "origin": "evaluator",
    "given": {
     "theta_ext": -1.5,
@@ -11655,7 +11889,7 @@
    }
   },
   {
-   "id": "random-49",
+   "id": "random-50",
    "origin": "evaluator",
    "given": {
     "theta_ext": 34.9,
@@ -12019,7 +12253,7 @@
    }
   },
   {
-   "id": "random-50",
+   "id": "random-51",
    "origin": "evaluator",
    "given": {
     "theta_ext": 17.7,
@@ -12383,7 +12617,7 @@
    }
   },
   {
-   "id": "random-51",
+   "id": "random-52",
    "origin": "evaluator",
    "given": {
     "theta_ext": 2.4,
@@ -12682,7 +12916,7 @@
    }
   },
   {
-   "id": "random-52",
+   "id": "random-53",
    "origin": "evaluator",
    "given": {
     "theta_ext": 11.7,
@@ -12981,7 +13215,7 @@
    }
   },
   {
-   "id": "random-53",
+   "id": "random-54",
    "origin": "evaluator",
    "given": {
     "theta_ext": 21.2,
@@ -13280,7 +13514,7 @@
    }
   },
   {
-   "id": "random-54",
+   "id": "random-55",
    "origin": "evaluator",
    "given": {
     "theta_ext": 29.4,
@@ -13644,7 +13878,7 @@
    }
   },
   {
-   "id": "random-55",
+   "id": "random-56",
    "origin": "evaluator",
    "given": {
     "theta_ext": 23.4,
@@ -13943,7 +14177,7 @@
    }
   },
   {
-   "id": "random-56",
+   "id": "random-57",
    "origin": "evaluator",
    "given": {
     "theta_ext": 34.3,
@@ -14177,7 +14411,7 @@
    }
   },
   {
-   "id": "random-57",
+   "id": "random-58",
    "origin": "evaluator",
    "given": {
     "theta_ext": 3.9,

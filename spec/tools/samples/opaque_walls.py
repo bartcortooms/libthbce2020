@@ -80,4 +80,19 @@ NAMED = {
     'refused-slope-above-180': one(beta_k='190'),
     'refused-solar-factor-above-one': one(S_f_c_k='1.2'),
     'refused-reduction-without-a-buffer': one(b_therm_k='0.8'),
+    'first-hour-of-the-year': {**SUMMER, 'h': '1'},
+    'wall-that-passes-no-sun': one(S_f_c_k='0', S_f_e_k='0', S_f_c_v_k='0', S_f_e_v_k='0'),
+    'wall-that-passes-all-sun': one(S_f_c_k='1', S_f_e_k='1', S_f_c_v_k='1', S_f_e_v_k='1'),
+    'dark-ground': one(Rrp_k='0'),
+}
+
+# Limits where no case can tell < from <=. Read by mutate.py.
+AT_THE_LIMIT = {
+    'U_k_beta: beta_k < beta_1 -> beta_k <= beta_1': 'The two pieces meet here.',
+    'U_k_beta: beta_k < beta_2 -> beta_k <= beta_2': 'The two pieces meet here.',
+    'U_k_beta: beta_k < beta_3 -> beta_k <= beta_3': 'The two pieces meet here.',
+    'U_k_beta: beta_k < beta_4 -> beta_k <= beta_4': 'The two pieces meet here.',
+    'A_gr_ophb: beta_k < 60 -> beta_k <= 60': 'A slope of 60° belongs to the first condition, which comes before.',
+    'H_gr_Th_ophb: beta_k < 60 -> beta_k <= 60': 'A slope of 60° belongs to the first condition, which comes before.',
+    'domain: Rth_k + R_asc > 0 -> Rth_k + R_asc >= 0': 'Refused either way: a transmittance is 1 divided by this sum.',
 }

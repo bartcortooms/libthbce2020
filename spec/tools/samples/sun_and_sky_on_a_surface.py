@@ -61,4 +61,16 @@ NAMED = {
     'refused-negative-diffuse-irradiance': {**ORDINARY, 'I_di': '-1'},
     'refused-albedo-above-one': {**ORDINARY, 'alb': '1.2'},
     'refused-light-albedo-below-zero': {**ORDINARY, 'alb_ecl': '-0.1'},
+    'north-wall-counted-from-minus-180': {**ORDINARY, 'alpha': '-180'},
+    'black-ground': {**ORDINARY, 'alb': '0', 'alb_ecl': '0'},
+    'white-ground': {**ORDINARY, 'alb': '1', 'alb_ecl': '1'},
+}
+
+# Limits where no case can tell < from <=. Read by mutate.py.
+AT_THE_LIMIT = {
+    'alpha_k: alpha_rad > pi() -> alpha_rad >= pi()': 'The two forms differ by a full turn, which changes no sine or cosine.',
+    'psi_prime: psi_k < 0 -> psi_k <= 0': 'The two forms differ by a full turn, which changes no sine or cosine.',
+    'gamma_p_k: abs(phi_ev) >= pi() / 2 -> abs(phi_ev) > pi() / 2': 'The formula tends to 90° here. With the sun on the horizon the rounding of π decides.',
+    'domain: gamma >= -pi() / 2 -> gamma > -pi() / 2': 'No decimal number is equal to π/2.',
+    'domain: gamma <= pi() / 2 -> gamma < pi() / 2': 'No decimal number is equal to π/2.',
 }

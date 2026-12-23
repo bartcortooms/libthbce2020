@@ -24,3 +24,7 @@ NAMED = {
     'refused-only-taking': zone([0.01, 0.02], [21, 19], ['0.007', '0.006']),
     'refused-without-groups': zone([], [], []),
 }
+
+AT_THE_LIMIT = {
+    'domain: q_hall > 0 -> q_hall >= 0': 'Refused either way: the mixture divides by the air that is given.',
+}

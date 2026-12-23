@@ -38,3 +38,8 @@ NAMED = {
     'refused-occupancy-of-minus-one': hours([28], occupied=[-1]),
     'refused-half-in-the-period': hours([28], period=[0.5]),
 }
+
+# Limits where no case can tell < from <=. Read by mutate.py.
+AT_THE_LIMIT = {
+    'domain: count(hour) <= 8760 -> count(hour) < 8760': 'A case at the limit would need a whole year of hours.',
+}

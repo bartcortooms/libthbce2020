@@ -109,4 +109,24 @@ NAMED = {
     'refused-site-below-sea-level': {**HOUSE, 'z': '-1'},
     'refused-backflow-above-one': {**HOUSE, 'r': ['1.1']},
     'refused-falling-inlet-flow': {**REGULATING, 'M_prime': ['48']},
+    'self-regulating-from-zero-pressure-to-a-closed-inlet': {**REGULATING, 'dP_1': '0', 'M_prime': ['0']},
+}
+
+# Limits where no case can tell < from <=. Read by mutate.py.
+AT_THE_LIMIT = {
+    'P_low: q_m_excess >= 0 -> q_m_excess > 0': 'The added term is 0 here, and P_low is only where the search for the pressure starts.',
+    'P_high: q_m_excess <= 0 -> q_m_excess < 0': 'The added term is 0 here, and P_high is only where the search for the pressure ends.',
+    'rho_of(): dP <= 0 -> dP < 0': 'No pressure difference, no flow, whatever the density.',
+    'inlet(): dP < 0 -> dP <= 0': 'No pressure difference, no flow.',
+    'inlet(): dP <= p1 -> dP < p1': 'The two pieces meet here.',
+    'inlet(): dP <= p2 -> dP < p2': 'The two pieces meet here.',
+    'leak(): dP > 0 -> dP >= 0': 'No pressure difference, no flow.',
+    'leak(): dP < 0 -> dP <= 0': 'No pressure difference, no flow.',
+    'domain: theta_ext > -T_0 -> theta_ext >= -T_0': 'Refused either way: a density divides by the temperature in kelvins.',
+    'domain: T_AN > -T_0 -> T_AN >= -T_0': 'Refused either way: a density divides by the temperature in kelvins.',
+    'domain: theta_i_fin > -T_0 -> theta_i_fin >= -T_0': 'Refused either way: a density divides by the temperature in kelvins.',
+    'domain: we > -(M_w / M_a) -> we >= -(M_w / M_a)': 'Refused either way: a density divides by 0.',
+    'domain: omega_i_fin > -(M_w / M_a) -> omega_i_fin >= -(M_w / M_a)': 'Refused either way: a density divides by 0.',
+    'domain: sum_over(group, M) > 0 -> sum_over(group, M) >= 0': 'Refused either way: without leaks and inlets the balance divides by 0.',
+    'domain: dP_1 < dP_2 -> dP_1 <= dP_2': 'Refused either way: the straight piece divides by dP_2 − dP_1.',
 }

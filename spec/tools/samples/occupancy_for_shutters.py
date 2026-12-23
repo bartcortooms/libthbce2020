@@ -50,3 +50,9 @@ NAMED = {
     'refused-half-a-week': day(HOME, 12, year='0.5'),
     'refused-half-an-hour-of-people': day(HOME, 12, p_s_occ=['0.5'] * 24),
 }
+
+# Limits where no case can tell < from <=. Read by mutate.py.
+AT_THE_LIMIT = {
+    'derniere: h < h_jour -> h <= h_jour': 'It counts only if nobody is there in the hour itself, and then that hour is not a candidate.',
+    'prochaine: h > h_jour -> h >= h_jour': 'It counts only if nobody is there in the hour itself, and then that hour is not a candidate.',
+}

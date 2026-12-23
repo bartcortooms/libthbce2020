@@ -40,4 +40,13 @@ NAMED = {
     'refused-loss-through-absent-windows': {**ORDINARY, 'A_baies': '0'},
     'refused-no-single-solution': {**ORDINARY, 'C_mq': '100', 'H_gemq': '-3000'},
     'long-storage': {**ORDINARY, 'phi_mq_seq': '180', 'phi_mq_ann': '-95'},
+    'refused-air-without-contact-to-the-surfaces': {**ORDINARY, 'H_gis': '0'},
+    'refused-mass-without-contact-to-the-surfaces': {**ORDINARY, 'H_gmqs': '0'},
+}
+
+# Limits where no case can tell < from <=. Read by mutate.py.
+AT_THE_LIMIT = {
+    'domain: dt > 0 -> dt >= 0': 'Refused either way: the heat capacity is divided by it.',
+    'domain: U2 + H_gmqs > 0 -> U2 + H_gmqs >= 0': 'Refused either way: the surface balance divides by it.',
+    'domain: capacity_rate + 0.5 * (U3 + H_gemq) > 0 -> capacity_rate + 0.5 * (U3 + H_gemq) >= 0': 'Refused either way: the mass balance divides by it.',
 }

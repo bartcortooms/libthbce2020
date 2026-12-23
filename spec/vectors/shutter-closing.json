@@ -5357,7 +5357,121 @@
    "expect": "refused"
   },
   {
-   "id": "random-59",
+   "id": "no-wind",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "Usage_number": "1",
+    "protection": "shutter",
+    "side": "outside",
+    "management": "manual",
+    "drive": "by-hand",
+    "presence_detector": "absent",
+    "second_protection": "absent",
+    "Saison_gr": 1,
+    "i_occ_zone": 1,
+    "i_occ_gpm": 1,
+    "Etp_ev": 30000,
+    "b_ecl_b": 1,
+    "V_ventc": 0,
+    "Topj_1_max": 25,
+    "Jour_auto": 1,
+    "Rprot1_auto": 0.5,
+    "Vventlim_auto": 12
+   },
+   "expect": {
+    "partGPM": 0.5,
+    "Rprot1_partGPM": 0.5,
+    "Rprot1_1_partGPM": 0.2
+   },
+   "intermediate": {
+    "family": 1,
+    "type_GPM_manu": 3,
+    "saison_GPM": 3,
+    "hot_yesterday": 0,
+    "row": 3,
+    "Etp_b": 30000,
+    "Jour_manu": 1,
+    "Jour": 1,
+    "hot_D": 0,
+    "second_active": 0,
+    "second_counts": 0,
+    "motor": 0,
+    "Rprot0": 0.2,
+    "Eclman": 80000,
+    "R_light": 0.5,
+    "D_night": 0.7,
+    "occ_night": 0.8,
+    "R_occ": 0.5,
+    "row_inocc": 3,
+    "inocc_day": 0.2,
+    "inocc_night": 0.7,
+    "blind_outside": 0,
+    "wind_manu": 0,
+    "wind_auto": 0,
+    "wind_empty": 0
+   }
+  },
+  {
+   "id": "automatic-blind-with-a-wind-limit-of-zero",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "Usage_number": "1",
+    "protection": "roller-blind",
+    "side": "outside",
+    "management": "automatic",
+    "drive": "by-hand",
+    "presence_detector": "absent",
+    "second_protection": "absent",
+    "Saison_gr": 1,
+    "i_occ_zone": 1,
+    "i_occ_gpm": 1,
+    "Etp_ev": 30000,
+    "b_ecl_b": 1,
+    "V_ventc": 3,
+    "Topj_1_max": 25,
+    "Jour_auto": 1,
+    "Rprot1_auto": 0.5,
+    "Vventlim_auto": 0
+   },
+   "expect": {
+    "partGPM": 0.125,
+    "Rprot1_partGPM": 0.68,
+    "Rprot1_1_partGPM": 0
+   },
+   "intermediate": {
+    "family": 1,
+    "type_GPM_manu": 2,
+    "saison_GPM": 3,
+    "hot_yesterday": 0,
+    "row": 3,
+    "Etp_b": 30000,
+    "Jour_manu": 1,
+    "Jour": 1,
+    "hot_D": 0,
+    "second_active": 0,
+    "second_counts": 0,
+    "motor": 0,
+    "Rprot0": 0.2,
+    "Eclman": 50000,
+    "R_light": 0.68,
+    "D_night": 0.5,
+    "occ_night": 0.1,
+    "R_occ": 0.68,
+    "row_inocc": 3,
+    "inocc_day": 0.3,
+    "inocc_night": 0.2,
+    "blind_outside": 1,
+    "wind_manu": 0,
+    "wind_auto": 1,
+    "wind_empty": 0
+   }
+  },
+  {
+   "id": "random-61",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -5414,7 +5528,7 @@
    }
   },
   {
-   "id": "random-60",
+   "id": "random-62",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -5471,7 +5585,7 @@
    }
   },
   {
-   "id": "random-61",
+   "id": "random-63",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -5528,7 +5642,7 @@
    }
   },
   {
-   "id": "random-62",
+   "id": "random-64",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -5585,7 +5699,7 @@
    }
   },
   {
-   "id": "random-63",
+   "id": "random-65",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-C",
@@ -5642,7 +5756,7 @@
    }
   },
   {
-   "id": "random-64",
+   "id": "random-66",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -5699,7 +5813,7 @@
    }
   },
   {
-   "id": "random-65",
+   "id": "random-67",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -5756,7 +5870,7 @@
    }
   },
   {
-   "id": "random-66",
+   "id": "random-68",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-B",
@@ -5813,7 +5927,7 @@
    }
   },
   {
-   "id": "random-67",
+   "id": "random-69",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -5870,7 +5984,7 @@
    }
   },
   {
-   "id": "random-68",
+   "id": "random-70",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-C",
@@ -5927,7 +6041,7 @@
    }
   },
   {
-   "id": "random-69",
+   "id": "random-71",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-C",
@@ -5984,7 +6098,7 @@
    }
   },
   {
-   "id": "random-70",
+   "id": "random-72",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-B",
@@ -6041,7 +6155,7 @@
    }
   },
   {
-   "id": "random-71",
+   "id": "random-73",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -6098,7 +6212,7 @@
    }
   },
   {
-   "id": "random-72",
+   "id": "random-74",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -6155,7 +6269,7 @@
    }
   },
   {
-   "id": "random-73",
+   "id": "random-75",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-B",
@@ -6212,7 +6326,7 @@
    }
   },
   {
-   "id": "random-74",
+   "id": "random-76",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -6269,7 +6383,7 @@
    }
   },
   {
-   "id": "random-75",
+   "id": "random-77",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -6326,7 +6440,7 @@
    }
   },
   {
-   "id": "random-76",
+   "id": "random-78",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -6383,7 +6497,7 @@
    }
   },
   {
-   "id": "random-77",
+   "id": "random-79",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -6440,7 +6554,7 @@
    }
   },
   {
-   "id": "random-78",
+   "id": "random-80",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-B",
@@ -6497,7 +6611,7 @@
    }
   },
   {
-   "id": "random-79",
+   "id": "random-81",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-B",
@@ -6554,7 +6668,7 @@
    }
   },
   {
-   "id": "random-80",
+   "id": "random-82",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-B",

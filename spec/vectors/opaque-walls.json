@@ -11881,7 +11881,602 @@
    "expect": "refused"
   },
   {
-   "id": "random-30",
+   "id": "first-hour-of-the-year",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "h": 1,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "buffer"
+    ],
+    "A_k": [
+     80,
+     60,
+     50,
+     12
+    ],
+    "U_k": [
+     0.2,
+     0.125,
+     0.25,
+     0.4
+    ],
+    "Incl_k": [
+     "vertical",
+     "upward",
+     "downward",
+     "vertical"
+    ],
+    "beta_k": [
+     90,
+     45,
+     180,
+     90
+    ],
+    "Type_vegetal": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "S_f_c_k": [
+     0.005,
+     0.004,
+     0.006,
+     0.01
+    ],
+    "S_f_e_k": [
+     0.008,
+     0.007,
+     0.01,
+     0.016
+    ],
+    "S_f_c_v_k": [
+     0.002,
+     0.0015,
+     0.003,
+     0.004
+    ],
+    "S_f_e_v_k": [
+     0.003,
+     0.0025,
+     0.005,
+     0.006
+    ],
+    "Drp_k": [
+     300,
+     450,
+     0,
+     300
+    ],
+    "Dfp_k": [
+     50,
+     85,
+     0,
+     50
+    ],
+    "Rrp_k": [
+     20,
+     6,
+     40,
+     20
+    ],
+    "Q_er_k": [
+     0,
+     -40,
+     0,
+     0
+    ],
+    "b_therm_k": [
+     1,
+     1,
+     1,
+     0.6
+    ],
+    "b_solaire_k": [
+     1,
+     1,
+     1,
+     0.5
+    ]
+   },
+   "expect": {
+    "phi_sh_s_k": [
+     148,
+     129.84,
+     12,
+     22.2
+    ],
+    "phi_sh_vc_k": [
+     0,
+     -11.977584059775841,
+     0,
+     0
+    ],
+    "H_Th_k": [
+     16,
+     7.4859900373599,
+     12.5,
+     2.88
+    ],
+    "H_Th_set_k": [
+     16,
+     7.4859900373599,
+     12.5,
+     4.8
+    ],
+    "H_Th_op": 38.8659900373599,
+    "phi_sh_s_op": 312.04,
+    "phi_sh_vc_op": -11.977584059775841,
+    "A_gr_op": 202,
+    "A_gr_opv": 92,
+    "H_gr_Th_opv": 18.88,
+    "A_gr_ophh": 60,
+    "H_gr_Th_ophh": 7.4859900373599,
+    "A_gr_ophb": 50,
+    "H_gr_Th_ophb": 12.5
+   },
+   "intermediate": {
+    "I_sr_k": [
+     370,
+     541,
+     40,
+     370
+    ],
+    "b_voute_k": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "f_ce": 1,
+    "h_text": 1,
+    "S_f_bare": [
+     0.005,
+     0.004,
+     0.006,
+     0.01
+    ],
+    "S_f_planted": [
+     0.002,
+     0.0015,
+     0.003,
+     0.004
+    ],
+    "S_f_k": [
+     0.005,
+     0.004,
+     0.006,
+     0.01
+    ],
+    "R_total_k": [
+     5,
+     8,
+     4,
+     2.5
+    ],
+    "Rth_k": [
+     4.83,
+     7.86,
+     3.79,
+     2.33
+    ],
+    "U_vert_k": [
+     0.2,
+     0.12453300124533001,
+     0.25252525252525254,
+     0.4
+    ],
+    "U_horiz_asc_k": [
+     0.2012072434607646,
+     0.125,
+     0.2544529262086514,
+     0.4048582995951417
+    ],
+    "U_horiz_des_k": [
+     0.1984126984126984,
+     0.12391573729863693,
+     0.25,
+     0.3937007874015748
+    ],
+    "U_leaning_back": [
+     0.19879275653923542,
+     0.124766500622665,
+     0.24481455779165703,
+     0.3951417004048583
+    ],
+    "U_leaning_over": [
+     0.2015873015873016,
+     0.12607616111206274,
+     0.2474747474747475,
+     0.4062992125984252
+    ],
+    "U_k_beta": [
+     0.2,
+     0.124766500622665,
+     0.25,
+     0.4
+    ]
+   }
+  },
+  {
+   "id": "wall-that-passes-no-sun",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "h": 300,
+    "other_side": [
+     "outdoors"
+    ],
+    "A_k": [
+     80
+    ],
+    "U_k": [
+     0.2
+    ],
+    "Incl_k": [
+     "vertical"
+    ],
+    "beta_k": [
+     90
+    ],
+    "Type_vegetal": [
+     0
+    ],
+    "S_f_c_k": [
+     0
+    ],
+    "S_f_e_k": [
+     0
+    ],
+    "S_f_c_v_k": [
+     0
+    ],
+    "S_f_e_v_k": [
+     0
+    ],
+    "Drp_k": [
+     300
+    ],
+    "Dfp_k": [
+     50
+    ],
+    "Rrp_k": [
+     20
+    ],
+    "Q_er_k": [
+     0
+    ],
+    "b_therm_k": [
+     1
+    ],
+    "b_solaire_k": [
+     1
+    ]
+   },
+   "expect": {
+    "phi_sh_s_k": [
+     0
+    ],
+    "phi_sh_vc_k": [
+     0
+    ],
+    "H_Th_k": [
+     16
+    ],
+    "H_Th_set_k": [
+     16
+    ],
+    "H_Th_op": 16,
+    "phi_sh_s_op": 0,
+    "phi_sh_vc_op": 0,
+    "A_gr_op": 80,
+    "A_gr_opv": 80,
+    "H_gr_Th_opv": 16,
+    "A_gr_ophh": 0,
+    "H_gr_Th_ophh": 0,
+    "A_gr_ophb": 0,
+    "H_gr_Th_ophb": 0
+   },
+   "intermediate": {
+    "I_sr_k": [
+     370
+    ],
+    "b_voute_k": [
+     1
+    ],
+    "f_ce": 1,
+    "h_text": 300,
+    "S_f_bare": [
+     0
+    ],
+    "S_f_planted": [
+     0
+    ],
+    "S_f_k": [
+     0
+    ],
+    "R_total_k": [
+     5
+    ],
+    "Rth_k": [
+     4.83
+    ],
+    "U_vert_k": [
+     0.2
+    ],
+    "U_horiz_asc_k": [
+     0.2012072434607646
+    ],
+    "U_horiz_des_k": [
+     0.1984126984126984
+    ],
+    "U_leaning_back": [
+     0.19879275653923542
+    ],
+    "U_leaning_over": [
+     0.2015873015873016
+    ],
+    "U_k_beta": [
+     0.2
+    ]
+   }
+  },
+  {
+   "id": "wall-that-passes-all-sun",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "h": 300,
+    "other_side": [
+     "outdoors"
+    ],
+    "A_k": [
+     80
+    ],
+    "U_k": [
+     0.2
+    ],
+    "Incl_k": [
+     "vertical"
+    ],
+    "beta_k": [
+     90
+    ],
+    "Type_vegetal": [
+     0
+    ],
+    "S_f_c_k": [
+     1
+    ],
+    "S_f_e_k": [
+     1
+    ],
+    "S_f_c_v_k": [
+     1
+    ],
+    "S_f_e_v_k": [
+     1
+    ],
+    "Drp_k": [
+     300
+    ],
+    "Dfp_k": [
+     50
+    ],
+    "Rrp_k": [
+     20
+    ],
+    "Q_er_k": [
+     0
+    ],
+    "b_therm_k": [
+     1
+    ],
+    "b_solaire_k": [
+     1
+    ]
+   },
+   "expect": {
+    "phi_sh_s_k": [
+     29600
+    ],
+    "phi_sh_vc_k": [
+     0
+    ],
+    "H_Th_k": [
+     16
+    ],
+    "H_Th_set_k": [
+     16
+    ],
+    "H_Th_op": 16,
+    "phi_sh_s_op": 29600,
+    "phi_sh_vc_op": 0,
+    "A_gr_op": 80,
+    "A_gr_opv": 80,
+    "H_gr_Th_opv": 16,
+    "A_gr_ophh": 0,
+    "H_gr_Th_ophh": 0,
+    "A_gr_ophb": 0,
+    "H_gr_Th_ophb": 0
+   },
+   "intermediate": {
+    "I_sr_k": [
+     370
+    ],
+    "b_voute_k": [
+     1
+    ],
+    "f_ce": 1,
+    "h_text": 300,
+    "S_f_bare": [
+     1
+    ],
+    "S_f_planted": [
+     1
+    ],
+    "S_f_k": [
+     1
+    ],
+    "R_total_k": [
+     5
+    ],
+    "Rth_k": [
+     4.83
+    ],
+    "U_vert_k": [
+     0.2
+    ],
+    "U_horiz_asc_k": [
+     0.2012072434607646
+    ],
+    "U_horiz_des_k": [
+     0.1984126984126984
+    ],
+    "U_leaning_back": [
+     0.19879275653923542
+    ],
+    "U_leaning_over": [
+     0.2015873015873016
+    ],
+    "U_k_beta": [
+     0.2
+    ]
+   }
+  },
+  {
+   "id": "dark-ground",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "h": 300,
+    "other_side": [
+     "outdoors"
+    ],
+    "A_k": [
+     80
+    ],
+    "U_k": [
+     0.2
+    ],
+    "Incl_k": [
+     "vertical"
+    ],
+    "beta_k": [
+     90
+    ],
+    "Type_vegetal": [
+     0
+    ],
+    "S_f_c_k": [
+     0.005
+    ],
+    "S_f_e_k": [
+     0.008
+    ],
+    "S_f_c_v_k": [
+     0.002
+    ],
+    "S_f_e_v_k": [
+     0.003
+    ],
+    "Drp_k": [
+     300
+    ],
+    "Dfp_k": [
+     50
+    ],
+    "Rrp_k": [
+     0
+    ],
+    "Q_er_k": [
+     0
+    ],
+    "b_therm_k": [
+     1
+    ],
+    "b_solaire_k": [
+     1
+    ]
+   },
+   "expect": {
+    "phi_sh_s_k": [
+     140
+    ],
+    "phi_sh_vc_k": [
+     0
+    ],
+    "H_Th_k": [
+     16
+    ],
+    "H_Th_set_k": [
+     16
+    ],
+    "H_Th_op": 16,
+    "phi_sh_s_op": 140,
+    "phi_sh_vc_op": 0,
+    "A_gr_op": 80,
+    "A_gr_opv": 80,
+    "H_gr_Th_opv": 16,
+    "A_gr_ophh": 0,
+    "H_gr_Th_ophh": 0,
+    "A_gr_ophb": 0,
+    "H_gr_Th_ophb": 0
+   },
+   "intermediate": {
+    "I_sr_k": [
+     350
+    ],
+    "b_voute_k": [
+     1
+    ],
+    "f_ce": 1,
+    "h_text": 300,
+    "S_f_bare": [
+     0.005
+    ],
+    "S_f_planted": [
+     0.002
+    ],
+    "S_f_k": [
+     0.005
+    ],
+    "R_total_k": [
+     5
+    ],
+    "Rth_k": [
+     4.83
+    ],
+    "U_vert_k": [
+     0.2
+    ],
+    "U_horiz_asc_k": [
+     0.2012072434607646
+    ],
+    "U_horiz_des_k": [
+     0.1984126984126984
+    ],
+    "U_leaning_back": [
+     0.19879275653923542
+    ],
+    "U_leaning_over": [
+     0.2015873015873016
+    ],
+    "U_k_beta": [
+     0.2
+    ]
+   }
+  },
+  {
+   "id": "random-34",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -12104,7 +12699,7 @@
    }
   },
   {
-   "id": "random-31",
+   "id": "random-35",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -12261,7 +12856,7 @@
    }
   },
   {
-   "id": "random-32",
+   "id": "random-36",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -12385,7 +12980,7 @@
    }
   },
   {
-   "id": "random-33",
+   "id": "random-37",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-C",
