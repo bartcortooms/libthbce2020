@@ -1,6 +1,6 @@
 id: zone-schedules
 title: What a zone does in one hour
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -78,7 +78,7 @@ equations:
   p_ch_s: { unit: '1', eq: '55', page: 63, is: p_s_ch, meaning: 'heating in this hour according to the week alone, for the restart after a reduction. See the reading restart-in-holidays' }
   p_fr_s: { unit: '1', eq: '55', page: 63, is: p_s_fr, meaning: the same for cooling }
 
-outputs: [i_hebergement, i_enseignement, theta_iich, theta_iifr, Uk, I_vent, ah, i_vac, i_ecs, i_occ_zone, I_ecl, p_ch_s, p_fr_s]
+outputs: [i_hebergement, i_enseignement, theta_iich, theta_iifr, Uk, I_vent, ah, i_vac, i_ecs, i_occ_zone, I_ecl, p_ch, p_fr, p_ch_s, p_fr_s]
 
 readings:
   indicators-or-shares:

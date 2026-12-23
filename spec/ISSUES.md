@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 42 |
-| Contradictions | Two places in the text disagree | 195 |
-| Gaps | The text does not say what to do, or leaves something undefined | 228 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 86 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 43 |
+| Contradictions | Two places in the text disagree | 200 |
+| Gaps | The text does not say what to do, or leaves something undefined | 235 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 88 |
 
 ## Errors
 
@@ -331,6 +331,17 @@ Status: Shown from the equations. No official answer known.
 In 2012: Eq. 453, p. 337, prints the same formula under the same words. So 2020 did not lose anything in copying, and 2012 does not support the swap.
 
 Status: No official answer known for 2020. The previous official text prints the same formula as 2020.
+
+### Does heating or cooling start when it is already later than it should have started?
+
+[Restart of heating and cooling before people come back](components/restart-of-heating.yaml), `late-restart` · Eq. 846, p. 560, and Eq. 847, p. 561, with Eq. 844, p. 560
+
+- `as-printed` **(chosen)**: No. A restart begins only if the return is exactly as many hours away as the duration found in this hour. If that hour is missed, there is none.
+- `at-once`: Yes. It begins as soon as the return is not further away than the duration.
+
+In 2012: Eqs. 909 and 910, pp. 544 and 545, have the same conditions.
+
+Status: No official answer known. Uncertain.
 
 ### When is the running mean set to 0?
 
@@ -1659,6 +1670,61 @@ Status: No official answer known. The choice does not change any heat flow or co
 In 2012: Page 108 also says all.
 
 Status: Settled by p. 1362.
+
+### Do the values that announce the return know about holidays?
+
+[Restart of heating and cooling before people come back](components/restart-of-heating.yaml), `which-indicator` · Table 91, p. 557, and the last item of p. 556, against Eq. 55, p. 63, and Table 3, p. 54
+
+- `with-the-year` **(chosen)**: Yes. They are pch and pfr of Eq. 30 (p. 59), which also choose the setpoint of the hour.
+- `week-only`: No. They are pch_s and Pfr_s of Eq. 55, which follow the table of the week alone. To calculate it, pass p_ch_s and p_fr_s of zone-schedules as p_ch and p_fr.
+
+In 2012: Table 87, p. 541, prints the same symbols without the s.
+
+Status: No official answer known.
+
+### From which outdoor temperature does an optimiser need no time after a long absence?
+
+[Restart of heating and cooling before people come back](components/restart-of-heating.yaml), `nil-from-15-degrees` · Table 91, p. 557, against Eq. 844, p. 560
+
+- `after-rounding` **(chosen)**: From the temperature at which less than half an hour is left. With a base temperature of −9 °C it is every temperature above 11 °C.
+- `from-15`: Only from 15 °C, so between 11 and 15 °C there would still be some time. Not calculated here. It would be less than half an hour, and the hourly formulas have no use for that.
+
+In 2012: Table 87, p. 541, and Eq. 907, p. 544, print the same.
+
+Status: The equation. No official answer known.
+
+### Is there a restart above 15 °C outdoors when Table 92 gives a fixed number of hours?
+
+[Restart of heating and cooling before people come back](components/restart-of-heating.yaml), `limit-for-the-fixed-hours` · Table 91, p. 557, against Table 92, p. 559, and Eq. 844, p. 560
+
+- `only-in-the-formula` **(chosen)**: Yes. The clocks, and an optimiser after a short absence, take their fixed hours in any weather. The limit of 15 °C belongs to Eq. 844.
+- `for-every-restart`: No. Above 15 °C no heating restart begins.
+
+In 2012: Table 87, p. 541, and Table 88, p. 543, print the same.
+
+Status: No official answer known.
+
+### Without a clock for cooling, what is theta_iifr_relance while people are there?
+
+[Restart of heating and cooling before people come back](components/restart-of-heating.yaml), `permanent-cooling` · The sentence below Eq. 847, p. 561, against the last line of Eq. 847
+
+- `as-in-the-equation` **(chosen)**: 100 °C, as with a clock.
+- `all-season`: The normal setpoint, in every hour of the season.
+
+In 2012: Page 545 has the same sentence and the same equation (910).
+
+Status: No official answer known. The cooling setpoint does not depend on it.
+
+### Is there a restart for the local fans when cooling has no clock?
+
+[Restart of heating and cooling before people come back](components/restart-of-heating.yaml), `fans-without-a-clock` · Eq. 848, p. 561, with Eq. 812, p. 525, against Table 93, p. 559
+
+- `as-printed` **(chosen)**: Yes, in every hour of the cooling season in which nobody is there.
+- `only-with-a-clock`: No. Without a clock only heating can give i_relance = 1.
+
+In 2012: Eq. 911, p. 545, and Table 89, p. 543, are the same.
+
+Status: No official answer known. Uncertain. It has no effect without local fans or an air handling unit.
 
 ### Which date counts when heating stops or starts twice?
 
@@ -4003,6 +4069,85 @@ In 2012: Table 1, pp. 39–40, lists the same names, and pp. 41–42 use none of
 
 Status: No official answer known.
 
+### Does a restart begin for people who return on a day on which the season is closed?
+
+[Restart of heating and cooling before people come back](components/restart-of-heating.yaml), `return-out-of-season` · §8.5.3.3, pp. 560–561, with Table 91, p. 557, and p. 554
+
+- `season-of-this-hour` **(chosen)**: Yes. Only the season of the calculated hour counts. At the change of day the restart stops.
+- `season-of-the-return-too`: No. To calculate it, pass 0 instead of 1 in p_ch for the hours of a day on which the heating season is closed, and the same in p_fr for cooling.
+
+In 2012: Page 544 has the same condition for heating and p. 545 for cooling.
+
+Status: No official answer known. The indicator with the day j supports the choice.
+
+### What holds for heating without any programmer?
+
+[Restart of heating and cooling before people come back](components/restart-of-heating.yaml), `no-programmer` · §8.5.3.1, p. 559, with Table 91, p. 557
+
+- `one-of-the-three` **(chosen)**: The sheet does not provide for it. The type must be given, and the component takes no default.
+- `no-restart`: There is no restart. To calculate it, pass Aut_ch_eff = 0 to this component only.
+
+In 2012: Page 543 has the same types.
+
+Status: No official answer known.
+
+### Which hour says whether the absence is a short or a long one?
+
+[Restart of heating and cooling before people come back](components/restart-of-heating.yaml), `which-absence` · Tables 92 and 93, p. 559, which print pch(t) and pfr(t), with Eqs. 846 and 847, pp. 560–561
+
+- `this-hour` **(chosen)**: The hour that is calculated.
+- `last-hour`: The last hour before the return. Not calculated here.
+- `whole-absence`: The absence as a whole, so a long one stays long until people come back. Not calculated here, since the component does not see the hours before.
+
+In 2012: Tables 88 and 89, p. 543, print the same.
+
+Status: No official answer known. The argument h in the equations supports the choice.
+
+### To which whole number is a half rounded?
+
+[Restart of heating and cooling before people come back](components/restart-of-heating.yaml), `half-an-hour` · Eq. 844 and the sentence above it, p. 560
+
+- `up` **(chosen)**: Up, so 2.5 h becomes 3 h.
+- `down`: Down, so 2.5 h becomes 2 h.
+- `to-even`: To the even number, as some programming languages do. 0.5 h becomes 0 h, and 1.5 h and 2.5 h become 2 h.
+
+In 2012: Eq. 907, p. 544, is the same.
+
+Status: No official answer known.
+
+### What if a normal setpoint is 0 °C or lower for heating, or 100 °C or higher for cooling?
+
+[Restart of heating and cooling before people come back](components/restart-of-heating.yaml), `signs-for-no-restart` · Table 91, p. 557, which sets no limits, with Eqs. 845 to 848, pp. 560–561
+
+- `refused` **(chosen)**: It is refused, because 0 °C and 100 °C stand for no restart.
+- `as-printed`: Calculate it as printed. The previous value 0 °C is then not below the setpoint and is kept, so no restart ever begins. Not calculated here.
+
+In 2012: Table 87, p. 541, and Eqs. 908 to 911, pp. 544–545, do the same.
+
+Status: Ours. It concerns no ordinary building.
+
+### Are 0 °C and 100 °C the values before the first hour of the year or those of the first hour itself?
+
+[Restart of heating and cooling before people come back](components/restart-of-heating.yaml), `first-hour` · Eq. 845 and the sentence below it, p. 560, with p. 56
+
+- `before-the-first-hour` **(chosen)**: Those before it. The first hour is calculated like every other.
+- `of-the-first-hour`: Those of the first hour. To calculate it, pass Aut_ch_eff = 0 and Aut_fr_eff = 0 in that hour.
+
+In 2012: Eq. 908, p. 544, is the same.
+
+Status: No official answer known. Uncertain.
+
+### What do the last six hours of the year see ahead of them?
+
+[Restart of heating and cooling before people come back](components/restart-of-heating.yaml), `end-of-the-year` · Table 91, p. 557, which asks for the values up to h+6
+
+- `first-hours-of-the-year` **(chosen)**: The first hours of the same year, as if it began again. Pass their values.
+- `nobody-comes-back`: No return. Pass 0 for the hours after the last.
+
+In 2012: Table 87, p. 541, asks for the same hours and is silent too.
+
+Status: Ours. No official answer known.
+
 ### What does day 1 compare with?
 
 [Start and end of the seasons](components/season-dates.yaml), `day-one` · Eq. 92, p. 94, with p. 85
@@ -5588,6 +5733,26 @@ Status: Both are allowed by the Th-Bat rules.
 In 2012: Eq. 86, p. 108, has no b.
 
 Status: Settled by the Th-Bat rules.
+
+### Can a restart begin for a second return, behind a shorter presence?
+
+[Restart of heating and cooling before people come back](components/restart-of-heating.yaml), `second-return` · Eq. 846, p. 560, and Eq. 847, p. 561
+
+- `as-printed` **(chosen)**: Yes. Only the hour of the return and the one before it are tested. The restart then begins too early for the first return, and stops at it.
+- `first-return-only`: No. A restart begins only if nobody is there in any hour before that return.
+
+In 2012: Eqs. 909 and 910, pp. 544 and 545, have the same tests.
+
+Status: The equations. No official answer known.
+
+### Is there a restart in the Bbio or in the summer comfort calculation?
+
+[Restart of heating and cooling before people come back](components/restart-of-heating.yaml), `other-calculations` · The second sentence of p. 556, with p. 168 and Eq. 800, p. 521
+
+- `energy-use-only` **(chosen)**: No, only in Th-C. Elsewhere take 0 °C, 100 °C and i_relance = 0.
+- `always`: Yes. Run the component in every calculation, since Eq. 800 names no exception.
+
+Status: The text of p. 556.
 
 ### Which 24 hours does the average for day j cover?
 

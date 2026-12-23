@@ -1,0 +1,460 @@
+id: restart-of-heating
+title: Restart of heating and cooling before people come back
+version: 0.2.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.5, Eqs. 844 to 848
+  sheet: 8.5 C_Ein_Programmation des relances des systèmes
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  While people are away the setpoint is lower in winter and higher in summer. A programmer brings the normal setpoint back a few hours before they return, so that
+  the rooms are comfortable on arrival. This component says for one hour whether that restart is running, and gives the setpoint that goes with it.
+how_to_use: >
+  Run it once per group and per hour, in the energy calculation (Th-C) only, before heating-and-cooling-need. Pass both temperatures back in the next hour.
+  Eq. 800 (p. 521) then takes the higher of theta_iich and theta_iich_relance for heating, and the lower of theta_iifr and theta_iifr_relance for cooling. The values 0 °C and 100 °C
+  mean that no restart is running. They change nothing there, as long as the setpoints lie between them. In Th-B and Th-D take these two values and i_relance = 0 without running this component: see the reading other-calculations.
+  i_relance goes to the local fans of the emitters. Eq. 812 (p. 525) calls it idrelance, and we take the two as the same. For an air handling unit take the highest i_relance of the groups that it serves (Eq. 849, p. 561).
+  The page does not say what holds for a unit that serves no group.
+  Page 521 also announces a change of the cooling setpoint by ceiling fans, δθconsfr. Eq. 800 does not contain it, and it does not concern this sheet.
+  A group without cooling passes Aut_fr_eff = 0. Its other inputs for cooling must still be admissible, and have no effect.
+
+indexes:
+  ahead: { meaning: 'the hour that is calculated and the six after it' }
+
+constants:
+  theta_ext_reg_sup: { unit: degC, value: '15', table: '91', page: 557, meaning: 'outdoor temperature at which the duration of an optimiser is 0 before rounding. See the readings nil-from-15-degrees and limit-for-the-fixed-hours' }
+  duree_max: { unit: h, value: '3', eq: '844', page: 560, meaning: 'longest restart of an optimiser, reached at the base temperature. The name is ours' }
+  theta_iich_sans: { unit: degC, value: '0', eq: '845, 846', page: 560, meaning: 'heating setpoint that stands for no restart. The name is ours' }
+  theta_iifr_sans: { unit: degC, value: '100', eq: '845, 847', page: '560, 561', meaning: 'cooling setpoint that stands for no restart. The name is ours' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
+
+tables:
+  T92_courte:
+    unit: h
+    by: [Type_pgrm_ch]
+    table: '92'
+    page: 559
+    meaning: 'heating: hours of restart after an absence of less than 48 hours'
+    values: { '1': '2', '2': '2', '3': '1' }
+  T92_prolongee:
+    unit: h
+    by: [Type_pgrm_ch]
+    table: '92'
+    page: 559
+    meaning: 'heating: the same after a longer absence. For type 3 the table refers to Eq. 844'
+    values: { '1': '6', '2': '4' }
+  T93_courte:
+    unit: h
+    by: [Type_pgrm_fr]
+    table: '93'
+    page: 559
+    meaning: 'cooling: hours of restart after an absence of less than 48 hours. The 0 of type 3 stands for permanent cooling. It decides nothing, because Eq. 847 looks at the type first'
+    values: { '1': '1', '2': '1', '3': '0' }
+  T93_prolongee:
+    unit: h
+    by: [Type_pgrm_fr]
+    table: '93'
+    page: 559
+    meaning: 'cooling: the same after a longer absence'
+    values: { '1': '3', '2': '2', '3': '0' }
+
+inputs:
+  Type_pgrm_ch: { unit: choice, one_of: ['1', '2', '3'], meaning: 'programmer for heating (p. 559): 1 a clock with fixed times, 2 such a clock with a control by the room, 3 an optimiser. One for all emitters of the group. It comes from the project: Table 91 (p. 557) prints no conventional value. See the reading no-programmer' }
+  Type_pgrm_fr: { unit: choice, one_of: ['1', '2', '3'], meaning: 'programmer for cooling (p. 559): 1 and 2 as for heating, 3 no clock. No conventional value either' }
+  n_ahead: { unit: '1', per: ahead, meaning: 'how many hours after the calculated hour: 0 for that hour itself, up to 6. The hours follow each other in the simulation. When the clocks change, look up each one at its own legal time' }
+  p_ch: { unit: '1', per: ahead, from: zone-schedules, meaning: 'heating in that hour: 1 normal, 0 reduced for less than 48 hours, −1 for longer (Table 91, p. 557). It is the value that chooses the setpoint in Eq. 30 (p. 59). See the readings which-indicator and end-of-the-year' }
+  p_fr: { unit: '1', per: ahead, from: zone-schedules, meaning: 'the same for cooling. Table 91 does not explain its values. Table 93 uses 0 and −1 in the same way' }
+  Aut_ch_eff: { unit: '1', meaning: '1 if the heating of the group can run on this day, otherwise 0. Sheet 8.4 finds it (Eqs. 839 to 841, pp. 554–555). No component does yet. It is Aut_ch_pro of season-of-the-day if the generators serve no other group. See the reading return-out-of-season' }
+  Aut_fr_eff: { unit: '1', meaning: 'the same for cooling, from Aut_fr_pro' }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: 'outdoor air temperature in this hour. Used for an optimiser only' }
+  theta_base_ext: { unit: degC, from: outdoor-climate, meaning: 'base outdoor temperature of the site, corrected for altitude. Printed θext_base here. Used for an optimiser only' }
+  theta_iich_plus: { unit: degC, meaning: 'heating setpoint in normal occupation, the same that zone-schedules takes. Printed θiich_+' }
+  theta_iifr_plus: { unit: degC, meaning: 'cooling setpoint in normal occupation, likewise' }
+
+state:
+  theta_iich_relance_1: { unit: degC, from: restart-of-heating.theta_iich_relance, meaning: theta_iich_relance of the previous hour, initial: '0 °C (Eq. 845, p. 560). See the reading first-hour' }
+  theta_iifr_relance_1: { unit: degC, from: restart-of-heating.theta_iifr_relance, meaning: theta_iifr_relance of the previous hour, initial: '100 °C (Eq. 845, p. 560)' }
+
+equations:
+  p_ch_h: { unit: '1', eq: '846', page: 560, is: 'sum_over(ahead, p_ch if n_ahead == 0 else 0)', meaning: 'heating in this hour, printed pch(h)' }
+  p_fr_h: { unit: '1', eq: '847', page: 561, is: 'sum_over(ahead, p_fr if n_ahead == 0 else 0)', meaning: 'cooling in this hour, printed pfr(h)' }
+  Dt_lineaire:
+    { unit: h, eq: '844', page: 560, is: duree_max / (theta_base_ext - theta_ext_reg_sup) * (theta_ext - theta_ext_reg_sup),
+      meaning: 'what stands inside ARRONDI: 0 h at 15 °C and 3 h at the base temperature. The name is ours' }
+  Dt_arrondi:
+    { unit: h, eq: '844', page: 560, is: floor(Dt_lineaire / one_hour + 1 / 2) * one_hour,
+      meaning: 'the same as a whole number of hours, before the two limits. The page prints ARRONDI, the nearest whole number. See the reading half-an-hour. The name is ours' }
+  Dt_optimiseur:
+    { unit: h, eq: '844', page: 560, is: duree_max if Dt_arrondi >= duree_max else (0 * one_hour if Dt_arrondi <= 0 * one_hour else Dt_arrondi),
+      meaning: 'restart of an optimiser after a long absence. The page gives it the name of the next line' }
+  Dt_relance_ch:
+    unit: h
+    basis: 'Table 92, p. 559, with the first and third sentence of p. 560'
+    is: >
+      0 * one_hour if Aut_ch_eff == 0 or p_ch_h == 1 else (T92_courte[Type_pgrm_ch] if p_ch_h == 0
+      else (Dt_optimiseur if Type_pgrm_ch == '3' else T92_prolongee[Type_pgrm_ch]))
+    meaning: 'how long before the return heating starts. Eq. 846 prints it without _ch. The page gives none out of season or while people are there. We then write 0, which is not used'
+  Dt_relance_fr:
+    unit: h
+    basis: 'Table 93, p. 559, with the second sentence of p. 560'
+    is: '0 * one_hour if Aut_fr_eff == 0 or p_fr_h == 1 else (T93_courte[Type_pgrm_fr] if p_fr_h == 0 else T93_prolongee[Type_pgrm_fr])'
+    meaning: 'the same for cooling. Eq. 847 prints it without _fr'
+  p_ch_retour: { unit: '1', eq: '846', page: 560, is: 'sum_over(ahead, p_ch if n_ahead * one_hour == Dt_relance_ch else 0)', meaning: 'heating when a restart that begins now would end, printed pch(h+Δtrelance(h)). The name is ours' }
+  p_ch_avant: { unit: '1', eq: '846', page: 560, is: 'sum_over(ahead, p_ch if n_ahead * one_hour == Dt_relance_ch - one_hour else 0)', meaning: 'heating in the hour before that, printed pch(h+Δtrelance(h)-1). With a duration of 0 it would be the hour before this one. We write 0 for it. While heating is reduced it is not needed, since p_ch_retour is then below 1 already. While people are there p_ch_retour is 1, but Eq. 846 does not look at either. The name is ours' }
+  demarre_ch: { unit: '1', eq: '846', page: 560, is: 1 if p_ch_retour == 1 and p_ch_avant < 1 else 0, meaning: '1 if people come back after exactly that time. It counts only while heating is reduced. See the reading second-return. The name is ours' }
+  theta_iich_relance:
+    unit: degC
+    eq: '846'
+    page: 560
+    is: >
+      theta_iich_sans if Aut_ch_eff == 0 else (((theta_iich_plus if demarre_ch == 1 else theta_iich_sans) if theta_iich_relance_1 < theta_iich_plus
+      else theta_iich_relance_1) if p_ch_h < 1 else theta_iich_sans)
+    meaning: 'heating setpoint of the restart: the normal one while it runs, otherwise 0 °C. Once begun it goes on until people are back or the season ends'
+  p_fr_retour: { unit: '1', eq: '847', page: 561, is: 'sum_over(ahead, p_fr if n_ahead * one_hour == Dt_relance_fr else 0)', meaning: the same as p_ch_retour for cooling }
+  p_fr_avant: { unit: '1', eq: '847', page: 561, is: 'sum_over(ahead, p_fr if n_ahead * one_hour == Dt_relance_fr - one_hour else 0)', meaning: the same as p_ch_avant for cooling }
+  demarre_fr: { unit: '1', eq: '847', page: 561, is: 1 if p_fr_retour == 1 and p_fr_avant < 1 else 0, meaning: the same as demarre_ch for cooling }
+  theta_iifr_relance:
+    unit: degC
+    eq: '847'
+    page: 561
+    is: >
+      theta_iifr_sans if Aut_fr_eff == 0 else ((((theta_iifr_plus if demarre_fr == 1 else theta_iifr_sans) if theta_iifr_relance_1 > theta_iifr_plus
+      else theta_iifr_relance_1) if Type_pgrm_fr != '3' else theta_iifr_plus) if p_fr_h < 1 else theta_iifr_sans)
+    meaning: 'cooling setpoint of the restart: the normal one while it runs, otherwise 100 °C. Without a clock it is the normal one in every hour of the season in which nobody is there'
+  i_relance: { unit: '1', eq: '848', page: 561, is: 1 if theta_iich_relance > theta_iich_sans or theta_iifr_relance < theta_iifr_sans else 0, meaning: '1 if a restart is running in the group, printed irelance with gr above' }
+
+outputs: [theta_iich_relance, theta_iifr_relance, i_relance]
+
+readings:
+  which-indicator:
+    kind: contradiction
+    question: Do the values that announce the return know about holidays?
+    where: Table 91, p. 557, and the last item of p. 556, against Eq. 55, p. 63, and Table 3, p. 54
+    options:
+      with-the-year:
+        says: Yes. They are pch and pfr of Eq. 30 (p. 59), which also choose the setpoint of the hour.
+      week-only:
+        says: No. They are pch_s and Pfr_s of Eq. 55, which follow the table of the week alone. To calculate it, pass p_ch_s and p_fr_s of zone-schedules as p_ch and p_fr.
+    chosen: with-the-year
+    because: >
+      This sheet prints pch(t) without the s, and p. 556 wants restarts after weeks of absence, which the table of the week does not know. With it, an empty house would also be
+      heated up before each hour in which the table of an ordinary week has somebody come home, and the setpoint would drop when that hour begins.
+      Against it, sheet 4.1 hands out pch_s and Pfr_s under the title of the restart and hands out no others.
+    in_2012: Table 87, p. 541, prints the same symbols without the s.
+    status: No official answer known.
+  late-restart:
+    kind: error
+    question: Does heating or cooling start when it is already later than it should have started?
+    where: Eq. 846, p. 560, and Eq. 847, p. 561, with Eq. 844, p. 560
+    options:
+      as-printed:
+        says: No. A restart begins only if the return is exactly as many hours away as the duration found in this hour. If that hour is missed, there is none.
+      at-once:
+        says: Yes. It begins as soon as the return is not further away than the duration.
+        sets:
+          demarre_ch: '1 if max_over(ahead, p_ch if n_ahead * one_hour <= Dt_relance_ch else -1) == 1 else 0'
+          demarre_fr: '1 if max_over(ahead, p_fr if n_ahead * one_hour <= Dt_relance_fr else -1) == 1 else 0'
+    chosen: as-printed
+    because: >
+      The two conditions are explicit, and nothing in the sheet speaks of a late start. Yet p. 556 wants the setpoint reached on arrival. The options differ whenever the first return is nearer than the duration and nothing has started yet.
+      That happens in five ways. First, the duration of an optimiser grows when it gets colder. Take a base temperature of −9 °C and a long absence.
+      Three hours before the return it is −4.5 °C outdoors: the duration is 2 h, so nothing starts. Then it is −5 °C: the duration is 3 h, but only two hours are left, and nothing starts either. An hour later the same holds.
+      Because it became colder, the house is not heated up at all. Second, the duration grows because p goes from 0 to −1 during the absence.
+      Third, the absence is shorter than the duration, for instance one hour with a clock that needs two. Fourth, the season opens when less than the duration is left. Fifth, the year begins so.
+      As printed the restart is then mostly missed, and sometimes only late. If instead it gets warmer and the duration shrinks as fast as the hours left, neither option starts the heating.
+    in_2012: Eqs. 909 and 910, pp. 544 and 545, have the same conditions.
+    status: No official answer known. Uncertain.
+  second-return:
+    kind: wording
+    question: Can a restart begin for a second return, behind a shorter presence?
+    where: Eq. 846, p. 560, and Eq. 847, p. 561
+    options:
+      as-printed:
+        says: Yes. Only the hour of the return and the one before it are tested. The restart then begins too early for the first return, and stops at it.
+      first-return-only:
+        says: No. A restart begins only if nobody is there in any hour before that return.
+        sets:
+          demarre_ch: '1 if p_ch_retour == 1 and max_over(ahead, p_ch if n_ahead * one_hour < Dt_relance_ch else -1) < 1 else 0'
+          demarre_fr: '1 if p_fr_retour == 1 and max_over(ahead, p_fr if n_ahead * one_hour < Dt_relance_fr else -1) < 1 else 0'
+    chosen: as-printed
+    because: >
+      The equations look at two hours and at nothing between now and then. It takes a duration of 3 h or more, so an absence marked as long, and a presence and a second absence within six hours.
+    in_2012: Eqs. 909 and 910, pp. 544 and 545, have the same tests.
+    status: The equations. No official answer known.
+  return-out-of-season:
+    kind: gap
+    question: Does a restart begin for people who return on a day on which the season is closed?
+    where: §8.5.3.3, pp. 560–561, with Table 91, p. 557, and p. 554
+    options:
+      season-of-this-hour:
+        says: Yes. Only the season of the calculated hour counts. At the change of day the restart stops.
+      season-of-the-return-too:
+        says: No. To calculate it, pass 0 instead of 1 in p_ch for the hours of a day on which the heating season is closed, and the same in p_fr for cooling.
+    chosen: season-of-this-hour
+    because: >
+      The page tests Autch,eff(j) and Autfr,eff(j), where j is the day of the simulation, while the return is up to six hours ahead. A return shortly after midnight on the first day out of season
+      can therefore start the heating the evening before. The page does not mention this case. It concerns the last hours of a season only.
+    in_2012: Page 544 has the same condition for heating and p. 545 for cooling.
+    status: No official answer known. The indicator with the day j supports the choice.
+  no-programmer:
+    kind: gap
+    question: What holds for heating without any programmer?
+    where: §8.5.3.1, p. 559, with Table 91, p. 557
+    options:
+      one-of-the-three:
+        says: The sheet does not provide for it. The type must be given, and the component takes no default.
+      no-restart:
+        says: There is no restart. To calculate it, pass Aut_ch_eff = 0 to this component only.
+    chosen: one-of-the-three
+    because: >
+      Page 559 lists three types as the possible ones, and Table 91 lets the number run from 1 to 3 without a conventional value. Cooling has a type without a clock, and it means permanent cooling, not the absence of a restart.
+    in_2012: Page 543 has the same types.
+    status: No official answer known.
+  which-absence:
+    kind: gap
+    question: Which hour says whether the absence is a short or a long one?
+    where: Tables 92 and 93, p. 559, which print pch(t) and pfr(t), with Eqs. 846 and 847, pp. 560–561
+    options:
+      this-hour:
+        says: The hour that is calculated.
+      last-hour:
+        says: The last hour before the return. Not calculated here.
+      whole-absence:
+        says: The absence as a whole, so a long one stays long until people come back. Not calculated here, since the component does not see the hours before.
+    chosen: this-hour
+    because: >
+      The tables do not say what t is. The equations write the duration as Δtrelance(h), and test pch(h) and pfr(h) first. The choice matters only if the value changes between −1 and 0 within one absence.
+      If a long absence ends with some hours marked 0, for instance after a week of holidays that ends at midnight, the restart is that of a short absence. If the value goes from 0 to −1 when less than the longer duration is left, there is none.
+    in_2012: Tables 88 and 89, p. 543, print the same.
+    status: No official answer known. The argument h in the equations supports the choice.
+  half-an-hour:
+    kind: gap
+    question: To which whole number is a half rounded?
+    where: Eq. 844 and the sentence above it, p. 560
+    options:
+      up:
+        says: Up, so 2.5 h becomes 3 h.
+      down:
+        says: Down, so 2.5 h becomes 2 h.
+        sets:
+          Dt_arrondi: -floor(1 / 2 - Dt_lineaire / one_hour) * one_hour
+      to-even:
+        says: To the even number, as some programming languages do. 0.5 h becomes 0 h, and 1.5 h and 2.5 h become 2 h.
+        sets:
+          Dt_arrondi: (-floor(1 / 2 - Dt_lineaire / one_hour) if 2 * floor(floor(Dt_lineaire / one_hour) / 2) == floor(Dt_lineaire / one_hour) else floor(Dt_lineaire / one_hour + 1 / 2)) * one_hour
+    chosen: up
+    because: >
+      The page says the nearest whole number, and a half has two. Rounding up is the usual rule, and the one of the spreadsheet function with this name. It does happen: with a base temperature of −9 °C the halves fall on 11, 3 and −5 °C.
+    in_2012: Eq. 907, p. 544, is the same.
+    status: No official answer known.
+  nil-from-15-degrees:
+    kind: contradiction
+    question: From which outdoor temperature does an optimiser need no time after a long absence?
+    where: Table 91, p. 557, against Eq. 844, p. 560
+    options:
+      after-rounding:
+        says: From the temperature at which less than half an hour is left. With a base temperature of −9 °C it is every temperature above 11 °C.
+      from-15:
+        says: Only from 15 °C, so between 11 and 15 °C there would still be some time. Not calculated here. It would be less than half an hour, and the hourly formulas have no use for that.
+    chosen: after-rounding
+    because: >
+      Table 91 calls 15 °C the limit beyond which the duration is nil, which it is, but rounding makes it nil earlier. The limit is 15 °C less a sixth of the distance to the base temperature.
+      Page 560 asks for the rounding in words and in the equation. For the same reason the duration does not vary linearly, as the page says, but in steps of one hour.
+    in_2012: Table 87, p. 541, and Eq. 907, p. 544, print the same.
+    status: The equation. No official answer known.
+  limit-for-the-fixed-hours:
+    kind: contradiction
+    question: Is there a restart above 15 °C outdoors when Table 92 gives a fixed number of hours?
+    where: Table 91, p. 557, against Table 92, p. 559, and Eq. 844, p. 560
+    options:
+      only-in-the-formula:
+        says: Yes. The clocks, and an optimiser after a short absence, take their fixed hours in any weather. The limit of 15 °C belongs to Eq. 844.
+      for-every-restart:
+        says: No. Above 15 °C no heating restart begins.
+        sets:
+          Dt_relance_ch: >
+            0 * one_hour if Aut_ch_eff == 0 or p_ch_h == 1 or theta_ext > theta_ext_reg_sup else (T92_courte[Type_pgrm_ch] if p_ch_h == 0
+            else (Dt_optimiseur if Type_pgrm_ch == '3' else T92_prolongee[Type_pgrm_ch]))
+    chosen: only-in-the-formula
+    because: >
+      Table 92 prints the hours without a condition and refers to the weather for one case only, and no equation but Eq. 844 uses the limit. Against it, Table 91 describes 15 °C as the limit beyond which the duration of a restart is nil,
+      and does not restrict that to one type or to heating.
+    in_2012: Table 87, p. 541, and Table 88, p. 543, print the same.
+    status: No official answer known.
+  signs-for-no-restart:
+    kind: gap
+    question: What if a normal setpoint is 0 °C or lower for heating, or 100 °C or higher for cooling?
+    where: Table 91, p. 557, which sets no limits, with Eqs. 845 to 848, pp. 560–561
+    options:
+      refused:
+        says: It is refused, because 0 °C and 100 °C stand for no restart.
+      as-printed:
+        says: Calculate it as printed. The previous value 0 °C is then not below the setpoint and is kept, so no restart ever begins. Not calculated here.
+    chosen: refused
+    because: The sheet uses two ordinary temperatures as signs, which works only if every normal setpoint lies between them. No such setpoint is to be expected in a building.
+    in_2012: Table 87, p. 541, and Eqs. 908 to 911, pp. 544–545, do the same.
+    status: Ours. It concerns no ordinary building.
+  permanent-cooling:
+    kind: contradiction
+    question: Without a clock for cooling, what is theta_iifr_relance while people are there?
+    where: The sentence below Eq. 847, p. 561, against the last line of Eq. 847
+    options:
+      as-in-the-equation:
+        says: 100 °C, as with a clock.
+      all-season:
+        says: The normal setpoint, in every hour of the season.
+        sets:
+          theta_iifr_relance: >
+            theta_iifr_sans if Aut_fr_eff == 0 else (theta_iifr_plus if Type_pgrm_fr == '3' else (((theta_iifr_plus if demarre_fr == 1 else theta_iifr_sans)
+            if theta_iifr_relance_1 > theta_iifr_plus else theta_iifr_relance_1) if p_fr_h < 1 else theta_iifr_sans))
+    chosen: as-in-the-equation
+    because: >
+      The sentence itself refers to the algorithm. The setpoint of the group is the same either way, because Eq. 800 (p. 521) takes the lower of this value and theta_iifr, which is the normal setpoint
+      while people are there. Only i_relance differs: with the other option it would be 1 all season.
+    in_2012: Page 545 has the same sentence and the same equation (910).
+    status: No official answer known. The cooling setpoint does not depend on it.
+  fans-without-a-clock:
+    kind: contradiction
+    question: Is there a restart for the local fans when cooling has no clock?
+    where: Eq. 848, p. 561, with Eq. 812, p. 525, against Table 93, p. 559
+    options:
+      as-printed:
+        says: Yes, in every hour of the cooling season in which nobody is there.
+      only-with-a-clock:
+        says: No. Without a clock only heating can give i_relance = 1.
+        sets:
+          i_relance: "1 if theta_iich_relance > theta_iich_sans or (theta_iifr_relance < theta_iifr_sans and Type_pgrm_fr != '3') else 0"
+    chosen: as-printed
+    because: >
+      Eq. 848 looks at the temperature alone and makes no exception. Against it, Table 93 gives this type a restart of 0 h, and Eq. 812 runs the fans of the emitters at full speed
+      whenever the indicator is 1. In an empty building they would do so for hours on end, which can hardly be meant.
+    in_2012: Eq. 911, p. 545, and Table 89, p. 543, are the same.
+    status: No official answer known. Uncertain. It has no effect without local fans or an air handling unit.
+  first-hour:
+    kind: gap
+    question: Are 0 °C and 100 °C the values before the first hour of the year or those of the first hour itself?
+    where: Eq. 845 and the sentence below it, p. 560, with p. 56
+    options:
+      before-the-first-hour:
+        says: Those before it. The first hour is calculated like every other.
+      of-the-first-hour:
+        says: Those of the first hour. To calculate it, pass Aut_ch_eff = 0 and Aut_fr_eff = 0 in that hour.
+    chosen: before-the-first-hour
+    because: >
+      Our own convention decides here, more than the page. Eqs. 846 and 847 need a value of the hour before, and this gives one to the first hour too, which legal-time numbers 1. The wording leans clearly the other way:
+      p. 560 calls h = 0 the initial time step of the simulation and starts the calculation after it, and p. 56 counts the hours of the year from 0. It does not settle it, because Table 1 (p. 28) has both numbers, 0 for the start of the first hour and 1 for its end.
+      The options differ only if a restart is due in the first hour of the year, or if cooling without a clock is in season then. With the other option a clock then misses its restart, because late-restart stays as printed, and permanent cooling begins an hour later.
+    in_2012: Eq. 908, p. 544, is the same.
+    status: No official answer known. Uncertain.
+  end-of-the-year:
+    kind: gap
+    question: What do the last six hours of the year see ahead of them?
+    where: Table 91, p. 557, which asks for the values up to h+6
+    options:
+      first-hours-of-the-year:
+        says: The first hours of the same year, as if it began again. Pass their values.
+      nobody-comes-back:
+        says: No return. Pass 0 for the hours after the last.
+    chosen: first-hours-of-the-year
+    because: >
+      The page does not say. The method describes one year, so the year itself is the only source of a next hour. The reading last-day-of-the-year of zone-schedules goes on with the first week of January in the same way.
+      At most the last six hours depend on it.
+    in_2012: Table 87, p. 541, asks for the same hours and is silent too.
+    status: Ours. No official answer known.
+  other-calculations:
+    kind: wording
+    question: Is there a restart in the Bbio or in the summer comfort calculation?
+    where: The second sentence of p. 556, with p. 168 and Eq. 800, p. 521
+    options:
+      energy-use-only:
+        says: No, only in Th-C. Elsewhere take 0 °C, 100 °C and i_relance = 0.
+      always:
+        says: Yes. Run the component in every calculation, since Eq. 800 names no exception.
+    chosen: energy-use-only
+    because: Page 556 says that it is applied only when energy use is calculated, and p. 168 lists it among the things that Cep adds to Bbio. Neither page names Th-D, so for that calculation the word only on p. 556 decides.
+    status: The text of p. 556.
+
+domain:
+  - { require: count(ahead) == 7, because: 'Table 91 (p. 557) asks for the hours h to h+6' }
+  - { require: n_ahead >= 0 and n_ahead <= 6 and n_ahead == floor(n_ahead), per: ahead, because: the hours are numbered from 0 to 6 }
+  - { require: 'sum_over(ahead, 2 ** n_ahead) == 127', because: 'each of the seven numbers must occur once. 127 is 1 + 2 + 4 + … + 64, and no other seven of these powers add up to it' }
+  - { require: p_ch == -1 or p_ch == 0 or p_ch == 1, per: ahead, because: 'Table 91 (p. 557) gives a meaning to these three values. zone-schedules has no others' }
+  - { require: p_fr == -1 or p_fr == 0 or p_fr == 1, per: ahead, because: the same }
+  - { require: Aut_ch_eff == 0 or Aut_ch_eff == 1, because: it is an indicator }
+  - { require: Aut_fr_eff == 0 or Aut_fr_eff == 1, because: it is an indicator }
+  - { require: theta_base_ext < theta_ext_reg_sup, because: 'Eq. 844 divides by the difference, so it has no value at 15 °C. Above that, the restart would be shorter when it is colder. The base temperatures of p. 31 are −3 °C or lower' }
+  - { require: theta_iich_plus > theta_iich_sans, because: '0 °C stands for no restart, so no setpoint may be 0 °C or lower. Table 91 (p. 557) prints no limits' }
+  - { require: theta_iifr_plus < theta_iifr_sans, because: 100 °C stands for no restart in the same way }
+  - { require: theta_iich_relance_1 == theta_iich_sans or theta_iich_relance_1 == theta_iich_plus, because: 'this component gives no other values, and the normal setpoint does not change during the year' }
+  - { require: theta_iifr_relance_1 == theta_iifr_sans or theta_iifr_relance_1 == theta_iifr_plus, because: the same }
+
+properties:
+  - name: a restart brings the normal setpoint and no other
+    true: (theta_iich_relance == theta_iich_plus or theta_iich_relance == theta_iich_sans) and (theta_iifr_relance == theta_iifr_plus or theta_iifr_relance == theta_iifr_sans)
+  - name: out of season there is none
+    true: (Aut_ch_eff == 1 or theta_iich_relance == theta_iich_sans) and (Aut_fr_eff == 1 or theta_iifr_relance == theta_iifr_sans)
+  - name: the sign for no restart of heating is 0 °C
+    when: Aut_ch_eff == 0
+    true: theta_iich_relance == 0 * theta_iich_plus
+  - name: that of cooling is 100 °C
+    when: Aut_fr_eff == 0
+    true: 15 * theta_iifr_relance == 100 * theta_ext_reg_sup
+  - name: when people are back it is over
+    true: >
+      (sum_over(ahead, p_ch if n_ahead == 0 else 0) < 1 or theta_iich_relance == theta_iich_sans)
+      and (sum_over(ahead, p_fr if n_ahead == 0 else 0) < 1 or theta_iifr_relance == theta_iifr_sans)
+  - name: heating never starts if nobody comes within six hours
+    when: max_over(ahead, p_ch) < 1 and theta_iich_relance_1 < theta_iich_plus
+    true: theta_iich_relance == theta_iich_sans
+  - name: nor does cooling with a clock
+    when: max_over(ahead, p_fr) < 1 and theta_iifr_relance_1 > theta_iifr_plus and Type_pgrm_fr != '3'
+    true: theta_iifr_relance == theta_iifr_sans
+  - name: a heating restart that is running goes on until people are back
+    when: Aut_ch_eff == 1 and theta_iich_relance_1 == theta_iich_plus and sum_over(ahead, p_ch if n_ahead == 0 else 0) < 1
+    true: theta_iich_relance == theta_iich_plus
+  - name: so does one of cooling
+    when: Aut_fr_eff == 1 and theta_iifr_relance_1 == theta_iifr_plus and sum_over(ahead, p_fr if n_ahead == 0 else 0) < 1
+    true: theta_iifr_relance == theta_iifr_plus
+  - name: after a short absence a clock starts the heating two hours before the return, an optimiser one hour
+    when: Aut_ch_eff == 1 and theta_iich_relance_1 < theta_iich_plus and sum_over(ahead, p_ch if n_ahead == 0 else 0) == 0
+    true: >
+      (theta_iich_relance == theta_iich_plus) == ((sum_over(ahead, p_ch if n_ahead == 1 else 0) == 1) if Type_pgrm_ch == '3'
+      else (sum_over(ahead, p_ch if n_ahead == 1 else 0) < 1 and sum_over(ahead, p_ch if n_ahead == 2 else 0) == 1))
+  - name: after a long absence a clock starts it six hours before, or four with a control by the room
+    when: Aut_ch_eff == 1 and theta_iich_relance_1 < theta_iich_plus and sum_over(ahead, p_ch if n_ahead == 0 else 0) == -1 and Type_pgrm_ch != '3'
+    true: >
+      (theta_iich_relance == theta_iich_plus) == ((sum_over(ahead, p_ch if n_ahead == 5 else 0) < 1 and sum_over(ahead, p_ch if n_ahead == 6 else 0) == 1) if Type_pgrm_ch == '1'
+      else (sum_over(ahead, p_ch if n_ahead == 3 else 0) < 1 and sum_over(ahead, p_ch if n_ahead == 4 else 0) == 1))
+  - name: an optimiser takes one hour from a sixth of the way between 15 °C and the base temperature, two from half way and three from five sixths
+    when: Aut_ch_eff == 1 and theta_iich_relance_1 < theta_iich_plus and sum_over(ahead, p_ch if n_ahead == 0 else 0) == -1 and Type_pgrm_ch == '3'
+    true: >
+      (theta_iich_relance == theta_iich_plus) == (
+      (6 * (theta_ext_reg_sup - theta_ext) >= 5 * (theta_ext_reg_sup - theta_base_ext) and sum_over(ahead, p_ch if n_ahead == 2 else 0) < 1 and sum_over(ahead, p_ch if n_ahead == 3 else 0) == 1)
+      or (6 * (theta_ext_reg_sup - theta_ext) >= 3 * (theta_ext_reg_sup - theta_base_ext) and 6 * (theta_ext_reg_sup - theta_ext) < 5 * (theta_ext_reg_sup - theta_base_ext)
+      and sum_over(ahead, p_ch if n_ahead == 1 else 0) < 1 and sum_over(ahead, p_ch if n_ahead == 2 else 0) == 1)
+      or (6 * (theta_ext_reg_sup - theta_ext) >= theta_ext_reg_sup - theta_base_ext and 6 * (theta_ext_reg_sup - theta_ext) < 3 * (theta_ext_reg_sup - theta_base_ext)
+      and sum_over(ahead, p_ch if n_ahead == 1 else 0) == 1))
+  - name: a clock starts the cooling one hour before the return after a short absence
+    when: Aut_fr_eff == 1 and theta_iifr_relance_1 > theta_iifr_plus and sum_over(ahead, p_fr if n_ahead == 0 else 0) == 0 and Type_pgrm_fr != '3'
+    true: (theta_iifr_relance == theta_iifr_plus) == (sum_over(ahead, p_fr if n_ahead == 1 else 0) == 1)
+  - name: and three hours before it after a long one, or two with a control by the room
+    when: Aut_fr_eff == 1 and theta_iifr_relance_1 > theta_iifr_plus and sum_over(ahead, p_fr if n_ahead == 0 else 0) == -1 and Type_pgrm_fr != '3'
+    true: >
+      (theta_iifr_relance == theta_iifr_plus) == ((sum_over(ahead, p_fr if n_ahead == 2 else 0) < 1 and sum_over(ahead, p_fr if n_ahead == 3 else 0) == 1) if Type_pgrm_fr == '1'
+      else (sum_over(ahead, p_fr if n_ahead == 1 else 0) < 1 and sum_over(ahead, p_fr if n_ahead == 2 else 0) == 1))
+  - name: without a clock cooling keeps the normal setpoint while nobody is there
+    when: Aut_fr_eff == 1 and Type_pgrm_fr == '3' and sum_over(ahead, p_fr if n_ahead == 0 else 0) < 1
+    true: theta_iifr_relance == theta_iifr_plus
+  - name: the indicator says whether one of the two runs
+    true: (i_relance == 1) == (theta_iich_relance == theta_iich_plus or theta_iifr_relance == theta_iifr_plus) and (i_relance == 0 or i_relance == 1)
+  - name: a clock does not look at the weather
+    when: Type_pgrm_ch != '3'
+    shift: { by: '4', of: [theta_ext], outputs: [] }
+
+accuracy:
+  absolute: '1e-9'
+  basis: Every result is one of the inputs or a constant. It jumps where the outdoor temperature gives an optimiser a duration that lies exactly halfway between two whole hours.
