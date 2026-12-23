@@ -1495,6 +1495,11 @@ describe('A changed figure', () => {
           language === 'fr' ? ['1 250', '1 346'] : ['1,250', '1,346']
         )
         expect(out, width + ' px').toBe(0)
+        // The three values stand on one line, however long the name above one of them.
+        const lines = await page
+          .locator('.tabValue')
+          .evaluateAll(all => all.map(node => node.getBoundingClientRect().top))
+        expect(Math.max(...lines) - Math.min(...lines), width + ' px').toBeLessThanOrEqual(1)
       }
       await close()
     })

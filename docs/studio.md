@@ -88,7 +88,7 @@ A study or a declaration of your own has at most its climate to set, and the pag
 
 ### Describe your own house
 
-**Décrire ma maison · Describe my house**, is **Votre maison : La décrire · Your house: Describe it** above the list. Its plan and its questions take the place of the picture, with the settings beside them. **Voir ses images · See its pictures** ends it, and **Modifier la description · Edit the description** opens it again. It serves someone who has decided the shape and not the insulation or the equipment, and someone who has finished.
+**Votre maison : La décrire · Your house: Describe it**, above the list, opens **Décrire ma maison · Describe my house**. Its plan and its questions take the place of the picture, with the settings beside them. **Voir ses images · See its pictures** ends it, and **Modifier la description · Edit the description** opens it again. It serves someone who has decided the shape and not the insulation or the equipment, and someone who has finished.
 
 - **A figure is there before the first answer.** Every question has an assumed value and says so. An answer replaces it, and **supposer · assume** gives it back. The headline and the list count what is still assumed.
 - **Three questions come first**: department, outside dimensions, storeys. Three folded parts hold the rest: orientation, shape and roof; windows and neighbours on each side; area, rooms and altitude. Insulation and equipment are the settings beside them, and are asked nowhere else: each row says whether its value is assumed, and a choice decides it.
