@@ -13,6 +13,7 @@ source:
 summary: >
   Solar collectors, a boiler or a heat pump can warm a hot water tank through an exchanger, for example a coil of pipe near the bottom. How well that works depends on how warm the water around the exchanger is.
   The tank has four zones, one above the other, and the exchanger may reach through several of them. This component gives the average temperature of the zones along its height, halfway between the start of the hour and the end of the draws.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each exchanger in the tank, after the last draw and before any heat goes in. An electric element needs no such temperature: its sheet takes none (pp. 690–692).
   The run base is for the main heater or the solar loop. Its theta_b_moy_ech goes to solar-loop, for one tank. Where several tanks share a solar loop, it goes to shared-solar-loop first. The run backup is for a second heater in the same tank.

@@ -9,6 +9,7 @@ source:
 summary: >
   Some ventilation systems can move much more air on a cool night, to cool the rooms. This component gives that flow for one group, on one side of the system, with the sign that the method uses.
   Ducts that must carry more air are larger, and larger ducts leak more. So it also gives the area of the ducts, which then holds for the whole year.
+how_often: { is: once, page: 465 }
 how_to_use: >
   Run it once per building for each group and each side: once with the outlets (Isouf 0) and, if the system blows air in, once with the inlets (Isouf 1). It comes before the other components for ventilation.
   q_rafnoc goes to extra-ventilation, which decides hour by hour when this flow replaces the normal one.

@@ -14,6 +14,7 @@ summary: >
   The Bbio does not look at the ventilation system that will be installed. Every building gets the same imaginary one: a supply
   and an extract fan that use no power, and between them a heat exchanger that recovers half of the difference in temperature.
   This component gives the temperature and the humidity of the air that it blows in, and the mass of air that it moves.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, before zone-air-balance, which takes q_m_spec_souffle and q_m_spec_repris of all groups.
   The supplied air is then one of the flows that enter the group in group-exchanges: q_m_spec_souffle at T_air_souffle with

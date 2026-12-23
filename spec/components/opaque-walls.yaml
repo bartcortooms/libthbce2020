@@ -14,6 +14,7 @@ summary: >
   An opaque wall is any wall, roof or floor that lets no light through. For each opaque wall of one group and one hour,
   this component returns the conductance to outdoors, the solar heat that enters through it and the heat exchanged with
   the sky. It then adds them up for the group, and gives the areas and conductances by slope.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, with every opaque wall through which the group loses heat. The irradiances already take account of
   the orientation, the slope and the shading (§3.2): they are Drp_ev, Dfp_ev and Rrp_ev of the component shading-by-masks.

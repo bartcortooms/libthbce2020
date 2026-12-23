@@ -12,6 +12,7 @@ source:
     pages: pages of the PDF
 summary: >
   Outdoor air can skip a ground duct through a bypass. In this control the air skips it when the rooms are warm and the air outside is cooler than the rooms, but not too cold. This component says for one hour whether the bypass is open.
+how_often: { is: hour }
 how_to_use: >
   You probably do not need it. Annexe III has two controls for the same bypass, and we follow the other one, which is part of ground-duct. See the reading which-control there. Whoever follows this one passes delta_by_pass_PC to ground-duct.
   Run it once per duct and per hour, before ground-duct, with all units that take their air from the duct. Nothing passes from one hour to the next, except the room temperatures.

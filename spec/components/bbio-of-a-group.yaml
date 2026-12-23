@@ -13,6 +13,7 @@ source:
 summary: >
   Bbio is one number for the needs of a whole year, in points. This component adds up the twelve months of one group of rooms and
   weighs them. Light counts for 5, heat and cold for 2.
+how_often: { is: year-end, because: Ours. It takes results of the whole year }
 how_to_use: >
   Run it once per group, with the twelve results of monthly-needs-of-a-group. The three yearly needs go to bbio-of-a-zone-or-building.
   Do not add up the Bbio of groups.

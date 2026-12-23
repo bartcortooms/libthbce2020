@@ -13,6 +13,7 @@ source:
 summary: >
   A heat pump seldom works at full power. Some machines slow their compressor down, others switch it on and off. Fans and electronics use some power even when no heat is asked for.
   This component corrects the few numbers that describe this, according to their proof, and gives a default where there is none.
+how_often: { is: once, page: 1690 }
 how_to_use: >
   Run it once per machine and per use, before the first hour of the year. Do not run it for the hot water of a machine that also heats or cools: it is refused. That use has no
   correction for part load (pp. 809 and 810), and W_aux_0 is the one of the heating (p. 808). A machine with several uses has one W_aux_0 for all of them (p. 808), so give all its runs the same Statut_taux, Taux and Pabs_pivot_ch.

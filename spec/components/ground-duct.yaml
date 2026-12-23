@@ -13,6 +13,7 @@ source:
 summary: >
   A ground duct (puits climatique, puits canadien) leads outdoor air through buried pipes before the ventilation blows it into a building. The ground warms the air in winter and cools it in summer. A bypass lets the
   air skip the pipes when that does not help. This component gives the temperature at which the air reaches the ventilation unit in one hour.
+how_often: { is: hour }
 how_to_use: >
   Run it for each duct, in each hour, with all units that take their air from it. A unit that blows air in can have one, alone or with extraction (p. 456). A unit that only extracts cannot, and no unit can have a duct
   with air and one with water at the same time (Eq. 386, p. 359).

@@ -14,6 +14,7 @@ summary: >
   A veranda or winter garden is not heated, but the sun warms it and its floor and walls keep that heat for a few hours. This component gives its
   temperature at the end of each hour. From that follows how much heat the walls and windows between the house and the veranda lose, or
   gain, compared with outdoors. The veranda also takes away part of the sun and light on those windows.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each glazed space, after buffer-space-heated-side and glazed-buffer-space-control. Pass theta_et to the next hour. Give b_therm and b_solaire
   to every wall and bridge that faces the space: opaque-walls calls them b_therm_k and b_solaire_k, and thermal-bridges b_therm_l and

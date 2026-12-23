@@ -14,6 +14,7 @@ summary: >
   A garage, cellar or attic is warmer than outdoors in winter, so a wall towards it loses less heat than an outer wall. A factor
   worked out beforehand says how much less. A water heater that takes its heat from the air of the space cools it, and the
   factor then changes every hour. No sun and no light pass through such a space.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each such space, after buffer-space-heated-side. Give b_therm and b_solaire to every wall and bridge that faces the
   space: opaque-walls calls them b_therm_k and b_solaire_k, and thermal-bridges b_therm_l and b_solaire_l. window-heat-and-light takes

@@ -13,6 +13,7 @@ source:
 summary: >
   The method gives every home a fixed amount of hot water. Taps that save water make it a little smaller, and so does a home with showers and no
   bath. A very large bath makes it larger. This component returns the factor by which the amount is multiplied.
+how_often: { is: once, page: 1047 }
 how_to_use: >
   Run it once per group. The factor does not change during the year (p. 1047). Pass corr_e to hot-water-needs, with the same emitters in the same order.
   The sheet does not name the calculations it serves (Th-B, Th-C or Th-D), and nothing in it depends on them.

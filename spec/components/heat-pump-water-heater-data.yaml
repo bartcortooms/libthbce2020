@@ -9,13 +9,14 @@ source:
 summary: >
   A heat pump water heater is a tank with a small heat pump. A laboratory tests the whole, but the method calculates tank and heat pump apart. An official tool, IdCET, therefore looks for the three numbers with which the method repeats the test:
   the heat loss of the tank, the COP of the heat pump at one pair of temperatures, and the electric power it takes there. This component takes those three numbers and turns them into the inputs of the calculation of a year.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once per water heater, before the first hour of the year, for an electric machine on outdoor, indoor or extracted air. Its inputs are the results of IdCET and four facts about the test. The outputs have the names of the inputs that they feed.
   heat-pump-performance-table takes Sys_Thermo, Statut_donnees, M_aval, M_amont and the lists Performance, COR and Pabs, with the same theta_aval. Enter 0 there for Val_COP and Val_Pabs, and any word for Statut_val_pivot: they have no effect.
   heat-pump-part-load-data takes Statut_taux, Taux and Fonc_compr, with hot-water as usage, no as several_uses, declared as Statut_fonct_part, and Pabs_pivot of heat-pump-performance-table as Pabs_pivot_usage. Its other inputs have no effect: enter default for Statut_fonct_continu, and 1 for LRcontmin and Ccp.
   tank-losses takes V_tot, UA_S and Statut_UA. tank-thermostat takes Statut_dtheta and dtheta_base. heat-pump-air-source takes air, and so does heat-pump-in-an-hour. exchanger-of-a-tank-heater takes V_tot, with unknown as origine_UA_hx.
   Not given here, because the pages do not: the hours of heating and the zone of the sensor, for tank-thermostat, and the limits of the heat pump, for heat-pump-in-an-hour. Enter those of the product. For the highest temperature of the tank and the height of the exchanger see the reading highest-temperature-and-height, and for the setpoint setpoint-of-the-test.
-  Left out: the search for the three numbers itself (Eqs. 2225 to 2249, pp. 1275–1286), and a machine on water (Eq. 2259, p. 1288).
+  The search for the three numbers is in water-heater-test-setup, -draws, -hour and -match. Left out: a machine on water (Eq. 2259, p. 1288, is in water-heater-test-setup).
 
 indexes:
   row: 'rows of the table of performances, one for each downstream temperature'

@@ -14,6 +14,7 @@ summary: >
   A mask is anything that keeps sunlight from a surface. Fins beside a vertical surface and an overhang above it shade a
   part of it. A distant building hides the sun from the whole surface or not at all. For one surface and one hour, this component returns the
   share of the sunlight that is left, and the sunlight and visible light that reach the surface.
+how_often: { is: hour }
 how_to_use: >
   Run it once per surface and per hour, with the same gamma, psi, alpha and beta as in sun-and-sky-on-a-surface. For a
   mask that is absent, give a depth of 0 (d_vg, d_vd, d_hm), a height of 0 (hp_E) or a factor of 1 (F_E_Az_dir,

@@ -14,6 +14,7 @@ summary: >
   Before the heat balance of a group can be solved, its walls, windows and entering air must be reduced to five
   conductances, one heat capacity and three outdoor temperatures. This component calculates them for one hour.
   The sun on a wall, and the cold sky above it, become a higher or lower outdoor temperature.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, then pass H_gei, H_ges, H_gemq, H_gis, H_gmqs, C_mq, theta_ei_eq, theta_es and
   theta_em to group-heat-balance under the same names. A_tparois and A_mq serve Eqs. 349 to 352, which share out the

@@ -9,6 +9,7 @@ source:
 summary: >
   A lift uses electricity while it moves and while it waits. This component estimates how often the people of a building take it in a year, what a mean trip costs,
   and what the light, the doors and the controls use between trips. It spreads the use of the year over the hours and over the zones that the lift serves.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each lift. The page has tables for all lifts and all zones together. The format of this specification has no such double lists, so one run is one lift and the zones are a list.
   Q_autres then stands for the other lifts. The sum over the lifts in Eq. 2309 is left to you: add W_cef_ascenseurs of all lifts, zone by zone, and give it to energy-use-of-a-zone-or-building under the same name.

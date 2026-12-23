@@ -13,14 +13,15 @@ source:
 summary: >
   Between the heating networks of the groups and the heaters the method always places one more network, shared by the groups. A house has no such pipes, but the step remains, with a length of 0.
   It loses no heat and has no pump. It adds up the heat asked, and gives the heaters one temperature: that of the mixed water, or the average air temperature of the rooms if the heaters warm the air directly.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each shared network that heats, after losses-of-the-heating-pipes and after the heat balance of the hour. Then give its results to temperature-of-a-generation, and Q_sys_ch to generation-control as one element of Q_sys.
   Every heating network of a group belongs to exactly one shared network (p. 588), and every shared network to exactly one generation (p. 603). See the reading one-shared-network-or-several of temperature-of-a-generation.
   With id_type water it covers a house with radiators, a heated floor or both. With one network all values pass unchanged. With id_type air it covers heaters without water: electric heaters, stoves and small air conditioners (p. 595), and heat pumps that
   warm the air directly (p. 588). Take each emitter of a group, or all its emitters on the same shared network together, as one network then, because the text gives them a fictitious one (p. 588).
-  Real shared pipes, as in a block of flats, are not covered: they lose heat and have a pump (Eqs. 905, 908 and 922 to 928, pp. 597 to 608). Their temperatures follow the same equations.
-  Without length and pump, the losses and the electricity of a shared network are 0. Pass 0 for them to recovered-losses and energy-use-of-a-zone-or-building.
-  Also left out: the networks of air handling units, which have sheets of their own (8.11 and 8.12), cooling (Eqs. 909 to 917), coils in the supply air (Eq. 899, p. 596), the design flow, which only a pump uses (Eq. 902, p. 597), and the shares of the groups in the demand (Eq. 893, p. 594), which are in demand-of-a-group-on-the-generators.
+  Real shared pipes, as in a block of flats, lose heat and have a pump. Their temperatures and flow are those calculated here. Then run losses-of-the-shared-heating-pipes: it gives the losses, the electricity, and a Q_sys_ch with the losses, which replaces the one from here.
+  Without it, the losses and the electricity of a shared network are 0. Pass 0 for them to recovered-losses and energy-use-of-a-zone-or-building.
+  Also left out: the networks of air handling units, which have sheets of their own (8.11 and 8.12), cooling (Eqs. 909 to 917), which is in cooling-pipes-between-groups, coils in the supply air (Eq. 899, p. 596), the design flow, which only a pump uses (Eq. 902, p. 597), and the shares of the groups in the demand (Eq. 893, p. 594), which are in losses-of-the-shared-heating-pipes and in demand-of-a-group-on-the-generators.
 
 indexes:
   ds: { meaning: 'one heating network inside a group, printed ds, that this shared network supplies. Several can lie in one group' }
@@ -48,7 +49,7 @@ inputs:
 equations:
   i_relance: { unit: '1', eq: '888', page: 593, is: 'max_over(ds, i_relance_ds)', meaning: 1 if a restart is running in at least one of the groups }
   Q_sys_ds_req_ch: { unit: Wh, eq: '889', page: 593, is: 'sum_over(ds, Q_sys_ch_ds)', meaning: heat that all networks of the groups ask for }
-  Q_sys_ch: { unit: Wh, eq: '919, 928', page: '607, 608', is: Q_sys_ds_req_ch, meaning: 'heat that the shared network asks of the generation. Eq. 928 adds the losses of the shared pipes, which are 0 for a length of 0' }
+  Q_sys_ch: { unit: Wh, eq: '919, 928', page: '607, 608', is: Q_sys_ds_req_ch, meaning: 'heat that the shared network asks of the generation. Eq. 928 adds the losses of the shared pipes, which are 0 for a length of 0. With real shared pipes take Q_sys_ch of losses-of-the-shared-heating-pipes' }
   A_dess_ds: { unit: m**2, per: ds, eq: '890', page: 593, is: Rat_eff_ch_ds * A_gr, meaning: 'floor area that the network serves. The name is ours. If a group has several networks here, the page adds them first' }
   A_dess_ch: { unit: m**2, eq: '890', page: 593, is: 'sum_over(ds, A_dess_ds)', meaning: floor area that the shared network serves }
   Rat_surf: { unit: '1', per: ds, eq: '891', page: 593, is: A_dess_ds / A_dess_ch, meaning: share of the network in that area }
@@ -93,7 +94,7 @@ readings:
     because: >
       The page prints the same step twice, one after the other, with MIN and then with MAX. The introduction of the sheet says that the departure is the highest temperature that the groups require. Water at the lowest one would be too cold for the others,
       and a network at rest would bring it down to the temperature of its room. For cooling the lowest is right, and Eq. 914 (p. 600) prints it in the same words as Eq. 905.
-      The two equations also differ in the part of the hour in which the shared pipes lose heat, which has no effect with a length of 0. With one network there is no difference.
+      The two equations also differ in the part of the hour in which the shared pipes lose heat, see part-of-the-hour of losses-of-the-shared-heating-pipes. With one network there is no difference.
     in_2012: Only the version with MAX (Eq. 967, p. 580), and the same introduction (p. 572).
     status: The text itself settles it.
   networks-at-rest:

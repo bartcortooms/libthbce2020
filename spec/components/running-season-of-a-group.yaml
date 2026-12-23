@@ -13,6 +13,7 @@ source:
 summary: >
   If the pipes to a group cannot be shut off at the generator, the group is heated for as long as the generator is in season, also for the sake of other groups. If they can, the group keeps its own season.
   This component gives the season in which the heating and the cooling of one group really run.
+how_often: { is: day, page: 554, because: 'Where no generation is passed, so in Th-B and Th-D, it follows season-of-the-day at 9 h instead. That is ours' }
 how_to_use: >
   Run it once per group and per day, after season-of-a-generation has run for every generation that serves the group, and in the same hour. The result holds for the whole day. See the readings hour-of-the-change and which-clock there.
   In Th-B pass no generation at all, and i_clim = 1 for every group. The results are then the seasons of the group itself, which is Eq. 91 (p. 93). They change at 9 h with those seasons, so run it at the first hour of the year and then at 9 h. For Th-D see the reading summer-comfort.

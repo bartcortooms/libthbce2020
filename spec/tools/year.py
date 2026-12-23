@@ -96,6 +96,8 @@ class Year:
         self.log, self.running, self.season_of, self.changes, self.opened = [], {}, [], [], None
         self.months = [{'Q_sys_ch': [], 'Q_sys_fr': [], 'C_ECL_GR': []} for _ in range(12)]
         # What does not change in the year
+        self.always |= {name: value[0] if isinstance(value, list) else value for name, value in
+                        self.run('reference-area', {}, **{name: [H['house'][name]] for name in ('Usage_number', 'SHAB_gr', 'SU_gr')}).items()}
         week = [value for day in self.scenarios['tables']['p_occ']['week'] for value in day]
         self.always |= self.run('weekly-occupied-hours', self.always, p_s_occ=week)
         self.factors = [self.run('window-factors', {**self.always, **w}) for w in H['windows']]

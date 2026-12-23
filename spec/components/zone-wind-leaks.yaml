@@ -14,6 +14,7 @@ summary: >
   How strongly the wind presses on a building depends on its height and on whether air can cross it. How much air leaks
   through its envelope depends on the area of walls, windows and roof and on how airtight they are. This component turns
   that description into the coefficients that the air balance of the zone needs.
+how_often: { is: once, because: 'Ours. The areas that it takes from opaque-walls and group-windows are the same in every hour, so the first hour is soon enough' }
 how_to_use: >
   Run it once per zone. Nothing in it changes during the year. Every output but h_moy, delta_trav_zone and Q_4Pa_surf is an input of
   zone-air-balance under the same name. That component also puts the leaks at their heights and divides those of the facades over four

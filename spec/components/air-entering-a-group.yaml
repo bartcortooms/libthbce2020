@@ -13,6 +13,7 @@ source:
 summary: >
   Air enters a group through leaks, air inlets and open windows, from the ventilation system, and from other groups through the hall.
   This component makes one list of it, with the mass, the temperature and the humidity of each flow, for the balances of heat and of water.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, and pass q_entering, theta_a and omega_a to group-exchanges. The two sums serve the balance of water (Eq. 829, p. 546).
   Make one entry for each of these. leaks: q_m_neuf_def of zone-air-balance. inlets: q_m_neuf_EA, with theta_o the T_AN of that component. windows: Qma_j of window-airflow.

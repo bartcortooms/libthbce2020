@@ -13,6 +13,7 @@ source:
 summary: >
   A boiler or a heat pump can heat several parts of a house, and one part can have several heaters. To decide when the heating season of one part ends, the method needs the heat that this part alone asks of all its heaters.
   This component adds that up for one hour, with the losses of the pipes. It does the same for cooling.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, in the energy calculation (Th-C) and for summer comfort (Th-D), after pipes-between-groups. season-day-totals takes the results of the 24 hours of a day.
   List every shared network that supplies the group, whichever generation it belongs to. A shared network joins the pipes of the groups to a generation, the text's word for heaters that work together (p. 653). A house without such pipes has one all the same, without length or losses (p. 588). Each belongs to one generation only (p. 603).
@@ -20,17 +21,17 @@ how_to_use: >
   The page goes through the demand of each generation: it adds up its networks (Eqs. 993 and 994, p. 668), gives each network a share in it (Eqs. 996 and 997), adds up the shares of the group (Eqs. 999 and 1000, p. 669), multiplies by the demand again (Eqs. 1002 and 1003) and adds up the generations (Eq. 2499, p. 1389).
   The demand of the generation then cancels out, and what remains is the demand of each network times the share of the group in it. We calculate that. In an hour without any demand both are 0.
   The need is the one after the season: while the heating is off, the emitters ask nothing. See needs-before-or-after-the-season in season-day-totals.
-  No component calculates shared networks for cooling yet. Without cooling, list none. The hot water of a group (Eqs. 995, 998, 1001 and 1004) follows the same steps, serves no season and is left out.
+  Shared networks that cool are calculated by cooling-pipes-between-groups and losses-of-the-shared-cooling-pipes. Without cooling, list none. The hot water of a group (Eqs. 995, 998, 1001 and 1004) follows the same steps, serves no season and is left out.
 
 indexes:
   dp: 'shared networks that supply this group, of all generations together. Those of air handling units count too (p. 656). See the reading networks-of-air-handling-units'
 
 inputs:
   id_fonction: { unit: choice, per: dp, one_of: [heating, cooling], meaning: 'what the network is for, 1 or 2 (pp. 594 and 657)' }
-  Q_sys_gr: { unit: Wh, per: dp, from: [losses-of-the-heating-pipes.Q_sys_ch_ds, heating-and-cooling-need.Q_sys_ch_em], take: one, collect: { sum: emitter }, meaning: 'heat that the networks of this group ask of this shared network in this hour, and only those connected to it. With pipes the link holds for one network. For several it is their sum (Eq. 893, p. 594). For emitters without pipes, such as electric radiators, it is the sum of their needs. For cooling it is zero or negative, as Eq. 894 has it' }
-  Q_sys_ds_req: { unit: Wh, per: dp, from: [pipes-between-groups.Q_sys_ds_req_ch, heating-and-cooling-need.Q_sys_ch], take: one, meaning: 'the same for all groups that the shared network supplies, so without its own losses: the sum of Q_sys_gr over these groups (Eq. 889, p. 593). With one group it is Q_sys_gr. The second source is for one group without pipes, if pipes-between-groups is not run' }
-  Q_sys_dp: { unit: Wh, per: dp, from: [pipes-between-groups.Q_sys_ch, heating-and-cooling-need.Q_sys_ch], take: one, meaning: 'heat that the shared network asks of its generation, with its own losses, printed Qsys_ch and Qsys_fr with dp above (p. 656). The second source is as for Q_sys_ds_req. For cooling it is zero or negative' }
-  Rat_surf_dess: { unit: '1', per: dp, meaning: 'share of the group in the floor area that the shared network serves (Eqs. 891 and 892, p. 593). It only counts if no group asks anything while the shared pipes lose heat. 1 with one group. The page gives no value if the group has no area on the network: do not list the network then' }
+  Q_sys_gr: { unit: Wh, per: dp, from: [losses-of-the-heating-pipes.Q_sys_ch_ds, losses-of-the-cooling-pipes.Q_sys_fr_ds, heating-and-cooling-need.Q_sys_ch_em], take: one, collect: { sum: emitter }, meaning: 'heat that the networks of this group ask of this shared network in this hour, and only those connected to it. With pipes the link holds for one network. For several it is their sum (Eq. 893, p. 594). For emitters without pipes, such as electric radiators, it is the sum of their needs. For cooling it is zero or negative, as Eq. 894 has it' }
+  Q_sys_ds_req: { unit: Wh, per: dp, from: [pipes-between-groups.Q_sys_ds_req_ch, cooling-pipes-between-groups.Q_sys_ds_req_fr, heating-and-cooling-need.Q_sys_ch], take: one, meaning: 'the same for all groups that the shared network supplies, so without its own losses: the sum of Q_sys_gr over these groups (Eq. 889, p. 593). With one group it is Q_sys_gr. The last source is for one group without pipes, if pipes-between-groups is not run' }
+  Q_sys_dp: { unit: Wh, per: dp, from: [losses-of-the-shared-heating-pipes.Q_sys_ch, pipes-between-groups.Q_sys_ch, losses-of-the-shared-cooling-pipes.Q_sys_fr, cooling-pipes-between-groups.Q_sys_fr, heating-and-cooling-need.Q_sys_ch], take: one, meaning: 'heat that the shared network asks of its generation, with its own losses, printed Qsys_ch and Qsys_fr with dp above (p. 656). The last source is as for Q_sys_ds_req. For cooling it is zero or negative' }
+  Rat_surf_dess: { unit: '1', per: dp, from: [losses-of-the-shared-heating-pipes.Rat_surf_dess_ch, losses-of-the-shared-cooling-pipes.Rat_surf_dess_fr], take: one, collect: { sum: ds }, meaning: 'share of the group in the floor area that the shared network serves (Eqs. 891 and 892, p. 593). These components give it for each network inside the groups: add up those of this group. The link holds for shared pipes with water. It only counts if no group asks anything while the shared pipes lose heat. 1 with one group. The page gives no value if the group has no area on the network: do not list the network then' }
 
 equations:
   Rat_bes:

@@ -13,6 +13,7 @@ source:
 summary: >
   A heat pump can take its heat from water: water with antifreeze that runs through probes in the ground, ground water that is pumped up, or a loop of water in the building. This component gives the temperature that the machine works with: the mean of the water that comes in and the water that goes out.
   Probes that gave heat in the hour before are a little colder.
+how_often: { is: hour }
 how_to_use: >
   Run it once per source and per hour, before the full-load performance of the heat pump, in the place of heat-pump-air-source. All machines on the same source get the same temperature (Eq. 1440, p. 926, and Eq. 1008, p. 671).
   theta_amont goes to heat-pump-at-full-load and to the limits of use of the machine. For ground water behind an exchanger run heat-pump-ground-water-exchanger first. The electricity of the pumps is in heat-pump-source-pumps.

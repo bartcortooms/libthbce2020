@@ -13,6 +13,7 @@ source:
 summary: >
   Balanced ventilation has two fans. One draws stale air out of the dwelling and the other blows in fresh air. Between them, a heat exchanger warms the fresh air with the heat of the stale air. This component gives the temperature, the humidity and the
   mass of the air that enters each group in one hour, and the electricity of the unit. In mild weather a bypass can lead the fresh air past the exchanger. Ducts outside the heated volume lose heat and leak.
+how_often: { is: hour }
 how_to_use: >
   Run it once per unit and per hour, with all groups that the unit serves. If these lie in several zones, see the reading unit-for-several-zones. It is for the installed unit, so for consumption and the summer indicator Th-D, not for the Bbio, which has bbio-ventilation.
   For Th-D that is a choice. Page 342 says that the sheet counts only "dans les modes de calcul Th-C et Th-DC", and the sheet does not say what Th-DC is. The reading system-in-th-d of extract-ventilation-of-a-dwelling weighs the pages on it.

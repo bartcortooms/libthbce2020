@@ -14,6 +14,7 @@ summary: >
   A weather file describes one hour at sea level. This component turns it into the weather at the site: colder air and
   cold water, less water vapour and less wind. It also gives the winter temperature for which a heating system is
   designed there.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour, with the weather file that belongs to the site. This sheet does not say which file that is. The
   results feed the other components under their own names, and the outdoor air temperature has three of them: T_e for

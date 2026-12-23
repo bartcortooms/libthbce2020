@@ -12,6 +12,7 @@ A component is one calculation of the method, small enough to be read, implement
 | `equations` | One formula per name, **in the order in which they can be calculated**. A formula uses only constants, inputs, state and names above it |
 | `indexes`, `tables`, `functions` | Lists of elements, printed tables and formulas with arguments. See below. Only where needed |
 | `from`, on an input or a state | Where the value comes from. See [Links](#links) |
+| `how_often` | When the component runs. See [How often](#how-often) |
 | `runs` | Only on a component that is calculated several times for the same hour, day or building, with other inputs: its runs, each with a name |
 | `outputs` | The names whose values a test case checks |
 | `readings` | Places where the text is unclear, incomplete or contradictory. `kind` is `error`, `contradiction`, `gap` or `wording`; [ISSUES.md](ISSUES.md) lists them all and explains the kinds |
@@ -74,6 +75,22 @@ An equation can have the unit `choice` too. Its formula then gives one of the wo
 
 `functions` holds formulas with arguments. `of` gives the name and unit of each argument. A function sees its arguments and the constants, nothing else.
 
+### How often
+
+`how_often: { is: day, page: 554 }` says when a component runs, in one word:
+
+| `is` | The component runs |
+| --- | --- |
+| `once` | Once, before anything uses it: before the first hour, or in it if an input comes from a component that runs every hour |
+| `hour` | In every hour. This is the time step of the method, so it needs no reason |
+| `day` | In the first hour of every day in UTC (`IHJ` = 1 in legal-time) |
+| `day-at-nine` | Every day before the hour that starts at 9 h legal time (`Hleg_deb` = 9) |
+| `month` | Once for each calendar month |
+| `year-end` | Once, after the last hour |
+| `called` | Whenever the component named in `by` needs it, for each value that it tries. `by: caller` is a search outside the components |
+
+`page` is where the text says so. Without one, `because` gives the reason and starts with "Ours". A component runs that often for each thing that it describes, such as a wall, a group or a heater, and for each name in its `runs`: trial runs and draws from a tank are `runs` of the same hour. `how_to_use` says what the thing is, and in which calculations and hours the component is left out.
+
 ### Links
 
 `from` names the component that calculates a value, always in the same unit:
@@ -81,7 +98,8 @@ An equation can have the unit `choice` too. Its formula then gives one of the wo
 - `from: legal-time` is its output of the same name.
 - `from: group-heat-balance.theta_i_mean` is its output `theta_i_mean`, which has another name here.
 - `run: without-power` says which of the `runs` of that component. If it has any, every link to it names one. `run: same` is the run with the name of the one being calculated here. `run: { tank-draw: draw-1 }` names one for each source.
-- `from: [tank-totals, joule-generator, combustion-boiler]` names several components, and `take` says how many count. With `take: one` one of them gives the value, or the value of each element: of those that the project has for this service, heater, group or element, the first in the list. Here a tank comes before the heater in it. Of two results of one component, one for each service, that of the service being calculated counts. With `take: all` every source that the project has counts, joined in the order of the list, or added if `collect` says `sum`. `run` counts for those that have runs.
+- `from: [tank-totals, joule-generator, combustion-boiler]` names several components, and `take` says how many count. With `take: one` one of them gives the value, or the value of each element: of those that the project has for this service, heater, group or element, the first in the list. Here a tank comes before the heater in it. With `take: all` every source that the project has counts, joined in the order of the list, or added if `collect` says `sum`. `run` counts for those that have runs.
+- `serves: { pipes-between-groups.Q_sys_ch: heating, tank-draw: [draw-1, draw-2] }` says in which `runs` of the component being calculated a source counts, written as in `from`. A source that is left out can serve every run: one that the project has for another service, such as the electric heater of a room for hot water, still does not count. `serves: {}` says that for all sources. In a run that no source serves, `meaning` says what to take. A component without `runs` that is calculated once per service uses the words `heating` and `hot-water`. Take away the sources that do not serve the run first, and then let `take` choose.
 - If a project does not run the source, the value comes from the building, the weather or the scenarios. `meaning` says when a link holds only for some projects.
 - On an input, it is the result for the hour or day that is being calculated. On a state, it is the result of an earlier one, see [Time](#time). The component itself can be the source.
 - Lists of the same index are joined element by element. An input with `per` whose source gives a single value takes one run of the source for each element: of each wall, each group or each hour.

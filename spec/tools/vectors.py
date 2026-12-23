@@ -14,9 +14,6 @@ import samples
 from check import flat
 from thspec import ROOT, Component, SpecError, real
 
-# Cases that ordinary floating-point numbers cannot decide: a value exactly on a calculated limit
-TOO_FINE = {('unheated-space-factor-default', 'reader-attic-at-0_0003-down')}
-
 
 def number(value):
     """The nearest double, in lists too. A number in a case is always read back as the decimal that is written."""
@@ -119,8 +116,6 @@ def in_floats(component, data):
     """The cases that ordinary floating-point numbers decide otherwise, or miss by more than the accuracy."""
     faults, made = [], {}
     for case in data['cases']:
-        if (component.id, case['id']) in TOO_FINE:
-            continue
         readings = json.dumps(case.get('readings') or {})
         if readings not in made:
             made[readings] = fast.compiled(component, json.loads(readings))

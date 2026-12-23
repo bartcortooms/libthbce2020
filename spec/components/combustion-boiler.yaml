@@ -13,6 +13,7 @@ source:
 summary: >
   In one hour a boiler first makes hot water, and then heats the rooms with the power that is left. The cooler its water, the better it works.
   Its losses follow from its load: they are known at rest, at part load and at full load, and lie on straight lines in between. This component returns the heat given, the gas or oil and the electricity used, and the losses that warm the house.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for a boiler, or for a number of equal boilers, after generation-control has been run for each service that the boiler has. It serves boilers for gas or oil, condensing or not. For one use only, pass 0 as the demand of the other.
   boiler-performance gives PCSI and the six values of the product. Q_fou_ecs and Q_fou_ch go back to generation-control, each as Q_fou_1 of its service in the next hour.

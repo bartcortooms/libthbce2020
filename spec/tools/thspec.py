@@ -424,6 +424,15 @@ def run_of(item, source):
     return run.get(source) if isinstance(run, dict) else run
 
 
+
+def serves(item, name, source, output, run):
+    """Whether a source of the input `name` counts in this run of its component. One that `serves` does not name counts in every run."""
+    for link, runs in (item.get('serves') or {}).items():
+        if link == f'{source}.{output}' or (link == source and output == name):
+            return run in ([runs] if isinstance(runs, str) else runs)
+    return True
+
+
 class Component:
     # mutate.py sets this to a dictionary: the same formula between the same declarations then has its unit worked out once.
     seen_units = None

@@ -9,6 +9,7 @@ source:
 summary: >
   A closed car park needs fans to remove exhaust gas. For offices and shops this component estimates how many cars move in this hour, how much carbon monoxide they give off,
   how much air keeps it below a limit, and the power of the fans for that air. For homes the fans have a fixed power for each parking space, all day or by the number of cars that move in the hour.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each car park, and give W_cef_vent_park, added over the car parks of the building, to energy-use-of-a-zone-or-building.
   A car park that serves homes, offices and shops counts as one car park for each of these uses (p. 1323). Give each space to its use. If that is not known, share the spaces by reference area.
@@ -74,7 +75,7 @@ inputs:
   Npl: { unit: '1', meaning: number of parking spaces. It need not be whole (p. 1323) }
   NbjO: { unit: '1', meaning: '1 on a day on which the car park is open, otherwise 0. Page 1331 gives 1 for every day and every use' }
   h_jour: { unit: '1', from: legal-time, meaning: 'number of the hour in legal time, 1 to 24. It is the time at which the hour ends, with 24 for midnight' }
-  SREF_z: { unit: m**2, per: zone, from: bbio-of-a-zone-or-building.SREF, meaning: 'reference area of the zone: SREF_gr of monthly-needs-of-a-group, added over its groups. Printed S_RT. See the readings which-area and which-zones' }
+  SREF_z: { unit: m**2, per: zone, from: reference-area.SREF, meaning: 'reference area of the zone. Printed S_RT. See the readings which-area and which-zones' }
 
 equations:
   Typeusage: { unit: '1', basis: 'The table on pp. 1319 and 1320', is: 'T_typeusage[Usage_number]', meaning: 'kind of car park: 0 offices, 1 shops, 2 homes' }

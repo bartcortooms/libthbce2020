@@ -13,6 +13,7 @@ source:
 summary: >
   A gas radiator or stove gives the heat that is asked of it, up to its nominal power. Part of the gas is lost, always in the same proportion, and a fan uses some electricity.
   It loses nothing while it is off. This component returns the heat given, the gas and electricity used, and the losses that warm the rooms.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for an appliance, or for a number of equal ones, after generation-control has been run for heating. It serves the types 103 (gas radiators, stoves and inserts), 108 (radiant tubes) and 109 (radiant panels) of Table 111 (p. 666), for natural gas, butane and propane.
   Q_fou goes back to generation-control as Q_fou_1 in the next hour. phi_vc and Q_cef_1_50 go to generation-totals. Q_cef_1_engen goes to energy-use-of-a-zone-or-building, as gas for heating. It is on the lower heating value (PCI).

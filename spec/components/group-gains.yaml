@@ -16,8 +16,9 @@ summary: >
   One tenth of the sunlight warms the air, and the rest lands on every surface but the windows. The other radiant heat
   lands on all surfaces. Each surface receives its part in proportion to its area. The component also shares out the
   radiant power of the emitters.
+how_often: { is: hour }
 how_to_use: >
-  Run it once per group and per hour. phi_i, phi_l, phi_la, phi_mq, phi_sys_rad_s and phi_sys_rad_mq are inputs of the
+  Run it once per group and per hour for each run of group-heat-balance. Only phi_sys_rad and what follows from it differ between the runs. phi_i, phi_l, phi_la, phi_mq, phi_sys_rad_s and phi_sys_rad_mq are inputs of the
   component group-heat-balance, under the same names. phi_l is given before the loss through the windows, which that
   component deducts (Eq. 361). phi_sys_rad_s has it deducted already. The shares f_rs and f_rm serve all the runs of one
   hour (§5.21.3.14). f_rs changes when H_ges does, for example when shutters close. phi_recup_conv and phi_recup_rad are the results of
@@ -47,11 +48,17 @@ inputs:
   phi_int_rad: { unit: W, from: occupants-and-internal-gains, meaning: 'radiant heat from appliances and other uses, without the occupants' }
   phi_int_occ_rad: { unit: W, from: occupants-and-internal-gains, meaning: radiant heat from the occupants }
   F_ecl_r: { unit: W, from: artificial-lighting, meaning: radiant heat from the artificial lighting. See the reading unit-of-the-lighting-heat. }
-  phi_sys_rad: { unit: W, from: heating-and-cooling-need, meaning: 'radiant power of the emitters. It is not part of the gains (p. 317). Negative when cooling, which the text does not say. The link holds for the run real-power of group-heat-balance. In its other runs it is 0 or the trial power' }
+  phi_sys_rad: { unit: W, from: heating-and-cooling-need, serves: { heating-and-cooling-need: real-power }, meaning: 'radiant power of the emitters. It is not part of the gains (p. 317). Negative when cooling, which the text does not say. The other runs say what they take' }
 
 state:
   phi_recup_conv: { unit: W, from: recovered-losses, meaning: 'recoverable losses of the systems, convective part, from the hour before (p. 1339). 0 in Th-B, see the reading recovered-losses-in-bbio. Negative if cooling pipes take more heat from the room (Eq. 882, p. 587) than the other equipment gives', initial: { is: 0, because: Not stated in the text. See the reading first-hour } }
   phi_recup_rad: { unit: W, from: recovered-losses, meaning: 'recoverable losses of the systems, radiant part. From the hour before, 0 in Th-B and negative as above', initial: { is: 0, because: Not stated in the text. See the reading first-hour } }
+
+runs:
+  without-power: { page: 319, meaning: phi_sys_rad is 0 }
+  convective-power: { page: 319, meaning: 'phi_sys_rad is 0, because all of the trial power goes to the air' }
+  radiant-power: { page: 319, meaning: 'phi_sys_rad is the trial power, 10 W per m² of useful floor' }
+  real-power: { basis: Ours. The fourth run of group-heat-balance, meaning: phi_sys_rad is the power that heating-and-cooling-need found }
 
 equations:
   f_rl_baies: { unit: '1', eq: '349', page: 316, is: A_baies / A_tparois, meaning: 'share of the radiant gains, sunlight excepted, that reaches the windows' }

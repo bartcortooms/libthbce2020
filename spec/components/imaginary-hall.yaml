@@ -13,6 +13,7 @@ source:
 summary: >
   Groups of rooms exchange air only through a hall. A zone without a hall of its own gets an imaginary one: airtight, without heat
   gains and without mass. Its air is the mixture of what the groups give to it in this hour. This component calculates the temperature and the humidity of that mixture.
+how_often: { is: hour }
 how_to_use: >
   Run it once per zone and per hour, but only if at least one group gives air to the hall and the zone has no real hall (a circulation group, p. 158).
   The order within an hour is that of p. 134: first zone-air-balance, then the heat balance of every group that gives air to the hall (q_m_hall < 0), then this component,

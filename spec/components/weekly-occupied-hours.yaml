@@ -13,6 +13,7 @@ source:
 summary: >
   Heating or cooling starts for the season when people have been too cold or too warm for long enough. How long depends on how many hours they were there.
   This component counts the occupied hours of an ordinary week, the measure to which season-of-the-day compares the last four weeks.
+how_often: { is: once, page: 85 }
 how_to_use: >
   Run it once per zone, before the first hour. The timetable of the week is the one of the scenarios, the input p_s_occ of zone-schedules. The order of the hours does not matter.
   A week in which nobody is ever there gives 0. season-of-the-day divides by the result and says what happens then, in its reading nobody-ever-there.

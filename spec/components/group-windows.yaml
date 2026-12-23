@@ -14,6 +14,7 @@ summary: >
   Each window of a group lets heat and light through. This component adds up the results of the windows for the whole
   group: their conductance, four flows of heat and three kinds of light. It also gives the area of the windows, and how
   that area is divided between south, north, west, east and horizontal.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, with every window of the group. The heat totals and A_baies are inputs of
   group-exchanges, group-gains and group-heat-balance under the same names. The light totals go to the calculation of

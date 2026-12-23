@@ -15,6 +15,7 @@ summary: >
   All the heat of fans and of the heating and cooling pipes of the group counts, and 60 % of the rest. Direct geocooling brings its own total. Equipment
   that serves several groups gives each its share. This component adds everything up for one group and splits the sum. The heat of the fans goes to
   the air. The rest goes half to the air and half to the surfaces.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, at the end of the hour. phi_recup_conv and phi_recup_rad are inputs of group-gains under the same
   names, for the next hour (p. 1339). There the reading first-hour of group-gains says what the first hour of the year receives. Pass 0 in Th-B, see the
@@ -55,8 +56,8 @@ inputs:
   phi_dec_vc_sto: { unit: Wh, per: sto, meaning: 'heat lost inside the heated volume by decentralised tanks (Eq. 2060, p. 1196, for solar installations). It is only for a central production with tanks or backup heaters in the groups, as p. 1338 says. There it is phi_vc_sto of tank-totals, and generation-totals leaves those tanks out. In every other building the list is empty: generation-totals has the loss of the tank in phi_vc_tot already. Eq. 2060 adds up the tanks of the group. Then pass one number' }
   phi_dec_vc_gnr: { unit: Wh, per: gnr, meaning: 'the same for decentralised water heaters (Eq. 2061, p. 1196). See the reading auxiliaries-of-the-heaters' }
   Rat_surf_dp: { unit: '1', per: dp, meaning: 'floor area of this group divided by that of all groups that the network serves. See the reading area-share-of-heating-networks' }
-  phi_pertes_vc_dp: { unit: Wh, per: dp, meaning: 'heat lost inside the heated volume by the whole shared network (Eq. 923, p. 608, for heating). Negative for cooling (Eq. 931, p. 609)' }
-  phi_aux_vc_dp: { unit: Wh, per: dp, meaning: 'heat of the pump of that network. Sheet 8.10 sets it to 0 by convention, for heating (p. 608) and for cooling (Eq. 935, p. 609)' }
+  phi_pertes_vc_dp: { unit: Wh, per: dp, from: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes], take: all, meaning: 'heat lost inside the heated volume by the whole shared network (Eq. 923, p. 608, for heating). Negative for cooling (Eq. 931, p. 609)' }
+  phi_aux_vc_dp: { unit: Wh, per: dp, from: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes], take: all, meaning: 'heat of the pump of that network. Sheet 8.10 sets it to 0 by convention, for heating (p. 608) and for cooling (Eq. 935, p. 609)' }
   Rat_surface_prim_e: { unit: '1', per: dp_e, from: [hot-water-pipes-between-groups, pipes-to-the-hot-water-substations], take: one, collect: { sum: ds_e }, meaning: 'floor area of this group served by the hot water network divided by the whole area that it serves. That component gives it for each network inside the groups: add up those of this group. See the reading area-share-of-hot-water-networks' }
   phi_pertes_vc_prim_e: { unit: Wh, per: dp_e, from: [hot-water-pipes-between-groups, pipes-to-the-hot-water-substations], take: one, meaning: heat lost inside the heated volume by the whole shared hot water network (sheet 9.8) }
   phi_aux_vc_dp_e: { unit: Wh, per: dp_e, from: [hot-water-pipes-between-groups, pipes-to-the-hot-water-substations], take: one, meaning: 'heat of the pump of that network. Sheet 9.8 sets it to 0 by convention (Table 280, p. 1077)' }

@@ -14,6 +14,7 @@ summary: >
   For one window and one hour, how far an automatic control wants its shutter or roller blind closed. A clock tells day from night. A
   table then gives the ratio from the season, from whether anyone is there, from the light on the window, and from whether the room is warm or
   cool. Between two temperatures the control keeps the last of these, warm or cool, so that the shutter does not move up and down all day.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour and per window with automatic management, before shutter-closing, which takes Jour_auto and
   Rprot1_auto. That component raises roller blinds in strong wind and adds the windows where people overrule the control.

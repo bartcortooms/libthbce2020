@@ -13,6 +13,7 @@ source:
 summary: >
   A season starts when the rooms have been too cold or too warm for long enough, and ends when almost no heat or cold is needed any more. This component keeps the four numbers behind that, each
   over up to 28 days: degree-hours too cold and too warm, and the mean need of heat and of cold in Wh per m² and hour. It says which numbers run on a day, when they start again and how they grow.
+how_often: { is: day-at-nine, page: 86 }
 how_to_use: >
   Run it once per group and per day j, at 9 h legal time, after season-day-totals. Pass the results to season-of-the-day, and the eight running values to the next day under the names that end in _1.
   Each line of the list is one day from nine to nine. The line with age 0 ended just now and started at 9 h on day j − 1. It carries the permissions Aut_ch_pro and Aut_ch_eff of day j − 1, which held during it.

@@ -9,6 +9,7 @@ source:
 summary: >
   Cep counts primary energy for each m². A large home with few people can then look better than a small one with many. This result gives the primary energy of the year for each person instead. It is there to inform, and the sheet
   sets no limit for it. In homes the number of people is a convention: one for each living room and bedroom.
+how_often: { is: year-end, because: Ours. It takes results of the whole year }
 how_to_use: >
   Run it once per building, after cep-of-a-building. Give the homes of the whole building by their number of main rooms, and one number of people for each zone that is not homes. Leave a list empty if there is nothing in it.
   This number of people is not that of occupants-and-internal-gains or of hot-water-needs, which count adults from the floor area.

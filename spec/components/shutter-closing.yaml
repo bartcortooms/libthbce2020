@@ -14,6 +14,7 @@ summary: >
   For one window and one hour, how far the shutter or roller blind is closed. The calculation splits the window in two shares:
   rooms where someone operates it by hand, and the other rooms. Tables give the closing ratio for each share from the use of the building, the season, day or
   night, and whether the day before was hot. In occupied rooms by day, people close it further as more light falls on the window.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour and per window that has a shutter or a roller blind as its first protection, before
   window-heat-and-light, which takes the three results with the same names. Venetian blinds follow other tables, and the second

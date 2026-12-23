@@ -9,6 +9,7 @@ source:
 summary: >
   A home can be sold before the heating is installed, because the buyer will do that. Its energy use must still be calculated. The method then assumes electric convectors, and fixes everything about
   them. Only their power is chosen, and the heights of the ceilings come from the home. This component turns the description of such a home into what the ordinary calculation of heating needs to know. It calculates no energy itself.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once per group that is delivered without heating, before the calculation of the year. Nothing here changes during the year. It serves the energy calculation (Th-C). The Bbio has emitters by convention, whatever the building has (p. 513), and summer comfort (Th-D) has no heating.
   The chapter has no formulas of its own. It refers to the ordinary sheets for every calculation (pp. 1013 to 1018), and Eqs. 1667 to 1672 (p. 1015) repeat Eqs. 1065 to 1070, which joule-generator has. So pass every result to the component named below, also those that never change, and calculate as for any other electric heating:

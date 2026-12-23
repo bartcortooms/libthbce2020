@@ -14,6 +14,7 @@ summary: >
   People close the blinds of a veranda when it gets too warm, and open its outer walls to let the heat out. This component gives, for one hour,
   how far both are. Each has a temperature at which people start and a lower one at which they go back, so that nothing moves every hour. The temperatures depend on the season. In homes
   the walls no longer move while people sleep: a part of them stays as people wanted it in the evening, and the rest is shut.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each glazed space, before glazed-buffer-space, which takes Rprot_et and Rouv_et_eff. Pass theta_et_regul, Rprot_et, Rouv_et_req, Rouv_veille and i_occ_zone to
   the next hour. A space without glass has no such control (p. 107). The text assumes that the walls can be opened (idsurv = 1, Eq. 101, p. 114). For a wall

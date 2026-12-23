@@ -14,6 +14,7 @@ summary: >
   The calculation assumes the same way of life for every building of one use. For each hour a timetable says whether people are
   there, which temperatures they set, and whether ventilation, lighting and hot water run. One table describes the week and another the weeks of the
   year. This component combines the two for one hour.
+how_often: { is: hour }
 how_to_use: >
   Run it once per zone and per hour. The timetables and setpoints are not in the PDF: p. 1409 refers to a workbook with one sheet
   per use. legal-time gives the place in its tables: the month m, the week s of the month, the weekday jsem and the hour h_jour, in legal time. Each input

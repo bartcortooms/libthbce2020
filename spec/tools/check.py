@@ -6,7 +6,7 @@ import random
 import sys
 from fractions import Fraction
 
-from thspec import ROOT, Component, SpecError, SpecFault, elements, evaluate, parse_unit, real, words_in
+from thspec import ROOT, Component, SpecError, SpecFault, run_of, serves, elements, evaluate, parse_unit, real, words_in
 import samples
 
 
@@ -114,6 +114,8 @@ STEPS = ('hour', '2 hours', 'day', 'run')
 WINDOWS = ('year', 'month', 'day-before', 'nine-to-nine')
 COLLECT = ('own', 'each', 'sum')
 TAKE = ('one', 'all')
+HOW_OFTEN = ('once', 'hour', 'day', 'day-at-nine', 'month', 'year-end', 'called')
+SERVICES = ('heating', 'hot-water')
 
 
 def options(component):
@@ -185,6 +187,67 @@ def times(component):
     return faults, missing
 
 
+def how_often(component):
+    """The same for `how_often`: when the component runs."""
+    item, label = component.data.get('how_often'), component.id
+    if item is None:
+        return [], [f'{label}: no how_often']
+    if not isinstance(item, dict) or item.get('is') not in HOW_OFTEN:
+        return [f'{label}: how_often: `is` is one of {", ".join(HOW_OFTEN)}'], []
+    faults, missing, caller = [], [], item.get('by')
+    if not set(item) <= {'is', 'by', 'page', 'because'}:
+        faults.append(f'{label}: how_often has only is, by, page and because')
+    if item['is'] == 'called' and caller is None:
+        missing.append(f'{label}: how_often: called, but not `by` which component')
+    elif caller is not None and item['is'] != 'called':
+        faults.append(f'{label}: how_often: `by` belongs to called. The runs of one hour are `runs`')
+    elif caller not in (None, 'caller') and (caller == component.id or not (ROOT / 'components' / f'{caller}.yaml').exists()):
+        faults.append(f'{label}: how_often: there is no other component {caller}')
+    if item['is'] != 'hour' and 'page' not in item and 'because' not in item:
+        missing.append(f'{label}: how_often: no page and no reason')
+    if 'page' not in item and not item.get('because', 'Ours').startswith('Ours'):
+        faults.append(f'{label}: how_often: a reason without a page starts with "Ours"')
+    return faults, missing
+
+
+def serving(component):
+    """The same for `serves`: which source counts in which run."""
+    faults, missing, runs = [], [], list(component.data.get('runs') or {})
+    for name, item in {**component.data['inputs'], **(component.data.get('state') or {})}.items():
+        label, links = f'{component.id}: {name}', item.get('from') or []
+        links = [links] if isinstance(links, str) else links
+        if 'serves' not in item:
+            if runs and len(links) > 1:
+                missing.append(f'{label}: several sources in a component with runs and no serves: say which source counts in which run, or {{}} if all count in all')
+            continue
+        if not isinstance(item['serves'], dict):
+            faults.append(f'{label}: serves names a run, or a list of runs, for each source')
+            continue
+        for link, served in item['serves'].items():
+            served = [served] if isinstance(served, str) else served
+            if link not in links:
+                faults.append(f'{label}: serves: {link} is not in `from`')
+            if not served or not set(served) <= set(runs or SERVICES):
+                faults.append(f'{label}: serves: {link}: the runs are {", ".join(runs or SERVICES)}')
+            elif set(served) == set(runs or SERVICES):
+                faults.append(f'{label}: serves: {link} serves every run: leave it out')
+    for name, item, source, output in component.links():
+        path = ROOT / 'components' / f'{source}.yaml'
+        if run_of(item, source) == 'same' and 'serves' in item and isinstance(item['serves'], dict) and path.exists():
+            theirs = Component.load(path).data.get('runs') or {}
+            faults += [f'{component.id}: {name}: {source} has no run {run}, so serves must leave it out of that run' for run in runs
+                       if run not in theirs and serves(item, name, source, output, run)]
+    return faults, missing
+
+
+def circles(component):
+    """A result of the end of the year comes too late for a component that runs earlier."""
+    often = (component.data.get('how_often') or {}).get('is')
+    paths = ((name, source, ROOT / 'components' / f'{source}.yaml') for name, _, source, _ in component.links())
+    return [f'{component.id}: {name}: {source} runs at the year-end, too late for a component that runs {often}' for name, source, path in paths
+            if often in HOW_OFTEN and often != 'year-end' and path.exists() and (Component.load(path).data.get('how_often') or {}).get('is') == 'year-end'], []
+
+
 def joins(component):
     """The same for `collect`: how a link takes values from a list of another kind."""
     faults, missing = [], []
@@ -215,7 +278,7 @@ def joins(component):
 
 def notation(component):
     """What is wrong, and what is missing."""
-    found = [part(component) for part in (options, times, joins)]
+    found = [part(component) for part in (options, times, joins, how_often, serving, circles)]
     return [text for faults, _ in found for text in faults], [text for _, missing in found for text in missing]
 
 

@@ -14,6 +14,7 @@ summary: >
   A thermal bridge is a line where the insulation is weaker, such as the edge of a floor. For each bridge of one group
   and one hour, this component returns the conductance to outdoors, the solar heat that enters through it and the heat
   exchanged with the sky. It then adds them up for the group.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, with every thermal bridge of the group. The irradiances and Q_er_l already take
   account of the orientation, the slope and the shading (§3.2). A bridge entered in the simplified way (sheet 5.18,

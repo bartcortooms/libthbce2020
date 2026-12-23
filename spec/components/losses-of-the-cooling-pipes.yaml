@@ -19,7 +19,7 @@ how_to_use: >
   unchanged (Eqs. 872 and 873, p. 585).
   Cold is negative here: the demand, the losses and the total are zero or negative, as printed. See the reading sign-of-the-losses. The electricity and the heat of the pump are positive.
   phi_pertes_vc_ds and phi_aux_vc_ds go to recovered-losses with these signs: the pipes cool the group in the next hour, and the pump warms it. W_aux_ds goes to
-  energy-use-of-a-zone-or-building. Q_sys_fr_ds goes to the pipes shared by several groups (sheets 8.9 and 8.10), which no component calculates yet for cooling.
+  energy-use-of-a-zone-or-building. Q_sys_fr_ds goes to cooling-pipes-between-groups and losses-of-the-shared-cooling-pipes (sheets 8.9 and 8.10).
   The heading on p. 587 gives cooling pipes the type 0, but Table 98 (p. 585) and Table 97 (p. 583) give them 1.
 indexes:
   emitter: cooling emitters of the group that this network supplies (index em)

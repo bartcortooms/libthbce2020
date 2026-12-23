@@ -9,6 +9,7 @@ source:
 summary: >
   Some heat pumps have no water between the ground and the machine: the refrigerant itself runs through pipes that lie in the soil. Laboratories test them with those pipes in a bath of cold water. This component gives the temperature of that bath at which the machine would perform as it does in the soil of this hour.
   The soil is a little colder after an hour in which the machine took heat from it.
+how_often: { is: hour }
 how_to_use: >
   Run it once per source and per hour, before the full-load performance of the heat pump, in the place of heat-pump-air-source. All machines on the same source get the same temperature (Eq. 1464, p. 934). theta_amont goes to heat-pump-at-full-load, with a table of performances for soil.
   The source uses no electricity of its own: W_aux_am is 0 (Eq. 1465, p. 934), and heat-pump-source-pumps gives that 0: see its reading pump-of-a-machine-on-soil. The sheet names machines from soil to water and from soil to soil (p. 930). Page 913 lists machines from soil to air too, for which we found no source and no table of performances. Probes with water in them are not this kind of source, see heat-pump-water-source.

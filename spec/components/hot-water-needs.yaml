@@ -15,6 +15,7 @@ summary: >
   water at 40 °C per week. Economical taps and showers reduce it, and a timetable spreads it over the hours of the week.
   From the floor area and the number of dwellings, this component returns the water drawn in one hour and the heat
   needed to warm it from the temperature of the cold water to 40 °C. Losses of pipes, tanks and heaters are not included.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour. The weekly volumes do not change during the year, so they can be calculated once.
   An emitter here is what the text calls an equivalent emitter (p. 1045): all the taps, showers and baths of the group that one

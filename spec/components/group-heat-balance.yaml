@@ -14,6 +14,7 @@ summary: >
   One group of rooms has three temperatures: its air, a fictitious surface point, and the mass of its heavy walls.
   Only the mass remembers the previous hour. Given the heat that enters each point during one hour, this component
   returns the temperatures at the end of the hour and their averages over it.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour. Pass theta_mq_end of this hour as theta_mq_previous of the next.
   The averages give the heat exchanged during the hour. The end values never replace them, and an average is never
@@ -54,13 +55,13 @@ inputs:
   theta_ei_eq: { unit: degC, from: group-exchanges, meaning: equivalent temperature of entering air (Eq. 338) }
   theta_es: { unit: degC, from: group-exchanges, meaning: equivalent outdoor temperature seen by the windows (Eq. 342) }
   theta_em: { unit: degC, from: group-exchanges, meaning: equivalent outdoor temperature seen by the opaque walls (Eq. 344) }
-  phi_i: { unit: W, from: group-gains, meaning: 'heat released into the air, without the emitters (Eq. 346)' }
-  phi_l: { unit: W, from: group-gains, meaning: radiant heat reaching the inner face of the windows (Eq. 347) }
-  phi_la: { unit: W, from: group-gains, meaning: radiant heat reaching the light interior walls. See the reading heat-on-the-light-walls. }
-  phi_mq: { unit: W, from: group-gains, meaning: 'heat reaching the mass, without the emitters (Eq. 348)' }
-  phi_sys_conv: { unit: W, from: heating-and-cooling-need, meaning: 'convective heat from the emitters. Negative when cooling. The link holds for the run real-power. The other runs say what they take' }
-  phi_sys_rad_s: { unit: W, from: group-gains, meaning: 'radiant heat from the emitters given to the surface point. Eq. 372 takes a share frs of it, for which the text prints no formula' }
-  phi_sys_rad_mq: { unit: W, from: group-gains, meaning: radiant heat from the emitters given to the mass (Eq. 372) }
+  phi_i: { unit: W, from: group-gains, run: same, meaning: 'heat released into the air, without the emitters (Eq. 346)' }
+  phi_l: { unit: W, from: group-gains, run: same, meaning: radiant heat reaching the inner face of the windows (Eq. 347) }
+  phi_la: { unit: W, from: group-gains, run: same, meaning: radiant heat reaching the light interior walls. See the reading heat-on-the-light-walls. }
+  phi_mq: { unit: W, from: group-gains, run: same, meaning: 'heat reaching the mass, without the emitters (Eq. 348)' }
+  phi_sys_conv: { unit: W, from: heating-and-cooling-need, serves: { heating-and-cooling-need: real-power }, meaning: 'convective heat from the emitters. Negative when cooling. The other runs say what they take' }
+  phi_sys_rad_s: { unit: W, from: group-gains, run: same, meaning: 'radiant heat from the emitters given to the surface point. Eq. 372 takes a share frs of it, for which the text prints no formula' }
+  phi_sys_rad_mq: { unit: W, from: group-gains, run: same, meaning: radiant heat from the emitters given to the mass (Eq. 372) }
   phi_mq_seq: { unit: W, from: long-heat-storage, meaning: 'effect of the 14-day heat storage (Eq. 355). Zero in Th-B and Th-C (§5.21.3.2, p. 312).' }
   phi_mq_ann: { unit: W, from: long-heat-storage, meaning: 'effect of the yearly heat storage (Eq. 359). Zero in Th-B and Th-C (§5.21.3.2, p. 312).' }
 

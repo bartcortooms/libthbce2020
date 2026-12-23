@@ -15,6 +15,7 @@ summary: >
   fans blow air in or draw it out. No air piles up, so the pressure inside settles where as much enters as leaves. This
   component finds that pressure for one hour, then the air that each group of rooms exchanges with the outdoors and with
   the other groups.
+how_often: { is: hour }
 how_to_use: >
   Run it once per zone and per hour. First calculate the wind pressure coefficients, the indicator of vertical air
   transfer and the leakage coefficients of each group (Eqs. 138 to 140 and 150, Tables 22 to 24). They do not change during

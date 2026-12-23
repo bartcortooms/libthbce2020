@@ -13,6 +13,7 @@ source:
 summary: >
   Hot water is drawn at the top of a tank, and cold water takes its place at the bottom. While the tank empties, the water at the top gets cooler, so the method takes the water of one hour in up to four passes.
   This component does one pass. It says how much water is drawn, at most a quarter of the tank, and how much energy is still missing after it.
+how_often: { is: hour }
 how_to_use: >
   The order of one hour, for a tank for hot water only with one electric heater inside:
   (1) generation-control, run for hot water, gives Q_req, what is asked of the tank.
@@ -37,7 +38,7 @@ inputs:
   passage: { unit: choice, one_of: [first, later], meaning: 'whether this is the first pass of the hour or one of the next three. The name is ours' }
   Q_req_ECS: { unit: Wh, from: generation-control.Q_req, run: hot-water, meaning: 'energy asked of all the tanks in this hour, with what was left over from earlier hours. No effect in a later pass. See the reading energy-left-over' }
   Nb_assembl: { unit: '1', meaning: 'number of identical tanks, each with its heater. Page 1153 describes it for solar tanks with a backup heater only. We use it for one heater too, as Eqs. 1514 and 1516 of 2012 do (pp. 1006 and 1008). 1 in a house with one water heater. Printed Nb_assemblage in Eq. 1952' }
-  theta_entrant: { unit: degC, from: [central-solar-tank.theta_entrant_dec, outdoor-climate.theta_cw], take: one, run: before-the-draws, meaning: 'temperature of the water that enters the tank. Without a loop it is the cold water (p. 1159). In a home behind a central solar tank it is the water of the loop (Eq. 2073, p. 1204)' }
+  theta_entrant: { unit: degC, from: [central-solar-tank.theta_entrant_dec, outdoor-climate.theta_cw], take: one, serves: {}, run: before-the-draws, meaning: 'temperature of the water that enters the tank. Without a loop it is the cold water (p. 1159). In a home behind a central solar tank it is the water of the loop (Eq. 2073, p. 1204)' }
   theta_depart_aval_ECS: { unit: degC, from: hot-water-pipes-between-groups.theta_depart_prim_e, meaning: 'temperature that the water must have when it leaves for the pipes, printed θdépart,aval,ECS. Without shared pipes pass 53. See the reading temperature-to-deliver' }
   V_z: { unit: L, from: tank-losses, meaning: 'volume of the smallest zone, printed Vz,min. The four zones of this tank are equal' }
   Q_report_before: { unit: Wh, from: tank-draw.Q_w_sto_unit_report, run: draw-1, step: run, meaning: 'energy still missing after the pass before, printed Q_w_sto_unit_report(i−1). The link is that of draw-2. draw-3 takes it from draw-2, and draw-4 from draw-3. No effect in the first pass' }
@@ -50,7 +51,7 @@ runs:
   draw-4: { page: '1106, 1157', meaning: 'the fourth and last, because Nb_iter_vp is 4 for a tank with one heater (Eq. 1950). The names of the runs are ours, and those of tank-zones' }
 
 state:
-  theta_b4_before: { unit: degC, from: tank-zones.theta_b4, run: heating, step: run, meaning: 'temperature of the top zone before this pass. Water is drawn there (z_p,ecs = 4, p. 1102). The link holds for draw-1. The next passes take it from the run of tank-zones before them', initial: { is: 50, because: note on p. 1092 } }
+  theta_b4_before: { unit: degC, from: tank-zones.theta_b4, serves: { tank-zones.theta_b4: draw-1 }, run: heating, step: run, meaning: 'temperature of the top zone before this pass. Water is drawn there (z_p,ecs = 4, p. 1102). The link holds for draw-1. The next passes take it from the run of tank-zones before them', initial: { is: 50, because: note on p. 1092 } }
   Q_report_hour_1: { unit: Wh, from: tank-draw.Q_w_sto_unit_report, run: draw-4, meaning: 'energy still missing at the end of the previous hour, for one tank. Used only by the other option of energy-left-over', initial: { is: 0, because: Nothing was asked before the calculation starts } }
 
 equations:

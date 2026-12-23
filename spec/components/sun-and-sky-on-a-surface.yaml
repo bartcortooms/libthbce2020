@@ -14,6 +14,7 @@ summary: >
   A surface has a slope and a direction. From the weather of one hour, this component returns the sunlight that reaches
   it directly, from the sky and from the ground, first as energy and then as visible light. It also returns the heat
   exchanged with the cold sky, and the height of the sun as seen by the slats of a blind.
+how_often: { is: hour }
 how_to_use: >
   Run it once per surface and per hour. Nothing shades the surface here. Shading (Eqs. 19 to 26) is another calculation.
   It multiplies Drp, Dfp and Rrp, and Erp, Efp and Errp, by reduction factors (p. 51). The results are the Drp*, Dfp*,

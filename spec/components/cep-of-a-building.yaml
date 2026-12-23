@@ -14,6 +14,7 @@ summary: >
   Cep says how much primary energy a building uses in a year, per square metre of floor. Cep,nr counts only the part that is not renewable or recovered. Both add up the energy
   that the building takes in for heating, cooling, hot water, light, fans, pumps and lifts, and weigh each kind of energy. One kWh of electricity counts for 2.3, one of gas for 1. Wood counts for 1 in
   Cep and for 0 in Cep,nr.
+how_often: { is: year-end, because: Ours. It takes results of the whole year }
 how_to_use: >
   Give one amount for each use, each kind of energy and each hour, or subtotals of them: the result is the same, because every formula is a sum. Use the energy that is
   imported. Electricity that the building makes and uses itself is already taken off (Annexe II, §5.2.2, page numbered 95). For a zone, give its groups, its own energy and its own lump sum: Eqs. 2430, 2431, 2441, 2442, 2445, 2446 and 2456 to 2458 print the same.

@@ -4,7 +4,7 @@ from collections import defaultdict, deque
 
 import fast
 import year
-from thspec import Component, run_of
+from thspec import Component, run_of, serves
 
 
 class Exact(year.Components):
@@ -57,7 +57,6 @@ def exists(component):
 
 # What the `meaning` of these inputs adds to their link
 TWO_HOURS_AGO = {'window-opening.theta_op_2'}
-NOT_IN_A_TRIAL = {'group-heat-balance.phi_sys_conv', 'group-gains.phi_sys_rad'}
 
 
 class Links(year.Components):
@@ -71,10 +70,11 @@ class Links(year.Components):
         super().__init__(options)
         # component: its results, one group for each hour in which it ran: (hour, [result, ...])
         self.past = defaultdict(lambda: deque(maxlen=40))
+        self.runs = {}     # component: the names of its runs
         self.followed, self.unknown, self.wrong = defaultdict(int), set(), {}
 
     def make(self, component):
-        links = {}
+        links, self.runs[component.id] = {}, list(component.data.get('runs') or {})
         for name, item, source, output in component.links():
             runs = list(Component.load(source).data.get('runs') or {}) if exists(source) else []
             links.setdefault(name, (item, name in (component.data.get('state') or {}), []))[2].append((source, output, runs))
@@ -99,7 +99,10 @@ class Links(year.Components):
         return followed
 
     def follow(self, key, item, sources, state, value):
-        """Whether one of the sources gives the value, or None if none of them has run."""
+        """Whether one of the sources that serve this run gives the value, or None if none of them has run."""
+        component, name = key.split('.')
+        if item.get('serves'):
+            sources = [one for one in sources if serves(item, name, one[0], one[1], self.making(component))]
         def found(value):
             answers = [self.wanted(key, item, source, output, state, item.get('per'), value, runs) for source, output, runs in sources]
             return None if all(answer is None for answer in answers) else any(answers)
@@ -108,13 +111,20 @@ class Links(year.Components):
             return all(found([one]) for one in value)
         return whole
 
+    def making(self, component):
+        """The run that this component is making now: the first in the hour is the first of its runs."""
+        mine, runs = self.past[component], self.runs.get(component)
+        return runs[len(mine[-1][1]) if mine and mine[-1][0] == self.hour else 0] if runs else None
+
     def wanted(self, key, item, source, output, state, per, value, runs):
         """Whether the value is right, or None if this check cannot tell."""
         def same(a, b):
             return a == b or (not isinstance(a, str) and abs(a - b) <= 1e-9)
         groups, run = [(hour, [result[output] for result in results]) for hour, results in self.past[source]], run_of(item, source)
         if run == 'same':
-            return None
+            run = self.making(key.split('.')[0])
+            if run not in runs:
+                return None
         if per == 'hour' or per == 'day':
             # Many results of the past: of the last hours, the oldest first, or of the last days, the newest first
             values = [v[runs.index(run)] if runs else v[-1] for hour, v in groups if per == 'day' or hour < self.hour]
@@ -131,8 +141,6 @@ class Links(year.Components):
         if not groups:
             return None
         hour, results = groups[-1]
-        if key in NOT_IN_A_TRIAL and hour < self.hour:
-            return None
         if not state and hour < self.hour and len(groups) > 1 and hour - groups[-2][0] == 1:
             return False        # it runs every hour and has not run in this one
         if runs:

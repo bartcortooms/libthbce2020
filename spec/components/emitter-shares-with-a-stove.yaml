@@ -9,6 +9,7 @@ source:
 summary: >
   A stove heats the room where it stands, and helps to heat the rooms around it. Other heaters do the rest. The method does not calculate this from the plan of the house. It gives fixed shares, which depend on the kind of stove and on whether a thermostat controls it.
   This component turns the floor areas into those shares, and says whether wood counts as the main heating.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once per house. Nothing here changes during the year. The house is one group (pp. 533 and 534). The results are the inputs Rat_s_ch and Rat_t_ch of equivalent-emitter-of-a-group. List there, each with its two shares, those that exist:
   the stove in part A (Rat_s_A, Rat_t_poele_A), the stove in part B (Rat_s_B, Rat_t_poele_B), the other emitter in part A (Rat_s_A, Rat_t_autre_A), the other emitter in part B (Rat_s_B, Rat_t_autre_B), the emitter of the bathrooms (Rat_s_SDB, 1) and that of the remaining rooms (Rat_s_hors, 1).

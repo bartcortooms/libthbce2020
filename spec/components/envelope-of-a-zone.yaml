@@ -13,6 +13,7 @@ source:
 summary: >
   Beside Bbio the method reports what a zone is made of: how much wall, roof, floor and window it has, also per square metre of floor, which way the windows face,
   how long the thermal bridges are, and how much air leaks through a square metre of envelope. No result here changes Bbio.
+how_often: { is: once, because: 'Ours. The areas that it takes from opaque-walls, group-windows and thermal-bridges are the same in every hour, so the first hour is soon enough' }
 how_to_use: >
   Run it once per zone, with all its groups. For the air tightness of the building (Eq. 2401), run it with the groups of all its zones and read Q4Pa_surf_zn: weighing the zones by their areas gives the same.
   Of the other results the sheet defines only the reference area for the building too (Eq. 2378, see bbio-of-a-zone-or-building). Areas are those of the walls that lose heat, before any reduction by a buffer space.
@@ -23,7 +24,7 @@ indexes:
 inputs:
   Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, by its number in Table 4 (p. 57). 1 and 2 are houses and flats. Only the option as-printed of the reading categories-outside-homes uses it' }
   categorie_CE1_CE2: { unit: choice, per: group, one_of: ['1', '2'], meaning: 'category of the group, 1 for CE1 and 2 for CE2 (p. 990). See the reading numbers-of-the-categories' }
-  SREF_gr: { unit: m**2, per: group, from: monthly-needs-of-a-group, meaning: 'reference area of the group (Eqs. 2375 and 2376)' }
+  SREF_gr: { unit: m**2, per: group, from: reference-area, meaning: 'reference area of the group (Eqs. 2375 and 2376)' }
   A_gr_op: { unit: m**2, per: group, from: opaque-walls, meaning: 'area of all opaque walls (Eq. 286, p. 286)' }
   A_gr_opv: { unit: m**2, per: group, from: opaque-walls, meaning: 'area of the vertical opaque walls (Eq. 287, p. 287)' }
   A_gr_ophh: { unit: m**2, per: group, from: opaque-walls, meaning: 'area of the opaque walls that face up (Eq. 287)' }

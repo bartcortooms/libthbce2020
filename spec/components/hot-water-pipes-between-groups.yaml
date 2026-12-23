@@ -14,6 +14,7 @@ summary: >
   In a block of flats with one boiler room, shared pipes bring the hot water to every group. They are kept warm all the time, so that nobody waits long for hot water.
   Either the water goes round in a loop with a pump, or an electric wire along the pipe (a tracer) makes up for the heat lost. This component gives the heat lost inside and outside
   the heated volume, the electricity of the pump, the wire or a heater in the loop, and the heat asked of the generation. Without shared pipes everything passes unchanged.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each shared network, after hot-water-pipes-of-a-group. A network supplies at least one network of a group and belongs to exactly one generation (p. 1078).
   A house with its own water heater can skip it: with Type_reseau none, Q_w_prim_e is the sum of what is asked and nothing is lost (p. 1024).

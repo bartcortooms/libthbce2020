@@ -13,6 +13,7 @@ source:
 summary: >
   A heat pump or a boiler warms a hot water tank through an exchanger, for example a coil in the tank or a pipe wound around it. Heat only flows if the fluid of the heater is warmer than the water in the tank.
   So the heater works at a higher temperature than that of the tank, and a heat pump then needs more electricity. This component finds that temperature for one hour. The heat that is asked does not change.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each heater that warms a tank through an exchanger. Page 1149 gives the order: first the exchanger, then the heater. For an electric heat pump and one tank without a backup, the steps of an hour are these.
   (1) tank-losses, and the draws with tank-draw and tank-zones. (2) tank-thermostat gives Q_req_sto_base. (3) tank-temperature-at-the-exchanger, run base, gives theta_b_moy_ech. (4) heat-pump-at-full-load, with theta_b_moy_ech as its theta_aval, gives the power for P_max.
@@ -30,8 +31,8 @@ constants:
   UA_hx_fixe: { unit: W/K, value: '800', basis: 'Th-BCE 2012, Table 219, p. 989', meaning: 'a constant coefficient that no formula of 2012 uses. It counts only in an option of the reading coefficient-that-is-not-known' }
 
 inputs:
-  Q_req_sto: { unit: Wh, from: [tank-thermostat.Q_req_sto_base, tank-thermostat-of-a-backup.Q_req_sto_ap], take: one, meaning: 'heat that the thermostat of one tank asks in this hour. Q_req_sto_base in the run base and Q_req_sto_ap in the run backup (Eq. 1945, p. 1149)' }
-  theta_b_moy_ech: { unit: degC, from: tank-temperature-at-the-exchanger, run: base, meaning: 'mean temperature of the tank along the exchanger in this hour, after the draws and before any heat goes in. The link holds for the run base. The run backup takes the run backup of that component' }
+  Q_req_sto: { unit: Wh, from: [tank-thermostat.Q_req_sto_base, tank-thermostat-of-a-backup.Q_req_sto_ap], take: one, serves: { tank-thermostat.Q_req_sto_base: base, tank-thermostat-of-a-backup.Q_req_sto_ap: backup }, meaning: 'heat that the thermostat of one tank asks in this hour. Q_req_sto_base in the run base and Q_req_sto_ap in the run backup (Eq. 1945, p. 1149)' }
+  theta_b_moy_ech: { unit: degC, from: tank-temperature-at-the-exchanger, run: same, meaning: 'mean temperature of the tank along the exchanger in this hour, after the draws and before any heat goes in' }
   P_max: { unit: W, from: heat-pump-at-full-load.Pfou_pc_brut, meaning: 'greatest heat that one machine can give at the temperatures of this hour (2012, p. 989). The link holds for a heat pump without limits, calculated with theta_b_moy_ech as downstream temperature. For another heater it is its power. With 0 theta_aval is the temperature of the tank. See the readings temperature-of-the-greatest-power and limits-of-the-machine' }
   R_dim: { unit: '1', meaning: 'number of equal machines that warm this one tank together (2012, p. 989)' }
   origine_UA_hx: { unit: choice, one_of: [entered, unknown], meaning: 'whether the coefficient of the exchanger is entered. Enter unknown for a heat pump water heater whose data come from sheet 9.22. See the reading coefficient-that-is-not-known. The name and the words are ours' }

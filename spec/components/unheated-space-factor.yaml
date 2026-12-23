@@ -9,6 +9,7 @@ source:
 summary: >
   A garage or attic without heating is colder than the house and warmer than outdoors. The wall between the house and that space therefore loses less heat than an outside wall. This
   component gives the factor for that: 0 if the space is as warm as the house, 1 if it is as cold as outdoors. It follows from the heat that passes from the house to the space and from the space to the outside.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once for each unheated space of the building, before the calculation of the year. b_et_ns is an input of unglazed-buffer-space. The rules prefer this way. If the losses are not known, unheated-space-factor-default gives the
   same b_et_ns from tables. Use one of the two. Pages 13 to 15 decide first whether a space inside the building counts as unheated at all.

@@ -13,6 +13,7 @@ source:
 summary: >
   A gas water heater burns at full power for as long as it needs to give the heat that is asked, and rests for the remainder of the hour.
   It loses heat in both. This component returns the heat given, the gas and electricity used, and the losses that warm the house.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for a heater, or for a number of equal heaters, after generation-control has been run for hot water. It serves the types 104 (without a tank) and 105 (with a tank) of Table 111 (p. 666), for natural gas, butane and propane.
   Q_fou goes back to generation-control as Q_fou_1 in the next hour. phi_vc and Q_cef_3_50 go to generation-totals. Q_cef_3_engen goes to energy-use-of-a-zone-or-building, as gas for hot water. It is on the lower heating value (PCI).

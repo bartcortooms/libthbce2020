@@ -9,6 +9,7 @@ source:
 summary: >
   Escalators use electricity to move at all, a little more to carry people up, and a little less to carry them down. This component treats all escalators of a building
   together. It estimates how many people they carry in this hour and gives the electricity, shared over the zones that they serve. When nobody rides, only a standby power is left.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for the building. Add up the powers and the heights of all machines first, those that go up apart from those that go down (p. 1315). Without a machine down, give 0 for its power and height.
   Give W_cef_escalators to energy-use-of-a-zone-or-building under the same name. Moving walkways are escalators with a height of 0 (p. 1317).

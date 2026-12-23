@@ -12,6 +12,7 @@ source:
     pages: pages of the PDF
 summary: >
   In some blocks of flats a fan on the roof draws air at low pressure through the old shafts of natural ventilation, all day. This component gives the electricity of that fan in one hour, and the temperature of the air in the shaft before and after it.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each group and system. The flows come from extract-ventilation-of-a-dwelling. Read its reading low-pressure-fan first: with its chosen option the leaks of the shaft have the high pressure of 160 Pa.
   The air that leaves the group is the q_m_spec_repris of that component: Eq. 166 (p. 156), for this system, is the same as its Eq. 154. Cvent counts in the consumption (Th-C). The Bbio has another, imaginary system.

@@ -13,6 +13,7 @@ source:
 summary: >
   Collectors on a roof warm a liquid, and a pump carries the heat to a tank of water. This component first finds how much heat would reach the tank in this hour if the pump ran.
   Then it decides whether the pump runs. It returns the heat for the tank, the electricity of the pump and the heat that the pipes lose inside the building.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each loop, after hot water has been drawn from the tank and before the backup heater works (steps 2 and 4 of pp. 1186–1187, for shared collectors with a tank in each home).
   For the text the loop is a generator without a demand: it works whenever it can warm the tank (p. 1109), and no thermostat or time of day stops it.

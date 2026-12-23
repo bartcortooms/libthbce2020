@@ -12,6 +12,7 @@ source:
     pages: pages of the PDF
 summary: >
   Pipes that serve several groups, and an air handling unit with its pipes, stay in season as long as one of the groups that they serve is heated or cooled. This component gives their heating season and their cooling season.
+how_often: { is: day, page: 554 }
 how_to_use: >
   Run it once per network between groups, or once per air handling unit, and per day, after running-season-of-a-group for each group that it serves and at the same moment, the first hour of the day (p. 554). See the reading hour-of-the-change of season-of-a-generation. The page prints the same formula twice, Eq. 842 for the network and Eq. 843 for the unit. An air handling unit has pipes of its own, apart from the other networks (p. 568). They take the season of the unit. With one group the results are those of the group.
   For a unit, Aut_ch is its heating season (Eq. 409, p. 363) and goes to balanced-ventilation-of-a-dwelling. Aut_fr is its cooling season if at least one of its groups is cooled (Eq. 410). If none is, see the reading unit-without-a-cooled-group.

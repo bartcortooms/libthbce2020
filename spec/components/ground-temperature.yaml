@@ -13,6 +13,7 @@ source:
 summary: >
   A few metres down, the ground is cooler than the air in summer and warmer in winter. The method describes its temperature with a sine over the year. The deeper the duct, the smaller the swing and the later the
   warmest day. This component gives the temperature in one hour.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour and per duct, before ground-duct. The air in the duct does not change the ground (p. 432), so all hours can be calculated in advance. Nothing passes from one hour to the next.
   The two numbers of the outdoor air come from outdoor-temperatures-of-the-year. Work in °C. See the reading factor-on-degrees-celsius.

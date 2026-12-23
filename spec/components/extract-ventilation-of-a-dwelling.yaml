@@ -13,6 +13,7 @@ source:
 summary: >
   With extract ventilation a fan draws stale air out of the kitchen, the bathroom and the toilet, and fresh air comes in through openings elsewhere. This component gives the air that leaves one group in this way. It starts from
   the flow that each outlet must draw. It adds the hours at the high flow, the excess of a real installation, and the air that leaks into the ducts.
+how_often: { is: hour }
 how_to_use: >
   Run it for each group and each extract system. It is for the installed system, so for consumption and the summer indicator Th-D, not for the Bbio: see the reading system-in-th-d. The volume flows are the same all year. Only the mass flow
   changes, with the air of the group. Pass q_m_spec_repris and q_m_spec_souffle, which is 0, to zone-air-balance, which finds the air that comes in. With several systems, add up their flows.

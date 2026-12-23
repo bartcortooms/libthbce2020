@@ -13,6 +13,7 @@ source:
 summary: >
   A boiler is described by two efficiencies, a loss while it is idle and three electric powers. This component says which values the calculation uses.
   A value measured by an independent laboratory or declared by the maker is lowered, and a value that nobody knows is replaced by a default.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once per boiler, before the first hour. Give the results to combustion-boiler, with the same P_ngen and P_int.
   It covers boilers for natural gas, LPG and fuel oil, condensing or not: the types 100, 101, 102, 200 and 201 of Table 111 (pp. 665–666). Table 115 (p. 699) numbers them 0 to 3 instead. The defaults do not depend on whether the boiler condenses: see the reading same-defaults-for-all.

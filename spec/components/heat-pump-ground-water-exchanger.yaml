@@ -13,6 +13,7 @@ source:
 summary: >
   Ground water does not always enter the heat pump itself. An exchanger can pass its heat to a second circuit, which runs through the machine. This component gives the temperature of the water that comes from the exchanger to the machine in one hour, and of the water that goes back, for the next hour.
   The exchange is never complete, so the machine sees water that is colder in winter than the ground water. How much depends on the size of the exchanger and on the two flows.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for this source only, before heat-pump-water-source, which takes T_retour_amont. Keep T_depart_amont for the next hour. Words of the sheet: departure is the water that leaves the machine for the exchanger, return is the water that comes back to the machine.
   The electricity of the two pumps is in heat-pump-source-pumps.

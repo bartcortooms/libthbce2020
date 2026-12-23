@@ -13,6 +13,7 @@ source:
 summary: >
   In a block of flats, collectors on the roof can warm one large tank. Shared pipes, a loop with a pump, carry that heat to a small tank in each flat, where a backup heater adds what is missing.
   This component gives the heat that the central tank can offer in this hour, the heat that each small tank takes, and the heat that leaves the central tank.
+how_often: { is: hour }
 how_to_use: >
   This is the installation that the text calls CESCAI. If the collectors warm the tanks of the flats directly, without a central tank, use shared-solar-loop.
   Run it twice per hour. Its runs are listed under runs. The order of the hour (pp. 1205–1208):
@@ -51,7 +52,7 @@ inputs:
   V_3: { unit: L, per: ensemble, from: tank-losses.V_z, meaning: the same for zone 3 }
   V_4: { unit: L, per: ensemble, from: tank-losses.V_z, meaning: the same for zone 4 }
   nb_sto: { unit: '1', per: ensemble, meaning: 'number of tanks in the set, printed nb_sto^B (Table 295, p. 1198)' }
-  theta_b1_drawn: { unit: degC, per: ensemble, from: tank-zones.theta_b1, run: draw-4, meaning: 'temperature of zone 1 of one tank of the set after the last draw of this hour, printed θbz^déc(Nb_iter_vp). The names with drawn are ours. The link holds for after-the-draws and for four equal zones. In before-the-draws pass any temperature, for example that of the hour before' }
+  theta_b1_drawn: { unit: degC, per: ensemble, from: tank-zones.theta_b1, serves: { tank-zones.theta_b1: after-the-draws }, run: draw-4, meaning: 'temperature of zone 1 of one tank of the set after the last draw of this hour, printed θbz^déc(Nb_iter_vp). The names with drawn are ours. The link holds for after-the-draws and for four equal zones. In before-the-draws pass any temperature, for example that of the hour before' }
   theta_b2_drawn: { unit: degC, per: ensemble, from: tank-zones.theta_b2, run: draw-4, meaning: the same for zone 2 }
   theta_b3_drawn: { unit: degC, per: ensemble, from: tank-zones.theta_b3, run: draw-4, meaning: the same for zone 3 }
   theta_b4_drawn: { unit: degC, per: ensemble, from: tank-zones.theta_b4, run: draw-4, meaning: the same for zone 4 }

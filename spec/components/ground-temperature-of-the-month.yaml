@@ -12,6 +12,7 @@ source:
     pages: pages of the PDF
 summary: >
   Deep in the ground it is never very cold and never very hot. The method lets the temperature there go up and down once a year, along a sine curve between a lowest and a highest value that the project gives. It takes one value for each month.
+how_often: { is: month, because: Ours. The month is all that changes in it }
 how_to_use: >
   Run it once per source and per month, or per hour with the month of that hour. theta_b then goes to heat-pump-water-source, heat-pump-ground-water-exchanger or heat-pump-soil-source. The sheets print the same formula three times: for probes and ground water (Eqs. 1408 and 1409, p. 920), for a water loop
   (Eqs. 1437 and 1438, p. 925) and for refrigerant pipes in the soil (Eqs. 1461 and 1462, pp. 933 and 934). For a temperature that never changes give the same number twice (note on p. 920).

@@ -13,6 +13,7 @@ source:
 summary: >
   Entering air brings water vapour, people and activities add some, and leaving air takes it away. As much dry air leaves as enters (p. 546). This component gives the humidity of the air
   at the end of the hour. In the Bbio cooling takes no water out of the air, and walls and furniture hold none.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, after heating and cooling (p. 548). Before it come occupants-and-internal-gains, zone-air-balance and air-entering-a-group.
   Keep omega_i_end. In the next hour it is omega_i_fin, the humidity at the end of the previous hour, in zone-air-balance, bbio-ventilation, imaginary-hall and

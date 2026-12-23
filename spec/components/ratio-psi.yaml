@@ -13,6 +13,7 @@ source:
 summary: >
   Where a floor meets an outside wall, or a wall a window, heat finds a shorter way out. Ratio_psi adds up these thermal bridges for the whole building and divides them by the floor area. It does not enter Bbio, which counts the
   bridges hour by hour.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once per building, with the linear bridges of all its groups. The Th-Bat rules, which Annexe IV of the same arrêté approves (edition of 29 April 2026), want the result shown with two significant figures (§1.4.1, p. 19).
   We leave it unrounded. The sheet prints no limit beside it.
@@ -24,7 +25,7 @@ inputs:
   Psi_l: { unit: W/(m*K), per: bridge, meaning: 'linear thermal transmittance (Table 331, p. 1356), the input Psi_l of thermal-bridges' }
   l_l: { unit: m, per: bridge, meaning: 'length, the input l_l of thermal-bridges' }
   b_l: { unit: '1', per: bridge, from: [unheated-space-factor.b_et_ns, unheated-space-factor-default.b_et_ns], take: one, meaning: 'fixed reduction of the loss by the unheated space beside the bridge. It is 1 if at least one of the walls touches the outdoors, the ground, a crawl space or an unheated cellar, and follows §1.5 of the Th-Bat rules (p. 21) otherwise. It is not b_therm_l. See the reading which-reduction' }
-  SREF: { unit: m**2, from: bbio-of-a-zone-or-building, meaning: 'reference area of the building (Eq. 2378). The Th-Bat rules also write SRT in a sentence on p. 19, but their formula and p. 1362 have the reference area' }
+  SREF: { unit: m**2, from: reference-area, meaning: 'reference area of the building (Eq. 2378). The Th-Bat rules also write SRT in a sentence on p. 19, but their formula and p. 1362 have the reference area' }
 
 equations:
   H_psi: { unit: W/K, basis: 'Eq. 440, p. 1362, prints Σ over the groups of ψl · b · l_PT^gr, where l_PT^gr is the total length of the group. No ψl or b belongs to a whole group, so that sum cannot be calculated. This is the sum of Formula 1 of the Th-Bat rules, p. 19', is: 'sum_over(bridge, Psi_l * b_l * l_l)', meaning: 'the part above the line, heat lost through all bridges per kelvin. The name is ours. See the reading sum-over-the-bridges' }

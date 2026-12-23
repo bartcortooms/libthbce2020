@@ -14,6 +14,7 @@ summary: >
   A heat pump gives more heat for the same electricity when the source is warm and the heat is delivered at a low temperature. The method therefore uses two
   tables: the COP, which is heat given divided by electricity used, and the electric power absorbed. Rows are temperatures downstream, on the side where the heat goes, and columns are
   temperatures upstream, on the side where it comes from. One cell, the pivot, is always filled. This component corrects the values that were entered, according to their proof, and completes all other cells with printed coefficients.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once per machine and per use, before the first hour of the year. A machine that heats rooms and water has two pairs of tables, so run it twice. It covers electric machines on air, water and soil. For heating: outdoor air to water and
   to room air, ground water to water and to room air, brine (water with antifreeze, from probes in the ground) to water, a water loop to room air, and refrigerant pipes in the soil to water or to soil. For hot water: outdoor air, extracted air, ambient air, ground water, brine and soil.

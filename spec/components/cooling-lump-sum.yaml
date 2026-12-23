@@ -14,6 +14,7 @@ summary: >
   A building without cooling can get rather warm in summer. The method then supposes that someone may install cooling later, and adds a fixed
   amount of electricity to the energy use of the year. The amount grows with the degree-hours of discomfort above 350, and depends on the use of the zone, the
   climate zone and the altitude. A group that has cooling gets nothing added.
+how_often: { is: year-end, because: Ours. It takes results of the whole year }
 how_to_use: >
   Run it once, after the year of the summer comfort calculation, Th-D. Give all groups of the building to get the lump sum of the building, or the groups of one
   zone to get that of the zone. Add the result once to the yearly electricity, once to the yearly cooling, and once to the electricity for cooling, both for the energy imported and the energy

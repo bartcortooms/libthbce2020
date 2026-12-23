@@ -1,0 +1,360 @@
+id: water-heater-test-hour
+title: Stages and results of the simulated test of a heat pump water heater
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.22.3.3, with the remark at the end of 9.22.3.4
+  sheet: 9.22 PR1_IdCET_Saisie des chauffe-eau thermodynamiques à compression électrique
+how_often: { is: hour, page: 1282 }
+summary: >
+  In the simulated test of a heat pump water heater, the cold tank is heated first (stage C), then kept warm without draws (stage D), and then used for a day (stage E). This component looks at one hour that has just been calculated. It decides whether the stage ends, and adds up what the test measures: the time to heat the tank, the power needed to keep it warm, and the heat and electricity of the day with draws.
+how_to_use: >
+  Run it at the end of each hour of the simulated test, after tank-totals, and keep all its results for the next hour. water-heater-test-setup has the order of the whole search. Stop when etape_suivante is F or failed, and give the results to water-heater-test-match. A stage that ends in this hour is over for the next one.
+  Every hour counts here as a whole hour, also one in which the heat pump works for some minutes only. Only the time to heat the tank is counted in parts of an hour. A stop within an hour is not seen: a heat pump that has to work in every hour never stops here, and the test is given up when stage D reaches 48 hours. That needs a tank that cools by 2 K in an hour. The results of a stage therefore jump when the data that are tried change a little. See the reading what-counts-as-a-solution of water-heater-test-match.
+
+constants:
+  t_max_essai: { unit: h, value: '48', section: '9.22.3.3.2, 9.22.3.3.3 and 9.22.3.4', page: '1282, 1283, 1286', meaning: 'longest time for the first heating, for stage D, and for the wait after the draws. The names of these numbers are ours' }
+  nb_cycle_max: { unit: '1', value: '6', eq: '2241', page: 1283, meaning: number of stops of the compressor after which stage D ends }
+  duree_min_E: { unit: h, value: '24', eq: '2244', page: 1284, meaning: shortest length of stage E }
+  fin_puisages: { unit: h, value: '15', table: '307', page: 1277, meaning: 'hours of stage E until the draws are over. The last draw of every programme is in hour 15, so this is the end of that hour' }
+  une_heure: { unit: h, value: '1', section: 9.22.3.3, page: 1282, meaning: length of a time step }
+
+inputs:
+  Q_req: { unit: Wh, from: exchanger-of-a-tank-heater, run: base, meaning: 'heat asked of the heat pump in this hour (p. 1283)' }
+  LR: { unit: '1', from: heat-pump-in-an-hour.tau_charge, run: hot-water, meaning: 'load of the heat pump in this hour, from 0 to 1' }
+  Q_cons: { unit: Wh, from: heat-pump-in-an-hour, run: hot-water, meaning: 'electricity that the heat pump uses in this hour. In the test it uses nothing at rest, so 0 means that it stands still' }
+  Q_req_ECS: { unit: Wh, from: water-heater-test-draws.Q_w, meaning: 'heat of the water drawn in this hour, printed Qreq,ecs. See the reading heat-that-is-asked-twice' }
+  Q_cef_ECS: { unit: Wh, from: tank-totals.Q_cef_3_50, meaning: 'electricity used for hot water in this hour, printed Qcef(ecs,élec). With this test it is the same as Q_cons' }
+
+state:
+  etape: { unit: choice, one_of: [C, D, E, F, failed], from: water-heater-test-hour.etape_suivante, meaning: 'stage of the test in this hour, printed idétape_norme with 0 for C, 1 for D, 2 for E and 3 for the end. failed is ours. The sheet also calls the first stage A', initial: { is: C, because: 'Eq. 2236, p. 1282' } }
+  Nbh_1: { unit: h, from: water-heater-test-hour.Nbh_fonct, meaning: 'hours of heating so far, printed Nbhfonct(h−1)', initial: { is: 0, because: 'Eq. 2238, p. 1283' } }
+  Q_cons_1: { unit: Wh, from: heat-pump-in-an-hour.Q_cons, run: hot-water, meaning: 'electricity that the heat pump used in the hour before, printed Qcons(h−1)', initial: { is: 0, because: Ours. Nothing ran before the test. It has no effect in stage C } }
+  t_es_1: { unit: h, from: water-heater-test-hour.t_es, meaning: 'hours of the running cycle of the compressor so far, printed tes(h−1)', initial: { is: 0, because: 'Eq. 2240, p. 1283' } }
+  W_es_1: { unit: Wh, from: water-heater-test-hour.W_es, meaning: 'electricity of the running cycle so far, printed Wes(h−1)', initial: { is: 0, because: 'Eq. 2240, p. 1283' } }
+  t_dernier_1: { unit: h, from: water-heater-test-hour.t_dernier, meaning: 'length of the last cycle that was completed. The name is ours. No effect before the first stop', initial: { is: 0, because: Ours. No cycle is complete yet } }
+  W_dernier_1: { unit: Wh, from: water-heater-test-hour.W_dernier, meaning: its electricity. The name is ours, initial: { is: 0, because: The same } }
+  nb_cycle_1: { unit: '1', from: water-heater-test-hour.nb_cycle, meaning: 'number of stops in stage D so far, printed nbcycle_MA', initial: { is: 0, because: 'Eq. 2240, p. 1283' } }
+  Duree_D_1: { unit: h, from: water-heater-test-hour.Duree_D, meaning: 'hours of stage D counted so far. Its first value is printed with a B', initial: { is: 0, because: 'Eq. 2240, p. 1283' } }
+  P_es_1: { unit: W, from: water-heater-test-hour.P_es, meaning: 'result of stage D, once it is known', initial: { is: 0, because: Ours. No effect before the end of stage D } }
+  Duree_E_1: { unit: h, from: water-heater-test-hour.Duree_E, meaning: 'hours of stage E so far', initial: { is: 0, because: 'Eq. 2243, p. 1284' } }
+  Q_TC_1: { unit: Wh, from: water-heater-test-hour.Q_TC, meaning: 'heat drawn in stage E so far, printed QTC_int', initial: { is: 0, because: 'Eq. 2243, p. 1284, names it without a value. A sum starts at 0' } }
+  W_TC_1: { unit: Wh, from: water-heater-test-hour.W_TC, meaning: 'electricity of stage E so far, printed WEL-HP-TC_int', initial: { is: 0, because: The same } }
+  arret_E_1: { unit: '1', from: water-heater-test-hour.arret_E, meaning: '1 if the compressor has stopped since the last draw of stage E. The name is ours', initial: { is: 0, because: Ours. No draw has been made } }
+
+equations:
+  R_fonct_ECS: { unit: '1', basis: 'pp. 1282 and 1283. No equation gives it', is: LR, meaning: 'part of this hour in which the compressor runs. See the reading part-of-the-last-hour' }
+  Nbh_fonct:
+    unit: h
+    eq: '2239'
+    page: 1283
+    is: >
+      Nbh_1 + (une_heure if LR == 1 else R_fonct_ECS * une_heure) if etape == 'C' and Q_req > 0 else Nbh_1
+    meaning: 'hours of heating in stage C. At its end this is the time to heat the tank, printed thTh-BCE. It keeps its value afterwards'
+  trop_long: { unit: '1', basis: 'pp. 1282 and 1286. The name is ours', is: "1 if etape == 'C' and Nbh_fonct > t_max_essai else 0", meaning: '1 if the tank is not warm after 48 hours of heating. See the reading exactly-48-hours' }
+  arret: { unit: '1', eq: '2241', page: '1283, 1284', is: 1 if Q_cons_1 != 0 * Q_cons_1 and Q_cons == 0 * Q_cons else 0, meaning: '1 if the compressor worked in the hour before and stands still in this one. The name is ours' }
+  D_continue: { unit: '1', eq: '2241', page: 1283, is: "1 if etape == 'D' and Duree_D_1 < t_max_essai and nb_cycle_1 < nb_cycle_max else 0", meaning: '1 if this hour belongs to stage D and does not end it. The name is ours' }
+  nb_cycle: { unit: '1', eq: '2241', page: 1283, is: nb_cycle_1 + 1 if D_continue == 1 and arret == 1 else nb_cycle_1, meaning: number of stops in stage D }
+  Duree_D: { unit: h, eq: '2241', page: '1283, 1284', is: Duree_D_1 + une_heure if D_continue == 1 and arret == 0 else Duree_D_1, meaning: 'hours of stage D that count towards the 48. The hour of a stop does not count. See the reading hour-of-the-stop' }
+  t_es: { unit: h, eq: '2241', page: '1283, 1284', is: (0 * une_heure if arret == 1 else t_es_1 + une_heure) if D_continue == 1 else t_es_1, meaning: hours since the last stop }
+  W_es: { unit: Wh, eq: '2241', page: '1283, 1284', is: (0 * Q_cons if arret == 1 else W_es_1 + Q_cons) if D_continue == 1 else W_es_1, meaning: electricity since the last stop }
+  t_dernier: { unit: h, basis: 'tes in Table 304, p. 1272, by the reading cycle-that-counts. The name is ours', is: t_es_1 if D_continue == 1 and arret == 1 else t_dernier_1, meaning: length of the last cycle that is complete }
+  W_dernier: { unit: Wh, basis: 'Wes in Table 304, p. 1272, by the same reading. The name is ours', is: W_es_1 if D_continue == 1 and arret == 1 else W_dernier_1, meaning: its electricity }
+  fin_D: { unit: '1', eq: '2241, 2242', page: '1283, 1284', is: "1 if etape == 'D' and D_continue == 0 else 0", meaning: '1 if stage D ends in this hour. The name is ours' }
+  P_es: { unit: W, eq: '2242', page: 1284, is: W_es_1 / t_es_1 if fin_D == 1 else P_es_1, meaning: 'mean power that keeps the tank warm. It is known at the end of stage D and keeps its value afterwards' }
+  fin_E: { unit: '1', eq: '2244, 2245', page: '1284, 1285', is: "1 if etape == 'E' and Duree_E_1 >= duree_min_E and arret == 1 else 0", meaning: '1 if stage E is over: after 24 hours, the first hour in which the compressor stands still after it worked. That hour does not count. See the readings stop-just-after-24-hours and hour-that-ends-stage-E. The name is ours' }
+  Duree_E: { unit: h, eq: '2244', page: '1284, 1285', is: "Duree_E_1 + une_heure if etape == 'E' and fin_E == 0 else Duree_E_1", meaning: 'hours of stage E. At its end this is the length of the test cycle, printed tTTC' }
+  Q_TC: { unit: Wh, eq: '2244', page: '1284, 1285', is: "Q_TC_1 + Q_req_ECS if etape == 'E' and Duree_E_1 < duree_min_E else Q_TC_1", meaning: 'heat drawn in stage E. See the reading sums-after-24-hours' }
+  W_TC: { unit: Wh, eq: '2244', page: '1284, 1285', is: "W_TC_1 + Q_cef_ECS if etape == 'E' and Duree_E_1 < duree_min_E else W_TC_1", meaning: 'electricity of stage E, printed WEL-HP-TC' }
+  arret_E: { unit: '1', basis: 'The last condition on p. 1286. The name is ours', is: "1 if arret_E_1 == 1 or (etape == 'E' and Duree_E_1 >= fin_puisages and arret == 1) else 0", meaning: 'becomes 1 if the compressor has stopped after the last draw. The hour of the stop starts when Duree_E_1 hours are over' }
+  sans_arret: { unit: '1', basis: 'The last condition on p. 1286. The name is ours', is: "1 if etape == 'E' and arret_E == 0 and Duree_E >= fin_puisages + t_max_essai else 0", meaning: '1 if it has not stopped in the 48 hours after the draws, counted at the end of this hour. See the reading end-of-the-draws' }
+  etape_suivante:
+    unit: choice
+    one_of: [C, D, E, F, failed]
+    eq: '2239, 2242, 2244'
+    page: '1283, 1284, 1285, 1286'
+    is: >
+      ('failed' if trop_long == 1 else ('C' if Q_req > 0 else 'D')) if etape == 'C'
+      else (('D' if D_continue == 1 else ('E' if nb_cycle_1 > 0 else 'failed')) if etape == 'D'
+      else (('F' if fin_E == 1 else ('failed' if sans_arret == 1 else 'E')) if etape == 'E' else etape))
+    meaning: 'stage of the next hour. F: the test is complete. failed: one of the last three conditions on p. 1286 holds, so the data that were tried cannot be right. See the reading complete-cycle'
+
+outputs: [Nbh_fonct, nb_cycle, Duree_D, t_es, W_es, t_dernier, W_dernier, P_es, Duree_E, Q_TC, W_TC, arret_E, etape_suivante]
+
+readings:
+  cycle-that-counts:
+    kind: contradiction
+    question: From which cycle of the compressor does the power of stage D follow?
+    where: Eqs. 2241 and 2242, pp. 1283 and 1284, against Table 304, p. 1272
+    options:
+      last-complete-cycle:
+        says: From the last one that is complete, whatever ends the stage.
+        sets:
+          P_es: W_dernier_1 / t_dernier_1 if fin_D == 1 and nb_cycle_1 > 0 else P_es_1
+      running-cycle:
+        says: From the sums at the end of the hour before, as printed.
+        with: { water-heater-test-hour: { hour-of-the-stop: does-not-count } }
+        effect: as-printed
+      last-of-six-or-running:
+        says: After the sixth stop from the cycle that it completes, and after 48 hours from the sums so far.
+        sets:
+          P_es: (W_dernier_1 / t_dernier_1 if nb_cycle_1 == nb_cycle_max else W_es_1 / t_es_1) if fin_D == 1 else P_es_1
+    chosen: last-complete-cycle
+    because: >
+      The sixth stop sets both sums to 0, and stage D ends one hour later. As printed that is 0 divided by 0. Table 304 (p. 1272) defines the electricity as that of the last on-off cycle of stage D, and the time as that between the last two stops.
+      After 48 hours the printed formula can be calculated, but it takes whatever part of a cycle has passed. A tank that needs heat once in 11 hours can then get a power of 0. That contradicts the same two lines of the table. Page 1286 asks only for one complete cycle in stage D, so an end after 48 hours is a normal one.
+      Against it, Eq. 2242 prints the sums of the hour before for both ends.
+    status: No official answer known.
+  hour-of-the-stop:
+    kind: contradiction
+    question: Does the hour in which the compressor is found to stand still count in the length of a cycle?
+    where: Eq. 2241, pp. 1283 and 1284, against tes in Table 304, p. 1272
+    options:
+      counts:
+        says: Yes. It is the first hour of the next cycle.
+        sets:
+          t_es: (une_heure if arret == 1 else t_es_1 + une_heure) if D_continue == 1 else t_es_1
+      does-not-count:
+        says: No, as printed. A cycle of 11 hours counts as 10.
+        effect: as-printed
+      counts-for-the-48-hours-too:
+        says: Yes, both in the cycle and in the length of stage D.
+        sets:
+          t_es: (une_heure if arret == 1 else t_es_1 + une_heure) if D_continue == 1 else t_es_1
+          Duree_D: Duree_D_1 + une_heure if D_continue == 1 else Duree_D_1
+    chosen: counts
+    because: >
+      Table 304 defines the time as that from the last stop but one to the last. From one hour of standing still to the next such hour that is 11 hours in the example, and the equation finds 10. The power would come out 10 % too high, and it is not a mean power then. Eq. 2245 multiplies it by the hours after the 24th, and Eq. 2244 counts all of those. A standing tank would then give back more electricity than it used.
+      Against it, the equation is clear and can be calculated: it resets the time to 0 in that hour and adds nothing. For the 48 hours we follow it, because their exact length hardly matters: at most it decides whether one more cycle fits in.
+      It matters. For one invented set of results the search finds a loss of 2.22 W/K with our choice and 1.93 W/K as printed.
+      The first cycle after stage C is counted one hour short either way, because its first hour still belongs to stage C.
+    status: No official answer known.
+  complete-cycle:
+    kind: wording
+    question: When has the heat pump completed an on-off cycle in stage D?
+    where: Third condition on p. 1286, with Eq. 2241, p. 1283
+    options:
+      one-stop:
+        says: When it has started and stopped once in stage D.
+      two-stops:
+        says: When it has stopped twice in stage D, because a cycle lies between two stops.
+        sets:
+          etape_suivante: >
+            ('failed' if trop_long == 1 else ('C' if Q_req > 0 else 'D')) if etape == 'C'
+            else (('D' if D_continue == 1 else ('E' if nb_cycle_1 > 1 else 'failed')) if etape == 'D'
+            else (('F' if fin_E == 1 else ('failed' if sans_arret == 1 else 'E')) if etape == 'E' else etape))
+    chosen: one-stop
+    because: >
+      Stage D begins after the stop that ends stage C. So its first stop already ends a cycle, and Eq. 2241 counts it as one. The question arises only for a tank that loses so little that it is heated once in 48 hours.
+    status: No official answer known.
+  sums-after-24-hours:
+    kind: error
+    question: Are heat and electricity still added after the first 24 hours of stage E?
+    where: The lines under “Sinon” before Eq. 2245, p. 1285
+    options:
+      both-go-on:
+        says: Yes, both, as in the first 24 hours.
+        sets:
+          Q_TC: "Q_TC_1 + Q_req_ECS if etape == 'E' and fin_E == 0 else Q_TC_1"
+          W_TC: "W_TC_1 + Q_cef_ECS if etape == 'E' and fin_E == 0 else W_TC_1"
+      only-the-hours:
+        says: No. Only the hours are counted, the one line that can be read.
+        effect: as-printed
+    chosen: both-go-on
+    because: >
+      The second printed line has names and no formula, so it cannot be calculated. Table 304 (p. 1272) defines both sums for the whole cycle of draws, and its length as that of stage E. Equation 2245 subtracts the power of stage D for each hour after the 24th, which only makes sense if the electricity of those hours was added. Nothing is drawn then, so the heat does not change.
+    status: No official answer known.
+  part-of-the-last-hour:
+    kind: gap
+    question: Which part of its last hour does the heat pump need to finish the heating?
+    where: The ratio RatfoncECS, pp. 1282 and 1283
+    options:
+      load:
+        says: Its load, the heat asked divided by the heat that it can give in an hour.
+      with-the-start:
+        says: A little more, with the time that a start costs. At most 0.005 hours for the whole stage.
+        effect: not-calculated
+      whole-hour:
+        says: The whole hour, as if any use counted.
+        sets:
+          R_fonct_ECS: '1'
+    chosen: load
+    because: >
+      The page describes the ratio as the part of the hour in which the compressor works at full load, and gives no equation. At full power the heat asked takes that part of an hour. Both lines of Eq. 2239 are then the same formula. The time of a start, 0.5 minutes to 26 minutes in the formulas of the electricity (Eq. 1302, p. 816), only adds electricity there.
+    status: No official answer known.
+  several-partial-hours:
+    kind: contradiction
+    question: What if the heat pump works for a part of the hour in more than one hour of the first heating?
+    where: Eq. 2239 against the second paragraph, p. 1283
+    options:
+      add-each-part:
+        says: Each part counts as it is, as the equation prints.
+      only-the-last-part:
+        says: All hours but the last count as whole hours. That is the number of hours less the time without heating in the last one.
+        sets:
+          Nbh_fonct: >
+            -floor(-(Nbh_1 / une_heure)) * une_heure + (une_heure if LR == 1 else R_fonct_ECS * une_heure) if etape == 'C' and Q_req > 0 else Nbh_1
+    chosen: add-each-part
+    because: >
+      The equation adds the part of every hour. The paragraph describes the usual case, whole hours and then one part, in which both are the same. A second part can appear when rounding leaves the tank just below its setpoint: the heat pump then makes up for the losses of one more hour.
+    status: No official answer known.
+  first-hour-of-stage-D:
+    kind: gap
+    question: The hour without demand that ends stage C, is it also the first hour of stage D?
+    where: Eqs. 2239 and 2241, p. 1283
+    options:
+      next-hour:
+        says: No. Stage D starts with the hour after it.
+      same-hour:
+        says: Yes. That hour then already holds a first stop, and one stop fewer is left until the sixth.
+        effect: not-calculated
+    chosen: next-hour
+    because: >
+      Equation 2239 changes the number of the stage in that hour, and Eq. 2241 speaks of each hour in which the number is that of stage D. The page does not say whether the new number holds at once. The cycles of a tank without draws are nearly all alike, so it changes the result only if the last two cycles differ by an hour.
+      The hours that end stages D and E do not matter in this way: stage E starts with a tank at its setpoint, and after stage E nothing follows.
+    status: No official answer known.
+  stop-just-after-24-hours:
+    kind: contradiction
+    question: The compressor works in hour 24 of stage E and stands still in hour 25. Is the test over?
+    where: The two cases on p. 1284, against the lines before and after Eq. 2245, pp. 1284 and 1285
+    options:
+      test-is-over:
+        says: Yes, after 24 hours.
+      one-more-cycle:
+        says: No. After 24 hours the compressor stands still, so the test waits until it has worked and stopped once more.
+        sets:
+          fin_E: "1 if etape == 'E' and Duree_E_1 > duree_min_E and arret == 1 else 0"
+      tested-in-hour-24-too:
+        says: The test is over after hour 23 if the compressor stops in hour 24, because the two conditions follow each other without “otherwise”.
+        effect: not-calculated
+    chosen: test-is-over
+    because: >
+      The equations look for a stop from the hour in which 24 hours are over, and a stop between hours 24 and 25 is one. The words describe the same two cases, and one can see the compressor as working when hour 24 ends. The third option adds hour 24 twice if the test goes on, and gives a test shorter than the 24 hours of p. 1284.
+    status: No official answer known.
+  hour-that-ends-stage-E:
+    kind: gap
+    question: Does the hour in which the compressor is found to stand still count in the length of stage E?
+    where: The lines before Eq. 2245, p. 1285
+    options:
+      does-not-count:
+        says: No, as printed. The stage ends when the compressor stops, and that is at the start of this hour.
+      counts:
+        says: Yes, as in the cycles of stage D. The COP is then a little higher.
+        sets:
+          Duree_E: "Duree_E_1 + une_heure if etape == 'E' else Duree_E_1"
+    chosen: does-not-count
+    because: >
+      The equation takes the length before it adds this hour, and nothing contradicts that. Table 304 (p. 1272) gives tTTC as the length of the cycle of draws without more detail.
+      It does not conflict with the reading hour-of-the-stop. There a cycle runs from one stop to the next, and the hour is the first one of the next cycle. Here the stage runs from its start to a stop, and no next cycle follows.
+    status: No official answer known.
+  heat-that-is-asked-twice:
+    kind: gap
+    question: If the tank cannot give all the heat in an hour, does the rest count again in the next one?
+    where: Qreq,ecs in Eq. 2244, p. 1284
+    options:
+      once:
+        says: No. The heat of the programme counts once, in its own hour, also if it comes later or never.
+      as-asked:
+        says: Yes. Pass Q_req_ECS of tank-draw, which contains what was left from earlier hours. The same heat then counts in every hour in which it is still missing.
+        effect: elsewhere
+        in: caller
+      as-delivered:
+        says: No. Pass Q_fou_ECS of tank-totals, the heat that really leaves the tank.
+        effect: elsewhere
+        in: caller
+      asked-of-the-heat-pump:
+        says: Pass Q_req. The heat then contains what the tank loses.
+        effect: elsewhere
+        in: caller
+    chosen: once
+    because: >
+      The name is that of the demand on the tank, which contains the rest of earlier hours (reading energy-left-over of tank-draw). Added up, the same heat would count more than once, so more heat than the tank gives. Table 304 defines the sum as the useful heat of the programme. Against our choice, heat that is never delivered counts too.
+      The first three are the same as long as the tank gives all that is asked. The last one counts losses as useful heat. The input decides, so no formula changes.
+    status: No official answer known.
+  exactly-48-hours:
+    kind: contradiction
+    question: May the first heating last exactly 48 hours?
+    where: p. 1286 against pp. 1270 and 1282
+    options:
+      allowed:
+        says: Yes.
+      too-long:
+        says: No, it must take less.
+        sets:
+          trop_long: "1 if etape == 'C' and Nbh_fonct >= t_max_essai else 0"
+    chosen: allowed
+    because: Page 1286 asks for less than 48 hours. Table 304 (p. 1270) lets the tested time be 48, and p. 1282 limits the longest time to 48. A test of 48 hours must be possible to repeat.
+    status: No official answer known.
+  end-of-the-draws:
+    kind: wording
+    question: From when do the 48 hours count in which the compressor must stop in stage E?
+    where: Last condition on p. 1286
+    options:
+      last-draw:
+        says: From the end of the hour with the last draw, hour 15 of the stage.
+      after-24-hours:
+        says: From the end of the first 24 hours, when the stage may end.
+        sets:
+          arret_E: "1 if arret_E_1 == 1 or (etape == 'E' and Duree_E_1 >= duree_min_E and arret == 1) else 0"
+          sans_arret: "1 if etape == 'E' and arret_E == 0 and Duree_E >= duree_min_E + t_max_essai else 0"
+    chosen: last-draw
+    because: The page says after the end of the draws. In every programme the last draw is in hour 15 (Table 307, p. 1277). The choice only decides which data are given up as impossible.
+    status: The text itself settles it.
+
+domain:
+  - { require: Q_req >= 0 and Q_req_ECS >= 0, because: heat is asked or not }
+  - { require: Q_cons >= 0 and Q_cons_1 >= 0 and Q_cef_ECS >= 0, because: a heat pump uses electricity and makes none }
+  - { require: LR >= 0 and LR <= 1, because: 'it is a part of full load (Eqs. 1298 and 1299, p. 816)' }
+  - { require: Nbh_1 >= 0 and t_es_1 >= 0 and Duree_D_1 >= 0 and Duree_E_1 >= 0, because: they count hours }
+  - { require: t_dernier_1 > 0 or nb_cycle_1 == 0, because: a complete cycle lasts some time }
+  - { require: nb_cycle_1 >= 0 and nb_cycle_1 <= nb_cycle_max and floor(nb_cycle_1) == nb_cycle_1, because: 'it counts stops, and stage D ends after the sixth' }
+  - { require: arret_E_1 == 0 or arret_E_1 == 1, because: it says no or yes }
+
+properties:
+  - name: a stage only counts its own results
+    true: >
+      (etape == 'C' or Nbh_fonct == Nbh_1) and (etape == 'D' or nb_cycle == nb_cycle_1 and t_es == t_es_1 and W_es == W_es_1 and P_es == P_es_1 and Duree_D == Duree_D_1)
+      and (etape == 'E' or Duree_E == Duree_E_1 and Q_TC == Q_TC_1 and W_TC == W_TC_1 and arret_E == arret_E_1)
+  - name: the test never goes back to an earlier stage
+    true: >
+      (etape != 'D' or etape_suivante != 'C' and etape_suivante != 'F') and (etape != 'E' or etape_suivante != 'C' and etape_suivante != 'D')
+      and (etape != 'C' or etape_suivante != 'E' and etape_suivante != 'F') and (etape != 'F' or etape_suivante == 'F') and (etape != 'failed' or etape_suivante == 'failed')
+  - name: an hour of heating at full load counts as an hour
+    when: etape == 'C' and Q_req > 0 * Q_req and LR == 1
+    zero: Nbh_fonct - Nbh_1 - une_heure
+  - name: heating goes on as long as heat is asked, up to 48 hours
+    when: etape == 'C' and Nbh_1 <= 47 * une_heure
+    true: (etape_suivante == 'C') == (Q_req > 0 * Q_req) and etape_suivante != 'failed'
+  - name: no electricity of stage D is lost between two cycles
+    when: D_continue == 1 and arret == 1
+    zero: W_dernier + W_es - W_es_1 - Q_cons
+  - name: no hour of stage D is lost between two cycles
+    when: D_continue == 1 and arret == 1
+    zero: t_dernier + t_es - t_es_1 - une_heure
+  - name: a complete cycle is kept until the next one is complete
+    when: D_continue == 0 or arret == 0
+    true: t_dernier == t_dernier_1 and W_dernier == W_dernier_1
+  - name: the power of stage D is not known before the stage ends
+    when: D_continue == 1
+    true: P_es == P_es_1
+  - name: a steady cycle gives its mean power
+    when: fin_D == 1 and nb_cycle_1 > 0
+    zero: P_es * t_dernier_1 - W_dernier_1
+  - name: stage E lasts at least a day
+    when: etape_suivante == 'F' and etape == 'E'
+    true: Duree_E >= duree_min_E and Q_cons == 0 * Q_cons
+  - name: all electricity of stage E is added
+    when: etape == 'E'
+    zero: W_TC - W_TC_1 - (Q_cef_ECS if fin_E == 0 else 0 * Q_cef_ECS)
+  - name: a compressor that stops after a day ends the test
+    when: etape == 'E' and Duree_E_1 >= duree_min_E and Q_cons_1 > 0 * Q_cons_1 and Q_cons == 0 * Q_cons
+    true: etape_suivante == 'F' and Duree_E == Duree_E_1
+  - name: twice the heat and electricity give twice the sums
+    scale: { by: '2', of: [Q_req, Q_cons, Q_req_ECS, Q_cef_ECS, Q_cons_1, W_es_1, W_dernier_1, P_es_1, Q_TC_1, W_TC_1], grows: [W_es, W_dernier, P_es, Q_TC, W_TC] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding only for the numbers. The stages follow from tests on 0: whether heat was asked and whether electricity was used. A tank that was heated completely stands at its setpoint up to rounding, so two right programs can start the heat pump an hour apart. See accuracy of tank-thermostat.

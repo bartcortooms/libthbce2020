@@ -13,6 +13,7 @@ source:
 summary: >
   A fan coil or an air conditioner draws air of the room over a cold coil. If the coil is cold enough, water condenses on it and the air becomes drier. This component gives what is needed to calculate that: how much air
   is cooled down to the coil, and how humid saturated air is at the temperature of the coil.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour in the calculation of energy use (Th-C), after heating-and-cooling-need, group-heat-balance with the real power, and fans-of-the-emitters. Do not run it in Bbio, where coils take no water from the air (p. 548).
 

@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 112 |
-| Contradictions | Two places in the text disagree | 470 |
-| Gaps | The text does not say what to do, or leaves something undefined | 631 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 284 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 113 |
+| Contradictions | Two places in the text disagree | 490 |
+| Gaps | The text does not say what to do, or leaves something undefined | 652 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 305 |
 
 ## Errors
 
@@ -1161,6 +1161,15 @@ Status: No official answer known. The 2012 text agrees.
 
 Status: No official correction known.
 
+### Are heat and electricity still added after the first 24 hours of stage E?
+
+[Stages and results of the simulated test of a heat pump water heater](components/water-heater-test-hour.yaml), `sums-after-24-hours` · The lines under “Sinon” before Eq. 2245, p. 1285
+
+- `both-go-on` **(chosen)**: Yes, both, as in the first 24 hours.
+- `only-the-hours`: No. Only the hours are counted, the one line that can be read.
+
+Status: No official answer known.
+
 ### To which group does a window between south-east and south belong, from 315° to 360°?
 
 [Outdoor air through open windows](components/window-airflow.yaml), `once-round-the-compass` · Eq. 253, p. 270, with Table 41, p. 257
@@ -2002,6 +2011,51 @@ Status: The equation. No official answer known.
 In 2012: Nothing comparable was found.
 
 Status: Settled by the edition.
+
+### Is the lowest design temperature the average of departure and return, the departure, or colder than both?
+
+[What the cooling networks of the groups pass on to the generation](components/cooling-pipes-between-groups.yaml), `sign-in-the-lowest-temperature` · Eq. 910 and the note under it, p. 600, against the words above it, with pp. 618, 664, 671 and 672
+
+- `average` **(chosen)**: The average. Water that leaves at 7 °C and comes back at 12 °C gives 9.5 °C. The equation gives this if the difference in it is a size, without its sign.
+- `as-printed`: Colder than both, 4.5 °C in the example. The equation gives this with the negative difference of the note.
+- `departure`: The departure, 7 °C in the example.
+
+In 2012: Eq. 970 (p. 582) prints the departure, and the return plus the whole difference, under the same words and the same note.
+
+Status: No official answer known.
+
+### Does the shared network leave at the lowest or at the highest temperature that the groups need?
+
+[What the cooling networks of the groups pass on to the generation](components/cooling-pipes-between-groups.yaml), `lowest-or-highest-departure` · Eq. 914, p. 600, and Eq. 916, p. 601, against §8.9.1, p. 588
+
+- `lowest` **(chosen)**: At the lowest.
+- `highest`: At the highest, as the introduction says.
+
+In 2012: The same MIN (Eq. 974, p. 582) and the same introduction (p. 572).
+
+Status: The text itself settles it.
+
+### Does the air of a group count by its whole useful area, or by the part that these coolers cool?
+
+[What the cooling networks of the groups pass on to the generation](components/cooling-pipes-between-groups.yaml), `weights-of-the-air` · Eq. 898, p. 595, against the sentence above it, with Eqs. 890 and 892, p. 593
+
+- `area-served` **(chosen)**: By the part, the useful area times the share of the cooling.
+- `useful-area`: By the whole area. Then pass one network for each group, so that no group counts twice.
+
+In 2012: The same equations (Eqs. 953 and 955, p. 577, and Eq. 961, p. 579), without the words on the useful areas.
+
+Status: No official answer known.
+
+### Do both design temperatures count, or only the one that the control of the network keeps to?
+
+[What the cooling networks of the groups pass on to the generation](components/cooling-pipes-between-groups.yaml), `design-temperature-that-is-not-kept` · Eq. 910, p. 600, against the words above it
+
+- `both` **(chosen)**: Both, and the lower result counts.
+- `the-one-that-is-kept`: Only one, the return with a constant return and otherwise the departure. For the other, pass the value that follows from it and the design difference.
+
+In 2012: The same words and the same MIN of two (Eq. 970, p. 582).
+
+Status: No official answer known.
 
 ### Which variation in space do the default convectors have, that of class C or the numbers that Table 265 prints?
 
@@ -4105,6 +4159,50 @@ In 2012: The same table (p. 567) and the same sentence (p. 570).
 
 Status: No official answer known.
 
+### If the networks of the groups run for only a part of the hour, do the shared pipes stay cold for the whole hour?
+
+[Cold lost by cooling pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-cooling-pipes.yaml), `part-of-the-hour` · Eq. 914, p. 600, against Eq. 916, p. 601, with §8.9.1, p. 588, and Table 99, p. 590
+
+- `longest-running-group` **(chosen)**: No. They are cold as long as the network that runs longest.
+- `whole-hour`: Yes. In an hour in which water flows anywhere, the shared pipes take up heat and their pump runs all the time.
+
+In 2012: Only the version with the highest value (Eq. 974, p. 582), with the same introduction (p. 572). So Eq. 914 is new in 2020, which speaks for it.
+
+Status: No official answer known.
+
+### Is the part of the pump's electricity that warms the rooms fixed, or does the user enter it?
+
+[Cold lost by cooling pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-cooling-pipes.yaml), `share-of-the-pump` · Table 101, p. 605, against the sentence above Eq. 935, p. 609
+
+- `fixed` **(chosen)**: It is always 0.
+- `entered`: The user can enter it. This component has no input for it, so P_circ_vc would have to be replaced.
+
+In 2012: The same sentence (p. 590).
+
+Status: No official answer known.
+
+### If the networks of the groups run for only a part of the hour, do the shared pipes stay warm for the whole hour?
+
+[Heat lost by heating pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-heating-pipes.yaml), `part-of-the-hour` · Eq. 905, p. 597, against Eq. 907, p. 598, with §8.9.1, p. 588, and Table 99, p. 590
+
+- `longest-running-group` **(chosen)**: No. They are warm as long as the network that runs longest.
+- `whole-hour`: Yes. In an hour in which water flows anywhere, the shared pipes lose heat and their pump runs all the time.
+
+In 2012: Only the version with the highest value (Eq. 967, p. 580), with the same introduction (p. 572). So Eq. 905 is new in 2020, which speaks for it.
+
+Status: No official answer known.
+
+### Is the part of the pump's electricity that warms the rooms fixed, or does the user enter it?
+
+[Heat lost by heating pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-heating-pipes.yaml), `share-of-the-pump` · Table 101, p. 605, against the sentence above Eq. 927, p. 608
+
+- `fixed` **(chosen)**: It is always 0.
+- `entered`: The user can enter it. This component has no input for it, so P_circ_vc would have to be replaced.
+
+In 2012: The same table (p. 586) and the same sentence (p. 589).
+
+Status: No official answer known.
+
 ### Is pel the share of the electricity that becomes heat in the air, or the efficiency of the fan?
 
 [Fan of extract ventilation at low pressure in collective housing](components/low-pressure-extract-fan.yaml), `heat-or-efficiency` · Table 63, p. 397, which calls it an efficiency, against Eq. 627, p. 399
@@ -5886,6 +5984,118 @@ In 2012: Page 528, Eqs. 892 and 894, pp. 530–531, and Eq. 241, p. 178, are the
 
 Status: No official answer known. The previous official text prints the same.
 
+### The sheet also speaks of cycles A and B and says that the draws belong to stage C. Which stage is which?
+
+[Hot water drawn in one hour of the simulated test of a water heater](components/water-heater-test-draws.yaml), `names-of-the-stages` · Eqs. 2228 and 2229, p. 1276, the line above Table 307, p. 1277, §9.22.3.3.1, p. 1282, Eq. 2240, p. 1283, and the first paragraph of §9.22.3.3.4, p. 1284, against Table 304, p. 1272
+
+- `heating-standing-drawing` **(chosen)**: C heats the tank, D keeps it warm and E draws water. A means C and B means D. Where the text says that stage C starts with the first draw, it means E.
+- `as-the-words-stand`: Water is drawn in the stage called C, while the tank is still cold.
+
+Status: The text itself settles it.
+
+### Which five programmes of draws can be chosen, S to XXL or XS to XL?
+
+[Hot water drawn in one hour of the simulated test of a water heater](components/water-heater-test-draws.yaml), `names-of-the-programmes` · Table 304, p. 1270, and Tables 305 to 307, pp. 1276 and 1277, against p. 1284
+
+- `S-to-XXL` **(chosen)**: S, M, L, XL and XXL.
+- `XS-to-XL`: XS, S, M, L and XL. No table gives the draws of XS.
+
+Status: The text itself settles it.
+
+### Is the share of an hour the exact ratio of Eq. 2230 or the rounded number of Table 307?
+
+[Hot water drawn in one hour of the simulated test of a water heater](components/water-heater-test-draws.yaml), `rounded-key` · Eq. 2230 and Table 307, p. 1277
+
+- `ratio` **(chosen)**: The ratio of the energies of Tables 305 and 306.
+- `printed-key`: The number of Table 307, with three decimals.
+
+Status: No official answer known.
+
+### The printed volume of a day does not give the printed energy of a day. Which one counts?
+
+[Hot water drawn in one hour of the simulated test of a water heater](components/water-heater-test-draws.yaml), `volume-of-the-day` · Table 306, p. 1277, with cw in Table 304, p. 1273
+
+- `printed-volume` **(chosen)**: The volume. The heat of a day is then 0.2 to 0.3 % below the energy of the programme.
+- `printed-energy`: The energy. The volume follows from it, from 40 °C and from the cold water.
+
+Status: No official answer known.
+
+### From which cycle of the compressor does the power of stage D follow?
+
+[Stages and results of the simulated test of a heat pump water heater](components/water-heater-test-hour.yaml), `cycle-that-counts` · Eqs. 2241 and 2242, pp. 1283 and 1284, against Table 304, p. 1272
+
+- `last-complete-cycle` **(chosen)**: From the last one that is complete, whatever ends the stage.
+- `running-cycle`: From the sums at the end of the hour before, as printed.
+- `last-of-six-or-running`: After the sixth stop from the cycle that it completes, and after 48 hours from the sums so far.
+
+Status: No official answer known.
+
+### Does the hour in which the compressor is found to stand still count in the length of a cycle?
+
+[Stages and results of the simulated test of a heat pump water heater](components/water-heater-test-hour.yaml), `hour-of-the-stop` · Eq. 2241, pp. 1283 and 1284, against tes in Table 304, p. 1272
+
+- `counts` **(chosen)**: Yes. It is the first hour of the next cycle.
+- `does-not-count`: No, as printed. A cycle of 11 hours counts as 10.
+- `counts-for-the-48-hours-too`: Yes, both in the cycle and in the length of stage D.
+
+Status: No official answer known.
+
+### What if the heat pump works for a part of the hour in more than one hour of the first heating?
+
+[Stages and results of the simulated test of a heat pump water heater](components/water-heater-test-hour.yaml), `several-partial-hours` · Eq. 2239 against the second paragraph, p. 1283
+
+- `add-each-part` **(chosen)**: Each part counts as it is, as the equation prints.
+- `only-the-last-part`: All hours but the last count as whole hours. That is the number of hours less the time without heating in the last one.
+
+Status: No official answer known.
+
+### The compressor works in hour 24 of stage E and stands still in hour 25. Is the test over?
+
+[Stages and results of the simulated test of a heat pump water heater](components/water-heater-test-hour.yaml), `stop-just-after-24-hours` · The two cases on p. 1284, against the lines before and after Eq. 2245, pp. 1284 and 1285
+
+- `test-is-over` **(chosen)**: Yes, after 24 hours.
+- `one-more-cycle`: No. After 24 hours the compressor stands still, so the test waits until it has worked and stopped once more.
+- `tested-in-hour-24-too`: The test is over after hour 23 if the compressor stops in hour 24, because the two conditions follow each other without “otherwise”.
+
+Status: No official answer known.
+
+### May the first heating last exactly 48 hours?
+
+[Stages and results of the simulated test of a heat pump water heater](components/water-heater-test-hour.yaml), `exactly-48-hours` · p. 1286 against pp. 1270 and 1282
+
+- `allowed` **(chosen)**: Yes.
+- `too-long`: No, it must take less.
+
+Status: No official answer known.
+
+### Which numbers are the result of the search, and what if no numbers reach the printed limit?
+
+[Does the simulated test of a water heater agree with the laboratory test?](components/water-heater-test-match.yaml), `what-counts-as-a-solution` · Eqs. 2247 to 2249, pp. 1285 and 1286
+
+- `below-the-limit` **(chosen)**: Those where the search has come to rest with an error below 0.0001. If there are none, the search has no result.
+- `smallest-error`: Those with the smallest error that is found, also if it is above 0.0001.
+- `error-of-zero`: Only those with an error of exactly 0.
+
+Status: No official answer known.
+
+### The page sets the factor of the taps to 0. Does that mean that no water is drawn?
+
+[Conditions of the simulated test of a heat pump water heater](components/water-heater-test-setup.yaml), `factor-of-zero` · Table on p. 1279 with the paragraph above it, and Eq. 2984, p. 1611
+
+- `no-correction` **(chosen)**: No. The taps change nothing, so the factor is 1.
+- `as-printed`: Yes, the need is multiplied by 0.
+
+Status: The text on p. 1279 settles it.
+
+### Is water number 1 or number 2 in Id_fluide_amont?
+
+[Conditions of the simulated test of a heat pump water heater](components/water-heater-test-setup.yaml), `number-of-the-fluid` · Eq. 2259, p. 1288, and Table 304, p. 1272, against p. 788
+
+- `one` **(chosen)**: 1 for water, as this sheet prints twice, and 2 for air.
+- `two`: 2 for water, as the page on machines on ground water prints.
+
+Status: No official answer known. No effect.
+
 ### Do the windows in façades enter the groups of directions, or those in roofs?
 
 [Outdoor air through open windows](components/window-airflow.yaml), `roof-or-facade` · Eq. 253, p. 270, against Eq. 252 and the text above it, p. 269
@@ -7000,6 +7210,37 @@ Status: The Guide RE2020 of the ministries and Cerema, version of September 2026
 - `in-the-fans-too`: Also where the sheet uses the name before, in Eqs. 812, 820 and 822. Not calculated here, because the drying follows from those equations.
 
 Status: Settled by the order of the sheet.
+
+### Do networks at rest count in the lowest departure temperature?
+
+[What the cooling networks of the groups pass on to the generation](components/cooling-pipes-between-groups.yaml), `networks-at-rest` · Eq. 916, p. 601, with Eqs. 868 and 869, p. 579
+
+- `all-networks` **(chosen)**: Yes, with the temperature of their room.
+- `only-those-that-run`: No.
+
+In 2012: The same equation (Eq. 974, p. 582) and introduction (p. 572).
+
+Status: No official answer known.
+
+### Does the lowest flow of a network also count while that network is at rest?
+
+[What the cooling networks of the groups pass on to the generation](components/cooling-pipes-between-groups.yaml), `lowest-flow-of-the-others` · Eqs. 912 and 916, pp. 600 and 601, with Eq. 918, p. 602
+
+- `all-networks` **(chosen)**: Yes. While one network runs, the lowest flows of all count.
+- `only-those-that-run`: No. Then nothing passes by the emitters as long as each network keeps to its own lowest flow.
+
+In 2012: The same equations (Eqs. 972 and 974, p. 582, and Eq. 976, p. 583).
+
+Status: No official answer known.
+
+### Does a restart of heating count as a restart for a cooling network?
+
+[What the cooling networks of the groups pass on to the generation](components/cooling-pipes-between-groups.yaml), `restart-of-heating-too` · Eq. 888, p. 593, with Eq. 1006, p. 670
+
+- `any-restart` **(chosen)**: Yes. A group has one mark for both.
+- `cooling-only`: No. Pass 1 only if the restart in the group is one of cooling.
+
+Status: No official answer known.
 
 ### What if a group is delivered with a little heating, such as one towel heater?
 
@@ -10157,6 +10398,108 @@ In 2012: The same sentence (p. 570) and the same table (p. 567).
 
 Status: No official answer known.
 
+### What do shared pipes of type 2, individual networks only, lose?
+
+[Cold lost by cooling pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-cooling-pipes.yaml), `individual-networks` · Eqs. 914 and 917, pp. 600 and 602, against Eq. 916, p. 601, with the note on p. 595
+
+- `by-their-length` **(chosen)**: What their length gives. Such a project has no shared pipes, so pass lengths of 0 and the pump none.
+- `nothing-by-type`: Nothing, whatever length is entered. Pass lengths of 0 and the pump none in this case too.
+
+Status: No official answer known. No effect if the entries follow the note.
+
+### Does the electricity of the pump warm the water, so that the coolers must give more?
+
+[Cold lost by cooling pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-cooling-pipes.yaml), `heat-of-the-pump-in-the-water` · Eqs. 935 and 936, p. 609
+
+- `lost` **(chosen)**: No. It has no effect on the coolers.
+- `warms-the-water`: Yes, all that does not warm the rooms.
+
+In 2012: The same equations (Eqs. 993 and 994, p. 590).
+
+Status: No official answer known.
+
+### Which part of the pump's electricity counts for each group?
+
+[Cold lost by cooling pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-cooling-pipes.yaml), `pump-of-each-group` · Eq. 2505, p. 1390, with Table 337, p. 1386, and §8.9.3.4, p. 594
+
+- `by-cold-asked` **(chosen)**: Its share in the cold asked in that hour. If nobody asks for cold, its share in the floor area.
+- `by-floor-area`: Always its share in the floor area that the pipes serve.
+
+Status: No official answer known. No effect on the electricity of a whole building.
+
+### What is b_therm if the shared pipes outside the heated volume run through several spaces, for example a cellar and the open air?
+
+[Cold lost by cooling pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-cooling-pipes.yaml), `several-spaces-outside` · Eqs. 932 and 933, p. 609, with Table 101, p. 604
+
+- `average-by-length` **(chosen)**: The average of the values of the spaces, weighted by the length of the pipes in each. Outdoors counts as 1.
+- `highest-value`: That of the space with the highest b_therm, for all pipes. This overstates the losses while it is warmer outdoors than 26 °C, and understates them while it is colder.
+
+In 2012: The same equations (Eqs. 990 and 991, p. 590).
+
+Status: No official answer known.
+
+### Can a pump of variable speed use more than its power if the flow is above the design flow?
+
+[Cold lost by cooling pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-cooling-pipes.yaml), `more-than-the-design-flow` · Eq. 917, p. 602, with Eqs. 911, 912 and 916, pp. 600 and 601
+
+- `as-printed` **(chosen)**: Yes. Mod_circ can be above 1.
+- `full-power-at-most`: No. The flow counts up to the design flow.
+
+In 2012: The same equation (Eq. 975, p. 583).
+
+Status: No official answer known.
+
+### What do shared pipes of type 2, individual networks only, lose?
+
+[Heat lost by heating pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-heating-pipes.yaml), `individual-networks` · Eq. 905, p. 597, against Eqs. 907 and 908, pp. 598 and 599, with the note on p. 595
+
+- `by-their-length` **(chosen)**: What their length gives. Such a project has no shared pipes, so pass lengths of 0 and the pump none.
+- `nothing-by-type`: Nothing, whatever length is entered. Pass lengths of 0 and the pump none in this case too.
+
+Status: No official answer known. No effect if the entries follow the note.
+
+### Does the electricity of the pump warm the water, so that the heaters give less?
+
+[Heat lost by heating pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-heating-pipes.yaml), `heat-of-the-pump-in-the-water` · Eqs. 927 and 928, p. 608
+
+- `lost` **(chosen)**: No. It is lost.
+- `warms-the-water`: Yes, all that does not warm the rooms.
+
+In 2012: The same equations (Eqs. 985 and 986, p. 589).
+
+Status: No official answer known.
+
+### Which part of the pump's electricity counts for each group?
+
+[Heat lost by heating pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-heating-pipes.yaml), `pump-of-each-group` · Eq. 2505, p. 1390, with Table 337, p. 1386, and §8.9.3.4, p. 594
+
+- `by-heat-asked` **(chosen)**: Its share in the heat asked in that hour. If nobody asks for heat, its share in the floor area.
+- `by-floor-area`: Always its share in the floor area that the pipes serve.
+
+Status: No official answer known. No effect on the electricity of a whole building.
+
+### What is b_therm if the shared pipes outside the heated volume run through several spaces, for example a cellar and the open air?
+
+[Heat lost by heating pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-heating-pipes.yaml), `several-spaces-outside` · Eqs. 924 and 925, p. 608, with Table 101, p. 604
+
+- `average-by-length` **(chosen)**: The average of the values of the spaces, weighted by the length of the pipes in each. Outdoors counts as 1.
+- `coldest-space`: That of the space with the highest b_therm, for all pipes. This overstates the losses while it is colder outdoors than 20 °C.
+
+In 2012: The same equations (Eqs. 982 and 983, p. 589).
+
+Status: No official answer known.
+
+### Can a pump of variable speed use more than its power if the flow is above the design flow?
+
+[Heat lost by heating pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-heating-pipes.yaml), `more-than-the-design-flow` · Eq. 908, p. 599, with Eqs. 902, 903 and 907, pp. 597 and 598
+
+- `as-printed` **(chosen)**: Yes. Mod_circ can be above 1.
+- `full-power-at-most`: No. The flow counts up to the design flow.
+
+In 2012: The same equation (Eq. 968, p. 581).
+
+Status: No official answer known.
+
 ### Which density is ρi,g?
 
 [Fan of extract ventilation at low pressure in collective housing](components/low-pressure-extract-fan.yaml), `density-of-the-air` · Eqs. 622 and 627, p. 399. Table 63 does not list it
@@ -12447,6 +12790,81 @@ In 2012: Pages 530 to 532 have no limit either.
 
 Status: The formulas as printed.
 
+### Equation 2227 gives Wh/K. With which difference in temperature does it become heat?
+
+[Hot water drawn in one hour of the simulated test of a water heater](components/water-heater-test-draws.yaml), `from-kelvins-to-heat` · Eq. 2227, p. 1275, and p. 1278
+
+- `forty-less-cold` **(chosen)**: 40 °C less the temperature of the cold water, 30 K in the test.
+- `setpoint-less-cold`: The setpoint of the tank less the cold water. The heat is then about half as much again.
+
+Status: The tables of the sheet settle it.
+
+### Which part of its last hour does the heat pump need to finish the heating?
+
+[Stages and results of the simulated test of a heat pump water heater](components/water-heater-test-hour.yaml), `part-of-the-last-hour` · The ratio RatfoncECS, pp. 1282 and 1283
+
+- `load` **(chosen)**: Its load, the heat asked divided by the heat that it can give in an hour.
+- `with-the-start`: A little more, with the time that a start costs. At most 0.005 hours for the whole stage.
+- `whole-hour`: The whole hour, as if any use counted.
+
+Status: No official answer known.
+
+### The hour without demand that ends stage C, is it also the first hour of stage D?
+
+[Stages and results of the simulated test of a heat pump water heater](components/water-heater-test-hour.yaml), `first-hour-of-stage-D` · Eqs. 2239 and 2241, p. 1283
+
+- `next-hour` **(chosen)**: No. Stage D starts with the hour after it.
+- `same-hour`: Yes. That hour then already holds a first stop, and one stop fewer is left until the sixth.
+
+Status: No official answer known.
+
+### Does the hour in which the compressor is found to stand still count in the length of stage E?
+
+[Stages and results of the simulated test of a heat pump water heater](components/water-heater-test-hour.yaml), `hour-that-ends-stage-E` · The lines before Eq. 2245, p. 1285
+
+- `does-not-count` **(chosen)**: No, as printed. The stage ends when the compressor stops, and that is at the start of this hour.
+- `counts`: Yes, as in the cycles of stage D. The COP is then a little higher.
+
+Status: No official answer known.
+
+### If the tank cannot give all the heat in an hour, does the rest count again in the next one?
+
+[Stages and results of the simulated test of a heat pump water heater](components/water-heater-test-hour.yaml), `heat-that-is-asked-twice` · Qreq,ecs in Eq. 2244, p. 1284
+
+- `once` **(chosen)**: No. The heat of the programme counts once, in its own hour, also if it comes later or never.
+- `as-asked`: Yes. Pass Q_req_ECS of tank-draw, which contains what was left from earlier hours. The same heat then counts in every hour in which it is still missing.
+- `as-delivered`: No. Pass Q_fou_ECS of tank-totals, the heat that really leaves the tank.
+- `asked-of-the-heat-pump`: Pass Q_req. The heat then contains what the tank loses.
+
+Status: No official answer known.
+
+### With which method, and from which numbers, does the search start?
+
+[Does the simulated test of a water heater agree with the laboratory test?](components/water-heater-test-match.yaml), `way-to-search` · pp. 1285 and 1286
+
+- `any-method` **(chosen)**: Any method that comes to rest at an error below 0.0001.
+- `as-described`: The method of Nelder and Mead, until the points that it compares are less than 1e-9 apart. If the error is then 0.0001 or more, start again from random numbers.
+
+Status: No official answer known.
+
+### How warm must the water be to leave the tank in the test?
+
+[Conditions of the simulated test of a heat pump water heater](components/water-heater-test-setup.yaml), `temperature-to-deliver` · Sheet 9.22 is silent. p. 1275, with Table 271, p. 1044, and Table 278, p. 1069
+
+- `forty-eight` **(chosen)**: 48 °C, the value of the sheet on the taps.
+- `fifty-three`: 53 °C, the value of the sheet on the pipes and our choice for the year. A tank whose top is not above 53 °C then gives nothing.
+
+Status: No official answer known.
+
+### In which zone of the tank is the sensor of the thermostat?
+
+[Conditions of the simulated test of a heat pump water heater](components/water-heater-test-setup.yaml), `zone-of-the-sensor-in-the-test` · Table on p. 1280, with Table 284, p. 1102
+
+- `lowest` **(chosen)**: In zone 1, with the heat pump.
+- `highest`: In zone 4, at the top. The heat pump then starts later after a draw.
+
+Status: No official answer known.
+
 ### What is Sors if fewer than two groups have open windows?
 
 [Outdoor air through open windows](components/window-airflow.yaml), `windows-in-one-group` · Eqs. 252 and 253, with the note and the box, pp. 269 and 270
@@ -14596,6 +15014,182 @@ In 2012: The same words (pp. 566 and 570).
 
 Status: Answered by FAQ RE2020 048 of the ministry (last changed on 19 June 2024).
 
+### Does the pump follow the factor of the shared pipes, or that of the networks inside the groups?
+
+[Cold lost by cooling pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-cooling-pipes.yaml), `pump-of-which-pipes` · The sentence above Eq. 934, p. 609, with Table 101, p. 604, and Eq. 917, p. 602
+
+- `shared-pipes` **(chosen)**: That of the shared pipes, by Eq. 917.
+- `networks-of-the-groups`: That of the networks inside the groups (Eq. 870, p. 579). There can be several, and the page does not say which counts.
+
+In 2012: The same sentence (p. 590).
+
+Status: The text itself settles it.
+
+### Is the air around the pipes inside the heated volume always at 26 °C, or as warm as the rooms are in that hour?
+
+[Cold lost by cooling pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-cooling-pipes.yaml), `temperature-of-the-rooms` · Eq. 930, p. 609, with Table 101, p. 605, against Eq. 882, p. 587
+
+- `always-26` **(chosen)**: Always 26 °C.
+- `entered`: The user can enter it. This component has no input for it, so theta_vc_fr would have to be replaced.
+- `as-the-rooms`: The average of the groups in that hour, as for the pipes of one group. The page gives no weights for the average.
+
+In 2012: The same equation (Eq. 988, p. 590).
+
+Status: The text itself settles it.
+
+### Is the space around the pipes outside the heated volume as warm as the rest of the method says, or as warm as it would be beside rooms at 26 °C?
+
+[Cold lost by cooling pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-cooling-pipes.yaml), `temperature-of-the-space-outside` · Eq. 932, p. 609, with Eq. 930
+
+- `beside-rooms-at-26` **(chosen)**: As warm as beside rooms at 26 °C.
+- `as-calculated`: As warm as unglazed-buffer-space or glazed-buffer-space gives it in that hour. Use that temperature for theta_hvc.
+
+In 2012: The same equation (Eq. 990, p. 590).
+
+Status: The text itself settles it.
+
+### How can a heat flow in W give a loss in Wh?
+
+[Cold lost by cooling pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-cooling-pipes.yaml), `losses-over-one-hour` · Eqs. 931 and 933, p. 609, with Table 101, p. 606
+
+- `over-one-hour` **(chosen)**: Multiply by the length of the time step.
+- `as-printed`: Calculate with the numbers as they are. The result is the same.
+
+In 2012: The same equations (Eqs. 989 and 991, p. 590).
+
+Status: Units. It changes no result with a time step of one hour.
+
+### What does (.1h) mean behind the power of the pump?
+
+[Cold lost by cooling pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-cooling-pipes.yaml), `hour-of-the-pump` · Eq. 934, p. 609
+
+- `times-one-hour` **(chosen)**: Times one hour.
+- `a-tenth-of-an-hour`: 0.1 h.
+
+In 2012: The same print (Eq. 992, p. 590).
+
+Status: The text itself settles it.
+
+### Is the length of the pipes that of supply and return together, or the distance one way?
+
+[Cold lost by cooling pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-cooling-pipes.yaml), `supply-and-return` · Table 101, p. 604, with the sentence above Eq. 929, p. 609
+
+- `both-pipes` **(chosen)**: Both together. For a flat 10 m away, enter 20 m.
+- `one-way`: One way, 10 m in the example. Every metre then holds two pipes, and the losses are twice as large as the equations give.
+
+In 2012: The same sentence and equations (p. 590).
+
+Status: Answered by FAQ RE2020 048 of the ministry (last changed on 19 June 2024).
+
+### If networks of the groups run for only a part of the hour, do they run at the same time, with their full flows added up?
+
+[Cold lost by cooling pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-cooling-pipes.yaml), `networks-that-take-turns` · Eq. 917, p. 602, with Eq. 916, p. 601, and Eq. 865, p. 578
+
+- `full-flows-together` **(chosen)**: Yes, all at the same time.
+- `average-flow`: Partly. The shared pipes run as long as the longest, with the average flow of that time. This component does not have the flow of each network.
+- `one-after-the-other`: No. The shared pipes run for the sum of the times, at most the whole hour, with a smaller flow. They then take up heat longer too.
+
+In 2012: The same equations (Eqs. 974 and 975, pp. 582 and 583).
+
+Status: The text itself settles it.
+
+### Does the heat that the shared pipes take up change the temperatures of their water?
+
+[Cold lost by cooling pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-cooling-pipes.yaml), `losses-and-the-water-temperature` · Eqs. 929 and 936, p. 609, with §8.9.3.5.4 and Eq. 918, p. 602
+
+- `energy-only` **(chosen)**: No. The losses are added to the demand, and the temperatures stay as they are.
+- `warmer-return`: Yes, the water comes back warmer. Losses and temperatures must then be solved together.
+
+Status: The text itself settles it.
+
+### Does the pump follow the factor of the shared pipes, or that of the networks inside the groups?
+
+[Heat lost by heating pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-heating-pipes.yaml), `pump-of-which-pipes` · The sentence above Eq. 926, p. 608, with Table 101, p. 604, and Eq. 908, p. 599
+
+- `shared-pipes` **(chosen)**: That of the shared pipes, by Eq. 908.
+- `networks-of-the-groups`: That of the networks inside the groups (Eq. 862, p. 577). There can be several, and the page does not say which counts.
+
+In 2012: The same sentence (p. 589).
+
+Status: The text itself settles it.
+
+### Is the air around the pipes inside the heated volume always at 20 °C, or as warm as the rooms are in that hour?
+
+[Heat lost by heating pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-heating-pipes.yaml), `temperature-of-the-rooms` · Eq. 922, p. 608, with Table 101, p. 605, against Eq. 875, p. 586
+
+- `always-20` **(chosen)**: Always 20 °C.
+- `entered`: The user can enter it. This component has no input for it, so theta_vc_ch would have to be replaced.
+- `as-the-rooms`: The average of the groups in that hour, as for the pipes of one group. The page gives no weights for the average. Eq. 898 (p. 595) uses the floor area served, but for networks without water.
+
+In 2012: The same equation (Eq. 980, p. 589) and the same table (p. 586).
+
+Status: The text itself settles it.
+
+### Is the space around the pipes outside the heated volume as warm as the rest of the method says, or as warm as it would be beside rooms at 20 °C?
+
+[Heat lost by heating pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-heating-pipes.yaml), `temperature-of-the-space-outside` · Eq. 924, p. 608, with Eq. 922, against Eq. 876, p. 586
+
+- `beside-rooms-at-20` **(chosen)**: As warm as beside rooms at 20 °C.
+- `as-calculated`: As warm as unglazed-buffer-space or glazed-buffer-space gives it in that hour. Use that temperature for theta_hvc.
+
+In 2012: The same equation (Eq. 982, p. 589).
+
+Status: The text itself settles it.
+
+### How can a heat flow in W give a loss in Wh?
+
+[Heat lost by heating pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-heating-pipes.yaml), `losses-over-one-hour` · Eqs. 923 and 925, p. 608, with Table 101, p. 606
+
+- `over-one-hour` **(chosen)**: Multiply by the length of the time step.
+- `as-printed`: Calculate with the numbers as they are. The result is the same.
+
+In 2012: The same equations (Eqs. 981 and 983, p. 589).
+
+Status: Units. It changes no result with a time step of one hour.
+
+### What does (.1h) mean behind the power of the pump?
+
+[Heat lost by heating pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-heating-pipes.yaml), `hour-of-the-pump` · Eq. 926, p. 608
+
+- `times-one-hour` **(chosen)**: Times one hour.
+- `a-tenth-of-an-hour`: 0.1 h.
+
+In 2012: The same print (Eq. 984, p. 589).
+
+Status: The text itself settles it.
+
+### Is the length of the pipes that of supply and return together, or the distance one way?
+
+[Heat lost by heating pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-heating-pipes.yaml), `supply-and-return` · Table 101, p. 604, with the sentence above Eq. 921, p. 608
+
+- `both-pipes` **(chosen)**: Both together. For a flat 10 m away, enter 20 m.
+- `one-way`: One way, 10 m in the example. Every metre then holds two pipes, and the losses are twice as large as the equations give.
+
+In 2012: The same sentence and equations (p. 589).
+
+Status: Answered by FAQ RE2020 048 of the ministry (last changed on 19 June 2024).
+
+### If networks of the groups run for only a part of the hour, do they run at the same time, with their full flows added up?
+
+[Heat lost by heating pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-heating-pipes.yaml), `networks-that-take-turns` · Eq. 908, p. 599, with Eq. 907, p. 598, and Eq. 856, p. 575
+
+- `full-flows-together` **(chosen)**: Yes, all at the same time.
+- `average-flow`: Partly. The shared pipes run as long as the longest, with the average flow of that time. This component does not have the flow of each network.
+- `one-after-the-other`: No. The shared pipes run for the sum of the times, at most the whole hour, with a smaller flow. They then lose heat longer too.
+
+In 2012: The same equations (Eq. 967, p. 580, and Eq. 968, p. 581).
+
+Status: The text itself settles it.
+
+### Does the heat that the shared pipes lose change the temperatures of their water?
+
+[Heat lost by heating pipes that several groups share, and electricity of their pump](components/losses-of-the-shared-heating-pipes.yaml), `losses-and-the-water-temperature` · Eqs. 921 and 928, p. 608, with §8.9.3.5.4 and Eq. 918, p. 602
+
+- `energy-only` **(chosen)**: No. The losses are added to the demand, and the temperatures stay as they are.
+- `colder-return`: Yes, the water comes back colder. Losses and temperatures must then be solved together.
+
+Status: The text itself settles it.
+
 ### Is Dugd in Eq. 619 one number for the system or one for each outlet?
 
 [Fan of extract ventilation at low pressure in collective housing](components/low-pressure-extract-fan.yaml), `hours-at-the-high-flow` · Eq. 619, p. 399, which prints Dugd with the index s of the system and takes the largest over the outlets
@@ -15723,6 +16317,51 @@ Status: Settled by p. 22 for homes. For other uses no official answer known.
 In 2012: Page 532 says the same.
 
 Status: Settled by p. 548.
+
+### Stage E can last longer than 24 hours. Does the programme of draws start again?
+
+[Hot water drawn in one hour of the simulated test of a water heater](components/water-heater-test-draws.yaml), `draws-after-a-day` · p. 1284
+
+- `no-more-draws` **(chosen)**: No. Nothing is drawn after 24 hours.
+- `next-day`: Yes, the programme is repeated every day.
+
+Status: The text itself settles it.
+
+### When has the heat pump completed an on-off cycle in stage D?
+
+[Stages and results of the simulated test of a heat pump water heater](components/water-heater-test-hour.yaml), `complete-cycle` · Third condition on p. 1286, with Eq. 2241, p. 1283
+
+- `one-stop` **(chosen)**: When it has started and stopped once in stage D.
+- `two-stops`: When it has stopped twice in stage D, because a cycle lies between two stops.
+
+Status: No official answer known.
+
+### From when do the 48 hours count in which the compressor must stop in stage E?
+
+[Stages and results of the simulated test of a heat pump water heater](components/water-heater-test-hour.yaml), `end-of-the-draws` · Last condition on p. 1286
+
+- `last-draw` **(chosen)**: From the end of the hour with the last draw, hour 15 of the stage.
+- `after-24-hours`: From the end of the first 24 hours, when the stage may end.
+
+Status: The text itself settles it.
+
+### Does the test reduce the COP that is being tried if the results of the laboratory are only justified and not certified?
+
+[Conditions of the simulated test of a heat pump water heater](components/water-heater-test-setup.yaml), `status-of-the-numbers-that-are-tried` · Statut_donnees in the table on p. 1280, Eq. 2235, p. 1281, and the note on p. 1288
+
+- `as-certified` **(chosen)**: No. The machine works in the test with exactly the numbers that are tried.
+- `as-justified`: Yes, by the factor 0.9 for justified values.
+
+Status: The text itself settles it.
+
+### Which temperature and which table does the heat pump get, if the page says that they need not be given?
+
+[Conditions of the simulated test of a heat pump water heater](components/water-heater-test-setup.yaml), `temperature-of-the-source` · pp. 1280 and 1281, with Eqs. 2225 and 2226, p. 1275
+
+- `column-of-the-pivot` **(chosen)**: Those of its own type, at the temperature of the pivot. Only the column of the pivot then counts.
+- `one-table-for-all`: The table for outdoor air at 7 °C, for every machine.
+
+Status: The text itself settles it.
 
 ### Do holidays lower this number?
 

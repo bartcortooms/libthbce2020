@@ -14,6 +14,7 @@ summary: >
   An air inlet is a small opening that lets fresh air into a room. Given the pressure difference across one inlet, this
   component returns the volume of air that passes through it. A fixed inlet is a plain opening. A self-regulating inlet
   closes partly as the pressure rises, so that wind changes the flow less. Either may also resist air that flows back out.
+how_often: { is: called, by: zone-air-balance, because: 'Ours. The balance asks for the flow at every pressure that it tries' }
 how_to_use: >
   Run it for each inlet and each pressure difference that the pressure balance of the zone tries. The curve has four
   pieces, which meet: backward flow, the main piece up to dP_1, a straight line up to dP_2, and a second plain opening

@@ -14,6 +14,7 @@ summary: >
   Hills, buildings and trees raise the horizon that a surface sees. The circle around the surface is cut into 36 sectors
   of 10°, each with one height of the horizon. For one surface and one hour, this component finds the sector in which the
   sun stands and says whether the sun is above the horizon there. Trees that lose their leaves count from April to September only.
+how_often: { is: hour }
 how_to_use: >
   Run it once per surface and per hour, with the same gamma, psi and alpha as in sun-and-sky-on-a-surface and
   shading-by-masks. It serves every surface, at any slope, and solar collectors too (p. 49). The two factors go to

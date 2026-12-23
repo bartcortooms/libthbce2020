@@ -13,6 +13,7 @@ source:
 summary: >
   A garage, attic or veranda can touch several groups of rooms at different temperatures. This component adds up the
   conductance between the space and each group, and gives the one indoor temperature that stands for all of them.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each buffer space, with or without glass, before the component that calculates the space itself. That one takes
   H_et_th_int_eq and theta_i_eq. Count only the windows, walls and bridges between this space and a group, each in its own group. The two

@@ -13,6 +13,7 @@ source:
 summary: >
   The heater of a hot water tank works only at the hours that its owner permits: always, at night, or in the middle of the day. Within those hours a thermostat switches it on, after hot water was drawn or when the water has become too cool.
   This component decides that for one hour, and says how much heat would bring the whole tank to 55 °C.
+how_often: { is: hour }
 how_to_use: >
   Run it once per tank and per hour, after the last draw and before the heater. tank-draw gives the order of the whole hour. Give Q_req_sto_base to joule-generator as Q_req, with hot-water as id_fougen, and with the power of the heater of this one tank. If a heat pump warms the tank, give it to exchanger-of-a-tank-heater, which has the order of that hour, and to heat-pump-in-an-hour.
   The heater gives at most its power, so a tank may need several hours.

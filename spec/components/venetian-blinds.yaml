@@ -14,6 +14,7 @@ summary: >
   For one window and one hour, how far its venetian blind (a blind with slats that turn) is lowered. As for shutters, the window is split in two shares:
   the part that people operate by hand, and the rest. Tables give the ratio for each share from the use of the building, the season, day or night, and
   whether the light on the window is above a limit. Manual and automatic operation are the same calculation with other tables. Neither has a memory.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour and per window that has a venetian blind as its first protection, in the place of shutter-closing. window-heat-and-light takes the three
   results with the same names. The angle of the slats is not calculated here: window-factors finds it from its input slats, the calculation and the height of the sun

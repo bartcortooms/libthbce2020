@@ -13,6 +13,7 @@ source:
 summary: >
   Some properties of a house change from hour to hour. Windows lose less behind closed shutters, and the wind drives more or less air through the leaks. To report them as one number, the method
   takes a mean: over January and February for the heat losses, over all occupied hours of the year for the air flows. No result here changes Bbio.
+how_often: { is: year-end, because: Ours. It takes results of the whole year }
 how_to_use: >
   Run it once per group, at the end of the Th-B calculation, with all 8760 hours of the year. The component also accepts a shorter list, which gives no result of the method. H_ges_hiver_gr and H_vent_hiver_gr go to
   losses-of-a-zone, which adds up the groups. Eqs. 2404 and 2408 add up first and take the mean then, with the same result. H_v_def belongs to the whole zone, so every group gives the same H_v_def_hiver: do not add those.

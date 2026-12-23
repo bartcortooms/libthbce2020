@@ -13,6 +13,7 @@ source:
 summary: >
   The ventilation throws out only a small stream of air. A heat pump can cool that stream no further than a limit, so it cannot take more than a certain amount of heat from it. This component gives that
   amount, and the power that the machine can then deliver. The machine delivers more than it takes, because the electricity it uses becomes heat too. With the small flow of a home, that can be less than the machine could deliver on outdoor air.
+how_often: { is: hour }
 how_to_use: >
   Run it for an electric machine on extract air only, once per hour and per service, between the full-load performance and the load of the hour. Outdoor air and the air of an unheated space have no such limit: the sheet names only extract air. See the reading kinds-of-machine.
   Order within the hour: heat-pump-air-source; full load, which gives Pabs_pc and the product Pabs_pc × COP_pc; this component; then the smaller of that product and Pfou_source_amont_maxi (Eqs. 1291 and 1292, p. 813).

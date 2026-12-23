@@ -14,6 +14,7 @@ summary: >
   The inverter turns the current of solar panels into that of the grid and loses a part of it. Its efficiency depends on its load, the power of
   the panels divided by its nominal power. With a very small load it is poor. If the panels give over 15 % more than the nominal power,
   the inverter switches off to protect itself, and that hour gives nothing.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each inverter, after solar-panels. For different panels on one inverter see the reading different-panels-on-one-inverter. P_ond is one element of the input P_ond of own-electricity-of-a-building, or of P_ond_projet for panels on the plot.
   The table of the efficiency (X_i, eta_i) is only needed with cas_rendement courbe. Leave the lists empty otherwise. The points can stand in any order. Do not give the point at load 0: the text sets it.

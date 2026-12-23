@@ -15,6 +15,7 @@ summary: >
   used, in the hours when people are at home and awake. From the light that enters a group during one hour, this
   component returns the average daylight indoors, the electricity that the lamps use and the heat that they give off.
   In a dwelling every property of the lamps is fixed by convention, so only the windows make a difference.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, for a house (attached or not) or collective housing. All other uses follow
   §7.1.3.6.1 (pp. 485–499), with rooms, kinds of control and a table of values, and are not covered here. The light comes from

@@ -13,6 +13,7 @@ source:
 summary: >
   Balanced ventilation draws air out of a dwelling and blows air in, each through ducts of its own. This component gives the flow on one of the two sides, for one group. It starts from the flow that each outlet or inlet must have. It adds the hours
   at the high flow, the excess of a real installation, and the leaks of the ducts. The method treats both sides alike: only the sign differs.
+how_often: { is: once, because: 'Ours. Nothing in it changes during the year. The air of the group enters later, in balanced-ventilation-of-a-dwelling' }
 how_to_use: >
   Run it twice for each group that the unit serves, once with the outlets and once with the inlets. The flows are the same all year, so once per building is enough. Pass the results to balanced-ventilation-of-a-dwelling, which calculates the masses. For a system that only blows air in, make the run supply only, and pass it to supply-fan.
   A group without inlets, or without outlets, has an empty list on that side. The word terminal stands for an outlet or an inlet.

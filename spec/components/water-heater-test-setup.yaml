@@ -1,0 +1,183 @@
+id: water-heater-test-setup
+title: Conditions of the simulated test of a heat pump water heater
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.22.3.2 and Eq. 2259 of 9.22.3.5.3
+  sheet: 9.22 PR1_IdCET_Saisie des chauffe-eau thermodynamiques à compression électrique
+how_often: { is: once, page: 1275 }
+summary: >
+  A laboratory tests a heat pump water heater as a whole. To find the data of its tank and of its heat pump apart, the official tool IdCET repeats the test with the hourly calculation of the method, again and again with other data, until the results agree. Only a test without a backup heater counts, at least in stages C to F (p. 1270). This component gives the conditions of that repeated test: the temperatures around the machine, the setpoint, and the settings that the pages fix for the tank, the pipes and the heat pump.
+how_to_use: >
+  Run it once per water heater, before the simulated test. The whole search takes four components. This one gives the conditions. water-heater-test-draws gives the water drawn in one hour and the temperatures at its start. The components of an ordinary hour then calculate the tank and the heat pump, in the order of exchanger-of-a-tank-heater. water-heater-test-hour follows the stages of the test and notes the results. water-heater-test-match compares them with those of the laboratory, and says when the search is over. heat-pump-water-heater-data then prepares the three numbers for the calculation of a year.
+  The outputs have the names of the inputs that they replace in the other components. Three constants there do not fit the test and have to be changed for it: theta_c_base in tank-thermostat and in tank-draw, and theta_c in tank-totals, are 55 °C for the year. Take theta_c_base of this component. The numbers of days and hours have no meaning in the test.
+  heat-pump-performance-table takes the COP and the power that are being tried in the cell of the pivot, as certified: heat-pump-water-heater-data places them there. See the reading status-of-the-numbers-that-are-tried. Give heat-pump-at-full-load theta_source as theta_amont. See the reading temperature-of-the-source. heat-pump-part-load-data takes Taux with the status certified, so the machine uses nothing at rest. Its lost time of each start, 0.5 minutes, is also the one printed here (Deq, p. 1280, without a unit).
+  Also fixed by the pages: the machine works for hot water only (Idfougen = 3 and Typo_emetteur = 5, p. 1280), no limits of use, one tank and one machine, no electricity for fans or pumps at the source (p. 1281), and no pipes between the tank and the tap (p. 1279).
+
+constants:
+  theta_ext_essai: { unit: degC, value: '7', eq: '2225', page: 1275, meaning: 'outdoor temperature in the test. The names of all these numbers are ours' }
+  theta_cw_essai: { unit: degC, value: '10', eq: '2225', page: 1275, meaning: 'temperature of the cold water in the test' }
+  theta_amb_interieur: { unit: degC, value: '15', eq: '2226', page: 1275, meaning: 'temperature around the tank for a machine on indoor air' }
+  theta_amb_autre: { unit: degC, value: '20', eq: '2226', page: 1275, meaning: the same for all other machines }
+  theta_extrait: { unit: degC, value: '20', section: 9.22.3.2.4, page: 1281, meaning: 'temperature of extracted air in the test' }
+  theta_nappe: { unit: degC, value: '8.5', table: Figure 129, page: 788, meaning: 'upstream temperature of the pivot of a machine on ground water. See the reading temperature-of-the-source' }
+  theta_livraison: { unit: degC, value: '48', table: '271', page: 1044, meaning: 'temperature that the water must have. See the reading temperature-to-deliver' }
+  theta_livraison_53: { unit: degC, value: '53', table: '278', page: 1069, meaning: 'the same in the other table. It serves an option only' }
+  theta_max_essai: { unit: degC, value: '90', section: 9.22.3.2.4, page: 1280, meaning: highest temperature of the tank }
+  dtheta_essai: { unit: K, value: '2', section: 9.22.3.2.4, page: 1280, meaning: hysteresis of the thermostat }
+
+inputs:
+  Type_source_chaleur: { unit: choice, one_of: [outdoor-inside, outdoor-outside, indoor, extract, water], meaning: 'where the machine takes its heat (Table 304, p. 1270): from outdoor air, with the machine inside (0) or outside (1), from indoor air (2), extracted air (3) or water (4)' }
+  V_tot_IdCET: { unit: L, meaning: 'volume of the tank (Table 304, p. 1270)' }
+  theta_WH: { unit: degC, meaning: 'reference temperature of the hot water, a result of the laboratory test, printed θ′WH (Table 304, p. 1270)' }
+
+equations:
+  theta_ext: { unit: degC, eq: '2225', page: 1275, is: theta_ext_essai, meaning: 'outdoor temperature in every hour. No correction for altitude applies' }
+  theta_cw: { unit: degC, eq: '2225', page: 1275, is: theta_cw_essai, meaning: 'temperature of the cold water in every hour, also without correction' }
+  theta_amb: { unit: degC, eq: '2226', page: 1275, is: "theta_amb_interieur if Type_source_chaleur == 'indoor' else theta_amb_autre", meaning: 'temperature around the tank in every hour. tank-losses takes it' }
+  theta_source:
+    unit: degC
+    basis: 'The first lines of p. 1281, which give the temperatures 7, 15 and 20 °C. The name is ours'
+    is: >
+      theta_amb_interieur if Type_source_chaleur == 'indoor' else (theta_extrait if Type_source_chaleur == 'extract'
+      else (theta_nappe if Type_source_chaleur == 'water' else theta_ext_essai))
+    meaning: 'temperature of the source in every hour, that of the column of the pivot. See the reading temperature-of-the-source'
+  V_tot: { unit: L, eq: '2232', page: 1279, is: V_tot_IdCET, meaning: volume of the tank }
+  theta_c_base: { unit: degC, eq: '2233', page: 1279, is: theta_WH, meaning: 'setpoint of the tank in the test. In the year it is 55 °C' }
+  Statut_UA: { unit: choice, one_of: [certified, justified, default], eq: '2234', page: 1279, is: "'certified'", meaning: 'status of the loss coefficient that is being tried, printed 0. So tank-losses uses it as it is' }
+  theta_max: { unit: degC, basis: 'Table on p. 1280', is: theta_max_essai, meaning: highest temperature of the tank }
+  type_gest_base: { unit: choice, one_of: [permanent, night, day], basis: 'Table on p. 1280', is: "'permanent'", meaning: 'the heat pump may work at any hour, printed 0' }
+  z_ech: { unit: '1', basis: 'zbase in the table on p. 1280', is: '1', meaning: 'zone that the heat pump warms, the lowest one' }
+  hrel_ech: { unit: '1', basis: 'Table on p. 1280', is: '0', meaning: 'height of the exchanger: it lies in that zone only' }
+  z_reg_base: { unit: '1', basis: 'Table on p. 1280, by the reading zone-of-the-sensor-in-the-test', is: '1', meaning: zone of the temperature sensor }
+  dtheta_base: { unit: K, basis: 'Table on p. 1280', is: dtheta_essai, meaning: 'hysteresis of the thermostat. tank-thermostat takes it together with its input Statut_dtheta: entered or default there, both give 2 K' }
+  corr_e: { unit: '1', basis: 'Corr_util in the table on p. 1279', is: '0', meaning: 'factor of the taps on the need for hot water. See the reading factor-of-zero' }
+  theta_depart_aval_ECS: { unit: degC, basis: 'Table 271, p. 1044, by the reading temperature-to-deliver', is: theta_livraison, meaning: 'temperature that the water must have when it leaves the tank' }
+  Fonc_compr: { unit: choice, one_of: [continuous, on-off], basis: 'Table on p. 1280', is: "'on-off'", meaning: 'the compressor only goes on and off, printed 2' }
+  Taux: { unit: '1', basis: 'Tables on pp. 1280 and 1287', is: '0', meaning: 'share of the power that is used at rest. It is 0 in the test and can differ in the year' }
+  Statut_taux: { unit: choice, one_of: [certified, justified, default], basis: 'Table on p. 1280', is: "'certified'", meaning: 'its status, printed 0' }
+  Lim_theta: { unit: choice, one_of: [none, either, both], basis: 'Table on p. 1280', is: "'none'", meaning: 'no limits of use, printed 0' }
+  R_dim: { unit: '1', basis: 'Table on p. 1280', is: '1', meaning: number of machines }
+  Nb_assembl: { unit: '1', basis: 'Table on p. 1278', is: '1', meaning: number of tanks }
+  Syst_Thermo_ECS: { unit: '1', eq: '2256, 2257, 2258, 2259', page: 1288, is: "4 if Type_source_chaleur == 'water' else (3 if Type_source_chaleur == 'indoor' else (2 if Type_source_chaleur == 'extract' else 1))", meaning: 'number of the type of machine for the calculation of the year. heat-pump-water-heater-data gives the types 1 to 3 as words. Type 4, ground water, has no table of performances in this specification yet (Tables 186 to 188 and Figure 129, from p. 788)' }
+  Id_fluide_amont: { unit: '1', eq: '2256, 2257, 2258, 2259', page: 1288, is: "1 if Type_source_chaleur == 'water' else 2", meaning: 'number of the fluid of the source: 1 water, 2 air (Table 304, p. 1272). A machine on water has no number for the kind of air. See the reading number-of-the-fluid' }
+
+outputs: [theta_ext, theta_cw, theta_amb, theta_source, V_tot, theta_c_base, Statut_UA, theta_max, type_gest_base, z_ech, hrel_ech, z_reg_base, dtheta_base, corr_e, theta_depart_aval_ECS, Fonc_compr, Taux, Statut_taux, Lim_theta, R_dim, Nb_assembl, Syst_Thermo_ECS, Id_fluide_amont]
+
+readings:
+  factor-of-zero:
+    kind: contradiction
+    question: The page sets the factor of the taps to 0. Does that mean that no water is drawn?
+    where: Table on p. 1279 with the paragraph above it, and Eq. 2984, p. 1611
+    options:
+      no-correction:
+        says: No. The taps change nothing, so the factor is 1.
+        sets:
+          corr_e: '1'
+      as-printed:
+        says: Yes, the need is multiplied by 0.
+        effect: as-printed
+    chosen: no-correction
+    because: >
+      The paragraph says that the need must equal the energy drawn in the laboratory, and that the effect of the taps is cancelled. The need is multiplied by this factor (Eq. 1692, p. 1057), and p. 1611 takes the entered value as the factor itself. With 0 nothing is drawn, and the COP of the test is 0 for every machine. Then no data can repeat a test.
+    status: The text on p. 1279 settles it.
+  temperature-to-deliver:
+    kind: gap
+    question: How warm must the water be to leave the tank in the test?
+    where: Sheet 9.22 is silent. p. 1275, with Table 271, p. 1044, and Table 278, p. 1069
+    options:
+      forty-eight:
+        says: 48 °C, the value of the sheet on the taps.
+      fifty-three:
+        says: 53 °C, the value of the sheet on the pipes and our choice for the year. A tank whose top is not above 53 °C then gives nothing.
+        sets:
+          theta_depart_aval_ECS: theta_livraison_53
+    chosen: forty-eight
+    because: >
+      Page 1275 keeps the assumptions of the method where the sheet says nothing, and the method prints both values. In the year we follow 53 °C (reading temperature-to-deliver of tank-draw), because the sheet on the pipes defines the quantity. That speaks for 53 °C here too.
+      But in the test the tank is only as warm as its reference temperature, and it cools by 2 K before the heat pump starts. With 53 °C no water could be drawn at the start of a test at 53 °C or less, and often none at a little more. Page 1279 requires that the need and the energy drawn are the same, and p. 1591 describes a test at any temperature above 52.5 °C. With 48 °C such a test can be repeated.
+    status: No official answer known.
+  status-of-the-numbers-that-are-tried:
+    kind: wording
+    question: Does the test reduce the COP that is being tried if the results of the laboratory are only justified and not certified?
+    where: Statut_donnees in the table on p. 1280, Eq. 2235, p. 1281, and the note on p. 1288
+    options:
+      as-certified:
+        says: No. The machine works in the test with exactly the numbers that are tried.
+      as-justified:
+        says: Yes, by the factor 0.9 for justified values.
+        effect: elsewhere
+        in: heat-pump-performance-table
+    chosen: as-certified
+    because: >
+      Equation 2235 puts the numbers into the table as they are. The note on p. 1288 says that the reduction of justified values belongs to the calculation of the year. With the reduction in the test too, the search would find a COP that is higher by the same factor, and the reduction would have no effect in the year.
+    status: The text itself settles it.
+  temperature-of-the-source:
+    kind: wording
+    question: Which temperature and which table does the heat pump get, if the page says that they need not be given?
+    where: pp. 1280 and 1281, with Eqs. 2225 and 2226, p. 1275
+    options:
+      column-of-the-pivot:
+        says: Those of its own type, at the temperature of the pivot. Only the column of the pivot then counts.
+      one-table-for-all:
+        says: The table for outdoor air at 7 °C, for every machine.
+        effect: none
+    chosen: column-of-the-pivot
+    because: >
+      At the temperature of the pivot no other column counts, and the coefficients down the column are the same for all types (p. 1281, and Tables 178 to 185, 187 and 188). So the results are the same. For extracted air Eq. 2226 only gives the temperature around the tank, which is also 20 °C.
+      The page lists 7, 15 and 20 °C and none for water. For ground water we give 8.5 °C, that of the pivot (p. 788). Page 1591 sends another machine through the tool as one on water, tested at 25 °C. The result is the same, because the pivot then stands for that temperature.
+    status: The text itself settles it.
+  zone-of-the-sensor-in-the-test:
+    kind: gap
+    question: In which zone of the tank is the sensor of the thermostat?
+    where: Table on p. 1280, with Table 284, p. 1102
+    options:
+      lowest:
+        says: In zone 1, with the heat pump.
+      highest:
+        says: In zone 4, at the top. The heat pump then starts later after a draw.
+        sets:
+          z_reg_base: '4'
+    chosen: lowest
+    because: >
+      The table gives one zone, zbase = 1, described as that of the generator in a sentence without a verb. It has no line for the sensor, which Table 284 lists apart from the zone of the heater. If the sheet names only one zone, it is the best supported value. See also the reading zone-of-the-sensor of tank-thermostat. A draw starts the heat pump only if the sensor is below about the setpoint, so the zone can change the hour of the start.
+    status: No official answer known.
+  number-of-the-fluid:
+    kind: contradiction
+    question: Is water number 1 or number 2 in Id_fluide_amont?
+    where: Eq. 2259, p. 1288, and Table 304, p. 1272, against p. 788
+    options:
+      one:
+        says: 1 for water, as this sheet prints twice, and 2 for air.
+      two:
+        says: 2 for water, as the page on machines on ground water prints.
+        effect: none
+    chosen: one
+    because: Table 304 lists 1 for water and 2 for air, and Eqs. 2256 to 2259 follow it. No formula of the method that we have read uses the number, so no result changes.
+    status: No official answer known. No effect.
+
+domain:
+  - { require: V_tot_IdCET > 0, because: 'range of Table 304, p. 1270' }
+  - { require: theta_WH > theta_cw_essai, because: 'Table 304 asks for more than 0 °C. At or below the cold water there is nothing to heat, and the test has no first stage' }
+
+properties:
+  - name: only the volume and the setpoint come from the test
+    true: V_tot == V_tot_IdCET and theta_c_base == theta_WH
+  - name: the source is as warm as the pivot of its table
+    true: >
+      (theta_source == theta_ext) == (Type_source_chaleur == 'outdoor-inside' or Type_source_chaleur == 'outdoor-outside')
+      and (Type_source_chaleur != 'indoor' or theta_source == theta_amb) and (Type_source_chaleur != 'extract' or theta_source == theta_amb)
+  - name: a machine on indoor air stands in the air that it cools
+    true: (theta_amb < theta_extrait) == (Type_source_chaleur == 'indoor')
+  - name: water is one type of machine and one fluid
+    true: (Syst_Thermo_ECS == 4) == (Type_source_chaleur == 'water') and (Id_fluide_amont == 1) == (Type_source_chaleur == 'water')
+  - name: the taps leave the need as it is
+    zero: corr_e - 1
+  - name: a warmer setpoint changes nothing else
+    shift: { by: '3', of: [theta_WH], outputs: [theta_c_base] }
+
+accuracy:
+  absolute: '1e-12'
+  relative: 'yes'
+  basis: The numbers are inputs or constants, passed on without a calculation.

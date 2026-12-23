@@ -13,6 +13,7 @@ source:
 summary: >
   People open a window less if there is noise outside. This component puts a window in one of three classes, BR1 (quiet), BR2 or BR3. The
   class depends on the roads and railways nearby, on how much of them the window sees, and on the noise zones of an airport.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once for each window. The class does not change during the year. The sheet has no numbered equation: it has words, figures and
   tables. The caller finds the inputs on a plan of the surroundings and on sections through the obstacles, in these steps.

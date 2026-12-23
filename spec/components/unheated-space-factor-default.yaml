@@ -9,6 +9,7 @@ source:
 summary: >
   If nobody has worked out the heat losses of a garage, storeroom or attic, the rules give a table. It needs three things: how much wall lies between the house and the space compared with its outer wall, whether each side is
   insulated, and how much outdoor air blows through. The result is the same factor as that of unheated-space-factor: 0 for a space as warm as the house, 1 for one as cold as outdoors.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once for each unheated space of the building. b_et_ns is an input of unglazed-buffer-space, which also accepts the 0 that Tables 3 to 5 print in places. A veranda with mostly glass does not go there: see the reading veranda. U_V_ue also serves unheated-space-factor when the losses through the walls are known and the air flow is not. A building
   next door has no table: see the reading building-next-door. The tables have no place for air from the house: if there is any, use unheated-space-factor. For a crawl space or basement see the reading crawl-space-or-basement of unheated-space-factor.

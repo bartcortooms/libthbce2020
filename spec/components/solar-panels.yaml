@@ -14,6 +14,7 @@ summary: >
   Solar panels turn a part of the sunlight into electricity. A part of the light is reflected by the glass, more when it falls at a flat
   angle. The panel warms up in the sun and then gives less power. Many panels also do worse in weak light. This component
   gives the power of all the panels on one inverter in one hour. It first corrects the data of the maker, which count less when no certificate supports them.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each set of equal panels that share one inverter, one slope and one direction (§12.2, p. 1343). Then give P_PV, N and Pc to solar-inverter.
   First run sun-and-sky-on-a-surface with the slope and the direction of the panels, beta and alpha in degrees, and an albedo of 0.2 (Table 326, p. 1344).

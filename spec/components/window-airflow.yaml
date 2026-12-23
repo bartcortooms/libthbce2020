@@ -14,6 +14,7 @@ summary: >
   Outdoor air that comes in through the windows of a group when people open them against the heat. A shutter in front of a window lets less
   air through. The flow then follows from the open area, the wind and the difference in temperature. Where air can cross from one side
   of the building to another, the directions that the windows face count too.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each group, after window-opening, window-factors and the shutters. Give one entry for each window on the outdoors that can open. Page 255
   leaves out "portes d'accès ou de communication avec d'autres locaux" and does not say whether a glazed door to a garden is one of them.

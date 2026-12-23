@@ -13,6 +13,7 @@ source:
 summary: >
   Some homes are ventilated by ducts that end above the roof. Warm air is lighter than cold air and rises through them, and wind over the cowl at the top draws air out. The vent in the room, the duct, its bends and the cowl slow the air down.
   This component finds, for one hour, the flow at which these pressures balance. It then says how much passes the vents and how much the leaks of the duct. When the push is too weak, air comes down the duct instead.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each kind of duct of a group. N_id says how many identical ones there are. Give the result to natural-and-hybrid-ventilation, which chooses between it and the fan of a hybrid system, and turns it into the flows that zone-air-balance takes.
   The pressure in the zone is that of the previous hour (p. 417): the flow found here is then fixed while zone-air-balance finds the pressure of this hour.

@@ -15,6 +15,7 @@ summary: >
   emitter. This component finds four things for each real one: how much of its heat goes straight to the air, how unevenly it heats
   the room, how precisely it is controlled, and how much heat it loses behind it. It then takes the average of the first three, weighted by the part of the
   heating that each emitter provides. The back losses stay with each emitter. A few tenths of a degree count: an emitter that heats unevenly must heat to a higher setpoint.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once per group. Nothing here changes during the year. It describes the emitters of the project, for energy use (Th-C). In Bbio do not run it: p. 513 gives a conventional emitter,
   whose variation of 0 K in time lies below the limits here. For

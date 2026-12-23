@@ -1,0 +1,260 @@
+id: water-heater-test-draws
+title: Hot water drawn in one hour of the simulated test of a water heater
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.22.3.2.3, with 9.22.3.3.2 and 9.22.3.3.4
+  sheet: 9.22 PR1_IdCET_Saisie des chauffe-eau thermodynamiques à compression électrique
+how_often: { is: hour, page: 1282 }
+summary: >
+  The test of a heat pump water heater has three stages. In stage C the cold tank is heated. In stage D the full tank is only kept warm. In stage E hot water is drawn for a day, by one of five fixed programmes. This component gives the heat of the water that is drawn in one hour of the simulated test, and the temperatures of the tank at the start of that hour.
+how_to_use: >
+  Run it once per hour of the simulated test, first. water-heater-test-setup has the order of the whole search. Pass Q_w to tank-draw as Q_req_ECS, with what the tank could not give in earlier hours added, as generation-control does. There are no pipes that lose heat (p. 1279). In all components that take the temperatures of the tank at the end of the previous hour, take theta_b1_debut to theta_b4_debut instead. They differ only in the first hour of stage E, when the tank is set to its setpoint.
+
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '304', page: 1273, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '304', page: 1273, meaning: specific heat of water }
+  theta_uw: { unit: degC, value: '40', table: '306', page: 1277, meaning: 'temperature of the mixed water that the volume stands for' }
+  Wh_par_kWh: { unit: Wh/kWh, value: '1000', basis: 'Table 305 gives kWh', meaning: from kilowatt-hours to watt-hours }
+  un_jour: { unit: h, value: '24', eq: '2244', page: 1284, meaning: 'hours in which water can be drawn. The names of these numbers are ours' }
+  heure_debut: { unit: h, value: '7', section: 9.22.3.3.4, page: 1284, meaning: 'stage E starts at 7 h, with the first draw' }
+  une_heure: { unit: h, value: '1', section: 9.22.3.3, page: 1282, meaning: length of a time step }
+
+inputs:
+  Id_cycle: { unit: choice, one_of: [S, M, L, XL, XXL], meaning: 'programme of draws chosen for the laboratory test (Table 304, p. 1270), printed as the numbers 0 to 4' }
+  theta_cw: { unit: degC, from: water-heater-test-setup, meaning: 'temperature of the cold water, 10 °C in the test' }
+  theta_c_base: { unit: degC, from: water-heater-test-setup, meaning: 'setpoint of the tank in the test' }
+
+state:
+  etape: { unit: choice, one_of: [C, D, E, F, failed], from: water-heater-test-hour.etape_suivante, meaning: 'stage of the test in this hour, as the hour before left it. C, D, E and F are the printed numbers 0 to 3. After F or failed no hour follows, and nothing is drawn', initial: { is: C, because: 'Eq. 2236, p. 1282' } }
+  Duree_E_1: { unit: h, from: water-heater-test-hour.Duree_E, meaning: 'hours of stage E that are over', initial: { is: 0, because: 'Eq. 2243, p. 1284' } }
+  theta_b1_prev: { unit: degC, from: tank-zones.theta_b1, run: heating, meaning: 'temperature of zone 1, at the bottom, at the end of the previous hour', initial: { is: 10, because: 'Eq. 2237, p. 1282: the tank is as cold as the cold water' } }
+  theta_b2_prev: { unit: degC, from: tank-zones.theta_b2, run: heating, meaning: the same for zone 2, initial: { is: 10, because: 'Eq. 2237, p. 1282' } }
+  theta_b3_prev: { unit: degC, from: tank-zones.theta_b3, run: heating, meaning: the same for zone 3, initial: { is: 10, because: 'Eq. 2237, p. 1282' } }
+  theta_b4_prev: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: 'the same for zone 4, at the top', initial: { is: 10, because: 'Eq. 2237, p. 1282' } }
+
+tables:
+  E_soutirage:
+    unit: kWh
+    by: [heure, Id_cycle]
+    table: '305'
+    page: 1276
+    meaning: 'heat drawn from the tank in each hour of the day. The row is the hour at its start'
+    values:
+      '0': { S: '0', M: '0', L: '0', XL: '0', XXL: '0' }
+      '1': { S: '0', M: '0', L: '0', XL: '0', XXL: '0' }
+      '2': { S: '0', M: '0', L: '0', XL: '0', XXL: '0' }
+      '3': { S: '0', M: '0', L: '0', XL: '0', XXL: '0' }
+      '4': { S: '0', M: '0', L: '0', XL: '0', XXL: '0' }
+      '5': { S: '0', M: '0', L: '0', XL: '0', XXL: '0' }
+      '6': { S: '0', M: '0', L: '0', XL: '0', XXL: '0' }
+      '7': { S: '0.210', M: '1.610', L: '1.715', XL: '6.450', XXL: '8.270' }
+      '8': { S: '0.105', M: '0.420', L: '3.920', XL: '0.420', XXL: '0.420' }
+      '9': { S: '0.105', M: '0.210', L: '0.210', XL: '0.210', XXL: '0.210' }
+      '10': { S: '0.000', M: '0.105', L: '0.105', XL: '0.210', XXL: '0.210' }
+      '11': { S: '0.210', M: '0.210', L: '0.210', XL: '0.315', XXL: '0.315' }
+      '12': { S: '0.315', M: '0.315', L: '0.315', XL: '0.735', XXL: '0.735' }
+      '13': { S: '0', M: '0', L: '0', XL: '0', XXL: '0' }
+      '14': { S: '0', M: '0.105', L: '0.105', XL: '0.105', XXL: '0.105' }
+      '15': { S: '0', M: '0.105', L: '0.105', XL: '0.210', XXL: '0.210' }
+      '16': { S: '0', M: '0.105', L: '0.105', XL: '0.210', XXL: '0.210' }
+      '17': { S: '0', M: '0', L: '0', XL: '0.105', XXL: '0.105' }
+      '18': { S: '0.210', M: '0.315', L: '0.315', XL: '0.315', XXL: '0.315' }
+      '19': { S: '0', M: '0.105', L: '0.105', XL: '0.105', XXL: '0.105' }
+      '20': { S: '0.420', M: '0.735', L: '0.735', XL: '5.155', XXL: '6.975' }
+      '21': { S: '0.525', M: '1.505', L: '3.710', XL: '4.525', XXL: '6.345' }
+      '22': { S: '0', M: '0', L: '0', XL: '0', XXL: '0' }
+      '23': { S: '0', M: '0', L: '0', XL: '0', XXL: '0' }
+  E_jour:
+    unit: kWh
+    by: [Id_cycle]
+    table: '306'
+    page: 1277
+    meaning: 'heat drawn in a day. It is the sum of the column of Table 305'
+    values: { S: '2.100', M: '5.845', L: '11.655', XL: '19.070', XXL: '24.530' }
+  V_40C:
+    unit: L
+    by: [Id_cycle]
+    table: '306'
+    page: 1277
+    meaning: 'water at 40 °C drawn in a day'
+    values: { S: '60.0', M: '167.1', L: '333.2', XL: '545.2', XXL: '701.3' }
+  cle_imprimee:
+    unit: '1'
+    by: [Tsimul, Id_cycle]
+    table: '307'
+    page: 1277
+    meaning: 'share of each hour of stage E, rounded to three decimals. The table ends at 15. The zeros after it are ours. It serves an option of the reading rounded-key'
+    values:
+      '1': { S: '0.100', M: '0.275', L: '0.147', XL: '0.338', XXL: '0.337' }
+      '2': { S: '0.050', M: '0.072', L: '0.336', XL: '0.022', XXL: '0.017' }
+      '3': { S: '0.050', M: '0.036', L: '0.018', XL: '0.011', XXL: '0.009' }
+      '4': { S: '0.000', M: '0.018', L: '0.009', XL: '0.011', XXL: '0.009' }
+      '5': { S: '0.100', M: '0.036', L: '0.018', XL: '0.017', XXL: '0.013' }
+      '6': { S: '0.150', M: '0.054', L: '0.027', XL: '0.039', XXL: '0.030' }
+      '7': { S: '0.000', M: '0.000', L: '0.000', XL: '0.000', XXL: '0.000' }
+      '8': { S: '0.000', M: '0.018', L: '0.009', XL: '0.006', XXL: '0.004' }
+      '9': { S: '0.000', M: '0.018', L: '0.009', XL: '0.011', XXL: '0.009' }
+      '10': { S: '0.000', M: '0.018', L: '0.009', XL: '0.011', XXL: '0.009' }
+      '11': { S: '0.000', M: '0.000', L: '0.000', XL: '0.006', XXL: '0.004' }
+      '12': { S: '0.100', M: '0.054', L: '0.027', XL: '0.017', XXL: '0.013' }
+      '13': { S: '0.000', M: '0.018', L: '0.009', XL: '0.006', XXL: '0.004' }
+      '14': { S: '0.200', M: '0.126', L: '0.063', XL: '0.270', XXL: '0.284' }
+      '15': { S: '0.250', M: '0.257', L: '0.318', XL: '0.237', XXL: '0.259' }
+      '16': { S: '0', M: '0', L: '0', XL: '0', XXL: '0' }
+      '17': { S: '0', M: '0', L: '0', XL: '0', XXL: '0' }
+      '18': { S: '0', M: '0', L: '0', XL: '0', XXL: '0' }
+      '19': { S: '0', M: '0', L: '0', XL: '0', XXL: '0' }
+      '20': { S: '0', M: '0', L: '0', XL: '0', XXL: '0' }
+      '21': { S: '0', M: '0', L: '0', XL: '0', XXL: '0' }
+      '22': { S: '0', M: '0', L: '0', XL: '0', XXL: '0' }
+      '23': { S: '0', M: '0', L: '0', XL: '0', XXL: '0' }
+      '24': { S: '0', M: '0', L: '0', XL: '0', XXL: '0' }
+
+equations:
+  puisage: { unit: '1', basis: 'The words on p. 1276 (no draws in stages C and D) and p. 1284 (none after 24 hours). The name is ours', is: "1 if etape == 'E' and Duree_E_1 < un_jour else 0", meaning: '1 in the hours in which the programme of draws runs. See the readings names-of-the-stages and draws-after-a-day' }
+  Tsimul: { unit: '1', basis: 'First column of Table 307, p. 1277', is: Duree_E_1 / une_heure + 1 if puisage == 1 else 1, meaning: 'number of this hour of stage E, from 1' }
+  heure: { unit: '1', basis: 'Table 305 starts at midnight and stage E at 7 h (p. 1284). The name is ours', is: (heure_debut / une_heure + Tsimul - 1 if Tsimul <= 17 else Tsimul - 18), meaning: 'hour of the day at the start of this hour' }
+  a_gr_em: { unit: L, eq: '2228, 2229, 2231', page: '1276, 1277', is: 'V_40C[Id_cycle] if puisage == 1 else 0 * V_40C[Id_cycle]', meaning: 'water at 40 °C drawn in the day. 0 in stages C and D' }
+  ah: { unit: '1', eq: '2230, 2231', page: 1277, is: 'E_soutirage[heure, Id_cycle] / E_jour[Id_cycle]', meaning: 'share of that water that is drawn in this hour. In hours without draws only the volume is 0: this share then has no effect, and is that of hour 1. See the reading rounded-key' }
+  Q_w_int: { unit: Wh/K, eq: '2227', page: 1275, is: rho_w * c_w * (a_gr_em * ah), meaning: 'heat drawn for each kelvin between the cold water and 40 °C' }
+  Q_w: { unit: Wh, basis: 'Eq. 1693, p. 1057. See the reading from-kelvins-to-heat', is: Q_w_int * (theta_uw - theta_cw), meaning: heat drawn in this hour }
+  Q_programme: { unit: Wh, basis: 'Table 305, p. 1276. The name is ours', is: 'Wh_par_kWh * E_soutirage[heure, Id_cycle] if puisage == 1 else 0 * Wh_par_kWh * E_soutirage[heure, Id_cycle]', meaning: 'the heat that the table prints for this hour. Q_w replaces it, and is a little lower' }
+  remise: { unit: '1', eq: '2243', page: 1284, is: "1 if etape == 'E' and Duree_E_1 == 0 * un_jour else 0", meaning: '1 in the first hour of stage E, in which the tank is set to its setpoint. The name is ours' }
+  theta_b1_debut: { unit: degC, eq: '2243', page: 1284, is: theta_c_base if remise == 1 else theta_b1_prev, meaning: 'temperature of zone 1 at the start of this hour' }
+  theta_b2_debut: { unit: degC, eq: '2243', page: 1284, is: theta_c_base if remise == 1 else theta_b2_prev, meaning: the same for zone 2 }
+  theta_b3_debut: { unit: degC, eq: '2243', page: 1284, is: theta_c_base if remise == 1 else theta_b3_prev, meaning: the same for zone 3 }
+  theta_b4_debut: { unit: degC, eq: '2243', page: 1284, is: theta_c_base if remise == 1 else theta_b4_prev, meaning: the same for zone 4 }
+
+outputs: [a_gr_em, ah, Q_w_int, Q_w, theta_b1_debut, theta_b2_debut, theta_b3_debut, theta_b4_debut]
+
+readings:
+  names-of-the-stages:
+    kind: contradiction
+    question: The sheet also speaks of cycles A and B and says that the draws belong to stage C. Which stage is which?
+    where: Eqs. 2228 and 2229, p. 1276, the line above Table 307, p. 1277, §9.22.3.3.1, p. 1282, Eq. 2240, p. 1283, and the first paragraph of §9.22.3.3.4, p. 1284, against Table 304, p. 1272
+    options:
+      heating-standing-drawing:
+        says: C heats the tank, D keeps it warm and E draws water. A means C and B means D. Where the text says that stage C starts with the first draw, it means E.
+      as-the-words-stand:
+        says: Water is drawn in the stage called C, while the tank is still cold.
+        effect: not-calculated
+    chosen: heating-standing-drawing
+    because: >
+      Table 304 numbers the stages C, D and E as 0, 1 and 2, and the headings on p. 1276 and the equations of each stage use them in that way. Page 1276 says outright that nothing is drawn in stages C and D. The letters A, B and C for the three stages are left over in six places.
+    status: The text itself settles it.
+  names-of-the-programmes:
+    kind: contradiction
+    question: Which five programmes of draws can be chosen, S to XXL or XS to XL?
+    where: Table 304, p. 1270, and Tables 305 to 307, pp. 1276 and 1277, against p. 1284
+    options:
+      S-to-XXL:
+        says: S, M, L, XL and XXL.
+      XS-to-XL:
+        says: XS, S, M, L and XL. No table gives the draws of XS.
+        effect: not-calculated
+    chosen: S-to-XXL
+    because: The list of inputs and all three tables have these five. Only one sentence on p. 1284 names the others.
+    status: The text itself settles it.
+  rounded-key:
+    kind: contradiction
+    question: Is the share of an hour the exact ratio of Eq. 2230 or the rounded number of Table 307?
+    where: Eq. 2230 and Table 307, p. 1277
+    options:
+      ratio:
+        says: The ratio of the energies of Tables 305 and 306.
+      printed-key:
+        says: The number of Table 307, with three decimals.
+        sets:
+          ah: 'cle_imprimee[Tsimul, Id_cycle]'
+    chosen: ratio
+    because: >
+      The equation defines the share, and the table shows it. The shares of a day must add up to 1. Those of the table add up to 0.999 for L, 1.002 for XL and 1.001 for XXL. Against it, the page says that the key is that of the table. The heat of one hour differs by at most 0.1 % of that of the day, and the heat of the day by at most 0.2 %.
+    status: No official answer known.
+  volume-of-the-day:
+    kind: contradiction
+    question: The printed volume of a day does not give the printed energy of a day. Which one counts?
+    where: Table 306, p. 1277, with cw in Table 304, p. 1273
+    options:
+      printed-volume:
+        says: The volume. The heat of a day is then 0.2 to 0.3 % below the energy of the programme.
+      printed-energy:
+        says: The energy. The volume follows from it, from 40 °C and from the cold water.
+        sets:
+          a_gr_em: '(Wh_par_kWh * E_jour[Id_cycle] / (rho_w * c_w * (theta_uw - theta_cw)) if puisage == 1 else 0 * V_40C[Id_cycle])'
+    chosen: printed-volume
+    because: >
+      Equation 2231 takes the volume of the table. The volumes fit a heat capacity of 1.166 Wh/(kg·K), and Table 304 prints 1.163. Against it, p. 1275 wants the draws to be strictly those of the standard, and that is the energy.
+    status: No official answer known.
+  from-kelvins-to-heat:
+    kind: gap
+    question: Equation 2227 gives Wh/K. With which difference in temperature does it become heat?
+    where: Eq. 2227, p. 1275, and p. 1278
+    options:
+      forty-less-cold:
+        says: 40 °C less the temperature of the cold water, 30 K in the test.
+      setpoint-less-cold:
+        says: The setpoint of the tank less the cold water. The heat is then about half as much again.
+        sets:
+          Q_w: Q_w_int * (theta_c_base - theta_cw)
+    chosen: forty-less-cold
+    because: >
+      The sheet stops at Wh/K. The volume is that of water at 40 °C (Table 306), the sheet keeps the rules of the method where it says nothing (p. 1275), and Eq. 1693 multiplies by 40 °C less the cold water. The result agrees with the energy printed in Table 306 within 0.4 %.
+    status: The tables of the sheet settle it.
+  draws-after-a-day:
+    kind: wording
+    question: Stage E can last longer than 24 hours. Does the programme of draws start again?
+    where: p. 1284
+    options:
+      no-more-draws:
+        says: No. Nothing is drawn after 24 hours.
+      next-day:
+        says: Yes, the programme is repeated every day.
+        sets:
+          puisage: "1 if etape == 'E' else 0"
+          Tsimul: Duree_E_1 / une_heure + 1 - 24 * floor(Duree_E_1 / un_jour)
+    chosen: no-more-draws
+    because: Page 1284 says that the compressor then only makes up for losses, because there are no more draws. The note on p. 1277 speaks of a day only to say that the key is not one of a week.
+    status: The text itself settles it.
+
+domain:
+  - { require: Duree_E_1 >= 0 and floor(Duree_E_1 / une_heure) * une_heure == Duree_E_1, because: it counts whole hours }
+  - { require: theta_cw < theta_uw, because: the water that is drawn has been heated }
+  - { require: theta_c_base > theta_cw, because: the tank is heated }
+
+properties:
+  - name: nothing is drawn while the tank is heated or kept warm
+    when: etape != 'E'
+    true: Q_w == 0 and a_gr_em == 0
+  - name: nothing is drawn after a day
+    when: Duree_E_1 >= 24 * une_heure
+    true: Q_w == 0
+  - name: nothing is drawn at night
+    when: Duree_E_1 >= 15 * une_heure
+    true: Q_w == 0
+  - name: the first hour has a draw in every programme
+    when: etape == 'E' and Duree_E_1 < une_heure
+    true: Q_w > 0
+  - name: the share is that of Table 307 before rounding
+    when: etape == 'E' and Duree_E_1 < 24 * une_heure
+    true: abs(E_soutirage[heure, Id_cycle] / E_jour[Id_cycle] - cle_imprimee[Tsimul, Id_cycle]) <= 0.0005001
+  - name: a share is never more than all
+    true: ah >= 0 and ah < 1
+  - name: the heat is that of the programme within 0.4 %
+    when: etape == 'E' and Duree_E_1 < 24 * une_heure and theta_uw == 4 * theta_cw
+    true: >
+      Q_w <= Q_programme and Q_w >= 0.996 * Q_programme
+  - name: stage E starts with a tank at its setpoint
+    when: etape == 'E' and Duree_E_1 == 0 * une_heure
+    true: theta_b1_debut == theta_c_base and theta_b2_debut == theta_c_base and theta_b3_debut == theta_c_base and theta_b4_debut == theta_c_base
+  - name: in all other hours the tank goes on as it was
+    when: etape != 'E' or Duree_E_1 >= une_heure
+    true: theta_b1_debut == theta_b1_prev and theta_b2_debut == theta_b2_prev and theta_b3_debut == theta_b3_prev and theta_b4_debut == theta_b4_prev
+  - name: warmer cold water means less heat
+    rises: { by: '-2', of: [theta_cw], outputs: [Q_w] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

@@ -13,6 +13,7 @@ source:
 summary: >
   A building is cut into zones, and a zone into groups of rooms. This component joins the needs of groups into those of the zone or of the
   building, per square metre of floor, and gives their Bbio. The figure for the building is the one that the regulation judges.
+how_often: { is: year-end, because: Ours. It takes results of the whole year }
 how_to_use: >
   For a zone, run it with the groups of that zone. For the building, run it with all groups of all its zones, or with its zones in the place of groups. The result is the same. For the points of one month, pass the needs of
   that month instead of the year. A house is usually one group in one zone, and then all three levels give the same result. The limit of the regulation, Bbio max, is not part of it.

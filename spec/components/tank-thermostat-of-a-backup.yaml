@@ -13,6 +13,7 @@ source:
 summary: >
   Solar collectors warm a hot water tank from below, but the sun is not always enough. A second heater, often an electric element, then warms the upper part of the tank.
   This component decides for one hour whether that backup heater works, and how much heat would bring its part of the tank to 55 °C.
+how_often: { is: hour }
 how_to_use: >
   It is for a tank with a base and a backup in the same tank: Type_prod_stockage 1 (p. 1155), and Type_PCAD 0 of sheet 9.16. The base may be a solar loop or a heater with tank-thermostat. If the backup stands behind the tank, use tank-draw-with-a-separate-backup and not this component.
   Run it once per tank and per hour. The order of the hour (pp. 1159–1161): the draws, the heat of the base and the losses in the tank, this component, the backup heater, and its heat into zone z_ap of the tank. The heat of the base with the losses is the run base of tank-zones, and that of the backup the run heating. In that last step the losses are 0, because the tank has lost them already (note on p. 1097, and p. 1188).

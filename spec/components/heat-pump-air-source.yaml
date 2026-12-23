@@ -13,6 +13,7 @@ source:
 summary: >
   A heat pump takes heat from air: outdoor air, the air of an unheated space, or the stale air that the ventilation throws out. The warmer that air, the less electricity it needs. This component picks the
   temperature of that air. The method calls it the upstream temperature. There is no calculation of frost on the machine: the sheet has none.
+how_often: { is: hour }
 how_to_use: >
   Run it once per source and per hour, before the full-load performance of the heat pump. All machines on the same source get the same temperature (Eq. 1440, p. 926, and Eq. 1008, p. 671).
   theta_amont then goes to three places: the table of performances (Eqs. 1283 to 1288, pp. 811 and 812), the limits of use of the machine (Eq. 1296, p. 814), and for extract air heat-pump-extract-air-limit.

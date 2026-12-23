@@ -14,6 +14,7 @@ summary: >
   Water that runs from a shower into the drain is still warm. A heat exchanger in the drain uses it to warm the cold water on its way in.
   The warmed water can go to the taps, to the water heater, or to both. At the taps less hot water is then mixed in. At the heater the water
   has less far to go. This component returns the temperature of the warmed water and the hot water that is still needed in one hour.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each emitter of the group that has a recovery system (I_recup = 1), after hot-water-needs. An emitter is what hot-water-needs calls one: all the taps,
   showers and baths of the group on one hot water system. For an emitter without recovery, keep the results of hot-water-needs.

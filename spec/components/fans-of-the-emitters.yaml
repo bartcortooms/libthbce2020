@@ -13,6 +13,7 @@ source:
 summary: >
   A fan coil blows the air of the room over a warm or cold coil. This component decides at which speed its fan runs in this hour: high while the rooms are brought back to temperature, otherwise middle or low, depending on the need, and with some controls not at
   all. From the speed follow the electricity, the heat that this gives to the room, and the air that passes the coil.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour in the calculation of energy use (Th-C), after heating-and-cooling-need. Do not run it in Bbio or for summer comfort: p. 524 limits it to Th-C, and p. 513 gives the emitters of Bbio no fans. Without it take 0 Wh.
   Pass vitesse back in the next hour as vitesse_1.

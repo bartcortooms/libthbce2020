@@ -9,6 +9,7 @@ source:
 summary: >
   Some rooms have two heating systems that work together: a heated floor for the base and radiators for the rest, or a heat pump that a second system helps in cold weather. The text calls this composite emission. It gives fixed shares of the heat for three ways to work together,
   which depend on the climate zone and on the power of the first system. This component picks them, and says whose accuracy of control counts.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once for each set of rooms that the same two emitters heat. Nothing here changes during the year. Rat_t_1 and Rat_t_2 are the inputs Rat_t_ch of the two emitters in equivalent-emitter-of-a-group. Rat_s_ch is the same for both: the floor area of those rooms divided by that of the group (p. 540).
   An emitter that also heats other rooms alone is listed there again, with a Rat_t_ch of 1.

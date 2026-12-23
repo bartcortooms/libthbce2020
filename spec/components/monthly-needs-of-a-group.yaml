@@ -13,10 +13,11 @@ source:
 summary: >
   Bbio says how much a building asks for, before any equipment is chosen: heat, cold and artificial light. This component adds up what
   one group of rooms needs in every hour of a month, and divides it by the floor area that the regulation counts.
+how_often: { is: month, because: Ours. It adds up the hours of one month }
 how_to_use: >
   Run it once per group and per month, with all hours of that month: those with its number as IMOIS of legal-time. Q_sys_ch and Q_sys_fr are the needs with the season applied, which
   heating-and-cooling-need gives. The three needs of the twelve months go to bbio-of-a-group, and SREF_gr to bbio-of-a-zone-or-building.
-  SREF_gr does not depend on the hours, and every month gives the same. If it is needed before the year, for example for bbio-ventilation-flows or envelope-of-a-zone, take it from Eqs. 2375 and 2376 directly: SHAB_gr for houses and flats, SU_gr for all other uses. It needs no list of hours.
+  SREF_gr does not depend on the hours, and every month gives the same. What needs it before the year, such as bbio-ventilation-flows, takes it from reference-area.
 
 indexes:
   hour: { meaning: one hour of the month, window: month }

@@ -14,6 +14,7 @@ summary: >
   People open windows when it is too warm inside, and some windows are opened by an automatic control. This component gives, for one window
   and one hour, how far it is opened for that purpose: 0 is shut, 1 is as far as it can go. That depends on the temperature inside in
   the hours before, the temperature outside, the noise in the street, the season and whether anyone is there.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each window that can open and gives on the outdoors. For any other window the text makes no such calculation:
   it stays shut. Doors do not count (p. 255). Keep Rouv_op_man, Rouv_op_auto, branche_man, branche_auto and Rouv_b for the next hour. The area that is really open follows

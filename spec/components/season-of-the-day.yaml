@@ -14,6 +14,7 @@ summary: >
   Heating and cooling run only in their season, and people also close shutters and open windows by season. This component decides once a day whether the group is in its heating season and in its cooling season.
   The year has fixed parts. Heating is on for the first eight weeks and off from day 183 to 252, which in the scenarios is July, August and the first week of September (p. 85). Cooling is off in the first week and on from day 183 to 245. Between them the seasons end when hardly any heat or
   cold is needed any more, and begin when people have been too cold or too warm for long enough. In spring, heating may come back once.
+how_often: { is: day-at-nine, page: 88 }
 how_to_use: >
   Run it once per group and per day, at 9 h legal time, after season-running-sums. Saison_gr goes to shutter-closing, shutter-automation and window-opening, Aut_fr_pro to window-opening, and both permissions to season-dates.
   They hold until 9 h the next day. The hours before 9 h on day 1 come before any decision: they take the values of day 1, which are always heating and no cooling (p. 85 and p. 90). The components that need them give them as initial.

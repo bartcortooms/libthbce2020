@@ -13,6 +13,7 @@ source:
 summary: >
   The ground follows the seasons, but not the days. Its temperature is calculated from two numbers of the outdoor air: the mean of the year, and half of the difference between the
   warmest and the coldest month. This component takes both from the hours of the year.
+how_often: { is: once, because: 'Ours. It needs the weather of the whole year, and hours use the result' }
 how_to_use: >
   Run it once per site, before the hourly calculation. It needs the weather only, with all hours of the year. Pass both results to ground-temperature.
   The hours can come in any order, but every month must have at least one. Test cases have far fewer hours than a year.

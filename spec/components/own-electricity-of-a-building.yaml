@@ -13,6 +13,7 @@ source:
 summary: >
   A building can make electricity, with solar panels or with a generator that gives heat and electricity together. In each hour it uses what it makes, as far as it can. The rest of its electricity is
   imported. Every use gets the same share of its own electricity, plug loads too. So a part of the solar electricity goes to appliances that Cep does not count.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for the whole building, after energy-use-of-a-zone-or-building, and give every use of electricity, the plug loads too. A use that the building does not have can be left out. Without plug loads the results are wrong. Take the
   uses of the building, or those of each of its zones: every use is multiplied by the same share (Eqs. 2535 and 2536). Each W_elec_IMP is an amount Q_imp of cep-of-a-building with energie elec. Its poste is the use that you gave: ch, fr, ecs, ecl, auxvent and auxdist

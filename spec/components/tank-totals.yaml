@@ -13,6 +13,7 @@ source:
 summary: >
   At the end of each hour, this component adds up the results of one or more identical hot water tanks: the heat that they gave to the hot water, what they could not give, the electricity used, and the heat lost inside the house.
   It also counts the hours in which the water ran short or the tank stayed too cool, and gives a warning for the first and an error message for the second.
+how_often: { is: hour }
 how_to_use: >
   Run it once per set of identical tanks and per hour, as the last step. tank-draw gives the order of the hour.
   Q_fou_ECS goes to generation-control, as Q_fou_1 of the next hour, in the place of Q_fou of a heater. So what was left over is asked again. Q_cef_3_50 and phi_vc_sto go to generation-totals, run for the generation of the tank. For a house with electric radiators that is a generation of its own (reading one-generation-or-two of generation-control). There, pass this Q_cef_3_50 in the place of that of joule-generator, which is for one tank.

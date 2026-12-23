@@ -12,6 +12,7 @@ source:
     pages: pages of the PDF
 summary: >
   Each group of rooms has its own heating season and its own cooling season. A boiler or heat pump that serves several groups must stay ready as long as one of them is in season. This component decides that for one generation.
+how_often: { is: day, page: 554 }
 how_to_use: >
   Run it once per generation and per day, in the energy calculation (Th-C) only, at the first hour of the day in UTC. The result holds for the whole day. See the readings hour-of-the-change and which-clock. A generation is a set of heaters or coolers that work together for one or more services (p. 653).
   Then run running-season-of-a-group for each group: that says whether the group itself is heated or cooled.

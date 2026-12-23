@@ -13,6 +13,7 @@ source:
 summary: >
   After the heaters of an installation have worked for an hour, this component adds up the electricity that they used and the heat that they and their tanks lost inside the house. For a heat pump it adds the fans or pumps that bring it heat from outside. It also counts for how many hours in a row
   a heater could not meet the demand, and gives a warning when that lasts too long.
+how_often: { is: hour }
 how_to_use: >
   Run it once per generation and per hour, after all its heaters and tanks. A generation is a set of heaters that work together for one or more services (p. 653). phi_vc_tot goes to recovered-losses, which takes the share of each group. The sum here is not shared.
   For a house with electric radiators and an electric tank we take two generations (reading one-generation-or-two of generation-control). Run it for each. For the tank pass 0 for Q_rep_ch and id_relance_ch, because its generation heats no rooms.

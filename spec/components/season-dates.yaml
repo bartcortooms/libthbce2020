@@ -12,6 +12,7 @@ source:
     pages: pages of the PDF
 summary: >
   The report on a project gives the dates on which the heating season and the cooling season of each group start and end. This component finds them from the permissions of each day.
+how_often: { is: day-at-nine, because: Ours. The seasons that it notes change then }
 how_to_use: >
   Run it once per group and per day, after season-of-the-day, and pass the four dates to the next day under the names that end in _1. The dates of day 365 are the result.
   Nothing else in sheet 4.6 uses them. A date is the day on which the permission changed, at 9 h. The last day with heating is thus the day before j_fin_ch. 0 means that there was no change, see no-change.

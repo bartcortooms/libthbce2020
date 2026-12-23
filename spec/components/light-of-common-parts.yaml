@@ -9,6 +9,7 @@ source:
 summary: >
   The halls and stairs of a block of flats need light. The method does not ask which lamps they have. It takes 2.19 W for each m² of the reference area of the flats and multiplies it
   by a timetable of how much people move about the building, the same one as for lifts. All other uses get nothing.
+how_often: { is: hour }
 how_to_use: >
   Run it once per zone. Give one hour, and the only value of W_cef_ecl_parties_communes is what energy-use-of-a-zone-or-building takes under that name. Give all 8,760 hours, and C_ef_circ_ecl_annuel is the use of
   the year. With fewer hours it is the part of those hours only. The balance of the building needs only the first. Everything is fixed by the area and the timetable, so a better lamp or a presence detector in the stairs changes nothing.
@@ -33,8 +34,8 @@ inputs:
   p_s_mob: { unit: '1', per: hour, meaning: 'the same for the hour of the week. The product of the two is Uk of zone-schedules (Eq. 31, p. 60)' }
   t_a_occ: { unit: '1', per: hour, meaning: 'factor of the week that Table 80 lists for the light of the common parts. Used only by one option of the reading factors-without-an-equation' }
   t_s_occ: { unit: '1', per: hour, meaning: 'the same for the hour of the week' }
-  SREF_zn: { unit: m**2, from: bbio-of-a-zone-or-building.SREF, meaning: 'reference area of the zone: SREF_gr of monthly-needs-of-a-group, added over its groups. For flats it is their living area, of which the text on p. 503 speaks' }
-  SREF_bat: { unit: m**2, from: cep-of-a-building.SREF, meaning: 'reference area of the building. Table 80 does not list it. Used for the year only' }
+  SREF_zn: { unit: m**2, from: reference-area.SREF, meaning: 'reference area of the zone. For flats it is their living area, of which the text on p. 503 speaks' }
+  SREF_bat: { unit: m**2, from: reference-area.SREF, meaning: 'reference area of the building, from the run with all its groups. Table 80 does not list it. Used for the year only' }
 
 equations:
   P_ef_ecl_parties_communes: { unit: W/m**2, eq: '791', page: 503, is: P_surf, meaning: 'power of the light for each m². See the reading power-per-square-metre' }

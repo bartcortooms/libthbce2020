@@ -13,6 +13,7 @@ source:
 summary: >
   While people are away the setpoint is lower in winter and higher in summer. A programmer brings the normal setpoint back a few hours before they return, so that
   the rooms are comfortable on arrival. This component says for one hour whether that restart is running, and gives the setpoint that goes with it.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, in the energy calculation (Th-C) only, before heating-and-cooling-need. Pass both temperatures back in the next hour.
   Eq. 800 (p. 521) then takes the higher of theta_iich and theta_iich_relance for heating, and the lower of theta_iifr and theta_iifr_relance for cooling. The values 0 °C and 100 °C

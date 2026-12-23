@@ -13,6 +13,7 @@ source:
 summary: >
   A building can take its heat or cold from a network in the street. A heat exchanger, the substation, passes it to the building. It gives what is asked, up to its power, and a heat
   substation loses some heat on the way. This component returns the heat or cold given, the losses, the energy taken from the network, and what is still missing.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour and per use, for a substation or a number of equal ones. A heat network (type 600) serves heating, hot water or both. A cold network (type 601) only cools, and is a generator of its own (p. 937).
   With both uses, run hot water first (p. 674). Its R_fonctecs leaves 1 − R_fonctecs of the hour for heating (p. 677). If that is 0, do not run heating: its results are 0.
@@ -35,7 +36,7 @@ inputs:
   Q_req: { unit: Wh, from: generation-control, run: heating, meaning: 'heat or cold asked of all these substations in this hour, with what was left from earlier. For heat it is Q_req of generation-control, for hot water that of its run hot-water. For cold it follows from Eq. 994 (p. 668), which makes the demand positive. See the reading sign-of-the-cold' }
   R_puis_dispo: { unit: '1', from: demand-on-one-of-several-heaters.R_pui_dispo, run: heating, meaning: 'part of the hour that is left at full power. 1 for hot water (p. 675), and 1 − R_fonctecs of the hot water run for heating (p. 677). 1 for a cold network, which makes no hot water (p. 676). See the reading no-time-left' }
   id_ECS_seule: { unit: '1', meaning: '1 if the substation gives only hot water today: it never heats rooms, or it is outside the heating season (p. 675). Table 246 does not list it. No effect on heating and cooling' }
-  theta_aval: { unit: degC, from: [temperature-of-a-generation.theta_aval_ch, temperature-of-a-generation.theta_aval_ecs], take: one, meaning: 'average temperature of the water in the building at the substation, from the control of the generation (Eqs. 1009 and 1010, pp. 671–672). No effect on cooling' }
+  theta_aval: { unit: degC, from: [temperature-of-a-generation.theta_aval_ch, temperature-of-a-generation.theta_aval_ecs], take: one, serves: { temperature-of-a-generation.theta_aval_ch: heating, temperature-of-a-generation.theta_aval_ecs: hot-water }, meaning: 'average temperature of the water in the building at the substation, from the control of the generation (Eqs. 1009 and 1010, pp. 671–672). No effect on cooling' }
   theta_amb: { unit: degC, from: air-around-the-generation, meaning: 'temperature of the air around the substation. No effect on cooling' }
   type_reseau: { unit: choice, one_of: [low-temperature-water, high-temperature-water, low-pressure-steam, high-pressure-steam], meaning: 'kind of heat network (Tables 247 and 248). No effect on cooling. See the reading other-networks' }
   isolation_secondaire: { unit: choice, one_of: ['4', '3', '2', '1'], meaning: 'insulation class, by EN ISO 12241, of the parts on the side of the building. The side of the network is always one class better (p. 937). The sheet has no default. No effect on cooling' }

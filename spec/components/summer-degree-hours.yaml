@@ -14,6 +14,7 @@ summary: >
   The indicator DH says how much too warm a group of rooms gets in a year. Each hour in which the zone is occupied, in the
   adaptive comfort period, adds the degrees by which the group passes its comfort limit. One degree too warm for ten hours and ten degrees for
   one hour both make 10. Three more numbers count the hours above the limit, 1 °C above it and 2 °C above it.
+how_often: { is: year-end, because: Ours. It takes results of the whole year }
 how_to_use: >
   Run it once per group, at the end of the year, with one line per hour. Hours that do not count may be left out, and the results of parts of a
   year add up. The component cannot tell a missing hour from one that was left out. The temperatures must come from the summer comfort

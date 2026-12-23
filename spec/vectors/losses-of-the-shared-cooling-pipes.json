@@ -1,0 +1,10940 @@
+{
+ "component": "losses-of-the-shared-cooling-pipes",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-C01",
+   "why": "cooling: two groups, constant-speed pump",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 80,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C02.a",
+   "why": "cooling: only intermittent networks, id_circ 3",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     0.3,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0.721024656745703,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 57.6819725396563,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   },
+   "readings": {
+    "part-of-the-hour": "whole-hour"
+   }
+  },
+  {
+   "id": "reader-C02.b",
+   "why": "cooling: only intermittent networks, id_circ 3",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     0.3,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 0.45,
+    "Mod_circ": 0.324461095535566,
+    "phi_pertes_vc_dp": -68.252625,
+    "phi_pertes_hvc_dp": -47.628,
+    "W_aux": 25.9568876428453,
+    "Q_sys_fr": -5815.880625,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C03.a",
+   "why": "cooling: one group stopped, in a room of 5 (colder than the running supply 7), id_circ 2",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     0
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 8.25,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0.568436743985199,
+    "phi_pertes_vc_dp": -167.7375,
+    "phi_pertes_hvc_dp": -114,
+    "W_aux": 45.4749395188159,
+    "Q_sys_fr": -4481.7375,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-C03.b",
+   "why": "cooling: one group stopped, in a room of 5 (colder than the running supply 7), id_circ 2",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     0
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.25,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0.568436743985199,
+    "phi_pertes_vc_dp": -158.2875,
+    "phi_pertes_hvc_dp": -109.2,
+    "W_aux": 45.4749395188159,
+    "Q_sys_fr": -4467.4875,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-C04.b",
+   "why": "cooling: individual networks only (id_type 2)",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "none",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 0,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C05.a",
+   "why": "cooling: design temperature, note 'dtheta is negative'",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 80,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C05.b",
+   "why": "cooling: design temperature, note 'dtheta is negative'",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 80,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C05.c",
+   "why": "cooling: design temperature, note 'dtheta is negative'",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 80,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C06",
+   "why": "cooling: all stopped",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     1.2,
+     1.2
+    ],
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "theta_moy": 26,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "Q_sys_fr": 0,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ]
+   }
+  },
+  {
+   "id": "reader-C07",
+   "why": "cooling: outside pipes in air colder than the water (theta_ext 5, b 1): no gain outside",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 5,
+    "b_therm": 1,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 80,
+    "Q_sys_fr": -5851.6725,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C08",
+   "why": "cooling: flow under the residual flow, bypass, id_circ 2",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.2,
+    "theta_moy": 8.3625,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0.208548530470852,
+    "phi_pertes_vc_dp": -166.674375,
+    "phi_pertes_hvc_dp": -113.46,
+    "W_aux": 16.6838824376681,
+    "Q_sys_fr": -5980.134375,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C09",
+   "why": "cooling: mean water temperature 26.5, over theta_vc: no gain inside, a gain outside",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -900,
+     -400
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.8,
+    "theta_moy": 26.5,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": -26.4,
+    "W_aux": 80,
+    "Q_sys_fr": -1326.4,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.692307692307692,
+     0.307692307692308
+    ]
+   }
+  },
+  {
+   "id": "reader-C10",
+   "why": "one group, one network, no pump (id_circ 0) although P_aux is not zero",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200
+    ],
+    "A_gr": [
+     120
+    ],
+    "Rat_eff_fr_ds": [
+     1.0
+    ],
+    "Mod_pertes_ds": [
+     1
+    ],
+    "q_nom_fr_ds": [
+     1.5
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.25,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "none",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": -158.2875,
+    "phi_pertes_hvc_dp": -109.2,
+    "W_aux": 0,
+    "Q_sys_fr": -4467.4875,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "reader-C11",
+   "why": "one group, one network, constant-speed pump",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200
+    ],
+    "A_gr": [
+     120
+    ],
+    "Rat_eff_fr_ds": [
+     1.0
+    ],
+    "Mod_pertes_ds": [
+     1
+    ],
+    "q_nom_fr_ds": [
+     1.5
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.25,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -158.2875,
+    "phi_pertes_hvc_dp": -109.2,
+    "W_aux": 80,
+    "Q_sys_fr": -4467.4875,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "reader-C12",
+   "why": "one group, one network, id_circ 2",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200
+    ],
+    "A_gr": [
+     120
+    ],
+    "Rat_eff_fr_ds": [
+     1.0
+    ],
+    "Mod_pertes_ds": [
+     1
+    ],
+    "q_nom_fr_ds": [
+     1.5
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.25,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0.711378660898013,
+    "phi_pertes_vc_dp": -158.2875,
+    "phi_pertes_hvc_dp": -109.2,
+    "W_aux": 56.910292871841,
+    "Q_sys_fr": -4467.4875,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "reader-C13",
+   "why": "one group, one network, id_circ 3",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200
+    ],
+    "A_gr": [
+     120
+    ],
+    "Rat_eff_fr_ds": [
+     1.0
+    ],
+    "Mod_pertes_ds": [
+     1
+    ],
+    "q_nom_fr_ds": [
+     1.5
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.25,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0.613047545914842,
+    "phi_pertes_vc_dp": -158.2875,
+    "phi_pertes_hvc_dp": -109.2,
+    "W_aux": 49.0438036731874,
+    "Q_sys_fr": -4467.4875,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "reader-C14.a",
+   "why": "one group, one intermittent network, id_circ 1: Mod_pertes separates the readings",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -2100
+    ],
+    "A_gr": [
+     120
+    ],
+    "Rat_eff_fr_ds": [
+     1.0
+    ],
+    "Mod_pertes_ds": [
+     0.24
+    ],
+    "q_nom_fr_ds": [
+     1.5
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.5,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -155.925,
+    "phi_pertes_hvc_dp": -108,
+    "W_aux": 80,
+    "Q_sys_fr": -2363.925,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ]
+   },
+   "readings": {
+    "part-of-the-hour": "whole-hour"
+   }
+  },
+  {
+   "id": "reader-C14.b",
+   "why": "one group, one intermittent network, id_circ 1: Mod_pertes separates the readings",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -2100
+    ],
+    "A_gr": [
+     120
+    ],
+    "Rat_eff_fr_ds": [
+     1.0
+    ],
+    "Mod_pertes_ds": [
+     0.24
+    ],
+    "q_nom_fr_ds": [
+     1.5
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.5,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 0.24,
+    "Mod_circ": 0.24,
+    "phi_pertes_vc_dp": -37.422,
+    "phi_pertes_hvc_dp": -25.92,
+    "W_aux": 19.2,
+    "Q_sys_fr": -2163.342,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "reader-C15.a",
+   "why": "as C14 with id_circ 2",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -2100
+    ],
+    "A_gr": [
+     120
+    ],
+    "Rat_eff_fr_ds": [
+     1.0
+    ],
+    "Mod_pertes_ds": [
+     0.24
+    ],
+    "q_nom_fr_ds": [
+     1.5
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.5,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -155.925,
+    "phi_pertes_hvc_dp": -108,
+    "W_aux": 80,
+    "Q_sys_fr": -2363.925,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ]
+   },
+   "readings": {
+    "part-of-the-hour": "whole-hour"
+   }
+  },
+  {
+   "id": "reader-C15.b",
+   "why": "as C14 with id_circ 2",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -2100
+    ],
+    "A_gr": [
+     120
+    ],
+    "Rat_eff_fr_ds": [
+     1.0
+    ],
+    "Mod_pertes_ds": [
+     0.24
+    ],
+    "q_nom_fr_ds": [
+     1.5
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.5,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 0.24,
+    "Mod_circ": 0.24,
+    "phi_pertes_vc_dp": -37.422,
+    "phi_pertes_hvc_dp": -25.92,
+    "W_aux": 19.2,
+    "Q_sys_fr": -2163.342,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "reader-C16.a",
+   "why": "as C14 with id_circ 3",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -2100
+    ],
+    "A_gr": [
+     120
+    ],
+    "Rat_eff_fr_ds": [
+     1.0
+    ],
+    "Mod_pertes_ds": [
+     0.24
+    ],
+    "q_nom_fr_ds": [
+     1.5
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.5,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -155.925,
+    "phi_pertes_hvc_dp": -108,
+    "W_aux": 80,
+    "Q_sys_fr": -2363.925,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ]
+   },
+   "readings": {
+    "part-of-the-hour": "whole-hour"
+   }
+  },
+  {
+   "id": "reader-C16.b",
+   "why": "as C14 with id_circ 3",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -2100
+    ],
+    "A_gr": [
+     120
+    ],
+    "Rat_eff_fr_ds": [
+     1.0
+    ],
+    "Mod_pertes_ds": [
+     0.24
+    ],
+    "q_nom_fr_ds": [
+     1.5
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.5,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 0.24,
+    "Mod_circ": 0.24,
+    "phi_pertes_vc_dp": -37.422,
+    "phi_pertes_hvc_dp": -25.92,
+    "W_aux": 19.2,
+    "Q_sys_fr": -2163.342,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "reader-C17.a",
+   "why": "two groups with different supply temperatures, id_circ 0; MIN of the formulas or 'maximum' of p. 588",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "none",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 0,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C17.b",
+   "why": "two groups with different supply temperatures, id_circ 0; MIN of the formulas or 'maximum' of p. 588",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 12.45,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "none",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": -128.0475,
+    "phi_pertes_hvc_dp": -93.84,
+    "W_aux": 0,
+    "Q_sys_fr": -5921.8875,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C18.a",
+   "why": "two groups, both intermittent, different supply temperatures, id_circ 2; MIN or 'maximum'",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     0.3,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0.799063530058141,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 63.9250824046512,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   },
+   "readings": {
+    "part-of-the-hour": "whole-hour"
+   }
+  },
+  {
+   "id": "reader-C18.b",
+   "why": "two groups, both intermittent, different supply temperatures, id_circ 2; MIN or 'maximum'",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     0.3,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 0.45,
+    "Mod_circ": 0.359578588526163,
+    "phi_pertes_vc_dp": -68.252625,
+    "phi_pertes_hvc_dp": -47.628,
+    "W_aux": 28.7662870820931,
+    "Q_sys_fr": -5815.880625,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C18.c",
+   "why": "two groups, both intermittent, different supply temperatures, id_circ 2; MIN or 'maximum'",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     0.3,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 12.45,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0.799063530058141,
+    "phi_pertes_vc_dp": -128.0475,
+    "phi_pertes_hvc_dp": -93.84,
+    "W_aux": 63.9250824046512,
+    "Q_sys_fr": -5921.8875,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   },
+   "readings": {
+    "part-of-the-hour": "whole-hour"
+   }
+  },
+  {
+   "id": "reader-C18.d",
+   "why": "two groups, both intermittent, different supply temperatures, id_circ 2; MIN or 'maximum'",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     0.3,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 12.45,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 0.45,
+    "Mod_circ": 0.359578588526163,
+    "phi_pertes_vc_dp": -57.621375,
+    "phi_pertes_hvc_dp": -42.228,
+    "W_aux": 28.7662870820931,
+    "Q_sys_fr": -5799.849375,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C19",
+   "why": "three networks, two of them in one group, id_circ 3",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500,
+     -2300
+    ],
+    "A_gr": [
+     120,
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     0.7,
+     0.3,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45,
+     1
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6,
+     1
+    ],
+    "delta_fonct": 1,
+    "q_eff": 2.2,
+    "theta_moy": 9.80681818181818,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0.716632958886503,
+    "phi_pertes_vc_dp": -153.025568181818,
+    "phi_pertes_hvc_dp": -106.527272727273,
+    "W_aux": 57.3306367109202,
+    "Q_sys_fr": -8259.55284090909,
+    "phi_aux_vc_dp": 0
+   }
+  },
+  {
+   "id": "reader-C20",
+   "why": "three networks, two in one group: one of those two stopped, in a room of 24",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     0,
+     -2300
+    ],
+    "A_gr": [
+     120,
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     0.7,
+     0.3,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0,
+     1
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6,
+     1
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.6,
+    "theta_moy": 9.359375,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0.643436251901761,
+    "phi_pertes_vc_dp": -157.25390625,
+    "phi_pertes_hvc_dp": -108.675,
+    "W_aux": 51.4749001521409,
+    "Q_sys_fr": -6765.92890625,
+    "phi_aux_vc_dp": 0
+   }
+  },
+  {
+   "id": "reader-C21",
+   "why": "total flow exactly equal to the residual flow 0.2, id_circ 2",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.2,
+    "theta_moy": 9.8625,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0.208548530470852,
+    "phi_pertes_vc_dp": -152.499375,
+    "phi_pertes_hvc_dp": -106.26,
+    "W_aux": 16.6838824376681,
+    "Q_sys_fr": -5958.759375,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C22",
+   "why": "total flow just below the residual flow",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.2,
+    "theta_moy": 9.8605,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0.208548530470852,
+    "phi_pertes_vc_dp": -152.518275,
+    "phi_pertes_hvc_dp": -106.2696,
+    "W_aux": 16.6838824376681,
+    "Q_sys_fr": -5958.787875,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C23",
+   "why": "total flow just above the residual flow",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.2001,
+    "theta_moy": 9.86306846576712,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0.208618040855948,
+    "phi_pertes_vc_dp": -152.494002998501,
+    "phi_pertes_hvc_dp": -106.257271364318,
+    "W_aux": 16.6894432684758,
+    "Q_sys_fr": -5958.75127436282,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C24",
+   "why": "flow exactly the design flow, id_circ 3",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 2.1,
+    "theta_moy": 9.75,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -153.5625,
+    "phi_pertes_hvc_dp": -106.8,
+    "W_aux": 80,
+    "Q_sys_fr": -5960.3625,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C25",
+   "why": "flow above the design flow, id_circ 2: ratio over 1, no cap printed",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 2.7,
+    "theta_moy": 9.63888888888889,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1.18239607559191,
+    "phi_pertes_vc_dp": -154.6125,
+    "phi_pertes_hvc_dp": -107.333333333333,
+    "W_aux": 94.5916860473527,
+    "Q_sys_fr": -5961.94583333333,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C26",
+   "why": "flow above the design flow, id_circ 3",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 2.7,
+    "theta_moy": 9.63888888888889,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1.29248132764998,
+    "phi_pertes_vc_dp": -154.6125,
+    "phi_pertes_hvc_dp": -107.333333333333,
+    "W_aux": 103.398506211998,
+    "Q_sys_fr": -5961.94583333333,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C28",
+   "why": "design flow 0 with id_circ 1: not used",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     0,
+     0
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 80,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C30.a",
+   "why": "pump just on: demand -0.001 Wh, the residual flow goes through the bypass; second group stopped with its own q_resid",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -0.001,
+     0
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.2,
+    "theta_moy": 7.00000225,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0.208548530470852,
+    "phi_pertes_vc_dp": -179.5499787375,
+    "phi_pertes_hvc_dp": -119.9999892,
+    "W_aux": 16.6838824376681,
+    "Q_sys_fr": -299.5509679375,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-C30.b",
+   "why": "pump just on: demand -0.001 Wh, the residual flow goes through the bypass; second group stopped with its own q_resid",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -0.001,
+     0
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.12,
+    "theta_moy": 7.00000375,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0.148356974338603,
+    "phi_pertes_vc_dp": -179.5499645625,
+    "phi_pertes_hvc_dp": -119.999982,
+    "W_aux": 11.8685579470882,
+    "Q_sys_fr": -299.5509465625,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-C31",
+   "why": "pipes inside the heated volume only",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 80,
+    "Q_sys_fr": -5851.6725,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C32",
+   "why": "pipes outside only, b_therm 1: outside air",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": -113.04,
+    "W_aux": 80,
+    "Q_sys_fr": -5813.04,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C33",
+   "why": "b_therm 0: the space is at 26 like the inside",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -77.04,
+    "W_aux": 80,
+    "Q_sys_fr": -5928.7125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C34",
+   "why": "b_therm 1.3, above 1 (Eq. 126 caps it at 1, table 101 states no limit): hotter than outside",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 1.3,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -123.84,
+    "W_aux": 80,
+    "Q_sys_fr": -5975.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C35",
+   "why": "b_therm -3 in summer: 26 - 3 x 7.5 = 3.5, colder than the water: no gain outside",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": -3,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 80,
+    "Q_sys_fr": -5851.6725,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C36",
+   "why": "b_therm -3 with cooler outside air (18): the space is at 50",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 18,
+    "b_therm": -3,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -192.24,
+    "W_aux": 80,
+    "Q_sys_fr": -6043.9125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C37",
+   "why": "mean water temperature exactly 26 = theta_vc; a gain outside only",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -900,
+     -400
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.8,
+    "theta_moy": 26,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": -28.8,
+    "W_aux": 80,
+    "Q_sys_fr": -1328.8,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.692307692307692,
+     0.307692307692308
+    ]
+   }
+  },
+  {
+   "id": "reader-C38",
+   "why": "mean water temperature exactly that of the space outside (b 0.8, theta_ext 18.5: 20); a gain inside only",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -900,
+     -400
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.8,
+    "theta_moy": 20,
+    "theta_ext": 18.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -56.7,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 80,
+    "Q_sys_fr": -1356.7,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.692307692307692,
+     0.307692307692308
+    ]
+   }
+  },
+  {
+   "id": "reader-C39",
+   "why": "water at 28, warmer than the inside (26) and the outside space (19.6): no gain at all, no loss counted",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -900,
+     -400
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.8,
+    "theta_moy": 28,
+    "theta_ext": 18,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 80,
+    "Q_sys_fr": -1300,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.692307692307692,
+     0.307692307692308
+    ]
+   }
+  },
+  {
+   "id": "reader-C40",
+   "why": "both lengths 0, pump kept",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0.721024656745703,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 57.6819725396563,
+    "Q_sys_fr": -5700,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C41",
+   "why": "both lengths 0, no pump: hydraulic installation without intergroup branch (note of p. 595), id_type 1",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "none",
+    "P_aux_fr": 0
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "Q_sys_fr": -5700,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C42",
+   "why": "three networks all at rest, id_circ 3: ratios by surface",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0,
+     0
+    ],
+    "A_gr": [
+     120,
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     0.7,
+     0.3,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     1.2,
+     1.2,
+     1.2
+    ],
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "theta_moy": 26,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "Q_sys_fr": 0,
+    "phi_aux_vc_dp": 0
+   }
+  },
+  {
+   "id": "reader-C46.a",
+   "why": "design temperatures: departure only",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 80,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C46.b",
+   "why": "design temperatures: departure only",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 80,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C46.c",
+   "why": "design temperatures: departure only",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 80,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C47.a",
+   "why": "design temperatures: departure only; what is not entered left out or 0",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 80,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C47.b",
+   "why": "design temperatures: departure only; what is not entered left out or 0",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 80,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C48.a",
+   "why": "design temperatures: return only",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 80,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C48.b",
+   "why": "design temperatures: return only",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 80,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C48.c",
+   "why": "design temperatures: return only",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 80,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C49.a",
+   "why": "design temperatures: return only; what is not entered left out or 0",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 80,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C49.b",
+   "why": "design temperatures: return only; what is not entered left out or 0",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 80,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C50.a",
+   "why": "design temperatures: both, consistent with each other",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 80,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C50.b",
+   "why": "design temperatures: both, consistent with each other",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 80,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C50.c",
+   "why": "design temperatures: both, consistent with each other",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 80,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C51",
+   "why": "design temperatures: dtheta entered as positive, against the note of p. 600: the printed formula then gives the mean",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 80,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C52.a",
+   "why": "the hour of Eq. 934; P_circ_vc = 0.25 only to exercise Eq. 935",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0.721024656745703,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 57.6819725396563,
+    "Q_sys_fr": -5957.5125,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C52.b",
+   "why": "the hour of Eq. 934; P_circ_vc = 0.25 only to exercise Eq. 935",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0.721024656745703,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 5.76819725396563,
+    "Q_sys_fr": -5957.5125,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   },
+   "readings": {
+    "hour-of-the-pump": "a-tenth-of-an-hour"
+   }
+  },
+  {
+   "id": "reader-C53.a",
+   "why": "length of pipe or of route",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -151.6725,
+    "phi_pertes_hvc_dp": -105.84,
+    "W_aux": 80,
+    "Q_sys_fr": -5957.5125,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   }
+  },
+  {
+   "id": "reader-C53.b",
+   "why": "length of pipe or of route",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.95,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -303.345,
+    "phi_pertes_hvc_dp": -211.68,
+    "W_aux": 80,
+    "Q_sys_fr": -6215.025,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.736842105263158,
+     0.263157894736842
+    ]
+   },
+   "readings": {
+    "supply-and-return": "one-way"
+   }
+  },
+  {
+   "id": "reader-C54.a",
+   "why": "a stopped network with a large residual flow beside a small running one, id_circ 2",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     0
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     1.1
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.72,
+    "theta_moy": 7.625,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0.424853726885349,
+    "phi_pertes_vc_dp": -173.64375,
+    "phi_pertes_hvc_dp": -117,
+    "W_aux": 33.9882981508279,
+    "Q_sys_fr": -4490.64375,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-C54.b",
+   "why": "a stopped network with a large residual flow beside a small running one, id_circ 2",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     0
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     1.1
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.2,
+    "theta_moy": 9.25,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0.180871899055443,
+    "phi_pertes_vc_dp": -158.2875,
+    "phi_pertes_hvc_dp": -109.2,
+    "W_aux": 14.4697519244354,
+    "Q_sys_fr": -4467.4875,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-C55.a",
+   "why": "chilled ceiling at 18/20 running, other group stopped in a room of 16.5 (spring): the departure falls to the room",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -900,
+     0
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.4,
+    "theta_moy": 18.25,
+    "theta_ext": 21,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0.394660737337836,
+    "phi_pertes_vc_dp": -73.2375,
+    "phi_pertes_hvc_dp": -18,
+    "W_aux": 31.5728589870269,
+    "Q_sys_fr": -991.2375,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-C55.b",
+   "why": "chilled ceiling at 18/20 running, other group stopped in a room of 16.5 (spring): the departure falls to the room",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -900,
+     0
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.4,
+    "theta_moy": 19,
+    "theta_ext": 21,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 0.394660737337836,
+    "phi_pertes_vc_dp": -66.15,
+    "phi_pertes_hvc_dp": -14.4,
+    "W_aux": 31.5728589870269,
+    "Q_sys_fr": -980.55,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-C56.b",
+   "why": "individual networks only (id_type 2), both intermittent, each pump mode is overruled by 0",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -2100,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     0.24,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 2.1,
+    "theta_moy": 9.92857142857143,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "none",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 0.45,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": -68.34375,
+    "phi_pertes_hvc_dp": -47.6742857142857,
+    "W_aux": 0,
+    "Q_sys_fr": -3716.01803571429,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.583333333333333,
+     0.416666666666667
+    ]
+   }
+  },
+  {
+   "id": "reader-C57.a",
+   "why": "individual networks only (id_type 2), all at rest",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     1.2,
+     1.2
+    ],
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "theta_moy": 26,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "none",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "Q_sys_fr": 0,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ]
+   }
+  },
+  {
+   "id": "reader-C59.a",
+   "why": "one group running, the other stopped with the ordinary room of 25: the stopped one changes nothing in the MIN, but 'maximum' takes its room temperature",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     0
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.25,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -158.2875,
+    "phi_pertes_hvc_dp": -109.2,
+    "W_aux": 80,
+    "Q_sys_fr": -4467.4875,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-C59.b",
+   "why": "one group running, the other stopped with the ordinary room of 25: the stopped one changes nothing in the MIN, but 'maximum' takes its room temperature",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4200,
+     0
+    ],
+    "A_gr": [
+     120,
+     80.5
+    ],
+    "Rat_eff_fr_ds": [
+     1.0,
+     0.6
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0
+    ],
+    "q_nom_fr_ds": [
+     1.5,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 18.25,
+    "theta_ext": 33.5,
+    "b_therm": 0.8,
+    "L_vc": 45,
+    "L_hvc": 30,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.16,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 80
+   },
+   "expect": {
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -73.2375,
+    "phi_pertes_hvc_dp": -66,
+    "W_aux": 80,
+    "Q_sys_fr": -4339.2375,
+    "phi_aux_vc_dp": 0,
+    "Rat_surf_dess_fr": [
+     0.71301247771836,
+     0.28698752228164
+    ],
+    "Rat_bes_prim_fr": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "three-groups-with-pipes-in-a-cellar",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Rat_bes_prim_fr": [
+     0.3333333333333333,
+     0.5,
+     0.16666666666666666
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 0.8254818122236567,
+    "phi_pertes_vc_dp": -693,
+    "phi_pertes_hvc_dp": -255.6,
+    "W_aux": 148.5867262002582,
+    "W_aux_dp": [
+     49.5289087334194,
+     74.2933631001291,
+     24.7644543667097
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -9948.6
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -9000,
+    "A_dess_ds": [
+     120,
+     180,
+     63
+    ],
+    "A_dess_fr": 363,
+    "q_nom_fr": 1.2,
+    "theta_vc": 26,
+    "theta_hvc": 30.8
+   }
+  },
+  {
+   "id": "pump-that-lowers-the-pressure",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Rat_bes_prim_fr": [
+     0.3333333333333333,
+     0.5,
+     0.16666666666666666
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 0.7551725772475343,
+    "phi_pertes_vc_dp": -693,
+    "phi_pertes_hvc_dp": -255.6,
+    "W_aux": 135.93106390455617,
+    "W_aux_dp": [
+     45.31035463485206,
+     67.96553195227808,
+     22.65517731742603
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -9948.6
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -9000,
+    "A_dess_ds": [
+     120,
+     180,
+     63
+    ],
+    "A_dess_fr": 363,
+    "q_nom_fr": 1.2,
+    "theta_vc": 26,
+    "theta_hvc": 30.8
+   }
+  },
+  {
+   "id": "pump-of-constant-speed",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Rat_bes_prim_fr": [
+     0.3333333333333333,
+     0.5,
+     0.16666666666666666
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -693,
+    "phi_pertes_hvc_dp": -255.6,
+    "W_aux": 180,
+    "W_aux_dp": [
+     60,
+     90,
+     30
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -9948.6
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -9000,
+    "A_dess_ds": [
+     120,
+     180,
+     63
+    ],
+    "A_dess_fr": 363,
+    "q_nom_fr": 1.2,
+    "theta_vc": 26,
+    "theta_hvc": 30.8
+   }
+  },
+  {
+   "id": "without-a-pump",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "none",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Rat_bes_prim_fr": [
+     0.3333333333333333,
+     0.5,
+     0.16666666666666666
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": -693,
+    "phi_pertes_hvc_dp": -255.6,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -9948.6
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -9000,
+    "A_dess_ds": [
+     120,
+     180,
+     63
+    ],
+    "A_dess_fr": 363,
+    "q_nom_fr": 1.2,
+    "theta_vc": 26,
+    "theta_hvc": 30.8
+   }
+  },
+  {
+   "id": "groups-that-run-for-a-part-of-the-hour",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     0
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     0.4,
+     0.7,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Rat_bes_prim_fr": [
+     0.4,
+     0.6,
+     0
+    ],
+    "Mod_pertes": 0.7,
+    "Mod_circ": 0.6198841653565231,
+    "phi_pertes_vc_dp": -485.1,
+    "phi_pertes_hvc_dp": -178.92,
+    "W_aux": 111.57914976417416,
+    "W_aux_dp": [
+     44.631659905669665,
+     66.9474898585045,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -8164.02
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -7500,
+    "A_dess_ds": [
+     120,
+     180,
+     63
+    ],
+    "A_dess_fr": 363,
+    "q_nom_fr": 1.2,
+    "theta_vc": 26,
+    "theta_hvc": 30.8
+   }
+  },
+  {
+   "id": "part-of-the-hour-with-constant-speed",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     0
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     0.4,
+     0.7,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Rat_bes_prim_fr": [
+     0.4,
+     0.6,
+     0
+    ],
+    "Mod_pertes": 0.7,
+    "Mod_circ": 0.7,
+    "phi_pertes_vc_dp": -485.1,
+    "phi_pertes_hvc_dp": -178.92,
+    "W_aux": 126,
+    "W_aux_dp": [
+     50.4,
+     75.6,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -8164.02
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -7500,
+    "A_dess_ds": [
+     120,
+     180,
+     63
+    ],
+    "A_dess_fr": 363,
+    "q_nom_fr": 1.2,
+    "theta_vc": 26,
+    "theta_hvc": 30.8
+   }
+  },
+  {
+   "id": "at-rest",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0,
+     0
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "theta_moy": 26,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Rat_bes_prim_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": 0,
+    "A_dess_ds": [
+     120,
+     180,
+     63
+    ],
+    "A_dess_fr": 363,
+    "q_nom_fr": 1.2,
+    "theta_vc": 26,
+    "theta_hvc": 30.8
+   }
+  },
+  {
+   "id": "at-rest-outdoors-in-the-heat",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0,
+     0
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "theta_moy": 26,
+    "theta_ext": 38,
+    "b_therm": 1,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Rat_bes_prim_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": 0,
+    "A_dess_ds": [
+     120,
+     180,
+     63
+    ],
+    "A_dess_fr": 363,
+    "q_nom_fr": 1.2,
+    "theta_vc": 26,
+    "theta_hvc": 38
+   }
+  },
+  {
+   "id": "water-flows-and-nobody-asks",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0,
+     0
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Rat_bes_prim_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 0.8254818122236567,
+    "phi_pertes_vc_dp": -693,
+    "phi_pertes_hvc_dp": -255.6,
+    "W_aux": 148.5867262002582,
+    "W_aux_dp": [
+     49.11957890917626,
+     73.6793683637644,
+     25.78777892731754
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -948.6
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": 0,
+    "A_dess_ds": [
+     120,
+     180,
+     63
+    ],
+    "A_dess_fr": 363,
+    "q_nom_fr": 1.2,
+    "theta_vc": 26,
+    "theta_hvc": 30.8
+   }
+  },
+  {
+   "id": "one-group",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000
+    ],
+    "A_gr": [
+     120
+    ],
+    "Rat_eff_fr_ds": [
+     1
+    ],
+    "Mod_pertes_ds": [
+     0.6
+    ],
+    "q_nom_fr_ds": [
+     0.4
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.4,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ],
+    "Mod_pertes": 0.6,
+    "Mod_circ": 0.6,
+    "phi_pertes_vc_dp": -415.8,
+    "phi_pertes_hvc_dp": -153.36,
+    "W_aux": 108,
+    "W_aux_dp": [
+     108
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -3569.16
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -3000,
+    "A_dess_ds": [
+     120
+    ],
+    "A_dess_fr": 120,
+    "q_nom_fr": 0.4,
+    "theta_vc": 26,
+    "theta_hvc": 30.8
+   }
+  },
+  {
+   "id": "no-length-and-no-pump-as-in-a-house",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "none",
+    "P_aux_fr": 0
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Rat_bes_prim_fr": [
+     0.3333333333333333,
+     0.5,
+     0.16666666666666666
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -9000
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -9000,
+    "A_dess_ds": [
+     120,
+     180,
+     63
+    ],
+    "A_dess_fr": 363,
+    "q_nom_fr": 1.2,
+    "theta_vc": 26,
+    "theta_hvc": 30.8
+   }
+  },
+  {
+   "id": "water-at-26-degrees",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 26,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Rat_bes_prim_fr": [
+     0.3333333333333333,
+     0.5,
+     0.16666666666666666
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 0.8254818122236567,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": -57.6,
+    "W_aux": 148.5867262002582,
+    "W_aux_dp": [
+     49.5289087334194,
+     74.2933631001291,
+     24.7644543667097
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -9057.6
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -9000,
+    "A_dess_ds": [
+     120,
+     180,
+     63
+    ],
+    "A_dess_fr": 363,
+    "q_nom_fr": 1.2,
+    "theta_vc": 26,
+    "theta_hvc": 30.8
+   }
+  },
+  {
+   "id": "water-warmer-than-the-rooms",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 28,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Rat_bes_prim_fr": [
+     0.3333333333333333,
+     0.5,
+     0.16666666666666666
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 0.8254818122236567,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": -33.6,
+    "W_aux": 148.5867262002582,
+    "W_aux_dp": [
+     49.5289087334194,
+     74.2933631001291,
+     24.7644543667097
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -9033.6
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -9000,
+    "A_dess_ds": [
+     120,
+     180,
+     63
+    ],
+    "A_dess_fr": 363,
+    "q_nom_fr": 1.2,
+    "theta_vc": 26,
+    "theta_hvc": 30.8
+   }
+  },
+  {
+   "id": "water-warmer-than-outdoors",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 18,
+    "theta_ext": 12,
+    "b_therm": 1,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Rat_bes_prim_fr": [
+     0.3333333333333333,
+     0.5,
+     0.16666666666666666
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 0.8254818122236567,
+    "phi_pertes_vc_dp": -336,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 148.5867262002582,
+    "W_aux_dp": [
+     49.5289087334194,
+     74.2933631001291,
+     24.7644543667097
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -9336
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -9000,
+    "A_dess_ds": [
+     120,
+     180,
+     63
+    ],
+    "A_dess_fr": 363,
+    "q_nom_fr": 1.2,
+    "theta_vc": 26,
+    "theta_hvc": 12
+   }
+  },
+  {
+   "id": "pipes-outdoors",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 36,
+    "b_therm": 1,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Rat_bes_prim_fr": [
+     0.3333333333333333,
+     0.5,
+     0.16666666666666666
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 0.8254818122236567,
+    "phi_pertes_vc_dp": -693,
+    "phi_pertes_hvc_dp": -318,
+    "W_aux": 148.5867262002582,
+    "W_aux_dp": [
+     49.5289087334194,
+     74.2933631001291,
+     24.7644543667097
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -10011
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -9000,
+    "A_dess_ds": [
+     120,
+     180,
+     63
+    ],
+    "A_dess_fr": 363,
+    "q_nom_fr": 1.2,
+    "theta_vc": 26,
+    "theta_hvc": 36
+   }
+  },
+  {
+   "id": "cellar-as-warm-as-the-rooms",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Rat_bes_prim_fr": [
+     0.3333333333333333,
+     0.5,
+     0.16666666666666666
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 0.8254818122236567,
+    "phi_pertes_vc_dp": -693,
+    "phi_pertes_hvc_dp": -198,
+    "W_aux": 148.5867262002582,
+    "W_aux_dp": [
+     49.5289087334194,
+     74.2933631001291,
+     24.7644543667097
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -9891
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -9000,
+    "A_dess_ds": [
+     120,
+     180,
+     63
+    ],
+    "A_dess_fr": 363,
+    "q_nom_fr": 1.2,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "cellar-warmer-than-outdoors",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 1.1,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Rat_bes_prim_fr": [
+     0.3333333333333333,
+     0.5,
+     0.16666666666666666
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 0.8254818122236567,
+    "phi_pertes_vc_dp": -693,
+    "phi_pertes_hvc_dp": -277.2,
+    "W_aux": 148.5867262002582,
+    "W_aux_dp": [
+     49.5289087334194,
+     74.2933631001291,
+     24.7644543667097
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -9970.2
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -9000,
+    "A_dess_ds": [
+     120,
+     180,
+     63
+    ],
+    "A_dess_fr": 363,
+    "q_nom_fr": 1.2,
+    "theta_vc": 26,
+    "theta_hvc": 32.6
+   }
+  },
+  {
+   "id": "pump-at-the-design-flow",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.2,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Rat_bes_prim_fr": [
+     0.3333333333333333,
+     0.5,
+     0.16666666666666666
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -693,
+    "phi_pertes_hvc_dp": -255.6,
+    "W_aux": 180,
+    "W_aux_dp": [
+     60,
+     90,
+     30
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -9948.6
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -9000,
+    "A_dess_ds": [
+     120,
+     180,
+     63
+    ],
+    "A_dess_fr": 363,
+    "q_nom_fr": 1.2,
+    "theta_vc": 26,
+    "theta_hvc": 30.8
+   }
+  },
+  {
+   "id": "flow-above-the-design-flow",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Rat_bes_prim_fr": [
+     0.3333333333333333,
+     0.5,
+     0.16666666666666666
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 1.1603972084031948,
+    "phi_pertes_vc_dp": -693,
+    "phi_pertes_hvc_dp": -255.6,
+    "W_aux": 208.87149751257505,
+    "W_aux_dp": [
+     69.62383250419168,
+     104.43574875628752,
+     34.81191625209584
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -9948.6
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -9000,
+    "A_dess_ds": [
+     120,
+     180,
+     63
+    ],
+    "A_dess_fr": 363,
+    "q_nom_fr": 1.2,
+    "theta_vc": 26,
+    "theta_hvc": 30.8
+   }
+  },
+  {
+   "id": "flow-above-the-design-flow-with-a-falling-pressure",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.5,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Rat_bes_prim_fr": [
+     0.3333333333333333,
+     0.5,
+     0.16666666666666666
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 1.2551867814040678,
+    "phi_pertes_vc_dp": -693,
+    "phi_pertes_hvc_dp": -255.6,
+    "W_aux": 225.9336206527322,
+    "W_aux_dp": [
+     75.31120688424407,
+     112.9668103263661,
+     37.655603442122036
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -9948.6
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -9000,
+    "A_dess_ds": [
+     120,
+     180,
+     63
+    ],
+    "A_dess_fr": 363,
+    "q_nom_fr": 1.2,
+    "theta_vc": 26,
+    "theta_hvc": 30.8
+   }
+  },
+  {
+   "id": "constant-speed-without-a-design-flow",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0,
+     0,
+     0
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Rat_bes_prim_fr": [
+     0.3333333333333333,
+     0.5,
+     0.16666666666666666
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -693,
+    "phi_pertes_hvc_dp": -255.6,
+    "W_aux": 180,
+    "W_aux_dp": [
+     60,
+     90,
+     30
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -9948.6
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -9000,
+    "A_dess_ds": [
+     120,
+     180,
+     63
+    ],
+    "A_dess_fr": 363,
+    "q_nom_fr": 0,
+    "theta_vc": 26,
+    "theta_hvc": 30.8
+   }
+  },
+  {
+   "id": "emitters-that-cool-nothing-in-one-group",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.4,
+     0.6,
+     0
+    ],
+    "Rat_bes_prim_fr": [
+     0.3333333333333333,
+     0.5,
+     0.16666666666666666
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 0.8254818122236567,
+    "phi_pertes_vc_dp": -693,
+    "phi_pertes_hvc_dp": -255.6,
+    "W_aux": 148.5867262002582,
+    "W_aux_dp": [
+     49.5289087334194,
+     74.2933631001291,
+     24.7644543667097
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -9948.6
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -9000,
+    "A_dess_ds": [
+     120,
+     180,
+     0
+    ],
+    "A_dess_fr": 300,
+    "q_nom_fr": 1.2,
+    "theta_vc": 26,
+    "theta_hvc": 30.8
+   }
+  },
+  {
+   "id": "pipes-that-lose-nothing",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0,
+    "U_moyen_hvc_fr": 0,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Rat_bes_prim_fr": [
+     0.3333333333333333,
+     0.5,
+     0.16666666666666666
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 0.8254818122236567,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 148.5867262002582,
+    "W_aux_dp": [
+     49.5289087334194,
+     74.2933631001291,
+     24.7644543667097
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -9000
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -9000,
+    "A_dess_ds": [
+     120,
+     180,
+     63
+    ],
+    "A_dess_fr": 363,
+    "q_nom_fr": 1.2,
+    "theta_vc": 26,
+    "theta_hvc": 30.8
+   }
+  },
+  {
+   "id": "no-flow-although-one-group-gives-a-part-of-the-hour",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0,
+     0
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0.5,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Rat_bes_prim_fr": [
+     0.3305785123966942,
+     0.49586776859504134,
+     0.17355371900826447
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": 0,
+    "A_dess_ds": [
+     120,
+     180,
+     63
+    ],
+    "A_dess_fr": 363,
+    "q_nom_fr": 1.2,
+    "theta_vc": 26,
+    "theta_hvc": 30.8
+   }
+  },
+  {
+   "id": "refused-variable-speed-without-a-design-flow",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0,
+     0,
+     0
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-positive-demand",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     1,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-group-without-area",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     0,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-share",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     -0.1
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-pipes-that-serve-nothing",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     0,
+     0,
+     0
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-than-the-whole-hour",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1.1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-less-than-no-time",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     -0.1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-indicator-of-a-half",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 0.5,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-flow",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": -0.1,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-design-flow",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     -0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-length-inside",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": -1,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-length-outside",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": -1,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-loss-per-metre-inside",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": -0.1,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-loss-per-metre-outside",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": -0.1,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 180
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-power",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3000,
+     -4500,
+     -1500
+    ],
+    "A_gr": [
+     120,
+     180,
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.4,
+     0.6,
+     0.2
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "theta_moy": 9.5,
+    "theta_ext": 32,
+    "b_therm": 0.8,
+    "L_vc": 140,
+    "L_hvc": 60,
+    "U_moyen_vc_fr": 0.3,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": -5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0,
+     0
+    ],
+    "A_gr": [
+     222,
+     246,
+     78
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0,
+     1,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.54,
+     0.69,
+     0.21
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.7,
+    "theta_moy": 27.5,
+    "theta_ext": 26,
+    "b_therm": 0,
+    "L_vc": 298,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.43,
+    "U_moyen_hvc_fr": 0.25,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 262
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.4065934065934066,
+     0.45054945054945056,
+     0.14285714285714285
+    ],
+    "Rat_bes_prim_fr": [
+     0.4065934065934066,
+     0.45054945054945056,
+     0.14285714285714285
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 262,
+    "W_aux_dp": [
+     106.52747252747253,
+     118.04395604395604,
+     37.42857142857143
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": 0,
+    "A_dess_ds": [
+     222,
+     246,
+     78
+    ],
+    "A_dess_fr": 546,
+    "q_nom_fr": 1.44,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4616,
+     -4238
+    ],
+    "A_gr": [
+     270,
+     37
+    ],
+    "Rat_eff_fr_ds": [
+     0.6,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0.75,
+     0.3
+    ],
+    "q_nom_fr_ds": [
+     0.98,
+     0.46
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.44,
+    "theta_moy": 16.1,
+    "theta_ext": 6.1,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 99,
+    "U_moyen_vc_fr": 0.15,
+    "U_moyen_hvc_fr": 0.13,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 140
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.8140703517587939,
+     0.18592964824120603
+    ],
+    "Rat_bes_prim_fr": [
+     0.521346284165349,
+     0.478653715834651
+    ],
+    "Mod_pertes": 0.75,
+    "Mod_circ": 0.75,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 105,
+    "W_aux_dp": [
+     54.74135983736164,
+     50.25864016263836
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -8854
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -8854,
+    "A_dess_ds": [
+     162,
+     37
+    ],
+    "A_dess_fr": 199,
+    "q_nom_fr": 1.44,
+    "theta_vc": 26,
+    "theta_hvc": 6.1
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -2945
+    ],
+    "A_gr": [
+     178
+    ],
+    "Rat_eff_fr_ds": [
+     1
+    ],
+    "Mod_pertes_ds": [
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.91
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.86,
+    "theta_moy": 26,
+    "theta_ext": 35.6,
+    "b_therm": 1,
+    "L_vc": 255,
+    "L_hvc": 37,
+    "U_moyen_vc_fr": 0.2,
+    "U_moyen_hvc_fr": 0.21,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 21
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -2945
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -2945,
+    "A_dess_ds": [
+     178
+    ],
+    "A_dess_fr": 178,
+    "q_nom_fr": 0.91,
+    "theta_vc": 26,
+    "theta_hvc": 35.6
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -2521
+    ],
+    "A_gr": [
+     46
+    ],
+    "Rat_eff_fr_ds": [
+     0.5
+    ],
+    "Mod_pertes_ds": [
+     0.33
+    ],
+    "q_nom_fr_ds": [
+     1.08
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.17,
+    "theta_moy": 15.1,
+    "theta_ext": 26,
+    "b_therm": -0.46,
+    "L_vc": 209,
+    "L_hvc": 136,
+    "U_moyen_vc_fr": 0.42,
+    "U_moyen_hvc_fr": 0.27,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 365
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ],
+    "Mod_pertes": 0.33,
+    "Mod_circ": 0.09620494237728312,
+    "phi_pertes_vc_dp": -315.74466,
+    "phi_pertes_hvc_dp": -132.08184,
+    "W_aux": 35.11480396770834,
+    "W_aux_dp": [
+     35.11480396770834
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -2968.8265
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -2521,
+    "A_dess_ds": [
+     23
+    ],
+    "A_dess_fr": 23,
+    "q_nom_fr": 1.08,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -912,
+     -1583
+    ],
+    "A_gr": [
+     113,
+     367
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     0.3
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0
+    ],
+    "q_nom_fr_ds": [
+     1.02,
+     0.63
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.83,
+    "theta_moy": 16,
+    "theta_ext": 29.8,
+    "b_therm": 0,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.1,
+    "U_moyen_hvc_fr": 0.22,
+    "id_circ_fr": "none",
+    "P_aux_fr": 224
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.5064993276557598,
+     0.4935006723442403
+    ],
+    "Rat_bes_prim_fr": [
+     0.3655310621242485,
+     0.6344689378757515
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -2495
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -2495,
+    "A_dess_ds": [
+     113,
+     110.1
+    ],
+    "A_dess_fr": 223.1,
+    "q_nom_fr": 1.65,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -1561
+    ],
+    "A_gr": [
+     71
+    ],
+    "Rat_eff_fr_ds": [
+     1
+    ],
+    "Mod_pertes_ds": [
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.59
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.57,
+    "theta_moy": 26,
+    "theta_ext": 26,
+    "b_therm": 0.5,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.48,
+    "U_moyen_hvc_fr": 0.28,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 263
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -1561
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -1561,
+    "A_dess_ds": [
+     71
+    ],
+    "A_dess_fr": 71,
+    "q_nom_fr": 0.59,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -2180,
+     -540,
+     -4529
+    ],
+    "A_gr": [
+     51,
+     46,
+     369
+    ],
+    "Rat_eff_fr_ds": [
+     0.7,
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0.39,
+     0.38
+    ],
+    "q_nom_fr_ds": [
+     0.78,
+     0.3,
+     1.45
+    ],
+    "delta_fonct": 1,
+    "q_eff": 2.52,
+    "theta_moy": 14.6,
+    "theta_ext": 26,
+    "b_therm": 1,
+    "L_vc": 107,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.42,
+    "U_moyen_hvc_fr": 0.34,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 72
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.07921011759485246,
+     0.10206345684490792,
+     0.8187264255602397
+    ],
+    "Rat_bes_prim_fr": [
+     0.3007311353290109,
+     0.07449303352186508,
+     0.624775831149124
+    ],
+    "Mod_pertes": 0.39,
+    "Mod_circ": 0.38845900576415066,
+    "phi_pertes_vc_dp": -199.80324,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 27.969048415018847,
+    "W_aux_dp": [
+     8.411163683920691,
+     2.0834992611546665,
+     17.474385469943492
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -7448.80324
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -7249,
+    "A_dess_ds": [
+     35.7,
+     46,
+     369
+    ],
+    "A_dess_fr": 450.7,
+    "q_nom_fr": 2.53,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -1793,
+     -3918,
+     -1403
+    ],
+    "A_gr": [
+     70,
+     359,
+     239
+    ],
+    "Rat_eff_fr_ds": [
+     0.7,
+     0.3,
+     0.7
+    ],
+    "Mod_pertes_ds": [
+     0.37,
+     0,
+     0.15
+    ],
+    "q_nom_fr_ds": [
+     0.27,
+     1.24,
+     0.84
+    ],
+    "delta_fonct": 1,
+    "q_eff": 2.35,
+    "theta_moy": 19.4,
+    "theta_ext": 26,
+    "b_therm": -0.27,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.11,
+    "U_moyen_hvc_fr": 0.3,
+    "id_circ_fr": "none",
+    "P_aux_fr": 169
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.15123456790123457,
+     0.33240740740740743,
+     0.516358024691358
+    ],
+    "Rat_bes_prim_fr": [
+     0.25203823446724766,
+     0.5507450098397526,
+     0.1972167556929997
+    ],
+    "Mod_pertes": 0.37,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -7114
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -7114,
+    "A_dess_ds": [
+     49,
+     107.7,
+     167.3
+    ],
+    "A_dess_fr": 324,
+    "q_nom_fr": 2.35,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     210,
+     47
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0.41,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.94,
+     0.35
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.09,
+    "theta_moy": 6.9,
+    "theta_ext": 39.9,
+    "b_therm": -0.22,
+    "L_vc": 0,
+    "L_hvc": 141,
+    "U_moyen_vc_fr": 0.38,
+    "U_moyen_hvc_fr": 0.28,
+    "id_circ_fr": "none",
+    "P_aux_fr": 359
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.8171206225680934,
+     0.1828793774319066
+    ],
+    "Rat_bes_prim_fr": [
+     0.8171206225680934,
+     0.1828793774319066
+    ],
+    "Mod_pertes": 0.41,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": -259.6686456,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -259.6686456
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": 0,
+    "A_dess_ds": [
+     210,
+     47
+    ],
+    "A_dess_fr": 257,
+    "q_nom_fr": 1.29,
+    "theta_vc": 26,
+    "theta_hvc": 22.942
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -214,
+     -992
+    ],
+    "A_gr": [
+     202,
+     352
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     1.04,
+     1.42
+    ],
+    "delta_fonct": 1,
+    "q_eff": 2.46,
+    "theta_moy": 9.2,
+    "theta_ext": 30.9,
+    "b_therm": 0.5,
+    "L_vc": 44,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.4,
+    "U_moyen_hvc_fr": 0.28,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 65
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.36462093862815886,
+     0.6353790613718412
+    ],
+    "Rat_bes_prim_fr": [
+     0.17744610281923714,
+     0.8225538971807629
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -1206
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -1206,
+    "A_dess_ds": [
+     202,
+     352
+    ],
+    "A_dess_fr": 554,
+    "q_nom_fr": 2.46,
+    "theta_vc": 26,
+    "theta_hvc": 28.45
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -1060
+    ],
+    "A_gr": [
+     320
+    ],
+    "Rat_eff_fr_ds": [
+     1
+    ],
+    "Mod_pertes_ds": [
+     0.84
+    ],
+    "q_nom_fr_ds": [
+     1.47
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.2,
+    "theta_moy": 9.4,
+    "theta_ext": 32.2,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 56,
+    "U_moyen_vc_fr": 0.27,
+    "U_moyen_hvc_fr": 0.18,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 300
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ],
+    "Mod_pertes": 0.84,
+    "Mod_circ": 0.7337057009589116,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": -193.05216,
+    "W_aux": 220.1117102876735,
+    "W_aux_dp": [
+     220.1117102876735
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -1253.05216
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -1060,
+    "A_dess_ds": [
+     320
+    ],
+    "A_dess_fr": 320,
+    "q_nom_fr": 1.47,
+    "theta_vc": 26,
+    "theta_hvc": 32.2
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4325,
+     -4901
+    ],
+    "A_gr": [
+     205,
+     149
+    ],
+    "Rat_eff_fr_ds": [
+     0.5,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0.36,
+     0.78
+    ],
+    "q_nom_fr_ds": [
+     1.4,
+     0.38
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.78,
+    "theta_moy": 15.6,
+    "theta_ext": 10,
+    "b_therm": 0.4,
+    "L_vc": 25,
+    "L_hvc": 143,
+    "U_moyen_vc_fr": 0.47,
+    "U_moyen_hvc_fr": 0.34,
+    "id_circ_fr": "none",
+    "P_aux_fr": 344
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.40755467196819084,
+     0.5924453280318092
+    ],
+    "Rat_bes_prim_fr": [
+     0.46878387166702795,
+     0.531216128332972
+    ],
+    "Mod_pertes": 0.78,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": -95.316,
+    "phi_pertes_hvc_dp": -151.6944,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -9473.0104
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -9226,
+    "A_dess_ds": [
+     102.5,
+     149
+    ],
+    "A_dess_fr": 251.5,
+    "q_nom_fr": 1.78,
+    "theta_vc": 26,
+    "theta_hvc": 19.6
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     238,
+     231
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.34,
+     0.69
+    ],
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "theta_moy": 26,
+    "theta_ext": 30.7,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 14,
+    "U_moyen_vc_fr": 0.25,
+    "U_moyen_hvc_fr": 0.18,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 22
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.5074626865671642,
+     0.4925373134328358
+    ],
+    "Rat_bes_prim_fr": [
+     0.5074626865671642,
+     0.4925373134328358
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": 0,
+    "A_dess_ds": [
+     238,
+     231
+    ],
+    "A_dess_fr": 469,
+    "q_nom_fr": 1.03,
+    "theta_vc": 26,
+    "theta_hvc": 30.7
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4916,
+     -2291
+    ],
+    "A_gr": [
+     332,
+     318
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0.24,
+     1
+    ],
+    "q_nom_fr_ds": [
+     1.21,
+     0.52
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.86,
+    "theta_moy": 13.1,
+    "theta_ext": 26,
+    "b_therm": 0.5,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.24,
+    "U_moyen_hvc_fr": 0.37,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 375
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.5107692307692308,
+     0.48923076923076925
+    ],
+    "Rat_bes_prim_fr": [
+     0.6821146107950603,
+     0.31788538920493964
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 0.6275305866516394,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 235.32396999436477,
+    "W_aux_dp": [
+     160.5179182034546,
+     74.80605179091019
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -7207
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -7207,
+    "A_dess_ds": [
+     332,
+     318
+    ],
+    "A_dess_fr": 650,
+    "q_nom_fr": 1.73,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     327,
+     242
+    ],
+    "Rat_eff_fr_ds": [
+     0.7,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.94,
+     0.4
+    ],
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "theta_moy": 26,
+    "theta_ext": 27.9,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 32,
+    "U_moyen_vc_fr": 0.19,
+    "U_moyen_hvc_fr": 0.34,
+    "id_circ_fr": "none",
+    "P_aux_fr": 146
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.4860904650668932,
+     0.5139095349331069
+    ],
+    "Rat_bes_prim_fr": [
+     0.4860904650668932,
+     0.5139095349331069
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": 0,
+    "A_dess_ds": [
+     228.9,
+     242
+    ],
+    "A_dess_fr": 470.9,
+    "q_nom_fr": 1.34,
+    "theta_vc": 26,
+    "theta_hvc": 27.9
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3800,
+     -5997
+    ],
+    "A_gr": [
+     187,
+     132
+    ],
+    "Rat_eff_fr_ds": [
+     0.3,
+     0.4
+    ],
+    "Mod_pertes_ds": [
+     0.17,
+     0.39
+    ],
+    "q_nom_fr_ds": [
+     0.13,
+     1.1
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.23,
+    "theta_moy": 16.4,
+    "theta_ext": 37,
+    "b_therm": 0,
+    "L_vc": 171,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.33,
+    "U_moyen_hvc_fr": 0.23,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 385
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.5151515151515151,
+     0.48484848484848486
+    ],
+    "Rat_bes_prim_fr": [
+     0.38787383893028476,
+     0.6121261610697152
+    ],
+    "Mod_pertes": 0.39,
+    "Mod_circ": 0.39,
+    "phi_pertes_vc_dp": -211.27392,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 150.15,
+    "W_aux_dp": [
+     58.239256915382256,
+     91.91074308461774
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -10008.27392
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -9797,
+    "A_dess_ds": [
+     56.1,
+     52.8
+    ],
+    "A_dess_fr": 108.9,
+    "q_nom_fr": 1.23,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -2760,
+     -5299,
+     -2942
+    ],
+    "A_gr": [
+     248,
+     104,
+     84
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.84,
+     0.96,
+     0.26
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.32,
+    "theta_moy": 7.4,
+    "theta_ext": 28.5,
+    "b_therm": 0.3,
+    "L_vc": 105,
+    "L_hvc": 48,
+    "U_moyen_vc_fr": 0.38,
+    "U_moyen_hvc_fr": 0.37,
+    "id_circ_fr": "none",
+    "P_aux_fr": 206
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.5688073394495413,
+     0.23853211009174313,
+     0.1926605504587156
+    ],
+    "Rat_bes_prim_fr": [
+     0.2508862830651759,
+     0.48168348331969824,
+     0.2674302336151259
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": -742.14,
+    "phi_pertes_hvc_dp": -343.656,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -12086.796
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -11001,
+    "A_dess_ds": [
+     248,
+     104,
+     84
+    ],
+    "A_dess_fr": 436,
+    "q_nom_fr": 2.06,
+    "theta_vc": 26,
+    "theta_hvc": 26.75
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -5509
+    ],
+    "A_gr": [
+     70
+    ],
+    "Rat_eff_fr_ds": [
+     0.7
+    ],
+    "Mod_pertes_ds": [
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.99
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.99,
+    "theta_moy": 26,
+    "theta_ext": 16.3,
+    "b_therm": 0.69,
+    "L_vc": 0,
+    "L_hvc": 36,
+    "U_moyen_vc_fr": 0.24,
+    "U_moyen_hvc_fr": 0.3,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 76
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 76,
+    "W_aux_dp": [
+     76
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -5509
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -5509,
+    "A_dess_ds": [
+     49
+    ],
+    "A_dess_fr": 49,
+    "q_nom_fr": 0.99,
+    "theta_vc": 26,
+    "theta_hvc": 19.307
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0,
+     0
+    ],
+    "A_gr": [
+     105,
+     81,
+     399
+    ],
+    "Rat_eff_fr_ds": [
+     0.3,
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.93,
+     0.19,
+     0.96
+    ],
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "theta_moy": 26,
+    "theta_ext": 23,
+    "b_therm": 0.5,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.26,
+    "U_moyen_hvc_fr": 0.23,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 362
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.06158357771260997,
+     0.15835777126099707,
+     0.7800586510263929
+    ],
+    "Rat_bes_prim_fr": [
+     0.06158357771260997,
+     0.15835777126099707,
+     0.7800586510263929
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": 0,
+    "A_dess_ds": [
+     31.5,
+     81,
+     399
+    ],
+    "A_dess_fr": 511.5,
+    "q_nom_fr": 2.08,
+    "theta_vc": 26,
+    "theta_hvc": 24.5
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -1171,
+     -2768
+    ],
+    "A_gr": [
+     396,
+     306
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.7,
+     0.9
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.19,
+    "theta_moy": 21.5,
+    "theta_ext": 11.5,
+    "b_therm": 0,
+    "L_vc": 0,
+    "L_hvc": 10,
+    "U_moyen_vc_fr": 0.19,
+    "U_moyen_hvc_fr": 0.49,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 392
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.5641025641025641,
+     0.4358974358974359
+    ],
+    "Rat_bes_prim_fr": [
+     0.2972835745112973,
+     0.7027164254887027
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -3939
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -3939,
+    "A_dess_ds": [
+     396,
+     306
+    ],
+    "A_dess_fr": 702,
+    "q_nom_fr": 1.6,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -5226,
+     -1822
+    ],
+    "A_gr": [
+     141,
+     48
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0.46
+    ],
+    "q_nom_fr_ds": [
+     0.24,
+     1
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.24,
+    "theta_moy": 26,
+    "theta_ext": 35.5,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.36,
+    "U_moyen_hvc_fr": 0.34,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 386
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.746031746031746,
+     0.25396825396825395
+    ],
+    "Rat_bes_prim_fr": [
+     0.7414869466515324,
+     0.25851305334846764
+    ],
+    "Mod_pertes": 0.46,
+    "Mod_circ": 0.46,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 177.56,
+    "W_aux_dp": [
+     131.65842224744608,
+     45.90157775255392
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -7048
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -7048,
+    "A_dess_ds": [
+     141,
+     48
+    ],
+    "A_dess_fr": 189,
+    "q_nom_fr": 1.24,
+    "theta_vc": 26,
+    "theta_hvc": 35.5
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     83,
+     389
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     1.18,
+     0.81
+    ],
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "theta_moy": 26,
+    "theta_ext": 7.1,
+    "b_therm": 0.5,
+    "L_vc": 81,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.32,
+    "U_moyen_hvc_fr": 0.21,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 167
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.17584745762711865,
+     0.8241525423728814
+    ],
+    "Rat_bes_prim_fr": [
+     0.17584745762711865,
+     0.8241525423728814
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": 0,
+    "A_dess_ds": [
+     83,
+     389
+    ],
+    "A_dess_fr": 472,
+    "q_nom_fr": 1.99,
+    "theta_vc": 26,
+    "theta_hvc": 16.55
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4968,
+     -3751,
+     -4295
+    ],
+    "A_gr": [
+     163,
+     343,
+     122
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.13,
+     0.82,
+     0.51
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.46,
+    "theta_moy": 19.3,
+    "theta_ext": 22.3,
+    "b_therm": 0.5,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.28,
+    "U_moyen_hvc_fr": 0.36,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 96
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.25955414012738853,
+     0.5461783439490446,
+     0.1942675159235669
+    ],
+    "Rat_bes_prim_fr": [
+     0.3817427385892116,
+     0.28822806208698326,
+     0.33002919932380514
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 96,
+    "W_aux_dp": [
+     36.64730290456431,
+     27.669893960350393,
+     31.682803135085294
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -13014
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -13014,
+    "A_dess_ds": [
+     163,
+     343,
+     122
+    ],
+    "A_dess_fr": 628,
+    "q_nom_fr": 1.46,
+    "theta_vc": 26,
+    "theta_hvc": 24.15
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -2088,
+     -3949,
+     -1420
+    ],
+    "A_gr": [
+     145,
+     203,
+     320
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     0.5,
+     0.2
+    ],
+    "Mod_pertes_ds": [
+     0.69,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     1.1,
+     0.89,
+     1.1
+    ],
+    "delta_fonct": 1,
+    "q_eff": 3.09,
+    "theta_moy": 10.8,
+    "theta_ext": 20.1,
+    "b_therm": 1,
+    "L_vc": 180,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.14,
+    "U_moyen_hvc_fr": 0.23,
+    "id_circ_fr": "none",
+    "P_aux_fr": 334
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.4669887278582931,
+     0.32689210950080516,
+     0.20611916264090177
+    ],
+    "Rat_bes_prim_fr": [
+     0.28000536408743465,
+     0.5295695319833713,
+     0.19042510392919404
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": -383.04,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -7840.04
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -7457,
+    "A_dess_ds": [
+     145,
+     101.5,
+     64
+    ],
+    "A_dess_fr": 310.5,
+    "q_nom_fr": 3.09,
+    "theta_vc": 26,
+    "theta_hvc": 20.1
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     358,
+     111
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     1.12,
+     0.65
+    ],
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "theta_moy": 26,
+    "theta_ext": 26,
+    "b_therm": 0.68,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.17,
+    "U_moyen_hvc_fr": 0.42,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 392
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.7633262260127932,
+     0.23667377398720682
+    ],
+    "Rat_bes_prim_fr": [
+     0.7633262260127932,
+     0.23667377398720682
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": 0,
+    "A_dess_ds": [
+     358,
+     111
+    ],
+    "A_dess_fr": 469,
+    "q_nom_fr": 1.77,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -443
+    ],
+    "A_gr": [
+     86
+    ],
+    "Rat_eff_fr_ds": [
+     1
+    ],
+    "Mod_pertes_ds": [
+     1
+    ],
+    "q_nom_fr_ds": [
+     1.14
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.64,
+    "theta_moy": 13,
+    "theta_ext": 30.5,
+    "b_therm": 1,
+    "L_vc": 82,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.16,
+    "U_moyen_hvc_fr": 0.25,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 95
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 0.5769969515300577,
+    "phi_pertes_vc_dp": -170.56,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 54.81471039535548,
+    "W_aux_dp": [
+     54.81471039535548
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -613.56
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -443,
+    "A_dess_ds": [
+     86
+    ],
+    "A_dess_fr": 86,
+    "q_nom_fr": 1.14,
+    "theta_vc": 26,
+    "theta_hvc": 30.5
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3289
+    ],
+    "A_gr": [
+     32
+    ],
+    "Rat_eff_fr_ds": [
+     1
+    ],
+    "Mod_pertes_ds": [
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.5
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.5,
+    "theta_moy": 24.7,
+    "theta_ext": 23,
+    "b_therm": 0.5,
+    "L_vc": 100,
+    "L_hvc": 142,
+    "U_moyen_vc_fr": 0.26,
+    "U_moyen_hvc_fr": 0.39,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 353
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -3289
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -3289,
+    "A_dess_ds": [
+     32
+    ],
+    "A_dess_fr": 32,
+    "q_nom_fr": 0.5,
+    "theta_vc": 26,
+    "theta_hvc": 24.5
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     136,
+     391
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.43,
+     0.48
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.91,
+    "theta_moy": 7,
+    "theta_ext": 37.7,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 105,
+    "U_moyen_vc_fr": 0.18,
+    "U_moyen_hvc_fr": 0.33,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 377
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.25806451612903225,
+     0.7419354838709677
+    ],
+    "Rat_bes_prim_fr": [
+     0.25806451612903225,
+     0.7419354838709677
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": 0,
+    "A_dess_ds": [
+     136,
+     391
+    ],
+    "A_dess_fr": 527,
+    "q_nom_fr": 0.91,
+    "theta_vc": 26,
+    "theta_hvc": 37.7
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -186,
+     -5045
+    ],
+    "A_gr": [
+     217,
+     209
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.25,
+     1.35
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.6,
+    "theta_moy": 26,
+    "theta_ext": 6.7,
+    "b_therm": 0,
+    "L_vc": 0,
+    "L_hvc": 46,
+    "U_moyen_vc_fr": 0.1,
+    "U_moyen_hvc_fr": 0.42,
+    "id_circ_fr": "none",
+    "P_aux_fr": 286
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.5093896713615024,
+     0.49061032863849763
+    ],
+    "Rat_bes_prim_fr": [
+     0.03555725482699293,
+     0.9644427451730071
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -5231
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -5231,
+    "A_dess_ds": [
+     217,
+     209
+    ],
+    "A_dess_fr": 426,
+    "q_nom_fr": 1.6,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -5793,
+     -2751
+    ],
+    "A_gr": [
+     236,
+     239
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0.48,
+     1
+    ],
+    "q_nom_fr_ds": [
+     1.31,
+     0.83
+    ],
+    "delta_fonct": 1,
+    "q_eff": 2.26,
+    "theta_moy": 7,
+    "theta_ext": 20,
+    "b_therm": 0.68,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.26,
+    "U_moyen_hvc_fr": 0.28,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 361
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.4968421052631579,
+     0.5031578947368421
+    ],
+    "Rat_bes_prim_fr": [
+     0.6780196629213483,
+     0.3219803370786517
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 361,
+    "W_aux_dp": [
+     244.76509831460675,
+     116.23490168539325
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -8544
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -8544,
+    "A_dess_ds": [
+     236,
+     239
+    ],
+    "A_dess_fr": 475,
+    "q_nom_fr": 2.14,
+    "theta_vc": 26,
+    "theta_hvc": 21.92
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -1132,
+     -2303
+    ],
+    "A_gr": [
+     342,
+     156
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     0.2
+    ],
+    "Mod_pertes_ds": [
+     0.19,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.12,
+     0.65
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.29,
+    "theta_moy": 12.9,
+    "theta_ext": 17,
+    "b_therm": 0.49,
+    "L_vc": 27,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.18,
+    "U_moyen_hvc_fr": 0.5,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 70
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.9163987138263665,
+     0.08360128617363344
+    ],
+    "Rat_bes_prim_fr": [
+     0.32954876273653566,
+     0.6704512372634643
+    ],
+    "Mod_pertes": 0.19,
+    "Mod_circ": 0.19,
+    "phi_pertes_vc_dp": -12.09654,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 13.3,
+    "W_aux_dp": [
+     4.3829985443959245,
+     8.917001455604076
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -3447.09654
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -3435,
+    "A_dess_ds": [
+     342,
+     31.2
+    ],
+    "A_dess_fr": 373.2,
+    "q_nom_fr": 0.77,
+    "theta_vc": 26,
+    "theta_hvc": 21.59
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3130
+    ],
+    "A_gr": [
+     353
+    ],
+    "Rat_eff_fr_ds": [
+     0.5
+    ],
+    "Mod_pertes_ds": [
+     0.6
+    ],
+    "q_nom_fr_ds": [
+     0.09
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.11,
+    "theta_moy": 26,
+    "theta_ext": 6,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.43,
+    "U_moyen_hvc_fr": 0.45,
+    "id_circ_fr": "none",
+    "P_aux_fr": 222
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ],
+    "Mod_pertes": 0.6,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -3130
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -3130,
+    "A_dess_ds": [
+     176.5
+    ],
+    "A_dess_fr": 176.5,
+    "q_nom_fr": 0.09,
+    "theta_vc": 26,
+    "theta_hvc": 6
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     202,
+     380
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.95,
+     0.66
+    ],
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "theta_moy": 26,
+    "theta_ext": 20.9,
+    "b_therm": 1,
+    "L_vc": 281,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.16,
+    "U_moyen_hvc_fr": 0.39,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 91
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.3470790378006873,
+     0.6529209621993127
+    ],
+    "Rat_bes_prim_fr": [
+     0.3470790378006873,
+     0.6529209621993127
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": 0,
+    "A_dess_ds": [
+     202,
+     380
+    ],
+    "A_dess_fr": 582,
+    "q_nom_fr": 1.61,
+    "theta_vc": 26,
+    "theta_hvc": 20.9
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -2782,
+     -1428,
+     -2055
+    ],
+    "A_gr": [
+     399,
+     51,
+     78
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0.67,
+     0.45
+    ],
+    "q_nom_fr_ds": [
+     0.69,
+     1.07,
+     0.55
+    ],
+    "delta_fonct": 1,
+    "q_eff": 2.78,
+    "theta_moy": 26,
+    "theta_ext": 26,
+    "b_therm": 0.17,
+    "L_vc": 69,
+    "L_hvc": 109,
+    "U_moyen_vc_fr": 0.13,
+    "U_moyen_hvc_fr": 0.32,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 59
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.7556818181818182,
+     0.09659090909090909,
+     0.14772727272727273
+    ],
+    "Rat_bes_prim_fr": [
+     0.44405426975259377,
+     0.22793296089385476,
+     0.3280127693535515
+    ],
+    "Mod_pertes": 0.67,
+    "Mod_circ": 0.808625100091027,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 47.708880905370584,
+    "W_aux_dp": [
+     21.1853322711478,
+     10.874426485693407,
+     15.64912214852938
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -6265
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -6265,
+    "A_dess_ds": [
+     399,
+     51,
+     78
+    ],
+    "A_dess_fr": 528,
+    "q_nom_fr": 2.31,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -2733,
+     -3355
+    ],
+    "A_gr": [
+     88,
+     135
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     0.2
+    ],
+    "Mod_pertes_ds": [
+     0,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.52,
+     0.12
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.31,
+    "theta_moy": 26,
+    "theta_ext": 8.9,
+    "b_therm": 0,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.46,
+    "U_moyen_hvc_fr": 0.19,
+    "id_circ_fr": "none",
+    "P_aux_fr": 210
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.7652173913043478,
+     0.23478260869565218
+    ],
+    "Rat_bes_prim_fr": [
+     0.44891590013140603,
+     0.551084099868594
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -6088
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -6088,
+    "A_dess_ds": [
+     88,
+     27
+    ],
+    "A_dess_fr": 115,
+    "q_nom_fr": 0.64,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     247,
+     280
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.27,
+     0.09
+    ],
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "theta_moy": 26,
+    "theta_ext": 26,
+    "b_therm": 0.48,
+    "L_vc": 0,
+    "L_hvc": 75,
+    "U_moyen_vc_fr": 0.44,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 99
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.4686907020872865,
+     0.5313092979127134
+    ],
+    "Rat_bes_prim_fr": [
+     0.4686907020872865,
+     0.5313092979127134
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": 0,
+    "A_dess_ds": [
+     247,
+     280
+    ],
+    "A_dess_fr": 527,
+    "q_nom_fr": 0.36,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3047,
+     -3678
+    ],
+    "A_gr": [
+     324,
+     128
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     0.5
+    ],
+    "Mod_pertes_ds": [
+     0.43,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.92,
+     1.4
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.82,
+    "theta_moy": 22.8,
+    "theta_ext": 29.7,
+    "b_therm": 0,
+    "L_vc": 63,
+    "L_hvc": 100,
+    "U_moyen_vc_fr": 0.47,
+    "U_moyen_hvc_fr": 0.43,
+    "id_circ_fr": "none",
+    "P_aux_fr": 119
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.8350515463917526,
+     0.16494845360824742
+    ],
+    "Rat_bes_prim_fr": [
+     0.4530855018587361,
+     0.5469144981412639
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": -94.752,
+    "phi_pertes_hvc_dp": -137.6,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -6957.352
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -6725,
+    "A_dess_ds": [
+     324,
+     64
+    ],
+    "A_dess_fr": 388,
+    "q_nom_fr": 2.32,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     308,
+     231
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.06,
+     0.94
+    ],
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "theta_moy": 26,
+    "theta_ext": 39.5,
+    "b_therm": 1,
+    "L_vc": 107,
+    "L_hvc": 109,
+    "U_moyen_vc_fr": 0.13,
+    "U_moyen_hvc_fr": 0.27,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 94
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "Rat_bes_prim_fr": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": 0,
+    "A_dess_ds": [
+     308,
+     231
+    ],
+    "A_dess_fr": 539,
+    "q_nom_fr": 1,
+    "theta_vc": 26,
+    "theta_hvc": 39.5
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -783
+    ],
+    "A_gr": [
+     147
+    ],
+    "Rat_eff_fr_ds": [
+     0.3
+    ],
+    "Mod_pertes_ds": [
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.36
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.36,
+    "theta_moy": 26,
+    "theta_ext": 26,
+    "b_therm": 0,
+    "L_vc": 258,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.12,
+    "U_moyen_hvc_fr": 0.18,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 234
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 234,
+    "W_aux_dp": [
+     234
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -783
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -783,
+    "A_dess_ds": [
+     44.1
+    ],
+    "A_dess_fr": 44.1,
+    "q_nom_fr": 0.36,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0,
+     0
+    ],
+    "A_gr": [
+     261,
+     197,
+     22
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     0.7,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.21,
+     0.44,
+     0.29
+    ],
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "theta_moy": 26,
+    "theta_ext": 24,
+    "b_therm": 0,
+    "L_vc": 0,
+    "L_hvc": 47,
+    "U_moyen_vc_fr": 0.26,
+    "U_moyen_hvc_fr": 0.27,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 303
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.6200997861724875,
+     0.3276312663340461,
+     0.05226894749346638
+    ],
+    "Rat_bes_prim_fr": [
+     0.6200997861724875,
+     0.3276312663340461,
+     0.05226894749346638
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": 0,
+    "A_dess_ds": [
+     261,
+     137.9,
+     22
+    ],
+    "A_dess_fr": 420.9,
+    "q_nom_fr": 0.94,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -1977,
+     -2648
+    ],
+    "A_gr": [
+     131,
+     195
+    ],
+    "Rat_eff_fr_ds": [
+     0.5,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0.16,
+     0
+    ],
+    "q_nom_fr_ds": [
+     1.34,
+     0.6
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.94,
+    "theta_moy": 29.6,
+    "theta_ext": 13,
+    "b_therm": 0,
+    "L_vc": 246,
+    "L_hvc": 112,
+    "U_moyen_vc_fr": 0.2,
+    "U_moyen_hvc_fr": 0.41,
+    "id_circ_fr": "none",
+    "P_aux_fr": 94
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.2514395393474088,
+     0.7485604606525912
+    ],
+    "Rat_bes_prim_fr": [
+     0.42745945945945946,
+     0.5725405405405405
+    ],
+    "Mod_pertes": 0.16,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -4625
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -4625,
+    "A_dess_ds": [
+     65.5,
+     195
+    ],
+    "A_dess_fr": 260.5,
+    "q_nom_fr": 1.94,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -982,
+     -3816
+    ],
+    "A_gr": [
+     344,
+     173
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     0.2
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.68,
+     1.17
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.85,
+    "theta_moy": 18.8,
+    "theta_ext": 26,
+    "b_therm": 0.06,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.49,
+    "U_moyen_hvc_fr": 0.17,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 271
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.9086106708927628,
+     0.09138932910723718
+    ],
+    "Rat_bes_prim_fr": [
+     0.20466861192163402,
+     0.795331388078366
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -4798
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -4798,
+    "A_dess_ds": [
+     344,
+     34.6
+    ],
+    "A_dess_fr": 378.6,
+    "q_nom_fr": 1.85,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -503,
+     -4207,
+     -560
+    ],
+    "A_gr": [
+     264,
+     242,
+     83
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     0.7,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0.27,
+     0.9,
+     0
+    ],
+    "q_nom_fr_ds": [
+     1.12,
+     0.92,
+     0.46
+    ],
+    "delta_fonct": 1,
+    "q_eff": 2.5,
+    "theta_moy": 26,
+    "theta_ext": 13.7,
+    "b_therm": 0,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.14,
+    "U_moyen_hvc_fr": 0.47,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 103
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.5112316034082107,
+     0.3280402788536019,
+     0.16072811773818746
+    ],
+    "Rat_bes_prim_fr": [
+     0.09544592030360531,
+     0.798292220113852,
+     0.1062618595825427
+    ],
+    "Mod_pertes": 0.9,
+    "Mod_circ": 0.9,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 92.7,
+    "W_aux_dp": [
+     8.847836812144212,
+     74.00168880455408,
+     9.850474383301707
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -5270
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -5270,
+    "A_dess_ds": [
+     264,
+     169.4,
+     83
+    ],
+    "A_dess_fr": 516.4,
+    "q_nom_fr": 2.5,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -2442,
+     -3665,
+     -4397
+    ],
+    "A_gr": [
+     252,
+     97,
+     203
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     0.4,
+     1
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0.13,
+     0.28
+    ],
+    "q_nom_fr_ds": [
+     0.78,
+     1.18,
+     0.47
+    ],
+    "delta_fonct": 1,
+    "q_eff": 2.43,
+    "theta_moy": 10.5,
+    "theta_ext": 27,
+    "b_therm": 1,
+    "L_vc": 192,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.17,
+    "U_moyen_hvc_fr": 0.23,
+    "id_circ_fr": "none",
+    "P_aux_fr": 163
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.5103280680437424,
+     0.07857432158768732,
+     0.4110976103685703
+    ],
+    "Rat_bes_prim_fr": [
+     0.23248286367098248,
+     0.3489146991622239,
+     0.41860243716679363
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": -505.92,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -11009.92
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -10504,
+    "A_dess_ds": [
+     252,
+     38.8,
+     203
+    ],
+    "A_dess_fr": 493.8,
+    "q_nom_fr": 2.43,
+    "theta_vc": 26,
+    "theta_hvc": 27
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -937,
+     -2061,
+     -914
+    ],
+    "A_gr": [
+     111,
+     364,
+     319
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     0.4,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0,
+     1,
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.36,
+     0.5,
+     0.87
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.73,
+    "theta_moy": 16.9,
+    "theta_ext": 30.9,
+    "b_therm": 0,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.25,
+    "U_moyen_hvc_fr": 0.13,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 24
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.19284225156358584,
+     0.2529534398888117,
+     0.5542043085476025
+    ],
+    "Rat_bes_prim_fr": [
+     0.23951942740286297,
+     0.526840490797546,
+     0.233640081799591
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 24,
+    "W_aux_dp": [
+     5.748466257668712,
+     12.644171779141104,
+     5.607361963190184
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -3912
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -3912,
+    "A_dess_ds": [
+     111,
+     145.6,
+     319
+    ],
+    "A_dess_fr": 575.6,
+    "q_nom_fr": 1.73,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -3629
+    ],
+    "A_gr": [
+     174
+    ],
+    "Rat_eff_fr_ds": [
+     1
+    ],
+    "Mod_pertes_ds": [
+     1
+    ],
+    "q_nom_fr_ds": [
+     0.88
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.88,
+    "theta_moy": 18.9,
+    "theta_ext": 31.6,
+    "b_therm": 1,
+    "L_vc": 45,
+    "L_hvc": 99,
+    "U_moyen_vc_fr": 0.18,
+    "U_moyen_hvc_fr": 0.49,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 365
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": -57.51,
+    "phi_pertes_hvc_dp": -616.077,
+    "W_aux": 365,
+    "W_aux_dp": [
+     365
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -4302.587
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -3629,
+    "A_dess_ds": [
+     174
+    ],
+    "A_dess_fr": 174,
+    "q_nom_fr": 0.88,
+    "theta_vc": 26,
+    "theta_hvc": 31.6
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4650,
+     -2488,
+     -3040
+    ],
+    "A_gr": [
+     100,
+     340,
+     138
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0.27,
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.98,
+     1.15,
+     0.18
+    ],
+    "delta_fonct": 1,
+    "q_eff": 2.31,
+    "theta_moy": 18.9,
+    "theta_ext": 9.5,
+    "b_therm": 0.5,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.49,
+    "U_moyen_hvc_fr": 0.43,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 10
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.17301038062283736,
+     0.5882352941176471,
+     0.23875432525951557
+    ],
+    "Rat_bes_prim_fr": [
+     0.4568677539791708,
+     0.24444881116132836,
+     0.2986834348595009
+    ],
+    "Mod_pertes": 0.27,
+    "Mod_circ": 0.27,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 2.7,
+    "W_aux_dp": [
+     1.233542935743761,
+     0.6600117901355865,
+     0.8064452741206524
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -10178
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -10178,
+    "A_dess_ds": [
+     100,
+     340,
+     138
+    ],
+    "A_dess_fr": 578,
+    "q_nom_fr": 2.31,
+    "theta_vc": 26,
+    "theta_hvc": 17.75
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0,
+     0
+    ],
+    "A_gr": [
+     156,
+     128,
+     187
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     1.43,
+     1.35,
+     0.98
+    ],
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "theta_moy": 26,
+    "theta_ext": 28.7,
+    "b_therm": 0.5,
+    "L_vc": 161,
+    "L_hvc": 107,
+    "U_moyen_vc_fr": 0.21,
+    "U_moyen_hvc_fr": 0.13,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 223
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.33121019108280253,
+     0.27176220806794055,
+     0.3970276008492569
+    ],
+    "Rat_bes_prim_fr": [
+     0.33121019108280253,
+     0.27176220806794055,
+     0.3970276008492569
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": 0,
+    "A_dess_ds": [
+     156,
+     128,
+     187
+    ],
+    "A_dess_fr": 471,
+    "q_nom_fr": 3.76,
+    "theta_vc": 26,
+    "theta_hvc": 27.35
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -1860,
+     -1618
+    ],
+    "A_gr": [
+     310,
+     257
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0
+    ],
+    "q_nom_fr_ds": [
+     1.44,
+     0.18
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.62,
+    "theta_moy": 6,
+    "theta_ext": 14,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 105,
+    "U_moyen_vc_fr": 0.27,
+    "U_moyen_hvc_fr": 0.27,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 150
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.54673721340388,
+     0.4532627865961199
+    ],
+    "Rat_bes_prim_fr": [
+     0.5347901092581944,
+     0.46520989074180563
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": -226.8,
+    "W_aux": 150,
+    "W_aux_dp": [
+     80.21851638872916,
+     69.78148361127084
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -3704.8
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -3478,
+    "A_dess_ds": [
+     310,
+     257
+    ],
+    "A_dess_fr": 567,
+    "q_nom_fr": 1.62,
+    "theta_vc": 26,
+    "theta_hvc": 14
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -5164,
+     -5251
+    ],
+    "A_gr": [
+     90,
+     270
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     1,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.98,
+     1.08
+    ],
+    "delta_fonct": 1,
+    "q_eff": 2.06,
+    "theta_moy": 26,
+    "theta_ext": 38.3,
+    "b_therm": 1,
+    "L_vc": 136,
+    "L_hvc": 68,
+    "U_moyen_vc_fr": 0.23,
+    "U_moyen_hvc_fr": 0.2,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 273
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.25,
+     0.75
+    ],
+    "Rat_bes_prim_fr": [
+     0.4958233317330773,
+     0.5041766682669228
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": -167.28,
+    "W_aux": 273,
+    "W_aux_dp": [
+     135.3597695631301,
+     137.6402304368699
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -10582.28
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -10415,
+    "A_dess_ds": [
+     90,
+     270
+    ],
+    "A_dess_fr": 360,
+    "q_nom_fr": 2.06,
+    "theta_vc": 26,
+    "theta_hvc": 38.3
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -1927,
+     -196
+    ],
+    "A_gr": [
+     288,
+     241
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     0.9
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.91,
+     0.43
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.34,
+    "theta_moy": 9.5,
+    "theta_ext": 26,
+    "b_therm": 1,
+    "L_vc": 187,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.46,
+    "U_moyen_hvc_fr": 0.46,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 398
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.5704099821746881,
+     0.4295900178253119
+    ],
+    "Rat_bes_prim_fr": [
+     0.9076778144135657,
+     0.09232218558643429
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -2123
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -2123,
+    "A_dess_ds": [
+     288,
+     216.9
+    ],
+    "A_dess_fr": 504.9,
+    "q_nom_fr": 1.34,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-91",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -2816,
+     -1548
+    ],
+    "A_gr": [
+     51,
+     73
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0.17,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.31,
+     0.22
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.53,
+    "theta_moy": 26,
+    "theta_ext": 27.4,
+    "b_therm": 0,
+    "L_vc": 85,
+    "L_hvc": 70,
+    "U_moyen_vc_fr": 0.19,
+    "U_moyen_hvc_fr": 0.37,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 168
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.4112903225806452,
+     0.5887096774193549
+    ],
+    "Rat_bes_prim_fr": [
+     0.6452795600366636,
+     0.3547204399633364
+    ],
+    "Mod_pertes": 0.17,
+    "Mod_circ": 0.17,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 28.56,
+    "W_aux_dp": [
+     18.429184234647114,
+     10.130815765352887
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -4364
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -4364,
+    "A_dess_ds": [
+     51,
+     73
+    ],
+    "A_dess_fr": 124,
+    "q_nom_fr": 0.53,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-92",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -929
+    ],
+    "A_gr": [
+     126
+    ],
+    "Rat_eff_fr_ds": [
+     1
+    ],
+    "Mod_pertes_ds": [
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.52
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.54,
+    "theta_moy": 26,
+    "theta_ext": 32.5,
+    "b_therm": 0.5,
+    "L_vc": 143,
+    "L_hvc": 140,
+    "U_moyen_vc_fr": 0.15,
+    "U_moyen_hvc_fr": 0.24,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 12
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -929
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -929,
+    "A_dess_ds": [
+     126
+    ],
+    "A_dess_fr": 126,
+    "q_nom_fr": 0.52,
+    "theta_vc": 26,
+    "theta_hvc": 29.25
+   }
+  },
+  {
+   "id": "random-93",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     183,
+     341
+    ],
+    "Rat_eff_fr_ds": [
+     0.7,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     1.15,
+     1.11
+    ],
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "theta_moy": 26,
+    "theta_ext": 19.9,
+    "b_therm": 0,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.2,
+    "U_moyen_hvc_fr": 0.3,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 362
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.27307610317629505,
+     0.726923896823705
+    ],
+    "Rat_bes_prim_fr": [
+     0.27307610317629505,
+     0.726923896823705
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": 0,
+    "A_dess_ds": [
+     128.1,
+     341
+    ],
+    "A_dess_fr": 469.1,
+    "q_nom_fr": 2.26,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-94",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     0
+    ],
+    "A_gr": [
+     263
+    ],
+    "Rat_eff_fr_ds": [
+     0.4
+    ],
+    "Mod_pertes_ds": [
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.2
+    ],
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "theta_moy": 26,
+    "theta_ext": 30.3,
+    "b_therm": 1,
+    "L_vc": 266,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.4,
+    "U_moyen_hvc_fr": 0.46,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 145
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": 0,
+    "A_dess_ds": [
+     105.2
+    ],
+    "A_dess_fr": 105.2,
+    "q_nom_fr": 0.2,
+    "theta_vc": 26,
+    "theta_hvc": 30.3
+   }
+  },
+  {
+   "id": "random-95",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -2908
+    ],
+    "A_gr": [
+     317
+    ],
+    "Rat_eff_fr_ds": [
+     1
+    ],
+    "Mod_pertes_ds": [
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.68
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.27,
+    "theta_moy": 26,
+    "theta_ext": 26,
+    "b_therm": 0.03,
+    "L_vc": 57,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.25,
+    "U_moyen_hvc_fr": 0.19,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 196
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -2908
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -2908,
+    "A_dess_ds": [
+     317
+    ],
+    "A_dess_fr": 317,
+    "q_nom_fr": 0.68,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-96",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -601
+    ],
+    "A_gr": [
+     330
+    ],
+    "Rat_eff_fr_ds": [
+     1
+    ],
+    "Mod_pertes_ds": [
+     1
+    ],
+    "q_nom_fr_ds": [
+     1.13
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.41,
+    "theta_moy": 26,
+    "theta_ext": 26,
+    "b_therm": 1.17,
+    "L_vc": 136,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.13,
+    "U_moyen_hvc_fr": 0.43,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 145
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 1.252883330700725,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 181.66808295160513,
+    "W_aux_dp": [
+     181.66808295160513
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -601
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -601,
+    "A_dess_ds": [
+     330
+    ],
+    "A_dess_fr": 330,
+    "q_nom_fr": 1.13,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-97",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     96,
+     149
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.6,
+     0.18
+    ],
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "theta_moy": 26,
+    "theta_ext": 24,
+    "b_therm": 0.5,
+    "L_vc": 0,
+    "L_hvc": 80,
+    "U_moyen_vc_fr": 0.27,
+    "U_moyen_hvc_fr": 0.5,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 373
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.39183673469387753,
+     0.6081632653061224
+    ],
+    "Rat_bes_prim_fr": [
+     0.39183673469387753,
+     0.6081632653061224
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": 0,
+    "A_dess_ds": [
+     96,
+     149
+    ],
+    "A_dess_fr": 245,
+    "q_nom_fr": 0.78,
+    "theta_vc": 26,
+    "theta_hvc": 25
+   }
+  },
+  {
+   "id": "random-98",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -4004,
+     -5644
+    ],
+    "A_gr": [
+     208,
+     274
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0.82,
+     1
+    ],
+    "q_nom_fr_ds": [
+     1.14,
+     0.81
+    ],
+    "delta_fonct": 1,
+    "q_eff": 1.55,
+    "theta_moy": 26,
+    "theta_ext": 21.7,
+    "b_therm": 0.5,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.43,
+    "U_moyen_hvc_fr": 0.39,
+    "id_circ_fr": "constant-speed",
+    "P_aux_fr": 67
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.4315352697095436,
+     0.5684647302904564
+    ],
+    "Rat_bes_prim_fr": [
+     0.41500829187396354,
+     0.5849917081260365
+    ],
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 67,
+    "W_aux_dp": [
+     27.805555555555557,
+     39.19444444444444
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -9648
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -9648,
+    "A_dess_ds": [
+     208,
+     274
+    ],
+    "A_dess_fr": 482,
+    "q_nom_fr": 1.95,
+    "theta_vc": 26,
+    "theta_hvc": 23.85
+   }
+  },
+  {
+   "id": "random-99",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     -2941
+    ],
+    "A_gr": [
+     287
+    ],
+    "Rat_eff_fr_ds": [
+     1
+    ],
+    "Mod_pertes_ds": [
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.46
+    ],
+    "delta_fonct": 1,
+    "q_eff": 0.46,
+    "theta_moy": 7.8,
+    "theta_ext": 23.5,
+    "b_therm": 0,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.12,
+    "U_moyen_hvc_fr": 0.43,
+    "id_circ_fr": "constant-pressure",
+    "P_aux_fr": 122
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     1
+    ],
+    "Rat_bes_prim_fr": [
+     1
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": -2941
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": -2941,
+    "A_dess_ds": [
+     287
+    ],
+    "A_dess_fr": 287,
+    "q_nom_fr": 0.46,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  },
+  {
+   "id": "random-100",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_fr_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     371,
+     115
+    ],
+    "Rat_eff_fr_ds": [
+     1,
+     1
+    ],
+    "Mod_pertes_ds": [
+     0,
+     0
+    ],
+    "q_nom_fr_ds": [
+     0.33,
+     0.61
+    ],
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "theta_moy": 26,
+    "theta_ext": 26,
+    "b_therm": 0.5,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc_fr": 0.26,
+    "U_moyen_hvc_fr": 0.5,
+    "id_circ_fr": "reduced-pressure",
+    "P_aux_fr": 137
+   },
+   "expect": {
+    "Rat_surf_dess_fr": [
+     0.7633744855967078,
+     0.2366255144032922
+    ],
+    "Rat_bes_prim_fr": [
+     0.7633744855967078,
+     0.2366255144032922
+    ],
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "phi_pertes_vc_dp": 0,
+    "phi_pertes_hvc_dp": 0,
+    "W_aux": 0,
+    "W_aux_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": 0,
+    "Q_sys_fr": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_fr": 0,
+    "A_dess_ds": [
+     371,
+     115
+    ],
+    "A_dess_fr": 486,
+    "q_nom_fr": 0.94,
+    "theta_vc": 26,
+    "theta_hvc": 26
+   }
+  }
+ ]
+}

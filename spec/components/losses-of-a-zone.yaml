@@ -13,6 +13,7 @@ source:
 summary: >
   How much heat does a zone lose for each kelvin between indoors and outdoors, and through what: the roof, the walls, the windows, the lowest floors, the thermal bridges and the ventilation?
   This component adds up the groups of the zone. No result here changes Bbio.
+how_often: { is: year-end, because: Ours. It takes results of the whole year }
 how_to_use: >
   Run it once per zone, with all its groups. The two winter means come from winter-and-occupation-means. The loss through the leaks (Eq. 2407) belongs to the whole zone already: take H_v_def_hiver from there.
   Beside a buffer space opaque-walls and thermal-bridges give another loss each hour. Take the mean of all hours of January and February first, as winter-and-occupation-means does for the windows.

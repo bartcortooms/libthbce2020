@@ -16,6 +16,7 @@ summary: >
   outdoors, the solar heat that enters in three forms, the heat exchanged with the sky, and the light that enters
   directly, diffusely and from the ground. A second protection against glare may cover some of the bare part. It changes
   the light only (p. 214).
+how_often: { is: hour }
 how_to_use: >
   Run it once per window and per hour. The results H_ges_b, F_s1_b, F_s2_b, F_s3_b, F_tvc_b, Flt1_b, Flt2_b and Flt3_b
   are inputs of the component group-windows, under the same names. The sheet adds an index b to nearly every name. It is

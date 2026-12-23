@@ -10,6 +10,7 @@ summary: >
   On a cool night, or in any cool hour, a ventilation system can move more air to cool the rooms. People still sleep under the same fan, but it runs faster, and the air goes past the heat exchanger.
   This component decides for each hour whether the system does so. It looks at the season, the clock, the air outdoors and the warmth of the rooms.
   It then gives the flows, the position of the bypass and the power of the fans.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour and per ventilation system, with all groups that the system serves, before the components that calculate the temperature and the mass of the air. Keep i_rafnoc_comm and i_rafnoc_active for the next hour.
   It counts for consumption and for the summer indicator Th-D (p. 461). For the Bbio do not run it. Without such a function pass Is_rafnoc = 0, or leave the component out.

@@ -13,6 +13,7 @@ source:
 summary: >
   In some solar water heaters the tank only preheats the water. A heater behind it, which heats the water as it flows, adds what is missing. Lukewarm water from the tank is then useful too.
   Like tank-draw, this component takes the water of one hour in up to four passes and does one of them. It says how much water leaves the tank, how much energy is still missing, and what the heater behind the tank must supply.
+how_often: { is: hour }
 how_to_use: >
   Use it in the place of tank-draw for a tank followed by an instantaneous heater. The text describes that twice, and installation says which. one-tank is the solar water heater of a single house: Type_prod_stockage 3 of sheet 9.14 (p. 1155), with the equations of sheet 9.10. shared-loop is the collective one, with shared collectors and a tank in each home: Type_PCAD 2 of sheet 9.16 (Eq. 1979, p. 1178). For a backup heater inside the tank use neither.
   Run it four times per hour, each time followed by the run of the same name of tank-zones, which gives the temperatures after the pass. No heat and no losses count yet (pp. 1159 and 1184). All four passes can always be done: once the loop has been left, or nothing is missing, a pass draws nothing.
@@ -45,7 +46,7 @@ runs:
   draw-4: { page: '1157, 1185', meaning: 'the fourth and last, because Nb_iter_vp is 4 for a separate instantaneous backup (Eq. 1950). The names of the runs are ours, and those of tank-zones' }
 
 state:
-  theta_b4_before: { unit: degC, from: tank-zones.theta_b4, run: heating, step: run, meaning: 'temperature of the top zone before this pass, where the water is drawn. The link holds for draw-1. The next passes take it from the run of tank-zones before them', initial: { is: 50, because: note on p. 1092 } }
+  theta_b4_before: { unit: degC, from: tank-zones.theta_b4, serves: { tank-zones.theta_b4: draw-1 }, run: heating, step: run, meaning: 'temperature of the top zone before this pass, where the water is drawn. The link holds for draw-1. The next passes take it from the run of tank-zones before them', initial: { is: 50, because: note on p. 1092 } }
 
 equations:
   Q_w_sto_unit_h: { unit: Wh, eq: '1952, 1985', page: '1159, 1180', is: Q_req_ECS / Nb_assembl, meaning: 'energy asked of one tank in this hour, printed Qw_sto_unit-e' }

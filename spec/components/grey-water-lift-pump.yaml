@@ -13,6 +13,7 @@ source:
 summary: >
   If the drain of a shower lies too low for the heat exchanger, a pump lifts the waste water. It runs as long as it takes to move the water of the hour.
   This component returns that time and the energy that the pumps use.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each emitter that has grey-water-recovery and such pumps, after that component and with the same units in the same order. Give a unit without pump the power 0.
   Q_relevage_em is an output of the sheet (Table 299, p. 1245), but the sheet does not say where it goes. Pass it to energy-use-of-a-zone-or-building as an amount with poste ecs and energie elec. See the readings use-of-the-electricity and primary-energy.

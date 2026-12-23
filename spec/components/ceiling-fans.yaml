@@ -9,6 +9,7 @@ source:
 summary: >
   Moving air makes a warm room feel cooler. This component decides for each type of ceiling fan in a group whether it is off, at its
   middle speed or at full speed in this hour. From that follow how much warmer a room people accept, the electricity used, and the heat that this gives to the room.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, before the heat balance of the hour: it needs only the temperatures of the hour before. Pass
   position back in the next hour as position_previous. Pass dtheta_op_BA to summer-comfort-limit as dtheta_corr_syst, and phi_th_BA_vc to recovered-losses.

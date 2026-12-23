@@ -13,6 +13,7 @@ source:
 summary: >
   A fan draws stale air out of a dwelling through ducts and blows it outdoors. This component gives the electricity that the fan uses in one hour, and how much of it belongs to each group. It also gives the flow, the temperature and the humidity
   of the air behind the fan. Outside the heated volume the ducts draw in air through leaks and lose heat. The fan then warms the air a little.
+how_often: { is: hour }
 how_to_use: >
   Run it once per extract system and per hour, with all groups that the system serves and all its outlets.
   Cvent_g counts for consumption only. It is a part of the electricity for ventilation of the group in Eq. 2504 (p. 1390). That equation has the index of one system and no sum, but the sentence above it speaks of all units. So add up the systems of the group. Do not count Cvent as well: it is the sum of the groups.

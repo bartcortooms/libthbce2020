@@ -14,6 +14,7 @@ summary: >
   The summer comfort calculation counts the discomfort of one season only: from the first day of the year on which the
   running mean of the outdoor temperature reaches 16 °C to the last. This component finds the two days and marks every day
   between them.
+how_often: { is: once, because: 'Ours. Whether a day counts depends on later days, and hours use the result' }
 how_to_use: >
   Run it once per building and weather file, before the hourly calculation. It needs the running mean of all 365 days, from
   running-mean-outdoor-temperature, because whether a cool day in spring or autumn counts depends on the days after it. The day

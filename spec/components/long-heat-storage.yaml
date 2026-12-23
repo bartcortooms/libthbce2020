@@ -29,6 +29,7 @@ summary: >
   A slow mass exchanges heat only if it has less exchange area than the daily mass. With the classes of the Th-Bat rules
   the two-week mass then follows its mean with a time constant of 15 to 45 minutes, and the yearly mass with one of one to
   five days. A jump of a mean, as in hours 25 and 337 when the fixed starting values end, therefore gives a large heat flow for that long.
+how_often: { is: hour }
 how_to_use: >
   Only for the summer comfort calculation, Th-D. In Th-B and Th-C both heat flows are zero (§5.21.3.2, p. 312) and this
   component is not run. In Th-D run it once per group and per hour, before the component group-heat-balance, and pass it

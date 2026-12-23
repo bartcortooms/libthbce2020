@@ -14,6 +14,7 @@ summary: >
   People accept a warmer room after some warm days. This component gives the temperature above which a room counts as too warm in
   one hour. It follows the running mean of the outdoor temperature between the cooling setpoint and 2 °C above it. In homes it
   does not adapt at night. Fans and the like raise it.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour. The limit before the correction is the same for all groups of a zone (p. 1401). The correction, and so
   theta_op_conf_ch_corr, belongs to a group. Pass theta_op_conf_ch_corr to summer-degree-hours. Pass dtheta_conf_adapt to the

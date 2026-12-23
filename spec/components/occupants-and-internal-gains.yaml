@@ -14,6 +14,7 @@ summary: >
   People and appliances warm a building and add moisture to its air. In homes the number of people follows from the floor area, counted in adults of
   whom a further one in a large home counts for less. In other uses each kind of room has its own number per m². A timetable says how many of them are there, awake or active. This component gives the heat
   and moisture of one hour for one group of a zone.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour. A local is a kind of room, not a room: offices, meeting rooms, corridors. Each is a share of the whole zone, and every
   group gets its part of the zone's total by its floor area, whatever rooms it really has. The shares, the densities, the heat per person and the factors come from the workbook to which p. 1409

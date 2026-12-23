@@ -14,6 +14,7 @@ summary: >
   The method cuts a hot water tank into four zones, one above the other, each at one temperature. Zone 1 is at the bottom. Every zone loses heat to the
   air around the tank, in proportion to the difference in temperature. This component finds how well the tank is insulated, from a
   product value or from a default, and returns the heat that each zone loses in one hour.
+how_often: { is: hour }
 how_to_use: >
   Run it once per tank and per hour, before anything else happens to the tank in that hour (p. 1092). The losses then go to the run
   heating of tank-zones, or base for a tank with a backup heater inside, and only to that one. V_z, UA_S_util and U_z do not change during the year. V_z is also the volume of the

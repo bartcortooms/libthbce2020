@@ -13,6 +13,7 @@ source:
 summary: >
   People who are out for a part of the day leave their shutters as they are in daytime. When they are away at night, for a whole day or on holiday
   the shutters stand as they do at night. This component tells the two kinds of absence apart from the timetable of the day.
+how_often: { is: hour }
 how_to_use: >
   Run it once per zone and per hour. Give the 24 values of the weekly occupancy table for the weekday jsem of legal-time, and the
   hour h_jour of the same component. Pass i_occ_gpm to shutter-closing. It is 1 in exactly the hours in which i_occ_zone of zone-schedules is 1,

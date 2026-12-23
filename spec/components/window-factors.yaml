@@ -15,6 +15,7 @@ summary: >
   running and on what covers the window. For a venetian blind it also depends on the height of the sun and the angle of
   the slats. This component picks the factors of one window for one hour from the data of the product. It also gives the
   largest area that can be opened.
+how_often: { is: hour, because: 'Ours. The height of the sun changes the factors of a venetian blind. Without one, once is enough' }
 how_to_use: >
   The results with Sw or Tl in their name are inputs of the component window-heat-and-light, under the same names. Tli_sp
   and Tlid_sp go there directly from the product data: they do not change from hour to hour. Where Tlid_sp is not known, Eq. 218 (p. 239) takes 0.

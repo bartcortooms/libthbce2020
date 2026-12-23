@@ -15,6 +15,7 @@ summary: >
   a cold plug. It counts a fixed number of plugs in every hour in which water is drawn, one fewer if water was drawn in the
   hour before too, and none in the other hours. This component returns the heat lost by the pipes that belong to one group,
   the last stretch before the taps. It keeps the part lost inside the heated volume apart, because the group gets some of that heat back.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, after the heat balance of that hour. An emitter is what hot-water-needs calls one: all the
   taps of the group that one hot water system supplies. Each emitter has one kind of pipe network (p. 1070), of which there can be

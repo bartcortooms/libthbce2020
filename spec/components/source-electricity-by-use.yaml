@@ -13,6 +13,7 @@ source:
 summary: >
   A heat pump may need fans or pumps to bring it the heat of the air, the ground or water. Their electricity must be counted under heating or under hot water.
   This component says how hard a heat pump worked in one hour for both services together, and which part of that electricity belongs to each.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each heat pump, after its hot water and its heating. Give tau_charge_gnr to heat-pump-air-source-fans or heat-pump-source-pumps, which return the electricity W_aux_am_gnr of this machine.
   Multiply that by part_aux_ch and add it to the electricity for heating, and by part_aux_ecs and add it to the electricity for hot water (Eq. 1055, p. 687). Eq. 1054 (p. 687) also adds it to the auxiliaries of the machine, which is a result of its own: do not count it twice.

@@ -16,6 +16,7 @@ summary: >
   the room unevenly and drift around the setpoint, so the method heats to a slightly higher temperature. It finds the power from three runs of the heat balance,
   because the temperature rises in a straight line with the power. The season then decides whether that power is given,
   and each emitter gets its share, with its own back losses.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour.
 

@@ -9,6 +9,7 @@ source:
 summary: >
   A building uses energy every year of its life, and making and burning that energy gives off greenhouse gas. This component adds it up over 50 years, per square metre of
   floor. It gives two totals. The static one counts every year alike. The dynamic one, Ic énergie, gives each year its own weight, and it is the indicator of the regulation.
+how_often: { is: year-end, because: Ours. It takes results of the whole year }
 how_to_use: >
   Run it once per building, after cep-of-a-building, with the same amounts of energy in the same order. Give each amount its emission factor. No page of the Annexes that we have read prints one, so they are inputs.
   The factors and the weights in the test cases are invented: do not use them for a building.

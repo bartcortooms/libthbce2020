@@ -13,6 +13,7 @@ source:
 summary: >
   The method does not fix the dates of the heating and cooling seasons. Each morning at nine it looks back over up to four weeks: was it too cold or too warm in the
   rooms without heating and cooling, and how much heat or cold did they need? This component adds up one such day, from nine to nine.
+how_often: { is: day-at-nine, page: 86 }
 how_to_use: >
   Run it once per group and per day, when the hour that ends at 9 h legal time is finished, with the hours since 9 h the day before. Keep the results: season-running-sums needs
   those of the last 29 days. The first such day starts at 9 h on day 1. The hours before it enter no sum.

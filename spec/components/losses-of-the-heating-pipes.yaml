@@ -13,6 +13,7 @@ source:
 summary: >
   The pipes that bring hot water to radiators or a heated floor lose heat on the way, inside and outside the heated volume, and their pump uses electricity. This component gives both for one
   hour and one network. The heat source must supply what the emitters ask for plus all the losses.
+how_often: { is: hour }
 how_to_use: >
   Run it after temperatures-of-the-heating-pipes, once per hour for each network. Do not run it for heaters without water pipes: their losses and electricity are 0, and their demand goes on
   unchanged (Eqs. 872 and 873, p. 585). phi_pertes_vc_ds and phi_aux_vc_ds go to recovered-losses, which gives part of that heat back to the group in the next hour. W_aux_ds goes to

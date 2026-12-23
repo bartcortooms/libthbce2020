@@ -9,6 +9,7 @@ source:
 summary: >
   A unit that blows warm air into the living room, such as the indoor unit of an air-to-air heat pump, also helps to heat the rooms around it. Other heaters do the rest there. The method gives fixed shares for this, which depend on the climate zone.
   This component turns the floor areas into those shares, and checks whether the unit is powerful enough to count beyond its own room.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once per home, that is a house or a flat (p. 530). If a group has several homes, see the reading several-homes-in-one-group. Nothing here changes during the year. The results are the inputs Rat_s_ch and Rat_t_ch of equivalent-emitter-of-a-group. List there, each with its two shares, those that exist:
   the unit (Rat_s_A + Rat_s_B, and Rat_ch_air divided by that sum: see the reading unit-in-two-lines), the other emitter in part B (Rat_s_B, Rat_t_autre_B), the emitter of the bathrooms (Rat_s_SDB, 1) and that of the remaining rooms (Rat_s_hors, 1).

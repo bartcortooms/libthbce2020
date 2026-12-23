@@ -13,6 +13,7 @@ source:
 summary: >
   People close their shutters further on the day after a hot one. This component keeps the highest operative temperature of the
   day so far and hands it over at the end of the day.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour and per group, before shutter-closing, which takes Topj_1_max. Pass both results to the next hour. The value handed over holds for the
   24 hours of the new day.

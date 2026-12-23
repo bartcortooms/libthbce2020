@@ -1,0 +1,424 @@
+id: losses-of-the-shared-cooling-pipes
+title: Cold lost by cooling pipes that several groups share, and electricity of their pump
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.9.3.2 to 8.9.3.4, 8.9.3.5.3 and 8.10.3.3
+  sheet: 8.9 C-DIST-Gestion/régulation des distributions intergroupes de chaud et de froid, and 8.10 C-Dist-Distribution intergroupes de chaud et de froid
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  In a building with one cooling plant, shared pipes bring cold water to all groups. They take up heat inside and outside the heated volume, and a pump keeps the water moving.
+  This component gives both for one hour. The cooler must supply what the groups ask for plus these losses. It also says which part of the pump's electricity counts for each group.
+how_often: { is: hour, page: 609 }
+how_to_use: >
+  Run it once per hour for each shared network with water that cools, after cooling-pipes-between-groups, which gives its temperature and flow. Its Q_sys_fr then takes the place of Q_sys_fr of cooling-pipes-between-groups, which has no losses in it.
+  Without shared pipes it can be left out. With lengths of 0 and the pump none it changes nothing. Do not run it for coolers that cool the air directly. Such a network has no losses and no pump (Eqs. 919 and 920, p. 607).
+  Demand and losses of cold are negative. Electricity, flows and factors are positive.
+  phi_pertes_vc_dp and phi_aux_vc_dp go to recovered-losses. W_aux_dp goes to energy-use-of-a-zone-or-building: for a group its own elements, for the building all of them.
+  Rat_surf_dess_fr goes to demand-of-a-group-on-the-generators as Rat_surf_dess, added over the networks of the group.
+  Two pipes that heat in winter and cool in summer are described as two networks (p. 588). Give their length and pump in full to each: each counts only in hours in which its own network runs.
+  A network whose emitters have no share in the cooling of their group serves no area. If that holds for all of them, the component refuses, also in an hour without demand.
+  Left out: the temperatures, the flow and the restart, which are in cooling-pipes-between-groups, heating, which is in losses-of-the-shared-heating-pipes, and the networks of air handling units (sheets 8.11 and 8.12).
+
+indexes:
+  ds: { meaning: 'one cooling network inside a group, printed ds, that these shared pipes supply. Several can lie in one group. Pass them in the same order as to cooling-pipes-between-groups' }
+
+constants:
+  theta_vc_fr: { unit: degC, value: '26', table: '101', page: 605, meaning: 'conventional temperature of the air around the pipes inside the heated volume. See the reading temperature-of-the-rooms' }
+  P_circ_vc: { unit: '1', value: '0', table: '101', page: 605, meaning: 'part of the electricity of the pump that warms the rooms. Page 609 gives 0 % by convention. See the reading share-of-the-pump' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
+
+inputs:
+  Q_sys_fr_ds: { unit: Wh, per: ds, from: losses-of-the-cooling-pipes, meaning: 'cold that the network of the group asks for in this hour, with its own losses, zero or negative (Eq. 887, p. 587)' }
+  A_gr: { unit: m**2, per: ds, meaning: 'useful floor area of the group of this network, as in cooling-pipes-between-groups' }
+  Rat_eff_fr_ds: { unit: '1', per: ds, from: equivalent-cooling-emitter-of-a-group.Rat_eff_fr, collect: { sum: emitter }, meaning: 'share of the cooling of that group that the emitters on this network provide, as in cooling-pipes-between-groups' }
+  Mod_pertes_ds: { unit: '1', per: ds, from: temperatures-of-the-cooling-pipes.Mod_pertes, meaning: 'part of the hour in which the pipes of the group are cold. 0 at rest, and below 1 only for an intermittent network (Eqs. 864 to 867, pp. 578 and 579)' }
+  q_nom_fr_ds: { unit: m**3/h, per: ds, meaning: 'design flow of the network, q_nom_fr of temperatures-of-the-cooling-pipes. It counts only for a shared pump of variable speed' }
+  delta_fonct: { unit: '1', from: cooling-pipes-between-groups, meaning: '1 if water flows in at least one network, otherwise 0 (Eq. 915, p. 601)' }
+  q_eff: { unit: m**3/h, from: cooling-pipes-between-groups, meaning: 'flow of the shared pipes while they run (Eq. 916, p. 601). It counts only for a pump of variable speed' }
+  theta_moy: { unit: degC, from: cooling-pipes-between-groups, meaning: 'average temperature of the water in the shared pipes (Eq. 929, p. 609)' }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
+  b_therm: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction factor of the space through which the pipes outside the heated volume run, or 1 outdoors. Without such pipes it has no effect. No limit is set here, because Eq. 111 (p. 124) can give more than 1. A value below 0 is a space colder than 26 °C while it is warmer outdoors, or the reverse. See the reading several-spaces-outside' }
+  L_vc: { unit: m, meaning: 'length of the shared pipes inside the heated volume, supply and return together. See the reading supply-and-return' }
+  L_hvc: { unit: m, meaning: 'the same outside the heated volume' }
+  U_moyen_vc_fr: { unit: W/(m*K), meaning: 'average exchange of heat of these pipes per metre inside the heated volume. Table 101 (p. 605) calls it Umoy_vc_fr' }
+  U_moyen_hvc_fr: { unit: W/(m*K), meaning: 'the same outside the heated volume' }
+  id_circ_fr:
+    unit: choice
+    one_of: [none, constant-speed, constant-pressure, reduced-pressure]
+    meaning: 'pump of the shared pipes (Table 99, p. 590): none (0), also for type 2, individual networks only (Eq. 917, p. 602), constant speed (1), variable speed that keeps the pressure difference constant (2), variable speed that lowers it (3)'
+  P_aux_fr: { unit: W, meaning: 'electric power of the pump of the shared pipes. No effect with none' }
+
+equations:
+  Q_sys_ds_req_fr: { unit: Wh, eq: '889', page: 593, is: 'sum_over(ds, Q_sys_fr_ds)', meaning: 'cold that all networks of the groups ask for, zero or negative, the same as in cooling-pipes-between-groups' }
+  A_dess_ds: { unit: m**2, per: ds, eq: '890', page: 593, is: Rat_eff_fr_ds * A_gr, meaning: 'floor area that the network serves. The name is ours. If a group has several networks here, the page adds them first' }
+  A_dess_fr: { unit: m**2, eq: '890', page: 593, is: 'sum_over(ds, A_dess_ds)', meaning: floor area that the shared pipes serve }
+  Rat_surf_dess_fr: { unit: '1', per: ds, eq: '892', page: 593, is: A_dess_ds / A_dess_fr, meaning: 'share of the network in that area. For a group, add up its networks' }
+  Rat_bes_prim_fr: { unit: '1', per: ds, eq: '894', page: 594, is: Q_sys_fr_ds / Q_sys_ds_req_fr if Q_sys_ds_req_fr < 0 * Q_sys_ds_req_fr else Rat_surf_dess_fr, meaning: 'share of the network in the cold asked. If nobody asks, its share in the area. For a group, add up its networks' }
+  Mod_pertes: { unit: '1', eq: '916', page: 601, is: 'max_over(ds, Mod_pertes_ds) if delta_fonct > 0 else 0', meaning: 'part of the hour in which the shared pipes are cold and take up heat. At rest it is 0: the cold that is still in the water does not count. See the reading part-of-the-hour' }
+  q_nom_fr: { unit: m**3/h, eq: '911', page: 600, is: 'sum_over(ds, q_nom_fr_ds)', meaning: design flow of the shared pipes }
+  Mod_circ:
+    unit: '1'
+    eq: '917'
+    page: 602
+    is: >
+      0 if id_circ_fr == 'none' else (Mod_pertes if id_circ_fr == 'constant-speed'
+      else (Mod_pertes * (q_eff / q_nom_fr) ** (2 / 3) if id_circ_fr == 'constant-pressure'
+      else Mod_pertes * (0.5 * (q_eff / q_nom_fr) + 0.5 * (q_eff / q_nom_fr) ** 2) ** (2 / 3)))
+    meaning: 'electricity of the pump in this hour, divided by what it uses at its power in a whole hour. See the readings pump-of-which-pipes and more-than-the-design-flow'
+  theta_vc: { unit: degC, eq: '930', page: 609, is: theta_vc_fr, meaning: temperature around the pipes inside the heated volume }
+  phi_pertes_vc_dp:
+    unit: Wh
+    eq: '931'
+    page: 609
+    is: 'Mod_pertes * U_moyen_vc_fr * L_vc * min(0, theta_moy - theta_vc) * one_hour'
+    meaning: 'cold lost inside the heated volume by all the shared pipes, zero or negative, printed φpertes_vc. The page does not print the factor one_hour, see the reading losses-over-one-hour'
+  theta_hvc: { unit: degC, eq: '932', page: 609, is: b_therm * theta_ext + (1 - b_therm) * theta_vc, meaning: 'temperature around the pipes outside the heated volume. See the reading temperature-of-the-space-outside' }
+  phi_pertes_hvc_dp:
+    unit: Wh
+    eq: '933'
+    page: 609
+    is: 'Mod_pertes * U_moyen_hvc_fr * L_hvc * min(0, theta_moy - theta_hvc) * one_hour'
+    meaning: 'cold lost outside the heated volume, zero or negative, printed φpertes_hvc. No equation of the sheet passes it on to the rooms or to the space around the pipes'
+  W_aux: { unit: Wh, eq: '934', page: 609, is: Mod_circ * P_aux_fr * one_hour, meaning: 'electricity of the pump. See the reading hour-of-the-pump' }
+  W_aux_dp: { unit: Wh, per: ds, basis: 'Eq. 2505 (p. 1390) takes Waux with dp,gr, a value for each group. No equation gives it. See the reading pump-of-each-group', is: W_aux * Rat_bes_prim_fr, meaning: 'the part of it that counts for this network of a group' }
+  phi_aux_vc_dp: { unit: Wh, eq: '935', page: 609, is: P_circ_vc * W_aux, meaning: 'heat of the pump that warms the rooms, printed Φaux_vc. 0 by convention' }
+  Q_sys_fr: { unit: Wh, eq: '936', page: 609, is: Q_sys_ds_req_fr + phi_pertes_vc_dp + phi_pertes_hvc_dp, meaning: 'cold that the shared pipes ask of the generation, zero or negative' }
+
+outputs: [Rat_surf_dess_fr, Rat_bes_prim_fr, Mod_pertes, Mod_circ, phi_pertes_vc_dp, phi_pertes_hvc_dp, W_aux, W_aux_dp, phi_aux_vc_dp, Q_sys_fr]
+
+readings:
+  part-of-the-hour:
+    kind: contradiction
+    question: If the networks of the groups run for only a part of the hour, do the shared pipes stay cold for the whole hour?
+    where: Eq. 914, p. 600, against Eq. 916, p. 601, with §8.9.1, p. 588, and Table 99, p. 590
+    options:
+      longest-running-group:
+        says: No. They are cold as long as the network that runs longest.
+      whole-hour:
+        says: Yes. In an hour in which water flows anywhere, the shared pipes take up heat and their pump runs all the time.
+        sets:
+          Mod_pertes: 1 if delta_fonct > 0 else 0
+    chosen: longest-running-group
+    because: >
+      The page prints the same step twice, one after the other, and only this factor differs. Eq. 914 gives 1 for type 1 (shared pipes) and 0 for type 2 (individual networks only). Eq. 916 gives the highest value of the groups, and the introduction says so in words.
+      Against it, Eq. 914 uses the two types of Table 99, and Eq. 917 (p. 602) uses them too. The same choice as for heating, see part-of-the-hour of losses-of-the-shared-heating-pipes. If one group network runs without pause, both options give the same.
+    in_2012: Only the version with the highest value (Eq. 974, p. 582), with the same introduction (p. 572). So Eq. 914 is new in 2020, which speaks for it.
+    status: No official answer known.
+  individual-networks:
+    kind: gap
+    question: What do shared pipes of type 2, individual networks only, lose?
+    where: Eqs. 914 and 917, pp. 600 and 602, against Eq. 916, p. 601, with the note on p. 595
+    options:
+      by-their-length:
+        says: What their length gives. Such a project has no shared pipes, so pass lengths of 0 and the pump none.
+      nothing-by-type:
+        says: Nothing, whatever length is entered. Pass lengths of 0 and the pump none in this case too.
+        effect: elsewhere
+        in: caller
+    chosen: by-their-length
+    because: >
+      Eq. 914 gives type 2 no losses, and Eq. 916 does not know the types. The note describes individual networks as water pipes without length and pump, and with those entries both give 0. The pump is not in doubt: Eq. 917 stops it for type 2, and the choice none does the same.
+      The same choice as for heating. Sheet 8.10 has no type 2 (Table 101, p. 605).
+    status: No official answer known. No effect if the entries follow the note.
+  pump-of-which-pipes:
+    kind: wording
+    question: Does the pump follow the factor of the shared pipes, or that of the networks inside the groups?
+    where: The sentence above Eq. 934, p. 609, with Table 101, p. 604, and Eq. 917, p. 602
+    options:
+      shared-pipes:
+        says: That of the shared pipes, by Eq. 917.
+      networks-of-the-groups:
+        says: That of the networks inside the groups (Eq. 870, p. 579). There can be several, and the page does not say which counts.
+        effect: not-calculated
+    chosen: shared-pipes
+    because: >
+      The sentence takes the factor from the sheet on the secondary network, the text's word for the networks inside the groups. But the table lists the factor under the control of the shared pipes, and Table 99 (p. 591) gives one for them.
+    in_2012: The same sentence (p. 590).
+    status: The text itself settles it.
+  temperature-of-the-rooms:
+    kind: wording
+    question: Is the air around the pipes inside the heated volume always at 26 °C, or as warm as the rooms are in that hour?
+    where: Eq. 930, p. 609, with Table 101, p. 605, against Eq. 882, p. 587
+    options:
+      always-26:
+        says: Always 26 °C.
+      entered:
+        says: The user can enter it. This component has no input for it, so theta_vc_fr would have to be replaced.
+        effect: not-calculated
+      as-the-rooms:
+        says: The average of the groups in that hour, as for the pipes of one group. The page gives no weights for the average.
+        effect: not-calculated
+    chosen: always-26
+    because: >
+      The table lists 26 as the conventional value, though among the parameters. A note on p. 622 gives the reason for the networks of air handling units, and says that it is the same for these pipes: they can serve several groups, so the losses use conventional temperatures.
+    in_2012: The same equation (Eq. 988, p. 590).
+    status: The text itself settles it.
+  temperature-of-the-space-outside:
+    kind: wording
+    question: Is the space around the pipes outside the heated volume as warm as the rest of the method says, or as warm as it would be beside rooms at 26 °C?
+    where: Eq. 932, p. 609, with Eq. 930
+    options:
+      beside-rooms-at-26:
+        says: As warm as beside rooms at 26 °C.
+      as-calculated:
+        says: As warm as unglazed-buffer-space or glazed-buffer-space gives it in that hour. Use that temperature for theta_hvc.
+        effect: not-calculated
+    chosen: beside-rooms-at-26
+    because: >
+      Eq. 932 uses θvc, and Eq. 930 sets that to the conventional 26 °C. Eq. 883 (p. 587) is for the pipes of one group. The method works out the temperature of the space from the rooms as they really are (Eq. 114, p. 124, and Eqs. 125 and 126, p. 127).
+      The difference is 1 - b_therm times the difference between the rooms and 26 °C. Outdoors, where b_therm is 1, there is none. For a glazed space b_therm can be far below 0, down to -15, and then the difference is large.
+    in_2012: The same equation (Eq. 990, p. 590).
+    status: The text itself settles it.
+  losses-over-one-hour:
+    kind: wording
+    question: How can a heat flow in W give a loss in Wh?
+    where: Eqs. 931 and 933, p. 609, with Table 101, p. 606
+    options:
+      over-one-hour:
+        says: Multiply by the length of the time step.
+      as-printed:
+        says: Calculate with the numbers as they are. The result is the same.
+        effect: none
+    chosen: over-one-hour
+    because: Length, loss per metre and difference in temperature give W, and the table gives Wh. Eq. 934 prints the hour for the pump. The time step is one hour, so the number does not change.
+    in_2012: The same equations (Eqs. 989 and 991, p. 590).
+    status: Units. It changes no result with a time step of one hour.
+  hour-of-the-pump:
+    kind: wording
+    question: What does (.1h) mean behind the power of the pump?
+    where: Eq. 934, p. 609
+    options:
+      times-one-hour:
+        says: Times one hour.
+      a-tenth-of-an-hour:
+        says: 0.1 h.
+        sets:
+          W_aux: Mod_circ * P_aux_fr * one_hour / 10
+    chosen: times-one-hour
+    because: The point is the sign of multiplication, as earlier in the same equation. The pump of a shared hot water loop has “(∗ 1h)” in the same place (Eq. 1748, p. 1081).
+    in_2012: The same print (Eq. 992, p. 590).
+    status: The text itself settles it.
+  share-of-the-pump:
+    kind: contradiction
+    question: Is the part of the pump's electricity that warms the rooms fixed, or does the user enter it?
+    where: Table 101, p. 605, against the sentence above Eq. 935, p. 609
+    options:
+      fixed:
+        says: It is always 0.
+      entered:
+        says: The user can enter it. This component has no input for it, so P_circ_vc would have to be replaced.
+        effect: not-calculated
+    chosen: fixed
+    because: Page 609 fixes 0 % by convention, and the table gives 0 as its conventional value. Against it, the table lists it among the parameters, with limits from 0 to 1.
+    in_2012: The same sentence (p. 590).
+    status: No official answer known.
+  heat-of-the-pump-in-the-water:
+    kind: gap
+    question: Does the electricity of the pump warm the water, so that the coolers must give more?
+    where: Eqs. 935 and 936, p. 609
+    options:
+      lost:
+        says: No. It has no effect on the coolers.
+      warms-the-water:
+        says: Yes, all that does not warm the rooms.
+        sets:
+          Q_sys_fr: Q_sys_ds_req_fr + phi_pertes_vc_dp + phi_pertes_hvc_dp - (W_aux - phi_aux_vc_dp)
+    chosen: lost
+    because: >
+      Eq. 936 adds up the demand and the losses and has no term for the pump, and the page does not say where the heat goes. For shared hot water pipes the text says that the pumps pass no heat to the water (p. 1081).
+      With cooling this is the smaller of the two demands.
+    in_2012: The same equations (Eqs. 993 and 994, p. 590).
+    status: No official answer known.
+  pump-of-each-group:
+    kind: gap
+    question: Which part of the pump's electricity counts for each group?
+    where: Eq. 2505, p. 1390, with Table 337, p. 1386, and §8.9.3.4, p. 594
+    options:
+      by-cold-asked:
+        says: Its share in the cold asked in that hour. If nobody asks for cold, its share in the floor area.
+      by-floor-area:
+        says: Always its share in the floor area that the pipes serve.
+        sets:
+          W_aux_dp: W_aux * Rat_surf_dess_fr
+    chosen: by-cold-asked
+    because: >
+      Eq. 2505 needs a value for each group and we found no equation that gives it. Page 594 calculates shares of the consumption for each group, and names the floor area only for the hours without demand. Against it, the text shares the pump of hot water pipes by floor area in every hour (Eq. 1750, p. 1081).
+      The total of the building is the same. The same choice as for heating.
+    status: No official answer known. No effect on the electricity of a whole building.
+  supply-and-return:
+    kind: wording
+    question: Is the length of the pipes that of supply and return together, or the distance one way?
+    where: Table 101, p. 604, with the sentence above Eq. 929, p. 609
+    options:
+      both-pipes:
+        says: Both together. For a flat 10 m away, enter 20 m.
+      one-way:
+        says: One way, 10 m in the example. Every metre then holds two pipes, and the losses are twice as large as the equations give.
+        sets:
+          phi_pertes_vc_dp: '2 * Mod_pertes * U_moyen_vc_fr * L_vc * min(0, theta_moy - theta_vc) * one_hour'
+          phi_pertes_hvc_dp: '2 * Mod_pertes * U_moyen_hvc_fr * L_hvc * min(0, theta_moy - theta_hvc) * one_hour'
+    chosen: both-pipes
+    because: >
+      The table speaks of the length of the network, and the equations use one length with the average of the two temperatures, because supply and return are equally long. FAQ RE2020 048 of the ministry says it outright, also for shared pipes and for cooling: « la longueur à saisir pour les réseaux est la longueur totale du réseau, soit l’aller et le retour ».
+    in_2012: The same sentence and equations (p. 590).
+    status: Answered by FAQ RE2020 048 of the ministry (last changed on 19 June 2024).
+  several-spaces-outside:
+    kind: gap
+    question: What is b_therm if the shared pipes outside the heated volume run through several spaces, for example a cellar and the open air?
+    where: Eqs. 932 and 933, p. 609, with Table 101, p. 604
+    options:
+      average-by-length:
+        says: The average of the values of the spaces, weighted by the length of the pipes in each. Outdoors counts as 1.
+      highest-value:
+        says: That of the space with the highest b_therm, for all pipes. This overstates the losses while it is warmer outdoors than 26 °C, and understates them while it is colder.
+        effect: elsewhere
+        in: caller
+    chosen: average-by-length
+    because: >
+      The text has one length, one loss per metre and one b_therm for all pipes outside, and does not mention the case. With the same loss per metre, the average gives the same result as adding up the spaces, as long as the water is colder than each of them. If the pipes differ, weigh by length times loss per metre. The input decides, so no formula changes.
+    in_2012: The same equations (Eqs. 990 and 991, p. 590).
+    status: No official answer known.
+  more-than-the-design-flow:
+    kind: gap
+    question: Can a pump of variable speed use more than its power if the flow is above the design flow?
+    where: Eq. 917, p. 602, with Eqs. 911, 912 and 916, pp. 600 and 601
+    options:
+      as-printed:
+        says: Yes. Mod_circ can be above 1.
+      full-power-at-most:
+        says: No. The flow counts up to the design flow.
+        sets:
+          Mod_circ: >
+            0 if id_circ_fr == 'none' else (Mod_pertes if id_circ_fr == 'constant-speed'
+            else (Mod_pertes * min(1, q_eff / q_nom_fr) ** (2 / 3) if id_circ_fr == 'constant-pressure'
+            else Mod_pertes * (0.5 * min(1, q_eff / q_nom_fr) + 0.5 * min(1, q_eff / q_nom_fr) ** 2) ** (2 / 3)))
+    chosen: as-printed
+    because: >
+      The equation prints no limit, and the text does not speak of this case. It arises only if a group network with variable flow needs more than its design flow, or if a lowest flow is above it. The same choice as for the pump of a group, see more-than-the-design-flow of temperatures-of-the-cooling-pipes.
+    in_2012: The same equation (Eq. 975, p. 583).
+    status: No official answer known.
+  networks-that-take-turns:
+    kind: wording
+    question: If networks of the groups run for only a part of the hour, do they run at the same time, with their full flows added up?
+    where: Eq. 917, p. 602, with Eq. 916, p. 601, and Eq. 865, p. 578
+    options:
+      full-flows-together:
+        says: Yes, all at the same time.
+      average-flow:
+        says: Partly. The shared pipes run as long as the longest, with the average flow of that time. This component does not have the flow of each network.
+        effect: not-calculated
+      one-after-the-other:
+        says: No. The shared pipes run for the sum of the times, at most the whole hour, with a smaller flow. They then take up heat longer too.
+        effect: not-calculated
+    chosen: full-flows-together
+    because: >
+      Eq. 916 adds the flows of all networks, and for an intermittent one that is the flow while its pump runs (Eq. 865). The same equation takes the longest part of the hour, not the sum, so the networks do not run one after the other.
+      A pump of variable speed uses at least as much this way as with the average flow. Compared with networks that run one after the other it can use less. A pump of constant speed does not depend on the flow, only on the time.
+      With whole-hour of the reading part-of-the-hour, the full flows count for the whole hour. The same flows weigh the return temperatures in Eq. 918 (p. 602).
+    in_2012: The same equations (Eqs. 974 and 975, pp. 582 and 583).
+    status: The text itself settles it.
+  losses-and-the-water-temperature:
+    kind: wording
+    question: Does the heat that the shared pipes take up change the temperatures of their water?
+    where: Eqs. 929 and 936, p. 609, with §8.9.3.5.4 and Eq. 918, p. 602
+    options:
+      energy-only:
+        says: No. The losses are added to the demand, and the temperatures stay as they are.
+      warmer-return:
+        says: Yes, the water comes back warmer. Losses and temperatures must then be solved together.
+        effect: not-calculated
+    chosen: energy-only
+    because: Page 602 sets the return by convention to the mix of the returns of the groups, without the losses, and Eq. 929 takes the average of departure and return as they are.
+    status: The text itself settles it.
+
+domain:
+  - { require: Q_sys_fr_ds <= 0, per: ds, because: 'a need for cold is zero or negative (Eq. 810, p. 524)' }
+  - { require: A_gr > 0, per: ds, because: it is a floor area }
+  - { require: Rat_eff_fr_ds >= 0, per: ds, because: it is a share }
+  - { require: A_dess_fr > 0, because: 'Eq. 892 divides by it, and pipes that serve nothing have no use' }
+  - { require: Mod_pertes_ds >= 0 and Mod_pertes_ds <= 1, per: ds, because: 'it is a part of the hour (Eqs. 864 to 867, pp. 578 and 579)' }
+  - { require: delta_fonct == 0 or delta_fonct == 1, because: it is an indicator }
+  - { require: q_eff >= 0, because: a flow is not negative }
+  - { require: q_nom_fr_ds >= 0, per: ds, because: a flow is not negative }
+  - { require: "id_circ_fr == 'none' or id_circ_fr == 'constant-speed' or q_nom_fr > 0", because: Eq. 917 divides by the design flow }
+  - { require: L_vc >= 0 and L_hvc >= 0, because: 'a length is not negative (Table 101, p. 604)' }
+  - { require: U_moyen_vc_fr >= 0 and U_moyen_hvc_fr >= 0, because: 'cold pipes do not give heat to warmer air (Table 101, p. 605)' }
+  - { require: P_aux_fr >= 0, because: 'a pump does not produce electricity (Table 101, p. 605)' }
+
+properties:
+  - name: the cold that the generation gives reaches the groups or is lost on the way
+    zero: Q_sys_fr - phi_pertes_vc_dp - phi_pertes_hvc_dp - sum_over(ds, Q_sys_fr_ds)
+  - name: outdoors the pipes take heat from the outdoor air
+    when: b_therm == 1 and theta_moy <= theta_ext
+    zero: phi_pertes_hvc_dp - Mod_pertes * U_moyen_hvc_fr * L_hvc * (theta_moy - theta_ext) * one_hour
+  - name: in a space as warm as the rooms, a metre of the same pipe loses as much as in the rooms
+    when: b_therm == 0 or theta_ext == theta_vc_fr
+    zero: phi_pertes_hvc_dp * U_moyen_vc_fr * L_vc - phi_pertes_vc_dp * U_moyen_hvc_fr * L_hvc
+  - name: halfway to the outdoor air, the loss is the average of the two extremes
+    when: 2 * b_therm == 1 and theta_moy <= theta_vc_fr and theta_moy <= theta_ext
+    zero: 2 * phi_pertes_hvc_dp - Mod_pertes * U_moyen_hvc_fr * L_hvc * ((theta_moy - theta_vc_fr) + (theta_moy - theta_ext)) * one_hour
+  - name: pipes never bring cold in
+    true: phi_pertes_vc_dp <= 0 * phi_pertes_vc_dp and phi_pertes_hvc_dp <= 0 * phi_pertes_hvc_dp
+  - name: water no colder than the rooms takes no heat there
+    when: theta_moy >= theta_vc_fr
+    true: phi_pertes_vc_dp == 0 * phi_pertes_vc_dp
+  - name: water colder than the rooms takes heat by every metre and every kelvin
+    when: theta_moy <= theta_vc_fr
+    zero: phi_pertes_vc_dp - Mod_pertes * one_hour * U_moyen_vc_fr * (L_vc * theta_moy - L_vc * theta_vc_fr)
+  - name: shared pipes at rest lose nothing and use no electricity
+    when: delta_fonct == 0
+    true: Mod_pertes == 0 and phi_pertes_vc_dp == 0 * phi_pertes_vc_dp and phi_pertes_hvc_dp == 0 * phi_pertes_hvc_dp and W_aux == 0 * W_aux
+  - name: while water flows, the shared pipes are cold at least as long as each network of a group
+    when: delta_fonct == 1
+    per: ds
+    true: Mod_pertes >= Mod_pertes_ds and Mod_pertes <= 1
+  - name: with one network the shared pipes run as long as it does
+    when: delta_fonct == 1 and count(ds) == 1
+    zero: Mod_pertes - sum_over(ds, Mod_pertes_ds)
+  - name: without a pump no electricity
+    when: id_circ_fr == 'none'
+    true: W_aux == 0 * W_aux and Mod_circ == 0
+  - name: a pump at the design flow uses its power as long as it runs
+    when: id_circ_fr != 'none' and (id_circ_fr == 'constant-speed' or q_eff == q_nom_fr)
+    zero: W_aux - P_aux_fr * Mod_pertes * one_hour
+  - name: at constant pressure the cube of the electricity grows with the square of the flow
+    when: id_circ_fr == 'constant-pressure'
+    zero: Mod_circ ** 3 - Mod_pertes ** 3 * (q_eff / q_nom_fr) ** 2
+  - name: with a falling pressure the flow counts half, and half its square
+    when: id_circ_fr == 'reduced-pressure'
+    zero: 4 * Mod_circ ** 3 - Mod_pertes ** 3 * ((q_eff / q_nom_fr) * (1 + q_eff / q_nom_fr)) ** 2
+  - name: up to the design flow a pump of variable speed never uses more than one of constant speed
+    when: "id_circ_fr != 'none' and id_circ_fr != 'constant-speed' and q_eff <= q_nom_fr"
+    true: Mod_circ <= Mod_pertes * (1 + 1e-9)
+  - name: each network bears its part, and together they bear everything
+    zero: sum_over(ds, W_aux_dp) - W_aux
+  - name: the shares in the cold add up to 1
+    zero: sum_over(ds, Rat_bes_prim_fr) - 1
+  - name: the shares in the floor area add up to 1
+    zero: sum_over(ds, Rat_surf_dess_fr) - 1
+  - name: a network that asks twice as much bears twice as much of the electricity
+    per: ds
+    when: Q_sys_ds_req_fr < 0 * Q_sys_ds_req_fr
+    zero: W_aux_dp * Q_sys_ds_req_fr - W_aux * Q_sys_fr_ds
+  - name: if nobody asks for cold, the electricity is shared by floor area
+    per: ds
+    when: Q_sys_ds_req_fr == 0 * Q_sys_ds_req_fr
+    zero: W_aux_dp * A_dess_fr - W_aux * Rat_eff_fr_ds * A_gr
+  - name: the pump does not warm the rooms
+    true: phi_aux_vc_dp == 0 * phi_aux_vc_dp
+  - name: warmer water never loses more cold
+    rises: { by: '4', of: [theta_moy], outputs: [phi_pertes_vc_dp, phi_pertes_hvc_dp, Q_sys_fr] }
+  - name: more flow never needs less electricity
+    rises: { by: '0.5', of: [q_eff], outputs: [Mod_circ, W_aux] }
+  - name: twice the building has twice the losses
+    scale: { by: '2', of: [Q_sys_fr_ds, A_gr, L_vc, L_hvc, P_aux_fr, q_eff, q_nom_fr_ds], grows: [phi_pertes_vc_dp, phi_pertes_hvc_dp, W_aux, W_aux_dp, phi_aux_vc_dp, Q_sys_fr] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

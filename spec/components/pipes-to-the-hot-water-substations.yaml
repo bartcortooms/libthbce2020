@@ -13,6 +13,7 @@ source:
 summary: >
   Shared pipes bring heating water from the boiler room to a small heat exchanger in each flat, which makes the hot water there. The pipes lose heat on the way, inside and outside the heated volume, and need a pump.
   This component gives those losses, the electricity of the pump, and the heat that the generation has to supply.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each shared network, after hot-water-substation-of-a-dwelling. The two together replace hot-water-pipes-between-groups for such a building.
   Q_sys goes to generation-control as one element of Q_sys, for hot water: see the reading heating-or-hot-water. The network works on every day, so id_encl is 1 there.

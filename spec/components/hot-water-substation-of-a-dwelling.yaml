@@ -9,6 +9,7 @@ source:
 summary: >
   In some blocks of flats no hot water runs through the building. Shared pipes bring heating water to a small box in each flat, and a plate heat exchanger in it warms the cold water at the moment when a tap opens.
   This component takes the hot water that all these flats ask for in one hour. It returns the heat that the boxes take from the shared pipes, the flow and the temperature of the water that goes back, the heat that the boxes lose, their electricity, and how hard the shared pump works.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each shared network, after hot-water-pipes-of-a-group. It replaces hot-water-pipes-between-groups for such a building. The text calls the box a module, and so do we. All modules of the network are alike and are calculated together. See the reading modules-that-differ.
   Then run pipes-to-the-hot-water-substations, which adds the losses and the pump of the shared pipes. Only its result goes to generation-control.

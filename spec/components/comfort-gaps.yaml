@@ -15,6 +15,7 @@ summary: >
   heating setpoint. For too warm there are four limits: the cooling setpoint, and three that rise with the weather of the last days. All four are
   calculated for every group (p. 75). The
   method finds its heating and cooling seasons from these gaps.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour. Pass the gaps to season-day-totals, which says which of the warm ones counts. A warm gap is half of the distance to its limit, as Eq. 61 prints it, and a cold gap is the whole distance. First run group-heat-balance for this hour without any power from emitters, and give its
   theta_op_mean here as theta_op_moy_0_0. The running mean of Eq. 57 is that of running-mean-outdoor-temperature. The limits here are not those of

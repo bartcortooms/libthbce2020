@@ -13,6 +13,7 @@ source:
 summary: >
   People get used to warm weather within days. The method follows this with one outdoor temperature per day, in which the day
   before counts for a fifth and everything earlier for the rest. This component calculates it for one day.
+how_often: { is: day, page: 32 }
 how_to_use: >
   Run it once per day, from day 1 to day 365, before the hourly calculation: it needs the weather only. Pass each result to
   the next day as theta_rm_previous. The value holds for all 24 hours of the day. adaptive-comfort-period takes the

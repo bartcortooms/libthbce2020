@@ -14,6 +14,7 @@ summary: >
   Water carries heat to radiators or a heated floor through the pipes of a group. This component says for one hour whether the water flows, how much, how warm it
   leaves and how warm it comes back. It also gives two factors for the next component: the part of the hour in which the pipes lose heat, and the part of its
   power that the pump uses. The water flows only in an hour in which the emitters ask for heat. The temperature follows a rule chosen by the designer, not the size of the emitters.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each network of heating pipes inside a group, after heating-and-cooling-need and after the heat balance of that hour. Then run losses-of-the-heating-pipes with the results.
   Electric heaters, stoves and air heaters have no such pipes: do not run it for them. The text then sets every result to 0 (Eq. 853, p. 574), and their
