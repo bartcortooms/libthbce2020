@@ -78,6 +78,11 @@ class Tool(unittest.TestCase):
 
 
 class Functions(unittest.TestCase):
+    def test_a_negative_number_has_no_fractional_power(self):
+        with self.assertRaises(SpecError):
+            evaluate('x ** (2/3)', {'x': Fraction(-8)})
+        self.assertEqual(evaluate('x ** 3', {'x': Fraction(-2)}), -8)
+
     def test_angles_are_in_radians(self):
         self.assertAlmostEqual(float(evaluate('sin(30 * pi() / 180)', {})), 0.5, places=15)
         self.assertAlmostEqual(float(evaluate('acos(0) * 2 - pi()', {})), 0, places=15)

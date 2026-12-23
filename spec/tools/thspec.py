@@ -147,7 +147,10 @@ def evaluate(text, env, scope=Scope()):
             if isinstance(n.op, ast.Pow):
                 if isinstance(b, Fraction) and b.denominator == 1:
                     return a ** int(b)
-                return mpmath.power(real(a), real(b))
+                value = mpmath.power(real(a), real(b))
+                if isinstance(value, mpmath.mpc):
+                    raise SpecError(f'no real value: {ast.unparse(n)}')
+                return value
             return {ast.Add: lambda: a + b, ast.Sub: lambda: a - b, ast.Mult: lambda: a * b,
                     ast.Div: lambda: a / b}[type(n.op)]()
         if isinstance(n, ast.IfExp):
