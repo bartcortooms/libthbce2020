@@ -1728,9 +1728,10 @@ describe('The year chooses the time', () => {
       }
       await touch('touchEnd')
     }
-    // By the middle of the three days: beside it an edge would be taken instead.
-    const middle = await spot(page, 219.4)
-    await swipe(middle, (await spot(page, 20))[0])
+    // By the middle of the three days: beside it an edge would be taken instead. It is measured last, because the page
+    // grows when the hours of these days are there, and the band then moves on the screen.
+    const [to] = await spot(page, 20)
+    await swipe(await spot(page, 219.4), to)
     await becomes(page, /janvier/)
     // An edge, from the end of July to the 10th of September.
     await page.getByRole('button', { name: 'Un mois', exact: true }).click()
