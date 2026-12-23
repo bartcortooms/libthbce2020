@@ -68,17 +68,46 @@ function house(root: HTMLElement) {
   )
 }
 
-let last: string | undefined,
-  wasOpen = false,
-  cameFrom = 0,
+let wasOpen = false,
+  cameFrom = 0
+/** The sheet of a phone opens and closes: the house stays in sight above it, and the page comes back to where it was. */
+function turnSheet(root: HTMLElement, open: boolean, small: boolean) {
+  if (open && !wasOpen) {
+    requestAnimationFrame(() => (root.querySelector<HTMLElement>('.close') ?? root).focus({ preventScroll: true }))
+    cameFrom = scrollY
+    requestAnimationFrame(() => scrollTo(0, 0))
+  }
+  if (!open && wasOpen && small) requestAnimationFrame(() => scrollTo(0, cameFrom))
+  wasOpen = open
+  // An open sheet covers the bar, so the keyboard and a screen reader pass it by as well.
+  el('foot').inert = open
+}
+
+/** What the scroll belongs to: a setting, or the list, and on a phone the answer over it. */
+let last: { place: string; setting: string } | undefined,
   listAt = 0
+/** A setting opens at its top, and the list comes back where it was left. */
+function scrollFor(place: string, setting: string, at: number) {
+  if (last && !last.setting && setting) listAt = at
+  const to = last?.place === place ? at : last && !setting ? listAt : 0
+  last = { place, setting }
+  return to
+}
+
+/** What is seen is calculated first. The list of a computer is always there; that of a phone is likely to be asked for. */
+function ask(setting: Offered | '') {
+  if (!state.run) return
+  const first = inOrder(state.fig)
+  if (setting) look(startOf(setting), state.trial ? state : undefined, setting, first)
+  else look(state, undefined, undefined, first)
+}
+
 export function renderSide() {
   const small = phone(),
     open = small && state.sheet === 'house',
-    root = el('aside'),
-    { inputs } = state
+    root = el('aside')
   document.body.dataset.sheet = open ? 'house' : ''
-  if (state.panel && !settingsOf(inputs).includes(state.panel as Offered)) state.panel = ''
+  if (state.panel && !settingsOf(state.inputs).includes(state.panel as Offered)) state.panel = ''
   const setting = state.panel as Offered | '',
     // The sheet of a phone scrolls as a whole; beside the picture the settings scroll above the answer.
     scroller = () => (small ? root : (root.querySelector('.sideScroll') ?? root)),
@@ -89,40 +118,21 @@ export function renderSide() {
     leaveList()
     keepOrder(startOf(setting))
   }
-  const trial = trialPanel(),
-    alone = open && trial && setting && state.trial?.setting === setting
+  const answer = trialPanel(),
+    // On a phone the answer comes first in the sheet, over the other choices of its setting.
+    over = open && answer ? (state.trial?.setting === setting ? answer : waiting()) : null
   fill(
     root,
     h('button.close', { type: 'button', onclick: () => go({ sheet: '', panel: '' }) }, L('Fermer', 'Close')),
-    // On a phone the answer comes first in the sheet, over the other choices of its setting.
-    h('div.sideScroll', alone ? trial : open && trial ? waiting() : null, setting ? panel(setting) : house(root)),
-    open ? null : trial
+    h('div.sideScroll', over, setting ? panel(setting) : house(root)),
+    open ? null : answer
   )
   attend()
-  // A setting opens at its top, and the list comes back where it was left.
-  const place = [open, setting, alone && JSON.stringify([state.trial!.stage === 'ask', state.trial!.to])].join('|')
-  if (last !== undefined && !last.split('|')[1] && setting) listAt = at
-  scroller().scrollTop = last === place ? at : last !== undefined && !setting ? listAt : 0
-  if (open && !wasOpen) {
-    requestAnimationFrame(() => (root.querySelector<HTMLElement>('.close') ?? root).focus({ preventScroll: true }))
-    // The house stays in sight above the settings, and the page comes back to where it was.
-    cameFrom = scrollY
-    requestAnimationFrame(() => scrollTo(0, 0))
-  }
-  if (!open && wasOpen && small) requestAnimationFrame(() => scrollTo(0, cameFrom))
-  wasOpen = open
-  last = place
-  // An open sheet covers the bar, so the keyboard and a screen reader pass it by as well.
-  el('foot').inert = open
+  const shown = over === answer && state.trial && [state.trial.stage === 'ask', state.trial.to]
+  scroller().scrollTop = scrollFor(JSON.stringify([open, setting, shown]), setting, at)
+  turnSheet(root, open, small)
   renderFoot()
-  // What is seen is calculated first. The list of a computer is always there; that of a phone is likely to be asked for.
-  if (state.run)
-    look(
-      setting ? startOf(setting) : state,
-      setting && state.trial ? state : undefined,
-      setting || undefined,
-      inOrder(state.fig)
-    )
+  ask(setting)
 }
 /** The answer of a trial in one line, for the places that have room for no more. */
 const answerWords = () => {

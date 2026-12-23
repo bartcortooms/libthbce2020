@@ -75,43 +75,87 @@ function change(target: any, key: string, value: number, description: string) {
   target.source += ' · Studio assumption for ' + description + ' = ' + value
 }
 
+/** The rectangle at its area and width, with its windows, its slab and the bridges around it. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- a rectangle and a shell, changed in place
+function setOut(house: any, inputs: Inputs) {
+  const { geometry, envelope } = house,
+    glazing = envelope.windowTypes.clear
+  const { size } = inputs,
+    scale = size / defaults.size
+  geometry.depthM = (geometry.widthM * geometry.depthM * scale) / inputs.width
+  geometry.widthM = inputs.width
+  change(geometry, 'shabM2', size, 'useful area in m²')
+  if (scale !== 1 && inputs.example === 'rectangle') sized(house, size, scale)
+  for (const bridge of envelope.bridges.slice(0, 2)) bridge.lengthM = 2 * (inputs.width + geometry.depthM)
+  envelope.windows.find((window: { facade: string }) => window.facade === 'SOUTH').areaM2 = inputs.bay
+  // New houses of this size have about 18 m² of windows and a ground floor near U = 0.17 W/(m²·K)
+  // (observatory medians). The example's side windows and slab insulation are set accordingly.
+  // The large bay slides. The other windows are casements, which open wider (Annexe III §5.13.3.2.4, Table 44: 40 % and 80 %).
+  envelope.windowTypes.casement = {
+    ...structuredClone(glazing),
+    aouvMaxFraction: inputs.side / 100,
+    openingType: 'française',
+    source:
+      glazing.source + ' · Studio assumption for casement windows: maximum opening fraction = ' + inputs.side / 100
+  }
+  for (const [facade, area] of [
+    ['WEST', 3.5],
+    ['EAST', 3.5],
+    ['NORTH', 2.5]
+  ] as const)
+    Object.assign(
+      envelope.windows.find((window: { facade: string }) => window.facade === facade),
+      { areaM2: area * scale, typeId: 'casement' }
+    )
+  envelope.slab = {
+    ...envelope.slab,
+    effectiveFloorResistance: 4.49,
+    source:
+      envelope.slab.source +
+      ' · Studio assumption for slab insulation resistance in m²·K/W = 4.49 and side windows = ' +
+      (scale === 1 ? '3.5, 3.5 and 2.5 m²' : '3.5, 3.5 and 2.5 m² for each 76 m² of useful area')
+  }
+}
+function ownDeclaration(json: string): Declared {
+  const value = JSON.parse(json)
+  // An expanded envelope study (BioclimaticDeclaration, for example an imported RSEE) keeps its site in the building.
+  const site = siteOfDeclaration(value)
+  if (!site || typeof site !== 'object')
+    throw new Error(
+      L(
+        'Fournissez une déclaration House, Drawing, Shell ou ShellDrawing avec son site.',
+        'Provide a House, Drawing, Shell or ShellDrawing JSON document with its site.'
+      )
+    )
+  return value
+}
+/** Facts about the flat-roof teaching house only. Imported files own their filing. */
+const filed = ({ filing, size }: Inputs) => ({
+  permitDepositDate: filing,
+  applicability: 'ORDINARY_NEW_METROPOLITAN_RESIDENTIAL_FULL_R172_4',
+  noiseBasis: 'CHAPTER_V_ESTABLISHED',
+  finishedAtticFloorAreaBelow1p8: 0,
+  ...(filing >= '2026-07-01'
+    ? {
+        ceilingHeight: {
+          basis: 'UNIFORM_HABITABLE_CEILING_HEIGHT',
+          meters: 2.5,
+          source: `Classroom shell · uniform 2.5 m throughout the ${size} m² dwelling`
+        }
+      }
+    : {})
+})
 /** Build the declaration for the current controls. Throws on invalid custom JSON. */
 export function declare(inputs: Inputs): Declared {
   const type = inputs.example
-  if (type === 'custom') {
-    const value = JSON.parse(inputs.json)
-    // An expanded envelope study (BioclimaticDeclaration, for example an imported RSEE) keeps its site in the building.
-    const site = siteOfDeclaration(value)
-    if (!site || typeof site !== 'object')
-      throw new Error(
-        L(
-          'Fournissez une déclaration House, Drawing, Shell ou ShellDrawing avec son site.',
-          'Provide a House, Drawing, Shell or ShellDrawing JSON document with its site.'
-        )
-      )
-    return value
-  }
+  if (type === 'custom') return ownDeclaration(inputs.json)
   const drawn = isDrawn(type)
   // Changed in place below, across the four kinds of house: the library checks the result.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let house: any =
     type === 'shell' ? exampleShell() : drawn ? equipped(drawings[type](), equipment(inputs)) : equipment(inputs)
   if (inputs.shutters) house = shuttered(house, inputs.protectedU)
-  if (type === 'shell' && inputs.filing) {
-    // Facts about the flat-roof teaching house only. Imported files own their filing.
-    house.bbioFiling = {
-      permitDepositDate: inputs.filing,
-      applicability: 'ORDINARY_NEW_METROPOLITAN_RESIDENTIAL_FULL_R172_4',
-      noiseBasis: 'CHAPTER_V_ESTABLISHED',
-      finishedAtticFloorAreaBelow1p8: 0
-    }
-    if (inputs.filing >= '2026-07-01')
-      house.bbioFiling.ceilingHeight = {
-        basis: 'UNIFORM_HABITABLE_CEILING_HEIGHT',
-        meters: 2.5,
-        source: `Classroom shell · uniform 2.5 m throughout the ${inputs.size} m² dwelling`
-      }
-  }
+  if (type === 'shell' && inputs.filing) house.bbioFiling = filed(inputs)
   // The example houses stand at the reference weather station of the chosen zone.
   house.site = { ...house.site, ...siteOfZone(inputs.zone) }
   const envelope = house.envelope
@@ -132,42 +176,7 @@ export function declare(inputs: Inputs): Declared {
     const bay = ground.bays.find((item: { id: string }) => item.id === 'living')
     bay.widthM = inputs.bay / bay.heightM
   } else {
-    const geometry = house.geometry
-    const { size } = inputs,
-      scale = size / defaults.size
-    geometry.depthM = (geometry.widthM * geometry.depthM * scale) / inputs.width
-    geometry.widthM = inputs.width
-    change(geometry, 'shabM2', size, 'useful area in m²')
-    if (scale !== 1 && type === 'rectangle') sized(house, size, scale)
-    for (const bridge of envelope.bridges.slice(0, 2)) bridge.lengthM = 2 * (inputs.width + geometry.depthM)
-    envelope.windows.find((window: { facade: string }) => window.facade === 'SOUTH').areaM2 = inputs.bay
-    // New houses of this size have about 18 m² of windows and a ground floor near U = 0.17 W/(m²·K)
-    // (observatory medians). The example's side windows and slab insulation are set accordingly.
-    // The large bay slides. The other windows are casements, which open wider (Annexe III §5.13.3.2.4, Table 44: 40 % and 80 %).
-    envelope.windowTypes.casement = {
-      ...structuredClone(glazing),
-      aouvMaxFraction: inputs.side / 100,
-      openingType: 'française',
-      source:
-        glazing.source + ' · Studio assumption for casement windows: maximum opening fraction = ' + inputs.side / 100
-    }
-    for (const [facade, area] of [
-      ['WEST', 3.5],
-      ['EAST', 3.5],
-      ['NORTH', 2.5]
-    ] as const)
-      Object.assign(
-        envelope.windows.find((window: { facade: string }) => window.facade === facade),
-        { areaM2: area * scale, typeId: 'casement' }
-      )
-    envelope.slab = {
-      ...envelope.slab,
-      effectiveFloorResistance: 4.49,
-      source:
-        envelope.slab.source +
-        ' · Studio assumption for slab insulation resistance in m²·K/W = 4.49 and side windows = ' +
-        (scale === 1 ? '3.5, 3.5 and 2.5 m²' : '3.5, 3.5 and 2.5 m² for each 76 m² of useful area')
-    }
+    setOut(house, inputs)
     if (inputs.turn) turned(house, inputs.turn / 90)
   }
   return house

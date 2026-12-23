@@ -125,69 +125,77 @@ function asking(trial: Trial) {
     )
   )
 }
+/** The two years of the trial, once both are there. */
+const landed = ({ stage }: Trial): [Run, Run] | undefined => {
+  const { before, run } = state
+  return stage === 'done' && !stale() && before && run && before !== run ? [before, run] : undefined
+}
+/** The figure before and after as a title, or what stands in its place. */
+function title(line: ReturnType<typeof answerLine>, missing: boolean) {
+  const { short, unit } = names()[state.fig]
+  if (line)
+    return heading(
+      line.words + L(' : ', ': '),
+      line.from ? line.from + ' → ' : null,
+      h('span', { class: ['less', '', 'more'][line.way + 1] }, line.to),
+      h('span.unit', ' ' + unit)
+    )
+  return heading(
+    missing
+      ? L(`Pas de ${short} à comparer`, `No ${short} to compare`)
+      : L('Calcul de l’année…', 'Calculating the year…')
+  )
+}
+const coming = (known: boolean) =>
+  h(
+    'p.cause.coming',
+    known ? L('La cause se calcule…', 'The cause is being calculated…') : null,
+    h('progress', { max: 1, value: state.progress })
+  )
+const without = () =>
+  h(
+    'p.cause',
+    L(
+      'L’une des deux maisons n’a pas ce chiffre : sans équipements, seul le Bbio se calcule.',
+      'One of the two houses does not have this figure: without equipment only Bbio is calculated.'
+    )
+  )
+/** Keep it, cancel it, or go and see. */
+const replies = (look: Child) =>
+  h(
+    'div.replies',
+    h(
+      'button.primary',
+      {
+        type: 'button',
+        'data-key': 'keep',
+        onclick: () => {
+          keepTrial()
+          // The list comes back in the order of the new house.
+          go({ panel: '' })
+        }
+      },
+      L('Garder', 'Keep')
+    ),
+    h('button.second', { type: 'button', 'data-key': 'giveback', onclick: giveBack }, L('Annuler', 'Cancel')),
+    look
+  )
 /** The trial as it stands, with the settings. Without one there is nothing. */
 export function trialPanel() {
-  const { trial, before, run, fig } = state
+  const { trial, fig } = state
   if (!trial) return null
   if (trial.stage === 'ask') return asking(trial)
-  const { unit } = names()[fig],
-    line = answerLine(),
-    ready = trial.stage === 'done' && !stale() && before && run && before !== run,
-    both = ready && available(before, fig) && available(run, fig),
-    cause = both ? causeOf(trial.setting, before, run, fig) : undefined
-  const missing = ready && !both,
-    { short } = names()[fig]
+  const line = answerLine(),
+    years = landed(trial),
+    both = years?.every(run => available(run, fig)) ? years : undefined,
+    cause = both && causeOf(trial.setting, both[0], both[1], fig)
   return panel(
     trial,
-    line
-      ? heading(
-          line.words + L(' : ', ': '),
-          line.from ? line.from + ' → ' : null,
-          h('span', { class: line.way < 0 ? 'less' : line.way > 0 ? 'more' : '' }, line.to),
-          h('span.unit', ' ' + unit)
-        )
-      : heading(
-          missing
-            ? L(`Pas de ${short} à comparer`, `No ${short} to compare`)
-            : L('Calcul de l’année…', 'Calculating the year…')
-        ),
+    title(line, Boolean(years && !both)),
     line ? said(trial, line.way) : null,
-    cause ? h('p.cause', rich(cause.words)) : null,
-    missing
-      ? h(
-          'p.cause',
-          L(
-            'L’une des deux maisons n’a pas ce chiffre : sans équipements, seul le Bbio se calcule.',
-            'One of the two houses does not have this figure: without equipment only Bbio is calculated.'
-          )
-        )
-      : null,
-    ready
-      ? null
-      : h(
-          'p.cause.coming',
-          line ? L('La cause se calcule…', 'The cause is being calculated…') : null,
-          h('progress', { max: 1, value: state.progress })
-        ),
-    both ? fall(before, run, fig) : null,
-    h(
-      'div.replies',
-      h(
-        'button.primary',
-        {
-          type: 'button',
-          'data-key': 'keep',
-          onclick: () => {
-            keepTrial()
-            // The list comes back in the order of the new house.
-            go({ panel: '' })
-          }
-        },
-        L('Garder', 'Keep')
-      ),
-      h('button.second', { type: 'button', 'data-key': 'giveback', onclick: giveBack }, L('Annuler', 'Cancel')),
-      cause?.look && before ? lookAt(cause.look, before) : null
-    )
+    cause ? h('p.cause', rich(cause.words)) : years ? without() : coming(Boolean(line)),
+    both ? fall(both[0], both[1], fig) : null,
+    replies(cause?.look ? lookAt(cause.look, both![0]) : null)
   )
 }
 

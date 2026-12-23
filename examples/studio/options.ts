@@ -6,7 +6,7 @@ import { equipmentKeys, equipmentWords, offers, refusal, sizeOffer, sizes } from
 import { climateNames } from './climates.ts'
 import { zones, climates, cityOf, stationOf, figuresOf } from './weather.ts'
 import { closedBehind } from './glazing.ts'
-import type { Example, Future, Inputs, NumberSetting, Patch, Setting, WeatherFiles } from './types.ts'
+import type { Example, Inputs, NumberSetting, Patch, Setting, WeatherFiles } from './types.ts'
 import type { SteppedSetting } from './changes.ts'
 import type { EquipmentKey, Offer } from './equipment.ts'
 
@@ -117,100 +117,93 @@ const opening = (open: number, side: number) =>
     }) as Record<string, string>
   )[open + '-' + side]
 
-/** One setting of a house in words, and the value behind them. */
-export function wordsFor(key: Offered, inputs: Inputs): Words {
-  const value = inputs[key] as never,
-    named =
-      steps()[key as SteppedSetting]?.find(([step]) => Math.abs(step - value) < 1e-9)?.[1] ?? L('sur mesure', 'custom')
-  switch (key) {
-    case 'wall':
-    case 'roof':
-      return [named, 'U = ' + n(value, 2) + U]
-    case 'glass':
-      return [named, 'Uw = ' + n(value, 2) + U]
-    case 'shutters':
-      return value
-        ? [L('oui', 'yes'), L('Uw volet fermé = ', 'Uw shutter closed = ') + n(inputs.protectedU, 2) + U]
-        : [L('non', 'no'), L('fenêtres sans protection', 'windows without protection')]
-    case 'q4':
-      return [named, 'Q4Pa-surf = ' + n(value, 2) + ' m³/(h·m²)']
-    case 'inertia':
-      return [
-        inertiaNames()[value - 1],
-        L('classe d’inertie quotidienne ', 'daily inertia class ') + value + L(' sur 5', ' of 5')
-      ]
-    case 'bay':
-      return [
-        n(value, 1) + ' m²',
-        isDrawn(inputs.example)
-          ? L('les autres fenêtres ne changent pas', 'the other windows do not change')
-          : L(
-              `les autres fenêtres font ${n(9.5 * scaleOf(inputs), 1)} m² ensemble`,
-              `the other windows add up to ${n(9.5 * scaleOf(inputs), 1)} m²`
-            )
-      ]
-    case 'width':
-      return [
-        n(value, 1) + ' × ' + n((80 * scaleOf(inputs)) / value, 1) + ' m',
-        L(`surface intérieure de ${n(80 * scaleOf(inputs), 0)} m²`, `${n(80 * scaleOf(inputs), 0)} m² interior area`)
-      ]
-    case 'size':
-      return [n(value, 0) + ' m²', L('habitables, sur un niveau', 'of living area, on one level')]
-    case 'open':
-      return relevant('side', inputs)
-        ? [
-            opening(value, inputs.side) ?? L('sur mesure', 'custom'),
-            L(
-              `surface libre : baie ${n(value, 0)} %, autres ${n(inputs.side, 0)} %`,
-              `free area: large window ${n(value, 0)}%, others ${n(inputs.side, 0)}%`
-            )
-          ]
-        : [
-            opening(value, value) ?? L('sur mesure', 'custom'),
-            L(`surface libre : ${n(value, 0)} % de la fenêtre`, `free area: ${n(value, 0)}% of the window`)
-          ]
-    case 'zone':
-      return [cityOf(value), L('zone ', 'zone ') + value + ' · ' + stationOf(value).altitude + ' m']
-    case 'future': {
-      const [name, when] = climateNames()[value as Future].split(' · '),
-        figures = figuresOf(inputs.zone, value)
-      return [
-        name,
-        when +
-          (figures && inputs.example !== 'custom'
-            ? L(
-                `, moyenne ${n(figures.meanC, 1)} °C, pointe ${n(figures.heatwaveMaxC, 1)} °C`,
-                `, mean ${n(figures.meanC, 1)} °C, peak ${n(figures.heatwaveMaxC, 1)} °C`
-              )
-            : '')
-      ]
-    }
-    case 'turn':
-      if (!isDrawn(inputs.example))
-        return [
-          [L('au sud', 'south'), L('à l’ouest', 'west'), L('au nord', 'north'), L('à l’est', 'east')][value / 90],
-          value
-            ? L('toute la maison pivote avec elle', 'the whole house turns with it')
-            : L('la grande baie regarde le sud', 'the large window faces south')
-        ]
-      return [
-        value ? value + '°' : L('sans rotation', 'not turned'),
-        value ? L('dans le sens horaire', 'clockwise') : L('le séjour regarde le sud', 'the living room faces south')
-      ]
-    case 'example': {
-      const [, name, note] = houses().find(([id]) => id === value)!
-      return [name, note]
-    }
-    case 'heat':
-    case 'water':
-    case 'vent':
-    case 'cooling':
-    case 'solar':
-      return equipmentWords(key, inputs)
-    case 'filing':
-      return [value || L('sans date', 'no date'), L('fixe l’édition du plafond', 'sets the edition of the ceiling')]
-  }
+const stepWord = (key: SteppedSetting, value: number) =>
+  steps()[key].find(([step]) => Math.abs(step - value) < 1e-9)?.[1] ?? L('sur mesure', 'custom')
+const futureWords = ({ zone, future, example }: Inputs): Words => {
+  const [name, when] = climateNames()[future].split(' · '),
+    figures = example === 'custom' ? undefined : figuresOf(zone, future)
+  return [
+    name,
+    when +
+      (figures
+        ? L(
+            `, moyenne ${n(figures.meanC, 1)} °C, pointe ${n(figures.heatwaveMaxC, 1)} °C`,
+            `, mean ${n(figures.meanC, 1)} °C, peak ${n(figures.heatwaveMaxC, 1)} °C`
+          )
+        : '')
+  ]
 }
+const turnWords = ({ turn, example }: Inputs): Words =>
+  isDrawn(example)
+    ? [
+        turn ? turn + '°' : L('sans rotation', 'not turned'),
+        turn ? L('dans le sens horaire', 'clockwise') : L('le séjour regarde le sud', 'the living room faces south')
+      ]
+    : [
+        [L('au sud', 'south'), L('à l’ouest', 'west'), L('au nord', 'north'), L('à l’est', 'east')][turn / 90],
+        turn
+          ? L('toute la maison pivote avec elle', 'the whole house turns with it')
+          : L('la grande baie regarde le sud', 'the large window faces south')
+      ]
+const openWords = (inputs: Inputs): Words => {
+  const { open, side } = inputs
+  return relevant('side', inputs)
+    ? [
+        opening(open, side) ?? L('sur mesure', 'custom'),
+        L(
+          `surface libre : baie ${n(open, 0)} %, autres ${n(side, 0)} %`,
+          `free area: large window ${n(open, 0)}%, others ${n(side, 0)}%`
+        )
+      ]
+    : [
+        opening(open, open) ?? L('sur mesure', 'custom'),
+        L(`surface libre : ${n(open, 0)} % de la fenêtre`, `free area: ${n(open, 0)}% of the window`)
+      ]
+}
+const inWords: Record<Exclude<Offered, EquipmentKey>, (inputs: Inputs) => Words> = {
+  wall: ({ wall }) => [stepWord('wall', wall), 'U = ' + n(wall, 2) + U],
+  roof: ({ roof }) => [stepWord('roof', roof), 'U = ' + n(roof, 2) + U],
+  glass: ({ glass }) => [stepWord('glass', glass), 'Uw = ' + n(glass, 2) + U],
+  q4: ({ q4 }) => [stepWord('q4', q4), 'Q4Pa-surf = ' + n(q4, 2) + ' m³/(h·m²)'],
+  shutters: ({ shutters, protectedU }) =>
+    shutters
+      ? [L('oui', 'yes'), L('Uw volet fermé = ', 'Uw shutter closed = ') + n(protectedU, 2) + U]
+      : [L('non', 'no'), L('fenêtres sans protection', 'windows without protection')],
+  inertia: ({ inertia }) => [
+    inertiaNames()[inertia - 1],
+    L('classe d’inertie quotidienne ', 'daily inertia class ') + inertia + L(' sur 5', ' of 5')
+  ],
+  bay: inputs => [
+    n(inputs.bay, 1) + ' m²',
+    isDrawn(inputs.example)
+      ? L('les autres fenêtres ne changent pas', 'the other windows do not change')
+      : L(
+          `les autres fenêtres font ${n(9.5 * scaleOf(inputs), 1)} m² ensemble`,
+          `the other windows add up to ${n(9.5 * scaleOf(inputs), 1)} m²`
+        )
+  ],
+  width: inputs => [
+    n(inputs.width, 1) + ' × ' + n((80 * scaleOf(inputs)) / inputs.width, 1) + ' m',
+    L(`surface intérieure de ${n(80 * scaleOf(inputs), 0)} m²`, `${n(80 * scaleOf(inputs), 0)} m² interior area`)
+  ],
+  size: ({ size }) => [n(size, 0) + ' m²', L('habitables, sur un niveau', 'of living area, on one level')],
+  open: openWords,
+  zone: ({ zone }) => [cityOf(zone), L('zone ', 'zone ') + zone + ' · ' + stationOf(zone).altitude + ' m'],
+  future: futureWords,
+  turn: turnWords,
+  example: ({ example }) => {
+    const [, name, note] = houses().find(([id]) => id === example)!
+    return [name, note]
+  },
+  filing: ({ filing }) => [
+    filing || L('sans date', 'no date'),
+    L('fixe l’édition du plafond', 'sets the edition of the ceiling')
+  ]
+}
+const isMachine = (key: Setting): key is EquipmentKey => equipmentKeys.includes(key as EquipmentKey)
+/** One setting of a house in words, and the value behind them. */
+export const wordsFor = (key: Offered, inputs: Inputs): Words =>
+  isMachine(key) ? equipmentWords(key, inputs) : inWords[key](inputs)
 
 /** The inputs that turn a house into another type of house. All else stays, unless it comes from a declaration. */
 const toExample = (id: Example, inputs: Inputs): Patch =>
