@@ -93,6 +93,8 @@ Page 16 of the Annexe says: « Les résultats de calculs, intermédiaires ou fin
 - `scale`: multiplying each input in `of` by `by` leaves every output unchanged, except those in `grows`, which are multiplied too, by `grows_by` if it is given.
 - `rises`: adding `by` to each input in `of` never lowers an output, or one of those in `outputs`.
 
+In the last three, all inputs in `of` change at the same time, in every element.
+
 A property with `when` applies only if that condition holds, and one with `per` to each element for which it holds.
 
 They come from physics or algebra and not from the formulas, so they can reveal an error in the specification itself. Test them on your implementation with random inputs.

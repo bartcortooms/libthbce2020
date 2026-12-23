@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 40 |
-| Contradictions | Two places in the text disagree | 172 |
-| Gaps | The text does not say what to do, or leaves something undefined | 189 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 70 |
+| Contradictions | Two places in the text disagree | 187 |
+| Gaps | The text does not say what to do, or leaves something undefined | 209 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 74 |
 
 ## Errors
 
@@ -1112,6 +1112,73 @@ In 2012: The printed values for houses (p. 1176) add up to 1.001, and no correct
 
 Status: No official answer known.
 
+### Is the temperature of the water in the pipes fixed, or does the user enter it?
+
+[Heat lost by the hot water pipes inside a group](components/hot-water-pipes-of-a-group.yaml), `temperature-of-the-pipes` · Table 278, p. 1069, against §9.7.3.1.2, p. 1070, Table 271, p. 1044, and pp. 1035 and 1036
+
+- `fixed` **(chosen)**: It is always 53 °C. The component does not fill it in. The caller passes 53 for theta_2nd_e.
+- `forty-eight`: It is always 48 °C, the value of Table 271 in the sheet on the emission of hot water. Pass 48.
+- `entered`: The user enters it. Pass that value.
+
+In 2012: The table of names lists it among the parameters, without a conventional value (p. 950), and not among the constants (p. 951). The sheet on emission gives no value either (p. 934). The sentence on p. 952 is the same.
+
+Status: No official answer known.
+
+### If a group has several identical networks, is the default length that of each one or of all together?
+
+[Heat lost by the hot water pipes inside a group](components/hot-water-pipes-of-a-group.yaml), `default-length-of-several-networks` · §9.7.3.1.3, p. 1071, and Table 278, p. 1068, against Eqs. 1729 and 1732
+
+- `all-together` **(chosen)**: Of all together. Divide it by the number of networks, because Eq. 1732 multiplies by that number.
+- `each-one`: As the equations print. Every network has the full default length, and the losses grow with the number of networks.
+
+In 2012: The same sentence and the same equations (Eq. 1427, p. 953, and Eq. 1430, p. 955).
+
+Status: No official answer known.
+
+### Which uses take the default length of homes, 6 m per 80 m²?
+
+[Heat lost by the hot water pipes inside a group](components/hot-water-pipes-of-a-group.yaml), `uses-that-are-homes` · Eq. 1729, p. 1071, with pp. 473 and 1401 against pp. 65, 335 and 360
+
+- `three-uses` **(chosen)**: Houses (1), collective housing (2) and health establishments with beds (19).
+- `dwellings-only`: Houses and collective housing. An average of 80 m² is the size of a dwelling.
+
+In 2012: The table of plugs calls five uses homes (pp. 954–955), health establishments with beds among them. The equation has the same two cases (Eq. 1427, p. 953).
+
+Status: No official answer known.
+
+### Is the number of cold plugs fixed by the use, or does the user enter it?
+
+[Heat lost by the hot water pipes inside a group](components/hot-water-pipes-of-a-group.yaml), `number-of-plugs` · Table 279, p. 1072, against Table 278, p. 1068, and the figure on p. 1035
+
+- `from-the-table` **(chosen)**: Fixed by the use, with the values of Table 279.
+- `entered`: The user enters it. This component has no input for it, so T279 would have to be replaced.
+
+In 2012: The same words and a table of the same kind (pp. 954–955).
+
+Status: No official answer known.
+
+### Do the pipes lose heat in an hour without a draw that follows an hour with one?
+
+[Heat lost by the hot water pipes inside a group](components/hot-water-pipes-of-a-group.yaml), `hour-after-a-draw` · The list on pp. 1071–1072 against Eq. 1731, p. 1073
+
+- `no-loss` **(chosen)**: No, as Eq. 1731 prints. There is a loss only in hours with a draw.
+- `one-plug-fewer`: Yes, with one plug fewer. The second item of the list speaks of every hour that follows a draw.
+
+In 2012: The same list and the same equation (pp. 954–955).
+
+Status: No official answer known.
+
+### Can the pipes inside the heated volume take heat from a room that is warmer than their water?
+
+[Heat lost by the hot water pipes inside a group](components/hot-water-pipes-of-a-group.yaml), `room-warmer-than-the-water` · Eq. 1732 against Eq. 1733, p. 1073
+
+- `as-printed` **(chosen)**: Yes. The loss is then negative.
+- `not-below-0`: No. The loss is at least 0, as Eq. 1733 has it for the pipes outside.
+
+In 2012: The same difference between Eqs. 1430 and 1431 (p. 955).
+
+Status: No official answer known.
+
 ### Which temperature of a group does its air bring to the hall?
 
 [Air of the imaginary hall between the groups of a zone](components/imaginary-hall.yaml), `temperature-of-the-giving-group` · Steps 1 to 3 on p. 134, against Table 21, p. 137, and Figure 18, p. 131, with Eq. (1), p. 158, and p. 133
@@ -1242,6 +1309,89 @@ Status: No official answer known.
 In 2012: Table 54, p. 353, gives the daily capacity in kJ/(K.m²).
 
 Status: Confirmed by the ministry's Th-Bat rules of 29 April 2026, pp. 309 and 367.
+
+### Does the angle leave out what lies behind slightly protective obstacles?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `obstacles-to-deduct` · The first paragraph of §5.11.6 against its definitions, p. 247, and the figure on p. 248
+
+- `very-protective-only` **(chosen)**: No. Only very protective obstacles are left out.
+- `both-kinds`: Yes. Both kinds are left out. Then alpha is another angle, so this cannot be calculated here.
+
+Status: No official answer known. The definitions and the figure agree.
+
+### What is the view if slightly protective obstacles hide all of a road that fills more than 90°?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `hidden-over-a-wide-angle` · The definitions of vue directe and vue masquée, p. 247
+
+- `hidden` **(chosen)**: Hidden. The angle counts only if some part of the road is in sight.
+- `by-the-angle`: Direct, because the angle leaves out very protective obstacles only.
+
+Status: Settled by the column of the tables.
+
+### Does the angle span all of the road, or only the part within the greatest distance of its category?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `which-part-of-the-road` · The two figures on p. 246 and §5.11.5, p. 247, against the definitions on p. 247 and the figure on p. 248
+
+- `within-the-greatest-distance` **(chosen)**: Only the part within that distance.
+- `all-of-it`: All of it, as far as it runs. alpha is then a larger angle.
+
+Status: No official answer known.
+
+### From where is the greatest distance measured that cuts the road?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `centre-of-the-circle` · The figures on p. 246 against the last rows of the tables, pp. 249 and 250
+
+- `window` **(chosen)**: From the window, like d.
+- `building`: From the middle of the building.
+
+Status: No official answer known.
+
+### For which rooms does an obstacle at more than 250 m need 10 m more height?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `obstacle-beyond-250-m` · §5.11.5.1 against the figure above it, p. 247
+
+- `homes-only` **(chosen)**: For rooms used as dwellings. Elsewhere its real height counts, also in hotels and hostels.
+- `all-rooms`: For all rooms, as the figure draws it.
+
+Status: No official answer known.
+
+### Are distance and view those of the façade or of each window?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `facade-or-window` · §5.11.1, p. 245, and §5.11.4, p. 246
+
+- `window` **(chosen)**: Those of each window. Where all windows of a façade are in the same conditions, one stands for all.
+- `facade`: Those of the façade, with its shortest distance, for all its vertical windows.
+
+Status: No official answer known.
+
+### Do zones A, B and C of an airport count?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `airport-zones` · The table of §5.11.3 against that of §5.11.3.1, p. 246
+
+- `all-zones` **(chosen)**: Yes. They give BR3, and zone D gives BR2.
+- `zone-D-only`: No. Only a building in zone D is concerned.
+
+Status: Settled by the second table.
+
+### Which zone counts if the building is near two airports?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `several-airports` · §5.11.1, p. 245, against §5.11.6.1, p. 248
+
+- `the-noisiest-zone` **(chosen)**: The noisiest of all their plans.
+- `the-nearest-airport`: That of the nearest airport.
+
+Status: No official answer known.
+
+### Do bedrooms in class BR2 get any air through the windows at night?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `night-air-in-BR2` · §5.11.2.1, p. 245, against Table 42, p. 261
+
+- `table-42` **(chosen)**: Yes, some. Outside the heating season the table lets people open to 0.3 at night, in BR2 as in BR3.
+- `none`: No, as p. 245 describes BR2. The class stays the same, but window-opening would need another value.
+
+In 2012: Table 38, p. 246, has the same factor 0.3 at night for BR2 and BR3, times the share of occupied rooms.
+
+Status: No official answer known.
 
 ### Which empty hours count as an absence by day?
 
@@ -3031,6 +3181,28 @@ In 2012: Table 209, p. 942, lists the same input, and Eqs. 1412 to 1426, pp. 944
 
 Status: No official answer known.
 
+### Does a negative need for hot water count as a draw?
+
+[Heat lost by the hot water pipes inside a group](components/hot-water-pipes-of-a-group.yaml), `negative-need` · Eq. 1731, p. 1073
+
+- `as-printed` **(chosen)**: Yes. Every need other than 0 is a draw, however small.
+- `only-above-0`: No. Only a need above 0 is a draw, in this hour and in the one before.
+
+In 2012: The equation has the same test (p. 955).
+
+Status: No official answer known.
+
+### Was water drawn in the hour before the first hour of the year?
+
+[Heat lost by the hot water pipes inside a group](components/hot-water-pipes-of-a-group.yaml), `first-hour` · Eq. 1731, p. 1073, and Table 278, p. 1068
+
+- `nothing-drawn` **(chosen)**: No. Pass 0 for Q_w_em_1.
+- `last-hour-of-the-year`: As in the last hour of the year. Pass Q_w_em of that hour.
+
+In 2012: Not stated either (p. 955).
+
+Status: Ours. No official answer known.
+
 ### Is the temperature of the mixture the mean by mass?
 
 [Air of the imaginary hall between the groups of a zone](components/imaginary-hall.yaml), `mean-by-mass` · Eq. (1), p. 158
@@ -3165,6 +3337,176 @@ Status: No official answer known.
 In 2012: Eq. 91, p. 109, also adds only the lighting of the groups.
 
 Status: No page says it in words.
+
+### In which band does a distance lie that is exactly a limit, such as 65 m?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `limits-of-the-bands` · The tables of §5.11.7, pp. 249 and 250
+
+- `nearer-band` **(chosen)**: In the nearer one. 65 m belongs to 0–65 m.
+- `farther-band`: In the farther one. 65 m belongs to 65–125 m. The greatest distance stays in the last band, because the row after it says "more than".
+
+Status: No official answer known.
+
+### Is a view of exactly 90° direct or partial?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `exactly-90-degrees` · §5.11.6, p. 247
+
+- `partial` **(chosen)**: Partial.
+- `direct`: Direct.
+
+Status: No official answer known.
+
+### Which column holds if the road is out of sight, part of it behind very protective obstacles and part behind slightly protective ones?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `hidden-by-both-kinds` · §5.11.6, p. 247, and the heads of the columns, pp. 249 and 250
+
+- `slightly-protective` **(chosen)**: That of slightly protective obstacles, as soon as they are all that hides some part of the road.
+- `very-protective`: That of very protective obstacles, as soon as one of them hides some part. The inputs do not tell whether there is one, so this cannot be calculated here.
+
+Status: No official answer known.
+
+### Has a roof window in the slope that faces away from the road a rear view?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `roof-window-on-the-far-side` · The special case of an inclined window, p. 248, against the definition of vue arrière, p. 247
+
+- `rear` **(chosen)**: Yes, like a vertical window at the back.
+- `hidden`: No. Its view is hidden, by very protective obstacles if nothing else counts.
+
+Status: No official answer known.
+
+### Can a roof window have a view hidden by slightly protective obstacles?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `hidden-roof-window` · The special case of an inclined window, p. 248, against the definitions on p. 247
+
+- `by-the-obstacle` **(chosen)**: Yes, if the road would be in sight without such an obstacle.
+- `always-very-protective`: No. A roof window that does not see the road has a view hidden by very protective obstacles.
+
+Status: No official answer known.
+
+### Which walls are the rear façade? And what is the view of a wall that has no road in front of it, without any obstacle?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `which-side-is-the-rear` · The definitions of vue partielle, vue masquée and vue arrière, p. 247
+
+- `road-behind-the-wall` **(chosen)**: Every wall that has the whole road behind its plane is a rear one. If the road runs in front of the wall and a wing of the building hides it, the wing is an obstacle like any other.
+- `only-the-opposite-wall`: Only the wall opposite the one that faces the road. A side wall without a road in front of it has a view hidden by very protective obstacles, as if the building were one. rear is then no and alpha 0.
+- `every-shielded-wall`: Every wall from which the building hides the road, also by a wing.
+- `partial-without-obstacle`: Only the opposite wall. A side wall without a road in front of it has a partial view, because 0° is less than 90°. The inputs do not tell it from a wall behind an obstacle, so this cannot be calculated here.
+
+Status: No official answer known.
+
+### Is the view from the back still a rear one if an obstacle hides the road too, or if the road bends and can be seen?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `obstacle-at-the-back` · The definitions of vue masquée and vue arrière, p. 247
+
+- `rear-if-out-of-sight` **(chosen)**: With an obstacle, yes. If a bend brings some part of the road in front of the wall, no. Angle and obstacles then decide.
+- `hidden-if-any-obstacle`: With an obstacle the view is a hidden one. The inputs do not tell whether there is one at the back, so this cannot be calculated here.
+
+Status: No official answer known.
+
+### Do the 10 m also count when judging whether a far obstacle hides the road at all?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `ten-metres-for-which-test` · §5.11.5.1 and the figure above it, p. 247
+
+- `both-tests` **(chosen)**: Yes. Its top is taken 10 m lower for both tests.
+- `very-protective-only`: No. They only count when its top is compared with the storey.
+- `raise-the-window`: The window is taken 10 m higher, and the line of sight to the road is drawn from there. At the obstacle that line rises by less than 10 m.
+
+Status: No official answer known. The figure shows it.
+
+### Is an obstacle very protective if it is higher than the storey and the road can be seen over it, as with a road on a viaduct?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `high-obstacle-that-hides-nothing` · The definition of très protecteur, §5.11.5, p. 247
+
+- `must-hide` **(chosen)**: No. An obstacle counts only if it hides some part of the road.
+- `by-its-height`: Yes. Its height alone decides.
+
+Status: No official answer known.
+
+### With which height is the top of an obstacle compared?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `height-of-the-storey` · §5.11.5, p. 247
+
+- `floor-of-the-storey` **(chosen)**: With the floor of the storey.
+- `middle-of-the-window`: With the middle of the window.
+- `top-of-the-window`: With the top of the window. An obstacle is then very protective only if it covers all of it.
+
+Status: No official answer known.
+
+### Is the distance that to the nearest point of the road if that point is hidden?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `nearest-point-out-of-sight` · §5.11.4, p. 246
+
+- `nearest-point` **(chosen)**: Yes, seen or not.
+- `nearest-visible-point`: No, that to the nearest part that can be seen.
+
+Status: No official answer known.
+
+### What if the category changes along a road?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `road-that-changes-category` · §5.11.3 to §5.11.7, pp. 246 to 250
+
+- `one-element-each` **(chosen)**: Each part is a road of its own, with its own distance and angle.
+- `noisiest-for-all`: The whole road has its noisiest category.
+
+Status: No official answer known.
+
+### From where is the distance to a railway measured?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `edge-of-a-railway` · §5.11.4, p. 246
+
+- `nearest-edge` **(chosen)**: From the edge nearest to the building, as for a road.
+- `not-said`: The rule is for roads only, and another text must say it for a railway.
+
+Status: No official answer known.
+
+### Which zone counts if the limit between two noise zones crosses the building?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `building-in-two-zones` · §5.11.3.1, p. 246
+
+- `noisiest-zone` **(chosen)**: The noisier one, for all windows.
+- `zone-of-the-window`: That in which each window lies.
+
+Status: No official answer known.
+
+### Does a road or railway count that the prefect has not put in a category?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `road-without-a-category` · §5.11.1, p. 245, and the tables, pp. 249 and 250
+
+- `not-counted` **(chosen)**: No.
+- `estimated`: Yes, with a category estimated from its traffic.
+
+Status: No official answer known.
+
+### Which class has a window with no road in range and outside all airport zones?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `no-source-near` · The sheet as a whole, pp. 245 to 250
+
+- `BR1` **(chosen)**: BR1.
+- `no-class`: None. The sheet does not apply.
+
+Status: Settled by the last rows of the tables.
+
+### Which class has a window of a room where people only pass through?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `rooms-of-passing-occupation` · The last line of §5.11.2.1, p. 245
+
+- `by-the-tables` **(chosen)**: That of the tables, like any other window.
+- `always-BR1`: BR1, whatever the noise.
+- `never-BR1`: Never BR1. Nothing says which class it has instead, so this cannot be calculated here.
+- `no-class`: None. Such rooms are left out.
+
+In 2012: The table on p. 238 lists expo_BR as a number from 1 to 3 and does not say how it is found. A search of the text finds no sheet on it.
+
+Status: No official answer known.
+
+### Which holds if the tables and the order of 30 May 1996 on noise near roads and railways give different results?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `order-of-1996` · §5.11.2.1, p. 245
+
+- `tables` **(chosen)**: The tables of this sheet.
+- `the-order`: The order. A window is BR3 where that order asks for more than 30 dB of sound insulation.
+
+Status: No official answer known.
 
 ### Are 7 and 22 numbers of hours in the table or times on the clock?
 
@@ -4651,6 +4993,42 @@ Status: Settled by the equations.
 In 2012: Eqs. 87 to 92, pp. 108–109, divide by one area of the building, SHON RT, whatever the use.
 
 Status: Settled by p. 57 and the equations.
+
+### Can a roof window that sees the road have a partial view?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `roof-window-in-partial-view` · The special case of an inclined window, p. 248
+
+- `always-direct` **(chosen)**: No. Its view is direct as soon as it sees the road.
+- `by-the-angle`: Yes, if the angle is below 90°, as for a vertical window.
+
+Status: No official answer known.
+
+### Is an obstacle very protective if it is lower than the window, or higher?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `higher-or-lower` · §5.11.5, p. 247, the first paragraph against the two definitions
+
+- `higher` **(chosen)**: If it is at least as high.
+- `lower`: If it is lower, as the order of the words in the first paragraph suggests.
+
+Status: Settled by the definitions.
+
+### Is the distance of a roof window that of its middle, or of the middle of the roof above its room?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `roof-window-or-its-room` · The special case of an inclined window, p. 248
+
+- `window` **(chosen)**: That of the window.
+- `roof-of-the-room`: That of the part of the roof that belongs to the room.
+
+Status: The page allows both.
+
+### Does the zone of the airport decide alone, or does the noisier of airport and roads count?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `airport-and-roads` · §5.11.3.1, p. 246, against §5.11.6.1, p. 248
+
+- `the-noisier` **(chosen)**: The noisier.
+- `airport-alone`: In zones A to D only the airport counts.
+
+Status: Settled by p. 248.
 
 ### Do the loops include their last hour?
 
