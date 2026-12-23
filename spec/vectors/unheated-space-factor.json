@@ -1,0 +1,964 @@
+{
+ "component": "unheated-space-factor",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-formula-bridges-counted",
+   "why": "Formulas 4, 5 and 6 with every term non-zero; three outer and two inner elements",
+   "origin": "independent-reading",
+   "note": "The sums H_ue and H_iu are the reader's.",
+   "given": {
+    "H_ue": 123.985,
+    "H_iu": 11.143,
+    "air": "flow",
+    "Q_ue": 37.5,
+    "Q_iu": 6.2,
+    "U_V_ue": 0,
+    "A_ue": 1
+   },
+   "expect": {
+    "b_et_ns": 0.911808169897492,
+    "D_ue": 136.36,
+    "D_iu": 13.189
+   }
+  },
+  {
+   "id": "reader-formula-bridges-left-out",
+   "why": "Formulas 4, 5 and 6 with every term non-zero; three outer and two inner elements",
+   "origin": "independent-reading",
+   "note": "The sums H_ue and H_iu are the reader's.",
+   "given": {
+    "H_ue": 114.4,
+    "H_iu": 10.015,
+    "air": "flow",
+    "Q_ue": 37.5,
+    "Q_iu": 6.2,
+    "U_V_ue": 0,
+    "A_ue": 1
+   },
+   "expect": {
+    "b_et_ns": 0.913127719035409,
+    "D_ue": 126.775,
+    "D_iu": 12.061
+   }
+  },
+  {
+   "id": "reader-formula-qiu-zero",
+   "why": "The usual case according to the text: Qiu = 0",
+   "origin": "independent-reading",
+   "note": "The sums H_ue and H_iu are the reader's.",
+   "given": {
+    "H_ue": 123.985,
+    "H_iu": 11.143,
+    "air": "flow",
+    "Q_ue": 37.5,
+    "Q_iu": 0,
+    "U_V_ue": 0,
+    "A_ue": 1
+   },
+   "expect": {
+    "b_et_ns": 0.924455773780872,
+    "D_ue": 136.36,
+    "D_iu": 11.143
+   }
+  },
+  {
+   "id": "reader-formula-constant-034",
+   "why": "Same house through (7): UV_ue = 0.34 q_ue, DV_ue = UV_ue A_ue",
+   "origin": "independent-reading",
+   "note": "The air loss per m² is the reader's, from 0.34 and the flow per m².",
+   "given": {
+    "H_ue": 123.985,
+    "H_iu": 11.143,
+    "air": "type",
+    "Q_ue": 0,
+    "Q_iu": 6.2,
+    "U_V_ue": 0.25398406374502,
+    "A_ue": 50.2
+   },
+   "expect": {
+    "b_et_ns": 0.912028761239028,
+    "D_ue": 136.735,
+    "D_iu": 13.189
+   }
+  },
+  {
+   "id": "reader-garage-default-uv-in-formula",
+   "why": "Garage of a house, UV_ue = 3 (Table 6) used in (7), (5), (4)",
+   "origin": "independent-reading",
+   "given": {
+    "H_ue": 114.4,
+    "H_iu": 10.015,
+    "air": "type",
+    "Q_ue": 0,
+    "Q_iu": 0,
+    "U_V_ue": 3,
+    "A_ue": 50.2
+   },
+   "expect": {
+    "b_et_ns": 0.963583804519753,
+    "D_ue": 265,
+    "D_iu": 10.015
+   }
+  },
+  {
+   "id": "reader-sealed-inner-room",
+   "why": "No loss to the outside: Due = 0, Diu > 0",
+   "origin": "independent-reading",
+   "given": {
+    "H_ue": 0,
+    "H_iu": 9.5,
+    "air": "flow",
+    "Q_ue": 0,
+    "Q_iu": 0,
+    "U_V_ue": 0,
+    "A_ue": 1
+   },
+   "expect": {
+    "b_et_ns": 0
+   }
+  },
+  {
+   "id": "reader-no-inner-loss",
+   "why": "Diu = 0, Due > 0",
+   "origin": "independent-reading",
+   "given": {
+    "H_ue": 120,
+    "H_iu": 0,
+    "air": "flow",
+    "Q_ue": 0,
+    "Q_iu": 0,
+    "U_V_ue": 0,
+    "A_ue": 1
+   },
+   "expect": {
+    "b_et_ns": 1
+   }
+  },
+  {
+   "id": "refused-reader-both-zero",
+   "why": "Due = Diu = 0: 0/0",
+   "origin": "independent-reading",
+   "given": {
+    "H_ue": 0,
+    "H_iu": 0,
+    "air": "flow",
+    "Q_ue": 0,
+    "Q_iu": 0,
+    "U_V_ue": 0,
+    "A_ue": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-two-rooms-other-room-as-outside-garage",
+   "why": "Garage beside an attic, both unheated",
+   "origin": "independent-reading",
+   "note": "The wall between the two spaces is part of H_ue.",
+   "given": {
+    "H_ue": 151,
+    "H_iu": 9.5,
+    "air": "flow",
+    "Q_ue": 0,
+    "Q_iu": 0,
+    "U_V_ue": 0,
+    "A_ue": 1
+   },
+   "expect": {
+    "b_et_ns": 0.940809968847352
+   }
+  },
+  {
+   "id": "reader-two-rooms-other-room-as-outside-attic",
+   "why": "Garage beside an attic, both unheated",
+   "origin": "independent-reading",
+   "note": "The wall between the two spaces is part of H_ue.",
+   "given": {
+    "H_ue": 441.4,
+    "H_iu": 22,
+    "air": "flow",
+    "Q_ue": 0,
+    "Q_iu": 0,
+    "U_V_ue": 0,
+    "A_ue": 1
+   },
+   "expect": {
+    "b_et_ns": 0.952524816573155
+   }
+  },
+  {
+   "id": "reader-two-rooms-ignored-garage",
+   "why": "Same",
+   "origin": "independent-reading",
+   "note": "The wall between the two spaces is left out of H_ue. This follows the option left-out of the reading another-unheated-space, which changes no formula.",
+   "given": {
+    "H_ue": 120,
+    "H_iu": 9.5,
+    "air": "flow",
+    "Q_ue": 0,
+    "Q_iu": 0,
+    "U_V_ue": 0,
+    "A_ue": 1
+   },
+   "expect": {
+    "b_et_ns": 0.926640926640927
+   }
+  },
+  {
+   "id": "reader-two-rooms-ignored-attic",
+   "why": "Same",
+   "origin": "independent-reading",
+   "note": "The wall between the two spaces is left out of H_ue. This follows the option left-out of the reading another-unheated-space, which changes no formula.",
+   "given": {
+    "H_ue": 410.4,
+    "H_iu": 22,
+    "air": "flow",
+    "Q_ue": 0,
+    "Q_iu": 0,
+    "U_V_ue": 0,
+    "A_ue": 1
+   },
+   "expect": {
+    "b_et_ns": 0.949121184088807
+   }
+  },
+  {
+   "id": "garage-with-default-air",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 132,
+    "H_iu": 4.5,
+    "air": "type",
+    "Q_ue": 0,
+    "Q_iu": 0,
+    "U_V_ue": 3,
+    "A_ue": 60
+   },
+   "expect": {
+    "b_et_ns": 0.985781990521327,
+    "D_ue": 312,
+    "D_iu": 4.5
+   },
+   "intermediate": {
+    "D_V_ue": 180,
+    "D_V_iu": 0
+   }
+  },
+  {
+   "id": "garage-with-known-air",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 132,
+    "H_iu": 4.5,
+    "air": "flow",
+    "Q_ue": 80,
+    "Q_iu": 0,
+    "U_V_ue": 3,
+    "A_ue": 60
+   },
+   "expect": {
+    "b_et_ns": 0.9723756906077348,
+    "D_ue": 158.4,
+    "D_iu": 4.5
+   },
+   "intermediate": {
+    "D_V_ue": 26.4,
+    "D_V_iu": 0
+   }
+  },
+  {
+   "id": "air-from-the-house",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 132,
+    "H_iu": 4.5,
+    "air": "flow",
+    "Q_ue": 80,
+    "Q_iu": 30,
+    "U_V_ue": 3,
+    "A_ue": 60
+   },
+   "expect": {
+    "b_et_ns": 0.9166666666666666,
+    "D_ue": 158.4,
+    "D_iu": 14.4
+   },
+   "intermediate": {
+    "D_V_ue": 26.4,
+    "D_V_iu": 9.9
+   }
+  },
+  {
+   "id": "attic-with-much-air",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 220,
+    "H_iu": 12,
+    "air": "type",
+    "Q_ue": 0,
+    "Q_iu": 0,
+    "U_V_ue": 9,
+    "A_ue": 110
+   },
+   "expect": {
+    "b_et_ns": 0.9901800327332242,
+    "D_ue": 1210,
+    "D_iu": 12
+   },
+   "intermediate": {
+    "D_V_ue": 990,
+    "D_V_iu": 0
+   }
+  },
+  {
+   "id": "space-inside-the-building",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 6,
+    "H_iu": 40,
+    "air": "type",
+    "Q_ue": 0,
+    "Q_iu": 0,
+    "U_V_ue": 0.3,
+    "A_ue": 10
+   },
+   "expect": {
+    "b_et_ns": 0.1836734693877551,
+    "D_ue": 9,
+    "D_iu": 40
+   },
+   "intermediate": {
+    "D_V_ue": 3,
+    "D_V_iu": 0
+   }
+  },
+  {
+   "id": "no-loss-to-the-outside",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 0,
+    "H_iu": 4.5,
+    "air": "type",
+    "Q_ue": 0,
+    "Q_iu": 0,
+    "U_V_ue": 0,
+    "A_ue": 60
+   },
+   "expect": {
+    "b_et_ns": 0,
+    "D_ue": 0,
+    "D_iu": 4.5
+   },
+   "intermediate": {
+    "D_V_ue": 0,
+    "D_V_iu": 0
+   }
+  },
+  {
+   "id": "only-air-to-the-outside",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 0,
+    "H_iu": 4.5,
+    "air": "flow",
+    "Q_ue": 50,
+    "Q_iu": 0,
+    "U_V_ue": 3,
+    "A_ue": 60
+   },
+   "expect": {
+    "b_et_ns": 0.7857142857142857,
+    "D_ue": 16.5,
+    "D_iu": 4.5
+   },
+   "intermediate": {
+    "D_V_ue": 16.5,
+    "D_V_iu": 0
+   }
+  },
+  {
+   "id": "no-contact-with-the-house",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 132,
+    "H_iu": 0,
+    "air": "type",
+    "Q_ue": 0,
+    "Q_iu": 0,
+    "U_V_ue": 3,
+    "A_ue": 60
+   },
+   "expect": {
+    "b_et_ns": 1,
+    "D_ue": 312,
+    "D_iu": 0
+   },
+   "intermediate": {
+    "D_V_ue": 180,
+    "D_V_iu": 0
+   }
+  },
+  {
+   "id": "no-outer-wall",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 132,
+    "H_iu": 4.5,
+    "air": "type",
+    "Q_ue": 0,
+    "Q_iu": 0,
+    "U_V_ue": 3,
+    "A_ue": 0
+   },
+   "expect": {
+    "b_et_ns": 0.967032967032967,
+    "D_ue": 132,
+    "D_iu": 4.5
+   },
+   "intermediate": {
+    "D_V_ue": 0,
+    "D_V_iu": 0
+   }
+  },
+  {
+   "id": "refused-without-any-loss",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 0,
+    "H_iu": 0,
+    "air": "type",
+    "Q_ue": 0,
+    "Q_iu": 0,
+    "U_V_ue": 0,
+    "A_ue": 60
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-loss",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": -1,
+    "H_iu": 4.5,
+    "air": "type",
+    "Q_ue": 0,
+    "Q_iu": 0,
+    "U_V_ue": 3,
+    "A_ue": 60
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-loss-to-the-house",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 132,
+    "H_iu": -1,
+    "air": "type",
+    "Q_ue": 0,
+    "Q_iu": 0,
+    "U_V_ue": 3,
+    "A_ue": 60
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-flow",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 132,
+    "H_iu": 4.5,
+    "air": "flow",
+    "Q_ue": -1,
+    "Q_iu": 0,
+    "U_V_ue": 3,
+    "A_ue": 60
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-flow-from-the-house",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 132,
+    "H_iu": 4.5,
+    "air": "type",
+    "Q_ue": 0,
+    "Q_iu": -1,
+    "U_V_ue": 3,
+    "A_ue": 60
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-area",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 132,
+    "H_iu": 4.5,
+    "air": "type",
+    "Q_ue": 0,
+    "Q_iu": 0,
+    "U_V_ue": 3,
+    "A_ue": -1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-air-loss",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 132,
+    "H_iu": 4.5,
+    "air": "type",
+    "Q_ue": 0,
+    "Q_iu": 0,
+    "U_V_ue": -1,
+    "A_ue": 60
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 167.4,
+    "H_iu": 19.2,
+    "air": "type",
+    "Q_ue": 304.2,
+    "Q_iu": 0,
+    "U_V_ue": 0,
+    "A_ue": 94.9
+   },
+   "expect": {
+    "b_et_ns": 0.8971061093247589,
+    "D_ue": 167.4,
+    "D_iu": 19.2
+   },
+   "intermediate": {
+    "D_V_ue": 0,
+    "D_V_iu": 0
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 135.8,
+    "H_iu": 26,
+    "air": "flow",
+    "Q_ue": 357.4,
+    "Q_iu": 0,
+    "U_V_ue": 0,
+    "A_ue": 57.4
+   },
+   "expect": {
+    "b_et_ns": 0.9070572170070994,
+    "D_ue": 253.742,
+    "D_iu": 26
+   },
+   "intermediate": {
+    "D_V_ue": 117.942,
+    "D_V_iu": 0
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 67.2,
+    "H_iu": 30.1,
+    "air": "type",
+    "Q_ue": 1.2,
+    "Q_iu": 22.8,
+    "U_V_ue": 1.1,
+    "A_ue": 49.3
+   },
+   "expect": {
+    "b_et_ns": 0.76345140644058,
+    "D_ue": 121.43,
+    "D_iu": 37.624
+   },
+   "intermediate": {
+    "D_V_ue": 54.23,
+    "D_V_iu": 7.524
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 82.8,
+    "H_iu": 26.5,
+    "air": "flow",
+    "Q_ue": 74.6,
+    "Q_iu": 13.7,
+    "U_V_ue": 6,
+    "A_ue": 7
+   },
+   "expect": {
+    "b_et_ns": 0.7759229696833985,
+    "D_ue": 107.418,
+    "D_iu": 31.021
+   },
+   "intermediate": {
+    "D_V_ue": 24.618,
+    "D_V_iu": 4.521
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 102.1,
+    "H_iu": 43.1,
+    "air": "type",
+    "Q_ue": 202.8,
+    "Q_iu": 55.3,
+    "U_V_ue": 0,
+    "A_ue": 90.3
+   },
+   "expect": {
+    "b_et_ns": 0.62465967977779,
+    "D_ue": 102.1,
+    "D_iu": 61.349
+   },
+   "intermediate": {
+    "D_V_ue": 0,
+    "D_V_iu": 18.249
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 60.8,
+    "H_iu": 16.6,
+    "air": "type",
+    "Q_ue": 301.7,
+    "Q_iu": 0,
+    "U_V_ue": 0.3,
+    "A_ue": 96.9
+   },
+   "expect": {
+    "b_et_ns": 0.8440875363952287,
+    "D_ue": 89.87,
+    "D_iu": 16.6
+   },
+   "intermediate": {
+    "D_V_ue": 29.07,
+    "D_V_iu": 0
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 178.8,
+    "H_iu": 47.8,
+    "air": "type",
+    "Q_ue": 240.8,
+    "Q_iu": 55.4,
+    "U_V_ue": 0.3,
+    "A_ue": 62.7
+   },
+   "expect": {
+    "b_et_ns": 0.7493970238004946,
+    "D_ue": 197.61,
+    "D_iu": 66.082
+   },
+   "intermediate": {
+    "D_V_ue": 18.81,
+    "D_V_iu": 18.282
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 0,
+    "H_iu": 29.2,
+    "air": "flow",
+    "Q_ue": 298.6,
+    "Q_iu": 0,
+    "U_V_ue": 9,
+    "A_ue": 98.2
+   },
+   "expect": {
+    "b_et_ns": 0.7714070989055724,
+    "D_ue": 98.538,
+    "D_iu": 29.2
+   },
+   "intermediate": {
+    "D_V_ue": 98.538,
+    "D_V_iu": 0
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 158.6,
+    "H_iu": 21,
+    "air": "type",
+    "Q_ue": 58.7,
+    "Q_iu": 0,
+    "U_V_ue": 0,
+    "A_ue": 116.5
+   },
+   "expect": {
+    "b_et_ns": 0.8830734966592427,
+    "D_ue": 158.6,
+    "D_iu": 21
+   },
+   "intermediate": {
+    "D_V_ue": 0,
+    "D_V_iu": 0
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 199.8,
+    "H_iu": 47.8,
+    "air": "type",
+    "Q_ue": 273.4,
+    "Q_iu": 43.6,
+    "U_V_ue": 6.2,
+    "A_ue": 95.5
+   },
+   "expect": {
+    "b_et_ns": 0.9271878307621697,
+    "D_ue": 791.9,
+    "D_iu": 62.188
+   },
+   "intermediate": {
+    "D_V_ue": 592.1,
+    "D_V_iu": 14.388
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 0,
+    "H_iu": 61,
+    "air": "type",
+    "Q_ue": 51.9,
+    "Q_iu": 56.7,
+    "U_V_ue": 4.5,
+    "A_ue": 103.5
+   },
+   "expect": {
+    "b_et_ns": 0.8538648959320648,
+    "D_ue": 465.75,
+    "D_iu": 79.711
+   },
+   "intermediate": {
+    "D_V_ue": 465.75,
+    "D_V_iu": 18.711
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 31.1,
+    "H_iu": 2.9,
+    "air": "type",
+    "Q_ue": 326.5,
+    "Q_iu": 0,
+    "U_V_ue": 9,
+    "A_ue": 93
+   },
+   "expect": {
+    "b_et_ns": 0.996670493685419,
+    "D_ue": 868.1,
+    "D_iu": 2.9
+   },
+   "intermediate": {
+    "D_V_ue": 837,
+    "D_V_iu": 0
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 149.2,
+    "H_iu": 57.1,
+    "air": "type",
+    "Q_ue": 89.3,
+    "Q_iu": 0,
+    "U_V_ue": 9,
+    "A_ue": 5.4
+   },
+   "expect": {
+    "b_et_ns": 0.775990584542958,
+    "D_ue": 197.8,
+    "D_iu": 57.1
+   },
+   "intermediate": {
+    "D_V_ue": 48.6,
+    "D_V_iu": 0
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 40.4,
+    "H_iu": 57.8,
+    "air": "flow",
+    "Q_ue": 318,
+    "Q_iu": 0,
+    "U_V_ue": 0,
+    "A_ue": 59.7
+   },
+   "expect": {
+    "b_et_ns": 0.7154671655016245,
+    "D_ue": 145.34,
+    "D_iu": 57.8
+   },
+   "intermediate": {
+    "D_V_ue": 104.94,
+    "D_V_iu": 0
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 155.3,
+    "H_iu": 1.5,
+    "air": "type",
+    "Q_ue": 156.9,
+    "Q_iu": 0,
+    "U_V_ue": 1.2,
+    "A_ue": 99.3
+   },
+   "expect": {
+    "b_et_ns": 0.9945644296274823,
+    "D_ue": 274.46,
+    "D_iu": 1.5
+   },
+   "intermediate": {
+    "D_V_ue": 119.16,
+    "D_V_iu": 0
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 0,
+    "H_iu": 18.7,
+    "air": "flow",
+    "Q_ue": 223.5,
+    "Q_iu": 0,
+    "U_V_ue": 0,
+    "A_ue": 111.5
+   },
+   "expect": {
+    "b_et_ns": 0.7977394408090422,
+    "D_ue": 73.755,
+    "D_iu": 18.7
+   },
+   "intermediate": {
+    "D_V_ue": 73.755,
+    "D_V_iu": 0
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 117.1,
+    "H_iu": 48.8,
+    "air": "type",
+    "Q_ue": 339.2,
+    "Q_iu": 0,
+    "U_V_ue": 3,
+    "A_ue": 38.5
+   },
+   "expect": {
+    "b_et_ns": 0.8265813788201848,
+    "D_ue": 232.6,
+    "D_iu": 48.8
+   },
+   "intermediate": {
+    "D_V_ue": 115.5,
+    "D_V_iu": 0
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 0,
+    "H_iu": 62.1,
+    "air": "type",
+    "Q_ue": 324.5,
+    "Q_iu": 16.6,
+    "U_V_ue": 3,
+    "A_ue": 62.5
+   },
+   "expect": {
+    "b_et_ns": 0.7350692729282807,
+    "D_ue": 187.5,
+    "D_iu": 67.578
+   },
+   "intermediate": {
+    "D_V_ue": 187.5,
+    "D_V_iu": 5.478
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 142.6,
+    "H_iu": 26.2,
+    "air": "type",
+    "Q_ue": 317.8,
+    "Q_iu": 35.6,
+    "U_V_ue": 0,
+    "A_ue": 87.2
+   },
+   "expect": {
+    "b_et_ns": 0.7898176662161863,
+    "D_ue": 142.6,
+    "D_iu": 37.948
+   },
+   "intermediate": {
+    "D_V_ue": 0,
+    "D_V_iu": 11.748
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "H_ue": 0,
+    "H_iu": 62.7,
+    "air": "type",
+    "Q_ue": 228,
+    "Q_iu": 17.5,
+    "U_V_ue": 0,
+    "A_ue": 74.5
+   },
+   "expect": {
+    "b_et_ns": 0,
+    "D_ue": 0,
+    "D_iu": 68.475
+   },
+   "intermediate": {
+    "D_V_ue": 0,
+    "D_V_iu": 5.775
+   }
+  }
+ ]
+}

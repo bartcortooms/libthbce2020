@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 31 |
-| Contradictions | Two places in the text disagree | 135 |
-| Gaps | The text does not say what to do, or leaves something undefined | 132 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 52 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 32 |
+| Contradictions | Two places in the text disagree | 138 |
+| Gaps | The text does not say what to do, or leaves something undefined | 151 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 55 |
 
 ## Errors
 
@@ -311,6 +311,15 @@ Status: No official answer known.
 In 2012: Sheet 5.2 goes from the preliminaries straight to the direct irradiance (p. 47) and has no such angle there.
 
 Status: Geometry. No official answer known.
+
+### Are the values of Table 6 in W/(m.K) or in W/(m²K)?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `unit-of-table-6` · Heading of Table 6, p. 26, against Formula 7, p. 21
+
+- `per-area` **(chosen)**: W/(m²K).
+- `as-printed`: W/(m.K). Then Formula 7 gives no loss in W/K. Not calculated here.
+
+Status: No official correction known.
 
 ### To which group does a window between south-east and south belong, from 315° to 360°?
 
@@ -1574,6 +1583,34 @@ Status: No official answer known. The choice changes L_gr_pt only.
 In 2012: The same two ranges, in Table 14 (p. 117) and Table 19 (p. 133).
 
 Status: No official answer known. The choice decides which inputs are refused and changes no formula.
+
+### Is the heat capacity of air 0.33 or 0.34 Wh/(m³K)?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `heat-capacity-of-air` · Formula 6 against the line below Formula 7, p. 21
+
+- `as-printed` **(chosen)**: 0.33 for a flow in Formula 6, and 0.34 for the flow per m² that gives UV,ue.
+- `always-0.34`: 0.34 in both places.
+- `always-0.33`: 0.33 in both places. Here this is the same as the first option. unheated-space-factor-default would change.
+
+Status: No official answer known.
+
+### Is a space heated to exactly 12 °C an unheated space?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `exactly-12-degrees` · Definition of "espace chauffé", p. 7, against Annexe III, p. 118
+
+- `unheated` **(chosen)**: Yes. A heated space is heated to more than 12 °C.
+- `heated`: No. An unheated space is heated to less than 12 °C, or not at all.
+
+Status: No official answer known.
+
+### Does a veranda have a fixed factor or one for each hour?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `veranda` · Tables 2 to 6, pp. 22 to 26, against Annexe III, p. 118
+
+- `each-hour` **(chosen)**: In the hourly calculation glazed-buffer-space gives its factors, if its outer surface is mostly glass. The default serves only where the rules ask for a fixed factor, as in Formulas 1 to 3.
+- `fixed`: It has the factor of the tables all year, as an input of unglazed-buffer-space.
+
+Status: No official answer known.
 
 ### Do the windows in façades enter the groups of directions, or those in roofs?
 
@@ -2972,6 +3009,186 @@ In 2012: Eq. 150, p. 137, prints no limit either.
 
 Status: No official answer known. It matters only with a water heater in the space.
 
+### When does air from the house count?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `air-from-the-house` · The line on Qiu, p. 21, "généralement nul"
+
+- `zero-unless-known` **(chosen)**: Q_iu is 0, unless the project has a system that blows air from the house into the space.
+- `always-zero`: It is 0 in every project. The caller gives 0.
+
+Status: No official answer known.
+
+### Does the door between the house and the garage count, and how?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `door-to-the-house` · §1.5.1, p. 21, with §1.3.3.1, p. 13
+
+- `as-a-wall` **(chosen)**: Yes. Its area times its transmittance is part of H_iu, and it is an opaque wall in the hourly calculation.
+- `left-out`: No.
+
+Status: No official answer known.
+
+### Do the losses H_ue and H_iu include thermal bridges?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `thermal-bridges-of-the-space` · Formula 5, p. 21, which does not define them, with the definition of H on p. 8
+
+- `counted` **(chosen)**: Yes, area times transmittance plus length times ψ.
+- `left-out`: No, area times transmittance only.
+
+Status: No official answer known.
+
+### How does a wall to another unheated space count, for example between a garage and the attic above it?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `another-unheated-space` · The line on Aue, p. 21, against the line on Due
+
+- `as-outdoors` **(chosen)**: As if the other space were as cold as outdoors. The wall is part of H_ue and of A_ue, and air from there is part of Q_ue.
+- `left-out`: Not at all.
+- `together`: The temperatures of both spaces follow from one balance. Not calculated here.
+
+Status: No official answer known.
+
+### May the default air loss of Table 6 be used in the calculation?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `default-air-in-formula-4` · Formula 7, p. 21, with §1.5.2.2, p. 26
+
+- `allowed` **(chosen)**: Yes, if the air flow is not known.
+- `only-in-the-tables`: No, it serves only to enter Tables 2 to 5. The calculation needs a flow.
+
+Status: No official answer known.
+
+### Does a space that touches several groups of rooms have one factor or one for each group?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `several-groups` · The line on Diu, p. 21, "du volume chauffé", with Annexe III, p. 118
+
+- `one` **(chosen)**: One. H_iu and Q_iu are the sums over all heated rooms that touch the space.
+- `each`: One for each group, with the walls of that group only.
+
+Status: No official answer known.
+
+### Does a space with large permanent openings count as outdoors, with a factor 1?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `open-space` · Note 1 of Table 1, p. 13, against §1.5.1, p. 21
+
+- `still-a-space` **(chosen)**: No. It has a factor like any other unheated space.
+- `outdoors`: Yes, from 0.005 m² of openings per m³. The factor is then 1.
+
+Status: No official answer known.
+
+### Does the floor of the space on the ground count in its heat loss H_ue and its outer area A_ue?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `floor-on-the-ground` · §1.5.1, p. 21, with Formula 230, p. 240
+
+- `left-out` **(chosen)**: No.
+- `counted`: Yes, in both.
+- `loss-only`: Its loss counts in H_ue. Its area does not count in A_ue.
+
+Status: No official answer known.
+
+### Does this factor apply to a crawl space or an unheated basement?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `crawl-space-or-basement` · §1.4.1, p. 19, with §1.4.2 and §1.4.3, p. 20, against §1.5.1, p. 21
+
+- `one` **(chosen)**: No. Their factor is 1, and they are no buffer space in the hourly calculation.
+- `calculated`: Yes, as for any unheated space.
+
+Status: No official answer known.
+
+### May the resistance Ru of an uninsulated attic or garage replace the factor?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `resistance-instead` · §4.3.1.1.1.4, pp. 239 and 240, with the note on p. 21
+
+- `factor` **(chosen)**: Use the factor. The wall keeps its own transmittance.
+- `resistance`: Add Ru to the resistance of the wall, which then faces outdoors with a factor 1. The outer envelope of the space must be uninsulated. It is for an insulated ceiling below an attic that is not in use (Table 58, p. 239), or for a small space beside the building, such as a garage (Formula 230, p. 240). Not calculated here.
+
+Status: Both ways are official. The choice is the project's.
+
+### When may a project take the default instead of the calculation?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `when-allowed` · §1.5.2.1, p. 22, "en absence de toute justification particulière"
+
+- `without-the-losses` **(chosen)**: If it has no calculation of the losses of the space. A known air flow may still replace Table 6.
+- `always`: Whenever it likes.
+
+Status: No official answer known.
+
+### When does a side count as insulated if its walls differ?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `insulated-side` · Tables 2 to 5, pp. 22 to 25, with the definition on p. 7
+
+- `every-opaque-wall` **(chosen)**: If each opaque wall of that side has a transmittance of at most 0.5 W/(m²K). Doors and windows do not decide.
+- `everything`: If each wall, door and window of that side has a transmittance of at most 0.5 W/(m²K).
+- `larger-part`: If more than half of its area has a transmittance of at most 0.5 W/(m²K).
+- `on-average`: If the average transmittance of the side, weighted by area, is at most 0.5 W/(m²K).
+
+Status: No official answer known.
+
+### What is the air loss of a space that Table 6 does not name, such as a workshop of a house or the attic of an office?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `space-not-in-table-6` · Table 6, p. 26
+
+- `as-other` **(chosen)**: A space of a house has 3 W/(m²K), as "autres dépendances" of flats and other buildings. An attic of any building has the values for the attic of a house.
+- `no-default`: There is none. The flow must be known. Not calculated here.
+
+Status: No official answer known.
+
+### Is the area of an attic that of its floor or that of its roof?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `area-of-an-attic` · The line on Ac, p. 27, "la surface du comble"
+
+- `floor` **(chosen)**: Its floor.
+- `roof`: The slopes of the roof. The caller gives that area.
+
+Status: No official answer known.
+
+### What is the factor for a wall to a building next door?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `building-next-door` · Last row of Table 6, p. 27, "Bâtiments adjacents chauffés par intermittence autres que d'habitation (b = 0,2)"
+
+- `fixed` **(chosen)**: 0.2 if it is heated from time to time and is no dwelling, whatever its losses and whatever stands beside it. A dwelling, or a building that is heated all the time, is a heated space: its wall loses nothing.
+- `default-only`: 0.2 only for want of a calculation with Formula 4. The rest is the same.
+- `after-the-tertiary-list`: 0.2 only beside an office or another building that is no dwelling.
+
+Status: No official answer known.
+
+### How is an attic ventilated whose openings are exactly 0.0003 or 0.003 of its area?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `exact-limits` · Table 6, p. 26
+
+- `the-stronger` **(chosen)**: As in the class above, with more air.
+- `the-weaker`: As in the class below.
+- `weakly-at-both`: Weakly ventilated at both limits.
+
+Status: No official answer known.
+
+### What is the value between two columns?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `between-the-columns` · Tables 2 and 4, pp. 22 and 24, against the notes under Tables 3 and 5, pp. 23 and 25
+
+- `interpolate` **(chosen)**: Interpolate in all four tables.
+- `next-column`: Take the next column to the right, with the larger loss. Tables 3 and 5 are interpolated.
+- `next-column-everywhere`: Take the next column to the right in all four tables.
+- `no-value`: There is no value in Tables 2 and 4. Use Formula 4. Not calculated here.
+
+Status: No official answer known.
+
+### Is the ratio of the areas interpolated too?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `between-the-rows` · The notes under Tables 3 and 5, pp. 23 and 25
+
+- `steps` **(chosen)**: No. A row holds for its whole range, limit included.
+- `interpolate`: Yes, with each value at the upper limit of its row. Not calculated here.
+
+Status: No official answer known.
+
+### What if U_V_ue is above 9 W/(m²K)?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `beyond-the-last-column` · Tables 2 to 5, pp. 22 to 25
+
+- `refuse` **(chosen)**: There is no value. Use Formula 4.
+- `last-column`: The value under 9. Not calculated here.
+- `extend`: Go on along the line from 7 to 9, which can pass 1. Not calculated here.
+
+Status: No official answer known.
+
 ### What is Sors if fewer than two groups have open windows?
 
 [Outdoor air through open windows](components/window-airflow.yaml), `windows-in-one-group` · Eqs. 252 and 253, with the note and the box, pp. 269 and 270
@@ -3712,6 +3929,33 @@ Status: The equation. No official answer known.
 In 2012: Eqs. 458 and 463, pp. 346–347, print the star as a superscript with l on the line after it, and Table 52, p. 344, has the same names. It does not help.
 
 Status: No official answer known.
+
+### Is the factor the gap between the space and outdoors, or between the house and the space?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `what-the-factor-measures` · The first sentence of §1.5, p. 21, against Formula 4
+
+- `house-to-space` **(chosen)**: The gap between the house and the space, divided by the gap between the house and outdoors.
+- `space-to-outdoors`: The gap between the space and outdoors. That is 1 − b.
+
+Status: Settled by the formula.
+
+### Can the factor be below 0 or above 1?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `outside-0-and-1` · Formula 4, p. 21, against Annexe III, Table 19, p. 120, which allows −5 to 1
+
+- `never` **(chosen)**: No. Losses are not negative, so Formula 4 gives 0 to 1.
+- `by-a-heat-balance`: Yes, for a space with a heat source such as a boiler. The rules print nothing for it. Not calculated here.
+
+Status: Settled for Formula 4. No use of the lower limit −5 is known.
+
+### Which resistance of the surfaces belongs in the transmittance of a wall between the house and the space?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `resistance-of-the-surfaces` · Note 2 of Table 1, p. 13
+
+- `inside-twice` **(chosen)**: The inside value on both faces.
+- `inside-and-outside`: One inside and one outside value, as for a wall to the outside.
+
+Status: Settled by the note.
 
 ### Can the air that the wind drives in leave through roof windows?
 

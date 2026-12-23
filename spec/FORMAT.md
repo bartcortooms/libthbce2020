@@ -6,7 +6,7 @@ A component is one calculation of the method, small enough to be read, implement
 
 | Key | Content |
 | --- | --- |
-| `source` | The official text: its name, the SHA-256 of the edition that was read, and the section. Pages and equation numbers refer to that edition. Other editions number them differently |
+| `source` | The official text: its name, the SHA-256 of the edition that was read, and the section. It may be another document than Annexe III. Pages and equation numbers refer to that document and edition. Other editions number them differently |
 | `constants`, `inputs` | Named quantities, each with its unit. Your caller supplies the inputs |
 | `state` | Inputs that are results of the previous time step. `initial` says what is known about the first value |
 | `equations` | One formula per name, **in the order in which they can be calculated**. A formula uses only constants, inputs, state and names above it |
@@ -52,7 +52,7 @@ A formula with `per: wall` cannot contain `sum_over(wall, ...)`. The sum needs a
 
 ### Choices and tables
 
-A quantity whose unit is `choice` holds one of the words in its `one_of`. Compare it with a quoted word: `use == 'Th-D'`. `T53[inertia]` reads the entry of table `T53` for that choice, and `T[a, b]` reads a table with two keys, in the order of its `by`.
+A quantity whose unit is `choice` holds one of the words in its `one_of`. The words yes, no, on, off, true and false must be quoted there (`['yes', 'no']`), because YAML 1.1 readers turn them into booleans. Compare it with a quoted word: `use == 'Th-D'`. `T53[inertia]` reads the entry of table `T53` for that choice, and `T[a, b]` reads a table with two keys, in the order of its `by`.
 
 ### Functions
 
