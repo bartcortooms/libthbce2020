@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 94 |
-| Contradictions | Two places in the text disagree | 388 |
-| Gaps | The text does not say what to do, or leaves something undefined | 506 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 219 |
+| Contradictions | Two places in the text disagree | 393 |
+| Gaps | The text does not say what to do, or leaves something undefined | 511 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 223 |
 
 ## Errors
 
@@ -4502,6 +4502,37 @@ In 2012: The table of the tank gives litres for the tank and its zones, and does
 
 Status: Units. No official answer known.
 
+### Which temperature counts for an exchanger that is not as high as the zone in which it stands?
+
+[Temperature of the tank as an exchanger inside it meets it](components/tank-temperature-at-the-exchanger.yaml), `exchanger-lower-than-one-zone` · The condition of Eq. 1781, p. 1096, against the words in brackets beside it
+
+- `one-zone` **(chosen)**: That of its zone. The words in brackets give the condition, hrel_ech ≤ hrel(z_ech).
+- `as-printed`: The formula prints hrel_ech = 0. Any other exchanger goes to Eq. 1782, whose loop starts at the second zone. hrel_rest is then negative for a low exchanger. If the exchanger starts in zone 4, the page gives no value, and the result here is that of zone 4.
+
+In 2012: The same formulas and the same words in brackets (Eqs. 1470 to 1473, pp. 974–975). So 2012 does not decide it.
+
+Status: No official answer known. The chosen option departs from the printed condition.
+
+### In a tank with two heaters, does the exchanger of the backup meet the water before or after the base has warmed it?
+
+[Temperature of the tank as an exchanger inside it meets it](components/tank-temperature-at-the-exchanger.yaml), `backup-before-or-after-the-base` · The sentence above Eq. 1785, p. 1097, with the order of steps 3 and 4, pp. 1160–1161
+
+- `after-the-draws` **(chosen)**: Before. The second temperature in the mean is the one after the draws, for both exchangers.
+- `after-the-base`: After. The second temperature is the latest one, after the heat of the base and the losses. In the run backup, pass the results of the run base of tank-zones as theta_b1_drawn to theta_b4_drawn.
+
+In 2012: The same sentence and formula (Eq. 1474, p. 975).
+
+Status: No official answer known.
+
+### Does the main heater meet the temperature of one zone, or the mean along its exchanger?
+
+[Temperature of the tank as an exchanger inside it meets it](components/tank-temperature-at-the-exchanger.yaml), `zone-or-mean-for-the-base` · Step 3, p. 1161, against pp. 1095–1096 and p. 1149
+
+- `mean` **(chosen)**: The mean along the exchanger, as calculated here.
+- `one-zone`: The temperature of zone z_base. Pass 0 as hrel_ech.
+
+Status: No official answer known.
+
 ### Does the thermostat look at the water before or after the draws of the hour?
 
 [Thermostat and permitted hours of an electric hot water tank](components/tank-thermostat.yaml), `before-or-after-the-draw` · The introduction of §9.10.3.2, p. 1109, against §9.10.3.2.2, p. 1109, and Eqs. 1813 and 1814, p. 1110
@@ -4532,6 +4563,30 @@ Status: No official answer known.
 - `as-printed`: Use the number as it is. The result is the same, but the units do not agree, so this is not calculated here.
 
 Status: Units. It changes no result with a time step of one hour.
+
+### Does the backup have to make up for the losses of the hour, which the tank has already lost?
+
+[Thermostat of a backup heater inside a hot water tank](components/tank-thermostat-of-a-backup.yaml), `losses-already-taken` · Eq. 1815, p. 1110, and p. 1109, against the note on p. 1097 and p. 1188
+
+- `left-out` **(chosen)**: No. The heat brings the water exactly to 55 °C.
+- `as-printed`: Yes, as Eq. 1815 prints for the base. The water then ends a little above 55 °C.
+
+In 2012: The backup had a sheet of its own. Eq. 1494 (p. 987) is the same formula without the losses, and the sentence under it says that they are left out so that they do not count twice. The 2020 text describes base and backup together, and that sentence is gone.
+
+Status: No official answer known for 2020. The previous official text prints the formula without the losses.
+
+### Does the thermostat of the backup look at the water before or after the base has warmed it?
+
+[Thermostat of a backup heater inside a hot water tank](components/tank-thermostat-of-a-backup.yaml), `sensor-before-or-after-the-base` · §9.10.3.2.2, p. 1109, and Eq. 1813, p. 1110, against the introduction of §9.10.3.2, p. 1109, and step 4, p. 1161
+
+- `start-of-the-hour` **(chosen)**: Before, at the start of the hour, and compares with one hour earlier.
+- `after-the-base`: After the draws, the heat of the base and the losses, and compares with the start of the hour.
+- `too-cool-after-the-base`: The limit below which the water is too cool applies to the temperature after the base. The rest of the condition looks at the start of the hour.
+- `only-if-still-cool`: At the start of the hour, and the water at the sensor must also be below 55 °C after the base.
+
+In 2012: Eq. 1493 (p. 987) prints i − 1 in the second condition and h − 1 and h − 2 in the third, after the same words “at the start of the time step”. The third option follows that print.
+
+Status: No official answer known.
 
 ### Does the message come after 168 hours or after 169?
 
@@ -9036,6 +9091,17 @@ In 2012: Table 1, p. 39, has the same minimum, and Eqs. 14 and 16, pp. 52 and 54
 
 Status: No official answer known.
 
+### Does a tank that has reached its highest temperature still get its share?
+
+[One solar loop shared by the tanks of several homes](components/shared-solar-loop.yaml), `tank-that-is-full` · The first sentences of step 2 and Eq. 2008, p. 1186
+
+- `yes-it-does` **(chosen)**: Yes. The tank sheds what is too much (Eq. 1779 in tank-zones), and the heat is lost.
+- `the-others-take-it`: No. The other tanks share it. Not calculated here, because the page has no formula for it.
+
+In 2012: Page 1075 has the same sentence and the same equation.
+
+Status: No official answer known.
+
 ### Does the clock look at the legal time at the start or at the end of the hour?
 
 [What an automatic shutter or roller blind does](components/shutter-automation.yaml), `start-or-end-of-the-hour` · Eq. 182, p. 191, and Table 33, p. 180, with p. 31
@@ -9483,6 +9549,15 @@ In 2012: The same reference to the table (p. 970), without any equation for the 
 
 Status: No official answer known.
 
+### What height counts if that of the exchanger is not known?
+
+[Temperature of the tank as an exchanger inside it meets it](components/tank-temperature-at-the-exchanger.yaml), `no-height-known` · Table 281, p. 1088
+
+- `must-be-entered` **(chosen)**: The text has no value, so it must be entered.
+- `one-zone`: 0, an exchanger in one zone.
+
+Status: No official answer known.
+
 ### Must Eq. 1814 hold as well as Eq. 1813, or is one of them enough?
 
 [Thermostat and permitted hours of an electric hot water tank](components/tank-thermostat.yaml), `second-condition` · The sentence above Eq. 1814, p. 1110
@@ -9518,6 +9593,25 @@ In 2012: The same note stands beside a table that says 55 °C (pp. 971 and 968).
 
 Status: No official answer known.
 
+### Is the backup switched on in an hour in which its programme forbids it to work?
+
+[Thermostat of a backup heater inside a hot water tank](components/tank-thermostat-of-a-backup.yaml), `forbidden-hour` · The sentence with f_p, p. 1109, and the last sentences of §9.10.3.2.2, p. 1110
+
+- `off` **(chosen)**: No. It is then off, whatever the temperatures.
+- `as-printed`: The thermostat alone decides i_active,appoint. The programme only sets the heat to 0.
+
+Status: No official answer known.
+
+### In which zone does the backup give its heat, and how much of the tank does it heat?
+
+[Thermostat of a backup heater inside a hot water tank](components/tank-thermostat-of-a-backup.yaml), `zone-of-the-backup` · Table 284, p. 1102, and Eq. 1815, p. 1110, with Table 281, pp. 1087 and 1090, p. 1091 and Figure 183, p. 1086
+
+- `entered` **(chosen)**: In the zone that the user enters. It heats that zone and all zones above it.
+- `third-zone`: Always in zone 3, so that the two upper zones are its part of the tank. Pass 3.
+- `always-the-upper-half`: In the zone that the user enters, but the part of the tank that it heats is always the two upper zones.
+
+Status: No official answer known.
+
 ### What does the mixing loop compare when it has moved up and there are no longer three zones above?
 
 [Temperatures of the four zones of an electric hot water tank](components/tank-zones.yaml), `zones-above-the-top` · Eq. 1778, p. 1094
@@ -9529,12 +9623,21 @@ In 2012: The same condition (Eq. 1468, p. 973).
 
 Status: Algebra. It changes no result.
 
+### In which of the two heating passes of a tank with a backup do the losses count?
+
+[Temperatures of the four zones of an electric hot water tank](components/tank-zones.yaml), `losses-with-a-backup` · The note under Eq. 1786, p. 1097, with §9.14.3.2.2, pp. 1160–1161, and step 6 of sheet 9.16, p. 1188
+
+- `with-the-base` **(chosen)**: In the first, with the heat of the main heater or the sun. Pass 0 for them with the heat of the backup.
+- `with-the-backup`: In the second. The backup then decides on warmer water. Not calculated here, because the domain keeps the losses and the heat of the backup apart.
+
+Status: No official answer known for sheet 9.14.
+
 ### Does the tank lose heat in an hour in which the heater does not run?
 
 [Temperatures of the four zones of an electric hot water tank](components/tank-zones.yaml), `hour-without-heating` · §9.9.3.2.5, p. 1097, and §9.14.3.2.2, pp. 1160–1161
 
-- `losses-always` **(chosen)**: Yes. Do the run heating in every hour, with 0 for the heat.
-- `only-with-the-heater`: No. Skip the run heating when the heater is off.
+- `losses-always` **(chosen)**: Yes. Do the run that counts the losses in every hour, with 0 for the heat.
+- `only-with-the-heater`: No. Skip that run when the heater is off.
 
 In 2012: The paragraph has no such sentence. It speaks only of what comes after the draws (p. 976).
 
@@ -12131,6 +12234,18 @@ In 2012: Eq. 13, p. 51, and Figure 1, p. 50, are the same.
 
 Status: No official answer known. It follows from the signs in the equation.
 
+### By which volume are the temperatures averaged and the heat divided?
+
+[One solar loop shared by the tanks of several homes](components/shared-solar-loop.yaml), `which-volume` · The sentence above Eq. 2008 and Eqs. 2007 and 2008, p. 1186, with p. 1179
+
+- `lowest-zone` **(chosen)**: The volume of the lowest zone, as the equations print.
+- `whole-tank`: The volume of the whole tank, as the sentence can be read. Pass that volume.
+- `zones-of-the-exchanger`: The volume of all zones that the exchanger covers. Pass that volume.
+
+In 2012: Eqs. 1622 and 1623, p. 1075, and the sentence are the same.
+
+Status: The equations settle it.
+
 ### In an occupied zone, does strong wind raise the manual blinds of the empty rooms as well?
 
 [How far shutters and roller blinds are closed](components/shutter-closing.yaml), `the-wind-and-in-all-cases` · Eq. 192, pp. 211 and 212
@@ -12370,6 +12485,28 @@ In 2012: The same sentence, without an equation (p. 970).
 
 Status: The equation settles it. No official answer known.
 
+### Which temperatures after the draws does i − 1 mean?
+
+[Temperature of the tank as an exchanger inside it meets it](components/tank-temperature-at-the-exchanger.yaml), `which-pass` · Eq. 1785 and the sentence above it, p. 1097
+
+- `after-the-last-draw` **(chosen)**: Those after the last draw.
+- `one-pass-earlier`: Those before the last draw. Pass them.
+
+In 2012: The same sentence and formula (Eq. 1474, p. 975).
+
+Status: The text itself settles it.
+
+### Is the height of the exchanger a share of the height of the tank or of its zone?
+
+[Temperature of the tank as an exchanger inside it meets it](components/tank-temperature-at-the-exchanger.yaml), `share-of-what` · Table 281, p. 1088, with p. 1096
+
+- `of-the-tank` **(chosen)**: Of the tank. An exchanger over the lower half has 0.5.
+- `of-the-zone`: Of the zone in which it starts. Multiply it by the share of that zone in the tank and pass the result.
+
+In 2012: The same formulas and drawing (p. 974).
+
+Status: The text itself settles it.
+
 ### May the heater work from 23 to 24 h at night?
 
 [Thermostat and permitted hours of an electric hot water tank](components/tank-thermostat.yaml), `hour-from-23-to-24` · Eq. 1811, p. 1109, against p. 1111
@@ -12391,6 +12528,17 @@ Status: No official answer known.
 In 2012: Eq. 1489 (p. 983) is the same.
 
 Status: No official answer known.
+
+### Does the condition of Eq. 1814 hold for a backup?
+
+[Thermostat of a backup heater inside a hot water tank](components/tank-thermostat-of-a-backup.yaml), `condition-for-the-base-alone` · The sentences above and below Eq. 1814, p. 1110
+
+- `no` **(chosen)**: No. It is only for a tank without a backup.
+- `yes`: Yes. After a draw, the backup waits if the sensor read more than about 55 °C. Not calculated here, because it needs the losses of the hour before.
+
+In 2012: The sheet of the backup has only the conditions of Eq. 1493 (p. 987). The other one stood in the sheet of the base (Eq. 1489, p. 983).
+
+Status: The text itself settles it.
 
 ### Is Vp in Eqs. 1773 and 1776 the water of one run or of the whole hour?
 
@@ -12425,7 +12573,7 @@ In 2012: The same list (p. 971) and the same note (p. 976).
 
 Status: Other sheets settle it. No official answer known.
 
-### Which zones does the heater warm?
+### Which zones does the only or main heater warm?
 
 [Temperatures of the four zones of an electric hot water tank](components/tank-zones.yaml), `zone-of-the-heater` · §9.9.3.2.5.1, p. 1097, against §9.9.3.2.4, p. 1095, and Eq. 1947, p. 1156
 

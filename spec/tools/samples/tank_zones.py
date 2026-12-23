@@ -12,13 +12,15 @@ def draw(rng):
     water = [pick(rng, 10, 65) for _ in BEFORE]
     if rng.random() < 0.5:
         water.sort(key=float)
-    given = {'V_z': zone, 'V_p': '0', 'theta_entrant': pick(rng, 4, 20), 'Q_inj_1': '0', **dict.fromkeys(LOSSES, '0'),
+    given = {'V_z': zone, 'V_p': '0', 'theta_entrant': pick(rng, 4, 20), 'Q_inj_1': '0', 'Q_inj_ap': '0', 'z_ap': rng.choice('1233344'), **dict.fromkeys(LOSSES, '0'),
              'theta_max': rng.choice(['90', '80', pick(rng, 65, 95, 0), pick(rng, 25, 60, 0)]), **dict(zip(BEFORE, water))}
     kind = rng.random()
     if kind < 0.4:
         return {**given, 'V_p': zone if rng.random() < 0.2 else pick(rng, 0.5, float(zone))}
     if kind < 0.45:
         return {**given, **dict(zip(BEFORE, sorted(water, key=float))), 'theta_max': '90'}
+    if kind < 0.6:
+        return {**given, 'Q_inj_ap': pick(rng, 50, 4000, 0)}
     heat = '0' if rng.random() < 0.2 else pick(rng, 50, 4000, 0)
     if rng.random() < 0.6:
         # The losses that tank-losses gives when nothing was drawn before.
@@ -37,7 +39,7 @@ def lost(*zones):
     return dict(zip(LOSSES, map(str, zones)))
 
 
-ORDINARY = {'V_z': '50', 'V_p': '0', 'theta_entrant': '10', 'Q_inj_1': '0', **lost(0, 0, 0, 0), 'theta_max': '90', **water(20, 40, 52, 55)}
+ORDINARY = {'V_z': '50', 'V_p': '0', 'theta_entrant': '10', 'Q_inj_1': '0', 'Q_inj_ap': '0', 'z_ap': '3', **lost(0, 0, 0, 0), 'theta_max': '90', **water(20, 40, 52, 55)}
 HEATING = {**ORDINARY, 'Q_inj_1': '1163', **lost(0, 8, 13, 14)}
 # What cools a zone of 50 L by 1 K in an hour, in W. The heats above and below are multiples of it where it matters.
 KELVIN = '58.15'
@@ -58,6 +60,17 @@ NAMED = {
     'heating-up-to-exactly-the-next-zone': {**ORDINARY, 'Q_inj_1': '1163'},
     'mixture-exactly-as-warm-as-the-next-zone': {**ORDINARY, 'Q_inj_1': '1163', **water(40, 40, 50, 55)},
     'top-zone-cools-below-the-one-under-it': {**ORDINARY, **water(20, 40, 55, 55), **lost(0, 0, 0, KELVIN)},
+    'backup-that-stays-in-zone-3': {**ORDINARY, 'Q_inj_ap': '116.3'},
+    'backup-that-mixes-the-two-upper-zones': {**ORDINARY, 'Q_inj_ap': '600'},
+    'backup-up-to-exactly-the-top-zone': {**ORDINARY, 'Q_inj_ap': '174.45'},
+    'backup-in-the-top-zone': {**ORDINARY, 'Q_inj_ap': '600', 'z_ap': '4'},
+    'backup-in-zone-2-that-mixes-three-zones': {**ORDINARY, 'Q_inj_ap': '1800', 'z_ap': '2'},
+    'backup-in-the-lowest-zone': {**ORDINARY, 'Q_inj_ap': '1800', 'z_ap': '1'},
+    'backup-in-zone-2-that-warms-it-a-little': {**ORDINARY, 'Q_inj_ap': '900', 'z_ap': '2'},
+    'backup-in-the-lowest-zone-that-mixes-two-zones': {**ORDINARY, 'Q_inj_ap': '1600', 'z_ap': '1'},
+    'backup-cut-off-at-the-maximum': {**ORDINARY, 'Q_inj_ap': '4000'},
+    'heat-of-the-sun-before-the-backup': {**HEATING, 'z_ap': '3'},
+    'sun-that-cools-the-tank': {**HEATING, 'Q_inj_1': '-250'},
     'two-separate-mixtures': {**ORDINARY, **water(20, 10, 60, 50)},
     'mixture-above-reaches-down': {**ORDINARY, **water(30, 31, 50, 5)},
     'mixture-above-pulls-in-all-zones': {**ORDINARY, **water(30, 30, 31, 10)},
@@ -72,6 +85,11 @@ NAMED = {
     'refused-draw-above-one-zone': {**ORDINARY, 'V_p': '50.1'},
     'refused-negative-draw': {**ORDINARY, 'V_p': '-1'},
     'refused-draw-with-heat': {**ORDINARY, 'V_p': '20', 'Q_inj_1': '500'},
+    'refused-draw-with-the-backup': {**ORDINARY, 'V_p': '20', 'Q_inj_ap': '500'},
+    'refused-backup-with-the-base': {**ORDINARY, 'Q_inj_1': '500', 'Q_inj_ap': '500'},
+    **{f'refused-backup-with-losses-of-zone-{z + 1}': {**ORDINARY, 'Q_inj_ap': '500', **lost(*(8 if k == z else 0 for k in range(4)))} for z in range(4)},
+    'refused-backup-in-zone-5': {**ORDINARY, 'z_ap': '5'},
+    'refused-backup-between-two-zones': {**ORDINARY, 'z_ap': '2.5'},
     'refused-draw-with-losses': {**ORDINARY, 'V_p': '20', **lost(0, 8, 13, 14)},
     'refused-maximum-below-0': {**ORDINARY, 'theta_max': '-1'},
     'refused-maximum-above-100': {**ORDINARY, 'theta_max': '101'},

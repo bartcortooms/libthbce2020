@@ -49,7 +49,7 @@ An earlier version of this table said 1,263: the tool planted some errors twice.
 
 **The previous method answers questions that the current one raises.** The Th-BCE 2012 method, in the Bulletin officiel of 25 May 2013, has the same sheets under other numbers. Comparing the disputed places, from page images of both, showed that 2020 lost text in transcription. Eq. 506 of 2012 has the window term that Eq. 366 lacks. Eqs. 486 to 490 give the light walls their heat and print the share f_rs that 2020 only names. These are the options we had chosen from algebra. For other places 2012 prints the same doubtful formula, so it proves that the doubt is old and nothing more. A reading now has a field `in_2012`. It shows intent and is not a rule for 2020. **This step belongs before the blind reading's differences are resolved, for every component.**
 
-**Listing before looking.** The pilot's reviewer missed a reading that had been deleted. Reviewers now write their own list of ambiguities before they open the component. Eighty trials so far:
+**Listing before looking.** The pilot's reviewer missed a reading that had been deleted. Reviewers now write their own list of ambiguities before they open the component. Eighty-one trials so far:
 
 | Component | Planted | Found | Missed |
 | --- | --- | --- | --- |
@@ -133,8 +133,9 @@ An earlier version of this table said 1,263: the tool planted some errors twice.
 | ducts-for-extra-ventilation and extra-ventilation | 5 | 5 | – |
 | ground-temperature-of-the-month and the four heat pump sources in water and soil | 5 | 5 | – |
 | outdoor-temperatures-of-the-year, ground-temperature, ground-duct and ground-duct-bypass-by-indoor-air | 5 | 5 | – |
+| gas-water-heater and gas-radiator | 5 | 3 | The deleted reading on the rest after a short run, never asked; a citation one equation too high. Because of this low score a second reviewer reads the finished text |
 
-Of the 158 readings deleted in these trials, 137 were noticed. Fourteen of the twenty-one others were on the reviewer's own list and were taken as answered because the component mentions the fact somewhere. From the seventeenth trial on, a reviewer must name the reading that asks the question. A mention elsewhere counts as missing. In the pilot it was one of two. The lists of planted errors lay in a folder beside those of the reviewers. The records of their work show that none opened one. The lists are now kept elsewhere. The numbers are small, but the pattern holds: a missing ambiguity is the error a review is most likely to pass.
+Of the 160 readings deleted in these trials, 138 were noticed. Fourteen of the twenty-two others were on the reviewer's own list and were taken as answered because the component mentions the fact somewhere. From the seventeenth trial on, a reviewer must name the reading that asks the question. A mention elsewhere counts as missing. In the pilot it was one of two. The lists of planted errors lay in a folder beside those of the reviewers. The records of their work show that none opened one. The lists are now kept elsewhere. The numbers are small, but the pattern holds: a missing ambiguity is the error a review is most likely to pass.
 
 **What reviews still find.** After a blind reading and every automatic check, each review found real faults, and none in a formula. They were claims in the explanations: evidence against a choice left out, a sentence that could lead a caller to use the wrong density, an accuracy that fails when two inputs nearly coincide.
 
@@ -192,4 +193,4 @@ The parts already begun are finished. New parts wait until three things are done
 
 In two trials in a row the missed question stood in the reviewer's own list and was lost on the way to the report. From now on each item of that list is one numbered question, and a script checks that the report has a verdict for every number. Scores before and after this change are not directly comparable. The heat pump was the first trial with this script. It cannot see a wrong verdict: twice a reviewer wrote “no effect” about a question that does change results. That verdict now needs a calculation of both answers.
 
-Three times, for the mixed emitters, the extra ventilation and the ground duct, the blind reader's closing report reached the drafter before the draft was finished, because the drafter had started the reader. The reader stayed blind to the draft, but the draft was not blind to the reader's report. From now on the reader's closing message says only that it is done.
+Four times, for the mixed emitters, the extra ventilation, the ground duct and the gas heaters, the blind reader's closing report reached the drafter before the draft was finished, because the drafter had started the reader. The reader stayed blind to the draft, but the draft was not blind to the reader's report. From now on the reader's closing message says only that it is done.
