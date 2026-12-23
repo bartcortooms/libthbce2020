@@ -55,6 +55,8 @@ A formula with `per: wall` cannot contain `sum_over(wall, ...)`. The sum needs a
 
 A quantity whose unit is `choice` holds one of the words in its `one_of`. The words yes, no, on, off, true and false must be quoted there (`['yes', 'no']`), because YAML 1.1 readers turn them into booleans. Compare it with a quoted word: `use == 'Th-D'`. `T53[inertia]` reads the entry of table `T53` for that choice, and `T[a, b]` reads a table with two keys, in the order of its `by`.
 
+An equation can have the unit `choice` too. Its formula then gives one of the words in its `one_of`, and a test case expects exactly that word.
+
 ### Functions
 
 `functions` holds formulas with arguments. `of` gives the name and unit of each argument. A function sees its arguments and the constants, nothing else.

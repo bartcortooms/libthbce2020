@@ -127,6 +127,10 @@ Almost all of the 0.9 point comes from one reading: whether windows follow the r
 - No component gave the order of the steps within an hour, or all first values in one place.
 - In summer two right programs drift apart. Air that is 10⁻⁹ K warmer moves the specification's own year by up to 0.04 K, because a window opens or stays shut on the temperature that it makes. Such results can be compared by month and year, and not hour by hour to many digits.
 
+**Others can now repeat it.** That first year used the official timetables, whose values we do not copy. [YEAR.md](YEAR.md) says how the components are joined, and [`year/`](year) holds the same house with invented timetables and weather, and the expected results. We planted 14 faults in the joining. The expected results notice 12. The other two change nothing in this house, and only a check of the links finds them.
+
+**The accuracy of the parts is not that of the year.** A program that uses the whole accuracy that each component allows can be 0.008 point of Bbio off, and can end the heating season on another day.
+
 **What it does not show.** It is one house and one year, without a buffer space, air inlets, automatic shutters or a second group. The authors of the components and of the library have read the same text and in part each other's notes, so both can share a mistake. Neither has been compared here with the official engine.
 
 ## Two changes made on the way

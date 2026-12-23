@@ -1,0 +1,37 @@
+{
+  "about": "Invented weather, at 47 degrees north and 2 degrees east. It is neither measured nor regulatory. The equations give the hour h of the year, 1 to 8760, that runs from h - 1 to h in UTC, in the notation of spec/FORMAT.md. The outputs are rounded so that every program gets the same numbers. The names and units of the outputs are those of outdoor-climate and sun-and-sky-on-a-surface.",
+  "tables": {
+    "cloud": {
+      "meaning": "share of the sky, one number per day, repeated every 11 days",
+      "values": {"0": 0.1, "1": 0.6, "2": 0.9, "3": 1, "4": 0.8, "5": 0.3, "6": 0, "7": 0.7, "8": 1, "9": 0.5, "10": 0.2}
+    }
+  },
+  "equations": {
+    "day": "floor((h - 1) / 24)",
+    "clock": "h - 1 - 24 * day + 0.5",
+    "c": "cloud[day - 11 * floor(day / 11)]",
+    "latitude": "47 * pi() / 180",
+    "declination": "23.45 * pi() / 180 * sin(2 * pi() * (285 + day) / 365)",
+    "angle": "15 * pi() / 180 * (clock + 2 / 15 - 12)",
+    "height": "asin(sin(latitude) * sin(declination) + cos(latitude) * cos(declination) * cos(angle))",
+    "south": "cos(angle) * sin(latitude) - tan(declination) * cos(latitude)",
+    "azimuth": "2 * atan(sin(angle) / (sqrt(sin(angle) ** 2 + south ** 2) + south))",
+    "up": "max(sin(height), 0)",
+    "season": "-cos(2 * pi() * (day - 20) / 365)",
+    "mean": "11.5 + 8 * season + 3 * sin(2 * pi() * day / 9.3) + 2 * sin(2 * pi() * day / 23)",
+    "swing": "2 + 1.5 * season + 3 * (1 - c)",
+    "air": "mean + swing * cos(2 * pi() * (clock - 14.5) / 24)",
+    "coldest": "mean - swing",
+    "vapour": "min(6.11 * exp(log(10) * 7.5 * coldest / (237.3 + coldest)) * 0.95, 25)",
+    "Te0": "floor(100 * air + 0.5) / 100",
+    "we0": "floor(1000 * (622 * vapour / (1013.25 - vapour)) + 0.5) / 1000",
+    "Teau0": "floor(100 * (12 + 4 * season) + 0.5) / 100",
+    "T_eciel_0": "floor(100 * (air - 20 + 15 * c) + 0.5) / 100",
+    "RdirnDn": "floor(10 * (1000 * exp(-0.14 / up) * (1 - c)) + 0.5) / 10 if up > 0.02 else 0",
+    "Rdiff": "floor(10 * (up * (90 + 260 * c * (1 - 0.35 * c))) + 0.5) / 10",
+    "Vent": "floor(100 * (3 + 1.5 * sin(2 * pi() * day / 7.7) + cos(2 * pi() * (clock - 14) / 24)) + 0.5) / 100",
+    "gamma": "floor(100000 * height + 0.5) / 100000",
+    "psi": "floor(100000 * azimuth + 0.5) / 100000"
+  },
+  "outputs": ["Te0", "we0", "Teau0", "T_eciel_0", "RdirnDn", "Rdiff", "Vent", "gamma", "psi"]
+}
