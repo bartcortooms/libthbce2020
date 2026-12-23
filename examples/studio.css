@@ -349,6 +349,7 @@ svg .note { font-size: 12.5px; font-weight: 600; }
   @container stage (max-width: 699px) {
     .timeHead { flex-wrap: wrap; } .timeHead h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .peaks .chip { flex: none; }
     .stageHead { min-height: 0; margin-bottom: 8px; } .frame.two { display: block; }
+    #image .own { grid-template-columns: minmax(0, 1fr); } #image .ownPlan { position: static; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0 24px; align-items: start; } #image .plan { margin: 0; max-height: 250px; }
   }
 }
 /* A low screen: the year is lower, so that it does not lie over the foot of the picture. */
@@ -635,6 +636,8 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   .tab { --side: 9px; padding-inline: 9px; column-gap: 4px; } .tabName { font-size: 13px; } .tabName small { margin-left: 3px; } .tabValue b { font-size: 20px; }
   /* Two figures and the name share one line up to 1519 px: “1 250 → 1 346” beside its question. */
 }
+/* Beside two figures the symbol stands under the name. */
+@media (min-width: 960px) and (max-width: 1700px) { .tab:has(em) .tabName { line-height: 1.05; } .tab:has(em) .tabName small { display: block; margin: 0; line-height: 1; } }
 @media (min-width: 960px) and (max-width: 1519px) { .tab:has(em) .tabName { font-size: 12px; } .tab:has(em) small { font-size: 11.5px; } .tab:has(em) .tabValue b { font-size: 18px; } .tabValue em { font-size: 11px; letter-spacing: -.2px; } }
 @media (max-width: 959px) {
   .stageHead { flex-direction: column; gap: 8px; }
@@ -644,7 +647,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   #verdict { padding: 8px 12px 6px; min-height: 0; } .verdictLine h1 { font-size: 18px; } .verdictLine p { font-size: 12.5px; line-height: 1.35; }
   #tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0 4px; }
   .tab { --side: 8px; display: flex; flex-direction: column; align-items: stretch; padding: 7px 8px 6px; }
-  .tabName { font-size: 12px; line-height: 1.2; display: block; white-space: normal; } .tabName small { display: block; margin: 0; font-size: 11px; }
+  .tabName { font-size: 12px; line-height: 1.2; min-height: 2.4em; display: block; white-space: normal; } .tabName small { margin: 0; font-size: 11px; }
   .tabValue b { font-size: 19px; } .tabValue em { font-size: 11.5px; letter-spacing: -.2px; } .standing { font-size: 11.5px; line-height: 1.25; display: block; } .standing small { display: inline; font-size: 11px; } .nrUnit { display: none !important; } .gauge { margin: 5px 0; }
   #stage { border-width: 1px 0; padding: 10px 14px 8px; }
   #busy { padding: 8px 14px 10px; } #busy.still { margin: -10px -14px 10px; }
@@ -716,25 +719,27 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   .account .hideS, .steps tr > :nth-child(2):not(:last-child) { display: none; } .opS { display: block; } .account th, .account td { padding-left: 9px; } .account.monthly th, .account.monthly td { padding-left: 10px; }
 }
 @media (max-width: 480px) { .verdictLine h1 { font-size: 16.5px; } .widths { font-size: 12.5px; } .widths button { padding-inline: 5px; } }
-@media (max-width: 380px) { #foot button { font-size: 13px; } #top nav { gap: 7px; } #top .link { font-size: 12.5px; } #top .seg button { padding-inline: 5px; } .widths { font-size: 12px; } .widths button { padding-inline: 3px; } }
+@media (max-width: 380px) { .tab { --side: 6px; padding-inline: 6px; } .tabName { font-size: 11.5px; } .tabName small { font-size: 10.5px; } #foot button { font-size: 13px; } #top nav { gap: 7px; } #top .link { font-size: 12.5px; } #top .seg button { padding-inline: 5px; } .widths { font-size: 12px; } .widths button { padding-inline: 3px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 @media (min-width: 700px) and (max-width: 959px) {
   /* A tablet has room beside the headline: keep the picture high. */
   #verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; } #verdict > .verdictLine { flex: 1 1 100%; } .verdictLine > p { flex: 1 1 0; } .verdictLine > .pop { margin-left: auto; }
 }
+@media (min-width: 960px) and (max-width: 1000px) { .tab:has(em) { grid-template-columns: minmax(0, 1fr) auto; } .tab:has(em) .tabName { font-size: 11px; line-height: 1; white-space: normal; } }
 /* The place of the example is the first thing to give way, then what else is said of the house. */
 @media (max-width: 1500px) { .verdictLine:has(.other) > p.place { display: none; } }
 @media (min-width: 960px) and (max-width: 1500px) { [data-beside="calc"] .verdictLine > p { display: none; } }
 @media (min-width: 960px) and (max-width: 1180px) {
   /* A tablet on its side, a small laptop: still two columns, with the upright picture. */
   .companion { gap: 12px; padding: 0 4px 0 14px; } .companion button { font-size: 13.5px; } .companion .close { min-width: 32px; } .ownEntry { flex-wrap: wrap; }
-  .tab .standing small, .tabName small { display: none; } .standing { white-space: normal; line-height: 1.25; }
+  .tab .standing small, .tabName small, .nrName { display: none; } .standing { white-space: normal; line-height: 1.25; }
+  .tab { --side: 8px; padding-inline: 8px; } .tab:has(em) .tabValue b { font-size: 17px; } .tabValue em { font-size: 10.5px; letter-spacing: -.4px; }
   .verdictLine > p { display: none; } .verdictLine > .other { max-width: 150px; } [data-beside="calc"] .tabValue em, [data-beside="calc"] .verdictLine:has(.changes) .exactly { display: none; }
 }
 @media (hover: none) { .drop .mouse { display: none; } }
 @media (max-width: 480px) { .slots { grid-template-columns: 1fr; } .sheetActions .primary { width: 100%; text-align: center; } }
 @media (min-width: 960px) and (max-width: 1279px) {
-  .tab:has(em) .tabName { line-height: 1.05; } .tab:has(em) .tabName small { display: block; margin: 0; line-height: 1; } .verdictLine:has(.changes) h1 { font-size: 15.5px; } .changes li { max-width: 170px; }
+  .verdictLine:has(.changes) h1 { font-size: 15.5px; } .changes li { max-width: 170px; }
 }
 @media print { #aside, #foot, #top nav, .stepper, .peaks, .stripFoot { display: none !important; } #page { display: block; } .strip { position: static; } }
 

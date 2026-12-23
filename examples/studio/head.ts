@@ -425,7 +425,12 @@ function standing(key: Figure, item: Figures) {
     { class: over ? 'over' : '' },
     h('b', over ? L('Dépasse ', 'Exceeds ') : L('Sous ', 'Under ')),
     second
-      ? L('le plafond Cep,nr de ', 'the Cep,nr ceiling of ') + n(limit, 1)
+      ? [
+          L('le plafond ', 'the '),
+          // Where there is little room the name of the tab is enough, unless the two values differ.
+          h('span', { class: apart ? '' : 'nrName' }, 'Cep,nr '),
+          L('de ', 'ceiling of ') + n(limit, 1)
+        ]
       : L('le plafond de ', 'the ceiling of ') + n(limit, digits[key]),
     apart ? L(` avec ${n(value, 1)}`, ` with ${n(value, 1)}`) : '',
     h('small', { class: second ? 'nrUnit' : '' }, ' ' + unit)

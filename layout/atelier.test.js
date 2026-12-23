@@ -1437,7 +1437,7 @@ describe('A changed figure', () => {
       const [first, then] = language === 'fr' ? ['avant ', ', maintenant '] : ['before ', ', now ']
       expect(said).toEqual(own.map((value, i) => first + value + ' → ' + then + now[i]))
       // The widest pair that a house can show.
-      for (const width of [360, 390, 1024, 1181, 1280, 1440]) {
+      for (const width of [360, 390, 700, 960, 1024, 1181, 1280, 1440, 1520]) {
         await page.setViewportSize({ width, height: 844 })
         // Found and measured in one step: a new width draws the tabs again, and one taken away measures nothing.
         const out = await page.evaluate(
@@ -1449,10 +1449,13 @@ describe('A changed figure', () => {
               value.querySelector('b').textContent = wide[1]
               const box = tab.getBoundingClientRect(),
                 parts = [value.querySelector('em'), value.querySelector('b')].map(part => part.getBoundingClientRect()),
-                name = tab.querySelector('small').getBoundingClientRect()
+                range = document.createRange()
+              range.selectNodeContents(tab.querySelector('.tabName'))
+              const name = range.getBoundingClientRect()
               return (
                 parts[0].left < box.left + 4 ||
                 parts[1].right > box.right - 4 ||
+                name.right > box.right - 4 ||
                 parts[0].right > parts[1].left + 1 ||
                 (name.right > parts[0].left && name.bottom > parts[0].top + 4 && name.top < parts[0].bottom - 4)
               )
