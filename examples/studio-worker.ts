@@ -1,39 +1,16 @@
-import {
-  compile as compileDesign,
-  compileBioclimatic,
-  explainBalance,
-  explainComfort,
-  loadClimate,
-  simulate,
-  siteOf,
-  teachingClimate
-} from '../dist/index.js'
+import { explainBalance, explainComfort, loadClimate, simulate, siteOf, teachingClimate } from '../dist/index.js'
+import { prepare } from './studio/compile.ts'
 import { curvesOf } from './studio/curves.ts'
 import { figuresOf, indicators } from './studio/figures.ts'
 import { legal } from './studio/tools.ts'
-import type {
-  BioclimaticDeclaration,
-  Climate,
-  ClimateInput,
-  ClimateCsv,
-  ClimateLocation,
-  DesignInput,
-  HourlyResults,
-  House
-} from '../dist/index.js'
-import type { Declared, HourRecord, Order, Series, WorkerInput } from './studio/types.ts'
+import type { Climate, ClimateInput, ClimateCsv, ClimateLocation, HourlyResults } from '../dist/index.js'
+import type { HourRecord, Order, Series, WorkerInput } from './studio/types.ts'
 
 /** The page speaks of legal days, the library counts in UTC. */
 const legalDays = Array.from({ length: 8760 }, (_, hour) => legal(hour)[0])
 
 // The full devices and heat balances stay here and are served one UTC day at a time.
 let hours: HourlyResults | undefined
-
-// An expanded envelope study (for example an imported RSEE) has a building in place of a compact site.
-const compile = (house: Declared, climate: Climate) =>
-  (house as BioclimaticDeclaration)?.building && !(house as House).site
-    ? compileBioclimatic(house as BioclimaticDeclaration, climate)
-    : compileDesign(house as DesignInput, climate)
 
 function observe(hour: number): HourRecord {
   const bbio = hours!.bbio[hour],
@@ -74,7 +51,7 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       self.postMessage({
         type: 'probe',
         figures: figuresOf(
-          await simulate(compile(data.house, climate), data.fig ? { indicators: indicators[data.fig] } : {})
+          await simulate(prepare(data.house, climate), data.fig ? { indicators: indicators[data.fig] } : {})
         )
       })
       return
@@ -82,7 +59,7 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
     if (data.type !== 'run') throw new TypeError('Expected a run, a day or a probe request.')
     const { house, thBC, thD } = data
     const climate = await climateFor(siteOf(house), thBC, thD)
-    const study = compile(house, climate)
+    const study = prepare(house, climate)
     const { hours: rows, ...report } = await simulate(study, {
       hours: 'all',
       heatBudget: true,

@@ -1,12 +1,14 @@
 // From the controls to an editable declaration. Every edited value is recorded in the source text,
 // so a saved input says which numbers are studio hypotheses.
-import { exampleShell, exampleDrawing, examplePitched, exampleAttic } from '../../dist/index.js'
+import { exampleShell, exampleDrawing, examplePitched, exampleAttic, isShaped } from '../../dist/index.js'
 import { L } from './i18n.ts'
 import { siteOfZone } from './weather.ts'
 import { shuttered } from './typical.ts'
 import { equipment, equipped, sized } from './equip.ts'
+import { write, zoneFor, type Own } from './own.ts'
+import { intoShape } from './own-house.ts'
 import type { Declared, Example, Inputs, Site } from './types.ts'
-import type { BioclimaticDeclaration, Drawing, House } from '../../dist/index.js'
+import type { BioclimaticDeclaration, Drawing, House, HouseShape } from '../../dist/index.js'
 
 export const defaults: Readonly<Inputs> = Object.freeze({
   example: 'rectangle',
@@ -32,7 +34,8 @@ export const defaults: Readonly<Inputs> = Object.freeze({
   climate: 'open',
   zone: 'H2b',
   future: 'now',
-  json: ''
+  json: '',
+  own: ''
 })
 
 export const houses = (): [id: Example, name: string, note: string][] => [
@@ -57,6 +60,7 @@ export const houses = (): [id: Example, name: string, note: string][] => [
     L('Étage sous combles perdus', 'Unheated attic'),
     L('2 niveaux, plafond isolé', '2 storeys, insulated ceiling')
   ],
+  ['mine', L('Maison décrite', 'Described house'), L('la vôtre, d’après vos réponses', 'your own, from your answers')],
   ['custom', L('JSON personnalisé', 'Custom JSON'), L('Votre déclaration', 'Your own declaration')]
 ]
 
@@ -175,7 +179,8 @@ export function declare(inputs: Inputs): Declared {
     const ground = isSection(type) ? house.house.levels[0].drawing : house.house
     const bay = ground.bays.find((item: { id: string }) => item.id === 'living')
     bay.widthM = inputs.bay / bay.heightM
-  } else {
+  } else if (type === 'mine') return intoShape(house as House, inputs)
+  else {
     setOut(house, inputs)
     if (inputs.turn) turned(house, inputs.turn / 90)
   }
@@ -217,6 +222,10 @@ export interface Massing {
   ridgeAxis?: 'x' | 'y'
   attic?: boolean
   floors?: number[]
+  /** Rise of the slopes for each metre, for a roof over an L. */
+  pitch?: number
+  /** Edges against a heated neighbour: they lose no heat. */
+  joined?: number[]
 }
 const facades = ['SOUTH', 'EAST', 'NORTH', 'WEST']
 
@@ -233,6 +242,79 @@ interface Plan extends Storey {
   roofProfile?: { exteriorEavesHeightM: number; exteriorRidgeHeightM: number }
   ridgeAxis?: string
   occupancy?: string
+}
+/** The two wings of an L: the corner where they meet outside, and the width of the wing along x and of the one along y. */
+export function wingsOf(footprint: Point[]) {
+  const [xs, ys] = [0, 1].map(axis => footprint.map(point => point[axis])),
+    [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)],
+    [ix, iy] = footprint.find(([x, y]) => x > x0 && x < x1 && y > y0 && y < y1)!,
+    // The missing corner of the outline lies across the one where the wings meet.
+    has = (x: number, y: number) => footprint.some(point => point[0] === x && point[1] === y),
+    corner: Point = [has(x0, y0) && has(x0, y1) ? x0 : x1, has(x0, y0) && has(x1, y0) ? y0 : y1]
+  return {
+    corner,
+    ends: [corner[0] === x0 ? x1 : x0, corner[1] === y0 ? y1 : y0] as const,
+    widths: [Math.abs(iy - corner[1]), Math.abs(ix - corner[0])] as const
+  }
+}
+/** The settings of a described house, with the equipment of the example. */
+export const describedInputs = (own: Own): Inputs => ({
+  ...defaults,
+  example: 'mine',
+  own: write(own),
+  zone: zoneFor(own)
+})
+/** The massing of a house that is given by its shape. */
+function shapeMassing({
+  outline,
+  sides,
+  levels,
+  roof,
+  intermediateFloorM = 0,
+  rotationClockwiseDegrees
+}: HouseShape): Massing {
+  const windows: Bay[] = [],
+    floors: number[] = []
+  let elevation = 0
+  for (const level of levels) {
+    if (elevation) floors.push(elevation)
+    for (const bay of level.openings)
+      windows.push({
+        index: windows.length,
+        edge: sides.findIndex(({ id }) => id === bay.sideId),
+        start: bay.startM,
+        width: bay.widthM,
+        sill: elevation + bay.sillM,
+        height: bay.heightM,
+        areaM2: bay.widthM * bay.heightM
+      })
+    elevation += level.heightM + intermediateFloorM
+  }
+  const height = elevation - intermediateFloorM,
+    footprint = outline.map(({ xM, yM }): Point => [xM, yM]),
+    [width, depth] = [0, 1].map(axis => Math.max(...footprint.map(point => point[axis]))),
+    ridgeAxis = roof.kind === 'HEATED_GABLE' ? roof.ridgeAlong : width >= depth ? 'x' : 'y',
+    pitch = roof.kind === 'FLAT' ? 0 : Math.tan((roof.pitchDegrees * Math.PI) / 180),
+    // Over an L the wider wing has the highest ridge.
+    span = footprint.length === 4 ? (ridgeAxis === 'x' ? depth : width) : Math.max(...wingsOf(footprint).widths)
+  return {
+    footprint,
+    faces: sides.map(({ id }) => id),
+    height,
+    windows,
+    rotation: rotationClockwiseDegrees,
+    schematic: false,
+    floors,
+    joined: sides.flatMap(({ beyond }, i) => (beyond === 'OUTSIDE' ? [] : [i])),
+    ...(pitch
+      ? {
+          pitch,
+          ridge: height + (span / 2) * pitch,
+          ridgeAxis,
+          attic: roof.kind === 'UNHEATED_ATTIC'
+        }
+      : {})
+  }
 }
 /**
  * A drawable massing in metres: footprint counter-clockwise from the south-west corner with y to the north,
@@ -273,6 +355,7 @@ export function massing(house: Declared): Massing | undefined {
         schematic: true
       }
     }
+    if (isShaped(house)) return shapeMassing(house.shape)
     const plan = (house as Drawing).house as Plan | undefined
     if (!plan) return undefined
     const levels: (Storey & { elevation: number })[] = plan.levels?.map(level => ({

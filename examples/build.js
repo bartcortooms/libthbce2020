@@ -117,16 +117,20 @@ async function knownResults() {
     documentElement: {},
     getElementById: id => (id === 'open-weather' ? { textContent: JSON.stringify(packed) } : null)
   }
-  const { siteOf, compile, loadClimate, simulate } = await import('../dist/index.js')
-  const { defaults, declare, siteOfDeclaration } = await import('./studio/model.ts')
+  const { siteOf, loadClimate, simulate } = await import('../dist/index.js')
+  const { prepare } = await import('./studio/compile.ts')
+  const { defaults, declare, describedInputs, siteOfDeclaration } = await import('./studio/model.ts')
   const { openYears } = await import('./studio/weather.ts')
   const { settingsOf, possible, signature } = await import('./studio/options.ts')
   const { figuresOf } = await import('./studio/figures.ts')
   const wanted = new Map(
-    [
-      defaults,
-      ...settingsOf(defaults).flatMap(key => possible(key, defaults).map(item => ({ ...defaults, ...item.patch })))
-    ].map(inputs => [signature(inputs), inputs])
+    // The example house, and the one that a visitor starts to describe.
+    [defaults, describedInputs({})]
+      .flatMap(home => [
+        home,
+        ...settingsOf(home).flatMap(key => possible(key, home).map(item => ({ ...home, ...item.patch })))
+      ])
+      .map(inputs => [signature(inputs), inputs])
   )
   const id = createHash('sha256')
       .update(worker)
@@ -141,10 +145,10 @@ async function knownResults() {
   for (const [name, inputs] of wanted) {
     const house = declare(inputs),
       place = [siteOfDeclaration(house).climateZone ?? siteOfDeclaration(house).zone, inputs.future],
-      key = place.join()
+      key = JSON.stringify([siteOf(house), inputs.future])
     if (!climates.has(key))
       climates.set(key, await loadClimate({ location: siteOf(house), ...(await openYears(...place)) }))
-    results[name] = figuresOf(await simulate(compile(house, climates.get(key)), {}))
+    results[name] = figuresOf(await simulate(prepare(house, climates.get(key)), {}))
     process.stdout.write(`\rCalculating the years shown at opening: ${Object.keys(results).length} of ${wanted.size}`)
   }
   process.stdout.write('\n')

@@ -1,10 +1,10 @@
 // What a file holds, found from its content first and its name second, and what to say of one that cannot be opened.
-import { compile, siteOf, teachingClimate } from '../../dist/index.js'
+import { siteOf, teachingClimate } from '../../dist/index.js'
 import { L } from './i18n.ts'
 import { refusedValue } from './messages.ts'
+import { prepare } from './compile.ts'
 import { declare, defaults, isExpanded } from './model.ts'
 import { maxBytes, readStudy } from './studies.ts'
-import type { DesignInput } from '../../dist/index.js'
 import type { Study } from './studies.ts'
 import type { Inputs } from './types.ts'
 
@@ -110,7 +110,7 @@ function declared(value: object, more: Partial<Inputs> = {}): Found {
   const inputs: Inputs = { ...defaults, ...more, example: 'custom', json: JSON.stringify(value, null, 2) }
   try {
     const house = declare(inputs)
-    if (!isExpanded(house)) compile(house as DesignInput, teachingClimate(siteOf(house as DesignInput)))
+    if (!isExpanded(house)) prepare(house, teachingClimate(siteOf(house)))
   } catch (error) {
     throw new Error(refusedValue((error as Error).message), { cause: error })
   }
