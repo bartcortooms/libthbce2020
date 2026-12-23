@@ -11,7 +11,11 @@ import { phone } from './screen.ts'
 import { yearStrip } from './strip.ts'
 import type { Near, Run, ShownRun, State } from './types.ts'
 
+/** A year is being calculated: the next one that is drawn is new. */
+let coming = false
 export function renderYear(run?: Run, before?: ShownRun) {
+  const landed = coming && !state.busy
+  coming = state.busy
   const root = el('year')
   root.hidden = !run || !available(run, state.fig)
   if (root.hidden) return root.replaceChildren()
@@ -84,4 +88,5 @@ export function renderYear(run?: Run, before?: ShownRun) {
     peaks,
     foot
   })
+  if (landed && !state.error && !state.notice) strip.write()
 }

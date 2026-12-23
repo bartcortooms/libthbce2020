@@ -43,7 +43,7 @@ export const state: State = {
   before: undefined,
   busy: false,
   progress: 0,
-  phase: '',
+  done: {},
   error: '',
   notice: '',
   warning: '',
@@ -89,8 +89,8 @@ let base: (Base & { run?: Run }) | undefined,
   /** The year being calculated is that of `base`. */
   underway = false
 listen({
-  progress(share, phase) {
-    Object.assign(state, { progress: share, phase })
+  progress(share, done) {
+    Object.assign(state, { progress: share, done })
     emit('progress')
   },
   failed(message) {
@@ -125,7 +125,7 @@ function calculate({ inputs, files }: Base, then: (run: Run) => void, part?: Par
     state.busy = false
     return then(known)
   }
-  Object.assign(state, { busy: true, progress: part ? part[0] / part[1] : 0, phase: '' })
+  Object.assign(state, { busy: true, progress: part ? part[0] / part[1] : 0, done: {} })
   draw()
   return compute(inputs, files, then, part)
 }

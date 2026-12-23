@@ -899,6 +899,62 @@ describe('Before the picture is ready', () => {
   )
 })
 
+describe('While a year is calculated', () => {
+  const places = page =>
+      page.evaluate(() =>
+        ['#tabs', '#image', '#year', '.canvas'].map(name =>
+          Math.round(document.querySelector(name).getBoundingClientRect().top + scrollY)
+        )
+      ),
+    done = page =>
+      page.evaluate(() =>
+        ['bbio', 'dh', 'cep'].map(key => Number(document.getElementById('tabs').style.getPropertyValue('--' + key)))
+      ),
+    change = async page => {
+      await page.locator('[data-key="set-wall"]').click()
+      const before = await places(page)
+      await page.locator('.choose .option').first().click()
+      return before
+    }
+  it('each figure fills its line in turn, and nothing covers or moves the picture', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    const before = await change(page)
+    await page.waitForFunction(() => {
+      const { style } = document.getElementById('tabs'),
+        at = key => Number(style.getPropertyValue('--' + key))
+      return at('bbio') === 1 && at('dh') > 0 && at('dh') < 1
+    })
+    expect((await done(page))[2]).toBe(0)
+    expect(await places(page)).toEqual(before)
+    expect(await page.locator('#busy').evaluate(node => node.offsetWidth)).toBeLessThan(2)
+    await calculated(page)
+    expect(await places(page)).toEqual(before)
+    expect(await page.locator('.strip .veil').isHidden()).toBe(true)
+    await page.waitForFunction(() => !document.body.dataset.work)
+    expect(errors).toEqual([])
+    await close()
+  })
+  it('the new year is written across the strip, once', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[2], 'fr', 'no-preference')
+    await page.locator('.strip .sweep').waitFor({ state: 'hidden' })
+    await change(page)
+    await page.evaluate(() => {
+      window.seen = []
+      new MutationObserver(() =>
+        window.seen.push(parseFloat(document.querySelector('.strip .sweep').style.left))
+      ).observe(document.querySelector('.strip .sweep'), { attributes: true, attributeFilter: ['style'] })
+    })
+    await calculated(page)
+    await page.locator('.strip .sweep').waitFor({ state: 'hidden' })
+    await page.waitForFunction(() => window.seen.at(-1) === 100 && document.querySelector('.strip .sweep').hidden)
+    const seen = await page.evaluate(() => window.seen)
+    expect(seen.length).toBeGreaterThan(3)
+    expect(seen).toEqual([...seen].sort((a, b) => a - b))
+    expect(errors).toEqual([])
+    await close()
+  })
+})
+
 /** Every word of the pictures: its size on the screen, and those that stand on one another or are cut. */
 const words = page =>
   page.evaluate(() => {

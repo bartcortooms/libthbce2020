@@ -5,7 +5,7 @@ import { L } from './i18n.ts'
 import { ahead, backToShown, change, go, houseBefore, reference, shown, stale, state } from './store.ts'
 import { backTo } from './houses.ts'
 import { caveats } from './changes.ts'
-import { available, names } from './figures.ts'
+import { available, mains, names } from './figures.ts'
 import { jumps } from './jumps.ts'
 import { threeDays } from './picture-days.ts'
 import { oneHour } from './picture-hour.ts'
@@ -86,7 +86,7 @@ export function renderStage() {
               : L('L’année se calcule', 'The year is being calculated')
         ),
         h('p', state.error || waitingWords()),
-        state.notice ? chooseWeather() : state.error ? null : h('progress', { max: 1, value: state.progress })
+        state.notice ? chooseWeather() : state.error ? null : h('progress.unseen', { max: 1, value: state.progress })
       )
     )
     return renderYear()
@@ -122,8 +122,23 @@ export function renderStage() {
   renderYear(run, other)
 }
 
+let leaving: ReturnType<typeof setTimeout> | undefined
+/** Each figure is a calculation of its own: the line in its tab fills while it is made. See `.tab::after`. */
+function showWork() {
+  const { dataset } = document.body
+  for (const key of mains) el('tabs').style.setProperty('--' + key, String(state.busy ? (state.done[key] ?? 0) : 1))
+  if (state.busy) {
+    clearTimeout(leaving)
+    leaving = undefined
+    dataset.work = 'on'
+  } else if (dataset.work === 'on') {
+    dataset.work = 'done'
+    leaving = setTimeout(() => delete dataset.work, 600)
+  }
+}
 /** The strip over the picture while it does not match the settings beside it. */
 export function renderBusy() {
+  showWork()
   const root = el('busy'),
     late = stale(),
     known = Boolean(ahead())
@@ -133,8 +148,7 @@ export function renderBusy() {
   root.classList.toggle('still', !state.busy)
   if (!late) return root.replaceChildren()
   if (state.busy) {
-    const bar = root.querySelector('progress'),
-      picture = known
+    const picture = known
         ? L(
             'Les chiffres sont ceux de la nouvelle maison, l’image est encore celle d’avant.',
             'The figures are those of the new house, the picture is still the previous one.'
@@ -143,14 +157,10 @@ export function renderBusy() {
             'L’image et les chiffres sont encore ceux d’avant.',
             'The picture and figures are still the previous ones.'
           ),
-      words = L('Calcul de l’année…', 'Calculating the year…') + (state.phase ? ' ' + state.phase : '')
-    if (bar) {
-      bar.value = state.progress
-      root.querySelector('b')!.textContent = words
-      root.querySelector('span')!.textContent = picture
-      return
-    }
-    return fill(root, h('b', words), h('span', picture), h('progress', { max: 1, value: state.progress }))
+      words = L('Calcul de l’année…', 'Calculating the year…')
+    // Said once, and again when the figures come before the picture. The page shows it by what is pale.
+    if (root.textContent === words + picture) return
+    return fill(root, h('b', words), h('span', picture))
   }
   const earlier = houseBefore()
   fill(

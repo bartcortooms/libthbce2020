@@ -8,12 +8,12 @@ import { remember } from './results.ts'
 import { L } from './i18n.ts'
 import { openYears } from './weather.ts'
 import { plainCsv, sourceOf } from './weather-file.ts'
-import type { Answer, HourRecord, Inputs, Request, Run, Site, WeatherFiles } from './types.ts'
+import type { Answer, Figure, HourRecord, Inputs, Request, Run, Site, WeatherFiles } from './types.ts'
 import type { DesignInput, Progress } from '../../dist/index.js'
 
 /** What the page is told of a calculation, besides its result. */
 interface Listener {
-  progress: (share: number, phase: string) => void
+  progress: (share: number, done: Partial<Record<Figure, number>>) => void
   failed: (message: string) => void
   /** A file has to be chosen first: the sentence that says which. */
   missing: (words: string) => void
@@ -70,11 +70,12 @@ function fail(message: string) {
   job = undefined
   tell.failed(message)
 }
-const stages: Record<Progress['mode'], [name: string, rank: number]> = {
-  bbio: ['Th-B', 0],
-  dh: ['Th-D', 1],
-  thc: ['Th-C', 2]
-}
+/** The year is gone through once for each figure, in this order. */
+const passes: [mode: Progress['mode'], figure: Figure][] = [
+  ['bbio', 'bbio'],
+  ['dh', 'dh'],
+  ['thc', 'cep']
+]
 function engine(): Worker {
   if (worker) return worker
   worker = createWorker()
@@ -83,11 +84,13 @@ function engine(): Worker {
     if (data.run !== number) return
     if (data.type === 'error') return fail(data.message)
     if (data.type === 'progress' && !job?.silent) {
-      const [phase, rank] = stages[data.mode],
-        [done, total] = (job as AskedJob).order.part ?? [0, 1]
+      const { order, shell } = job as AskedJob,
+        [years, total] = order.part ?? [0, 1],
+        under = shell ? passes.slice(0, 1) : passes,
+        at = under.findIndex(([mode]) => mode === data.mode) + data.completed / data.total
       tell.progress(
-        (done + Math.min(1, (rank + data.completed / data.total) / ((job as AskedJob).shell ? 1 : 3))) / total,
-        phase
+        (years + Math.min(1, at / under.length)) / total,
+        Object.fromEntries(under.map(([, figure], i) => [figure, (years + Math.max(0, Math.min(1, at - i))) / total]))
       )
     }
     if (data.type === 'result') {
