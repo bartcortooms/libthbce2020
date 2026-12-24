@@ -75,7 +75,7 @@ readings:
         effect: not-calculated
     chosen: yes-it-does
     because: >
-      Eq. 2008 has no condition. The page says that the loop supplies heat as long as the tank or the tanks do not pass their highest temperature. It does not say what happens if one does and another does not. The reading tank-at-its-highest-temperature of solar-loop makes the same choice for the loop as a whole.
+      Eq. 2008 has no condition. The page says that the loop supplies heat as long as the tank or the tanks do not pass their highest temperature. It does not say what happens if one does and another does not. The loop as a whole stops when the average of the tanks has reached that temperature: see the reading tank-at-its-highest-temperature of solar-loop.
     in_2012: Page 1075 has the same sentence and the same equation.
     status: No official answer known.
 

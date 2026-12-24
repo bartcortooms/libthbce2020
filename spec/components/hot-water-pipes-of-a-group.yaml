@@ -66,7 +66,7 @@ inputs:
   theta_i: { unit: degC, from: group-heat-balance.theta_i_mean, run: real-power, meaning: average temperature of the air in the group during this hour }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
   b_therm: { unit: '1', per: emitter, from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction factor of the space through which the pipes outside the heated volume run. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors. Without such pipes it has no effect. No limit is set here: Eq. 126 (p. 127) keeps a glazed space between −15 and 1, but Eq. 111 (p. 124) can give an unglazed one more than 1. The text does not say what to do if the pipes cross several spaces' }
-  theta_2nd_e: { unit: degC, per: emitter, meaning: 'temperature of the water in the pipes, the same along the whole length. 53 °C by convention, see the reading temperature-of-the-pipes' }
+  theta_2nd_e: { unit: degC, per: emitter, meaning: 'temperature of the water in the pipes, the same along the whole length. The user enters it, and 53 if the project gives none. See the reading temperature-of-the-pipes' }
   D_int_2nd_e: { unit: m, per: emitter, meaning: 'inside diameter of the pipes, in metres (p. 1071). It has no default' }
   delta_lvc: { unit: '1', per: emitter, meaning: '1 if the length inside the heated volume is entered, 0 for the default length (Table 278, p. 1068)' }
   L_vc_saisie: { unit: m, per: emitter, meaning: 'length entered for the pipes inside the heated volume, of one network (Table 278, p. 1068). No effect if delta_lvc is 0. The name is ours: the text calls both lengths Lvc_2nd-e' }
@@ -131,30 +131,27 @@ readings:
     where: Table 278, p. 1069, against §9.7.3.1.2, p. 1070, Table 271, p. 1044, and pp. 1035 and 1036
     options:
       fixed:
-        says: It is always 53 °C. The component does not fill it in. The caller passes 53 for theta_2nd_e.
+        says: It is always 53 °C, whatever the user enters. Pass 53.
+        effect: elsewhere
+        in: caller
       forty-eight:
         says: It is always 48 °C, the value of Table 271 in the sheet on the emission of hot water. Pass 48.
         effect: elsewhere
         in: caller
       entered:
-        says: The user enters it. Pass that value.
-        effect: elsewhere
-        in: caller
-    chosen: fixed
+        says: The user enters it, for each network of pipes. Pass that value, or 53 if the project gives none.
+    chosen: entered
     because: >
-      Table 278 puts it among the constants, with 53 °C as its conventional value. In 2012 the table had it among the parameters,
-      without a value. Against it, the sentence on p. 1070 still says that the user defines it, and an error message for
-      pipes below 40 °C has no use if they are always at 53 °C. The figure on p. 1035 also shows it among the entered data. Table 271 gives 48 °C for the same
-      quantity, and p. 1036 calls it an output of the emission. But the sheet on emission itself says that it is defined with the distribution
-      (p. 1048), so the table of this sheet goes first. In a room of 20 °C, pipes at 48 °C lose 15 % less than at 53 °C, and pipes at 55 °C lose 6 % more. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 37), a proposal from before the text, wants this temperature fixed by convention, « autour de 48 ou 50°C ». So it speaks for a fixed value, and for 48 rather than 53. It names no table.
-      The input decides, so no formula changes.
+      The section on this quantity says that the user defines it (p. 1070). Page 1023 calls it a parameter of the pipes, and the figure on p. 1035 has it among the entered data. The error messages for pipes below 40 °C, or warmer than the setpoint of the tanks (pp. 1048 and 1070), have a use only if it can differ. The two tables that print a fixed value contradict each other: 53 °C in Table 278 (p. 1069) and 48 °C in Table 271 (p. 1044).
+      If the project gives no temperature, enter the 53 °C of Table 278, the table of this sheet. That is our own addition, and the invented houses do so. In a room of 20 °C, pipes at 48 °C lose 15 % less than at 53 °C, and pipes at 55 °C lose 6 % more. The input decides, so no formula changes.
+      The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 37), a proposal from before the text, wants this temperature fixed by convention, « autour de 48 ou 50°C ». That shows an intention and not what was published. Two judges who saw only the pages chose the entered value apart from each other, 57 and 75 % sure.
     in_2012: The table of names lists it among the parameters, without a conventional value (p. 950), and not among the constants (p. 951). The sheet on emission gives no value either (p. 934). The sentence on p. 952 is the same.
-    status: No official answer known.
+    status: No official answer known. Medium confidence.
     doubt:
-      level: high
-      sign: conflict
-      would_choose: entered
-      against: 'Page 1070 says that the user defines this temperature. Page 1023 calls it a parameter of the pipes, and the figure on p. 1035 shows it among the entered data. A warning below 40 °C has no use if it is always 53 °C.'
+      level: medium
+      sign: outvoted
+      would_choose: fixed
+      against: 'Table 278 (p. 1069), in the sheet on these pipes, lists the temperature among the constants with 53 °C as its conventional value. In 2012 it was a parameter without a value (p. 950).'
   default-length-of-several-networks:
     kind: contradiction
     question: If a group has several identical networks, is the default length that of each one or of all together?

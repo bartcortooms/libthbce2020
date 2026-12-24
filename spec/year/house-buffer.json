@@ -2,7 +2,7 @@
  "about": "The house of house-cep.json, run element, with a buffer tank of 200 L between the heat pump and the radiators. The heat pump is connected to it by pipes at the top and the bottom. Only what differs. The names of the parts are those of that file. Everything is invented.",
  "house": {
   "cooling-lump-sum": {
-   "DH": [508.8]
+   "DH": [496.6]
   }
  },
  "heating": {

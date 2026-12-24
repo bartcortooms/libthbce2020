@@ -52,6 +52,7 @@ NAMED = {
     'default-yearly-class-beside-a-medium-one': {**SHORT, 'inertia_ann': 'default'},
     'very-light-class': {**SHORT, 'inertia_seq': 'very-light', 'C_ma_surf_custom': '165'},
     'light-class': {**SHORT, 'inertia_seq': 'light'},
+    'light-class-in-a-building-that-is-heavy-for-the-day': {**SHORT, 'C_mq_surf': '260', 'inertia_seq': 'light', 'C_ma_surf_custom': '600'},
     'heavy-class': {**SHORT, 'inertia_seq': 'heavy'},
     'custom-two-week-capacity': {**SHORT, 'inertia_seq': 'custom', 'C_ms_surf_custom': '420'},
     'equal-exchange-areas': {**SHORT, 'A_ms_surf': '2.5', 'A_ma_surf': '2.5'},

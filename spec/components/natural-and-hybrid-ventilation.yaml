@@ -218,8 +218,8 @@ readings:
     in_2012: Eq. 820, p. 454, and the words on p. 453 are the same.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: in-turn
       against: 'Page 425 gives fixed hours for the high flow and says that the fan imposes the normal flow outside them. Page 427 gives the fan a power of its own in the hours of high flow, which does not fit one mean flow.'
   flow-of-identical-ducts:

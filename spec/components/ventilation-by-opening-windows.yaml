@@ -89,8 +89,8 @@ readings:
     because: Th-D has the installed system (the reading system-in-th-d of extract-ventilation-of-a-dwelling), and the Bbio an imaginary one (sheet 6.1, p. 321). Against it, p. 430 names the Cep and no other.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: consumption-only
       against: 'Page 430 names the calculation of energy consumption as the use of this sheet and does not name summer comfort.'
   mass-through-a-buffer-space:

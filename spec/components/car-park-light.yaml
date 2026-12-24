@@ -104,8 +104,8 @@ readings:
       Against it, the algorithm has Hleg, which is the end of the step in §3.1.3 (p. 31), and Table 323 counts its hours by their end. In Table 321 (p. 1324) the traffic of shops then fits these hours, and that of offices begins at 8 h, one hour before they open.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: end
       against: 'The rule on page 1332 uses the legal hour, which page 31 defines as the end of the time step. The table of this sheet also counts its hours by their end.'
   end-of-opening:

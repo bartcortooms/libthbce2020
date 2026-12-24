@@ -306,8 +306,8 @@ readings:
     in_2012: Table 87, p. 541, and Table 88, p. 543, print the same.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: for-every-restart
       against: 'Table 91 (p. 557) calls 15 °C outdoors the limit beyond which a restart takes no time. It does not restrict this to one type of programmer.'
   signs-for-no-restart:
@@ -345,8 +345,8 @@ readings:
     in_2012: Page 545 has the same sentence and the same equation (910).
     status: No official answer known. The cooling setpoint does not depend on it.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: all-season
       against: 'The sentence below Eq. 847 (p. 561) describes cooling without a clock as permanent, with the normal set temperature all season. The last line of the equation gives 100 °C while people are there.'
   fans-without-a-clock:
@@ -367,8 +367,8 @@ readings:
     in_2012: Eq. 911, p. 545, and Table 89, p. 543, are the same.
     status: No official answer known. Uncertain. It has no effect without local fans or an air handling unit.
     doubt:
-      level: high
-      sign: second-reader
+      level: medium
+      sign: judged-again
       would_choose: only-with-a-clock
       against: 'Table 93 (p. 559) gives cooling without a clock a restart of 0 hours. As printed, fans would run at full speed for hours in an empty building. The reading calls our choice uncertain.'
   first-hour:

@@ -20,7 +20,7 @@ how_to_use: >
   theta_an is the temperature of the fresh air that enters each of those units, the same for all (p. 460). It takes the place of theta_ext in Eqs. 413 and 487, so in the equation theta_an of balanced-ventilation-of-a-dwelling.
   That component has no ground duct yet and must be given it there. The density of the fresh air (Eq. 418), the bypass of its exchanger (Eq. 494) and the air that enters the exchanger (Eq. 510) then follow theta_an. The air around its own ducts (Eq. 471)
   keeps the real outdoor temperature.
-  In each hour, first do the run flow-of-the-previous-hour. A unit that just blows air in uses its result. A balanced unit uses it to find its flow, and then takes theta_an of the run flow-of-this-hour for all that follows. See the readings
+  In each hour, first do the run flow-of-the-previous-hour. A unit that just blows air in uses its result, if no balanced unit shares the duct. A balanced unit uses it to find its flow, and then takes theta_an of the run flow-of-this-hour for all that follows. If both kinds share the duct, both take that second result. See the readings
   flow-of-which-hour and several-units.
   For a duct without a bypass see the reading duct-without-a-bypass, which says what to give. For its electricity see the reading fan-of-the-duct.
   Not covered: the duct with a water loop of sheet 6.9. Table 69 also lists the season of cooling and a class of altitude, which no formula of the sheet uses.
@@ -331,21 +331,22 @@ readings:
       all-flows-first:
         says: >
           First the run flow-of-the-previous-hour, once for all. Then every unit finds its flow of this hour. Then the run flow-of-this-hour, once, with all these flows, for the balanced units. A unit that just blows air in keeps the result of the first run.
-      one-temperature:
-        says: The same, but every unit takes the result of the second run.
         effect: elsewhere
         in: caller
-    chosen: all-flows-first
+      one-temperature:
+        says: First the run flow-of-the-previous-hour, once for all. Then every unit finds its flow of this hour. Then the run flow-of-this-hour, once, with all these flows. Where both kinds of unit share the duct, every unit takes the result of this second run.
+    chosen: one-temperature
     because: >
-      No flow of this hour needs the second run, so nothing goes in a circle. It follows the sheet of each kind of unit. Against it, pp. 458 and 460 say that the temperature is the same for all units on the duct. That then holds only within one kind. The difference
-      exists only for both kinds on one duct, in hours when the flow changes.
+      Page 458 says that the temperature behind the duct is the same for all ventilation systems connected to it, and p. 460 repeats it. The duct has one flow, the sum over all units (Eq. 722, p. 437), so it has one outlet temperature. The sheets of the units differ in the hour of the flow: p. 376 calculates again with the new flows, and p. 409 takes those of the hour before. Followed apart, two units would draw air of different temperatures from one duct. The two passages about several units on one duct win.
+      Which of the two flows that common temperature takes is not said. We take that of this hour, by Eq. 722. The order stays: first the run flow-of-the-previous-hour, then the flows of all units, then the run flow-of-this-hour once with all of them. No flow of this hour needs the second run, so nothing goes in a circle.
+      With one unit, or with units of one kind, nothing changes. Two judges who saw only the pages chose this apart from each other, 66 and 84 % sure.
     in_2012: Page 476 also says that the temperature is the same for all.
-    status: No official answer known.
+    status: The pages, for the one temperature. No official answer known on the hour of its flow.
     doubt:
-      level: high
-      sign: conflict
-      would_choose: one-temperature
-      against: 'Pages 458 and 460 say that the air temperature behind the duct is the same for all ventilation units connected to it. Our order can give the two kinds of unit different temperatures.'
+      level: medium
+      sign: outvoted
+      would_choose: all-flows-first
+      against: 'Page 409 lets a unit that just blows air in use the flows at the end of the hour before, and p. 376 lets a balanced unit calculate again with the new flows.'
   fan-of-the-duct:
     kind: contradiction
     question: Does the duct use electricity of its own?

@@ -29,7 +29,7 @@ constants:
 
 inputs:
   theta_b: { unit: degC, from: ground-temperature-of-the-month, meaning: temperature of the soil in this month before the machine changes it }
-  R_b: { unit: K*m/W, meaning: 'resistance of the soil around one metre of L (Table 244, p. 931). See the reading what-the-resistance-covers' }
+  R_b: { unit: K*m/W, meaning: 'resistance between the upstream fluid and the evaporator or condenser, for one metre of L (Table 244, p. 931). See the reading what-the-resistance-covers' }
   L: { unit: m, meaning: 'length of the pipes in the soil, for all machines on the source together, because Eq. 1463 divides the heat of all of them by it (Table 244, p. 932)' }
 
 state:
@@ -87,20 +87,21 @@ readings:
     options:
       soil-around-the-pipes:
         says: Between the undisturbed soil and the soil next to the pipes.
-      fluid-to-evaporator:
-        says: Between the upstream fluid and the evaporator or condenser, as in Table 244.
         effect: elsewhere
         in: caller
-    chosen: soil-around-the-pipes
+      fluid-to-evaporator:
+        says: Between the upstream fluid and the evaporator or condenser, as in Table 244.
+    chosen: fluid-to-evaporator
     because: >
-      Eq. 1463 starts from the soil and gives a soil temperature that is lowered by the heat taken, by the sentence above it. The difference between the soil and the machine is already in Table 245 and in the tests. Against it, Table 244 describes something else, and p. 933 calls θb the temperature near the probes. Table 243 describes the same symbol for probes with water as the resistance between the fluid and the natural ground.
-      The input decides, so no formula changes.
-    status: No official answer known.
+      Table 244 (p. 931), the table of names of this very sheet, defines R_b as the resistance between the upstream fluid and the evaporator or condenser. Nothing in Eq. 1463 (p. 934) makes that impossible. It starts from θb, which is the temperature at the surface between probe and soil (p. 932) and near the probes (p. 933). So the resistance starts at the pipes and goes towards the machine.
+      Page 934 calls the result a corrected temperature of the soil, and Table 245 takes it as one. That speaks for a resistance within the soil. For probes with water, Table 243 (p. 916) puts the same symbol between the fluid and the natural ground.
+      The input decides, so no formula changes. Two judges who saw only the pages chose this apart from each other, 56 and 62 % sure.
+    status: No official answer known. Uncertain.
     doubt:
       level: high
       sign: conflict
-      would_choose: fluid-to-evaporator
-      against: 'The table of names of this sheet (p. 931) defines the resistance as lying between the upstream fluid and the evaporator or condenser of the machine, not between the undisturbed soil and the soil at the pipes.'
+      would_choose: soil-around-the-pipes
+      against: 'Page 934 calls the result of Eq. 1463 a corrected temperature of the soil, and Table 245 uses it as the temperature of the soil. The difference with the machine is already in that table.'
   machine-that-cools:
     kind: contradiction
     question: May the machine also cool rooms and give their heat to the soil?

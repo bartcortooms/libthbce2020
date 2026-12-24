@@ -46,7 +46,16 @@ describe('the season of a day', () => {
   // The library has no group without a cooling system in Th-B, and in Th-D none whose generator is shared.
   const same = ({ given }) => given.Nb_h_occ_ref > 0 && (given.i_clim === 1 || given.calculation === 'Th-D') &&
     !(given.calculation === 'Th-D' && given.Aut_ch_eff_1 !== given.Aut_ch_pro_1)
+  // It has no cooling season in Th-D either: the option never of the reading cooling-season-in-summer-comfort.
+  const coolingSeasonInThD = ({ given, expect: wanted }) => given.calculation === 'Th-D' && wanted.Aut_fr_pro === 1
   for (const { id, given, expect: wanted } of cases.filter(item => item.expect !== 'refused' && !item.readings && same(item))) {
+    if (coolingSeasonInThD({ given, expect: wanted })) {
+      it(`agrees on the heating of ${id}, but has no cooling season in Th-D`, () => {
+        const { Aut_ch_pro, Aut_fr_pro, Nb_redemarrage } = library(given)
+        expect({ Aut_ch_pro, Aut_fr_pro, Nb_redemarrage }).toEqual({ Aut_ch_pro: wanted.Aut_ch_pro, Aut_fr_pro: 0, Nb_redemarrage: wanted.Nb_redemarrage })
+      })
+      continue
+    }
     it(`agrees on ${id}`, () => expect(library(given)).toEqual(wanted))
   }
 

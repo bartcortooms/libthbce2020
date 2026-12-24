@@ -61,7 +61,7 @@ inputs:
   Rat_douches_bains: { unit: '1', meaning: 'percentage of the hot water that is used for showers and baths, from 0 to 100 (Table 299, p. 1244). 80 in homes, 50 in offices and 0 for every other use (Table 274, p. 1047, which is T274 of hot-water-taps, as 0.8 and 0.5). With 0 nothing is recovered. Pass 80, not 0.8: that is accepted and means less than 1 %. See the reading share-of-the-showers' }
   theta_cw: { unit: degC, from: outdoor-climate, meaning: 'temperature of the cold water in this hour. The sheet also prints θef for it' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
-  theta_2nd_e: { unit: degC, meaning: 'temperature of the water in the pipes of this emitter, 53 °C by convention. Pass what hot-water-pipes-of-a-group gets for it. The taps get their hot water at this temperature (Eq. 1679, p. 1048)' }
+  theta_2nd_e: { unit: degC, meaning: 'temperature of the water in the pipes of this emitter. Pass what hot-water-pipes-of-a-group gets for it. The taps get their hot water at this temperature (Eq. 1679, p. 1048)' }
   Nb_echangeurs: { unit: '1', per: unit, meaning: number of identical exchangers of this kind (p. 1243) }
   Nb_relies: { unit: '1', per: unit, meaning: 'showers and baths whose drains lead to one such exchanger' }
   Nb_non_relies: { unit: '1', per: unit, meaning: 'showers and baths of the emitter that have no exchanger, counted for each exchanger of this kind. Page 1243 says that they are the ones nearby. Count every shower and bath of the emitter exactly once. See the reading showers-without-exchanger' }

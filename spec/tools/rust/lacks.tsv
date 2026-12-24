@@ -99,7 +99,6 @@ dh:thermal-bridges.what-selects-the-solar-factor	Other solar factors under condi
 dh:shutter-closing.exactly-at-the-temperature-limit	A day of exactly 26.5 °C
 dh:shutter-closing.second-protection-switched-off	A second protection
 dh:shutter-closing.wind-after-a-hot-day	Strong wind after a hot day
-dh:season-of-the-day.cooling-season-in-summer-comfort	A cooling system
 dh:season-of-the-day.effective-season-in-summer-comfort	A generator shared by several groups
 dh:season-of-the-day.test-of-the-comfort-period	A day in the period with heating at the end
 dh:heating-and-cooling-need.setpoint-to-reach	Panels with other variations than class B3

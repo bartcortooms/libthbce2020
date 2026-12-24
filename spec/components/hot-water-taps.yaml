@@ -17,10 +17,10 @@ how_often: { is: once, page: 1047 }
 how_to_use: >
   Run it once per group. The factor does not change during the year (p. 1047). Pass corr_e to hot-water-needs, with the same emitters in the same order.
   The sheet does not name the calculations it serves (Th-B, Th-C or Th-D), and nothing in it depends on them.
-  An emitter here is what the text calls an equivalent emitter (p. 1045): all the taps, showers and baths of the group on one hot water system. See the reading what-one-emitter-is.
+  An emitter here is what the text calls an equivalent emitter (p. 1045): all the taps, showers and baths of the group on one hot water system. Flats that each have an equal heater of their own share one emitter. See the reading what-one-emitter-is.
   The sheet also shares the floor area among the emitters (Eqs. 1673 and 1674, p. 1046). hot-water-needs does that, because Eq. 1682 prints it again.
   The last formula of the sheet (Eq. 1679, p. 1048) sets the temperature at the taps equal to that of the pipes and asks for an error message if it is below 40 °C.
-  hot-water-pipes-of-a-group has the pipes, the warning, and the question whether they are at 48 or 53 °C.
+  hot-water-pipes-of-a-group has the pipes, the warning, and the question whether their temperature is fixed.
   Some buildings that are not homes are calculated with a conventional water heater if they have none. Page 1294 lists them. It gives them showers, and the taps of the project, or economical mixer taps if there are none.
 
 indexes:
@@ -83,22 +83,22 @@ readings:
     options:
       one-per-hot-water-system:
         says: No. Each heater with the taps it supplies is an emitter.
-      one-per-type-of-heater:
-        says: Yes. All taps of the group on heaters of one type are one emitter.
         effect: elsewhere
         in: caller
-    chosen: one-per-hot-water-system
+      one-per-type-of-heater:
+        says: Yes. All taps of the group on heaters of one type are one emitter.
+    chosen: one-per-type-of-heater
     because: >
-      Page 1045 defines the emitter in this sheet, and asks that all its taps are linked to one and the same generation. It also ties each emitter to a single pipe network. Page 1023, which only introduces the sheet, says one and the
-      same type of generator. Against our choice, the first example on p. 1045 counts as many emitters as there are different generations, which can mean different types. Only the inputs differ. With one emitter, one large bath counts for all these flats. With one
-      emitter each, it counts for its own flat. The caption of Figure 182 says one generation and then two, but the left drawing has two and the right one has one.
+      Page 1023 defines an equivalent emitter as taps on one and the same type of heater. For heaters of their own in flats, p. 1045 counts as many emitters as there are different generations. Equal heaters are not different. An emitter also has a number of homes that it serves (pp. 1043 and 1045), and p. 1068 counts the strictly identical pipe networks on one emitter. That is this case.
+      Page 1045 also asks that all taps of an emitter are linked to one and the same generation, and p. 1036 says one and the same generator, for central production. Ten equal heaters can be read as one generation there, but not easily.
+      Only the inputs differ. One emitter has one kind of bath, so one large bath then counts for all these flats. Two judges who saw only the pages chose this apart from each other, 80 and 77 % sure.
     in_2012: Pages 914 and 936 differ in the same way. The caption of the figure on p. 936 has the numbers in the right order.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
-      would_choose: one-per-type-of-heater
-      against: 'Page 1023 groups the taps by one and the same type of generator. The first example on p. 1045 counts as many emitters as there are different generations, which can mean different types.'
+      level: medium
+      sign: outvoted
+      would_choose: one-per-hot-water-system
+      against: 'Page 1045 asks that all taps of an emitter are linked to one and the same generation, and ties each emitter to a single pipe network.'
   gain-of-each-group:
     kind: wording
     question: Does each group of taps have its own saving in Eq. 1676?

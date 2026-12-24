@@ -30,6 +30,7 @@
    "composants": ["self-regulating", "self-regulating", "self-regulating"],
    "Cdep_eval": [1, 1, 1],
    "Cletres": "DEF",
+   "pression": "high",
    "Is_surf_cond_def": "1",
    "A_cond_projet": 0,
    "Ratfuitevc_projet": 0

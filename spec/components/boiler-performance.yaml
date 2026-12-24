@@ -196,8 +196,8 @@ readings:
     in_2012: Table 121, p. 701, has three rows. 84 and 80 for a standard boiler, 87.5 and 87.5 for a low-temperature one, 91 and 97 for a condensing one.
     status: The text itself settles it.
     doubt:
-      level: high
-      sign: probable-misprint
+      level: medium
+      sign: judged-again
       would_choose: condensing-only
       against: 'The table on page 701 gives every boiler 103 % of the lower heating value at part load. An ordinary boiler cannot reach that without condensing, so a classic boiler with unknown data does better than it should.'
   efficiency-of-exactly-100:

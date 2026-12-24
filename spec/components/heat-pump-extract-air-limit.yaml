@@ -15,7 +15,7 @@ summary: >
   amount, and the power that the machine can then deliver. The machine delivers more than it takes, because the electricity it uses becomes heat too. With the small flow of a home, that can be less than the machine could deliver on outdoor air.
 how_often: { is: hour }
 how_to_use: >
-  Run it for an electric machine on extract air only, once per hour and per service, between the full-load performance and the load of the hour. Outdoor air and the air of an unheated space have no such limit: the sheet names only extract air. See the reading kinds-of-machine.
+  Run it only for an electric machine from extract air to fresh air, for heating or cooling, or from extract air to hot water, once per hour and per service, between the full-load performance and the load of the hour. Outdoor air and the air of an unheated space have no such limit: the sheet names only extract air. See the reading kinds-of-machine.
   Order within the hour: heat-pump-air-source; full load, which gives Pabs_pc and the product Pabs_pc × COP_pc; this component; then the smaller of that product and Pfou_source_amont_maxi (Eqs. 1291 and 1292, p. 813).
   heat-pump-at-full-load gives Pfou_pc_brut and Pabs_pc. heat-pump-in-an-hour takes Pfou_source_amont_maxi and does the comparison.
   Equation 1291 prints Pprev in place of Pfou, a slip: Eq. 1292 and the sentence below them have Pfou.
@@ -58,21 +58,22 @@ readings:
     options:
       every-machine-on-extract-air:
         says: Every one. What counts is that its source is extract air.
-      named-kinds-only:
-        says: Only extract air to fresh air (Sys_Thermo_Ch or Fr = 3) and extract air to hot water (Sys_Thermo_ECS = 2). Do not run this component for another kind.
         effect: elsewhere
         in: caller
-    chosen: every-machine-on-extract-air
+      named-kinds-only:
+        says: Only extract air to fresh air (Sys_Thermo_Ch or Fr = 3) and extract air to hot water (Sys_Thermo_ECS = 2). For another kind do not run this component.
+    chosen: named-kinds-only
     because: >
-      Page 1708 connects a heater described as outdoor air to recycled air (Sys_Thermo_Ch = 2) to a source of extract air, and says that the limit of the maker is used. Under the conditions of p. 929 that value would do nothing. The heading on p. 929 names the source only, and for heating the list on p. 749 has no other kind on extract air.
-      Against it, pp. 813 and 929 both name the kinds, and p. 1708 may give a value for the source without asking whether a formula uses it. The caller decides, so no formula changes.
+      The formulas on p. 929 stand under conditions that name the kinds: extract air to fresh air, for heating and for cooling, and extract air to hot water. Page 813 repeats the same closed list where the limit is applied (Eqs. 1291 and 1292), and Table 243 (p. 916) lists the same three.
+      The heading on p. 929 and its first sentence speak of machines on extract air in general, but the conditions say which. Page 1708 connects a heater from outdoor air to recycled air to a source of extract air, and says that the limit of the maker is used. With our choice that value has no use there.
+      The caller decides, so no formula changes. Two judges who saw only the pages chose this apart from each other, 62 and 80 % sure.
     in_2012: Page 880 has the same heading and the same conditions.
     status: No official answer known. It matters only for ventilation units with a built-in heat pump whose maker gives a limit. For the water heater of a home the options are equal.
     doubt:
-      level: high
-      sign: conflict
-      would_choose: named-kinds-only
-      against: 'Pages 813 and 929 both name the kinds of machine that have this limit: extract air to fresh air, and extract air to hot water. A machine of another kind is not among them.'
+      level: medium
+      sign: outvoted
+      would_choose: every-machine-on-extract-air
+      against: 'Page 1708 gives the limit of the maker to a machine of another kind (Sys_Thermo_Ch = 2) on extract air. The heading on p. 929 speaks of all machines on extract air.'
   cop-of-one-or-less:
     kind: gap
     question: What is the limit for a machine that gives no more heat than the electricity it uses?

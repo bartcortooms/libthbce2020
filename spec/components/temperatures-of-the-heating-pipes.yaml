@@ -253,8 +253,8 @@ readings:
     in_2012: The same figure (p. 560) and the same equation (Eq. 924, p. 561).
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: as-the-figure
       against: 'Figure 97 (p. 576) shows a departure temperature that follows only the outdoor temperature. It shows no lower limit from the temperature of the room.'
   return-colder-than-the-room:

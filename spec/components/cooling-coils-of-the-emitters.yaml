@@ -20,7 +20,7 @@ how_to_use: >
   Q_m_recirc_eff and omega_sat go into the water balance of the group with drying (Eqs. 829 to 838, pp. 546 to 550), which water-balance-with-drying calculates. A coil dries the air only while the air is more humid than omega_sat (Eq. 829).
   The cold that this takes goes to cooling-need-with-drying.
 
-  Give the emitters in the same list and order as heating-and-cooling-need. Only an emitter with local fans, whose Gest_VCV in fans-of-the-emitters is not none, has a coil here. All others get batterie none: a radiator, a cooled ceiling, and also an air conditioner without declared local fans. See the reading emitters-that-dry-the-air. If it has no network for cooling, also give it id_type fictitious: the limits of the design temperature hold for every emitter.
+  Give the emitters in the same list and order as heating-and-cooling-need. Every emitter that blows air of the room over a cold coil has a coil here, also an air conditioner without declared local fans: give it a Q_m_recirc of 0. All others get batterie none, such as a radiator or a cooled ceiling. See the reading emitters-that-dry-the-air. If it has no network for cooling, also give it id_type fictitious: the limits of the design temperature hold for every emitter.
 
 indexes:
   emitter: 'an emitter of the group (index em): a kind of appliance with the rooms that it serves'
@@ -41,7 +41,7 @@ inputs:
     one_of: [none, modulated, constant]
     per: emitter
     meaning: >
-      the cooling coil, printed idregul_batt (Table 81, p. 507). modulated (0): the flow of water follows the need, so the temperature of the coil changes. constant (1): any other coil. It keeps one temperature. none is ours: the emitter has no such coil, or no declared local fans. See the reading emitters-that-dry-the-air
+      the cooling coil, printed idregul_batt (Table 81, p. 507). modulated (0): the flow of water follows the need, so the temperature of the coil changes. constant (1): any other coil. It keeps one temperature. none is ours: the emitter has no such coil. See the reading emitters-that-dry-the-air
   id_type:
     unit: choice
     one_of: [fictitious, hydraulic]
@@ -159,22 +159,22 @@ readings:
     options:
       every-coil-in-room-air:
         says: Every emitter that blows air of the room over a cold coil, also if its fans are counted elsewhere, for example in the power of an air conditioner. No formula changes. The caller gives such an emitter its coil too, with a Q_m_recirc of 0.
-        effect: elsewhere
-        in: caller
       only-with-declared-fans:
         says: Only an emitter with local fans, whose Gest_VCV is not none in fans-of-the-emitters. No formula changes. The caller gives all others batterie none.
-    chosen: only-with-declared-fans
+        effect: elsewhere
+        in: caller
+    chosen: every-coil-in-room-air
     because: >
-      Page 527 introduces the effect of the drying « pour les émetteurs munis de ventilateurs locaux », and p. 525 says that Gestvcv above 0 shows these. Against it, p. 546 speaks of cooling emitters that recirculate air, without naming fans, and Eq. 817 has a case for an air conditioner. But an air conditioner can have declared fans too.
-      What dries the air in reality is the coil, not where its electricity is counted. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 25), a proposal from before the text, says that the method counts the drying only if local fans are entered. It proposes to require it for every air conditioner, and p. 527 keeps the sentence of 2012.
-      The choice only matters for an air conditioner without declared fans. Eq. 822 needs no flow of the fans, so it can be calculated for a coil of constant temperature.
+      Page 527 gives the air conditioner a coil of its own, at 9 °C (Eq. 817). For a coil that keeps one temperature the air that touches it follows from the need for cold alone (Eq. 822) and not from a declared fan. The balance of the water vapour asks only whether an emitter recirculates air of the room (p. 546), and Table 81 (p. 507) lists emitters of that kind without a fan. So the coil counts, wherever its electricity is counted.
+      Page 527 introduces the subject with the emitters that have local fans, but does not say that others dry nothing. For a coil with a modulated flow of water nothing changes: without a declared fan Eq. 819 gives no air, so it dries nothing either way.
+      The report GE7 of 11 March 2019 (p. 25), a proposal from before the text, says that the method counts the drying only if local fans are entered, and proposes to require it for every air conditioner. Two judges who saw only the pages chose this option apart from each other, 60 and 72 % sure.
     in_2012: Page 525 has the same words.
-    status: No official answer known. Uncertain.
+    status: No official answer known. Medium confidence.
     doubt:
-      level: high
-      sign: second-reader
-      would_choose: every-coil-in-room-air
-      against: 'Our choice is marked uncertain. Page 546 speaks of cooling emitters that recirculate room air and names no fans, and an equation on p. 527 has a case for an air conditioner.'
+      level: medium
+      sign: outvoted
+      would_choose: only-with-declared-fans
+      against: 'Page 527 introduces the effect of the drying for emitters with local fans, in a section on those fans, and p. 525 recognises them by a declared control of the fan.'
   coil-that-is-not-colder-than-the-room:
     kind: gap
     question: How much air does a coil of constant temperature cool if the room is not warmer than the coil?

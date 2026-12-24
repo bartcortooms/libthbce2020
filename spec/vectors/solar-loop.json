@@ -1,6 +1,6 @@
 {
  "component": "solar-loop",
- "version": "0.2.0",
+ "version": "0.2.1",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -30,7 +30,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": 1518.4159548861,
@@ -74,7 +75,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": 794.177406879707,
@@ -118,7 +120,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": 530.292172035271,
@@ -162,7 +165,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": 1176.07405235602,
@@ -209,7 +213,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": 188.078147585501,
@@ -253,7 +258,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": 188.078147585501,
@@ -300,7 +306,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": -849.944393480592,
@@ -344,7 +351,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": -849.944393480592,
@@ -391,7 +399,8 @@
     "installation": "other",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": 749.188825211406,
@@ -435,7 +444,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": 749.188825211406,
@@ -482,7 +492,8 @@
     "installation": "other",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": 749.188825211406,
@@ -526,7 +537,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": 3226.4683891335,
@@ -570,7 +582,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": -71.1419722717546,
@@ -618,7 +631,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": -71.1419722717546,
@@ -662,7 +676,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": 1016.12400706643,
@@ -706,7 +721,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": 1497.03871378309,
@@ -750,7 +766,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": 1597.4732,
@@ -793,7 +810,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": 270,
@@ -839,7 +857,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": 266.2,
@@ -882,7 +901,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": 266.2,
@@ -925,7 +945,8 @@
     "installation": "other",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": 860,
@@ -968,7 +989,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": 537.646801050676,
@@ -1013,7 +1035,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": 537.324463171996,
@@ -1055,7 +1078,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": -591.247252522411,
@@ -1101,7 +1125,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": -591.247252522411,
@@ -1143,7 +1168,8 @@
     "installation": "homes",
     "I_sr_min": 0,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": -849.944393480592,
@@ -1188,7 +1214,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0,
-    "Q_req_ecs": 2000
+    "Q_req_ecs": 2000,
+    "theta_max": 90
    },
    "expect": {
     "Q_sol_int": -896.9164,
@@ -1229,7 +1256,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 1440.5,
-    "Q_req_ecs": 1440.5
+    "Q_req_ecs": 1440.5,
+    "theta_max": 90
    },
    "expect": {
     "P_p": 62.0,
@@ -1263,7 +1291,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0.0,
-    "Q_req_ecs": 0.0
+    "Q_req_ecs": 0.0,
+    "theta_max": 90
    },
    "expect": {
     "P_p": 62.0,
@@ -1297,7 +1326,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 2310.0,
-    "Q_req_ecs": 0.0
+    "Q_req_ecs": 0.0,
+    "theta_max": 90
    },
    "expect": {
     "P_p": 62.0,
@@ -1331,7 +1361,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0.0,
-    "Q_req_ecs": 870.0
+    "Q_req_ecs": 870.0,
+    "theta_max": 90
    },
    "expect": {
     "P_p": 62.0,
@@ -1365,7 +1396,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 2310.0,
-    "Q_req_ecs": 870.0
+    "Q_req_ecs": 870.0,
+    "theta_max": 90
    },
    "expect": {
     "P_p": 62.0,
@@ -1399,7 +1431,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0.001,
-    "Q_req_ecs": 640.0
+    "Q_req_ecs": 640.0,
+    "theta_max": 90
    },
    "expect": {
     "P_p": 47.0,
@@ -1433,7 +1466,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 905.5,
-    "Q_req_ecs": 905.5
+    "Q_req_ecs": 905.5,
+    "theta_max": 90
    },
    "expect": {
     "P_p": 47.0,
@@ -1467,7 +1501,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0.0,
-    "Q_req_ecs": 0.0
+    "Q_req_ecs": 0.0,
+    "theta_max": 90
    },
    "expect": {
     "P_p": 47.0,
@@ -1501,7 +1536,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 1850.0,
-    "Q_req_ecs": 0.0
+    "Q_req_ecs": 0.0,
+    "theta_max": 90
    },
    "expect": {
     "P_p": 47.0,
@@ -1535,7 +1571,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 0.0,
-    "Q_req_ecs": 640.0
+    "Q_req_ecs": 640.0,
+    "theta_max": 90
    },
    "expect": {
     "P_p": 47.0,
@@ -1569,7 +1606,8 @@
     "installation": "homes",
     "I_sr_min": 200,
     "Q_req_ch": 1850.0,
-    "Q_req_ecs": 640.0
+    "Q_req_ecs": 640.0,
+    "theta_max": 90
    },
    "expect": {
     "P_p": 47.0,
@@ -1585,6 +1623,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -1623,6 +1662,7 @@
     "theta_m": 43.582298644988356,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
@@ -1635,6 +1675,7 @@
     "theta_e": 2,
     "theta_amb": 20,
     "theta_b_moy_ech": 55,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -1673,6 +1714,7 @@
     "theta_m": 52.36703980448686,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0
    }
@@ -1685,6 +1727,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -1723,6 +1766,7 @@
     "theta_m": 40.1398076474628,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0
    }
@@ -1735,6 +1779,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 80,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -1773,7 +1818,216 @@
     "theta_m": 82.5916050023681,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "tank-exactly-at-its-highest-temperature",
+   "origin": "evaluator",
+   "given": {
+    "I_sr": 700,
+    "theta_e": 15,
+    "theta_amb": 20,
+    "theta_b_moy_ech": 40,
+    "theta_max": 40,
+    "echangeur": "with",
+    "A": 4,
+    "type_capteur": "glazed",
+    "voie_capteur": "certified",
+    "eta_0_saisi": 0.75,
+    "a_1_saisi": 3.5,
+    "a_2_saisi": 0.015,
+    "K_theta": 0.95,
+    "UA_te": 3,
+    "UA_ti": 2,
+    "UA_hx": 400,
+    "P_np": 40,
+    "alpha_p": 0.5,
+    "type_regul_BS": "temperature",
+    "installation": "homes",
+    "I_sr_min": 200,
+    "Q_req_ch": 0,
+    "Q_req_ecs": 2000
+   },
+   "expect": {
+    "theta_comp": 43.582298644988356,
+    "Q_sol_int": 1432.919457995343,
+    "dtheta_ce": 6.419720709516439,
+    "Q_sol": 0,
+    "P_p": 0,
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "eta_0": 0.75,
+    "a_1": 3.5,
+    "a_2": 0.015,
+    "theta_bas": 15,
+    "theta_haut": 45.0375,
+    "theta_m": 43.582298644988356,
+    "m_Cp": 232,
+    "dtheta_reg": 1,
+    "commande": 1,
+    "marche": 0,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "tank-just-below-its-highest-temperature",
+   "origin": "evaluator",
+   "given": {
+    "I_sr": 700,
+    "theta_e": 15,
+    "theta_amb": 20,
+    "theta_b_moy_ech": 40,
+    "theta_max": 40.1,
+    "echangeur": "with",
+    "A": 4,
+    "type_capteur": "glazed",
+    "voie_capteur": "certified",
+    "eta_0_saisi": 0.75,
+    "a_1_saisi": 3.5,
+    "a_2_saisi": 0.015,
+    "K_theta": 0.95,
+    "UA_te": 3,
+    "UA_ti": 2,
+    "UA_hx": 400,
+    "P_np": 40,
+    "alpha_p": 0.5,
+    "type_regul_BS": "temperature",
+    "installation": "homes",
+    "I_sr_min": 200,
+    "Q_req_ch": 0,
+    "Q_req_ecs": 2000
+   },
+   "expect": {
+    "theta_comp": 43.582298644988356,
+    "Q_sol_int": 1432.919457995343,
+    "dtheta_ce": 6.419720709516439,
+    "Q_sol": 1432.919457995343,
+    "P_p": 40,
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 40,
+    "phi_vc": 47.16459728997671
+   },
+   "intermediate": {
+    "eta_0": 0.75,
+    "a_1": 3.5,
+    "a_2": 0.015,
+    "theta_bas": 15,
+    "theta_haut": 45.0375,
+    "theta_m": 43.582298644988356,
+    "m_Cp": 232,
+    "dtheta_reg": 1,
+    "commande": 1,
+    "marche": 1,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "full-tank-in-the-sun-without-exchanger",
+   "origin": "evaluator",
+   "given": {
+    "I_sr": 900,
+    "theta_e": 15,
+    "theta_amb": 20,
+    "theta_b_moy_ech": 80,
+    "theta_max": 80,
+    "echangeur": "without",
+    "A": 4,
+    "type_capteur": "glazed",
+    "voie_capteur": "certified",
+    "eta_0_saisi": 0.75,
+    "a_1_saisi": 3.5,
+    "a_2_saisi": 0.015,
+    "K_theta": 0.95,
+    "UA_te": 3,
+    "UA_ti": 2,
+    "UA_hx": 400,
+    "P_np": 40,
+    "alpha_p": 0.5,
+    "type_regul_BS": "irradiance",
+    "installation": "homes",
+    "I_sr_min": 200,
+    "Q_req_ch": 0,
+    "Q_req_ecs": 2000
+   },
+   "expect": {
+    "theta_comp": 80,
+    "Q_sol_int": 1106.5,
+    "dtheta_ce": 5.405172413793103,
+    "Q_sol": 0,
+    "P_p": 0,
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "eta_0": 0.75,
+    "a_1": 3.5,
+    "a_2": 0.015,
+    "theta_bas": 15,
+    "theta_haut": 86.4625,
+    "theta_m": 82.5916050023681,
+    "m_Cp": 232,
+    "dtheta_reg": 1,
+    "commande": 1,
+    "marche": 0,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "loop-warmed-by-the-outdoor-air-alone",
+   "origin": "evaluator",
+   "given": {
+    "I_sr": 0,
+    "theta_e": 35,
+    "theta_amb": 12,
+    "theta_b_moy_ech": 12,
+    "theta_max": 90,
+    "echangeur": "with",
+    "A": 4,
+    "type_capteur": "glazed",
+    "voie_capteur": "certified",
+    "eta_0_saisi": 0.75,
+    "a_1_saisi": 3.5,
+    "a_2_saisi": 0.015,
+    "K_theta": 0.95,
+    "UA_te": 3,
+    "UA_ti": 2,
+    "UA_hx": 10,
+    "P_np": 0,
+    "alpha_p": 0.5,
+    "type_regul_BS": "temperature",
+    "installation": "homes",
+    "I_sr_min": 200,
+    "Q_req_ch": 0,
+    "Q_req_ecs": 2000
+   },
+   "expect": {
+    "theta_comp": 25.287591276096215,
+    "Q_sol_int": 132.87591276096217,
+    "dtheta_ce": 0.5672193575482875,
+    "Q_sol": 0,
+    "P_p": 0,
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "eta_0": 0.75,
+    "a_1": 3.5,
+    "a_2": 0.015,
+    "theta_bas": 12,
+    "theta_haut": 35,
+    "theta_m": 25.287591276096215,
+    "m_Cp": 232,
+    "dtheta_reg": 1,
+    "commande": 0,
+    "marche": 0,
     "part_ch": 0
    }
   },
@@ -1785,6 +2039,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -1823,6 +2078,7 @@
     "theta_m": 43.69928400954654,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
@@ -1835,6 +2091,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "without",
     "A": 4,
     "type_capteur": "glazed",
@@ -1873,6 +2130,7 @@
     "theta_m": 43.582298644988356,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
@@ -1885,6 +2143,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 55,
+    "theta_max": 90,
     "echangeur": "without",
     "A": 4,
     "type_capteur": "glazed",
@@ -1923,6 +2182,7 @@
     "theta_m": 53.05042933094002,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0
    }
@@ -1935,6 +2195,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "unglazed",
@@ -1973,6 +2234,7 @@
     "theta_m": 38.97113402061856,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0
    }
@@ -1985,6 +2247,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -2023,6 +2286,7 @@
     "theta_m": 42.1002331002331,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
@@ -2035,6 +2299,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "tubular",
@@ -2073,6 +2338,7 @@
     "theta_m": 42.88009592326139,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
@@ -2085,6 +2351,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -2123,6 +2390,7 @@
     "theta_m": 43.582298644988356,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
@@ -2135,6 +2403,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 20,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -2173,6 +2442,7 @@
     "theta_m": 21.199746512150607,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
@@ -2185,6 +2455,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 20,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -2223,6 +2494,7 @@
     "theta_m": 21.19635158382572,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0
    }
@@ -2235,6 +2507,7 @@
     "theta_e": 0,
     "theta_amb": 20,
     "theta_b_moy_ech": 85,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -2273,6 +2546,7 @@
     "theta_m": 82.02579041155508,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
@@ -2285,6 +2559,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "without",
     "A": 1,
     "type_capteur": "glazed",
@@ -2323,6 +2598,7 @@
     "theta_m": 40.58,
     "m_Cp": 58,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
@@ -2335,6 +2611,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "without",
     "A": 1,
     "type_capteur": "glazed",
@@ -2373,6 +2650,7 @@
     "theta_m": 40.5775,
     "m_Cp": 58,
     "dtheta_reg": 1,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0
    }
@@ -2385,6 +2663,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "without",
     "A": 1,
     "type_capteur": "glazed",
@@ -2423,6 +2702,7 @@
     "theta_m": 41.74,
     "m_Cp": 58,
     "dtheta_reg": 3,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
@@ -2435,6 +2715,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "without",
     "A": 1,
     "type_capteur": "glazed",
@@ -2473,6 +2754,7 @@
     "theta_m": 41.7375,
     "m_Cp": 58,
     "dtheta_reg": 3,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0
    }
@@ -2485,6 +2767,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "without",
     "A": 1,
     "type_capteur": "glazed",
@@ -2523,6 +2806,7 @@
     "theta_m": 41.16,
     "m_Cp": 58,
     "dtheta_reg": 2,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
@@ -2535,6 +2819,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "without",
     "A": 1,
     "type_capteur": "glazed",
@@ -2573,6 +2858,7 @@
     "theta_m": 41.1575,
     "m_Cp": 58,
     "dtheta_reg": 2,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0
    }
@@ -2585,6 +2871,7 @@
     "theta_e": 0,
     "theta_amb": 20,
     "theta_b_moy_ech": 10,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -2623,6 +2910,7 @@
     "theta_m": 11.710672099138872,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
@@ -2635,6 +2923,7 @@
     "theta_e": 34,
     "theta_amb": 26,
     "theta_b_moy_ech": 12,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -2673,6 +2962,7 @@
     "theta_m": 17.73059280038757,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
@@ -2685,6 +2975,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -2723,6 +3014,7 @@
     "theta_m": 43.582298644988356,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0.75
    }
@@ -2735,6 +3027,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -2773,6 +3066,7 @@
     "theta_m": 43.582298644988356,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
@@ -2785,6 +3079,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -2823,6 +3118,7 @@
     "theta_m": 43.582298644988356,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 1
    }
@@ -2835,6 +3131,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -2864,6 +3161,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -2893,6 +3191,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -2931,6 +3230,7 @@
     "theta_m": 43.53495319041823,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
@@ -2943,6 +3243,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -2981,6 +3282,7 @@
     "theta_m": 43.582298644988356,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0
    }
@@ -2993,6 +3295,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 1,
     "type_capteur": "glazed",
@@ -3031,6 +3334,7 @@
     "theta_m": 42.5,
     "m_Cp": 58,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
@@ -3043,6 +3347,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -3081,6 +3386,7 @@
     "theta_m": 45.5347440675034,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
@@ -3093,6 +3399,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -3131,6 +3438,7 @@
     "theta_m": 38.809040039958326,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0
    }
@@ -3143,6 +3451,7 @@
     "theta_e": 34,
     "theta_amb": 26,
     "theta_b_moy_ech": 12,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -3181,6 +3490,7 @@
     "theta_m": 17.234677931387854,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
@@ -3193,6 +3503,7 @@
     "theta_e": 10,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -3231,6 +3542,7 @@
     "theta_m": 44.420294971666856,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
@@ -3243,6 +3555,7 @@
     "theta_e": 20,
     "theta_amb": 20,
     "theta_b_moy_ech": -10,
+    "theta_max": 90,
     "echangeur": "without",
     "A": 4,
     "type_capteur": "glazed",
@@ -3281,6 +3594,7 @@
     "theta_m": -9.918867435341303,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0
    }
@@ -3293,6 +3607,7 @@
     "theta_e": -5,
     "theta_amb": 18,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -3331,6 +3646,7 @@
     "theta_m": 12.518518518518519,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0
    }
@@ -3343,6 +3659,7 @@
     "theta_e": 34,
     "theta_amb": 26,
     "theta_b_moy_ech": 12,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -3372,6 +3689,7 @@
     "theta_e": 34,
     "theta_amb": 26,
     "theta_b_moy_ech": 14,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -3401,6 +3719,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -3430,6 +3749,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 0,
     "type_capteur": "glazed",
@@ -3459,6 +3779,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -3488,6 +3809,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -3517,6 +3839,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -3546,6 +3869,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -3575,6 +3899,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -3604,6 +3929,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -3633,6 +3959,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -3662,6 +3989,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -3691,6 +4019,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -3720,6 +4049,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -3749,6 +4079,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -3778,6 +4109,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -3807,6 +4139,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -3836,6 +4169,7 @@
     "theta_e": 15,
     "theta_amb": 20,
     "theta_b_moy_ech": 40,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -3858,13 +4192,14 @@
    "expect": "refused"
   },
   {
-   "id": "random-55",
+   "id": "random-59",
    "origin": "evaluator",
    "given": {
     "I_sr": 880,
     "theta_e": 10.4,
     "theta_amb": 25.4,
     "theta_b_moy_ech": 28,
+    "theta_max": 90,
     "echangeur": "without",
     "A": 4,
     "type_capteur": "tubular",
@@ -3903,18 +4238,20 @@
     "theta_m": 37.8141018466704,
     "m_Cp": 232,
     "dtheta_reg": 3,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
   },
   {
-   "id": "random-56",
+   "id": "random-60",
    "origin": "evaluator",
    "given": {
     "I_sr": 450,
     "theta_e": -7,
     "theta_amb": 20,
     "theta_b_moy_ech": 14.9,
+    "theta_max": 60,
     "echangeur": "without",
     "A": 2,
     "type_capteur": "unglazed",
@@ -3953,18 +4290,20 @@
     "theta_m": 17.658257797611732,
     "m_Cp": 116,
     "dtheta_reg": 3,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
   },
   {
-   "id": "random-57",
+   "id": "random-61",
    "origin": "evaluator",
    "given": {
     "I_sr": 822,
     "theta_e": -2.5,
     "theta_amb": 16.7,
     "theta_b_moy_ech": 18.7,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 12.9,
     "type_capteur": "glazed",
@@ -4003,18 +4342,20 @@
     "theta_m": 27.090073601489653,
     "m_Cp": 748.2,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
   },
   {
-   "id": "random-58",
+   "id": "random-62",
    "origin": "evaluator",
    "given": {
     "I_sr": 354,
     "theta_e": -10,
     "theta_amb": 23.5,
     "theta_b_moy_ech": 16.9,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -4053,18 +4394,20 @@
     "theta_m": 19.844827995786247,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
   },
   {
-   "id": "random-59",
+   "id": "random-63",
    "origin": "evaluator",
    "given": {
     "I_sr": 494,
     "theta_e": 25.1,
     "theta_amb": 23,
     "theta_b_moy_ech": 84.1,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 54.1,
     "type_capteur": "glazed",
@@ -4103,18 +4446,20 @@
     "theta_m": 83.51308241853981,
     "m_Cp": 3137.8,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 1
    }
   },
   {
-   "id": "random-60",
+   "id": "random-64",
    "origin": "evaluator",
    "given": {
     "I_sr": 150,
     "theta_e": 2.2,
     "theta_amb": 7.7,
     "theta_b_moy_ech": 70,
+    "theta_max": 60,
     "echangeur": "with",
     "A": 10,
     "type_capteur": "glazed",
@@ -4138,11 +4483,11 @@
     "theta_comp": 67.33709489391467,
     "Q_sol_int": -1065.1620424341338,
     "dtheta_ce": -1.5800840361469999,
-    "Q_sol": -1065.1620424341338,
-    "P_p": 45,
-    "Q_cef_1_50": 27,
-    "Q_cef_3_50": 18,
-    "phi_vc": 274.33063651200746
+    "Q_sol": 0,
+    "P_p": 0,
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 0,
+    "phi_vc": 0
    },
    "intermediate": {
     "eta_0": 0.54,
@@ -4153,18 +4498,20 @@
     "theta_m": 67.33709489391467,
     "m_Cp": 580,
     "dtheta_reg": 2,
-    "marche": 1,
+    "commande": 1,
+    "marche": 0,
     "part_ch": 0.6
    }
   },
   {
-   "id": "random-61",
+   "id": "random-65",
    "origin": "evaluator",
    "given": {
     "I_sr": 200,
     "theta_e": 6.7,
     "theta_amb": 23,
     "theta_b_moy_ech": 19.3,
+    "theta_max": 60,
     "echangeur": "with",
     "A": 2,
     "type_capteur": "tubular",
@@ -4203,18 +4550,20 @@
     "theta_m": 19.975651769087523,
     "m_Cp": 116,
     "dtheta_reg": 1,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0.3689048312969398
    }
   },
   {
-   "id": "random-62",
+   "id": "random-66",
    "origin": "evaluator",
    "given": {
     "I_sr": 450,
     "theta_e": 0.6,
     "theta_amb": 20.5,
     "theta_b_moy_ech": 84.3,
+    "theta_max": 90,
     "echangeur": "without",
     "A": 4.6,
     "type_capteur": "tubular",
@@ -4253,18 +4602,20 @@
     "theta_m": 84.4430078042607,
     "m_Cp": 266.8,
     "dtheta_reg": 1,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0.2717391304347826
    }
   },
   {
-   "id": "random-63",
+   "id": "random-67",
    "origin": "evaluator",
    "given": {
     "I_sr": 291,
     "theta_e": 14.5,
     "theta_amb": 20,
     "theta_b_moy_ech": 31.5,
+    "theta_max": 60,
     "echangeur": "with",
     "A": 2,
     "type_capteur": "tubular",
@@ -4303,18 +4654,20 @@
     "theta_m": 31.86235131061843,
     "m_Cp": 116,
     "dtheta_reg": 3,
+    "commande": 0,
     "marche": 0,
     "part_ch": 1
    }
   },
   {
-   "id": "random-64",
+   "id": "random-68",
    "origin": "evaluator",
    "given": {
     "I_sr": 746,
     "theta_e": 1.3,
     "theta_amb": 20,
     "theta_b_moy_ech": 62.5,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "unglazed",
@@ -4353,18 +4706,20 @@
     "theta_m": 64.67899669155548,
     "m_Cp": 232,
     "dtheta_reg": 3,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0.47368421052631576
    }
   },
   {
-   "id": "random-65",
+   "id": "random-69",
    "origin": "evaluator",
    "given": {
     "I_sr": 0,
     "theta_e": 21.8,
     "theta_amb": 20,
     "theta_b_moy_ech": 76.5,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4.6,
     "type_capteur": "unglazed",
@@ -4403,18 +4758,20 @@
     "theta_m": 72.30222739495123,
     "m_Cp": 266.8,
     "dtheta_reg": 1,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0
    }
   },
   {
-   "id": "random-66",
+   "id": "random-70",
    "origin": "evaluator",
    "given": {
     "I_sr": 925,
     "theta_e": 30,
     "theta_amb": 23,
     "theta_b_moy_ech": 43.9,
+    "theta_max": 60,
     "echangeur": "with",
     "A": 10,
     "type_capteur": "glazed",
@@ -4453,18 +4810,20 @@
     "theta_m": 47.80043180324791,
     "m_Cp": 580,
     "dtheta_reg": 2,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0.5060508767596937
    }
   },
   {
-   "id": "random-67",
+   "id": "random-71",
    "origin": "evaluator",
    "given": {
     "I_sr": 280,
     "theta_e": -1.3,
     "theta_amb": 20,
     "theta_b_moy_ech": 34.2,
+    "theta_max": 90,
     "echangeur": "without",
     "A": 4.6,
     "type_capteur": "unglazed",
@@ -4503,18 +4862,20 @@
     "theta_m": 35.44295801860779,
     "m_Cp": 266.8,
     "dtheta_reg": 3,
+    "commande": 1,
     "marche": 1,
     "part_ch": 1
    }
   },
   {
-   "id": "random-68",
+   "id": "random-72",
    "origin": "evaluator",
    "given": {
     "I_sr": 150,
     "theta_e": 26.2,
     "theta_amb": 23.4,
     "theta_b_moy_ech": 84.7,
+    "theta_max": 60,
     "echangeur": "with",
     "A": 2,
     "type_capteur": "glazed",
@@ -4553,18 +4914,20 @@
     "theta_m": 81.83054252811446,
     "m_Cp": 116,
     "dtheta_reg": 3,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0
    }
   },
   {
-   "id": "random-69",
+   "id": "random-73",
    "origin": "evaluator",
    "given": {
     "I_sr": 60,
     "theta_e": 15.1,
     "theta_amb": 20,
     "theta_b_moy_ech": 38.5,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 44.8,
     "type_capteur": "unglazed",
@@ -4603,18 +4966,20 @@
     "theta_m": 37.377327671669605,
     "m_Cp": 2598.4,
     "dtheta_reg": 1,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0
    }
   },
   {
-   "id": "random-70",
+   "id": "random-74",
    "origin": "evaluator",
    "given": {
     "I_sr": 244,
     "theta_e": 28.8,
     "theta_amb": 20,
     "theta_b_moy_ech": 28.2,
+    "theta_max": 60,
     "echangeur": "without",
     "A": 10,
     "type_capteur": "tubular",
@@ -4653,18 +5018,20 @@
     "theta_m": 29.41405923549418,
     "m_Cp": 580,
     "dtheta_reg": 1,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0.17439138576779026
    }
   },
   {
-   "id": "random-71",
+   "id": "random-75",
    "origin": "evaluator",
    "given": {
     "I_sr": 498,
     "theta_e": 19.3,
     "theta_amb": 23,
     "theta_b_moy_ech": 70.8,
+    "theta_max": 60,
     "echangeur": "with",
     "A": 10,
     "type_capteur": "tubular",
@@ -4688,11 +5055,11 @@
     "theta_comp": 72.69504767464487,
     "Q_sol_int": 1895.0476746448726,
     "dtheta_ce": 3.468208683931531,
-    "Q_sol": 1895.0476746448726,
-    "P_p": 24,
+    "Q_sol": 0,
+    "P_p": 0,
     "Q_cef_1_50": 0,
-    "Q_cef_3_50": 24,
-    "phi_vc": 144.11563825647013
+    "Q_cef_3_50": 0,
+    "phi_vc": 0
    },
    "intermediate": {
     "eta_0": 0.75,
@@ -4703,18 +5070,20 @@
     "theta_m": 72.69504767464487,
     "m_Cp": 580,
     "dtheta_reg": 1,
-    "marche": 1,
+    "commande": 1,
+    "marche": 0,
     "part_ch": 0
    }
   },
   {
-   "id": "random-72",
+   "id": "random-76",
    "origin": "evaluator",
    "given": {
     "I_sr": 509,
     "theta_e": 21.5,
     "theta_amb": 23,
     "theta_b_moy_ech": 76.1,
+    "theta_max": 60,
     "echangeur": "with",
     "A": 10,
     "type_capteur": "unglazed",
@@ -4738,11 +5107,11 @@
     "theta_comp": 62.55749128919861,
     "Q_sol_int": -5417.003484320558,
     "dtheta_ce": -9.24758770875886,
-    "Q_sol": -5417.003484320558,
+    "Q_sol": 0,
     "P_p": 0,
     "Q_cef_1_50": 0,
     "Q_cef_3_50": 0,
-    "phi_vc": 106.80522648083624
+    "phi_vc": 0
    },
    "intermediate": {
     "eta_0": 0.6,
@@ -4753,18 +5122,20 @@
     "theta_m": 62.55749128919861,
     "m_Cp": 580,
     "dtheta_reg": 1,
-    "marche": 1,
+    "commande": 1,
+    "marche": 0,
     "part_ch": 0.956663763066202
    }
   },
   {
-   "id": "random-73",
+   "id": "random-77",
    "origin": "evaluator",
    "given": {
     "I_sr": 450,
     "theta_e": 22.5,
     "theta_amb": 20,
     "theta_b_moy_ech": 27.5,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "unglazed",
@@ -4803,18 +5174,20 @@
     "theta_m": 28.834563345633455,
     "m_Cp": 232,
     "dtheta_reg": 3,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0
    }
   },
   {
-   "id": "random-74",
+   "id": "random-78",
    "origin": "evaluator",
    "given": {
     "I_sr": 566,
     "theta_e": -6.5,
     "theta_amb": 20,
     "theta_b_moy_ech": 19.4,
+    "theta_max": 60,
     "echangeur": "with",
     "A": 2,
     "type_capteur": "glazed",
@@ -4853,18 +5226,20 @@
     "theta_m": 24.8825593376964,
     "m_Cp": 116,
     "dtheta_reg": 3,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
   },
   {
-   "id": "random-75",
+   "id": "random-79",
    "origin": "evaluator",
    "given": {
     "I_sr": 0,
     "theta_e": 6,
     "theta_amb": 20,
     "theta_b_moy_ech": 35.9,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4.6,
     "type_capteur": "tubular",
@@ -4903,18 +5278,20 @@
     "theta_m": 33.68984153751075,
     "m_Cp": 266.8,
     "dtheta_reg": 1,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0.5658242172764995
    }
   },
   {
-   "id": "random-76",
+   "id": "random-80",
    "origin": "evaluator",
    "given": {
     "I_sr": 450,
     "theta_e": 30.3,
     "theta_amb": 23,
     "theta_b_moy_ech": 34.8,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4.6,
     "type_capteur": "unglazed",
@@ -4953,18 +5330,20 @@
     "theta_m": 36.02602177404962,
     "m_Cp": 266.8,
     "dtheta_reg": 2,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0.6
    }
   },
   {
-   "id": "random-77",
+   "id": "random-81",
    "origin": "evaluator",
    "given": {
     "I_sr": 792,
     "theta_e": 23.4,
     "theta_amb": 16.9,
     "theta_b_moy_ech": 68.2,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4.6,
     "type_capteur": "tubular",
@@ -5003,18 +5382,20 @@
     "theta_m": 69.5048245381581,
     "m_Cp": 266.8,
     "dtheta_reg": 2,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
   },
   {
-   "id": "random-78",
+   "id": "random-82",
    "origin": "evaluator",
    "given": {
     "I_sr": 0,
     "theta_e": 30.5,
     "theta_amb": 23,
     "theta_b_moy_ech": 40.7,
+    "theta_max": 60,
     "echangeur": "without",
     "A": 10,
     "type_capteur": "unglazed",
@@ -5053,18 +5434,20 @@
     "theta_m": 39.521149651896565,
     "m_Cp": 580,
     "dtheta_reg": 3,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0.6
    }
   },
   {
-   "id": "random-79",
+   "id": "random-83",
    "origin": "evaluator",
    "given": {
     "I_sr": 601,
     "theta_e": 0.3,
     "theta_amb": 23,
     "theta_b_moy_ech": 10.1,
+    "theta_max": 90,
     "echangeur": "without",
     "A": 12.8,
     "type_capteur": "glazed",
@@ -5103,18 +5486,20 @@
     "theta_m": 17.97206031355917,
     "m_Cp": 742.4,
     "dtheta_reg": 3,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0.6
    }
   },
   {
-   "id": "random-80",
+   "id": "random-84",
    "origin": "evaluator",
    "given": {
     "I_sr": 200,
     "theta_e": -2.8,
     "theta_amb": 14.8,
     "theta_b_moy_ech": 52.7,
+    "theta_max": 60,
     "echangeur": "without",
     "A": 2,
     "type_capteur": "tubular",
@@ -5153,18 +5538,20 @@
     "theta_m": 46.36587872559095,
     "m_Cp": 116,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
   },
   {
-   "id": "random-81",
+   "id": "random-85",
    "origin": "evaluator",
    "given": {
     "I_sr": 623,
     "theta_e": 21.2,
     "theta_amb": 5.3,
     "theta_b_moy_ech": 17.9,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4.6,
     "type_capteur": "glazed",
@@ -5203,18 +5590,20 @@
     "theta_m": 22.316509374448007,
     "m_Cp": 266.8,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 1
    }
   },
   {
-   "id": "random-82",
+   "id": "random-86",
    "origin": "evaluator",
    "given": {
     "I_sr": 450,
     "theta_e": 24.5,
     "theta_amb": 23,
     "theta_b_moy_ech": 24.9,
+    "theta_max": 60,
     "echangeur": "with",
     "A": 2,
     "type_capteur": "unglazed",
@@ -5253,18 +5642,20 @@
     "theta_m": 31.171237384817903,
     "m_Cp": 116,
     "dtheta_reg": 2,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
   },
   {
-   "id": "random-83",
+   "id": "random-87",
    "origin": "evaluator",
    "given": {
     "I_sr": 150,
     "theta_e": 14.7,
     "theta_amb": 23,
     "theta_b_moy_ech": 50.6,
+    "theta_max": 60,
     "echangeur": "with",
     "A": 2,
     "type_capteur": "glazed",
@@ -5303,18 +5694,20 @@
     "theta_m": 47.94995001110842,
     "m_Cp": 116,
     "dtheta_reg": 3,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0.6
    }
   },
   {
-   "id": "random-84",
+   "id": "random-88",
    "origin": "evaluator",
    "given": {
     "I_sr": 730,
     "theta_e": 6.1,
     "theta_amb": 23,
     "theta_b_moy_ech": 13.5,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "tubular",
@@ -5353,18 +5746,20 @@
     "theta_m": 17.91740629301423,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
   },
   {
-   "id": "random-85",
+   "id": "random-89",
    "origin": "evaluator",
    "given": {
     "I_sr": 430,
     "theta_e": -7.1,
     "theta_amb": 23,
     "theta_b_moy_ech": 69.8,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -5403,18 +5798,20 @@
     "theta_m": 66.32340710823293,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 0,
     "marche": 0,
     "part_ch": 1
    }
   },
   {
-   "id": "random-86",
+   "id": "random-90",
    "origin": "evaluator",
    "given": {
     "I_sr": 200,
     "theta_e": 32.3,
     "theta_amb": 20,
     "theta_b_moy_ech": 22.2,
+    "theta_max": 60,
     "echangeur": "with",
     "A": 10,
     "type_capteur": "unglazed",
@@ -5453,18 +5850,20 @@
     "theta_m": 24.94321886636326,
     "m_Cp": 580,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 1
    }
   },
   {
-   "id": "random-87",
+   "id": "random-91",
    "origin": "evaluator",
    "given": {
     "I_sr": 450,
     "theta_e": 9,
     "theta_amb": 23,
     "theta_b_moy_ech": 11.8,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "unglazed",
@@ -5503,18 +5902,20 @@
     "theta_m": 18.279196144775966,
     "m_Cp": 232,
     "dtheta_reg": 2,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0.6
    }
   },
   {
-   "id": "random-88",
+   "id": "random-92",
    "origin": "evaluator",
    "given": {
     "I_sr": 450,
     "theta_e": 23.1,
     "theta_amb": 20,
     "theta_b_moy_ech": 71.7,
+    "theta_max": 60,
     "echangeur": "with",
     "A": 2,
     "type_capteur": "tubular",
@@ -5538,11 +5939,11 @@
     "theta_comp": 71.16361998672609,
     "Q_sol_int": -107.27600265478335,
     "dtheta_ce": -0.0781241438160222,
-    "Q_sol": -107.27600265478335,
-    "P_p": 45,
-    "Q_cef_1_50": 36.112866594252985,
-    "Q_cef_3_50": 8.887133405747013,
-    "phi_vc": 133.02541196548782
+    "Q_sol": 0,
+    "P_p": 0,
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 0,
+    "phi_vc": 0
    },
    "intermediate": {
     "eta_0": 0.51,
@@ -5553,18 +5954,20 @@
     "theta_m": 71.16361998672609,
     "m_Cp": 116,
     "dtheta_reg": 1,
-    "marche": 1,
+    "commande": 1,
+    "marche": 0,
     "part_ch": 0.8025081465389553
    }
   },
   {
-   "id": "random-89",
+   "id": "random-93",
    "origin": "evaluator",
    "given": {
     "I_sr": 200,
     "theta_e": -0.7,
     "theta_amb": 20,
     "theta_b_moy_ech": 45.7,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4.6,
     "type_capteur": "tubular",
@@ -5603,18 +6006,20 @@
     "theta_m": 44.92325291181364,
     "m_Cp": 266.8,
     "dtheta_reg": 3,
+    "commande": 0,
     "marche": 0,
     "part_ch": 1
    }
   },
   {
-   "id": "random-90",
+   "id": "random-94",
    "origin": "evaluator",
    "given": {
     "I_sr": 450,
     "theta_e": 4.4,
     "theta_amb": 12.4,
     "theta_b_moy_ech": 22.4,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 12.3,
     "type_capteur": "unglazed",
@@ -5653,18 +6058,20 @@
     "theta_m": 23.758827338011606,
     "m_Cp": 713.4,
     "dtheta_reg": 3,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0
    }
   },
   {
-   "id": "random-91",
+   "id": "random-95",
    "origin": "evaluator",
    "given": {
     "I_sr": 150,
     "theta_e": 34.2,
     "theta_amb": 20,
     "theta_b_moy_ech": 21.2,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 29.3,
     "type_capteur": "glazed",
@@ -5703,18 +6110,20 @@
     "theta_m": 25.175704210671036,
     "m_Cp": 1699.4,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0.5731967562953478
    }
   },
   {
-   "id": "random-92",
+   "id": "random-96",
    "origin": "evaluator",
    "given": {
     "I_sr": 635,
     "theta_e": 16.8,
     "theta_amb": 23,
     "theta_b_moy_ech": 76.2,
+    "theta_max": 60,
     "echangeur": "with",
     "A": 2,
     "type_capteur": "tubular",
@@ -5738,11 +6147,11 @@
     "theta_comp": 73.71541333098041,
     "Q_sol_int": -198.76693352156693,
     "dtheta_ce": -0.2636863005381863,
-    "Q_sol": -198.76693352156693,
+    "Q_sol": 0,
     "P_p": 0,
     "Q_cef_1_50": 0,
     "Q_cef_3_50": 0,
-    "phi_vc": 228.21935998941186
+    "phi_vc": 0
    },
    "intermediate": {
     "eta_0": 0.62,
@@ -5753,18 +6162,20 @@
     "theta_m": 73.71541333098041,
     "m_Cp": 116,
     "dtheta_reg": 3,
-    "marche": 1,
+    "commande": 1,
+    "marche": 0,
     "part_ch": 0
    }
   },
   {
-   "id": "random-93",
+   "id": "random-97",
    "origin": "evaluator",
    "given": {
     "I_sr": 0,
     "theta_e": 0.6,
     "theta_amb": 23,
     "theta_b_moy_ech": 45.6,
+    "theta_max": 60,
     "echangeur": "with",
     "A": 10,
     "type_capteur": "tubular",
@@ -5803,18 +6214,20 @@
     "theta_m": 44.163613502272945,
     "m_Cp": 580,
     "dtheta_reg": 2,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0.35869344694664235
    }
   },
   {
-   "id": "random-94",
+   "id": "random-98",
    "origin": "evaluator",
    "given": {
     "I_sr": 500,
     "theta_e": 6.4,
     "theta_amb": 23,
     "theta_b_moy_ech": 42.1,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "unglazed",
@@ -5853,18 +6266,20 @@
     "theta_m": 35.15840853158326,
     "m_Cp": 232,
     "dtheta_reg": 2,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0
    }
   },
   {
-   "id": "random-95",
+   "id": "random-99",
    "origin": "evaluator",
    "given": {
     "I_sr": 200,
     "theta_e": 8.2,
     "theta_amb": 17.5,
     "theta_b_moy_ech": 12.2,
+    "theta_max": 90,
     "echangeur": "without",
     "A": 4.6,
     "type_capteur": "unglazed",
@@ -5903,18 +6318,20 @@
     "theta_m": 13.470843998082376,
     "m_Cp": 266.8,
     "dtheta_reg": 2,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0.6
    }
   },
   {
-   "id": "random-96",
+   "id": "random-100",
    "origin": "evaluator",
    "given": {
     "I_sr": 0,
     "theta_e": -2.2,
     "theta_amb": 20,
     "theta_b_moy_ech": 36.2,
+    "theta_max": 60,
     "echangeur": "with",
     "A": 10,
     "type_capteur": "glazed",
@@ -5953,18 +6370,20 @@
     "theta_m": 34.07621285439201,
     "m_Cp": 580,
     "dtheta_reg": 1,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0.6
    }
   },
   {
-   "id": "random-97",
+   "id": "random-101",
    "origin": "evaluator",
    "given": {
     "I_sr": 136,
     "theta_e": 30.7,
     "theta_amb": 16.7,
     "theta_b_moy_ech": 72.4,
+    "theta_max": 60,
     "echangeur": "with",
     "A": 2,
     "type_capteur": "unglazed",
@@ -6003,18 +6422,20 @@
     "theta_m": 56.66866920152091,
     "m_Cp": 116,
     "dtheta_reg": 3,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0
    }
   },
   {
-   "id": "random-98",
+   "id": "random-102",
    "origin": "evaluator",
    "given": {
     "I_sr": 0,
     "theta_e": 27.5,
     "theta_amb": 23,
     "theta_b_moy_ech": 23,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4.6,
     "type_capteur": "glazed",
@@ -6053,18 +6474,20 @@
     "theta_m": 23.306460185418025,
     "m_Cp": 266.8,
     "dtheta_reg": 1,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0
    }
   },
   {
-   "id": "random-99",
+   "id": "random-103",
    "origin": "evaluator",
    "given": {
     "I_sr": 450,
     "theta_e": -4.1,
     "theta_amb": 23,
     "theta_b_moy_ech": 10.2,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -6103,18 +6526,20 @@
     "theta_m": 11.922206736353077,
     "m_Cp": 232,
     "dtheta_reg": 2,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0.26876903780684464
    }
   },
   {
-   "id": "random-100",
+   "id": "random-104",
    "origin": "evaluator",
    "given": {
     "I_sr": 818,
     "theta_e": 9.1,
     "theta_amb": 12.6,
     "theta_b_moy_ech": 20.7,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -6153,18 +6578,20 @@
     "theta_m": 25.63244395153857,
     "m_Cp": 232,
     "dtheta_reg": 2,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0.14789722612808384
    }
   },
   {
-   "id": "random-101",
+   "id": "random-105",
    "origin": "evaluator",
    "given": {
     "I_sr": 213,
     "theta_e": 15,
     "theta_amb": 23.9,
     "theta_b_moy_ech": 32.2,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "tubular",
@@ -6203,18 +6630,20 @@
     "theta_m": 32.76349055137877,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
   },
   {
-   "id": "random-102",
+   "id": "random-106",
    "origin": "evaluator",
    "given": {
     "I_sr": 0,
     "theta_e": 28.3,
     "theta_amb": 24.9,
     "theta_b_moy_ech": 73.2,
+    "theta_max": 60,
     "echangeur": "with",
     "A": 2,
     "type_capteur": "unglazed",
@@ -6253,18 +6682,20 @@
     "theta_m": 70.90710165083213,
     "m_Cp": 116,
     "dtheta_reg": 2,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0
    }
   },
   {
-   "id": "random-103",
+   "id": "random-107",
    "origin": "evaluator",
    "given": {
     "I_sr": 450,
     "theta_e": 20,
     "theta_amb": 9.5,
     "theta_b_moy_ech": 62.4,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 59.9,
     "type_capteur": "tubular",
@@ -6303,18 +6734,20 @@
     "theta_m": 61.868630228362115,
     "m_Cp": 3474.2,
     "dtheta_reg": 2,
+    "commande": 0,
     "marche": 0,
     "part_ch": 1
    }
   },
   {
-   "id": "random-104",
+   "id": "random-108",
    "origin": "evaluator",
    "given": {
     "I_sr": 150,
     "theta_e": 34.1,
     "theta_amb": 16.5,
     "theta_b_moy_ech": 62.9,
+    "theta_max": 60,
     "echangeur": "with",
     "A": 10,
     "type_capteur": "unglazed",
@@ -6353,18 +6786,20 @@
     "theta_m": 61.74346538319141,
     "m_Cp": 580,
     "dtheta_reg": 1,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0
    }
   },
   {
-   "id": "random-105",
+   "id": "random-109",
    "origin": "evaluator",
    "given": {
     "I_sr": 969,
     "theta_e": -2,
     "theta_amb": 20,
     "theta_b_moy_ech": 72.3,
+    "theta_max": 90,
     "echangeur": "without",
     "A": 4.6,
     "type_capteur": "unglazed",
@@ -6403,18 +6838,20 @@
     "theta_m": 71.53542998915313,
     "m_Cp": 266.8,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
   },
   {
-   "id": "random-106",
+   "id": "random-110",
    "origin": "evaluator",
    "given": {
     "I_sr": 200,
     "theta_e": 5.8,
     "theta_amb": 17.4,
     "theta_b_moy_ech": 50.2,
+    "theta_max": 90,
     "echangeur": "without",
     "A": 4.6,
     "type_capteur": "glazed",
@@ -6453,18 +6890,20 @@
     "theta_m": 48.76584967320262,
     "m_Cp": 266.8,
     "dtheta_reg": 2,
+    "commande": 0,
     "marche": 0,
     "part_ch": 1
    }
   },
   {
-   "id": "random-107",
+   "id": "random-111",
    "origin": "evaluator",
    "given": {
     "I_sr": 0,
     "theta_e": 6.3,
     "theta_amb": 23,
     "theta_b_moy_ech": 46.4,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "unglazed",
@@ -6503,18 +6942,20 @@
     "theta_m": 32.695417348608835,
     "m_Cp": 232,
     "dtheta_reg": 2,
+    "commande": 0,
     "marche": 0,
     "part_ch": 1
    }
   },
   {
-   "id": "random-108",
+   "id": "random-112",
    "origin": "evaluator",
    "given": {
     "I_sr": 450,
     "theta_e": -8.1,
     "theta_amb": 6.9,
     "theta_b_moy_ech": 78.6,
+    "theta_max": 90,
     "echangeur": "without",
     "A": 45.8,
     "type_capteur": "glazed",
@@ -6553,18 +6994,20 @@
     "theta_m": 75.80471200754556,
     "m_Cp": 2656.4,
     "dtheta_reg": 2,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
   },
   {
-   "id": "random-109",
+   "id": "random-113",
    "origin": "evaluator",
    "given": {
     "I_sr": 837,
     "theta_e": -7.8,
     "theta_amb": 20,
     "theta_b_moy_ech": 12.8,
+    "theta_max": 60,
     "echangeur": "with",
     "A": 10,
     "type_capteur": "tubular",
@@ -6603,18 +7046,20 @@
     "theta_m": 17.453820105692976,
     "m_Cp": 580,
     "dtheta_reg": 2,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0
    }
   },
   {
-   "id": "random-110",
+   "id": "random-114",
    "origin": "evaluator",
    "given": {
     "I_sr": 200,
     "theta_e": 15.3,
     "theta_amb": 20,
     "theta_b_moy_ech": 25.7,
+    "theta_max": 60,
     "echangeur": "with",
     "A": 2,
     "type_capteur": "unglazed",
@@ -6653,18 +7098,20 @@
     "theta_m": 27.054430686637314,
     "m_Cp": 116,
     "dtheta_reg": 2,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0.6
    }
   },
   {
-   "id": "random-111",
+   "id": "random-115",
    "origin": "evaluator",
    "given": {
     "I_sr": 150,
     "theta_e": 7.4,
     "theta_amb": 23.7,
     "theta_b_moy_ech": 32.8,
+    "theta_max": 90,
     "echangeur": "without",
     "A": 41.2,
     "type_capteur": "unglazed",
@@ -6703,18 +7150,20 @@
     "theta_m": 32.376706672539086,
     "m_Cp": 2389.6,
     "dtheta_reg": 2,
+    "commande": 0,
     "marche": 0,
     "part_ch": 0.6021483986473045
    }
   },
   {
-   "id": "random-112",
+   "id": "random-116",
    "origin": "evaluator",
    "given": {
     "I_sr": 200,
     "theta_e": 26.4,
     "theta_amb": 23,
     "theta_b_moy_ech": 73,
+    "theta_max": 90,
     "echangeur": "with",
     "A": 4,
     "type_capteur": "glazed",
@@ -6753,208 +7202,9 @@
     "theta_m": 71.24141132776231,
     "m_Cp": 232,
     "dtheta_reg": 1,
+    "commande": 1,
     "marche": 1,
     "part_ch": 0.8160919540229885
-   }
-  },
-  {
-   "id": "random-113",
-   "origin": "evaluator",
-   "given": {
-    "I_sr": 450,
-    "theta_e": 0,
-    "theta_amb": 20,
-    "theta_b_moy_ech": 16.3,
-    "echangeur": "without",
-    "A": 4,
-    "type_capteur": "glazed",
-    "voie_capteur": "certified",
-    "eta_0_saisi": 0.74,
-    "a_1_saisi": 5.19,
-    "a_2_saisi": 0.015,
-    "K_theta": 0.95,
-    "UA_te": 4.5,
-    "UA_ti": 0.8,
-    "UA_hx": 160,
-    "P_np": 190,
-    "alpha_p": 0.5,
-    "type_regul_BS": "temperature",
-    "installation": "other",
-    "I_sr_min": 200,
-    "Q_req_ch": 3000,
-    "Q_req_ecs": 0
-   },
-   "expect": {
-    "theta_comp": 16.3,
-    "Q_sol_int": 935.6806,
-    "dtheta_ce": 3.9800672413793103,
-    "Q_sol": 935.6806,
-    "P_p": 190,
-    "Q_cef_1_50": 190,
-    "Q_cef_3_50": 0,
-    "phi_vc": 0
-   },
-   "intermediate": {
-    "eta_0": 0.74,
-    "a_1": 5.19,
-    "a_2": 0.015,
-    "theta_bas": 0,
-    "theta_haut": 28.5025,
-    "theta_m": 21.26872238464736,
-    "m_Cp": 232,
-    "dtheta_reg": 3,
-    "marche": 1,
-    "part_ch": 1
-   }
-  },
-  {
-   "id": "random-114",
-   "origin": "evaluator",
-   "given": {
-    "I_sr": 0,
-    "theta_e": -4.4,
-    "theta_amb": 13.4,
-    "theta_b_moy_ech": 75.4,
-    "echangeur": "without",
-    "A": 4,
-    "type_capteur": "tubular",
-    "voie_capteur": "default",
-    "eta_0_saisi": 0.58,
-    "a_1_saisi": 6.54,
-    "a_2_saisi": 0,
-    "K_theta": 0.95,
-    "UA_te": 4,
-    "UA_ti": 3.8,
-    "UA_hx": 400,
-    "P_np": 30,
-    "alpha_p": 0.5,
-    "type_regul_BS": "temperature",
-    "installation": "homes",
-    "I_sr_min": 100,
-    "Q_req_ch": 3000,
-    "Q_req_ecs": 8151
-   },
-   "expect": {
-    "theta_comp": 75.4,
-    "Q_sol_int": -1497.4,
-    "dtheta_ce": -5.290948275862069,
-    "Q_sol": 0,
-    "P_p": 0,
-    "Q_cef_1_50": 0,
-    "Q_cef_3_50": 0,
-    "phi_vc": 0
-   },
-   "intermediate": {
-    "eta_0": 0.6,
-    "a_1": 3,
-    "a_2": 0,
-    "theta_bas": -4.4,
-    "theta_haut": 75.4375,
-    "theta_m": 71.83306336350643,
-    "m_Cp": 232,
-    "dtheta_reg": 1,
-    "marche": 0,
-    "part_ch": 0.26903416733925206
-   }
-  },
-  {
-   "id": "random-115",
-   "origin": "evaluator",
-   "given": {
-    "I_sr": 200,
-    "theta_e": 23.6,
-    "theta_amb": 20,
-    "theta_b_moy_ech": 46.9,
-    "echangeur": "with",
-    "A": 30.8,
-    "type_capteur": "tubular",
-    "voie_capteur": "default",
-    "eta_0_saisi": 0.71,
-    "a_1_saisi": 7.16,
-    "a_2_saisi": 0.01,
-    "K_theta": 1,
-    "UA_te": 3.3,
-    "UA_ti": 2.1,
-    "UA_hx": 1232,
-    "P_np": 30,
-    "alpha_p": 0.5,
-    "type_regul_BS": "irradiance",
-    "installation": "kit",
-    "I_sr_min": 100,
-    "Q_req_ch": 8277,
-    "Q_req_ecs": 0
-   },
-   "expect": {
-    "theta_comp": 47.971364114904496,
-    "Q_sol_int": 1319.9205895623402,
-    "dtheta_ce": 0.7736247607885033,
-    "Q_sol": 1319.9205895623402,
-    "P_p": 30,
-    "Q_cef_1_50": 30,
-    "Q_cef_3_50": 0,
-    "phi_vc": 58.73986464129944
-   },
-   "intermediate": {
-    "eta_0": 0.6,
-    "a_1": 3,
-    "a_2": 0,
-    "theta_bas": 20,
-    "theta_haut": 49.912175324675324,
-    "theta_m": 47.971364114904496,
-    "m_Cp": 1786.4,
-    "dtheta_reg": 2,
-    "marche": 1,
-    "part_ch": 1
-   }
-  },
-  {
-   "id": "random-116",
-   "origin": "evaluator",
-   "given": {
-    "I_sr": 200,
-    "theta_e": 31.5,
-    "theta_amb": 12.1,
-    "theta_b_moy_ech": 39.1,
-    "echangeur": "with",
-    "A": 10,
-    "type_capteur": "glazed",
-    "voie_capteur": "certified",
-    "eta_0_saisi": 0.77,
-    "a_1_saisi": 5.43,
-    "a_2_saisi": 0,
-    "K_theta": 1,
-    "UA_te": 1.4,
-    "UA_ti": 0.3,
-    "UA_hx": 400,
-    "P_np": 45,
-    "alpha_p": 0.5,
-    "type_regul_BS": "temperature",
-    "installation": "other",
-    "I_sr_min": 200,
-    "Q_req_ch": 0,
-    "Q_req_ecs": 6448
-   },
-   "expect": {
-    "theta_comp": 41.58043859649123,
-    "Q_sol_int": 992.1754385964912,
-    "dtheta_ce": 1.7110410541439807,
-    "Q_sol": 0,
-    "P_p": 0,
-    "Q_cef_1_50": 0,
-    "Q_cef_3_50": 0,
-    "phi_vc": 0
-   },
-   "intermediate": {
-    "eta_0": 0.77,
-    "a_1": 5.43,
-    "a_2": 0,
-    "theta_bas": 12.1,
-    "theta_haut": 43.00625,
-    "theta_m": 41.58043859649123,
-    "m_Cp": 580,
-    "dtheta_reg": 3,
-    "marche": 0,
-    "part_ch": 0
    }
   }
  ]

@@ -205,8 +205,8 @@ readings:
     in_2012: Page 409 describes this kind of system without a coil against frost, and pp. 414 and 415 calculate it without a check for frost. For larger units p. 418 has no check either if the coil is absent. So the rule is new in 2020, and the 2012 text speaks for the second option.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: only-in-the-heating-season
       against: 'A sentence on page 379 says that this frost calculation is called only during the effective heating season. We let the exchanger stop in every season.'
   temperature-for-the-bypass:
@@ -388,8 +388,8 @@ readings:
       A house does not meet the question.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: by-supplied-air
       against: 'The equation on page 386 shares the fan power over all groups that the unit serves, by the air blown in, and does not mention zones or floor area.'
   power-of-an-exchanger-in-frost:

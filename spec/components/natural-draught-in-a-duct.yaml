@@ -310,8 +310,8 @@ readings:
       The table of sheet 6.7 names the Cep in the same sentence (p. 430). That Th-D has the installed system is the reading system-in-th-d of extract-ventilation-of-a-dwelling.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: bbio-too
       against: 'Page 412 says that the table of this sheet serves the calculation of the Bbio, the indicator of the needs of the building, and names no other calculation.'
   end-of-the-test:

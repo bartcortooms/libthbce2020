@@ -137,8 +137,8 @@ readings:
     in_2012: Page 431 names only the calculation of the Cep.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: consumption-only
       against: 'Page 400 introduces this sheet for the calculation of consumption only. No page says outright that it also serves the summer comfort calculation.'
   flow-of-the-fan-power:

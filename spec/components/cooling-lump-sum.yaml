@@ -134,8 +134,8 @@ readings:
     in_2012: Nothing comparable was found.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: as-table-334
       against: 'Table 334 (p. 1381) says that the third altitude step holds at 800 m and above. The third column of the table with the factors (p. 1384) includes 800 m as well.'
   value-of-the-high-threshold:

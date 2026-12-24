@@ -126,8 +126,8 @@ readings:
     in_2012: Eq. 835, p. 464, has the same brackets.
     status: Settled by Eq. 721.
     doubt:
-      level: high
-      sign: probable-misprint
+      level: medium
+      sign: judged-again
       would_choose: swing-only
       against: 'The reading finds no physical basis for the printed result, which depends on where the temperature scale has its zero. With the formula on p. 437, dry sand is 1.2 K colder all year when the yearly mean is 12 °C.'
   number-of-the-hour:

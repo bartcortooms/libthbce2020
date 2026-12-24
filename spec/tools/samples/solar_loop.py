@@ -8,6 +8,7 @@ def draw(rng):
         'theta_e': pick(rng, -10, 35),
         'theta_amb': rng.choice(['20', '23', pick(rng, 5, 26)]),
         'theta_b_moy_ech': pick(rng, 10, 85),
+        'theta_max': '60' if area in ('2', '10') else '90',
         'echangeur': rng.choice(['with', 'with', 'without']),
         'A': area,
         'type_capteur': rng.choice(['unglazed', 'glazed', 'tubular']),
@@ -29,7 +30,7 @@ def draw(rng):
     }
 
 
-HOUSE = {'I_sr': '700', 'theta_e': '15', 'theta_amb': '20', 'theta_b_moy_ech': '40', 'echangeur': 'with', 'A': '4', 'type_capteur': 'glazed', 'voie_capteur': 'certified',
+HOUSE = {'I_sr': '700', 'theta_e': '15', 'theta_amb': '20', 'theta_b_moy_ech': '40', 'theta_max': '90', 'echangeur': 'with', 'A': '4', 'type_capteur': 'glazed', 'voie_capteur': 'certified',
          'eta_0_saisi': '0.75', 'a_1_saisi': '3.5', 'a_2_saisi': '0.015', 'K_theta': '0.95', 'UA_te': '3', 'UA_ti': '2', 'UA_hx': '400', 'P_np': '40', 'alpha_p': '0.5',
          'type_regul_BS': 'temperature', 'installation': 'homes', 'I_sr_min': '200', 'Q_req_ch': '0', 'Q_req_ecs': '2000'}
 NIGHT = {**HOUSE, 'I_sr': '0', 'theta_e': '2', 'theta_b_moy_ech': '55'}
@@ -44,6 +45,10 @@ NAMED = {
     'house-at-night': NIGHT,
     'weak-sun-that-does-not-start-the-pump': {**HOUSE, 'I_sr': '190'},
     'hot-tank-in-full-sun': {**HOUSE, 'theta_b_moy_ech': '80', 'I_sr': '900'},
+    'tank-exactly-at-its-highest-temperature': {**HOUSE, 'theta_max': '40'},
+    'tank-just-below-its-highest-temperature': {**HOUSE, 'theta_max': '40.1'},
+    'full-tank-in-the-sun-without-exchanger': {**DIRECT, 'type_regul_BS': 'irradiance', 'theta_b_moy_ech': '80', 'theta_max': '80', 'I_sr': '900'},
+    'loop-warmed-by-the-outdoor-air-alone': {**HOUSE, 'I_sr': '0', 'theta_e': '35', 'theta_amb': '12', 'theta_b_moy_ech': '12', 'P_np': '0', 'UA_hx': '10'},
     'collectors-without-second-order-loss': {**HOUSE, 'a_2_saisi': '0'},
     'direct-loop-without-exchanger': DIRECT,
     'direct-loop-at-night': {**DIRECT, 'I_sr': '0', 'theta_b_moy_ech': '55'},

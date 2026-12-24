@@ -42,8 +42,8 @@ inputs:
   theta_dep_ds: { unit: degC, per: ds, from: temperatures-of-the-heating-pipes.theta_dep, meaning: temperature of the water that leaves for the emitters. No effect with air }
   theta_ret_ds: { unit: degC, per: ds, from: temperatures-of-the-heating-pipes.theta_ret, meaning: temperature of the water that comes back. No effect with air }
   q_resid_ds: { unit: m**3/h, per: ds, meaning: 'lowest flow of the network while it runs, the same q_resid as in temperatures-of-the-heating-pipes. No effect with air. See the reading lowest-flow-of-the-others' }
-  theta_dep_dim_ch: { unit: degC, per: ds, meaning: 'design departure temperature of the network. No effect with air. See the reading design-temperature-that-is-not-kept' }
-  theta_ret_dim_ch: { unit: degC, per: ds, meaning: 'design return temperature of the network. No effect with air. See the reading design-temperature-that-is-not-kept' }
+  theta_dep_dim_ch: { unit: degC, per: ds, meaning: 'design departure temperature of the network. With a constant return pass theta_ret_dim_ch + dtheta_em_dim_ch here. No effect with air. See the reading design-temperature-that-is-not-kept' }
+  theta_ret_dim_ch: { unit: degC, per: ds, meaning: 'design return temperature of the network. With any other control than a constant return pass theta_dep_dim_ch - dtheta_em_dim_ch here. No effect with air. See the reading design-temperature-that-is-not-kept' }
   dtheta_em_dim_ch: { unit: K, per: ds, meaning: 'design drop in temperature between departure and return, printed Δθem_dim_ch. It is needed for every network with water, also with a constant flow. No effect with air' }
 
 equations:
@@ -130,8 +130,8 @@ readings:
     in_2012: The same equations (Eqs. 953 and 954, p. 577, and Eq. 961, p. 579), without the words on the useful areas.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: useful-area
       against: 'The sentence above Eq. 898 (p. 595) says that the air of the groups is weighted by their useful areas. The equation itself uses only the part of the area that these heaters serve.'
   mean-or-departure:
@@ -152,8 +152,8 @@ readings:
     in_2012: Eq. 962 (p. 580) prints the departure, under the same words.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: departure
       against: 'The words above Eq. 900 (p. 597) speak of the temperature at which the water leaves. The equation gives the average of the water that leaves and the water that returns.'
   design-temperature-that-is-not-kept:
@@ -162,22 +162,23 @@ readings:
     where: Eq. 900, p. 597, against the words above it
     options:
       both:
-        says: Both, and the higher result counts.
-      the-one-that-is-kept:
-        says: Only one, the return with a constant return and otherwise the departure. For the other, pass the value that follows from it and the design drop.
+        says: Both, and the higher result counts. Pass both design temperatures as they are entered.
         effect: elsewhere
         in: caller
-    chosen: both
+      the-one-that-is-kept:
+        says: Only one, the return with a constant return and otherwise the departure. For the other, pass the value that follows from it and the design drop.
+    chosen: the-one-that-is-kept
     because: >
-      The equation takes the higher of the two, and the control of the networks is not in the table of this sheet (Table 99, pp. 589 and 590). The words above it name one temperature for each control. If the design is consistent, so if departure less return is the design drop, both options give the same.
-      temperatures-of-the-heating-pipes ignores the temperature that is not kept. Do not leave a value there that was never thought about. The inputs decide, so no formula changes.
+      The words right above Eq. 900 (p. 597) name one temperature for each control: the departure if that is kept or follows the weather, and the return if that is kept. The table of the pipes in a group (p. 571) defines each design temperature only for its own control. So the other one has no value of its own. For the networks of air handling units Eqs. 953 and 956 (p. 618) write it out: only the one that is kept counts.
+      So the caller fills in the other one, from the design difference, and the higher of the two in Eq. 900 is then the right one in every case. The inputs decide, so no formula changes. If departure less return already is that difference, nothing changes.
+      Two judges who saw only the pages chose this apart from each other, 70 and 60 % sure.
     in_2012: The same words and the same MAX of two (Eq. 962, p. 580). For air handling units Eq. 1010 (p. 599) takes only one, by the control.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
-      would_choose: the-one-that-is-kept
-      against: 'The words above Eq. 900 (p. 597) name one design temperature for each kind of control: the return if it is kept constant, otherwise the departure. The equation takes the higher result of both.'
+      level: medium
+      sign: outvoted
+      would_choose: both
+      against: 'Equation 900 (p. 597) clearly takes the higher result of both, and the table of this sheet (Table 99, p. 590) lists both temperatures without naming a control.'
   house-without-shared-pipes:
     kind: wording
     question: How is a house described that has water pipes but none between groups?

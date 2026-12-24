@@ -154,8 +154,8 @@ readings:
     in_2012: It could not happen with a constant departure. The highest temperature was the design departure (Eq. 962, p. 580), and Eq. 1057 (p. 651) is the same.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: not-below-the-pipes
       against: 'Page 671 calls a restart operation at the maximum temperature. The printed formula can give 35 °C where the pipes of the same hour ask for 39 °C, so it is not always the maximum.'
   new-demand-with-a-rest:
@@ -179,8 +179,8 @@ readings:
     in_2012: The same sentence (p. 650) and the same equation (Eq. 1057, p. 651).
     status: The text itself settles it.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: with-any-rest
       against: 'The sentence at the end of p. 671 keeps the temperature of the hour before when heat is left over. It does not add the condition that there is no new demand.'
 

@@ -241,20 +241,20 @@ Heating and hot water take nothing from each other within an hour, so their orde
 
 Everything not named in [`house-cep.json`](year/house-cep.json) is that of the files above. It is invented too. Its part `house` holds what is calculated once, `heating` and `hot-water` what belongs to one of the two generations, and `element` or `heat-pump` what only that run has.
 
-`DH`, the discomfort of the summer, is given there: 496.7. It comes from a summer year of this same house with its pipes and its tank: 496.699 with the electric element and 496.691 with the heat pump. The next part has another house, without them, and its DH is another one. Each degree-hour more adds 0.011 to the Cep.
+`DH`, the discomfort of the summer, is given there: 485.0. It comes from a summer year of this same house with its pipes and its tank: 485.042 with the electric element and 485.042 with the heat pump. The next part has another house, without them, and its DH is another one. Each degree-hour more adds 0.011 to the Cep.
 
 [`expected-cep.json`](year/expected-cep.json) has the results in full, with the months and nine days hour by hour. In kWh/m² for the year:
 
 | | `element` | `heat-pump` |
 | --- | --- | --- |
 | Heating | 13.846 | 13.861 |
-| Cooling, lump sum | 0.702 | 0.702 |
+| Cooling, lump sum | 0.646 | 0.646 |
 | Hot water | 16.978 | 5.543 |
 | Light | 2.088 | 2.088 |
 | Fans | 1.387 | 1.387 |
 | Pumps | 0.389 | 0.389 |
-| Final energy | 35.390 | 23.970 |
-| **Cep = Cep,nr** | **81.397** | **55.130** |
+| Final energy | 35.334 | 23.914 |
+| **Cep = Cep,nr** | **81.268** | **55.002** |
 
 In both runs heating is switched off at 9 h on day 148, on at 159, off at 166 and on at 261. The radiators follow a day later. The first window opens in hour 1217.
 
@@ -274,13 +274,13 @@ The house of run `element`, each time with one other piece of equipment. The two
 | Data | `house-cep.json` | [`house-cooled.json`](year/house-cooled.json) | [`house-buffer.json`](year/house-buffer.json) |
 | What differs | | Fan coils, and the heat pump also cools | A tank of 200 L between the heat pump and the radiators, connected by pipes at its top and bottom |
 | Heating | 13.846 | 12.677 | 18.382 |
-| Cooling | 0.702 (lump sum) | 2.992 | 0.759 (lump sum) |
+| Cooling | 0.646 (lump sum) | 2.992 | 0.701 (lump sum) |
 | Hot water | 16.978 | 16.979 | 16.979 |
 | Light | 2.088 | 2.113 | 2.088 |
 | Fans | 1.387 | 3.354 | 1.387 |
 | Pumps | 0.389 | 0.446 | 0.376 |
-| **Cep** | **81.397** | **88.692** | **91.934** |
-| `DH` of its own summer year | 496.699 | 496.698 | 508.819 |
+| **Cep** | **81.268** | **88.692** | **91.800** |
+| `DH` of its own summer year | 485.042 | 485.045 | 496.597 |
 
 **A link goes before a value in a house file.** `house-cep.json` gives 0 for what its house does not have, and in another home a component may calculate it. The value then counts only in the runs that no link serves. `given_by_a_link` in the two files lists the values that no longer count, and `run.sh` checks the list. With 0 for the heat of the fans in `phi_vent_loc_vc` the Cep of `cooled` would be 0.66 higher.
 
@@ -327,7 +327,7 @@ The same house in the calculation Th-D: the ventilation of the energy year, elec
 
 | Step | What differs from the Bbio |
 | --- | --- |
-| 2. The seasons | `calculation` is Th-D and `i_clim` 0. season-day-totals takes the needs of demand-of-a-group-on-the-generators. running-season-of-a-group follows at once, at 9 h, and gets no generation. It also runs in the first hour of the year, with the values of day 1 |
+| 2. The seasons | `calculation` is Th-D and `i_clim` 0. The group has a cooling season all the same, for its shutters and windows (reading cooling-season-in-summer-comfort). season-day-totals takes the needs of demand-of-a-group-on-the-generators. running-season-of-a-group follows at once, at 9 h, and gets no generation. It also runs in the first hour of the year, with the values of day 1 |
 | 4. The weather | After outdoor-climate: summer-comfort-limit, **before the windows**, because window-opening needs it |
 | 7. The air | As in the energy year |
 | 8. The temperatures | After group-exchanges: long-heat-storage, once. All four runs take its `phi_mq_seq` and `phi_mq_ann`. There is no restart |
@@ -339,13 +339,13 @@ long-heat-storage takes `theta_mq_end` of the run `real-power` in the hours befo
 
 | | |
 | --- | --- |
-| **DH** | **487.667 °C·h** |
-| Occupied hours at or above the limit, by 1 °C, by 2 °C | 176, 136, 107 |
+| **DH** | **476.058 °C·h** |
+| Occupied hours at or above the limit, by 1 °C, by 2 °C | 167, 135, 103 |
 | Adaptive period | Days 145 to 267 |
-| Heating off, on again, at 9 h | Days 143 and 268 |
+| Heating off, on again, at 9 h | Days 145 and 268 |
 | First hour with a window open | 1837 |
 
-Days 207 to 217 give 479 of the 488, so DH hangs almost entirely on eleven days.
+Days 207 to 217 give 471 of the 476, so DH hangs almost entirely on eleven days.
 
 A summer year of a house with pipes and a tank, as for the `DH` above, adds the steps for heating and hot water of the energy year. Its generation for heating takes the season of the group (**ours**: season-of-a-generation is for Th-C only).
 
@@ -361,7 +361,9 @@ As in the Bbio, compare the hours of a day from the state that the file gives fo
 | DH | 1e-5 °C·h |
 | Changes of season, first hour with a window open, hours above the limit, adaptive period | Equal |
 
-**How far to trust them.** Two programs, written apart from each other, give the same Cep, the same DH and the same hours to rounding. They share the components and the order of the steps above, so this shows that the parts fit, not that a reading or a rule of ours is right. For the `DH` of the energy house one of them let the heating restart, which the reading `other-calculations` of restart-of-heating excludes. That gives 496.712 instead of 496.699.
+**The results changed on 24 December 2026,** when 23 choices were corrected (see the [journal](JOURNAL.md)). The DH went from 487.667 to 476.058 °C·h, the Cep from 81.397 to 81.268 and from 55.130 to 55.002. The new values come from the Rust program alone. What follows was tested with the version before it.
+
+**How far to trust them.** Two programs, written apart from each other, gave the same Cep, the same DH and the same hours to rounding. They share the components and the order of the steps above, so this shows that the parts fit, not that a reading or a rule of ours is right. For the `DH` of the energy house one of them let the heating restart, which the reading `other-calculations` of restart-of-heating excludes. With the readings of 23 December that gave 496.712 instead of 496.699.
 
 On 23 December 2026 an AI agent built the first four years again from this folder alone, with the results and the programs removed. Every total agreed to rounding. It had to guess in about ten places and guessed as we do. This page, the data and [`given.json`](year/given.json) now answer those questions. Nobody has built the years from the corrected text yet.
 
@@ -374,9 +376,9 @@ Not shown: one invented house in one invented year. No published Cep or DH has b
 | The generators follow the season at 9 h at once | Cep −0.018 and −0.017 |
 | Operative temperatures from the run `real-power` | Cep +0.079 in both runs |
 | A tank that starts at 20 °C instead of 50 | Cep +0.146 and +0.053 |
-| `nights-and-absences` of window-opening: `shut` | DH +580 |
-| `hot-days-outside-the-cooling-season` of shutter-closing: `cooling-season` | DH +288 |
-| `same-as-the-comfort-indicators` of summer-comfort-limit: `sheet-4-5` | DH −285 |
+| `nights-and-absences` of window-opening: `shut` | DH +598 |
+| `cooling-season-in-summer-comfort` of season-of-the-day: `never` | DH +9 |
+| `same-as-the-comfort-indicators` of summer-comfort-limit: `sheet-4-5` | DH −282 |
 
 ## What a builder still has to decide
 

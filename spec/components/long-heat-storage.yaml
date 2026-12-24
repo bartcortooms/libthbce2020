@@ -1,6 +1,6 @@
 id: long-heat-storage
 title: Heat stored over two weeks and over the year
-version: 0.4.2
+version: 0.4.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -53,7 +53,7 @@ constants:
   NBj_seq: { unit: '1', value: '14', eq: '315', page: 312, meaning: number of days in a sequence }
   hours_per_day: { unit: '1', value: '24', eq: '353, 357', page: '317, 318', meaning: the printed number 24 }
   C_ms_light_th_bat:
-    { unit: kJ/(K*m**2), value: '260', basis: 'Tables 89 and 110 of the Th-Bat rules, pp. 318 and 367', meaning: 'two-week capacity of the class light in those rules. Not used by the chosen readings' }
+    { unit: kJ/(K*m**2), value: '260', basis: 'Tables 89 and 110 of the Th-Bat rules, pp. 318 and 367', meaning: 'two-week capacity of the class light in those rules. See the reading capacity-of-the-class-light' }
   kJ_per_W: { unit: kJ/W, value: '3.6', eq: '354, 358', page: 318, meaning: 'the printed factor 3.6: one watt during one hour is 3.6 kJ' }
   theta_24h_start: { unit: degC, value: '18', basis: 'Note under Eq. 353, p. 317.', meaning: value of theta_mq_24h in the first 24 hours }
   theta_NBjseq_start: { unit: degC, value: '19', basis: 'Note under Eq. 357, p. 318.', meaning: value of theta_mq_NBjseq in the first 14 days }
@@ -313,7 +313,7 @@ readings:
       refuse:
         says: >
           The text says that both differences are zero or positive by definition. The tables do not ensure it: a daily class
-          very heavy (370) with a two-week class light (250) gives -120 kJ/(K·m²), and heavy (260) with light gives -10.
+          very heavy (370) with a two-week class light (260) gives -110 kJ/(K·m²).
           Such a group is outside the domain.
       no-extra-capacity:
         says: Replace a negative difference by 0.
@@ -329,8 +329,8 @@ readings:
     because: >
       The input contradicts the definition, and the text gives no rule to repair it. A negative capacity has no meaning. It
       happens with regular classes. By the points of the Th-Bat rules, 15 to 22 in all make a group light over two weeks
-      (Table 109, p. 367), and 13 or more of them for the daily storage make it heavy or very heavy (Table 102, p. 363).
-      Every such group is refused. For heavy the only cause is the 250 of Table 54: see capacity-of-the-class-light.
+      (Table 109, p. 367), and enough of them for the daily storage make it very heavy (Table 102, p. 363).
+      Such a group is refused. A group that is heavy for the day is not, with the 260 of capacity-of-the-class-light.
     status: No official answer known. Regular classes of the official rules are refused here until there is one. The FAQ RE2020 of the ministry says nothing about it (answers up to 24 September 2026).
     doubt:
       level: medium
@@ -431,8 +431,8 @@ readings:
       the Th-Bat rules, p. 367).
     status: The text gives the rule. Its physical fault has no official answer known. The FAQ RE2020 of the ministry says nothing about it (answers up to 24 September 2026).
     doubt:
-      level: high
-      sign: probable-misprint
+      level: medium
+      sign: judged-again
       would_choose: follow-the-limit
       against: 'The notes on p. 314 stop all heat exchange when the resistance is 0. Physically it would then be greatest. With the official areas (Th-Bat rules, p. 367) a medium class can store nothing while a light one does.'
   capacity-of-the-class-light:
@@ -442,21 +442,22 @@ readings:
     options:
       annexe-iii:
         says: 250, as Table 54 prints it.
+        effect: as-printed
       th-bat-rules:
         says: 260, as both tables of the rules for the inputs print it. The other classes are the same in both texts.
         sets:
           C_ms_surf: "C_ms_surf_custom if inertia_seq == 'custom' else (C_mq_surf if inertia_seq == 'default' or inertia_seq == 'very-light' else (C_ms_light_th_bat if inertia_seq == 'light' else T54[inertia_seq]))"
-    chosen: annexe-iii
+    chosen: th-bat-rules
     because: >
-      Annexe III defines this calculation, and 250 can be used beside the daily classes up to medium. Against it, the Th-Bat rules printed 260 in 2017 (p. 13) and
-      2022 (p. 294) too, and 260 is also the daily capacity of the class heavy (Table 53), so with 260
-      a heavy group that is light over two weeks has no extra capacity, where 250 gives a negative one that must be refused. Beside very heavy both must be refused.
-    status: No official answer known. The FAQ RE2020 of the ministry says nothing about it (answers up to 24 September 2026).
+      Table 54 (p. 313) prints 250. The Th-Bat rules in force give 260 twice, as the value to enter into this very calculation (Table 89, p. 318, and Table 110, p. 367), as they did in 2017 (p. 13) and 2022 (p. 294). With 250 the method also contradicts itself. Page 314 says that the capacity added over two weeks is zero or positive by definition. But a building with two heavy floors or walls on each level is heavy for the day, with 260 (Tables 85 and 86, pp. 314 and 316), and light over two weeks (Table 87, p. 316). That gives −10 with 250 and exactly 0 with 260.
+      So two official tables, and the definition on p. 314, contradict the one table of Annexe III. With 250 such an ordinary building could not be calculated. Beside the daily class very heavy (370) the difference stays negative, and that is still refused.
+      Of two judges who saw only the pages, one chose 260 (72 % sure), and the other 250 (62 %) because its table is the one of this method. The second did not mention the building with two heavy walls, which decided it for us.
+    status: The Th-Bat rules in force and p. 314. No official answer known. The FAQ RE2020 of the ministry says nothing about it (answers up to 24 September 2026).
     doubt:
-      level: high
-      sign: conflict
-      would_choose: th-bat-rules
-      against: 'Two tables of the Th-Bat rules in force (Tables 89 and 110, pp. 318 and 367) give 260 for the two-week capacity of the class light. Table 54 of the method gives 250.'
+      level: medium
+      sign: outvoted
+      would_choose: annexe-iii
+      against: 'Table 54 (p. 313) is the table of this calculation. It prints 250 clearly, and 250 can be used beside the daily classes up to medium.'
   mass-without-any-link:
     kind: gap
     question: What is the temperature of a slow mass with neither extra capacity nor extra resistance?
@@ -649,6 +650,9 @@ domain:
   - { require: dC_m_as >= 0, because: the text says so. See the reading capacity-that-decreases }
 
 properties:
+  - name: over two weeks the class light stores 260 for the 500 of the class medium
+    when: inertia_seq == 'light'
+    zero: 50 * C_ms_surf - 26 * T54['medium']
   - name: what the two-week mass gives is what it loses
     zero: phi_mq_seq + rate_ms * (theta_ms_end - theta_ms_previous)
   - name: what the yearly mass gives is what it loses

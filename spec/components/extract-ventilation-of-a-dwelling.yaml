@@ -1,6 +1,6 @@
 id: extract-ventilation-of-a-dwelling
 title: Air that the installed extract ventilation draws out of a dwelling
-version: 0.1.5
+version: 0.1.6
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -41,6 +41,7 @@ constants:
   M_w: { unit: g, value: '18', eq: Table 21, page: 141, meaning: mass of one mole of water }
   Ratsurfcond: { unit: '1', value: '0.05', table: '60', page: 340, meaning: m² of duct per m² of living area in a house. See the reading area-of-the-ducts }
   Ratsurfcond_1774: { unit: '1', value: '0.1', section: Titre V, page: 1774, meaning: 'the same, as p. 1774 prints it. Only one option of that reading uses it. The name is ours' }
+  dP_basse: { unit: Pa, value: '20', table: '60', page: 340, meaning: 'pressure in the ducts of a low-pressure system, the same for houses and collective housing. The name is ours' }
   Ratdebcond: { unit: m**2/(m**3/h), value: '0.05', table: '60', page: 340, meaning: m² of duct per m³/h in collective housing }
 
 tables:
@@ -80,6 +81,7 @@ inputs:
   composants: { unit: choice, per: terminal, one_of: [default, self-regulating, evaluation], meaning: 'line of Table 58: default, certified self-regulating, or certified humidity-controlled with an assessment' }
   Cdep_eval: { unit: '1', per: terminal, meaning: Cdep in the assessment. Used with evaluation only }
   Cletres: { unit: choice, one_of: [A, B, C, DEF], meaning: 'airtightness class of the ducts, DEF if unknown. See the reading class-D' }
+  pression: { unit: choice, one_of: [high, low], meaning: 'pressure in the ducts by Table 60 (p. 340). low is for mechanical extraction at low pressure, the system of sheet 6.4 (p. 396). All other extraction by a fan is high. The name is ours. See the reading low-pressure-fan' }
   Is_surf_cond_def: { unit: choice, one_of: ['0', '1'], meaning: '1 if the ducts have the default values, 0 if the project gives A_cond_projet and Ratfuitevc_projet. In a house 0 requires an airtightness test at completion (note 6, p. 339)' }
   A_cond_projet: { unit: m**2, from: ducts-for-extra-ventilation.A_cond, run: extract, meaning: 'outer area of all extract ducts. Used with 0 only. The project gives it, except in a home with stronger ventilation against heat: there it is the area from the component named here, in every hour. The name is ours' }
   Ratfuitevc_projet: { unit: '1', meaning: 'share of these ducts inside the heated volume, 0 to 1. Used with 0 only. The name is ours' }
@@ -123,7 +125,8 @@ equations:
     is: "A_cond_projet if Is_surf_cond_def == '0' else (SHAB_gr * Ratsurfcond if Usage_number == '1' else sum_over(terminal, abs(q_rep_max)) * Ratdebcond)"
     meaning: 'outer area of the ducts. The note on p. 340 divides it over the outlets of the group. Here the network is taken as a whole'
   Ratfuitevc: { unit: '1', basis: 'p. 339 and Table 60, p. 340', is: "Ratfuitevc_projet if Is_surf_cond_def == '0' else T60_Ratfuitevc[Usage_number]", meaning: 'share of the ducts in the heated volume. Table 56 calls it the share of the leaks, which is the same here, because Eq. 419 makes leaks proportional to the area' }
-  dP: { unit: Pa, basis: 'p. 339 and Table 60, p. 340', is: '0 if q_rep_dep == 0 else T60_dP[Usage_number]', meaning: pressure difference between the ducts and their surroundings. 0 if the system draws no air }
+  dP_conduits: { unit: Pa, basis: 'Table 60 and the text below it, p. 340', is: 'T60_dP[Usage_number]', meaning: 'pressure while the system draws air. The name is ours. See the reading low-pressure-fan' }
+  dP: { unit: Pa, basis: 'p. 339 and Table 60, p. 340', is: '0 if q_rep_dep == 0 else dP_conduits', meaning: pressure difference between the ducts and their surroundings. 0 if the system draws no air }
   q_repris_fuites: { unit: m**3/h, eq: '419', page: 339, is: '-s_per_h * T59[Cletres] * A_cond_rep * dP**0.667', meaning: 'air that leaks into all the ducts, negative like the other flows' }
   q_repris_fuites_rafnoc: { unit: m**3/h, basis: 'The sentence below Eq. 775, p. 468', is: q_repris_fuites, meaning: 'these leaks while stronger ventilation runs. The name is ours' }
   q_spec_repris: { unit: m**3/h, eq: 428 and 775, page: '341, 468', is: q_rep_rafnoc + Ratfuitevc * q_repris_fuites_rafnoc if i_rafnoc_active == 1 else q_rep_dep + Ratfuitevc * q_repris_fuites, meaning: 'air drawn out of the group: through the outlets, and through leaks of the ducts in the heated volume' }
@@ -257,8 +260,8 @@ readings:
     in_2012: Table 61, p. 381, has 0.1 for houses, and the same shares, pressures and Ratdebcond as used here. Table 59, p. 379, has a lower Cdep, 1.25 and 1.10.
     status: Read in the sheet and in the previous official text. No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: page-1774
       against: 'Page 1774 of the same method calls 0.1 m² of duct per m² of living area the conventional value of the Th-BCE method. It says so while describing a product that blows in solar heated air.'
   attached-houses:
@@ -284,23 +287,26 @@ readings:
     options:
       as-high-pressure:
         says: 160 Pa in collective housing, and 80 Pa in a house, as for every mechanical extract system.
+        effect: as-printed
       as-low-pressure:
-        says: 20 Pa. Not calculated here, because the inputs do not tell such a system apart.
-        effect: not-calculated
+        says: 20 Pa, the column for low pressure, whatever the building.
+        sets:
+          dP_conduits: "dP_basse if pression == 'low' else T60_dP[Usage_number]"
       medium-pressure:
-        says: 40 Pa, as in 2012. Not calculated here, for the same reason.
+        says: 40 Pa, as in 2012. That column is gone from the table, so it is not calculated here.
         effect: not-calculated
-    chosen: as-high-pressure
+    chosen: as-low-pressure
     because: >
-      Page 340 has two classes left. It counts mechanical single-flow systems as high pressure, and only natural ventilation by duct and hybrid ventilation as low pressure. The system of sheet 6.4 extracts with a fan. Against it, its name says low pressure,
-      it has a sheet of its own, and p. 340 does not name it. This choice is weak. The system is meant for collective housing (p. 396), so an ordinary house does not meet the question. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 17), a proposal from before the text, asks to remove the special default of this system, and Table 60 no longer has the column of 40 Pa. So its removal seems meant. The report does not say which pressure then holds.
-    in_2012: Table 61, p. 381, has a third column, medium pressure, with 40 Pa, and names this system as the one that it is for. So 2012 speaks against the choice.
-    status: No official answer known for 2020. The previous official text had a value of its own, which is gone.
+      Table 60 (p. 340) has a column for low pressure, with 20 Pa. The method calls this system mechanical ventilation at low pressure: it has a sheet of its own under that name (6.4, p. 396) and a formula of its own beside that for ordinary extraction (pp. 155 and 156). Page 426 also ties the 20 Pa to low pressure while a fan runs. The sentence below the table counts mechanical single-flow systems as high pressure, and names only natural and hybrid ventilation as low pressure. It contradicts the name of the system, and it does not mention the system itself.
+      So this system gets 20 Pa, and every other mechanical extraction keeps the 80 or 160 Pa. The input pression says which one it is. The system is meant for collective housing (p. 396).
+      Two judges who saw only the pages chose this apart from each other, 66 and 68 % sure.
+    in_2012: Table 61, p. 381, has a third column, medium pressure, with 40 Pa, and names this system as the one that it is for. That speaks against the high pressure too. The report GE7 of 11 March 2019 (p. 17), a proposal from before the text, asks to remove this special default and does not say which pressure then holds.
+    status: No official answer known. Medium confidence.
     doubt:
-      level: high
-      sign: second-reader
-      would_choose: as-low-pressure
-      against: 'The reading calls our choice weak. Pages 156 and 396 name this system low pressure mechanical ventilation and give it a sheet of its own, while p. 340 has a low pressure class of 20 Pa.'
+      level: medium
+      sign: outvoted
+      would_choose: as-high-pressure
+      against: 'The sentence below Table 60 (p. 340) counts mechanical systems with a single flow as high pressure, and lists only natural ventilation by duct and hybrid ventilation as low pressure.'
   several-networks-in-a-group:
     kind: gap
     question: If a house has two separate extract systems in one group, does each get the default ducts for the whole living area?
@@ -432,7 +438,7 @@ readings:
         says: Yes, at the pressure of Table 60.
         with: { balanced-ventilation-flows: { leaks-of-a-side-used-for-extra-flow-only: at-the-usual-pressure } }
         sets:
-          q_repris_fuites_rafnoc: -s_per_h * T59[Cletres] * A_cond_rep * T60_dP[Usage_number]**0.667
+          q_repris_fuites_rafnoc: -s_per_h * T59[Cletres] * A_cond_rep * dP_conduits**0.667
     chosen: none
     because: >
       Page 468 takes the leaks from sheet 6.2, and p. 339 sets the pressure and so the leaks to 0 if the ordinary flow is 0. Against it, these ducts are under pressure while the function runs. It matters only if all terminals of a group on one side work at the extra flow only.
@@ -487,6 +493,9 @@ domain:
   - { require: omega_i_fin > -(M_w / M_a), because: 'Eq. 132 divides by 1 + ω × Ma/Mw. A value slightly below 0 is accepted, because the outdoor air can have one' }
 
 properties:
+  - name: while it draws air, a system at low pressure has an eighth of the pressure that collective housing has with an ordinary fan
+    when: pression == 'low' and q_rep_dep != 0 * q_rep_dep
+    zero: 8 * dP - T60_dP['2']
   - name: air only leaves, and the fan moves at least what leaves the group
     true: q_spec_repris <= 0 and q_repris_cond <= q_spec_repris and q_m_spec_repris <= 0
   - name: nothing is blown in

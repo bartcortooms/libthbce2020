@@ -329,7 +329,7 @@ readings:
           bright_auto_empty: '1'
     chosen: with-the-light
     because: >
-      Only Figures 46 and 47 have values, and no page says which of the two would be the single one. Against it, Eq. 195 lists day and season only, and Figures 33 and 54
+      Only Figures 46 and 47 (pp. 205 and 206) have values, one for little and one for much light, and p. 206 says that the automatic ratios depend on the light, and no page says which of the two would be the single one. Against it, Eq. 195 lists day and season only, and Figures 33 and 54
       have one cell for the day.
     in_2012: Figures 28 and 54 (pp. 265 and 283) and Eq. 373 are like Figures 33 and 54 and Eq. 195. The method prints no values, so it has no contradiction.
     status: No official answer known. An effect between seasons only, where the two values are 0 and 50 %.

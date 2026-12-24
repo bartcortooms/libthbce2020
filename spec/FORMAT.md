@@ -61,6 +61,7 @@ doubt:
 | `second-reader` | `high` | A second reader chose the other option, or the reading calls our choice uncertain while a passage points to the other |
 | `probable-misprint` | `high` | We follow the print, and the reading says why something else was probably meant |
 | `conflict` | `high` | A direct passage in force says the other option, and at most one says ours |
+| `judged-again` | `medium` | It was `high` by one of the lines above. A judge who saw only the question, the options in random order and the pages then chose as we do, at least 80 % sure |
 | `outvoted` | `medium` | A direct passage in force says the other option, but two or more separate ones say ours |
 | `medium-confidence` | `medium` | The reading states medium confidence |
 | `inferred-both-ways` | `medium` | No direct passage for either. One in force elsewhere points to the other option |

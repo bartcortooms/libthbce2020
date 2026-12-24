@@ -78,8 +78,8 @@ readings:
       pass 1920 again. With the other limit the flow never falls. A smaller flow means a longer time and more energy.
     status: No official answer known.
     doubt:
-      level: high
-      sign: probable-misprint
+      level: medium
+      sign: judged-again
       would_choose: from-two
       against: 'With the printed limit, a pump for four showers moves 1920 L/h and one for five only 960. A related formula (Eq. 2174, p. 1251) starts its reduction at two showers, and then the flow never falls.'
   longer-than-an-hour:

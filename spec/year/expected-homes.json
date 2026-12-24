@@ -169,11 +169,11 @@
   },
   "buffer": {
    "year": {
-    "O_Cep_annuel": 91.93417798909508,
-    "O_Cepnr_annuel": 91.93417798909508,
-    "O_Cef_annuel": 39.97138173438917,
+    "O_Cep_annuel": 91.79997798909508,
+    "O_Cepnr_annuel": 91.79997798909508,
+    "O_Cef_annuel": 39.91303390830221,
     "O_Cef_imp_ch_annuel": 18.38232138515265,
-    "O_Cef_imp_fr_annuel": 0.7594782608695654,
+    "O_Cef_imp_fr_annuel": 0.7011304347826087,
     "O_Cef_imp_ecs_annuel": 16.978682663732926,
     "O_Cef_imp_ecl_annuel": 2.087568431471282,
     "O_Cef_imp_auxvent_annuel": 1.3869999999998863,

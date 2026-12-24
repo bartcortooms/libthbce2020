@@ -76,7 +76,7 @@ const asleep = g => homes(g) && (g.Hleg_deb >= 22 || g.Hleg_deb < 7)
 const halfOpen = (g, wanted) => wanted.Rouv_et_req === 0.5 && g.i_occ_zone_previous.every(one => one === 0) && g.Rouv_et_req_previous !== 0.5
 /** The options that the library follows, where they are not those that the specification chooses. */
 const library = {
-  'falling-temperature': 'unchanged', 'while-people-sleep': 'goes-on', 'share-open-at-night': 'all', 'start-or-end-of-the-hour': 'end'
+  'falling-temperature': 'unchanged', 'while-people-sleep': 'goes-on', 'share-open-at-night': 'all', 'start-or-end-of-the-hour': 'end', 'which-opening-is-kept': 'wanted'
 }
 
 describe('blinds and openings of a glazed space', () => {
@@ -113,11 +113,11 @@ describe('blinds and openings of a glazed space', () => {
   }
   // The library lets people sleep from 22 to 6 h. In the hour from 6 to 7 h it is already day.
   for (const { id, given, expect: wanted } of answered.filter(item => asleep(item.given) && item.given.Hleg_deb !== 6 && 'Rouv_et_eff' in item.expect)) {
-    it(`keeps the wanted opening of all walls at night, where the specification keeps a share of it: ${id}`, () => {
+    it(`keeps the wanted opening of all walls at night, where the specification keeps a share of the real one: ${id}`, () => {
       const found = played(given)
       expect(found.sleeping).toBe(true)
       near(found.effectiveOpeningRatio, given.Rouv_et_req_previous)
-      near(given.Part_ouv_et_inocc * given.Rouv_et_req_previous, wanted.Rouv_et_eff)
+      near(given.Part_ouv_et_inocc * given.Rouv_veille_previous, wanted.Rouv_et_eff)
     })
   }
   const follows = readings => Object.entries(readings).every(([reading, option]) => library[reading] === option) &&

@@ -1,6 +1,6 @@
 id: summer-comfort-limit
 title: Summer comfort limit of one hour
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -60,7 +60,7 @@ inputs:
   Hleg: { unit: h, from: legal-time, meaning: 'legal time at the end of the hour. 0 and 24 both mean midnight and give the same' }
   Hleg_deb: { unit: h, from: legal-time, meaning: 'legal time at the start of the hour. Only one option of the reading start-or-end-of-the-hour uses it' }
   theta_rm: { unit: degC, from: running-mean-outdoor-temperature, meaning: 'running mean of the outdoor temperature on this day (Eq. 1, p. 32)' }
-  is_confort_adaptatif: { unit: '1', from: adaptive-comfort-period, collect: { own: day }, meaning: '1 on a day in the adaptive comfort period, otherwise 0. Only one option of the reading outside-the-period uses it' }
+  is_confort_adaptatif: { unit: '1', from: adaptive-comfort-period, collect: { own: day }, meaning: '1 on a day in the adaptive comfort period, otherwise 0. See the reading outside-the-period' }
   theta_iifr_plus: { unit: degC, meaning: 'cooling setpoint in normal occupation, from the scenarios of use. It holds in every hour, also when the zone is empty and the setpoint of the hour is another (Eq. 30, p. 59). Printed θiifr+' }
   dtheta_corr_syst: { unit: K, from: ceiling-fans.dtheta_op_BA, meaning: 'how much warmer people accept it in this hour because of fans or other systems that change what they feel, 0 without them. A negative number says that they accept less, which damper air could cause. See the reading sign-of-the-correction. For fans it is the Δθop^BA of their sheet (Eq. 1661, p. 1001). See the reading what-the-correction-contains' }
 
@@ -223,23 +223,23 @@ readings:
     options:
       as-calculated:
         says: Not always. The formula is used as it is on every day.
+        effect: as-printed
       forced-to-zero:
         says: Yes, as the page says. It is set to 0 there.
         sets:
           ecart_2546: 'max(0, theta_op_conf_ch - theta_iifr_plus) if is_confort_adaptatif == 1 else 0'
-    chosen: as-calculated
+    chosen: forced-to-zero
     because: >
-      The page says that it is 0 by construction, so it describes the formula and does not ask for another step. The description is
-      nearly right for a setpoint of 26 °C: the formula gives up to 0.08 K for a running mean between 15.76 and 16 °C. It is wrong for a lower
-      setpoint: at 24 °C and a running mean of 15 °C, outside the period, the gap is 1.75 K. The degree-hours are not affected, since they count the period only. Windows
-      and fans are.
+      Right under Eq. 2546 the page says that the gap is zero outside the adaptive comfort period, by construction. The equation does not give that. At a setpoint of 26 °C it gives up to 0.08 K for a running mean between 15.76 and 16 °C, and at 24 °C and a running mean of 15 °C it gives 1.75 K. So the print contradicts itself, and the sentence speaks of exactly this case. Page 32 has the same idea of the period: the days on which the limit lies above the setpoint.
+      We set the gap to 0 there and change nothing else. The degree-hours count the period only, so they feel this only through windows and fans.
+      The words "by construction" can also be read as a remark on the result of the equation. But then the remark is not true. Two judges who saw only the page chose the 0 apart from each other, 65 and 74 % sure.
     in_2012: The method has neither the gap nor the period.
-    status: The equation. No official answer known.
+    status: The words of the page. No official answer known.
     doubt:
-      level: high
-      sign: conflict
-      would_choose: forced-to-zero
-      against: 'Page 1402 says that the gap is 0 outside the adaptive comfort period. Page 32 defines that period as the days with a discomfort limit above the cooling setpoint. The formula alone can give 1.75 K outside it.'
+      level: medium
+      sign: outvoted
+      would_choose: as-calculated
+      against: 'Equation 2546 (p. 1402) has only the condition that the calculation is Th-D and does not ask for the period. The words beside it can be a remark on its result.'
   sign-of-the-correction:
     kind: wording
     question: Do fans raise the limit or lower the temperature that people feel?
@@ -347,8 +347,11 @@ properties:
     rises: { by: '1.5', of: [theta_rm], outputs: [theta_op_inc_max_C1, theta_op_conf_ch, theta_op_conf_ch_corr, dtheta_conf_adapt] }
   - name: the categories are never in another order
     true: theta_op_inc_max_C1 <= theta_op_inc_max_C2 and theta_op_inc_max_C2 <= theta_op_inc_max_C3
-  - name: in Th-D the gap added to the setpoint gives the limit back
-    when: calculation == 'Th-D'
+  - name: outside the adaptive comfort period there is no gap, whatever the setpoint
+    when: is_confort_adaptatif == 0
+    zero: dtheta_conf_adapt
+  - name: in Th-D the gap added to the setpoint gives the limit back within the period
+    when: calculation == 'Th-D' and is_confort_adaptatif == 1
     zero: theta_iifr_plus + dtheta_conf_adapt - theta_op_conf_ch
 
 accuracy:

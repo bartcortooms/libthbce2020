@@ -90,12 +90,12 @@ readings:
       forty-eight:
         says: 48 °C, the value of the sheet on the taps.
       fifty-three:
-        says: 53 °C, the value of the sheet on the pipes and our choice for the year. A tank whose top is not above 53 °C then gives nothing.
+        says: 53 °C, the value of the sheet on the pipes. A tank whose top is not above 53 °C then gives nothing.
         sets:
           theta_depart_aval_ECS: theta_livraison_53
     chosen: forty-eight
     because: >
-      Page 1275 keeps the assumptions of the method where the sheet says nothing, and the method prints both values. In the year we follow 53 °C (reading temperature-to-deliver of tank-draw), because the sheet on the pipes defines the quantity. That speaks for 53 °C here too.
+      Page 1275 keeps the assumptions of the method where the sheet says nothing, and the method prints both values. In the year the user enters it, and 53 °C counts if nothing is entered (reading temperature-to-deliver of tank-draw), because the sheet on the pipes defines the quantity. That speaks for 53 °C here too.
       But in the test the tank is only as warm as its reference temperature, and it cools by 2 K before the heat pump starts. With 53 °C no water could be drawn at the start of a test at 53 °C or less, and often none at a little more. Page 1279 requires that the need and the energy drawn are the same, and p. 1591 describes a test at any temperature above 52.5 °C. With 48 °C such a test can be repeated.
     status: No official answer known.
     doubt:

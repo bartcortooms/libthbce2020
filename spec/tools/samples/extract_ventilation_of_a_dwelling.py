@@ -5,7 +5,7 @@ OUTLET = {'q_spec_rep_conv_pointe': '105', 'debit_de_base': 'hygiene', 'q_base_h
 
 def home(*outlets, **changed):
     """One hour of one group, with a list of what differs from OUTLET for each outlet."""
-    given = {'Usage_number': '1', 'SHAB_gr': '100', 'Cletres': 'DEF', 'Is_surf_cond_def': '1', 'A_cond_projet': '0', 'Ratfuitevc_projet': '0', 'theta_i_fin': '19', 'omega_i_fin': '0.006', 'i_rafnoc_active': '0', 'q_rep_rafnoc': '0',
+    given = {'Usage_number': '1', 'SHAB_gr': '100', 'Cletres': 'DEF', 'pression': 'high', 'Is_surf_cond_def': '1', 'A_cond_projet': '0', 'Ratfuitevc_projet': '0', 'theta_i_fin': '19', 'omega_i_fin': '0.006', 'i_rafnoc_active': '0', 'q_rep_rafnoc': '0',
              **{name: [str({**OUTLET, **outlet}[name]) for outlet in outlets] for name in OUTLET}}
     return {**given, **{name: str(value) for name, value in changed.items()}}
 
@@ -20,7 +20,7 @@ def draw(rng):
         outlets.append({'q_base_hygiene': base, 'q_spec_rep_conv_pointe': rng.choice([base, pick(rng, 15, 135)]), 'debit_de_base': source,
                         'Qvarep_spec': pick(rng, 10, 60), 'n_manual': rng.choice(['0', '1', '1', '2']), 'n_timed': rng.choice(['0', '0', '1', '2']),
                         'composants': rng.choice(parts), 'Cdep_eval': pick(rng, 1, 1.3, 2)})
-    return home(*outlets, Usage_number=rng.choice(['1', '1', '2']), SHAB_gr=pick(rng, 20, 200), Cletres=rng.choice(['A', 'B', 'C', 'DEF', 'DEF']), Is_surf_cond_def=rng.choice(['0', '1', '1']),
+    return home(*outlets, Usage_number=rng.choice(['1', '1', '2']), SHAB_gr=pick(rng, 20, 200), Cletres=rng.choice(['A', 'B', 'C', 'DEF', 'DEF']), pression=rng.choice(['high', 'high', 'high', 'low']), Is_surf_cond_def=rng.choice(['0', '1', '1']),
                 A_cond_projet=pick(rng, 1, 20), Ratfuitevc_projet=rng.choice(['0', '1', pick(rng, 0, 1, 2)]), theta_i_fin='19' if rng.random() < 0.2 else pick(rng, 5, 38),
                 omega_i_fin=rng.choice(['0', pick(rng, 0, 0.02, 4)]), i_rafnoc_active=rng.choice(['0', '0', '0', '1']), q_rep_rafnoc=rng.choice(['0', *['-' + pick(rng, 1, 400)] * 4]))
 
@@ -68,6 +68,9 @@ NAMED = {
     'own-ducts-all-outside': home(KITCHEN, Cletres='A', **{**OWN, 'Ratfuitevc_projet': 0}),
     'no-ducts': home(KITCHEN, **{**OWN, 'A_cond_projet': 0}),
     'flat': home(KITCHEN, BATHROOM, TOILET, Usage_number=2),
+    'flat-at-low-pressure': home(KITCHEN, BATHROOM, TOILET, Usage_number=2, pression='low'),
+    'house-at-low-pressure': home(KITCHEN, BATHROOM, TOILET, pression='low'),
+    'low-pressure-without-flow': home({'q_spec_rep_conv_pointe': 0, 'q_base_hygiene': 0}, pression='low'),
     'flat-follows-humidity': home(HUMIDITY, Usage_number=2, Cletres='A'),
     'flat-with-own-ducts': home(KITCHEN, Usage_number=2, **OWN),
     'group-without-outlets': home(),

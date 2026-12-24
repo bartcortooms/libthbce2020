@@ -292,8 +292,8 @@ readings:
     in_2012: Eqs. 4 and 9, p. 49, print the same absolute values.
     status: No official answer known. Two editions print it.
     doubt:
-      level: high
-      sign: probable-misprint
+      level: medium
+      sign: judged-again
       would_choose: share-of-the-view
       against: 'As printed (pp. 40 and 41), a surface that faces straight down receives nothing from the ground, although it sees only ground. The matching formula for the sky (p. 40) follows the geometry exactly.'
   vertical-surfaces-and-the-sky:

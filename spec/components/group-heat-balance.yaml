@@ -242,8 +242,8 @@ readings:
       temperature as Eq. 371 with 0.5. The table kept the old description.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: surface-temperature
       against: 'Table 52 (p. 309) describes this weight as applying to the surface temperature, not to the radiant temperature that Eq. 371 (p. 319) prints.'
   mean-mass-temperature:

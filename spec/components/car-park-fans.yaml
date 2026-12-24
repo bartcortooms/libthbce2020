@@ -156,8 +156,8 @@ readings:
       The table says that the flag is a setting by default and that 1 is yes. The name of the flag says the same. The sentence above the defaults prints 0.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: zero-is-default
       against: 'The sentence above the default values on page 1323 says that they apply when the flag is 0.'
   eighth-hour:

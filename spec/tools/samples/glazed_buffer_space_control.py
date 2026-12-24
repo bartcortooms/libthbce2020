@@ -34,7 +34,7 @@ SUMMER = {
 FALLING = {**SUMMER, 'theta_op_1': ['22'], 'theta_et_previous': '24.2', 'theta_et_regul_previous': '25', 'Rouv_et_req_previous': '0.8', 'Rprot_et_previous': '1'}
 CLOSING = {**FALLING, 'theta_et_previous': '22.6'}
 HOT = {**SUMMER, 'theta_et_previous': '31', 'theta_et_regul_previous': '30.5', 'Rouv_et_req_previous': '1', 'Rprot_et_previous': '1'}
-NIGHT = {**FALLING, 'Etp_ev': ['0', '0'], 'Rprot_et_previous': '0', **hours(2), 'theta_ext': '18'}
+NIGHT = {**FALLING, 'Etp_ev': ['0', '0'], 'Rprot_et_previous': '0', 'Rouv_veille_previous': '0.8', **hours(2), 'theta_ext': '18'}
 WINTER = {**SUMMER, 'Aut_ch_pro': ['1'], 'Aut_fr_pro': ['0'], 'theta_ext': '4', 'theta_op_1': ['19'], 'theta_et_previous': '14', 'theta_et_regul_previous': '19'}
 TWO = {**SUMMER, 'Aut_ch_pro': ['0', '0'], 'Aut_fr_pro': ['1', '1'], 'i_hebergement': ['1', '0'], 'i_occ_zone': ['1', '0'], 'i_occ_zone_previous': ['0', '1'], 'theta_op_1': ['23', '27']}
 
@@ -62,6 +62,9 @@ NAMED = {
     'strong-wind-on-inside-blinds': {**HOT, 'blinds': 'inside', 'V_ventc': '15'},
     'without-blinds': {**HOT, 'blinds': 'none'},
     'night-in-a-house': NIGHT,
+    'night-after-an-evening-of-bad-weather': {**NIGHT, 'Rouv_veille_previous': '0'},
+    'night-beside-walls-that-may-not-open': {**NIGHT, 'Part_ouv_et_inocc': '0'},
+    'night-beside-walls-that-may-all-open': {**NIGHT, 'Part_ouv_et_inocc': '1'},
     'hot-night-in-a-house': {**HOT, 'Etp_ev': ['0', '0'], **hours(23), 'Rouv_et_req_previous': '0.4'},
     'hot-night-beside-an-office': {**TWO, 'Etp_ev': ['0', '0'], **hours(23), 'theta_et_previous': '27'},
     'hour-before-sleep': {**NIGHT, **hours(21)},

@@ -1,6 +1,6 @@
 id: glazed-buffer-space-control
 title: Blinds and openings of a veranda or other glazed space
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -61,7 +61,7 @@ state:
   theta_et_regul_previous: { unit: degC, from: glazed-buffer-space-control.theta_et_regul, meaning: theta_et_regul of the previous hour, initial: { is: 10, because: Not stated. See the reading first-hour } }
   Rprot_et_previous: { unit: '1', from: glazed-buffer-space-control.Rprot_et, meaning: Rprot_et of the previous hour, initial: { is: 0, because: Not stated. See the reading first-hour } }
   Rouv_et_req_previous: { unit: '1', from: glazed-buffer-space-control.Rouv_et_req, meaning: Rouv_et_req of the previous hour, initial: { is: 0, because: Not stated. See the reading first-hour } }
-  Rouv_veille_previous: { unit: '1', from: glazed-buffer-space-control.Rouv_veille, meaning: 'Rouv_veille of the previous hour. No effect with the chosen readings: only the option real of which-opening-is-kept uses it', initial: { is: 0, because: Not stated. See the reading first-hour } }
+  Rouv_veille_previous: { unit: '1', from: glazed-buffer-space-control.Rouv_veille, meaning: 'Rouv_veille of the previous hour. It is the opening that stays at night. See the reading which-opening-is-kept', initial: { is: 0, because: Not stated. See the reading first-hour } }
 
 equations:
   chauffe: { unit: '1', basis: 'The first sum of Eq. 96, p. 112, named here', is: 'sum_over(group, Aut_ch_pro)', meaning: number of groups in their heating season }
@@ -119,7 +119,7 @@ equations:
   Rouv_et_eff: { unit: '1', eq: '105', page: 117, is: part_nuit * Rouv_et_req_previous if i_per_sommeil == 1 else Aut_ouv_et * Rouv_et_req, meaning: 'how far the walls really are open, as a share of what is possible' }
   Rouv_veille:
     unit: '1'
-    basis: The last opening while people are awake. Ours, for the option real of which-opening-is-kept. Nothing else uses it.
+    basis: The last opening while people are awake. Ours, for the sentence above Eq. 105, p. 117. See the reading which-opening-is-kept.
     is: Rouv_veille_previous if i_per_sommeil == 1 else Aut_ouv_et * Rouv_et_req
     meaning: 'Rouv_et_eff of the last hour in which people were awake'
 
@@ -201,22 +201,23 @@ readings:
     options:
       wanted:
         says: The one that they wanted, as printed. Walls that were shut in the evening because of the weather then open when people go to bed.
+        effect: as-printed
       real:
         says: The real one. Walls that were shut because of the weather stay shut.
         sets:
           Rouv_et_eff: part_nuit * Rouv_veille_previous if i_per_sommeil == 1 else Aut_ouv_et * Rouv_et_req
-    chosen: wanted
+    chosen: real
     because: >
-      Eq. 105 names Rouv_et_req(h−1). The sentence above it says only that the last state of opening while the rooms were occupied is kept (« dernier état d’ouverture en occupation »), which can be the wanted one as well.
-      For the real one speaks that the heading is about the real opening, and that Table 15 lists that of the previous hour (as Rouvep_eff) and no equation uses it. That walls shut because of the
-      weather open when people go to bed is strange, but possible. The two options differ only when the weather kept the walls shut in the last hour before sleep.
+      The sentence above Eq. 105 (p. 117) keeps the last state of opening while the rooms were occupied, and stands under the heading of the real opening. Eq. 105 prints the wanted opening of the hour before. The two contradict each other: Eq. 104 goes on through the night with every change of temperature, so the wanted opening keeps no state. Table 15 (p. 111) lists the real opening of the hour before, and no equation uses it.
+      We keep the real opening of the last hour in which people were awake. Walls that were shut because of the weather then stay shut, where the print opens them when people go to bed. By day nothing changes.
+      Two judges who saw only the pages chose this apart from each other, 68 and 60 % sure.
     in_2012: The same sentence and the same equation (144), on p. 130.
-    status: No official answer known.
+    status: No official answer known. Medium confidence.
     doubt:
       level: high
-      sign: probable-misprint
-      would_choose: real
-      against: 'The reading finds it strange that walls shut because of the weather open when people go to bed. Table 15 lists the real opening of the previous hour, which no equation uses, and the heading on p. 117 is about the real opening.'
+      sign: conflict
+      would_choose: wanted
+      against: 'Equation 105 (p. 117) clearly prints the wanted opening of the hour before, and can be calculated. Table 15 lists that quantity too.'
   share-open-at-night:
     kind: contradiction
     question: Do all open walls stay open at night, or only a share of them?
@@ -428,7 +429,7 @@ properties:
     true: Rouv_et_req <= Rouv_et_req_previous
   - name: while people sleep nothing they want changes
     when: 'min_over(group, i_hebergement) == 1 and (Hleg_deb >= 22 * one_hour or Hleg_deb < 7 * one_hour)'
-    true: Rouv_et_req == Rouv_et_req_previous and Rouv_et_eff == Part_ouv_et_inocc * Rouv_et_req
+    true: Rouv_et_req == Rouv_et_req_previous and Rouv_et_eff == Part_ouv_et_inocc * Rouv_veille_previous
   - name: the last real opening before sleep is remembered through the night
     when: 'min_over(group, i_hebergement) == 1 and (Hleg_deb >= 22 * one_hour or Hleg_deb < 7 * one_hour)'
     true: Rouv_veille == Rouv_veille_previous

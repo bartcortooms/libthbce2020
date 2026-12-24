@@ -392,8 +392,8 @@ readings:
       The two places have the same three numbers in another order. A person of 75 kg is also what Table 309 gives as the smallest load of a lift. In the table each number stands one or two rows away from where the list has it.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: table
       against: 'The table of symbols (Table 309, pp. 1298 and 1299) gives 120 kg for a person, 75 W for the door drive and 13 s for the light. The list on p. 1300 has the same numbers in another order.'
   timer-of-the-light:

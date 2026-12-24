@@ -12,7 +12,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per hour for the building. Add up the powers and the heights of all machines first, those that go up apart from those that go down (p. 1315). Without a machine down, give 0 for its power and height.
-  Give W_cef_escalators to energy-use-of-a-zone-or-building under the same name. Moving walkways are escalators with a height of 0 (p. 1317).
+  Give W_cef_escalators to energy-use-of-a-zone-or-building under the same name. Moving walkways are escalators with a height of 0 (p. 1317) that use Pnoload in every hour: run them apart from the escalators, see the reading moving-walkway.
   Give all zones of the building or only those with C = 1. The page leaves lifts out of account, so in a building with both, each carries all the trips.
   If only some machines slow down, see the reading some-machines-slow-down. If nobody ever rides, Eq. 2320 is 0/0 and the component refuses: such escalators use their standby all year.
   Table 318 also lists Pautostart, Poff_m, Poff_d, netage and a mass P. No formula uses them. The reading power-when-closed is about Poff. Pautostart is probably what p. 1316 calls Pstartup, which no table defines. Where p. 1316 speaks of step 2 for the mass M, it means step 1.
@@ -286,18 +286,21 @@ readings:
     options:
       same-model:
         says: 'Only in the open hours. In the closed ones it is at rest like an escalator, and if it slows down it takes Pslowspeed.'
-      every-hour:
-        says: Yes, day and night. To calculate it, give Pnoload as Pstandby.
         effect: elsewhere
         in: caller
-    chosen: same-model
-    because: The page says that walkways follow the same assumptions and that the model reduces to this with H = 0. That is true of Eq. 2321, and not of Eq. 2322.
+      every-hour:
+        says: Yes, day and night. To calculate it, give Pnoload as Pstandby.
+    chosen: every-hour
+    because: >
+      Section 10.2.3.6 (p. 1317) is only about moving walkways. It says that with a height of 0 the model reduces to one equation, Pesc(h) = Pnoload (Eq. 2325), and prints it for every hour without separating open from closed ones.
+      The page also says that walkways follow the same assumptions, and a height of 0 only simplifies the formula for the open hours (Eq. 2321). The standby of the closed hours (Eq. 2322) has no height in it. But the equation printed for this very case wins.
+      No formula changes: give Pnoload as Pstandby, with ScVeille yes. A walkway takes Pnoload also if it can slow down: give no for Slowspeed. Two judges who saw only the pages chose this apart from each other, 66 and 62 % sure.
     status: No official answer known.
     doubt:
       level: high
       sign: conflict
-      would_choose: every-hour
-      against: 'The equation for moving walkways (p. 1317) gives the power of running empty. The printed rule for closed hours does not reduce to it, although the page says that the model does.'
+      would_choose: same-model
+      against: 'The page says that walkways follow the same assumptions as escalators (p. 1317). The rule for the closed hours, with the standby power, does not depend on the height.'
   which-table-of-trips:
     kind: wording
     question: Which table holds the trips per person?

@@ -14,9 +14,9 @@ how_to_use: >
   Run it once per group that is delivered without heating, before the calculation of the year. Nothing here changes during the year. It serves the energy calculation (Th-C). The Bbio has emitters by convention, whatever the building has (p. 513), and summer comfort (Th-D) has no heating.
   The chapter has no formulas of its own. It refers to the ordinary sheets for every calculation (pp. 1013 to 1018), and Eqs. 1667 to 1672 (p. 1015) repeat Eqs. 1065 to 1070, which joule-generator has. So pass every result to the component named below, also those that never change, and calculate as for any other electric heating:
 
-  1. equivalent-emitter-of-a-group takes Rat_s_ch, Rat_t_ch, appliance, convection, spatial_source, class_em, temporal_source, full_stop, delta_vt_own, Id_detection_presence and loses_behind. The heights of the ceilings are no input here. Give them to that component only, as h_sp, one for each element of the list emitter. Its other inputs have no effect: pass
+  1. equivalent-emitter-of-a-group takes Rat_s_ch, Rat_t_ch, appliance, convection, spatial_source, class_em, temporal_source, full_stop, delta_vt_own, Id_detection_presence and loses_behind. The heights of the ceilings are no input here. Give them to that component only, as h_sp, one for each element of the list emitter. For a ceiling of exactly 8 m give a height just below 8 m: see the reading ceiling-on-a-limit. Its other inputs have no effect: pass
   levels 1, stove_control room-thermostat and 0 for delta_vs_own, R_i and U_e. Below 4 m the result is 0.4 K in space, 1.8 K in time and 95 % of the heat to the air.
-  2. heating-and-cooling-need takes id_em_chaud and id_em_froid. If the home has cooling, see the reading cooling-in-the-same-home.
+  2. heating-and-cooling-need takes id_em_chaud and id_em_froid. If the home has cooling, leave it out: see the reading cooling-in-the-same-home.
   3. restart-of-heating takes Type_pgrm_ch.
   4. pipes-between-groups takes id_type, for the one fictitious network that joins the groups to the heater (Tables 264 and 266). Its Q_sys_ch goes to generation-control. With one group you can also pass Q_sys_ch of heating-and-cooling-need directly.
   5. season-of-a-generation and running-season-of-a-group take 1 as id_desservi_ch for these groups, and the second takes id_raccord_reseau. generation-control takes id_fougen as id_fonction, in its run heating. The heater is alone for heating, so there is no other heater to share with.
@@ -213,26 +213,26 @@ readings:
     where: Carac_Haut_Plafond in Table 265, p. 1017, against Table 82, p. 514, and Table 260, p. 1012
     options:
       as-every-emitter:
-        says: The one that equivalent-emitter-of-a-group finds for any emitter. Both heights then belong to the higher column.
-      eight-with-the-lower:
-        says: At 8 m that of the column from 6 to 8 m, as Table 265 groups the heights.
+        says: The one that equivalent-emitter-of-a-group finds for any emitter. Both heights then belong to the higher column. Give the height as it is.
         effect: elsewhere
-        in: equivalent-emitter-of-a-group
-        with: { equivalent-emitter-of-a-group: { ceiling-of-eight-metres: third-column } }
+        in: caller
+      eight-with-the-lower:
+        says: At 8 m that of the column from 6 to 8 m, as Table 265 groups the heights. Give a height just below 8 m.
       six-with-the-lower:
         says: At 6 m that of the column from 4 to 6 m. Give a height just below 6 m.
         effect: elsewhere
         in: caller
-    chosen: as-every-emitter
+    chosen: eight-with-the-lower
     because: >
-      The calculation is that of the ordinary sheet (p. 1018). A ceiling of exactly 4 m is in the second column in both. For 6 m Table 265 has two rows, « de 4 à 6m » and « de 6 à 8m », and Table 82 decides for the second. For 8 m Table 82 has no column. Table 265 speaks for the lower one there: its last row begins above 8 m.
-      We keep one rule for all emitters.
-    status: No official answer known. For 8 m the wording of Table 265 is against the choice. It matters at exactly these heights only.
+      This chapter has classes of its own. Table 265 (p. 1017) calls one « de 6 à 8m » and the last « de plus de 8m », and Table 260 (p. 1012) has the same words. A ceiling of exactly 8 m is not above 8 m, so it belongs to the lower class. For 6 m two rows of Table 265 name the height, « de 4 à 6m » and « de 6 à 8m ». There Table 82 (p. 514) decides, and it puts 6 m in the higher class.
+      In the ordinary sheet Table 82 stops just below 8 m, so it has no class for exactly 8 m, and does not speak against it.
+      Two judges who saw only the pages chose this apart from each other, 82 and 75 % sure. It matters at exactly this height only.
+    status: The tables of this chapter. No official answer known.
     doubt:
-      level: high
-      sign: conflict
-      would_choose: eight-with-the-lower
-      against: 'Table 265 (p. 1017) calls its third row from 6 to 8 m and begins its last row above 8 m. A ceiling of exactly 8 m then belongs to the lower row.'
+      level: medium
+      sign: outvoted
+      would_choose: as-every-emitter
+      against: 'The calculation is that of the ordinary sheet (p. 1018), and in Table 82 (p. 514) every class begins with its lowest height.'
   one-heater-or-several:
     kind: gap
     question: Is there one default heater for the whole building, or one for each home?
@@ -304,19 +304,21 @@ readings:
     options:
       keep-the-cooling:
         says: Describe the cooling as in any other home, with emitters of its own. The default convectors only heat.
-      no-cooling:
-        says: Leave it out. Page 1008 gives 0 for iclim, so the group is not cooled.
         effect: elsewhere
         in: caller
-    chosen: keep-the-cooling
+      no-cooling:
+        says: Leave it out. Page 1008 gives 0 for iclim, so the group is not cooled.
+    chosen: no-cooling
     because: >
-      The chapter describes the heating that is added to a project (p. 1013), and not the rest of the home. Its list of names gives a value to many quantities that belong to the ordinary sheets, for the emitter that it adds. A machine that can also heat is a heating system, and then the chapter does not hold.
-    status: No official answer known.
+      Page 1008 lists iclim, which says whether the group is cooled, with 0 as its lowest, highest and conventional value. In the general sheet on emission the same name runs from 0 to 1 (p. 509). As printed, a group in this chapter is not cooled.
+      The chapter describes the heating that is added to a project (p. 1003 and p. 1013), and does not say in words that cooling is dropped. So the 0 may describe the added convectors only. A machine that can also heat is a heating system, and then the chapter does not hold.
+      Two judges who saw only the pages chose this apart from each other, but only 54 and 53 % sure.
+    status: No official answer known. Uncertain.
     doubt:
       level: high
-      sign: conflict
-      would_choose: no-cooling
-      against: 'The list of values for the default heating (p. 1008) gives 0 to the mark that says whether a group is cooled, so the group would not be cooled.'
+      sign: second-reader
+      would_choose: keep-the-cooling
+      against: 'The chapter describes only the heating that is added (pp. 1003 and 1013), says nowhere that the cooling of the project is dropped, and still names the setpoint for cooling (p. 1005).'
   outside-the-heated-volume:
     kind: wording
     question: Does it matter that the generation stands outside the heated volume, although convectors stand in the rooms?

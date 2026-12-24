@@ -7,12 +7,12 @@ cooling-season-of-a-group-without-cooling:
     never: 'No. Without a cooling system in use there is no cooling season.'
     as-if-cooled: 'Yes. It has the season that it would have with cooling.'
     comfort-period: 'The warm part of the year that the text calls the adaptive comfort period takes its place.'
-  follows: never
+  follows: as-if-cooled
   members:
     season-of-the-day.cooling-season-in-summer-comfort: { never: never, as-if-cooled: every-group }
     extra-ventilation.season-of-an-uncooled-group: { never: never, as-if-cooled: season-as-if-cooled, comfort-period: comfort-period }
     ceiling-fans.energy-use-without-a-cooling-season: { never: as-printed, as-if-cooled: season-as-if-cooled, comfort-period: comfort-period }
-    season-of-a-network.unit-without-a-cooled-group: { never: never, as-if-cooled: equivalent-season, otherwise: 'Page 363 gives a ventilation unit without a cooled group such a season in so many words. No page does so for a group of rooms, a fan or extra ventilation.' }
+    season-of-a-network.unit-without-a-cooled-group: { never: never, as-if-cooled: equivalent-season }
 
 running-season-in-summer-comfort:
   question: 'In the summer comfort calculation, does the equipment of a group of rooms follow the season of that group, or a season that comes from the heater or cooler?'
@@ -425,7 +425,7 @@ design-temperature-that-the-control-does-not-keep:
   answers:
     both: 'Both count.'
     only-the-one-kept: 'Only the one that the control keeps.'
-  follows: both
+  follows: only-the-one-kept
   members:
     pipes-between-groups.design-temperature-that-is-not-kept: { both: both, only-the-one-kept: the-one-that-is-kept }
     cooling-pipes-between-groups.design-temperature-that-is-not-kept: { both: both, only-the-one-kept: the-one-that-is-kept }
@@ -1567,12 +1567,12 @@ temperature-of-the-hot-water-in-a-home:
   answers:
     fifty-three: '53 °C, as the sheet on the pipes says.'
     forty-eight: '48 °C, as the sheet on the taps says.'
-    entered: 'Neither. The user enters it.'
-  follows: fifty-three
+    entered: 'Neither. The user enters it, and 53 °C if the project gives none.'
+  follows: entered
   members:
     hot-water-pipes-of-a-group.temperature-of-the-pipes: { fifty-three: fixed, forty-eight: forty-eight, entered: entered }
-    tank-draw.temperature-to-deliver: { fifty-three: fifty-three, forty-eight: forty-eight }
-    tank-draw-with-a-separate-backup.temperature-to-deliver: { fifty-three: fifty-three, forty-eight: forty-eight }
+    tank-draw.temperature-to-deliver: { fifty-three: fifty-three, forty-eight: forty-eight, entered: entered }
+    tank-draw-with-a-separate-backup.temperature-to-deliver: { fifty-three: fifty-three, forty-eight: forty-eight, entered: entered }
     water-heater-test-setup.temperature-to-deliver: { fifty-three: fifty-three, forty-eight: forty-eight, otherwise: 'With 53 °C no water could be drawn at the start of a test at 53 °C or less. Page 1279 requires that the need and the energy drawn are the same, and p. 1591 describes a test at any temperature above 52.5 °C.' }
 
 need-for-hot-water-with-preheated-water:
@@ -1600,10 +1600,10 @@ solar-heat-for-a-tank-that-is-full:
   answers:
     heat-is-lost: 'The loop goes on, and the tank sheds what is too much.'
     no-heat-supplied: 'That tank gets no more heat from the loop.'
-  follows: heat-is-lost
+  follows: no-heat-supplied
   members:
     solar-loop.tank-at-its-highest-temperature: { heat-is-lost: tank-limits, no-heat-supplied: pump-stops }
-    shared-solar-loop.tank-that-is-full: { heat-is-lost: yes-it-does, no-heat-supplied: the-others-take-it }
+    shared-solar-loop.tank-that-is-full: { heat-is-lost: yes-it-does, no-heat-supplied: the-others-take-it, otherwise: 'This is about one full tank among several. The loop goes on for the others, and Eq. 2008 (p. 1186) shares its heat by volume without a condition.' }
 
 peak-power-of-solar-panels:
   question: 'The peak power of solar panels is lowered by a factor when it is not certified. Do later formulas use the lowered value?'
@@ -1884,7 +1884,7 @@ heat-that-light-walls-store:
   answers:
     method: '250 kJ for each m² and each degree, as this method prints.'
     th-bat: '260 kJ, as the official rules for the input data (Th-Bat) print.'
-  follows: method
+  follows: th-bat
   members:
     long-heat-storage.capacity-of-the-class-light: { method: annexe-iii, th-bat: th-bat-rules }
 

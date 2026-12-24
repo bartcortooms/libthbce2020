@@ -47,7 +47,7 @@ inputs:
   Dtheta_lim_rafnoc_mis: { unit: K, meaning: the same outside the cooling season }
   theta_ext_rafnoc_ete: { unit: degC, meaning: 'lowest temperature of the fresh air at which the function may run, in the cooling season (Table 75, p. 463). −20 if nothing checks the outdoor temperature (p. 468)' }
   theta_ext_rafnoc_mis: { unit: degC, meaning: the same outside the cooling season }
-  Aut_fr_pro: { unit: '1', per: group, from: season-of-the-day, meaning: '1 if the group is in its cooling season, otherwise 0. This sheet does not say when the day turns. That component changes the value at 9 h, after every period that Eq. 767 allows. See the reading season-of-an-uncooled-group' }
+  Aut_fr_pro: { unit: '1', per: group, from: season-of-the-day, meaning: '1 if the group is in its cooling season, otherwise 0. This sheet does not say when the day turns. That component changes the value at 9 h, after every period that Eq. 767 allows. In Th-C, for a group without cooling, take it from a run of that component with i_clim = 1. See the reading season-of-an-uncooled-group' }
   Hleg_deb: { unit: h, from: legal-time, meaning: 'legal time at the start of the hour, 0 to 23 (Table 75, p. 462, printed hleg)' }
   theta_an: { unit: degC, from: [ground-duct, unglazed-buffer-space.theta_et, glazed-buffer-space.theta_et, outdoor-climate.theta_ext], take: one, run: { ground-duct: flow-of-the-previous-hour }, meaning: 'temperature of the fresh air in this hour, as it reaches the system. Without a ground duct that of the outdoor air (Eqs. 413 and 487). See the reading fresh-air-or-outdoor-air' }
 
@@ -94,27 +94,26 @@ readings:
     where: Eq. 762, p. 466, with p. 90, against p. 461 and Eq. 411, p. 363
     options:
       never:
-        says: Never. The component takes Aut_fr_pro as season-of-the-day gives it, and that is 0 all year without a cooling system. Codes 1 and 3 then do nothing, and codes 2 and 4 always use the settings with _mis.
-      season-as-if-cooled:
-        says: 'In the season that the group would have with cooling. No formula changes here: run season-of-the-day with i_clim = 1 for this purpose.'
+        says: Never. Pass the Aut_fr_pro that season-of-the-day gives with i_clim = 0, which is 0 all year in Th-C. Codes 1 and 3 then do nothing, and codes 2 and 4 always use the settings with _mis.
         effect: elsewhere
         in: caller
+      season-as-if-cooled:
+        says: 'In the season that the group would have with cooling. No formula changes here: run season-of-the-day with i_clim = 1 for this purpose.'
       comfort-period:
         says: On the days of the adaptive comfort period, for Th-D. No formula changes here. The caller then gives is_confort_adaptatif of adaptive-comfort-period for each group.
         effect: elsewhere
         in: caller
-    chosen: never
+    chosen: season-as-if-cooled
     because: >
-      Equation 762 needs Autfr_pro of every group, and p. 90 makes it zero all year for a group without a cooling system. Against it, p. 461 says that the function can also serve rooms without air conditioning, and it is meant for Th-D too, where season-of-the-day treats every group as uncooled. For Th-D p. 90 also starts the season on the first day of adaptive comfort and keeps it going through that period. That would have no effect if no group had such a season in Th-D, and it speaks for comfort-period.
-      Page 363 even speaks of an "equivalent" cooling season for systems whose groups are all uncooled, to make passive cooling possible. But its Eq. 411 is the largest Autfr_pro of the groups, which p. 90 makes zero again. So the authors can hardly have meant codes 1 and 3 to do nothing there,
-      and p. 363 speaks for season-as-if-cooled. No page says how to calculate such a season. The choice follows the printed equations, as in ceiling-fans (energy-use-without-a-cooling-season). Both should change together. Only for a ventilation unit does a page name this very case (p. 363), and season-of-a-network follows it there.
-      The smallest value over the groups counts, so one uncooled group also stops the function in cooled ones.
-    status: No official answer known. Uncertain.
+      Equation 762 (p. 466) lets codes 1 and 3 work only while Aut_fr_pro is 1 in every group. Page 90 makes it 0 all year in a group without a cooling system. But p. 461 says that the function can also serve rooms without air conditioning, to make them cooler. Page 363 even gives a unit whose groups are all uncooled an equivalent season for passive cooling, from the same Aut_fr_pro. Two passages contradict each other, and these are about this function and this case, so p. 90 gives way here.
+      No page says how to find the season. We leave out only the sentence on p. 90 and keep the other rules: in Th-C, run season-of-the-day with i_clim = 1 for this purpose. In Th-D that component already gives every group a season. The days of the adaptive comfort period alone would be another way, but Eq. 762 names the season.
+      It is the same choice as in ceiling-fans (energy-use-without-a-cooling-season) and season-of-a-network (unit-without-a-cooled-group). The smallest value over the groups counts. Two judges who saw only the pages chose it apart from each other, 80 and 78 % sure.
+    status: No official answer known on how the season is found.
     doubt:
-      level: high
-      sign: second-reader
-      would_choose: season-as-if-cooled
-      against: 'Our choice is marked uncertain. Page 461 says that the function can also serve rooms without air conditioning, and p. 363 speaks of an equivalent cooling season for systems whose groups are all uncooled.'
+      level: medium
+      sign: outvoted
+      would_choose: never
+      against: 'Page 90 says in so many words that this indicator is zero all year in a group without a cooling system. Codes 2 and 4 would still work without it.'
   memory-of-the-thermostat:
     kind: contradiction
     question: Between the two temperatures, does the function go on if the rooms called for cooling in the previous hour, or only if it really ran?

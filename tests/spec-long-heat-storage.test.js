@@ -15,10 +15,13 @@ function inertia (g) {
     const type = CLASSES.indexOf(name)
     return type === 0 ? { type, capacityPerArea: custom } : { type }
   }
+  // A known difference: the library has 250 for the two-week class light, as Table 54 prints it (the option annexe-iii of the reading
+  // capacity-of-the-class-light), and the specification 260. The rest is compared with 260.
+  const twoWeeks = g.inertia_seq === 'light' ? { type: 0, capacityPerArea: 260 } : selected(g.inertia_seq, g.C_ms_surf_custom)
   return resolveDhGroupInertia({
     area: g.A_gr,
     daily: { inertiaClass: 0, customInertia: { Amq_surf: g.A_mq_surf, Cmq_surf: g.C_mq_surf } },
-    sequential: selected(g.inertia_seq, g.C_ms_surf_custom),
+    sequential: twoWeeks,
     annual: selected(g.inertia_ann, g.C_ma_surf_custom),
     sequentialExchangeAreaRatio: g.A_ms_surf,
     annualExchangeAreaRatio: g.A_ma_surf

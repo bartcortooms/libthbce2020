@@ -19,7 +19,7 @@ how_to_use: >
   The three ways are these (pp. 536 to 539). base-and-backup: the first system always gives less than is needed, because its setpoint is lower, and the second is always used to reach the setpoint. backup-for-cold-weather: the first gives everything in mild weather, and the second helps when its power falls short.
   alternating: the two never run at the same time. The first heats in cold weather and the second in mild weather, and the outdoor temperature decides. The shares are for the year, and the method uses them in every hour. The text has none for three systems in the same rooms.
 
-  It does not cover air units without ducts in homes, nor wood or gas stoves in houses (p. 536): see the reading air-unit-without-ducts, and emitter-shares-with-an-air-unit and emitter-shares-with-a-stove. We found no such rule in the 2012 method.
+  It does not cover air units without ducts in houses, nor wood or gas stoves in houses (p. 536). In a flat it holds for an air unit without ducts that shares its rooms with another heater: see the reading air-unit-without-ducts, and emitter-shares-with-an-air-unit and emitter-shares-with-a-stove. We found no such rule in the 2012 method.
 
 constants:
   r_90: { unit: '1', value: '0.9', table: without a number, page: '540, 541', meaning: 'power of the first system divided by the power needed, first column. The names of the four columns are ours' }
@@ -168,23 +168,24 @@ readings:
     options:
       not-in-homes:
         says: Not in houses and flats. In other buildings yes, with systeme_1 warm-air if the unit is the first system.
-      only-not-in-houses:
-        says: Not in houses. In flats and other buildings yes.
         effect: elsewhere
         in: caller
+      only-not-in-houses:
+        says: Not in houses. In flats and other buildings yes.
       never:
         says: In no building.
         effect: not-calculated
-    chosen: not-in-homes
+    chosen: only-not-in-houses
     because: >
-      Page 536 leaves these units out in houses only, and the table on p. 530 opens the shares to all uses. For flats, p. 530 and the heading of §8.2.3 give them the rules of that section too. But §8.2.3 is for a unit that is alone in its room, so for a unit beside another heater
-      in a flat, the text leaves room for the second option. No formula changes: the caller decides whether to run the component.
-    status: No official answer known.
+      Page 536 leaves air units without ducts out of this section in houses only, and the table on p. 530 opens it to all uses. That is the text, and a flat is not a house.
+      Section 8.2.3 (p. 530) does name flats, but it is for a unit that is alone in its room. So for a unit beside another heater in the same room of a flat it has no rule, and this section has one. No formula changes: the caller decides whether to run the component.
+      Two judges who saw only the pages read it so apart from each other, but each only 50 % sure.
+    status: No official answer known. Uncertain.
     doubt:
       level: high
-      sign: conflict
-      would_choose: only-not-in-houses
-      against: 'Page 536 leaves air units without ducts out in houses only, and the table on p. 530 opens these shares to all uses. A flat would then be allowed.'
+      sign: second-reader
+      would_choose: not-in-homes
+      against: 'Page 531 sends an air system to this section only if it has ducts, and §8.2.3 treats houses and flats alike.'
   halfway-between-two-columns:
     kind: gap
     question: Which column counts if the ratio is exactly halfway, at 0.4, 0.6 or 0.8?

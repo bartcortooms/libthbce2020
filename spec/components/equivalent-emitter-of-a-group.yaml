@@ -295,8 +295,8 @@ readings:
     in_2012: Tables 78 and 79, p. 513, have the same form.
     status: Follows the text, which does not mention high ceilings. No effect below 4 m.
     doubt:
-      level: high
-      sign: probable-misprint
+      level: medium
+      sign: judged-again
       would_choose: higher-value
       against: 'The reading calls the printed result odd. Under a ceiling above 8 m a stove gets a variation of 0.9 K and a convector 2.8 K, by the two tables on p. 514.'
   other-control-of-a-stove:

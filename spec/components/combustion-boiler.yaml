@@ -437,8 +437,8 @@ readings:
     in_2012: Page 682 has 30 °C for a condensing boiler, 40 °C for a low-temperature one and 50 °C for a standard one.
     status: The text itself settles it.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: thirty-for-all
       against: 'The table on page 696 gives one default for the lowest water temperature, 30 °C, for all boilers.'
   efficiency-above-100:

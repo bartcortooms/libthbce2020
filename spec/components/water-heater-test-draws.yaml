@@ -193,8 +193,8 @@ readings:
       Equation 2231 takes the volume of the table. The volumes fit a heat capacity of 1.166 Wh/(kg·K), and Table 304 prints 1.163. Against it, p. 1275 wants the draws to be strictly those of the standard, and that is the energy.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: printed-energy
       against: 'Table 306 (p. 1277) prints an energy for the day that the printed volume does not reach. Page 1275 wants the draws to be strictly those of the test standard, which is the energy.'
   from-kelvins-to-heat:

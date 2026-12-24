@@ -1,6 +1,6 @@
 id: heat-pump-performance-table
 title: Performance of an electric heat pump at full load, for all pairs of temperatures
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -733,8 +733,8 @@ readings:
       The text says that the parameter M_θ_Aval_Ch imposes the order, and Table 171 says what each value of it means. The other machines that heat water for rooms have this order in the figure and in the table (pp. 762, 770 and 772). Against it, the text calls it the order of the table above, which can also mean the figure. It matters only if exactly three rows are entered.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: 'water-at-23.5'
       against: 'The figure on p. 778 puts water at 23.5 °C third and 51 °C fourth. The text refers to the order of the table above, which can also mean this figure.'
   power-with-a-warmer-source:
@@ -744,6 +744,7 @@ readings:
     options:
       as-in-the-tables:
         says: Yes. On soil the power does not depend on the source. For hot water from ground water it is 0.90 times that of the pivot at 18.5 °C, although it is 1.05 times at 13.5 °C.
+        effect: as-printed
       rule-for-ground-water:
         says: The rule replaces the 0.90 by 1.10. On soil the tables hold.
         sets:
@@ -758,17 +759,18 @@ readings:
             Pabs_2 if Pabs_2 > 0 else Pabs_col * (1 + (T_amont[Sys_Thermo, '2'] - T_amont[Sys_Thermo, '3']) / 100 if (Sys_Thermo == 'heating-soil-to-water' or Sys_Thermo == 'heating-soil-to-soil' or Sys_Thermo == 'dhw-soil') else Cnnam_Pabs[Sys_Thermo, '2'])
           Pabs_util_4: >
             Pabs_4 if Pabs_4 > 0 else Pabs_col * (1 + (T_amont[Sys_Thermo, '4'] - T_amont[Sys_Thermo, '2']) / 100 if Sys_Thermo == 'dhw-ground-water' else (1 + (T_amont[Sys_Thermo, '4'] - T_amont[Sys_Thermo, '3']) / 100 if (Sys_Thermo == 'heating-soil-to-water' or Sys_Thermo == 'heating-soil-to-soil' or Sys_Thermo == 'dhw-soil') else Cnnam_Pabs[Sys_Thermo, '4']))
-    chosen: as-in-the-tables
+    chosen: rule-for-ground-water
     because: >
-      Page 758 says how the default powers are found: the power changes by 1 % for each degree upstream or downstream, and falls when the two are further apart. It leaves the details to the pages of each machine. Those print clear numbers. The 0.90 stands again in the table of a similar machine on a heating loop (Table 390, p. 1601). The three tables for soil print 1 three times each.
-      Against it, the other tables of this component follow the rule, and heating from ground water has 1.10 in the same place (p. 771). With 0.90 the machine gives 1.08 times the heat of the pivot at 18.5 °C and 1.155 times at 13.5 °C, so less heat from warmer water. That is odd, but not impossible.
+      Page 758 says how the default powers are found: the power changes by 1 % for each degree upstream or downstream, and falls when the two are further apart. Water that is 10 K warmer brings them closer, so 1.10. Table 188 (p. 789) prints 0.90 there. The same table follows the rule everywhere else, with 0.95 at 3.5 °C and 1.05 at 13.5 °C, and heating from ground water has 1.10 for the same two temperatures (pp. 771 and 775). So the 0.90 contradicts the rule that it should follow, its neighbours and the other tables. With it the machine would give less heat from warmer water.
+      Only this number changes. The three tables for soil print 1 three times each. That is no slip but another rule, and they hold.
+      Against it, the table is the most specific place, and 0.90 stands again in the table of a similar machine on a heating loop (Table 390, p. 1601). Two judges who saw only the pages chose this apart from each other, 68 and 66 % sure.
     in_2012: The table for hot water from ground water prints 0.90 too (p. 763).
     status: No official answer known.
     doubt:
       level: high
-      sign: probable-misprint
-      would_choose: rule-for-ground-water
-      against: 'For hot water from ground water at 18.5 °C, p. 789 multiplies the electric power by 0.90. The rule of 1 % for each degree (p. 758) gives 1.10, as for heating (p. 771). With 0.90, warmer water gives less heat, which is odd.'
+      sign: conflict
+      would_choose: as-in-the-tables
+      against: 'Table 188 (p. 789) clearly prints 0.90, and it can be calculated. Table 390 (p. 1601) and the method of 2012 (p. 763) print it too.'
   declared-pivot-beside-measured-cells:
     kind: contradiction
     question: Can the pivot be a declared COP while other cells are certified or justified?
@@ -902,12 +904,12 @@ properties:
     per: row
     when: "saisi_1 + saisi_2 + saisi_3 + saisi_4 + saisi_5 + saisi_6 == 0 and (Sys_Thermo == 'heating-soil-to-water' or Sys_Thermo == 'heating-soil-to-soil' or Sys_Thermo == 'dhw-soil')"
     true: Pabs_util_1 == Pabs_util_3 and Pabs_util_2 == Pabs_util_3 and Pabs_util_4 == Pabs_util_3
-  - name: by default the power rises by 1 % for each degree upstream, as page 758 says, but not on soil, nor in the last column of hot water from ground water
+  - name: by default the power rises by 1 % for each degree upstream, as page 758 says, but not on soil
     per: row
     when: "saisi_1 + saisi_2 + saisi_3 + saisi_4 + saisi_5 + saisi_6 == 0 and Sys_Thermo != 'heating-soil-to-water' and Sys_Thermo != 'heating-soil-to-soil' and Sys_Thermo != 'dhw-soil'"
     true: >
       100 * (Pabs_util_3 - Pabs_util_2) == Pabs_col * (T_amont[Sys_Thermo, '3'] - T_amont[Sys_Thermo, '2'])
-      and (Sys_Thermo == 'dhw-ground-water' or 100 * (Pabs_util_4 - Pabs_util_3) == Pabs_col * (T_amont[Sys_Thermo, '4'] - T_amont[Sys_Thermo, '3']))
+      and 100 * (Pabs_util_4 - Pabs_util_3) == Pabs_col * (T_amont[Sys_Thermo, '4'] - T_amont[Sys_Thermo, '3'])
       and (N_amont[Sys_Thermo] == 4 or 100 * (Pabs_util_5 - Pabs_util_4) == Pabs_col * (T_amont[Sys_Thermo, '5'] - T_amont[Sys_Thermo, '4']))
       and (N_amont[Sys_Thermo] <= 5 or 100 * (Pabs_util_6 - Pabs_util_5) == Pabs_col * (T_amont[Sys_Thermo, '6'] - T_amont[Sys_Thermo, '5']))
       and 100 * (Pabs_util_2 - Pabs_util_1) == (T_amont[Sys_Thermo, '2'] - T_amont[Sys_Thermo, '1'])

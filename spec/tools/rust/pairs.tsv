@@ -2,7 +2,7 @@ The slow storage as printed: as-printed for the resistance, the sums of the mean
 The solar factors e in all hours of Th-D, for walls and for thermal bridges	opaque-walls.what-selects-the-solar-factor=kind-of-calculation thermal-bridges.what-selects-the-solar-factor=kind-of-calculation
 The hours of the limit and of the windows both by the start (the windows already are)	summer-comfort-limit.start-or-end-of-the-hour=start
 The same, both by the end (the limit already is)	window-opening.start-or-end-of-the-hour=end
-A cooling season for every group, and Table 34 only in it	season-of-the-day.cooling-season-in-summer-comfort=every-group shutter-closing.hot-days-outside-the-cooling-season=cooling-season
+No cooling season in Th-D, and Table 34 only in it	season-of-the-day.cooling-season-in-summer-comfort=never shutter-closing.hot-days-outside-the-cooling-season=cooling-season
 The limit of sheet 4.5, and the mean temperature of the hour as there	summer-comfort-limit.same-as-the-comfort-indicators=sheet-4-5 summer-degree-hours.end-or-mean=mean
 Everything as in the Bbio that a caller can choose: ventilation, emitter, no recovered losses	extract-ventilation-of-a-dwelling.system-in-th-d=as-the-bbio heating-and-cooling-need.emitter-in-summer-comfort=as-in-bbio recovered-losses.in-which-calculations=th-c-only
 group-gains exactly as printed (three options)	group-gains.sunlight-on-the-light-walls=as-printed group-gains.other-radiant-heat-on-the-light-walls=as-printed group-gains.emitter-share-of-the-surface-point=windows-only-net

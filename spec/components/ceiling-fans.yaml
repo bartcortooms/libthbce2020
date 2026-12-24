@@ -76,7 +76,7 @@ inputs:
   Hleg: { unit: h, from: legal-time, meaning: 'legal time at the end of the hour. 0 and 24 both mean midnight and give the same' }
   Hleg_deb: { unit: h, from: legal-time, meaning: 'legal time at the start of the hour, from the same component as Hleg and not calculated here. Always give it: the domain checks that it fits Hleg. Only one option of the reading start-or-end-of-the-hour uses it' }
   is_confort_adaptatif: { unit: '1', from: adaptive-comfort-period, collect: { own: day }, meaning: '1 on a day in the adaptive comfort period, otherwise 0. That component gives a list of days: take the day of this hour' }
-  Aut_fr_pro: { unit: '1', from: season-of-the-day, meaning: '1 if the group is in its cooling season. In Th-C take the season for i_clim = 0, since the group has no cooling: it is 0 all year (p. 90). See the reading energy-use-without-a-cooling-season' }
+  Aut_fr_pro: { unit: '1', from: season-of-the-day, meaning: '1 if the group is in its cooling season. In Th-C take it from a run of season-of-the-day of its own with i_clim = 1, although the group has no cooling: with 0 it would be 0 all year (p. 90). See the reading energy-use-without-a-cooling-season' }
   is_climatise_gr: { unit: '1', meaning: '1 if the group has cooling, otherwise 0. See the reading cooled-groups' }
   theta_iifr_plus: { unit: degC, meaning: 'cooling setpoint in normal occupation, from the scenarios of use. The input of the same name of zone-schedules' }
   dtheta_conf_adapt: { unit: K, from: summer-comfort-limit, meaning: 'gap between the comfort limit and that setpoint (Eq. 2546, p. 1402). It leaves the fans out, so nothing goes round in a circle. The equation holds for Th-D only. For Th-C that component gives 0, see its reading gap-in-other-modes' }
@@ -226,13 +226,11 @@ readings:
     chosen: by-calculation
     because: >
       Page 993 names each calculation and gives it its own rule. Page 999 names none, and runs the formulas in the cooling season only. Page 989 also has fans run in the cooling period only.
-      For a group without a cooling system that season never opens (p. 90), so with either of the other options its fans would never run, although p. 993 allows fans in such groups.
-      For a group with a system, which p. 1399 sets to not cooled in Th-D, the three may nearly agree: on p. 90 the season in Th-D opens at the latest on the first day of the comfort period and does not close within
-      it. But p. 1399 changes Isclimatisé and does not say whether iclim changes too. season-of-the-day takes it that it does, in cooling-season-in-summer-comfort, and then this season is 0 as well.
+      In Th-D the options nearly agree: that season opens at the latest on the first day of the comfort period and does not close within it (p. 90, and the reading cooling-season-in-summer-comfort of season-of-the-day). With cooling-season-only the fans could also run on warm days outside the period.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: cooling-season-only
       against: 'Pages 989 and 999 both let fans run in the cooling season only, without an exception for the summer comfort calculation.'
   energy-use-without-a-cooling-season:
@@ -241,27 +239,26 @@ readings:
     where: §8.32.3.1, p. 993, with p. 90 and §8.32.3.3.2, p. 999
     options:
       as-printed:
-        says: 'No. They need the cooling season of the group, and a group without cooling has none. The component takes Aut_fr_pro as season-of-the-day gives it.'
-      season-as-if-cooled:
-        says: 'Yes, in the season that the group would have with cooling. It is a matter of which number is passed: run season-of-the-day with i_clim = 1 for this purpose.'
+        says: 'No. They need the cooling season of the group, and a group without cooling has none. Pass the Aut_fr_pro that season-of-the-day gives with i_clim = 0, which is 0 all year.'
         effect: elsewhere
         in: caller
+      season-as-if-cooled:
+        says: 'Yes, in the season that the group would have with cooling. It is a matter of which number is passed: run season-of-the-day with i_clim = 1 for this purpose.'
       comfort-period:
         says: Yes, on the days of the adaptive comfort period, as in Th-D.
         sets:
           autorise_saison: is_confort_adaptatif
-    chosen: as-printed
+    chosen: season-as-if-cooled
     because: >
-      Each of the two pages is clear: only groups without cooling may have fans and in Th-C they need Autfr,pro = 1 (p. 993), and Autfr,pro is zero all year without a cooling system (p. 90).
-      Together they leave nothing to calculate in Th-C, although p. 993 says that fans are modelled there and p. 1002 calculates their electricity. The authors can hardly
-      have meant that. Page 999 says that the season resembles summer in the scenarios, which suggests a season for every group. But no page says how to find it,
-      so the other two options are guesses.
-    status: No official answer known. Uncertain.
+      Page 993 allows fans only in groups without cooling, says that they are modelled in Th-C, and lets them run there while Aut_fr_pro is 1. Page 90 makes that number 0 all year in every group without cooling. So the rule for Th-C could never hold, and the electricity of p. 1002 would always be 0. Two passages contradict each other, and the sheet on fans is the one about this case. Page 999 calls the season that of the group itself, much like summer. So p. 90 gives way here.
+      No page says how to find such a season. We leave out only the sentence on p. 90 and keep the rest of the rules: run season-of-the-day once more with i_clim = 1 and give its Aut_fr_pro to this component only. Shutters and windows keep the season without cooling. The caller decides, so no formula changes.
+      The days of the adaptive comfort period would be another way, but p. 993 keeps those for Th-D. Two judges who saw only the pages chose the season apart from each other, 82 and 78 % sure.
+    status: No official answer known on how the season is found.
     doubt:
-      level: high
-      sign: second-reader
-      would_choose: season-as-if-cooled
-      against: 'The reading calls its choice uncertain: fans would never use electricity, though page 1002 calculates it. Page 999 says that the season resembles summer in the scenarios, which suggests a season for every group.'
+      level: medium
+      sign: outvoted
+      would_choose: as-printed
+      against: 'Page 90 says in so many words that this indicator is zero all year in a group without a cooling system, and only such groups may have fans (p. 993).'
   cooled-groups:
     kind: wording
     question: Can a group with cooling have fans in the summer comfort calculation?
@@ -548,8 +545,8 @@ readings:
       The equation is explicit, twice. The table lists θi(h) and θrm(h), and also a θop,fin(h−2) that no formula uses, so it does not follow the formulas closely.
     status: The equation. No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: this-hour
       against: 'The table on page 990 lists the air and radiant temperatures at this hour, while the equation prints the previous one.'
   held-in-an-empty-zone:

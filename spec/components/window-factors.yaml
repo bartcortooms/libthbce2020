@@ -53,7 +53,7 @@ inputs:
       sun. Or they are fixed (type-GPM-sv 2 and 3): 45°. 0° is horizontal and 90° vertical. In Th-D both stand at 90°. See the readings
       slats-of-an-overruled-window and slats-in-th-d. No effect without a venetian blind
   gamma_p_b: { unit: '1', from: sun-and-sky-on-a-surface, meaning: 'corrected height of the sun in degrees (profile angle, Eq. 6). Printed γ′. It can lie outside the table: see the reading heights-outside-the-table' }
-  bare_factors_c: { unit: choice, one_of: [given, default], meaning: 'whether the solar factors of the bare window under conditions c are known, or follow from those under conditions e (Eq. 215)' }
+  bare_factors_c: { unit: choice, one_of: [given, default], meaning: 'whether the solar factors of the bare window under conditions c are known, or follow from those under conditions e (Eq. 215). Give the parts of the Th-S rules if you can: see the reading parts-of-the-default' }
   Sw1_sp_c: { unit: '1', meaning: 'bare window, conditions c: share of the sunlight that enters as short-wave radiation. The three have no effect where the default is used' }
   Sw2_sp_c: { unit: '1', meaning: 'bare window, conditions c: share of the sunlight that the window gives to the room by long-wave radiation and convection' }
   Sw3_sp_c: { unit: '1', meaning: 'bare window, conditions c: share of the sunlight that comes in through a ventilated air gap on the inside' }
@@ -381,7 +381,9 @@ readings:
     where: Eq. 215 and the sentence below Eq. 216, p. 238
     options:
       from-the-heat-given-off:
-        says: What is taken off comes from the second part first, then from the third and last from the first. The sunlight that enters directly stays the same as long as possible.
+        says: What is taken off always comes from the second part first, then from the third and last from the first. Pass default, also if the parts of the Th-S rules are known.
+        effect: elsewhere
+        in: caller
       in-proportion:
         says: Each part shrinks by the same share.
         sets:
@@ -395,21 +397,14 @@ readings:
           Sw2_sp_default: Sw2_sp_e
           Sw3_sp_default: Sw3_sp_e
       by-the-th-s-rules:
-        says: The page refers to the Th-S rules for the division. They are not part of Annexe III, so this option cannot be calculated here. A caller who has the three parts gives them as known values.
-        effect: elsewhere
-        in: caller
-    chosen: from-the-heat-given-off
+        says: The Th-S rules give the three parts. Pass them as known values, with bare_factors_c given. If they are missing and default is given, what is taken off comes from the second part first, then from the third and last from the first.
+    chosen: by-the-th-s-rules
     because: >
-      Page 238 refers to the Th-S rules for the division. Today these are part of the Th-Bat rules (edition of 29 April 2026). For the windows of a heated veranda (Formulas 160 to 162, p. 189) they keep the first part, the sunlight that passes directly, the same under conditions C and E, and let only the heat given off differ. Ours does the same as far as the numbers allow.
-      Against it, Formulas 173 and 175 (p. 198), for ordinary windows, use correction factors of their own for each condition, so there the first part can differ a little. No page supports the order beyond the second part. It only counts where the second part is below 0.1.
-      The sum of the three parts is the same in every option that can be calculated. A project that has the results of the Th-S rules gives them as known values and does not need the default.
+      Page 238 answers the question itself: the solar factor is divided into its three parts by the Th-S rules. So the parts come from there. Give them as Sw1_sp_c, Sw2_sp_c and Sw3_sp_c, with given for bare_factors_c. The Th-Bat rules (edition of 29 April 2026) hold these rules: Formulas 173 to 176 (p. 198) for ordinary windows, and Table 25 (p. 197) lists the parts for conditions C and E as separate results.
+      Someone who has only the default of Eq. 215 has no such parts, and no page divides the 0.1. For that case the component still needs a number, and that one is ours: what is taken off comes from the second part first, then from the third and last from the first. Formulas 160 to 162 (p. 189), for the windows of a heated veranda, have the same first part under both conditions, and only the second differs. That is an analogy. The sum of the three parts is the same in every way of dividing it.
+      Two judges who saw only the pages chose the Th-S rules apart from each other, each 82 % sure.
     in_2012: Page 305 has the same sentence.
-    status: No official answer known.
-    doubt:
-      level: medium
-      sign: inferred-both-ways
-      would_choose: by-the-th-s-rules
-      against: 'The Th-Bat rules (Formulas 173 and 175, p. 198) use a correction factor of their own for each condition. For ordinary windows the direct part can then differ too.'
+    status: The page itself, for where the parts come from. No official answer known for a default without them.
   protected-window-in-th-bc:
     kind: contradiction
     question: Does a shutter or a roller blind have solar factors of its own in Th-B and Th-C?

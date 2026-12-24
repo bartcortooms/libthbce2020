@@ -68,8 +68,8 @@ readings:
       Each formula can be followed as it stands, so nothing forces a choice. Yet Formula 7 calls both the same quantity, so one of the numbers must be off. Annexe III has 0.34 (Eq. 123, p. 127). So a known flow given here counts with 0.33, and one that goes through U_V_ue of unheated-space-factor-default with 0.34. The two differ by 3 %, and b by less than 0.01.
     status: No official answer known.
     doubt:
-      level: high
-      sign: probable-misprint
+      level: medium
+      sign: judged-again
       would_choose: 'always-0.34'
       against: 'Page 21 uses 0.33 in one formula and 0.34 just below for what it calls the same quantity, so one number must be off. Annexe III has 0.34 (p. 127).'
   air-from-the-house:
@@ -138,8 +138,8 @@ readings:
       The choice makes the space a little colder than it is. No formula changes.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: left-out
       against: 'Page 21 describes the heat loss of the space as the loss to the outside, and its air flow as air from outside. A wall to another unheated space is neither.'
   default-air-in-formula-4:

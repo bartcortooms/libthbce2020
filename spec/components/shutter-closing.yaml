@@ -408,8 +408,8 @@ readings:
     in_2012: The paragraph on p. 279 and Table 39, p. 251, are the same, and Eqs. 364 and 365 (p. 276) have no wind either.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: like-blinds
       against: 'Table 33 (p. 181) gives one wind limit, above which an automatic control raises the protection, for shutters and roller blinds together. Page 206 lists the wind among what an automatic control depends on. Only the shutter formulas leave it out.'
   which-wind-speed:

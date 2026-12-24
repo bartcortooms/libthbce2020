@@ -49,7 +49,7 @@ inputs:
   Q_req_CH: { unit: Wh, from: generation-control.Q_req, run: heating, meaning: 'the same for the heating of the rooms, printed Qreq,CH (Eq. 1956, p. 1160). No effect in a later pass or for hot water' }
   Nb_assembl: { unit: '1', meaning: 'number of identical tanks, each with its heater. Page 1153 describes it for solar tanks with a backup heater only. We use it for one heater too, as Eqs. 1514 and 1516 of 2012 do (pp. 1006 and 1008). 1 in a house with one water heater. Printed Nb_assemblage in Eq. 1952' }
   theta_entrant: { unit: degC, from: [heating-water-at-a-tank.theta_entrant_ch, central-solar-tank.theta_entrant_dec, outdoor-climate.theta_cw], take: one, serves: { heating-water-at-a-tank.theta_entrant_ch: [rooms-1, rooms-2, rooms-3, rooms-4], central-solar-tank.theta_entrant_dec: [draw-1, draw-2, draw-3, draw-4], outdoor-climate.theta_cw: [draw-1, draw-2, draw-3, draw-4] }, run: { central-solar-tank: before-the-draws }, meaning: 'temperature of the water that enters the tank. For heating it is the water that comes back from the networks (Eq. 1792). For hot water without a loop it is the cold water (p. 1159). In a home behind a central solar tank it is the water of the loop (Eq. 2073, p. 1204)' }
-  theta_depart_aval_ECS: { unit: degC, from: hot-water-pipes-between-groups.theta_depart_prim_e, meaning: 'temperature that the water must have when it leaves for the pipes, printed θdépart,aval,ECS. Without shared pipes pass 53, and also for the tanks in the homes behind a central solar tank (Eq. 2071, p. 1204). No effect for heating. See the reading temperature-to-deliver' }
+  theta_depart_aval_ECS: { unit: degC, from: hot-water-pipes-between-groups.theta_depart_prim_e, meaning: 'temperature that the water must have when it leaves for the pipes, printed θdépart,aval,ECS. Without shared pipes pass the highest theta_2nd_e of hot-water-pipes-of-a-group, and also for the tanks in the homes behind a central solar tank (Eq. 2071, p. 1204). No effect for heating. See the reading temperature-to-deliver' }
   theta_depart_aval_ch: { unit: degC, from: heating-water-at-a-tank, meaning: 'temperature that the water must have when it leaves for the heating networks, printed θdépart,aval,ch. No effect for hot water' }
   z_p_ch: { unit: '1', meaning: 'zone from which the heating takes its water, from 1 at the bottom to 4 at the top, printed zp,ch (Table 284, p. 1102), as in tank-zones. The table gives no conventional value. No effect for hot water' }
   theta_c_base: { unit: degC, from: setpoint-of-a-tank, meaning: 'temperature that the heater of the tank aims at. Used only to refuse hot water that must be warmer' }
@@ -145,26 +145,31 @@ readings:
       against: 'Table 284 (p. 1101) lists the energy left over from the previous hour among the inputs of the tank, and p. 1106 says that it is carried over there.'
   temperature-to-deliver:
     kind: contradiction
-    question: Which temperature must the water of the tank have, 53 or 48 °C?
+    question: Which temperature must the water of the tank have, and is it fixed?
     where: Eq. 1762, p. 1085, with Table 278, p. 1069, against Table 271, p. 1044
     options:
+      entered:
+        says: The temperature that the user enters for the pipes. Pass that value, or 53 if the project gives none.
       fifty-three:
-        says: 53 °C, the value of the sheet on the pipes.
+        says: Always 53 °C, the value of the sheet on the pipes. Pass 53.
+        effect: elsewhere
+        in: caller
       forty-eight:
         says: 48 °C, the value of the sheet on the taps. Pass 48.
         effect: elsewhere
         in: caller
-    chosen: fifty-three
+    chosen: entered
     because: >
-      Without a shared network, Eq. 1762 takes the highest temperature of the pipes of the groups. Two tables give that quantity a conventional value, and they differ. The sheet on the pipes defines it, so its value goes first, as in the reading temperature-of-the-pipes of hot-water-pipes-of-a-group.
-      Use one value in both components. With 48, a tank delivers water for longer before it counts as too cold. The first hour of the year, with a tank at 50 °C, delivers nothing with 53 and something with 48. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 37), a proposal from before the text, wants this temperature fixed by convention, « autour de 48 ou 50°C ». So it speaks for a fixed value, and for 48 rather than 53. It names no table. The input decides, so no formula changes.
+      Without a shared network, Eq. 1762 takes the highest temperature of the pipes of the groups. The user defines that temperature (p. 1070), and Eq. 1762 (p. 1085) looks for the highest of several, which has a use only if they can differ. It is the same choice as in hot-water-pipes-of-a-group, in the reading temperature-of-the-pipes, with the reasons there. Use one value in all these components.
+      If the project gives no temperature, enter the 53 °C of Table 278 (p. 1069). With 48 °C a tank delivers water for longer before it counts as too cold. The input decides, so no formula changes.
+      The report GE7 of 11 March 2019 (p. 37), a proposal from before the text, wants a fixed value, « autour de 48 ou 50°C ».
     in_2012: 'Neither table gives a value (pp. 934 and 950).'
-    status: No official answer known.
+    status: No official answer known. Medium confidence.
     doubt:
-      level: high
-      sign: conflict
-      would_choose: forty-eight
-      against: 'Table 271 (p. 1044), in the sheet on taps, gives the same temperature a conventional value of 48 °C. The expert report GE7 of 2019 (p. 37) also wants a fixed value around 48 or 50 °C.'
+      level: medium
+      sign: outvoted
+      would_choose: fifty-three
+      against: 'Table 278 (p. 1069), in the sheet on the pipes, lists the temperature among the constants with 53 °C as its conventional value.'
   exactly-warm-enough:
     kind: wording
     question: Is water drawn if the top zone is exactly as warm as the water to deliver?

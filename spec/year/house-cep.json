@@ -16,6 +16,7 @@
    "composants": ["self-regulating", "self-regulating", "self-regulating"],
    "Cdep_eval": [1, 1, 1],
    "Cletres": "DEF",
+   "pression": "high",
    "Is_surf_cond_def": "1",
    "A_cond_projet": 0,
    "Ratfuitevc_projet": 0
@@ -137,7 +138,7 @@
    "energie": ["elec", "elec"]
   },
   "cooling-lump-sum": {
-   "DH": [496.7],
+   "DH": [485.0],
    "Groupe_is_climatise": [0],
    "Seuil_haut": [1250],
    "zone_climatique": "H1b"

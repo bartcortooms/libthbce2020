@@ -1,6 +1,6 @@
 {
  "component": "heat-pump-performance-table",
- "version": "0.1.3",
+ "version": "0.1.4",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -25249,6 +25249,9 @@
      3.3372,
      2.9664
     ]
+   },
+   "readings": {
+    "power-with-a-warmer-source": "as-in-the-tables"
    }
   },
   {
@@ -25510,6 +25513,9 @@
      3.3372,
      2.9664
     ]
+   },
+   "readings": {
+    "power-with-a-warmer-source": "as-in-the-tables"
    }
   },
   {
@@ -25771,6 +25777,9 @@
      3.3372,
      2.9664
     ]
+   },
+   "readings": {
+    "power-with-a-warmer-source": "as-in-the-tables"
    }
   },
   {
@@ -26032,6 +26041,9 @@
      3.3372,
      2.9664
     ]
+   },
+   "readings": {
+    "power-with-a-warmer-source": "as-in-the-tables"
    }
   },
   {
@@ -26293,6 +26305,9 @@
      3.3372,
      2.9664
     ]
+   },
+   "readings": {
+    "power-with-a-warmer-source": "as-in-the-tables"
    }
   },
   {
@@ -26552,6 +26567,9 @@
      1.71477,
      1.52424
     ]
+   },
+   "readings": {
+    "power-with-a-warmer-source": "as-in-the-tables"
    }
   },
   {
@@ -26811,6 +26829,9 @@
      2.1897,
      1.52424
     ]
+   },
+   "readings": {
+    "power-with-a-warmer-source": "as-in-the-tables"
    }
   },
   {
@@ -27070,6 +27091,9 @@
      2.22831,
      1.98072
     ]
+   },
+   "readings": {
+    "power-with-a-warmer-source": "as-in-the-tables"
    }
   },
   {
@@ -27329,6 +27353,9 @@
      2.22831,
      1.98072
     ]
+   },
+   "readings": {
+    "power-with-a-warmer-source": "as-in-the-tables"
    }
   },
   {
@@ -34109,6 +34136,9 @@
      1.944,
      1.728
     ]
+   },
+   "readings": {
+    "power-with-a-warmer-source": "as-in-the-tables"
    }
   },
   {
@@ -34368,6 +34398,9 @@
      1.97154,
      1.75248
     ]
+   },
+   "readings": {
+    "power-with-a-warmer-source": "as-in-the-tables"
    }
   },
   {
@@ -35897,6 +35930,9 @@
      1.944,
      1.728
     ]
+   },
+   "readings": {
+    "power-with-a-warmer-source": "as-in-the-tables"
    }
   },
   {
@@ -36420,6 +36456,9 @@
      2.22831,
      1.98072
     ]
+   },
+   "readings": {
+    "power-with-a-warmer-source": "as-in-the-tables"
    }
   },
   {
@@ -37994,6 +38033,9 @@
      1.97154,
      1.75248
     ]
+   },
+   "readings": {
+    "power-with-a-warmer-source": "as-in-the-tables"
    }
   },
   {
@@ -48133,13 +48175,13 @@
      1.68
     ],
     "Pabs_util_4": [
-     2.52,
-     2.34,
-     2.16,
+     3.08,
+     2.86,
+     2.64,
+     2.42,
+     2.2,
      1.98,
-     1.8,
-     1.62,
-     1.44
+     1.76
     ],
     "Pabs_util_5": [
      0,
@@ -59405,13 +59447,13 @@
      1.68
     ],
     "Pabs_util_4": [
-     2.52,
-     2.34,
-     2.16,
-     1.71,
-     1.8,
-     1.62,
-     1.44
+     3.08,
+     2.86,
+     2.64,
+     2.09,
+     2.2,
+     1.98,
+     1.76
     ],
     "Pabs_util_5": [
      0,
@@ -83518,13 +83560,13 @@
      2.604
     ],
     "Pabs_util_4": [
-     3.906,
-     3.627,
-     3.348,
+     4.774,
+     4.433,
+     4.092,
+     3.751,
+     3.41,
      3.069,
-     2.79,
-     2.511,
-     2.232
+     2.728
     ],
     "Pabs_util_5": [
      0,
@@ -85314,13 +85356,13 @@
      128.604
     ],
     "Pabs_util_4": [
-     192.906,
-     179.127,
+     235.774,
+     218.933,
      143.2,
      137.7,
      126.6,
-     124.011,
-     110.232
+     151.569,
+     134.728
     ],
     "Pabs_util_5": [
      0,
@@ -95090,13 +95132,13 @@
      91.812
     ],
     "Pabs_util_4": [
-     137.718,
-     127.881,
-     118.044,
-     143.91,
-     98.37,
-     88.533,
-     78.696
+     168.322,
+     156.299,
+     144.276,
+     175.89,
+     120.23,
+     108.207,
+     96.184
     ],
     "Pabs_util_5": [
      0,

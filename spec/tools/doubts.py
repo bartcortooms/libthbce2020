@@ -19,6 +19,7 @@ SIGNS = {
     'second-reader': ('high', 'a second reader chose otherwise, or we call our own choice uncertain'),
     'probable-misprint': ('high', 'we follow the print, but something else was probably meant'),
     'conflict': ('high', 'another passage in force says otherwise about the same thing, and at most one says what we follow'),
+    'judged-again': ('medium', 'it was a high doubt, and a judge who saw only the pages chose as we do, at least 80 % sure'),
     'outvoted': ('medium', 'one passage in force says otherwise about the same thing, two or more say what we follow'),
     'medium-confidence': ('medium', 'we state medium confidence ourselves'),
     'inferred-both-ways': ('medium', 'no passage says it directly, and one elsewhere points the other way'),

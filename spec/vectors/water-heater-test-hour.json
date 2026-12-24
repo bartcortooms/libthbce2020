@@ -1,6 +1,6 @@
 {
  "component": "water-heater-test-hour",
- "version": "0.1.1",
+ "version": "0.1.2",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -1102,6 +1102,9 @@
     "W_es": 0,
     "nb_cycle": 1,
     "etape_suivante": "D"
+   },
+   "readings": {
+    "hour-of-the-stop": "counts"
    }
   },
   {
@@ -1170,6 +1173,9 @@
     "W_es": 0,
     "nb_cycle": 2,
     "etape_suivante": "D"
+   },
+   "readings": {
+    "hour-of-the-stop": "counts"
    }
   },
   {
@@ -1238,6 +1244,9 @@
     "W_es": 0,
     "nb_cycle": 3,
     "etape_suivante": "D"
+   },
+   "readings": {
+    "hour-of-the-stop": "counts"
    }
   },
   {
@@ -1306,6 +1315,9 @@
     "W_es": 0,
     "nb_cycle": 4,
     "etape_suivante": "D"
+   },
+   "readings": {
+    "hour-of-the-stop": "counts"
    }
   },
   {
@@ -1374,6 +1386,9 @@
     "W_es": 0,
     "nb_cycle": 5,
     "etape_suivante": "D"
+   },
+   "readings": {
+    "hour-of-the-stop": "counts"
    }
   },
   {
@@ -1442,6 +1457,9 @@
     "W_es": 0,
     "nb_cycle": 6,
     "etape_suivante": "D"
+   },
+   "readings": {
+    "hour-of-the-stop": "counts"
    }
   },
   {
@@ -1961,6 +1979,9 @@
     "W_es": 0,
     "nb_cycle": 1,
     "etape_suivante": "D"
+   },
+   "readings": {
+    "hour-of-the-stop": "counts"
    }
   },
   {
@@ -2098,6 +2119,9 @@
     "W_es": 0,
     "nb_cycle": 2,
     "etape_suivante": "D"
+   },
+   "readings": {
+    "hour-of-the-stop": "counts"
    }
   },
   {
@@ -2166,6 +2190,9 @@
     "W_es": 0,
     "nb_cycle": 3,
     "etape_suivante": "D"
+   },
+   "readings": {
+    "hour-of-the-stop": "counts"
    }
   },
   {
@@ -2234,6 +2261,9 @@
     "W_es": 0,
     "nb_cycle": 4,
     "etape_suivante": "D"
+   },
+   "readings": {
+    "hour-of-the-stop": "counts"
    }
   },
   {
@@ -4597,7 +4627,7 @@
     "Nbh_fonct": 6.2,
     "nb_cycle": 4,
     "Duree_D": 40,
-    "t_es": 1,
+    "t_es": 0,
     "W_es": 0,
     "t_dernier": 10,
     "W_dernier": 230,
@@ -4646,7 +4676,7 @@
     "Nbh_fonct": 6.2,
     "nb_cycle": 1,
     "Duree_D": 40,
-    "t_es": 1,
+    "t_es": 0,
     "W_es": 0,
     "t_dernier": 10,
     "W_dernier": 230,
@@ -4695,7 +4725,7 @@
     "Nbh_fonct": 6.2,
     "nb_cycle": 6,
     "Duree_D": 40,
-    "t_es": 1,
+    "t_es": 0,
     "W_es": 0,
     "t_dernier": 10,
     "W_dernier": 230,
@@ -6483,7 +6513,7 @@
     "Nbh_fonct": 44.01,
     "nb_cycle": 1,
     "Duree_D": 6,
-    "t_es": 1,
+    "t_es": 0,
     "W_es": 0,
     "t_dernier": 12,
     "W_dernier": 285.1,
@@ -6777,7 +6807,7 @@
     "Nbh_fonct": 46.59,
     "nb_cycle": 3,
     "Duree_D": 21,
-    "t_es": 1,
+    "t_es": 0,
     "W_es": 0,
     "t_dernier": 13,
     "W_dernier": 66.4,
@@ -6973,7 +7003,7 @@
     "Nbh_fonct": 48.07,
     "nb_cycle": 5,
     "Duree_D": 28,
-    "t_es": 1,
+    "t_es": 0,
     "W_es": 0,
     "t_dernier": 12,
     "W_dernier": 0,

@@ -46,7 +46,7 @@ inputs:
   calculation: { unit: choice, one_of: [Th-B, Th-C, Th-D], meaning: 'which calculation is running: heating, cooling and lighting needs (Th-B), energy use (Th-C) or summer comfort (Th-D)' }
   management: { unit: choice, one_of: [manual, automatic, automatic-without-override], meaning: 'who opens the window. Printed Has_Gestion_Auto_Ouverture, 0 to 2 (p. 257). In Th-B every window counts as manual (p. 262)' }
   settings: { unit: choice, one_of: [default, own], meaning: 'whether the automatic control has the default settings or its own (p. 264). No effect on a manual window' }
-  cooled: { unit: choice, one_of: ['no', 'yes'], meaning: 'whether a cooling system serves the group in the calculation that is running. See the reading cooled-groups' }
+  cooled: { unit: choice, one_of: ['no', 'yes'], meaning: 'whether a cooling system serves the group in the calculation that is running. In Th-D always no, whatever the project has (p. 1399): the group has a cooling season there, but no cooling. See the reading cooled-groups' }
   expo_BR: { unit: choice, from: noise-class-of-a-window, one_of: [BR1, BR2, BR3], meaning: 'noise class of the window, BR1 the quietest. Sheet 5.11 says how it is found' }
   Hleg: { unit: h, from: legal-time, meaning: 'legal time at the end of the hour, 0 to 23. Only options of the reading start-or-end-of-the-hour use it' }
   Hleg_deb: { unit: h, from: legal-time, meaning: 'legal time at the start of the hour, 0 to 23' }
@@ -242,8 +242,8 @@ readings:
     in_2012: Table 36 (p. 241) with Eqs. 341 and 342 (p. 243) opens over 1 °C and starts to close 2 °C below the start of opening, or less with a low setpoint.
     status: No official answer known for 2020. The previous official text agrees with the figure.
     doubt:
-      level: high
-      sign: probable-misprint
+      level: medium
+      sign: judged-again
       would_choose: one-degree
       against: 'Figure 62 (p. 262) draws the start of closing well below the start of opening, and Table 18 (p. 115) has 1 °C beside the same figure. A slip of 2 for 1 is possible.'
   nights-and-absences:
@@ -449,8 +449,8 @@ readings:
     in_2012: Eqs. 348 and 352 with Table 38, pp. 246–247, count it twice too.
     status: No official answer known. Two editions agree.
     doubt:
-      level: high
-      sign: probable-misprint
+      level: medium
+      sign: judged-again
       would_choose: once
       against: 'The words on p. 264 say that the overruled share already counts the rooms where people are. The formula then multiplies by the share of windows within reach again, which looks superfluous.'
   cool-room:

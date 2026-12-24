@@ -85,7 +85,7 @@
    "energie": ["elec", "elec", "elec"]
   },
   "cooling-lump-sum": {
-   "DH": [496.7],
+   "DH": [485.0],
    "Groupe_is_climatise": [1]
   }
  },

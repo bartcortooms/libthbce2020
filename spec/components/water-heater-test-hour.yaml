@@ -1,6 +1,6 @@
 id: water-heater-test-hour
 title: Stages and results of the simulated test of a heat pump water heater
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -94,7 +94,6 @@ readings:
           P_es: W_dernier_1 / t_dernier_1 if fin_D == 1 and nb_cycle_1 > 0 else P_es_1
       running-cycle:
         says: From the sums at the end of the hour before, as printed.
-        with: { water-heater-test-hour: { hour-of-the-stop: does-not-count } }
         effect: as-printed
       last-of-six-or-running:
         says: After the sixth stop from the cycle that it completes, and after 48 hours from the sums so far.
@@ -122,24 +121,23 @@ readings:
           t_es: (une_heure if arret == 1 else t_es_1 + une_heure) if D_continue == 1 else t_es_1
       does-not-count:
         says: No, as printed. A cycle of 11 hours counts as 10.
-        effect: as-printed
       counts-for-the-48-hours-too:
         says: Yes, both in the cycle and in the length of stage D.
         sets:
           t_es: (une_heure if arret == 1 else t_es_1 + une_heure) if D_continue == 1 else t_es_1
           Duree_D: Duree_D_1 + une_heure if D_continue == 1 else Duree_D_1
-    chosen: counts
+    chosen: does-not-count
     because: >
-      Table 304 defines the time as that from the last stop but one to the last. From one hour of standing still to the next such hour that is 11 hours in the example, and the equation finds 10. The power would come out 10 % too high, and it is not a mean power then. Eq. 2245 multiplies it by the hours after the 24th, and Eq. 2244 counts all of those. A standing tank would then give back more electricity than it used.
-      Against it, the equation is clear and can be calculated: it resets the time to 0 in that hour and adds nothing. For the 48 hours we follow it, because their exact length hardly matters: at most it decides whether one more cycle fits in.
-      It matters. For one invented set of results the search finds a loss of 2.22 W/K with our choice and 1.93 W/K as printed.
-      The first cycle after stage C is counted one hour short either way, because its first hour still belongs to stage C.
-    status: No official answer known.
+      Equation 2241 (pp. 1283 and 1284) is clear and can be calculated. In the hour in which the compressor is found to stand still it adds one to the number of stops and sets the time and the electricity to 0. The additions stand under the other case, so they are skipped in that hour. The rule is to follow a clear printed text, also if it is odd.
+      It is odd. Table 304 (p. 1272) defines the time as that between the last two stops, which is 11 hours in the example where the equation finds 10. The power then comes out 10 % too high. Eq. 2245 multiplies it by the hours after the 24th, and Eq. 2244 counts all of those.
+      It matters. For one invented set of results the search finds a loss of 1.93 W/K as printed, and 2.22 W/K if the hour counts. The first cycle after stage C is counted one hour short either way, because its first hour still belongs to stage C.
+      Two judges who saw only the pages chose this apart from each other, 55 and 57 % sure.
+    status: No official answer known. Uncertain.
     doubt:
       level: high
       sign: conflict
-      would_choose: does-not-count
-      against: 'Equation 2241 (pp. 1283 and 1284) is clear and can be calculated. It sets the time back to 0 in the hour of the stop and does not add that hour.'
+      would_choose: counts
+      against: 'Table 304 (p. 1272) defines this time as the period between the last stop of the compressor and the one before it. That includes the hour of the stop.'
   complete-cycle:
     kind: wording
     question: When has the heat pump completed an on-off cycle in stage D?
@@ -261,7 +259,7 @@ readings:
     chosen: does-not-count
     because: >
       The equation takes the length before it adds this hour, and nothing contradicts that. Table 304 (p. 1272) gives tTTC as the length of the cycle of draws without more detail.
-      It does not conflict with the reading hour-of-the-stop. There a cycle runs from one stop to the next, and the hour is the first one of the next cycle. Here the stage runs from its start to a stop, and no next cycle follows.
+      It is the same for a cycle in stage D: see the reading hour-of-the-stop.
     status: No official answer known.
   heat-that-is-asked-twice:
     kind: gap
@@ -344,9 +342,9 @@ properties:
   - name: no electricity of stage D is lost between two cycles
     when: D_continue == 1 and arret == 1
     zero: W_dernier + W_es - W_es_1 - Q_cons
-  - name: no hour of stage D is lost between two cycles
+  - name: the hour in which the compressor stops belongs to no cycle
     when: D_continue == 1 and arret == 1
-    zero: t_dernier + t_es - t_es_1 - une_heure
+    true: t_dernier == t_es_1 and t_es == 0
   - name: a complete cycle is kept until the next one is complete
     when: D_continue == 0 or arret == 0
     true: t_dernier == t_dernier_1 and W_dernier == W_dernier_1

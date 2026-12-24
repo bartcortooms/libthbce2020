@@ -17,7 +17,7 @@ how_to_use: >
   There, the heat for the rooms is Q_prim_CH of Eq. 2868, the flow of the heating joins q_moyen and the average return (Eqs. 2689 and 2690, p. 1499), and the hour is divided into more parts than two.
   The sheet is for blocks of flats and for houses (p. 1526). Pumps inside the modules are to be described in the group (p. 1537), and are not in C_aux_gene.
   For phi_recup see the reading where-the-recovered-heat-goes, and for C_aux_gene the reading electricity-of-the-modules.
-  A network at 60 °C has no result with the default exchanger. The default values a, b and c of p. 1533 describe a small one. For hot water at 53 °C, the temperature that hot-water-pipes-of-a-group fixes, made from cold water between 5 and 18 °C, the shared pipes must bring more than about 66 to 67 °C.
+  A network at 60 °C has no result with the default exchanger. The default values a, b and c of p. 1533 describe a small one. For hot water at 53 °C, the value for a project that gives none, made from cold water between 5 and 18 °C, the shared pipes must bring more than about 66 to 67 °C.
   Below that the component refuses the description, although the page asks only for more than 50 °C (p. 1527). With a cooler network, enter the tested values of the exchanger. See the reading exchanger-too-small.
   Th-BCE 2012 has no sheet on this. A search of its text for such modules, plate exchangers and the logarithmic difference of temperature finds nothing that corresponds. So no reading here has an in_2012.
 
@@ -41,7 +41,7 @@ constants:
 
 inputs:
   Q_w_2nd_e: { unit: Wh, per: ds_e, from: hot-water-pipes-of-a-group, collect: { each: emitter }, meaning: 'heat that the network of the group asks for in this hour, with its own losses. Eqs. 2830 and 2846 print Q2nd-e' }
-  theta_2nd_e: { unit: degC, per: ds_e, meaning: 'temperature of the water in the network of the group, the same value as in hot-water-pipes-of-a-group. 53 °C by convention, see the reading temperature-of-the-pipes there' }
+  theta_2nd_e: { unit: degC, per: ds_e, meaning: 'temperature of the water in the network of the group, the same value as in hot-water-pipes-of-a-group. See the reading temperature-of-the-pipes there' }
   theta_cw: { unit: degC, from: outdoor-climate, meaning: temperature of the cold water }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: 'temperature of the outdoor air. No effect for modules inside the heated volume' }
   b_therm: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction factor of the space in which the modules stand, in this hour. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors. No effect for modules inside the heated volume. No limit is set, as in hot-water-pipes-between-groups' }
@@ -281,8 +281,8 @@ readings:
       The sentence above Eq. 2873 also speaks of 50 % of the losses only. The difference is half of a few watts per flat.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: losses-only
       against: 'The sentence above the equation on p. 1537 speaks of 50 % of the losses only. Page 1334 says that the electricity of the auxiliaries of the generation cannot be recovered as heat.'
   average-return:

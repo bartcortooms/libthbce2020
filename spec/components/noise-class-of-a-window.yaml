@@ -22,7 +22,7 @@ how_to_use: >
   (3) Judge each obstacle between the road and the window: a building, a noise barrier, a bank of earth. It counts if it hides some part of the road. It is very
   protective if its top is at least as high as the floor of the storey of the window, and slightly protective if its top is lower (p. 247). In a dwelling, take the top 10 m lower if the obstacle is more than 250 m
   from the window, before you judge whether it hides the road and which kind it is. For a roof window the roof and façade below it are a very protective obstacle too (p. 248).
-  (4) Stand at the window, in plan, and take the part of the road within the greatest distance of its category. Add up the angles over which it runs in front of the wall, without what lies behind very protective obstacles. Separate stretches of one road add up (p. 248). That is alpha.
+  (4) Draw a circle around the middle of the building, in plan, with the greatest distance of the category of the road. Take the part of the road inside it, and stand at the window. Add up the angles over which it runs in front of the wall, without what lies behind very protective obstacles. Separate stretches of one road add up (p. 248). That is alpha.
   (5) in_sight says whether any of that part can really be seen, past all obstacles. rear says whether all of it lies behind the wall of the window.
   (6) Look up the zone of the building in the noise plan of the airport.
   The readings say what the page leaves open in each step. window-opening treats BR2 and BR3 alike (Table 42, p. 261).
@@ -311,8 +311,8 @@ readings:
     because: The definitions overlap and no order is given. A hidden view gives the noisier class in some bands, and an obstacle more cannot make a window noisier. A wall with a road in front of it is not the rear.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: hidden-if-any-obstacle
       against: 'The definition of a hidden view (p. 247) also fits a window at the back when an obstacle hides the road. The page gives no order between a hidden and a rear view.'
   which-part-of-the-road:
@@ -335,8 +335,8 @@ readings:
       a road that bends round the building can fill more. We follow what the page shows and names over what we infer. The other option gives the noisier class.
     status: No official answer known.
     doubt:
-      level: high
-      sign: probable-misprint
+      level: medium
+      sign: judged-again
       would_choose: all-of-it
       against: 'If only the part within the greatest distance counts, a straight road in the last bands of categories 1 and 2 never has a direct view, so those rows of the tables (pp. 249 and 250) hardly serve.'
   centre-of-the-circle:
@@ -346,19 +346,21 @@ readings:
     options:
       window:
         says: From the window, like d.
-      building:
-        says: From the middle of the building.
         effect: elsewhere
         in: caller
-    chosen: window
+      building:
+        says: From the middle of the building.
+    chosen: building
     because: >
-      The figures draw the circle around the building. The tables apply the same greatest distance to d. Measured from one point, a road that counts by d always has a part that counts for the angle. The two differ by the size of the building.
-    status: No official answer known.
+      The table of greatest distances stands in the first step (p. 246), which is about the building as a whole. The figure beside it draws circles of 250, 500 and 700 m around the building on a plan, and the part of the road inside the circle of its category counts. The figure of the second step draws the same circle around the building. The distance of a window comes later and is another quantity.
+      No sentence names the centre of the circle. We take the middle of the building in plan. A road that the circle just misses then does not count, also if it is nearer than the greatest distance to one window. The other way round, the last rows of the tables on pp. 249 and 250 give a window beyond that distance the class BR1.
+      Two judges who saw only the pages chose this apart from each other, 84 and 88 % sure.
+    status: The figures on p. 246. No official answer known.
     doubt:
-      level: high
-      sign: conflict
-      would_choose: building
-      against: 'The figures on p. 246 draw the circle that cuts the road around the building, not around the window.'
+      level: medium
+      sign: outvoted
+      would_choose: window
+      against: 'The last rows of the tables (pp. 249 and 250) end at the same greatest distances, and there the distance is that of the window.'
   obstacle-beyond-250-m:
     kind: contradiction
     question: For which rooms does an obstacle at more than 250 m need 10 m more height?

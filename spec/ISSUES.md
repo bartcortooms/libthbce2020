@@ -1988,11 +1988,11 @@ Status: No official answer known.
 
 [Ceiling fans of a group in one hour](components/ceiling-fans.yaml), `energy-use-without-a-cooling-season` · §8.32.3.1, p. 993, with p. 90 and §8.32.3.3.2, p. 999
 
-- `as-printed` **(chosen)**: No. They need the cooling season of the group, and a group without cooling has none. The component takes Aut_fr_pro as season-of-the-day gives it.
-- `season-as-if-cooled`: Yes, in the season that the group would have with cooling. It is a matter of which number is passed: run season-of-the-day with i_clim = 1 for this purpose.
+- `as-printed`: No. They need the cooling season of the group, and a group without cooling has none. Pass the Aut_fr_pro that season-of-the-day gives with i_clim = 0, which is 0 all year.
+- `season-as-if-cooled` **(chosen)**: Yes, in the season that the group would have with cooling. It is a matter of which number is passed: run season-of-the-day with i_clim = 1 for this purpose.
 - `comfort-period`: Yes, on the days of the adaptive comfort period, as in Th-D.
 
-Status: No official answer known. Uncertain.
+Status: No official answer known on how the season is found.
 
 ### Does the electricity count one fan of each type, or all of them?
 
@@ -2392,8 +2392,8 @@ Status: No official answer known.
 
 [What the cooling networks of the groups pass on to the generation](components/cooling-pipes-between-groups.yaml), `design-temperature-that-is-not-kept` · Eq. 910, p. 600, against the words above it
 
-- `both` **(chosen)**: Both, and the lower result counts.
-- `the-one-that-is-kept`: Only one, the return with a constant return and otherwise the departure. For the other, pass the value that follows from it and the design difference.
+- `both`: Both, and the lower result counts. Pass both design temperatures as they are entered.
+- `the-one-that-is-kept` **(chosen)**: Only one, the return with a constant return and otherwise the departure. For the other, pass the value that follows from it and the design difference.
 
 In 2012: The same words and the same MIN of two (Eq. 970, p. 582).
 
@@ -2448,11 +2448,11 @@ Status: Settled by FAQ RE2020 038 of the ministry (5 February 2026).
 
 [Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `ceiling-on-a-limit` · Carac_Haut_Plafond in Table 265, p. 1017, against Table 82, p. 514, and Table 260, p. 1012
 
-- `as-every-emitter` **(chosen)**: The one that equivalent-emitter-of-a-group finds for any emitter. Both heights then belong to the higher column.
-- `eight-with-the-lower`: At 8 m that of the column from 6 to 8 m, as Table 265 groups the heights.
+- `as-every-emitter`: The one that equivalent-emitter-of-a-group finds for any emitter. Both heights then belong to the higher column. Give the height as it is.
+- `eight-with-the-lower` **(chosen)**: At 8 m that of the column from 6 to 8 m, as Table 265 groups the heights. Give a height just below 8 m.
 - `six-with-the-lower`: At 6 m that of the column from 4 to 6 m. Give a height just below 6 m.
 
-Status: No official answer known. For 8 m the wording of Table 265 is against the choice. It matters at exactly these heights only.
+Status: The tables of this chapter. No official answer known.
 
 ### Is the power in kilowatts or in watts?
 
@@ -2798,11 +2798,11 @@ Status: No official answer known. Uncertain. At a ratio of 0.7 outside H3 the fi
 
 [How two heaters with linked controls share the same rooms](components/emitter-shares-of-linked-emitters.yaml), `air-unit-without-ducts` · p. 536 and the table on p. 530, with §8.2.3, pp. 530 and 531
 
-- `not-in-homes` **(chosen)**: Not in houses and flats. In other buildings yes, with systeme_1 warm-air if the unit is the first system.
-- `only-not-in-houses`: Not in houses. In flats and other buildings yes.
+- `not-in-homes`: Not in houses and flats. In other buildings yes, with systeme_1 warm-air if the unit is the first system.
+- `only-not-in-houses` **(chosen)**: Not in houses. In flats and other buildings yes.
 - `never`: In no building.
 
-Status: No official answer known.
+Status: No official answer known. Uncertain.
 
 ### Is part B every other room, the night rooms, or only the rooms next to the stove?
 
@@ -3030,11 +3030,11 @@ Status: No official answer known. It depends on how-warm-is-the-water-sent-in of
 
 [When ventilation runs faster to cool the rooms](components/extra-ventilation.yaml), `season-of-an-uncooled-group` · Eq. 762, p. 466, with p. 90, against p. 461 and Eq. 411, p. 363
 
-- `never` **(chosen)**: Never. The component takes Aut_fr_pro as season-of-the-day gives it, and that is 0 all year without a cooling system. Codes 1 and 3 then do nothing, and codes 2 and 4 always use the settings with _mis.
-- `season-as-if-cooled`: In the season that the group would have with cooling. No formula changes here: run season-of-the-day with i_clim = 1 for this purpose.
+- `never`: Never. Pass the Aut_fr_pro that season-of-the-day gives with i_clim = 0, which is 0 all year in Th-C. Codes 1 and 3 then do nothing, and codes 2 and 4 always use the settings with _mis.
+- `season-as-if-cooled` **(chosen)**: In the season that the group would have with cooling. No formula changes here: run season-of-the-day with i_clim = 1 for this purpose.
 - `comfort-period`: On the days of the adaptive comfort period, for Th-D. No formula changes here. The caller then gives is_confort_adaptatif of adaptive-comfort-period for each group.
 
-Status: No official answer known. Uncertain.
+Status: No official answer known on how the season is found.
 
 ### Between the two temperatures, does the function go on if the rooms called for cooling in the previous hour, or only if it really ran?
 
@@ -3136,13 +3136,13 @@ Status: Read in the sheet and in the previous official text. No official answer 
 
 [Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `low-pressure-fan` · Sheet 6.4, p. 396, and Eq. 166, p. 156, which name "ventilation Mécanique Basse Pression", against Table 60 and the text below it, p. 340
 
-- `as-high-pressure` **(chosen)**: 160 Pa in collective housing, and 80 Pa in a house, as for every mechanical extract system.
-- `as-low-pressure`: 20 Pa. Not calculated here, because the inputs do not tell such a system apart.
-- `medium-pressure`: 40 Pa, as in 2012. Not calculated here, for the same reason.
+- `as-high-pressure`: 160 Pa in collective housing, and 80 Pa in a house, as for every mechanical extract system.
+- `as-low-pressure` **(chosen)**: 20 Pa, the column for low pressure, whatever the building.
+- `medium-pressure`: 40 Pa, as in 2012. That column is gone from the table, so it is not calculated here.
 
-In 2012: Table 61, p. 381, has a third column, medium pressure, with 40 Pa, and names this system as the one that it is for. So 2012 speaks against the choice.
+In 2012: Table 61, p. 381, has a third column, medium pressure, with 40 Pa, and names this system as the one that it is for. That speaks against the high pressure too. The report GE7 of 11 March 2019 (p. 17), a proposal from before the text, asks to remove this special default and does not say which pressure then holds.
 
-Status: No official answer known for 2020. The previous official text had a value of its own, which is gone.
+Status: No official answer known. Medium confidence.
 
 ### Which leak has a duct of class D?
 
@@ -3886,8 +3886,8 @@ Status: No official answer known. No effect on an electric machine.
 
 [Greatest power of a heat pump that works on extract air](components/heat-pump-extract-air-limit.yaml), `kinds-of-machine` · The conditions on p. 929 and the heading on p. 813, against p. 1708
 
-- `every-machine-on-extract-air` **(chosen)**: Every one. What counts is that its source is extract air.
-- `named-kinds-only`: Only extract air to fresh air (Sys_Thermo_Ch or Fr = 3) and extract air to hot water (Sys_Thermo_ECS = 2). Do not run this component for another kind.
+- `every-machine-on-extract-air`: Every one. What counts is that its source is extract air.
+- `named-kinds-only` **(chosen)**: Only extract air to fresh air (Sys_Thermo_Ch or Fr = 3) and extract air to hot water (Sys_Thermo_ECS = 2). For another kind do not run this component.
 
 In 2012: Page 880 has the same heading and the same conditions.
 
@@ -4129,8 +4129,8 @@ Status: No official answer known.
 
 [Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `power-with-a-warmer-source` · Tables 173, 176, 188 and 191, pp. 779, 781, 789 and 791, against p. 758
 
-- `as-in-the-tables` **(chosen)**: Yes. On soil the power does not depend on the source. For hot water from ground water it is 0.90 times that of the pivot at 18.5 °C, although it is 1.05 times at 13.5 °C.
-- `rule-for-ground-water`: The rule replaces the 0.90 by 1.10. On soil the tables hold.
+- `as-in-the-tables`: Yes. On soil the power does not depend on the source. For hot water from ground water it is 0.90 times that of the pivot at 18.5 °C, although it is 1.05 times at 13.5 °C.
+- `rule-for-ground-water` **(chosen)**: The rule replaces the 0.90 by 1.10. On soil the tables hold.
 - `rule-everywhere`: The rule also holds on soil. The coefficients there are 0.92 at −4 °C, 0.975 at 1.5 °C and 1.025 at 6.5 °C.
 
 In 2012: The table for hot water from ground water prints 0.90 too (p. 763).
@@ -4171,10 +4171,10 @@ Status: No official answer known.
 
 [Temperature of the soil that a heat pump draws on through its own refrigerant pipes](components/heat-pump-soil-source.yaml), `what-the-resistance-covers` · Table 244, p. 931, against Eq. 1463, p. 934, and Table 243, p. 916
 
-- `soil-around-the-pipes` **(chosen)**: Between the undisturbed soil and the soil next to the pipes.
-- `fluid-to-evaporator`: Between the upstream fluid and the evaporator or condenser, as in Table 244.
+- `soil-around-the-pipes`: Between the undisturbed soil and the soil next to the pipes.
+- `fluid-to-evaporator` **(chosen)**: Between the upstream fluid and the evaporator or condenser, as in Table 244.
 
-Status: No official answer known.
+Status: No official answer known. Uncertain.
 
 ### May the machine also cool rooms and give their heat to the soil?
 
@@ -4407,13 +4407,13 @@ Status: No official answer known.
 
 [Heat lost by the hot water pipes inside a group](components/hot-water-pipes-of-a-group.yaml), `temperature-of-the-pipes` · Table 278, p. 1069, against §9.7.3.1.2, p. 1070, Table 271, p. 1044, and pp. 1035 and 1036
 
-- `fixed` **(chosen)**: It is always 53 °C. The component does not fill it in. The caller passes 53 for theta_2nd_e.
+- `fixed`: It is always 53 °C, whatever the user enters. Pass 53.
 - `forty-eight`: It is always 48 °C, the value of Table 271 in the sheet on the emission of hot water. Pass 48.
-- `entered`: The user enters it. Pass that value.
+- `entered` **(chosen)**: The user enters it, for each network of pipes. Pass that value, or 53 if the project gives none.
 
 In 2012: The table of names lists it among the parameters, without a conventional value (p. 950), and not among the constants (p. 951). The sheet on emission gives no value either (p. 934). The sentence on p. 952 is the same.
 
-Status: No official answer known.
+Status: No official answer known. Medium confidence.
 
 ### If a group has several identical networks, is the default length that of each one or of all together?
 
@@ -4501,8 +4501,8 @@ Status: The equations settle it for the exchanger. No official answer known.
 
 [Water saved by the taps, showers and baths of a group](components/hot-water-taps.yaml), `what-one-emitter-is` · §9.5.3.1 and Figure 182, p. 1045, against p. 1023
 
-- `one-per-hot-water-system` **(chosen)**: No. Each heater with the taps it supplies is an emitter.
-- `one-per-type-of-heater`: Yes. All taps of the group on heaters of one type are one emitter.
+- `one-per-hot-water-system`: No. Each heater with the taps it supplies is an emitter.
+- `one-per-type-of-heater` **(chosen)**: Yes. All taps of the group on heaters of one type are one emitter.
 
 In 2012: Pages 914 and 936 differ in the same way. The caption of the figure on p. 936 has the numbers in the right order.
 
@@ -4746,7 +4746,7 @@ Status: No official answer known.
 
 [Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `capacity-that-decreases` · Eqs. 331 and 332, p. 314, against Tables 53 and 54, p. 313
 
-- `refuse` **(chosen)**: The text says that both differences are zero or positive by definition. The tables do not ensure it: a daily class very heavy (370) with a two-week class light (250) gives -120 kJ/(K·m²), and heavy (260) with light gives -10. Such a group is outside the domain.
+- `refuse` **(chosen)**: The text says that both differences are zero or positive by definition. The tables do not ensure it: a daily class very heavy (370) with a two-week class light (260) gives -110 kJ/(K·m²). Such a group is outside the domain.
 - `no-extra-capacity`: Replace a negative difference by 0.
 - `raise-the-capacity`: Raise C_ms to C_mq, and C_ma to C_ms. The yearly difference is then smaller too.
 
@@ -4756,10 +4756,10 @@ Status: No official answer known. Regular classes of the official rules are refu
 
 [Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `capacity-of-the-class-light` · Table 54, p. 313, against Tables 89 and 110 of the Th-Bat rules, pp. 318 and 367
 
-- `annexe-iii` **(chosen)**: 250, as Table 54 prints it.
-- `th-bat-rules`: 260, as both tables of the rules for the inputs print it. The other classes are the same in both texts.
+- `annexe-iii`: 250, as Table 54 prints it.
+- `th-bat-rules` **(chosen)**: 260, as both tables of the rules for the inputs print it. The other classes are the same in both texts.
 
-Status: No official answer known. The FAQ RE2020 of the ministry says nothing about it (answers up to 24 September 2026).
+Status: The Th-Bat rules in force and p. 314. No official answer known. The FAQ RE2020 of the ministry says nothing about it (answers up to 24 September 2026).
 
 ### Does the daily mass follow the whole temperature, or only its difference from the slow one?
 
@@ -5098,10 +5098,10 @@ Status: No official answer known.
 
 [How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `centre-of-the-circle` · The figures on p. 246 against the last rows of the tables, pp. 249 and 250
 
-- `window` **(chosen)**: From the window, like d.
-- `building`: From the middle of the building.
+- `window`: From the window, like d.
+- `building` **(chosen)**: From the middle of the building.
 
-Status: No official answer known.
+Status: The figures on p. 246. No official answer known.
 
 ### For which rooms does an obstacle at more than 250 m need 10 m more height?
 
@@ -5352,8 +5352,8 @@ Status: No official answer known.
 
 [What the heating networks of the groups pass on to the generation](components/pipes-between-groups.yaml), `design-temperature-that-is-not-kept` · Eq. 900, p. 597, against the words above it
 
-- `both` **(chosen)**: Both, and the higher result counts.
-- `the-one-that-is-kept`: Only one, the return with a constant return and otherwise the departure. For the other, pass the value that follows from it and the design drop.
+- `both`: Both, and the higher result counts. Pass both design temperatures as they are entered.
+- `the-one-that-is-kept` **(chosen)**: Only one, the return with a constant return and otherwise the departure. For the other, pass the value that follows from it and the design drop.
 
 In 2012: The same words and the same MAX of two (Eq. 962, p. 580). For air handling units Eq. 1010 (p. 599) takes only one, by the control.
 
@@ -5654,13 +5654,13 @@ Status: No official answer known on how the season is found. That there is one i
 
 [Heating season, cooling season or neither](components/season-of-the-day.yaml), `cooling-season-in-summer-comfort` · §13.5.3.1, p. 1399, with p. 90, against Eqs. 88 and 90, p. 93, and p. 90
 
-- `never` **(chosen)**: No. In Th-D every group counts as one without cooling, and such a group has no cooling season. The conditions for Th-D in Eqs. 88 and 90 then have no effect.
+- `never`: No. In Th-D every group counts as one without cooling, and such a group has no cooling season. The conditions for Th-D in Eqs. 88 and 90 then have no effect.
 - `as-in-the-project`: Yes. The season of the group follows Eqs. 87 to 90, with the conditions for Th-D. Only the equipment stays off.
-- `every-group`: Yes, every group, also one without cooling. The season follows Eqs. 87 to 90 for all, so that two groups which differ only in their equipment are treated alike.
+- `every-group` **(chosen)**: Yes, every group, also one without cooling. The season follows Eqs. 87 to 90 for all, so that two groups which differ only in their equipment are treated alike.
 
 In 2012: Its comfort calculation, Th-E, sets the cooling season of every group, cooled or not, to 1 all year and the permissions of the equipment to 0, to simulate summer conditions (Eqs. 82 and 83, p. 92). That speaks against the choice, and most for every-group.
 
-Status: No official answer known. Uncertain.
+Status: No official answer known.
 
 ### From which hour does a decision hold, and what does that mean for the first day of the adaptive comfort period?
 
@@ -6084,12 +6084,12 @@ Status: The more specific text. No official answer known.
 
 [Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `outside-the-period` · Eq. 2546 against the words beside it, p. 1402
 
-- `as-calculated` **(chosen)**: Not always. The formula is used as it is on every day.
-- `forced-to-zero`: Yes, as the page says. It is set to 0 there.
+- `as-calculated`: Not always. The formula is used as it is on every day.
+- `forced-to-zero` **(chosen)**: Yes, as the page says. It is set to 0 there.
 
 In 2012: The method has neither the gap nor the period.
 
-Status: The equation. No official answer known.
+Status: The words of the page. No official answer known.
 
 ### Is the temperature that of the end of the hour or its mean over the hour?
 
@@ -6213,16 +6213,17 @@ In 2012: The tank adds it. Eq. 1480 (p. 981) prints the sum, and p. 1009 says fo
 
 Status: No official answer known for 2020. The previous official text gives it to the tank. The energy is the same.
 
-### Which temperature must the water of the tank have, 53 or 48 °C?
+### Which temperature must the water of the tank have, and is it fixed?
 
 [Hot water or heating water drawn from a storage tank](components/tank-draw.yaml), `temperature-to-deliver` · Eq. 1762, p. 1085, with Table 278, p. 1069, against Table 271, p. 1044
 
-- `fifty-three` **(chosen)**: 53 °C, the value of the sheet on the pipes.
+- `entered` **(chosen)**: The temperature that the user enters for the pipes. Pass that value, or 53 if the project gives none.
+- `fifty-three`: Always 53 °C, the value of the sheet on the pipes. Pass 53.
 - `forty-eight`: 48 °C, the value of the sheet on the taps. Pass 48.
 
 In 2012: Neither table gives a value (pp. 934 and 950).
 
-Status: No official answer known.
+Status: No official answer known. Medium confidence.
 
 ### By which flow is the heat divided to find how far the water of the tank cools?
 
@@ -6295,14 +6296,15 @@ In 2012: The sheet for one tank with a separate heater says that carrying the en
 
 Status: No official answer known.
 
-### Which temperature must the water have, 53 or 48 °C?
+### Which temperature must the water have, and is it fixed?
 
 [Hot water drawn from a tank that a second heater completes](components/tank-draw-with-a-separate-backup.yaml), `temperature-to-deliver` · Eqs. 1762, p. 1085, and 1976, p. 1178, with Table 278, p. 1069, against Table 271, p. 1044
 
-- `fifty-three` **(chosen)**: 53 °C, the value of the sheet on the pipes.
+- `entered` **(chosen)**: The temperature that the user enters for the pipes. Pass that value, or 53 if the project gives none.
+- `fifty-three`: Always 53 °C, the value of the sheet on the pipes. Pass 53.
 - `forty-eight`: 48 °C, the value of the sheet on the taps. Pass 48.
 
-Status: No official answer known.
+Status: No official answer known. Medium confidence.
 
 ### Do the losses of an hour follow the temperatures at its start or at its end?
 
@@ -6847,11 +6849,11 @@ Status: No official answer known.
 
 [Stages and results of the simulated test of a heat pump water heater](components/water-heater-test-hour.yaml), `hour-of-the-stop` · Eq. 2241, pp. 1283 and 1284, against tes in Table 304, p. 1272
 
-- `counts` **(chosen)**: Yes. It is the first hour of the next cycle.
-- `does-not-count`: No, as printed. A cycle of 11 hours counts as 10.
+- `counts`: Yes. It is the first hour of the next cycle.
+- `does-not-count` **(chosen)**: No, as printed. A cycle of 11 hours counts as 10.
 - `counts-for-the-48-hours-too`: Yes, both in the cycle and in the length of stage D.
 
-Status: No official answer known.
+Status: No official answer known. Uncertain.
 
 ### What if the heat pump works for a part of the hour in more than one hour of the first heating?
 
@@ -7981,12 +7983,12 @@ Status: Read from Eq. 30 and p. 1402. No official answer known.
 
 [How cold the cooling coils in the emitters are, and how much air they cool, in one hour](components/cooling-coils-of-the-emitters.yaml), `emitters-that-dry-the-air` · pp. 527 and 546, with Table 81, p. 507
 
-- `every-coil-in-room-air`: Every emitter that blows air of the room over a cold coil, also if its fans are counted elsewhere, for example in the power of an air conditioner. No formula changes. The caller gives such an emitter its coil too, with a Q_m_recirc of 0.
-- `only-with-declared-fans` **(chosen)**: Only an emitter with local fans, whose Gest_VCV is not none in fans-of-the-emitters. No formula changes. The caller gives all others batterie none.
+- `every-coil-in-room-air` **(chosen)**: Every emitter that blows air of the room over a cold coil, also if its fans are counted elsewhere, for example in the power of an air conditioner. No formula changes. The caller gives such an emitter its coil too, with a Q_m_recirc of 0.
+- `only-with-declared-fans`: Only an emitter with local fans, whose Gest_VCV is not none in fans-of-the-emitters. No formula changes. The caller gives all others batterie none.
 
 In 2012: Page 525 has the same words.
 
-Status: No official answer known. Uncertain.
+Status: No official answer known. Medium confidence.
 
 ### How much air does a coil of constant temperature cool if the room is not warmer than the coil?
 
@@ -8153,10 +8155,10 @@ Status: No official answer known. Uncertain. Types 1 and 2 differ only after an 
 
 [Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `cooling-in-the-same-home` · Is_emetteur_froid, Table 265, p. 1017, and iclim, p. 1008
 
-- `keep-the-cooling` **(chosen)**: Describe the cooling as in any other home, with emitters of its own. The default convectors only heat.
-- `no-cooling`: Leave it out. Page 1008 gives 0 for iclim, so the group is not cooled.
+- `keep-the-cooling`: Describe the cooling as in any other home, with emitters of its own. The default convectors only heat.
+- `no-cooling` **(chosen)**: Leave it out. Page 1008 gives 0 for iclim, so the group is not cooled.
 
-Status: No official answer known.
+Status: No official answer known. Uncertain.
 
 ### Do two groups of a house that share a cooler have one network between them and the cooler, or one each?
 
@@ -10075,12 +10077,12 @@ Status: No official answer known.
 
 [Outdoor air that passes through a buried duct](components/ground-duct.yaml), `several-units` · Eq. 722, p. 437, with pp. 364, 376 and 409, against pp. 458 and 460
 
-- `all-flows-first` **(chosen)**: First the run flow-of-the-previous-hour, once for all. Then every unit finds its flow of this hour. Then the run flow-of-this-hour, once, with all these flows, for the balanced units. A unit that just blows air in keeps the result of the first run.
-- `one-temperature`: The same, but every unit takes the result of the second run.
+- `all-flows-first`: First the run flow-of-the-previous-hour, once for all. Then every unit finds its flow of this hour. Then the run flow-of-this-hour, once, with all these flows, for the balanced units. A unit that just blows air in keeps the result of the first run.
+- `one-temperature` **(chosen)**: First the run flow-of-the-previous-hour, once for all. Then every unit finds its flow of this hour. Then the run flow-of-this-hour, once, with all these flows. Where both kinds of unit share the duct, every unit takes the result of this second run.
 
 In 2012: Page 476 also says that the temperature is the same for all.
 
-Status: No official answer known.
+Status: The pages, for the one temperature. No official answer known on the hour of its flow.
 
 ### Does the summer comfort calculation Th-D have the ground duct?
 
@@ -13078,7 +13080,7 @@ Status: No official answer known. The equation is clear.
 
 ### What happens if the pump runs although the loop would cool the tank?
 
-[Solar collectors that heat a tank of water](components/solar-loop.yaml), `loop-that-cools-the-tank` · Eq. 1971 and the sentence under Eq. 1970, p. 1169
+[Solar collectors that heat a tank of water](components/solar-loop.yaml), `loop-that-cools-the-tank` · Eqs. 1965 and 1967, p. 1168, with the conditions of Eqs. 1970 and 1971, p. 1169
 
 - `as-printed` **(chosen)**: The tank loses that heat. Q_sol is negative.
 - `never-below-zero`: Q_sol is at least 0. The pump still uses electricity.
@@ -13092,10 +13094,10 @@ Status: No official answer known.
 
 [Solar collectors that heat a tank of water](components/solar-loop.yaml), `tank-at-its-highest-temperature` · p. 1186, against Eqs. 1970 and 1971, p. 1169
 
-- `tank-limits` **(chosen)**: The loop does not know. It returns its heat and the electricity of the pump, and the tank sheds what is too much (Eq. 1779 in tank-zones).
-- `pump-stops`: Yes. Q_sol, the electricity and phi_vc are then 0. This component has no input for the highest temperature, so it is not calculated here.
+- `tank-limits`: The loop does not know. It returns its heat and the electricity of the pump, and the tank sheds what is too much (Eq. 1779 in tank-zones).
+- `pump-stops` **(chosen)**: Yes. Q_sol, the electricity and phi_vc are then 0.
 
-Status: No official answer known.
+Status: No official answer known. Medium confidence.
 
 ### Which solution of Eq. 1966 is the temperature of the loop?
 
@@ -14315,7 +14317,7 @@ Status: No official answer known.
 [Conditions of the simulated test of a heat pump water heater](components/water-heater-test-setup.yaml), `temperature-to-deliver` · Sheet 9.22 is silent. p. 1275, with Table 271, p. 1044, and Table 278, p. 1069
 
 - `forty-eight` **(chosen)**: 48 °C, the value of the sheet on the taps.
-- `fifty-three`: 53 °C, the value of the sheet on the pipes and our choice for the year. A tank whose top is not above 53 °C then gives nothing.
+- `fifty-three`: 53 °C, the value of the sheet on the pipes. A tank whose top is not above 53 °C then gives nothing.
 
 Status: No official answer known.
 
@@ -14404,14 +14406,14 @@ Status: No official answer known.
 
 [Solar and light factors of one window](components/window-factors.yaml), `parts-of-the-default` · Eq. 215 and the sentence below Eq. 216, p. 238
 
-- `from-the-heat-given-off` **(chosen)**: What is taken off comes from the second part first, then from the third and last from the first. The sunlight that enters directly stays the same as long as possible.
+- `from-the-heat-given-off`: What is taken off always comes from the second part first, then from the third and last from the first. Pass default, also if the parts of the Th-S rules are known.
 - `in-proportion`: Each part shrinks by the same share.
 - `from-the-direct-sunlight`: The 0.1 comes off the first part and the others stay. Where the first part is smaller than what comes off, it falls below 0.
-- `by-the-th-s-rules`: The page refers to the Th-S rules for the division. They are not part of Annexe III, so this option cannot be calculated here. A caller who has the three parts gives them as known values.
+- `by-the-th-s-rules` **(chosen)**: The Th-S rules give the three parts. Pass them as known values, with bare_factors_c given. If they are missing and default is given, what is taken off comes from the second part first, then from the third and last from the first.
 
 In 2012: Page 305 has the same sentence.
 
-Status: No official answer known.
+Status: The page itself, for where the parts come from. No official answer known for a default without them.
 
 ### What do Eqs. 235 to 237 say beyond the right edge?
 
@@ -15721,8 +15723,8 @@ Status: Settled by the equation.
 
 [Electricity of the escalators of a building in one hour, and the share of each zone](components/escalators.yaml), `moving-walkway` · Eq. 2325, p. 1317
 
-- `same-model` **(chosen)**: Only in the open hours. In the closed ones it is at rest like an escalator, and if it slows down it takes Pslowspeed.
-- `every-hour`: Yes, day and night. To calculate it, give Pnoload as Pstandby.
+- `same-model`: Only in the open hours. In the closed ones it is at rest like an escalator, and if it slows down it takes Pslowspeed.
+- `every-hour` **(chosen)**: Yes, day and night. To calculate it, give Pnoload as Pstandby.
 
 Status: No official answer known.
 
@@ -16058,12 +16060,12 @@ Status: The text itself settles it.
 
 [Blinds and openings of a veranda or other glazed space](components/glazed-buffer-space-control.yaml), `which-opening-is-kept` · Eq. 105 against the sentence above it, p. 117, and Table 15
 
-- `wanted` **(chosen)**: The one that they wanted, as printed. Walls that were shut in the evening because of the weather then open when people go to bed.
-- `real`: The real one. Walls that were shut because of the weather stay shut.
+- `wanted`: The one that they wanted, as printed. Walls that were shut in the evening because of the weather then open when people go to bed.
+- `real` **(chosen)**: The real one. Walls that were shut because of the weather stay shut.
 
 In 2012: The same sentence and the same equation (144), on p. 130.
 
-Status: No official answer known.
+Status: No official answer known. Medium confidence.
 
 ### Does the energy of plug loads count?
 

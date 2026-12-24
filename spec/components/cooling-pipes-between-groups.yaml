@@ -44,8 +44,8 @@ inputs:
   theta_dep_ds: { unit: degC, per: ds, from: temperatures-of-the-cooling-pipes.theta_dep, meaning: 'temperature of the water that leaves for the emitters. For a network at rest it is that of its room (Eqs. 868 and 869, p. 579), and it counts, see the reading networks-at-rest. No effect with air' }
   theta_ret_ds: { unit: degC, per: ds, from: temperatures-of-the-cooling-pipes.theta_ret, meaning: 'temperature of the water that comes back, warmer than it left. No effect with air' }
   q_resid_ds: { unit: m**3/h, per: ds, meaning: 'lowest flow of the network while it runs, the same q_resid as in temperatures-of-the-cooling-pipes. No effect with air. See the reading lowest-flow-of-the-others' }
-  theta_dep_dim_fr: { unit: degC, per: ds, meaning: 'design departure temperature of the network. No effect with air. See the reading design-temperature-that-is-not-kept' }
-  theta_ret_dim_fr: { unit: degC, per: ds, meaning: 'design return temperature of the network. No effect with air. See the reading design-temperature-that-is-not-kept' }
+  theta_dep_dim_fr: { unit: degC, per: ds, meaning: 'design departure temperature of the network. With a constant return pass theta_ret_dim_fr + dtheta_em_dim_fr here. No effect with air. See the reading design-temperature-that-is-not-kept' }
+  theta_ret_dim_fr: { unit: degC, per: ds, meaning: 'design return temperature of the network. With any other control than a constant return pass theta_dep_dim_fr - dtheta_em_dim_fr here. No effect with air. See the reading design-temperature-that-is-not-kept' }
   dtheta_em_dim_fr: { unit: K, per: ds, meaning: 'design difference, departure less return, printed Δθem_dim_fr. It is negative: -5 for water that leaves at 7 °C and comes back at 12 °C. It is needed for every network with water. No effect with air' }
 
 equations:
@@ -160,8 +160,8 @@ readings:
     in_2012: The same equations (Eqs. 953 and 955, p. 577, and Eq. 961, p. 579), without the words on the useful areas.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: useful-area
       against: 'The sentence above the equation (p. 595) speaks of the useful areas of the groups, not of the part of them that is cooled.'
   design-temperature-that-is-not-kept:
@@ -170,22 +170,23 @@ readings:
     where: Eq. 910, p. 600, against the words above it
     options:
       both:
-        says: Both, and the lower result counts.
-      the-one-that-is-kept:
-        says: Only one, the return with a constant return and otherwise the departure. For the other, pass the value that follows from it and the design difference.
+        says: Both, and the lower result counts. Pass both design temperatures as they are entered.
         effect: elsewhere
         in: caller
-    chosen: both
+      the-one-that-is-kept:
+        says: Only one, the return with a constant return and otherwise the departure. For the other, pass the value that follows from it and the design difference.
+    chosen: the-one-that-is-kept
     because: >
-      The equation takes the lower of the two, and the control of the networks is not in the table of this sheet (Table 99, pp. 589 and 590). The words above it name one temperature for each control, and for the networks of air handling units Eq. 956 (p. 618) takes only that one. If departure less return is the design difference, both options give the same.
-      temperatures-of-the-cooling-pipes ignores the temperature that is not kept. Do not leave a value there that was never thought about. The inputs decide, so no formula changes.
+      The words right above Eq. 910 (p. 600) name one temperature for each control: the departure if that is kept or follows the weather, and the return if that is kept. The table of the pipes in a group (p. 571) defines each design temperature only for its own control. So the other one has no value of its own. For the networks of air handling units Eqs. 953 and 956 (p. 618) write it out: only the one that is kept counts.
+      So the caller fills in the other one, from the design difference, and the lower of the two in Eq. 910 is then the right one in every case. The inputs decide, so no formula changes. If departure less return already is that difference, nothing changes.
+      Two judges who saw only the pages chose this apart from each other, 70 and 60 % sure.
     in_2012: The same words and the same MIN of two (Eq. 970, p. 582).
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
-      would_choose: the-one-that-is-kept
-      against: 'The words above the equation (p. 600) name one temperature for each kind of control. For the networks of air handling units the equation on p. 618 takes only that one.'
+      level: medium
+      sign: outvoted
+      would_choose: both
+      against: 'Equation 910 (p. 600) clearly takes the lower result of both, and the table of this sheet (Table 99, p. 590) lists both temperatures without naming a control.'
   lowest-flow-of-the-others:
     kind: gap
     question: Does the lowest flow of a network also count while that network is at rest?
