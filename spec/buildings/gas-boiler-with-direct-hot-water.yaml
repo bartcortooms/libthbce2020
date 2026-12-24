@@ -16,7 +16,7 @@ things:
     is: 'the heat generation'
     part_of: building
     words: [heats-rooms, makes-hot-water, heater-without-a-tank, not-in-a-cascade]
-    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: all, temperature-of-a-generation: all, generation-totals: all }
+    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: all, temperature-of-a-generation: all, generation-totals: all, heat-of-several-heaters: [heating, hot-water] }
   boiler:
     is: 'the gas boiler, the only heater'
     part_of: generation
@@ -33,10 +33,10 @@ expected:
   - { input: generation-control@generation/heating.id_encl, from: without-effect, page: '677, 680', because: 'without effect: the heating season decides for heating' }
   - { input: generation-control@generation/hot-water.id_encl, from: hot-water-pipes-between-groups@group.id_encl, page: '670, 1078' }
   - { input: generation-totals@generation.id_relance_ch, from: temperature-of-a-generation@generation.id_relance_ch, page: '670, 688' }
-  - { input: generation-control@generation/heating.Q_fou_1, from: combustion-boiler@boiler.Q_fou_ch, page: '673, 677' }
-  - { input: generation-control@generation/hot-water.Q_fou_1, from: combustion-boiler@boiler.Q_fou_ecs, page: '673, 677' }
-  - { input: generation-totals@generation.Q_cef_1_50, from: [combustion-boiler@boiler.Q_cef_1_50], page: '688, 708' }
-  - { input: generation-totals@generation.Q_cef_3_50, from: [combustion-boiler@boiler.Q_cef_3_50], page: '688, 708' }
+  - { input: generation-control@generation/heating.Q_fou_1, from: heat-of-several-heaters@generation/heating.Q_fou_tot, page: '673, 677' }
+  - { input: generation-control@generation/hot-water.Q_fou_1, from: heat-of-several-heaters@generation/hot-water.Q_fou_tot, page: '673, 677' }
+  - { input: generation-totals@generation.Q_cef_1_50, from: [heat-of-several-heaters@generation/heating.Q_cef_50_compte], page: '670, 688' }
+  - { input: generation-totals@generation.Q_cef_3_50, from: [heat-of-several-heaters@generation/hot-water.Q_cef_50_compte], page: '670, 688' }
   - { input: combustion-boiler@boiler.Q_req_ecs, from: generation-control@generation/hot-water.Q_req, page: '675, 704' }
   - { input: combustion-boiler@boiler.Q_req_ch, from: generation-control@generation/heating.Q_req, page: '677, 706' }
   - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ch, from: [combustion-boiler@boiler.Q_fou_ch], page: 959 }
@@ -46,3 +46,15 @@ expected:
   - { input: combustion-boiler@boiler.id_encl, from: hot-water-pipes-between-groups@group.id_encl, page: '670, 1078' }
   - { input: combustion-boiler@boiler.theta_aval_ecs, from: temperature-of-a-generation@generation.theta_aval_ecs, page: 671 }
   - { input: combustion-boiler@boiler.theta_aval_ch, from: temperature-of-a-generation@generation.theta_aval_ch, page: '671, 672' }
+  - { input: heat-of-several-heaters@generation/heating.Q_fou, from: [combustion-boiler@boiler.Q_fou_ch], page: '673, 677' }
+  - { input: heat-of-several-heaters@generation/heating.Q_cef_50, from: [combustion-boiler@boiler.Q_cef_1_50], page: '688, 708' }
+  - { input: generation-totals@generation.Q_rep_ch, from: heat-of-several-heaters@generation/heating.Q_rep, page: 677, because: 'Eq. 1028: the demand less what all heaters gave' }
+  - { input: heat-of-several-heaters@generation/hot-water.Q_fou, from: [combustion-boiler@boiler.Q_fou_ecs], page: '673, 677' }
+  - { input: heat-of-several-heaters@generation/hot-water.Q_cef_50, from: [combustion-boiler@boiler.Q_cef_3_50], page: '688, 708' }
+  - { input: generation-totals@generation.Q_rep_ecs, from: heat-of-several-heaters@generation/hot-water.Q_rep, page: 675, because: 'the demand less what all heaters gave' }
+  - { input: own-electricity-of-a-building@building.W_elec_cons, from: [energy-use-of-a-zone-or-building@building.W_elec_cons_ch, energy-use-of-a-zone-or-building@building.W_elec_cons_ecs, energy-use-of-a-zone-or-building@building.W_elec_cons_ecl, energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist], zero: [energy-use-of-a-zone-or-building@building.W_elec_cons_fr, energy-use-of-a-zone-or-building@building.W_elec_cons_depl], page: '1392, 1394', because: 'electricity per use; the plug loads are a given of the project' }
+  - { input: own-electricity-of-a-building@building.W_elec_tous_usages_autre, from: nothing, page: 1393, because: 'empty list: there is no other building' }
+  - { input: generation-totals@generation.phi_vc, from: [combustion-boiler@boiler.phi_vc], page: '688, 708' }
+  - { input: generation-totals@generation.W_rechauffe, from: hot-water-pipes-between-groups@group.W_rechauffe, page: 688, because: 'Eq. 1057: the generation that supplies the loop' }
+  - { input: heat-of-several-heaters@generation/heating.Q_cef_engen, from: combustion-boiler@boiler.Q_cef_1_engen, page: '670, 688', because: 'the fuel of the same heater' }
+  - { input: heat-of-several-heaters@generation/hot-water.Q_cef_engen, from: combustion-boiler@boiler.Q_cef_3_engen, page: '670, 688', because: 'the fuel of the same heater' }

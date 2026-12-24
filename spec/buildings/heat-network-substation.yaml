@@ -16,7 +16,7 @@ things:
     is: 'the heat generation'
     part_of: building
     words: [heats-rooms, makes-hot-water, heater-without-a-tank, not-in-a-cascade]
-    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: all, temperature-of-a-generation: all, generation-totals: all }
+    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: all, temperature-of-a-generation: all, generation-totals: all, heat-of-several-heaters: [heating, hot-water] }
   substation:
     is: 'the substation, the only heater, run once for each use'
     part_of: generation
@@ -33,9 +33,21 @@ expected:
   - { input: generation-control@generation/hot-water.id_encl, from: hot-water-pipes-between-groups@group.id_encl, page: '670, 1078' }
   - { input: generation-totals@generation.id_relance_ch, from: temperature-of-a-generation@generation.id_relance_ch, page: '670, 688' }
   - { input: temperature-of-a-generation@generation.Q_sys_ch, from: [losses-of-the-shared-heating-pipes@group.Q_sys_ch], page: 608, because: 'there are shared pipes; Eq. 919 of the network without them is not added' }
-  - { input: generation-control@generation/heating.Q_fou_1, from: district-network-substation@substation/heating.Q_fou, page: 677 }
-  - { input: generation-control@generation/hot-water.Q_fou_1, from: district-network-substation@substation/hot-water.Q_fou, page: 677 }
+  - { input: generation-control@generation/heating.Q_fou_1, from: heat-of-several-heaters@generation/heating.Q_fou_tot, page: '673, 677' }
+  - { input: generation-control@generation/hot-water.Q_fou_1, from: heat-of-several-heaters@generation/hot-water.Q_fou_tot, page: '673, 677' }
   - { input: heating-and-cooling-need@group.Aut_ch_pro, from: running-season-of-a-group@group.Aut_ch_eff, page: '524, 506, 555', because: 'for the energy use the effective season counts, not that of the group alone' }
   - { input: heating-and-cooling-need@group.Aut_fr_pro, from: [nothing], zero: [running-season-of-a-group@group.Aut_fr_eff], page: '90, 554', because: 'the group is not cooled, so the value is 0 all year' }
   - { input: district-network-substation@substation/heating.theta_aval, from: temperature-of-a-generation@generation.theta_aval_ch, page: '671, 672, 935' }
   - { input: district-network-substation@substation/hot-water.theta_aval, from: temperature-of-a-generation@generation.theta_aval_ecs, page: '671, 935' }
+  - { input: heat-of-several-heaters@generation/heating.Q_fou, from: [district-network-substation@substation/heating.Q_fou], page: 677 }
+  - { input: generation-totals@generation.Q_rep_ch, from: heat-of-several-heaters@generation/heating.Q_rep, page: 677, because: 'Eq. 1028: the demand less what all heaters gave' }
+  - { input: heat-of-several-heaters@generation/hot-water.Q_fou, from: [district-network-substation@substation/hot-water.Q_fou], page: 677 }
+  - { input: generation-totals@generation.Q_rep_ecs, from: heat-of-several-heaters@generation/hot-water.Q_rep, page: 675, because: 'the demand less what all heaters gave' }
+  - { input: own-electricity-of-a-building@building.W_elec_cons, from: [energy-use-of-a-zone-or-building@building.W_elec_cons_ecs, energy-use-of-a-zone-or-building@building.W_elec_cons_ecl, energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist, energy-use-of-a-zone-or-building@building.W_elec_cons_depl], zero: [energy-use-of-a-zone-or-building@building.W_elec_cons_ch, energy-use-of-a-zone-or-building@building.W_elec_cons_fr], page: '1392, 1394, 939', because: 'the uses one by one, Eq. 2517 and 2535; the sums W_elec_hors_mobilier and W_elec_tous_usages would count them twice. The plug loads come on top (Eq. 2519), no listed result gives them alone' }
+  - { input: own-electricity-of-a-building@building.W_elec_tous_usages_autre, from: nothing, page: 1393, because: 'empty list: there is no other building in the project (Eq. 2525)' }
+  - { input: generation-totals@generation.phi_vc, from: nothing, zero: [district-network-substation@substation/heating.phi_vc, district-network-substation@substation/hot-water.phi_vc], page: '688, 939', because: '0: all losses of the substation count as outside the heated volume (Eq. 1480). The place belongs to phi_vc of the two runs' }
+  - { input: heat-of-several-heaters@generation/heating.Q_cef_engen, from: [district-network-substation@substation/heating.Q_cef_1_60], page: '688, 939, 940' }
+  - { input: heat-of-several-heaters@generation/hot-water.Q_cef_engen, from: [district-network-substation@substation/hot-water.Q_cef_3_60], page: '688, 939, 940' }
+  - { input: generation-totals@generation.Q_cef_1_50, from: heat-of-several-heaters@generation/heating.Q_cef_50_compte, page: '670, 688' }
+  - { input: generation-totals@generation.Q_cef_3_50, from: heat-of-several-heaters@generation/hot-water.Q_cef_50_compte, page: '670, 688' }
+  - { input: generation-totals@generation.W_rechauffe, from: hot-water-pipes-between-groups@group.W_rechauffe, page: 688, because: 'Eq. 1057: the generation that supplies the loop' }

@@ -1,0 +1,527 @@
+id: extract-air-heat-pump-performance-table
+title: Performance at full load of a heat pump on extracted air, alone or mixed with outdoor air
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.6.4.1, 16.6.4.3 and 16.6.4.5
+  sheet: 16.6, heat pumps from extracted air to water of NIBE
+summary: >
+  A heat pump gives more heat for the same electricity when its air is warm and its water cool. This machine has two tables of performance: one for the extracted air of the ventilation alone and one for a mixture with outdoor air.
+  Each holds the COP, which is heat given divided by electricity used, and the electric power absorbed. Rows are temperatures of the water, and columns temperatures of the air.
+  This component corrects what was measured or declared, and completes the column of the pivot, the one cell that is always known: air at 20 °C for extracted air alone and at 15 °C for the mixture.
+how_often: { is: once, page: 1454 }
+how_to_use: >
+  Run it once per use before the first hour of the year: once for heating and once for hot water. Both tables are always completed. For a machine that never mixes, ignore the results with melange in their name.
+  The other columns differ from that of the pivot by one factor for each temperature of the air. extract-air-heat-pump-at-full-load has these factors and applies them (Tables 367, 370, 375 and 378).
+  The sheet is for homes of 200 m² at most, and for larger ones with a backup (p. 1448). The caller checks that.
+  A machine on extracted air that was not tested at the flow of the home: find COP and power at the pivot on the straight line between the tests with the flows below and above it, and enter those before any correction (pp. 1454, 1455 and 1459). That step is not calculated here. The mixture always has the same flow, 350 m³/h (p. 1479). See the reading flow-outside-the-tests.
+  The rest is like heat-pump-performance-table, which is for all other machines.
+
+indexes:
+  row: 'rows of the printed table, one for each temperature of the water. Both tables of one use have the same rows, and all lists follow the order of theta_aval'
+
+constants:
+  f_justified: { unit: '1', value: '0.9', table: '362', page: 1457, meaning: 'factor on a COP that was tested and not certified. This name and the next are ours' }
+  f_declared: { unit: '1', value: '0.8', table: '362', page: 1457, meaning: 'factor on a COP that is only declared by the maker, and on the largest useful value to get the default' }
+
+tables:
+  COPutilmax:
+    unit: '1'
+    by: [usage, matrice]
+    table: text below Tables 363, 364, 371 and 372
+    page: '1458, 1459, 1463, 1464'
+    meaning: 'largest useful COP at the pivot when nothing was measured'
+    values: { heating: { extract: '3.1', mixed: '2.8' }, hot-water: { extract: '2.64', mixed: '2.46' } }
+  Pabspivot:
+    unit: kW
+    by: [usage, matrice]
+    table: text below Tables 363, 364, 371 and 372
+    page: '1458, 1459, 1463, 1464'
+    meaning: 'power absorbed at the pivot if nothing is known. The pages print no unit. Page 1454 gives kW'
+    values: { heating: { extract: '0.9', mixed: '1.3' }, hot-water: { extract: '0.73', mixed: '0.6' } }
+  rang_aval:
+    unit: '1'
+    by: [usage, theta_aval]
+    table: 363, 364, 371 and 372, with 365, 368, 373 and 376
+    page: '1458, 1459, 1461, 1463, 1464, 1465, 1466'
+    meaning: 'order in which the rows are entered, printed priorité. 1 is the row of the pivot'
+    values:
+      heating: { '23.5': '4', '32.5': '1', '42.5': '2', '51': '3', '60': '5' }
+      hot-water: { '5': '7', '15': '5', '25': '3', '35': '2', '45': '1', '55': '4', '65': '6' }
+  Cnnav_COP:
+    unit: '1'
+    by: [theta_aval]
+    table: 366, 369, 374 and 377
+    page: '1460, 1461, 1465, 1467'
+    meaning: 'COP of a row divided by the COP of the pivot row. For heating, 51 is divided by 42.5, and 60 by 51. The numbers are the same for both tables, and those for heating and hot water have no temperature in common. The pivots have none'
+    values: { '23.5': '1.1', '42.5': '0.8', '51': '0.8', '60': '0.8', '5': '1.8', '15': '1.6', '25': '1.4', '35': '1.2', '55': '0.8', '65': '0.6' }
+  Cnnav_Pabs:
+    unit: '1'
+    by: [theta_aval]
+    table: 366, 369, 374 and 377
+    page: '1460, 1461, 1465, 1467'
+    meaning: 'the same for the power absorbed'
+    values: { '23.5': '1.09', '42.5': '0.9', '51': '0.915', '60': '0.91', '5': '1.4', '15': '1.3', '25': '1.2', '35': '1.1', '55': '0.9', '65': '0.8' }
+  T_aval:
+    unit: '1'
+    by: [theta_aval]
+    table: 363, 364, 371 and 372
+    page: '1458, 1459, 1463, 1464'
+    meaning: 'temperature of the water of each row as a number of °C. No formula uses it, only the properties'
+    values: { '5': '5', '15': '15', '23.5': '23.5', '25': '25', '32.5': '32.5', '35': '35', '42.5': '42.5', '45': '45', '51': '51', '55': '55', '60': '60', '65': '65' }
+
+inputs:
+  usage: { unit: choice, one_of: [heating, hot-water], meaning: 'the use of this run. The name is ours' }
+  theta_aval: { unit: choice, per: row, one_of: ['5', '15', '23.5', '25', '32.5', '35', '42.5', '45', '51', '55', '60', '65'], meaning: 'temperature of the water of the row in °C, the mean of what leaves the machine and what returns (p. 1457). For heating 23.5, 32.5, 42.5, 51 and 60, for hot water 5 to 65 in steps of 10' }
+  Statut_air_extrait: { unit: choice, one_of: [measured, declared, default], meaning: 'what is known for the table of extracted air alone. measured: at least the pivot was tested and is certified or justified (Statut_données_PC = 1). declared: the maker only declares the pivot (2, with StatutCOPpivot = 1). default: nothing is known (2, with StatutCOPpivot = 2) (pp. 1450 and 1456)' }
+  Val_COP_air_extrait: { unit: '1', meaning: 'COP at the pivot that the maker declares, before any correction. No effect in the other cases, for example 0' }
+  Val_Pabs_air_extrait: { unit: kW, meaning: 'power absorbed at the pivot, if declared. No effect in the other cases, for example 0' }
+  Performance_air_extrait: { unit: '1', per: row, meaning: 'COP measured at full load with this water and with extracted air at 20 °C, before any correction. 0 if the row was not measured. See the reading other-temperatures-of-the-air' }
+  COR_air_extrait: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'status of that COP: certified (1), justified (2) (p. 1450), or none for an empty row' }
+  Pabs_air_extrait_saisi: { unit: kW, per: row, meaning: 'power absorbed in the same test, with the compressor, the auxiliaries inside the machine, and all or part of what moves the air and water outside it (p. 1456). 0 if the row was not measured' }
+  Statut_melange: { unit: choice, one_of: [measured, declared, default], meaning: 'the same for the table of the mixture. No effect on a machine that never mixes: default will do. See the reading data-of-two-tables' }
+  Val_COP_melange: { unit: '1', meaning: 'the same for the table of the mixture' }
+  Val_Pabs_melange: { unit: kW, meaning: 'the same for the table of the mixture' }
+  Performance_melange: { unit: '1', per: row, meaning: 'the same for the table of the mixture, with air at 15 °C' }
+  COR_melange: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for the table of the mixture, with air at 15 °C' }
+  Pabs_melange_saisi: { unit: kW, per: row, meaning: 'the same for the table of the mixture, with air at 15 °C' }
+
+equations:
+  rang_l:
+    unit: '1'
+    per: row
+    basis: 'Tables 363, 364, 371 and 372, which show it without a formula'
+    is: >
+      rang_aval[usage, theta_aval]
+    meaning: 'place of the row in the order in which rows are entered. The pivot row has 1'
+  n_ex:
+    unit: '1'
+    basis: 'Ours. It counts the rows that were entered'
+    is: >
+      sum_over(row, 1 if COR_air_extrait != 'none' else 0)
+    meaning: 'number of measured rows in the table for extracted air alone, at 20 °C'
+  COP_corr_ex:
+    unit: '1'
+    per: row
+    table: '362'
+    page: 1457
+    basis: 'Table 362 gives the rule in words, without a number'
+    is: >
+      Performance_air_extrait if COR_air_extrait == 'certified' else f_justified * Performance_air_extrait
+    meaning: 'measured COP after the correction for its status, or 0 if the row is empty'
+  COP_pivot_ex:
+    unit: '1'
+    table: '362'
+    page: 1457
+    basis: 'Table 362 gives the rule in words, without a number'
+    is: >
+      sum_over(row, COP_corr_ex if rang_l == 1 else 0) if Statut_air_extrait == 'measured'
+      else (min(f_declared * Val_COP_air_extrait, COPutilmax[usage, 'extract']) if Statut_air_extrait == 'declared' else f_declared * COPutilmax[usage, 'extract'])
+    meaning: 'COP at the pivot of the table for extracted air alone, at 20 °C. Only a declared COP is capped, after its reduction. See the reading values-of-the-maker'
+  Pabs_pivot_air_extrait:
+    unit: kW
+    section: 16.6.4.1
+    page: '1455, 1456'
+    basis: 'An entered power is used without a correction. The default is printed with each table'
+    is: >
+      sum_over(row, Pabs_air_extrait_saisi if rang_l == 1 else 0) if Statut_air_extrait == 'measured' else (Val_Pabs_air_extrait if Statut_air_extrait == 'declared' else Pabspivot[usage, 'extract'])
+    meaning: 'power absorbed at the pivot. See the reading default-power'
+  COP_brut_ex:
+    unit: '1'
+    basis: 'Ours. Only an option of the reading filling-from-corrected-values uses it'
+    is: >
+      sum_over(row, Performance_air_extrait if rang_l == 1 else 0) if Statut_air_extrait == 'measured' else COP_pivot_ex
+    meaning: 'the same before the correction of a measured value'
+  COP_42_5_ex:
+    unit: '1'
+    section: 16.6.4.3.2 and 16.6.4.5.2
+    page: '1461, 1466'
+    basis: 'The lines « si … = 0 », printed without a number'
+    is: >
+      sum_over(row, (COP_corr_ex if COP_corr_ex > 0 else COP_pivot_ex * Cnnav_COP[theta_aval]) if theta_aval == '42.5' else 0)
+    meaning: 'COP for water at 42.5 °C. Row 51 starts from it. 0 for hot water, whose table has no such row'
+  COP_51_ex:
+    unit: '1'
+    section: 16.6.4.3.2 and 16.6.4.5.2
+    page: '1461, 1466'
+    basis: 'The lines « si … = 0 », printed without a number'
+    is: >
+      sum_over(row, (COP_corr_ex if COP_corr_ex > 0 else COP_42_5_ex * Cnnav_COP[theta_aval]) if theta_aval == '51' else 0)
+    meaning: 'the same for water at 51 °C. Row 60 starts from it'
+  COP_air_extrait:
+    unit: '1'
+    per: row
+    section: 16.6.4.3.2 and 16.6.4.5.2
+    page: '1461, 1466'
+    basis: 'The lines « si … = 0 », printed without a number'
+    is: >
+      COP_pivot_ex if rang_l == 1 else (COP_corr_ex if COP_corr_ex > 0
+      else (COP_42_5_ex if theta_aval == '51' else (COP_51_ex if theta_aval == '60' else COP_pivot_ex)) * Cnnav_COP[theta_aval])
+    meaning: 'COP of each row in the column of the pivot of the table for extracted air alone, at 20 °C. The page gives the column first and then the row, as in ValCOP(4,2)'
+  Pabs_42_5_ex:
+    unit: kW
+    section: 16.6.4.3.2 and 16.6.4.5.2
+    page: '1462, 1467'
+    basis: 'The page says that the powers are completed in the same way, with coefficients of their own'
+    is: >
+      sum_over(row, (Pabs_air_extrait_saisi if Pabs_air_extrait_saisi > 0 else Pabs_pivot_air_extrait * Cnnav_Pabs[theta_aval]) if theta_aval == '42.5' else 0)
+    meaning: 'power for water at 42.5 °C. Row 51 starts from it. 0 for hot water'
+  Pabs_51_ex:
+    unit: kW
+    section: 16.6.4.3.2 and 16.6.4.5.2
+    page: '1462, 1467'
+    basis: 'The page says that the powers are completed in the same way, with coefficients of their own'
+    is: >
+      sum_over(row, (Pabs_air_extrait_saisi if Pabs_air_extrait_saisi > 0 else Pabs_42_5_ex * Cnnav_Pabs[theta_aval]) if theta_aval == '51' else 0)
+    meaning: 'the same for water at 51 °C. Row 60 starts from it'
+  Pabs_air_extrait:
+    unit: kW
+    per: row
+    section: 16.6.4.3.2 and 16.6.4.5.2
+    page: '1462, 1467'
+    basis: 'The page says that the powers are completed in the same way, with coefficients of their own'
+    is: >
+      Pabs_pivot_air_extrait if rang_l == 1 else (Pabs_air_extrait_saisi if Pabs_air_extrait_saisi > 0
+      else (Pabs_42_5_ex if theta_aval == '51' else (Pabs_51_ex if theta_aval == '60' else Pabs_pivot_air_extrait)) * Cnnav_Pabs[theta_aval])
+    meaning: 'power absorbed in each row of the same column'
+  n_mel:
+    unit: '1'
+    basis: 'Ours. It counts the rows that were entered'
+    is: >
+      sum_over(row, 1 if COR_melange != 'none' else 0)
+    meaning: 'number of measured rows in the table for the mixture, at 15 °C'
+  COP_corr_mel:
+    unit: '1'
+    per: row
+    table: '362'
+    page: 1457
+    basis: 'Table 362 gives the rule in words, without a number'
+    is: >
+      Performance_melange if COR_melange == 'certified' else f_justified * Performance_melange
+    meaning: 'measured COP after the correction for its status, or 0 if the row is empty'
+  COP_pivot_mel:
+    unit: '1'
+    table: '362'
+    page: 1457
+    basis: 'Table 362 gives the rule in words, without a number'
+    is: >
+      sum_over(row, COP_corr_mel if rang_l == 1 else 0) if Statut_melange == 'measured'
+      else (min(f_declared * Val_COP_melange, COPutilmax[usage, 'mixed']) if Statut_melange == 'declared' else f_declared * COPutilmax[usage, 'mixed'])
+    meaning: 'COP at the pivot of the table for the mixture, at 15 °C. Only a declared COP is capped, after its reduction. See the reading values-of-the-maker'
+  Pabs_pivot_melange:
+    unit: kW
+    section: 16.6.4.1
+    page: '1455, 1456'
+    basis: 'An entered power is used without a correction. The default is printed with each table'
+    is: >
+      sum_over(row, Pabs_melange_saisi if rang_l == 1 else 0) if Statut_melange == 'measured' else (Val_Pabs_melange if Statut_melange == 'declared' else Pabspivot[usage, 'mixed'])
+    meaning: 'power absorbed at the pivot. See the reading default-power'
+  COP_brut_mel:
+    unit: '1'
+    basis: 'Ours. Only an option of the reading filling-from-corrected-values uses it'
+    is: >
+      sum_over(row, Performance_melange if rang_l == 1 else 0) if Statut_melange == 'measured' else COP_pivot_mel
+    meaning: 'the same before the correction of a measured value'
+  COP_42_5_mel:
+    unit: '1'
+    section: 16.6.4.3.2 and 16.6.4.5.2
+    page: '1459, 1465'
+    basis: 'The lines « si … = 0 », printed without a number'
+    is: >
+      sum_over(row, (COP_corr_mel if COP_corr_mel > 0 else COP_pivot_mel * Cnnav_COP[theta_aval]) if theta_aval == '42.5' else 0)
+    meaning: 'COP for water at 42.5 °C. Row 51 starts from it. 0 for hot water, whose table has no such row'
+  COP_51_mel:
+    unit: '1'
+    section: 16.6.4.3.2 and 16.6.4.5.2
+    page: '1459, 1465'
+    basis: 'The lines « si … = 0 », printed without a number'
+    is: >
+      sum_over(row, (COP_corr_mel if COP_corr_mel > 0 else COP_42_5_mel * Cnnav_COP[theta_aval]) if theta_aval == '51' else 0)
+    meaning: 'the same for water at 51 °C. Row 60 starts from it'
+  COP_melange:
+    unit: '1'
+    per: row
+    section: 16.6.4.3.2 and 16.6.4.5.2
+    page: '1459, 1465'
+    basis: 'The lines « si … = 0 », printed without a number'
+    is: >
+      COP_pivot_mel if rang_l == 1 else (COP_corr_mel if COP_corr_mel > 0
+      else (COP_42_5_mel if theta_aval == '51' else (COP_51_mel if theta_aval == '60' else COP_pivot_mel)) * Cnnav_COP[theta_aval])
+    meaning: 'COP of each row in the column of the pivot of the table for the mixture, at 15 °C. The page gives the column first and then the row, as in ValCOP(4,2)'
+  Pabs_42_5_mel:
+    unit: kW
+    section: 16.6.4.3.2 and 16.6.4.5.2
+    page: '1460, 1466'
+    basis: 'The page says that the powers are completed in the same way, with coefficients of their own'
+    is: >
+      sum_over(row, (Pabs_melange_saisi if Pabs_melange_saisi > 0 else Pabs_pivot_melange * Cnnav_Pabs[theta_aval]) if theta_aval == '42.5' else 0)
+    meaning: 'power for water at 42.5 °C. Row 51 starts from it. 0 for hot water'
+  Pabs_51_mel:
+    unit: kW
+    section: 16.6.4.3.2 and 16.6.4.5.2
+    page: '1460, 1466'
+    basis: 'The page says that the powers are completed in the same way, with coefficients of their own'
+    is: >
+      sum_over(row, (Pabs_melange_saisi if Pabs_melange_saisi > 0 else Pabs_42_5_mel * Cnnav_Pabs[theta_aval]) if theta_aval == '51' else 0)
+    meaning: 'the same for water at 51 °C. Row 60 starts from it'
+  Pabs_melange:
+    unit: kW
+    per: row
+    section: 16.6.4.3.2 and 16.6.4.5.2
+    page: '1460, 1466'
+    basis: 'The page says that the powers are completed in the same way, with coefficients of their own'
+    is: >
+      Pabs_pivot_melange if rang_l == 1 else (Pabs_melange_saisi if Pabs_melange_saisi > 0
+      else (Pabs_42_5_mel if theta_aval == '51' else (Pabs_51_mel if theta_aval == '60' else Pabs_pivot_melange)) * Cnnav_Pabs[theta_aval])
+    meaning: 'power absorbed in each row of the same column'
+
+outputs: [Pabs_pivot_air_extrait, Pabs_pivot_melange, COP_air_extrait, COP_melange, Pabs_air_extrait, Pabs_melange]
+
+readings:
+  other-temperatures-of-the-air:
+    kind: contradiction
+    question: Can values that were measured with air at other temperatures than the pivot be entered?
+    where: Pages 1449, 1453 and 1456 against pp. 1455 and 1456 and Tables 365, 368, 373 and 376, pp. 1459, 1461, 1465 and 1466
+    options:
+      pivot-column-only:
+        says: No. Only the column of the pivot is entered. All others follow from it with the printed factors.
+      any-column:
+        says: Yes, in the printed order of priority, as for other machines. An entered cell then replaces the calculated one. This is not calculated here, because every cell of four tables would need an input of its own.
+        effect: not-calculated
+    chosen: pivot-column-only
+    because: >
+      An important remark on p. 1456 says of this machine that only COP and power with extracted air at 20 °C can be entered, and that all others are determined. The list of inputs agrees: the number of temperatures of the air can only be 1, that of the pivot (M_θ_Amont, p. 1449, and Nam, p. 1453). The remark names 20 °C, the pivot of extracted air alone. For the mixture we take its own pivot, 15 °C.
+      Against it, each table comes with an order for the temperatures of the air, and the lines that fill the rows test whether a cell is empty. Page 1455 has an example with measurements at two temperatures of the air. Sheet 8.23 has all of this too.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: any-column
+      against: 'Tables 365, 368, 373 and 376 say in which order values at up to seven temperatures of the air are entered, and the lines below them keep an entered value.'
+  filling-from-corrected-values:
+    kind: gap
+    question: Do the empty rows start from an entered COP before or after its correction for the status?
+    where: The lines « si … = 0 », pp. 1459, 1461, 1465 and 1466, with Table 362, p. 1457
+    options:
+      after:
+        says: After it. An empty row next to a justified value is then a tenth lower too.
+      before:
+        says: Before it. Only the entered cells are corrected.
+        sets:
+          COP_42_5_ex: >
+            sum_over(row, (Performance_air_extrait if Performance_air_extrait > 0 else COP_brut_ex * Cnnav_COP[theta_aval]) if theta_aval == '42.5' else 0)
+          COP_51_ex: >
+            sum_over(row, (Performance_air_extrait if Performance_air_extrait > 0 else COP_42_5_ex * Cnnav_COP[theta_aval]) if theta_aval == '51' else 0)
+          COP_air_extrait: >
+            COP_pivot_ex if rang_l == 1 else (COP_corr_ex if COP_corr_ex > 0
+            else (COP_42_5_ex if theta_aval == '51' else (COP_51_ex if theta_aval == '60' else COP_brut_ex)) * Cnnav_COP[theta_aval])
+          COP_42_5_mel: >
+            sum_over(row, (Performance_melange if Performance_melange > 0 else COP_brut_mel * Cnnav_COP[theta_aval]) if theta_aval == '42.5' else 0)
+          COP_51_mel: >
+            sum_over(row, (Performance_melange if Performance_melange > 0 else COP_42_5_mel * Cnnav_COP[theta_aval]) if theta_aval == '51' else 0)
+          COP_melange: >
+            COP_pivot_mel if rang_l == 1 else (COP_corr_mel if COP_corr_mel > 0
+            else (COP_42_5_mel if theta_aval == '51' else (COP_51_mel if theta_aval == '60' else COP_brut_mel)) * Cnnav_COP[theta_aval])
+    chosen: after
+    because: The lines use the name of the table without saying which. Page 1456 corrects the entered values automatically, and then says that the other cells are completed. Sheet 8.23 puts the corrected values into a table with its own name before the default values are calculated (Eq. 1238, p. 763). A value that comes from a justified one would otherwise lose nothing.
+    status: No official answer known.
+  pivot-of-the-mixture:
+    kind: contradiction
+    question: Does the table for the mixture start from air at 15 or at 20 °C?
+    where: Page 1458 against the title of Table 366, p. 1460
+    options:
+      at-15:
+        says: At 15 °C, the fourth column.
+      at-20:
+        says: At 20 °C. The factors for the temperature of the air then have no base, because all compare with 15 °C. This cannot be calculated.
+        effect: not-calculated
+    chosen: at-15
+    because: The text and Table 363 on p. 1458 put the pivot at 15 °C, and Table 367 and the lines that fill the table start from the fourth column, which is 15 °C. Only the title of Table 366 says 20. The title of Table 369, for extracted air alone, says it too, and there it is right.
+    status: The text itself settles it. No official answer known.
+  data-of-two-tables:
+    kind: gap
+    question: Does each of the two tables have its own measured or declared values?
+    where: The list of inputs, p. 1450, against pp. 1458 and 1459
+    options:
+      each-its-own:
+        says: Yes. A machine that can mix has a pivot for each table.
+      one-for-both:
+        says: No. One set of values serves both tables. Enter it twice.
+        effect: elsewhere
+        in: caller
+    chosen: each-its-own
+    because: The list has one matrix for each use. But the two pivots are at different temperatures of the air, and each has a largest value and a power of its own. A COP measured at 20 °C is no COP at 15 °C. The inputs decide, so no formula changes.
+    status: No official answer known. No effect on a machine that never mixes.
+  declared-values-outside-the-pivot:
+    kind: contradiction
+    question: Can the maker declare values for other rows than that of the pivot?
+    where: Page 1455 against pp. 1456 and 1457
+    options:
+      only-the-pivot:
+        says: No. Only the pivot can be declared. The other rows then get their default.
+      every-row:
+        says: Yes, reduced by a fifth like the pivot. This is not calculated here.
+        effect: not-calculated
+    chosen: only-the-pivot
+    because: >
+      Page 1456 says that the user cannot enter a declared value for a performance other than the pivot, and p. 1457 repeats it below Table 362. Page 1455 says that the performances of this maker are declared, and that the same holds for the other values of the table. That gives their status, but no page has a correction for them.
+    status: The text itself settles it. No official answer known.
+  flow-outside-the-tests:
+    kind: gap
+    question: What is the pivot if the home has more or less extracted air than in any test?
+    where: Pages 1454, 1455 and 1459
+    options:
+      not-possible:
+        says: The tests must enclose the flow of the home. Otherwise use the default.
+      extend-the-line:
+        says: The line through the two nearest tests goes on.
+        effect: elsewhere
+        in: caller
+      nearest-test:
+        says: The nearest test holds.
+        effect: elsewhere
+        in: caller
+    chosen: not-possible
+    because: Pages 1454 and 1455 speak of two tests with flows on both sides of that of the home, and the rule that p. 1454 quotes asks for tests at the least and the greatest flow of the machine. A home outside them is outside the range of the machine. The caller finds the pivot, so no formula changes.
+    status: No official answer known.
+  power-per-degree:
+    kind: contradiction
+    question: Does the default power change by 1 % for each degree of the air, or as in the tables?
+    where: Page 1456 against Tables 367, 370, 375 and 378
+    options:
+      as-the-tables:
+        says: As in the tables. At 0 °C the mixture then gives 0.30 of the power at 15 °C.
+      one-percent:
+        says: By 1 % for each degree. At 0 °C the mixture would give 0.85. This is not calculated here.
+        effect: not-calculated
+    chosen: as-the-tables
+    because: The tables are printed for this machine, with the lines that use them. The sentence on p. 1456 only gives the basis of the defaults. It fits the rows of the water, but not the columns of the air, which change by about 2 % for each degree of extracted air and 5 % for the mixture.
+    status: The tables settle it. No official answer known.
+  default-power:
+    kind: contradiction
+    question: What is the power absorbed at the pivot if nothing is known about the machine?
+    where: Page 1456 against p. 1454 and the values below Tables 363, 364, 371 and 372
+    options:
+      printed-value:
+        says: The value that is printed with the table, for example 0.9 kW.
+      always-entered:
+        says: There is no default. The power must be entered, also if the COP is not known. Pass declared with the largest useful COP, which gives the default COP after the reduction, and the power of the machine.
+        effect: elsewhere
+        in: caller
+    chosen: printed-value
+    because: >
+      The constants on p. 1454 include these powers, with the pivot, and each table prints its value. That only makes sense if the calculation uses them. Page 1456 says that the pivot is entered without a change, with the words of sheet 8.23, where no such values are printed.
+      The powers stand beside the largest useful COP and are called useful values too, but nothing says that they limit an entered power.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: always-entered
+      against: 'Page 1456 says that without certified or justified values the power at the pivot is entered.'
+  values-of-the-maker:
+    kind: wording
+    question: Is 2.64 or 2.46 for hot water the COP to use for this machine, or the largest useful value that still gets the reduction?
+    where: The values below Tables 371 and 372, pp. 1463 and 1464, against Table 362, p. 1457
+    options:
+      largest-useful-value:
+        says: The largest useful value. Without any data the COP is 0.8 times that.
+      the-cop-itself:
+        says: The COP at the pivot of these two products, used as it stands if nothing else is known.
+        sets:
+          COP_pivot_ex: >
+            sum_over(row, COP_corr_ex if rang_l == 1 else 0) if Statut_air_extrait == 'measured'
+            else (min(f_declared * Val_COP_air_extrait, COPutilmax[usage, 'extract']) if Statut_air_extrait == 'declared' else (1 if usage == 'hot-water' else f_declared) * COPutilmax[usage, 'extract'])
+          COP_pivot_mel: >
+            sum_over(row, COP_corr_mel if rang_l == 1 else 0) if Statut_melange == 'measured'
+            else (min(f_declared * Val_COP_melange, COPutilmax[usage, 'mixed']) if Statut_melange == 'declared' else (1 if usage == 'hot-water' else f_declared) * COPutilmax[usage, 'mixed'])
+    chosen: largest-useful-value
+    because: >
+      The pages call them the pivot values of two products, but give them the symbol of the largest useful COP, as for heating. Table 362 prints that symbol with (ch), for heating, but the pages for hot water have no other correction. Table 362 and p. 1455 reduce that value by 20 % for a machine without data. Page 1455 also says that the values of the maker count as declared, because he tested them himself, and those are reduced too.
+    status: The symbol settles it. No official answer known.
+  tables-of-the-general-sheet:
+    kind: contradiction
+    question: Do the tables of sheet 8.23 for hot water from extracted air hold for this machine?
+    where: The first sentence of 16.6.4.5, p. 1463, against pp. 1463 to 1467
+    options:
+      those-printed-here:
+        says: No. The largest value and the factors printed in sheet 16.6 hold.
+      those-of-sheet-8.23:
+        says: Yes, for extracted air alone. Use heat-pump-performance-table with dhw-extract, and heat-pump-at-full-load.
+        effect: elsewhere
+        in: [heat-pump-performance-table, heat-pump-at-full-load]
+    chosen: those-printed-here
+    because: The sentence refers to the procedure of section 8.23.3.4.2. After it sheet 16.6 prints the whole table for this machine again, with another largest value (2.64 in place of 3.2) and other factors for the temperature of the air. The printed tables would have no use otherwise.
+    status: The text itself settles it. No official answer known.
+
+domain:
+  - { require: "count(row) == (5 if usage == 'heating' else 7)", because: 'the list holds all rows of the printed table, also those without a measurement. Pages 1449 and 1453 allow at most 5 temperatures of the water, but the tables for hot water have 7' }
+  - { require: distinct(rang_l), because: 'each row must be there once. A temperature that is not in the table of this use has no rank and is refused' }
+  - { require: Val_COP_air_extrait >= 0 and Val_Pabs_air_extrait >= 0 and Val_COP_melange >= 0 and Val_Pabs_melange >= 0, because: 'the lower bound is 0 (p. 1450)' }
+  - { require: "(Val_COP_air_extrait > 0 and Val_Pabs_air_extrait > 0) or Statut_air_extrait != 'declared'", because: 'a declared pivot has a COP and a power. Page 1455 asks for a power with every COP' }
+  - { require: "(Val_COP_melange > 0 and Val_Pabs_melange > 0) or Statut_melange != 'declared'", because: 'the same for the mixture' }
+  - { require: "n_ex >= 1 if Statut_air_extrait == 'measured' else n_ex < 1", because: 'with measured values the pivot is one of them, and without them no row is entered (pp. 1456 and 1457)' }
+  - { require: "n_mel >= 1 if Statut_melange == 'measured' else n_mel < 1", because: 'the same for the mixture' }
+  - { require: "COR_air_extrait == 'none' or rang_l <= n_ex", per: row, because: 'the rows are entered in the printed order of priority (pp. 1457, 1461 and 1466). The first is that of the pivot' }
+  - { require: "COR_melange == 'none' or rang_l <= n_mel", per: row, because: 'the same for the mixture (pp. 1459 and 1465)' }
+  - { require: "(Performance_air_extrait > 0 and Pabs_air_extrait_saisi > 0) if COR_air_extrait != 'none' else (Performance_air_extrait == 0 and Pabs_air_extrait_saisi == 0)", per: row, because: 'every COP comes with a power (p. 1455), and 0 stands for an empty cell' }
+  - { require: "(Performance_melange > 0 and Pabs_melange_saisi > 0) if COR_melange != 'none' else (Performance_melange == 0 and Pabs_melange_saisi == 0)", per: row, because: 'the same for the mixture' }
+
+properties:
+  - name: a certified COP is used as it is, a justified one loses a tenth, and the power is not changed
+    per: row
+    true: >
+      (COR_air_extrait == 'none' or (10 * COP_air_extrait == (10 if COR_air_extrait == 'certified' else 9) * Performance_air_extrait and Pabs_air_extrait == Pabs_air_extrait_saisi))
+      and (COR_melange == 'none' or (10 * COP_melange == (10 if COR_melange == 'certified' else 9) * Performance_melange and Pabs_melange == Pabs_melange_saisi))
+  - name: a declared COP loses a fifth and never exceeds the largest useful value
+    when: "Statut_air_extrait == 'declared' and Statut_melange == 'declared'"
+    true: >
+      5 * COP_pivot_ex <= 4 * Val_COP_air_extrait and 5 * COP_pivot_mel <= 4 * Val_COP_melange and COP_pivot_ex <= COPutilmax[usage, 'extract'] and COP_pivot_mel <= COPutilmax[usage, 'mixed']
+      and Pabs_pivot_air_extrait == Val_Pabs_air_extrait and Pabs_pivot_melange == Val_Pabs_melange
+  - name: the rows are ranked from 1 to the last without a gap
+    per: row
+    true: rang_l == floor(rang_l) and rang_l >= 1 and rang_l <= (5 if usage == 'heating' else 7)
+  - name: every row is filled
+    per: row
+    true: COP_air_extrait > 0 and COP_melange > 0 and Pabs_air_extrait > 0 and Pabs_melange > 0
+  - name: by default warmer water than at the pivot costs COP and power, and cooler water gains both
+    per: row
+    when: "n_ex <= 1 and n_mel <= 1 and rang_l > 1"
+    true: >
+      (COP_air_extrait < COP_pivot_ex) == (T_aval[theta_aval] > (32.5 if usage == 'heating' else 45)) and (Pabs_air_extrait < Pabs_pivot_air_extrait) == (COP_air_extrait < COP_pivot_ex)
+      and (COP_melange < COP_pivot_mel) == (COP_air_extrait < COP_pivot_ex) and (Pabs_melange < Pabs_pivot_melange) == (COP_air_extrait < COP_pivot_ex)
+  - name: by default the power falls by 1 % for each degree of the water, as page 1456 says
+    per: row
+    when: "n_ex <= 1 and theta_aval != '51' and theta_aval != '60'"
+    zero: 100 * (Pabs_air_extrait - Pabs_pivot_air_extrait) + Pabs_pivot_air_extrait * (T_aval[theta_aval] - (32.5 if usage == 'heating' else 45))
+  - name: the same from 42.5 to 51 and from 51 to 60 °C
+    when: "usage == 'heating'"
+    true: >
+      (n_ex >= 3 or 1000 * Pabs_51_ex == 915 * Pabs_42_5_ex) and (n_mel >= 3 or 1000 * Pabs_51_mel == 915 * Pabs_42_5_mel)
+      and (n_ex >= 5 or 100 * sum_over(row, Pabs_air_extrait if theta_aval == '60' else 0) == 91 * Pabs_51_ex) and (n_mel >= 5 or 100 * sum_over(row, Pabs_melange if theta_aval == '60' else 0) == 91 * Pabs_51_mel)
+  - name: by default hot water loses 2 % of the COP at the pivot for each degree of the water
+    per: row
+    when: "usage == 'hot-water' and n_ex <= 1"
+    zero: 50 * (COP_air_extrait - COP_pivot_ex) + COP_pivot_ex * (T_aval[theta_aval] - 45)
+  - name: with no other row measured the two tables follow the water in the same way
+    per: row
+    when: "n_ex <= 1 and n_mel <= 1"
+    true: COP_air_extrait * COP_pivot_mel == COP_melange * COP_pivot_ex and Pabs_air_extrait * Pabs_pivot_melange == Pabs_melange * Pabs_pivot_air_extrait
+  - name: for heating each of the three warmer rows has four fifths of the COP of the one before
+    when: "usage == 'heating'"
+    true: >
+      (n_ex >= 2 or 5 * COP_42_5_ex == 4 * COP_pivot_ex) and (n_ex >= 3 or 5 * COP_51_ex == 4 * COP_42_5_ex) and (n_ex >= 5 or 5 * sum_over(row, COP_air_extrait if theta_aval == '60' else 0) == 4 * COP_51_ex)
+      and (n_mel >= 2 or 5 * COP_42_5_mel == 4 * COP_pivot_mel) and (n_mel >= 3 or 5 * COP_51_mel == 4 * COP_42_5_mel) and (n_mel >= 5 or 5 * sum_over(row, COP_melange if theta_aval == '60' else 0) == 4 * COP_51_mel)
+  - name: a machine of twice the size absorbs twice as much
+    when: "Statut_air_extrait != 'default' and Statut_melange != 'default'"
+    scale: { by: '2', of: [Val_Pabs_air_extrait, Val_Pabs_melange, Pabs_air_extrait_saisi, Pabs_melange_saisi], grows: [Pabs_pivot_air_extrait, Pabs_pivot_melange, Pabs_air_extrait, Pabs_melange] }
+  - name: the data of the mixture have no effect on the other table
+    when: "Statut_melange == 'measured'"
+    scale: { by: '2', of: [Pabs_melange_saisi, Performance_melange, Val_COP_melange, Val_Pabs_melange], grows: [COP_melange, Pabs_melange, Pabs_pivot_melange] }
+  - name: a better declared COP never makes the machine worse
+    rises: { by: '0.5', of: [Val_COP_air_extrait, Val_COP_melange] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed.

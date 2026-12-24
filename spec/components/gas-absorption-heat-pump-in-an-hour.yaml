@@ -1,6 +1,6 @@
 id: gas-absorption-heat-pump-in-an-hour
 title: Heat or cold, gas and electricity of a gas absorption heat pump in one hour
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -30,6 +30,7 @@ inputs:
   Q_req: { unit: Wh, from: [demand-on-one-of-several-heaters, heater-that-takes-turns, generation-control, exchanger-of-a-tank-heater, demand-on-a-machine-that-cools], take: one, serves: { exchanger-of-a-tank-heater: [heating, hot-water], demand-on-one-of-several-heaters: [heating, hot-water], generation-control: [heating, hot-water], demand-on-a-machine-that-cools: cooling }, run: { exchanger-of-a-tank-heater: base, demand-on-one-of-several-heaters: same, heater-that-takes-turns: same, generation-control: same }, only_with: { demand-on-one-of-several-heaters: heater-without-a-tank, heater-that-takes-turns: heater-without-a-tank, generation-control: heater-without-a-tank, exchanger-of-a-tank-heater: main-heater }, meaning: 'heat asked of all equal machines together in this hour, with what was left from earlier. For cooling it is the heat to take out of the rooms, above 0. For a tank it is what the thermostat asks for one tank, which exchanger-of-a-tank-heater passes on' }
   en_service: { unit: '1', from: [heater-that-takes-turns.appel, demand-on-one-of-several-heaters.appel, generation-control.appel, tank-thermostat, demand-on-a-machine-that-cools.appel], take: one, serves: { tank-thermostat: [heating, hot-water], generation-control.appel: [heating, hot-water], demand-on-one-of-several-heaters.appel: [heating, hot-water], demand-on-a-machine-that-cools.appel: cooling }, run: { generation-control: same, demand-on-one-of-several-heaters: same, heater-that-takes-turns: same }, only_with: { heater-that-takes-turns.appel: heater-without-a-tank, demand-on-one-of-several-heaters.appel: heater-without-a-tank, generation-control.appel: heater-without-a-tank }, meaning: '1 if the machine is called in this hour, as in the heating season. 0 if it is not called, and then nothing may be asked. For a tank it is 1 in every hour. See the reading electricity-out-of-season' }
   R_puis_dispo: { unit: '1', from: [demand-on-one-of-several-heaters.R_pui_dispo, heater-that-takes-turns.R_pui_dispo, demand-on-a-machine-that-cools.R_pui_dispo], take: one, serves: { demand-on-one-of-several-heaters.R_pui_dispo: [heating, hot-water], demand-on-a-machine-that-cools.R_pui_dispo: cooling }, run: { demand-on-one-of-several-heaters: same, heater-that-takes-turns: same }, meaning: 'part of the hour in which the machine is free for this use (pp. 675 to 677). 1 for a machine that has served no other use in this hour, and then no other component is needed. See the reading hour-shared-with-hot-water' }
+  i_ecs_seule: { unit: '1', from: [demand-on-one-of-several-heaters, heater-that-takes-turns], take: one, serves: {}, run: { demand-on-one-of-several-heaters: hot-water, heater-that-takes-turns: hot-water }, only_with: { demand-on-one-of-several-heaters: heater-without-a-tank, heater-that-takes-turns: heater-without-a-tank }, meaning: '1 if the machine can only make hot water in this hour. 0 if it also has a run for the heating or for cooling that counts its power at rest, even without a demand. For a machine that warms a tank enter 1 when Aut_ch of season-of-a-generation is 0, and 0 otherwise (p. 675), or always 1 if it never heats rooms. No effect in the other runs, for example 0. See the reading power-at-rest-of-two-uses' }
   R_dim: { unit: '1', meaning: 'number of equal machines (p. 825)' }
   theta_amont: { unit: degC, from: [heat-pump-air-source, heat-pump-water-source, heat-pump-soil-source, cooling-tower-water], take: one, serves: { cooling-tower-water: cooling }, meaning: 'temperature of the source, as in gas-absorption-heat-pump-at-full-load. Here it counts only for the limits of use' }
   theta_aval: { unit: degC, from: [temperature-of-a-generation.theta_aval_ch, temperature-of-a-generation.theta_aval_ecs, exchanger-of-a-tank-heater, demand-and-temperature-for-cooling.theta_aval_fr], take: one, serves: { exchanger-of-a-tank-heater: [heating, hot-water], temperature-of-a-generation.theta_aval_ch: heating, temperature-of-a-generation.theta_aval_ecs: hot-water, demand-and-temperature-for-cooling.theta_aval_fr: cooling }, run: { exchanger-of-a-tank-heater: base }, only_with: { temperature-of-a-generation.theta_aval_ch: heater-without-a-tank, temperature-of-a-generation.theta_aval_ecs: heater-without-a-tank, exchanger-of-a-tank-heater: main-heater }, meaning: 'mean temperature of the water that is heated or cooled, the same as in the last run of gas-absorption-heat-pump-at-full-load in this hour. Here it counts only for the limits of use. See the reading temperature-that-is-tested' }
@@ -46,7 +47,7 @@ inputs:
   Theta_min_av: { unit: degC, meaning: 'lowest temperature of the water that it can cool. No effect in the same cases' }
   LRcontmin_util: { unit: '1', from: gas-absorption-heat-pump-part-load-data, meaning: 'smallest load without stops, printed LRcontmin. 1 for a burner that only goes on and off' }
   Ccp_util: { unit: '1', from: gas-absorption-heat-pump-part-load-data, meaning: 'GUE at that load divided by the one at full load, printed CcpLRcontmin' }
-  Paux0: { unit: W, from: gas-absorption-heat-pump-part-load-data, meaning: 'electric power of one machine at rest. It may be more than at full load. The line on Paux (p. 885) then gives less electricity the more the machine works, as printed' }
+  Paux0: { unit: W, from: gas-absorption-heat-pump-part-load-data, meaning: 'electric power of one machine at rest. It may be more than at full load. See the reading more-electricity-at-rest' }
   Pertes40: { unit: W, from: gas-absorption-heat-pump-part-load-data, meaning: 'losses of one machine during its pauses, for 40 K, printed Pertes40°C' }
   Rdtcomb: { unit: '1', from: gas-absorption-heat-pump-part-load-data, meaning: 'efficiency of the burner, printed Rdtcomb_pivot' }
   D_eq: { unit: '1', from: gas-absorption-heat-pump-part-load-data, meaning: 'lost time of each start, as a number of minutes' }
@@ -103,12 +104,14 @@ equations:
     meaning: 'gas that the starts and the pauses cost. See the reading losses-near-rest'
   Pgazcons_LR: { unit: W, eq: '1340', page: 883, is: Pgaz_LR + Pgazma_LR, meaning: 'gas of one machine in the time that it has. Page 885 gives 0 at rest' }
   GUE_LR: { unit: '1', basis: 'The line above Eq. 1340', page: 883, is: Pfou_LR / Pgazcons_LR if Pfou_LR != 0 else 0, meaning: 'heat given for each unit of gas in this hour. The 0 at rest is ours' }
-  Paux: { unit: W, basis: 'The line on Paux, which has no number', page: 885, is: "Paux0 if regime == 'rest' else min(Paux_pc, Paux0 + (Paux_pc - Paux0) * LR_rel)", meaning: 'electric power of one machine, averaged over the time that it has. It reaches that of full load at the lowest load without stops already' }
+  LR_aux: { unit: '1', basis: 'LRrel in the line on Paux, which has no number', page: 885, is: LR_rel, meaning: 'how far the electric power has gone from rest to full load. The name is ours. See the reading more-electricity-at-rest' }
+  Paux: { unit: W, basis: 'The line on Paux, which has no number', page: 885, is: "Paux0 if regime == 'rest' else min(Paux_pc, Paux0 + (Paux_pc - Paux0) * LR_aux)", meaning: 'electric power of one machine, averaged over the time that it has. It reaches that of full load at the lowest load without stops already' }
+  Paux_run: { unit: W, basis: 'The line on Paux, which has no number', page: 885, is: Paux, meaning: 'the part of it that counts in this run. The name is ours. See the reading power-at-rest-of-two-uses' }
   Q_cons: { unit: Wh, eq: '1347', page: 886, is: Pgazcons_LR * t_dispo * R_dim, meaning: 'gas of all machines, or the fuel that id_engen names, on the lower heating value' }
   Q_fou: { unit: Wh, eq: '1353', page: 887, is: Pfou_LR * t_dispo * R_dim, meaning: 'heat that all machines give, or take out of the rooms when they cool, printed Pfou' }
   Q_rest: { unit: Wh, eq: '1354', page: 887, is: Q_rest_act * R_dim, meaning: 'heat that is still missing. A backup heater gives it, or it is asked again in the next hour' }
   tau_charge: { unit: '1', eq: '1348', page: 886, is: LR, meaning: 'load of the machine for this use, in the time that it has. For the load of the whole hour multiply it by R_puis_dispo (pp. 676 and 677). The page gives 0 where the machine can give nothing' }
-  W_aux_pro: { unit: Wh, eq: '1349', page: 886, is: "Paux * t_dispo * R_dim if en_service == 1 else 0 * Paux * t_dispo", meaning: 'electricity of all machines. See the reading electricity-out-of-season' }
+  W_aux_pro: { unit: Wh, eq: '1349', page: 886, is: "Paux_run * t_dispo * R_dim if en_service == 1 else 0 * Paux_run * t_dispo", meaning: 'electricity of all machines. See the reading electricity-out-of-season' }
   eta_eff: { unit: '1', eq: '1350, 1351, 1352', page: 886, is: GUE_LR, meaning: 'GUE of this hour. The electricity is not in it' }
   phi_rejet: { unit: W, eq: '1355, 1356', page: 887, is: "(Pgazcons_LR + Pfou_LR) * R_dim if id_fougen == 'cooling' else min(0, Pgazcons_LR - Pfou_LR) * R_dim", meaning: 'heat that all machines give to their source, averaged over the hour. Negative for heating and hot water, because they take it, and positive for cooling. The page prints Wh, for one hour the same number. See the reading source-of-an-inefficient-hour' }
   Q_cef_1_engen: { unit: Wh, eq: '1347', page: 886, is: "Q_cons if id_fougen == 'heating' else 0 * Q_cons", meaning: 'gas for heating, printed Qcef(idfonction;id_engen), with 10 for gas (p. 825)' }
@@ -211,7 +214,7 @@ readings:
       power-at-rest-all-year:
         says: Yes, in every hour of the year.
         sets:
-          W_aux_pro: Paux * t_dispo * R_dim
+          W_aux_pro: Paux_run * t_dispo * R_dim
     chosen: nothing
     because: >
       Page 885 gives the power at rest for a load of 0, except when the machine itself is switched off. It does not say when that is. Pages 676 and 677 switch the generators off outside the season and do not call their sheet, so then no result exists. The same choice as in heat-pump-in-an-hour, where p. 819 says it in words.
@@ -222,21 +225,40 @@ readings:
     question: Does a machine with two uses count its power at rest twice in an hour?
     where: The lines on a load of 0, p. 885, with p. 886 for hot water, against p. 819 on electric machines
     options:
-      each-run-its-own:
-        says: As printed. Every run that is called counts it, for the time that the machine has in that run.
       once-per-machine:
-        says: Only one run counts it, in the heating season the run for heating, as p. 819 says for electric machines. This is not calculated here.
-        effect: not-calculated
-    chosen: each-run-its-own
+        says: No. The run for hot water leaves it to the other run, for the part of the hour that hot water leaves free. Only a machine that can do nothing else in this hour counts it with the hot water.
+        sets:
+          Paux_run: "Paux - min(Paux0, Paux) * (1 - LR) if id_fougen == 'hot-water' and i_ecs_seule == 0 else Paux"
+      each-run-its-own:
+        says: Yes. Every run that is called counts it, for the time that the machine has in that run.
+        effect: as-printed
+    chosen: once-per-machine
     because: >
-      Page 886 says that the electricity for hot water at no load follows the same rules as for heating, and p. 885 has one exception only, a machine that is switched off. The sheet of the electric machines says that a machine counts its power at rest once, and has an equation for it (p. 819). This sheet has neither.
-      One machine has one control, so once would be more likely in reality. With 30 W at rest the second run adds up to 30 Wh in each hour of the heating season, about 150 kWh in 5000 hours. Remember it when you compare results.
+      Page 667 gives what is used without any demand to the heating. Boilers count their power at rest with the hot water only outside the heating season (Eqs. 1137 and 1146, pp. 721 and 723), and an electric machine counts it once for all its services, for the part of the hour that hot water leaves free (Eq. 1325, p. 819). Sheet 8.24 has no words on a machine with two services, only the equation for one.
+      We take off the power at rest for the time in which the machine does not make hot water, 1 − LR. With the heating at rest beside it, both runs together then give what the printed line gives for a machine with one service. With 500 W at work, 30 W at rest and a fifth of the hour for hot water that is 124 W, and not 154 W.
     status: No official answer known.
     doubt:
       level: medium
       sign: inferred-both-ways
-      would_choose: once-per-machine
-      against: 'Page 819 counts the power at rest of an electric machine with two or three uses only once.'
+      would_choose: each-run-its-own
+      against: 'Page 886 says that the electricity for hot water at part load or without load is calculated as for heating, and p. 819 names electric machines only.'
+  more-electricity-at-rest:
+    kind: error
+    question: What electricity does a machine use at part load if it needs more at rest than at full load?
+    where: The line on Paux, p. 885, with LRrel in Eq. 1344, p. 884
+    options:
+      full-load-power:
+        says: That of full load, as soon as it works.
+        sets:
+          LR_aux: min(1, LR_rel)
+      ever-less:
+        says: The equation goes on beyond the lowest load without stops, and the power falls below that of full load.
+        effect: as-printed
+    chosen: full-load-power
+    because: >
+      LRrel is a load against the lowest one without stops, and p. 884 has it only for a burner that goes on and off, where it is at most 1. Above that the smaller of the two stops an increase, but not a decrease. With 1000 W at rest, 200 W at full load and a lowest load of 0.7 the print gives −143 W at full load, and no machine makes electricity here.
+      It matters only if the power at rest is above that of full load.
+    status: No official answer known.
   temperature-that-is-tested:
     kind: contradiction
     question: With which temperature of the water are the limits compared, that of the words or that of the equation?
@@ -336,6 +358,7 @@ readings:
     status: No official answer known.
 
 domain:
+  - { require: i_ecs_seule == 0 or i_ecs_seule == 1, because: it is an indicator }
   - { require: Q_req >= 0, because: a machine that heats is asked for heat }
   - { require: en_service == 0 or en_service == 1, because: it is an indicator }
   - { require: en_service == 1 or Q_req == 0, because: 'nothing is asked of a machine that is switched off' }
@@ -366,9 +389,9 @@ properties:
   - name: at full load the machine burns what the table says, for the time that it works
     when: Pfou_LR == Pfou_pc_brut
     zero: Q_cons - Pgazcons_pc * R_puis_dispo * R_dim * one_hour
-  - name: while the burner runs without stopping the electricity is that of full load, or what the machine uses at rest if that is less
-    when: "regime == 'continuous' and en_service == 1"
-    true: W_aux_pro <= Paux_pc * t_dispo * R_dim and (W_aux_pro == Paux_pc * t_dispo * R_dim or Paux0 > Paux_pc)
+  - name: while the burner runs without stopping the electricity is that of full load
+    when: "regime == 'continuous' and en_service == 1 and (id_fougen != 'hot-water' or i_ecs_seule == 1)"
+    true: W_aux_pro == Paux_pc * t_dispo * R_dim
   - name: while the burner runs without stopping the GUE lies on a straight line between full load and the lowest load
     when: "regime == 'continuous'"
     zero: (GUE_LR - GUE_pc) * (1 - LRcontmin_util) - GUE_pivot * (Ccp_util - 1) * (1 - LR)
@@ -376,7 +399,10 @@ properties:
     true: "Pgazma_LR >= 0 and (regime == 'cycling' or Pgazma_LR == 0)"
   - name: a machine at rest burns nothing and uses only its electricity at rest
     when: "Q_fou == 0 and en_service == 1"
-    true: Q_cons == 0 and W_aux_pro == Paux0 * R_puis_dispo * R_dim * one_hour and phi_rejet == 0 and tau_charge == 0 and eta_eff == 0
+    true: Q_cons == 0 and W_aux_pro == (0 if id_fougen == 'hot-water' and i_ecs_seule == 0 else Paux0 * R_puis_dispo * R_dim * one_hour) and phi_rejet == 0 and tau_charge == 0 and eta_eff == 0
+  - name: hot water and a heating at rest use together what the machine would use for hot water alone
+    when: "id_fougen == 'hot-water' and i_ecs_seule == 0 and en_service == 1 and Paux0 <= Paux_pc and R_puis_dispo == 1"
+    zero: W_aux_pro + Paux0 * (1 - tau_charge) * R_dim * one_hour - Paux * R_dim * one_hour
   - name: a machine that is switched off uses nothing at all
     when: en_service == 0
     true: Q_cons == 0 and W_aux_pro == 0 and phi_rejet == 0

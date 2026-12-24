@@ -143,7 +143,7 @@ equations:
     is: >
       0 if i_occ_zone == 0 else (Cpr_chauffage if Saison_gr == 3 else (Cpr_BR1 if expo_BR == 'BR1'
       else (Cpr_BR23_jour if h_jour_deb <= heure_table and heure_table <= h_jour_fin else Cpr_BR23_nuit)))
-    meaning: moderation for noise, burglary and the like. It acts on people only, not on an automatic control
+    meaning: moderation for noise, burglary and the like. It acts on people only. See the reading noise-and-an-automatic-control
   theta_ouv2: { unit: degC, eq: '242, 243', page: 262, is: theta_iifr_plus + dtheta_conf_adapt + (un_degre if Saison_gr == 3 else -un_degre), meaning: 'by hand: room temperature from which the window is fully open' }
   theta_ouv1: { unit: degC, eq: '242, 243', page: 262, is: theta_ouv2 - ecart_ouv1, meaning: room temperature at which people start to open it }
   theta_fer1: { unit: degC, eq: '242, 243', page: 262, is: theta_ouv2 - ecart_ouv1, meaning: 'room temperature at which they start to shut it. The equations make it equal to theta_ouv1. See the reading start-of-opening' }
@@ -514,6 +514,22 @@ readings:
       The year starts in winter, when a window is not opened against the heat. The first opening is forgotten as soon as people or the control find the room at theta_fer2 or below. Both
       options are a matter for the caller: they change no formula here.
     status: No official answer known.
+  noise-and-an-automatic-control:
+    kind: contradiction
+    question: Do noise and the risk of burglary also reduce what an automatic control opens?
+    where: Eq. 246 against the sentence on the automatic control, p. 264, with Table 42, p. 261
+    options:
+      people-only:
+        says: No. Cpr stands in the part of the equation for opening by hand only.
+      control-too:
+        says: Yes, in the hours with people, with the same Cpr. Without people the control opens as printed.
+        sets:
+          Rouv_auto: part_main * Cpr * Mod_ext_man * Rouv_op_man + P_auto_nonderog * (Cpr if i_occ_zone == 1 else 1) * Mod_ext_auto * Rouv_op_auto
+    chosen: people-only
+    because: >
+      Eq. 246 prints it so, and it can be calculated. Page 260 names noise for windows that people open, and temperatures for a control. Table 42 gives 0 without people, while p. 260 lets a control open the windows then, also at night.
+      Against it, p. 264 calls the automatic calculation identical to the manual one but for two differences, and Cpr is not one of them. But that sentence is about Mod_ext and Rouv_θop: the occupancy and Pocc are missing in the equation too, and it does not name them either.
+    status: The equation supports the choice. No official answer known.
 
 domain:
   - { require: 0 <= Hleg_deb and Hleg_deb <= 23 * h_step and Hleg_deb == floor(Hleg_deb / h_step) * h_step, because: legal-time gives a whole number from 0 to 23 }

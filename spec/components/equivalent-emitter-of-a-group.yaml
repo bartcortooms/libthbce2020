@@ -123,7 +123,7 @@ inputs:
       15 minutes after the last person has left. A switch at each entrance of each heated room counts too (p. 520).
       The component cannot check that the other emitters of the room have the same value. The link holds for a home delivered without heating
   loses_behind: { unit: choice, one_of: ['yes', 'no'], per: emitter, from: default-heating-of-a-home, meaning: 'whether the emitter is built into a floor, wall or ceiling with outdoors, the ground, a crawl space or an unheated space on the other side. See the reading heated-walls-and-ceilings. The link holds for a home delivered without heating' }
-  R_i: { unit: m**2*K/W, per: emitter, meaning: 'thermal resistance between the heating layer and the room, surface resistance R_si included. No effect if loses_behind is no' }
+  R_i: { unit: m**2*K/W, per: emitter, meaning: 'thermal resistance between the heating layer and the room, surface resistance R_si included. See the reading surface-resistance-in-the-back-loss. No effect if loses_behind is no' }
   U_e: { unit: W/(m**2*K), per: emitter, meaning: 'equivalent thermal transmittance of that floor. See the reading unheated-space-behind. No effect if loses_behind is no' }
 
 equations:
@@ -589,6 +589,27 @@ readings:
     because: The sums of Eqs. 797 and 798 run over all emitters without a condition, while Eq. 810 has one. Only with a share of 0 is the whole need asked of an emitter. Whoever gives the list decides, so no formula changes.
     in_2012: Eqs. 862 and 863, p. 517, have no condition either.
     status: No official answer known. The balance of heat supports the choice.
+  surface-resistance-in-the-back-loss:
+    kind: gap
+    question: Which surface resistance R_si does R_i contain for a heated floor?
+    where: Eq. 795, p. 517
+    options:
+      same-as-in-the-floor:
+        says: The one that U_e contains, for heat that goes down through a floor, usually 0.17 m² K/W.
+      heat-going-up:
+        says: The one for heat that goes up from the floor into the room, usually 0.10 m² K/W. The loss is then smaller by 0.07 × U_e, for example 1.4 % of the heat with a U_e of 0.2.
+        effect: elsewhere
+        in: caller
+    chosen: same-as-in-the-floor
+    because: >
+      Page 517 calls R_i the resistance of the same wall between the heating layer and the inside. Then R_i × U_e is a share of the whole resistance, and that holds only if both contain the same R_si. Page 292 takes 0.21 for the two surfaces of a floor with heat going down, which fits 0.17 inside.
+      Against it, the heat of a warm floor does go up into the room, and p. 292 has 0.14 for that direction. No page prints a value for this R_si.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: heat-going-up
+      against: 'The heat of a warm floor goes up into the room, and p. 292 has a lower surface resistance for that direction.'
 
 domain:
   - { require: Rat_s_ch >= 0 and Rat_s_ch <= 1, per: emitter, because: 'a part of the group (Table 81, p. 508)' }

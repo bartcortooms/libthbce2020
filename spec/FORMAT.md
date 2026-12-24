@@ -163,6 +163,8 @@ An address is `component@thing/run.name`. `tank-draw@tank/draw-1|draw-2.V_z` is 
 - `without-effect`: the value changes nothing there, so any source will do. It is not checked.
 - `zero` beside `from` names sources that give exactly 0 there. A program may add them or not.
 
+What is calculated once for each kind of energy is a thing for each kind: the gas of a generation, with the boiler and the tank that report it under `with`, and its electricity.
+
 **Words about a tank are asked of the tank,** also where its heater takes something: `rooms-only`, `hot-water-only`, `heating-draws-from-the-tank`, `backup-in-the-tank`, `four-equal-zones` and the two on solar tanks. `in-a-cascade` and `not-in-a-cascade` are asked of the generation. `main-heater` and `backup-heater` are asked of the heater, also where its tank takes something. `run-of-the-main-heater` follows from the run and is not listed here.
 
 `tools/follow.py` follows the links of the components through these buildings and fails on a missing, wrong or double source. `--open` lists the inputs with a choice for which nobody has written the source. They are not checked.

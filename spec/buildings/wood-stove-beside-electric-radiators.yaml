@@ -16,7 +16,7 @@ things:
     is: 'the generation that is the stove'
     part_of: building
     words: [heats-rooms, heater-without-a-tank, not-in-a-cascade]
-    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: [heating], temperature-of-a-generation: all, generation-totals: all }
+    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: [heating], temperature-of-a-generation: all, generation-totals: all, heat-of-several-heaters: [heating] }
   stove:
     is: 'the wood stove'
     part_of: stove-generation
@@ -26,7 +26,7 @@ things:
     is: 'the generation that is the electric radiators'
     part_of: building
     words: [heats-rooms, heater-without-a-tank, not-in-a-cascade]
-    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: [heating], temperature-of-a-generation: all, generation-totals: all }
+    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: [heating], temperature-of-a-generation: all, generation-totals: all, heat-of-several-heaters: [heating] }
   radiators:
     is: 'the electric radiators'
     part_of: radiator-generation
@@ -75,9 +75,9 @@ expected:
   - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.Q_inj_1, from: nothing, page: 1159, because: 'no heat is added while water is drawn' }
   - { input: tank-zones@tank/heating.Q_inj_1, from: joule-generator@element/hot-water.Q_fou, page: '1160, 1151' }
   - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|heating.Q_inj_ap, from: nothing, page: 1161, because: 'no backup heater' }
-  - { input: generation-control@radiator-generation/heating.Q_fou_1, from: joule-generator@radiators/heating.Q_fou, page: '673, 677' }
+  - { input: generation-control@radiator-generation/heating.Q_fou_1, from: heat-of-several-heaters@radiator-generation/heating.Q_fou_tot, page: '673, 677' }
   - { input: temperature-of-a-generation@radiator-generation.Q_req_tot_ar_ch, from: generation-control@radiator-generation/heating.Q_req_tot_ar, page: 673 }
-  - { input: generation-totals@radiator-generation.Q_cef_1_50, from: [joule-generator@radiators/heating.Q_cef_1_50], page: '693, 688' }
+  - { input: generation-totals@radiator-generation.Q_cef_1_50, from: [heat-of-several-heaters@radiator-generation/heating.Q_cef_50_compte], page: '670, 688' }
   - { input: generation-totals@radiator-generation.Q_cef_3_50, from: nothing, page: 692, because: 'the radiators make no hot water' }
   - { input: generation-totals@radiator-generation.phi_vc, from: [joule-generator@radiators/heating.phi_vc], page: '688, 692', because: '0 by Eq. 1070' }
   - { input: generation-totals@radiator-generation.id_relance_ch, from: temperature-of-a-generation@radiator-generation.id_relance_ch, page: '670, 688' }
@@ -95,14 +95,71 @@ expected:
   - { input: air-around-the-generation@radiator-generation.Aut_fr, from: season-of-a-generation@radiator-generation.Aut_fr, page: 554, because: '0, the group is not cooled' }
   - { input: running-season-of-a-group@group.Aut_ch, from: [season-of-a-generation@stove-generation.Aut_ch, season-of-a-generation@radiator-generation.Aut_ch], page: 554 }
   - { input: running-season-of-a-group@group.Aut_fr, from: nothing, zero: [season-of-a-generation@radiator-generation.Aut_fr, season-of-a-generation@stove-generation.Aut_fr], page: 554, because: '0, the group is not cooled' }
-  - { input: generation-control@stove-generation/heating.Q_fou_1, from: wood-stove@stove.Q_fou, page: '673, 677' }
+  - { input: generation-control@stove-generation/heating.Q_fou_1, from: heat-of-several-heaters@stove-generation/heating.Q_fou_tot, page: '673, 677' }
   - { input: generation-control@stove-generation/heating.id_encl, from: without-effect, page: 670, because: 'the stove makes no hot water' }
   - { input: wood-stove@stove.Q_req, from: generation-control@stove-generation/heating.Q_req, page: 677 }
   - { input: temperature-of-a-generation@stove-generation.Q_req_tot_ar_ch, from: generation-control@stove-generation/heating.Q_req_tot_ar, page: 673 }
-  - { input: generation-totals@stove-generation.Q_cef_1_50, from: [wood-stove@stove.Q_cef_1_50], page: 747 }
+  - { input: generation-totals@stove-generation.Q_cef_1_50, from: [heat-of-several-heaters@stove-generation/heating.Q_cef_50_compte], page: '670, 688' }
   - { input: generation-totals@stove-generation.Q_cef_3_50, from: nothing, page: 747, because: 'the stove makes no hot water' }
   - { input: generation-totals@stove-generation.phi_vc, from: [wood-stove@stove.phi_vc], page: 746, because: '0 by Eq. 1235' }
   - { input: generation-totals@stove-generation.id_relance_ch, from: temperature-of-a-generation@stove-generation.id_relance_ch, page: '670, 688' }
   - { input: equivalent-emitter-of-a-group@group.Rat_s_ch, from: [emitter-shares-with-a-stove@group.Rat_s_A, emitter-shares-with-a-stove@group.Rat_s_B, emitter-shares-with-a-stove@group.Rat_s_SDB, emitter-shares-with-a-stove@group.Rat_s_hors], page: 534, because: 'the shares of parts A and B serve twice, for the stove and for the radiators' }
   - { input: equivalent-emitter-of-a-group@group.Rat_t_ch, from: [emitter-shares-with-a-stove@group.Rat_t_poele_A, emitter-shares-with-a-stove@group.Rat_t_poele_B, emitter-shares-with-a-stove@group.Rat_t_autre_A, emitter-shares-with-a-stove@group.Rat_t_autre_B], page: 534, because: 'in the bathrooms and the other rooms the radiators give all the heat, 1 by convention' }
   - { input: generation-totals@water-generation.phi_vc_sto, from: [tank-totals@tank.phi_vc_sto], page: '688, 1163' }
+  - { input: heat-of-several-heaters@stove-generation/heating.Q_fou, from: [wood-stove@stove.Q_fou], page: '673, 677' }
+  - { input: heat-of-several-heaters@stove-generation/heating.Q_cef_50, from: [wood-stove@stove.Q_cef_1_50], page: 747 }
+  - { input: generation-totals@stove-generation.Q_rep_ch, from: heat-of-several-heaters@stove-generation/heating.Q_rep, page: 677, because: 'Eq. 1028: the demand less what all heaters gave' }
+  - { input: heat-of-several-heaters@radiator-generation/heating.Q_fou, from: [joule-generator@radiators/heating.Q_fou], page: '673, 677' }
+  - { input: heat-of-several-heaters@radiator-generation/heating.Q_cef_50, from: [joule-generator@radiators/heating.Q_cef_1_50], page: '693, 688' }
+  - { input: generation-totals@radiator-generation.Q_rep_ch, from: heat-of-several-heaters@radiator-generation/heating.Q_rep, page: 677, because: 'Eq. 1028: the demand less what all heaters gave' }
+  - { input: own-electricity-of-a-building@building.W_elec_cons, from: [energy-use-of-a-zone-or-building@building.W_elec_cons_ch, energy-use-of-a-zone-or-building@building.W_elec_cons_ecs, energy-use-of-a-zone-or-building@building.W_elec_cons_ecl, energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist], zero: [energy-use-of-a-zone-or-building@building.W_elec_cons_fr, energy-use-of-a-zone-or-building@building.W_elec_cons_depl], page: '1392, 1394', because: 'electricity per use; the plug loads are a given of the project' }
+  - { input: own-electricity-of-a-building@building.W_elec_tous_usages_autre, from: nothing, page: 1393, because: 'empty list: there is no other building' }
+  - { input: generation-control@stove-generation/heating.Q_req_tot_ar_1, from: generation-control@stove-generation/heating.Q_req_tot_ar, page: 677, because: 'hour before' }
+  - { input: generation-control@stove-generation/heating.Q_req_1, from: generation-control@stove-generation/heating.Q_req_tot_sr, page: '669, 673', because: 'hour before; Qreq is the demand without what was left over (Eq. 1002, 1004)' }
+  - { input: generation-control@radiator-generation/heating.Q_req_tot_ar_1, from: generation-control@radiator-generation/heating.Q_req_tot_ar, page: 677, because: 'hour before' }
+  - { input: generation-control@radiator-generation/heating.Q_req_1, from: generation-control@radiator-generation/heating.Q_req_tot_sr, page: '669, 673', because: 'hour before; Qreq is the demand without what was left over (Eq. 1002, 1004)' }
+  - { input: generation-control@water-generation/hot-water.Q_req_tot_ar_1, from: generation-control@water-generation/hot-water.Q_req_tot_ar, page: 677, because: 'hour before' }
+  - { input: generation-control@water-generation/hot-water.Q_req_1, from: generation-control@water-generation/hot-water.Q_req_tot_sr, page: '669, 673', because: 'hour before; Qreq is the demand without what was left over (Eq. 1002, 1004)' }
+  - { input: generation-totals@stove-generation.phi_vc_sto, from: nothing, page: 688, because: 'empty list: no tank in this generation' }
+  - { input: generation-totals@radiator-generation.phi_vc_sto, from: nothing, page: 688, because: 'empty list: no tank in this generation' }
+  - { input: temperature-of-a-generation@stove-generation.theta_aval_ch_1, from: without-effect, page: '595, 672', because: 'electric radiators or stove: fictitious network, Eq. 1012 does not use the hour before' }
+  - { input: temperature-of-a-generation@radiator-generation.theta_aval_ch_1, from: without-effect, page: '595, 672', because: 'electric radiators or stove: fictitious network, Eq. 1012 does not use the hour before' }
+  - { input: generation-totals@stove-generation.id_sousdim_court_ch_1, from: generation-totals@stove-generation.id_sousdim_court_ch, page: 688, because: 'hour before' }
+  - { input: generation-totals@stove-generation.id_sousdim_long_ch_1, from: generation-totals@stove-generation.id_sousdim_long_ch, page: 688, because: 'hour before' }
+  - { input: generation-totals@stove-generation.Nb_sousdim_ch_1, from: generation-totals@stove-generation.Nb_sousdim_ch, page: 688, because: 'hour before' }
+  - { input: generation-totals@radiator-generation.id_sousdim_court_ch_1, from: generation-totals@radiator-generation.id_sousdim_court_ch, page: 688, because: 'hour before' }
+  - { input: generation-totals@radiator-generation.id_sousdim_long_ch_1, from: generation-totals@radiator-generation.id_sousdim_long_ch, page: 688, because: 'hour before' }
+  - { input: generation-totals@radiator-generation.Nb_sousdim_ch_1, from: generation-totals@radiator-generation.Nb_sousdim_ch, page: 688, because: 'hour before' }
+  - { input: generation-totals@water-generation.id_sousdim_court_ch_1, from: generation-totals@water-generation.id_sousdim_court_ch, page: 688, because: 'hour before' }
+  - { input: generation-totals@water-generation.id_sousdim_long_ch_1, from: generation-totals@water-generation.id_sousdim_long_ch, page: 688, because: 'hour before' }
+  - { input: generation-totals@water-generation.Nb_sousdim_ch_1, from: generation-totals@water-generation.Nb_sousdim_ch, page: 688, because: 'hour before' }
+  - { input: temperature-of-a-generation@water-generation.theta_aval_ch_1, from: without-effect, page: 672, because: 'this generation heats no rooms, so there is no demand for heating left over' }
+  - { input: tank-losses@tank.theta_amb, from: air-around-the-generation@water-generation.theta_amb, page: '1087, 1092' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.theta_entrant, from: hot-water-pipes-between-groups@group.theta_entrant_prim_e, page: '1105, 1159' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.theta_entrant, from: hot-water-pipes-between-groups@group.theta_entrant_prim_e, page: '1105, 1159' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.theta_depart_aval_ECS, from: hot-water-pipes-between-groups@group.theta_depart_prim_e, page: '1105, 1159' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.V_z, from: passes-of-a-tank@tank.V_z_min, page: '1091, 1105', because: 'all zones are V/4 here' }
+  - { input: tank-zones@tank/heating.theta_entrant, from: without-effect, page: 1097, because: 'no water enters in this step; Eq. 1786 does not use it' }
+  - { input: tank-thermostat@tank.theta_c_base, from: setpoint-of-a-tank@tank.theta_c_base, page: '1110, 1156' }
+  - { input: tank-totals@tank.theta_c_base, from: setpoint-of-a-tank@tank.theta_c_base, page: 1162 }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_1, from: nothing, page: '1104, 1159', because: '0: losses do not count during the draws' }
+  - { input: tank-zones@tank/heating.phi_pertes_1, from: tank-losses@tank.phi_pertes_1, page: 1097 }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_2, from: nothing, page: '1104, 1159', because: '0: losses do not count during the draws' }
+  - { input: tank-zones@tank/heating.phi_pertes_2, from: tank-losses@tank.phi_pertes_2, page: 1097 }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_3, from: nothing, page: '1104, 1159', because: '0: losses do not count during the draws' }
+  - { input: tank-zones@tank/heating.phi_pertes_3, from: tank-losses@tank.phi_pertes_3, page: 1097 }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_4, from: nothing, page: '1104, 1159', because: '0: losses do not count during the draws' }
+  - { input: tank-zones@tank/heating.phi_pertes_4, from: tank-losses@tank.phi_pertes_4, page: 1097 }
+  - { input: generation-totals@stove-generation.W_rechauffe, from: nothing, page: '688, 1080', because: 'empty list: this generation makes no hot water' }
+  - { input: generation-totals@radiator-generation.W_rechauffe, from: nothing, page: '688, 1080', because: 'empty list: this generation makes no hot water' }
+  - { input: generation-totals@water-generation.W_rechauffe, from: [hot-water-pipes-between-groups@group.W_rechauffe], page: '688, 1080', because: 'Eq. 1057' }
+  - { input: generation-totals@water-generation.Q_rep_ch, from: nothing, page: 677, because: '0: this generation does not heat the rooms' }
+  - { input: heat-of-several-heaters@stove-generation/heating.Q_cef_engen, from: [wood-stove@stove.Q_cef_1_40], page: 747 }
+  - { input: generation-totals@stove-generation.Q_rep_ecs, from: nothing, page: '675, 688', because: 'no hot water, or it comes from a tank, whose rest does not count: see the reading rest-of-a-tank of generation-totals' }
+  - { input: generation-totals@radiator-generation.Q_rep_ecs, from: nothing, page: '675, 688', because: 'no hot water, or it comes from a tank, whose rest does not count: see the reading rest-of-a-tank of generation-totals' }
+  - { input: generation-totals@water-generation.Q_rep_ecs, from: nothing, page: '675, 688', because: 'no hot water, or it comes from a tank, whose rest does not count: see the reading rest-of-a-tank of generation-totals' }
+  - { input: heat-of-several-heaters@stove-generation/heating.id_relance_ch, from: temperature-of-a-generation@stove-generation.id_relance_ch, page: 670 }
+  - { input: heat-of-several-heaters@stove-generation/heating.Q_req_tot_ar, from: generation-control@stove-generation/heating.Q_req_tot_ar, page: 677 }
+  - { input: heat-of-several-heaters@radiator-generation/heating.id_relance_ch, from: temperature-of-a-generation@radiator-generation.id_relance_ch, page: 670 }
+  - { input: heat-of-several-heaters@radiator-generation/heating.Q_req_tot_ar, from: generation-control@radiator-generation/heating.Q_req_tot_ar, page: 677 }
+  - { input: heat-of-several-heaters@radiator-generation/heating.Q_cef_engen, from: nothing, page: '670, 688', because: 'the fuel of the same heater' }

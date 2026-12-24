@@ -551,14 +551,14 @@ readings:
     question: Which table does a machine for high temperatures take when it makes hot water?
     where: The list Syst_Thermo_ECS on p. 823, which names classic machines on outdoor air and brine, and machines on water
     options:
-      not-covered:
-        says: None. The sheet has no such use for these machines, and this component does not offer it.
       the-classic-table:
-        says: The table for hot water of the classic machine with the same source. The user then chooses hot-water-air-water or hot-water-brine-water.
+        says: The table for hot water of the classic machine with the same source. Choose hot-water-air-water or hot-water-brine-water as the machine for that use.
+      not-covered:
+        says: None. Such a machine then makes no hot water in the calculation.
         effect: elsewhere
         in: caller
-    chosen: not-covered
-    because: The list has no entry for them, and pp. 859 to 870 do not name them. We do not choose for the user.
+    chosen: the-classic-table
+    because: Syst_Thermo_ECS is an input of its own, with three values (p. 823), three largest useful values (p. 826) and three parts of the sheet (pp. 859 to 870), and nothing ties it to the type for heating. The entries for high temperatures of the previous text are gone and the others are numbered anew, so this is not an entry that was forgotten.
     in_2012: Pages 836 and 843 had an entry for each, with the table of the heating.
     status: No official answer known.
   hot-water-in-summer:

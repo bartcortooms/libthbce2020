@@ -22,7 +22,7 @@ things:
     is: 'the heat generation'
     part_of: building
     words: [heats-rooms, makes-hot-water, heater-without-a-tank, not-in-a-cascade]
-    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: all, temperature-of-a-generation: all, generation-totals: all, demand-shares-of-a-generation: [heating, hot-water] }
+    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: all, temperature-of-a-generation: all, generation-totals: all, demand-shares-of-a-generation: [heating, hot-water], heat-of-several-heaters: [heating, hot-water] }
   boiler:
     is: 'the gas boiler, the only heater'
     part_of: generation
@@ -44,14 +44,26 @@ expected:
   - { input: pipes-to-the-hot-water-substations@network.Mod_circ, from: heat-modules-for-heating-and-hot-water@network.Mod_circ, page: 1522 }
   - { input: generation-control@generation/heating.Q_sys, from: [demand-of-the-heat-modules-by-service@network.Q_sys_ch], page: '668, 1525' }
   - { input: demand-shares-of-a-generation@generation/heating.Q_sys, from: [demand-of-the-heat-modules-by-service@network.Q_sys_ch], page: 1525 }
-  - { input: generation-control@generation/heating.Q_fou_1, from: combustion-boiler@boiler.Q_fou_ch, page: '673, 707' }
+  - { input: generation-control@generation/heating.Q_fou_1, from: heat-of-several-heaters@generation/heating.Q_fou_tot, page: '673, 677' }
   - { input: combustion-boiler@boiler.Q_req_ch, from: generation-control@generation/heating.Q_req, page: '677, 695' }
   - { input: combustion-boiler@boiler.theta_aval_ch, from: temperature-of-a-generation@generation.theta_aval_ch, page: 671 }
   - { input: generation-control@generation/hot-water.Q_sys, from: [demand-of-the-heat-modules-by-service@network.Q_sys_ecs], page: '668, 1525' }
   - { input: demand-shares-of-a-generation@generation/hot-water.Q_sys, from: [demand-of-the-heat-modules-by-service@network.Q_sys_ecs], page: 1525 }
-  - { input: generation-control@generation/hot-water.Q_fou_1, from: combustion-boiler@boiler.Q_fou_ecs, page: '673, 707' }
+  - { input: generation-control@generation/hot-water.Q_fou_1, from: heat-of-several-heaters@generation/hot-water.Q_fou_tot, page: '673, 677' }
   - { input: combustion-boiler@boiler.Q_req_ecs, from: generation-control@generation/hot-water.Q_req, page: '677, 695' }
   - { input: combustion-boiler@boiler.theta_aval_ecs, from: temperature-of-a-generation@generation.theta_aval_ecs, page: 671 }
-  - { input: generation-totals@generation.Q_cef_1_50, from: [combustion-boiler@boiler.Q_cef_1_50], page: '708, 1521', because: 'the electronics of the modules (p. 1521) go to the energy use beside this sum, once' }
-  - { input: generation-totals@generation.Q_cef_3_50, from: [combustion-boiler@boiler.Q_cef_3_50], page: '708, 1521', because: 'the electronics of the modules (p. 1521) go to the energy use beside this sum, once' }
+  - { input: generation-totals@generation.Q_cef_1_50, from: [heat-of-several-heaters@generation/heating.Q_cef_50_compte], page: '670, 688' }
+  - { input: generation-totals@generation.Q_cef_3_50, from: [heat-of-several-heaters@generation/hot-water.Q_cef_50_compte], page: '670, 688' }
   - { input: generation-totals@generation.id_relance_ch, from: temperature-of-a-generation@generation.id_relance_ch, page: '670, 688' }
+  - { input: heat-of-several-heaters@generation/heating.Q_fou, from: [combustion-boiler@boiler.Q_fou_ch], page: '673, 707' }
+  - { input: heat-of-several-heaters@generation/heating.Q_cef_50, from: [combustion-boiler@boiler.Q_cef_1_50], page: '708, 1521', because: 'the electronics of the modules (p. 1521) go to the energy use beside this sum, once' }
+  - { input: generation-totals@generation.Q_rep_ch, from: heat-of-several-heaters@generation/heating.Q_rep, page: 677, because: 'Eq. 1028: the demand less what all heaters gave' }
+  - { input: heat-of-several-heaters@generation/hot-water.Q_fou, from: [combustion-boiler@boiler.Q_fou_ecs], page: '673, 707' }
+  - { input: heat-of-several-heaters@generation/hot-water.Q_cef_50, from: [combustion-boiler@boiler.Q_cef_3_50], page: '708, 1521', because: 'the electronics of the modules (p. 1521) go to the energy use beside this sum, once' }
+  - { input: generation-totals@generation.Q_rep_ecs, from: heat-of-several-heaters@generation/hot-water.Q_rep, page: 675, because: 'the demand less what all heaters gave' }
+  - { input: own-electricity-of-a-building@building.W_elec_cons, from: [energy-use-of-a-zone-or-building@building.W_elec_cons_ch, energy-use-of-a-zone-or-building@building.W_elec_cons_ecs, energy-use-of-a-zone-or-building@building.W_elec_cons_ecl, energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist, energy-use-of-a-zone-or-building@building.W_elec_cons_depl], zero: [energy-use-of-a-zone-or-building@building.W_elec_cons_fr], page: '1392, 1394', because: 'the uses one by one, Eq. 2517 and 2535; the sums W_elec_hors_mobilier and W_elec_tous_usages would count them twice. The plug loads come on top (Eq. 2519), no listed result gives them alone' }
+  - { input: own-electricity-of-a-building@building.W_elec_tous_usages_autre, from: nothing, page: 1393, because: 'empty list: there is no other building in the project (Eq. 2525)' }
+  - { input: generation-totals@generation.phi_vc, from: [combustion-boiler@boiler.phi_vc], page: '688, 708', because: 'one value for both services; the modules are not heaters of the generation' }
+  - { input: recovered-losses@group.phi_dec_vc_gnr, from: nothing, page: '1333, 1338', because: 'the heat of the modules joins the losses of the shared pipes: see the reading where-the-recovered-heat-goes of hot-water-substation-of-a-dwelling' }
+  - { input: heat-of-several-heaters@generation/heating.Q_cef_engen, from: combustion-boiler@boiler.Q_cef_1_engen, page: '670, 688', because: 'the fuel of the same heater' }
+  - { input: heat-of-several-heaters@generation/hot-water.Q_cef_engen, from: combustion-boiler@boiler.Q_cef_3_engen, page: '670, 688', because: 'the fuel of the same heater' }

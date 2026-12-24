@@ -27,7 +27,10 @@ def draw(rng):
 
     def cell(row, column):
         return pick(rng, 15000, 40000, 0), pick(rng, 200, 1500, 0), rng.choice(['certified', 'justified'])
-    return machine(name, cell, rng.randint(1, len(lines)), rng.randint(1, len(columns)), order)
+    given = machine(name, cell, rng.randint(1, len(lines)), rng.randint(1, len(columns)), order)
+    if rng.random() < 0.8:
+        return given
+    return {**without_electricity(given), 'Statut_Paux_pivot': rng.choice(['declared', 'default']), 'Val_Paux': pick(rng, 50, 2500, 0)}
 
 
 def invented(row, column):
@@ -38,6 +41,10 @@ def invented(row, column):
 
 FULL = machine('heating-air-water-hot', invented, 5, 5)
 PIVOT_ONLY = machine('heating-air-water', invented, 1, 1)
+
+
+def without_electricity(given):
+    return {**given, **{f'Paux_{j}': ['0'] * len(given['theta_aval']) for j in range(1, 6)}}
 
 
 def declared(name, gas, electricity):
@@ -57,6 +64,8 @@ NAMED = {
     **{f'one-row-three-columns-{name}': machine(name, invented, 1, 3) for name in TABLES},
     **{f'all-rows-but-one-column-{name}': machine(name, invented, largest(name)[0], largest(name)[1] - 1) for name in TABLES},
     **{f'all-cells-entered-{name}': machine(name, invented, *largest(name)) for name in TABLES},
+    **{f'electricity-not-measured-{name}': without_electricity(machine(name, invented, 2, 2)) for name in TABLES},
+    'electricity-not-measured-but-declared': {**without_electricity(machine('heating-air-water', invented, 3, 1)), 'Statut_Paux_pivot': 'declared', 'Val_Paux': '1300'},
     'rows-in-another-order': machine('cooling-air', invented, 3, 3, ['26', '9.5', '4', '20.5', '15']),
     'refused-a-row-is-missing': {name: value[:-1] if isinstance(value, list) else value for name, value in PIVOT_ONLY.items()},
     'refused-a-row-twice': {**PIVOT_ONLY, 'theta_aval': ['30', '35', '45', '45']},

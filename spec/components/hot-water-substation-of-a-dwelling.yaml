@@ -416,6 +416,10 @@ readings:
     options:
       straight-to-the-group:
         says: Share it over the groups by floor area. Add all of it to what recovered-losses gives, half to phi_recup_conv and half to phi_recup_rad.
+        effect: elsewhere
+        in: caller
+      as-a-loss-of-the-shared-pipes:
+        says: Add it to phi_pertes_vc_prim_e of recovered-losses, for the network that feeds the modules. Eq. 2361 shares it by floor area and takes 60 % of it, so 30 % of what the modules lose reaches the rooms.
       as-decentralised-water-heaters:
         says: Pass the share of the group to recovered-losses as phi_dec_vc_gnr. Eq. 2359 takes 60 % of it, so 30 % of what the modules lose reaches the rooms.
         effect: elsewhere
@@ -424,17 +428,17 @@ readings:
         says: Add it to the losses of the generation, phi_vc_tot. Eq. 2362 takes 60 % of it too.
         effect: elsewhere
         in: caller
-    chosen: straight-to-the-group
+    chosen: as-a-loss-of-the-shared-pipes
     because: >
-      Table and equation call it the heat passed to the rooms (p. 1530), and the 50 % of p. 1537 already does what the 60 % does elsewhere. With both, two reductions would count for one loss. Against it, the sum in Eq. 2363 (p. 1339) has no term for modules, and p. 1537 says recoverable, not recovered.
-      Of the two others the water heaters fit better. They stand in the homes too, and the table describes that input as losses and electricity together (p. 1335). But p. 1338 means the backup heaters of central systems by it.
-      We searched the text of the Annexe and found no other sheet that takes phi_recup. Under each option the heat reaches the rooms in the next hour (p. 1339). The shares by floor area are those that p. 1338 has for equipment of several groups. It changes no result here.
+      Page 1537 calls this heat recoverable. Sheet 11.1 takes the recoverable losses that the other sheets calculate (p. 1333), and then the part of them that is recovered (p. 1336). A boiler does the same: its sheet leaves out what goes up the flue, calls the rest recoverable (p. 708), and Eq. 2362 still takes 60 % of it. The sheets of the modules belong to the distribution between the groups (pp. 1481 and 1526), so the heat joins the losses of that network.
+      Against it, Table and equation call it the heat passed to the rooms (p. 1530), and the 50 % of p. 1537 may already be the final part. Then two reductions count for one loss. The sum in Eq. 2363 (p. 1339) has no term for modules.
+      As a loss of the water heaters or of the generation the building gets the same heat, and only the parts of the groups can differ. We searched the text of the Annexe and found no other sheet that takes phi_recup. Under each option the heat reaches the rooms in the next hour (p. 1339). It changes no result here.
     status: No official answer known.
     doubt:
-      level: medium
-      sign: inferred-both-ways
-      would_choose: as-decentralised-water-heaters
-      against: 'Page 1537 calls this heat recoverable, not recovered, and the sum on p. 1339 has no term for modules. Water heaters in the homes have an input there for losses and electricity together (p. 1335).'
+      level: high
+      sign: second-reader
+      would_choose: straight-to-the-group
+      against: 'One of three judges reads the 50 % of p. 1537 as the final part: p. 1530 calls this heat the heat passed to the rooms, and the sum on p. 1339 has no term for modules.'
   electricity-of-the-modules:
     kind: gap
     question: To which use does the electricity of the modules belong?

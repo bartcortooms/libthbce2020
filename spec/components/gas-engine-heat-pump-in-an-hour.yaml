@@ -1,0 +1,471 @@
+id: gas-engine-heat-pump-in-an-hour
+title: Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.25.3.4
+  sheet: 8.25, heat pumps with a gas engine
+summary: >
+  A machine seldom works at full load. This component takes what is asked in one hour and says how much heat a heat pump with a gas engine gives, how much gas it burns, how much electricity it uses, and how much heat it takes from the outdoor air. It does the same for a machine that cools: that one gives the heat of the rooms and of its gas to the air.
+  Some engines slow down, and the machine then works a little differently. Below the lowest speed, and for simple engines always, the engine goes on and off, and every start costs some gas. The water that cools the engine can also give heat for hot water.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per use and per hour, after gas-engine-heat-pump-at-full-load. gas-engine-heat-pump-part-load-data gives its fixed data once a year.
+  Q_cons is gas on the lower heating value, as for boilers. This sheet does not name the heating value, so enter a GUE of the same kind. For a machine that heats and cools see the reading rest-of-a-reversible-machine. The electricity is apart, in W_aux_pro and in Q_cef_1_50 or Q_cef_2_50, which is W_aux_pro again: count it once. It contains the fans of the indoor units and the pump for hot water.
+  phi_rejet goes to the component of the source, for the next hour. Backup heaters take Q_rest.
+  Q_ecs is there for the hot-water tank in the next hour (p. 911). See the reading who-takes-the-heat.
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The sheet compares energies in Wh with powers in W' }
+  D_eq: { unit: '1', value: '0.5', section: 8.25.3.4.3, page: 909, meaning: 'lost time of each start, as a number of minutes' }
+  D_fou0: { unit: '1', value: '2', section: 8.25.3.4.3, page: 909, meaning: 'time that the engine runs when the load comes close to 0, as a number of minutes' }
+  marge_ecs: { unit: K, value: '5', eq: '1390', page: 910, meaning: 'closer than this to its largest temperature, the engine gives no heat for hot water. The name is ours' }
+
+inputs:
+  id_fonction: { unit: choice, one_of: [heating, cooling], meaning: 'the use of this run, printed idfonction. It has the name of the run' }
+  Q_req: { unit: Wh, from: [demand-on-one-of-several-heaters, heater-that-takes-turns, generation-control, exchanger-of-a-tank-heater, demand-on-a-machine-that-cools], take: one, serves: { exchanger-of-a-tank-heater: heating, demand-on-one-of-several-heaters: heating, generation-control: heating, demand-on-a-machine-that-cools: cooling }, run: { exchanger-of-a-tank-heater: base, demand-on-one-of-several-heaters: same, heater-that-takes-turns: same, generation-control: same }, only_with: { demand-on-one-of-several-heaters: heater-without-a-tank, heater-that-takes-turns: heater-without-a-tank, generation-control: heater-without-a-tank, exchanger-of-a-tank-heater: main-heater }, meaning: 'heat asked of all equal machines together in this hour, with what was left from earlier. For cooling it is the heat to take out of the rooms, above 0' }
+  en_service: { unit: '1', from: [heater-that-takes-turns.appel, demand-on-one-of-several-heaters.appel, generation-control.appel, tank-thermostat, demand-on-a-machine-that-cools.appel], take: one, serves: { tank-thermostat: heating, generation-control.appel: heating, demand-on-one-of-several-heaters.appel: heating, demand-on-a-machine-that-cools.appel: cooling }, run: { generation-control: same, demand-on-one-of-several-heaters: same, heater-that-takes-turns: same }, only_with: { heater-that-takes-turns.appel: heater-without-a-tank, demand-on-one-of-several-heaters.appel: heater-without-a-tank, generation-control.appel: heater-without-a-tank }, meaning: '1 if the machine is called in this hour, as in the heating season. 0 if it is not called, and then nothing may be asked. For a tank it is 1 in every hour. See the reading electricity-out-of-season' }
+  R_dim: { unit: '1', meaning: 'number of equal machines (p. 893)' }
+  GUE_pc: { unit: '1', from: gas-engine-heat-pump-at-full-load, meaning: 'GUE at full load in this hour, or EER when it cools' }
+  Pfou_pc: { unit: W, from: gas-engine-heat-pump-at-full-load, meaning: 'heat that one machine gives then, or takes out when it cools' }
+  Paux_uext_pc: { unit: W, from: gas-engine-heat-pump-at-full-load, meaning: 'electric power of its outdoor unit then' }
+  eta_th_ecs: { unit: '1', from: gas-engine-heat-pump-at-full-load, meaning: 'part of the gas that can serve as heat for hot water. 0 for a machine that makes none, printed ISprod_ECS = 0' }
+  Paux_uint_pc: { unit: W, from: gas-engine-heat-pump-part-load-data, meaning: 'electric power of all its indoor units at full load' }
+  LRcontmin_util: { unit: '1', from: gas-engine-heat-pump-part-load-data, meaning: 'smallest load without stops, printed LRcontmin. 1 for an engine that only goes on and off' }
+  Ccp_util: { unit: '1', from: gas-engine-heat-pump-part-load-data, meaning: 'GUE at that load divided by the one at full load, printed CcpLRcontmin' }
+  Paux0: { unit: W, from: gas-engine-heat-pump-part-load-data, meaning: 'electric power of one machine at rest' }
+  theta_aval_ecs: { unit: degC, meaning: 'temperature behind the exchanger that gives the heat to the hot water, printed θaval(ecs)(h) (p. 890). No sheet says how it follows from the tank. No effect if eta_th_ecs is 0, for example 0' }
+  theta_ECS_max: { unit: degC, meaning: 'highest temperature of the water that leaves the engine. 75 by convention (pp. 891 and 910)' }
+  theta_aval_ecs_nom: { unit: degC, meaning: 'temperature behind the exchanger up to which it gives its full heat, printed θaval(ecs),nom. 55 by convention (pp. 891 and 910)' }
+  P_pompe_ecs: { unit: W, meaning: 'electric power of the pump between one machine and the hot-water tank, printed Ppompe,ECS (p. 892). 0 if there is none' }
+
+runs:
+  heating: { meaning: 'for the rooms, or for a tank that heats them, with heating as id_fonction. The names of the runs are ours' }
+  cooling: { meaning: 'to cool the rooms, with cooling as id_fonction' }
+
+equations:
+  Paux_pc: { unit: W, eq: '1371', page: 908, is: Paux_uext_pc + Paux_uint_pc, meaning: 'electric power of one machine at full load, with its indoor units' }
+  GUE_LRcontmin: { unit: '1', eq: '1372', page: 908, is: Ccp_util * GUE_pc, meaning: 'GUE at the lowest load without stops' }
+  Pfou_LRcontmin: { unit: W, eq: '1373', page: 908, is: LRcontmin_util * Pfou_pc, meaning: 'heat at that load' }
+  Pgaz_LRcontmin: { unit: W, eq: '1374', page: 908, is: Pfou_LRcontmin / GUE_LRcontmin, meaning: 'gas at that load' }
+  Q_req_act: { unit: Wh, eq: '1375', page: 908, is: Q_req / R_dim, meaning: 'heat asked of one machine' }
+  Pfou_LR: { unit: W, eq: '1377', page: 909, is: 'min(Q_req_act / one_hour, Pfou_pc)', meaning: 'heat that one machine gives, averaged over the hour' }
+  LR: { unit: '1', eq: '1376', page: 909, is: Pfou_LR / Pfou_pc, meaning: 'load: the part of what it can give at these temperatures' }
+  Q_rest_act: { unit: Wh, eq: '1378', page: 909, is: Q_req_act - Pfou_pc * one_hour, meaning: 'heat that is still missing, for each machine. See the reading nothing-is-missing' }
+  regime:
+    unit: choice
+    one_of: [rest, continuous, cycling]
+    basis: 'Conditions under the headings on pp. 908 and 909. The name is ours'
+    is: >
+      'rest' if Pfou_LR == 0 else ('continuous' if LRcontmin_util < 1 and Pfou_LR >= Pfou_LRcontmin else 'cycling')
+    meaning: 'rest: no heat is given. continuous: the engine runs without stopping, more slowly. cycling: it goes on and off at its lowest speed. An engine that only knows full speed always cycles, and at full load its pauses are 0'
+  LR_cycl: { unit: '1', eq: '1385', page: 909, is: LR / LRcontmin_util, meaning: 'load against the lowest load without stops. It is above 1 while the engine runs without stopping' }
+  GUE_cont: { unit: '1', eq: '1379', page: 909, is: "GUE_pc * (1 + (Ccp_util - 1) * (1 - LR) / (1 - LRcontmin_util)) if regime == 'continuous' else GUE_LRcontmin", meaning: 'GUE while the engine runs without stopping. The name is ours' }
+  Pgaz_LR:
+    unit: W
+    eq: '1380, 1383'
+    page: 909
+    is: >
+      Pfou_LR / GUE_cont if regime == 'continuous' else Pgaz_LRcontmin * (1 - (LRcontmin_util - LR) / LRcontmin_util)
+    meaning: 'gas of the engine once it runs steadily. It is 0 at rest'
+  Pgaz_MA_LR:
+    unit: W
+    eq: '1381, 1384'
+    page: 909
+    is: >
+      Pgaz_LRcontmin * D_eq * LR_cycl * (1 - LR_cycl) / D_fou0 if regime == 'cycling' else 0 * Pgaz_LRcontmin
+    meaning: 'gas that the starts cost. It is 0 at rest and without stops'
+  Pabs_LR: { unit: W, eq: '1382, 1386', page: '909, 910', is: Pgaz_LR + Pgaz_MA_LR, meaning: 'gas of one machine, with its starts, averaged over the hour' }
+  GUE_LR: { unit: '1', eq: '1379, 1387', page: '909, 910', is: Pfou_LR / Pabs_LR if regime != 'rest' else 0, meaning: 'heat given for each unit of gas in this hour. Without stops it is Eq. 1379 again. The 0 at rest is ours' }
+  LR_aux: { unit: '1', eq: '1388', page: 910, is: LR_cycl, meaning: 'how far the electric power has gone from rest to full load. The name is ours. See the reading more-electricity-at-rest' }
+  Paux_LR: { unit: W, eq: '1388', page: 910, is: "min(Paux_pc, Paux0 + LR_aux * (Paux_pc - Paux0))", meaning: 'electric power of one machine, averaged over the hour. It reaches that of full load at the lowest load without stops already' }
+  LIM_ECS:
+    unit: '1'
+    eq: '1390'
+    page: 910
+    is: >
+      0 if theta_aval_ecs > theta_ECS_max - marge_ecs else min(1, max(0, (theta_ECS_max - theta_aval_ecs) / (theta_ECS_max - theta_aval_ecs_nom)))
+    meaning: 'part of the heat for hot water that the exchanger can pass on at this temperature. See the reading five-degrees-below-the-limit'
+  P_ECS_LR: { unit: W, eq: '1389', page: 910, is: Pgaz_LR * eta_th_ecs * LIM_ECS, meaning: 'heat for hot water that one engine gives. The gas of the starts is not in it, as printed' }
+  W_pompe_ecs: { unit: Wh, eq: '1391', page: 910, is: P_pompe_ecs * one_hour if P_ECS_LR > 0 else 0 * P_pompe_ecs * one_hour, meaning: 'electricity of its pump, which runs all hour as soon as there is any heat' }
+  Q_cons: { unit: Wh, eq: '1392, 1393', page: 910, is: Pgaz_LR * one_hour * R_dim, meaning: 'gas of all machines on the lower heating value. See the reading gas-of-the-starts' }
+  Q_fou: { unit: Wh, eq: '1394', page: 910, is: Pfou_LR * one_hour * R_dim, meaning: 'heat that all machines give, or take out of the rooms when they cool' }
+  Q_rest: { unit: Wh, eq: '1395', page: 910, is: Q_rest_act * R_dim, meaning: 'heat that is still missing. A backup heater gives it, or it is asked again in the next hour' }
+  tau_charge: { unit: '1', eq: '1396', page: 911, is: LR, meaning: 'load of the machine in this hour' }
+  W_aux_pro: { unit: Wh, eq: '1397', page: 911, is: "(Paux_LR * one_hour + W_pompe_ecs) * R_dim if en_service == 1 else 0 * Paux_LR * one_hour", meaning: 'electricity of all machines, with the pumps for hot water. See the reading electricity-out-of-season' }
+  eta_eff: { unit: '1', eq: '1398', page: 911, is: GUE_LR, meaning: 'GUE of this hour, or EER. Neither the electricity nor the heat for hot water is in it' }
+  phi_rejet: { unit: W, eq: '1399, 1400', page: 911, is: "(Pgaz_LR + Pfou_LR) * R_dim if id_fonction == 'cooling' else min(0, Pgaz_LR - Pfou_LR) * R_dim", meaning: 'heat that all machines give to the outdoor air. Negative for heating, because they take it, and positive for cooling. A machine that heats with a GUE below 1 takes nothing, and the rest of its gas is lost. The page prints Wh, for one hour the same number. See the readings starts-and-the-source, heat-for-hot-water-and-the-source and which-line-for-which-use' }
+  Q_ecs: { unit: Wh, eq: '1401', page: 911, is: P_ECS_LR * one_hour * R_dim, meaning: 'heat of all machines that can warm the hot-water tank in the next hour' }
+  Q_cef_1_engen: { unit: Wh, eq: '1393', page: 910, is: "Q_cons if id_fonction == 'heating' else 0 * Q_cons", meaning: 'gas for heating, printed Qcef(id_fonction;id_engen). Page 891 numbers gas 1 and gives 50 as the usual value, but 50 is electricity in the table of all generators, where gas is 10 (p. 948). It is gas' }
+  Q_cef_2_engen: { unit: Wh, eq: '1393', page: 910, is: "Q_cons if id_fonction == 'cooling' else 0 * Q_cons", meaning: 'gas for cooling' }
+  Q_cef_1_50: { unit: Wh, basis: 'The table of consumptions by use and kind of energy on p. 893, for which the sheet has no line on electricity', is: "W_aux_pro if id_fonction == 'heating' else 0 * W_aux_pro", meaning: 'electricity for heating. It is W_aux_pro again. See the reading electricity-in-the-table' }
+  Q_cef_2_50: { unit: Wh, basis: 'The same', is: "W_aux_pro if id_fonction == 'cooling' else 0 * W_aux_pro", meaning: 'electricity for cooling' }
+
+outputs: [Q_fou, Q_cons, Q_rest, tau_charge, eta_eff, phi_rejet, W_aux_pro, Q_ecs, Q_cef_1_engen, Q_cef_2_engen, Q_cef_1_50, Q_cef_2_50]
+
+readings:
+  gas-of-the-starts:
+    kind: contradiction
+    question: Is the gas that the starts cost part of the gas that is counted?
+    where: Eqs. 1392 and 1393, p. 910, against Eqs. 1386, 1387 and 1398 and the names on pp. 893 to 895
+    options:
+      counted:
+        says: Yes. All gas of the machine counts, Pabs,LR.
+        sets:
+          Q_cons: Pabs_LR * one_hour * R_dim
+      left-out:
+        says: No. Only the gas of steady running counts, Pgaz,LR.
+        effect: as-printed
+    chosen: counted
+    because: >
+      Page 893 calls Qcons the final energy that the generator uses, and p. 908 says that its consumption at part load has two parts, steady running and starts. Eq. 1386 adds them up. The efficiency in final energy, ηeff (p. 894), is the heat divided by that sum (Eqs. 1387 and 1398). With Eq. 1392 as printed, the heat divided by the gas would give another number than ηeff, and Eq. 1384 would only change ηeff.
+      At half of the lowest load without stops the starts add 12.5 percent to the gas, and close to no load 25 percent. The sheet on absorption machines counts the sum (p. 886).
+    status: No official answer known.
+  nothing-is-missing:
+    kind: error
+    question: What is still missing when the machine can give all that is asked?
+    where: Eq. 1378, p. 909
+    options:
+      nothing:
+        says: Nothing, 0.
+        sets:
+          Q_rest_act: max(0, Q_req_act - Pfou_pc * one_hour)
+      less-than-nothing:
+        says: The difference, which is then below 0.
+        effect: as-printed
+    chosen: nothing
+    because: >
+      Page 893 describes the rest as the demand above the largest power of the machine. Below that power there is none. With the print a machine of 20 kW that is asked for 5 kWh would report −15 kWh, although it gave exactly what was asked, and the next heater or the next hour would subtract heat that nobody has. The sheets on the other heat pumps take the larger of 0 and the difference (pp. 814 and 837).
+    status: No official correction known.
+  starts-and-the-source:
+    kind: contradiction
+    question: Is the gas that the starts cost part of the heat that goes to the outdoor air?
+    where: Eqs. 1399 and 1400, p. 911, against Eq. 1386 and the same lines for other machines, pp. 820 and 887
+    options:
+      counted:
+        says: Yes. Both lines take all gas of the machine, Pabs,LR.
+        sets:
+          phi_rejet: "(Pabs_LR + Pfou_LR) * R_dim if id_fonction == 'cooling' else min(0, Pabs_LR - Pfou_LR) * R_dim"
+      left-out:
+        says: No. Only the gas of steady running counts, Pgaz,LR.
+        effect: as-printed
+    chosen: counted
+    because: >
+      The machine burns this gas (see gas-of-the-starts), and a machine that cools must give all its heat to the air. With the print, 1000 Wh of gas for the starts would vanish. The sheets on electric and on absorption machines count the starts in the same two lines (pp. 820 and 887).
+      It has little effect: the outdoor air does not change with it.
+    status: No official answer known.
+  heat-for-hot-water-and-the-source:
+    kind: gap
+    question: Must the heat for hot water be taken off the heat that goes to the outdoor air?
+    where: Eqs. 1399 and 1400, p. 911, with Eqs. 1389 and 1401
+    options:
+      stays-in:
+        says: No. It is only on offer. If no tank takes it, it leaves with the air that cools the engine.
+      taken-off:
+        says: Yes. A machine that heats then takes that much more from the air, and one that cools gives that much less to it.
+        sets:
+          phi_rejet: "(Pabs_LR + Pfou_LR - P_ECS_LR) * R_dim if id_fonction == 'cooling' else min(0, Pabs_LR - Pfou_LR - P_ECS_LR) * R_dim"
+    chosen: stays-in
+    because: >
+      The equations do not take it off, and no page gives this heat to a tank (see who-takes-the-heat), so the balance closes without it. Whoever does give it to a tank must take it off here. If not, that energy counts twice: with 10 kWh of gas, 8 kWh of cold and 4 kWh for hot water, 22 kWh would leave a machine that received 18 kWh.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: taken-off
+      against: 'Page 911 says that the heat is there for the tank in the next hour. If a tank takes it, it cannot go to the air too.'
+  which-line-for-which-use:
+    kind: wording
+    question: Which of the two equations for the heat of the source is for which use?
+    where: Eqs. 1399 and 1400, p. 911
+    options:
+      by-the-sign:
+        says: The first for heating, where the machine takes heat from the air, and the second for cooling.
+      as-they-stand:
+        says: They have no words beside them, so the second would replace the first in every hour. This is not calculated here.
+        effect: not-calculated
+    chosen: by-the-sign
+    because: A machine that heats takes heat from the air, and only the first gives that. The sheet on absorption machines prints the same two lines and names the use beside each (p. 887).
+    status: Shown from the balance. No official answer known.
+  more-electricity-at-rest:
+    kind: error
+    question: What electricity does a machine use at part load if it needs more at rest than at full load?
+    where: Eq. 1388, p. 910
+    options:
+      full-load-power:
+        says: That of full load, as soon as it works.
+        sets:
+          LR_aux: min(1, LR_cycl)
+      ever-less:
+        says: The equation goes on beyond the lowest load without stops, and the power falls below that of full load.
+        effect: as-printed
+    chosen: full-load-power
+    because: >
+      LRcycl is a load against the lowest one without stops, and p. 894 defines it only for an engine that goes on and off, where it is at most 1. Above that the smaller of the two stops an increase, but not a decrease. With 1000 W at rest, 200 W at full load and a lowest load of 0.4 the print gives −1000 W at full load. No machine makes electricity here. For a machine at rest see power-without-any-load. It matters only if the power at rest is above that of full load.
+    status: No official answer known.
+  power-without-any-load:
+    kind: contradiction
+    question: What electricity does a machine at rest use if that is more than at full load?
+    where: Eq. 1388, p. 910, against the meaning of Paux,0 on pp. 893, 895 and 898
+    options:
+      power-at-rest:
+        says: Its power at rest, always.
+        sets:
+          Paux_LR: "Paux0 if regime == 'rest' else min(Paux_pc, Paux0 + LR_aux * (Paux_pc - Paux0))"
+      smaller-of-the-two:
+        says: The smaller of its powers at rest and at full load, as the equation gives for a load of 0.
+        effect: as-printed
+    chosen: power-at-rest
+    because: >
+      The sheet itself defines Paux,0 as the electric power without any load. The sheet on absorption machines prints the same equation and then says that at a load of 0 the power is Paux,0 (p. 885), and that on electric machines gives the power at rest there too (Eq. 1324, p. 818).
+      With 1000 W at rest and 200 W at full load the print gives 200 W in every hour without a demand. It matters only if the power at rest is above that of full load.
+    status: Other official pages settle it. No official correction known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: smaller-of-the-two
+      against: 'This sheet has no line of its own for a load of 0, and Eq. 1388 can be calculated there (p. 910).'
+  straight-line-of-the-gas:
+    kind: contradiction
+    question: Between its lowest and its full speed, does the gas change along a straight line, or the GUE?
+    where: The sentence above Eq. 1379, p. 909, against Eq. 1379
+    options:
+      of-the-gue:
+        says: The GUE, as the equation says.
+      of-the-gas:
+        says: The gas, as the sentence says.
+        sets:
+          Pgaz_LR: >
+            Pgaz_LRcontmin + (Pfou_pc / GUE_pc - Pgaz_LRcontmin) * (LR - LRcontmin_util) / (1 - LRcontmin_util) if regime == 'continuous'
+            else Pgaz_LRcontmin * (1 - (LRcontmin_util - LR) / LRcontmin_util)
+    chosen: of-the-gue
+    because: >
+      The equation is complete and can be calculated, and the sheets on electric and absorption machines have the same one (pp. 816 and 883). Both give the same at the lowest and at full load, and everywhere if Ccp is 1, its default. With a Ccp of 1.2 and a lowest load of 0.4 the difference is at most 4.5 percent of the gas.
+    status: The equation settles it. No official answer known.
+  limits-of-use:
+    kind: gap
+    question: Is there an outdoor temperature at which this machine stops?
+    where: Page 908, which refers to sheet 8.23, and the inputs on pp. 890 to 893
+    options:
+      none:
+        says: No. Outside its tables the machine works as at their edge.
+      as-other-heat-pumps:
+        says: Yes, with limits set by the maker, as for electric machines (p. 814). This is not calculated here.
+        effect: not-calculated
+    chosen: none
+    because: The sheet has no input for a limit and no line for it. Page 908 takes from sheet 8.23 only the way to find a value between two temperatures.
+    status: No official answer known.
+  rest-of-a-reversible-machine:
+    kind: gap
+    question: In which run does a machine that heats and cools use its power at rest, on days when both are in season?
+    where: Eq. 1388, p. 910, with pp. 676 to 680 and 819
+    options:
+      heating-unless-it-cools:
+        says: In that for heating, but in an hour with a demand for cooling in that for cooling. For cooling, pass 1 for en_service only if cooling is in season and either something is asked or heating is not in season. In that hour pass 0 to the heating.
+      both:
+        says: In both runs, in every hour in which both are in season. Pass 1 to both.
+        effect: elsewhere
+        in: caller
+    chosen: heating-unless-it-cools
+    because: >
+      Pages 676 and 677 call a machine that heats and cools for cooling without a demand only outside the heating season, and not for heating in an hour in which it cools. Page 819 says in words that the power at rest of an electric machine counts once. The same choice as in heat-pump-in-an-hour. demand-on-a-machine-that-cools gives the call for cooling.
+    status: No official answer known.
+  five-degrees-below-the-limit:
+    kind: wording
+    question: Up to which temperature does the engine give heat for hot water?
+    where: Eq. 1390 and the sentence below it, p. 910
+    options:
+      five-degrees-below:
+        says: Up to 70 °C, 5 degrees below the largest temperature. It then stops at once, at a quarter of its heat.
+      up-to-the-limit:
+        says: Up to 75 °C, where the second line of the equation gives 0. This is not calculated here.
+        effect: not-calculated
+    chosen: five-degrees-below
+    because: The first line of the equation says so. The sentence says that nothing is possible beyond 75 °C, which is true of both.
+    status: The text itself settles it. No official answer known.
+  who-takes-the-heat:
+    kind: gap
+    question: What happens to the heat for hot water after this sheet?
+    where: Eq. 1401 and the words below it, p. 911
+    options:
+      left-to-the-caller:
+        says: It is available for the tank in the next hour. This component only gives the number.
+      in-the-tank:
+        says: It warms the tank by an equation of its own. No page has one, so this cannot be calculated.
+        effect: not-calculated
+    chosen: left-to-the-caller
+    because: >
+      The page says that the heat can warm the tank in the next hour, because the calculation does not know it earlier. We searched the sheets on tanks and on the control of the generation (pp. 653 to 690 and 912 to 1060) and found no input for such heat, nor a line on what is not used. Page 911 names no zone and no temperature of the tank either.
+      As long as nothing takes the heat, the option for hot water has one effect only: its pump costs electricity. Tell the user.
+    status: No official answer known.
+  electricity-out-of-season:
+    kind: gap
+    question: Does a machine that is not called in this hour use its electricity at rest?
+    where: Eqs. 1388 and 1397, pp. 910 and 911, with pp. 676 and 677
+    options:
+      nothing:
+        says: No. It is switched off.
+      power-at-rest-all-year:
+        says: Yes, in every hour of the year.
+        sets:
+          W_aux_pro: (Paux_LR * one_hour + W_pompe_ecs) * R_dim
+    chosen: nothing
+    because: Pages 676 and 677 switch the generators off outside the season and do not call their sheet, so then no result exists. Page 819 says it in words for an electric machine. The same choice as in heat-pump-in-an-hour.
+    status: No official answer known.
+  electricity-in-the-table:
+    kind: gap
+    question: Does the electricity of the machine stand in the table of consumptions?
+    where: Eq. 1393, p. 910, which fills the gas only, and p. 893
+    options:
+      in-column-50:
+        says: Yes, under electricity and the use of this run.
+      only-apart:
+        says: No, only in Waux,pro.
+        sets:
+          Q_cef_1_50: 0 * W_aux_pro
+          Q_cef_2_50: 0 * W_aux_pro
+    chosen: in-column-50
+    because: Page 893 calls the table that of consumptions by use and by kind of energy, and Eq. 1056 (p. 688) adds up the tables of the generators. Electricity that is not in it would never be counted. The same choice as in gas-absorption-heat-pump-in-an-hour.
+    status: No official answer known.
+  gas-behind-the-heat-for-hot-water:
+    kind: contradiction
+    question: Do the starts of the engine also give heat for hot water?
+    where: Eq. 1389, p. 910, against the efficiency on p. 894
+    options:
+      steady-running-only:
+        says: No. The heat follows from the gas of steady running, Pgaz,LR.
+      all-gas:
+        says: Yes. It follows from all gas, Pabs,LR.
+        sets:
+          P_ECS_LR: Pabs_LR * eta_th_ecs * LIM_ECS
+    chosen: steady-running-only
+    because: >
+      The equation names Pgaz,LR and can be calculated. Page 894 relates the efficiency to Pabs, the gas at full load, where there are no starts and both are the same. At half of the lowest load the other option gives 12.5 percent more heat for hot water. We do count the gas of the starts as gas (see gas-of-the-starts), because there the print loses energy. Here it does not.
+    status: No official answer known.
+  starts-of-a-machine-on-water:
+    kind: gap
+    question: Do 2 minutes also hold for a machine that heats or cools water?
+    where: The numbers behind Eq. 1384, p. 909, and the list on p. 892
+    options:
+      two-minutes:
+        says: Yes, for every machine of this sheet.
+      by-the-emitters:
+        says: No. The time follows from the inertia of the emitters, as for absorption machines (p. 885). This is not calculated here.
+        effect: not-calculated
+    chosen: two-minutes
+    because: >
+      Page 909 gives 2 minutes without a condition. Its reason, a circuit with very little inertia, is that of a machine that heats air, and p. 885 gives 6 to 32 minutes for other circuits. With 6 minutes the starts would cost a third of the gas that they cost now. Page 892 lists both times among the parameters, with a range of 0 to 60 minutes, but names no other value.
+    status: No official answer known.
+  electricity-inside-the-gue:
+    kind: wording
+    question: Is the electricity of the machine already in the GUE at its lowest load?
+    where: The words above Eq. 1372, p. 908
+    options:
+      gas-only:
+        says: No. The GUE is heat for each unit of gas, and Eq. 1388 gives the electricity.
+      with-the-auxiliaries:
+        says: Yes. The words speak of the engine and its auxiliaries together, so the electricity would count twice. This is not calculated here.
+        effect: not-calculated
+    chosen: gas-only
+    because: >
+      Page 894 defines the GUE with the gas alone, and Eq. 1374 divides by it to find gas. A Ccp from a test must therefore be made with the gas alone.
+    status: The definition settles it. No official answer known.
+  pump-for-hot-water:
+    kind: gap
+    question: Has every machine its own pump for hot water, and for which use does its electricity count?
+    where: Pages 892 and 910, with Eq. 1397, p. 911
+    options:
+      one-each-with-this-run:
+        says: One for each machine, and it counts with the use of this run.
+      one-for-all:
+        says: One for all machines together.
+        sets:
+          W_aux_pro: "Paux_LR * one_hour * R_dim + W_pompe_ecs if en_service == 1 else 0 * Paux_LR * one_hour"
+      under-hot-water:
+        says: One for each, but its electricity counts for hot water. This is not calculated here.
+        effect: not-calculated
+    chosen: one-each-with-this-run
+    because: >
+      Equation 1397 multiplies the pump by the number of machines, and puts it in one number with the rest of the electricity. If one pump serves them all, enter its power divided by the number of machines. The sheet has no use for hot water (p. 890), so this electricity stands under heating or cooling.
+    status: The equation settles the number. No official answer known.
+  power-in-between:
+    kind: contradiction
+    question: Is the electric power proportional to the load?
+    where: The sentence above Eq. 1388, p. 910, against the equation
+    options:
+      as-the-equation:
+        says: No. It starts from the power at rest and reaches that of full load at the lowest load without stops.
+      proportional:
+        says: Yes, up to full load. This is not calculated here.
+        effect: not-calculated
+    chosen: as-the-equation
+    because: >
+      The equation is complete and can be calculated. The sheet on absorption machines has the same line (p. 885).
+    status: The equation settles it. No official answer known.
+
+domain:
+  - { require: en_service == 0 or en_service == 1, because: it is an indicator }
+  - { require: Q_req >= 0, because: 'the heat that is asked is counted from 0, also for cooling' }
+  - { require: en_service == 1 or Q_req == 0, because: 'nothing is asked of a machine that is switched off' }
+  - { require: R_dim >= 1 and R_dim == floor(R_dim), because: it counts machines }
+  - { require: GUE_pc > 0 and Pfou_pc > 0, because: 'a machine that gives nothing at full load has no load to compare with' }
+  - { require: LRcontmin_util > 0 and LRcontmin_util <= 1, because: 'it is a part of full load' }
+  - { require: Ccp_util > 0, because: 'the machine gives heat at its lowest load' }
+  - { require: Paux_uext_pc >= 0 and Paux_uint_pc >= 0 and Paux0 >= 0 and P_pompe_ecs >= 0, because: 'the machine uses electricity and makes none' }
+  - { require: eta_th_ecs >= 0 and eta_th_ecs <= 1, because: 'the engine cannot give more heat than its gas holds' }
+  - { require: theta_aval_ecs_nom < theta_ECS_max, because: 'the exchanger needs a difference in temperature, and Eq. 1390 divides by it' }
+
+properties:
+  - name: what is asked is given or still missing
+    zero: Q_req - Q_fou - Q_rest
+  - name: nothing is given twice
+    true: Q_fou >= 0 and Q_rest >= 0 and (Q_rest == 0 or tau_charge == 1)
+  - name: the heat given is the GUE of the hour times the gas
+    zero: Q_fou - eta_eff * Q_cons
+  - name: the starts never cost more than a sixteenth of the gas of the lowest load without stops
+    true: Pgaz_MA_LR >= 0 and 16 * Pgaz_MA_LR <= Pgaz_LRcontmin * (1 + 1 / 10 ** 9)
+  - name: the energy of the machine closes, but for heat that a machine with a low GUE does not use
+    true: >
+      Q_cons + Q_fou - phi_rejet * one_hour <= Q_cons / 10 ** 9 and Q_cons + Q_fou - phi_rejet * one_hour >= -Q_cons / 10 ** 9 if id_fonction == 'cooling'
+      else (phi_rejet == 0 and Q_cons * (1 + 1 / 10 ** 9) >= Q_fou) or (Q_cons - phi_rejet * one_hour - Q_fou <= Q_cons / 10 ** 9 and Q_cons - phi_rejet * one_hour - Q_fou >= -Q_cons / 10 ** 9)
+  - name: without stops the starts cost nothing
+    when: regime == 'continuous'
+    true: Pgaz_MA_LR == 0 and Q_cons * GUE_cont <= Q_fou * (1 + 1 / 10 ** 9) and Q_cons * GUE_cont >= Q_fou * (1 - 1 / 10 ** 9)
+  - name: the GUE between the lowest load and full load lies between the two
+    when: regime == 'continuous'
+    true: eta_eff >= min(GUE_pc, GUE_LRcontmin) * (1 - 1 / 10 ** 9) and eta_eff <= max(GUE_pc, GUE_LRcontmin) * (1 + 1 / 10 ** 9)
+  - name: at full load the machine burns what its GUE says
+    when: tau_charge == 1 and (LRcontmin_util < 1 or Ccp_util == 1)
+    zero: Q_cons * GUE_pc - Q_fou
+  - name: at rest it uses only its electricity at rest
+    when: Q_fou == 0 and en_service == 1
+    true: Q_cons == 0 and W_aux_pro == Paux0 * R_dim * one_hour and phi_rejet == 0 and tau_charge == 0 and eta_eff == 0 and Q_ecs == 0
+  - name: when it is switched off it uses nothing
+    when: en_service == 0
+    true: Q_cons == 0 and W_aux_pro == 0 and Q_ecs == 0 and Q_cef_1_50 == 0 and Q_cef_2_50 == 0
+  - name: the electricity lies between that at rest and that of full load, but for the pump
+    when: en_service == 1
+    true: >
+      W_aux_pro - W_pompe_ecs * R_dim >= min(Paux0, Paux_pc) * R_dim * one_hour * (1 - 1 / 10 ** 9) and W_aux_pro - W_pompe_ecs * R_dim <= max(Paux0, Paux_pc) * R_dim * one_hour * (1 + 1 / 10 ** 9)
+  - name: the pump runs only with heat for hot water
+    true: (Q_ecs > 0) == (W_pompe_ecs > 0) or P_pompe_ecs == 0
+  - name: too hot an engine gives no heat for hot water
+    when: theta_aval_ecs > theta_ECS_max - marge_ecs
+    true: Q_ecs == 0
+  - name: with a cool tank the engine gives its full part
+    when: theta_aval_ecs <= theta_aval_ecs_nom and theta_aval_ecs <= theta_ECS_max - marge_ecs
+    zero: Q_ecs - eta_th_ecs * Pgaz_LR * R_dim * one_hour
+  - name: a machine that heats takes heat from the air, and one that cools gives it
+    true: phi_rejet >= 0 if id_fonction == 'cooling' else phi_rejet <= 0
+  - name: every energy stands under one use only
+    true: Q_cef_1_engen + Q_cef_2_engen == Q_cons and Q_cef_1_50 + Q_cef_2_50 == W_aux_pro and (Q_cef_1_engen == 0 or id_fonction == 'heating') and (Q_cef_1_50 == 0 or id_fonction == 'heating')
+  - name: a machine of twice the size, asked for twice as much, gives and uses twice as much
+    scale: { by: '2', of: [Q_req, Pfou_pc, Paux_uext_pc, Paux_uint_pc, Paux0, P_pompe_ecs], grows: [Q_fou, Q_cons, Q_rest, phi_rejet, W_aux_pro, Q_ecs, Q_cef_1_engen, Q_cef_2_engen, Q_cef_1_50, Q_cef_2_50] }
+  - name: on another scale of temperature nothing changes
+    shift: { by: '7', of: [theta_aval_ecs, theta_ECS_max, theta_aval_ecs_nom], outputs: [] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed.

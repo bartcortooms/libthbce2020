@@ -1,7 +1,7 @@
 from samples import pick
 
 HOUSE = {
-    'id_fougen': 'heating', 'Q_req': '9000', 'en_service': '1', 'R_puis_dispo': '1', 'R_dim': '1', 'theta_amont': '2', 'theta_aval': '40', 'theta_amb': '15',
+    'id_fougen': 'heating', 'Q_req': '9000', 'en_service': '1', 'R_puis_dispo': '1', 'i_ecs_seule': '0', 'R_dim': '1', 'theta_amont': '2', 'theta_aval': '40', 'theta_amb': '15',
     'GUE_pc': '1.2', 'Pgazcons_pc': '15000', 'Paux_pc': '750', 'Pfou_pc_brut': '18000', 'GUE_pivot': '1.25',
     'Lim_Theta': 'none', 'Theta_min_am': '0', 'Theta_max_av': '0', 'Theta_max_am': '0', 'Theta_min_av': '0',
     'LRcontmin_util': '0.6', 'Ccp_util': '0.9', 'Paux0': '30', 'Pertes40': '900', 'Rdtcomb': '0.8', 'D_eq': '0.5', 'D_fou0': '19',
@@ -24,7 +24,7 @@ def draw(rng):
     asked = pick(rng, 0, 1.25 * full * machines * float(free), 0) if called == '1' and rng.random() < 0.9 else '0'
     lowest = rng.choice(['1', pick(rng, 0.2, 0.95, 2), pick(rng, 0.2, 0.95, 2)])
     return {
-        'id_fougen': use, 'Q_req': asked, 'en_service': called, 'R_puis_dispo': free, 'R_dim': str(machines), 'theta_amont': pick(rng, -15, 45), 'theta_aval': pick(rng, 4, 65),
+        'id_fougen': use, 'Q_req': asked, 'en_service': called, 'R_puis_dispo': free, 'i_ecs_seule': rng.choice(['0', '1']), 'R_dim': str(machines), 'theta_amont': pick(rng, -15, 45), 'theta_aval': pick(rng, 4, 65),
         'theta_amb': pick(rng, -10, 30), 'GUE_pc': gue, 'Pgazcons_pc': gas, 'Paux_pc': pick(rng, 100, 1500, 0), 'Pfou_pc_brut': str(full),
         'GUE_pivot': pick(rng, 0.5, 1.6, 2), 'Lim_Theta': rng.choice(['none', 'none', 'either', 'both']), 'Theta_min_am': pick(rng, -20, 10), 'Theta_max_av': pick(rng, 35, 65),
         'Theta_max_am': pick(rng, 25, 45), 'Theta_min_av': pick(rng, 4, 15), 'LRcontmin_util': lowest, 'Ccp_util': '1' if lowest == '1' else pick(rng, 0.7, 1.2, 2),
@@ -49,6 +49,12 @@ NAMED = {
     'better-at-part-load': {**HOUSE, 'Q_req': '12000', 'Ccp_util': '1.1'},
     'hot-water': HOT_WATER,
     'hot-water-full-load': {**HOT_WATER, 'Q_req': '15000'},
+    'hot-water-outside-the-heating-season': {**HOT_WATER, 'i_ecs_seule': '1'},
+    'hot-water-at-rest': {**HOT_WATER, 'Q_req': '0'},
+    'hot-water-at-rest-outside-the-heating-season': {**HOT_WATER, 'Q_req': '0', 'i_ecs_seule': '1'},
+    'hot-water-without-stops': {**HOT_WATER, 'Q_req': '12000'},
+    'hot-water-on-off': {**HOT_WATER, 'LRcontmin_util': '1', 'Ccp_util': '1'},
+    'hot-water-more-electricity-at-rest': {**HOT_WATER, 'Paux0': '900'},
     'cooling': COOLING,
     'cooling-without-stops': {**COOLING, 'Q_req': '7000'},
     'cooling-at-rest': {**COOLING, 'Q_req': '0'},
@@ -70,6 +76,8 @@ NAMED = {
     'cooling-one-of-two-limits-passed': {**COOLING_LIMITS, 'Lim_Theta': 'both', 'theta_aval': '6'},
     'cooling-both-limits-passed': {**COOLING_LIMITS, 'Lim_Theta': 'both', 'theta_amont': '41', 'theta_aval': '6'},
     'more-electricity-at-rest-than-at-work': {**HOUSE, 'Paux0': '900'},
+    'more-electricity-at-rest-without-stops': {**HOUSE, 'Q_req': '14000', 'Paux0': '900'},
+    'refused-half-an-indicator': {**HOUSE, 'i_ecs_seule': '0.5'},
     'no-electricity': {**HOUSE, 'Paux_pc': '0', 'Paux0': '0'},
     'no-losses-and-no-lost-time': {**HOUSE, 'Pertes40': '0', 'D_eq': '0'},
     'air-as-hot-as-the-machine': {**HOUSE, 'theta_amb': '60'},

@@ -23,7 +23,7 @@ how_to_use: >
   The irradiances and illuminances are then right, but FfDir and FfDif are those of the second mask alone. Multiply them by those of the first run.
   The results are the irradiances with a star of the text. Drp_ev, Dfp_ev and Rrp_ev are the Drp_k, Dfp_k and Rrp_k of a wall and the
   Drp_l, Dfp_l and Rrp_l of a thermal bridge. For a near mask, page 39 treats a vertical bridge as a wall 0.30 m wide,
-  so give l_p = 0.3. It does not say what height a bridge has under an overhang. No mask changes the exchange with the
+  so give l_p = 0.3. For its height see the reading height-of-a-thermal-bridge. No mask changes the exchange with the
   sky (Q_er) or the light reflected by the ground. Distant masks
   apply to walls, windows, thermal bridges, buffer spaces and solar collectors, at any slope. Fins and overhangs apply to the same surfaces
   if they are vertical, but not to collectors (pp. 34, 42 and 44). This component cannot tell a collector from a wall, so give
@@ -53,7 +53,7 @@ inputs:
   alpha: { unit: '1', meaning: 'direction that the surface faces, in degrees: 0 south, 90 west, 180 north, 270 or −90 east. For a horizontal surface beside a distant vertical plane, the direction of that mask. See the readings direction-of-a-mask-beside-a-flat-surface and mask-in-another-direction' }
   beta: { unit: '1', meaning: 'slope in degrees: 0 faces up, 90 is vertical, 180 faces down. The text writes the test for a vertical surface as β = π/2, after converting to radians. Test the slope in degrees for exactly 90, so that rounding plays no part' }
   l_p: { unit: m, meaning: 'width of the surface (lpb in Table 2). Only the fins use it' }
-  h_p: { unit: m, meaning: 'height of the surface (hpb in Table 2). Only the overhang uses it. See the reading whole-surface-or-part' }
+  h_p: { unit: m, meaning: 'height of the surface (hpb in Table 2). Only the overhang uses it. See the readings whole-surface-or-part and height-of-a-thermal-bridge' }
   d_vg: { unit: m, meaning: 'how far the left fin sticks out from the plane of the surface. 0 if there is none. See the reading which-side-is-left' }
   d_pg: { unit: m, meaning: distance along the wall between the left edge of the surface and the left fin }
   d_vd: { unit: m, meaning: how far the right fin sticks out. 0 if there is none }
@@ -375,6 +375,26 @@ readings:
       tangent of phi, which repeat after a full turn, so no result depends on the way of counting.
     in_2012: Table 1, p. 39, prints −π and +π as the limits for the sun, and Table 2, p. 44, 0 to 360 degrees for the surface.
     status: No official answer known. The choice changes no result that both options give.
+  height-of-a-thermal-bridge:
+    kind: gap
+    question: Which height has a vertical thermal bridge under an overhang?
+    where: Page 39, against Eqs. 20 and 21, pp. 44 and 46
+    options:
+      its-length:
+        says: Its own length, from the bottom to the top of the junction. Pass it as h_p.
+      as-its-width:
+        says: 0.30 m, the width that p. 39 gives it. An overhang then shades it like a strip just below. Pass 0.3 as h_p.
+        effect: elsewhere
+        in: caller
+      not-shaded:
+        says: None. An overhang does not shade a bridge. Pass a depth of 0 for it.
+        effect: elsewhere
+        in: caller
+    chosen: its-length
+    because: >
+      Page 39 turns the bridge into a vertical opaque wall and sets only its width by convention. Page 299 gives every bridge a length, and Eq. 300 (p. 301) multiplies by it, so the part in the shade must be a part of that length.
+      Pages 34, 44 and 297 let an overhang shade vertical bridges, which rules out the last option. No page writes that the height is the length. If one bridge in the calculation stands for several corners or storeys, its length is a sum: pass the height of one of them.
+    status: The pages lead to the choice. No official answer known.
 
 domain:
   - { require: Drp >= 0 and Dfp >= 0 and Rrp >= 0, because: an irradiance is not negative }

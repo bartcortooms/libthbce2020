@@ -10,7 +10,7 @@ things:
     is: "the heat generation of the home"
     part_of: building
     words: [heats-rooms, makes-hot-water, not-in-a-cascade]
-    runs: { generation-control: all, temperature-of-a-generation: all, generation-totals: all, energy-use-of-a-zone-or-building: all, recovered-losses: all }
+    runs: { generation-control: all, temperature-of-a-generation: all, generation-totals: all, energy-use-of-a-zone-or-building: all, recovered-losses: all, heat-of-several-heaters: [heating] }
   tank:
     is: "a storage tank for both services"
     part_of: generation
@@ -25,11 +25,11 @@ things:
 expected:
   - { input: generation-control@generation/heating.Q_sys, from: [pipes-between-groups@building.Q_sys_ch], page: 668 }
   - { input: generation-control@generation/hot-water.Q_sys, from: [hot-water-pipes-between-groups@building.Q_w_prim_e], page: '668, 1081' }
-  - { input: generation-control@generation/heating.Q_fou_1, from: tank-totals@tank.Q_fou_CH, page: '673, 1160' }
+  - { input: generation-control@generation/heating.Q_fou_1, from: heat-of-several-heaters@generation/heating.Q_fou_tot, page: '673, 677' }
   - { input: generation-control@generation/hot-water.Q_fou_1, from: tank-totals@tank.Q_fou_ECS, page: '673, 1159' }
   - { input: generation-control@generation/heating.id_encl, from: without-effect, page: 670, because: 'this run is for the rooms' }
   - { input: generation-control@generation/hot-water.id_encl, from: hot-water-pipes-between-groups@building.id_encl, page: '670, 1078' }
-  - { input: generation-totals@generation.Q_cef_1_50, from: [tank-totals@tank.Q_cef_1_50], page: 1163, because: 'the report of the tank already holds what the boiler used' }
+  - { input: generation-totals@generation.Q_cef_1_50, from: [heat-of-several-heaters@generation/heating.Q_cef_50_compte], page: '670, 688' }
   - { input: generation-totals@generation.Q_cef_3_50, from: [tank-totals@tank.Q_cef_3_50], page: 1163, because: 'the report of the tank already holds what the boiler used' }
   - { input: generation-totals@generation.phi_vc, from: [tank-totals@tank.phi_vc_gnr], page: '688, 1163', because: 'the losses of the boiler are in phi_vc_gnr' }
   - { input: generation-totals@generation.id_relance_ch, from: temperature-of-a-generation@generation.id_relance_ch, page: '670, 688' }
@@ -48,3 +48,40 @@ expected:
   - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ecs, from: [combustion-boiler@boiler.Q_fou_ecs], page: '959, 697', because: 'the heat of the heater itself, for the service in which the tank calls it' }
   - { input: exchanger-of-a-tank-heater@boiler/base.theta_injecte_base, from: without-effect, page: '1098, 1161', because: 'the boiler warms the tank through an exchanger, not through pipes into its top' }
   - { input: generation-totals@generation.phi_vc_sto, from: [tank-totals@tank.phi_vc_sto], page: '688, 1163' }
+  - { input: heat-of-several-heaters@generation/heating.Q_fou, from: [tank-totals@tank.Q_fou_CH], page: '673, 1160' }
+  - { input: heat-of-several-heaters@generation/heating.Q_cef_50, from: [tank-totals@tank.Q_cef_1_50], page: 1163, because: 'the report of the tank already holds what the boiler used' }
+  - { input: generation-totals@generation.Q_rep_ch, from: heat-of-several-heaters@generation/heating.Q_rep, page: 677, because: 'Eq. 1028: the demand less what all heaters gave' }
+  - { input: combustion-boiler@boiler.id_encl, from: hot-water-pipes-between-groups@building.id_encl, page: 670, because: 'Eq. 1007; always 1 in a home' }
+  - { input: combustion-boiler@boiler.theta_aval_ecs, from: exchanger-of-a-tank-heater@boiler/base.theta_aval, page: '671, 1149, 1161', because: 'the heater of a tank works at the temperature behind the exchanger, not at that of the generation' }
+  - { input: combustion-boiler@boiler.theta_aval_ch, from: exchanger-of-a-tank-heater@boiler/base.theta_aval, page: '671, 1149, 1161', because: 'the heater of a tank works at the temperature behind the exchanger, not at that of the generation' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.theta_entrant, from: hot-water-pipes-between-groups@building.theta_entrant_prim_e, page: '1105, 1159' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.theta_entrant, from: hot-water-pipes-between-groups@building.theta_entrant_prim_e, page: '1105, 1159' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.theta_depart_aval_ECS, from: hot-water-pipes-between-groups@building.theta_depart_prim_e, page: '1105, 1159' }
+  - { input: tank-draw@tank/rooms-1|rooms-2|rooms-3|rooms-4.theta_entrant, from: heating-water-at-a-tank@tank.theta_entrant_ch, page: '1105, 1160', because: 'Eq. 1955: the return of the heating' }
+  - { input: tank-zones@tank/rooms-1|rooms-2|rooms-3|rooms-4.theta_entrant, from: heating-water-at-a-tank@tank.theta_entrant_ch, page: '1105, 1160', because: 'Eq. 1955: the return of the heating' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4|rooms-1|rooms-2|rooms-3|rooms-4.V_z, from: passes-of-a-tank@tank.V_z_min, page: '1091, 1105', because: 'all zones are V/4 here' }
+  - { input: tank-zones@tank/heating.theta_entrant, from: without-effect, page: 1097, because: 'no water enters in this step; Eq. 1786 does not use it' }
+  - { input: tank-totals@tank.theta_c_base, from: setpoint-of-a-tank@tank.theta_c_base, page: 1162 }
+  - { input: tank-thermostat@tank.theta_c_base, from: setpoint-of-a-tank@tank.theta_c_base, page: '1110, 1156' }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.theta_b1_drawn, from: tank-zones@tank/rooms-4.theta_b1, page: 1097, because: 'Eq. 1785: after the draws for hot water and for the heating, before any heat is given' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|rooms-1|rooms-2|rooms-3|rooms-4.phi_pertes_1, from: nothing, page: '1104, 1159, 1160', because: '0: losses do not count during the draws' }
+  - { input: tank-zones@tank/heating.phi_pertes_1, from: tank-losses@tank.phi_pertes_1, page: 1097 }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.theta_b2_drawn, from: tank-zones@tank/rooms-4.theta_b2, page: 1097, because: 'Eq. 1785: after the draws for hot water and for the heating, before any heat is given' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|rooms-1|rooms-2|rooms-3|rooms-4.phi_pertes_2, from: nothing, page: '1104, 1159, 1160', because: '0: losses do not count during the draws' }
+  - { input: tank-zones@tank/heating.phi_pertes_2, from: tank-losses@tank.phi_pertes_2, page: 1097 }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.theta_b3_drawn, from: tank-zones@tank/rooms-4.theta_b3, page: 1097, because: 'Eq. 1785: after the draws for hot water and for the heating, before any heat is given' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|rooms-1|rooms-2|rooms-3|rooms-4.phi_pertes_3, from: nothing, page: '1104, 1159, 1160', because: '0: losses do not count during the draws' }
+  - { input: tank-zones@tank/heating.phi_pertes_3, from: tank-losses@tank.phi_pertes_3, page: 1097 }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.theta_b4_drawn, from: tank-zones@tank/rooms-4.theta_b4, page: 1097, because: 'Eq. 1785: after the draws for hot water and for the heating, before any heat is given' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|rooms-1|rooms-2|rooms-3|rooms-4.phi_pertes_4, from: nothing, page: '1104, 1159, 1160', because: '0: losses do not count during the draws' }
+  - { input: tank-zones@tank/heating.phi_pertes_4, from: tank-losses@tank.phi_pertes_4, page: 1097 }
+  - { input: generation-totals@generation.W_rechauffe, from: hot-water-pipes-between-groups@building.W_rechauffe, page: 688, because: 'Eq. 1057: the generation that supplies the loop' }
+  - { input: generation-totals@generation.Q_rep_ecs, from: nothing, page: '675, 688', because: 'no hot water, or it comes from a tank, whose rest does not count: see the reading rest-of-a-tank of generation-totals' }
+  - { input: heat-of-several-heaters@generation/heating.Q_cef_engen, from: tank-totals@tank.Q_cef_1_engen, page: '670, 688', because: 'the fuel of the same heater' }
+  - { input: tank-draw@tank/rooms-1|rooms-2|rooms-3|rooms-4.theta_depart_aval_ECS, from: without-effect, page: 1105, because: 'the draws for the heating take theta_depart_aval_ch (Eq. 1792)' }
+  - { input: combustion-boiler@boiler.Q_req_ecs, from: tank-thermostat@tank.Q_req_sto_base, page: '1160, 1222, 1237', because: 'see the reading service-that-the-heater-is-called-for of tank-thermostat' }
+  - { input: combustion-boiler@boiler.Q_req_ch, from: nothing, page: '1160, 1222, 1237', because: 'see the same reading' }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.V_1, from: tank-losses@tank.V_z, page: 1091, because: 'V/4 for each zone without a backup, or with one that warms half of the tank' }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.V_2, from: tank-losses@tank.V_z, page: 1091, because: 'V/4 for each zone without a backup, or with one that warms half of the tank' }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.V_3, from: tank-losses@tank.V_z, page: 1091, because: 'V/4 for each zone without a backup, or with one that warms half of the tank' }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.V_4, from: tank-losses@tank.V_z, page: 1091, because: 'V/4 for each zone without a backup, or with one that warms half of the tank' }
