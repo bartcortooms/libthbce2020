@@ -1,0 +1,675 @@
+id: cooling-machine-on-water-table
+title: Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.23.3.1, 8.23.3.3.1.2 and 8.23.3.5.3 to 8.23.3.5.7
+  sheet: 8.23, electric heat pumps
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A machine that cools takes heat out of the rooms and has to leave it somewhere. Most give it to the air outside. The machines here give it to water: ground water, a loop of water in the building, or water that runs through pipes in the ground. One kind gives it to the stale air of the ventilation and cools the fresh air that comes in.
+  The cooler that water or air is, the less electricity the machine needs. The method uses two tables: the EER, which is the heat taken out divided by the electricity used, and the electric power absorbed. Rows are temperatures downstream, on the side that is cooled, and columns are temperatures upstream, where the heat goes.
+  One cell, the pivot, is always filled. This component corrects the values that were entered, according to their proof, and completes all other cells with printed coefficients.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once per machine, before the first hour of the year. For a machine that gives its heat to the outdoor air use cooling-machine-performance-table. A reversible machine has another pair of tables for heating, in heat-pump-performance-table. Tables 146 and 149 (pp. 759 and 761) say which kinds belong together: brine for heating goes with cooling-water-by-water, a water loop with cooling-air-by-water, and ground water with one of the two on ground water.
+  No kind cools with refrigerant pipes in the soil (Table 145, p. 759). Cooling with the ground and without a machine is another sheet (8.31).
+  A list holds one value for each row of the printed table, in any order. Columns go from the coldest to the warmest (table T_amont). The kinds on extracted air and on ground water have four columns. Column 5 is then empty, and its outputs are 0: do not use them as an EER or as a power.
+  heat-pump-at-full-load then finds the values of each hour, with the EER in place of the COP, N_amont of this component, and 0 for column 6. Its theta_amont comes from heat-pump-water-source, and for extracted air from heat-pump-air-source. Pabs_pivot goes to heat-pump-part-load-data. The names of the inputs are those of heat-pump-performance-table. The sheet adds _fr to them.
+  A machine from extracted air to fresh air stands in a ventilation unit. If the unit also has a heat exchanger or mixes other air in, its test results must first be converted (pp. 1734 and 1735). That is not specified yet.
+
+indexes:
+  row: 'rows of the printed table, one for each downstream temperature, printed i'
+
+constants:
+  f_justified: { unit: '1', value: '0.9', eq: '1238', page: 763, meaning: factor on an EER that was tested and not certified. The names of the numbers in this list are ours }
+  f_declared: { unit: '1', value: '0.8', eq: '1238', page: 763, meaning: 'factor on an EER that is only declared by the maker, and on the largest useful value to get the default' }
+  one_per_cent: { unit: '1', value: '0.01', section: 8.23.3.1, page: 758, meaning: 'change of the default power for each degree. Used only in the readings about the power' }
+
+tables:
+  Val_Util_Max:
+    unit: '1'
+    by: [Sys_Thermo_Fr]
+    table: text above Figures 134 to 138
+    page: '798, 800, 802, 804, 806'
+    meaning: 'largest useful EER at the pivot when nothing was measured'
+    values: { cooling-fresh-air-by-extracted-air: '2.7', cooling-water-by-water: '3.7', cooling-air-by-water: '2.7', cooling-air-by-ground-water: '3.7', cooling-water-by-ground-water: '3.7' }
+  j_pivot:
+    unit: '1'
+    by: [Sys_Thermo_Fr]
+    table: text below Tables 201, 204, 207, 210 and 213
+    page: '798, 800, 802, 804, 806'
+    meaning: 'column of the pivot. It stands for 27 °C with extracted air, 32.5 °C with water and 12.5 °C with ground water'
+    values: { cooling-fresh-air-by-extracted-air: '2', cooling-water-by-water: '4', cooling-air-by-water: '4', cooling-air-by-ground-water: '2', cooling-water-by-ground-water: '2' }
+  N_aval:
+    unit: '1'
+    by: [Sys_Thermo_Fr]
+    table: Figures 134 to 138
+    page: '798, 800, 802, 804, 806'
+    meaning: 'number of rows of the printed table'
+    values: { cooling-fresh-air-by-extracted-air: '5', cooling-water-by-water: '5', cooling-air-by-water: '4', cooling-air-by-ground-water: '4', cooling-water-by-ground-water: '5' }
+  nb_amont:
+    unit: '1'
+    by: [Sys_Thermo_Fr]
+    table: Figures 134 to 138
+    page: '798, 800, 802, 804, 806'
+    meaning: 'number of its columns'
+    values: { cooling-fresh-air-by-extracted-air: '4', cooling-water-by-water: '5', cooling-air-by-water: '5', cooling-air-by-ground-water: '4', cooling-water-by-ground-water: '4' }
+  T_aval:
+    unit: '1'
+    by: [theta_aval]
+    table: Figures 134 to 138
+    page: '798, 800, 802, 804, 806'
+    meaning: 'downstream temperature of each row as a number of °C. The interpolation needs it, and here only the properties and one option'
+    values: { '4': '4', '5': '5', '9.5': '9.5', '15': '15', '20.5': '20.5', '22': '22', '25': '25', '26': '26', '27': '27', '32': '32', '35': '35', '37': '37', '45': '45' }
+  T_aval_pivot:
+    unit: '1'
+    by: [Sys_Thermo_Fr]
+    table: text below Figures 134 to 138
+    page: '798, 800, 802, 804, 806'
+    meaning: 'the same for the row of the pivot'
+    values: { cooling-fresh-air-by-extracted-air: '35', cooling-water-by-water: '9.5', cooling-air-by-water: '27', cooling-air-by-ground-water: '27', cooling-water-by-ground-water: '9.5' }
+  T_amont:
+    unit: '1'
+    by: [Sys_Thermo_Fr, column]
+    table: Figures 134 to 138
+    page: '798, 800, 802, 804, 806'
+    meaning: 'upstream temperature of each column. For water it is the mean of the water that comes in and goes out, and for air that which enters (p. 758). The 0 is ours: there is no such column'
+    values:
+      cooling-fresh-air-by-extracted-air: { '1': '22', '2': '27', '3': '32', '4': '37', '5': '0' }
+      cooling-water-by-water: { '1': '2.5', '2': '12.5', '3': '22.5', '4': '32.5', '5': '42.5' }
+      cooling-air-by-water: { '1': '2.5', '2': '12.5', '3': '22.5', '4': '32.5', '5': '42.5' }
+      cooling-air-by-ground-water: { '1': '7.5', '2': '12.5', '3': '17.5', '4': '22.5', '5': '0' }
+      cooling-water-by-ground-water: { '1': '7.5', '2': '12.5', '3': '17.5', '4': '22.5', '5': '0' }
+  rang_aval:
+    unit: '1'
+    by: [Sys_Thermo_Fr, theta_aval]
+    table: Figures 134 to 138, each with the table below it
+    page: '798, 800, 802, 804, 806'
+    meaning: 'order in which the rows are entered, printed priorité. 1 is the pivot. See the reading order-of-entry-with-extracted-air'
+    values:
+      cooling-fresh-air-by-extracted-air: { '5': '5', '15': '4', '25': '2', '35': '1', '45': '3' }
+      cooling-water-by-water: { '4': '5', '9.5': '1', '15': '3', '20.5': '2', '26': '4' }
+      cooling-air-by-water: { '22': '2', '27': '1', '32': '3', '37': '4' }
+      cooling-air-by-ground-water: { '22': '2', '27': '1', '32': '3', '37': '4' }
+      cooling-water-by-ground-water: { '4': '5', '9.5': '1', '15': '3', '20.5': '2', '26': '4' }
+  rang_amont:
+    unit: '1'
+    by: [Sys_Thermo_Fr, column]
+    table: Figures 134 to 138, each with the table below it
+    page: '798, 800, 802, 804, 806'
+    meaning: 'the same for the columns. The 7 is ours: that table has no such column, so nothing is ever entered there'
+    values:
+      cooling-fresh-air-by-extracted-air: { '1': '3', '2': '1', '3': '2', '4': '4', '5': '7' }
+      cooling-water-by-water: { '1': '4', '2': '3', '3': '2', '4': '1', '5': '5' }
+      cooling-air-by-water: { '1': '4', '2': '3', '3': '2', '4': '1', '5': '5' }
+      cooling-air-by-ground-water: { '1': '3', '2': '1', '3': '2', '4': '4', '5': '7' }
+      cooling-water-by-ground-water: { '1': '3', '2': '1', '3': '2', '4': '4', '5': '7' }
+  Cnnav_EER:
+    unit: '1'
+    by: [Sys_Thermo_Fr, theta_aval]
+    table: 202, 205, 208, 211 and 214
+    page: '799, 801, 803, 805, 807'
+    meaning: 'EER of a row divided by the EER of the row of the pivot. The pivot has no coefficient'
+    values:
+      cooling-fresh-air-by-extracted-air: { '5': '0.7', '15': '0.8', '25': '0.9', '45': '1.2' }
+      cooling-water-by-water: { '4': '0.9', '15': '1.075', '20.5': '1.15', '26': '1.225' }
+      cooling-air-by-water: { '22': '0.9', '32': '1.075', '37': '1.15' }
+      cooling-air-by-ground-water: { '22': '0.9', '32': '1.075', '37': '1.15' }
+      cooling-water-by-ground-water: { '4': '0.9', '15': '1.075', '20.5': '1.15', '26': '1.225' }
+  Cnnam_EER:
+    unit: '1'
+    by: [Sys_Thermo_Fr, column]
+    table: 202, 205, 208, 211 and 214
+    page: '799, 801, 803, 805, 807'
+    meaning: 'EER of a column divided by the EER of the column of the pivot. Two kinds of number are ours: 1 for the column of the pivot itself, and 0 where the table has no such column'
+    values:
+      cooling-fresh-air-by-extracted-air: { '1': '1.075', '2': '1', '3': '0.9', '4': '0.8', '5': '0' }
+      cooling-water-by-water: { '1': '1.6', '2': '1.4', '3': '1.2', '4': '1', '5': '0.8' }
+      cooling-air-by-water: { '1': '1.6', '2': '1.4', '3': '1.2', '4': '1', '5': '0.8' }
+      cooling-air-by-ground-water: { '1': '1.10', '2': '1', '3': '0.90', '4': '0.80', '5': '0' }
+      cooling-water-by-ground-water: { '1': '1.10', '2': '1', '3': '0.90', '4': '0.80', '5': '0' }
+  Cnnav_Pabs:
+    unit: '1'
+    by: [Sys_Thermo_Fr, theta_aval]
+    table: 203, 206, 209, 212 and 215
+    page: '799, 801, 803, 805, 807, 808'
+    meaning: 'the same as Cnnav_EER for the power absorbed. See the reading power-with-hot-fresh-air'
+    values:
+      cooling-fresh-air-by-extracted-air: { '5': '0.7', '15': '0.8', '25': '0.9', '45': '1.2' }
+      cooling-water-by-water: { '4': '0.945', '15': '1.055', '20.5': '1.11', '26': '1.165' }
+      cooling-air-by-water: { '22': '0.95', '32': '1.05', '37': '1.1' }
+      cooling-air-by-ground-water: { '22': '0.95', '32': '1.05', '37': '1.1' }
+      cooling-water-by-ground-water: { '4': '0.945', '15': '1.055', '20.5': '1.11', '26': '1.165' }
+  Cnnam_Pabs:
+    unit: '1'
+    by: [Sys_Thermo_Fr, column]
+    table: 203, 206, 209, 212 and 215
+    page: '799, 801, 803, 805, 807, 808'
+    meaning: 'the same as Cnnam_EER for the power absorbed, with the same two numbers of ours. See the reading power-with-warm-ground-water'
+    values:
+      cooling-fresh-air-by-extracted-air: { '1': '1.05', '2': '1', '3': '0.95', '4': '0.9', '5': '0' }
+      cooling-water-by-water: { '1': '1.30', '2': '1.20', '3': '1.10', '4': '1', '5': '0.90' }
+      cooling-air-by-water: { '1': '1.30', '2': '1.20', '3': '1.10', '4': '1', '5': '0.90' }
+      cooling-air-by-ground-water: { '1': '1.05', '2': '1', '3': '0.95', '4': '1.10', '5': '0' }
+      cooling-water-by-ground-water: { '1': '1.05', '2': '1', '3': '0.95', '4': '1.10', '5': '0' }
+
+inputs:
+  Sys_Thermo_Fr: { unit: choice, one_of: [cooling-fresh-air-by-extracted-air, cooling-water-by-water, cooling-air-by-water, cooling-air-by-ground-water, cooling-water-by-ground-water], meaning: 'type of machine, by what it cools and what takes the heat: extracted air to fresh air (3), water or brine to water (4), water or brine to the air of the rooms (5), and ground water to the air of the rooms (6) or to water (7). Page 804 heads the table of kind 6 with the words of kind 5. Pages 802 and 804 print IdFluide_aval = 1, water, for machines that cool air, and 1 for the upstream water and air alike, while p. 753 has 1 for water and 2 for air. No formula here uses these numbers. The list of symbols for cooling stops at 6 (p. 749), while the text on p. 759 and the heading on p. 806 have 7' }
+  Statut_donnees: { unit: choice, one_of: [measured, none], meaning: 'whether certified or justified values exist for cooling, printed Statut_données_PC_fr: 1 is measured, 2 is none (p. 750)' }
+  Statut_val_pivot: { unit: choice, one_of: [declared, default], meaning: 'without measured values: whether the maker declares an EER at the pivot (1) or not (2) (p. 751). No effect if Statut_donnees is measured' }
+  Val_EER: { unit: '1', meaning: 'EER at the pivot that the maker declares, before any correction. No effect in the other cases, but it must still be a number that is not negative, for example 0' }
+  Val_Pabs: { unit: kW, meaning: 'power absorbed at the pivot, needed if Statut_donnees is none. There is no default for it, and it is used as it is, also if it is only declared (p. 758). No effect if Statut_donnees is measured, for example 0' }
+  M_aval: { unit: '1', meaning: 'number of rows for which values are entered. They are the first ones in the printed order (table rang_aval). No effect without measured values, for example 1' }
+  M_amont: { unit: '1', meaning: 'the same for the columns (table rang_amont). Page 750 describes it with the words of the rows, but its list of values shows that columns are meant. Both numbers have a largest value of 7 there, but no kind here has more than 5' }
+  theta_aval: { unit: choice, per: row, one_of: ['4', '5', '9.5', '15', '20.5', '22', '25', '26', '27', '32', '35', '37', '45'], meaning: 'downstream temperature of the row in °C: the mean of the water that leaves and returns, or the air that enters the machine (p. 758), which is fresh air for the first kind and that of the rooms for the two others' }
+  Performance_1: { unit: '1', per: row, meaning: 'EER measured at full load, at the temperature of this row and of column 1, before any correction. 0 if the cell is empty. The table T_amont gives the temperature of each column' }
+  Performance_2: { unit: '1', per: row, meaning: 'the same for column 2' }
+  Performance_3: { unit: '1', per: row, meaning: 'the same for column 3' }
+  Performance_4: { unit: '1', per: row, meaning: 'the same for column 4' }
+  Performance_5: { unit: '1', per: row, meaning: 'the same for column 5' }
+  COR_1: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'status of the EER in column 1: certified (1), justified (2), or none for an empty cell. The list of inputs has no number for none (p. 751)' }
+  COR_2: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for column 2' }
+  COR_3: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for column 3' }
+  COR_4: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for column 4' }
+  COR_5: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for column 5' }
+  Pabs_1: { unit: kW, per: row, meaning: 'power absorbed at full load in the same cell: the compressor, the auxiliaries inside the machine, and all or part of what moves the air and water outside it (p. 758). 0 if the cell is empty' }
+  Pabs_2: { unit: kW, per: row, meaning: 'the same for column 2' }
+  Pabs_3: { unit: kW, per: row, meaning: 'the same for column 3' }
+  Pabs_4: { unit: kW, per: row, meaning: 'the same for column 4' }
+  Pabs_5: { unit: kW, per: row, meaning: 'the same for column 5' }
+
+equations:
+  rang_l:
+    unit: '1'
+    per: row
+    basis: 'Figures 134 to 138, each with the table below it, pp. 798, 800, 802, 804, 806, which show it without a formula'
+    is: >
+      rang_aval[Sys_Thermo_Fr, theta_aval]
+    meaning: 'place of the row in the order in which rows are entered. The row of the pivot has 1'
+  saisi_1:
+    unit: '1'
+    per: row
+    basis: 'Figures 134 to 138, each with the table below it, pp. 798, 800, 802, 804, 806, which show it without a formula'
+    is: >
+      1 if Statut_donnees == 'measured' and rang_l <= M_aval and rang_amont[Sys_Thermo_Fr, '1'] <= M_amont else 0
+    meaning: '1 if the user must enter the cell of this row in column 1, and 0 if it must be empty. Entered cells always form complete rows and columns (p. 757)'
+  saisi_2:
+    unit: '1'
+    per: row
+    basis: 'Figures 134 to 138, each with the table below it, pp. 798, 800, 802, 804, 806, which show it without a formula'
+    is: >
+      1 if Statut_donnees == 'measured' and rang_l <= M_aval and rang_amont[Sys_Thermo_Fr, '2'] <= M_amont else 0
+    meaning: 'the same for column 2'
+  saisi_3:
+    unit: '1'
+    per: row
+    basis: 'Figures 134 to 138, each with the table below it, pp. 798, 800, 802, 804, 806, which show it without a formula'
+    is: >
+      1 if Statut_donnees == 'measured' and rang_l <= M_aval and rang_amont[Sys_Thermo_Fr, '3'] <= M_amont else 0
+    meaning: 'the same for column 3'
+  saisi_4:
+    unit: '1'
+    per: row
+    basis: 'Figures 134 to 138, each with the table below it, pp. 798, 800, 802, 804, 806, which show it without a formula'
+    is: >
+      1 if Statut_donnees == 'measured' and rang_l <= M_aval and rang_amont[Sys_Thermo_Fr, '4'] <= M_amont else 0
+    meaning: 'the same for column 4'
+  saisi_5:
+    unit: '1'
+    per: row
+    basis: 'Figures 134 to 138, each with the table below it, pp. 798, 800, 802, 804, 806, which show it without a formula'
+    is: >
+      1 if Statut_donnees == 'measured' and rang_l <= M_aval and rang_amont[Sys_Thermo_Fr, '5'] <= M_amont else 0
+    meaning: 'the same for column 5'
+  EER_corr_1:
+    unit: '1'
+    per: row
+    eq: '1238'
+    page: '763, with 798, 800, 802, 804, 806'
+    is: >
+      Performance_1 if COR_1 == 'certified' else f_justified * Performance_1
+    meaning: 'EER that was entered in column 1, after the correction for its status, or 0 if the cell is empty'
+  EER_corr_2:
+    unit: '1'
+    per: row
+    eq: '1238'
+    page: '763, with 798, 800, 802, 804, 806'
+    is: >
+      Performance_2 if COR_2 == 'certified' else f_justified * Performance_2
+    meaning: 'the same for column 2'
+  EER_corr_3:
+    unit: '1'
+    per: row
+    eq: '1238'
+    page: '763, with 798, 800, 802, 804, 806'
+    is: >
+      Performance_3 if COR_3 == 'certified' else f_justified * Performance_3
+    meaning: 'the same for column 3'
+  EER_corr_4:
+    unit: '1'
+    per: row
+    eq: '1238'
+    page: '763, with 798, 800, 802, 804, 806'
+    is: >
+      Performance_4 if COR_4 == 'certified' else f_justified * Performance_4
+    meaning: 'the same for column 4'
+  EER_corr_5:
+    unit: '1'
+    per: row
+    eq: '1238'
+    page: '763, with 798, 800, 802, 804, 806'
+    is: >
+      Performance_5 if COR_5 == 'certified' else f_justified * Performance_5
+    meaning: 'the same for column 5'
+  EER_corr_p:
+    unit: '1'
+    per: row
+    basis: 'It picks the column with the pivot. The name is ours'
+    is: >
+      EER_corr_2 if j_pivot[Sys_Thermo_Fr] == 2 else EER_corr_4
+    meaning: 'EER that was entered in the column of the pivot, after correction, or 0'
+  Pabs_p:
+    unit: kW
+    per: row
+    basis: 'It picks the column with the pivot. The name is ours'
+    is: >
+      Pabs_2 if j_pivot[Sys_Thermo_Fr] == 2 else Pabs_4
+    meaning: 'power that was entered in the column of the pivot, or 0'
+  N_amont:
+    unit: '1'
+    basis: 'Figures 134 to 138, pp. 798, 800, 802, 804, 806. Printed Nθamont where it is used (p. 811)'
+    is: >
+      nb_amont[Sys_Thermo_Fr]
+    meaning: 'number of columns, for heat-pump-at-full-load'
+  EER_pivot:
+    unit: '1'
+    eq: '1238'
+    page: '763, with 798, 800, 802, 804, 806'
+    is: >
+      sum_over(row, EER_corr_p if rang_l == 1 else 0) if Statut_donnees == 'measured'
+      else (min(f_declared * Val_EER, Val_Util_Max[Sys_Thermo_Fr]) if Statut_val_pivot == 'declared'
+      else f_declared * Val_Util_Max[Sys_Thermo_Fr])
+    meaning: 'EER at the pivot that the calculation uses. The sum picks the row of the pivot. Only a declared EER is capped. See the readings cap-and-reduction and cap-on-other-cells'
+  Pabs_pivot:
+    unit: kW
+    section: 8.23.3.1
+    basis: 'Page 758: the entered power is used without a correction, whatever its status'
+    is: >
+      sum_over(row, Pabs_p if rang_l == 1 else 0) if Statut_donnees == 'measured' else Val_Pabs
+    meaning: 'power absorbed at the pivot'
+  EER_col:
+    unit: '1'
+    per: row
+    eq: '1267, 1269, 1271, 1273, 1275'
+    page: '799, 801, 803, 805, 807'
+    is: >
+      EER_pivot if rang_l == 1 else (EER_corr_p if EER_corr_p > 0 else EER_pivot * Cnnav_EER[Sys_Thermo_Fr, theta_aval])
+    meaning: 'EER of this row in the column of the pivot. This column is completed first. For all kinds but the second the page prints other numbers for some cells. See the readings cells-of-the-first-step and order-of-filling'
+  Pabs_col:
+    unit: kW
+    per: row
+    basis: 'Pages 799, 801, 803, 805, 807: the powers follow the same procedure as the EER, with coefficients of their own. No equation is printed'
+    is: >
+      Pabs_pivot if rang_l == 1 else (Pabs_p if Pabs_p > 0 else Pabs_pivot * Cnnav_Pabs[Sys_Thermo_Fr, theta_aval])
+    meaning: 'power of this row in the column of the pivot, which is completed first'
+  EER_util_1:
+    unit: '1'
+    per: row
+    eq: '1268, 1270, 1272, 1274, 1276'
+    page: '799, 801, 803, 805, 807'
+    is: >
+      EER_corr_1 if EER_corr_1 > 0 else EER_col * Cnnam_EER[Sys_Thermo_Fr, '1']
+    meaning: 'EER in column 1 at full load. An entered value is kept'
+  EER_util_2:
+    unit: '1'
+    per: row
+    eq: '1268, 1270, 1272, 1274, 1276'
+    page: '799, 801, 803, 805, 807'
+    is: >
+      EER_corr_2 if EER_corr_2 > 0 else EER_col * Cnnam_EER[Sys_Thermo_Fr, '2']
+    meaning: 'the same for column 2'
+  EER_util_3:
+    unit: '1'
+    per: row
+    eq: '1268, 1270, 1272, 1274, 1276'
+    page: '799, 801, 803, 805, 807'
+    is: >
+      EER_corr_3 if EER_corr_3 > 0 else EER_col * Cnnam_EER[Sys_Thermo_Fr, '3']
+    meaning: 'the same for column 3'
+  EER_util_4:
+    unit: '1'
+    per: row
+    eq: '1268, 1270, 1272, 1274, 1276'
+    page: '799, 801, 803, 805, 807'
+    is: >
+      EER_corr_4 if EER_corr_4 > 0 else EER_col * Cnnam_EER[Sys_Thermo_Fr, '4']
+    meaning: 'the same for column 4'
+  EER_util_5:
+    unit: '1'
+    per: row
+    eq: '1270, 1272'
+    page: '801, 803'
+    is: >
+      EER_corr_5 if EER_corr_5 > 0 else EER_col * Cnnam_EER[Sys_Thermo_Fr, '5']
+    meaning: 'the same for column 5. 0 for a machine with four columns'
+  Pabs_util_1:
+    unit: kW
+    per: row
+    basis: 'Pages 799, 801, 803, 805, 807: the powers follow the same procedure as the EER, with coefficients of their own. No equation is printed'
+    is: >
+      Pabs_1 if Pabs_1 > 0 else Pabs_col * Cnnam_Pabs[Sys_Thermo_Fr, '1']
+    meaning: 'power absorbed in column 1 at full load. An entered value is kept'
+  Pabs_util_2:
+    unit: kW
+    per: row
+    basis: 'Pages 799, 801, 803, 805, 807: the powers follow the same procedure as the EER, with coefficients of their own. No equation is printed'
+    is: >
+      Pabs_2 if Pabs_2 > 0 else Pabs_col * Cnnam_Pabs[Sys_Thermo_Fr, '2']
+    meaning: 'the same for column 2'
+  Pabs_util_3:
+    unit: kW
+    per: row
+    basis: 'Pages 799, 801, 803, 805, 807: the powers follow the same procedure as the EER, with coefficients of their own. No equation is printed'
+    is: >
+      Pabs_3 if Pabs_3 > 0 else Pabs_col * Cnnam_Pabs[Sys_Thermo_Fr, '3']
+    meaning: 'the same for column 3'
+  Pabs_util_4:
+    unit: kW
+    per: row
+    basis: 'Pages 799, 801, 803, 805, 807: the powers follow the same procedure as the EER, with coefficients of their own. No equation is printed'
+    is: >
+      Pabs_4 if Pabs_4 > 0 else Pabs_col * Cnnam_Pabs[Sys_Thermo_Fr, '4']
+    meaning: 'the same for column 4. See the reading power-with-warm-ground-water'
+  Pabs_util_5:
+    unit: kW
+    per: row
+    basis: 'Pages 799, 801, 803, 805, 807: the powers follow the same procedure as the EER, with coefficients of their own. No equation is printed'
+    is: >
+      Pabs_5 if Pabs_5 > 0 else Pabs_col * Cnnam_Pabs[Sys_Thermo_Fr, '5']
+    meaning: 'the same for column 5. 0 for a machine with four columns'
+
+outputs: [N_amont, EER_pivot, Pabs_pivot, EER_util_1, EER_util_2, EER_util_3, EER_util_4, EER_util_5, Pabs_util_1, Pabs_util_2, Pabs_util_3, Pabs_util_4, Pabs_util_5]
+
+readings:
+  cells-of-the-first-step:
+    kind: error
+    question: Which cells does the first step fill, and from which one?
+    where: The numbers of the cells in Eqs. 1267 (p. 799), 1271 (p. 803), 1273 (p. 805) and 1275 (p. 807), against Figures 134, 136, 137 and 138
+    options:
+      column-of-the-pivot:
+        says: All cells of the column with the pivot, each from the pivot, with the coefficient of its own temperature.
+      as-the-numbers-say:
+        says: The cells with the printed numbers. Some rows of the column of the pivot then stay empty, and the second step has nothing to start from. Without measured values this gives no usable table. It is not calculated here.
+        effect: not-calculated
+    chosen: column-of-the-pivot
+    because: >
+      Reasons A and B. The words above each equation say that the column with the pivot is completed first, and the text gives the place of the pivot: (4,2), (2,4), (2,2) and (2,2), row first (pp. 798, 802, 804 and 806). Each equation also names the two temperatures of its coefficient, and they are right.
+      The numbers differ. Equation 1267 starts from (2,4), which is 15 °C downstream and 37 °C upstream, and fills (2,3) for 25 °C. Equation 1271 fills (4,3) for 32 °C, and Eq. 1273 fills (2,3) and (2,4) for 32 and 37 °C. In these the column stands first. Equation 1275 has the right order but the numbers of Eq. 1269, for a machine whose pivot is in column 4.
+      The second step (Eqs. 1268, 1272, 1274 and 1276) starts every row from the column of the pivot, so an empty cell there leaves the row empty. The equations above therefore hold the corrected form. Equation 1269 is right as printed.
+    in_2012: The same numbers for the first and the two middle ones, with the column first throughout. In that order they are right (pp. 774, 781 and 784). The fourth kind is new.
+    status: Shown from the page itself. No official correction known.
+  power-with-warm-ground-water:
+    kind: contradiction
+    question: How much does a machine on ground water absorb when that water is at 22.5 °C?
+    where: Tables 212 and 215, pp. 805 and 807, against p. 758
+    options:
+      as-in-the-tables:
+        says: 1.10 times the power at the pivot, although it is 0.95 times at 17.5 °C.
+        effect: as-printed
+      rule-of-one-per-cent:
+        says: 0.90 times, by the rule of 1 % for each degree.
+        sets:
+          Pabs_util_4: >
+            Pabs_4 if Pabs_4 > 0 else Pabs_col * (1 - one_per_cent * (T_amont[Sys_Thermo_Fr, '4'] - T_amont[Sys_Thermo_Fr, '2']) if Sys_Thermo_Fr == 'cooling-air-by-ground-water' or Sys_Thermo_Fr == 'cooling-water-by-ground-water' else Cnnam_Pabs[Sys_Thermo_Fr, '4'])
+    chosen: rule-of-one-per-cent
+    because: >
+      Reason A. Page 758 says how the default powers are found: they change by 1 % for each degree upstream or downstream, and fall with the difference between the downstream and the upstream temperature. When rooms are cooled, warmer ground water makes that difference smaller, or more negative. Water that is 10 K warmer then gives 0.90, as the machines on water have for the same step (Tables 206 and 209).
+      The two tables follow the rule in their other two cells, 1.05 at 7.5 °C and 0.95 at 17.5 °C. With 1.10 the power would fall and then rise by 15 % within 5 K. If 1.10 were right and the other two reversed, four printed numbers would be wrong, and the rule too. The line for extracted air (Eq. 3280, p. 1735) also falls by 1 % for each degree upstream.
+      Against it, the tables are the most specific place and print 1.10 twice. The same choice as for hot water from ground water in heat-pump-performance-table. Two judges who saw only the pages chose this apart from each other, 70 and 72 % sure.
+    in_2012: The table for ground water and room air prints 1.10 too (p. 785).
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-in-the-tables
+      against: 'Tables 212 and 215 (pp. 805 and 807) clearly print 1.10, and it can be calculated. The method of 2012 (p. 785) prints it too.'
+  power-with-hot-fresh-air:
+    kind: contradiction
+    question: How much does a machine that cools fresh air absorb when that air is at 45 °C?
+    where: Table 203, p. 799, against p. 758
+    options:
+      as-in-the-table:
+        says: 1.2 times the power at 35 °C.
+      rule-of-one-per-cent:
+        says: 1.1 times, by the rule of 1 % for each degree.
+        sets:
+          Pabs_col: >
+            Pabs_pivot if rang_l == 1 else (Pabs_p if Pabs_p > 0 else Pabs_pivot * (1 + one_per_cent * (T_aval[theta_aval] - T_aval_pivot[Sys_Thermo_Fr]) if Sys_Thermo_Fr == 'cooling-fresh-air-by-extracted-air' and theta_aval == '45' else Cnnav_Pabs[Sys_Thermo_Fr, theta_aval]))
+    chosen: as-in-the-table
+    because: >
+      The rule of p. 758 gives the other three values of the table and would give 1.1 here. But the 1.2 is confirmed in force: Eq. 3280 (p. 1735) puts one straight line, 0.012 × θ + 0.62, through the coefficients of this table. That is the best line through 0.7, 0.8, 0.9, 1 and 1.2, and not through 1.1. The power also keeps rising with the temperature. Two judges who saw only the pages chose this too, 92 and 66 % sure.
+    in_2012: The table prints 1.2 too (p. 775).
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: rule-of-one-per-cent
+      against: 'Page 758 says that the default power changes by 1 % for each degree. The table follows that at the three other temperatures, and at 45 °C it would give 1.1.'
+  order-of-entry-with-extracted-air:
+    kind: contradiction
+    question: In which order are rows and columns entered for a machine from extracted air to fresh air?
+    where: Figure 134 against Table 201, p. 798
+    options:
+      as-in-the-figure:
+        says: 'Rows: 35, 25, 45, 15 and 5 °C. Columns: 27, 32, 22 and 37 °C.'
+      as-in-the-table:
+        says: 'Rows: 35, 25, 15, 5 and 45 °C. Columns: 27, 22, 32 and 37 °C.'
+        sets:
+          rang_l: >
+            (3 if theta_aval == '15' else (4 if theta_aval == '5' else (5 if theta_aval == '45' else rang_aval[Sys_Thermo_Fr, theta_aval]))) if Sys_Thermo_Fr == 'cooling-fresh-air-by-extracted-air' else rang_aval[Sys_Thermo_Fr, theta_aval]
+          saisi_1: >
+            1 if Statut_donnees == 'measured' and rang_l <= M_aval and (2 if Sys_Thermo_Fr == 'cooling-fresh-air-by-extracted-air' else rang_amont[Sys_Thermo_Fr, '1']) <= M_amont else 0
+          saisi_3: >
+            1 if Statut_donnees == 'measured' and rang_l <= M_aval and (3 if Sys_Thermo_Fr == 'cooling-fresh-air-by-extracted-air' else rang_amont[Sys_Thermo_Fr, '3']) <= M_amont else 0
+    chosen: as-in-the-figure
+    because: >
+      Page 1735 repeats the order of the figure for this very machine, twice, and calls it imposed. Against it, the text says that M_θ_Aval_Fr and M_θ_Amont_Fr impose the order, and Table 201 says what each value of them means. The two differ only if some rows or columns are entered and others not: 3 or 4 rows, or 2 columns. Two judges who saw only the pages chose this apart from each other, 90 and 80 % sure.
+    in_2012: The figure and the table have the order of the figure of 2020 (p. 773).
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-in-the-table
+      against: 'The text on p. 798 says that the two numbers impose the order, and Table 201 says which temperatures belong to each value of them. It puts 45 °C last and 22 °C second.'
+  pipes-in-the-ground:
+    kind: wording
+    question: Which kind is a machine whose water runs through pipes in the ground?
+    where: Pages 804 and 806 against p. 800 and the list of kinds, p. 749
+    options:
+      by-the-liquid:
+        says: With antifreeze it is a machine on water or brine (4 or 5). With plain water that is taken from the ground it is one on ground water (6 or 7).
+      always-as-ground-water:
+        says: Always as ground water, because pp. 804 and 806 add "captage" to it.
+        effect: elsewhere
+        in: caller
+    chosen: by-the-liquid
+    because: >
+      Pages 749 and 800 name water with antifreeze for the first two kinds only. The word captage is wide: p. 912 uses it for probes, lakes, the sea and ground water alike. The measured points of a machine are made for one of these liquids and tell which table it has. The choice matters without measured values: at 12.5 °C upstream and 9.5 °C downstream the default EER is 4.14 for kind 4 and 2.96 for kind 7. The input decides, so no formula changes.
+    status: No official answer known.
+  power-without-a-reduction:
+    kind: wording
+    question: Is the power absorbed corrected for its status, as the EER is?
+    where: Page 799 and the same sentence on pp. 801, 803, 805 and 807, against p. 758
+    options:
+      as-it-is:
+        says: No. The power is used as it was measured or declared.
+      like-the-EER:
+        says: Yes. A justified or declared power is changed by the same factor. This is not calculated here.
+        effect: not-calculated
+    chosen: as-it-is
+    because: >
+      Page 758 says that the power is used without a change, and that only the value at the pivot is entered if nothing was measured. The sentence that the procedure is the same speaks of filling the table. A lower power would also make a weak proof an advantage.
+    status: Page 758 settles it.
+  order-of-filling:
+    kind: contradiction
+    question: Does the table grow from the column or from the row of the pivot?
+    where: The sentence above Eq. 1267 against that equation, p. 799, and the same on pp. 801, 803, 805 and 807
+    options:
+      column-first:
+        says: First the column of the pivot, with the coefficients of the downstream temperatures. Then every row, starting from that column.
+      row-first:
+        says: First the row of the pivot, with the coefficients of the upstream temperatures. Then every column, starting from that row. It differs only if some cells beside the pivot are entered and others not. This is not calculated here.
+        effect: not-calculated
+    chosen: column-first
+    because: >
+      The sentence starts with the effect of the upstream temperatures, which can only be seen along a row. But its own brackets go along the column of the pivot and then along all rows, and so do the two steps below it and the equations.
+      A row with an entered value in the column of the pivot passes it on to its empty cells. An empty row does not use the entered values of other columns, and it starts from the pivot, not from the nearest row that was entered. The same choice as in cooling-machine-performance-table.
+    in_2012: The same order in the equations (pp. 774, 778, 781 and 784).
+    status: The equations settle it. No official answer known.
+  declared-pivot-beside-measured-cells:
+    kind: contradiction
+    question: Can the pivot be a declared EER while other cells are certified or justified?
+    where: The last sentence on Statut_données_PC = 1, p. 757, against the figure on p. 758 and Eq. 1238, p. 763
+    options:
+      not-possible:
+        says: No. With measured values the pivot is one of them. A declared EER counts only if nothing was measured.
+      possible:
+        says: Yes. The declared pivot, reduced and capped, then stands beside the measured cells. This is not calculated here. A table without a measured pivot is refused.
+        effect: not-calculated
+    chosen: not-possible
+    because: >
+      Page 757 says that the user cannot enter a declared value for another cell than the pivot, which suggests that the pivot itself can be declared there. But the figure has a declared pivot only where nothing was measured, and so has Eq. 1238. The tables of the order of entry always contain the pivot, and an entered cell can only be certified or justified. The same choice as in cooling-machine-performance-table.
+    status: The equation settles it. No official answer known.
+  cap-on-other-cells:
+    kind: wording
+    question: Does the largest useful EER also limit the cells beside the pivot?
+    where: Val_util_max on p. 755, against p. 756 and Eq. 1238, p. 763
+    options:
+      only-a-declared-pivot:
+        says: No. It limits a declared EER at the pivot, and gives the default there. Cells that are calculated from the pivot, and measured cells, can be higher.
+      every-cell:
+        says: Yes. No cell of the table counts for more. EER_pivot is then the value before this limit.
+        sets:
+          EER_util_1: >
+            min(EER_corr_1 if EER_corr_1 > 0 else EER_col * Cnnam_EER[Sys_Thermo_Fr, '1'], Val_Util_Max[Sys_Thermo_Fr])
+          EER_util_2: >
+            min(EER_corr_2 if EER_corr_2 > 0 else EER_col * Cnnam_EER[Sys_Thermo_Fr, '2'], Val_Util_Max[Sys_Thermo_Fr])
+          EER_util_3: >
+            min(EER_corr_3 if EER_corr_3 > 0 else EER_col * Cnnam_EER[Sys_Thermo_Fr, '3'], Val_Util_Max[Sys_Thermo_Fr])
+          EER_util_4: >
+            min(EER_corr_4 if EER_corr_4 > 0 else EER_col * Cnnam_EER[Sys_Thermo_Fr, '4'], Val_Util_Max[Sys_Thermo_Fr])
+          EER_util_5: >
+            min(EER_corr_5 if EER_corr_5 > 0 else EER_col * Cnnam_EER[Sys_Thermo_Fr, '5'], Val_Util_Max[Sys_Thermo_Fr])
+    chosen: only-a-declared-pivot
+    because: >
+      Page 755 calls it the largest useful value for each kind of machine, which can be read as a limit for the whole table. But p. 756 names it only for a declared pivot and for the default, and Eq. 1238 uses it nowhere else. The same choice as in cooling-machine-performance-table.
+    status: The equation settles it. No official answer known.
+  cap-and-reduction:
+    kind: wording
+    question: Is a declared EER capped before or after it is reduced by 20 %?
+    where: Page 756 against Eq. 1238, p. 763
+    options:
+      after:
+        says: After. The EER used can reach the largest useful value itself.
+      before:
+        says: Before. A declared EER then never counts for more than the default.
+        sets:
+          EER_pivot: >
+            sum_over(row, EER_corr_p if rang_l == 1 else 0) if Statut_donnees == 'measured'
+            else (f_declared * min(Val_EER, Val_Util_Max[Sys_Thermo_Fr]) if Statut_val_pivot == 'declared'
+            else f_declared * Val_Util_Max[Sys_Thermo_Fr])
+    chosen: after
+    because: >
+      The equation takes the smaller of the reduced value and the cap. The words on p. 756 name the reduction first and add the cap, which agrees. So for ground water a declared EER of 4.7 counts as 3.7 and the default as 2.96. The same choice as in cooling-machine-performance-table.
+    status: The equation settles it. No official answer known.
+
+domain:
+  - { require: 'count(row) == N_aval[Sys_Thermo_Fr]', because: 'the list holds all rows of the printed table, also the empty ones' }
+  - { require: distinct(rang_l), because: 'each row must be there once. A temperature that is not in the printed table of this machine has no rank and is refused' }
+  - { require: "M_aval == floor(M_aval) and M_aval >= 1 and M_aval <= N_aval[Sys_Thermo_Fr]", because: 'it counts rows, and the pivot is always there' }
+  - { require: "M_amont == floor(M_amont) and M_amont >= 1 and M_amont <= nb_amont[Sys_Thermo_Fr]", because: 'it counts columns, and the pivot is always there' }
+  - { require: Val_EER >= 0 and Val_Pabs >= 0, because: 'the lower bound is 0 (p. 751)' }
+  - { require: "Val_EER > 0 or Statut_donnees == 'measured' or Statut_val_pivot == 'default'", because: 'an EER of 0 stands for an empty cell' }
+  - { require: "Val_Pabs > 0 or Statut_donnees == 'measured'", because: 'the power at the pivot has no default (p. 758)' }
+  - { require: "(Performance_1 > 0 and Pabs_1 > 0 and COR_1 != 'none') if saisi_1 == 1 else (Performance_1 == 0 and Pabs_1 == 0 and COR_1 == 'none')", per: row, because: 'page 762 prints two error messages: one for a value outside the announced rows and columns, one for a zero inside them. The correction of these machines refers to the same procedure. Without measured data only the pivot is entered (p. 758), so all cells must be empty' }
+  - { require: "(Performance_2 > 0 and Pabs_2 > 0 and COR_2 != 'none') if saisi_2 == 1 else (Performance_2 == 0 and Pabs_2 == 0 and COR_2 == 'none')", per: row, because: 'the same for column 2' }
+  - { require: "(Performance_3 > 0 and Pabs_3 > 0 and COR_3 != 'none') if saisi_3 == 1 else (Performance_3 == 0 and Pabs_3 == 0 and COR_3 == 'none')", per: row, because: 'the same for column 3' }
+  - { require: "(Performance_4 > 0 and Pabs_4 > 0 and COR_4 != 'none') if saisi_4 == 1 else (Performance_4 == 0 and Pabs_4 == 0 and COR_4 == 'none')", per: row, because: 'the same for column 4' }
+  - { require: "(Performance_5 > 0 and Pabs_5 > 0 and COR_5 != 'none') if saisi_5 == 1 else (Performance_5 == 0 and Pabs_5 == 0 and COR_5 == 'none')", per: row, because: 'the same for column 5' }
+
+properties:
+  - name: a certified EER is used as it is, and a justified one loses a tenth
+    per: row
+    true: >
+      (COR_1 == 'none' or 10 * EER_util_1 == (10 if COR_1 == 'certified' else 9) * Performance_1) and (COR_2 == 'none' or 10 * EER_util_2 == (10 if COR_2 == 'certified' else 9) * Performance_2) and (COR_3 == 'none' or 10 * EER_util_3 == (10 if COR_3 == 'certified' else 9) * Performance_3) and (COR_4 == 'none' or 10 * EER_util_4 == (10 if COR_4 == 'certified' else 9) * Performance_4) and (COR_5 == 'none' or 10 * EER_util_5 == (10 if COR_5 == 'certified' else 9) * Performance_5)
+  - name: an entered power is used as it is
+    per: row
+    true: >
+      (Pabs_1 == 0 or Pabs_util_1 == Pabs_1) and (Pabs_2 == 0 or Pabs_util_2 == Pabs_2) and (Pabs_3 == 0 or Pabs_util_3 == Pabs_3) and (Pabs_4 == 0 or Pabs_util_4 == Pabs_4) and (Pabs_5 == 0 or Pabs_util_5 == Pabs_5)
+  - name: the pivot stands in its own cell of the table
+    per: row
+    when: T_aval[theta_aval] == T_aval_pivot[Sys_Thermo_Fr]
+    true: >
+      (EER_util_2 == EER_pivot and Pabs_util_2 == Pabs_pivot) if N_amont == 4 else (EER_util_4 == EER_pivot and Pabs_util_4 == Pabs_pivot)
+  - name: the default is four fifths of the largest useful value
+    when: Statut_donnees == 'none' and Statut_val_pivot == 'default'
+    zero: 5 * EER_pivot - 4 * Val_Util_Max[Sys_Thermo_Fr]
+  - name: a declared EER loses a fifth and never exceeds the largest useful value
+    when: Statut_donnees == 'none' and Statut_val_pivot == 'declared'
+    true: >
+      EER_pivot <= Val_Util_Max[Sys_Thermo_Fr] and 5 * EER_pivot <= 4 * Val_EER and (5 * EER_pivot == 4 * Val_EER or EER_pivot == Val_Util_Max[Sys_Thermo_Fr])
+  - name: every cell of the printed table is filled, and none beside it
+    per: row
+    true: >
+      EER_util_1 > 0 and Pabs_util_1 > 0 and EER_util_2 > 0 and Pabs_util_2 > 0 and EER_util_3 > 0 and Pabs_util_3 > 0 and EER_util_4 > 0 and Pabs_util_4 > 0 and (EER_util_5 > 0) == (N_amont == 5) and (Pabs_util_5 > 0) == (N_amont == 5)
+  - name: by default water that is a degree cooler gives 2 % of the EER at the pivot more
+    per: row
+    when: "saisi_1 + saisi_2 + saisi_3 + saisi_4 + saisi_5 == 0 and Sys_Thermo_Fr != 'cooling-fresh-air-by-extracted-air'"
+    true: >
+      (50 * (EER_util_1 - EER_util_2) == EER_col * (T_amont[Sys_Thermo_Fr, '2'] - T_amont[Sys_Thermo_Fr, '1'])) and (50 * (EER_util_2 - EER_util_3) == EER_col * (T_amont[Sys_Thermo_Fr, '3'] - T_amont[Sys_Thermo_Fr, '2'])) and (50 * (EER_util_3 - EER_util_4) == EER_col * (T_amont[Sys_Thermo_Fr, '4'] - T_amont[Sys_Thermo_Fr, '3'])) and (N_amont < 5 or 50 * (EER_util_4 - EER_util_5) == EER_col * (T_amont[Sys_Thermo_Fr, '5'] - T_amont[Sys_Thermo_Fr, '4']))
+  - name: by default warmer extracted air gives a worse EER, by 1.5 % for each degree up to the pivot and 2 % beyond it
+    per: row
+    when: "saisi_1 + saisi_2 + saisi_3 + saisi_4 + saisi_5 == 0 and Sys_Thermo_Fr == 'cooling-fresh-air-by-extracted-air'"
+    true: >
+      200 * (EER_util_1 - EER_util_2) == 3 * EER_col * (T_amont[Sys_Thermo_Fr, '2'] - T_amont[Sys_Thermo_Fr, '1']) and 50 * (EER_util_2 - EER_util_3) == EER_col * (T_amont[Sys_Thermo_Fr, '3'] - T_amont[Sys_Thermo_Fr, '2']) and 50 * (EER_util_3 - EER_util_4) == EER_col * (T_amont[Sys_Thermo_Fr, '4'] - T_amont[Sys_Thermo_Fr, '3'])
+  - name: by default the power falls by 1 % for each degree upstream, as page 758 says
+    per: row
+    when: saisi_1 + saisi_2 + saisi_3 + saisi_4 + saisi_5 == 0
+    true: >
+      (100 * (Pabs_util_1 - Pabs_util_2) == Pabs_col * (T_amont[Sys_Thermo_Fr, '2'] - T_amont[Sys_Thermo_Fr, '1'])) and (100 * (Pabs_util_2 - Pabs_util_3) == Pabs_col * (T_amont[Sys_Thermo_Fr, '3'] - T_amont[Sys_Thermo_Fr, '2'])) and (100 * (Pabs_util_3 - Pabs_util_4) == Pabs_col * (T_amont[Sys_Thermo_Fr, '4'] - T_amont[Sys_Thermo_Fr, '3'])) and (N_amont < 5 or 100 * (Pabs_util_4 - Pabs_util_5) == Pabs_col * (T_amont[Sys_Thermo_Fr, '5'] - T_amont[Sys_Thermo_Fr, '4']))
+  - name: by default the power rises by 1 % for each degree downstream, as page 758 says, but by 2 % for fresh air above 35 °C
+    per: row
+    when: Pabs_p == 0 and rang_l > 1
+    zero: "(50 if theta_aval == '45' else 100) * (Pabs_col - Pabs_pivot) - Pabs_pivot * (T_aval[theta_aval] - T_aval_pivot[Sys_Thermo_Fr])"
+  - name: by default a warmer room, warmer water or warmer fresh air gives a better EER
+    per: row
+    when: EER_corr_p == 0 and rang_l > 1
+    true: "(EER_col > EER_pivot) == (T_aval[theta_aval] > T_aval_pivot[Sys_Thermo_Fr]) and EER_col != EER_pivot"
+  - name: by default the EER of a machine that cools rooms rises evenly above the pivot, by 15 % for each 11 °C of water or 10 °C of air
+    per: row
+    when: "EER_corr_p == 0 and T_aval[theta_aval] > T_aval_pivot[Sys_Thermo_Fr] and Sys_Thermo_Fr != 'cooling-fresh-air-by-extracted-air'"
+    zero: "(EER_col - EER_pivot) * (220 if T_aval_pivot[Sys_Thermo_Fr] < 10 else 200) - 3 * EER_pivot * (T_aval[theta_aval] - T_aval_pivot[Sys_Thermo_Fr])"
+  - name: by default the EER on extracted air follows the fresh air as the power does
+    per: row
+    when: "EER_corr_p == 0 and Pabs_p == 0 and Sys_Thermo_Fr == 'cooling-fresh-air-by-extracted-air'"
+    zero: EER_col * Pabs_pivot - Pabs_col * EER_pivot
+  - name: a machine of twice the size absorbs twice as much, with the same EER
+    scale: { by: '2', of: [Val_Pabs, Pabs_1, Pabs_2, Pabs_3, Pabs_4, Pabs_5], grows: [Pabs_pivot, Pabs_util_1, Pabs_util_2, Pabs_util_3, Pabs_util_4, Pabs_util_5] }
+  - name: twice the measured EER doubles all of them, and changes no power
+    when: "Statut_donnees == 'measured'"
+    scale: { by: '2', of: [Performance_1, Performance_2, Performance_3, Performance_4, Performance_5], grows: [EER_pivot, EER_util_1, EER_util_2, EER_util_3, EER_util_4, EER_util_5] }
+  - name: a better declared EER never makes the machine worse
+    rises: { by: '1', of: [Val_EER] }
+  - name: what the maker declares has no effect beside measured values
+    when: Statut_donnees == 'measured'
+    scale: { by: '3', of: [Val_EER, Val_Pabs] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed.

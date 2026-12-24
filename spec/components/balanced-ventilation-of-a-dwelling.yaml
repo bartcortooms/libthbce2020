@@ -23,7 +23,7 @@ how_to_use: >
   W_aux_v_gr is the electricity of ventilation of each group (Eq. 570). Do not count W_vent and W_ech as well: they are its parts. The heat of the fans is already in the temperatures.
   T_air_extrait and q_m_air_extrait serve a heat pump that works on the air that leaves the unit. Without one they change nothing. If the heat pump stands in the unit and warms the fresh air, run balanced-ventilation-with-a-heat-pump after the demand of the hour is known. Its results then replace these, and it takes theta_souf2 and delta_bypass.
   Sheets 6.1 and 6.5 also give Hvent (Eqs. 382 and 655). Sheet 6.3 has no formula for it, so this component does not give it.
-  Not covered: a coil against frost (Eqs. 507 and 508), other coils, humidifiers, a ground duct (the component ground-duct gives its air), and an exchanger described by its UA value (Eqs. 499 to 505).
+  Not covered: a coil against frost (Eqs. 507 and 508), other coils, humidifiers, a ground duct or a ground water loop (the components ground-duct and ground-water-loop give their air), and an exchanger described by its UA value (Eqs. 499 to 505).
 
 indexes:
   group: { meaning: a group of rooms that the unit serves }

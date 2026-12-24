@@ -15,7 +15,7 @@ summary: >
   warmest day. This component gives the temperature in one hour.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per hour and per duct, before ground-duct. The air in the duct does not change the ground (p. 432), so all hours can be calculated in advance. Nothing passes from one hour to the next.
+  Run it once per hour and per duct, before ground-duct, or per pipe of a water loop, before ground-water-loop. For such a loop the text prints the same equations and the same table again (Eqs. 732 to 734 and Table 72, p. 444). The air in the duct does not change the ground (p. 432), so all hours can be calculated in advance. Nothing passes from one hour to the next.
   The two numbers of the outdoor air come from outdoor-temperatures-of-the-year. Work in °C. See the reading factor-on-degrees-celsius.
 
 constants:
@@ -51,11 +51,11 @@ tables:
 
 equations:
   gm: { unit: '1', basis: 'Table 70, p. 437', is: 'T70[Type_sol]', meaning: 'factor for the kind of ground. It multiplies the whole temperature in °C, the mean of the year included. See the reading default-values-of-gm' }
-  AH: { unit: '1', eq: '719', page: 436, is: 'max(AH_0 - AH_1 * Z + AH_2 * Z**2 - AH_3 * Z**3, 0)', meaning: 'part of the yearly swing that is left at this depth: 1 at the surface, 0 below about 13.7 m' }
-  VS: { unit: h, eq: '720', page: 436, is: one_day * (VS_0 + VS_1 * Z - VS_2 * Z**2 + VS_3 * Z**3 - VS_4 * Z**4), meaning: 'delay of the ground at this depth, in hours. See the reading unit-of-the-delay. It falls again below about 11.8 m, where 2 % of the swing is left, and is negative only where AH is 0' }
+  AH: { unit: '1', eq: '719, 732', page: '436, 444', is: 'max(AH_0 - AH_1 * Z + AH_2 * Z**2 - AH_3 * Z**3, 0)', meaning: 'part of the yearly swing that is left at this depth: 1 at the surface, 0 below about 13.7 m' }
+  VS: { unit: h, eq: '720, 733', page: '436, 444', is: one_day * (VS_0 + VS_1 * Z - VS_2 * Z**2 + VS_3 * Z**3 - VS_4 * Z**4), meaning: 'delay of the ground at this depth, in hours. See the reading unit-of-the-delay. It falls again below about 11.8 m, where 2 % of the swing is left, and is negative only where AH is 0' }
   theta_sol:
     unit: degC
-    eq: '721'
+    eq: '721, 734'
     page: 437
     is: gm * (theta_AM - AH * dtheta_A * sin(2 * pi() / one_year * (JH - VS + one_day * jours)))
     meaning: 'temperature of the ground in this hour, which is also that of the outer face of the duct (p. 432). See the reading phase-of-the-year'

@@ -23,7 +23,7 @@ how_to_use: >
   Table 64 (pp. 404 and 405) lists more results. The flow and the temperature of extracted air have equations for extraction only, and the season of the system has none, so they are not given here.
   H_vent serves no other component: we found no equation that takes it from this sheet.
   The sheet heats or cools the supplied air by nothing but the fan, the ducts and what stands before the fan. It has no coil.
-  Not covered: a water loop in the ground that warms or cools the fresh air (Eqs. 628 to 635 and 659 to 661, and sheet 6.9). The text does not reserve it for other buildings, but this specification does not have that sheet. Fans in buildings other than homes (Eqs. 636 to 639) are left out too.
+  A water loop in the ground can warm or cool the fresh air (Eqs. 628 to 635 and 659 to 661). coil-of-a-ground-water-loop and ground-water-loop calculate it. Add the electricity of its pump to Cvent_g, shared among the groups by the air that each gets. Not covered: fans in buildings other than homes (Eqs. 636 to 639).
   In an hour in which the fan runs faster to cool the rooms, extra-ventilation gives i_rafnoc_active = 1. The fan then has another power (Eq. 779, p. 469), and balanced-ventilation-flows gives the flows of that hour (Eq. 775, p. 468). Nothing else changes here.
 
 indexes:
@@ -61,10 +61,11 @@ inputs:
   we: { unit: '1', from: outdoor-climate, meaning: 'kg of water vapour per kg of dry outdoor air, printed ωe,ext and wext. Can come out slightly below 0' }
   theta_an:
     unit: degC
-    from: [ground-duct, unglazed-buffer-space.theta_et, glazed-buffer-space.theta_et, outdoor-climate.theta_ext]
+    from: [ground-duct, ground-water-loop, unglazed-buffer-space.theta_et, glazed-buffer-space.theta_et, outdoor-climate.theta_ext]
     take: one
-    run: { ground-duct: flow-of-the-previous-hour }
-    meaning: 'temperature of the fresh air that enters the system, printed θan and TAN. Equation 657 (p. 409) makes it that of the outdoor air, and Eq. 658 that behind the ground duct if there is one. See the reading air-from-a-buffer-space'
+    run: { ground-duct: flow-of-the-previous-hour, ground-water-loop: flow-of-the-previous-hour }
+    collect: { own: unit }
+    meaning: 'temperature of the fresh air that enters the system, printed θan and TAN. Equation 657 (p. 409) makes it that of the outdoor air, Eq. 658 that behind the ground duct and Eq. 659 that behind the coil of a ground water loop, if there is one. See the reading air-from-a-buffer-space'
 
 state:
   theta_i_fin: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour (Table 64, p. 401)', initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance } }

@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 156 |
-| Contradictions | Two places in the text disagree | 575 |
-| Gaps | The text does not say what to do, or leaves something undefined | 768 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 353 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 160 |
+| Contradictions | Two places in the text disagree | 584 |
+| Gaps | The text does not say what to do, or leaves something undefined | 773 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 365 |
 
 ## Errors
 
@@ -219,6 +219,15 @@ Status: Shown from the units. The level and the area are settled by p. 1395.
 
 Status: Shown from the equations. The share of each zone has no official answer known.
 
+### Is the flow of fresh air divided by 3600?
+
+[Coil that passes the heat or cold of the ground to fresh air](components/coil-of-a-ground-water-loop.yaml), `seconds-or-hours` · Eqs. 399, 400, 404 and 405, pp. 361 and 362, and Eqs. 628 and 632, p. 406
+
+- `as-printed`: No. The volume in an hour times the density is used as if it were the mass in a second.
+- `per-second` **(chosen)**: Yes. The flow is then in kg/s.
+
+Status: Shown from the units. No official correction known.
+
 ### Which two electric powers does a boiler between part load and full load lie between?
 
 [Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `electricity-when-modulating` · Eq. 1096, p. 706, against Eqs. 1093, 1095 and 1097, pp. 705–706
@@ -289,6 +298,17 @@ In 2012: Nothing comparable was found.
 
 Status: Shown from the equations and Table 335.
 
+### Which cells does the first step fill, and from which one?
+
+[Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `cells-of-the-first-step` · The numbers of the cells in Eqs. 1267 (p. 799), 1271 (p. 803), 1273 (p. 805) and 1275 (p. 807), against Figures 134, 136, 137 and 138
+
+- `column-of-the-pivot` **(chosen)**: All cells of the column with the pivot, each from the pivot, with the coefficient of its own temperature.
+- `as-the-numbers-say`: The cells with the printed numbers. Some rows of the column of the pivot then stay empty, and the second step has nothing to start from. Without measured values this gives no usable table. It is not calculated here.
+
+In 2012: The same numbers for the first and the two middle ones, with the column first throughout. In that order they are right (pp. 774, 781 and 784). The fourth kind is new.
+
+Status: Shown from the page itself. No official correction known.
+
 ### Which cell gets the coefficient of 32 °C for a machine that cools the air of the rooms?
 
 [Performance of an electric cooling machine at full load, for all pairs of temperatures](components/cooling-machine-performance-table.yaml), `cell-at-32-degrees` · The second line of Eq. 1265, p. 797, against the words above it and Figure 133, p. 796
@@ -299,6 +319,17 @@ Status: Shown from the equations and Table 335.
 In 2012: The equation prints the same numbers (p. 771), but there the column comes first. (4,3) was then column 4 and row 3, the right cell. Its other cells were turned round for 2020.
 
 Status: Shown from the page itself. No official correction known.
+
+### How is the electricity divided if one machine heated and another cooled in the hour before?
+
+[Pumps and fans of a cooling tower](components/cooling-tower-electricity.yaml), `heat-in-both-directions` · Eqs. 1403 and 1404, p. 919, with Eq. 1452, p. 928
+
+- `as-printed`: By the heat with its sign. With −300 W and +200 W the shares are 3 and −2, so one machine uses negative electricity.
+- `by-amount` **(chosen)**: By the amount of heat, without the sign. The shares are then 0.6 and 0.4.
+
+In 2012: Eqs. 1249 and 1250 (p. 871) and 1298 (p. 880) are the same.
+
+Status: Shown from the equations. No official correction known.
 
 ### Do the coolers follow the cooling networks or the heating networks?
 
@@ -666,6 +697,17 @@ Status: No official answer known. The previous official text prints the same fac
 In 2012: The control of 2012 (pp. 470–471) does not look at this temperature.
 
 Status: Settled by p. 432.
+
+### What if the air carries more heat per kelvin than the water?
+
+[Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `ratio-of-the-flows` · Eq. 738 with Eq. 739, p. 445, against Eq. 415, p. 364, and the balance that Eqs. 741 and 742 rest on
+
+- `as-printed`: The smaller of the two is divided by the larger, whichever it is.
+- `air-over-water` **(chosen)**: The air is always divided by the water, so that the water gives the heat that the air takes. If that would be more than the water can give, both get what it can give at most.
+- `air-over-water-without-a-limit`: The air is always divided by the water, and nothing else changes. With very little water it leaves the coils warmer than the air that warms it.
+- `part-of-the-smaller-flow`: The efficiency counts for the smaller of the two flows, on both sides. This also closes the balance.
+
+Status: Shown from the balance. No official correction known. No effect while the water carries more heat per kelvin than the air.
 
 ### How much sunlight reaches the light walls?
 
@@ -2578,6 +2620,59 @@ In 2012: Nothing comparable was found.
 
 Status: Settled by the edition.
 
+### How much does a machine on ground water absorb when that water is at 22.5 °C?
+
+[Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `power-with-warm-ground-water` · Tables 212 and 215, pp. 805 and 807, against p. 758
+
+- `as-in-the-tables`: 1.10 times the power at the pivot, although it is 0.95 times at 17.5 °C.
+- `rule-of-one-per-cent` **(chosen)**: 0.90 times, by the rule of 1 % for each degree.
+
+In 2012: The table for ground water and room air prints 1.10 too (p. 785).
+
+Status: No official answer known.
+
+### How much does a machine that cools fresh air absorb when that air is at 45 °C?
+
+[Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `power-with-hot-fresh-air` · Table 203, p. 799, against p. 758
+
+- `as-in-the-table` **(chosen)**: 1.2 times the power at 35 °C.
+- `rule-of-one-per-cent`: 1.1 times, by the rule of 1 % for each degree.
+
+In 2012: The table prints 1.2 too (p. 775).
+
+Status: No official answer known.
+
+### In which order are rows and columns entered for a machine from extracted air to fresh air?
+
+[Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `order-of-entry-with-extracted-air` · Figure 134 against Table 201, p. 798
+
+- `as-in-the-figure` **(chosen)**: Rows: 35, 25, 45, 15 and 5 °C. Columns: 27, 32, 22 and 37 °C.
+- `as-in-the-table`: Rows: 35, 25, 15, 5 and 45 °C. Columns: 27, 22, 32 and 37 °C.
+
+In 2012: The figure and the table have the order of the figure of 2020 (p. 773).
+
+Status: No official answer known.
+
+### Does the table grow from the column or from the row of the pivot?
+
+[Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `order-of-filling` · The sentence above Eq. 1267 against that equation, p. 799, and the same on pp. 801, 803, 805 and 807
+
+- `column-first` **(chosen)**: First the column of the pivot, with the coefficients of the downstream temperatures. Then every row, starting from that column.
+- `row-first`: First the row of the pivot, with the coefficients of the upstream temperatures. Then every column, starting from that row. It differs only if some cells beside the pivot are entered and others not. This is not calculated here.
+
+In 2012: The same order in the equations (pp. 774, 778, 781 and 784).
+
+Status: The equations settle it. No official answer known.
+
+### Can the pivot be a declared EER while other cells are certified or justified?
+
+[Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `declared-pivot-beside-measured-cells` · The last sentence on Statut_données_PC = 1, p. 757, against the figure on p. 758 and Eq. 1238, p. 763
+
+- `not-possible` **(chosen)**: No. With measured values the pivot is one of them. A declared EER counts only if nothing was measured.
+- `possible`: Yes. The declared pivot, reduced and capped, then stands beside the measured cells. This is not calculated here. A table without a measured pivot is refused.
+
+Status: The equation settles it. No official answer known.
+
 ### Does the table grow from the column or from the row of the pivot?
 
 [Performance of an electric cooling machine at full load, for all pairs of temperatures](components/cooling-machine-performance-table.yaml), `order-of-filling` · The sentence above Eq. 1263 against that equation, p. 795, and the same on p. 797
@@ -3972,6 +4067,42 @@ Status: Settled by Eq. 721. No result depends on it.
 In 2012: Eq. 835, p. 464, is the same formula.
 
 Status: No official answer known. The previous official text prints the same phase.
+
+### Which limit applies outside the heating season?
+
+[Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `limit-outside-the-heating-season` · Eq. 747, p. 447, against the text above it, p. 446 and Figure 2
+
+- `as-printed`: That of winter, as Eq. 747 prints it.
+- `summer` **(chosen)**: That of summer.
+
+Status: No official correction known. The text of pp. 446 and 447 is clear.
+
+### Outside the heating season, does the pump run above the limit or below it?
+
+[Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `side-of-the-summer-limit` · Table 71, p. 442, against Eq. 747, Figure 2 and the text of p. 447
+
+- `above` **(chosen)**: Above it.
+- `below`: Below it. The table calls it the temperature above which the pump may stop.
+
+Status: Settled by pp. 446 and 447.
+
+### Is the flow of the pump in m³/h or in m³/s?
+
+[Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `unit-of-the-flow` · Table 71, p. 441, against Eqs. 737, 743 and 745, pp. 445 and 446
+
+- `per-hour` **(chosen)**: In m³/h.
+- `per-second`: In m³/s, as the table says. Multiply it by 3600 before it is given here.
+
+Status: The equations settle it.
+
+### Does the control look at the outdoor temperature of this hour or of the hour before?
+
+[Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `hour-of-the-control` · Eqs. 746 and 747, p. 447, against Figure 2, p. 446
+
+- `this-hour` **(chosen)**: Of this hour.
+- `hour-before`: Of the hour before, as the axis of the figure says. This is not calculated here.
+
+Status: The equations settle it. No official correction known.
 
 ### Is the capacity of Table 53 per m² or times m²?
 
@@ -8627,6 +8758,29 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### If a generator stands for several equal machines, are Pngen and the powers of the tower those of one or of all?
+
+[Pumps and fans of a cooling tower](components/cooling-tower-electricity.yaml), `equal-machines` · Eqs. 1402, p. 919, 1449 and 1450, p. 928, against Eq. 1018, p. 674
+
+- `all-of-them` **(chosen)**: Of all of them. Multiply the values of one machine by their number.
+- `one-machine`: Of one machine, as Eq. 1402 has no Rdim.
+
+In 2012: Eqs. 1248 (p. 871), 1295 and 1296 (p. 880) have no such number either.
+
+Status: No official answer known. No effect with one machine.
+
+### Which difference applies if the machine rested in the hour before, or took heat from the water?
+
+[Temperature of the water from a cooling tower](components/cooling-tower-water.yaml), `difference-after-an-hour-of-rest` · Eq. 1436 and the two lines below it, p. 925
+
+- `as-in-cooling` **(chosen)**: That of a machine that cools, as in the equation. Only after an hour in which heat was taken from the water, the first line below it holds.
+- `none`: None. The machine then works at the temperature of the water that comes from the tower.
+- `always-as-in-cooling`: That of a machine that cools, in every hour. The two lines below the equation are then not used.
+
+In 2012: Equation 1282 (p. 876) has ΔθCond_FR, and no lines below it.
+
+Status: No official answer known.
+
 ### What if a group is delivered with a little heating, such as one towel heater?
 
 [Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `group-with-some-heating` · The remark in bold on p. 1003, with article 45 of the arrêté du 4 août 2021
@@ -10715,6 +10869,34 @@ Status: No official answer known.
 In 2012: Eq. 1254 (p. 872) has the same symbol.
 
 Status: No official answer known. It matters on a few days around the end of a month.
+
+### When does a unit with stronger ventilation in summer blow more air because of the loop?
+
+[Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `stronger-ventilation-with-the-pump` · Page 440, against sheet 6.12, pp. 466 to 468, and Eq. 419, p. 365
+
+- `by-its-own-rule` **(chosen)**: When the rule for stronger ventilation says so. The loop does not start it.
+- `whenever-the-pump-runs`: In every hour outside the heating season in which the pump runs, as p. 440 suggests. Your caller then gives the larger flow.
+
+Status: No official answer known. No effect without stronger ventilation.
+
+### Does the electricity of the pump count for a unit that only blows air in?
+
+[Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `pump-of-a-unit-that-only-blows-air-in` · Pages 409 and 448, against Eqs. 645 and 646
+
+- `added` **(chosen)**: Yes. Add it to the electricity of the fan.
+- `left-out`: No. Those equations hold the fan only.
+
+Status: Settled by p. 448, although no equation of that sheet shows it.
+
+### What if the pump runs in an hour in which no unit takes air?
+
+[Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `pump-without-air` · Eqs. 746 to 749, pp. 447 and 448
+
+- `equal-parts` **(chosen)**: It uses its electricity, and the units share it equally.
+- `nothing`: No unit pays for it, so it is not counted.
+- `pump-rests`: The pump stops when there is no air.
+
+Status: No official answer known. No effect while air flows, as in homes, whose ventilation always runs.
 
 ### Is a mass flow that of dry air or of moist air?
 
@@ -16139,6 +16321,33 @@ Status: Settled by Annexe II.
 
 Status: Settled by p. 1371.
 
+### Which heat capacity of air belongs in the power of the coil?
+
+[Coil that passes the heat or cold of the ground to fresh air](components/coil-of-a-ground-water-loop.yaml), `heat-capacity-of-the-air` · Cp,air in Eqs. 401, 406, 629 and 633, which Tables 61 and 64 do not list
+
+- `of-this-sheet` **(chosen)**: That of these sheets, printed Cpa, 1006 J/(kg.K) (pp. 352 and 403).
+- `of-the-loop`: 1004 J/(kg.K), the constant with exactly this name in the sheet of the loop (p. 443).
+
+Status: No official answer known. The efficiency changes by 0.2 %.
+
+### For a unit that also blows air of the rooms back, is the flow all the air that it blows or only the fresh air?
+
+[Coil that passes the heat or cold of the ground to fresh air](components/coil-of-a-ground-water-loop.yaml), `all-air-or-fresh-air` · The sentence above Eq. 399, p. 361, against Eqs. 400 and 405
+
+- `all-air` **(chosen)**: All the air that the unit blows for heating, as the equations have it.
+- `fresh-air`: The fresh air only, as the sentence says. Your caller then gives that flow instead.
+
+Status: No official answer known.
+
+### With stronger ventilation in summer, does the coil get the air of its own unit or of all units on the loop?
+
+[Coil that passes the heat or cold of the ground to fresh air](components/coil-of-a-ground-water-loop.yaml), `units-on-one-loop` · qm_sou_rafnoc_cond in Tables 61 and 64, pp. 348 and 404, against Eqs. 403 and 631 and the sentence below Eq. 407
+
+- `own-unit` **(chosen)**: The air of its own unit.
+- `all-units`: That of all units on the loop together, as the tables say.
+
+Status: No official answer known. No effect with one unit.
+
 ### What is the loss at rest if the air is warmer than the water?
 
 [Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `water-colder-than-the-air` · Eq. 1080, p. 704
@@ -16246,6 +16455,42 @@ In 2012: Nothing comparable was found.
 
 Status: Settled by p. 1383. FAQ RE2020 010, 027 and 032 of the ministry, all last changed on 20 June 2024, are evidence for what counts as cooling. None of them speaks of the lump sum.
 
+### Which kind is a machine whose water runs through pipes in the ground?
+
+[Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `pipes-in-the-ground` · Pages 804 and 806 against p. 800 and the list of kinds, p. 749
+
+- `by-the-liquid` **(chosen)**: With antifreeze it is a machine on water or brine (4 or 5). With plain water that is taken from the ground it is one on ground water (6 or 7).
+- `always-as-ground-water`: Always as ground water, because pp. 804 and 806 add "captage" to it.
+
+Status: No official answer known.
+
+### Is the power absorbed corrected for its status, as the EER is?
+
+[Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `power-without-a-reduction` · Page 799 and the same sentence on pp. 801, 803, 805 and 807, against p. 758
+
+- `as-it-is` **(chosen)**: No. The power is used as it was measured or declared.
+- `like-the-EER`: Yes. A justified or declared power is changed by the same factor. This is not calculated here.
+
+Status: Page 758 settles it.
+
+### Does the largest useful EER also limit the cells beside the pivot?
+
+[Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `cap-on-other-cells` · Val_util_max on p. 755, against p. 756 and Eq. 1238, p. 763
+
+- `only-a-declared-pivot` **(chosen)**: No. It limits a declared EER at the pivot, and gives the default there. Cells that are calculated from the pivot, and measured cells, can be higher.
+- `every-cell`: Yes. No cell of the table counts for more. EER_pivot is then the value before this limit.
+
+Status: The equation settles it. No official answer known.
+
+### Is a declared EER capped before or after it is reduced by 20 %?
+
+[Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `cap-and-reduction` · Page 756 against Eq. 1238, p. 763
+
+- `after` **(chosen)**: After. The EER used can reach the largest useful value itself.
+- `before`: Before. A declared EER then never counts for more than the default.
+
+Status: The equation settles it. No official answer known.
+
 ### Does the largest useful EER also limit the cells beside the pivot?
 
 [Performance of an electric cooling machine at full load, for all pairs of temperatures](components/cooling-machine-performance-table.yaml), `cap-on-other-cells` · Val_util_max on p. 755, against p. 756 and Eq. 1238, p. 763
@@ -16276,6 +16521,37 @@ Status: The equation settles it. No official answer known.
 In 2012: Eq. 891, p. 526, prints the same sum.
 
 Status: Settled by p. 550.
+
+### How do several machines share the electricity of one tower?
+
+[Pumps and fans of a cooling tower](components/cooling-tower-electricity.yaml), `how-machines-share-the-tower` · Eq. 1452, p. 928
+
+- `heat-of-the-hour-before` **(chosen)**: By the heat that each gave to the water in the hour before, and by nominal power only if none gave any.
+- `load-of-this-hour`: By what each gives in this hour, its nominal power times its load.
+
+In 2012: Eq. 1298 (p. 880) is the same.
+
+Status: The equation settles it. No effect with one machine.
+
+### Does Ppompes_tour hold the whole power of the pumps?
+
+[Pumps and fans of a cooling tower](components/cooling-tower-electricity.yaml), `part-of-the-pump` · Table 243, p. 915, with pp. 758 and 913
+
+- `only-the-pipes` **(chosen)**: No, only the part that overcomes the resistance of the pipes.
+- `whole-pump`: Yes, also the part for the condenser inside the machine.
+
+Status: The table settles it.
+
+### Do the pumps run at full power whenever a machine runs?
+
+[Pumps and fans of a cooling tower](components/cooling-tower-electricity.yaml), `pumps-that-follow-the-load` · The introduction, p. 912, against Eq. 1449, p. 928
+
+- `in-proportion` **(chosen)**: No. Their electricity is in proportion to the load.
+- `on-or-off`: Yes. They use their full power in every hour with a load above 0.
+
+In 2012: Eq. 1295 (p. 880) is the same. Page 864 draws the conclusion itself, that these pumps have the load of the machine because they work when it works.
+
+Status: The equation settles it.
 
 ### Does it matter that the generation stands outside the heated volume, although convectors stand in the rooms?
 
@@ -17093,6 +17369,24 @@ Status: The text around the equations settles it.
 In 2012: The same sentence and formula (p. 872).
 
 Status: The text settles it.
+
+### Does the exponent of Eq. 745 change with the season?
+
+[Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `exponent-in-the-season` · The sentence above Eq. 745, pp. 445 and 446
+
+- `one-exponent` **(chosen)**: No. It is 0.30 for water that cools and for water that warms.
+- `by-season`: Yes. It is 0.40 in the heating season, when the ground warms the water, as in a well-known pair of formulas.
+
+Status: The equation settles it.
+
+### If the units on one loop have different seasons, which efficiency has the coil of each?
+
+[Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `season-of-the-coil` · Eq. 740, p. 445, with the sentence above it
+
+- `own-season` **(chosen)**: That of the season of its own unit.
+- `season-of-the-loop`: That of the loop, which is in its heating season if one unit is.
+
+Status: No official answer known. No effect with one unit, or with the efficiency by default.
 
 ### Which area does Eq. 317 multiply?
 

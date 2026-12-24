@@ -1,0 +1,143 @@
+id: coil-of-a-ground-water-loop
+title: Coil that passes the heat or cold of the ground to fresh air
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.3.2, 6.3.3 (Eqs. 399 to 408) and 6.5.3.1.2.1 (Eqs. 628 to 635)
+  sheet: 6.3 and 6.5, C_VEN sheets of balanced ventilation and of ventilation that only blows in
+summary: >
+  Water with antifreeze can bring heat or cold from pipes in the ground to a coil in front of a ventilation unit. This component says how well the coil works: which part of the difference between the outdoor air and the water the air makes up. It does so once for warming and once for cooling, from the power that the maker states, or with a value by default.
+how_often: { is: once, page: '361, 406', because: 'the text calls it a step before the simulation' }
+how_to_use: >
+  Run it once for each ventilation unit that a ground water loop serves. Both results go to ground-water-loop. A unit that blows air in and draws it out has Eqs. 399 to 408 and a unit that only blows it in has Eqs. 628 to 635, with the same content.
+
+indexes:
+  group: { meaning: 'a group of rooms that the unit blows fresh air into' }
+
+constants:
+  rho_ref: { unit: kg/m**3, value: '1.2', table: '61, 64', page: '352, 403', meaning: reference density of the air }
+  C_pa: { unit: J/(kg*K), value: '1006', table: '61, 64', page: '352, 403', meaning: 'specific heat of air, printed Cpair in the equations. Sheet 6.9 has 1004 for the same air (Table 71, p. 443)' }
+  s_per_h: { unit: s/h, value: '3600', basis: 'Seconds in an hour. See the reading seconds-or-hours', meaning: turns m³/h into m³/s }
+  facteur: { unit: '1', value: '3600', basis: 'Ours, for the option as-printed of the reading seconds-or-hours', meaning: 'undoes the division by 3600, which the print does not have' }
+  W_per_kW: { unit: W/kW, value: '1000', eq: '401, 406, 629, 633', page: '361, 362, 406', meaning: 'the printed 1000' }
+  theta_air_ch: { unit: degC, value: '-10', eq: '401, 629', page: '361, 406', meaning: 'fresh air for which the maker states the power in warming. This name and the next three are ours' }
+  theta_eau_ch: { unit: degC, value: '10', eq: '402, 630', page: '361, 406', meaning: water that enters the coil then }
+  theta_air_fr: { unit: degC, value: '30', eq: '406, 633', page: '362, 406', meaning: fresh air for which the maker states the power in cooling }
+  theta_eau_fr: { unit: degC, value: '10', eq: '407, 634', page: '362, 406', meaning: water that enters the coil then }
+  Cp_air: { unit: J/(kg*K), value: '1004', table: '71', page: 443, meaning: 'the value that the sheet of the loop gives for air. Used only by an option of the reading heat-capacity-of-the-air' }
+  epsilon_batt_PH_defaut: { unit: '1', value: '0.65', table: '61, 64', page: '352, 403', meaning: efficiency by default }
+
+inputs:
+  Type_eff_echangeur_PH: { unit: choice, one_of: [default, from-the-power], meaning: 'where the efficiency comes from: 0, the value by default, or 1, the power of the coil (Table 61, p. 347). Table 64 (p. 402) numbers them 2 and 3, but the text uses 0 and 1' }
+  P_ch: { unit: kW, meaning: 'power of the coil when it warms air of −10 °C with water of 10 °C, at the nominal flows of the project (p. 347). No effect with the efficiency by default, for example 0' }
+  P_fr: { unit: kW, meaning: 'power of the coil when it cools air of 30 °C with water of 10 °C, at the nominal flows of the project (p. 347). No effect with the efficiency by default, for example 0' }
+  q_souf_cond: { unit: m**3/h, per: group, meaning: 'nominal flow of fresh air that the unit blows towards the group while the building is in use, leaks of the ducts included. For a balanced unit with a flow that depends on the demand it is the nominal flow for heating, printed qsoufCH,cond (Eqs. 400 and 405). See the reading all-air-or-fresh-air' }
+  Type_Surventilation_PH: { unit: choice, one_of: ['no', 'yes'], meaning: 'whether the unit blows more air in summer while the loop runs, 0 or 1 (Table 61, p. 347)' }
+  q_m_sou_rafnoc_cond: { unit: kg/s, meaning: 'fresh air of the unit with that stronger ventilation, leaks included (Table 61, p. 348). See the reading units-on-one-loop. The text does not say how to find it from m³/h. We take 1.2 kg/m³, as in Eq. 404. No effect without it, for example 0' }
+
+equations:
+  q_m_AN_hiv: { unit: kg/s, eq: '399, 400, 628', page: '361, 406', is: 'sum_over(group, q_souf_cond) * rho_ref / s_per_h * facteur', meaning: 'fresh air at which the coil warms, printed as the sum times the density, with no 3600. See the reading seconds-or-hours' }
+  q_m_AN_ete: { unit: kg/s, eq: '403, 404, 405, 631, 632', page: '361, 362, 406', is: "q_m_sou_rafnoc_cond if Type_Surventilation_PH == 'yes' else sum_over(group, q_souf_cond) * rho_ref / s_per_h * facteur", meaning: fresh air at which the coil cools }
+  theta_air_out_batt_ch: { unit: degC, eq: '401, 629', page: '361, 406', is: "theta_air_ch + W_per_kW * P_ch / (C_pa * q_m_AN_hiv) if Type_eff_echangeur_PH == 'from-the-power' else theta_air_ch", meaning: 'air behind the coil when it warms. With the efficiency by default it is not used, and the value is ours' }
+  theta_air_out_batt_fr: { unit: degC, eq: '406, 633', page: '362, 406', is: "theta_air_fr - W_per_kW * P_fr / (C_pa * q_m_AN_ete) if Type_eff_echangeur_PH == 'from-the-power' else theta_air_fr", meaning: 'air behind the coil when it cools. The same holds' }
+  epsilon_batt_PH_ch: { unit: '1', eq: '402, 408, 630, 635', page: '361, 362, 406, 407', is: "(theta_air_out_batt_ch - theta_air_ch) / (theta_eau_ch - theta_air_ch) if Type_eff_echangeur_PH == 'from-the-power' else epsilon_batt_PH_defaut", meaning: 'efficiency in warming: the part of the difference between air and water that the air makes up' }
+  epsilon_batt_PH_fr: { unit: '1', eq: '407, 408, 634, 635', page: '362, 406, 407', is: "(theta_air_fr - theta_air_out_batt_fr) / (theta_air_fr - theta_eau_fr) if Type_eff_echangeur_PH == 'from-the-power' else epsilon_batt_PH_defaut", meaning: the same in cooling }
+
+outputs: [epsilon_batt_PH_ch, epsilon_batt_PH_fr]
+
+readings:
+  seconds-or-hours:
+    kind: error
+    question: Is the flow of fresh air divided by 3600?
+    where: Eqs. 399, 400, 404 and 405, pp. 361 and 362, and Eqs. 628 and 632, p. 406
+    options:
+      as-printed:
+        says: No. The volume in an hour times the density is used as if it were the mass in a second.
+        effect: as-printed
+      per-second:
+        says: Yes. The flow is then in kg/s.
+        sets:
+          q_m_AN_hiv: sum_over(group, q_souf_cond) * rho_ref / s_per_h
+          q_m_AN_ete: "q_m_sou_rafnoc_cond if Type_Surventilation_PH == 'yes' else sum_over(group, q_souf_cond) * rho_ref / s_per_h"
+    chosen: per-second
+    because: >
+      Reason C, broken units. Tables 61 and 64 give the result in kg/s (pp. 351 and 404), and Eqs. 401 and 629 need that. The flows of the ducts are in m³/h, and Eqs. 419 and 420 (p. 365) divide the same product by 3600. As printed a coil of 0.8 kW with 200 m³/h of air would have an efficiency of 0.0002 and not 0.6, so the loop would do nothing. Equations 403 and 631 start from a flow in kg/s and need no division. Two judges who saw only the pages chose this apart from each other, both 97 % sure.
+    status: Shown from the units. No official correction known.
+  heat-capacity-of-the-air:
+    kind: wording
+    question: Which heat capacity of air belongs in the power of the coil?
+    where: Cp,air in Eqs. 401, 406, 629 and 633, which Tables 61 and 64 do not list
+    options:
+      of-this-sheet:
+        says: That of these sheets, printed Cpa, 1006 J/(kg.K) (pp. 352 and 403).
+      of-the-loop:
+        says: 1004 J/(kg.K), the constant with exactly this name in the sheet of the loop (p. 443).
+        sets:
+          theta_air_out_batt_ch: "theta_air_ch + W_per_kW * P_ch / (Cp_air * q_m_AN_hiv) if Type_eff_echangeur_PH == 'from-the-power' else theta_air_ch"
+          theta_air_out_batt_fr: "theta_air_fr - W_per_kW * P_fr / (Cp_air * q_m_AN_ete) if Type_eff_echangeur_PH == 'from-the-power' else theta_air_fr"
+    chosen: of-this-sheet
+    because: >
+      A sheet uses its own constants. Both sheets list one heat capacity of air, and it is 1006.
+    status: No official answer known. The efficiency changes by 0.2 %.
+  all-air-or-fresh-air:
+    kind: wording
+    question: For a unit that also blows air of the rooms back, is the flow all the air that it blows or only the fresh air?
+    where: The sentence above Eq. 399, p. 361, against Eqs. 400 and 405
+    options:
+      all-air:
+        says: All the air that the unit blows for heating, as the equations have it.
+      fresh-air:
+        says: The fresh air only, as the sentence says. Your caller then gives that flow instead.
+        effect: elsewhere
+        in: caller
+    chosen: all-air
+    because: >
+      The equations name the flow, and a sentence that only introduces them does not change it. Against it speaks that the coil stands in the fresh air. All the air gives a lower efficiency, so it does not favour the project. The two are equal for a unit that blows fresh air only, as in a dwelling.
+    status: No official answer known.
+  units-on-one-loop:
+    kind: wording
+    question: With stronger ventilation in summer, does the coil get the air of its own unit or of all units on the loop?
+    where: qm_sou_rafnoc_cond in Tables 61 and 64, pp. 348 and 404, against Eqs. 403 and 631 and the sentence below Eq. 407
+    options:
+      own-unit:
+        says: The air of its own unit.
+      all-units:
+        says: That of all units on the loop together, as the tables say.
+        effect: elsewhere
+        in: caller
+    chosen: own-unit
+    because: >
+      The words of the tables speak of the units on the loop. But the power is that of the coil of this unit, and the other three flows of the same step are sums over its own groups. With one unit on the loop the two are equal. The input decides, so no formula changes. No equation of the text calculates this flow. Page 348 also names a factor for outlets that blow more than asked, but p. 468 leaves that factor out with stronger ventilation.
+    status: No official answer known. No effect with one unit.
+
+domain:
+  - { require: P_ch >= 0 and P_fr >= 0, because: 'Table 61, p. 347, starts at 0' }
+  - { require: q_souf_cond >= 0, per: group, because: the unit blows air in }
+  - { require: "Type_eff_echangeur_PH == 'default' or q_m_AN_hiv > 0 * q_m_AN_hiv and q_m_AN_ete > 0 * q_m_AN_ete", because: 'Eqs. 401 and 406 divide by the flows. This also refuses a flow of 0 with stronger ventilation' }
+  - { require: q_m_sou_rafnoc_cond >= 0, because: the unit blows air in }
+  - { require: epsilon_batt_PH_ch <= 1 and epsilon_batt_PH_fr <= 1, because: 'pp. 362 and 406 ask for an error message: the power is larger than this air can take up. One season is enough to refuse the coil, as the sentence says' }
+  - { require: count(group) >= 1, because: a unit serves at least one group }
+
+properties:
+  - name: the power that was stated warms the air by the efficiency times 20 K
+    when: "Type_eff_echangeur_PH == 'from-the-power'"
+    zero: epsilon_batt_PH_ch * (theta_eau_ch - theta_air_ch) * C_pa * sum_over(group, q_souf_cond) * rho_ref / s_per_h - W_per_kW * P_ch
+  - name: the same for cooling
+    when: "Type_eff_echangeur_PH == 'from-the-power' and Type_Surventilation_PH == 'no'"
+    zero: epsilon_batt_PH_fr * (theta_air_fr - theta_eau_fr) * C_pa * sum_over(group, q_souf_cond) * rho_ref / s_per_h - W_per_kW * P_fr
+  - name: the same for cooling with stronger ventilation
+    when: "Type_eff_echangeur_PH == 'from-the-power' and Type_Surventilation_PH == 'yes'"
+    zero: epsilon_batt_PH_fr * (theta_air_fr - theta_eau_fr) * C_pa * q_m_sou_rafnoc_cond - W_per_kW * P_fr
+  - name: an efficiency by default is the same in both seasons
+    when: "Type_eff_echangeur_PH == 'default'"
+    zero: epsilon_batt_PH_ch - epsilon_batt_PH_fr
+  - name: the efficiency lies between 0 and 1
+    true: epsilon_batt_PH_ch >= 0 and epsilon_batt_PH_ch <= 1 and epsilon_batt_PH_fr >= 0 and epsilon_batt_PH_fr <= 1
+  - name: twice the power on twice the air is the same coil
+    scale: { by: '2', of: [P_ch, P_fr, q_souf_cond, q_m_sou_rafnoc_cond] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.
