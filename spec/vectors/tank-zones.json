@@ -1,6 +1,6 @@
 {
  "component": "tank-zones",
- "version": "0.8.0",
+ "version": "0.8.1",
  "absolute": 1e-09,
  "relative": true,
  "cases": [

@@ -1,0 +1,194 @@
+id: demand-on-shared-solar-tanks
+title: What each home asks of a shared solar installation
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.16.3.1.6.5, 9.16.3.1.6.6, 9.16.3.1.7.1, 9.16.3.1.7.2 and 9.17.3.1.6 to 9.17.3.1.8
+  sheet: 9.16 S1_GEN_CESCI and 9.17 S2_GEN_CESCAI
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  In a block of flats the homes can share solar collectors, while each home keeps a hot water tank and a backup heater of its own. The heaters may warm the rooms too.
+  This component says how much of the demand falls on one tank or on one backup heater, and which share of the energy and of the losses belongs to each group of rooms.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for the whole installation: for hot water, and a second time for heating if the backup heaters also warm the rooms.
+  A set is a number of identical tanks, each with its backup heater (p. 1177). List every set. Each belongs to one group of rooms, see the reading set-and-group. The shares of a group are the sums over its sets.
+
+  This is also the guide to the whole installation. There are three arrangements:
+  (a) a tank in each home, warmed by the shared loop, with a backup inside it: Type_PCAD 0 of sheet 9.16.
+  (b) the same, with a heater behind the tank that heats the water as it flows: Type_PCAD 2.
+  (c) a central tank that the sun warms, and a tank in each home with a backup inside: Type_PCAD 1, sheet 9.17.
+  Fixed by the sheets: the tanks hold hot water only (Eqs. 1975 and 2064), the loop warms the lowest zone and has its sensor there (Eqs. 1980 and 2066), sunlight switches the loop on in (a) and (b) (Eq. 1981), the setpoint of a tank with a backup inside is 55 °C (Eqs. 1982 and 2067), the backup heaters work as a cascade (Eq. 1991) and never cool.
+  In (a) and (b) cold water enters the tanks (Eq. 1986). In (a) and (c) the backup warms the upper part of its tank, and in (c) it makes hot water only.
+
+  The hour. Each step is for one tank of each set. Finish a step for all sets before the next one, because the loop needs all tanks after their draws (p. 1184).
+  (1) The demand. In (a) and (c) run generation-control for hot water once for each set, with Q_w_2nd_e of hot-water-pipes-of-a-group for the pipes that the set feeds, also if there are shared pipes behind a central tank: central-solar-tank pays the losses of those. What a tank could not give is asked again. In (b) give the demand of the hour alone to tank-draw-with-a-separate-backup.
+  (2) The draws, with tank-zones after each. The water must leave at the temperature of the pipes in the home (Eqs. 1976 and 2071), 53 °C by convention. In (c) see the reading water-that-enters-the-flats of central-solar-tank for the water that comes in.
+  (3) The sun. In (a) and (b) shared-solar-loop and solar-loop. In (c) central-solar-tank, which has the order for both kinds of tank. Then the run base of tank-zones, or heating in (b), with the losses.
+  (4) The backup. In (a) and (c) tank-thermostat-of-a-backup, the heater, and the run heating of tank-zones. In (b) run generation-control for hot water once for each set, with Q_rest_ECS of the last draw in the place of the demand, and give Q_req to the heaters. It adds what they still lacked in the hour before (p. 1196).
+  (5) The rooms, if the backup heaters warm them: generation-control for heating, once for each set (Eqs. 1998 and 2015), and temperature-of-a-generation once, with the pipes of all sets, because Eqs. 1977, 1992 and 1995 to 1997 look at the whole installation, and no sentence there speaks of a set, as one does for Eq. 1990. The heater has the time left that hot water did not take (p. 1188).
+
+  Each energy once. A heater of (b), and the heating by any backup, is calculated for the whole set: give it the demand of the set and the number of its heaters, Rdim times nb_sto, as R_dim (note on p. 1190). Do not multiply its results again. The page calculates one heater and multiplies afterwards: that gives the same. See the reading several-heaters-in-a-home. An electric heater has no such number: give the power of all heaters of the set together.
+  The heater of a tank in (a) and (c) is calculated for one tank, and tank-totals multiplies by nb_sto. Then generation-totals adds up the sets (Eqs. 2022, 2023 and 2081). The pump of the loop is Q_cef_3_50 of solar-loop, for hot water, once for the installation.
+  energy-of-a-generation-by-group divides all of it by Rat_bes (Eqs. 2024, 2025 and 2082), so each group bears a share of all heaters, and not what its own heaters used. A group that asks for nothing bears nothing in an hour in which another group asks, even if its tanks are warmed. The pumps of shared pipes in (c) are not in it (p. 1210): hot-water-pipes-between-groups gives them.
+  The losses. Those of the tanks and heaters in the homes warm their own group (Eqs. 2060, 2061, 2114 and 2115), and those of the tanks only if they stand in the heated volume: Id_pos_gen of tank-totals, always 1 in (c): from tank-totals, or from the heater in (b), they go to recovered-losses as phi_dec_vc_sto and phi_dec_vc_gnr. Leave them out of generation-totals. There only the loop counts (Eqs. 2059 and 2112) and in (c) the central tank (Eq. 2113), and recovered-losses divides them by Rat_surf (Eq. 2062).
+  For the warnings on heating Eqs. 2019 to 2021 count as generation-totals does, but for heating alone, and without an exception for a restart: pass 0 there for Q_rep_ecs and id_relance_ch. The sums of the month and the year (Eqs. 2026 to 2057 and 2083 to 2110) are those of yearly-energy-of-a-generation.
+
+indexes:
+  ensemble: { meaning: 'one set of identical tanks, printed {B}, in one group of rooms' }
+
+inputs:
+  service: { unit: choice, one_of: [hot-water, heating], meaning: 'what the run is for. heating only if the backup heaters also warm the rooms, which sheet 9.17 does not allow (Eq. 2064, p. 1202). No effect with the choices made, see the reading heating-for-one-heater. The name is ours' }
+  Q_ds: { unit: Wh, per: ensemble, from: [hot-water-pipes-of-a-group.Q_w_2nd_e, pipes-between-groups.Q_sys_ch], take: one, serves: { hot-water-pipes-of-a-group.Q_w_2nd_e: hot-water, pipes-between-groups.Q_sys_ch: heating }, collect: { sum: emitter }, meaning: 'heat asked in this hour by all pipe networks that the set feeds, with the losses of these pipes: the sum of Qw_2nd-e over ds-e in B, or for heating that of Qsys_ch over ds (Table 294, p. 1172). Nothing left over from earlier hours is in it. For heating run pipes-between-groups for each set, as shared pipes without a length: the networks of the homes are connected directly (p. 1177). The name is ours' }
+  A_ds: { unit: m**2, per: ensemble, from: [hot-water-needs.A_gr_em, pipes-between-groups.A_dess_ch], take: one, serves: { hot-water-needs.A_gr_em: hot-water, pipes-between-groups.A_dess_ch: heating }, collect: { sum: emitter }, meaning: 'floor area that these networks serve. For hot water it is the sum of A with gr,em-e over the emitters (Table 294, p. 1172). For heating it is the area of the group times the share of its heating that comes from here (Eq. 1988, p. 1180). The name is ours' }
+  nb_sto: { unit: '1', per: ensemble, meaning: 'number of tanks in the set, printed nb_sto^B (Table 294, p. 1172). Each has one backup heater, so it is also the number of heaters (p. 1181)' }
+
+runs:
+  hot-water: { page: '1179, 1203', meaning: 'for hot water. The names of the runs are ours' }
+  heating: { page: '1180, 1181', meaning: 'for heating, only if the backup heaters warm the rooms' }
+
+equations:
+  Q_tot: { unit: Wh, eq: '1984, 1987, 2068', page: '1179, 1180, 1203', is: 'sum_over(ensemble, Q_ds)', meaning: 'heat that all homes ask of the installation in this hour, the sum below the line in Eqs. 1984 and 2068, and Qsys_ds_req_ch for heating' }
+  A_tot: { unit: m**2, basis: 'The sum below the line in Eqs. 1983, 1988 and 2069. The name is ours', is: 'sum_over(ensemble, A_ds)', meaning: floor area that the installation serves }
+  nb_tot: { unit: '1', basis: 'Ours, for the option all-heaters-alike of the reading heating-for-one-heater', is: 'sum_over(ensemble, nb_sto)', meaning: 'number of tanks and heaters of the whole installation. No effect with the choices made' }
+  Rat_surf: { unit: '1', per: ensemble, eq: '1983, 1988, 2069', page: '1179, 1180, 1203', is: A_ds / A_tot, meaning: 'share in the floor area, printed Ratsurf and Ratsurf_ch with CESCI,gr above. That of the run for hot water divides the losses of the shared parts. See the reading area-for-the-losses' }
+  Rat_bes: { unit: '1', per: ensemble, eq: '1984, 1989, 2068', page: '1179, 1181, 1203', is: Q_ds / Q_tot if Q_tot > 0 else Rat_surf, meaning: 'share in the demand of this hour, printed Ratbesoins_sec_e and Ratbes_ch. It divides the energy used for this service. See the reading hour-without-demand' }
+  Q_unit:
+    unit: Wh
+    per: ensemble
+    eq: '1985, 1990, 2070'
+    page: '1180, 1181, 1203'
+    is: "Q_tot / nb_sto if service == 'heating' else Q_ds / nb_sto"
+    meaning: 'demand of this hour on one tank, printed Qw_sto_unit-e, or on one backup heater, printed Qreq_tot_sr_ch. The components for the draws and the heaters divide the demand of the set themselves: do not give them this one as if it were that of the set'
+
+outputs: [Q_tot, Rat_surf, Rat_bes, Q_unit]
+
+readings:
+  heating-for-one-heater:
+    kind: contradiction
+    question: Which part of the heating demand falls on one backup heater if there are several sets of tanks?
+    where: Eq. 1990 against the sentence above it, p. 1181
+    options:
+      demand-of-its-set:
+        says: The demand of the homes of its own set, divided by the number of heaters in the set.
+        sets:
+          Q_unit: Q_ds / nb_sto
+      demand-of-the-building:
+        says: The demand of all homes, divided by the number of heaters in its set, as printed.
+        effect: as-printed
+      all-heaters-alike:
+        says: The demand of all homes, divided by the number of all heaters.
+        sets:
+          Q_unit: "Q_tot / nb_tot if service == 'heating' else Q_ds / nb_sto"
+    chosen: demand-of-its-set
+    because: >
+      The sentence takes the demand at the level of the set. The equation adds up all pipes of the installation (ds∈CESCI). Both cannot be true with several sets. As printed the heat would also be asked too often: with two sets of 2 heaters and 1000 Wh from each, every heater would be asked 1000 Wh and all four 4000, for 2000 needed.
+      Eq. 1985 (p. 1180) has the same division for hot water and adds up the pipes of the set. The third option asks for the right total too, but no passage divides by the number of all heaters, and a heater in one home would then warm another. Against the choice, only the letters under the sum. With one set there is no difference.
+    in_2012: These installations did not heat rooms (p. 1072).
+    status: No official answer known.
+  hour-without-demand:
+    kind: gap
+    question: Who bears the energy of an hour in which no home asks for hot water, if there is a central tank?
+    where: Eq. 2068, p. 1203, against Eq. 1984, p. 1179
+    options:
+      by-floor-area:
+        says: All groups, by floor area, as in the sheet without a central tank.
+      by-demand-only:
+        says: Eq. 2068 as printed. It then divides 0 by 0, so the hour cannot be calculated. In the other hours nothing changes.
+        effect: not-calculated
+    chosen: by-floor-area
+    because: >
+      Eq. 2068 has no other case, so it cannot be calculated in such an hour, and at night there are many. The backup heaters then often work. Eq. 1984 prints a second case for the same share in the twin sheet: the floor areas. Eq. 1989 has it for heating, and Eqs. 996 to 998 (pp. 668 and 669) for any other generation. No passage says it for a central tank.
+    in_2012: Neither sheet has a second case (Eq. 1616, p. 1073, and Eq. 1664, p. 1088).
+    status: No official answer known.
+  area-for-the-losses:
+    kind: contradiction
+    question: Which floor areas divide the heat lost by the shared loop and the central tank among the groups?
+    where: Eqs. 1983, p. 1179, 2062, p. 1196, and 2069, p. 1203, against Table 324, p. 1335, and Eq. 988, p. 666
+    options:
+      served-with-hot-water:
+        says: The areas that get hot water from this installation.
+      whole-groups:
+        says: The whole floor areas of the groups, as for any other generation. Take the shares from floor-area-shares-of-a-generation.
+        effect: elsewhere
+        in: recovered-losses
+    chosen: served-with-hot-water
+    because: >
+      Both sheets on these installations define the share themselves, with the area that a hot water emitter serves, and say that it is for these losses. Eq. 2062 uses it for the loop. With a central tank it is the sentence above Eq. 2069 that says so. Against it, the general sheet on losses describes the ratio with the area of the group for all services together. Table 295 (p. 1199) also calls the ratio one for all services, while Table 294 (p. 1173) says hot water. If the installation supplies all hot water of every group, and all groups are in the building where it stands, both are the same. Eqs. 988 and 989 give nothing to groups in another building.
+    in_2012: The same equations (Eq. 1617, p. 1073, and Eq. 1665, p. 1088).
+    status: The sheets on these installations settle it.
+  several-heaters-in-a-home:
+    kind: contradiction
+    question: By which number are the results of one backup heater multiplied, if a home has several equal ones?
+    where: Note on p. 1190 against Eqs. 2022 and 2023, p. 1192, and 2061, p. 1196
+    options:
+      heaters-of-all-homes:
+        says: By Rdim, the number of heaters in one home, times the number of tanks.
+      one-for-each-tank:
+        says: By the number of tanks alone. The second heater of a home then uses nothing.
+        effect: elsewhere
+        in: caller
+    chosen: heaters-of-all-homes
+    because: >
+      The note multiplies by Rdim times nb_sto and refers to these very equations, which print nb_sto alone. A heater calculated for its part of the demand must count as often as there are heaters, or energy is lost. Against it, p. 1181 takes one heater for each tank. Then Rdim is 1 and there is no difference.
+    status: No official answer known. No effect with one heater in each home.
+  set-and-group:
+    kind: gap
+    question: Can one set hold tanks of homes in different groups of rooms?
+    where: Page 1177, with Eq. 1985, p. 1180, and Eqs. 2060 and 2061, p. 1196
+    options:
+      one-group:
+        says: No. Make a set for each group, also if the tanks are the same.
+      several-groups:
+        says: Yes. All tanks of the set then share the demand of all these homes equally, and the shares of a group and the losses in it need the number of its tanks.
+        effect: not-calculated
+    chosen: one-group
+    because: >
+      Eqs. 2060 and 2061 add up the tanks and heaters of one group, with the number of tanks of the set, and p. 1178 speaks of the group connected to the tank. That works only if a set lies in one group. Against it, p. 1177 only asks that the tanks of a set are identical. It counts, because tanks that share one demand run empty together.
+    in_2012: The same definition of a set (p. 1072) and the same demand of one tank (Eq. 1618, p. 1073).
+    status: No official answer known. No effect if all homes ask the same.
+
+domain:
+  - { require: Q_ds >= 0, per: ensemble, because: pipes for hot water or heating ask for heat or for nothing }
+  - { require: A_ds >= 0, per: ensemble, because: it is a floor area }
+  - { require: A_tot > 0, because: 'the installation serves something, and the shares divide by it. Leave out the run for heating if it warms no rooms' }
+  - { require: nb_sto >= 1 and floor(nb_sto) == nb_sto, per: ensemble, because: 'it is a number of tanks. Table 294 (p. 1172) allows 0, but the demand is divided by it. Leave out a set without tanks' }
+
+properties:
+  - name: the shares in the floor area make up the whole
+    zero: 'sum_over(ensemble, Rat_surf) - 1'
+  - name: the shares in the demand make up the whole
+    zero: 'sum_over(ensemble, Rat_bes) - 1'
+  - name: all tanks together are asked what all homes ask
+    zero: 'sum_over(ensemble, nb_sto * Q_unit) - sum_over(ensemble, Q_ds)'
+  - name: the tanks of a set are asked what its homes ask
+    per: ensemble
+    zero: nb_sto * Q_unit - Q_ds
+  - name: each set bears its part of the demand
+    per: ensemble
+    zero: Rat_bes * Q_tot - Q_ds
+  - name: every square metre has the same share of the losses
+    per: ensemble
+    zero: Rat_surf * A_tot - A_ds
+  - name: without demand the floor areas decide
+    when: max_over(ensemble, Q_ds) == 0
+    zero: 'sum_over(ensemble, abs(Rat_bes * A_tot - A_ds))'
+  - name: with some demand a set that asks for nothing bears nothing
+    per: ensemble
+    when: Q_ds == 0 and Q_tot > 0
+    true: Rat_bes == 0 and Q_unit == 0
+  - name: twice the demand changes no share
+    scale: { by: '2', of: [Q_ds], grows: [Q_tot, Q_unit] }
+  - name: twice the floor area changes nothing
+    scale: { by: '2', of: [A_ds], grows: [] }
+  - name: twice as many tanks get half as much each
+    scale: { by: '2', of: [nb_sto], grows: [Q_unit], grows_by: '1/2' }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

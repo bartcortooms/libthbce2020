@@ -1,6 +1,6 @@
 {
  "component": "tank-totals",
- "version": "0.5.0",
+ "version": "0.5.1",
  "absolute": 1e-09,
  "relative": true,
  "cases": [

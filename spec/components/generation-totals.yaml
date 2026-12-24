@@ -1,6 +1,6 @@
 id: generation-totals
 title: Energy and warnings of all heaters together
-version: 0.1.6
+version: 0.1.7
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -46,7 +46,7 @@ inputs:
   part_aux_ch: { unit: '1', per: gnr, from: source-electricity-by-use, meaning: 'part of that electricity that counts for heating (Eq. 1055, p. 687). 0 for every other heater, and in an hour in which the machine cooled' }
   part_aux_ecs: { unit: '1', per: gnr, from: source-electricity-by-use, meaning: 'part of it that counts for hot water. 0 in the same cases' }
   part_aux_fr: { unit: '1', per: gnr, from: source-electricity-by-use, meaning: 'part of it that counts for cooling. 1 in an hour in which the machine was asked for cold, and 0 for every heater that does not cool' }
-  phi_vc: { unit: Wh, per: gnr, from: [tank-totals.phi_vc_gnr, joule-generator, wood-stove, combustion-boiler, gas-water-heater, gas-radiator, district-network-substation, solar-loop], take: one, meaning: 'heat that the heater loses inside the heated volume. For the heaters of tanks it is that of all of them, from tank-totals (Eq. 1962, p. 1163)' }
+  phi_vc: { unit: Wh, per: gnr, from: [tank-totals.phi_vc_gnr, joule-generator, wood-stove, combustion-boiler, gas-water-heater, gas-radiator, district-network-substation, solar-loop], take: one, meaning: 'heat that the heater loses inside the heated volume. For the heaters of tanks it is that of all of them, from tank-totals (Eq. 1962, p. 1163). Leave out the backup heaters in the homes of a shared solar installation: recovered-losses takes their losses for each group (Eqs. 2059 and 2061, p. 1196), and here they would count twice' }
   phi_vc_sto: { unit: Wh, per: sto, from: tank-totals, meaning: 'heat that a set of equal tanks loses inside the heated volume (Eq. 1961, p. 1163). Leave out the tanks in the groups of a central production, which recovered-losses takes by themselves (p. 1338). It is for all tanks of the set, and 0 if the generation stands outside' }
   Q_rep_ch: { unit: Wh, from: heat-of-several-heaters.Q_rep, run: heating, meaning: 'heating still missing at the end of this hour, Eq. 1028 (p. 677): Q_req_tot_ar of generation-control less Q_fou of the heaters. Pass 0 for a remainder of rounding, below 1e-9 of the demand: every hour with more than 0 counts. generation-control has the same number one hour later, as Q_rep_1. 0 without heating. See the reading heat-that-waits-for-the-season' }
   Q_rep_ecs: { unit: Wh, from: heat-of-several-heaters.Q_rep, run: hot-water, meaning: 'the same from the run for hot water, for hot water made without a tank. 0 with a tank. See the reading rest-of-a-tank' }

@@ -1,6 +1,6 @@
 # What of Annexe III is covered
 
-**1,653 of 3,387 equation numbers are cited (about 49 %). 36 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**1,662 of 3,387 equation numbers are cited (about 49 %). 36 of the 124 sheets in the table have nothing: no component and no cited equation.**
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026. STATUS.md may not list the newest components yet.
 
@@ -95,8 +95,8 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 9.13 | Heater with an exchanger for a tank | 1147–1151 | 1 of 2 | [exchanger-of-a-tank-heater](components/exchanger-of-a-tank-heater.yaml) | 1946 | Eq. 1946, which only gives the heat of the heater another name. |
 | 9.14 | Assembly of tanks and heaters | 1152–1163 | 12 of 16 | [exchanger-of-a-tank-heater](components/exchanger-of-a-tank-heater.yaml), [heating-water-at-a-tank](components/heating-water-at-a-tank.yaml), [setpoint-of-a-tank](components/setpoint-of-a-tank.yaml), [tank-draw](components/tank-draw.yaml), [tank-draw-with-a-separate-backup](components/tank-draw-with-a-separate-backup.yaml), [tank-thermostat](components/tank-thermostat.yaml), [tank-thermostat-of-a-backup](components/tank-thermostat-of-a-backup.yaml), [tank-totals](components/tank-totals.yaml) | 1947, 1949–1951 | A loop that returns to the tank (1951), two tanks in series (1949), and two settings that the components state in words (1947, 1950). |
 | 9.15 | Solar loop | 1164–1170 | 11 of 11 | [solar-loop](components/solar-loop.yaml) | – | Every numbered equation is cited. Written for a tank for hot water only. |
-| 9.16 | Shared solar collectors with a tank in each home (*CESCI*) | 1171–1196 | 13 of 89 | [shared-solar-loop](components/shared-solar-loop.yaml), [tank-draw-with-a-separate-backup](components/tank-draw-with-a-separate-backup.yaml) | 1974–1984, 1986–1998, 2011–2062 | Most of the assembly around the tanks: its data, the control of the loop and of the backup heaters, the needs of the groups and the totals. |
-| 9.17 | Shared solar tank with a tank and backup in each home (*CESCAI*) | 1197–1213 | 7 of 53 | [central-solar-tank](components/central-solar-tank.yaml) | 2063–2072, 2074, 2081–2115 | The fixed data of the assembly (2063–2072), the air around the parts (2074), the shares of the groups, the totals and the recovered losses (2081–2115). |
+| 9.16 | Shared solar collectors with a tank in each home (*CESCI*) | 1171–1196 | 19 of 89 | [demand-on-shared-solar-tanks](components/demand-on-shared-solar-tanks.yaml), [shared-solar-loop](components/shared-solar-loop.yaml), [tank-draw-with-a-separate-backup](components/tank-draw-with-a-separate-backup.yaml) | 1974–1982, 1986, 1991–1998, 2011–2062 | Most other numbers repeat equations of other sheets or fix settings. The components calculate them under the number of the sheet they come from. Missing: a set of collectors with tanks in several groups. |
+| 9.17 | Shared solar tank with a tank and backup in each home (*CESCAI*) | 1197–1213 | 10 of 53 | [central-solar-tank](components/central-solar-tank.yaml), [demand-on-shared-solar-tanks](components/demand-on-shared-solar-tanks.yaml) | 2063–2067, 2071–2072, 2074, 2081–2115 | Most other numbers repeat equations of other sheets or fix settings. The components calculate them under the number of the sheet they come from. Missing: pipes of different temperatures in one set. |
 | 9.18 | Control of a solar heating loop | 1214–1218 | 10 of 10 | [heating-from-a-solar-tank](components/heating-from-a-solar-tank.yaml) | – | Every numbered equation is cited. |
 | 9.19 | Solar heating and hot water, separate backup | 1219–1228 | 1 of 14 | – | 2126–2134, 2136–2139 | The sheet puts components together that exist: solar-loop, the tank components and heating-from-a-solar-tank. Its other numbered equations are not cited, and we have not listed for each where it is applied. |
 | 9.20 | Solar heating and hot water, connected backup | 1229–1240 | 1 of 16 | – | 2140–2150, 2152–2155 | The sheet puts components together that exist: solar-loop, the tank components and heating-from-a-solar-tank. Its other numbered equations are not cited, and we have not listed for each where it is applied. |
@@ -165,7 +165,7 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 Counted on 23 December 2026.
 
 - The equation numbers of the Annexe run from 1 to 3,387. 834 of them are in part 16.
-- 1,653 are cited by at least one of the 182 components, about 49 %.
+- 1,662 are cited by at least one of the 183 components, about 49 %.
 
 A script takes the numbers at the right margin of the PDF’s text, sheet by sheet, and compares them with the single numbers, lists and ranges under `eq` in each component.
 
@@ -184,9 +184,8 @@ The order is our estimate of how often houses and flats have it. It does not com
 1. **A year with several groups or with cooling.** [YEAR.md](YEAR.md) joins the components for the Bbio, the Cep and the degree-hours of one zone with one group, without cooling equipment.
 2. **A tank for heating with a second heater** (9.14).
 3. **Hot water made through technical water in blocks with a loop** (9.12), and the exchanger of 9.11.
-4. **The assembly of shared solar hot water** (9.16 and 9.17). The solar loop and the tanks are specified.
-5. **Heaters that take turns** (8.17), and the results of one heater over the year (8.29).
-6. **Results broken down** by month, use and energy (13.2).
-7. **Heat modules in each home** that also heat the rooms (16.8).
-8. **Heat pumps from extracted air to fresh air** (8.23), and machines that cool on water or soil.
-9. **Other systems:** the water loop in the ground for fresh air (6.9), combined heat and power (8.21), gas heat pumps (8.24 and 8.25), cooling with the ground (8.30 and 8.31) and most of part 16.
+4. **Heaters that take turns** (8.17), and the results of one heater over the year (8.29).
+5. **Results broken down** by month, use and energy (13.2).
+6. **Heat modules in each home** that also heat the rooms (16.8).
+7. **Heat pumps from extracted air to fresh air** (8.23), and machines that cool on water or soil.
+8. **Other systems:** the water loop in the ground for fresh air (6.9), combined heat and power (8.21), gas heat pumps (8.24 and 8.25), cooling with the ground (8.30 and 8.31) and most of part 16.

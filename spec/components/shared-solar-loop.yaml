@@ -1,6 +1,6 @@
 id: shared-solar-loop
 title: One solar loop shared by the tanks of several homes
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -18,7 +18,7 @@ how_to_use: >
   Run it twice per hour. The loop needs the average temperature first, and gives the heat to divide afterwards. The runs are listed under runs.
   The order of the hour: draw the hot water from every tank (p. 1184), run before-the-loop, solar-loop, run after-the-loop, then tank-zones for one tank of each set, in the run heating, or base if the tank has a backup inside, with Q_sol_unit as Q_inj_1 (step 3, p. 1187).
   Tanks are grouped in sets. All tanks of a set are identical and treated alike (p. 1177), so each set is calculated for one tank. Give the sets the same order everywhere. A single house with its own collectors and one tank does not need this component: with one tank everything passes unchanged.
-  In solar-loop, the area, the pipes and the pump are those of the whole installation, UA_hx is that of all exchangers together, and the control is irradiance (Eq. 1981, p. 1179). Its electricity and its losses are not divided here: the sheet gives the electricity to the groups by their hot water (Eq. 2024, p. 1193) and the losses by their floor area (Eq. 2062, p. 1196).
+  In solar-loop, the area, the pipes and the pump are those of the whole installation, UA_hx is that of all exchangers together, and the control is irradiance (Eq. 1981, p. 1179). Its electricity and its losses are not divided here: the sheet gives the electricity to the groups by their hot water (Eq. 2024, p. 1193) and the losses by their floor area (Eq. 2062, p. 1196). demand-on-shared-solar-tanks has these shares, the demand on each tank, and the order of the whole hour.
 
 indexes:
   ensemble: { meaning: 'one set of identical tanks, printed {B}' }

@@ -1,6 +1,6 @@
 id: tank-totals
 title: What a storage tank gave, used and lost
-version: 0.5.0
+version: 0.5.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -21,7 +21,7 @@ how_to_use: >
   A tank for heating only: give 0 for Q_req_ECS and Q_w_sto_unit_report, and heating as id_fou_sto. For hot water only give 0 for Q_req_CH and Q_w_sto_unit_report_ch, and hot-water. Q_fou_CH and Q_cef_1_50 then go where Q_fou_ECS and Q_cef_3_50 go for hot water.
   A heater that burns gas, oil or wood has other as id_engen: its fuel comes out as Q_cef_1_engen and Q_cef_3_engen, which go to energy-use-of-a-zone-or-building, and the electricity of its auxiliaries as Q_cef_1_50 and Q_cef_3_50. They replace what the sheet of that heater gives for the tank (note under Eq. 1960, p. 1163). What the same heater gives to the rooms without the tank is not in them.
   This is a tank with one heater. For a heat pump or a boiler exchanger-of-a-tank-heater has the order of the hour. The Q_cons of a heat pump is all that the machine itself uses, also at rest. The fans or pumps at its source are not in it and go to generation-totals. See the readings power-at-rest-of-a-heat-pump and pumps-and-fans-at-the-source.
-  Eq. 1960 is introduced for a tank with a backup heater inside (p. 1163). We use it without its backup terms. In 2012 Eq. 1516 (p. 1008) is that formula for one heater. Left out: the second tank in Eq. 1961 and a backup heater.
+  Eq. 1960 is introduced for a tank with a backup heater inside (p. 1163). We use it without its backup terms. In 2012 Eq. 1516 (p. 1008) is that formula for one heater. For a solar tank with a backup inside, that backup is its only heater: Q_cons is what it uses, theta_c_base is 55, and there is no term for the sun. Left out: the second tank in Eq. 1961, and a tank with two heaters.
 
 constants:
   limite_report: { unit: '1', value: '24', section: 9.9.3.2.3, page: 1095, meaning: number of hours above which the warning is given. The names of the two limits are ours }
@@ -42,7 +42,7 @@ inputs:
   W_aux_pro: { unit: Wh, from: [heat-pump-hot-water-before-heating, heat-pump-in-an-hour, combustion-boiler.Q_cef_3_50], take: one, run: { heat-pump-in-an-hour: hot-water, heat-pump-hot-water-before-heating: hot-water }, meaning: 'electricity of the auxiliaries of that heater, printed Waux_pro. Take the same run as for Q_cons. For a heat pump it is the power at rest, which Q_cons contains already. 0 for an electric element. No effect with the chosen reading if id_engen is electricity. For a boiler it is its electricity, which Q_cons does not contain' }
   phi_pertes: { unit: W, from: tank-losses, meaning: 'heat lost by one tank in this hour. Table 290 (p. 1154) gives it in Wh, over one hour' }
   W_circ_prim: { unit: Wh, from: exchanger-for-hot-water-in-an-hour, meaning: 'electricity of the pump between one tank and an exchanger for hot water beside it (Eqs. 1907 and 1908, p. 1138). 0 without such an exchanger. See the reading pump-of-an-exchanger' }
-  Id_pos_gen: { unit: '1', meaning: '1 if the generation, and so the tank, is in the heated volume, 0 if not (Table 290, p. 1153)' }
+  Id_pos_gen: { unit: '1', meaning: '1 if the generation, and so the tank, is in the heated volume, 0 if not (Table 290, p. 1153). The tanks in the homes behind a central solar tank are always inside: 1 (p. 1204)' }
   theta_b4: { unit: degC, from: tank-zones, run: heating, meaning: temperature of the top zone at the end of the hour }
 
 state:

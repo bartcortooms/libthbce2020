@@ -7,8 +7,8 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 132 |
-| Contradictions | Two places in the text disagree | 538 |
-| Gaps | The text does not say what to do, or leaves something undefined | 707 |
+| Contradictions | Two places in the text disagree | 541 |
+| Gaps | The text does not say what to do, or leaves something undefined | 709 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 334 |
 
 ## Errors
@@ -2602,6 +2602,38 @@ Status: The text itself settles it.
 - `one-for-each-service`: Yes. Page 673 lets the mode depend on idpriorite_ch and idpriorite_ecs, which exist for each service. Pass a mode for each.
 
 Status: No official answer known.
+
+### Which part of the heating demand falls on one backup heater if there are several sets of tanks?
+
+[What each home asks of a shared solar installation](components/demand-on-shared-solar-tanks.yaml), `heating-for-one-heater` · Eq. 1990 against the sentence above it, p. 1181
+
+- `demand-of-its-set` **(chosen)**: The demand of the homes of its own set, divided by the number of heaters in the set.
+- `demand-of-the-building`: The demand of all homes, divided by the number of heaters in its set, as printed.
+- `all-heaters-alike`: The demand of all homes, divided by the number of all heaters.
+
+In 2012: These installations did not heat rooms (p. 1072).
+
+Status: No official answer known.
+
+### Which floor areas divide the heat lost by the shared loop and the central tank among the groups?
+
+[What each home asks of a shared solar installation](components/demand-on-shared-solar-tanks.yaml), `area-for-the-losses` · Eqs. 1983, p. 1179, 2062, p. 1196, and 2069, p. 1203, against Table 324, p. 1335, and Eq. 988, p. 666
+
+- `served-with-hot-water` **(chosen)**: The areas that get hot water from this installation.
+- `whole-groups`: The whole floor areas of the groups, as for any other generation. Take the shares from floor-area-shares-of-a-generation.
+
+In 2012: The same equations (Eq. 1617, p. 1073, and Eq. 1665, p. 1088).
+
+Status: The sheets on these installations settle it.
+
+### By which number are the results of one backup heater multiplied, if a home has several equal ones?
+
+[What each home asks of a shared solar installation](components/demand-on-shared-solar-tanks.yaml), `several-heaters-in-a-home` · Note on p. 1190 against Eqs. 2022 and 2023, p. 1192, and 2061, p. 1196
+
+- `heaters-of-all-homes` **(chosen)**: By Rdim, the number of heaters in one home, times the number of tanks.
+- `one-for-each-tank`: By the number of tanks alone. The second heater of a home then uses nothing.
+
+Status: No official answer known. No effect with one heater in each home.
 
 ### Is the power in Eq. 1473 in kilowatts, and then divided by 1000 all the same?
 
@@ -8196,6 +8228,28 @@ Status: No official answer known.
 In 2012: The same words (pp. 660 and 661).
 
 Status: No official answer known.
+
+### Who bears the energy of an hour in which no home asks for hot water, if there is a central tank?
+
+[What each home asks of a shared solar installation](components/demand-on-shared-solar-tanks.yaml), `hour-without-demand` · Eq. 2068, p. 1203, against Eq. 1984, p. 1179
+
+- `by-floor-area` **(chosen)**: All groups, by floor area, as in the sheet without a central tank.
+- `by-demand-only`: Eq. 2068 as printed. It then divides 0 by 0, so the hour cannot be calculated. In the other hours nothing changes.
+
+In 2012: Neither sheet has a second case (Eq. 1616, p. 1073, and Eq. 1664, p. 1088).
+
+Status: No official answer known.
+
+### Can one set hold tanks of homes in different groups of rooms?
+
+[What each home asks of a shared solar installation](components/demand-on-shared-solar-tanks.yaml), `set-and-group` · Page 1177, with Eq. 1985, p. 1180, and Eqs. 2060 and 2061, p. 1196
+
+- `one-group` **(chosen)**: No. Make a set for each group, also if the tanks are the same.
+- `several-groups`: Yes. All tanks of the set then share the demand of all these homes equally, and the shares of a group and the losses in it need the number of its tanks.
+
+In 2012: The same definition of a set (p. 1072) and the same demand of one tank (Eq. 1618, p. 1073).
+
+Status: No official answer known. No effect if all homes ask the same.
 
 ### Do the networks of air handling units take part?
 

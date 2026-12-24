@@ -1,6 +1,6 @@
 id: tank-draw-with-a-separate-backup
 title: Hot water drawn from a tank that a second heater completes
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -17,8 +17,8 @@ how_often: { is: hour }
 how_to_use: >
   Use it in the place of tank-draw for a tank followed by an instantaneous heater. The text describes that twice, and installation says which. one-tank is the solar water heater of a single house: Type_prod_stockage 3 of sheet 9.14 (p. 1155), with the equations of sheet 9.10. shared-loop is the collective one, with shared collectors and a tank in each home: Type_PCAD 2 of sheet 9.16 (Eq. 1979, p. 1178). For a backup heater inside the tank use neither.
   Run it four times per hour, each time followed by the run of the same name of tank-zones, which gives the temperatures after the pass. No heat and no losses count yet (pp. 1159 and 1184). All four passes can always be done: once the loop has been left, or nothing is missing, a pass draws nothing.
-  After draw-4, Q_w_sto_unit_report is what one tank leaves to the heater behind it in this hour, and Q_rest_ECS the same for all the tanks together. After the other passes neither is final. Give a heater with its own power the first, and multiply its results by the number of tanks (note on p. 1190). Do not give it the second and multiply again.
-  A heater that is too weak leaves a rest of its own, which this component does not see. For shared-loop, add the rest of the heater in the hour before to Q_w_sto_unit_report when you ask it for heat. Otherwise that heat is lost. For one-tank do not add it: it is in Q_req_ECS already. See the reading rest-of-the-heater.
+  After draw-4, Q_w_sto_unit_report is what one tank leaves to the heater behind it in this hour, and Q_rest_ECS the same for all the tanks together. After the other passes neither is final. Give a heater with its own power the first, and multiply its results by the number of tanks (note on p. 1190). Or give the second to all these heaters as one, with the power of all of them, and do not multiply.
+  A heater that is too weak leaves a rest of its own, which this component does not see. For shared-loop, add the rest of the heater in the hour before to Q_w_sto_unit_report when you ask it for heat. Otherwise that heat is lost. generation-control does this if it gets Q_rest_ECS as the demand, see demand-on-shared-solar-tanks. For one-tank do not add it: it is in Q_req_ECS already. See the reading rest-of-the-heater.
   Then the sun warms the tank: solar-loop, and tank-zones in the run heating.
   All results but Q_rest_ECS are for one tank.
   Left out: draws for heating (Eq. 1792, p. 1105), a tank with an exchanger for the hot water (p. 1108) and shared networks with a loop (Eq. 1951, p. 1159).
