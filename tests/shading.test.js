@@ -55,7 +55,7 @@ describe('manual exterior shutters', () => {
   it.each([
     ['missing summer data', window => { delete window.protectedAssembledSolarFactors.e }, 'envelope.windowTypes.clear'],
     ['missing air passage', window => { delete window.pmAirPassageClass }, 'envelope.windowTypes.clear'],
-    ['automatic control', window => { window.gpmControl = 'auto' }, 'envelope.windowTypes.clear.gpmControl'],
+    ['automatic control without a presence detector or its absence', window => { window.gpmControl = 'auto' }, 'envelope.windowTypes.clear.pmDetecPres'],
     ['mixed openable bays', (_, envelope) => {
       envelope.windowTypes.bare = exampleHouse('electric').envelope.windowTypes.clear
       envelope.windows[0].typeId = 'bare'
@@ -78,9 +78,9 @@ describe('manual exterior shutters', () => {
     expect(lighting / 1000).toBeCloseTo(145.02, 2)
     expect(report.bbio.value).toBeCloseTo((2 * (heating + cooling) + 5 * lighting) / (1000 * 76), 9)
     expect(report.finalEnergy.detail.annual.electricity.consumed.cooling).toBe(0)
-    expect(report.dh.value).toBeCloseTo(1226.24, 2)
+    expect(report.dh.value).toBeCloseTo(1209.22, 2)
     expect(report.finalEnergy.value).toBeCloseTo(6085.08, 2)
-    expect(report.cep.value).toBeCloseTo(193.79, 2)
+    expect(report.cep.value).toBeCloseTo(193.61, 2)
     expect(report.cepNr.value).toBe(report.cep.value)
   }, 90000)
 })

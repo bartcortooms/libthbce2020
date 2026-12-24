@@ -35,7 +35,7 @@ python3 tests/tenders.py
 
 A missing file fails this explicit check. Running `npm run check` alone requires no tender documents. Passing the local check establishes internal consistency of the records only. It does not compare this library with the studies.
 
-That comparison exists for Bbio only. [Fifteen houses from two dossiers](rsee.md#houses-from-two-public-tender-dossiers) were imported and computed. By default their Bbio is 9 to 13 % above the public study, because the files hold no settings for the automatic shutters. With settings found by a search it is within 1.3 %. **No tender case has a comparison of Cep or DH in this library yet**, since the import carries no equipment.
+That comparison exists for Bbio only. [Fifteen houses from two dossiers](rsee.md#houses-from-two-public-tender-dossiers) were imported and computed. By default their Bbio is 9 to 13 % above the public study, because the files hold no settings for the automatic shutters. With settings found by a search it is within 1.3 %. **No tender case has a comparison of Cep or DH for the same declarations in this library yet**, since the import carries no equipment. The [form of the Atelier](any-shape.md#how-close-the-form-of-the-atelier-comes-to-a-real-study) was compared with 34 buildings of these dossiers. That measures the simple description, not the calculation.
 
 For a numerical comparison, map the declarations independently of their outputs. Preserve the study edition, site, group boundaries and installation. Use the matching conventional years. Report missing inputs and unsupported systems explicitly. Compare the same groups and periods, keeping case identities and raw results private.
 
@@ -61,6 +61,8 @@ Each row is a place where this library is known or suspected to compute differen
 | Summer solar factor of opaque walls in Th-D, §5.17.3.3, Eqs. 290–292 | Uses the summer factor during the adaptive comfort period, as printed. [dh-comparison.ts](../src/method/simulation/dh-comparison.ts) | DH, and the cooling addition in Cep: higher here | Isolated, [#70](https://github.com/bartcortooms/libthbce2020/issues/70). One of [our hypotheses](comfort-comparison.md) shows how much this rule weighs, not what the engine does |
 | Density of ventilation air, §5.6 and §6.3.3.4.3 | Uses densities that depend on humidity. Two clauses of the text disagree | DH slightly higher, heating and Cep slightly lower here | Isolated, [#71](https://github.com/bartcortooms/libthbce2020/issues/71) |
 | Shutters in summer, Th-D, §5.9.3.6, Table 34 | Applies the table as printed | DH in a hot climate: higher here | Open, [#72](https://github.com/bartcortooms/libthbce2020/issues/72) |
+| Cooling season in Th-D, §4.6.3.2, Eqs. 87–90 | Opens it for every group, cooled or not, without any cooling ([AMB-088](choices-comfort.md#every-group-has-a-cooling-season-in-th-d-amb-088)). Without it the DH of an automatic control was more than twice as high, and that of manual shutters up to 9 % higher | DH: lower than by the sentence of p. 90 on groups without cooling | Our reading: the text contradicts itself, no official answer known |
+| Automatic shutters after a hot day, Th-D, §5.9.3.6, Table 34 | Keeps Figure 44 for the automatic share ([AMB-087](choices-envelope.md)). Applying the table to it would lower the DH by 4 to 7 % on our default house | DH: higher here than with the other reading | Open: the text can be read otherwise, no official answer known |
 | Default standby loss of gas water heaters, Eq. 1123, Table 128 | Applies the default as printed. An entered value replaces it | Hot-water consumption: higher here | Likely, [#74](https://github.com/bartcortooms/libthbce2020/issues/74) |
 | Room around the tank of a heat-pump water heater, §8.17.3.5.8, Eq. 1771 | Takes 23 °C, as printed | Cep: slightly lower here | Isolated, [#75](https://github.com/bartcortooms/libthbce2020/issues/75) |
 | Photovoltaic production, Eqs. 2367–2375 | As printed | Production: slightly higher here | Open, [#76](https://github.com/bartcortooms/libthbce2020/issues/76) |
@@ -76,6 +78,10 @@ These rows come from comparisons on a limited set of cases. They are not a compl
 Earlier experiments showed substantial disagreement in DH. The [comparison profiles](comfort-comparison.md) show how much DH depends on opaque solar factors, bridge exposure, ventilation mass flows and tank ambient. Their rules are our own hypotheses and prove nothing about the engine. The summer factor of opaque walls and the sun on thermal bridges work against each other, so a DH that agrees can hide both. The tender comparison covers Bbio only, so it does not show whether these differences recur in real projects.
 
 The workbook itself can also matter. In H1c the conventional Th-D outdoor temperature is 1.095 K lower than Th-BC outside the heatwave interval. Keep the original values and apply the documented [site correction](climate.md) once.
+
+## Car parks
+
+The light and the fans of a car park follow Annexe III §§10.3 and 10.4 as printed ([AMB-091 and AMB-092](choices-equipment.md)). **No real study with a ventilated car park has been available**, so the fans rest on the text and on tests with values worked out by hand. The import report says so for such a file.
 
 ## Additional equipment cases
 

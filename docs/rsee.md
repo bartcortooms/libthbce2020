@@ -2,7 +2,7 @@
 
 French RE2020 software exports a study as an RSEE file (*récapitulatif standardisé d'étude énergétique et environnementale*), in XML. `importRsee` reads one single-family house from such a file and returns a [`BioclimaticDeclaration`](api.md) for the Th-B calculation, with a report of what it kept, approximated and left out, and a statement of what a comparison with the file's results can show. It also returns the results the tool wrote in the file, so that both can be shown side by side.
 
-The import covers the envelope only. Installed equipment is not imported, so the result is Bbio and the heating, cooling and lighting needs. Cep, Cep,nr and DH need the installation and cannot be computed from an imported study.
+`importRsee` covers the envelope only, so its result is Bbio and the heating, cooling and lighting needs. [`importRseeSummer`](#import-what-summer-comfort-depends-on) adds what DH depends on, and [`importRseeEnergy`](#import-the-installation-for-cep) the installation of one kind of house, for its Cep and Cep,nr.
 
 ## What the file holds
 
@@ -147,7 +147,60 @@ const { declaration, report } = importRsee(xml, { building: house.position,
 
 Settings written in the file take precedence over supplied ones. A closure matrix written in the file (`M_Rprot1_Auto`) is not read: Figure 44 is used and the bay is reported under `AUTOMATIC_MATRIX`. An exterior roller blind also needs `vventlimAutoMs`. A shutter has no wind rule (§5.9.3.4.1.1).
 
-Between its two temperature limits a controller keeps the column of the limit the temperature last crossed (§5.9.3.2.8, Figure 31). The calculation carries that branch from hour to hour, also when occupancy, season or daylight change the row of the matrix. A year which starts between the two limits and needs the branch before the temperature has left the band stops with an error, since the method gives no starting branch. This reading is recorded as AMB-083 in [choices-envelope.md](choices-envelope.md).
+Between its two temperature limits a controller keeps the column of the limit the temperature last crossed (§5.9.3.2.8, Figure 31). The calculation carries that branch from hour to hour, also when occupancy, season or daylight change the row of the matrix. In the first hour of the year the room counts as cool. These readings are AMB-083 and AMB-086 in [choices-envelope.md](choices-envelope.md).
+
+## Import what summer comfort depends on
+
+`importRseeSummer(xml, options)` takes the options of `importRsee` and reads the same house with the equipment its DH depends on. It returns the `envelope` import, a `StudyDeclaration` for DH alone in `declaration`, and three lists of notes with stable codes: `mapped`, `approximated` and `blockers`. A house with a blocker has **no** `declaration`: no DH is better than the DH of another house.
+
+```js
+import { compileDeclaration, importRseeSummer, simulate } from 'libthbce2020'
+
+const { declaration, blockers } = importRseeSummer(xml, { building: 0 })
+if (declaration) {
+  const result = await simulate(compileDeclaration(declaration, climate), { indicators: ['dh'] })
+}
+```
+
+| Element | Treatment |
+| --- | --- |
+| One mechanical extract system | Kept: airflows, overrun coefficient of the technical assessment (Tableau 58), duct area and share of leakage, fan powers |
+| Hours at the high airflow | 14 a week, the default of Tableau 57, when the file gives none |
+| Leakage class of the ducts | Read in the order of Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes |
+| Fixed air inlets | Kept: the modules are added together |
+| Sequential and annual inertia | Kept |
+| Type of bath or shower | Kept: showers only, an ordinary bath or a large one (§9.3) |
+| Hot-water tank and pipes in the heated volume | Kept: volume, loss coefficient by its status (§9.9.3, Eqs. 1766 to 1768), pipe length and diameter |
+| Shutters | The one set of solar factors in the file is used for winter and summer conditions |
+| **Heating** | **Represented** by one electric emitter. Heating is never authorised in the adaptive comfort period, and DH is only counted there |
+| **The machine which heats the water** | **Represented** by an outdoor-air one which holds the tank at 55 °C. DH depends on what the tank and pipes lose indoors |
+
+The two represented services are `OTHER` in `actualEquipment` and are listed under `deviations` of the scenario. The declaration has no Th-C part, so asking it for Cep gives no figure.
+
+The blockers are: automatic shutters without their settings (`AUTOMATIC_SETTINGS`), other protections (`PROTECTION`, `MANUAL_ROLLER_BLIND`), `AUTOMATIC_OPENING`, `AIR_CONDITIONED`, `CEILING_FANS`, `UNRECOGNISED_CONTENT`, ventilation outside the table above (`VENTILATION_SYSTEM`, `VENTILATION_VALUES`, `OVERRUN_CODE`, `AIR_INLET_TYPE`), `INERTIA_VALUES`, and hot water which does not come from one heat-pump tank in the heated volume (`HOT_WATER_SYSTEM`, `HOT_WATER_VALUES`). What `importRsee` refuses is refused here too.
+
+## Import the installation, for Cep
+
+`importRseeEnergy(xml, options)` reads the same house once more, with its heating and hot water. It carries one kind of installation: an air/water heat pump on outdoor air which heats radiators and the hot-water tank, alone or beside [one electric emitter](choices-equipment.md) in other rooms (AMB-089). Its `declaration` gives DH, final energy, Cep and Cep,nr. As above, a house with a blocker has no `declaration`, and so no Cep. Nothing is represented by another system.
+
+The options are those of `importRsee`, and `permitDepositDate` for a file which holds no permit date.
+
+| Element | Treatment |
+| --- | --- |
+| Heat pump | Kept: the measured points and their status, or the declared or default pivot (§8.23.3), operating limits, compressor and auxiliaries |
+| Radiators and their circuit | Kept: share of the floor, variation, water law, flow, pump, pipes |
+| Electric emitter | Kept, with its own generator. When the file attaches that generator to another building, the house gets one with the same power |
+| Electric backup of the heating | Kept, after the heat pump |
+| Tank | Kept: thermostat, hours of operation, electric element, losses |
+| Exchanger between heat pump and tank | Not in the file. It is 6 W/K per litre (AMB-060). On the synthetic house of the tests, half that value raises Cep by 0.5 % and double lowers it by 0.2 % |
+| Lowest departure temperature and outdoor limit of the water law | Not in the file. They are the defaults of Tableau 96 |
+| Status of the auxiliary power | 0 is read as certified (AMB-090) |
+| Lighting | That of the method for a dwelling, 1 W/m², whatever the file writes |
+| Car parks of the project | Kept: places, levels, use, power of the light, hours of presence detection, fans (§§10.3 and 10.4, AMB-091 and AMB-092). The house carries the part of its floor area in that of all zones of the project |
+
+The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `LATER_ENVELOPE` (a permit from May 2026), `HEATING_SYSTEM`, `HEATING_EMITTERS`, `HEATING_CIRCUIT`, `HEATING_PROGRAMME`, `HEAT_PUMP_VALUES`, `TANK_CONTROL`, `HOT_WATER_NETWORK`, `ELECTRICITY_PRODUCTION`, `SHARED_SERVICES`, `CAR_PARK_VALUES`, `PROJECT_AREAS` and `EQUIPMENT_VALUES`.
+
+**What the project shares.** The method spreads the light and the fans of a car park over every zone of the project by floor area. The file must therefore give the use and the area of each zone, also of the buildings which are not imported. When one is missing, every house of the project gets the blocker `PROJECT_AREAS`. Lifts and escalators are not calculated: a house in a building with one gets `SHARED_SERVICES`. No real study with a ventilated car park has been set beside the result, and the report says so for such a file.
 
 ## In the Atelier
 

@@ -643,6 +643,8 @@ describe('The visitor’s own house', () => {
     await page.locator('#own-place').selectOption('67')
     await calculated(page)
     expect(await housesOf(page)).toEqual(['La maison d’exemple', 'Ma maison'])
+    // How far it was from real studies is said where the figures are read.
+    expect(await page.locator('.honest').innerText()).toMatch(/Près d’un plafond.*30\s% environ.*DH toujours trop haut/)
     await page.locator('#aside .back').click()
     // One answer of its own: the place. The rest is counted as assumed.
     expect(await page.locator('[data-key="set-zone"]').innerText()).toBe('Bas-Rhin')

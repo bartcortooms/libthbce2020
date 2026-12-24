@@ -7,7 +7,8 @@ export interface IntegratedTankJouleBackup {
   readonly zone: 1 | 2 | 3 | 4;
   readonly sensorZone: 1 | 2 | 3 | 4;
   readonly relativeHeight: number;
-  readonly programming: 'PERMANENT' | 'DAY_ONLY';
+  /** Type_gestion of the element, Eqs. 1810–1812: always, at night only or by day only. */
+  readonly programming: 'PERMANENT' | 'NIGHT_ONLY' | 'DAY_ONLY';
   readonly hysteresis: { readonly status: 'ENTERED'; readonly kelvin: number } |
     { readonly status: 'SOURCE_DEFAULT_2K' };
   readonly heatedFraction: { readonly status: 'ENTERED'; readonly fraction: number } |
@@ -36,8 +37,8 @@ export function prepareIntegratedTankJouleBackup(value: IntegratedTankJouleBacku
       ![value.zone, value.sensorZone].every(z => Number.isInteger(z) && z >= 1 && z <= 4)) {
     throw new Error('Integrated tank backup requires positive power, height in[0,1] and zones1..4.');
   }
-  if (value.programming !== 'PERMANENT' && value.programming !== 'DAY_ONLY') {
-    throw new Error('Integrated tank backup admits explicit permanent or day-only programming.');
+  if (!['PERMANENT', 'NIGHT_ONLY', 'DAY_ONLY'].includes(value.programming)) {
+    throw new Error('Integrated tank backup requires explicit permanent, night-only or day-only programming.');
   }
   const h = value.hysteresis;
   closed(h, h?.status === 'ENTERED' ? ['status', 'kelvin'] : ['status'], 'Integrated tank backup.hysteresis');

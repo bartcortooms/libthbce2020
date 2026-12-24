@@ -232,7 +232,7 @@ export interface AutoGpmInputs {
   /**
    * θop,fin(h−1) (°C) — previous hour's final operative temperature for the
    * automatic matrix's hysteresis columns. Missing temperature can establish
-   * only a flat row or a wind-forced result; no initial branch is invented.
+   * only a flat row or a wind-forced result; startsYear alone gives an initial branch.
    */
   prevHourOperativeC?: number;
   /** CORRECTED wind speed Vvent,c (m/s) — see ManualGpmInputs.windSpeedMs */
@@ -253,6 +253,10 @@ export interface AutoGpmInputs {
   vventlimAutoMs?: number;
   /** State from the immediately preceding successful hour for this bay. */
   previousThermalState?: AutoGpmThermalState;
+  /** 🔧 AMB-086. First hour of the year: the room counts as cool until it gets warmer than the upper limit. */
+  startsYear?: boolean;
+  /** ✅ §5.9.3.6, Th-D only: Isconf_adapt of the hour. Absent in Th-B and Th-C. */
+  adaptiveComfortPeriod?: boolean;
 }
 
 /**
@@ -363,6 +367,23 @@ export function resolveAutoLimb(
 }
 
 /**
+ * ✅ §5.9.3.6, Table 34 (p. 218), homes: the values for Type_GPM ≠ 3, which an automatic control
+ * (Type_GPM = 1) has. A day value is a minimum, a night value a maximum for shutters and fixed for blinds.
+ * 🔧 AMB-087: they apply to the share that people operate. Table 34 names manual ratios only, so the
+ * automatic share keeps Figure 44.
+ */
+const TABLE_34_AUTOMATIC = { day: 0.7, shutterNight: 0.7, blindNight: 0.5 } as const;
+
+/** ✅ Eqs. 201–204: a day of the adaptive period after a day that reached Topj-1lim_manu. */
+function isHotAdaptiveDay(adaptiveComfortPeriod: boolean | undefined, prevDayMaxOperativeC: number | undefined): boolean {
+  if (adaptiveComfortPeriod !== true) return false;
+  if (typeof prevDayMaxOperativeC !== 'number' || !Number.isFinite(prevDayMaxOperativeC)) {
+    throw new Error('GPM automatic law: the adaptive comfort period requires finite Topj−1_max.');
+  }
+  return prevDayMaxOperativeC >= TOPJ1_LIM_MANU_C;
+}
+
+/**
  * Compute the automatic-management Rprot,b for a bay of the habitation
  * family (type-GPM=1, volets and stores enroulables).
  */
@@ -388,6 +409,8 @@ export function computeAutoRprot(inputs: AutoGpmInputs): AutoGpmResult {
     tophLimLowC,
     vventlimAutoMs,
     previousThermalState,
+    startsYear,
+    adaptiveComfortPeriod,
   } = inputs;
 
   if (!Number.isFinite(etpLux) || etpLux < 0) {
@@ -451,10 +474,12 @@ export function computeAutoRprot(inputs: AutoGpmInputs): AutoGpmResult {
   // cell changes, through cells whose two limbs are equal and through the wind
   // override of Eqs. 190–191. Only x and y are read "dans une situation
   // donnée". A change of controller settings discards the branch.
-  const established = previousThermalState?.controller === controller ? previousThermalState.limb : undefined;
+  const established = previousThermalState?.controller === controller ? previousThermalState.limb
+    : startsYear === true ? 'low' : undefined;
   const windForced = exteriorStore && windSpeedMs! >= vventlimAutoMs!;
   if (!windForced && column.high !== column.low) {
-    limb = resolveAutoLimb(prevHourOperativeC, tophLimHighC, tophLimLowC, established);
+    limb = startsYear === true && prevHourOperativeC === undefined ? 'low'
+      : resolveAutoLimb(prevHourOperativeC, tophLimHighC, tophLimLowC, established);
     rprotAutoShare = column[limb];
   } else {
     // The result does not depend on the branch here: follow the temperature
@@ -466,6 +491,7 @@ export function computeAutoRprot(inputs: AutoGpmInputs): AutoGpmResult {
   }
   const thermalState: AutoGpmThermalState | undefined = limb === undefined ? undefined : { situation, controller, limb };
 
+  const hotDay = isHotAdaptiveDay(adaptiveComfortPeriod, prevDayMaxOperativeC);
   // ---- Derogation share (occupation only): manual law, DEROGATION rows ----
   let rprotDerogationShare = 0;
   if (ioccZone) {
@@ -487,11 +513,14 @@ export function computeAutoRprot(inputs: AutoGpmInputs): AutoGpmResult {
         throw new Error('GPM automatic law: summer daytime derogation requires finite Topj−1_max; only the first calendar day has a source-defined zero.');
       }
       const saisonKey = resolveSaisonKey(saisonGpm, prevDayMaxOperativeC);
-      rprotDerogationShare = hasSecondPM
+      const rprot0 = tables.Rprot0[saisonKey];
+      // ✅ Eq. 201: the second protection is out of use after a hot day of the adaptive period.
+      rprotDerogationShare = hasSecondPM && !hotDay
         ? tables.RprotWithPm2[saisonKey]
-        : proportionalLaw(etpLux, tables.Rprot0[saisonKey], tables.Eclman[saisonKey]);
+        : proportionalLaw(etpLux, hotDay ? Math.max(TABLE_34_AUTOMATIC.day, rprot0) : rprot0, tables.Eclman[saisonKey]);
     } else {
-      rprotDerogationShare = tables.nightRprot;
+      rprotDerogationShare = !hotDay ? tables.nightRprot : pmType === 'volet'
+        ? Math.min(TABLE_34_AUTOMATIC.shutterNight, tables.nightRprot) : TABLE_34_AUTOMATIC.blindNight;
     }
   }
 

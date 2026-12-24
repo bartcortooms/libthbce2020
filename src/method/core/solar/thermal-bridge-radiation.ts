@@ -388,11 +388,6 @@ export function calculateDhThermalBridgeRadiationByGroup(
   if (simplifiedBridgeHypothesis !== undefined && simplifiedBridgeHypothesis !== 'OWN_HYPOTHESIS:BRIDGE_SUN') {
     throw new Error('Unsupported Th-D simplified bridge hypothesis. Expected OWN_HYPOTHESIS:BRIDGE_SUN.');
   }
-  for (const bridge of bridges) {
-    if (bridge.radiation?.mode === 'DETAILED' && bridge.radiation.exposure?.kind === 'NON_SOLAR_BUFFER') {
-      throw new Error(`Linear bridge ${bridge.id}: Th-D buffer-system radiation integration remains unsupported.`);
-    }
-  }
   return calculateBridgeRadiationByGroupForCondition(bridges, groupIds, weather, solarAngles, simulationTime,
     adaptiveComfortPeriod ? 'e' : 'c', onHeadClearanceAssumption, simplifiedBridgeHypothesis);
 }

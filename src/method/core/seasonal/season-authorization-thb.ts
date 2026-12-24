@@ -192,7 +192,7 @@ export class SeasonAuthorizationThB {
   /** Th-B has no adaptive-period prohibition; Th-D supplies its actual climate flag. */
   protected isAdaptivePeriod(_iteration: number): boolean { return false; }
 
-  /** Th-B computes cooling needs even without an installed cooling system. */
+  /** Th-B counts cooling needs without an installed system, and Th-D has the season without a machine (AMB-088). */
   protected usesCoolingSeason(): boolean { return true; }
 
   /** Th-B allows sparse or repeated diagnostic hours. Annual Th-D requires consecutive hours. */
@@ -591,15 +591,15 @@ export class SeasonAuthorizationThB {
     }
   }
 
-  /** Cooling assembly (Eq. 87-90), Th-B: i_clim conventionally 1 for Bbio. */
+  /**
+   * Cooling assembly (Eq. 87-90). i_clim is conventionally 1 for Bbio, which counts cooling needs without a system,
+   * and in Th-D (AMB-088), where the season is one of use and starts no machine. Th-C asks only for a cooled group.
+   */
   private decideCooling(j: number): void {
-    // REQ-050 / §4.6.3.2: the admitted non-climatized Th-D group has no
-    // own cooling authorization. This leaves the Th-B convention unchanged.
-    if (!this.usesCoolingSeason()) {
-      this.autFr = 0;
-      return;
-    }
-    if (j < 8) {
+    // Eqs. 88 and 90, « en mode Th-D »: the adaptive period opens the season and keeps it open. Eq. 88 prints « ≥ 0 »
+    // for the indicator, which always holds; p. 90 names the first day of the period, so it is read as 1.
+    const adaptive = this.isAdaptivePeriod(this.lastPushedHour);
+    if (j < 8 || !this.usesCoolingSeason()) { // §4.6.3.2: an uncooled group of Th-C has none (AMB-088)
       this.autFr = 0; // Eq. 87
       return;
     }
@@ -609,14 +609,14 @@ export class SeasonAuthorizationThB {
     }
     if (j >= 246) {
       // Eq. 90: once stopped, off for good
-      if (this.autFr === 1 && this.mgBfr <= SEUIL_FIN_NEEDS_WH_PER_M2) {
+      if (this.autFr === 1 && this.mgBfr <= SEUIL_FIN_NEEDS_WH_PER_M2 && !adaptive) {
         this.autFr = 0;
       }
       return;
     }
     // Days 8-182 (Eq. 88)
     if (this.autFr === 0) {
-      if (this.mgDhFrStarted && this.mgDhFr >= this.startThreshold(this.nbHOccSommeFr)) {
+      if (adaptive || (this.mgDhFrStarted && this.mgDhFr >= this.startThreshold(this.nbHOccSommeFr))) {
         this.autFr = 1;
       }
     }

@@ -89,6 +89,10 @@ export interface EnergyHour {
   readonly gasWaterHeater?: GasWaterHeaterHour;
   /** Actual space-heating operation of an installed air/water heat pump, before backup. */
   readonly airWater?: AirWaterHeatingHour;
+  /** The electric emitter beside radiators on a shared heat pump, already inside `services.heating` and `electricityWh.heating`. */
+  /** The house's share of the car parks of its project, already inside the lighting and the ventilation of `electricityWh`. */
+  readonly carParks?: { readonly lightingWh: number; readonly ventilationWh: number };
+  readonly electricEmitter?: EnergyService & { readonly consumedWh: number };
   /** Consumed electricity by regulated use, before allocation of local generation. */
   readonly electricityWh: ElectricityWh;
   /** Grid electricity by regulated use after hourly self-consumption. */
@@ -214,8 +218,12 @@ export function recordEnergyHour(
     ecsPipeLossWh: row.ecsPipeLoss,
     ...(storage === undefined ? {} : { storage }),
     ...(airWater === undefined ? {} : { airWater }),
+    ...(row.electricEmitter === undefined ? {} : { electricEmitter: { freshWh: row.electricEmitter.fresh,
+      requestedWh: row.electricEmitter.requested, suppliedWh: row.electricEmitter.supplied,
+      remainingWh: row.electricEmitter.remaining, consumedWh: row.electricEmitter.consumed } }),
     ...(gas === undefined ? {} : { gasWaterHeater:
       gasWaterHeaterHour(gas.generation, gas.injectedGenerationRecovery, gas.producedGenerationRecovery) }),
+    ...(row.carParks === undefined ? {} : { carParks: { ...row.carParks } }),
     electricityWh: { ...row.electricity },
     importedWh: { ...(pv === undefined ? row.electricity : pv.imported) },
     ...(row.gas === undefined ? {} : { gasWh: { ...row.gas.consumed } }),

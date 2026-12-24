@@ -5,8 +5,9 @@ import { type Building, UsageType } from '../core/building/types.js';
 import { captureSolarizedBufferData, SolarizedBufferInputError, type SolarizedBufferState } from '../core/building/solarized-buffer.js';
 import type { AnnualWeatherData } from '../core/climate/types.js';
 import { CalculationMode } from '../utils/constants.js';
+import { isSupportedShutter } from '../core/solar/shutter-support.js';
 import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
-import { saisonGpmFromSeasonType } from '../core/solar/gpm-control.js';
+import { saisonGpmFromSeasonType, type AutoGpmThermalState } from '../core/solar/gpm-control.js';
 import { calculateDhSingleFlowExtractionHour, type DhResidentialExtractionSystem } from '../core/ventilation/dh-single-flow.js';
 import { calculateDhDoubleFlowHour, type DhDoubleFlowSystem, type DhDoubleFlowHourInput } from '../core/ventilation/dh-double-flow.js';
 import { createInternalAirState, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
@@ -17,7 +18,7 @@ import { prepareThCBayOpenings, type DhBayOpeningsDeclaration } from '../core/ve
 import type { DhBayOpeningState } from '../core/ventilation/dh-bay-opening-control.js';
 import { VENTILATION_CONSTANTS } from '../core/ventilation/types.js';
 import { calculateDhMoistureHour } from '../core/thermal-model/dh-moisture.js';
-import type { DhSharedHpHydronicEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
+import { hydronicMember, type DhSharedHpGroupEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import type { DhDailyThermalState } from '../core/thermal-model/dh-group-thermal-step.js';
 import { resolveThCDailyInertia } from '../core/thermal-model/thc-heating-step.js';
 import { requireDhTemperature } from '../core/thermal-model/dh-inertia.js';
@@ -58,8 +59,8 @@ export interface ResidentialSharedThCConfiguration {
     readonly applicabilityReference: string; readonly fanPowerReference: string;
     readonly inletCharacteristicReference: string;
     readonly inletTopology: 'NONE' | ExteriorAirInletsDeclaration['kind'] };
-  /** REQ-066 floor or REQ-096 radiators, each with its own group network and distribution label. */
-  readonly emitter: DhSharedHpHydronicEmitterInput;
+  /** REQ-066 floor, REQ-096 radiators or AMB-089 radiators beside an electric emitter, each with its own group network and distribution label. */
+  readonly emitter: DhSharedHpGroupEmitterInput;
   readonly heatingProgramming: ThCHeatingProgrammingDeclaration;
   readonly heatingDistribution: 'DECLARED_TYPE1_UNDERFLOOR_HYDRAULIC' | 'DECLARED_TYPE1_RADIATOR_HYDRAULIC';
   readonly hydraulic: SharedHpGroupHydraulicCircuitDeclaration;
@@ -119,13 +120,15 @@ export function assessSharedCooledThC(input: Pick<ResidentialSharedThCConfigurat
   if (areaSum !== undefined) return refuse(areaSum.kind, ['cooling.emitter.servedAreasM2'], areaSum.message);
   // ✅ Annexe III §8.4.3 Eq840: the split alone serves the group for cooling.
   // Both hydronic emitters remain heating-only. Their installation checks still apply.
-  if (input.emitter?.kind !== 'SINGLE_HYDRONIC_RADIATOR' && input.emitter?.kind !== 'SINGLE_HYDRONIC_UNDERFLOOR') {
+  if (heatingLabel(input.emitter) === undefined) {
     return refuse('UNSUPPORTED_SCOPE', ['emitter.kind'], 'The shared heat pump must heat through its hydronic floor or radiators.');
   }
+  const electric = input.emitter.kind === 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER' ? input.emitter.electric.generator : undefined;
   const system = input.sharedSystem;
   const backups = [system?.storage?.productionType === 1 ? system.storage.backup.generatorId : undefined,
-    system?.heatingBackup?.generatorId].filter((id): id is string => id !== undefined);
+    system?.heatingBackup?.generatorId, electric?.generatorId].filter((id): id is string => id !== undefined);
   if (cooler.generatorId === system?.heatPump?.generatorId || cooler.generationId === system?.heatPump?.generationId ||
+      cooler.generationId === electric?.generationId ||
       backups.includes(cooler.generatorId)) {
     return refuse('EQUIPMENT_SCENARIO_MISMATCH', ['coolingGenerator.generatorId', 'coolingGenerator.generationId'],
       'A mono-service cooler is its own generator and generation, distinct from the heat pump and its Joule backups.');
@@ -148,6 +151,8 @@ export interface ResidentialSharedThCState {
   readonly previousSupply?: DhDoubleFlowHourInput['previousSupply'];
   readonly operativeTemperature: Kelvin;
   readonly openingStates: readonly DhBayOpeningState[];
+  /** AMB-083: hysteresis branch of each automatic shutter or blind, by bay ID. */
+  readonly shutterBranches?: Readonly<Record<string, AutoGpmThermalState>>;
   readonly shutterHistory: { readonly previousMaximumC: Celsius; readonly currentMaximumC: Celsius | 'EMPTY' };
   readonly effectiveHeating: { readonly utcDay: number; readonly authorized: boolean };
   readonly restartHeatingTarget: Celsius;
@@ -237,13 +242,30 @@ function validateCheckpoint(input: ResidentialSharedThCConfiguration, checkpoint
     // generation serves no group in cooling (an independent cooler does, REQ-105), so its Aut_fr^gen is 0 every day.
     const ambient = indirectHpStorageAmbient(input.sharedSystem.storage,
       { heatingAuthorized: state.effectiveHeating.authorized, coolingAuthorized: false, outdoorAirC: firstOutdoor });
-    const expected = prepared.initialCheckpoint(ambient, state.connected.heating);
+    const expected = prepared.initialCheckpoint(ambient, state.connected.heating, input.emitter);
+    if (!sameStorageCheckpointData(state.connected.electric, expected.electric)) {
+      throw new Error('Shared Th-C starts the generation of an electric emitter beside the radiators with nothing left to supply.');
+    }
     if (!sameStorageCheckpointData(state.connected.storage, expected.storage)) {
       throw new Error('Shared Th-C tank hour0 must use conventional 50°C/empty draw and actual first generation ambient.');
     }
   } else if (state.shutterHistory.currentMaximumC === 'EMPTY') {
     throw new Error('Resumed shared Th-C PM history cannot be empty.');
   }
+}
+
+/** The label of the circuit names what it feeds. An electric emitter beside the radiators does not change it. */
+function heatingLabel(emitter: DhSharedHpGroupEmitterInput | undefined): ResidentialSharedThCConfiguration['heatingDistribution'] | undefined {
+  const kind = emitter === undefined ? undefined : hydronicMember(emitter)?.kind;
+  return kind === 'SINGLE_HYDRONIC_RADIATOR' ? 'DECLARED_TYPE1_RADIATOR_HYDRAULIC' : kind === 'SINGLE_HYDRONIC_UNDERFLOOR' ? 'DECLARED_TYPE1_UNDERFLOOR_HYDRAULIC' : undefined;
+}
+/** AMB-089: the electric emitter belongs to the group and has a generation of its own. */
+function electricEmitterBelongs({ emitter, sharedSystem }: ResidentialSharedThCConfiguration, groupId: string): boolean {
+  if (emitter.kind !== 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER') return true;
+  const { generationId, generatorId } = emitter.electric.generator;
+  return emitter.groupId === groupId && generationId !== sharedSystem.heatPump.generationId &&
+    ![sharedSystem.heatPump.generatorId, sharedSystem.heatingBackup?.generatorId,
+      sharedSystem.storage.productionType === 1 ? sharedSystem.storage.backup.generatorId : undefined].includes(generatorId);
 }
 
 /** ✅ Annexe III §§4.6,5.21,6.5,8.1,8.4–8.9,8.17,9.6–9.14,11.1; REQ-068. */
@@ -292,8 +314,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         input.system?.kind !== 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' &&
         input.system?.kind !== 'FIXED_RESIDENTIAL_DOUBLE_FLOW') ||
       input.system.usage !== 'INDIVIDUAL_HOUSE' || input.system.groupId !== group.id ||
-      !((input.heatingDistribution === 'DECLARED_TYPE1_UNDERFLOOR_HYDRAULIC' && input.emitter?.kind === 'SINGLE_HYDRONIC_UNDERFLOOR') ||
-        (input.heatingDistribution === 'DECLARED_TYPE1_RADIATOR_HYDRAULIC' && input.emitter?.kind === 'SINGLE_HYDRONIC_RADIATOR')) ||
+      input.heatingDistribution === undefined || input.heatingDistribution !== heatingLabel(input.emitter) ||
+      !electricEmitterBelongs(input, group.id) ||
       input.hydraulic?.groupId !== group.id || input.hydraulic.groupType !== 1 ||
       input.sharedSystem?.kind !== 'SINGLE_GROUP_SHARED_HP_WITH_INDIRECT_ECS_STORAGE' ||
       input.sharedSystem.storage.groupId !== group.id || input.sharedSystem.emitter.groupArea !== group.area ||
@@ -324,16 +346,16 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
     // Actual C products are declared separately, never supplied by B.
     const venetian = bay.pmType === 'store_venitien';
     if (bay.hasSecondPM !== false || (bay.pmType !== undefined &&
-        (bay.gpmControl !== 'manual' || bay.uValueWithPM === undefined ||
-          (venetian ? bay.inclination !== 90 || bay.baySolar?.exposure !== 'EXTERIOR_AIR' || bay.nonSolarizedBuffer !== undefined || building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(bay.id)) || bay.manualVenetianOpticsThC === undefined
-            : bay.pmType !== 'volet' || typeof bay.pmMotorized !== 'boolean' || bay.protectedLightTransmission === undefined)))) {
+        (bay.uValueWithPM === undefined ||
+          (venetian ? bay.gpmControl !== 'manual' || bay.inclination !== 90 || bay.baySolar?.exposure !== 'EXTERIOR_AIR' || bay.nonSolarizedBuffer !== undefined || building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(bay.id)) || bay.manualVenetianOpticsThC === undefined
+            : !isSupportedShutter(bay) || bay.protectedLightTransmission === undefined)))) {
       throw new Error(venetian
         ? `Shared Th-C bay '${bay.id}' requires separately declared c45° Venetian manual PM1 products and explicit PM2 absence.`
-        : `Shared Th-C bay '${bay.id}' requires actual manual volet PM1 and explicit PM2 absence.`);
+        : `Shared Th-C bay '${bay.id}' requires a manual volet, or a completely declared automatic volet or roller blind, with its PM1 products and explicit PM2 absence.`);
     }
   }
   const prepared = prepareResidentialSharedHpConnectedHour(input.sharedSystem, { group, usage: zone.usage },
-    { groupId: group.id, generationId: hydraulic.generationId, emitter: input.emitter, hydraulic });
+    { groupId: group.id, generationId: hydraulic.generationId, emitter: hydronicMember(input.emitter), hydraulic });
   if (prepared.groupId !== group.id || prepared.generationId !== input.hydraulic.generationId ||
       input.generationControl?.distributionMaximumC === undefined) {
     throw new Error('Shared Th-C hydraulic and generation must belong to one installed machine.');
@@ -357,6 +379,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   const inertiaDeclaration = { ...group, area: group.area };
   const inertia = resolveThCDailyInertia(inertiaDeclaration);
   const integrator = new ModuleIntegrator(building, input.weather.data, undefined, CalculationMode.TH_C);
+  const automaticShutters = building.envelope.windows.some(bay => bay.gpmControl === 'auto');
+  if (state.endHour > 0 && state.shutterBranches !== undefined) integrator.restoreAutomaticShutterBranches(state.endHour, state.shutterBranches);
   if (integrator.hasSolarizedBuffers()) {
     if (state.endHour > 0 && state.solarizedBuffers === undefined) throw new SolarizedBufferInputError('Shared Th-C buffer resume requires every owned mode/hour history.');
     if (state.solarizedBuffers !== undefined) integrator.restoreSolarizedBufferCheckpoint(state.solarizedBuffers, state.endHour);
@@ -412,6 +436,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         ? { previousMaximumC: folded, currentMaximumC: celsius(0) }
         : { previousMaximumC: state.shutterHistory.previousMaximumC, currentMaximumC: folded };
       integrator.setPrevDayMaxOperative(new Map([[group.id, shutterHistory.previousMaximumC]]));
+      integrator.setPrevHourOperative(new Map([[group.id, priorOperativeC]]));
       integrator.prepareSolarizedBufferHour(iteration, climate, [{ groupId: group.id, previousEndHour: state.endHour,
         previousAirTemperatureC: kelvinToCelsius(state.thermal.air), previousOperativeTemperatureC: kelvinToCelsius(state.operativeTemperature),
         occupied: schedule.isZoneOccupied(control.dayOfYear, control.hourOfDay), residentialOrAccommodation: true,
@@ -517,7 +542,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         ...('nextSupply' in ventilation ? { previousSupply: ventilation.nextSupply } : {}),
         connected: connected.checkpoint, humidity: moisture.endpoint.humidity,
         operativeTemperature: heating.operativeTemperature, openingStates: openings === undefined ? [] : openings.states,
-        shutterHistory, effectiveHeating, restartHeatingTarget: relaunch.target,
+        shutterHistory, ...(automaticShutters ? { shutterBranches: integrator.automaticShutterBranches() } : {}), effectiveHeating, restartHeatingTarget: relaunch.target,
         undersizedHours: { heating: connected.service.heatingCarry > 0 && !relaunch.active ? state.undersizedHours.heating + 1 : 0,
           ecs: connected.service.drawCarry > 0 ? state.undersizedHours.ecs + 1 : 0 },
         ...(cooledClosing === undefined ? {} : { cooling: cooledClosing.state }) };

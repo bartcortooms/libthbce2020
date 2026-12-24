@@ -186,6 +186,27 @@ describe('reading an RE2020 study file', () => {
     expect(inspectRsee(syntheticRsee({ results: false })).hasResults).toBe(false)
   })
 
+  it('surfaces Cep, Cep,nr and DH with their ceilings, of the same building and only when they are printed', () => {
+    const figures = { dh: 600, dhMax: 1250, cep: 60, cepMax: 80, cepNr: 50, cepNrMax: 55 }
+    const xml = syntheticRsee({ full: true })
+    expect(importRsee(xml).report.fileResults).toMatchObject(figures)
+    expect(rseeResults(xml)).toMatchObject(figures)
+    // The records stand in another order than the buildings: their Index tells whose they are.
+    const two = syntheticRsee({ buildings: [{}, {}], full: true })
+    const other = two.replace(/(<Sortie_Batiment_C><Index>2<.*?<O_Cep_annuel>)60/, '$199').replace(/(<Sortie_Batiment_D><Index>2<.*?<O_NbDegresHeures>)600/, '$1900')
+    expect(importRsee(other, { building: 0 }).report.fileResults).toMatchObject(figures)
+    expect(importRsee(other, { building: 1 }).report.fileResults).toMatchObject({ ...figures, cep: 99, dh: 900 })
+    // A record of another building never stands in, nor does one group of several.
+    const strange = importRsee(xml.replaceAll(/(<Sortie_Batiment_[CD]><Index>)1/g, '$17')).report.fileResults
+    expect(strange.bbio).toBe(72)
+    expect(Object.keys(strange).filter(key => key in figures)).toEqual([])
+    expect(importRsee(syntheticRsee({ full: { groups: 2 } })).report.fileResults).not.toHaveProperty('dh')
+    const part = importRsee(syntheticRsee({ full: { O_Cep_nr_Max: undefined, O_NbDegresHeures: '' } })).report.fileResults
+    expect(part).not.toHaveProperty('cepNrMax')
+    expect(part).not.toHaveProperty('dh')
+    expect(part).toMatchObject({ dhMax: 1250, cepNr: 50 })
+  })
+
   it('never copies a name, a description or a party of the file', () => {
     const xml = syntheticRsee()
     expect(xml.match(/MARKER/g).length).toBeGreaterThan(20)

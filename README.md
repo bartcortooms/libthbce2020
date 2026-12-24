@@ -97,7 +97,7 @@ This builds the pages, serves them only on 127.0.0.1 and prints the addresses. P
 The package is not on npm. Each [release](https://github.com/bartcortooms/libthbce2020/releases) carries an archive with the compiled library, types, CLI and guides, ready to install without a build:
 
 ```sh
-npm install https://github.com/bartcortooms/libthbce2020/releases/download/v0.3.0/libthbce2020-0.3.0.tgz
+npm install https://github.com/bartcortooms/libthbce2020/releases/download/v0.6.0/libthbce2020-0.6.0.tgz
 ```
 
 A report gives its `version`. The [changelog](CHANGELOG.md) says what each version changes in results and in declarations, and [releases](docs/releases.md) explains how to stay on one version and why a Git address does not work. In a checkout, run `npm run build` first. Build the offline studio from a checkout.

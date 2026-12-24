@@ -1,6 +1,6 @@
 /** REQ-066: one connected floor → hydraulic network → heating-generator hour. */
 import { calculateThCHeatingStep, resolveThCDailyInertia, type ThCHeatingStepInput } from '../core/thermal-model/thc-heating-step.js';
-import { type DhSharedHpHydronicEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
+import { hydronicMember, shareGroupHeating, type DhSharedHpGroupEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { calculateSharedHpGroupHydraulicHour, deriveUnderfloorIntergroupMaximum, requireSharedHpHydronicPairing,
   type SharedHpGroupHydraulicCircuit } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import { selectHydraulicHeatingTemperature, type HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
@@ -10,8 +10,8 @@ import { type Celsius, type WattHours, kelvinToCelsius, watts, wattHours } from 
 
 export interface ResidentialUnderfloorHeatingDemandInput {
   readonly thermal: Omit<ThCHeatingStepInput, 'emitter'>;
-  /** REQ-066 floor or REQ-096 radiators; the circuit's loss geometry must match (`requireSharedHpHydronicPairing`). */
-  readonly emitter: DhSharedHpHydronicEmitterInput;
+  /** REQ-066 floor, REQ-096 radiators or AMB-089 radiators beside an electric emitter; the circuit's loss geometry must match (`requireSharedHpHydronicPairing`). */
+  readonly emitter: DhSharedHpGroupEmitterInput;
   readonly hydraulic: SharedHpGroupHydraulicCircuit;
   readonly generationControl: HydraulicHeatingGenerationControl;
   readonly previous: { readonly groupId: string; readonly generationId: string; readonly endHour: number;
@@ -59,7 +59,7 @@ export function calculateResidentialUnderfloorHeatingDemandHour(input: Residenti
     radiative: previous.recoveredHydraulicHeat?.radiative, carry: previous.generationCarry })) {
     if (!Number.isFinite(value) || value < 0) throw new Error(`Hydronic group (floor or radiators) predecessor ${name} must be nonnegative finite Wh.`);
   }
-  const requiredHpEmitterTypology = requireSharedHpHydronicPairing(input.emitter, hydraulic);
+  const requiredHpEmitterTypology = requireSharedHpHydronicPairing(hydronicMember(input.emitter), hydraulic);
   const inertia = resolveThCDailyInertia(thermal.inertia);
   const context = `Hydronic group (floor or radiators) ${thermal.groupId}, hour ${thermal.endHour}`;
   const routing = { groupAreaRatio: 1,
@@ -73,8 +73,10 @@ export function calculateResidentialUnderfloorHeatingDemandHour(input: Residenti
       φi: watts(thermal.baseFluxes.φi + previous.recoveredHydraulicHeat.convective),
       φs: watts(thermal.baseFluxes.φs + recoveredRadiative.surfaceRadiativePower),
       φmq: watts(thermal.baseFluxes.φmq + recoveredRadiative.massRadiativePower) } });
+  // Eq. 810: the water circuit carries the radiators' share of the need only (AMB-089).
+  const asked = shareGroupHeating(input.emitter, heating.emitterEnergyRequest);
   const network = calculateSharedHpGroupHydraulicHour(hydraulic, { groupId: thermal.groupId,
-    emitterWaterRequest: heating.emitterEnergyRequest,
+    emitterWaterRequest: asked.hydronic,
     meanIndoorAirC: kelvinToCelsius(heating.meanTemperatures.air),
     indoorAirC: kelvinToCelsius(heating.finalState.air), outdoorAirC: input.outdoorAirC,
     unheatedBufferFactor: input.unheatedBufferFactor, relaunch: input.relaunch });
@@ -91,7 +93,10 @@ export function calculateResidentialUnderfloorHeatingDemandHour(input: Residenti
   return { groupId: thermal.groupId, generationId: hydraulic.generationId, endHour: thermal.endHour,
     heating, network, temperature, requiredHpEmitterTypology,
     /** §4.6.3.1.3: fresh emitter and distribution heat demand excludes prior carry and electricity. */
-    seasonFreshHeatingNeed: network.generationFreshRequest,
+    seasonFreshHeatingNeed: asked.electric === undefined ? network.generationFreshRequest
+      : wattHours(network.generationFreshRequest + asked.electric),
+    /** AMB-089: fresh heat asked of the electric emitter's own generation, when there is one. */
+    ...(asked.electric === undefined ? {} : { electricFreshRequest: asked.electric }),
     requestedHeatingIncludingCarry: wattHours(network.generationFreshRequest + previous.generationCarry),
     distributionAuxiliaryElectricity: network.groupPumpElectricity,
     nextHeatingStateBeforeGeneration: { groupId: thermal.groupId, generationId: hydraulic.generationId,
