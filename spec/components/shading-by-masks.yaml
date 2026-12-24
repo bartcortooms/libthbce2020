@@ -50,18 +50,18 @@ inputs:
   Errp: { unit: lx, from: sun-and-sky-on-a-surface, meaning: 'illuminance reflected by the ground (Eq. 15)' }
   gamma: { unit: '1', meaning: 'height of the sun above the horizon in radians: 0 at the horizon, π/2 overhead. It may be negative at night. See the reading sun-below-the-horizon' }
   psi: { unit: '1', meaning: 'azimuth of the sun in radians: 0 in the south, negative in the morning (east), positive in the afternoon (west). A full turn more or less is the same direction, but many turns cost digits. See the reading range-of-the-azimuths' }
-  alpha: { unit: '1', meaning: 'direction that the surface faces, in degrees: 0 south, 90 west, 180 north, 270 or −90 east. For a horizontal surface beside a distant vertical plane, the direction of that mask. See the readings direction-of-a-mask-beside-a-flat-surface and mask-in-another-direction' }
-  beta: { unit: '1', meaning: 'slope in degrees: 0 faces up, 90 is vertical, 180 faces down. The text writes the test for a vertical surface as β = π/2, after converting to radians. Test the slope in degrees for exactly 90, so that rounding plays no part' }
+  alpha: { unit: '1', from: thermal-bridge-without-a-direction, only_with: bridge-without-a-direction, meaning: 'direction that the surface faces, in degrees: 0 south, 90 west, 180 north, 270 or −90 east. For a horizontal surface beside a distant vertical plane, the direction of that mask. See the readings direction-of-a-mask-beside-a-flat-surface and mask-in-another-direction' }
+  beta: { unit: '1', from: thermal-bridge-without-a-direction, only_with: bridge-without-a-direction, meaning: 'slope in degrees: 0 faces up, 90 is vertical, 180 faces down. The text writes the test for a vertical surface as β = π/2, after converting to radians. Test the slope in degrees for exactly 90, so that rounding plays no part' }
   l_p: { unit: m, meaning: 'width of the surface (lpb in Table 2). Only the fins use it' }
   h_p: { unit: m, meaning: 'height of the surface (hpb in Table 2). Only the overhang uses it. See the readings whole-surface-or-part and height-of-a-thermal-bridge' }
-  d_vg: { unit: m, meaning: 'how far the left fin sticks out from the plane of the surface. 0 if there is none. See the reading which-side-is-left' }
+  d_vg: { unit: m, from: thermal-bridge-without-a-direction.mask, only_with: bridge-without-a-direction, meaning: 'how far the left fin sticks out from the plane of the surface. 0 if there is none. See the reading which-side-is-left' }
   d_pg: { unit: m, meaning: distance along the wall between the left edge of the surface and the left fin }
-  d_vd: { unit: m, meaning: how far the right fin sticks out. 0 if there is none }
+  d_vd: { unit: m, from: thermal-bridge-without-a-direction.mask, only_with: bridge-without-a-direction, meaning: how far the right fin sticks out. 0 if there is none }
   d_pd: { unit: m, meaning: distance along the wall between the right edge of the surface and the right fin }
-  d_hm: { unit: m, meaning: how far the overhang sticks out. 0 if there is none }
+  d_hm: { unit: m, from: thermal-bridge-without-a-direction.mask, only_with: bridge-without-a-direction, meaning: how far the overhang sticks out. 0 if there is none }
   d_hp: { unit: m, meaning: height of the overhang above the upper edge of the surface (Figure 8) }
   d_E: { unit: m, meaning: 'horizontal distance between the surface and the distant vertical plane. Page 34 describes this mask by the angle under which it is seen, but Table 2 and Eq. 22 use d_E and hp_E' }
-  hp_E: { unit: m, meaning: 'height of the top of the distant plane above the centre of the surface. 0 if there is none, or if it ends lower than the centre' }
+  hp_E: { unit: m, from: thermal-bridge-without-a-direction.mask, only_with: bridge-without-a-direction, meaning: 'height of the top of the distant plane above the centre of the surface. 0 if there is none, or if it ends lower than the centre' }
   F_E_Az_dir: { unit: '1', from: shading-by-horizon, meaning: 'factor for direct light of a horizon by sectors (§3.2.3.14): 1 in the sun, 0 in the shade. 1 if there is none' }
   F_E_Az_cad_dir: { unit: '1', from: shading-by-horizon, meaning: 'the same for deciduous trees (§3.2.3.15). 1 outside their season' }
 

@@ -1,0 +1,125 @@
+id: two-part-store-demand-of-the-backup
+title: Heat that a store in two parts asks of its backup heater
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.10.3.4.4, step 8 (p. 1574)'
+  sheet: 16.10 C_GEN_THERMODYNAMIQUE_heliopac
+summary: >
+  When the source is too cold, the heat pump stands still or is too weak. A backup heater then keeps the upper third of the strategic tank at 55 °C. This component decides for one hour whether it works, and says how much heat it must give.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour, after two-part-store-zones in the run heat-pump. two-part-store-draw describes the order of the whole hour. An electric element takes Q_req_app as it is. A heater with an exchanger in the tank takes it through exchanger-of-a-tank-heater, run backup, with theta_aval_app as the temperature of the tank.
+  The losses are not in Q_req_app: the run heat-pump of two-part-store-zones has taken them off already.
+  The thermostat reads the temperature at the start of the hour, so after a cold hour the backup can work beside a heat pump that has just warmed the tank. It then only gives what is still missing.
+
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '383', page: 1552, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '383', page: 1552, meaning: specific heat of water }
+  theta_cons: { unit: degC, value: '55', table: '383', page: 1552, meaning: 'temperature that the thermostat aims at, printed Tcons_ball' }
+  dtheta_hyst: { unit: K, value: '5', table: '383', page: 1552, meaning: 'how far the water may cool before the thermostat reacts, printed ΔThyst' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The losses are powers here' }
+
+inputs:
+  V_strat_3: { unit: L, from: two-part-store-losses, meaning: 'volume of zone 3 of the strategic tank, and of zone 4' }
+  V_p_h: { unit: L, from: two-part-store-draw, run: draw-next, meaning: 'water drawn in this hour, printed Vp' }
+  theta_3: { unit: degC, from: two-part-store-zones.theta_strat_3, run: heat-pump, meaning: 'temperature of zone 3 after the heat of the heat pump, printed T3_strat(i)' }
+  theta_4: { unit: degC, from: two-part-store-zones.theta_strat_4, run: heat-pump, meaning: the same for zone 4 }
+
+state:
+  theta_3_prev: { unit: degC, from: two-part-store-zones.theta_strat_3, run: backup, meaning: 'temperature of zone 3 at the end of the hour before, printed T3_strat(h−1)', initial: { is: 55, because: 'Eq. 2920, p. 1567' } }
+  theta_3_prev_2: { unit: degC, from: two-part-store-zones.theta_strat_3, run: backup, step: 2 hours, meaning: 'the same one hour earlier, printed T3_strat(h−2)', initial: { is: 55, because: 'Eq. 2920, p. 1567' } }
+  Pe_3_prev: { unit: W, from: two-part-store-losses.Pe_strat_3, meaning: 'heat that zone 3 lost in the hour before, printed Pe3_strat(h−1)', initial: { is: Pe_first, because: 'Pe_strat_3 of the first hour. See the reading loss-before-the-first-hour. The name is ours' } }
+
+equations:
+  assez_froid: { unit: '1', page: 1574, basis: 'First test of step 8. The name is ours', is: 1 if theta_3_prev < theta_cons + Pe_3_prev * one_hour / (rho_w * c_w * V_strat_3) else 0, meaning: '1 if the zone is below the setpoint plus what it loses in an hour' }
+  marche: { unit: '1', page: 1574, basis: 'Both tests of step 8. The name is ours', is: 1 if assez_froid == 1 and (V_p_h > 0 or theta_3_prev < theta_cons - dtheta_hyst or (theta_cons - dtheta_hyst <= theta_3_prev and theta_3_prev < theta_cons and theta_3_prev_2 < theta_3_prev)) else 0, meaning: '1 if the thermostat calls the backup' }
+  Q_manque: { unit: Wh, page: 1574, basis: 'What stands before the 0 in the formula for Qreq. The name is ours', is: rho_w * c_w * (V_strat_3 + V_strat_3) * (theta_cons - (theta_3 + theta_4) / 2), meaning: 'heat that brings zones 3 and 4 to the setpoint. They have the same volume, so the mean of the page is the ordinary one' }
+  Q_req_app: { unit: Wh, page: 1574, basis: 'Flowchart, step 8', is: 'max(Q_manque, 0 * Q_manque) if marche == 1 else 0 * Q_manque', meaning: 'heat asked of the backup, printed Qreq_strat_app' }
+  theta_aval_app: { unit: degC, basis: 'Ours. The sheet lists θaval,app (Table 383, p. 1549) without a formula. See the reading temperature-for-the-backup', is: (theta_3 + theta_3_prev) / 2, meaning: 'temperature of the water that the backup warms' }
+
+outputs: [Q_req_app, theta_aval_app]
+
+readings:
+  when-the-backup-works:
+    kind: wording
+    question: Does the backup only work when the source is too cold or too warm for the heat pump?
+    where: 'Page 1543, against the flowchart of step 8, p. 1574'
+    options:
+      whenever-it-is-cool:
+        says: 'No. It works in every hour in which zone 3 is too cool, as the flowchart has it.'
+      only-with-an-extreme-source:
+        says: 'Yes. In all other hours it stays off, also if the heat pump is too weak.'
+        effect: not-calculated
+    chosen: whenever-it-is-cool
+    because: 'Page 1543 says why the backup is there, and the flowchart says when it works. No temperature of the source is among its inputs. With the other option hot water would be missing if the heat pump is too weak.'
+    status: The page itself settles it. No official answer known.
+  temperature-for-the-backup:
+    kind: gap
+    question: Which temperature of the water does the backup heater see?
+    where: 'θaval,app in Table 383, p. 1549, and UAhx, p. 1551'
+    options:
+      mean-of-zone-3:
+        says: 'The mean of zone 3 at the start of the hour and after the heat pump. An exchanger adds to it as for any tank.'
+      after-the-heat-pump:
+        says: 'That of zone 3 after the heat pump alone.'
+        sets:
+          theta_aval_app: theta_3
+    chosen: mean-of-zone-3
+    because: >
+      The sheet has no formula. The heat pump gets the same mean for zone 1 (pp. 1575 and 1576), and so does the heater of an ordinary tank (Eq. 1785, p. 1097). The order of 28 August 2017 prints this mean for the backup too, and adds the difference over the exchanger (Bulletin officiel MTES–MCT n° 2017/14, p. 23). It has no effect on an electric element.
+    status: No official answer known.
+  loss-before-the-first-hour:
+    kind: gap
+    question: Which heat did the zone lose in the hour before the first one?
+    where: 'Pe3_strat(h−1) in step 8, p. 1574, with Eqs. 2915 to 2918, p. 1566'
+    options:
+      as-in-the-first-hour:
+        says: 'As much as in the first hour, for water of 50 °C.'
+      none:
+        says: 'Nothing. Pass 0. The heater then stays off in the first hour.'
+        effect: elsewhere
+        in: caller
+    chosen: as-in-the-first-hour
+    because: 'The test needs the loss of the hour before, and the text gives losses for the first step only. All other values from before the first hour repeat those of the first step (Eqs. 2919 and 2920). The tanks start at exactly 55 °C, so the heater starts in the first hour only if the zone loses heat and water is drawn. It concerns one hour.'
+    status: No official answer known.
+
+domain:
+  - { require: V_strat_3 > 0, because: a zone holds water }
+  - { require: V_p_h >= 0, because: it is a volume }
+
+properties:
+  - name: the tank asks for heat or for nothing
+    true: Q_req_app >= 0
+  - name: what it asks brings the two zones to 55 °C
+    when: Q_req_app > 0
+    zero: rho_w * c_w * V_strat_3 * (theta_3 - theta_cons + theta_4 - theta_cons) + Q_req_app
+  - name: a zone below 50 °C always calls the backup if heat is missing
+    when: theta_3_prev < theta_cons - dtheta_hyst and Pe_3_prev >= 0 and Q_manque > 0
+    true: Q_req_app > 0
+  - name: a zone that cools slowly without a draw waits
+    when: theta_3_prev >= theta_cons - dtheta_hyst and theta_3_prev_2 >= theta_3_prev and V_p_h == 0
+    zero: Q_req_app
+  - name: a zone that is being heated goes on, also at exactly 50 °C
+    when: theta_3_prev >= theta_cons - dtheta_hyst and theta_3_prev < theta_cons and theta_3_prev_2 < theta_3_prev and Pe_3_prev >= 0 and Q_manque > 0
+    true: Q_req_app > 0
+  - name: a zone warmer than what it loses allows asks for nothing
+    when: rho_w * c_w * V_strat_3 * (theta_3_prev - theta_cons) >= Pe_3_prev * one_hour
+    zero: Q_req_app
+  - name: without a draw a zone at 55 °C or above asks for nothing
+    when: V_p_h == 0 and theta_3_prev >= theta_cons
+    zero: Q_req_app
+  - name: after a draw a zone below 55 °C always calls the backup if heat is missing
+    when: V_p_h > 0 and theta_3_prev < theta_cons and Pe_3_prev >= 0 and Q_manque > 0
+    true: Q_req_app > 0
+  - name: after a draw a zone at exactly 55 °C calls the backup if it lost heat in the hour before
+    when: V_p_h > 0 and theta_3_prev == theta_cons and Pe_3_prev > 0 and Q_manque > 0
+    true: Q_req_app > 0
+  - name: the temperature for the backup is as far from the one as from the other
+    zero: theta_aval_app + theta_aval_app - theta_3 - theta_3_prev
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

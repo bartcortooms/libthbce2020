@@ -30,6 +30,8 @@ NAMED = {
     'house-extract': side((300, 105), (100, 30), Usage_number=1, SHAB_gr=100),
     'house-supply': side((400, 120), Usage_number=1, SHAB_gr=100, Isouf=1),
     'house-with-own-ducts': side((300, 105), Usage_number=1, Is_surf_cond_def=0),
+    'office-extract': side((900, 400), (300, 180), Usage_number='other'),
+    'office-supply-with-own-ducts': side((900, 400, 25), (100, 180, 8), Usage_number='other', Isouf=1, Is_surf_cond_def=0),
     'group-without-terminals': side(),
     'no-extra-flow': side((0, 60)),
     'no-flow-at-all': side((0, 0)),

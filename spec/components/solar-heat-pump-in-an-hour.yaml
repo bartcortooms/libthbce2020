@@ -1,0 +1,367 @@
+id: solar-heat-pump-in-an-hour
+title: Heat and electricity of a heat pump on solar collectors in one hour
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.10.3.2.3 (pp. 1558 and 1559) and 16.10.3.3.3 (p. 1564)'
+  sheet: 16.10 C_GEN_THERMODYNAMIQUE_heliopac
+summary: >
+  A heat pump takes heat from a loop with solar collectors. It warms a hot water tank, heats rooms, or does both. Hot water comes first, and the heating gets the rest of the hour. This component says what the machine gives and uses in one hour for one of the two, and how cold it leaves the liquid of the loop.
+how_often: { is: hour }
+how_to_use: >
+  In every hour, first loop-of-unglazed-collectors. Then for hot water, if the machine makes it: heat-pump-at-full-load with the temperatures of the hot water, and this component, run hot-water. Then for the rooms, if the machine heats them: the same two, run heating, with what is left of the hour.
+  The machine always warms a tank for the hot water, as its main heater (p. 1543). exchanger-of-a-tank-heater has the order of the hour around the tank. Q_fou goes to tank-zones, and Q_elec to tank-totals as Q_cons. The tank may ask up to 55 °C, and the machine warms it to theta_cons only: a backup in the tank, in a second one or behind it does the rest.
+  The machine stands before the backup heater of the rooms (p. 1542), as the first of a cascade.
+  heat-pump-in-an-hour and heat-pump-hot-water-before-heating are not for this machine. They differ in the setpoint of the hot water, in the losses of the starts, which count here for hot water too, in the power at rest and in the pumps. Do not calculate heat-pump-source-pumps for this machine: its two pumps are counted here. A store in two parts has two-part-store-heat-pump.
+
+constants:
+  theta_ref: { unit: degC, value: '55', page: 1558, basis: 'The formula for Qreq_Tcons', meaning: 'temperature that the hot water needs and for which the tank asks. The name is ours' }
+  mois_ete_1: { unit: '1', value: '5', page: 1557, basis: 'Table of setpoints without a number', meaning: 'first month with the setpoint for summer, May. This name and the next are ours' }
+  mois_ete_2: { unit: '1', value: '9', page: 1557, basis: 'The same table', meaning: 'last month with it, September' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The flowcharts compare energies in Wh with powers in W' }
+
+inputs:
+  service: { unit: choice, one_of: [hot-water, heating], meaning: 'what the run is for. It has the name of the run' }
+  Fonct_systeme: { unit: choice, one_of: [one-use, both], meaning: 'whether the machine serves one use, or hot water and heating (printed 1). The sheet prints no number for the first. The words are ours' }
+  Q_req: { unit: Wh, from: [demand-on-one-of-several-heaters, heater-that-takes-turns, exchanger-of-a-tank-heater], take: one, serves: { demand-on-one-of-several-heaters: heating, heater-that-takes-turns: heating }, run: { exchanger-of-a-tank-heater: base, demand-on-one-of-several-heaters: heating, heater-that-takes-turns: heating }, only_with: { demand-on-one-of-several-heaters: heater-without-a-tank, heater-that-takes-turns: heater-without-a-tank }, meaning: 'heat asked of all machines together in this hour. For hot water it is what the thermostat of the tank asks, up to 55 °C' }
+  en_service: { unit: '1', from: [heater-that-takes-turns.appel, demand-on-one-of-several-heaters.appel, tank-thermostat], take: one, serves: { heater-that-takes-turns.appel: heating, demand-on-one-of-several-heaters.appel: heating, tank-thermostat: hot-water }, run: { heater-that-takes-turns: heating, demand-on-one-of-several-heaters: heating }, only_with: { heater-that-takes-turns.appel: heater-without-a-tank, demand-on-one-of-several-heaters.appel: heater-without-a-tank }, meaning: '1 if the machine is in service for this use in this hour, and 0 outside the heating season for the rooms. For hot water it is 1 in every hour. See the reading heating-outside-the-season' }
+  i_ecs_seule: { unit: '1', meaning: '1 if the machine can only make hot water in this hour, because it is outside the heating season, printed idECS_seul. 0 in the season, also in an hour in which the rooms ask for nothing. No effect with one-use or in the run heating, for example 0. No result gives it, because this machine warms a tank: enter 1 while Aut_ch of season-of-a-generation is 0, and 0 otherwise (p. 675)' }
+  R_puis_dispo: { unit: '1', from: solar-heat-pump-in-an-hour.R_puis_reste, run: hot-water, serves: { solar-heat-pump-in-an-hour.R_puis_reste: heating }, only_with: makes-hot-water, meaning: 'part of the hour that hot water leaves for the rooms, printed Rpuis_dispo. 1 for a machine that only heats rooms. No effect in the run hot-water, for example 1' }
+  R_dim: { unit: '1', meaning: 'number of equal machines (Table 382, p. 1546)' }
+  IMOIS: { unit: '1', from: legal-time, meaning: 'month of the calendar, 1 to 12. No effect for heating' }
+  Tcons_ete: { unit: degC, meaning: 'temperature to which the machine warms the hot water from May to September, entered by the user (p. 1557). 55 for a machine that makes the hot water completely (p. 1542). No effect for heating, for example 55' }
+  Tcons_hiver: { unit: degC, meaning: the same in the other months }
+  theta_amont: { unit: degC, from: loop-of-unglazed-collectors.theta_boucle, meaning: 'temperature at which the liquid of the loop reaches the machine, printed θamont and Tentree_PAC' }
+  theta_aval: { unit: degC, from: [temperature-of-a-generation.theta_aval_ch, exchanger-of-a-tank-heater], take: one, serves: { temperature-of-a-generation.theta_aval_ch: heating }, run: { exchanger-of-a-tank-heater: base }, only_with: { temperature-of-a-generation.theta_aval_ch: heater-without-a-tank }, meaning: 'temperature on the side of the heat, the same as in heat-pump-at-full-load. It counts here for the setpoint of the hot water only' }
+  theta_min_am: { unit: degC, meaning: 'temperature of the source below which the machine stands still, printed Thetamin_am. See the reading limits-of-the-source' }
+  theta_max_am: { unit: degC, meaning: 'the same above which it stands still, printed Thetamax_am' }
+  Pabs_pc: { unit: W, from: heat-pump-at-full-load, meaning: 'electric power that one machine absorbs at full load, from its run for this use' }
+  Pfou_pc_brut: { unit: W, from: heat-pump-at-full-load, meaning: 'heat that one machine gives then, printed COPpc × Pabs_pc' }
+  W_aux_0: { unit: W, from: heat-pump-part-load-data, meaning: 'power that one machine uses at rest, printed Paux (Eqs. 2904 and 2907)' }
+  D_eq: { unit: '1', from: heat-pump-part-load-data, meaning: 'lost time of each start, as a number of minutes. The sheet prints no value: it is 0.5 as for any heat pump' }
+  D_fou0: { unit: '1', from: heat-pump-part-load-data, meaning: 'time that the machine runs when the load comes close to 0, as a number of minutes, for this use. See the reading time-of-a-start-for-hot-water' }
+  P_circu_prim: { unit: W, meaning: 'power of the pump between the machines and the collectors (Table 381, p. 1545)' }
+  P_circu_second: { unit: W, meaning: 'power of the pump on the side of the heat (Table 382, p. 1546)' }
+  C_boucle: { unit: W/K, from: loop-of-unglazed-collectors, meaning: heat that warms the flow of the loop by one degree }
+  theta_avant: { unit: degC, from: [solar-heat-pump-in-an-hour.theta_sortie_PAC, loop-of-unglazed-collectors.theta_boucle], take: one, serves: { solar-heat-pump-in-an-hour.theta_sortie_PAC: heating }, run: { solar-heat-pump-in-an-hour: hot-water }, only_with: { solar-heat-pump-in-an-hour.theta_sortie_PAC: makes-hot-water }, meaning: 'temperature of the liquid before this run takes heat from it: at the entry, or after the hot water for the heating of a machine that makes both. The name is ours. See the reading start-of-the-heating' }
+
+runs:
+  hot-water: { page: 1558, meaning: 'for the hot water tank, step 2. The names of the runs are ours' }
+  heating: { page: '1559, 1564', meaning: 'for the rooms, step 3. For a machine that also makes hot water it comes after the run hot-water, in every hour of the year' }
+
+equations:
+  theta_cons: { unit: degC, page: 1557, basis: 'Table of setpoints without a number', is: Tcons_ete if IMOIS >= mois_ete_1 and IMOIS <= mois_ete_2 else Tcons_hiver, meaning: 'setpoint of the hot water in this month, printed Tcons(IMOIS)' }
+  Q_req_Tcons:
+    unit: Wh
+    page: 1558
+    basis: 'Flowchart, step 2'
+    is: >
+      Q_req if service == 'heating' else (0 * Q_req if Q_req == 0 or theta_aval >= theta_cons
+      else Q_req * (theta_cons - theta_aval) / (theta_ref - theta_aval))
+    meaning: 'the part of the demand up to the setpoint of the machine. For heating it is all of it (p. 1559)'
+  Q_req_act: { unit: Wh, page: '1558, 1559', basis: 'Flowcharts, steps 2 and 3', is: Q_req_Tcons / R_dim, meaning: heat asked of one machine }
+  part: { unit: '1', page: 1559, basis: 'Rpuis_dispo in step 3. The name is ours', is: "R_puis_dispo if service == 'heating' else 1", meaning: 'part of the hour in which the machine is free for this use. All of it for hot water' }
+  arret: { unit: '1', page: '1558, 1559', basis: 'The test of steps 2 and 3. The name is ours', is: 1 if Q_req_act == 0 or theta_amont < theta_min_am or theta_amont > theta_max_am or part == 0 else 0, meaning: '1 if the machine stands still for this use' }
+  Pfou_LR: { unit: W, page: '1558, 1559', basis: 'Flowcharts, steps 2 and 3', is: '0 * Pfou_pc_brut if arret == 1 else min(Q_req_act / one_hour, part * Pfou_pc_brut)', meaning: 'heat that one machine gives, averaged over the hour' }
+  LR: { unit: '1', page: '1558, 1559', basis: 'Flowcharts, steps 2 and 3', is: Pfou_LR / Pfou_pc_brut, meaning: 'load: that heat divided by the heat of a whole hour at full load' }
+  P_aux:
+    unit: W
+    page: '1558, 1559'
+    basis: 'Paux_ECS and Paux_CH, and Pabs_LR of the boxes for a machine that stands still'
+    is: >
+      part * W_aux_0 if service == 'heating' else (LR * W_aux_0 + i_ecs_seule * (1 - LR) * W_aux_0 if Fonct_systeme == 'both' else W_aux_0)
+    meaning: 'power at rest that counts for this use. In the season a machine for both uses leaves the rest of the hour to the heating. With a load of 0 it gives what the page prints for a machine that stands still: 0 in the season for both uses, and otherwise all of it'
+  Pcomp_pc: { unit: W, page: '1558, 1559', basis: 'Flowcharts, steps 2 and 3', is: Pabs_pc - P_aux, meaning: 'power of the compressor at full load. See the reading power-taken-off-the-compressor' }
+  Pcomp_LR: { unit: W, page: '1558, 1559', basis: 'Flowcharts, steps 2 and 3', is: LR * Pcomp_pc, meaning: 'the same, averaged over the hour' }
+  Pcompma_LR: { unit: W, page: '1558, 1559', basis: 'Flowcharts, steps 2 and 3', is: Pcomp_pc * D_eq * LR * (1 - LR) / D_fou0, meaning: 'what the starts and stops cost' }
+  Pabs_LR: { unit: W, page: '1558, 1559', basis: 'Flowcharts, steps 2 and 3', is: Pcomp_LR + P_aux + Pcompma_LR if en_service == 1 else 0 * P_aux, meaning: 'electric power of one machine for this use, averaged over the hour. The 0 for a machine that is not in service is ours' }
+  COP_LR: { unit: '1', page: '1558, 1559', basis: 'Flowcharts, steps 2 and 3', is: Pfou_LR / Pabs_LR if Pfou_LR > 0 else 0, meaning: COP of this hour }
+  Q_cons: { unit: Wh, page: '1558, 1559', basis: 'Boxes of results', is: R_dim * Pabs_LR * one_hour, meaning: 'electricity of all machines for this use, without the two pumps. It is also printed as Qcef(3;50) for hot water and Qcef(1;50) for heating' }
+  Q_fou: { unit: Wh, page: '1558, 1559', basis: 'Boxes of results', is: R_dim * Pfou_LR * one_hour, meaning: 'heat that all machines give. Page 1558 also calls it Pmax' }
+  Q_rest: { unit: Wh, page: 1559, basis: 'Box of results of step 3', is: Q_req - Q_fou, meaning: 'heat that is still missing: for the rooms it goes to the next heater. For hot water nothing uses it, because the tank keeps its own rest' }
+  tau_charge: { unit: '1', page: '1558, 1559', basis: 'Boxes of results', is: LR, meaning: 'load, printed Tcharge' }
+  R_puis_reste: { unit: '1', page: 1558, basis: 'Box of results of step 2', is: 1 - LR, meaning: 'part of the hour that is left after this run, printed Rpuis_dispo. Use only that of the run hot-water' }
+  phi_sout: { unit: W, page: '1558, 1559', basis: 'Boxes of results', is: 'R_dim * max(0, Pfou_LR - Pabs_LR)', meaning: 'heat that all machines take from the loop, printed Φrejet. Above 0, unlike phi_rejet of the other heat pumps' }
+  W_aux_pro: { unit: Wh, page: '1558, 1559', basis: 'Boxes of results', is: part * LR * (P_circu_prim + P_circu_second) * one_hour, meaning: 'electricity of the two pumps, printed Waux_pro. See the readings time-of-the-pumps and pumps-of-several-machines' }
+  Q_elec: { unit: Wh, basis: 'Ours, from what the two results mean', is: Q_cons + W_aux_pro, meaning: 'all electricity for this use, that of the pumps with it. This is what goes to the totals. See the reading electricity-of-the-pumps' }
+  theta_sortie_PAC: { unit: degC, page: '1558, 1559', basis: 'Boxes of results', is: theta_avant - phi_sout / C_boucle, meaning: 'temperature at which the liquid leaves the machine after this use. The last one of the hour goes to the loop' }
+
+outputs: [Q_cons, Q_fou, Q_rest, COP_LR, tau_charge, R_puis_reste, phi_sout, W_aux_pro, Q_elec, theta_sortie_PAC]
+
+readings:
+  compressor-that-slows-down:
+    kind: gap
+    question: What changes for a machine whose compressor can slow down?
+    where: 'Fonc_compr in Table 382, p. 1548, against the flowcharts on pp. 1558, 1559, 1564, 1575 and 1576'
+    options:
+      nothing:
+        says: 'Nothing. Every machine is calculated as one that switches on and off.'
+      as-in-the-general-sheet:
+        says: 'It follows Eqs. 1305 to 1318 (pp. 816 and 817) of the sheet on heat pumps.'
+        effect: not-calculated
+    chosen: nothing
+    because: 'The table lists the kind of compressor and no flowchart asks for it. The sheet lists none of the data that the general sheet needs for such a compressor: its lowest load and the correction there. All flowcharts have one formula for the part load, that of a machine that switches on and off.'
+    status: No official answer known.
+  time-of-the-pumps:
+    kind: error
+    question: For which part of the hour do the pumps run for the heating?
+    where: 'Waux_pro in the box of results, pp. 1559 and 1564'
+    options:
+      share-times-load:
+        says: 'For the free part of the hour times the load, as printed.'
+      load:
+        says: 'For the load, as for hot water (p. 1558).'
+        sets:
+          W_aux_pro: LR * (P_circu_prim + P_circu_second) * one_hour
+    chosen: share-times-load
+    because: >
+      Both pages print the product, and it can be calculated. But the load is already the heat of this hour divided by that of a whole hour at full load, and so holds the free part. A machine that makes hot water for half of the hour and heats at full power in the other half has a load of 0.5, and its pumps then count for a quarter of an hour. The electricity of the pumps is small, and the difference is 0 without hot water.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: load
+      against: 'The free part of the hour counts twice. For hot water page 1558 takes the load alone.'
+  pumps-of-several-machines:
+    kind: wording
+    question: Is the power of the pumps for one machine or for all?
+    where: 'Waux_pro, pp. 1558, 1559 and 1564, with Tables 381 and 382, pp. 1545 and 1546'
+    options:
+      for-all:
+        says: 'For all, as printed: the electricity is not multiplied by the number of machines.'
+      for-one:
+        says: 'For one machine. Pass the power times the number of machines.'
+        effect: elsewhere
+        in: caller
+    chosen: for-all
+    because: 'The same box multiplies the heat and the electricity of the machine by Rdim, and not this one. The tables speak of the pump of the loop and of the circuit, and there is one loop for all machines (Eq. 2892).'
+    status: The page itself settles it. No official answer known.
+  electricity-of-the-pumps:
+    kind: gap
+    question: Where does the electricity of the two pumps enter the totals?
+    where: 'Qcef(3;50), Qcef(1;50) and Waux_pro in the boxes of results, pp. 1558, 1559 and 1564'
+    options:
+      with-the-machine:
+        says: 'Together with that of the machine, for the use for which it ran.'
+      nowhere:
+        says: 'Nowhere. Only Qcef is added up, and it does not hold the pumps.'
+        sets:
+          Q_elec: Q_cons
+    chosen: with-the-machine
+    because: >
+      The box puts the pumps in a result of their own and does not say who takes it. For the main heater of a tank Eq. 1960 (p. 1163) adds that result to the electricity, and p. 1804 does so for a like machine: its pumps go into Qcef(3;50). For heating without a tank the sum of a generation (Eq. 1056, p. 688) names only Qcef. The method counts pumps everywhere else, for example those of the source on p. 687, and pp. 1804 and 1811 add the same quantity for another heat pump with a tank. Left out, electricity would be used and counted nowhere.
+      In other sheets on heat pumps this symbol is the power at rest, which must not be added again. Here it is the two pumps only.
+    status: No official answer known.
+  power-at-rest-and-the-source:
+    kind: contradiction
+    question: Is the power at rest taken off the heat that the machine draws from the liquid?
+    where: 'Φrejet in the boxes of results, pp. 1558, 1559 and 1564, and Φsout, pp. 1575 and 1576, against Eqs. 1332 and 1333, p. 820'
+    options:
+      taken-off:
+        says: 'Yes, as printed: the heat given less all electricity.'
+      not-taken-off:
+        says: 'No. Only the electricity of the compressor becomes heat in the water, as in the general sheet.'
+        sets:
+          phi_sout: 'R_dim * max(0, Pfou_LR - Pcomp_LR - Pcompma_LR)'
+    chosen: taken-off
+    because: 'All five boxes of this sheet print it so. Against it, the general sheet leaves out the power at rest, which is that of the controls. By default that power is 2 % of the electric power at full load, all hour long. So at a low load it is a larger part of the electricity. In step 6 (p. 1576) the electric power has no power at rest in it, so there the two give the same.'
+    status: No official answer known.
+  start-of-the-heating:
+    kind: wording
+    question: From which temperature does the heating cool the liquid of the loop?
+    where: 'Tsortie_PAC = Tsortie_PAC − … in the box of results, pp. 1559 and 1564'
+    options:
+      after-the-hot-water:
+        says: 'From the one that the hot water left, and without hot water from the one at which the liquid reached the machine.'
+      of-the-hour-before:
+        says: 'From the one of the hour before, for a machine that only heats rooms. It is the only earlier value with that name.'
+        effect: elsewhere
+        in: caller
+    chosen: after-the-hot-water
+    because: >
+      For a machine with both uses the page replaces the result of step 2 in the same hour, so the two amounts of heat add up. For a machine that only heats rooms p. 1564 repeats the formula, but there is no step 2. The liquid reaches the machine at Tentree_PAC and leaves it cooler by the heat taken. Starting from the hour before would leave out what the collectors gave, and the sun would then have no effect on the loop at all.
+    status: No official answer known.
+  heating-outside-the-season:
+    kind: gap
+    question: What does the run for heating use outside the heating season?
+    where: 'Step 3, p. 1559, with idECS_seul in step 2, p. 1558'
+    options:
+      nothing:
+        says: 'Nothing. The machine is not in service for the rooms, and the hot water has all the power at rest.'
+      power-at-rest:
+        says: 'The power at rest for the free part of the hour, as in the season. Pass 1 for en_service.'
+        effect: elsewhere
+        in: caller
+    chosen: nothing
+    because: >
+      Step 2 gives the hot water the power at rest of the whole hour if only hot water can be made. If step 3 also counted it for the free part, that part would be paid twice. The control of the generation does not call a heater for the rooms outside the season (p. 677). For a machine that only heats rooms the same follows from p. 677. Step 3 itself prints no condition.
+    status: No official answer known.
+  limits-of-the-source:
+    kind: gap
+    question: What are the limits of the temperature of the source if the maker gives none?
+    where: 'Thetamin_am and Thetamax_am, pp. 1558, 1559, 1564, 1575 and 1576, which no table of the sheet lists'
+    options:
+      from-the-maker:
+        says: 'The user must enter them, as p. 751 asks for the lowest one of other heat pumps.'
+      as-in-2017:
+        says: '−10 and 75 °C, the conventional values of the order of 2017. Pass them.'
+        effect: elsewhere
+        in: caller
+    chosen: from-the-maker
+    because: 'The flowcharts test them and the tables of pp. 1544 to 1552 leave them out. The sheet on heat pumps lets the user enter a lowest temperature of the source, or say that there is none (Table 143, p. 751). It has a highest one for cooling only. The order of 28 August 2017 lists both with the values −10 and 75 °C (Bulletin officiel MTES–MCT n° 2017/14, p. 15), which help if the maker says nothing. The sheet tests the source only. It has no limit for the temperature of the water, which the general sheet also tests (Eq. 1296, p. 814). The table of the sheet reaches from −6.5 to 48.5 °C.'
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: other-document
+      would_choose: as-in-2017
+      against: 'The order of 28 August 2017 on the same machines gives the two limits as conventional values.'
+  power-taken-off-the-compressor:
+    kind: wording
+    question: Which power at rest is taken off the power at full load to find that of the compressor?
+    where: 'Pcomp_pc, pp. 1558, 1559 and 1564, against p. 1575'
+    options:
+      the-part-of-this-use:
+        says: 'The part that counts for this use, Paux_ECS or Paux_CH, as printed.'
+      all-of-it:
+        says: 'All of it, as for a store in two parts.'
+        sets:
+          Pcomp_pc: Pabs_pc - W_aux_0
+    chosen: the-part-of-this-use
+    because: >
+      Three flowcharts print it so. The machine at full load uses all of its power at rest, so taking off less leaves a compressor that is a little too strong, and that part is counted twice while it runs. The error is at most a quarter of the power at rest, and 0 if one use takes the whole hour. Page 1575 and the general sheet (Eq. 1300, p. 816) take off all of it.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: all-of-it
+      against: 'The same machine with a store in two parts (p. 1575), and any other heat pump (p. 816), take off the whole power at rest.'
+  starts-with-hot-water-and-heating:
+    kind: contradiction
+    question: Do the starts and stops for hot water cost electricity if the machine also heats rooms?
+    where: 'Pcompma_LR in the flowchart of p. 1558, against 8.23.3.6.2, p. 809'
+    options:
+      as-in-the-flowchart:
+        says: 'Yes, as printed for both kinds of machine.'
+      no-cost:
+        says: 'No, as the general sheet says for a machine with two or three uses.'
+        sets:
+          Pcompma_LR: "0 * Pcomp_pc if service == 'hot-water' and Fonct_systeme == 'both' else Pcomp_pc * D_eq * LR * (1 - LR) / D_fou0"
+    chosen: as-in-the-flowchart
+    because: >
+      Page 1558 is the calculation of this very machine. It separates one use from both twice, in the branch at rest and for the power at rest, and then prints the cost of the starts for both. It can be calculated.
+      Against it, p. 809 says for any heat pump with two or three uses that hot water is calculated without the corrections for part load, and that Deq and Dfou0 have no value for it. The sheet gives no values of its own, so it relies on that page. The cost is 0.5 % of the power of the compressor at most.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: no-cost
+      against: 'Page 809 leaves this cost out for the hot water of every heat pump with two or three uses, and gives no Deq and Dfou0 for it.'
+  starts-in-a-part-of-the-hour:
+    kind: wording
+    question: Does a machine that heats for all the time that hot water leaves still pay for starts?
+    where: 'Pcompma_LR in the flowcharts, pp. 1559 and 1564, against Eqs. 1293 and 1302, pp. 813 and 816'
+    options:
+      load-of-the-hour:
+        says: 'Yes. The load is that of the whole hour, as printed.'
+      load-of-the-free-part:
+        says: 'No. The load is that of the free part of the hour, as in the general sheet. That the starts then count for that part only is our addition: Eq. 1302 has no such factor.'
+        sets:
+          Pcompma_LR: part * Pcomp_pc * D_eq * (LR / part) * (1 - LR / part) / D_fou0 if part > 0 else 0 * Pcomp_pc
+    chosen: load-of-the-hour
+    because: 'The flowcharts define LR with the heat of a whole hour at full load, and use it in the formula. The general sheet has the free part in its Pfou_pc, so its load is another quantity. The difference is at most 0.4 % of the power of the compressor for a floor heating, and 6.3 % for air, whose starts cost most (Table 216, p. 809).'
+    status: The page itself settles it. No official answer known.
+  time-of-a-start-for-hot-water:
+    kind: gap
+    question: Which value has Dfou0 for hot water?
+    where: 'Dfou0 on p. 1558, with Typo_emetteur_ECS in Table 382, p. 1546, and Table 216, p. 809'
+    options:
+      hot-water:
+        says: '26, the value of the general sheet for hot water.'
+      by-the-emitter:
+        says: 'The value of the emitters, from 2 to 32. Pass the one of the run heating.'
+        effect: elsewhere
+        in: caller
+    chosen: hot-water
+    because: >
+      This sheet uses Dfou0 and gives no value. Table 216 (p. 809) has 26 for hot water and goes by the emitters for heating and cooling only. The entry Typo_emetteur_ECS of p. 1546 has hot water in its name, but its text speaks of the emitters in heating or cooling. No formula of the sheet uses it.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: by-the-emitter
+      against: 'Table 382 (p. 1546) lists an emitter type with hot water in its name among the entries of this machine.'
+
+domain:
+  - { require: Q_req >= 0, because: a machine that heats is asked for heat }
+  - { require: en_service == 0 or en_service == 1, because: it is an indicator }
+  - { require: i_ecs_seule == 0 or i_ecs_seule == 1, because: it is an indicator }
+  - { require: en_service == 1 or Q_req == 0, because: nothing is asked of a machine that is not in service }
+  - { require: theta_min_am <= theta_max_am, because: 'between them lie the temperatures at which the machine may work' }
+  - { require: R_dim >= 1 and R_dim == floor(R_dim), because: 'it counts machines (p. 1546)' }
+  - { require: R_puis_dispo >= 0 and R_puis_dispo <= 1, because: it is a part of the hour }
+  - { require: IMOIS >= 1 and IMOIS <= 12 and IMOIS == floor(IMOIS), because: it is a month }
+  - { require: Tcons_ete <= theta_ref and Tcons_hiver <= theta_ref, because: 'the machine warms the water to 55 °C at most (p. 1542)' }
+  - { require: Pfou_pc_brut > 0, because: 'the COP and the power absorbed at full load are both above 0' }
+  - { require: W_aux_0 >= 0 and Pabs_pc > W_aux_0, because: the compressor uses power }
+  - { require: D_eq >= 0 and D_fou0 > 0, because: they are times }
+  - { require: P_circu_prim >= 0 and P_circu_second >= 0, because: 'they are powers (pp. 1545 and 1546)' }
+  - { require: C_boucle > 0, because: 'liquid runs in the loop (Eq. 2892)' }
+
+properties:
+  - name: what is asked is given or still missing
+    true: Q_fou + Q_rest == Q_req and Q_rest >= 0
+  - name: no more is given than the machine can give in its part of the hour
+    true: Q_fou <= part * Pfou_pc_brut * R_dim * one_hour
+  - name: 'below the full setpoint hot water gets the part of the demand up to it, at most'
+    when: service == 'hot-water' and theta_aval < theta_cons
+    true: Q_fou * (theta_ref - theta_aval) <= Q_req * (theta_cons - theta_aval)
+  - name: a tank below the setpoint of the month gets heat if it asks for it
+    when: service == 'hot-water' and theta_aval < theta_cons and Q_req > 0 and theta_amont >= theta_min_am and theta_amont <= theta_max_am
+    true: Q_fou > 0
+  - name: the COP is the heat for each unit of electricity
+    when: Q_fou > 0
+    zero: COP_LR * Q_cons - Q_fou
+  - name: a tank as warm as the setpoint gets nothing
+    when: service == 'hot-water' and theta_aval >= theta_cons
+    zero: Q_fou
+  - name: what the machine gives comes from the loop and the electricity, or from the electricity alone
+    zero: Q_fou - phi_sout * one_hour - min(Q_fou, Q_cons)
+  - name: all electricity of the machine and its pumps is counted once
+    zero: Q_elec - W_aux_pro - Q_cons
+  - name: the liquid gives up what the machine takes
+    zero: C_boucle * (theta_avant - theta_sortie_PAC) - phi_sout
+  - name: a source that is too cold or too warm stops the machine
+    when: theta_amont < theta_min_am or theta_amont > theta_max_am
+    zero: Q_fou
+  - name: a machine that is not in service uses nothing
+    when: en_service == 0
+    true: Q_elec == 0 and Q_fou == 0
+  - name: in the season the hot water of a machine for both uses leaves the power at rest to the heating
+    when: service == 'hot-water' and Fonct_systeme == 'both' and i_ecs_seule == 0 and Q_fou == 0
+    zero: Q_elec
+  - name: a machine for hot water alone uses its power at rest in an hour without demand
+    when: service == 'hot-water' and Fonct_systeme == 'one-use' and Q_req == 0 and en_service == 1
+    zero: Q_elec - R_dim * W_aux_0 * one_hour
+  - name: a machine for both uses costs the same outside the season as one for hot water alone, apart from the season itself
+    when: service == 'hot-water' and Fonct_systeme == 'both' and i_ecs_seule == 1 and en_service == 1
+    zero: P_aux - W_aux_0
+  - name: at full load the machine absorbs its full power
+    when: LR == 1 and en_service == 1
+    zero: Q_cons - R_dim * Pabs_pc * one_hour
+  - name: the starts cost nothing without starts
+    when: LR == 0 or LR == 1
+    zero: Pcompma_LR
+  - name: twice the machines, loop and pumps for twice the demand
+    scale: { by: '2', of: [Q_req, R_dim, P_circu_prim, P_circu_second, C_boucle], grows: [Q_cons, Q_fou, Q_rest, phi_sout, Q_elec, W_aux_pro] }
+  - name: the pumps run as long as the machine
+    when: service == 'hot-water'
+    zero: W_aux_pro - LR * (P_circu_prim + P_circu_second) * one_hour
+  - name: more demand never lowers the heat
+    when: en_service == 1
+    rises: { by: '300', of: [Q_req], outputs: [Q_fou, Q_rest, tau_charge] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

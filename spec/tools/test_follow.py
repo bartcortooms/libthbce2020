@@ -16,6 +16,8 @@ COMPONENTS = {
           Q_req_ecs: { unit: Wh, from: [asks.Q_req, thermostat.Q_req], take: one, run: { asks: hot-water }, only_with: { asks.Q_req: [makes-hot-water, heater-without-a-tank], thermostat.Q_req: main-heater }, meaning: heat asked }
         outputs: [Q_gas, Q_rest]
         equations: { Q_gas: { unit: Wh }, Q_rest: { unit: Wh } }''',
+    'data': '{ outputs: [W], equations: { W: { unit: W } } }',
+    'rests': '{ inputs: { W: { unit: W, from: data, run: heating, meaning: x } }, outputs: [], equations: {} }',
     'thermostat': '{ outputs: [Q_req], equations: { Q_req: { unit: Wh } } }',
     'tank-totals': '''
         inputs: { Q_cons: { unit: Wh, from: boiler.Q_gas, only_with: main-heater, meaning: x } }
@@ -30,13 +32,14 @@ COMPONENTS = {
         outputs: []
         equations: {}''',
 }
-MADE = {name: SimpleNamespace(id=name, data={'inputs': {}, **yaml.load(text, Loader=yaml.BaseLoader)}) for name, text in COMPONENTS.items()}
+MADE = {name: SimpleNamespace(id=name, data={'how_often': {'is': 'hour'}, 'inputs': {}, **yaml.load(text, Loader=yaml.BaseLoader)}) for name, text in COMPONENTS.items()}
 WORDS = 'words: [makes-hot-water, main-heater]'
 TWO = f'''
 title: A tank with its boiler, and a boiler that makes hot water at once
 things:
   building: {{ words: [], runs: {{ total: all }} }}
   asking: {{ part_of: building, words: [], runs: {{ asks: all }} }}
+  machine: {{ part_of: building, words: [], runs: {{ data: [heating, cooling], rests: [hot-water] }} }}
   tank: {{ part_of: asking, words: [makes-hot-water], runs: {{ tank-totals: all, thermostat: all }} }}
   first: {{ part_of: tank, {WORDS}, runs: {{ boiler: all }} }}
   direct: {{ part_of: asking, after: first, words: [makes-hot-water, heater-before-this-one], words_for: {{ hot-water: [heater-without-a-tank] }}, runs: {{ boiler: all, second: all }} }}
@@ -54,6 +57,9 @@ class Paper(unittest.TestCase):
     def test_the_words_of_this_heater_choose_the_source(self):
         self.assertEqual(self.takes('boiler@direct.Q_req_ecs'), ['asks@asking/hot-water.Q_req'])
         self.assertEqual(self.takes('boiler@first.Q_req_ecs'), ['thermostat@tank.Q_req'])
+
+    def test_a_link_can_name_the_calculation_for_another_service(self):
+        self.assertEqual(self.takes('rests@machine/hot-water.W'), ['data@machine/heating.W'])
 
     def test_a_tank_asks_its_heater_whether_it_is_the_main_one(self):
         self.assertEqual(self.takes('tank-totals@tank.Q_cons'), ['boiler@first.Q_gas'])
@@ -86,6 +92,64 @@ class Paper(unittest.TestCase):
         for more, faults in (({}, 1), ({'zero': 'boiler@first.Q_gas'}, 0), ({'from': 'without-effect'}, 0)):
             with self.subTest(more):
                 self.assertEqual(len(self.building([{**single, **more}]).compare()[0]), faults)
+
+    def test_an_input_that_takes_nothing_is_reported_until_the_file_says_why(self):
+        self.assertNotIn('tank-totals@tank.Q_cons', self.building().without_source())
+        planted = TWO.replace('runs: { boiler: all }', 'runs: {}')
+        found = self.building(text=planted).without_source()
+        self.assertEqual({label: here for label, (_, here) in found.items() if 'tank' in label}, {'tank-totals@tank.Q_cons': ['boiler.Q_gas']})
+        said = {'input': 'tank-totals@tank.Q_cons', 'from': 'nothing', 'because': 'the tank has no heater'}
+        self.assertNotIn('tank-totals@tank.Q_cons', self.building([said], planted).without_source())
+
+    def test_energy_from_nowhere_is_a_fault_until_the_file_says_why(self):
+        label, planted = 'tank-totals@tank.Q_cons', TWO.replace('runs: { boiler: all }', 'runs: {}')
+        self.assertEqual([fault for fault in self.building().energy_from_nowhere() if 'tank' in fault], [])
+        self.assertIn(f'{label}: energy from nowhere', ''.join(self.building(text=planted).energy_from_nowhere()))
+        row = '{ components: [boiler], page: 1, because: the tank has no heater }'
+        with patch('pathlib.Path.exists', lambda path: True):
+            for text in (f'has_none: [{row}]', f'left_out: [{row}]'):
+                with self.subTest(text):
+                    toy = self.building(text=TWO.replace('runs: { boiler: all }', 'runs: {}').replace('runs: { boiler: all, second: all }', 'runs: {}') + text)
+                    self.assertEqual(toy.faults(), [])
+                    self.assertNotIn(label, ''.join(toy.energy_from_nowhere()))
+            self.assertIn('it runs here', ''.join(self.building(text=TWO + f'has_none: [{row}]').faults()))
+            self.assertIn('components, page and because', ''.join(self.building(text=planted + 'left_out: [{ components: [data], page: 1 }]').faults()))
+
+    def test_what_is_found_once_is_data_and_no_energy(self):
+        missing = TWO.replace('data: [heating, cooling], rests', 'rests')
+        self.assertIn('rests@machine/hot-water.W', ''.join(self.building(text=missing).energy_from_nowhere()))
+        with patch.dict(MADE['data'].data, {'how_often': {'is': 'once'}}):
+            toy = self.building(text=missing)
+            self.assertNotIn('rests@machine', ''.join(toy.energy_from_nowhere()))
+            self.assertIn('rests@machine/hot-water.W', toy.without_source())
+
+    def test_energy_of_the_hour_before_needs_a_source_too(self):
+        first = {'Q_1': {'unit': 'Wh', 'from': 'asks.Q_req', 'run': 'heating', 'meaning': 'x', 'initial': '0'}}
+        gone = TWO.replace('runs: { asks: all }', 'runs: {}')
+        with patch.dict(MADE['second'].data, {'state': first}):
+            self.assertNotIn('Q_1', ''.join(self.building().energy_from_nowhere()))
+            self.assertIn('second@direct.Q_1', ''.join(self.building(text=gone).energy_from_nowhere()))
+        with patch.dict(MADE['second'].data, {'state': {'Q_1': {**first['Q_1'], 'unit': 'degC'}}}):
+            self.assertNotIn('second@direct.Q_1', self.building(text=gone).without_source())
+
+    def test_a_link_that_is_known_to_be_missing_is_reported_once_it_is_there(self):
+        said = {'input': 'boiler@direct.Q_req_ecs', 'from': 'thermostat@tank.Q_req', 'no_link': 'true', 'because': 'no word says so'}
+        single = {'input': 'total@building.single', 'from': 'without-effect'}
+        gone = TWO.replace('hot-water: [heater-without-a-tank]', 'heating: [heater-without-a-tank]')
+        self.assertEqual(self.building([said, single], gone).compare()[0], [])
+        self.assertIn('no_link, and the link gives asks@asking/hot-water.Q_req', ''.join(self.building([said, single]).compare()[0]))
+        self.assertIn('says why', ''.join(self.building([{**said, 'because': ''}]).faults()))
+
+    def test_the_last_run_made_has_no_name_to_look_for(self):
+        state = {'before': {'unit': 'Wh', 'from': 'data.W', 'run': 'cooling', 'step': 'run', 'meaning': 'x', 'initial': '0'}}
+        only_heating = TWO.replace('data: [heating, cooling]', 'data: [heating]')
+        with patch.dict(MADE['rests'].data, {'state': state}):
+            self.assertNotIn('before', ''.join(self.building(text=only_heating).energy_from_nowhere()))
+            self.assertIn('before', ''.join(self.building(text=only_heating.replace('data: [heating], ', '')).energy_from_nowhere()))
+
+    def test_runs_that_take_nothing_are_one_address_and_name_what_is_missing(self):
+        found = self.building(text=TWO.replace('data: [heating, cooling], rests: [hot-water]', 'rests: [heating, hot-water]')).without_source()
+        self.assertEqual({label: here for label, (_, here) in found.items() if 'rests' in label}, {'rests@machine/heating|hot-water.W': []})
 
     def test_a_word_can_choose_the_run(self):
         boiler = MADE['boiler'].data['inputs']
@@ -123,6 +187,52 @@ class Paper(unittest.TestCase):
         self.assertNotIn('only_with', text)
 
 
+HOME = """
+title: A stove and radiators, with a network each
+things:
+  building: { words: [], runs: {} }
+  group: { part_of: building, with: [first, second], words: [], runs: { need: all } }
+  first: { part_of: building, runs: { network: all } }
+  second: { part_of: building, runs: { network: all } }
+  stove: { element: emitter, part_of: group, with: [first], words: [emitter-in-the-first-part] }
+  radiator: { element: emitter, part_of: group, with: [second], words: [emitter-in-the-bathrooms] }
+"""
+PARTS = {
+    'need': """
+        inputs: { Rat: { unit: '1', per: emitter, from: [network.A, network.B], take: one, only_with: { network.A: emitter-in-the-first-part, network.B: emitter-in-the-bathrooms }, meaning: x } }
+        indexes: { emitter: a kind of appliance }
+        outputs: [Q_em]
+        equations: { Q_em: { unit: Wh, per: emitter } }""",
+    'network': """
+        inputs: { Q: { unit: Wh, per: ds, from: need.Q_em, collect: { sum: emitter }, only_with: emitter-on-this-network, meaning: x } }
+        outputs: [A, B]
+        equations: { A: { unit: '1' }, B: { unit: '1' } }""",
+}
+MADE_HOME = {name: SimpleNamespace(id=name, data=yaml.load(text, Loader=yaml.BaseLoader)) for name, text in PARTS.items()}
+
+
+@patch('follow.component_of', MADE_HOME.get)
+class Emitters(unittest.TestCase):
+    def takes(self, text=HOME):
+        return {label: found for label, _, found in Building('home', yaml.load(text, Loader=yaml.BaseLoader)).links()}
+
+    def test_a_network_adds_up_its_own_emitters(self):
+        found = self.takes()
+        self.assertEqual((found['network@first.Q'], found['network@second.Q']), (['need@stove.Q_em'], ['need@radiator.Q_em']))
+
+    def test_without_the_word_it_adds_up_all(self):
+        with patch.dict(MADE_HOME['network'].data['inputs'], {'Q': {'unit': 'Wh', 'per': 'ds', 'from': 'need.Q_em', 'collect': {'sum': 'emitter'}, 'meaning': 'x'}}):
+            self.assertEqual(self.takes()['network@first.Q'], ['need@stove.Q_em', 'need@radiator.Q_em'])
+
+    def test_each_emitter_takes_what_its_own_words_choose(self):
+        found = self.takes()
+        self.assertEqual({a.partition('.')[2] for a in found['need@stove.Rat']}, {'A'})
+        self.assertEqual({a.partition('.')[2] for a in found['need@radiator.Rat']}, {'B'})
+
+    def test_a_word_for_a_pair_is_not_listed(self):
+        self.assertIn('holds for a pair', ''.join(Building('home', yaml.load(HOME.replace('emitter-in-the-bathrooms', 'emitter-on-this-network'), Loader=yaml.BaseLoader)).faults()))
+
+
 class Names(unittest.TestCase):
     def test_a_name_says_its_service(self):
         for name, service in (('hot-water', 'hot-water'), ('draw-2', 'hot-water'), ('Q_fou_ECS', 'hot-water'), ('Q_cef_3_50', 'hot-water'), ('Q_sys_ch', 'heating'), ('Q_cef_1_engen', 'heating'),
@@ -143,6 +253,11 @@ class Buildings(unittest.TestCase):
         for building in buildings():
             with self.subTest(building.name):
                 self.assertEqual(building.faults() or building.compare()[0], [])
+
+    def test_no_energy_comes_from_nowhere(self):
+        for building in buildings():
+            with self.subTest(building.name):
+                self.assertEqual(building.energy_from_nowhere(), [])
 
 
 if __name__ == '__main__':

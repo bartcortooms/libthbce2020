@@ -1,0 +1,2586 @@
+{
+ "component": "limits-of-a-water-heater-on-solar-panels",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-twido-L51-inside",
+   "why": "well inside",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     382695.0,
+     209865.0,
+     283935.0,
+     358005.0
+    ],
+    "E_PV": [
+     449562.0,
+     246534.0,
+     333546.0,
+     420558.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1234.5,
+    "E_PV_an": 1450.2,
+    "hors_domaine": 0
+   }
+  },
+  {
+   "id": "reader-twido-L51-low",
+   "why": "hot water exactly at the lower limit",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     93000.0,
+     51000.0,
+     69000.0,
+     87000.0
+    ],
+    "E_PV": [
+     449562.0,
+     246534.0,
+     333546.0,
+     420558.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 300.0,
+    "E_PV_an": 1450.2,
+    "hors_domaine": 0
+   }
+  },
+  {
+   "id": "reader-twido-L51-below-low",
+   "why": "hot water 0.1 kWh below the lower limit",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     92969.0,
+     50983.0,
+     68977.0,
+     86971.0
+    ],
+    "E_PV": [
+     449562.0,
+     246534.0,
+     333546.0,
+     420558.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 299.9,
+    "E_PV_an": 1450.2,
+    "hors_domaine": 1
+   }
+  },
+  {
+   "id": "reader-twido-L51-high",
+   "why": "hot water exactly at the upper limit",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     651000.0,
+     357000.0,
+     483000.0,
+     609000.0
+    ],
+    "E_PV": [
+     449562.0,
+     246534.0,
+     333546.0,
+     420558.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2100.0,
+    "E_PV_an": 1450.2,
+    "hors_domaine": 0
+   }
+  },
+  {
+   "id": "reader-twido-L51-above-high",
+   "why": "hot water 0.1 kWh above the upper limit",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     651031.0,
+     357017.0,
+     483023.0,
+     609029.0
+    ],
+    "E_PV": [
+     449562.0,
+     246534.0,
+     333546.0,
+     420558.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2100.1,
+    "E_PV_an": 1450.2,
+    "hors_domaine": 1
+   }
+  },
+  {
+   "id": "reader-twido-L51-panels",
+   "why": "panels exactly at their limit",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     382695.0,
+     209865.0,
+     283935.0,
+     358005.0
+    ],
+    "E_PV": [
+     651000.0,
+     357000.0,
+     483000.0,
+     609000.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1234.5,
+    "E_PV_an": 2100.0,
+    "hors_domaine": 0
+   }
+  },
+  {
+   "id": "reader-twido-L51-above-panels",
+   "why": "panels 0.1 kWh above their limit",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     382695.0,
+     209865.0,
+     283935.0,
+     358005.0
+    ],
+    "E_PV": [
+     651031.0,
+     357017.0,
+     483023.0,
+     609029.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1234.5,
+    "E_PV_an": 2100.1,
+    "hors_domaine": 1
+   }
+  },
+  {
+   "id": "reader-twido-L102-inside",
+   "why": "well inside",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     486018.0,
+     266526.0,
+     360594.0,
+     454662.0
+    ],
+    "E_PV": [
+     685224.0,
+     375768.0,
+     508392.0,
+     641016.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1567.8,
+    "E_PV_an": 2210.4,
+    "hors_domaine": 0
+   }
+  },
+  {
+   "id": "reader-twido-L102-low",
+   "why": "hot water exactly at the lower limit",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     93000.0,
+     51000.0,
+     69000.0,
+     87000.0
+    ],
+    "E_PV": [
+     685224.0,
+     375768.0,
+     508392.0,
+     641016.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 300.0,
+    "E_PV_an": 2210.4,
+    "hors_domaine": 0
+   }
+  },
+  {
+   "id": "reader-twido-L102-below-low",
+   "why": "hot water 0.1 kWh below the lower limit",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     92969.0,
+     50983.0,
+     68977.0,
+     86971.0
+    ],
+    "E_PV": [
+     685224.0,
+     375768.0,
+     508392.0,
+     641016.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 299.9,
+    "E_PV_an": 2210.4,
+    "hors_domaine": 1
+   }
+  },
+  {
+   "id": "reader-twido-L102-high",
+   "why": "hot water exactly at the upper limit",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     837000.0,
+     459000.0,
+     621000.0,
+     783000.0
+    ],
+    "E_PV": [
+     685224.0,
+     375768.0,
+     508392.0,
+     641016.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2700.0,
+    "E_PV_an": 2210.4,
+    "hors_domaine": 0
+   }
+  },
+  {
+   "id": "reader-twido-L102-above-high",
+   "why": "hot water 0.1 kWh above the upper limit",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     837031.0,
+     459017.0,
+     621023.0,
+     783029.0
+    ],
+    "E_PV": [
+     685224.0,
+     375768.0,
+     508392.0,
+     641016.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2700.1,
+    "E_PV_an": 2210.4,
+    "hors_domaine": 1
+   }
+  },
+  {
+   "id": "reader-twido-L102-panels",
+   "why": "panels exactly at their limit",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     486018.0,
+     266526.0,
+     360594.0,
+     454662.0
+    ],
+    "E_PV": [
+     930000.0,
+     510000.0,
+     690000.0,
+     870000.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1567.8,
+    "E_PV_an": 3000.0,
+    "hors_domaine": 0
+   }
+  },
+  {
+   "id": "reader-twido-L102-above-panels",
+   "why": "panels 0.1 kWh above their limit",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     486018.0,
+     266526.0,
+     360594.0,
+     454662.0
+    ],
+    "E_PV": [
+     930031.0,
+     510017.0,
+     690023.0,
+     870029.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1567.8,
+    "E_PV_an": 3000.1,
+    "hors_domaine": 1
+   }
+  },
+  {
+   "id": "reader-twido-L136-inside",
+   "why": "well inside",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     586086.0,
+     321402.0,
+     434838.0,
+     548274.0
+    ],
+    "E_PV": [
+     1272767.0,
+     697969.0,
+     944311.0,
+     1190653.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1890.6,
+    "E_PV_an": 4105.7,
+    "hors_domaine": 0
+   }
+  },
+  {
+   "id": "reader-twido-L136-low",
+   "why": "hot water exactly at the lower limit",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     93000.0,
+     51000.0,
+     69000.0,
+     87000.0
+    ],
+    "E_PV": [
+     1272767.0,
+     697969.0,
+     944311.0,
+     1190653.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 300.0,
+    "E_PV_an": 4105.7,
+    "hors_domaine": 0
+   }
+  },
+  {
+   "id": "reader-twido-L136-below-low",
+   "why": "hot water 0.1 kWh below the lower limit",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     92969.0,
+     50983.0,
+     68977.0,
+     86971.0
+    ],
+    "E_PV": [
+     1272767.0,
+     697969.0,
+     944311.0,
+     1190653.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 299.9,
+    "E_PV_an": 4105.7,
+    "hors_domaine": 1
+   }
+  },
+  {
+   "id": "reader-twido-L136-high",
+   "why": "hot water exactly at the upper limit",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     837000.0,
+     459000.0,
+     621000.0,
+     783000.0
+    ],
+    "E_PV": [
+     1272767.0,
+     697969.0,
+     944311.0,
+     1190653.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2700.0,
+    "E_PV_an": 4105.7,
+    "hors_domaine": 0
+   }
+  },
+  {
+   "id": "reader-twido-L136-above-high",
+   "why": "hot water 0.1 kWh above the upper limit",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     837031.0,
+     459017.0,
+     621023.0,
+     783029.0
+    ],
+    "E_PV": [
+     1272767.0,
+     697969.0,
+     944311.0,
+     1190653.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2700.1,
+    "E_PV_an": 4105.7,
+    "hors_domaine": 1
+   }
+  },
+  {
+   "id": "reader-twido-L136-panels",
+   "why": "panels exactly at their limit",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     586086.0,
+     321402.0,
+     434838.0,
+     548274.0
+    ],
+    "E_PV": [
+     1860000.0,
+     1020000.0,
+     1380000.0,
+     1740000.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1890.6,
+    "E_PV_an": 6000.0,
+    "hors_domaine": 0
+   }
+  },
+  {
+   "id": "reader-twido-L136-above-panels",
+   "why": "panels 0.1 kWh above their limit",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     586086.0,
+     321402.0,
+     434838.0,
+     548274.0
+    ],
+    "E_PV": [
+     1860031.0,
+     1020017.0,
+     1380023.0,
+     1740029.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1890.6,
+    "E_PV_an": 6000.1,
+    "hors_domaine": 1
+   }
+  },
+  {
+   "id": "reader-twido-N51-3",
+   "why": "three water heaters: each inside, the building as a whole above 2100. Here with the reading for the whole building",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 3,
+    "Q_ecs": [
+     1116465.0,
+     612255.0,
+     828345.0,
+     1044435.0
+    ],
+    "E_PV": [
+     449562.0,
+     246534.0,
+     333546.0,
+     420558.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 3601.5,
+    "E_PV_an": 4350.6,
+    "hors_domaine": 1
+   }
+  },
+  {
+   "id": "reader-twido-N102-2",
+   "why": "two water heaters: the building inside, each one below 300. Here with the reading for the whole building",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 2,
+    "Q_ecs": [
+     179924.0,
+     98668.0,
+     133492.0,
+     168316.0
+    ],
+    "E_PV": [
+     375224.0,
+     205768.0,
+     278392.0,
+     351016.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 580.4,
+    "E_PV_an": 2420.8,
+    "hors_domaine": 0
+   }
+  },
+  {
+   "id": "reader-twido-N136-2",
+   "why": "two water heaters: hot water inside both ways, panels inside only per water heater. Here with the reading for the whole building",
+   "origin": "independent-reading",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 2,
+    "Q_ecs": [
+     744248.0,
+     408136.0,
+     552184.0,
+     696232.0
+    ],
+    "E_PV": [
+     1085186.0,
+     595102.0,
+     805138.0,
+     1015174.0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2400.8,
+    "E_PV_an": 7001.2,
+    "hors_domaine": 1
+   }
+  },
+  {
+   "id": "small-one-within-its-limits",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     770000,
+     630000
+    ],
+    "E_PV": [
+     495000,
+     1155000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1400,
+    "E_PV_an": 1650,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "middle-one-within-its-limits",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1375000,
+     1125000
+    ],
+    "E_PV": [
+     870000,
+     2030000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2500,
+    "E_PV_an": 2900,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "large-one-within-its-limits",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1457500,
+     1192500
+    ],
+    "E_PV": [
+     1560000,
+     3640000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2650,
+    "E_PV_an": 5200,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "least-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     165000,
+     135000
+    ],
+    "E_PV": [
+     300000,
+     700000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 300,
+    "E_PV_an": 1000,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "less-than-the-least-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     164450,
+     134550
+    ],
+    "E_PV": [
+     300000,
+     700000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 299,
+    "E_PV_an": 1000,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "most-hot-water-of-the-small-one",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1155000,
+     945000
+    ],
+    "E_PV": [
+     630000,
+     1470000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2100,
+    "E_PV_an": 2100,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "too-much-hot-water-for-the-small-one",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1155550,
+     945450
+    ],
+    "E_PV": [
+     600000,
+     1400000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2101,
+    "E_PV_an": 2000,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "too-many-panels-for-the-small-one",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1100000,
+     900000
+    ],
+    "E_PV": [
+     630300,
+     1470700
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2000,
+    "E_PV_an": 2101,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "most-hot-water-of-the-middle-one",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1485000,
+     1215000
+    ],
+    "E_PV": [
+     900000,
+     2100000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2700,
+    "E_PV_an": 3000,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "too-much-hot-water-for-the-middle-one",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1485550,
+     1215450
+    ],
+    "E_PV": [
+     600000,
+     1400000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2701,
+    "E_PV_an": 2000,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "too-many-panels-for-the-middle-one",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1100000,
+     900000
+    ],
+    "E_PV": [
+     900300,
+     2100700
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2000,
+    "E_PV_an": 3001,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "most-hot-water-of-the-large-one",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1485000,
+     1215000
+    ],
+    "E_PV": [
+     1800000,
+     4200000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2700,
+    "E_PV_an": 6000,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "too-much-hot-water-for-the-large-one",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1485550,
+     1215450
+    ],
+    "E_PV": [
+     600000,
+     1400000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2701,
+    "E_PV_an": 2000,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "too-many-panels-for-the-large-one",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1100000,
+     900000
+    ],
+    "E_PV": [
+     1800300,
+     4200700
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2000,
+    "E_PV_an": 6001,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "two-flats-each-with-one",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 2,
+    "Q_ecs": [
+     1320000,
+     1080000
+    ],
+    "E_PV": [
+     420000,
+     980000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2400,
+    "E_PV_an": 2800,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "ten-flats-each-with-one",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 10,
+    "Q_ecs": [
+     9900000,
+     8100000
+    ],
+    "E_PV": [
+     660000,
+     1540000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 18000,
+    "E_PV_an": 22000,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "no-hours",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [],
+    "E_PV": []
+   },
+   "expect": {
+    "E_ecs_an": 0,
+    "E_PV_an": 0,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-no-water-heater",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 0,
+    "Q_ecs": [
+     550000,
+     450000
+    ],
+    "E_PV": [
+     300000,
+     700000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-water-heater",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1.5,
+    "Q_ecs": [
+     550000,
+     450000
+    ],
+    "E_PV": [
+     300000,
+     700000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     900000,
+     -1
+    ],
+    "E_PV": [
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-electricity",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     900000,
+     0
+    ],
+    "E_PV": [
+     900000,
+     -1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 3,
+    "Q_ecs": [
+     1043900,
+     854100
+    ],
+    "E_PV": [
+     450900,
+     1052100
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1898,
+    "E_PV_an": 4509,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     165000,
+     135000
+    ],
+    "E_PV": [
+     751500,
+     1753500
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 300,
+    "E_PV_an": 2505,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 3,
+    "Q_ecs": [
+     588500,
+     481500
+    ],
+    "E_PV": [
+     998700,
+     2330300
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1070,
+    "E_PV_an": 9987,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     165000,
+     135000
+    ],
+    "E_PV": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 300,
+    "E_PV_an": 0,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     165000,
+     135000
+    ],
+    "E_PV": [
+     1136700,
+     2652300
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 300,
+    "E_PV_an": 3789,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 2,
+    "Q_ecs": [
+     1485000,
+     1215000
+    ],
+    "E_PV": [
+     65400,
+     152600
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2700,
+    "E_PV_an": 436,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 2,
+    "Q_ecs": [
+     165000,
+     135000
+    ],
+    "E_PV": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 300,
+    "E_PV_an": 0,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     165000,
+     135000
+    ],
+    "E_PV": [
+     506100,
+     1180900
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 300,
+    "E_PV_an": 1687,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1409650,
+     1153350
+    ],
+    "E_PV": [
+     561600,
+     1310400
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2563,
+    "E_PV_an": 1872,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 2,
+    "Q_ecs": [
+     548350,
+     448650
+    ],
+    "E_PV": [
+     308700,
+     720300
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 997,
+    "E_PV_an": 2058,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 20,
+    "Q_ecs": [
+     1465200,
+     1198800
+    ],
+    "E_PV": [
+     99000,
+     231000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2664,
+    "E_PV_an": 6600,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 2,
+    "Q_ecs": [
+     525800,
+     430200
+    ],
+    "E_PV": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 956,
+    "E_PV_an": 0,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1334300,
+     1091700
+    ],
+    "E_PV": [
+     985500,
+     2299500
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2426,
+    "E_PV_an": 3285,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1155000,
+     945000
+    ],
+    "E_PV": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2100,
+    "E_PV_an": 0,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1316150,
+     1076850
+    ],
+    "E_PV": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2393,
+    "E_PV_an": 0,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     165000,
+     135000
+    ],
+    "E_PV": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 300,
+    "E_PV_an": 0,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 20,
+    "Q_ecs": [
+     1485000,
+     1215000
+    ],
+    "E_PV": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2700,
+    "E_PV_an": 0,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     999900,
+     818100
+    ],
+    "E_PV": [
+     1889700,
+     4409300
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1818,
+    "E_PV_an": 6299,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     339350,
+     277650
+    ],
+    "E_PV": [
+     1134300,
+     2646700
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 617,
+    "E_PV_an": 3781,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 3,
+    "Q_ecs": [
+     365200,
+     298800
+    ],
+    "E_PV": [
+     321900,
+     751100
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 664,
+    "E_PV_an": 3219,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     463100,
+     378900
+    ],
+    "E_PV": [
+     856800,
+     1999200
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 842,
+    "E_PV_an": 2856,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 3,
+    "Q_ecs": [
+     165000,
+     135000
+    ],
+    "E_PV": [
+     1800000,
+     4200000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 300,
+    "E_PV_an": 18000,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1317250,
+     1077750
+    ],
+    "E_PV": [
+     1019100,
+     2377900
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2395,
+    "E_PV_an": 3397,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 2,
+    "Q_ecs": [
+     165000,
+     135000
+    ],
+    "E_PV": [
+     539700,
+     1259300
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 300,
+    "E_PV_an": 3598,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     165000,
+     135000
+    ],
+    "E_PV": [
+     839400,
+     1958600
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 300,
+    "E_PV_an": 2798,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 2,
+    "Q_ecs": [
+     753500,
+     616500
+    ],
+    "E_PV": [
+     66000,
+     154000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1370,
+    "E_PV_an": 440,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     165000,
+     135000
+    ],
+    "E_PV": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 300,
+    "E_PV_an": 0,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1584000,
+     1296000
+    ],
+    "E_PV": [
+     363900,
+     849100
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2880,
+    "E_PV_an": 1213,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     741400,
+     606600
+    ],
+    "E_PV": [
+     357600,
+     834400
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1348,
+    "E_PV_an": 1192,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 2,
+    "Q_ecs": [
+     165000,
+     135000
+    ],
+    "E_PV": [
+     1450200,
+     3383800
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 300,
+    "E_PV_an": 9668,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1155000,
+     945000
+    ],
+    "E_PV": [
+     1838700,
+     4290300
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2100,
+    "E_PV_an": 6129,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 3,
+    "Q_ecs": [
+     1317800,
+     1078200
+    ],
+    "E_PV": [
+     1118400,
+     2609600
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2396,
+    "E_PV_an": 11184,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 3,
+    "Q_ecs": [
+     894300,
+     731700
+    ],
+    "E_PV": [
+     163800,
+     382200
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1626,
+    "E_PV_an": 1638,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1333750,
+     1091250
+    ],
+    "E_PV": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2425,
+    "E_PV_an": 0,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 3,
+    "Q_ecs": [
+     1485000,
+     1215000
+    ],
+    "E_PV": [
+     283800,
+     662200
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2700,
+    "E_PV_an": 2838,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 3,
+    "Q_ecs": [
+     891000,
+     729000
+    ],
+    "E_PV": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1620,
+    "E_PV_an": 0,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     526900,
+     431100
+    ],
+    "E_PV": [
+     441600,
+     1030400
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 958,
+    "E_PV_an": 1472,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     858000,
+     702000
+    ],
+    "E_PV": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1560,
+    "E_PV_an": 0,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     327800,
+     268200
+    ],
+    "E_PV": [
+     796200,
+     1857800
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 596,
+    "E_PV_an": 2654,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 20,
+    "Q_ecs": [
+     652300,
+     533700
+    ],
+    "E_PV": [
+     1800000,
+     4200000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1186,
+    "E_PV_an": 120000,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1068650,
+     874350
+    ],
+    "E_PV": [
+     389400,
+     908600
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1943,
+    "E_PV_an": 1298,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 20,
+    "Q_ecs": [
+     1269950,
+     1039050
+    ],
+    "E_PV": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2309,
+    "E_PV_an": 0,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 3,
+    "Q_ecs": [
+     1485000,
+     1215000
+    ],
+    "E_PV": [
+     1800000,
+     4200000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2700,
+    "E_PV_an": 18000,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 3,
+    "Q_ecs": [
+     1129150,
+     923850
+    ],
+    "E_PV": [
+     388800,
+     907200
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2053,
+    "E_PV_an": 3888,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     674300,
+     551700
+    ],
+    "E_PV": [
+     512700,
+     1196300
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1226,
+    "E_PV_an": 1709,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     321750,
+     263250
+    ],
+    "E_PV": [
+     900000,
+     2100000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 585,
+    "E_PV_an": 3000,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     944900,
+     773100
+    ],
+    "E_PV": [
+     900000,
+     2100000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1718,
+    "E_PV_an": 3000,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1485000,
+     1215000
+    ],
+    "E_PV": [
+     1428000,
+     3332000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2700,
+    "E_PV_an": 4760,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 3,
+    "Q_ecs": [
+     1431100,
+     1170900
+    ],
+    "E_PV": [
+     1271100,
+     2965900
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2602,
+    "E_PV_an": 12711,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 3,
+    "Q_ecs": [
+     1485000,
+     1215000
+    ],
+    "E_PV": [
+     4500,
+     10500
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2700,
+    "E_PV_an": 45,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 3,
+    "Q_ecs": [
+     1275450,
+     1043550
+    ],
+    "E_PV": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2319,
+    "E_PV_an": 0,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1497650,
+     1225350
+    ],
+    "E_PV": [
+     630000,
+     1470000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2723,
+    "E_PV_an": 2100,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     165000,
+     135000
+    ],
+    "E_PV": [
+     590400,
+     1377600
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 300,
+    "E_PV_an": 1968,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     625900,
+     512100
+    ],
+    "E_PV": [
+     630000,
+     1470000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1138,
+    "E_PV_an": 2100,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 2,
+    "Q_ecs": [
+     1861200,
+     1522800
+    ],
+    "E_PV": [
+     148500,
+     346500
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 3384,
+    "E_PV_an": 990,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1485000,
+     1215000
+    ],
+    "E_PV": [
+     1063800,
+     2482200
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2700,
+    "E_PV_an": 3546,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     374000,
+     306000
+    ],
+    "E_PV": [
+     504600,
+     1177400
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 680,
+    "E_PV_an": 1682,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 3,
+    "Q_ecs": [
+     1485000,
+     1215000
+    ],
+    "E_PV": [
+     261600,
+     610400
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2700,
+    "E_PV_an": 2616,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 20,
+    "Q_ecs": [
+     165000,
+     135000
+    ],
+    "E_PV": [
+     1800000,
+     4200000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 300,
+    "E_PV_an": 120000,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     165000,
+     135000
+    ],
+    "E_PV": [
+     852000,
+     1988000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 300,
+    "E_PV_an": 2840,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     165000,
+     135000
+    ],
+    "E_PV": [
+     125400,
+     292600
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 300,
+    "E_PV_an": 418,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 2,
+    "Q_ecs": [
+     832150,
+     680850
+    ],
+    "E_PV": [
+     315000,
+     735000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 1513,
+    "E_PV_an": 2100,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 3,
+    "Q_ecs": [
+     1485000,
+     1215000
+    ],
+    "E_PV": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2700,
+    "E_PV_an": 0,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "51",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     1155000,
+     945000
+    ],
+    "E_PV": [
+     1114800,
+     2601200
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2100,
+    "E_PV_an": 3716,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     165000,
+     135000
+    ],
+    "E_PV": [
+     7500,
+     17500
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 300,
+    "E_PV_an": 25,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 1,
+    "Q_ecs": [
+     165000,
+     135000
+    ],
+    "E_PV": [
+     533700,
+     1245300
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 300,
+    "E_PV_an": 1779,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "136",
+    "Nb_ce": 3,
+    "Q_ecs": [
+     1485000,
+     1215000
+    ],
+    "E_PV": [
+     1180800,
+     2755200
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2700,
+    "E_PV_an": 11808,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 2,
+    "Q_ecs": [
+     165000,
+     135000
+    ],
+    "E_PV": [
+     900000,
+     2100000
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 300,
+    "E_PV_an": 6000,
+    "hors_domaine": 1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "version_ballon": "102",
+    "Nb_ce": 2,
+    "Q_ecs": [
+     1170400,
+     957600
+    ],
+    "E_PV": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "E_ecs_an": 2128,
+    "E_PV_an": 0,
+    "hors_domaine": 0
+   },
+   "intermediate": {}
+  }
+ ]
+}

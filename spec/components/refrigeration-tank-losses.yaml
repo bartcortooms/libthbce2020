@@ -1,0 +1,159 @@
+id: refrigeration-tank-losses
+title: Heat that a tank warmed by refrigeration loses in one hour
+version: 0.1.3
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.24.4 (Eqs. 3381 to 3387) and step E2, p. 1848'
+  sheet: 16.24 C_GEN_Récupération_de_chaleur_sur_installations_frigorifiques_RIDEL_Energy
+  previous:
+    text: Annex to the arrêté on this system for Th-BCE 2012 (NOR LOGL2026871A), 21 pages
+    edition: d9d262d4c70df0aaa02542127a655377b89670db1084ce14df7b9ffe5123f849
+    pages: pages of the PDF
+summary: >
+  A shop or a restaurant cools food, and the machines that do so give off heat. This system warms a tank of heating water with that heat. The water of the tank then warms the hot water in a second tank, and if wanted the rooms.
+  This component divides the tank into four equal zones and says how much heat each of them loses to the room around it.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour, in every hour of the year, before the first draw. The losses use the temperatures at the end of the hour before, and the run hot-water of refrigeration-tank-zones takes them off. refrigeration-tank-draw describes the order of the whole hour.
+  Everything is for one tank of heating water. The sheet has no number of tanks: for tanks that work as one, enter the total volume, and the sum of their loss coefficients as a certified value. The default for the total volume would be too small: it knows one tank.
+
+constants:
+  N_zone: { unit: '1', value: '4', eq: '3381', page: 1842, meaning: number of zones. The names of the numbers in this list are ours }
+  f_justified: { unit: '1', value: '1.1', section: 16.24.4, page: 1842, meaning: factor on a value that was tested and not certified }
+  UA_1: { unit: W/K, value: '0.175', section: 16.24.4, page: 1842, meaning: 'default loss coefficient of a tank of one litre. The figure prints the number without a unit. With litres it gives the default of Eq. 1768 (p. 1092) for ordinary tanks' }
+  e_UA: { unit: '1', value: '0.55', section: 16.24.4, page: 1842, meaning: power of the volume in the default }
+  one_litre: { unit: L, value: '1', basis: The figure on p. 1842 raises the volume in litres to a power, meaning: turns the volume into a number }
+
+inputs:
+  V_tot: { unit: L, meaning: 'volume of the whole tank (Table 423, p. 1839)' }
+  Statut_UA: { unit: choice, one_of: [certified, justified, default], meaning: 'where the loss coefficient comes from (Table 423, p. 1839): certified (0), justified by a test in an accredited laboratory (1) or default (2)' }
+  UA_S: { unit: W/K, meaning: 'loss coefficient of the whole tank, entered by the user, printed UA. No effect if Statut_UA is default, but it must still be a number that is not negative, for example 0' }
+  theta_amb: { unit: degC, from: air-around-the-generation, meaning: 'temperature of the air around the tank in this hour, printed Tamb (p. 1836)' }
+
+state:
+  theta_b1_prev: { unit: degC, from: refrigeration-tank-zones.theta_b1, run: heating, meaning: 'temperature of zone 1, at the bottom, at the end of the hour before, printed T1(h−1)', initial: { is: 60, because: 'Eq. 3385, p. 1842, with Tcons_sto of Table 423, p. 1840. The 50 °C of p. 1092 is for the tanks of the general sheet' } }
+  theta_b2_prev: { unit: degC, from: refrigeration-tank-zones.theta_b2, run: heating, meaning: 'the same for zone 2', initial: { is: 60, because: 'Eq. 3385, p. 1842, with Tcons_sto of Table 423, p. 1840. The 50 °C of p. 1092 is for the tanks of the general sheet' } }
+  theta_b3_prev: { unit: degC, from: refrigeration-tank-zones.theta_b3, run: heating, meaning: 'the same for zone 3', initial: { is: 60, because: 'Eq. 3385, p. 1842, with Tcons_sto of Table 423, p. 1840. The 50 °C of p. 1092 is for the tanks of the general sheet' } }
+  theta_b4_prev: { unit: degC, from: refrigeration-tank-zones.theta_b4, run: heating, meaning: 'the same for zone 4, at the top', initial: { is: 60, because: 'Eq. 3385, p. 1842, with Tcons_sto of Table 423, p. 1840. The 50 °C of p. 1092 is for the tanks of the general sheet' } }
+
+equations:
+  V_z: { unit: L, eq: '3381, 3382, 3383', page: 1842, is: V_tot / N_zone, meaning: 'volume of each zone. All are equal, so it is also that of the smallest one, printed Vz_min. The volume of the tank divided by it is 4, the number Nbiter of refrigeration-tank-draw' }
+  UA_S_util:
+    unit: W/K
+    page: 1842
+    basis: 'Figure in 16.24.4, without a number'
+    is: >
+      UA_S if Statut_UA == 'certified' else (f_justified * UA_S if Statut_UA == 'justified' else UA_1 * (V_tot / one_litre) ** e_UA)
+    meaning: 'loss coefficient that the calculation uses, printed UA_utile'
+  U_z: { unit: W/K, eq: '3384', page: 1842, is: UA_S_util * (V_z / V_tot), meaning: the part of one zone }
+  phi_pertes_1: { unit: W, eq: '3386', page: '1843, 1848', is: U_z * (theta_b1_prev - theta_amb), meaning: 'heat that zone 1 loses, printed Pe1. Below 0 if the air is warmer. Table 423 gives it in Wh, for one hour the same number' }
+  phi_pertes_2: { unit: W, eq: '3386', page: '1843, 1848', is: U_z * (theta_b2_prev - theta_amb), meaning: 'the same for zone 2' }
+  phi_pertes_3: { unit: W, eq: '3386', page: '1843, 1848', is: U_z * (theta_b3_prev - theta_amb), meaning: 'the same for zone 3' }
+  phi_pertes_4: { unit: W, eq: '3386', page: '1843, 1848', is: U_z * (theta_b4_prev - theta_amb), meaning: 'the same for zone 4. See the reading losses-of-the-top-zone' }
+  phi_pertes: { unit: W, eq: '3387', page: '1843, 1848', is: phi_pertes_1 + phi_pertes_2 + phi_pertes_3 + phi_pertes_4, meaning: 'heat that the whole tank loses, printed Pe' }
+
+outputs: [V_z, UA_S_util, phi_pertes_1, phi_pertes_2, phi_pertes_3, phi_pertes_4, phi_pertes]
+
+readings:
+  time-of-the-losses:
+    kind: wording
+    question: Do the losses count with the temperatures at the start of the hour or after the draws?
+    where: 'Eq. 3386, p. 1843, against step E2, p. 1848'
+    options:
+      start-of-the-hour:
+        says: Those at the start, the end of the hour before.
+      after-the-draws:
+        says: 'Those after the draws. Pass the results of the run draw-5 of refrigeration-tank-zones.'
+        effect: elsewhere
+        in: caller
+    chosen: start-of-the-hour
+    because: 'Step E2 prints Tz(h−1), although it stands after the draws. Eq. 3386 prints Tz(h), but only for the first step, where both are the same (Eq. 3385). Two judges who saw only the pages chose this apart from each other, 96 and 94 % sure.'
+    in_2012: The annex for Th-BCE 2012 prints step E2 in the same way (p. 12).
+    status: The step itself settles it. No official answer known.
+  losses-of-the-top-zone:
+    kind: error
+    question: Does the top zone lose heat too?
+    where: 'The loop of step E2, p. 1848, against Eqs. 3386 and 3387, p. 1843'
+    options:
+      like-the-others:
+        says: Yes. All four zones lose heat.
+      none:
+        says: 'No. The loop raises z before it asks whether z is 4, and so ends before that zone.'
+        sets:
+          phi_pertes_4: 0 * U_z * (theta_b4_prev - theta_amb)
+    chosen: like-the-others
+    because: >
+      Reason A: Eq. 3386 calculates the loss for z = 1 to 4, and Eq. 3387 and step E2 itself add up four of them. Step E5 (p. 1849) takes a loss from each zone. A loop that leaves out the warmest zone has its test one step too early. Two judges who saw only the pages chose this apart from each other, 95 and 97 % sure.
+    in_2012: The annex for Th-BCE 2012 draws the same loop (p. 12).
+    status: No official correction known. The text around it settles it.
+  losses-of-a-cold-tank:
+    kind: contradiction
+    question: Can a zone that is colder than the room gain heat from it?
+    where: 'Eq. 3386, p. 1843, and step E2, p. 1848, against Table 423, p. 1840'
+    options:
+      it-can:
+        says: Yes. The loss is then negative.
+      never-below-0:
+        says: 'No. The loss is cut off at 0, the lowest value that Table 423 allows.'
+        sets:
+          phi_pertes_1: 'max(U_z * (theta_b1_prev - theta_amb), 0 * U_z * (theta_b1_prev - theta_amb))'
+          phi_pertes_2: 'max(U_z * (theta_b2_prev - theta_amb), 0 * U_z * (theta_b2_prev - theta_amb))'
+          phi_pertes_3: 'max(U_z * (theta_b3_prev - theta_amb), 0 * U_z * (theta_b3_prev - theta_amb))'
+          phi_pertes_4: 'max(U_z * (theta_b4_prev - theta_amb), 0 * U_z * (theta_b4_prev - theta_amb))'
+    chosen: it-can
+    because: >
+      Neither formula has a minimum, and where the sheet wants one it prints it, as in steps E3 and C1. The limits in the tables say what is expected. The sheet on heat pumps around a tank has the same formula for a tank with a bottom of 15 °C (pp. 1796 and 1806).
+      It rarely matters: the tank is kept at 60 °C, and the water that comes back is warmer than most rooms. Two judges who saw only the pages chose this apart from each other, 82 and 73 % sure.
+    status: No official answer known.
+    doubt: { level: medium, sign: outvoted, would_choose: never-below-0, against: 'Table 423 (p. 1840) gives 0 as the lowest value of the loss.' }
+  hours-without-hot-water:
+    kind: gap
+    question: Does the tank lose heat, and is it refilled, in an hour in which the hot water tank asks for nothing?
+    where: 'Steps E2 to E5, pp. 1846 to 1850, with p. 675'
+    options:
+      every-hour:
+        says: Yes. The steps for hot water are done in every hour of the year, with a demand of 0 if nothing is asked.
+      only-when-asked:
+        says: 'No. The system is called for hot water only if heat is asked, or in an hour for hot water only. In other hours leave out the steps for hot water. The tank then loses nothing, tank-totals gets no loss, and the rooms start from the last temperatures and from condensers of which nothing was taken.'
+        effect: elsewhere
+        in: caller
+    chosen: every-hour
+    because: >
+      A tank loses heat in every hour, and only step E2 takes it off. The steps for the rooms have no losses and use what step E4 left of the condensers, so they need the steps for hot water before them.
+      Against it, pp. 675 and 678 call a heater for hot water only when there is a demand, or in an hour for hot water only, and never on days without hot water. Two judges who saw only the pages chose this apart from each other, 82 and 80 % sure.
+    status: No official answer known.
+    doubt: { level: medium, sign: judged-again, would_choose: only-when-asked, against: 'Page 675 calls a heater for hot water only when there is a demand, or in an hour for hot water only.' }
+
+domain:
+  - { require: V_tot > 0, because: a tank holds water }
+  - { require: UA_S >= 0, because: 'a loss coefficient is not negative (p. 1839)' }
+
+properties:
+  - name: the zones fill the tank
+    zero: V_z + V_z + V_z + V_z - V_tot
+  - name: the total follows the mean temperature of the water
+    zero: 4 * phi_pertes - UA_S_util * (theta_b1_prev + theta_b2_prev + theta_b3_prev + theta_b4_prev - 4 * theta_amb)
+  - name: two zones differ in loss as they differ in temperature
+    zero: 4 * (phi_pertes_4 - phi_pertes_1) - UA_S_util * (theta_b4_prev - theta_b1_prev)
+  - name: two neighbours too
+    zero: 4 * (phi_pertes_3 - phi_pertes_2) - UA_S_util * (theta_b3_prev - theta_b2_prev)
+  - name: a zone as warm as the air loses nothing
+    when: theta_b1_prev == theta_amb
+    zero: phi_pertes_1
+  - name: a certified value is used as it is
+    when: Statut_UA == 'certified'
+    zero: UA_S_util - UA_S
+  - name: a justified value is a tenth higher
+    when: Statut_UA == 'justified'
+    zero: 10 * (UA_S_util - UA_S) - UA_S
+  - name: the default grows as the volume to the power 11/20
+    when: Statut_UA == 'default'
+    zero: (UA_S_util / UA_1) ** 20 / (V_tot / one_litre) ** 11 - 1
+  - name: only differences of temperature matter
+    shift: { by: '7', of: [theta_b1_prev, theta_b2_prev, theta_b3_prev, theta_b4_prev, theta_amb], outputs: [] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

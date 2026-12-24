@@ -31,6 +31,7 @@ The tools need Python 3 with `pyyaml` and `mpmath`:
 
 ```sh
 python3 spec/tools/check.py                          # units, order, citations and properties
+python3 spec/tools/check.py --jobs 3                 # the same, over three processes. vectors.py --check takes it too
 python3 spec/tools/compare.py COMPONENT --random 1000 -- ./your-program
 python3 spec/tools/mutate.py COMPONENT --jobs 4      # which planted errors would go unnoticed
 python3 spec/tools/mutate.py COMPONENT --comparisons # only < for <= and > for >=, much faster
@@ -38,6 +39,8 @@ python3 spec/tools/chain.py                          # the components of a group
 python3 spec/tools/follow.py                         # which result each input takes, in buildings on paper
 python3 spec/tools/prose_links.py                    # results that nobody takes, and words that promise a link that is not there
 python3 spec/tools/year.py                           # the invented year, in about 12 seconds
+python3 spec/tools/order.py                          # the order of the known years, against the links. --year Y --hour H writes one hour out
+python3 spec/tools/values.py                         # which value counts where a name stands in several places
 python3 spec/tools/doubts.py                         # writes DOUBTS.md: where a choice could change
 python3 -m unittest discover -s spec/tools
 ```

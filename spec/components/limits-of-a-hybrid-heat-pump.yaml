@@ -1,0 +1,258 @@
+id: limits-of-a-hybrid-heat-pump
+title: Outdoor temperature below which a hybrid heat pump leaves the heating to its boiler
+version: 0.1.3
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.4.2, 16.4.3.1 and 16.4.3.2
+  sheet: 16.4 FA_PAC_hybrides electriques gaz
+summary: >
+  A hybrid heat pump is one product with a small electric heat pump and a gas or oil boiler. Its control uses the one that needs less primary energy, which is the energy counted at its origin, before power stations and networks.
+  In cold weather the boiler wins. The method does not compare the two in every hour. It gives the heat pump a lowest outdoor temperature, which this component calculates once. Below it the boiler heats the rooms alone.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once for the heat pump of a hybrid product. The heat pump is that of sheet 8.23, from outdoor air to water, and the boiler that of combustion-boiler. This component adds the only data in which their heating differs from two separate machines. Give the results to heat-pump-in-an-hour, in its run for heating. The machine may cool too (p. 1430), but the sheet says nothing more about it: its limits for cooling are those of the maker.
+
+  The rooms: the generation is a cascade. The heat pump is asked first and the boiler for the rest, through demand-on-one-of-several-heaters. Below the limit the rest is everything. Above it both can work in the same hour (p. 1430). See the reading heat-pump-first.
+  Hot water, one of three kinds (p. 1431):
+  1. The boiler makes it while it is used. The heat pump has no part in it. The boiler makes hot water first and heats with the time that is left, as any boiler for both.
+  2. The boiler warms a tank. The heat pump has no part in it. The boiler is then the only and main heater of that tank, and still the second of the cascade for the rooms. See the reading tank-of-the-boiler.
+  3. The heat pump warms a tank first and the boiler adds what is missing. The heat pump is the main heater of the tank and the boiler its backup, inside the same tank. See the reading boiler-in-or-after-the-tank. The heat pump makes its hot water with heat-pump-hot-water-before-heating, and its table of powers is that of hot-water-table-of-a-hybrid-heat-pump.
+  Everything else, such as the part load, the power at rest and the losses of the boiler, comes from the maker (p. 1434) and follows the two general sheets.
+
+  The sheet is for houses, detached or in a row, with a condensing boiler below 70 kW, a heat pump from outdoor air to water of at most 5 kW, and a tank of at most 500 L if the heat pump warms it (p. 1430). The emitters are radiators, floors, ceilings or fan coils with water. See the reading outside-the-scope.
+
+constants:
+  theta_lim_max: { unit: degC, value: '100', section: 16.4.3.2, page: 1432, meaning: 'the value fixed for Theta_Max_Av, the highest that Table 143 allows (p. 751)' }
+  theta_gel: { unit: degC, value: '0', basis: Water freezes at 0 °C, meaning: 'coldest heating water that this component takes. The name is ours' }
+  a_COP: { unit: K, value: '-5.75', section: 16.4.3.2, page: 1432, meaning: 'degrees for each point of COP: a better heat pump works in colder weather. The names of the numbers in this list are ours' }
+  a_dep: { unit: '1', value: '0.1', section: 16.4.3.2, page: 1432, meaning: 'degrees for each degree of the heating water: warmer water makes the heat pump stop earlier' }
+  theta_0: { unit: degC, value: '17.75', section: 16.4.3.2, page: 1432, meaning: the number without a factor in the same formula }
+  theta_bas_degivre: { unit: degC, value: '-5', section: 16.4.3.2, page: 1432, meaning: 'lowest limit of a machine that can defrost itself' }
+  theta_bas_sans: { unit: degC, value: '3', section: 16.4.3.2, page: 1432, meaning: 'lowest limit of one that cannot. Below it frost would grow on its outdoor unit' }
+
+inputs:
+  degivre: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether the heat pump can remove the frost from its outdoor unit, printed « la PAC dégivre ». The maker says so. The general sheet has no such input, and no page gives a value for a maker who says nothing' }
+  COP_pivot: { unit: '1', from: heat-pump-performance-table, meaning: 'COP of the heat pump at the pivot of its table for heating (outdoor air at 7 °C, water at 32.5 °C on average), printed COPpivot. Take the table calculated for heating, also if there is one for hot water. See the readings corrected-or-entered-cop and pivot-of-which-service' }
+  theta_dep_dim_ch: { unit: degC, meaning: 'design departure temperature of the heating water, the same as in temperatures-of-the-heating-pipes. With several networks give the highest, and with a constant return the design return plus the design drop. See the reading several-networks' }
+
+equations:
+  theta_calc: { unit: degC, basis: 'First term of both formulas on p. 1432, printed without a number. The name is ours', is: a_COP * COP_pivot + a_dep * theta_dep_dim_ch + theta_0, meaning: 'outdoor temperature at which the boiler becomes the better of the two, before the lowest limit' }
+  theta_min_am: { unit: degC, basis: 'Both formulas on p. 1432, printed Theta_min_am without a number', is: "max(theta_calc, theta_bas_degivre) if degivre == 'yes' else max(theta_calc, theta_bas_sans)", meaning: 'lowest outdoor temperature at which the heat pump heats the rooms. Exactly at it the machine still works (Eq. 1296, p. 814)' }
+  theta_max_av: { unit: degC, basis: 'Value fixed in words, p. 1432', is: theta_lim_max, meaning: 'highest temperature on the side of the heat. No heating water is warmer, so it never stops the machine. The real limit of the product does not count here. See the reading limits-of-the-maker' }
+  Lim_theta: { unit: choice, one_of: [none, either, both], basis: 'Value fixed in words, p. 1431', is: "'both'", meaning: 'kind of limit. The page prints the number 2 with words that belong to the number 1. See the reading number-or-words' }
+
+outputs: [Lim_theta, theta_max_av, theta_min_am]
+
+readings:
+  number-or-words:
+    kind: contradiction
+    question: Does the heat pump stop when one of its two limits is passed, or only when both are?
+    where: 'Lim_Theta, p. 1431: the number 2 with the words « l’une ou l’autre température de source », against the list on p. 751 and Eq. 1296, p. 814. Also pp. 1592 and 1595'
+    options:
+      one-is-enough:
+        says: When one of them is passed, as the words say. It is number 1 in the list of the general sheet.
+        sets:
+          Lim_theta: "'either'"
+      both-are-needed:
+        says: Only when both are passed, as number 2 of the general sheet.
+        effect: as-printed
+    chosen: one-is-enough
+    because: >
+      This departs from the printed number, because other official passages contradict it. Page 751 gives number 1 the words that stand here, and number 2 the words « l’une et l’autre ». Page 1431 says that the heat pump stops when limits are passed (« des limites », without saying whether one is enough) and that the boiler then takes over the demand.
+      With number 2 this never happens: the other limit is 100 °C, and no heating water is warmer. The formula for the lowest outdoor temperature would then change nothing in any hour.
+      The list of another sheet numbers the two the other way round: on pp. 1592 and 1595 number 2 has the very words of p. 1431. The number was probably taken from there, and the words with it.
+    status: No official answer known. Two judges who saw only the pages chose this apart from each other, 93 and 97 % sure.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: both-are-needed
+      against: 'The page prints the number 2, and that is what is entered. In the general sheet it means that both limits must be passed (pp. 751 and 814).'
+  limits-of-the-maker:
+    kind: gap
+    question: What if the maker gives narrower limits for heating, for example no work below 5 °C outdoors or above 55 °C in the water?
+    where: 'Theta_Max_Av and Theta_min_am, p. 1432, with 16.4.3.4, p. 1434, and p. 814'
+    options:
+      those-of-the-sheet:
+        says: They do not count. The two values of this sheet take their place.
+      the-narrower:
+        says: The narrower limit counts on each side. Give heat-pump-in-an-hour the higher of the two outdoor temperatures and the lower of the two water temperatures.
+        effect: elsewhere
+        in: caller
+    chosen: those-of-the-sheet
+    because: >
+      The page says that the parameters take these values, and p. 1434 leaves only the other parameters to the maker. The 100 °C most likely means that the limit of the product is left out. Against it, p. 814 says that the maker defines the limits, and a machine cannot work where it is not made for.
+    status: No official answer known. Two judges who saw only the pages chose this apart from each other, both 72 % sure.
+  limits-for-which-service:
+    kind: contradiction
+    question: Do these limits hold for heating the rooms, for making hot water, or for both?
+    where: 'The words « en ECS » beside Lim_Theta, p. 1431, and Theta_Max_Av, p. 1432, against the heading and the first sentences of 16.4.3.2, p. 1431'
+    options:
+      rooms:
+        says: For heating the rooms. For hot water the heat pump has the limits of its maker.
+      hot-water-too:
+        says: For both. Give the results to heat-pump-hot-water-before-heating as well.
+        effect: elsewhere
+        in: caller
+      hot-water-only:
+        says: For hot water only. The rooms are heated by the heat pump in any weather that its maker allows.
+        effect: elsewhere
+        in: caller
+    chosen: rooms
+    because: >
+      The section is called control of the heating mode, speaks of the primary energy of heating, and names Theta_min_am_Ch. The general sheet has separate limits for each service (p. 751). The section also holds for the two kinds of product whose heat pump makes no hot water (p. 1431), where limits for hot water would mean nothing. For hot water the next section has another way to do the same (16.4.3.3, p. 1432).
+      Against it, two of the three definitions say hot water, and the third names no service.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: hot-water-too
+      against: 'The definitions of the kind of limit (p. 1431) and of the highest water temperature (p. 1432) both say « en ECS ».'
+  corrected-or-entered-cop:
+    kind: gap
+    question: Is the COP in the formula the one that was entered, or the one after the correction for its proof?
+    where: 'COPpivot, p. 1432, with Eq. 1238, p. 763, and p. 1433'
+    options:
+      corrected:
+        says: The corrected one, which the calculation uses. A tested value that is not certified has lost a tenth, and a declared one a fifth or more, because it stops at 3.5 (p. 763).
+      entered:
+        says: The one that was entered. Pass that. A machine without a certificate then works in colder weather than its COP in the calculation justifies.
+        effect: elsewhere
+        in: caller
+    chosen: corrected
+    because: >
+      The page calls it the pivot COP of the heat pump and says no more. Page 1433 says of COPpivot that the penalty is already in it, though only for a declared or default value of the hot water. The limit stands for the temperature at which the boiler becomes better, and that depends on the COP with which the heat pump is calculated.
+      Against it, the formula describes a property of the product, and its real control knows nothing of certificates. For a justified COP of 4 the two limits are 2.3 K apart, as long as neither is at its lowest value. With the default value there is no entered COP, and only the reduced 2.8 exists.
+      For the table of hot water p. 1434 names the COP before the correction, and there we compare that one: see the reading cop-that-is-compared of hot-water-table-of-a-hybrid-heat-pump. Page 1432 has no such name.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: entered
+      against: 'The formula describes when the control of the product changes over (p. 1432), and that does not depend on the proof of its COP. The table of hot water in the same sheet is judged by the COP before the correction (p. 1434).'
+  pivot-of-which-service:
+    kind: gap
+    question: Is it the pivot COP for heating or that for hot water?
+    where: 'COPpivot, p. 1432. A heat pump for both has two tables'
+    options:
+      heating:
+        says: That for heating.
+      hot-water:
+        says: That for hot water, at 7 °C outdoors and 45 °C. Pass that.
+        effect: elsewhere
+        in: caller
+    chosen: heating
+    because: >
+      The formula stands in the section on heating, has the design temperature of the heating beside it, and holds also for products whose heat pump makes no hot water. Against it, the lines above it say hot water. See the reading limits-for-which-service.
+    status: No official answer known.
+  several-networks:
+    kind: gap
+    question: Which departure temperature counts if a house has two networks, for example a warm floor and radiators, or none that is entered?
+    where: 'θdep_dim_ch, p. 1432, with Table 95, p. 571'
+    options:
+      highest:
+        says: The highest. With a constant return temperature, for which the design departure is not entered, it is the design return plus the design drop.
+      each-its-own:
+        says: That of each network. The heat pump then has a limit for each, which the general sheet cannot use.
+        effect: not-calculated
+    chosen: highest
+    because: >
+      The heat pump has one limit, and the page speaks of one temperature. The heaters work at the temperature of the network with the highest mean of departure and return (Eq. 1010, p. 672). The exceptions are a generation with a constant temperature, a restart after an absence, and an hour with only heat left over from before (pp. 671 and 672). So the COP follows that one. It is nearly always the one with the highest departure too. Table 95 defines the symbol only for a constant departure and for one that follows the weather.
+      The effect is small: ten degrees more or less in the water move the limit by 1 K.
+    status: No official answer known.
+  heat-pump-first:
+    kind: gap
+    question: How do the heat pump and the boiler share the heating above the limit?
+    where: '16.4.2, p. 1430, and 16.4.3.2, p. 1431, with p. 654'
+    options:
+      heat-pump-then-boiler:
+        says: The heat pump gives what it can, and the boiler the rest in the same hour.
+      never-together:
+        says: One of them works in an hour. If the heat pump is too weak, the boiler gives everything.
+        effect: elsewhere
+        in: caller
+      by-their-power:
+        says: Both together, each by its nominal power.
+        effect: elsewhere
+        in: caller
+    chosen: heat-pump-then-boiler
+    because: >
+      The sheet does not name the order of the generation. Page 1430 says that the control uses the better one and does not keep both from working when comfort needs it. Page 1431 says that the demand passes to the boiler when the heat pump stops. In a cascade the order follows performance, and what is missing goes to the next heater (p. 654). A generation with a tank is always a cascade (p. 673).
+    status: No official answer known. The pages lead to the choice.
+  tank-of-the-boiler:
+    kind: contradiction
+    question: If the boiler alone makes the hot water in a tank, what does the generation contain?
+    where: 'Kind 2 on p. 1431: the sentences against the list of parts'
+    options:
+      tank-with-the-boiler:
+        says: A tank with the boiler as its only heater, and the heat pump beside it for the rooms.
+      tank-with-the-heat-pump:
+        says: The heat pump as main heater of the tank, as the name « source_ballon_base » in the list says.
+        effect: elsewhere
+        in: caller
+      no-tank:
+        says: No tank, because the list has none. The boiler makes hot water while it is used.
+        effect: elsewhere
+        in: caller
+    chosen: tank-with-the-boiler
+    because: >
+      The sentences say that it works as a condensing boiler with a tank and that the heat pump has no part in the hot water. The list names only the heat pump and the boiler. For the heat pump it has the name of an object that is a main heater of a tank, but refers to the sheet of the plain heat pump, and only kind 3 has the one for two services. Without a tank kind 2 would be the same as kind 1.
+      A boiler that warms a tank for hot water may also heat the rooms at once (pp. 667 and 1156).
+    status: The sentences settle it. No official answer known.
+  boiler-in-or-after-the-tank:
+    kind: gap
+    question: If the heat pump warms the tank first, where does the boiler add its heat?
+    where: 'Kind 3 on p. 1431, and p. 1434, with Tableau 291, p. 1155'
+    options:
+      in-the-tank:
+        says: In the same tank, as a backup inside (type 1 of the table).
+      in-a-second-tank:
+        says: In a second tank behind the first (type 2).
+        effect: elsewhere
+        in: caller
+      after-the-tank:
+        says: Behind the tank, in the water that flows to the taps (type 3).
+        effect: elsewhere
+        in: caller
+    chosen: in-the-tank
+    because: >
+      The sheet always speaks of one tank (pp. 1430, 1431 and 1434), which leaves out type 2. The heat pump warms the water of the tank first, and the boiler adds what is missing to the setpoint (p. 1431). Page 1434 calls it « Source_ballon_appoint_Combustion », a backup source of a tank. Against it, the sheet gives no number of the type, and the object that holds both generators is an assembly that type 3 fits too. A product whose boiler heats the water behind the tank would be of that type.
+    status: No official answer known. Two judges who saw only the pages chose this apart from each other, 75 and 78 % sure.
+  outside-the-scope:
+    kind: gap
+    question: What holds for a product outside the limits of the sheet, for example a heat pump of 8 kW?
+    where: 16.4.2, p. 1430
+    options:
+      other-rules:
+        says: This sheet does not hold. Describe the heat pump and the boiler as two separate machines, with the limits of the maker.
+      refused:
+        says: It cannot be calculated at all.
+        effect: elsewhere
+        in: caller
+    chosen: other-rules
+    because: >
+      The page limits the method of this sheet, and the general sheets have no such limit. It does not say at which temperatures the 5 kW hold. This component does not check the scope, because it does not get these data.
+    status: No official answer known.
+
+domain:
+  - { require: COP_pivot > 0, because: a heat pump gives heat }
+  - { require: theta_dep_dim_ch >= theta_gel and theta_dep_dim_ch <= theta_lim_max, because: 'it is liquid water. Within these bounds the result also stays within those of p. 751, −50 to 100 °C' }
+
+properties:
+  - name: the limit is never below that of the kind of machine
+    true: "theta_min_am >= theta_bas_degivre and (degivre == 'yes' or theta_min_am >= theta_bas_sans)"
+  - name: warmer heating water never lets it work in colder weather
+    rises: { by: '10', of: [theta_dep_dim_ch], outputs: [theta_min_am] }
+  - name: above the lowest limit four points of COP are worth 23 K, and ten degrees in the water 1 K
+    when: "theta_min_am > theta_bas_sans or (degivre == 'yes' and theta_min_am > theta_bas_degivre)"
+    zero: 40 * (theta_min_am - theta_0) - 40 * a_COP * COP_pivot - 4 * (theta_dep_dim_ch - theta_gel)
+  - name: the lowest limit counts only where the formula gives less
+    when: "theta_min_am == (theta_bas_degivre if degivre == 'yes' else theta_bas_sans)"
+    true: 10 * (theta_min_am - theta_0) >= 10 * a_COP * COP_pivot + (theta_dep_dim_ch - theta_gel)
+  - name: the other limit is the highest that can be entered, and passing one limit is enough
+    true: "theta_max_av == theta_lim_max and Lim_theta == 'either'"
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed, and continuous at its limit.

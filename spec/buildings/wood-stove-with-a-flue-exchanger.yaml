@@ -1,0 +1,312 @@
+title: A wood stove with a heat exchanger in its flue
+about: 'One house of one group, larger than the stove can serve. A pellet stove with a thermostat heats the day rooms and helps in the night rooms. The supply air of the balanced ventilation takes heat from the smoke of the stove (assembly ALLIANCE, sheet 16.2) and brings it to all bedrooms, also to one that the stove does not serve. Two offices get none of this air, one that the stove helps to heat and one out of its reach. Electric heaters do the rest: one in the air duct for the bedrooms, radiators in the offices and the bathroom. Stove, exchanger and electric heaters are three generations. The hot water is left out.'
+
+things:
+  building:
+    is: 'the house as a whole, with the weather and the calendar'
+    words: [one-group, not-in-the-homes, emitters-without-pipes, whole-year]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, energy-use-of-a-zone-or-building: all, own-electricity-of-a-building: all, cep-of-a-building: all, wood-by-heater-and-fuel: all, energy-by-use-and-kind: [used], electricity-of-appliances: all, cooling-lump-sum: all, season-day-totals: all, season-running-sums: all }
+  group:
+    is: 'the rooms'
+    part_of: building
+    with: [stove-generation, exchanger-generation, electric-generation, stove-network, exchanger-network, electric-network, ventilation]
+    words: []
+    runs: { emitter-shares-with-a-stove: all, flue-heat-exchanger-of-a-stove: all, running-season-of-a-group: all, equivalent-emitter-of-a-group: all, restart-of-heating: all, heating-and-cooling-need: all, recovered-losses: all, artificial-lighting: all, demand-of-a-group-on-the-generators: all }
+  ventilation:
+    is: 'the balanced ventilation unit, whose supply fan also moves the air through the exchanger in the flue'
+    part_of: building
+    with: [group]
+    words: [supply-air-through-a-flue-exchanger]
+    runs: { balanced-ventilation-of-a-dwelling: all }
+  stove-generation:
+    is: 'the generation that is the stove'
+    part_of: building
+    words: [heats-rooms, heater-without-a-tank, not-in-a-cascade]
+    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: [heating], temperature-of-a-generation: all, generation-totals: all, heat-of-several-heaters: [heating] }
+  stove:
+    is: 'the pellet stove'
+    part_of: stove-generation
+    words: [heats-rooms, heater-without-a-tank]
+    runs: { wood-stove: all }
+  exchanger-generation:
+    is: 'the generation that stands for the exchanger in the flue'
+    part_of: building
+    words: [heats-rooms, heater-without-a-tank, not-in-a-cascade]
+    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: [heating], temperature-of-a-generation: all, generation-totals: all, heat-of-several-heaters: [heating] }
+  exchanger:
+    is: 'the imaginary heater that stands for the exchanger'
+    part_of: exchanger-generation
+    with: [group]
+    words: [heats-rooms, heater-without-a-tank, stands-for-a-flue-exchanger]
+    runs: { wood-stove: all }
+  electric-generation:
+    is: 'the generation that is the electric heaters: the one in the air duct and the radiators'
+    part_of: building
+    words: [heats-rooms, heater-without-a-tank, not-in-a-cascade]
+    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: [heating], temperature-of-a-generation: all, generation-totals: all, heat-of-several-heaters: [heating] }
+  electric-heaters:
+    is: 'these electric heaters'
+    part_of: electric-generation
+    words: [heats-rooms, heater-without-a-tank]
+    runs: { joule-generator: [heating] }
+  stove-network:
+    is: 'the fictitious network of the stove'
+    part_of: stove-generation
+    runs: { pipes-between-groups: all }
+  exchanger-network:
+    is: 'the fictitious network of the exchanger'
+    part_of: exchanger-generation
+    runs: { pipes-between-groups: all }
+  electric-network:
+    is: 'the fictitious network of the electric heaters'
+    part_of: electric-generation
+    runs: { pipes-between-groups: all }
+  stove-in-the-day-rooms:
+    is: 'the stove as the emitter of the day rooms, where it stands'
+    element: emitter
+    part_of: group
+    with: [stove-network]
+    words: [emitter-in-the-first-part, first-emitter-in-these-rooms]
+  stove-for-the-night-rooms:
+    is: 'the stove as the emitter of the night rooms, which its heat reaches'
+    element: emitter
+    part_of: group
+    with: [stove-network]
+    words: [emitter-in-the-second-part, first-emitter-in-these-rooms]
+  warm-air-in-the-night-rooms:
+    is: 'the warm air of the exchanger in the night rooms'
+    element: emitter
+    part_of: group
+    with: [exchanger-network]
+    words: [emitter-in-the-second-part, emitter-of-the-flue-exchanger, rooms-with-air-from-the-flue]
+  warm-air-out-of-reach:
+    is: 'the warm air of the exchanger in the bedroom that the stove does not serve'
+    element: emitter
+    part_of: group
+    with: [exchanger-network]
+    words: [emitter-in-the-remaining-rooms, emitter-of-the-flue-exchanger, rooms-with-air-from-the-flue]
+  duct-heater-in-the-night-rooms:
+    is: 'the electric heater in the duct, for the night rooms'
+    element: emitter
+    part_of: group
+    with: [electric-network]
+    words: [emitter-in-the-second-part, second-emitter-in-these-rooms, rooms-with-air-from-the-flue]
+  duct-heater-out-of-reach:
+    is: 'the electric heater in the duct, for the bedroom that the stove does not serve'
+    element: emitter
+    part_of: group
+    with: [electric-network]
+    words: [emitter-in-the-remaining-rooms, second-emitter-in-these-rooms, rooms-with-air-from-the-flue]
+  radiator-in-the-bathroom:
+    is: 'the electric radiator in the bathroom, alone there'
+    element: emitter
+    part_of: group
+    with: [electric-network]
+    words: [emitter-in-the-bathrooms, rooms-without-air-from-the-flue]
+  radiator-in-the-near-office:
+    is: 'the electric radiator in the office that the stove helps to heat'
+    element: emitter
+    part_of: group
+    with: [electric-network]
+    words: [emitter-in-the-second-part, second-emitter-in-these-rooms, rooms-without-air-from-the-flue]
+  radiator-in-the-far-office:
+    is: 'the electric radiator in the office out of reach of the stove, alone there'
+    element: emitter
+    part_of: group
+    with: [electric-network]
+    words: [emitter-in-the-remaining-rooms, rooms-without-air-from-the-flue]
+
+has_none:
+  - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
+  - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'a single home has no lift or escalator' }
+  - { components: [light-of-common-parts], page: '502', because: 'a single home. The sheet is for the halls and stairs that several homes share' }
+  - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
+  - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes], page: '607', because: 'no water carries the heat to the rooms, so Eq. 920 gives a shared network without losses or electricity' }
+  - { components: [losses-of-the-heating-pipes, losses-of-the-cooling-pipes], page: '585', because: 'no water carries the heat to the rooms, so Eq. 873 gives pipes without losses or electricity' }
+  - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground, pumps-of-cooling-with-the-ground], page: '984, 986', because: 'no floors or ceilings here are cooled by the ground without a machine. The sheet is for groups without cooling' }
+  - { components: [exchanger-for-cooling-with-the-ground], page: '963', because: 'no exchanger here takes cold from the ground or from ground water beside a machine' }
+  - { components: [solar-inverter], page: '1392, 1393', because: 'no solar panels with an inverter on the building or its plot' }
+  - { components: [electricity-of-a-generation-by-group], page: '1392', because: 'no machine here makes heat and electricity together, so Eq. 2520 adds up nothing' }
+  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity], page: '687', because: 'no machine here takes heat from outdoor air, water or the soil through a fan or pump of its own' }
+  - { components: [fans-of-the-emitters], page: '524', because: 'a stove and electric heaters, and warm air that the fan of the ventilation moves. No fan coils' }
+
+left_out:
+  - { components: [tank-totals, tank-totals-with-a-backup, cold-store-totals, two-part-store-totals], page: '688, 1338', because: 'the only tank would be that of the hot water, which is left out' }
+  - { components: [hot-water-pipes-of-a-group, hot-water-pipes-between-groups, loop-heater-with-computers, pipes-to-the-hot-water-substations], page: '688, 1339, 1390', because: 'the hot water with its pipes is left out. It would come on top' }
+
+expected:
+  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@stove-generation.Q_cef_gen_1_50, generation-totals@exchanger-generation.Q_cef_gen_1_50, generation-totals@electric-generation.Q_cef_gen_1_50, wood-stove@stove.Q_cef_1_40, wood-stove@exchanger.Q_cef_1_40], zero: [generation-totals@stove-generation.Q_cef_gen_2_50, generation-totals@stove-generation.Q_cef_gen_3_50, generation-totals@exchanger-generation.Q_cef_gen_2_50, generation-totals@exchanger-generation.Q_cef_gen_3_50, generation-totals@electric-generation.Q_cef_gen_2_50, generation-totals@electric-generation.Q_cef_gen_3_50], page: "688, 747, 1389", because: 'electricity for heating of all three generations, and the wood of the stove and of the exchanger, which is a type 403 generator (p. 1420). The electric heaters use no fuel. The cells for cooling and hot water are 0 in this house' }
+  - { input: own-electricity-of-a-building@building.W_elec_cons, from: [energy-use-of-a-zone-or-building@building.W_elec_cons_ch, energy-use-of-a-zone-or-building@building.W_elec_cons_fr, energy-use-of-a-zone-or-building@building.W_elec_cons_ecs, energy-use-of-a-zone-or-building@building.W_elec_cons_ecl, energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist, energy-use-of-a-zone-or-building@building.W_elec_cons_depl, electricity-of-appliances@building.W_cef_mobilier], page: "1390, 1391, 1392, 1394", because: 'one value for each use (Eq. 2535). The sums W_elec_hors_mobilier and W_elec_tous_usages would count them twice. Cooling, hot water, pumps and lifts are 0 here' }
+  - { input: own-electricity-of-a-building@building.W_elec_tous_usages_autre, from: nothing, page: 1393, because: 'there is one building, so no other building shares panels on the plot (Eq. 2525)' }
+  - { input: cep-of-a-building@building.Q_imp, from: [own-electricity-of-a-building@building.W_elec_IMP, energy-use-of-a-zone-or-building@building.Q_cef_ch_bois], zero: [energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building@building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building@building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building@building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building@building.Q_cef_fr_bois, energy-use-of-a-zone-or-building@building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building@building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building@building.Q_cef_ecs_reseau], page: "1375, 1377, 1394", because: 'imported electricity by use without the plug loads, and wood, of which all that is used is imported (Eq. 2462). The house uses no other energy' }
+  - { input: wood-by-heater-and-fuel@building.Q, from: [wood-stove@stove.Q_cef_1_40, wood-stove@exchanger.Q_cef_1_40], page: "1376, 1377, 1420", because: 'every wood heater of the building. The exchanger is described as a wood stove of 100 % and its energy falls in the cell for wood (p. 747)' }
+  - { input: energy-by-use-and-kind@building/used.Q, from: [energy-use-of-a-zone-or-building@building.Q_cef_ch_bois, energy-use-of-a-zone-or-building@building.W_elec_cons_ch, energy-use-of-a-zone-or-building@building.W_elec_cons_fr, energy-use-of-a-zone-or-building@building.W_elec_cons_ecs, energy-use-of-a-zone-or-building@building.W_elec_cons_ecl, energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist, energy-use-of-a-zone-or-building@building.W_elec_cons_depl, electricity-of-appliances@building.W_cef_mobilier], zero: [energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building@building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building@building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building@building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building@building.Q_cef_fr_bois, energy-use-of-a-zone-or-building@building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building@building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building@building.Q_cef_ecs_reseau], page: "1375, 1376", because: 'energy used, not imported: wood for heating and the electricity of each use. Q_cef_ch_elec is the same as W_elec_cons_ch and is not counted again' }
+  - { input: recovered-losses@group.phi_dec_vc_gnr, from: nothing, page: 1338, because: 'no decentralised water heaters (Eq. 2359); the hot water is left out' }
+  - { input: recovered-losses@group.phi_vc_tot, from: [generation-totals@stove-generation.phi_vc_tot, generation-totals@exchanger-generation.phi_vc_tot, generation-totals@electric-generation.phi_vc_tot], page: "688, 1339", because: 'sum over the generations that serve the group (Eq. 2362)' }
+  - { input: generation-control@stove-generation/heating.Q_fou_1, from: heat-of-several-heaters@stove-generation/heating.Q_fou_tot, page: "657, 670, 673, 677", because: 'of the hour before. What was left over is the demand less the heat that counts (Eq. 1028). With one heater and no cascade this equals wood-stove@stove.Q_fou' }
+  - { input: generation-control@exchanger-generation/heating.Q_fou_1, from: heat-of-several-heaters@exchanger-generation/heating.Q_fou_tot, page: "657, 670, 673, 677", because: 'of the hour before. What was left over is the demand less the heat that counts (Eq. 1028). With one heater and no cascade this equals wood-stove@exchanger.Q_fou' }
+  - { input: generation-control@electric-generation/heating.Q_fou_1, from: heat-of-several-heaters@electric-generation/heating.Q_fou_tot, page: "657, 670, 673, 677", because: 'of the hour before. What was left over is the demand less the heat that counts (Eq. 1028). With one heater and no cascade this equals joule-generator@electric-heaters/heating.Q_fou' }
+  - { input: temperature-of-a-generation@stove-generation.Q_req_tot_ar_ch, from: generation-control@stove-generation/heating.Q_req_tot_ar, page: 673 }
+  - { input: temperature-of-a-generation@exchanger-generation.Q_req_tot_ar_ch, from: generation-control@exchanger-generation/heating.Q_req_tot_ar, page: 673 }
+  - { input: temperature-of-a-generation@electric-generation.Q_req_tot_ar_ch, from: generation-control@electric-generation/heating.Q_req_tot_ar, page: 673 }
+  - { input: generation-totals@stove-generation.Q_cef_1_50, from: [heat-of-several-heaters@stove-generation/heating.Q_cef_50_compte], page: "670, 688", because: 'the electricity that counts. With one heater and no cascade this equals wood-stove@stove.Q_cef_1_50' }
+  - { input: generation-totals@stove-generation.Q_cef_3_50, from: nothing, page: 746, because: 'a wood stove only heats rooms' }
+  - { input: generation-totals@stove-generation.phi_vc, from: [wood-stove@stove.phi_vc], page: "688, 747", because: 'the pages set this result to 0' }
+  - { input: generation-totals@stove-generation.Q_rep_ch, from: heat-of-several-heaters@stove-generation/heating.Q_rep, page: "677, 688" }
+  - { input: generation-totals@stove-generation.Q_rep_ecs, from: nothing, page: 688, because: 'this generation makes no hot water' }
+  - { input: generation-totals@exchanger-generation.Q_cef_1_50, from: [heat-of-several-heaters@exchanger-generation/heating.Q_cef_50_compte], page: "670, 688", because: 'the electricity that counts. With one heater and no cascade this equals wood-stove@exchanger.Q_cef_1_50' }
+  - { input: generation-totals@exchanger-generation.Q_cef_3_50, from: nothing, page: 746, because: 'a wood stove only heats rooms' }
+  - { input: generation-totals@exchanger-generation.phi_vc, from: [wood-stove@exchanger.phi_vc], page: "688, 747", because: 'the pages set this result to 0' }
+  - { input: generation-totals@exchanger-generation.Q_rep_ch, from: heat-of-several-heaters@exchanger-generation/heating.Q_rep, page: "677, 688" }
+  - { input: generation-totals@exchanger-generation.Q_rep_ecs, from: nothing, page: 688, because: 'this generation makes no hot water' }
+  - { input: generation-totals@electric-generation.Q_cef_1_50, from: [heat-of-several-heaters@electric-generation/heating.Q_cef_50_compte], page: "670, 688", because: 'the electricity that counts. With one heater and no cascade this equals joule-generator@electric-heaters/heating.Q_cef_1_50' }
+  - { input: generation-totals@electric-generation.Q_cef_3_50, from: nothing, page: 692, because: 'the electric heaters only heat rooms and a Joule generator cannot do both; the hot water is left out' }
+  - { input: generation-totals@electric-generation.phi_vc, from: [joule-generator@electric-heaters/heating.phi_vc], page: "688, 692", because: 'the pages set this result to 0' }
+  - { input: generation-totals@electric-generation.Q_rep_ch, from: heat-of-several-heaters@electric-generation/heating.Q_rep, page: "677, 688" }
+  - { input: generation-totals@electric-generation.Q_rep_ecs, from: nothing, page: 688, because: 'this generation makes no hot water' }
+  - { input: heat-of-several-heaters@stove-generation/heating.Q_req_tot_ar, from: generation-control@stove-generation/heating.Q_req_tot_ar, page: "673, 677" }
+  - { input: heat-of-several-heaters@stove-generation/heating.Q_fou, from: [wood-stove@stove.Q_fou], page: 677 }
+  - { input: heat-of-several-heaters@stove-generation/heating.Q_cef_50, from: [wood-stove@stove.Q_cef_1_50], page: 747, because: 'holds the auxiliaries already, so W_aux_pro is not added' }
+  - { input: heat-of-several-heaters@stove-generation/heating.Q_cef_engen, from: [wood-stove@stove.Q_cef_1_40], page: 747 }
+  - { input: heat-of-several-heaters@exchanger-generation/heating.Q_req_tot_ar, from: generation-control@exchanger-generation/heating.Q_req_tot_ar, page: "673, 677" }
+  - { input: heat-of-several-heaters@exchanger-generation/heating.Q_fou, from: [wood-stove@exchanger.Q_fou], page: 677 }
+  - { input: heat-of-several-heaters@exchanger-generation/heating.Q_cef_50, from: [wood-stove@exchanger.Q_cef_1_50], page: 747, because: 'holds the auxiliaries already, so W_aux_pro is not added' }
+  - { input: heat-of-several-heaters@exchanger-generation/heating.Q_cef_engen, from: [wood-stove@exchanger.Q_cef_1_40], page: 747 }
+  - { input: heat-of-several-heaters@electric-generation/heating.Q_req_tot_ar, from: generation-control@electric-generation/heating.Q_req_tot_ar, page: "673, 677" }
+  - { input: heat-of-several-heaters@electric-generation/heating.Q_fou, from: [joule-generator@electric-heaters/heating.Q_fou], page: 677 }
+  - { input: heat-of-several-heaters@electric-generation/heating.Q_cef_50, from: [joule-generator@electric-heaters/heating.Q_cef_1_50], page: 693 }
+  - { input: heat-of-several-heaters@electric-generation/heating.Q_cef_engen, from: nothing, page: 693, because: 'the electric heaters use electricity only' }
+  - { input: wood-stove@stove.Q_req, from: generation-control@stove-generation/heating.Q_req, page: "677, 744" }
+  - { input: wood-stove@exchanger.Q_req, from: generation-control@exchanger-generation/heating.Q_req, page: "677, 744, 1420" }
+  - { input: joule-generator@electric-heaters/heating.Q_req, from: generation-control@electric-generation/heating.Q_req, page: "677, 690" }
+  - { input: running-season-of-a-group@group.Aut_ch, from: [season-of-a-generation@stove-generation.Aut_ch, season-of-a-generation@exchanger-generation.Aut_ch, season-of-a-generation@electric-generation.Aut_ch], page: 554, because: 'the largest over the generations that serve the group (Eq. 840)' }
+  - { input: running-season-of-a-group@group.Aut_fr, from: nothing, zero: [season-of-a-generation@stove-generation.Aut_fr, season-of-a-generation@exchanger-generation.Aut_fr, season-of-a-generation@electric-generation.Aut_fr], page: 554, because: '0, the group is not cooled' }
+  - { input: heating-and-cooling-need@group.Aut_ch_pro, from: running-season-of-a-group@group.Aut_ch_eff, page: 524, because: 'the consumption calculation takes the effective season, not the season of the group itself' }
+  - { input: heating-and-cooling-need@group.Aut_fr_pro, from: running-season-of-a-group@group.Aut_fr_eff, page: 524, because: 'the consumption calculation takes the effective season, not the season of the group itself' }
+  - { input: air-around-the-generation@stove-generation.Aut_ch, from: season-of-a-generation@stove-generation.Aut_ch, page: "554, 670" }
+  - { input: air-around-the-generation@stove-generation.Aut_fr, from: season-of-a-generation@stove-generation.Aut_fr, page: "554, 670", because: '0 all year, because nothing in the house is cooled' }
+  - { input: air-around-the-generation@exchanger-generation.Aut_ch, from: season-of-a-generation@exchanger-generation.Aut_ch, page: "554, 670" }
+  - { input: air-around-the-generation@exchanger-generation.Aut_fr, from: season-of-a-generation@exchanger-generation.Aut_fr, page: "554, 670", because: '0 all year, because nothing in the house is cooled' }
+  - { input: air-around-the-generation@electric-generation.Aut_ch, from: season-of-a-generation@electric-generation.Aut_ch, page: "554, 670" }
+  - { input: air-around-the-generation@electric-generation.Aut_fr, from: season-of-a-generation@electric-generation.Aut_fr, page: "554, 670", because: '0 all year, because nothing in the house is cooled' }
+  - { input: generation-control@stove-generation/heating.Aut_ch, from: season-of-a-generation@stove-generation.Aut_ch, page: "554, 677" }
+  - { input: generation-control@exchanger-generation/heating.Aut_ch, from: season-of-a-generation@exchanger-generation.Aut_ch, page: "554, 677" }
+  - { input: generation-control@electric-generation/heating.Aut_ch, from: season-of-a-generation@electric-generation.Aut_ch, page: "554, 677" }
+  - { input: generation-totals@stove-generation.id_relance_ch, from: temperature-of-a-generation@stove-generation.id_relance_ch, page: "670, 688" }
+  - { input: generation-totals@exchanger-generation.id_relance_ch, from: temperature-of-a-generation@exchanger-generation.id_relance_ch, page: "670, 688" }
+  - { input: generation-totals@electric-generation.id_relance_ch, from: temperature-of-a-generation@electric-generation.id_relance_ch, page: "670, 688" }
+  - { input: heat-of-several-heaters@stove-generation/heating.id_relance_ch, from: temperature-of-a-generation@stove-generation.id_relance_ch, page: 670 }
+  - { input: heat-of-several-heaters@exchanger-generation/heating.id_relance_ch, from: temperature-of-a-generation@exchanger-generation.id_relance_ch, page: 670 }
+  - { input: heat-of-several-heaters@electric-generation/heating.id_relance_ch, from: temperature-of-a-generation@electric-generation.id_relance_ch, page: 670 }
+  - { input: wood-stove@stove.eta_H_sys_n, from: nothing, page: 744, because: 'the measured efficiency of the stove is given by the project; the result of that name belongs to the exchanger' }
+  - { input: wood-stove@stove.R_dim, from: nothing, page: 744, because: 'the number of stoves is given by the project; the result of that name belongs to the exchanger' }
+  - { input: wood-stove@exchanger.eta_H_sys_n, from: flue-heat-exchanger-of-a-stove@group.eta_H_sys_n, page: 1420 }
+  - { input: wood-stove@exchanger.R_dim, from: flue-heat-exchanger-of-a-stove@group.R_dim, page: 1420, because: 'one imaginary generation stands for the exchanger' }
+  - { input: balanced-ventilation-of-a-dwelling@ventilation.Pvent_base_sou, from: flue-heat-exchanger-of-a-stove@group.Pvent_base_sou, page: "344, 1421", because: 'ALLIANCE adds 10 % to the supply fan of the unit, at both flows' }
+  - { input: balanced-ventilation-of-a-dwelling@ventilation.Pvent_pointe_sou, from: flue-heat-exchanger-of-a-stove@group.Pvent_pointe_sou, page: "344, 1421", because: 'ALLIANCE adds 10 % to the supply fan of the unit, at both flows' }
+  - { input: wood-stove@stove.P_aux_vent, from: nothing, page: 744, because: 'the power of the fan of the stove is given by the project; the result of that name belongs to the exchanger' }
+  - { input: wood-stove@exchanger.P_aux_vent, from: flue-heat-exchanger-of-a-stove@group.P_aux_vent, page: "1421, 1422", because: 'in ALLIANCE the 10 % more goes to the ventilation unit, so this result must not hold it a second time' }
+  - { input: wood-stove@stove.P_ngen, from: nothing, page: 744, because: 'the nominal power of the stove is given by the project; the result of that name belongs to the exchanger' }
+  - { input: wood-stove@exchanger.P_ngen, from: flue-heat-exchanger-of-a-stove@group.P_ngen, page: "1420, 1421" }
+  - { input: equivalent-emitter-of-a-group@stove-in-the-day-rooms.Rat_s_ch, from: emitter-shares-with-a-stove@group.Rat_s_A, page: '508, 1426' }
+  - { input: equivalent-emitter-of-a-group@stove-in-the-day-rooms.Rat_t_ch, from: emitter-shares-with-a-stove@group.Rat_t_poele_A, page: '509, 1426' }
+  - { input: equivalent-emitter-of-a-group@stove-for-the-night-rooms.Rat_s_ch, from: emitter-shares-with-a-stove@group.Rat_s_B, page: '533, 1426' }
+  - { input: equivalent-emitter-of-a-group@stove-for-the-night-rooms.Rat_t_ch, from: emitter-shares-with-a-stove@group.Rat_t_poele_B, page: '533, 1426' }
+  - { input: equivalent-emitter-of-a-group@warm-air-in-the-night-rooms.Rat_s_ch, from: flue-heat-exchanger-of-a-stove@group.Rat_s_B_air, page: '1422, 1426' }
+  - { input: equivalent-emitter-of-a-group@warm-air-in-the-night-rooms.Rat_t_ch, from: flue-heat-exchanger-of-a-stove@group.Rat_t_Ech_B, page: '1422, 1426' }
+  - { input: equivalent-emitter-of-a-group@warm-air-out-of-reach.Rat_s_ch, from: flue-heat-exchanger-of-a-stove@group.Rat_s_C_air, page: '1422, 1426' }
+  - { input: equivalent-emitter-of-a-group@warm-air-out-of-reach.Rat_t_ch, from: flue-heat-exchanger-of-a-stove@group.Rat_t_Ech_C, page: '1422, 1426' }
+  - { input: equivalent-emitter-of-a-group@duct-heater-in-the-night-rooms.Rat_s_ch, from: flue-heat-exchanger-of-a-stove@group.Rat_s_B_air, page: '1422, 1425, 1426' }
+  - { input: equivalent-emitter-of-a-group@duct-heater-in-the-night-rooms.Rat_t_ch, from: flue-heat-exchanger-of-a-stove@group.Rat_t_autre_B_air, page: '1425, 1426' }
+  - { input: equivalent-emitter-of-a-group@duct-heater-out-of-reach.Rat_s_ch, from: flue-heat-exchanger-of-a-stove@group.Rat_s_C_air, page: '1422, 1426' }
+  - { input: equivalent-emitter-of-a-group@duct-heater-out-of-reach.Rat_t_ch, from: flue-heat-exchanger-of-a-stove@group.Rat_t_autre_C_air, page: '1426' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-bathroom.Rat_s_ch, from: emitter-shares-with-a-stove@group.Rat_s_SDB, page: '1426' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-bathroom.Rat_t_ch, from: nothing, page: '1426', because: '1, for it is alone in its rooms' }
+  - { input: equivalent-emitter-of-a-group@warm-air-in-the-night-rooms.appliance, from: flue-heat-exchanger-of-a-stove@group.appliance, page: '1420, 1421' }
+  - { input: equivalent-emitter-of-a-group@warm-air-out-of-reach.appliance, from: flue-heat-exchanger-of-a-stove@group.appliance, page: '1420, 1421' }
+  - { input: equivalent-emitter-of-a-group@duct-heater-in-the-night-rooms.appliance, from: nothing, page: '513, 1418', because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@warm-air-in-the-night-rooms.convection, from: flue-heat-exchanger-of-a-stove@group.convection, page: '1420, 1421' }
+  - { input: equivalent-emitter-of-a-group@warm-air-out-of-reach.convection, from: flue-heat-exchanger-of-a-stove@group.convection, page: '1420, 1421' }
+  - { input: equivalent-emitter-of-a-group@duct-heater-in-the-night-rooms.convection, from: nothing, page: '513, 1418', because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@warm-air-in-the-night-rooms.spatial_source, from: flue-heat-exchanger-of-a-stove@group.spatial_source, page: '1420, 1421' }
+  - { input: equivalent-emitter-of-a-group@warm-air-out-of-reach.spatial_source, from: flue-heat-exchanger-of-a-stove@group.spatial_source, page: '1420, 1421' }
+  - { input: equivalent-emitter-of-a-group@duct-heater-in-the-night-rooms.spatial_source, from: nothing, page: '513, 1418', because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@warm-air-in-the-night-rooms.class_em, from: flue-heat-exchanger-of-a-stove@group.class_em, page: '1420, 1421' }
+  - { input: equivalent-emitter-of-a-group@warm-air-out-of-reach.class_em, from: flue-heat-exchanger-of-a-stove@group.class_em, page: '1420, 1421' }
+  - { input: equivalent-emitter-of-a-group@duct-heater-in-the-night-rooms.class_em, from: nothing, page: '513, 1418', because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@warm-air-in-the-night-rooms.temporal_source, from: flue-heat-exchanger-of-a-stove@group.temporal_source, page: '1420, 1421' }
+  - { input: equivalent-emitter-of-a-group@warm-air-out-of-reach.temporal_source, from: flue-heat-exchanger-of-a-stove@group.temporal_source, page: '1420, 1421' }
+  - { input: equivalent-emitter-of-a-group@duct-heater-in-the-night-rooms.temporal_source, from: nothing, page: '513, 1418', because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@warm-air-in-the-night-rooms.full_stop, from: flue-heat-exchanger-of-a-stove@group.full_stop, page: '1420, 1421' }
+  - { input: equivalent-emitter-of-a-group@warm-air-out-of-reach.full_stop, from: flue-heat-exchanger-of-a-stove@group.full_stop, page: '1420, 1421' }
+  - { input: equivalent-emitter-of-a-group@duct-heater-in-the-night-rooms.full_stop, from: nothing, page: '513, 1418', because: 'the exchanger gives the data of its own emitter only' }
+  - { input: pipes-between-groups@stove-network.Q_sys_ch_ds, from: [heating-and-cooling-need@stove-in-the-day-rooms.Q_sys_ch_em, heating-and-cooling-need@stove-for-the-night-rooms.Q_sys_ch_em], page: '585, 588, 593', because: 'a fictitious network passes on the heat of its own emitters' }
+  - { input: pipes-between-groups@stove-network.Rat_eff_ch_ds, from: [equivalent-emitter-of-a-group@stove-in-the-day-rooms.Rat_eff_ch, equivalent-emitter-of-a-group@stove-for-the-night-rooms.Rat_eff_ch], page: '520, 593' }
+  - { input: generation-control@stove-generation/heating.Q_sys, from: pipes-between-groups@stove-network.Q_sys_ch, page: '574, 588, 607, 668', because: 'the only network of this generation, and it loses nothing' }
+  - { input: pipes-between-groups@exchanger-network.Q_sys_ch_ds, from: [heating-and-cooling-need@warm-air-in-the-night-rooms.Q_sys_ch_em, heating-and-cooling-need@warm-air-out-of-reach.Q_sys_ch_em], page: '585, 588, 593', because: 'a fictitious network passes on the heat of its own emitters' }
+  - { input: pipes-between-groups@exchanger-network.Rat_eff_ch_ds, from: [equivalent-emitter-of-a-group@warm-air-in-the-night-rooms.Rat_eff_ch, equivalent-emitter-of-a-group@warm-air-out-of-reach.Rat_eff_ch], page: '520, 593' }
+  - { input: generation-control@exchanger-generation/heating.Q_sys, from: pipes-between-groups@exchanger-network.Q_sys_ch, page: '574, 588, 607, 668', because: 'the only network of this generation, and it loses nothing' }
+  - { input: pipes-between-groups@electric-network.Q_sys_ch_ds, from: [heating-and-cooling-need@duct-heater-in-the-night-rooms.Q_sys_ch_em, heating-and-cooling-need@duct-heater-out-of-reach.Q_sys_ch_em, heating-and-cooling-need@radiator-in-the-bathroom.Q_sys_ch_em, heating-and-cooling-need@radiator-in-the-near-office.Q_sys_ch_em, heating-and-cooling-need@radiator-in-the-far-office.Q_sys_ch_em], page: '585, 588, 593', because: 'a fictitious network passes on the heat of its own emitters' }
+  - { input: pipes-between-groups@electric-network.Rat_eff_ch_ds, from: [equivalent-emitter-of-a-group@duct-heater-in-the-night-rooms.Rat_eff_ch, equivalent-emitter-of-a-group@duct-heater-out-of-reach.Rat_eff_ch, equivalent-emitter-of-a-group@radiator-in-the-bathroom.Rat_eff_ch, equivalent-emitter-of-a-group@radiator-in-the-near-office.Rat_eff_ch, equivalent-emitter-of-a-group@radiator-in-the-far-office.Rat_eff_ch], page: '520, 593' }
+  - { input: generation-control@electric-generation/heating.Q_sys, from: pipes-between-groups@electric-network.Q_sys_ch, page: '574, 588, 607, 668', because: 'the only network of this generation, and it loses nothing' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-near-office.Rat_s_ch, from: flue-heat-exchanger-of-a-stove@group.Rat_s_B_reste, page: '533, 1422', because: 'the area of the exchanger has only the rooms that get its air (Eq. 2568)' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-near-office.Rat_t_ch, from: emitter-shares-with-a-stove@group.Rat_t_autre_B, page: 533, because: 'shared with the stove as in a house without an exchanger' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-far-office.Rat_s_ch, from: flue-heat-exchanger-of-a-stove@group.Rat_s_C_reste, page: '1422, 1423' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-far-office.Rat_t_ch, from: nothing, page: '532, 1424', because: '1, for it is alone in its rooms' }
+  - { input: equivalent-emitter-of-a-group@stove-in-the-day-rooms.appliance, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@stove-for-the-night-rooms.appliance, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@duct-heater-out-of-reach.appliance, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-bathroom.appliance, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-near-office.appliance, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-far-office.appliance, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@stove-in-the-day-rooms.convection, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@stove-for-the-night-rooms.convection, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@duct-heater-out-of-reach.convection, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-bathroom.convection, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-near-office.convection, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-far-office.convection, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@stove-in-the-day-rooms.spatial_source, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@stove-for-the-night-rooms.spatial_source, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@duct-heater-out-of-reach.spatial_source, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-bathroom.spatial_source, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-near-office.spatial_source, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-far-office.spatial_source, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@stove-in-the-day-rooms.class_em, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@stove-for-the-night-rooms.class_em, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@duct-heater-out-of-reach.class_em, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-bathroom.class_em, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-near-office.class_em, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-far-office.class_em, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@stove-in-the-day-rooms.temporal_source, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@stove-for-the-night-rooms.temporal_source, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@duct-heater-out-of-reach.temporal_source, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-bathroom.temporal_source, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-near-office.temporal_source, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-far-office.temporal_source, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@stove-in-the-day-rooms.full_stop, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@stove-for-the-night-rooms.full_stop, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@duct-heater-out-of-reach.full_stop, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-bathroom.full_stop, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-near-office.full_stop, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-far-office.full_stop, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
+  - { input: temperature-of-a-generation@stove-generation.Q_sys_ch, from: pipes-between-groups@stove-network.Q_sys_ch, page: '607, 672' }
+  - { input: temperature-of-a-generation@stove-generation.A_dess_ch, from: pipes-between-groups@stove-network.A_dess_ch, page: '593, 666' }
+  - { input: temperature-of-a-generation@stove-generation.i_relance, from: pipes-between-groups@stove-network.i_relance, page: '593, 670' }
+  - { input: temperature-of-a-generation@stove-generation.theta_i_aval_eq, from: pipes-between-groups@stove-network.theta_i_aval_eq, page: '595, 672' }
+  - { input: temperature-of-a-generation@stove-generation.theta_max_ch, from: nothing, zero: [pipes-between-groups@stove-network.theta_max_ch], page: '595, 664', because: 'exactly 0 for a fictitious network' }
+  - { input: temperature-of-a-generation@stove-generation.theta_moy, from: nothing, zero: [pipes-between-groups@stove-network.theta_moy], page: '607, 672', because: 'exactly 0 for a fictitious network' }
+  - { input: temperature-of-a-generation@exchanger-generation.Q_sys_ch, from: pipes-between-groups@exchanger-network.Q_sys_ch, page: '607, 672' }
+  - { input: temperature-of-a-generation@exchanger-generation.A_dess_ch, from: pipes-between-groups@exchanger-network.A_dess_ch, page: '593, 666' }
+  - { input: temperature-of-a-generation@exchanger-generation.i_relance, from: pipes-between-groups@exchanger-network.i_relance, page: '593, 670' }
+  - { input: temperature-of-a-generation@exchanger-generation.theta_i_aval_eq, from: pipes-between-groups@exchanger-network.theta_i_aval_eq, page: '595, 672' }
+  - { input: temperature-of-a-generation@exchanger-generation.theta_max_ch, from: nothing, zero: [pipes-between-groups@exchanger-network.theta_max_ch], page: '595, 664', because: 'exactly 0 for a fictitious network' }
+  - { input: temperature-of-a-generation@exchanger-generation.theta_moy, from: nothing, zero: [pipes-between-groups@exchanger-network.theta_moy], page: '607, 672', because: 'exactly 0 for a fictitious network' }
+  - { input: temperature-of-a-generation@electric-generation.Q_sys_ch, from: pipes-between-groups@electric-network.Q_sys_ch, page: '607, 672' }
+  - { input: temperature-of-a-generation@electric-generation.A_dess_ch, from: pipes-between-groups@electric-network.A_dess_ch, page: '593, 666' }
+  - { input: temperature-of-a-generation@electric-generation.i_relance, from: pipes-between-groups@electric-network.i_relance, page: '593, 670' }
+  - { input: temperature-of-a-generation@electric-generation.theta_i_aval_eq, from: pipes-between-groups@electric-network.theta_i_aval_eq, page: '595, 672' }
+  - { input: temperature-of-a-generation@electric-generation.theta_max_ch, from: nothing, zero: [pipes-between-groups@electric-network.theta_max_ch], page: '595, 664', because: 'exactly 0 for a fictitious network' }
+  - { input: temperature-of-a-generation@electric-generation.theta_moy, from: nothing, zero: [pipes-between-groups@electric-network.theta_moy], page: '607, 672', because: 'exactly 0 for a fictitious network' }
+  - { input: generation-totals@stove-generation.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }
+  - { input: generation-totals@exchanger-generation.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }
+  - { input: generation-totals@electric-generation.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }

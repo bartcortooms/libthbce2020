@@ -1,0 +1,177 @@
+id: waste-water-vat-end
+title: Waste water vat with heat exchangers at the end of an hour
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.13.5.3.4.4 and 16.13.5.3.4.5 (pp. 1632 and 1633)'
+  sheet: 16.13 C_GEN_PAC_sur_eaux_grises
+summary: >
+  The heat pump of the ERS system took heat from the waste water in the vat. This component takes it off the four parts of the water, one after the other, and then lets the two zones of the vat lose heat to the air around them.
+  The results are the temperatures with which the next hour starts.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour and vat, after waste-water-vat-heat.
+  The heat comes first from the old water that leaves in this hour (PS), then from the old water that stays (PR), then from the new water that leaves (NS) and last from the new water that stays (NR). Each part gives heat until it reaches the lowest temperature allowed.
+  The names of the parts are explained in waste-water-vat-start. See the reading losses-for-the-rooms for what the vat loses.
+
+constants:
+  rho_w: { unit: kg/L, value: '1', page: 1623, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', page: 1624, meaning: 'specific heat of water. The table prints W/kg.K' }
+  U_dec: { unit: W/K, value: '8.5', page: 1623, meaning: 'loss coefficient of the settling zone, whatever its size' }
+  U_pertes_surface_ech: { unit: W/(m**2*K), value: '1.6', page: 1623, meaning: 'loss coefficient of the exchanger zone for each square metre of exchanger. The table calls it UA_pertes_surface_ech' }
+  Q_arrondi: { unit: Wh, value: '0.001', basis: 'Ours', meaning: 'missing heat that counts as rounding. Without it a program could take the wrong branch when Q_cuve is just what all water has' }
+  one_hour: { unit: h, value: '1', eq: '3067', page: 1631, meaning: length of a time step }
+
+inputs:
+  Q_cuve: { unit: Wh, from: waste-water-vat-heat, meaning: heat that the vat gave in this hour }
+  V_PR: { unit: L, from: waste-water-vat-start, meaning: old water that stays }
+  V_PS: { unit: L, from: waste-water-vat-start, meaning: old water that leaves }
+  V_NR: { unit: L, from: waste-water-vat-start, meaning: new water that stays }
+  V_NS: { unit: L, from: waste-water-vat-start, meaning: new water that leaves }
+  theta_PR: { unit: degC, from: waste-water-vat-start, meaning: temperature of the first of these four at the start of the hour }
+  theta_PS: { unit: degC, from: waste-water-vat-start, meaning: the same of the second }
+  theta_NR: { unit: degC, from: waste-water-vat-start, meaning: the same of the third }
+  theta_NS: { unit: degC, from: waste-water-vat-start, meaning: the same of the fourth }
+  theta_EGdec: { unit: degC, from: waste-water-vat-start, meaning: temperature of the settling zone with the water of this hour }
+  theta_EGmin: { unit: degC, meaning: 'lowest temperature at which the waste water may leave. 6 by default (p. 1621)' }
+  theta_amb: { unit: degC, from: air-around-the-generation, meaning: 'temperature of the air around the vat (p. 1621)' }
+  V_ech: { unit: L, meaning: 'volume of the zone with the exchangers. The water that stays, V_PR and V_NR, fills it (Eqs. 3011 to 3013)' }
+  V_dec: { unit: L, meaning: 'volume of the settling zone. 0 if there is none' }
+  S_ech: { unit: m**2, meaning: area of the exchangers in the vat }
+
+equations:
+  Q_manque:
+    unit: Wh
+    basis: 'Ours: what Eqs. 3072 to 3078 leave when they are followed as printed. See the reading water-below-the-limit'
+    is: >
+      max(0, max(0, max(0, max(0, Q_cuve - rho_w * c_w * V_PS * (theta_PS - theta_EGmin)) - rho_w * c_w * V_PR * (theta_PR - theta_EGmin))
+      - rho_w * c_w * V_NS * (theta_NS - theta_EGmin)) - rho_w * c_w * V_NR * (theta_NR - theta_EGmin))
+    meaning: 'heat that the print takes from no part of the water. Above 0 only if some water is colder than the lowest temperature allowed, or if Q_cuve is more than all the water has, which waste-water-vat-heat never gives'
+  garde: { unit: '1', basis: 'Ours. The same reading', is: 1 if Q_manque > Q_arrondi else 0, meaning: '1 if cold water stays as cold as it is in this hour' }
+  theta_lim_PS: { unit: degC, basis: 'Ours. The same reading', is: 'min(theta_PS, theta_EGmin) if garde == 1 else theta_EGmin', meaning: lowest temperature to which the old water that leaves can come }
+  theta_lim_PR: { unit: degC, basis: 'Ours. The same reading', is: 'min(theta_PR, theta_EGmin) if garde == 1 else theta_EGmin', meaning: the same for the old water that stays }
+  theta_lim_NS: { unit: degC, basis: 'Ours. The same reading', is: 'min(theta_NS, theta_EGmin) if garde == 1 else theta_EGmin', meaning: the same for the new water that leaves }
+  theta_lim_NR: { unit: degC, basis: 'Ours. The same reading', is: 'min(theta_NR, theta_EGmin) if garde == 1 else theta_EGmin', meaning: the same for the new water that stays }
+  theta_PS_finale: { unit: degC, eq: '3072', page: 1632, is: 'max(theta_PS - Q_cuve / (rho_w * c_w * V_PS), theta_lim_PS)', meaning: temperature of this water when it has given heat }
+  Q_prelev_PR: { unit: Wh, eq: '3073', page: 1632, is: 'max(Q_cuve - rho_w * c_w * V_PS * (theta_PS - theta_PS_finale), 0)', meaning: heat that is still to be taken after it }
+  theta_PR_finale: { unit: degC, eq: '3074', page: 1632, is: 'max(theta_PR - Q_prelev_PR / (rho_w * c_w * V_PR), theta_lim_PR)', meaning: the same for the old water that stays }
+  Q_prelev_NS: { unit: Wh, eq: '3075', page: 1632, is: 'max(Q_prelev_PR - rho_w * c_w * V_PR * (theta_PR - theta_PR_finale), 0)', meaning: heat that is still to be taken after that }
+  theta_NS_finale: { unit: degC, eq: '3076', page: 1632, is: 'max(theta_NS - Q_prelev_NS / (rho_w * c_w * V_NS), theta_lim_NS)', meaning: the same for the new water that leaves }
+  Q_prelev_NR: { unit: Wh, eq: '3077', page: 1632, is: 'max(Q_prelev_NS - rho_w * c_w * V_NS * (theta_NS - theta_NS_finale), 0)', meaning: heat that is still to be taken after that }
+  theta_NR_finale: { unit: degC, eq: '3078', page: 1633, is: 'max(theta_NR - Q_prelev_NR / (rho_w * c_w * V_NR), theta_lim_NR)', meaning: the same for the new water that stays }
+  Pe_dec: { unit: W, eq: '3080', page: 1633, is: U_dec * (theta_EGdec - theta_amb), meaning: 'what the settling zone loses. Below 0 it takes heat' }
+  theta_EGdec_finale: { unit: degC, eq: '3079', page: 1633, is: theta_EGdec - Pe_dec * one_hour / (rho_w * c_w * V_dec) if V_dec != 0 else theta_EGdec, meaning: 'temperature of the settling zone at the end of the hour. The page gives none for a vat without this zone, and nothing uses it then' }
+  theta_EGech_mitige: { unit: degC, eq: '3081', page: 1633, is: (V_NR * theta_NR_finale + V_PR * theta_PR_finale) / V_ech, meaning: mean temperature of the water that stays in the exchanger zone }
+  U_ech: { unit: W/K, eq: '3084', page: 1633, is: U_pertes_surface_ech * S_ech, meaning: loss coefficient of this zone }
+  Pe_ech: { unit: W, eq: '3083', page: 1633, is: U_ech * (theta_EGech_mitige - theta_amb), meaning: what it loses }
+  theta_EGech_finale: { unit: degC, eq: '3082', page: 1633, is: theta_EGech_mitige - Pe_ech * one_hour / (rho_w * c_w * V_ech), meaning: 'its mean temperature at the end of the hour, printed θEGéchRestantFinale' }
+
+outputs: [theta_PS_finale, theta_PR_finale, theta_NS_finale, theta_NR_finale, theta_EGdec_finale, theta_EGech_finale]
+
+readings:
+  part-without-water:
+    kind: gap
+    question: Which final temperature has a part of the water that is not there?
+    where: Eqs. 3072, 3074, 3076 and 3078, pp. 1632 and 1633
+    options:
+      limit-of-the-formula:
+        says: 'The old water that leaves gets what the formula gives for a very small volume: the lowest temperature allowed if heat was taken in this hour, and otherwise the temperature it had. For the other parts it has no effect, and they keep their temperature.'
+        sets:
+          theta_PS_finale: '(theta_lim_PS if Q_cuve > 0 else theta_PS) if V_PS == 0 else max(theta_PS - Q_cuve / (rho_w * c_w * V_PS), theta_lim_PS)'
+          theta_PR_finale: 'theta_PR if V_PR == 0 else max(theta_PR - Q_prelev_PR / (rho_w * c_w * V_PR), theta_lim_PR)'
+          theta_NS_finale: 'theta_NS if V_NS == 0 else max(theta_NS - Q_prelev_NS / (rho_w * c_w * V_NS), theta_lim_NS)'
+          theta_NR_finale: 'theta_NR if V_NR == 0 else max(theta_NR - Q_prelev_NR / (rho_w * c_w * V_NR), theta_lim_NR)'
+      unchanged:
+        says: 'Every part that is not there keeps the temperature it had.'
+        sets:
+          theta_PS_finale: 'theta_PS if V_PS == 0 else max(theta_PS - Q_cuve / (rho_w * c_w * V_PS), theta_lim_PS)'
+          theta_PR_finale: 'theta_PR if V_PR == 0 else max(theta_PR - Q_prelev_PR / (rho_w * c_w * V_PR), theta_lim_PR)'
+          theta_NS_finale: 'theta_NS if V_NS == 0 else max(theta_NS - Q_prelev_NS / (rho_w * c_w * V_NS), theta_lim_NS)'
+          theta_NR_finale: 'theta_NR if V_NR == 0 else max(theta_NR - Q_prelev_NR / (rho_w * c_w * V_NR), theta_lim_NR)'
+      that-of-the-last-water-that-left:
+        says: 'The old water that leaves keeps the temperature of the last hour in which water did leave.'
+        effect: not-calculated
+      no-layers-after-it:
+        says: 'It does not matter, because the vat has no layers in the next hour.'
+        effect: not-calculated
+    chosen: limit-of-the-formula
+    because: >
+      At least one of the four parts is empty in every hour (p. 1625), so the print divides by 0 all the time. For most parts the answer has no effect, because the volume is 0 in what follows. It has one after an hour without waste water: the temperature at which the last water left then sets the layers of the next hour (Eqs. 3051 and 3053).
+      The heat is taken first at the end where water leaves (p. 1632). The water there is therefore the coldest, and the limit of the formula says so. With the unchanged temperature the end where water leaves would be warmer than the mean, and the layers would stand upside down.
+      Two judges who saw only the pages chose this apart from each other, 46 and 55 % sure.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: no-layers-after-it
+      against: 'In an hour without waste water nothing left the vat, so there is no temperature at which it left (p. 1629).'
+  water-below-the-limit:
+    kind: error
+    question: Is water that is colder than the lowest temperature allowed warmed to it?
+    where: Eqs. 3072 to 3078, pp. 1632 and 1633
+    options:
+      only-with-heat-of-the-other-parts:
+        says: 'Yes, as printed, if the parts that follow have the heat for it. If not, cold water stays as cold as it is in that hour.'
+      always:
+        says: 'Yes, as printed. The heat that is missing comes from nothing.'
+        sets:
+          garde: '0'
+      never:
+        says: No. Cold water stays as cold as it is.
+        sets:
+          garde: '1'
+    chosen: only-with-heat-of-the-other-parts
+    because: >
+      The formulas give the larger of two temperatures, so cold water is warmed to the limit. Eqs. 3073 to 3077 ask that heat from the parts that follow, and then the balance closes. But after the last part nobody pays. In a cellar of 2 °C without waste water the vat would stand at 6 °C and lose heat for weeks, hour after hour. That breaks the conservation of energy, so we leave the print there and nowhere else.
+      It happens only next to very cold air or with very cold waste water. Two judges who saw only the pages chose this apart from each other, 66 and 72 % sure.
+    status: No official answer known.
+  losses-for-the-rooms:
+    kind: gap
+    question: Does the heat that the vat loses warm the building?
+    where: 'Eqs. 3080 and 3083, p. 1633, with the list of results on p. 1622'
+    options:
+      nowhere:
+        says: 'No. The sheet uses it for the water of the vat only.'
+      as-for-a-hot-water-tank:
+        says: 'Yes, if the vat stands in the heated volume, as p. 1092 says for the tanks of a generation. Add Pe_dec and Pe_ech to the losses of the generation.'
+        effect: elsewhere
+        in: caller
+    chosen: nowhere
+    because: 'The sheet does not list these losses among its results, and no passage takes them. Page 1092 speaks of the tanks in which a generation stores heat, and the vat is the source. Two judges who saw only the pages chose this apart from each other, 72 and 75 % sure.'
+    status: No official answer known.
+
+domain:
+  - { require: Q_cuve >= 0, because: 'Eq. 3066 gives no less than 0' }
+  - { require: V_PR >= 0 and V_PS >= 0 and V_NR >= 0 and V_NS >= 0 and V_dec >= 0, because: volumes are not negative }
+  - { require: V_ech > 0, because: the formulas divide by it }
+  - { require: abs(V_PR + V_NR - V_ech) <= V_ech / 1000000, because: 'the zone is always full (Eqs. 3011 to 3013). The rest is for rounding' }
+  - { require: S_ech >= 0, because: it is an area }
+  - { require: V_dec == 0 or U_dec * one_hour <= rho_w * c_w * V_dec, because: 'a smaller settling zone, below 7.3 L, would pass the temperature of the air in one hour' }
+  - { require: U_ech * one_hour <= rho_w * c_w * V_ech, because: 'the same for the exchanger zone. It has to hold at least 1.4 L for each square metre of exchanger' }
+
+properties:
+  - name: all heat comes from the water, if it has enough above the lowest temperature
+    when: Q_cuve == 0 or Q_cuve <= rho_w * c_w * (V_PS * (theta_PS - theta_EGmin) + V_PR * (theta_PR - theta_EGmin) + V_NS * (theta_NS - theta_EGmin) + V_NR * (theta_NR - theta_EGmin))
+    zero: rho_w * c_w * (V_PS * (theta_PS - theta_PS_finale) + V_PR * (theta_PR - theta_PR_finale) + V_NS * (theta_NS - theta_NS_finale) + V_NR * (theta_NR - theta_NR_finale)) - Q_cuve
+  - name: no part that is above the lowest temperature becomes warmer or falls below it
+    when: theta_PS >= theta_EGmin and theta_PR >= theta_EGmin and theta_NS >= theta_EGmin and theta_NR >= theta_EGmin
+    true: >
+      theta_PS_finale <= theta_PS and theta_PR_finale <= theta_PR and theta_NS_finale <= theta_NS and theta_NR_finale <= theta_NR
+      and theta_PS_finale >= theta_EGmin and theta_PR_finale >= theta_EGmin and theta_NS_finale >= theta_EGmin and theta_NR_finale >= theta_EGmin
+  - name: the new water that stays gives heat only when the rest is at its lowest temperature
+    when: theta_NR_finale < theta_NR
+    true: (V_PS == 0 or theta_PS_finale <= theta_EGmin) and (V_PR == 0 or theta_PR_finale <= theta_EGmin) and (V_NS == 0 or theta_NS_finale <= theta_EGmin)
+  - name: the water that stays carries the heat of its parts, less the loss
+    zero: rho_w * c_w * (V_ech * (theta_EGech_finale - theta_amb) - V_NR * (theta_NR_finale - theta_amb) - V_PR * (theta_PR_finale - theta_amb)) + Pe_ech * one_hour
+  - name: the loss of the exchanger zone never takes it past the temperature of the air
+    true: min(theta_EGech_mitige, theta_amb) <= theta_EGech_finale and theta_EGech_finale <= max(theta_EGech_mitige, theta_amb)
+  - name: the loss of the settling zone never takes it past the temperature of the air
+    true: min(theta_EGdec, theta_amb) <= theta_EGdec_finale and theta_EGdec_finale <= max(theta_EGdec, theta_amb)
+  - name: only differences of temperature matter
+    shift: { by: '3', of: [theta_PR, theta_PS, theta_NR, theta_NS, theta_EGdec, theta_EGmin, theta_amb] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: 'Rounding only. Every formula is closed. A missing heat of less than 0.001 Wh is let pass'

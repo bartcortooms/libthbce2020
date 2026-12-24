@@ -63,8 +63,8 @@ inputs:
   i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. With a water loop in the ground also 1 while its pump runs outside the heating season, see stronger-ventilation-with-the-pump of ground-water-loop. 0 in a home without this function. Sheet 6.3 prints irafinocc_activé' }
   Pvent_base_rep: { unit: W, meaning: 'electric power of the extract fan at the normal flow (Table 61, p. 344). See the reading flow-of-the-fan-power' }
   Pvent_pointe_rep: { unit: W, meaning: the same at the high flow }
-  Pvent_base_sou: { unit: W, meaning: electric power of the supply fan at the normal flow }
-  Pvent_pointe_sou: { unit: W, meaning: the same at the high flow }
+  Pvent_base_sou: { unit: W, from: flue-heat-exchanger-of-a-stove, only_with: supply-air-through-a-flue-exchanger, meaning: 'electric power of the supply fan at the normal flow. In the assembly ALLIANCE, with a heat exchanger in the flue of a stove, it is 10 % higher (p. 1421)' }
+  Pvent_pointe_sou: { unit: W, from: flue-heat-exchanger-of-a-stove, only_with: supply-air-through-a-flue-exchanger, meaning: the same at the high flow }
   P_vent_rafnoc_rep: { unit: W, meaning: 'electric power of the extract fan while that function runs (Table 75, p. 463), at the flow that then passes the fan. The project gives it. Without the function any number that is not negative will do, such as 0' }
   P_vent_rafnoc_souf: { unit: W, meaning: 'electric power of the supply fan while that function runs (Table 75, p. 463), at the flow that then passes the fan. The project gives it. Without the function any number that is not negative will do, such as 0' }
   epsilon_saisi: { unit: '1', meaning: 'efficiency of the exchanger as documented, 0 to 1 (Table 61, p. 346): the share of the temperature difference that the fresh air recovers. It must hold for the normal flow of the dwelling (p. 360): see the reading flow-of-the-efficiency. 0 if there is no exchanger' }

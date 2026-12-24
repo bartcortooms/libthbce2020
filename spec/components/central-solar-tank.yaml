@@ -23,7 +23,7 @@ how_to_use: >
   (4) Run after-the-draws.
   (5) Q_fou_unit goes into zone 1 of the tank of the flat, with the losses of that tank (step 6): the run base of tank-zones. Then its backup heater works in the upper zones (steps 7 to 9): tank-thermostat-of-a-backup, and the run heating of tank-zones.
   (6) Q_i_4 is added to zone 4 of the central tank, without its losses (step 10): the run coil of tank-zones, with z_ap = 4. It is 0 or negative. The zones then mix. See the reading mixing-after-step-10.
-  (7) solar-loop warms zone 1 of the central tank, now with its losses (steps 11 and 12). tank-losses gives them from the temperatures at the end of the hour before. See the reading temperature-for-the-solar-loop. What happens at the highest temperature of the tank (step 11) is a question for solar-loop and tank-zones: see the reading tank-at-its-highest-temperature of solar-loop.
+  (7) solar-loop warms zone 1 of the central tank, now with its losses (steps 11 and 12). tank-losses gives them from the temperatures at the end of the hour before. See the readings temperature-for-the-solar-loop and control-of-the-loop. What happens at the highest temperature of the tank (step 11) is a question for solar-loop and tank-zones: see the reading tank-at-its-highest-temperature of solar-loop.
   All tanks of a set are identical and are treated alike (Table 295, p. 1198), so one tank stands for the set. Give the sets the same order everywhere.
   Everything serves hot water only (Eq. 2064, p. 1202). The central tank has no heater but the sun (p. 1197), and so four equal zones (first item on p. 1091). Both kinds of tank aim at 55 °C (Eq. 2067, p. 1203). For the central tank no equation uses it. Eq. 2072 (p. 1204) has cold water enter the central tank, but no step draws water from it. Equation 2075 needs that temperature, and so do the tanks of the flats.
   The temperature of the air around the parts (Eq. 2074, p. 1204) is that of air-around-the-generation with yes at collecteurs_partages.
@@ -304,6 +304,22 @@ readings:
       sign: outvoted
       would_choose: lowest-zone
       against: 'The words of step 11 on page 1208 say that the solar loop sees the temperature of the lowest zone of the central tank.'
+  control-of-the-loop:
+    kind: gap
+    question: Does the pump of the solar loop follow the sunlight here too, as with a tank in each flat and no central one?
+    where: Type_regul_BS in Table 292, p. 1165, and p. 1169, with Eq. 1981, p. 1179
+    options:
+      entered:
+        says: Only if the user enters that. The control is that of the product.
+      sunlight:
+        says: Yes, always. Pass irradiance to solar-loop.
+        effect: elsewhere
+        in: caller
+    chosen: entered
+    because: >
+      Table 292 lists it as an input and gives no usual value. Only sheet 9.16 fixes it (Eq. 1981), and sheet 9.17 prints other fixed values (Eqs. 2063 to 2067) but not this one. Page 1169 gives the reason: with tanks spread over the flats the difference in temperature cannot be measured. With one central tank, the only one that the loop warms, we see no such obstacle.
+      Against it, that page gives this as an example only. The input of solar-loop decides, so no formula changes.
+    status: The text supports it. No official answer known.
 
 domain:
   - { require: V_1_centr > 0 and V_2_centr > 0 and V_3_centr > 0 and V_4_centr > 0, because: a zone holds water }

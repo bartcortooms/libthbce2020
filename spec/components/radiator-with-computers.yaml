@@ -1,0 +1,313 @@
+id: radiator-with-computers
+title: Electric radiator that heats a room with computers
+version: 0.1.2
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.14.1 to 16.14.4, Eqs. 3134 to 3146
+  sheet: 16.14 C_GEN_Radiateur numérique Q.rad
+summary: >
+  This radiator holds computers that work for others, over the internet. All their electricity ends as heat in the room. If they are not enough, an ordinary electric element helps.
+  The method calls the electricity of the computing free, because it serves a useful calculation. The building pays for the rest: standby, the element, the extra losses of a poor power supply, and a thousandth of the computing for hours without internet.
+  This component returns the heat given, the electricity that counts and the electricity that does not.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for a number of equal radiators together, after generation-control (or demand-on-one-of-several-heaters) for heating. It is for the Q.rad of the maker Qarnot Computing only, and only in a zone without cooling (p. 1663).
+  It takes the place of joule-generator. Its heat, its electricity Q_cef_1_50 and phi_vc go where those of an electric radiator go. Radiators of another kind in the same house are another heater or another generation.
+  The radiator is also an emitter. Page 1667 fixes its data for equivalent-emitter-of-a-group: convection radiant-on-wall, spatial_source class with class_em B3, temporal_source default with full_stop no, and Id_detection_presence 0. It has no fan (GestVCV 0). The page leaves no room for a certified value. No water flows to it, so its networks are the fictitious ones of electric radiators (p. 664).
+  W_non_compte is electricity that no result of the method contains. It is shown so that the balance can be followed. Do not add it to anything.
+  The sheet lists the temperature of the room as an input (p. 1664) and never uses it. It has no input for the season: that one is ours. For the auxiliaries of the heater see the reading standby-as-an-auxiliary.
+
+constants:
+  eta_alim_ref: { unit: '1', value: '0.95', table: '396', page: 1666, meaning: 'efficiency of a power supply whose losses belong to the computing. A better one earns nothing (Eq. 3142)' }
+  f_coupure: { unit: '1', value: '0.001', table: '396', page: 1664, meaning: 'part of the electricity of the computers that counts, for the time in which the internet is cut off. Table 396 lists it among the data with a value by convention, and p. 1670 calls it a flat rate, so it cannot be entered. See the readings tenth-of-a-percent and base-of-the-cut-off' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The equations leave it out' }
+
+inputs:
+  Q_req: { unit: Wh, from: [demand-on-one-of-several-heaters, generation-control], take: one, run: heating, meaning: 'heat asked of all these radiators in this hour, with what was left from earlier, printed Qreq,ch' }
+  Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of the generation (Eq. 839, p. 554). See the reading outside-the-season' }
+  R_dim: { unit: '1', meaning: 'number of equal radiators, a whole number. The component does not check that' }
+  P_w_max_Qrad_pc: { unit: W, meaning: 'electric power of one radiator with everything on: computers, supply, router, sensors and backup element. See the reading what-full-power-holds' }
+  P_w_max_CM_pc: { unit: W, meaning: 'electric power of the computers (cartes mères, the boards with their processors) of one radiator at full load, without the losses of their supply' }
+  P_w_Qrad_veille: { unit: W, meaning: 'electric power of one radiator on standby: router, sensors and the supply that goes with them. We take it that the losses of the supply of the computers are not in it, because Eq. 3136 adds them apart. Eq. 3134 prints it with max in the name' }
+  eta_alim: { unit: '1', meaning: 'efficiency of the power supply of the computers, a part of 1' }
+
+equations:
+  W_aux_veille: { unit: Wh, eq: '3134', page: 1668, is: R_dim * P_w_Qrad_veille * one_hour, meaning: 'electricity of all radiators for an hour on standby. The router and the sensors use it in every other hour too' }
+  P_n_gen_ch: { unit: W, eq: '3135', page: 1668, is: R_dim * P_w_max_Qrad_pc, meaning: 'greatest heating power of all radiators, with the backup element, also printed Pmax. R_dim is in it. Where another component multiplies by the number itself, as demand-on-one-of-several-heaters does, give P_w_max_Qrad_pc there' }
+  P_max_CMseules: { unit: W, eq: '3136', page: 1668, is: W_aux_veille / one_hour + R_dim * (1 / eta_alim) * P_w_max_CM_pc, meaning: 'greatest heating power without the element: the computers, the losses of their supply, router and sensors' }
+  Q_fou_max: { unit: Wh, eq: '3137', page: 1668, is: 'min(Q_req, P_n_gen_ch * one_hour)', meaning: 'heat that the radiators can give of what is asked, printed Qfou. The name is ours, because Eq. 3139 uses the printed one again' }
+  mode: { unit: choice, one_of: ['off', standby, computers, computers-and-element], basis: 'The three conditions on p. 1669. The words are ours', is: "'off' if Aut_ch == 0 else ('standby' if Q_fou_max <= W_aux_veille else ('computers' if Q_fou_max <= P_max_CMseules * one_hour else 'computers-and-element'))", meaning: 'how the radiators work in this hour. See the readings outside-the-season and demand-below-the-standby' }
+  Q_fou: { unit: Wh, eq: '3137, 3139', page: '1668, 1669', is: "W_aux_veille if mode == 'standby' else Q_fou_max", meaning: 'heat that the radiators give to the rooms. See the reading heat-on-standby' }
+  Q_rest: { unit: Wh, eq: '3138', page: 1668, is: Q_req - Q_fou_max, meaning: 'heat that is still missing, printed Qrest,ch. Another heater gives it, or it is asked again in the next hour' }
+  phi_vc: { unit: Wh, eq: '3140', page: 1669, is: 0 * Q_req, meaning: 'losses that warm the rooms besides. The equation is for standby. See the reading losses-in-service' }
+  Q_CM: { unit: Wh, eq: '3141, 3144', page: '1669, 1670', is: "min(R_dim * P_w_max_CM_pc * one_hour, eta_alim * (Q_fou - W_aux_veille)) if mode == 'computers' else (R_dim * P_w_max_CM_pc * one_hour if mode == 'computers-and-element' else 0 * Q_req)", meaning: 'electricity of the computers themselves, all of it heat. 0 on standby, where the page gives none' }
+  W_alim: { unit: Wh, eq: '3142', page: 1669, is: 'max(0, 1 / eta_alim - 1 / eta_alim_ref) * Q_CM', meaning: 'losses of the power supply that count: only what a supply of 95 % would not lose. Page 1670 calls the equation (9), an old number' }
+  W_appoint: { unit: Wh, eq: '3143, 3145', page: '1669, 1670', is: "Q_fou - P_max_CMseules * one_hour if mode == 'computers-and-element' else 0 * Q_req", meaning: electricity of the backup element }
+  Q_cons: { unit: Wh, eq: '3146', page: 1670, is: "0 * Q_req if mode == 'off' else W_aux_veille + W_alim + W_appoint + f_coupure * Q_CM", meaning: 'electricity that counts for the building. On standby only the first term is left, as p. 1669 says' }
+  Q_cef_1_50: { unit: Wh, basis: 'The last sentence of the sheet, p. 1670', is: Q_cons, meaning: 'the same as electricity for heating, printed Qcef: 1 is heating and 50 is electricity. Table 396 has 5 for electricity' }
+  W_absorbe: { unit: Wh, basis: 'Ours, from the first sentence on p. 1669 and Eqs. 3136 and 3146', is: "0 * Q_req if mode == 'off' else W_aux_veille + Q_CM / eta_alim + W_appoint", meaning: all electricity that goes into the radiators }
+  W_non_compte: { unit: Wh, basis: 'Ours: what pp. 1667 and 1669 leave out', is: W_absorbe - Q_cons, meaning: 'electricity of the computing that counts nowhere. See the reading who-pays-for-the-computing' }
+  tau_charge: { unit: '1', basis: 'Ours, as Eq. 1069, p. 692. Table 396 (p. 1665) lists it without a formula', is: Q_fou / (P_n_gen_ch * one_hour), meaning: 'load: part of the full power that the radiators give. See the reading load-of-the-radiator' }
+  eta_eff: { unit: '1', basis: 'Ours, as Eq. 1116, p. 708. Table 396 (p. 1665) lists it without a formula', is: Q_fou / Q_cons if Q_cons > 0 * Q_req else 0, meaning: 'heat for each Wh of electricity that counts. It can be far above 1. See the reading efficiency-with-free-electricity' }
+
+outputs: [P_n_gen_ch, Q_fou, Q_rest, Q_CM, Q_cons, Q_cef_1_50, phi_vc, tau_charge, eta_eff, W_non_compte]
+
+readings:
+  heat-on-standby:
+    kind: contradiction
+    question: Does the standby electricity count as heat given to the rooms, also if nobody asks for heat?
+    where: Eq. 3139 against the sentences above and below it, p. 1669, and against Eq. 3137, p. 1668
+    options:
+      only-what-is-asked:
+        says: 'No. The equation gives the electricity used, not the heat. The heat stays what Eq. 3137 gives: nothing without a demand, and a small demand is met.'
+        sets:
+          Q_fou: Q_fou_max
+      as-printed:
+        says: 'Yes. The radiators then give the heat of the standby, more than what is asked. The remainder stays that of Eq. 3138, which comes first. The components after this one refuse more heat than was asked.'
+        effect: as-printed
+      no-heat-at-all:
+        says: On standby no heat counts, because it is not recovered. A small demand is asked again in the next hour.
+        sets:
+          Q_fou: "0 * Q_req if mode == 'standby' else Q_fou_max"
+          Q_rest: "Q_req - (0 * Q_req if mode == 'standby' else Q_fou_max)"
+    chosen: only-what-is-asked
+    because: >
+      Reason A. The equation stands under the heading “quantity of energy consumed”. The sentence that introduces it speaks of the consumption, and the one below it of an energy consumed that cannot be recovered. So the left side should be Qcons, and Eq. 3146 gives the same number for it. Page 1667 says the same of the standby: a residual consumption, counted for heating, and p. 667 has the same rule for all heaters. Equation 3137 limits the heat to what is asked. With the printed
+      line the heat would exceed the demand, and Eq. 1028 (p. 677) would carry a negative remainder to the next hour. Table 396 (p. 1665) starts the remainder at 0.
+      Against it, the equation is printed clearly, and the electricity of the standby does end as heat in the room. Against the third option, Table 396 calls the remainder what exceeds the greatest power, and the condition of the standby itself uses the heat of Eq. 3137.
+    status: No official answer known. The sentences around the equation support the choice.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-printed
+      against: 'Eq. 3139 (p. 1669) clearly prints Qfou on its left side.'
+  who-pays-for-the-computing:
+    kind: gap
+    question: Is the electricity of the computers part of any use of the building, for example when it has solar panels?
+    where: Pages 1667 and 1669, with Eqs. 2518, 2519 and 2527, pp. 1392 and 1394
+    options:
+      nowhere:
+        says: 'No, except the thousandth of Eq. 3146 and the extra losses of a poor supply (Eq. 3142), which are part of the heating. The rest is in no use, no import and no own use of solar electricity.'
+      own-use-of-the-panels:
+        says: 'It is free for the heating, but solar electricity that it takes counts as used on the spot.'
+        effect: elsewhere
+        in: own-electricity-of-a-building
+    chosen: nowhere
+    because: >
+      Page 1669 says that it is not counted in the regulatory calculation, and p. 1667 calls it free, because it belongs to a useful calculation. Equations 2518 and 2519 add up the uses of the building and the plug loads, and Eq. 2527 compares the panels with that sum.
+      Against it, the computers stand in the building, and neither sheet names the other.
+    status: The text itself settles it.
+  computers-without-a-demand:
+    kind: gap
+    question: Can the computers work, and warm the room, while nobody asks for heat?
+    where: Page 1667
+    options:
+      never:
+        says: 'No. Without a demand the radiators are on standby, or off outside the season.'
+      sometimes:
+        says: Yes, for example in summer. That heat would then be missing in the calculation of the summer comfort.
+        effect: not-calculated
+    chosen: never
+    because: Page 1667 says that the radiator only becomes active when there is a need for heating, and p. 1663 that the processors follow the temperature that is wanted. The user can put it on standby by hand (p. 1663), but nothing in the calculation does. Heat that comes a little too late or too long is in the variation in time of the emitter, which p. 1667 fixes as that of one that cannot stop completely.
+    status: The text itself settles it.
+  demand-below-the-standby:
+    kind: wording
+    question: Is a radiator on standby only without a demand, or also with a demand up to its standby power?
+    where: Page 1667 and the first condition on p. 1669
+    options:
+      up-to-the-standby-power:
+        says: Also with a small demand, up to and including the standby power.
+      only-at-zero:
+        says: Only without a demand. For a small one Eq. 3141 would give the computers less than nothing.
+        effect: not-calculated
+    chosen: up-to-the-standby-power
+    because: Page 1669 prints the condition with ≤. Page 1667 only describes the case without a need. The router and the sensors give that little heat.
+    status: The text itself settles it.
+  outside-the-season:
+    kind: gap
+    question: What do the radiators use outside the heating season?
+    where: Page 1667, with p. 677
+    options:
+      nothing:
+        says: Nothing. They are switched off.
+      standby:
+        says: The standby electricity, in every hour of the year.
+        sets:
+          mode: "'standby' if Q_fou_max <= W_aux_veille else ('computers' if Q_fou_max <= P_max_CMseules * one_hour else 'computers-and-element')"
+    chosen: nothing
+    because: >
+      Page 1667 finds the mode for each time step of the heating season. Page 677 switches every heater off for heating outside it, and p. 668 sets all results to 0 at the start of each hour.
+      Against it, p. 1667 says that the radiator works “generally” in the heating season, and describes the standby as the state without a need for heat. A real router may stay on in summer.
+    status: The text itself settles it, in sheet 8.17.
+  losses-in-service:
+    kind: gap
+    question: Do the radiators give the rooms any heat besides Q_fou while they work?
+    where: Eq. 3140, p. 1669, with Table 396, p. 1665
+    options:
+      none:
+        says: No. phi_vc is always 0.
+      losses-of-the-supply:
+        says: Yes. The losses of the supply and the auxiliaries come on top.
+        effect: not-calculated
+    chosen: none
+    because: Page 1669 says that in service all power taken in warms the room, and Eq. 3136 has the supply, the router and the sensors in the heating power. They are in Q_fou already, so phi_vc would count them twice. Equation 3140 gives 0 for standby only, and no page gives a value for the other modes.
+    status: The text itself settles it.
+  what-full-power-holds:
+    kind: wording
+    question: Are the computers part of the power Pw_max_Qrad_pc?
+    where: Table 396, p. 1664, and the sentence above Eq. 3135, p. 1668
+    options:
+      everything:
+        says: Yes. It is the power of all parts together.
+      element-and-auxiliaries:
+        says: No. It is that of the element and the auxiliaries, and the computers come on top.
+        effect: not-calculated
+    chosen: everything
+    because: >
+      The table says all components (ensemble des composants). The sentence on p. 1668 has only the element and the auxiliaries in brackets, but speaks of the radiator at full load. Equation 3145 gives the element the heat above Pmax,CMseules, up to Pmax, which only works if the computers are in Pmax.
+      If the data give less for the whole than for its parts, the element never works. The component does not refuse that.
+    status: The text itself settles it.
+  tenth-of-a-percent:
+    kind: wording
+    question: Is f_coupure 0.001 or 0.1 in Eq. 3146?
+    where: Table 396, p. 1664, with p. 1670
+    options:
+      one-thousandth:
+        says: '0.001, a tenth of a percent.'
+      one-tenth:
+        says: '0.1, the number in the table with its unit left out.'
+        effect: not-calculated
+    chosen: one-thousandth
+    because: The table and the last page both print 0,1 % with the sign.
+    status: The text itself settles it.
+  base-of-the-cut-off:
+    kind: wording
+    question: Is the thousandth taken of the electricity of the computers, or also of what their supply loses?
+    where: Eq. 3146, p. 1670, with p. 1668
+    options:
+      computers-only:
+        says: Of that of the computers, Q_CM.
+      with-the-supply:
+        says: Of all that goes into the supply.
+        sets:
+          Q_cons: "0 * Q_req if mode == 'off' else W_aux_veille + W_alim + W_appoint + f_coupure * Q_CM / eta_alim"
+    chosen: computers-only
+    because: The equation prints QCM, and the sentence above it says without auxiliaries. Page 1668 speaks of the power that the boards take.
+    status: The text itself settles it.
+  standby-as-an-auxiliary:
+    kind: gap
+    question: Is the standby electricity also the electricity of the auxiliaries of the heater, Waux,pro?
+    where: Table 396, p. 1665, with pp. 659, 677 and 959
+    options:
+      'no':
+        says: No. It is in Qcons only. Pass 0 for the auxiliaries.
+      'yes':
+        says: Yes. It is given once more as Waux,pro. The yearly electricity of auxiliaries then holds it.
+        effect: elsewhere
+        in: yearly-efficiency-of-a-heater
+    chosen: 'no'
+    because: >
+      The sheet lists no Waux,pro among its results, although p. 677 expects one of every heater. Equation 3146 puts the standby into Qcons, which is all that counts. Only the separate figure for auxiliaries (p. 959) depends on it, and no total does.
+      Against it, p. 659 describes Qcons as the energy without the auxiliaries of the heater, and p. 1668 calls the router and the sensors auxiliaries.
+    status: No official answer known.
+  better-supply-than-the-reference:
+    kind: gap
+    question: Does a power supply above 95 % lower the electricity that counts?
+    where: Eq. 3142, p. 1669
+    options:
+      'no':
+        says: No. Its losses count as 0.
+      credit:
+        says: Yes. The difference is negative and lowers the other terms.
+        effect: not-calculated
+    chosen: 'no'
+    because: The equation takes the larger of 0 and the difference. Page 1667 counts only what goes beyond the losses that belong to the computing.
+    status: The text itself settles it.
+  load-of-the-radiator:
+    kind: gap
+    question: What is the load of the radiators?
+    where: τcharge in Table 396, p. 1665
+    options:
+      part-of-full-power:
+        says: The heat given, divided by the greatest power with the element.
+      part-of-the-computers:
+        says: The electricity of the computers, divided by their greatest power.
+        sets:
+          tau_charge: Q_CM / (R_dim * P_w_max_CM_pc * one_hour) if P_w_max_CM_pc > 0 else 0
+    chosen: part-of-full-power
+    because: The table lists the load and no equation gives it. Page 692 (Eq. 1069) divides the heat by the greatest power for an ordinary electric radiator, and p. 1663 calls this one its analogue. It only decides in which band an hour counts (p. 956).
+    status: No official answer known. Sheet 8.18 supports the choice.
+  efficiency-with-free-electricity:
+    kind: gap
+    question: Is the efficiency the heat for all electricity, or only for the electricity that counts?
+    where: ηeff in Table 396, p. 1665
+    options:
+      electricity-that-counts:
+        says: For what counts. It can be 10 or more, and is 0 if nothing counts.
+      all-electricity:
+        says: For all electricity. It is 1 in service, as for every electric radiator.
+        sets:
+          eta_eff: Q_fou / W_absorbe if W_absorbe > 0 * Q_req else 0
+    chosen: electricity-that-counts
+    because: >
+      The table calls it the efficiency in final energy, and calls Qcons the consumption in final energy. No equation of the sheet gives it. For boilers Eq. 1116 (p. 708) divides the heat by Qcons, with 0 if Qcons is 0. No other result needs it.
+      Against it, the equation for a boiler counts all the fuel, and not a part of it.
+    status: No official answer known. The table supports the choice.
+
+domain:
+  - { require: Q_req >= 0, because: a heater is asked for heat and not for cold }
+  - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }
+  - { require: Aut_ch == 1 or Q_req == 0, because: 'outside the season the generation asks nothing of its heaters (p. 677)' }
+  - { require: R_dim >= 1, because: 'Table 396 starts at one radiator (p. 1664)' }
+  - { require: P_w_max_Qrad_pc > 0, because: the load is divided by it }
+  - { require: P_w_max_CM_pc >= 0, because: 'a power is not negative. With 0 it is an ordinary electric radiator, which Table 396 allows' }
+  - { require: P_w_Qrad_veille >= 0, because: a power is not negative }
+  - { require: P_w_Qrad_veille <= P_w_max_Qrad_pc, because: 'the full power holds that of the standby. See the reading what-full-power-holds' }
+  - { require: eta_alim > 0 and eta_alim <= 1, because: 'a supply gives no more than it takes. Eq. 3136 divides by it' }
+
+properties:
+  - name: the heat given and the heat left over make up the demand
+    zero: Q_req - Q_fou - Q_rest
+  - name: in service all electricity becomes heat
+    when: "mode == 'computers' or mode == 'computers-and-element'"
+    zero: W_absorbe - Q_fou
+  - name: on standby the radiators use at least the heat that counts
+    when: "mode == 'standby'"
+    true: W_absorbe >= Q_fou and Q_cons == W_aux_veille and W_non_compte == 0
+  - name: what counts and what does not make up all electricity, and only the computing is free
+    true: Q_cons >= 0 and W_non_compte >= -1e-9 * W_absorbe and W_non_compte <= Q_CM / eta_alim_ref * (1 + 1e-9)
+  - name: nobody is given heat that was not asked
+    true: Q_fou <= Q_req
+  - name: without a demand the computers rest
+    when: Q_req == 0
+    true: Q_fou == 0 and Q_CM == 0 and W_appoint == 0
+  - name: outside the season nothing is used
+    when: Aut_ch == 0
+    true: Q_cons == 0 and Q_CM == 0 and W_absorbe == 0
+  - name: the element helps only when the computers are at full load
+    true: W_appoint == 0 or Q_CM == R_dim * P_w_max_CM_pc * one_hour
+  - name: the computers never pass their power
+    true: Q_CM >= 0 and Q_CM <= R_dim * P_w_max_CM_pc * one_hour
+  - name: no more counts than for an ordinary radiator with the same standby
+    true: Q_cons <= max(Q_fou, W_aux_veille) * (1 + 1e-9)
+  - name: with a good supply only a thousandth of the computing counts besides standby
+    when: "mode == 'computers' and eta_alim >= eta_alim_ref"
+    zero: Q_cons - W_aux_veille - Q_CM / 1000
+  - name: the heating result is the electricity that counts, and nothing is recovered besides
+    zero: abs(Q_cef_1_50 - Q_cons) + abs(phi_vc)
+  - name: the load is at most 1
+    true: tau_charge >= 0 and tau_charge <= 1
+  - name: the efficiency gives back the heat
+    when: Q_cons > 0
+    zero: eta_eff * Q_cons - Q_fou
+  - name: twice the radiators with twice the demand give twice of everything
+    scale: { by: '2', of: [Q_req, R_dim], grows: [P_n_gen_ch, Q_fou, Q_rest, Q_CM, Q_cons, Q_cef_1_50, phi_vc, W_non_compte] }
+  - name: more demand never lowers the heat or the electricity
+    when: Aut_ch == 1
+    rises: { by: '100', of: [Q_req], outputs: [Q_fou, Q_rest, Q_CM, Q_cons, tau_charge] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. At the limits between the modes both formulas give the same electricity.

@@ -1,0 +1,122 @@
+id: refrigeration-tank-totals
+title: Results of a tank warmed by refrigeration in one hour
+version: 0.1.3
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.24.4.3.1.1 and 16.24.4.3.2.1, pp. 1846 and 1851'
+  sheet: 16.24 C_GEN_Récupération_de_chaleur_sur_installations_frigorifiques_RIDEL_Energy
+  previous:
+    text: Annex to the arrêté on this system for Th-BCE 2012 (NOR LOGL2026871A), 21 pages
+    edition: d9d262d4c70df0aaa02542127a655377b89670db1084ce14df7b9ffe5123f849
+    pages: pages of the PDF
+summary: >
+  At the end of the hour this component says how much heat went to the hot water tank and to the rooms, how much electricity the pump of the exchanger used, and what the heating tank lost to the room around it.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour, as the last step. refrigeration-tank-draw describes the hour.
+  Q_fou_ecs goes into the lowest zone of the hot water tank, as Q_inj_1 of tank-zones. Q_cef_3_50 goes to tank-totals as the energy of this heater, with electricity as id_engen. This sheet prints it as an auxiliary and Qcons as 0. But for a heater with electricity tank-totals leaves out W_aux_pro, because that of a heat pump is in Q_cons already. So pass it once, as Q_cons, and not as W_aux_pro too. That hot water tank serves nothing else, so all of it counts for hot water, as p. 1846 says. Q_rest_ecs needs no other taker: the thermostats of the hot water tank look at its water. phi_vc goes to tank-totals as the loss of the main heater.
+  For the rooms, Q_fou_ch and Q_rest_ch of refrigeration-tank-heat-for-the-rooms go to the cascade of the generation. The heating uses no electricity here. The pumps of the heating networks are counted with those networks. The sheet also lists cooling (id_fonction 2) and Qpr_elec, which is 0. Neither has a step.
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step. The sheet adds powers in W and energies in Wh }
+  W_per_kW: { unit: W/kW, value: '1000', basis: 'The step mixes kW with W and Wh. See the reading kilowatts-and-watt-hours', meaning: turns kilowatts into watts }
+
+inputs:
+  Q_req_ecs: { unit: Wh, from: tank-thermostat.Q_req_sto_base, only_with: [makes-hot-water, main-heater], meaning: 'heat that the hot water tank asked, the same as in refrigeration-tank-draw' }
+  Q_w_sto_unit: { unit: Wh, from: refrigeration-tank-draw, run: draw-1, meaning: 'the part of it that the exchanger can pass on, printed Qw_sto_unit(1)' }
+  Q_w_sto_unit_report: { unit: Wh, from: refrigeration-tank-draw, run: draw-5, meaning: 'heat that was still missing after the last pass, printed Qw_sto_unit_report' }
+  P_ech_ecs: { unit: kW, meaning: 'nominal power of the exchanger to the hot water tank, the same as in refrigeration-tank-draw' }
+  P_circu_ecs: { unit: W, meaning: 'power of the pump between the heating tank and the exchanger (Table 423, p. 1839). 0 if there is none (p. 1836)' }
+  Q_sto_fou_ch: { unit: Wh, from: refrigeration-tank-heat-for-the-rooms, meaning: heat that the rooms got }
+  phi_pertes: { unit: W, from: refrigeration-tank-losses, meaning: 'heat that the heating tank loses in this hour, printed Pe' }
+  Id_pos_gen: { unit: '1', meaning: '1 if the generation, and so the tank, is in the heated volume, 0 if not (p. 1153). See the reading tank-outside-the-heated-volume' }
+
+equations:
+  Q_fou_ecs: { unit: Wh, page: '1846, 1847', basis: 'The boxes of results, printed without a number', is: Q_w_sto_unit - Q_w_sto_unit_report, meaning: 'heat that went to the hot water tank, printed Qsto_fou_ecs and Qfou' }
+  Q_rest_ecs: { unit: Wh, page: 1837, basis: 'Table 422 lists it, and no step prints it. The formula is ours', is: Q_req_ecs - Q_fou_ecs, meaning: 'heat that was asked and not given, also what the exchanger was too small for. Qw_sto_unit_report leaves that part out' }
+  Q_cons: { unit: Wh, page: '1846, 1851', basis: 'The boxes of results, printed without a number', is: 0 * Q_fou_ecs, meaning: 'always 0. See the reading electricity-of-the-refrigeration of refrigeration-heat' }
+  W_aux_pro: { unit: Wh, page: 1846, basis: 'The box of results, printed without a number', is: P_circu_ecs * (Q_fou_ecs / (P_ech_ecs * W_per_kW)), meaning: 'electricity of the pump of the exchanger. It runs for the part of the hour in which the exchanger at its nominal power gives this heat. See the reading kilowatts-and-watt-hours' }
+  Q_cef_3_50: { unit: Wh, page: 1846, basis: 'The box of results, printed Qcef(3;50) without a number', is: W_aux_pro, meaning: 'final energy for hot water, all electricity' }
+  Q_cef_1_50: { unit: Wh, page: 1851, basis: 'The box of results, printed Qcef(1;50) without a number', is: 0 * Q_sto_fou_ch, meaning: 'final energy for the heating, always 0' }
+  Q_fou_ch: { unit: Wh, page: 1851, basis: 'The box of results, printed Qfou without a number', is: Q_sto_fou_ch, meaning: heat that the rooms got }
+  phi_vc: { unit: Wh, page: 1846, basis: 'The box of results, printed ΦVC = Pe', is: Id_pos_gen * phi_pertes * one_hour, meaning: 'heat that the heating tank gives to the heated volume. Below 0 if the tank as a whole takes heat from it. It counts once in an hour, although the steps for the rooms print no loss. The sheet has no losses of the exchanger, its pipes and its pump' }
+
+outputs: [Q_fou_ecs, Q_rest_ecs, Q_cons, W_aux_pro, Q_cef_3_50, Q_cef_1_50, Q_fou_ch, phi_vc]
+
+readings:
+  kilowatts-and-watt-hours:
+    kind: error
+    question: How long does the pump of the exchanger run?
+    where: 'Waux_pro on p. 1846, with Pech_ecs in kW on p. 1839'
+    options:
+      heat-divided-by-the-power:
+        says: The heat divided by the power of the exchanger, both in W and Wh.
+      as-printed:
+        says: 'The heat in Wh divided by the power in kW, a thousand times as long. A full hour of a pump of 100 W then costs 100 kWh.'
+        effect: not-calculated
+      whole-hour:
+        says: The whole hour if any heat is given.
+        sets:
+          W_aux_pro: P_circu_ecs * one_hour if Q_fou_ecs > 0 else 0 * P_circu_ecs * one_hour
+    chosen: heat-divided-by-the-power
+    because: 'Reason C: the units do not agree. The heat is in Wh and the power in kW, so that the formula gives a pump far more than it can use. The fraction is meant as a part of the hour, because Waux_pro is an energy in Wh (Table 422, p. 1837). Two judges who saw only the pages chose this apart from each other, 96 and 96 % sure.'
+    in_2012: The annex for Th-BCE 2012 has the same formula and units (pp. 4 and 10).
+    status: Shown from the units. No official correction known.
+  tank-outside-the-heated-volume:
+    kind: gap
+    question: Do the losses warm the building if the tank stands outside the heated volume?
+    where: 'ΦVC = Pe, p. 1846'
+    options:
+      only-inside:
+        says: Only if the generation is in the heated volume.
+      always:
+        says: 'Always, as printed. Pass 1 for Id_pos_gen.'
+        effect: elsewhere
+        in: caller
+    chosen: only-inside
+    because: 'ΦVC is the name of the losses to the heated volume in the whole method. The tank stands where its generation is, and for other tanks Eq. 1961 (p. 1163) multiplies the losses by the indicator of that place. This sheet does not name the indicator. Two judges who saw only the pages chose this apart from each other, 78 and 78 % sure.'
+    in_2012: The annex for Th-BCE 2012 calls ΦVC the losses to the surroundings too (p. 3).
+    status: No official answer known.
+  what-the-backup-must-give:
+    kind: gap
+    question: Is the heat that is missing for the hot water asked of the backup, or does the backup look at the hot water tank?
+    where: 'Qrest_ecs in Table 422, p. 1837, with p. 1836 and step 4 on p. 1161'
+    options:
+      from-the-tank:
+        says: The backup looks at the hot water tank after this system has warmed it. Nobody takes Q_rest_ecs.
+      passed-on:
+        says: Q_rest_ecs is the demand on the backup in the same hour.
+        effect: elsewhere
+        in: caller
+    chosen: from-the-tank
+    because: 'Page 1161 lets the backup of a tank work only if the main heater could not warm the water at its sensor. So it sees what is missing in the water. For the rooms there is no such tank, and there Qrest goes to the next heater of the cascade.'
+    status: No official answer known. The general sheet on tanks answers it.
+
+domain:
+  - { require: P_ech_ecs > 0, because: 'the time of the pump is divided by it' }
+  - { require: P_circu_ecs >= 0, because: a pump uses electricity }
+  - { require: 1000000 * Q_w_sto_unit_report + Q_w_sto_unit >= 0 and Q_w_sto_unit_report <= Q_w_sto_unit, because: 'no more can be missing than was asked, and no less than nothing. The millionth leaves room for rounding' }
+  - { require: Q_w_sto_unit <= Q_req_ecs, because: 'refrigeration-tank-draw gives no more than was asked' }
+  - { require: Q_w_sto_unit <= P_ech_ecs * W_per_kW * one_hour, because: 'nor more than the exchanger can pass on' }
+  - { require: Q_sto_fou_ch >= 0, because: heat for the rooms is not negative }
+  - { require: Id_pos_gen == 0 or Id_pos_gen == 1, because: it is an indicator }
+
+properties:
+  - name: what the hot water tank asked is given or still missing
+    zero: Q_req_ecs - Q_fou_ecs - Q_rest_ecs
+  - name: the pump never runs for more than an hour, up to rounding
+    true: W_aux_pro >= 0 and W_aux_pro <= P_circu_ecs * one_hour * (1 + 1 / 500000)
+  - name: a full hour of the exchanger is a full hour of the pump
+    when: Q_fou_ecs == P_ech_ecs * W_per_kW * one_hour
+    zero: W_aux_pro - P_circu_ecs * one_hour
+  - name: a tank outside the heated volume warms no room
+    when: Id_pos_gen == 0
+    zero: phi_vc
+  - name: the electricity is counted once
+    zero: Q_cons + W_aux_pro - Q_cef_3_50 - Q_cef_1_50
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

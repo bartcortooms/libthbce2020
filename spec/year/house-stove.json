@@ -1,8 +1,8 @@
 {
  "about": "An invented house with equipment that many new houses in France have: a pellet stove with a thermostat, electric radiators in the rooms where the stove does not do everything, a solar water heater with an electric element in the upper half of its tank, and solar panels whose electricity the home uses itself. Everything is invented. The building, its people, its ventilation and the weather are those of the run element of house-cep.json. Only what differs stands here, and its values come in place of theirs. The house has no heating pipes: leave out the part heating of house-cep.json, which holds the heat pump, and its values for temperatures-of-the-heating-pipes and losses-of-the-heating-pipes. Three generations take the place of the two there: stove, radiators and hot-water. Where a list has one value for each generation, that is their order. The parts stove, radiators and hot-water hold what belongs to one generation, collectors and panels what belongs to the solar collectors and to the solar panels, house what is calculated once for the home.",
  "arrangements": {
-  "about": "In place of the lists in house-cep.json. A word that is not here is not true. hot-water is for the generation for hot water, its tank and the element in it, and hot-water/base for the run base of its tank alone: the word there is not true of any other run.",
-  "house": ["one-group", "emitters-without-pipes", "panels-on-the-building", "not-in-the-homes", "not-on-a-shared-solar-loop", "not-behind-a-central-solar-tank"],
+  "about": "In place of the lists in house-cep.json. Two words are true of pairs and stand elsewhere: emitters says which emitter is on the network of which generation, and part_of of the collectors which tank they warm. A word that is not here is not true. hot-water is for the generation for hot water, its tank and the element in it, and hot-water/base for the run base of its tank alone: the word there is not true of any other run.",
+  "house": ["one-group", "emitters-without-pipes", "taps-on-this-system", "networks-of-this-group", "panels-on-the-building", "not-in-the-homes", "not-on-a-shared-solar-loop", "not-behind-a-central-solar-tank"],
   "stove": ["heats-rooms", "heater-without-a-tank", "not-in-a-cascade"],
   "radiators": ["heats-rooms", "heater-without-a-tank", "not-in-a-cascade"],
   "hot-water": ["makes-hot-water", "hot-water-only", "main-heater", "backup-in-the-tank", "four-equal-zones", "not-in-a-cascade"],
@@ -10,9 +10,14 @@
   "element": []
  },
  "emitters": {
-  "about": "The four emitters of the group, in the order of every list with one value for each emitter. rooms is their part of the house in emitter-shares-with-a-stove: A the day rooms where the stove stands, B the night rooms, SDB the bathroom. The two of a generation share one network without pipes, so there is one such network for the stove and one for the radiators.",
+  "about": "The four emitters of the group, in the order of every list with one value for each emitter. arrangements has the words that are true of each. The first part of the house is the day rooms, where the stove stands, and the second the night rooms. The two of a generation share one network without pipes, so there is one such network for the stove and one for the radiators.",
   "name": ["stove in the day rooms", "stove for the night rooms", "radiators in the night rooms", "radiator in the bathroom"],
-  "rooms": ["A", "B", "B", "SDB"],
+  "arrangements": [
+   ["emitter-in-the-first-part", "first-emitter-in-these-rooms"],
+   ["emitter-in-the-second-part", "first-emitter-in-these-rooms"],
+   ["emitter-in-the-second-part", "second-emitter-in-these-rooms"],
+   ["emitter-in-the-bathrooms"]
+  ],
   "generation": ["stove", "stove", "radiators", "radiators"]
  },
  "house": {
@@ -24,6 +29,7 @@
    "S_hors": 0
   },
   "equivalent-emitter-of-a-group": {
+   "Rat_t_ch": [null, null, null, 1],
    "appliance": ["stove-or-insert", "stove-or-insert", "joule", "joule"],
    "convection": ["floor-or-stove", "floor-or-stove", "radiant-on-wall", "radiant-on-wall"],
    "spatial_source": ["class", "class", "class", "class"],
@@ -172,6 +178,7 @@
  },
  "collectors": {
   "about": "4 m² on a frame on the flat roof, facing south at 45 degrees. The first part belongs to the plane of the collectors: sun-and-sky-on-a-surface, shading-by-horizon and shading-by-masks.",
+  "part_of": "hot-water",
   "plane": {
    "alpha": 0,
    "beta": 45,

@@ -1,6 +1,6 @@
 id: cold-store-co2-heat-pump
 title: The CO2 heat pump of a tank with a cold reserve, in one hour
-version: 0.1.0
+version: 0.1.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -21,7 +21,7 @@ constants:
 inputs:
   usage: { unit: choice, one_of: [hot-water, heating], meaning: 'the service of this run. It has the name of the run' }
   Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of the generation, 0 outside it. Page 1190 makes this the opposite of idEcs_seul (p. 1785), which is 1 in an hour for hot water only' }
-  Q_req_inst: { unit: Wh, from: [cold-store-draw.Q_w_sto_unit_report, cold-store-water-heat-pump.Q_rest_ch], take: one, run: { cold-store-draw: draw-5, cold-store-water-heat-pump: heating }, serves: { cold-store-draw.Q_w_sto_unit_report: hot-water, cold-store-water-heat-pump.Q_rest_ch: heating }, only_with: { cold-store-water-heat-pump.Q_rest_ch: heater-before-this-one }, meaning: 'heat that is needed at once, printed Qreq_inst_PAC_CO2: what the draws could not give, or what the rooms still miss after the water heat pump (pp. 1804 and 1811)' }
+  Q_req_inst: { unit: Wh, from: [cold-store-draw.Q_w_sto_unit_report, cold-store-water-heat-pump.Q_rest_ch], take: one, run: { cold-store-draw: draw-4, cold-store-water-heat-pump: heating }, serves: { cold-store-draw.Q_w_sto_unit_report: hot-water, cold-store-water-heat-pump.Q_rest_ch: heating }, only_with: { cold-store-water-heat-pump.Q_rest_ch: heater-before-this-one }, meaning: 'heat that is needed at once, printed Qreq_inst_PAC_CO2: what the draws could not give, or what the rooms still miss after the water heat pump (pp. 1804 and 1811)' }
   Q_req_ball: { unit: Wh, from: cold-store-demand-on-the-co2-heat-pump, meaning: heat that the tank asks }
   R_puis_dispo: { unit: '1', from: cold-store-co2-heat-pump.R_puis_dispo_apres, run: hot-water, step: run, serves: { cold-store-co2-heat-pump.R_puis_dispo_apres: heating }, meaning: 'part of the power that the machine has left after the run for hot water of this same hour, printed Rpuis_dispo_PAC_CO2. No effect for hot water, for example 1' }
   R_dim: { unit: '1', meaning: 'number of equal machines (p. 1789)' }

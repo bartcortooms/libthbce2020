@@ -1,0 +1,2892 @@
+{
+ "component": "airing-flow-outside-homes",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-122",
+   "why": "Airing, occupied, sensors entered: Crdbnr 1, Cdep 1.7, no leaks",
+   "origin": "independent-reading",
+   "given": {
+    "q_fournir_occ": [
+     750
+    ],
+    "q_extraire_occ": [
+     0
+    ],
+    "q_fournir_inocc": [
+     90
+    ],
+    "q_extraire_inocc": [
+     0
+    ],
+    "I_vent": 1
+   },
+   "expect": {
+    "q_spec_souffle": 1275.0
+   }
+  },
+  {
+   "id": "reader-123",
+   "why": "Airing, unoccupied, terminal for extraction requirements. With every room counted, this flow enters, and the reader has it as air drawn out",
+   "origin": "independent-reading",
+   "given": {
+    "q_fournir_occ": [
+     0
+    ],
+    "q_extraire_occ": [
+     330
+    ],
+    "q_fournir_inocc": [
+     0
+    ],
+    "q_extraire_inocc": [
+     45
+    ],
+    "I_vent": 0
+   },
+   "expect": {
+    "q_spec_souffle": 76.5
+   },
+   "readings": {
+    "rooms-that-must-lose-air": "every-room"
+   },
+   "intermediate": {
+    "q_rep_total": -76.5
+   }
+  },
+  {
+   "id": "school-in-use",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     450,
+     0
+    ],
+    "q_extraire_occ": [
+     0,
+     60
+    ],
+    "q_fournir_inocc": [
+     20,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     15
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 765
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     450,
+     0
+    ],
+    "q_rep_max": [
+     0,
+     -60
+    ],
+    "q_souffle_min": [
+     20,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     -15
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     450,
+     0
+    ],
+    "q_rep_regul": [
+     0,
+     -60
+    ],
+    "q_souffle_dep": [
+     765,
+     0
+    ],
+    "q_rep_dep": [
+     0,
+     -102
+    ],
+    "q_souffle_total": 765,
+    "q_rep_total": -102
+   }
+  },
+  {
+   "id": "school-when-empty",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 0,
+    "q_fournir_occ": [
+     450,
+     0
+    ],
+    "q_extraire_occ": [
+     0,
+     60
+    ],
+    "q_fournir_inocc": [
+     20,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     15
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 34
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     450,
+     0
+    ],
+    "q_rep_max": [
+     0,
+     -60
+    ],
+    "q_souffle_min": [
+     20,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     -15
+    ],
+    "occupied": 0,
+    "q_souffle_regul": [
+     20,
+     0
+    ],
+    "q_rep_regul": [
+     0,
+     -15
+    ],
+    "q_souffle_dep": [
+     34,
+     0
+    ],
+    "q_rep_dep": [
+     0,
+     -25.5
+    ],
+    "q_souffle_total": 34,
+    "q_rep_total": -25.5
+   }
+  },
+  {
+   "id": "room-with-both-demands",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     75
+    ],
+    "q_extraire_occ": [
+     110
+    ],
+    "q_fournir_inocc": [
+     12
+    ],
+    "q_extraire_inocc": [
+     8
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 0
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     0
+    ],
+    "q_rep_max": [
+     -110
+    ],
+    "q_souffle_min": [
+     12
+    ],
+    "q_rep_min": [
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     0
+    ],
+    "q_rep_regul": [
+     -110
+    ],
+    "q_souffle_dep": [
+     0
+    ],
+    "q_rep_dep": [
+     -187
+    ],
+    "q_souffle_total": 0,
+    "q_rep_total": -187
+   }
+  },
+  {
+   "id": "room-with-both-demands-when-empty",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 0,
+    "q_fournir_occ": [
+     75
+    ],
+    "q_extraire_occ": [
+     110
+    ],
+    "q_fournir_inocc": [
+     12
+    ],
+    "q_extraire_inocc": [
+     8
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 20.4
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     0
+    ],
+    "q_rep_max": [
+     -110
+    ],
+    "q_souffle_min": [
+     12
+    ],
+    "q_rep_min": [
+     0
+    ],
+    "occupied": 0,
+    "q_souffle_regul": [
+     12
+    ],
+    "q_rep_regul": [
+     0
+    ],
+    "q_souffle_dep": [
+     20.4
+    ],
+    "q_rep_dep": [
+     0
+    ],
+    "q_souffle_total": 20.4,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "partly-occupied",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 0.5,
+    "q_fournir_occ": [
+     450,
+     75
+    ],
+    "q_extraire_occ": [
+     0,
+     110
+    ],
+    "q_fournir_inocc": [
+     20,
+     12
+    ],
+    "q_extraire_inocc": [
+     0,
+     8
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 765
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     450,
+     0
+    ],
+    "q_rep_max": [
+     0,
+     -110
+    ],
+    "q_souffle_min": [
+     20,
+     12
+    ],
+    "q_rep_min": [
+     0,
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     450,
+     0
+    ],
+    "q_rep_regul": [
+     0,
+     -110
+    ],
+    "q_souffle_dep": [
+     765,
+     0
+    ],
+    "q_rep_dep": [
+     0,
+     -187
+    ],
+    "q_souffle_total": 765,
+    "q_rep_total": -187
+   }
+  },
+  {
+   "id": "equal-demands",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     50
+    ],
+    "q_extraire_occ": [
+     50
+    ],
+    "q_fournir_inocc": [
+     0
+    ],
+    "q_extraire_inocc": [
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 85
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     50
+    ],
+    "q_rep_max": [
+     0
+    ],
+    "q_souffle_min": [
+     0
+    ],
+    "q_rep_min": [
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     50
+    ],
+    "q_rep_regul": [
+     0
+    ],
+    "q_souffle_dep": [
+     85
+    ],
+    "q_rep_dep": [
+     0
+    ],
+    "q_souffle_total": 85,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "no-rooms",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [],
+    "q_extraire_occ": [],
+    "q_fournir_inocc": [],
+    "q_extraire_inocc": []
+   },
+   "expect": {
+    "q_spec_souffle": 0
+   },
+   "intermediate": {
+    "q_souffle_max": [],
+    "q_rep_max": [],
+    "q_souffle_min": [],
+    "q_rep_min": [],
+    "occupied": 1,
+    "q_souffle_regul": [],
+    "q_rep_regul": [],
+    "q_souffle_dep": [],
+    "q_rep_dep": [],
+    "q_souffle_total": 0,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "only-toilets",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     0,
+     0
+    ],
+    "q_extraire_occ": [
+     60,
+     60
+    ],
+    "q_fournir_inocc": [
+     0,
+     0
+    ],
+    "q_extraire_inocc": [
+     15,
+     15
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 0
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     0,
+     0
+    ],
+    "q_rep_max": [
+     -60,
+     -60
+    ],
+    "q_souffle_min": [
+     0,
+     0
+    ],
+    "q_rep_min": [
+     -15,
+     -15
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     0,
+     0
+    ],
+    "q_rep_regul": [
+     -60,
+     -60
+    ],
+    "q_souffle_dep": [
+     0,
+     0
+    ],
+    "q_rep_dep": [
+     -102,
+     -102
+    ],
+    "q_souffle_total": 0,
+    "q_rep_total": -204
+   }
+  },
+  {
+   "id": "refused-negative-supply",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     -1
+    ],
+    "q_extraire_occ": [
+     0
+    ],
+    "q_fournir_inocc": [
+     0
+    ],
+    "q_extraire_inocc": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-extraction",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     0
+    ],
+    "q_extraire_occ": [
+     -1
+    ],
+    "q_fournir_inocc": [
+     0
+    ],
+    "q_extraire_inocc": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-supply-when-empty",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     0
+    ],
+    "q_extraire_occ": [
+     0
+    ],
+    "q_fournir_inocc": [
+     -1
+    ],
+    "q_extraire_inocc": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-extraction-when-empty",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     0
+    ],
+    "q_extraire_occ": [
+     0
+    ],
+    "q_fournir_inocc": [
+     0
+    ],
+    "q_extraire_inocc": [
+     -1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-indicator-below-0",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": -0.1,
+    "q_fournir_occ": [
+     450
+    ],
+    "q_extraire_occ": [
+     0
+    ],
+    "q_fournir_inocc": [
+     20
+    ],
+    "q_extraire_inocc": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-indicator-above-1",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1.1,
+    "q_fournir_occ": [
+     450
+    ],
+    "q_extraire_occ": [
+     0
+    ],
+    "q_fournir_inocc": [
+     20
+    ],
+    "q_extraire_inocc": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     218.1,
+     505.1,
+     0
+    ],
+    "q_extraire_occ": [
+     0,
+     0,
+     77.2
+    ],
+    "q_fournir_inocc": [
+     42.7,
+     38.3,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     0,
+     53.3
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 1229.44
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     218.1,
+     505.1,
+     0
+    ],
+    "q_rep_max": [
+     0,
+     0,
+     -77.2
+    ],
+    "q_souffle_min": [
+     42.7,
+     38.3,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     0,
+     -53.3
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     218.1,
+     505.1,
+     0
+    ],
+    "q_rep_regul": [
+     0,
+     0,
+     -77.2
+    ],
+    "q_souffle_dep": [
+     370.77,
+     858.67,
+     0
+    ],
+    "q_rep_dep": [
+     0,
+     0,
+     -131.24
+    ],
+    "q_souffle_total": 1229.44,
+    "q_rep_total": -131.24
+   }
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     354.3,
+     0
+    ],
+    "q_extraire_occ": [
+     0,
+     221.6
+    ],
+    "q_fournir_inocc": [
+     0,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     53.8
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 602.31
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     354.3,
+     0
+    ],
+    "q_rep_max": [
+     0,
+     -221.6
+    ],
+    "q_souffle_min": [
+     0,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     -53.8
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     354.3,
+     0
+    ],
+    "q_rep_regul": [
+     0,
+     -221.6
+    ],
+    "q_souffle_dep": [
+     602.31,
+     0
+    ],
+    "q_rep_dep": [
+     0,
+     -376.72
+    ],
+    "q_souffle_total": 602.31,
+    "q_rep_total": -376.72
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 0.5,
+    "q_fournir_occ": [
+     26.4,
+     138
+    ],
+    "q_extraire_occ": [
+     21.6,
+     0
+    ],
+    "q_fournir_inocc": [
+     0,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 279.48
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     26.4,
+     138
+    ],
+    "q_rep_max": [
+     0,
+     0
+    ],
+    "q_souffle_min": [
+     0,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     26.4,
+     138
+    ],
+    "q_rep_regul": [
+     0,
+     0
+    ],
+    "q_souffle_dep": [
+     44.88,
+     234.6
+    ],
+    "q_rep_dep": [
+     0,
+     0
+    ],
+    "q_souffle_total": 279.48,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 0.5,
+    "q_fournir_occ": [
+     232.5,
+     422.6,
+     569.4
+    ],
+    "q_extraire_occ": [
+     0,
+     0,
+     0
+    ],
+    "q_fournir_inocc": [
+     0,
+     51.2,
+     10.8
+    ],
+    "q_extraire_inocc": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 2081.65
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     232.5,
+     422.6,
+     569.4
+    ],
+    "q_rep_max": [
+     0,
+     0,
+     0
+    ],
+    "q_souffle_min": [
+     0,
+     51.2,
+     10.8
+    ],
+    "q_rep_min": [
+     0,
+     0,
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     232.5,
+     422.6,
+     569.4
+    ],
+    "q_rep_regul": [
+     0,
+     0,
+     0
+    ],
+    "q_souffle_dep": [
+     395.25,
+     718.42,
+     967.98
+    ],
+    "q_rep_dep": [
+     0,
+     0,
+     0
+    ],
+    "q_souffle_total": 2081.65,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 0,
+    "q_fournir_occ": [
+     265.3,
+     367.3
+    ],
+    "q_extraire_occ": [
+     29.2,
+     0
+    ],
+    "q_fournir_inocc": [
+     0,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 0
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     265.3,
+     367.3
+    ],
+    "q_rep_max": [
+     0,
+     0
+    ],
+    "q_souffle_min": [
+     0,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     0
+    ],
+    "occupied": 0,
+    "q_souffle_regul": [
+     0,
+     0
+    ],
+    "q_rep_regul": [
+     0,
+     0
+    ],
+    "q_souffle_dep": [
+     0,
+     0
+    ],
+    "q_rep_dep": [
+     0,
+     0
+    ],
+    "q_souffle_total": 0,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 0.5,
+    "q_fournir_occ": [
+     547.2,
+     224.1
+    ],
+    "q_extraire_occ": [
+     0,
+     0
+    ],
+    "q_fournir_inocc": [
+     0,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 1311.21
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     547.2,
+     224.1
+    ],
+    "q_rep_max": [
+     0,
+     0
+    ],
+    "q_souffle_min": [
+     0,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     547.2,
+     224.1
+    ],
+    "q_rep_regul": [
+     0,
+     0
+    ],
+    "q_souffle_dep": [
+     930.24,
+     380.97
+    ],
+    "q_rep_dep": [
+     0,
+     0
+    ],
+    "q_souffle_total": 1311.21,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     0,
+     74.2
+    ],
+    "q_extraire_occ": [
+     471.1,
+     0
+    ],
+    "q_fournir_inocc": [
+     0,
+     23.9
+    ],
+    "q_extraire_inocc": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 126.14
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     0,
+     74.2
+    ],
+    "q_rep_max": [
+     -471.1,
+     0
+    ],
+    "q_souffle_min": [
+     0,
+     23.9
+    ],
+    "q_rep_min": [
+     0,
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     0,
+     74.2
+    ],
+    "q_rep_regul": [
+     -471.1,
+     0
+    ],
+    "q_souffle_dep": [
+     0,
+     126.14
+    ],
+    "q_rep_dep": [
+     -800.87,
+     0
+    ],
+    "q_souffle_total": 126.14,
+    "q_rep_total": -800.87
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 0,
+    "q_fournir_occ": [
+     0,
+     392
+    ],
+    "q_extraire_occ": [
+     260.2,
+     89.3
+    ],
+    "q_fournir_inocc": [
+     0,
+     33.6
+    ],
+    "q_extraire_inocc": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 57.12
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     0,
+     392
+    ],
+    "q_rep_max": [
+     -260.2,
+     0
+    ],
+    "q_souffle_min": [
+     0,
+     33.6
+    ],
+    "q_rep_min": [
+     0,
+     0
+    ],
+    "occupied": 0,
+    "q_souffle_regul": [
+     0,
+     33.6
+    ],
+    "q_rep_regul": [
+     0,
+     0
+    ],
+    "q_souffle_dep": [
+     0,
+     57.12
+    ],
+    "q_rep_dep": [
+     0,
+     0
+    ],
+    "q_souffle_total": 57.12,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 0,
+    "q_fournir_occ": [
+     0
+    ],
+    "q_extraire_occ": [
+     111.7
+    ],
+    "q_fournir_inocc": [
+     0
+    ],
+    "q_extraire_inocc": [
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 0
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     0
+    ],
+    "q_rep_max": [
+     -111.7
+    ],
+    "q_souffle_min": [
+     0
+    ],
+    "q_rep_min": [
+     0
+    ],
+    "occupied": 0,
+    "q_souffle_regul": [
+     0
+    ],
+    "q_rep_regul": [
+     0
+    ],
+    "q_souffle_dep": [
+     0
+    ],
+    "q_rep_dep": [
+     0
+    ],
+    "q_souffle_total": 0,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 0,
+    "q_fournir_occ": [
+     65.4,
+     514.6
+    ],
+    "q_extraire_occ": [
+     0,
+     0
+    ],
+    "q_fournir_inocc": [
+     7.5,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 12.75
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     65.4,
+     514.6
+    ],
+    "q_rep_max": [
+     0,
+     0
+    ],
+    "q_souffle_min": [
+     7.5,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     0
+    ],
+    "occupied": 0,
+    "q_souffle_regul": [
+     7.5,
+     0
+    ],
+    "q_rep_regul": [
+     0,
+     0
+    ],
+    "q_souffle_dep": [
+     12.75,
+     0
+    ],
+    "q_rep_dep": [
+     0,
+     0
+    ],
+    "q_souffle_total": 12.75,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     34.2,
+     443.8,
+     165.3
+    ],
+    "q_extraire_occ": [
+     59.3,
+     0,
+     0
+    ],
+    "q_fournir_inocc": [
+     0,
+     34.8,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 1035.47
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     0,
+     443.8,
+     165.3
+    ],
+    "q_rep_max": [
+     -59.3,
+     0,
+     0
+    ],
+    "q_souffle_min": [
+     0,
+     34.8,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     0,
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     0,
+     443.8,
+     165.3
+    ],
+    "q_rep_regul": [
+     -59.3,
+     0,
+     0
+    ],
+    "q_souffle_dep": [
+     0,
+     754.46,
+     281.01
+    ],
+    "q_rep_dep": [
+     -100.81,
+     0,
+     0
+    ],
+    "q_souffle_total": 1035.47,
+    "q_rep_total": -100.81
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 0.5,
+    "q_fournir_occ": [
+     199.9
+    ],
+    "q_extraire_occ": [
+     0
+    ],
+    "q_fournir_inocc": [
+     0
+    ],
+    "q_extraire_inocc": [
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 339.83
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     199.9
+    ],
+    "q_rep_max": [
+     0
+    ],
+    "q_souffle_min": [
+     0
+    ],
+    "q_rep_min": [
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     199.9
+    ],
+    "q_rep_regul": [
+     0
+    ],
+    "q_souffle_dep": [
+     339.83
+    ],
+    "q_rep_dep": [
+     0
+    ],
+    "q_souffle_total": 339.83,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     362.1,
+     161.7
+    ],
+    "q_extraire_occ": [
+     0,
+     0
+    ],
+    "q_fournir_inocc": [
+     0,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 890.46
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     362.1,
+     161.7
+    ],
+    "q_rep_max": [
+     0,
+     0
+    ],
+    "q_souffle_min": [
+     0,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     362.1,
+     161.7
+    ],
+    "q_rep_regul": [
+     0,
+     0
+    ],
+    "q_souffle_dep": [
+     615.57,
+     274.89
+    ],
+    "q_rep_dep": [
+     0,
+     0
+    ],
+    "q_souffle_total": 890.46,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     412.8
+    ],
+    "q_extraire_occ": [
+     0
+    ],
+    "q_fournir_inocc": [
+     0
+    ],
+    "q_extraire_inocc": [
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 701.76
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     412.8
+    ],
+    "q_rep_max": [
+     0
+    ],
+    "q_souffle_min": [
+     0
+    ],
+    "q_rep_min": [
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     412.8
+    ],
+    "q_rep_regul": [
+     0
+    ],
+    "q_souffle_dep": [
+     701.76
+    ],
+    "q_rep_dep": [
+     0
+    ],
+    "q_souffle_total": 701.76,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     0,
+     0
+    ],
+    "q_extraire_occ": [
+     61,
+     72.9
+    ],
+    "q_fournir_inocc": [
+     0,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     57.6
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 0
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     0,
+     0
+    ],
+    "q_rep_max": [
+     -61,
+     -72.9
+    ],
+    "q_souffle_min": [
+     0,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     -57.6
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     0,
+     0
+    ],
+    "q_rep_regul": [
+     -61,
+     -72.9
+    ],
+    "q_souffle_dep": [
+     0,
+     0
+    ],
+    "q_rep_dep": [
+     -103.7,
+     -123.93
+    ],
+    "q_souffle_total": 0,
+    "q_rep_total": -227.63
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     0,
+     423.2,
+     0
+    ],
+    "q_extraire_occ": [
+     402,
+     0,
+     41.4
+    ],
+    "q_fournir_inocc": [
+     0,
+     15.6,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     0,
+     46.8
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 719.44
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     0,
+     423.2,
+     0
+    ],
+    "q_rep_max": [
+     -402,
+     0,
+     -41.4
+    ],
+    "q_souffle_min": [
+     0,
+     15.6,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     0,
+     -46.8
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     0,
+     423.2,
+     0
+    ],
+    "q_rep_regul": [
+     -402,
+     0,
+     -41.4
+    ],
+    "q_souffle_dep": [
+     0,
+     719.44,
+     0
+    ],
+    "q_rep_dep": [
+     -683.4,
+     0,
+     -70.38
+    ],
+    "q_souffle_total": 719.44,
+    "q_rep_total": -753.78
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 0.5,
+    "q_fournir_occ": [
+     484.2,
+     0
+    ],
+    "q_extraire_occ": [
+     0,
+     66.8
+    ],
+    "q_fournir_inocc": [
+     39,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     41.5
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 823.14
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     484.2,
+     0
+    ],
+    "q_rep_max": [
+     0,
+     -66.8
+    ],
+    "q_souffle_min": [
+     39,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     -41.5
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     484.2,
+     0
+    ],
+    "q_rep_regul": [
+     0,
+     -66.8
+    ],
+    "q_souffle_dep": [
+     823.14,
+     0
+    ],
+    "q_rep_dep": [
+     0,
+     -113.56
+    ],
+    "q_souffle_total": 823.14,
+    "q_rep_total": -113.56
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     311.7,
+     0
+    ],
+    "q_extraire_occ": [
+     62.7,
+     352.6
+    ],
+    "q_fournir_inocc": [
+     0,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     15.8
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 529.89
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     311.7,
+     0
+    ],
+    "q_rep_max": [
+     0,
+     -352.6
+    ],
+    "q_souffle_min": [
+     0,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     -15.8
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     311.7,
+     0
+    ],
+    "q_rep_regul": [
+     0,
+     -352.6
+    ],
+    "q_souffle_dep": [
+     529.89,
+     0
+    ],
+    "q_rep_dep": [
+     0,
+     -599.42
+    ],
+    "q_souffle_total": 529.89,
+    "q_rep_total": -599.42
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     0
+    ],
+    "q_extraire_occ": [
+     504.7
+    ],
+    "q_fournir_inocc": [
+     0
+    ],
+    "q_extraire_inocc": [
+     9.4
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 0
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     0
+    ],
+    "q_rep_max": [
+     -504.7
+    ],
+    "q_souffle_min": [
+     0
+    ],
+    "q_rep_min": [
+     -9.4
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     0
+    ],
+    "q_rep_regul": [
+     -504.7
+    ],
+    "q_souffle_dep": [
+     0
+    ],
+    "q_rep_dep": [
+     -857.99
+    ],
+    "q_souffle_total": 0,
+    "q_rep_total": -857.99
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     159
+    ],
+    "q_extraire_occ": [
+     0
+    ],
+    "q_fournir_inocc": [
+     0
+    ],
+    "q_extraire_inocc": [
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 270.3
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     159
+    ],
+    "q_rep_max": [
+     0
+    ],
+    "q_souffle_min": [
+     0
+    ],
+    "q_rep_min": [
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     159
+    ],
+    "q_rep_regul": [
+     0
+    ],
+    "q_souffle_dep": [
+     270.3
+    ],
+    "q_rep_dep": [
+     0
+    ],
+    "q_souffle_total": 270.3,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 0,
+    "q_fournir_occ": [
+     0,
+     511.4
+    ],
+    "q_extraire_occ": [
+     15.2,
+     0
+    ],
+    "q_fournir_inocc": [
+     0,
+     51.4
+    ],
+    "q_extraire_inocc": [
+     58.4,
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 87.38
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     0,
+     511.4
+    ],
+    "q_rep_max": [
+     -15.2,
+     0
+    ],
+    "q_souffle_min": [
+     0,
+     51.4
+    ],
+    "q_rep_min": [
+     -58.4,
+     0
+    ],
+    "occupied": 0,
+    "q_souffle_regul": [
+     0,
+     51.4
+    ],
+    "q_rep_regul": [
+     -58.4,
+     0
+    ],
+    "q_souffle_dep": [
+     0,
+     87.38
+    ],
+    "q_rep_dep": [
+     -99.28,
+     0
+    ],
+    "q_souffle_total": 87.38,
+    "q_rep_total": -99.28
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 0.5,
+    "q_fournir_occ": [
+     0,
+     0
+    ],
+    "q_extraire_occ": [
+     34.7,
+     525.5
+    ],
+    "q_fournir_inocc": [
+     0,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     32.1
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 0
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     0,
+     0
+    ],
+    "q_rep_max": [
+     -34.7,
+     -525.5
+    ],
+    "q_souffle_min": [
+     0,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     -32.1
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     0,
+     0
+    ],
+    "q_rep_regul": [
+     -34.7,
+     -525.5
+    ],
+    "q_souffle_dep": [
+     0,
+     0
+    ],
+    "q_rep_dep": [
+     -58.99,
+     -893.35
+    ],
+    "q_souffle_total": 0,
+    "q_rep_total": -952.34
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     456.7,
+     328,
+     490.8
+    ],
+    "q_extraire_occ": [
+     57.9,
+     0,
+     48.4
+    ],
+    "q_fournir_inocc": [
+     39.4,
+     34.9,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 2168.35
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     456.7,
+     328,
+     490.8
+    ],
+    "q_rep_max": [
+     0,
+     0,
+     0
+    ],
+    "q_souffle_min": [
+     39.4,
+     34.9,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     0,
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     456.7,
+     328,
+     490.8
+    ],
+    "q_rep_regul": [
+     0,
+     0,
+     0
+    ],
+    "q_souffle_dep": [
+     776.39,
+     557.6,
+     834.36
+    ],
+    "q_rep_dep": [
+     0,
+     0,
+     0
+    ],
+    "q_souffle_total": 2168.35,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     542.6,
+     0
+    ],
+    "q_extraire_occ": [
+     15.2,
+     50.7
+    ],
+    "q_fournir_inocc": [
+     0,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 922.42
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     542.6,
+     0
+    ],
+    "q_rep_max": [
+     0,
+     -50.7
+    ],
+    "q_souffle_min": [
+     0,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     542.6,
+     0
+    ],
+    "q_rep_regul": [
+     0,
+     -50.7
+    ],
+    "q_souffle_dep": [
+     922.42,
+     0
+    ],
+    "q_rep_dep": [
+     0,
+     -86.19
+    ],
+    "q_souffle_total": 922.42,
+    "q_rep_total": -86.19
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 0.5,
+    "q_fournir_occ": [
+     132,
+     423.5,
+     179.7
+    ],
+    "q_extraire_occ": [
+     87.7,
+     36.3,
+     0
+    ],
+    "q_fournir_inocc": [
+     28.8,
+     0,
+     44.3
+    ],
+    "q_extraire_inocc": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 1249.84
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     132,
+     423.5,
+     179.7
+    ],
+    "q_rep_max": [
+     0,
+     0,
+     0
+    ],
+    "q_souffle_min": [
+     28.8,
+     0,
+     44.3
+    ],
+    "q_rep_min": [
+     0,
+     0,
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     132,
+     423.5,
+     179.7
+    ],
+    "q_rep_regul": [
+     0,
+     0,
+     0
+    ],
+    "q_souffle_dep": [
+     224.4,
+     719.95,
+     305.49
+    ],
+    "q_rep_dep": [
+     0,
+     0,
+     0
+    ],
+    "q_souffle_total": 1249.84,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     453.7,
+     0
+    ],
+    "q_extraire_occ": [
+     29.1,
+     171
+    ],
+    "q_fournir_inocc": [
+     26.4,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 771.29
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     453.7,
+     0
+    ],
+    "q_rep_max": [
+     0,
+     -171
+    ],
+    "q_souffle_min": [
+     26.4,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     453.7,
+     0
+    ],
+    "q_rep_regul": [
+     0,
+     -171
+    ],
+    "q_souffle_dep": [
+     771.29,
+     0
+    ],
+    "q_rep_dep": [
+     0,
+     -290.7
+    ],
+    "q_souffle_total": 771.29,
+    "q_rep_total": -290.7
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     156.9,
+     560.9
+    ],
+    "q_extraire_occ": [
+     0,
+     0
+    ],
+    "q_fournir_inocc": [
+     0,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 1220.26
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     156.9,
+     560.9
+    ],
+    "q_rep_max": [
+     0,
+     0
+    ],
+    "q_souffle_min": [
+     0,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     156.9,
+     560.9
+    ],
+    "q_rep_regul": [
+     0,
+     0
+    ],
+    "q_souffle_dep": [
+     266.73,
+     953.53
+    ],
+    "q_rep_dep": [
+     0,
+     0
+    ],
+    "q_souffle_total": 1220.26,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 0.5,
+    "q_fournir_occ": [
+     312.2,
+     572,
+     517.3
+    ],
+    "q_extraire_occ": [
+     0,
+     0,
+     0
+    ],
+    "q_fournir_inocc": [
+     44.5,
+     0,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 2382.55
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     312.2,
+     572,
+     517.3
+    ],
+    "q_rep_max": [
+     0,
+     0,
+     0
+    ],
+    "q_souffle_min": [
+     44.5,
+     0,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     0,
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     312.2,
+     572,
+     517.3
+    ],
+    "q_rep_regul": [
+     0,
+     0,
+     0
+    ],
+    "q_souffle_dep": [
+     530.74,
+     972.4,
+     879.41
+    ],
+    "q_rep_dep": [
+     0,
+     0,
+     0
+    ],
+    "q_souffle_total": 2382.55,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 0.5,
+    "q_fournir_occ": [
+     531.8,
+     181.4,
+     0
+    ],
+    "q_extraire_occ": [
+     39.1,
+     0,
+     35.7
+    ],
+    "q_fournir_inocc": [
+     40.8,
+     0,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     0,
+     34.4
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 1212.44
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     531.8,
+     181.4,
+     0
+    ],
+    "q_rep_max": [
+     0,
+     0,
+     -35.7
+    ],
+    "q_souffle_min": [
+     40.8,
+     0,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     0,
+     -34.4
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     531.8,
+     181.4,
+     0
+    ],
+    "q_rep_regul": [
+     0,
+     0,
+     -35.7
+    ],
+    "q_souffle_dep": [
+     904.06,
+     308.38,
+     0
+    ],
+    "q_rep_dep": [
+     0,
+     0,
+     -60.69
+    ],
+    "q_souffle_total": 1212.44,
+    "q_rep_total": -60.69
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 0,
+    "q_fournir_occ": [
+     0,
+     173.1
+    ],
+    "q_extraire_occ": [
+     147.9,
+     0
+    ],
+    "q_fournir_inocc": [
+     0,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 0
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     0,
+     173.1
+    ],
+    "q_rep_max": [
+     -147.9,
+     0
+    ],
+    "q_souffle_min": [
+     0,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     0
+    ],
+    "occupied": 0,
+    "q_souffle_regul": [
+     0,
+     0
+    ],
+    "q_rep_regul": [
+     0,
+     0
+    ],
+    "q_souffle_dep": [
+     0,
+     0
+    ],
+    "q_rep_dep": [
+     0,
+     0
+    ],
+    "q_souffle_total": 0,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     0
+    ],
+    "q_extraire_occ": [
+     448.9
+    ],
+    "q_fournir_inocc": [
+     0
+    ],
+    "q_extraire_inocc": [
+     19.1
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 0
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     0
+    ],
+    "q_rep_max": [
+     -448.9
+    ],
+    "q_souffle_min": [
+     0
+    ],
+    "q_rep_min": [
+     -19.1
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     0
+    ],
+    "q_rep_regul": [
+     -448.9
+    ],
+    "q_souffle_dep": [
+     0
+    ],
+    "q_rep_dep": [
+     -763.13
+    ],
+    "q_souffle_total": 0,
+    "q_rep_total": -763.13
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     219.9
+    ],
+    "q_extraire_occ": [
+     0
+    ],
+    "q_fournir_inocc": [
+     0
+    ],
+    "q_extraire_inocc": [
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 373.83
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     219.9
+    ],
+    "q_rep_max": [
+     0
+    ],
+    "q_souffle_min": [
+     0
+    ],
+    "q_rep_min": [
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     219.9
+    ],
+    "q_rep_regul": [
+     0
+    ],
+    "q_souffle_dep": [
+     373.83
+    ],
+    "q_rep_dep": [
+     0
+    ],
+    "q_souffle_total": 373.83,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     510.9,
+     153.6,
+     518.5
+    ],
+    "q_extraire_occ": [
+     17.6,
+     0,
+     71.5
+    ],
+    "q_fournir_inocc": [
+     20.8,
+     0,
+     54.6
+    ],
+    "q_extraire_inocc": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 2011.1
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     510.9,
+     153.6,
+     518.5
+    ],
+    "q_rep_max": [
+     0,
+     0,
+     0
+    ],
+    "q_souffle_min": [
+     20.8,
+     0,
+     54.6
+    ],
+    "q_rep_min": [
+     0,
+     0,
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     510.9,
+     153.6,
+     518.5
+    ],
+    "q_rep_regul": [
+     0,
+     0,
+     0
+    ],
+    "q_souffle_dep": [
+     868.53,
+     261.12,
+     881.45
+    ],
+    "q_rep_dep": [
+     0,
+     0,
+     0
+    ],
+    "q_souffle_total": 2011.1,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 0.5,
+    "q_fournir_occ": [
+     375.2,
+     457
+    ],
+    "q_extraire_occ": [
+     0,
+     88.6
+    ],
+    "q_fournir_inocc": [
+     0,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 1414.74
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     375.2,
+     457
+    ],
+    "q_rep_max": [
+     0,
+     0
+    ],
+    "q_souffle_min": [
+     0,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     375.2,
+     457
+    ],
+    "q_rep_regul": [
+     0,
+     0
+    ],
+    "q_souffle_dep": [
+     637.84,
+     776.9
+    ],
+    "q_rep_dep": [
+     0,
+     0
+    ],
+    "q_souffle_total": 1414.74,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     26.2,
+     469.6
+    ],
+    "q_extraire_occ": [
+     0,
+     0
+    ],
+    "q_fournir_inocc": [
+     54.9,
+     0
+    ],
+    "q_extraire_inocc": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 842.86
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     26.2,
+     469.6
+    ],
+    "q_rep_max": [
+     0,
+     0
+    ],
+    "q_souffle_min": [
+     54.9,
+     0
+    ],
+    "q_rep_min": [
+     0,
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     26.2,
+     469.6
+    ],
+    "q_rep_regul": [
+     0,
+     0
+    ],
+    "q_souffle_dep": [
+     44.54,
+     798.32
+    ],
+    "q_rep_dep": [
+     0,
+     0
+    ],
+    "q_souffle_total": 842.86,
+    "q_rep_total": 0
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "I_vent": 1,
+    "q_fournir_occ": [
+     275.5
+    ],
+    "q_extraire_occ": [
+     0
+    ],
+    "q_fournir_inocc": [
+     47
+    ],
+    "q_extraire_inocc": [
+     0
+    ]
+   },
+   "expect": {
+    "q_spec_souffle": 468.35
+   },
+   "intermediate": {
+    "q_souffle_max": [
+     275.5
+    ],
+    "q_rep_max": [
+     0
+    ],
+    "q_souffle_min": [
+     47
+    ],
+    "q_rep_min": [
+     0
+    ],
+    "occupied": 1,
+    "q_souffle_regul": [
+     275.5
+    ],
+    "q_rep_regul": [
+     0
+    ],
+    "q_souffle_dep": [
+     468.35
+    ],
+    "q_rep_dep": [
+     0
+    ],
+    "q_souffle_total": 468.35,
+    "q_rep_total": 0
+   }
+  }
+ ]
+}

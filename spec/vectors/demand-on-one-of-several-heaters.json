@@ -1,6 +1,6 @@
 {
  "component": "demand-on-one-of-several-heaters",
- "version": "0.1.4",
+ "version": "0.1.6",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -14764,6 +14764,98 @@
     "Rat_libre": 1,
     "Q_debut": 0,
     "Q_test": 0,
+    "appel_ecs": 0,
+    "appel_ch": 1
+   }
+  },
+  {
+   "id": "random-101",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating-and-hot-water",
+    "i_a_refroidi": 0,
+    "i_a_refroidi_autre": [],
+    "id_hivernal": "all-year",
+    "id_priorite": 2,
+    "id_priorite_autre": [],
+    "R_dim": 2,
+    "P_ngen": 7370,
+    "R_dim_autre": [],
+    "P_ngen_autre": [],
+    "en_service": 1,
+    "Aut_ch": 1,
+    "IMOIS": 1,
+    "Q_req_tot_ar": 2852.6,
+    "Q_req_tot_sr": 2130.7,
+    "Q_rest_prec": 2852.6,
+    "R_fonctecs": 1
+   },
+   "expect": {
+    "Rat_pngen": 1,
+    "Q_dem": 2852.6,
+    "i_ecs_seule": 0,
+    "i_ecs_fonction": 1,
+    "R_pui_dispo": 0,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot": 14740,
+    "froid": 0,
+    "froid_autre": [],
+    "P_ngen_libre": 14740,
+    "Rat_libre": 1,
+    "Q_debut": 2852.6,
+    "Q_test": 2852.6,
+    "appel_ecs": 1,
+    "appel_ch": 0
+   }
+  },
+  {
+   "id": "random-102",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_fougen": "hot-water",
+    "i_a_refroidi": 0,
+    "i_a_refroidi_autre": [],
+    "id_hivernal": "summer",
+    "id_priorite": 3,
+    "id_priorite_autre": [],
+    "R_dim": 1,
+    "P_ngen": 1183,
+    "R_dim_autre": [],
+    "P_ngen_autre": [],
+    "en_service": 0,
+    "Aut_ch": 1,
+    "IMOIS": 4,
+    "Q_req_tot_ar": 4344.3,
+    "Q_req_tot_sr": 4179.8,
+    "Q_rest_prec": 4248.6,
+    "R_fonctecs": 0.339
+   },
+   "expect": {
+    "Rat_pngen": 1,
+    "Q_dem": 4344.3,
+    "i_ecs_seule": 1,
+    "i_ecs_fonction": 0,
+    "R_pui_dispo": 1,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 0,
+    "P_ngen_tot": 1183,
+    "froid": 0,
+    "froid_autre": [],
+    "P_ngen_libre": 1183,
+    "Rat_libre": 1,
+    "Q_debut": 4344.3,
+    "Q_test": 4344.3,
     "appel_ecs": 0,
     "appel_ch": 1
    }

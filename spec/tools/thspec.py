@@ -6,15 +6,44 @@ This evaluator follows the specification literally. It is an oracle, not an engi
 import ast
 import functools
 import json
+import multiprocessing
 import operator
+from concurrent.futures import ProcessPoolExecutor
 from fractions import Fraction
 from pathlib import Path
 
 import mpmath
 import yaml
+from mpmath import libmp
 
 mpmath.mp.dps = 60
 ROOT = Path(__file__).resolve().parents[1]
+# BaseLoader keeps every value as text, so 0.1 stays one tenth. The one in C gives the same data about seven times faster, where it is installed.
+LOADER = getattr(yaml, 'CBaseLoader', yaml.BaseLoader)
+
+
+def read_yaml(path):
+    return yaml.load(path.read_text(encoding='utf8'), Loader=LOADER)
+
+
+def side_by_side(work, items, jobs):
+    """The results of `work` for all items, in their order, by at most `jobs` processes. `work` is a function of a module."""
+    if jobs <= 1 or len(items) < 2:
+        yield from map(work, items)
+        return
+    # not multiprocessing.Pool: that waits for ever if a process is killed, and this raises an error
+    with ProcessPoolExecutor(min(jobs, len(items)), mp_context=multiprocessing.get_context('fork')) as pool:
+        yield from pool.map(work, items)
+
+
+def jobs_in(words):
+    """Takes `--jobs N` out of the words of a command, and returns N, or 1."""
+    if '--jobs' not in words:
+        return 1
+    place = words.index('--jobs')
+    _, number = words[place:place + 2]
+    del words[place:place + 2]
+    return int(number)
 
 
 class SpecError(Exception):
@@ -45,6 +74,7 @@ UNITS = {
 }
 ONE = _unit(1)
 CHOICE = 'choice'
+SERVICES = ('heating', 'cooling', 'hot-water')
 
 
 def mul(a, b, sign=1):
@@ -79,8 +109,7 @@ def parse_unit(text):
 
 # --- Expressions -------------------------------------------------------------------------------------------------
 FUNCTIONS = {'min', 'max', 'abs', 'sqrt', 'exp', 'log', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'floor', 'pi'}
-COMPARE = {ast.Lt: lambda a, b: a < b, ast.LtE: lambda a, b: a <= b, ast.Gt: lambda a, b: a > b,
-           ast.GtE: lambda a, b: a >= b, ast.Eq: lambda a, b: a == b, ast.NotEq: lambda a, b: a != b}
+COMPARE = {ast.Lt: operator.lt, ast.LtE: operator.le, ast.Gt: operator.gt, ast.GtE: operator.ge, ast.Eq: operator.eq, ast.NotEq: operator.ne}
 
 
 @functools.lru_cache(maxsize=20000)
@@ -130,19 +159,27 @@ def number(source, line, start, end):
 DECIMALS = {}
 
 
+def divided(a, b):
+    """mpmath.mpf(a) / b for two whole numbers, by the same steps, without what mpmath does to find out what they are."""
+    prec, rounding = mpmath.mp._prec_rounding
+    return mpmath.mp.make_mpf(libmp.mpf_div(libmp.mpf_pos(libmp.from_int(a), prec, rounding), libmp.from_int(b), prec, rounding))
+
+
 def real(x):
     """A fraction as a decimal. The same fraction is asked for many times, so its decimal is kept beside it, by its place in memory."""
-    if not isinstance(x, Fraction):
+    if type(x) is not Fraction:
         return x
-    if id(x) not in DECIMALS:
+    kept = DECIMALS.get(id(x))
+    if kept is None:
         if len(DECIMALS) > 100000:
             DECIMALS.clear()
-        DECIMALS[id(x)] = x, mpmath.mpf(x.numerator) / x.denominator
-    return DECIMALS[id(x)][1]
+        kept = DECIMALS[id(x)] = x, divided(x.numerator, x.denominator)
+    return kept[1]
 
 
+# `type(x) is Fraction` and not isinstance: this is asked for every number of every formula, and isinstance is slow where the answer is no.
 def both(a, b):
-    return (a, b) if isinstance(a, Fraction) and isinstance(b, Fraction) else (real(a), real(b))
+    return (a, b) if type(a) is Fraction and type(b) is Fraction else (real(a), real(b))
 
 
 class Scope:
@@ -150,6 +187,24 @@ class Scope:
 
     def __init__(self, tables=None, functions=None, per=None):
         self.tables, self.functions, self.per = tables or {}, functions or {}, per or {}
+        self.needed, self.lists = {}, {}
+
+    def constants_of(self, name):
+        """The constants that a function uses, itself or through the functions that it calls."""
+        if name not in self.needed:
+            words, todo = set(), [name]
+            for one in todo:
+                new = words_in(self.functions[one]['is'])
+                words |= new
+                todo += [other for other in self.functions if other in new and other not in todo]
+            self.needed[name] = [k for k in self.functions[name]['constants'] if k in words]
+        return self.needed[name]
+
+    def own(self, text, index):
+        """The names in a formula that hold one value per element of this index."""
+        if (text, index) not in self.lists:
+            self.lists[text, index] = [name for name in words_in(text) if self.per.get(name) == index]
+        return self.lists[text, index]
 
 
 def evaluate(text, env, scope=Scope()):
@@ -174,13 +229,18 @@ def prepared(text):
             value = literal(n, source) if isinstance(n.value, (int, float)) and not isinstance(n.value, bool) else n.value
             return lambda env, scope: value
         if isinstance(n, ast.Name):
-            return lambda env, scope: env[n.id]
+            name = n.id
+            return lambda env, scope: env[name]
         if isinstance(n, ast.UnaryOp) and isinstance(n.op, (ast.USub, ast.Not)):
-            inner, negative = part(n.operand), isinstance(n.op, ast.USub)
-            return lambda env, scope: -inner(env, scope) if negative else not inner(env, scope)
+            inner = part(n.operand)
+            return (lambda env, scope: -inner(env, scope)) if isinstance(n.op, ast.USub) else (lambda env, scope: not inner(env, scope))
         if isinstance(n, ast.BinOp):
             left, right, action = part(n.left), part(n.right), ARITHMETIC[type(n.op)]
-            return lambda env, scope: action(*both(left(env, scope), right(env, scope)))
+
+            def result(env, scope):
+                a, b = left(env, scope), right(env, scope)
+                return action(a, b) if type(a) is Fraction and type(b) is Fraction else action(real(a), real(b))
+            return result
         if isinstance(n, ast.IfExp):
             test, body, other = part(n.test), part(n.body), part(n.orelse)
             return lambda env, scope: body(env, scope) if test(env, scope) else other(env, scope)
@@ -189,6 +249,13 @@ def prepared(text):
             return lambda env, scope: reduce(p(env, scope) for p in parts)
         if isinstance(n, ast.Compare):
             first, others = part(n.left), [(COMPARE[type(op)], part(item)) for op, item in zip(n.ops, n.comparators)]
+            if len(others) == 1:
+                (single, second), = others
+
+                def one(env, scope):
+                    a, b = first(env, scope), second(env, scope)
+                    return single(a, b) if type(a) is Fraction and type(b) is Fraction or isinstance(a, (str, bool)) else single(real(a), real(b))
+                return one
 
             def compare(env, scope):
                 left = first(env, scope)
@@ -219,15 +286,16 @@ def prepared(text):
         if isinstance(n, ast.Call) and n.func.id == 'distinct':
             return lambda env, scope: len(set(env[n.args[0].id])) == len(env[n.args[0].id])
         if isinstance(n, ast.Call):
-            args = [part(a) for a in n.args]
+            args, name = [part(a) for a in n.args], n.func.id
 
             def call(env, scope):
                 values = [a(env, scope) for a in args]
-                function = scope.functions.get(n.func.id)
+                function = scope.functions.get(name)
                 if not function:
                     return builtin(n, values)
-                inner = {k: env[k] for k in function['constants'] if k in env}
-                return calculate(function['is'], {**inner, **dict(zip(function['of'], values))}, scope)
+                inner = {k: env[k] for k in scope.constants_of(name) if k in env}
+                inner.update(zip(function['of'], values))
+                return prepared(function['is'])(inner, scope)
             return call
         raise SpecError(f'not allowed in a formula: {ast.unparse(n)}')
     return part(parsed(source).body)
@@ -255,16 +323,36 @@ def over_an_index(n, part):
     name, index = n.func.id, n.args[0].id
     if name == 'count':
         return lambda env, scope: Fraction(env['size of ' + index])
-    inner = part(n.args[1])
+    inner, text = part(n.args[1]), ast.unparse(n.args[1])
 
     def reduce(env, scope):
-        values = [inner(row, scope) for row in elements(env, scope, index)]
+        values = [inner(row, scope) for row in rows_for(text, env, scope, index)]
         if name == 'sum_over':
-            return functools.reduce(lambda total, value: operator.add(*both(total, value)), values, Fraction(0))
+            total = Fraction(0)
+            for value in values:
+                total = total + value if type(total) is Fraction and type(value) is Fraction else real(total) + real(value)
+            return total
         if not values:
             raise SpecError(f'{ast.unparse(n)}: no element')
-        return (max if name == 'max_over' else min)(values, key=real)
+        return extreme(values, name == 'max_over')
     return reduce
+
+
+def extreme(values, largest):
+    """The first of the largest or smallest values, each compared as a decimal. Two fractions that are clearly apart need no decimal."""
+    best = values[0]
+    for value in values[1:]:
+        if type(value) is Fraction and type(best) is Fraction:
+            a, b = value.numerator * best.denominator, best.numerator * value.denominator
+            if a == b:
+                continue
+            if (a - b).bit_length() > max(a.bit_length(), b.bit_length()) - 100:        # a decimal has 200 bits or more
+                if (a > b) == largest:
+                    best = value
+                continue
+        if real(value) > real(best) if largest else real(value) < real(best):
+            best = value
+    return best
 
 
 def builtin(n, args):
@@ -272,7 +360,7 @@ def builtin(n, args):
     if name not in FUNCTIONS:
         raise SpecError(f'not allowed in a formula: {ast.unparse(n)}')
     if name in ('min', 'max'):
-        return (min if name == 'min' else max)(args, key=real)
+        return extreme(args, name == 'max')
     if name == 'abs':
         return abs(args[0])
     if name == 'pi':
@@ -292,13 +380,25 @@ def elements(env, scope, index):
         yield {**env, **{name: env[name][i] for name in own}}
 
 
+def rows_for(text, env, scope, index):
+    """The same for one formula: one environment, changed for each element in turn. Use each before asking for the next."""
+    own, row = [(name, env[name]) for name in scope.own(text, index) if name in env], dict(env)
+    for i in range(env['size of ' + index]):
+        for name, values in own:
+            row[name] = values[i]
+        yield row
+
+
 def find_root(formula, name, low, high, env, scope, direction=None):
     """Where the formula is zero, to 45 digits. It `rises` or `falls` through zero between the ends, which always enclose the solution.
 
     Each step takes the straight line between the ends (the Illinois rule), or the middle when that shrinks them too slowly.
     """
+    row = dict(env)
+
     def at(x):
-        return real(evaluate(formula, {**env, name: x}, scope))
+        row[name] = x
+        return real(evaluate(formula, row, scope))
     a, b = real(low), real(high)
     at_a, at_b = at(a), at(b)
     if at_a == 0 or at_b == 0:
@@ -418,6 +518,18 @@ def unit_of(text, units, scope=Scope(), index=None):
 GIVEN = ('constants', 'inputs', 'state')
 
 
+def formulas(item):
+    """Every formula of an equation or rule."""
+    return [*(item[field] for field in ('require', 'is', 'zero', 'solvable') if field in item), *item.get('between', [])]
+
+
+def same(a, b):
+    """Whether two exact values are equal and of one kind: a fraction and a decimal are calculated with differently."""
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(map(same, a, b))
+    return type(a) is type(b) and a == b
+
+
 def run_of(item, source):
     """The run of the component `source` that a link takes. `run` is one name, or one for each source that has runs. {run: words} if words choose it."""
     run = item.get('run')
@@ -442,6 +554,7 @@ def serves(item, name, source, output, run):
 class Component:
     # mutate.py sets this to a dictionary: the same formula between the same declarations then has its unit worked out once.
     seen_units = None
+    kept = {}
 
     def __init__(self, data):
         self.data = data
@@ -451,6 +564,7 @@ class Component:
                for name, item in (data.get(section) or {}).items() if item.get('per')}
         functions = {name: {**item, 'constants': set(data.get('constants') or {})} for name, item in (data.get('functions') or {}).items()}
         self.scope = Scope(data.get('tables'), functions, per)
+        self.kept_steps = {}
 
     def remembered(self, label, texts, calculate):
         """The value of an equation or rule, by its label and formulas. mutate.py takes it from an earlier run where it can."""
@@ -459,8 +573,17 @@ class Component:
     @classmethod
     def load(cls, name):
         path = Path(name) if str(name).endswith('.yaml') else ROOT / 'components' / f'{name}.yaml'
-        # BaseLoader keeps every value as text, so 0.1 stays one tenth.
-        return cls(yaml.load(path.read_text(encoding='utf8'), Loader=yaml.BaseLoader))
+        return cls(read_yaml(path))
+
+    @classmethod
+    def beside(cls, name):
+        """The component as it stands on disk, for reading only: many links lead to the same one, so it is read once and shared."""
+        path = ROOT / 'components' / f'{name}.yaml'
+        found = path.stat()
+        key = found.st_mtime_ns, found.st_size
+        if cls.kept.get(path, (None,))[0] != key:
+            cls.kept[path] = key, cls.load(name)
+        return cls.kept[path][1]
 
     def links(self):
         """(name, item, component, output) for every input or state that names its source, once for each source. `from: a` means the output of the same name."""
@@ -488,9 +611,9 @@ class Component:
             return f'{self.id}: {name} names a run and adds them all up' if run else None
         if runs and run != 'same' and run not in runs:
             return f'{self.id}: {name} must say which run of {other.id} it takes: {", ".join(runs)}'
-        if run == 'same' and not set(runs) & set(self.data.get('runs') or {}):
+        if run == 'same' and not set(runs) & set(self.data.get('runs') or SERVICES):
             return f'{self.id}: {name}: {other.id} has no run with the name of one here'
-        if run and not runs and (isinstance(item['from'], str) or isinstance(item['run'], dict)):
+        if run and not runs and run not in SERVICES and (isinstance(item['from'], str) or isinstance(item['run'], dict)):
             return f'{self.id}: {name} names a run, and {other.id} has only one'
         return None
 
@@ -648,6 +771,12 @@ class Component:
 
     def steps(self, options=None):
         """The equations in order, as (name, item), and each rule of the domain, as (None, rule), as soon as its names are known."""
+        key = tuple(sorted((options or {}).items()))
+        if key not in self.kept_steps:
+            self.kept_steps[key] = self.in_order(options)
+        return self.kept_steps[key]
+
+    def in_order(self, options):
         known = {name for section in GIVEN for name in self.data.get(section) or {}} | set(self.scope.tables)
         rules, result = list(self.data.get('domain') or []), []
         for name, item in [(None, None), *self.equations(options).items()]:
@@ -658,14 +787,22 @@ class Component:
             rules = [rule for rule in rules if not names_in(rule['require']) <= known]
         return result
 
-    def run(self, given, options=None):
-        """All values for one set of inputs. Raises SpecError outside the domain."""
+    def moved(self, given, options, env, names):
+        """What run(given) gives, where only the inputs `names` differ from the run that gave `env`.
+
+        A formula in which nothing differs has the same result, to the last digit, so it is taken from there.
+        """
+        return self.run(given, options, (env, set(names)))
+
+    def run(self, given, options=None, before=None):
+        """All values for one set of inputs. Raises SpecError outside the domain. `before`: see moved()."""
         env = self.start(given)
+        old, differs = before or ({}, None)
 
         def value(text, index=None):
             if not index:
                 return evaluate(text, env, self.scope)
-            return [evaluate(text, row, self.scope) for row in elements(env, self.scope, index)]
+            return [evaluate(text, row, self.scope) for row in rows_for(text, env, self.scope, index)]
 
         def holds(text, index=None):
             return self.remembered(text, (text,), lambda: all(value(text, index)) if index else value(text))
@@ -675,6 +812,10 @@ class Component:
             return find_root(item['zero'], name, low, high, env, self.scope, item.get('direction'))
 
         for name, item in self.steps(options):
+            if before and not any(words_in(text) & differs for text in formulas(item)):
+                if name:
+                    env[name] = old[name]
+                continue        # a rule held in the run before
             if not name:
                 if not holds(item['require'], item.get('per')):
                     raise SpecError(f'outside the domain: {item["require"]}')
@@ -684,4 +825,6 @@ class Component:
                 env[name] = self.remembered(name, (item['zero'], *item['between']), lambda n=name, i=item: balance(n, i))
             else:
                 env[name] = self.remembered(name, (item['is'],), lambda i=item: value(i['is'], i.get('per')))
+            if before and name and not same(env[name], old[name]):
+                differs.add(name)
         return env

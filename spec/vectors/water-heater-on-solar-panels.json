@@ -1,0 +1,1161 @@
+{
+ "component": "water-heater-on-solar-panels",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-twido-T1-zone1-clamp",
+   "why": "cool tank, sunny hour, 3 x 34 L as one tank of four zones, faux 0.5",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 900
+   },
+   "expect": {
+    "Q_fou_ecs": 900.0
+   }
+  },
+  {
+   "id": "reader-twido-T2-zone1-clamp",
+   "why": "panels make more than the tank can take",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 900
+   },
+   "expect": {
+    "Q_fou_ecs": 900.0
+   }
+  },
+  {
+   "id": "reader-twido-T3-zone1-clamp",
+   "why": "tank above 55 degrees but below its highest temperature: nothing asked by (1815)",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 640
+   },
+   "expect": {
+    "Q_fou_ecs": 640.0
+   }
+  },
+  {
+   "id": "reader-twido-T4-zone1-clamp",
+   "why": "small tank 51 L, weak sun, both heaters needed",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 180
+   },
+   "expect": {
+    "Q_fou_ecs": 180.0
+   }
+  },
+  {
+   "id": "reader-twido-G1",
+   "why": "panels below the demand",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 480.0
+   },
+   "expect": {
+    "Q_fou_ecs": 480.0
+   }
+  },
+  {
+   "id": "reader-twido-G2",
+   "why": "panels above the demand",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 900.0
+   },
+   "expect": {
+    "Q_fou_ecs": 900.0
+   }
+  },
+  {
+   "id": "reader-twido-G3",
+   "why": "nothing asked (zero on purpose)",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 640.0
+   },
+   "expect": {
+    "Q_fou_ecs": 640.0
+   }
+  },
+  {
+   "id": "sunny-hour",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1250.5
+   },
+   "expect": {
+    "E_PV": 1250.5,
+    "Q_fou_ecs": 1250.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "night",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0
+   },
+   "expect": {
+    "E_PV": 0,
+    "Q_fou_ecs": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "weak-sun",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3.2
+   },
+   "expect": {
+    "E_PV": 3.2,
+    "Q_fou_ecs": 3.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "more-sun-than-a-tank-of-51-l-can-take",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 5800
+   },
+   "expect": {
+    "E_PV": 5800,
+    "Q_fou_ecs": 5800
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-negative-power",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": -1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-6",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 639.49
+   },
+   "expect": {
+    "E_PV": 639.49,
+    "Q_fou_ecs": 639.49
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-7",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 72.39
+   },
+   "expect": {
+    "E_PV": 72.39,
+    "Q_fou_ecs": 72.39
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-8",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 5655.86
+   },
+   "expect": {
+    "E_PV": 5655.86,
+    "Q_fou_ecs": 5655.86
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-9",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3200.64
+   },
+   "expect": {
+    "E_PV": 3200.64,
+    "Q_fou_ecs": 3200.64
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-10",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 99.28
+   },
+   "expect": {
+    "E_PV": 99.28,
+    "Q_fou_ecs": 99.28
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-11",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 68.35
+   },
+   "expect": {
+    "E_PV": 68.35,
+    "Q_fou_ecs": 68.35
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 887.39
+   },
+   "expect": {
+    "E_PV": 887.39,
+    "Q_fou_ecs": 887.39
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 4023.64
+   },
+   "expect": {
+    "E_PV": 4023.64,
+    "Q_fou_ecs": 4023.64
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 78.02
+   },
+   "expect": {
+    "E_PV": 78.02,
+    "Q_fou_ecs": 78.02
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 12.51
+   },
+   "expect": {
+    "E_PV": 12.51,
+    "Q_fou_ecs": 12.51
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 2761.05
+   },
+   "expect": {
+    "E_PV": 2761.05,
+    "Q_fou_ecs": 2761.05
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 2712.09
+   },
+   "expect": {
+    "E_PV": 2712.09,
+    "Q_fou_ecs": 2712.09
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3809.26
+   },
+   "expect": {
+    "E_PV": 3809.26,
+    "Q_fou_ecs": 3809.26
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 688.8
+   },
+   "expect": {
+    "E_PV": 688.8,
+    "Q_fou_ecs": 688.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1280.02
+   },
+   "expect": {
+    "E_PV": 1280.02,
+    "Q_fou_ecs": 1280.02
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 90.57
+   },
+   "expect": {
+    "E_PV": 90.57,
+    "Q_fou_ecs": 90.57
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 2839.21
+   },
+   "expect": {
+    "E_PV": 2839.21,
+    "Q_fou_ecs": 2839.21
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 4535.7
+   },
+   "expect": {
+    "E_PV": 4535.7,
+    "Q_fou_ecs": 4535.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 569.46
+   },
+   "expect": {
+    "E_PV": 569.46,
+    "Q_fou_ecs": 569.46
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 33.91
+   },
+   "expect": {
+    "E_PV": 33.91,
+    "Q_fou_ecs": 33.91
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 48.67
+   },
+   "expect": {
+    "E_PV": 48.67,
+    "Q_fou_ecs": 48.67
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 66.44
+   },
+   "expect": {
+    "E_PV": 66.44,
+    "Q_fou_ecs": 66.44
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 30.87
+   },
+   "expect": {
+    "E_PV": 30.87,
+    "Q_fou_ecs": 30.87
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3.37
+   },
+   "expect": {
+    "E_PV": 3.37,
+    "Q_fou_ecs": 3.37
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 47.02
+   },
+   "expect": {
+    "E_PV": 47.02,
+    "Q_fou_ecs": 47.02
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 59.89
+   },
+   "expect": {
+    "E_PV": 59.89,
+    "Q_fou_ecs": 59.89
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 81.22
+   },
+   "expect": {
+    "E_PV": 81.22,
+    "Q_fou_ecs": 81.22
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 24.55
+   },
+   "expect": {
+    "E_PV": 24.55,
+    "Q_fou_ecs": 24.55
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1252.28
+   },
+   "expect": {
+    "E_PV": 1252.28,
+    "Q_fou_ecs": 1252.28
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 85.01
+   },
+   "expect": {
+    "E_PV": 85.01,
+    "Q_fou_ecs": 85.01
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 64.99
+   },
+   "expect": {
+    "E_PV": 64.99,
+    "Q_fou_ecs": 64.99
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0.62
+   },
+   "expect": {
+    "E_PV": 0.62,
+    "Q_fou_ecs": 0.62
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 616.65
+   },
+   "expect": {
+    "E_PV": 616.65,
+    "Q_fou_ecs": 616.65
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 41.68
+   },
+   "expect": {
+    "E_PV": 41.68,
+    "Q_fou_ecs": 41.68
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 93.23
+   },
+   "expect": {
+    "E_PV": 93.23,
+    "Q_fou_ecs": 93.23
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3272.64
+   },
+   "expect": {
+    "E_PV": 3272.64,
+    "Q_fou_ecs": 3272.64
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 45.01
+   },
+   "expect": {
+    "E_PV": 45.01,
+    "Q_fou_ecs": 45.01
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 2148.09
+   },
+   "expect": {
+    "E_PV": 2148.09,
+    "Q_fou_ecs": 2148.09
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 4896.88
+   },
+   "expect": {
+    "E_PV": 4896.88,
+    "Q_fou_ecs": 4896.88
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 31.39
+   },
+   "expect": {
+    "E_PV": 31.39,
+    "Q_fou_ecs": 31.39
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 2288.93
+   },
+   "expect": {
+    "E_PV": 2288.93,
+    "Q_fou_ecs": 2288.93
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3453.04
+   },
+   "expect": {
+    "E_PV": 3453.04,
+    "Q_fou_ecs": 3453.04
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 97.7
+   },
+   "expect": {
+    "E_PV": 97.7,
+    "Q_fou_ecs": 97.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 95.47
+   },
+   "expect": {
+    "E_PV": 95.47,
+    "Q_fou_ecs": 95.47
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 4640.96
+   },
+   "expect": {
+    "E_PV": 4640.96,
+    "Q_fou_ecs": 4640.96
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3728.44
+   },
+   "expect": {
+    "E_PV": 3728.44,
+    "Q_fou_ecs": 3728.44
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 128.15
+   },
+   "expect": {
+    "E_PV": 128.15,
+    "Q_fou_ecs": 128.15
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 573.25
+   },
+   "expect": {
+    "E_PV": 573.25,
+    "Q_fou_ecs": 573.25
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 91.18
+   },
+   "expect": {
+    "E_PV": 91.18,
+    "Q_fou_ecs": 91.18
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 2897.81
+   },
+   "expect": {
+    "E_PV": 2897.81,
+    "Q_fou_ecs": 2897.81
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1095.04
+   },
+   "expect": {
+    "E_PV": 1095.04,
+    "Q_fou_ecs": 1095.04
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 81.85
+   },
+   "expect": {
+    "E_PV": 81.85,
+    "Q_fou_ecs": 81.85
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 50.36
+   },
+   "expect": {
+    "E_PV": 50.36,
+    "Q_fou_ecs": 50.36
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 76.66
+   },
+   "expect": {
+    "E_PV": 76.66,
+    "Q_fou_ecs": 76.66
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 70.66
+   },
+   "expect": {
+    "E_PV": 70.66,
+    "Q_fou_ecs": 70.66
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 22.2
+   },
+   "expect": {
+    "E_PV": 22.2,
+    "Q_fou_ecs": 22.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1914.52
+   },
+   "expect": {
+    "E_PV": 1914.52,
+    "Q_fou_ecs": 1914.52
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 632.82
+   },
+   "expect": {
+    "E_PV": 632.82,
+    "Q_fou_ecs": 632.82
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 5597.89
+   },
+   "expect": {
+    "E_PV": 5597.89,
+    "Q_fou_ecs": 5597.89
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 5340.3
+   },
+   "expect": {
+    "E_PV": 5340.3,
+    "Q_fou_ecs": 5340.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 43.86
+   },
+   "expect": {
+    "E_PV": 43.86,
+    "Q_fou_ecs": 43.86
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 53.27
+   },
+   "expect": {
+    "E_PV": 53.27,
+    "Q_fou_ecs": 53.27
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 5381.35
+   },
+   "expect": {
+    "E_PV": 5381.35,
+    "Q_fou_ecs": 5381.35
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 33.63
+   },
+   "expect": {
+    "E_PV": 33.63,
+    "Q_fou_ecs": 33.63
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 57.75
+   },
+   "expect": {
+    "E_PV": 57.75,
+    "Q_fou_ecs": 57.75
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 66.7
+   },
+   "expect": {
+    "E_PV": 66.7,
+    "Q_fou_ecs": 66.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3906.71
+   },
+   "expect": {
+    "E_PV": 3906.71,
+    "Q_fou_ecs": 3906.71
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 18.69
+   },
+   "expect": {
+    "E_PV": 18.69,
+    "Q_fou_ecs": 18.69
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 129.73
+   },
+   "expect": {
+    "E_PV": 129.73,
+    "Q_fou_ecs": 129.73
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 2253.49
+   },
+   "expect": {
+    "E_PV": 2253.49,
+    "Q_fou_ecs": 2253.49
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 2455.81
+   },
+   "expect": {
+    "E_PV": 2455.81,
+    "Q_fou_ecs": 2455.81
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 5.71
+   },
+   "expect": {
+    "E_PV": 5.71,
+    "Q_fou_ecs": 5.71
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 434.59
+   },
+   "expect": {
+    "E_PV": 434.59,
+    "Q_fou_ecs": 434.59
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 5223.66
+   },
+   "expect": {
+    "E_PV": 5223.66,
+    "Q_fou_ecs": 5223.66
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 93.23
+   },
+   "expect": {
+    "E_PV": 93.23,
+    "Q_fou_ecs": 93.23
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 57.13
+   },
+   "expect": {
+    "E_PV": 57.13,
+    "Q_fou_ecs": 57.13
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 4674.09
+   },
+   "expect": {
+    "E_PV": 4674.09,
+    "Q_fou_ecs": 4674.09
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 208.58
+   },
+   "expect": {
+    "E_PV": 208.58,
+    "Q_fou_ecs": 208.58
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 5126.42
+   },
+   "expect": {
+    "E_PV": 5126.42,
+    "Q_fou_ecs": 5126.42
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 5987.06
+   },
+   "expect": {
+    "E_PV": 5987.06,
+    "Q_fou_ecs": 5987.06
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3740.3
+   },
+   "expect": {
+    "E_PV": 3740.3,
+    "Q_fou_ecs": 3740.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 65.37
+   },
+   "expect": {
+    "E_PV": 65.37,
+    "Q_fou_ecs": 65.37
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 37.8
+   },
+   "expect": {
+    "E_PV": 37.8,
+    "Q_fou_ecs": 37.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 61.67
+   },
+   "expect": {
+    "E_PV": 61.67,
+    "Q_fou_ecs": 61.67
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3237.61
+   },
+   "expect": {
+    "E_PV": 3237.61,
+    "Q_fou_ecs": 3237.61
+   },
+   "intermediate": {}
+  }
+ ]
+}

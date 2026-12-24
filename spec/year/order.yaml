@@ -1,0 +1,324 @@
+# The order of the calculations in the known years: the invented house and its six homes with equipment.
+# YEAR.md (The order as data) says how to read this file, and YEAR.md the reasons. tools/order.py checks it against the links of the components and against two programs.
+# A step is a component, component@run (or @thing, if it has no runs), or a group of steps with `do`. The other keys of a group say when it counts.
+
+years:                       # the names of the runs in given.json and expected-homes.json
+  bbio: { home: house, calculation: Th-B }
+  dh: { home: house, calculation: Th-D }
+  element: { home: element, calculation: Th-C }
+  heat-pump: { home: heat-pump, calculation: Th-C }
+  cooled: { home: cooled, calculation: Th-C }
+  buffer: { home: buffer, calculation: Th-C }
+  flats: { home: flats, calculation: Th-C }
+  stove: { home: stove, calculation: Th-C }
+  dh-element: { home: element, calculation: Th-D }
+  dh-heat-pump: { home: heat-pump, calculation: Th-D }
+  dh-cooled: { home: cooled, calculation: Th-D }
+  dh-buffer: { home: buffer, calculation: Th-D }
+  dh-flats: { home: flats, calculation: Th-D }
+  dh-stove: { home: stove, calculation: Th-D }
+
+at:                          # what `at` can say of an hour
+  first-hour: hour 1 of the year
+  midnight: the first hour of a day in UTC (IHJ of legal-time is 1)
+  nine: the hour that starts at 9 h legal time (Hleg_deb of legal-time is 9)
+  nine-after-the-first: the same, but not on day 1, when no day from nine to nine has ended
+  first-hour-or-nine: either of the two
+  last-hour-of-a-month: the last hour of a calendar month in UTC
+if:                          # what `if` can ask of the results so far
+  hall-gives-air: 'q_m_hall of zone-air-balance is above 0 for this group and below 0 for another one. It runs once in the hour, for the first such group'
+  first-is-called: 'appel of demand-on-one-of-several-heaters is 1 for this heat pump, and hors_compte of heat-of-several-heaters is 0. If not, every result of the two steps is 0 (p. 668)'
+  second-is-called: the same for the second heat pump
+each:                        # what `each` can go through
+  group: 'the groups of rooms. In flats g0 is the first of the part groups and g1 the second. A house has one group, which has no name in an address. In the step that has `first`, the groups that give air to the hall come before the others'
+  surface: 'every wall that has a direction, then every thermal bridge, then every window. The floor has none: its sun and its Q_er_k are 0'
+  window: every window of the group
+  generation: { element: [heating, hot-water], heat-pump: [heating, hot-water], cooled: [heating, hot-water], buffer: [heating, hot-water], flats: [''], stove: [stove, radiators, hot-water] }
+  month: the twelve calendar months
+
+# --- Before the first hour, over all 8760 hours: what looks ahead
+ahead:
+  - legal-time
+  - { in: Th-C, do: [zone-schedules] }
+  - in: Th-D
+    do:
+      - { at: midnight, do: [running-mean-outdoor-temperature] }
+      - outdoor-climate
+ahead_end:                   # once, after the last of these hours. The running mean then starts again at 0
+  - { in: Th-D, do: [adaptive-comfort-period] }
+
+# --- Before the first hour, once
+once:
+  - weekly-occupied-hours
+  - reference-area
+  - { homes: stove, do: [emitter-shares-with-a-stove] }
+  - { in: [Th-C, Th-D], each: group, do: [equivalent-emitter-of-a-group] }
+  - { in: [Th-C, Th-D], each: group, do: [hot-water-taps] }
+  - { homes: stove, for: hot-water, do: [setpoint-of-a-backup, passes-of-a-tank] }
+  - { homes: [element, heat-pump, cooled, buffer, flats], for: hot-water, do: [setpoint-of-a-tank] }
+  - { homes: buffer, for: heating, do: [setpoint-of-a-tank] }
+  - { homes: cooled, in: Th-C, do: [equivalent-cooling-emitter-of-a-group] }
+  - { homes: flats, do: [floor-area-shares-of-a-generation] }
+  - { homes: heat-pump, for: hot-water, do: [heat-pump-water-heater-data] }
+  - { homes: [element, heat-pump, cooled, buffer, flats], for: heating, do: [heat-pump-performance-table, heat-pump-part-load-data] }
+  - { homes: flats, for: second/heating, do: [heat-pump-performance-table, heat-pump-part-load-data] }
+  - { homes: [heat-pump, flats], for: hot-water, do: [heat-pump-performance-table] }
+  - { homes: heat-pump, for: hot-water, do: [heat-pump-part-load-data] }
+  - { homes: cooled, in: Th-C, for: heating/cooling, do: [cooling-machine-performance-table, heat-pump-part-load-data] }
+
+# --- Every hour
+hour:
+  - legal-time
+  - zone-schedules
+  # the seasons
+  - in: Th-C
+    at: midnight
+    do:
+      - { each: generation, do: [season-of-a-generation] }
+      - { each: group, do: [running-season-of-a-group] }
+  - { at: nine-after-the-first, each: group, do: [season-day-totals] }
+  - { at: nine, each: group, do: [season-running-sums, season-of-the-day, season-dates] }
+  - { in: Th-D, at: first-hour-or-nine, each: group, do: [running-season-of-a-group] }
+  # people and weather
+  - occupancy-for-shutters
+  - { each: group, do: [occupants-and-internal-gains] }
+  - { at: midnight, do: [running-mean-outdoor-temperature] }
+  - outdoor-climate
+  - { in: Th-D, do: [summer-comfort-limit] }
+  - { each: group, do: [yesterdays-highest-temperature] }
+  # walls, thermal bridges, windows
+  - each: group
+    do:
+      - { each: surface, do: [sun-and-sky-on-a-surface, shading-by-horizon, shading-by-masks] }
+      - opaque-walls
+      - thermal-bridges
+      - { each: window, do: [window-factors, shutter-closing, window-heat-and-light, window-opening] }
+      - window-airflow
+      - group-windows
+      - artificial-lighting
+  # the air of the zone
+  - { in: Th-B, each: group, do: [bbio-ventilation-flows] }
+  - { in: Th-B, each: group, do: [bbio-ventilation] }
+  - { in: [Th-C, Th-D], each: group, do: [extract-ventilation-of-a-dwelling] }
+  - { at: first-hour, do: [zone-wind-leaks] }
+  - zone-air-balance
+  # each group to its end, before the next group begins
+  - each: group
+    first: gives-air-to-the-hall
+    do:
+      - { if: hall-gives-air, for: zone, do: [imaginary-hall] }
+      - air-entering-a-group
+      - group-exchanges
+      - { in: Th-C, do: [restart-of-heating] }
+      - { in: Th-D, do: [long-heat-storage] }
+      - group-gains@without-power
+      - group-heat-balance@without-power
+      - group-gains@convective-power
+      - group-heat-balance@convective-power
+      - group-gains@radiant-power
+      - group-heat-balance@radiant-power
+      - comfort-gaps
+      - heating-and-cooling-need
+      - group-gains@real-power
+      - group-heat-balance@real-power
+      - { homes: cooled, in: Th-C, do: [fans-of-the-emitters, cooling-coils-of-the-emitters, water-balance-with-drying, cooling-need-with-drying] }
+      - { homes: [house, element, heat-pump, buffer, flats, stove], do: [water-balance-of-a-group] }
+      - { homes: cooled, in: Th-D, do: [water-balance-of-a-group] }
+  # the house without pipes or a tank: only what the summer comfort needs
+  - { homes: house, in: Th-D, do: [hot-water-needs, hot-water-pipes-of-a-group, recovered-losses, demand-of-a-group-on-the-generators] }
+  # a heat pump with pipes, and a tank for hot water
+  - homes: [element, heat-pump, cooled, buffer]
+    do:
+      - extract-fan
+      - temperatures-of-the-heating-pipes
+      - losses-of-the-heating-pipes
+      - pipes-between-groups
+      - heat-pump-air-source@heating
+      - { homes: cooled, in: Th-C, do: [temperatures-of-the-cooling-pipes, losses-of-the-cooling-pipes, cooling-pipes-between-groups] }
+      - demand-of-a-group-on-the-generators
+      - homes: cooled            # cooling before heating
+        in: Th-C
+        do:
+          - { for: heating, do: [demand-and-temperature-for-cooling, demand-on-a-machine-that-cools] }
+          - { for: heating/cooling, do: [heat-pump-at-full-load, heat-pump-in-an-hour] }
+      - { for: heating, do: [generation-control, temperature-of-a-generation] }
+      - { homes: [element, heat-pump, cooled], for: heating, do: [heat-pump-at-full-load, heat-pump-in-an-hour] }
+      - homes: buffer            # the tank between the heat pump and the radiators
+        for: heating
+        do:
+          - air-around-the-generation
+          - tank-losses
+          - heating-water-at-a-tank
+          - heat-of-several-heaters        # first pass: does the heater count in this hour?
+          - tank-draw@rooms-1
+          - tank-zones@rooms-1
+          - tank-draw@rooms-2
+          - tank-zones@rooms-2
+          - tank-draw@rooms-3
+          - tank-zones@rooms-3
+          - tank-draw@rooms-4
+          - tank-zones@rooms-4
+          - tank-thermostat
+          - tank-temperature-at-the-exchanger@base
+          - heat-pump-at-full-load         # first pass: its power
+          - exchanger-of-a-tank-heater@base
+          - heat-pump-at-full-load         # second pass, the one that counts
+          - heat-pump-in-an-hour
+          - tank-warmed-through-pipes
+          - tank-zones@heating
+          - tank-totals
+          - heat-of-several-heaters        # second pass, the one that counts
+      - { for: heating, do: [source-electricity-by-use, heat-pump-air-source-fans, generation-totals] }
+      - hot-water-needs
+      - hot-water-pipes-of-a-group
+      - for: hot-water
+        do:
+          - generation-control
+          - air-around-the-generation
+          - tank-losses
+          - tank-draw@draw-1
+          - tank-zones@draw-1
+          - tank-draw@draw-2
+          - tank-zones@draw-2
+          - tank-draw@draw-3
+          - tank-zones@draw-3
+          - tank-draw@draw-4
+          - tank-zones@draw-4
+          - tank-thermostat
+          - { homes: [element, cooled, buffer], do: [joule-generator] }
+          - homes: heat-pump
+            do:
+              - heat-pump-air-source
+              - tank-temperature-at-the-exchanger@base
+              - heat-pump-at-full-load       # first pass: its power
+              - exchanger-of-a-tank-heater@base
+              - heat-pump-at-full-load       # second pass, the one that counts
+              - heat-pump-in-an-hour
+              - source-electricity-by-use
+              - heat-pump-air-source-fans
+          - tank-zones@heating
+          - tank-totals
+          - generation-totals
+      - recovered-losses
+      - electricity-of-appliances
+      - energy-use-of-a-zone-or-building
+      - own-electricity-of-a-building
+  # two heat pumps for all flats, with shared pipes and a shared tank
+  - homes: flats
+    do:
+      - extract-fan
+      - heat-pump-air-source
+      - { each: group, do: [temperatures-of-the-heating-pipes] }
+      - { each: group, do: [losses-of-the-heating-pipes] }
+      - pipes-between-groups
+      - losses-of-the-shared-heating-pipes
+      - { each: group, do: [demand-of-a-group-on-the-generators] }
+      - { each: group, do: [hot-water-needs] }
+      - { each: group, do: [hot-water-pipes-of-a-group] }
+      - hot-water-pipes-between-groups
+      - generation-control@heating
+      - generation-control@hot-water
+      - temperature-of-a-generation
+      - air-around-the-generation
+      - for: hot-water           # hot water before heating
+        do:
+          - tank-losses
+          - tank-draw@draw-1
+          - tank-zones@draw-1
+          - tank-draw@draw-2
+          - tank-zones@draw-2
+          - tank-draw@draw-3
+          - tank-zones@draw-3
+          - tank-draw@draw-4
+          - tank-zones@draw-4
+          - tank-thermostat
+          - tank-temperature-at-the-exchanger@base
+          - heat-pump-at-full-load         # first pass: its power
+          - exchanger-of-a-tank-heater@base
+          - heat-pump-at-full-load         # second pass, the one that counts
+          - heat-pump-hot-water-before-heating
+          - tank-zones@heating
+          - tank-totals
+          - heat-of-several-heaters
+      - heat-of-several-heaters@heating    # first pass: which heaters count in this hour?
+      - demand-on-one-of-several-heaters@heating
+      - { if: first-is-called, for: heating, do: [heat-pump-at-full-load, heat-pump-in-an-hour] }
+      - demand-on-one-of-several-heaters@second/heating
+      - { if: second-is-called, for: second/heating, do: [heat-pump-at-full-load, heat-pump-in-an-hour] }
+      - heat-of-several-heaters@heating    # second pass, the one that counts
+      - source-electricity-by-use@heating
+      - source-electricity-by-use@second
+      - heat-pump-air-source-fans
+      - generation-totals
+      - { each: group, do: [demand-shares-of-a-generation@heating] }
+      - energy-of-a-generation-by-group@heating
+      - { each: group, do: [demand-shares-of-a-generation@hot-water] }
+      - energy-of-a-generation-by-group@hot-water
+      - { each: group, do: [recovered-losses] }
+      - electricity-of-appliances
+      - light-of-common-parts
+      - energy-use-of-a-zone-or-building
+      - own-electricity-of-a-building
+  # a stove and radiators without pipes, and a tank with sun and an element
+  - homes: stove
+    do:
+      - extract-fan
+      - pipes-between-groups@stove
+      - pipes-between-groups@radiators
+      - demand-of-a-group-on-the-generators
+      - { for: stove, do: [generation-control@heating, temperature-of-a-generation, wood-stove, heat-of-several-heaters@heating, generation-totals] }
+      - { for: radiators, do: [generation-control@heating, temperature-of-a-generation, joule-generator, heat-of-several-heaters@heating, generation-totals] }
+      - { for: collectors, do: [sun-and-sky-on-a-surface, shading-by-horizon, shading-by-masks] }
+      - { for: panels, do: [sun-and-sky-on-a-surface, shading-by-horizon, shading-by-masks] }
+      - hot-water-needs
+      - hot-water-pipes-of-a-group
+      - for: hot-water
+        do:
+          - generation-control
+          - air-around-the-generation
+          - tank-losses
+          - tank-draw@draw-1
+          - tank-zones@draw-1
+          - tank-draw@draw-2
+          - tank-zones@draw-2
+          - tank-draw@draw-3
+          - tank-zones@draw-3
+          - tank-draw@draw-4
+          - tank-zones@draw-4
+          - tank-temperature-at-the-exchanger@base
+      - solar-loop@collectors
+      - { for: hot-water, do: [tank-zones@base, tank-thermostat-of-a-backup, joule-generator, tank-zones@heating, tank-totals, generation-totals] }
+      - recovered-losses
+      - electricity-of-appliances
+      - energy-use-of-a-zone-or-building
+      - { for: panels, do: [solar-panels, solar-inverter] }
+      - own-electricity-of-a-building
+  - { in: Th-B, at: last-hour-of-a-month, do: [monthly-needs-of-a-group] }
+
+# --- After the last hour
+end:
+  - { in: Th-B, do: [bbio-of-a-group, bbio-of-a-zone-or-building] }
+  - { in: Th-D, each: group, do: [summer-degree-hours] }
+  - { in: Th-C, do: [cooling-lump-sum, cep-of-a-building] }
+  - { in: Th-C, each: month, do: [energy-by-use-and-kind, monthly-needs-with-equipment] }
+  - homes: stove
+    in: Th-C
+    do:
+      - wood-by-heater-and-fuel
+      - energy-by-use-and-kind@imported
+      - energy-by-use-and-kind@used
+      - own-electricity-by-month
+      - { each: month, do: [energy-by-use-and-kind@used, own-electricity-by-month] }
+
+# What the next hour receives needs no list here: it is every entry of `state` in the components, with its `from`, its `step` and its `initial`.
+# exceptions: the only links that name a result which is not there yet when the input needs it. `takes` says what counts instead.
+exceptions:
+  - input: heat-of-several-heaters@heating.Q_cef_engen
+    not_from: tank-totals@heating.Q_cef_1_engen
+    years: [buffer, dh-buffer]
+    takes: '0 in the first pass, from not_there in house-buffer.json. The second pass comes after tank-totals and takes the link'
+# optional: what a program may also calculate without any effect
+optional:
+  - components: running-season-of-a-group
+    years: [bbio]
+    because: 'It gives the season of the group itself (Aut_ch_eff is Aut_ch_pro), because the Bbio has no generation'

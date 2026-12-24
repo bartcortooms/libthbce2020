@@ -1,6 +1,6 @@
 {
  "component": "heat-of-several-heaters",
- "version": "0.1.3",
+ "version": "0.1.5",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -7654,6 +7654,290 @@
    "intermediate": {
     "id_exclu": 2,
     "Q_fou_physique": 7408
+   }
+  },
+  {
+   "id": "random-92",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     5
+    ],
+    "Q_req_tot_ar": 507.9,
+    "Q_fou": [
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     5,
+     5
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     0
+    ],
+    "Q_cef_50_compte": [
+     5,
+     5
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 0,
+    "Q_rep": 507.9
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 0
+   }
+  },
+  {
+   "id": "random-93",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     4,
+     1
+    ],
+    "Q_req_tot_ar": 4409.8,
+    "Q_fou": [
+     0,
+     3449
+    ],
+    "Q_cef_50": [
+     5,
+     1039.7
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     3449
+    ],
+    "Q_cef_50_compte": [
+     5,
+     1039.7
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 3449,
+    "Q_rep": 960.8
+   },
+   "intermediate": {
+    "id_exclu": 4,
+    "Q_fou_physique": 3449
+   }
+  },
+  {
+   "id": "random-94",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     3
+    ],
+    "Q_req_tot_ar": 2173.1,
+    "Q_fou": [
+     1828
+    ],
+    "Q_cef_50": [
+     1833
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0
+    ],
+    "Q_fou_compte": [
+     1828
+    ],
+    "Q_cef_50_compte": [
+     1833
+    ],
+    "Q_cef_engen_compte": [
+     0
+    ],
+    "Q_fou_tot": 1828,
+    "Q_rep": 345.1
+   },
+   "intermediate": {
+    "id_exclu": 3,
+    "Q_fou_physique": 1828
+   }
+  },
+  {
+   "id": "random-95",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1
+    ],
+    "Q_req_tot_ar": 0,
+    "Q_fou": [
+     0
+    ],
+    "Q_cef_50": [
+     5
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0
+    ],
+    "Q_fou_compte": [
+     0
+    ],
+    "Q_cef_50_compte": [
+     5
+    ],
+    "Q_cef_engen_compte": [
+     0
+    ],
+    "Q_fou_tot": 0,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 1,
+    "Q_fou_physique": 0
+   }
+  },
+  {
+   "id": "random-96",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     2,
+     5
+    ],
+    "Q_req_tot_ar": 8268.2,
+    "Q_fou": [
+     5223,
+     2342
+    ],
+    "Q_cef_50": [
+     1571.9,
+     707.6
+    ],
+    "Q_cef_engen": [
+     0,
+     2576.2
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     5223,
+     2342
+    ],
+    "Q_cef_50_compte": [
+     1571.9,
+     707.6
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     2576.2
+    ],
+    "Q_fou_tot": 7565,
+    "Q_rep": 703.2
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 7565
+   }
+  },
+  {
+   "id": "random-97",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     5,
+     1
+    ],
+    "Q_req_tot_ar": 4849.9,
+    "Q_fou": [
+     0,
+     2023
+    ],
+    "Q_cef_50": [
+     5,
+     611.9
+    ],
+    "Q_cef_engen": [
+     0,
+     2225.3
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     2023
+    ],
+    "Q_cef_50_compte": [
+     5,
+     611.9
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     2225.3
+    ],
+    "Q_fou_tot": 2023,
+    "Q_rep": 2826.9
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 2023
    }
   }
  ]

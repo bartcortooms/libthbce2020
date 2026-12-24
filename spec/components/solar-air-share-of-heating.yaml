@@ -34,8 +34,8 @@ inputs:
   SREF: { unit: m**2, from: reference-area, meaning: reference area of the house }
   chauffage_principal: { unit: choice, one_of: [joule, other], meaning: 'whether the main heating of the house is direct electric heating (à effet joule). The words are ours' }
   Rat_t_projet: { unit: '1', per: emitter, meaning: 'share of the heating of its rooms that this emitter would give without the solar air: 1 if it is alone there. The name is ours' }
-  L_vc_projet: { unit: m, per: network, meaning: 'length of the pipes in the heated rooms in the project. The name is ours' }
-  L_hvc_projet: { unit: m, per: network, meaning: the same outside the heated rooms }
+  L_vc_projet: { unit: m, per: network, from: pipes-inside-or-outside.L_vc, run: heating-of-the-group, meaning: 'length of the pipes in the heated rooms in the project. The name is ours' }
+  L_hvc_projet: { unit: m, per: network, from: pipes-inside-or-outside.L_hvc, run: heating-of-the-group, meaning: the same outside the heated rooms }
 
 equations:
   Q_systeme: { unit: Wh, eq: '3309', page: 1778, is: 'sum_over(hour, P_systeme * one_hour)', meaning: heat that the system gave in the year }

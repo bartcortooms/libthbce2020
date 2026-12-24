@@ -1,0 +1,1752 @@
+{
+ "component": "cold-from-making-hot-water-data",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-01",
+   "origin": "independent-reading",
+   "why": "one group, cold demand larger than what the hot water brings; first cell of the table",
+   "given": {
+    "Modele": "LCP-41",
+    "Regime": "1"
+   },
+   "expect": {
+    "R_ecs_fr": 0.66213592
+   }
+  },
+  {
+   "id": "reader-02",
+   "origin": "independent-reading",
+   "why": "one group, hot water covers everything: correction to 0, auxiliaries not kept",
+   "given": {
+    "Modele": "LCP-41",
+    "Regime": "7"
+   },
+   "expect": {
+    "R_ecs_fr": 0.76
+   }
+  },
+  {
+   "id": "reader-03",
+   "origin": "independent-reading",
+   "why": "no hot water: consumption unchanged",
+   "given": {
+    "Modele": "LCP-51",
+    "Regime": "2"
+   },
+   "expect": {
+    "R_ecs_fr": 0.68847352
+   }
+  },
+  {
+   "id": "reader-04",
+   "origin": "independent-reading",
+   "why": "no cold demand, EER 0: own auxiliary electricity stands, one group",
+   "given": {
+    "Modele": "LCP-51",
+    "Regime": "6"
+   },
+   "expect": {
+    "R_ecs_fr": 0.7250342
+   }
+  },
+  {
+   "id": "reader-05",
+   "origin": "independent-reading",
+   "why": "two groups, one limited by hot water, one by cold demand; no exchange between groups",
+   "given": {
+    "Modele": "LCP-61",
+    "Regime": "3"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70671835
+   }
+  },
+  {
+   "id": "reader-06",
+   "origin": "independent-reading",
+   "why": "two groups, hot water mostly in the group without cold demand: not transferable",
+   "given": {
+    "Modele": "LCP-71",
+    "Regime": "4"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70285714
+   }
+  },
+  {
+   "id": "reader-07",
+   "origin": "independent-reading",
+   "why": "two groups, hot water in one only",
+   "given": {
+    "Modele": "LCP-81",
+    "Regime": "5"
+   },
+   "expect": {
+    "R_ecs_fr": 0.71789883
+   }
+  },
+  {
+   "id": "reader-08",
+   "origin": "independent-reading",
+   "why": "cold regime 6.5/1.5, page 1585",
+   "given": {
+    "Modele": "LCP-81",
+    "Regime": "1"
+   },
+   "expect": {
+    "R_ecs_fr": 0.65599051
+   }
+  },
+  {
+   "id": "reader-09",
+   "origin": "independent-reading",
+   "why": "three groups, equal hot water",
+   "given": {
+    "Modele": "LCP-94",
+    "Regime": "2"
+   },
+   "expect": {
+    "R_ecs_fr": 0.69991475
+   }
+  },
+  {
+   "id": "reader-10",
+   "origin": "independent-reading",
+   "why": "machine too weak: supplies 69000 of 80000 Wh (Q_cons 15000); the formula still counts the full demand of the hour",
+   "given": {
+    "Modele": "LCP-94",
+    "Regime": "7"
+   },
+   "expect": {
+    "R_ecs_fr": 0.75862069
+   }
+  },
+  {
+   "id": "reader-11",
+   "origin": "independent-reading",
+   "why": "machine too weak (supplies 108000 Wh): C_tot is above Q_cons, no cap (reading: no cap)",
+   "given": {
+    "Modele": "LCP-104",
+    "Regime": "3"
+   },
+   "expect": {
+    "R_ecs_fr": 0.69992441
+   }
+  },
+  {
+   "id": "reader-12",
+   "origin": "independent-reading",
+   "why": "Q_cons includes 17000 Wh of cold carried over from the hour before; formula uses the demand of the hour only",
+   "given": {
+    "Modele": "LCP-124",
+    "Regime": "5"
+   },
+   "expect": {
+    "R_ecs_fr": 0.716677
+   }
+  },
+  {
+   "id": "reader-13",
+   "origin": "independent-reading",
+   "why": "two groups with equal demand, unequal hot water",
+   "given": {
+    "Modele": "LCP-124",
+    "Regime": "1"
+   },
+   "expect": {
+    "R_ecs_fr": 0.65987934
+   }
+  },
+  {
+   "id": "reader-14",
+   "origin": "independent-reading",
+   "why": "three groups, one without cold, one without hot water",
+   "given": {
+    "Modele": "LCP-144",
+    "Regime": "4"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70126147
+   }
+  },
+  {
+   "id": "reader-15",
+   "origin": "independent-reading",
+   "why": "two groups, no cold demand, EER 0: equal shares because floor areas are not given",
+   "given": {
+    "Modele": "LCP-144",
+    "Regime": "6"
+   },
+   "expect": {
+    "R_ecs_fr": 0.72337043
+   }
+  },
+  {
+   "id": "reader-16",
+   "origin": "independent-reading",
+   "why": "close to the balance point of the minimum",
+   "given": {
+    "Modele": "LCP-164",
+    "Regime": "2"
+   },
+   "expect": {
+    "R_ecs_fr": 0.69331931
+   }
+  },
+  {
+   "id": "reader-17",
+   "origin": "independent-reading",
+   "why": "EER 0 with cold demand (machine past its limits): auxiliaries shared by demand",
+   "given": {
+    "Modele": "LCP-164",
+    "Regime": "7"
+   },
+   "expect": {
+    "R_ecs_fr": 0.76153846
+   }
+  },
+  {
+   "id": "reader-18",
+   "origin": "independent-reading",
+   "why": "large machine, page 1587, both sides of the minimum",
+   "given": {
+    "Modele": "LCP-194",
+    "Regime": "3"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70232959
+   }
+  },
+  {
+   "id": "reader-19",
+   "origin": "independent-reading",
+   "why": "demand equal to the printed powers: printed ratio differs from Pn_fr/Pn_ecs, so a rest remains",
+   "given": {
+    "Modele": "LCP-214",
+    "Regime": "5"
+   },
+   "expect": {
+    "R_ecs_fr": 0.71002515
+   }
+  },
+  {
+   "id": "reader-20",
+   "origin": "independent-reading",
+   "why": "three groups, mixed",
+   "given": {
+    "Modele": "LCP-244",
+    "Regime": "4"
+   },
+   "expect": {
+    "R_ecs_fr": 0.71367381
+   }
+  },
+  {
+   "id": "reader-21",
+   "origin": "independent-reading",
+   "why": "model where printed ratio is closest to the quotient of powers",
+   "given": {
+    "Modele": "LCP-274",
+    "Regime": "1"
+   },
+   "expect": {
+    "R_ecs_fr": 0.67410556
+   }
+  },
+  {
+   "id": "reader-22",
+   "origin": "independent-reading",
+   "why": "page 1588, everything covered in both groups",
+   "given": {
+    "Modele": "LCP-294",
+    "Regime": "6"
+   },
+   "expect": {
+    "R_ecs_fr": 0.73640167
+   }
+  },
+  {
+   "id": "reader-23",
+   "origin": "independent-reading",
+   "why": "last cell of the table, page 1588",
+   "given": {
+    "Modele": "LCP-324",
+    "Regime": "7"
+   },
+   "expect": {
+    "R_ecs_fr": 0.76121188
+   }
+  },
+  {
+   "id": "reader-24",
+   "origin": "independent-reading",
+   "why": "zero cold in the first group",
+   "given": {
+    "Modele": "LCP-324",
+    "Regime": "5"
+   },
+   "expect": {
+    "R_ecs_fr": 0.71607014
+   }
+  },
+  {
+   "id": "LCP-41-water-1",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-41",
+    "Regime": "1"
+   },
+   "expect": {
+    "R_ecs_fr": 0.66213592,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-41-water-2",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-41",
+    "Regime": "2"
+   },
+   "expect": {
+    "R_ecs_fr": 0.69863014,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-41-water-3",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-41",
+    "Regime": "3"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70519263,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-41-water-4",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-41",
+    "Regime": "4"
+   },
+   "expect": {
+    "R_ecs_fr": 0.71031097,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-41-water-5",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-41",
+    "Regime": "5"
+   },
+   "expect": {
+    "R_ecs_fr": 0.71794872,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-41-water-6",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-41",
+    "Regime": "6"
+   },
+   "expect": {
+    "R_ecs_fr": 0.73111782,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-41-water-7",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-41",
+    "Regime": "7"
+   },
+   "expect": {
+    "R_ecs_fr": 0.76,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-51-water-1",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-51",
+    "Regime": "1"
+   },
+   "expect": {
+    "R_ecs_fr": 0.65017668,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-51-water-2",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-51",
+    "Regime": "2"
+   },
+   "expect": {
+    "R_ecs_fr": 0.68847352,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-51-water-3",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-51",
+    "Regime": "3"
+   },
+   "expect": {
+    "R_ecs_fr": 0.69604863,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-51-water-4",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-51",
+    "Regime": "4"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70326409,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-51-water-5",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-51",
+    "Regime": "5"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70869565,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-51-water-6",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-51",
+    "Regime": "6"
+   },
+   "expect": {
+    "R_ecs_fr": 0.7250342,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-51-water-7",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-51",
+    "Regime": "7"
+   },
+   "expect": {
+    "R_ecs_fr": 0.75510204,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-61-water-1",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-61",
+    "Regime": "1"
+   },
+   "expect": {
+    "R_ecs_fr": 0.66216216,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-61-water-2",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-61",
+    "Regime": "2"
+   },
+   "expect": {
+    "R_ecs_fr": 0.7001321,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-61-water-3",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-61",
+    "Regime": "3"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70671835,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-61-water-4",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-61",
+    "Regime": "4"
+   },
+   "expect": {
+    "R_ecs_fr": 0.71248424,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-61-water-5",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-61",
+    "Regime": "5"
+   },
+   "expect": {
+    "R_ecs_fr": 0.7188656,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-61-water-6",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-61",
+    "Regime": "6"
+   },
+   "expect": {
+    "R_ecs_fr": 0.7340302,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-61-water-7",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-61",
+    "Regime": "7"
+   },
+   "expect": {
+    "R_ecs_fr": 0.76175869,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-71-water-1",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-71",
+    "Regime": "1"
+   },
+   "expect": {
+    "R_ecs_fr": 0.64905149,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-71-water-2",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-71",
+    "Regime": "2"
+   },
+   "expect": {
+    "R_ecs_fr": 0.68899522,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-71-water-3",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-71",
+    "Regime": "3"
+   },
+   "expect": {
+    "R_ecs_fr": 0.69626168,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-71-water-4",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-71",
+    "Regime": "4"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70285714,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-71-water-5",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-71",
+    "Regime": "5"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70949721,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-71-water-6",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-71",
+    "Regime": "6"
+   },
+   "expect": {
+    "R_ecs_fr": 0.72544879,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-71-water-7",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-71",
+    "Regime": "7"
+   },
+   "expect": {
+    "R_ecs_fr": 0.75673166,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-81-water-1",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-81",
+    "Regime": "1"
+   },
+   "expect": {
+    "R_ecs_fr": 0.65599051,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-81-water-2",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-81",
+    "Regime": "2"
+   },
+   "expect": {
+    "R_ecs_fr": 0.69801463,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-81-water-3",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-81",
+    "Regime": "3"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70408163,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-81-water-4",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-81",
+    "Regime": "4"
+   },
+   "expect": {
+    "R_ecs_fr": 0.71215139,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-81-water-5",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-81",
+    "Regime": "5"
+   },
+   "expect": {
+    "R_ecs_fr": 0.71789883,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-81-water-6",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-81",
+    "Regime": "6"
+   },
+   "expect": {
+    "R_ecs_fr": 0.73394495,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-81-water-7",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-81",
+    "Regime": "7"
+   },
+   "expect": {
+    "R_ecs_fr": 0.76527331,
+    "R_dim": 2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-94-water-1",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-94",
+    "Regime": "1"
+   },
+   "expect": {
+    "R_ecs_fr": 0.66247582,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-94-water-2",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-94",
+    "Regime": "2"
+   },
+   "expect": {
+    "R_ecs_fr": 0.69991475,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-94-water-3",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-94",
+    "Regime": "3"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70558799,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-94-water-4",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-94",
+    "Regime": "4"
+   },
+   "expect": {
+    "R_ecs_fr": 0.71149144,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-94-water-5",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-94",
+    "Regime": "5"
+   },
+   "expect": {
+    "R_ecs_fr": 0.71815287,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-94-water-6",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-94",
+    "Regime": "6"
+   },
+   "expect": {
+    "R_ecs_fr": 0.73212942,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-94-water-7",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-94",
+    "Regime": "7"
+   },
+   "expect": {
+    "R_ecs_fr": 0.75862069,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-104-water-1",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-104",
+    "Regime": "1"
+   },
+   "expect": {
+    "R_ecs_fr": 0.65377856,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-104-water-2",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-104",
+    "Regime": "2"
+   },
+   "expect": {
+    "R_ecs_fr": 0.69242658,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-104-water-3",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-104",
+    "Regime": "3"
+   },
+   "expect": {
+    "R_ecs_fr": 0.69992441,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-104-water-4",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-104",
+    "Regime": "4"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70531758,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-104-water-5",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-104",
+    "Regime": "5"
+   },
+   "expect": {
+    "R_ecs_fr": 0.71191336,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-104-water-6",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-104",
+    "Regime": "6"
+   },
+   "expect": {
+    "R_ecs_fr": 0.72739633,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-104-water-7",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-104",
+    "Regime": "7"
+   },
+   "expect": {
+    "R_ecs_fr": 0.75686977,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-124-water-1",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-124",
+    "Regime": "1"
+   },
+   "expect": {
+    "R_ecs_fr": 0.65987934,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-124-water-2",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-124",
+    "Regime": "2"
+   },
+   "expect": {
+    "R_ecs_fr": 0.69807565,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-124-water-3",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-124",
+    "Regime": "3"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70428016,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-124-water-4",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-124",
+    "Regime": "4"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70975919,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-124-water-5",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-124",
+    "Regime": "5"
+   },
+   "expect": {
+    "R_ecs_fr": 0.716677,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-124-water-6",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-124",
+    "Regime": "6"
+   },
+   "expect": {
+    "R_ecs_fr": 0.73146527,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-124-water-7",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-124",
+    "Regime": "7"
+   },
+   "expect": {
+    "R_ecs_fr": 0.76041131,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-144-water-1",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-144",
+    "Regime": "1"
+   },
+   "expect": {
+    "R_ecs_fr": 0.64741848,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-144-water-2",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-144",
+    "Regime": "2"
+   },
+   "expect": {
+    "R_ecs_fr": 0.68727491,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-144-water-3",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-144",
+    "Regime": "3"
+   },
+   "expect": {
+    "R_ecs_fr": 0.69460727,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-144-water-4",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-144",
+    "Regime": "4"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70126147,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-144-water-5",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-144",
+    "Regime": "5"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70779585,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-144-water-6",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-144",
+    "Regime": "6"
+   },
+   "expect": {
+    "R_ecs_fr": 0.72337043,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-144-water-7",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-144",
+    "Regime": "7"
+   },
+   "expect": {
+    "R_ecs_fr": 0.75581395,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-164-water-1",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-164",
+    "Regime": "1"
+   },
+   "expect": {
+    "R_ecs_fr": 0.65014925,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-164-water-2",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-164",
+    "Regime": "2"
+   },
+   "expect": {
+    "R_ecs_fr": 0.69331931,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-164-water-3",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-164",
+    "Regime": "3"
+   },
+   "expect": {
+    "R_ecs_fr": 0.69974293,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-164-water-4",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-164",
+    "Regime": "4"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70747617,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-164-water-5",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-164",
+    "Regime": "5"
+   },
+   "expect": {
+    "R_ecs_fr": 0.71400588,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-164-water-6",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-164",
+    "Regime": "6"
+   },
+   "expect": {
+    "R_ecs_fr": 0.72987974,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-164-water-7",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-164",
+    "Regime": "7"
+   },
+   "expect": {
+    "R_ecs_fr": 0.76153846,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-194-water-1",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-194",
+    "Regime": "1"
+   },
+   "expect": {
+    "R_ecs_fr": 0.65515516,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-194-water-2",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-194",
+    "Regime": "2"
+   },
+   "expect": {
+    "R_ecs_fr": 0.69678272,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-194-water-3",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-194",
+    "Regime": "3"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70232959,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-194-water-4",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-194",
+    "Regime": "4"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70959596,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-194-water-5",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-194",
+    "Regime": "5"
+   },
+   "expect": {
+    "R_ecs_fr": 0.71681052,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-194-water-6",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-194",
+    "Regime": "6"
+   },
+   "expect": {
+    "R_ecs_fr": 0.73245444,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-194-water-7",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-194",
+    "Regime": "7"
+   },
+   "expect": {
+    "R_ecs_fr": 0.7633458,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-214-water-1",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-214",
+    "Regime": "1"
+   },
+   "expect": {
+    "R_ecs_fr": 0.64919179,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-214-water-2",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-214",
+    "Regime": "2"
+   },
+   "expect": {
+    "R_ecs_fr": 0.68925683,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-214-water-3",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-214",
+    "Regime": "3"
+   },
+   "expect": {
+    "R_ecs_fr": 0.69699248,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-214-water-4",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-214",
+    "Regime": "4"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70400294,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-214-water-5",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-214",
+    "Regime": "5"
+   },
+   "expect": {
+    "R_ecs_fr": 0.71002515,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-214-water-6",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-214",
+    "Regime": "6"
+   },
+   "expect": {
+    "R_ecs_fr": 0.72606925,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-214-water-7",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-214",
+    "Regime": "7"
+   },
+   "expect": {
+    "R_ecs_fr": 0.75892857,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-244-water-1",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-244",
+    "Regime": "1"
+   },
+   "expect": {
+    "R_ecs_fr": 0.66391834,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-244-water-2",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-244",
+    "Regime": "2"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70120898,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-244-water-3",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-244",
+    "Regime": "3"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70748988,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-244-water-4",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-244",
+    "Regime": "4"
+   },
+   "expect": {
+    "R_ecs_fr": 0.71367381,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-244-water-5",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-244",
+    "Regime": "5"
+   },
+   "expect": {
+    "R_ecs_fr": 0.71975547,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-244-water-6",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-244",
+    "Regime": "6"
+   },
+   "expect": {
+    "R_ecs_fr": 0.73473108,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-244-water-7",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-244",
+    "Regime": "7"
+   },
+   "expect": {
+    "R_ecs_fr": 0.76396685,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-274-water-1",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-274",
+    "Regime": "1"
+   },
+   "expect": {
+    "R_ecs_fr": 0.67410556,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-274-water-2",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-274",
+    "Regime": "2"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70881345,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-274-water-3",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-274",
+    "Regime": "3"
+   },
+   "expect": {
+    "R_ecs_fr": 0.71402495,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-274-water-4",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-274",
+    "Regime": "4"
+   },
+   "expect": {
+    "R_ecs_fr": 0.72010708,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-274-water-5",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-274",
+    "Regime": "5"
+   },
+   "expect": {
+    "R_ecs_fr": 0.72507992,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-274-water-6",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-274",
+    "Regime": "6"
+   },
+   "expect": {
+    "R_ecs_fr": 0.73874863,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-274-water-7",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-274",
+    "Regime": "7"
+   },
+   "expect": {
+    "R_ecs_fr": 0.76739706,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-294-water-1",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-294",
+    "Regime": "1"
+   },
+   "expect": {
+    "R_ecs_fr": 0.66656061,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-294-water-2",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-294",
+    "Regime": "2"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70352744,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-294-water-3",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-294",
+    "Regime": "3"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70916553,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-294-water-4",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-294",
+    "Regime": "4"
+   },
+   "expect": {
+    "R_ecs_fr": 0.71615487,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-294-water-5",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-294",
+    "Regime": "5"
+   },
+   "expect": {
+    "R_ecs_fr": 0.72229465,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-294-water-6",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-294",
+    "Regime": "6"
+   },
+   "expect": {
+    "R_ecs_fr": 0.73640167,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-294-water-7",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-294",
+    "Regime": "7"
+   },
+   "expect": {
+    "R_ecs_fr": 0.76503678,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-324-water-1",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-324",
+    "Regime": "1"
+   },
+   "expect": {
+    "R_ecs_fr": 0.65830172,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-324-water-2",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-324",
+    "Regime": "2"
+   },
+   "expect": {
+    "R_ecs_fr": 0.6965251,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-324-water-3",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-324",
+    "Regime": "3"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70324692,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-324-water-4",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-324",
+    "Regime": "4"
+   },
+   "expect": {
+    "R_ecs_fr": 0.70908196,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-324-water-5",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-324",
+    "Regime": "5"
+   },
+   "expect": {
+    "R_ecs_fr": 0.71607014,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-324-water-6",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-324",
+    "Regime": "6"
+   },
+   "expect": {
+    "R_ecs_fr": 0.73094374,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "LCP-324-water-7",
+   "origin": "evaluator",
+   "given": {
+    "Modele": "LCP-324",
+    "Regime": "7"
+   },
+   "expect": {
+    "R_ecs_fr": 0.76121188,
+    "R_dim": 4
+   },
+   "intermediate": {}
+  }
+ ]
+}

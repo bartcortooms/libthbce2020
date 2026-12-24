@@ -1,0 +1,259 @@
+id: solar-heat-pump-performance-table
+title: COP and power of a heat pump on solar collectors that makes hot water
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.10.3.2.2.1 to 16.10.3.2.2.3 (Eqs. 2898 to 2903) and 16.10.3.4.3 (Eqs. 2921 to 2924)'
+  sheet: 16.10 C_GEN_THERMODYNAMIQUE_heliopac
+summary: >
+  The maker gives the COP and the electric power of the heat pump at one point: liquid at 8.5 °C and hot water at 45 °C. If the machine was tested, there is a second point, with hot water at 65 °C. This component makes a table of 35 points from them, for five temperatures of the source and seven of the water.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once per kind of machine, before the first hour of the year. heat-pump-at-full-load takes both tables, N_amont and the temperatures of the columns, and finds the values of each hour. Outside the table, for example with a loop below −6.5 °C, it keeps the value at the edge (Eqs. 1283 to 1287, pp. 811 and 812). Give it the rows in the same order, with the temperatures of theta_aval. Its column 6 has no effect.
+  It serves a machine that makes hot water with a tank, one that also heats rooms, and one that fills a store in two parts. The sheet prints the same table for all three (pp. 1553 to 1557 and 1567 to 1569). A machine that only heats rooms has another table: heat-pump-performance-table with heating-solar-loop.
+  heat-pump-part-load-data takes Pabs_pivot and gives the power at rest, Eqs. 2904 and 2925. Run it with hot-water as usage and no for several_uses, also if the machine heats rooms too, and then once more with heating for D_fou0. For machines with several uses p. 808 takes the pivot of the table for heating. Here one table serves both, so its pivot is the same number. See the reading table-for-the-rooms.
+
+indexes:
+  row: 'rows of the printed table, one for each temperature of the hot water'
+
+constants:
+  f_justified: { unit: '1', value: '0.9', section: 16.10.3.2.2.1, page: 1553, meaning: 'factor on a COP that was tested and not certified. The names of the numbers in this list are ours' }
+  f_declared: { unit: '1', value: '0.8', section: 16.10.3.2.2.1, page: 1553, meaning: 'factor on a COP that is only declared by the maker, and on the largest useful value to get the default' }
+  COP_util_max: { unit: '1', value: '3.4', table: '382', page: 1548, meaning: 'largest useful COP at the pivot when nothing was tested, printed Val_util_max there and COP_util_max on p. 1553. The general sheet has 3.7 for hot water from brine (p. 792), which is not used here' }
+  a_COP: { unit: 1/K, value: '0.02', eq: '2899, 2900', page: 1554, meaning: change of the COP for each degree }
+  a_Pabs: { unit: 1/K, value: '0.01', eq: '2902, 2903', page: 1556, meaning: change of the power absorbed for each degree }
+  theta_am_pivot: { unit: degC, value: '8.5', eq: '2899', page: 1554, meaning: 'temperature of the source at the pivot, the mean of 10 and 7 °C' }
+  theta_av_pivot: { unit: degC, value: '45', eq: '2900', page: 1554, meaning: temperature of the hot water at the pivot }
+  theta_av_2: { unit: degC, value: '65', eq: '2898', page: 1554, meaning: the same at the second point }
+  theta_av_m: { unit: degC, value: '55', eq: '2898', page: 1554, meaning: the row between the two }
+  un_degre: { unit: degC, value: '1', basis: 'Eq. 2901, p. 1556, prints no temperature after Pabs_pivot', meaning: 'takes the place of the temperature that is missing there, so that the formula can be written as printed' }
+
+tables:
+  T_amont:
+    unit: degC
+    by: [column]
+    table: Matrices without a number
+    page: '1554, 1556, 1567, 1568'
+    meaning: 'temperature of the source for each column: the mean of the liquid that comes in and goes out'
+    values: { '1': '-6.5', '2': '-1.5', '3': '8.5', '4': '18.5', '5': '48.5' }
+  T_aval:
+    unit: degC
+    by: [theta_aval]
+    table: Matrices without a number
+    page: '1554, 1556, 1567, 1568'
+    meaning: temperature of the hot water for each row
+    values: { '5': '5', '15': '15', '25': '25', '35': '35', '45': '45', '55': '55', '65': '65' }
+  T_av_COP:
+    unit: '1'
+    by: [theta_aval]
+    table: Second matrix of COP coefficients, without a number
+    page: '1555, 1568'
+    meaning: 'COP of a row divided by the COP at 45 °C, for a declared value or the default. The 1 for 45 °C is ours'
+    values: { '5': '1.60', '15': '1.50', '25': '1.40', '35': '1.20', '45': '1', '55': '0.8', '65': '0.6' }
+  T_am_COP:
+    unit: '1'
+    by: [column]
+    table: The same
+    page: '1555, 1568'
+    meaning: 'the same for the columns, compared with 8.5 °C'
+    values: { '1': '0.70', '2': '0.80', '3': '1', '4': '1.20', '5': '1.80' }
+  T_av_Pabs:
+    unit: '1'
+    by: [theta_aval]
+    table: Second matrix of power coefficients, without a number
+    page: '1557, 1569'
+    meaning: 'the same as T_av_COP for the power absorbed'
+    values: { '5': '1.40', '15': '1.30', '25': '1.20', '35': '1.10', '45': '1', '55': '0.9', '65': '0.8' }
+  T_am_Pabs:
+    unit: '1'
+    by: [column]
+    table: The same
+    page: '1557, 1569'
+    meaning: 'the same as T_am_COP for the power absorbed'
+    values: { '1': '0.80', '2': '0.90', '3': '1', '4': '1.10', '5': '1.40' }
+
+inputs:
+  theta_aval: { unit: choice, per: row, one_of: ['5', '15', '25', '35', '45', '55', '65'], meaning: 'temperature of the hot water in the row, in °C. Give all seven, in any order' }
+  Statut: { unit: choice, one_of: [certified, justified, declared, default], meaning: 'proof of the entered values, printed Statut_Donnee: 0, 1, 2 and 3 (Table 382, p. 1546)' }
+  Val_COP: { unit: '1', meaning: 'COP at the pivot, for liquid of 10 °C and water of 45 °C, before any correction, printed COP_pivot. No effect with default, for example 0' }
+  Val_COP_10_65: { unit: '1', meaning: 'the same for hot water at 65 °C, printed COP_10_65. It counts only with certified or justified. Otherwise give for example 0' }
+  Val_Pabs: { unit: kW, meaning: 'electric power absorbed at the pivot, printed Pabs_pivot. There is no default for it' }
+  Pabs_10_65: { unit: kW, meaning: 'the same for hot water at 65 °C. It counts only with certified or justified. Otherwise give for example 0' }
+
+functions:
+  Cnnam_COP: { of: { X: degC }, unit: '1', eq: '2899', page: 1554, is: 1 + a_COP * (X - theta_am_pivot), meaning: 'COP with a source of X divided by that at 8.5 °C' }
+  Cnnav_COP: { of: { X: degC }, unit: '1', eq: '2900', page: '1554, 1567', is: 1 + a_COP * (theta_av_pivot - X), meaning: 'COP with hot water of X divided by that at 45 °C' }
+  Cnnam_Pabs: { of: { X: degC }, unit: '1', eq: '2902, 2923', page: '1556, 1569', is: 1 + a_Pabs * (X - theta_am_pivot), meaning: the same as Cnnam_COP for the power absorbed }
+  Cnnav_Pabs: { of: { X: degC }, unit: '1', eq: '2903, 2924', page: '1556, 1569', is: 1 + a_Pabs * (theta_av_pivot - X), meaning: the same as Cnnav_COP for the power absorbed }
+
+equations:
+  essai: { unit: '1', basis: 'The two cases of pp. 1553 to 1557. The name is ours', is: "1 if Statut == 'certified' or Statut == 'justified' else 0", meaning: '1 if the machine was tested, so that two points are known' }
+  COP_pivot:
+    unit: '1'
+    page: 1553
+    basis: 'Four cases in words in 16.10.3.2.2.1'
+    is: >
+      Val_COP if Statut == 'certified' else (f_justified * Val_COP if Statut == 'justified'
+      else (min(f_declared * Val_COP, COP_util_max) if Statut == 'declared' else f_declared * COP_util_max))
+    meaning: COP at the pivot that the calculation uses
+  COP_10_65: { unit: '1', page: 1553, basis: 'The same cases, which name both values', is: "f_justified * Val_COP_10_65 if Statut == 'justified' else Val_COP_10_65", meaning: COP at the second point that the calculation uses }
+  COP_10_55: { unit: '1', eq: '2898, 2921', page: '1554, 1567', is: theta_av_m * (COP_10_65 - COP_pivot) / (theta_av_2 - theta_av_pivot) - (COP_10_65 * theta_av_pivot - COP_pivot * theta_av_2) / (theta_av_2 - theta_av_pivot), meaning: 'COP with hot water at 55 °C, on the line through the two points, so their mean' }
+  Pabs_pivot: { unit: kW, page: 1546, basis: 'Table 382. No page corrects the power', is: Val_Pabs, meaning: power absorbed at the pivot }
+  Pabs_10_55: { unit: kW, eq: '2901, 2922', page: '1556, 1569', is: theta_av_m * (Pabs_10_65 - Pabs_pivot) / (theta_av_2 - theta_av_pivot) - (Pabs_10_65 * theta_av_pivot - Pabs_pivot * un_degre) / (theta_av_2 - theta_av_pivot), meaning: 'the same line for the power absorbed. See the reading line-of-the-power' }
+  k_av_COP: { unit: '1', per: row, eq: '2900', page: '1554, 1555, 1567, 1568', is: 'Cnnav_COP(T_aval[theta_aval]) if essai == 1 else T_av_COP[theta_aval]', meaning: 'COP of the row divided by that at 45 °C. In the rows 55 and 65 of a tested machine it has no effect. See the reading formula-or-table. The names with k are ours' }
+  k_av_Pabs: { unit: '1', per: row, eq: '2903, 2924', page: '1556, 1557, 1569', is: 'Cnnav_Pabs(T_aval[theta_aval]) if essai == 1 else T_av_Pabs[theta_aval]', meaning: the same for the power absorbed }
+  k_am_COP_1: { unit: '1', eq: '2899', page: '1554, 1555, 1567, 1568', is: "Cnnam_COP(T_amont['1']) if essai == 1 else T_am_COP['1']", meaning: 'COP with a source at −6.5 °C divided by that at 8.5 °C' }
+  k_am_Pabs_1: { unit: '1', eq: '2902, 2923', page: '1556, 1557, 1569', is: "Cnnam_Pabs(T_amont['1']) if essai == 1 else T_am_Pabs['1']", meaning: 'the same for the power absorbed' }
+  k_am_COP_2: { unit: '1', eq: '2899', page: '1554, 1555, 1567, 1568', is: "Cnnam_COP(T_amont['2']) if essai == 1 else T_am_COP['2']", meaning: 'COP with a source at −1.5 °C divided by that at 8.5 °C' }
+  k_am_Pabs_2: { unit: '1', eq: '2902, 2923', page: '1556, 1557, 1569', is: "Cnnam_Pabs(T_amont['2']) if essai == 1 else T_am_Pabs['2']", meaning: 'the same for the power absorbed' }
+  k_am_COP_4: { unit: '1', eq: '2899', page: '1554, 1555, 1567, 1568', is: "Cnnam_COP(T_amont['4']) if essai == 1 else T_am_COP['4']", meaning: 'COP with a source at 18.5 °C divided by that at 8.5 °C' }
+  k_am_Pabs_4: { unit: '1', eq: '2902, 2923', page: '1556, 1557, 1569', is: "Cnnam_Pabs(T_amont['4']) if essai == 1 else T_am_Pabs['4']", meaning: 'the same for the power absorbed' }
+  k_am_COP_5: { unit: '1', eq: '2899', page: '1554, 1555, 1567, 1568', is: "Cnnam_COP(T_amont['5']) if essai == 1 else T_am_COP['5']", meaning: 'COP with a source at 48.5 °C divided by that at 8.5 °C' }
+  k_am_Pabs_5: { unit: '1', eq: '2902, 2923', page: '1556, 1557, 1569', is: "Cnnam_Pabs(T_amont['5']) if essai == 1 else T_am_Pabs['5']", meaning: 'the same for the power absorbed' }
+  COP_util_3:
+    unit: '1'
+    per: row
+    basis: 'Matrices of COP without a number: what stands in the column of 8.5 °C'
+    page: '1554, 1555'
+    is: >
+      COP_pivot if theta_aval == '45' else (COP_10_55 if essai == 1 and theta_aval == '55' else (COP_10_65 if essai == 1 and theta_aval == '65'
+      else COP_pivot * k_av_COP))
+    meaning: 'COP at full load in each row of column 3, that of the pivot'
+  COP_util_1: { unit: '1', per: row, basis: 'The same matrices: the column of 8.5 °C times a coefficient', page: '1554, 1555', is: COP_util_3 * k_am_COP_1, meaning: the same for column 1 }
+  COP_util_2: { unit: '1', per: row, basis: 'The same matrices: the column of 8.5 °C times a coefficient', page: '1554, 1555', is: COP_util_3 * k_am_COP_2, meaning: the same for column 2 }
+  COP_util_4: { unit: '1', per: row, basis: 'The same matrices: the column of 8.5 °C times a coefficient', page: '1554, 1555', is: COP_util_3 * k_am_COP_4, meaning: the same for column 4 }
+  COP_util_5: { unit: '1', per: row, basis: 'The same matrices: the column of 8.5 °C times a coefficient', page: '1554, 1555', is: COP_util_3 * k_am_COP_5, meaning: the same for column 5 }
+  Pabs_util_3:
+    unit: kW
+    per: row
+    basis: 'Matrices of the power absorbed, without a number'
+    page: '1556, 1557'
+    is: >
+      Pabs_pivot if theta_aval == '45' else (Pabs_10_55 if essai == 1 and theta_aval == '55' else (Pabs_10_65 if essai == 1 and theta_aval == '65'
+      else Pabs_pivot * k_av_Pabs))
+    meaning: 'power absorbed at full load in each row of column 3'
+  Pabs_util_1: { unit: kW, per: row, basis: 'The same matrices', page: '1556, 1557', is: Pabs_util_3 * k_am_Pabs_1, meaning: the same for column 1 }
+  Pabs_util_2: { unit: kW, per: row, basis: 'The same matrices', page: '1556, 1557', is: Pabs_util_3 * k_am_Pabs_2, meaning: the same for column 2 }
+  Pabs_util_4: { unit: kW, per: row, basis: 'The same matrices', page: '1556, 1557', is: Pabs_util_3 * k_am_Pabs_4, meaning: the same for column 4 }
+  Pabs_util_5: { unit: kW, per: row, basis: 'The same matrices', page: '1556, 1557', is: Pabs_util_3 * k_am_Pabs_5, meaning: the same for column 5 }
+  N_amont: { unit: '1', basis: 'The matrices, pp. 1554 to 1557', is: '5', meaning: number of columns }
+  Val_theta_amont_1: { unit: degC, basis: The same, is: "T_amont['1']", meaning: 'temperature of the source for column 1' }
+  Val_theta_amont_2: { unit: degC, basis: The same, is: "T_amont['2']", meaning: 'temperature of the source for column 2' }
+  Val_theta_amont_3: { unit: degC, basis: The same, is: "T_amont['3']", meaning: 'temperature of the source for column 3' }
+  Val_theta_amont_4: { unit: degC, basis: The same, is: "T_amont['4']", meaning: 'temperature of the source for column 4' }
+  Val_theta_amont_5: { unit: degC, basis: The same, is: "T_amont['5']", meaning: 'temperature of the source for column 5' }
+
+outputs: [COP_pivot, Pabs_pivot, COP_util_1, COP_util_2, COP_util_3, COP_util_4, COP_util_5, Pabs_util_1, Pabs_util_2, Pabs_util_3, Pabs_util_4, Pabs_util_5, N_amont, Val_theta_amont_1, Val_theta_amont_2, Val_theta_amont_3, Val_theta_amont_4, Val_theta_amont_5]
+
+readings:
+  formula-or-table:
+    kind: contradiction
+    question: Which coefficients count for cold water and for a cold source, those of the formulas or those of the printed tables?
+    where: 'Eqs. 2900 and 2902, pp. 1554 and 1556, against the matrices of coefficients on pp. 1554 to 1557, and the matrices on pp. 1567 to 1569, where only the formulas for the power are printed again (Eqs. 2923 and 2924)'
+    options:
+      each-case-as-printed:
+        says: 'The formulas for a tested machine, where the matrix names them. The second table for a declared value or the default, where the page gives only that table.'
+      formulas:
+        says: The formulas in all cases.
+        sets:
+          k_av_COP: Cnnav_COP(T_aval[theta_aval])
+          k_am_Pabs_1: "Cnnam_Pabs(T_amont['1'])"
+      tables:
+        says: The printed tables in all cases.
+        sets:
+          k_av_COP: T_av_COP[theta_aval]
+          k_am_Pabs_1: "T_am_Pabs['1']"
+    chosen: each-case-as-printed
+    because: >
+      Three numbers differ. For water of 5 and 15 °C Eq. 2900 gives a COP 1.8 and 1.6 times that at 45 °C, and the tables print 1.60 and 1.50. For a source at −6.5 °C Eq. 2902 gives 0.85 times the power, and the tables print 0.80. All others agree.
+      For a tested machine the pages on heating with hot water say in words that the COP changes by 2 % for each degree, print the formulas, and introduce the table as what they give. The matrix names the function itself. So there the table is the slip. For the power the words repeat the 2 % of the COP, above a formula with 1 %. For the two other cases it says that the coefficients of the table are used, and names no formula. The general sheet has 1.8 and 1.6 for hot water from brine (Table 193, p. 793).
+      For the COP with a store in two parts, p. 1567 prints neither the formula nor the 2 %. Its matrix names the same function, and the table on p. 1568 follows as the result, so we take the formula of p. 1554 there too. That is the weakest place of this choice.
+      Against it, both tables print the same three numbers, and so do all four of the order of 28 August 2017 on the same systems. That points to one set of numbers for all cases.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: tables
+      against: 'For a tested machine too, pages 1554 and 1556 print a table with 1.60, 1.50 and 0.80, and call it the coefficients that result.'
+  line-of-the-power:
+    kind: error
+    question: What is the power absorbed with hot water at 55 °C?
+    where: Eqs. 2901 and 2922, pp. 1556 and 1569
+    options:
+      on-the-line:
+        says: 'The value on the line through 45 and 65 °C, as Eq. 2898 has for the COP.'
+        sets:
+          Pabs_10_55: theta_av_m * (Pabs_10_65 - Pabs_pivot) / (theta_av_2 - theta_av_pivot) - (Pabs_10_65 * theta_av_pivot - Pabs_pivot * theta_av_2) / (theta_av_2 - theta_av_pivot)
+      without-a-temperature:
+        says: 'As printed: the last product has Pabs_pivot alone, without 65.'
+        effect: as-printed
+    chosen: on-the-line
+    because: >
+      As printed the formula takes a power from a power times a temperature, and gives an impossible result: with 5 kW at both points it is −11 kW. The words above it ask for the value between the two points. With the factor 65 it is their mean, 5 kW, and has the same form as Eq. 2898 for the COP. We found nothing against it.
+      The order of 28 August 2017 prints the factor (Bulletin officiel MTES–MCT n° 2017/14, Eq. 18, p. 21).
+    status: Shown from the units and the result. No official correction known.
+  table-for-the-rooms:
+    kind: gap
+    question: Which table counts when a machine for hot water also heats rooms?
+    where: '16.10.3.2.2, pp. 1553 to 1557, with the flowchart for heating on p. 1559'
+    options:
+      this-table:
+        says: 'This one, for both uses.'
+      table-of-the-heating:
+        says: 'The one of a machine that only heats rooms, with its pivot at 32.5 °C (pp. 1560 to 1562). Take heat-pump-performance-table with heating-solar-loop for the run heating.'
+        effect: elsewhere
+        in: heat-pump-at-full-load
+    chosen: this-table
+    because: >
+      The section is headed for both uses together and has only this table, and its flowchart for heating reads ValCOP and ValPabs without naming another. The user enters only values at 45 and 65 °C for such a machine (Table 382, p. 1546). The table covers the temperatures of heating water.
+      Against it, the general sheet gives each use a table of its own (p. 757), and the section on heating alone does the same here.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: table-of-the-heating
+      against: 'The general sheet on heat pumps gives the heating and the hot water of one machine two tables, and pages 1560 to 1562 have a table for heating with the same collectors.'
+
+domain:
+  - { require: count(row) == 7 and distinct(theta_aval), because: the table has seven rows }
+  - { require: Val_COP >= 0 and Val_COP_10_65 >= 0 and Pabs_10_65 >= 0, because: 'they are not negative (p. 1546)' }
+  - { require: Val_Pabs > 0, because: the machine absorbs power }
+  - { require: Statut == 'default' or Val_COP > 0, because: the COP at the pivot is needed }
+  - { require: essai == 0 or (Val_COP_10_65 > 0 and Pabs_10_65 > 0), because: 'a tested machine has two points (p. 1554)' }
+
+properties:
+  - name: the row between the two points holds their mean
+    when: essai == 1
+    zero: COP_10_55 + COP_10_55 - COP_pivot - COP_10_65
+  - name: the same for the power absorbed
+    when: essai == 1
+    zero: Pabs_10_55 + Pabs_10_55 - Pabs_pivot - Pabs_10_65
+  - name: 'the third of five columns is that of the pivot'
+    true: N_amont == 5 and Val_theta_amont_3 == theta_am_pivot
+  - name: the pivot is a cell of the table
+    per: row
+    when: theta_aval == '45'
+    true: COP_util_3 == COP_pivot and Pabs_util_3 == Pabs_pivot
+  - name: 'with a source at −6.5 °C each COP is 7 tenths of that at 8.5 °C'
+    per: row
+    zero: 10 * COP_util_1 - 7 * COP_util_3
+  - name: a warmer source gives a higher COP, and the machine absorbs more
+    per: row
+    true: COP_util_5 > COP_util_4 and COP_util_4 > COP_util_3 and COP_util_3 > COP_util_2 and COP_util_2 > COP_util_1 and Pabs_util_5 > Pabs_util_4 and Pabs_util_4 > Pabs_util_3 and Pabs_util_3 > Pabs_util_2 and Pabs_util_2 > Pabs_util_1
+  - name: without a test the COP at the pivot is never above the largest useful one
+    when: essai == 0
+    true: COP_pivot <= COP_util_max
+  - name: a declared machine is never better than a justified one
+    when: Statut == 'declared'
+    true: 10 * COP_pivot <= 9 * Val_COP
+  - name: the points of a test do not count for a machine that was not tested
+    when: essai == 0
+    shift: { by: '1', of: [Val_COP_10_65], outputs: [] }
+  - name: a machine of twice the size absorbs twice the power
+    scale: { by: '2', of: [Val_Pabs, Pabs_10_65], grows: [Pabs_pivot, Pabs_util_1, Pabs_util_2, Pabs_util_3, Pabs_util_4, Pabs_util_5] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

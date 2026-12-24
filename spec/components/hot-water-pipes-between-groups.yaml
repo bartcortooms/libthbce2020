@@ -28,7 +28,7 @@ how_to_use: >
   makes up for them. The sheet of that system does not say whether that is meant: see the reading loop-with-a-heater of central-solar-tank.
   theta_entrant_prim_e goes to tank-draw and tank-zones for a tank behind the loop, in place of the cold water. See the reading flow-of-the-loop.
   A tank of heating water that makes hot water (sheet 9.12) does not use it. It warms the loop in a pass of its own, with Q_rechauf_boucle and theta_retour_prim_e: see tank-that-keeps-a-loop-warm.
-  Not here: networks that bring heating water to a small heat exchanger in each flat. They have sheets of their own (16.8, p. 1481, and 16.9, p. 1526). For the second see hot-water-substation-of-a-dwelling and pipes-to-the-hot-water-substations, for the first also heating-through-heat-modules, heat-modules-for-heating-and-hot-water and demand-of-the-heat-modules-by-service. A loop heater that is a digital boiler has one too (p. 1675).
+  Not here: networks that bring heating water to a small heat exchanger in each flat. They have sheets of their own (16.8, p. 1481, and 16.9, p. 1526). For the second see hot-water-substation-of-a-dwelling and pipes-to-the-hot-water-substations, for the first also heating-through-heat-modules, heat-modules-for-heating-and-hot-water and demand-of-the-heat-modules-by-service. A loop heater that is a boiler with computers has one too (p. 1675): run this component with a heater in the loop, and then loop-heater-with-computers, which replaces four results.
   A single pipe that neither goes round nor has a wire cannot be described. Type_reseau none ignores its losses.
 
 indexes:
@@ -43,17 +43,17 @@ constants:
 inputs:
   Type_reseau: { unit: choice, one_of: [none, loop, traced], meaning: 'kind of shared network, printed Typeréseauintergroupe-e: no shared pipes (0), a loop with a pump (1) or a pipe with an electric wire (2) (Table 280, p. 1075)' }
   Q_w_2nd_e: { unit: Wh, per: ds_e, from: hot-water-pipes-of-a-group, collect: { each: emitter }, meaning: 'heat that the network of the group asks for in this hour, with its own losses. Eqs. 1752, 1761 and 1764 print Q2nd-e' }
-  A_gr_em: { unit: m**2, per: ds_e, from: hot-water-needs, collect: { each: emitter }, meaning: 'useful floor area of the group that the emitter of this network serves, halls and stairs included (Eq. 1674, p. 1046)' }
+  A_gr_em: { unit: m**2, per: ds_e, from: [hot-water-needs, hot-water-needs-of-other-uses], take: one, collect: { each: emitter }, meaning: 'useful floor area of the group that the emitter of this network serves, halls and stairs included (Eq. 1674, p. 1046)' }
   theta_2nd_e: { unit: degC, per: ds_e, meaning: 'temperature of the water in the network of the group, the same value as in hot-water-pipes-of-a-group. See the reading temperature-of-the-pipes there' }
   i_ecs: { unit: '1', per: ds_e, from: zone-schedules, meaning: '1 on a day on which water is heated for the zone of that group, otherwise 0. It is 0 only in the holidays of buildings for teaching (Eq. 47, p. 62). Table 280 gives it for a day and Eq. 1736 prints an hour. It is the same all day, so that makes no difference' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
   theta_cw: { unit: degC, from: outdoor-climate, meaning: 'temperature of the cold water. With a loop it only counts for theta_entrant_prim_e' }
   b_therm: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction factor of the space through which the pipes outside the heated volume run, in this hour. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors. Without such pipes it has no effect. As in hot-water-pipes-of-a-group no limit is set. The text does not say what to do if the pipes cross several spaces, or lie in the ground' }
   U_prim_e: { unit: W/(m*K), from: tanks-in-homes-on-a-mixed-network, meaning: 'heat that one metre of pipe loses per kelvin. One value for all pipes, inside and outside the heated volume' }
-  L_vc_prim_bcl_e: { unit: m, from: tanks-in-homes-on-a-mixed-network, meaning: 'length of the loop inside the heated volume. No effect without a loop. See the reading length-of-a-loop' }
-  L_hvc_prim_bcl_e: { unit: m, from: tanks-in-homes-on-a-mixed-network, meaning: 'the same outside the heated volume' }
-  L_vc_prim_trac_e: { unit: m, meaning: 'length of the pipe with a wire inside the heated volume. No effect in the other cases' }
-  L_hvc_prim_trac_e: { unit: m, meaning: 'the same outside the heated volume' }
+  L_vc_prim_bcl_e: { unit: m, from: [tanks-in-homes-on-a-mixed-network, pipes-inside-or-outside.L_vc], take: one, run: { pipes-inside-or-outside: shared-hot-water }, meaning: 'length of the loop inside the heated volume. No effect without a loop. See the reading length-of-a-loop' }
+  L_hvc_prim_bcl_e: { unit: m, from: [tanks-in-homes-on-a-mixed-network, pipes-inside-or-outside.L_hvc], take: one, run: { pipes-inside-or-outside: shared-hot-water }, meaning: 'the same outside the heated volume' }
+  L_vc_prim_trac_e: { unit: m, from: pipes-inside-or-outside.L_vc, run: shared-hot-water, meaning: 'length of the pipe with a wire inside the heated volume. No effect in the other cases' }
+  L_hvc_prim_trac_e: { unit: m, from: pipes-inside-or-outside.L_hvc, run: shared-hot-water, meaning: 'the same outside the heated volume' }
   Is_rechauf_bcl_e: { unit: '1', meaning: '1 if an electric heater in the loop makes up for its losses, otherwise 0. No effect without a loop' }
   Type_gest_circ_e: { unit: '1', meaning: '1 if the pump stops in the holidays, otherwise 0. The text assumes that only buildings for teaching stop it. In others it runs all the time against bacteria (p. 1080). Table 280 lists the use of the zone for this, but no equation takes it, so a 1 elsewhere is not refused. It then changes nothing, because i_ecs is always 1 there. No effect without a loop' }
   P_circ_e: { unit: W, from: tanks-in-homes-on-a-mixed-network, meaning: 'electric power of all pumps of the loop. No effect without a loop' }
@@ -304,6 +304,26 @@ readings:
       FAQ RE2020 048 of the ministry (last changed on 19 June 2024) says the same of hot water between groups: « l’aller si la distribution est tracée, l’aller et le retour si la distribution est bouclée ».
     in_2012: The same note and equation (p. 962).
     status: The text itself settles it, and FAQ RE2020 048 of the ministry (last changed on 19 June 2024) confirms it.
+  air-around-pipes-behind-a-central-tank:
+    kind: contradiction
+    question: Which temperature surrounds the shared pipes between a central solar tank and the tanks in the flats?
+    where: Eq. 2074 and the sentence above it, p. 1204, against Eqs. 1744 and 1745, p. 1080, with p. 1079
+    options:
+      of-each-part:
+        says: That of this component. 20 °C around the part in the heated volume, and around the other part a value between that and the outdoor air, by b_therm.
+      as-the-installation:
+        says: One temperature for all pipes, 20 °C if the installation stands in the heated volume and the outdoor air if not. This is not calculated here.
+        effect: not-calculated
+    chosen: of-each-part
+    because: >
+      Page 1079 names this installation, changes only the temperature at which the water leaves, and says that the rest of the calculation is the same. Sheet 9.17 takes the losses inside and outside the heated volume from here as two numbers (Eqs. 2076 and 2080), and its figure (p. 1209) lists the coefficient b of the pipes, which would have no use.
+      With one temperature, pipes that run through rooms at 20 °C could lose heat to freezing air. Against our choice, the sentence on p. 1204 names the shared pipes. It also names the tanks, and those in the flats always stand in the heated volume (same page).
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-the-installation
+      against: 'Page 1204 says that its single temperature also serves for the losses of the shared pipes.'
 
 domain:
   - { require: count(ds_e) >= 1, because: 'a shared network supplies at least one network of a group (p. 1078)' }

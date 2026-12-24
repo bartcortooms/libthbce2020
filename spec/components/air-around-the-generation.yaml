@@ -18,7 +18,7 @@ how_to_use: >
   Run it once per generation and per hour. A generation is a set of heaters that work together for one or more services (p. 653). theta_amb goes to tank-losses: Table 281 (p. 1087) says that the temperature around a tank is found at the level of the
   generation. Page 670 itself speaks only of heaters that burn fuel. An electric heater without a tank does not need it.
   A tank and its heaters stand where their generation stands (p. 1156).
-  Solar collectors that warm the tanks of several homes have other formulas (sheet 9.16). Say yes at collecteurs_partages for the tanks, the pipes and the backup heaters of such an installation, with or without a central tank
+  Solar collectors that warm the tanks of several homes have other formulas (sheet 9.16). Say yes at collecteurs_partages for the tanks, the pipes of the solar loop and the backup heaters of such an installation, with or without a central tank
   (Eq. 2074, p. 1204, for one with it). With a central tank the tanks in the homes always stand in the heated volume (p. 1204), so give inside for them. The seasons then have no effect. See the reading shared-solar-loop.
 
 constants:
@@ -29,7 +29,7 @@ inputs:
   Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of this generation. 0 for one that heats no rooms (Eq. 839, p. 554). See the reading generation-for-hot-water-only' }
   Aut_fr: { unit: '1', from: season-of-a-generation, meaning: '1 in the cooling season of this generation. 0 if it cools nothing (Eq. 839, p. 554)' }
   collecteurs_partages: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether this is an installation of solar collectors shared by several homes (sheets 9.16 and 9.17). The name is ours' }
-  position: { unit: choice, one_of: [inside, outside], from: default-heating-of-a-home, meaning: 'where the generation stands, printed id_pos: in the heated volume (1) or outside it (0) (Table 110, p. 658). The link holds for a home delivered without heating' }
+  position: { unit: choice, one_of: [inside, outside], from: [default-heating-of-a-home, default-hot-water-of-a-building.position_gen], take: one, only_with: { default-heating-of-a-home: heats-rooms, default-hot-water-of-a-building.position_gen: makes-hot-water }, meaning: 'where the generation stands, printed id_pos: in the heated volume (1) or outside it (0) (Table 110, p. 658). The link holds for a home delivered without heating' }
   b_therm: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction factor of the space around the generation. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors: see the reading outside-without-a-buffer-space. An unheated space can have a value above 1 for a while, so there is no upper limit here. No effect if the generation stands inside, nor for shared collectors' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air. No effect if the generation stands inside }
 

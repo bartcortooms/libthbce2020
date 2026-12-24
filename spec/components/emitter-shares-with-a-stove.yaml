@@ -16,7 +16,7 @@ how_to_use: >
   If different emitters heat different rooms of one part, divide its Rat_s among them by floor area. The results for the group are sums, so it makes no difference that the stove appears twice.
   There, appliance is stove-or-insert, and stove_control is room-thermostat for wood-with-thermostat and gas, and manual for wood-by-hand. See the reading two-names-for-the-control.
   Part A is the day rooms around the stove, up to the first door. Part B is the other rooms that its heat can reach, without the bathrooms. A door that can be opened is enough for that (pp. 532 and 536). Page 533 has no part for halls, toilets or storerooms, so they are in part B if they are behind a door, and in part A if they are not. Bathrooms always need a heater of their own.
-  Left out: warm air units without ducts, which have the same kind of table with other shares for each climate (p. 532) and are in emitter-shares-with-an-air-unit, two linked emitters in the same rooms (pp. 536–542), which are in emitter-shares-of-linked-emitters, and the heat exchanger for a chimney (sheet 16.2, pp. 1417–1428), which takes over a part of the shares of the other emitters.
+  Left out: warm air units without ducts, which have the same kind of table with other shares for each climate (p. 532) and are in emitter-shares-with-an-air-unit, two linked emitters in the same rooms (pp. 536–542), which are in emitter-shares-of-linked-emitters, and the heat exchanger in the flue (sheet 16.2, pp. 1417–1428), which takes over a part of the shares of the other emitters: run flue-heat-exchanger-of-a-stove after this component.
   We found no such rule in the 2012 method.
 
 constants:

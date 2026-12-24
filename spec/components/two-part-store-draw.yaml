@@ -1,0 +1,164 @@
+id: two-part-store-draw
+title: Hot water taken from a store in two parts
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.10.3.4.4, step 1 (p. 1571)'
+  sheet: 16.10 C_GEN_THERMODYNAMIQUE_heliopac
+summary: >
+  Hot water leaves at the top of the strategic tank. As much water then moves up through both tanks, from the top of the stock into the bottom of the strategic tank, and cold water enters at the bottom of the stock.
+  This component does one draw. It says how much water leaves, at most the smallest zone of the two tanks, how much heat is still missing after it, and whether another draw follows.
+how_often: { is: hour }
+how_to_use: >
+  The order of one hour, which the sheet gives by the numbers of its steps (pp. 1571 to 1576).
+  (1) two-part-store-losses, which gives V_z_min and Nb_iter. Then this component, run draw-1, and two-part-store-zones, run draw-1. Then the two in the run draw-next, once more as long as encore is 1. Do the run draw-next at least once, also if encore is 0: it then draws nothing, and all later links can name it.
+  (2) The losses are those of two-part-store-losses. (3) two-part-store-demand, for the strategic tank and for the stock. (4) loop-of-unglazed-collectors. (5) heat-pump-at-full-load with the water of the strategic tank, and two-part-store-heat-pump, run strategic-tank. (6) The same two for the stock.
+  (7) two-part-store-zones, run heat-pump. (8) two-part-store-demand-of-the-backup. (9) The backup heater. (10) two-part-store-zones, run backup. Then two-part-store-totals.
+  Only steps 4 and 9 have no flowchart in the sheet. The loop has its equations on pp. 1552 and 1553, and the backup is any other heater. The order is that of the figure in the order of 28 August 2017 on the same systems (Bulletin officiel MTES–MCT n° 2017/14, p. 23).
+  Once a year solar-heat-pump-performance-table and heat-pump-part-load-data make the fixed data of the machine.
+  The store stands in one generation as its only production of hot water. For the rooms this sheet has no part in the store: the calculation for both uses on pp. 1558 and 1559 is that of solar-heat-pump-in-an-hour with an ordinary tank, although p. 1542 once names stratification with both uses.
+
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '383', page: 1552, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '383', page: 1552, meaning: specific heat of water }
+
+inputs:
+  passage: { unit: choice, one_of: [first, later], meaning: 'whether this is the first draw of the hour or a later one. The name is ours' }
+  Q_req_ecs: { unit: Wh, from: generation-control.Q_req_tot_sr, run: hot-water, meaning: 'heat asked for hot water in this hour alone, with the losses of the pipes and without what was left over, printed Qreq_ecs. No effect in a later draw. See the reading energy-left-over' }
+  Q_report_before: { unit: Wh, from: two-part-store-draw.Q_w_sto_unit_report, run: draw-1, step: run, meaning: 'heat still missing after the draw before. The link is that of the first draw-next. The others take it from the draw-next before. No effect in the first draw, for example 0. The same holds for the next two' }
+  V_p_h_before: { unit: L, from: two-part-store-draw.V_p_h, run: draw-1, step: run, meaning: water drawn so far in this hour }
+  i_before: { unit: '1', from: two-part-store-draw.i, run: draw-1, step: run, meaning: number of draws so far in this hour }
+  theta_cw: { unit: degC, from: outdoor-climate, meaning: 'temperature of the cold water from the mains, printed Teau (p. 1548)' }
+  theta_ecs_max: { unit: degC, from: hot-water-pipes-between-groups.theta_depart_prim_e, meaning: 'highest temperature at which hot water leaves for the pipes, printed Tecs_max of the generation (p. 1548). Above 55 °C the store could never give any water, and p. 1156 wants a setpoint that is not below it. See the reading temperature-that-the-hot-water-needs of cold-store-draw, which has the same quantity' }
+  V_z_min: { unit: L, from: two-part-store-losses, meaning: volume of the smallest zone of both tanks }
+  Nb_iter: { unit: '1', from: two-part-store-losses, meaning: number that limits the draws }
+
+runs:
+  draw-1: { page: 1571, meaning: 'the first draw. passage is first, and the tanks are as they were at the end of the hour before. The names of the runs are ours' }
+  draw-next: { page: 1571, meaning: 'every later draw, one after the other. passage is later, and the tanks are as the draw before left them. What is missing after the last one is asked again in the next hour' }
+
+state:
+  theta_strat_4_before: { unit: degC, from: two-part-store-zones.theta_strat_4, run: backup, step: run, serves: { two-part-store-zones.theta_strat_4: draw-1 }, meaning: 'temperature at the top of the strategic tank before this draw, printed T4_strat(i−1). The link holds for draw-1. The first draw-next takes it from the run draw-1 of two-part-store-zones, and the others from the draw-next before', initial: { is: 55, because: 'Eq. 2920, p. 1567' } }
+  Q_report_hour_1: { unit: Wh, from: two-part-store-draw.Q_w_sto_unit_report, run: draw-next, meaning: 'heat that was still missing at the end of the hour before, after its last draw, printed Qw_sto_unit_report(h−1). Used only by the first draw', initial: { is: 0, because: 'Ours. Nothing was asked before the calculation starts' } }
+
+equations:
+  Q_w_sto_unit: { unit: Wh, page: 1571, basis: 'Flowchart, step 1', is: "Q_req_ecs + Q_report_hour_1 if passage == 'first' else Q_report_before", meaning: 'heat that this draw must give, printed Qw_sto_unit(i)' }
+  V_demande: { unit: L, page: 1571, basis: 'The first term in the box of the drawn volume. The name is ours', is: 'Q_w_sto_unit / (rho_w * c_w * (theta_strat_4_before - theta_cw)) if theta_strat_4_before >= theta_ecs_max else 0 * V_z_min', meaning: 'water that would give all of it. 0 if the top is too cool' }
+  V_p: { unit: L, page: 1571, basis: 'Flowchart, step 1', is: 'max(V_demande, V_z_min) if theta_strat_4_before >= theta_ecs_max else 0 * V_z_min', meaning: 'water that leaves in this draw, printed Vp(i). See the reading largest-or-smallest' }
+  Q_w_sto_unit_report: { unit: Wh, page: 1571, basis: 'Flowchart, step 1', is: 0 * Q_w_sto_unit if V_p == V_demande and theta_strat_4_before >= theta_ecs_max else Q_w_sto_unit - rho_w * c_w * V_p * (theta_strat_4_before - theta_cw), meaning: 'heat still missing after this draw, printed Qw_sto_unit_report(i). The page has only the second case. It also gives 0 in the first, but in a program rounding could leave a tiny rest, which would start another draw and count as an hour without enough hot water' }
+  V_p_h: { unit: L, page: 1571, basis: 'Sum in the box of results, step 1', is: "V_p if passage == 'first' else V_p_h_before + V_p", meaning: 'water drawn so far in this hour, printed Vp. Take that of the last draw' }
+  i: { unit: '1', page: 1571, basis: 'Flowchart, step 1', is: "1 if passage == 'first' else i_before + 1", meaning: number of this draw }
+  encore: { unit: '1', page: 1571, basis: 'The test at the end of step 1. The name is ours', is: 1 if i <= Nb_iter and Q_w_sto_unit_report > 0 else 0, meaning: '1 if another draw follows. See the reading number-of-draws' }
+
+outputs: [V_p, Q_w_sto_unit_report, V_p_h, i, encore]
+
+readings:
+  largest-or-smallest:
+    kind: contradiction
+    question: Is a draw at least or at most as large as the smallest zone?
+    where: 'MAX in the box of the drawn volume, p. 1571, against Table 383, p. 1551, and Eq. 2912, p. 1565'
+    options:
+      at-most:
+        says: 'At most. The draws go on until all is given.'
+        sets:
+          V_p: 'min(V_demande, V_z_min) if theta_strat_4_before >= theta_ecs_max else 0 * V_z_min'
+      at-least:
+        says: 'At least, as printed: one draw gives everything, and never less than a whole zone.'
+        effect: as-printed
+    chosen: at-most
+    because: >
+      Table 383 gives Vz_min as the largest value of Vp(i). With at least a zone, one draw would always end the need, and the loop with its number of draws (Eq. 2912) would do nothing. An hour in which nothing is asked would lose a whole zone of hot water, which nobody uses, and a large demand would move more water through a zone than it holds, so that the formula for the zones gives temperatures colder than the cold water.
+      For the ordinary tank Eq. 1794 (p. 1105) and for the tank of p. 1805 the text takes the smaller of the two. Against it, the order of 28 August 2017 prints MAX too (Bulletin officiel MTES–MCT n° 2017/14, p. 25), so it is no slip of 2020 alone.
+    status: Shown from Table 383 and from the balance of the tanks. No official correction known.
+  energy-left-over:
+    kind: wording
+    question: Who adds the heat that the store could not give in the hour before, the generation or the store?
+    where: 'The first box of step 1, p. 1571, with Eq. 1016, p. 673'
+    options:
+      the-store:
+        says: 'The store, as printed. Qreq_ecs is then the demand of this hour alone.'
+      the-generation:
+        says: 'The generation. Qreq_ecs has it already, and the store does not add it.'
+        sets:
+          Q_w_sto_unit: "Q_req_ecs if passage == 'first' else Q_report_before"
+    chosen: the-store
+    because: 'The box prints the sum of Qreq_ecs and what was left over. The generation can add the same rest to its demand (Eq. 1016), and with both the heat would be asked twice. So the demand here must be the one without it. cold-store-draw has the same step and the same answer.'
+    status: The step itself settles it. No official answer known.
+  number-of-draws:
+    kind: contradiction
+    question: How many draws can one hour have, Nbiter or one more?
+    where: 'The test i ≤ Nbiter after draw i, p. 1571, against Table 383, p. 1550, and pp. 1105 and 1159'
+    options:
+      as-many:
+        says: Nbiter.
+        sets:
+          encore: 1 if i < Nb_iter and Q_w_sto_unit_report > 0 else 0
+      one-more:
+        says: 'One more. After draw Nbiter the test still holds, so another follows if heat is missing.'
+        effect: as-printed
+    chosen: as-many
+    because: >
+      The counter starts at 1, and the test stands after the draw and before the counter rises. Read to the letter, one draw more than Nbiter is made. But Table 383 calls Nbiter the greatest number of draws, and the same flowchart adds up the drawn volumes only as far as Nbiter. For an ordinary tank p. 1105 makes a draw only while i ≤ Nbiter, and p. 1159 says that the number cannot be exceeded.
+      Against it, the store on p. 1805 has the same test in the same place.
+      After Nbiter draws of the smallest zone the store has given as much as its volume, less a part of one zone. The top is then nearly always too cool for a further draw, and the two give the same.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: one-more
+      against: 'The test drawn on p. 1571 is clear and can be calculated, and p. 1805 draws the same one.'
+  water-that-comes-in:
+    kind: wording
+    question: Which water enters the stock if the hot water runs round in a loop of pipes?
+    where: 'Teau in step 1, p. 1571, against Eq. 1773, p. 1093, and Eq. 1951, p. 1159'
+    options:
+      from-the-mains:
+        says: 'Cold water from the mains, as printed.'
+      with-the-return:
+        says: 'A mixture with the water that comes back from the loop, as for an ordinary tank. Pass its temperature as theta_cw.'
+        effect: elsewhere
+        in: caller
+    chosen: from-the-mains
+    because: >
+      The step and Table 383 (p. 1548) name the cold water of the network only. The demand holds the losses of the loop, so the heat is right. The volume is then smaller than what really runs, and the bottom of the stock colder. That suits the machine. For an ordinary tank the text lets the return of the loop in as well (θentrant, p. 1093).
+    status: The step itself settles it. No official answer known.
+
+domain:
+  - { require: Q_req_ecs >= 0 and Q_report_before >= 0 and Q_report_hour_1 >= 0, because: a demand is not negative }
+  - { require: V_z_min > 0, because: a zone holds water }
+  - { require: V_p_h_before >= 0, because: it is a volume }
+  - { require: theta_ecs_max > theta_cw, because: hot water is warmer than cold water. Without this the formula could divide by zero }
+  - { require: Nb_iter >= 1 and Nb_iter == floor(Nb_iter), because: it counts draws }
+  - { require: i_before >= 0 and i_before == floor(i_before), because: it counts draws }
+  - { require: passage == 'first' or (i_before >= 1 and i_before <= Nb_iter), because: 'a later draw follows an earlier one, and the last allowed one is Nbiter + 1' }
+
+properties:
+  - name: what was asked is given or still missing
+    zero: Q_w_sto_unit - Q_w_sto_unit_report - rho_w * c_w * V_p * (theta_strat_4_before - theta_cw)
+  - name: one draw never takes more than the smallest zone
+    true: V_p >= 0 and V_p <= V_z_min
+  - name: nothing is given that was not asked
+    true: Q_w_sto_unit_report >= 0
+  - name: if heat is missing, a whole zone was drawn or the top is too cool
+    when: Q_w_sto_unit_report > 0
+    true: V_p == V_z_min or theta_strat_4_before < theta_ecs_max
+  - name: a top that is too cool gives nothing
+    when: theta_strat_4_before < theta_ecs_max
+    zero: V_p
+  - name: without a rest no other draw follows
+    when: Q_w_sto_unit_report == 0
+    zero: encore
+  - name: the draws of an hour end
+    when: i >= Nb_iter
+    zero: encore
+  - name: a draw is added to those before
+    when: passage == 'later'
+    true: V_p_h == V_p_h_before + V_p and i == i_before + 1
+  - name: only differences of temperature matter
+    shift: { by: '4', of: [theta_strat_4_before, theta_cw, theta_ecs_max], outputs: [] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

@@ -45,7 +45,7 @@ def entry(name, component, key, reading):
 def render():
     found = {kind: [] for kind in KINDS}
     for name in finished():
-        component = yaml.safe_load((SPEC / 'components' / f'{name}.yaml').read_text())
+        component = yaml.load((SPEC / 'components' / f'{name}.yaml').read_text(encoding='utf8'), Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))
         for key, reading in component['readings'].items():
             if reading.get('kind') not in KINDS:
                 sys.exit(f"{name}: reading {key} needs a kind: {', '.join(KINDS)}")

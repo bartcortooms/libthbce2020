@@ -1,6 +1,6 @@
 id: cold-store-zones
 title: Temperatures in a tank with a cold reserve after each step of the hour
-version: 0.1.0
+version: 0.1.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -22,8 +22,8 @@ constants:
 
 inputs:
   V_z: { unit: L, from: cold-store-losses, meaning: volume of each zone }
-  V_p: { unit: L, from: cold-store-draw, run: same, serves: { cold-store-draw: [draw-1, draw-2, draw-3, draw-4, draw-5] }, meaning: 'water that this draw takes from the top and brings back into the bottom. 0 in the other runs' }
-  theta_entrant: { unit: degC, from: cold-store-draw, run: same, serves: { cold-store-draw: [draw-1, draw-2, draw-3, draw-4, draw-5] }, meaning: 'temperature of the water that comes back. No effect in the other runs, for example 15' }
+  V_p: { unit: L, from: cold-store-draw, run: same, serves: { cold-store-draw: [draw-1, draw-2, draw-3, draw-4] }, meaning: 'water that this draw takes from the top and brings back into the bottom. 0 in the other runs' }
+  theta_entrant: { unit: degC, from: cold-store-draw, run: same, serves: { cold-store-draw: [draw-1, draw-2, draw-3, draw-4] }, meaning: 'temperature of the water that comes back. No effect in the other runs, for example 15' }
   Q_sout: { unit: Wh, from: cold-store-water-heat-pump, run: same, serves: { cold-store-water-heat-pump: [hot-water, heating] }, meaning: 'heat that the water heat pump takes from zone 1, printed Qsout with a minus sign, so 0 or less. 0 in the runs other than hot-water and heating' }
   Q_inj_3: { unit: Wh, from: [cold-store-water-heat-pump.Q_fou_ball, cold-store-heat-for-the-rooms.Q_inj_3], take: one, run: { cold-store-water-heat-pump: same }, serves: { cold-store-water-heat-pump.Q_fou_ball: [hot-water, heating], cold-store-heat-for-the-rooms.Q_inj_3: rooms }, meaning: 'heat that zone 3 gets. In the runs hot-water and heating it comes from the water heat pump. In the run rooms it is what the heating takes, below 0. 0 in the other runs' }
   phi_pertes_1: { unit: W, from: cold-store-losses, serves: { cold-store-losses: hot-water }, meaning: 'heat that zone 1 loses in this hour. 0 in all runs but hot-water, so also in those for the heating (p. 1813)' }
@@ -36,8 +36,7 @@ runs:
   draw-1: { page: 1805, meaning: 'the first draw for hot water, step E1. The names of the runs are ours' }
   draw-2: { page: 1805, meaning: the second }
   draw-3: { page: 1805, meaning: the third }
-  draw-4: { page: 1805, meaning: the fourth }
-  draw-5: { page: 1805, meaning: the fifth and last }
+  draw-4: { page: 1805, meaning: the fourth and last }
   hot-water: { page: 1807, meaning: 'step E5: the losses of the hour, with the heat that the water heat pump moves during hot water. In an hour for hot water only that machine is off and only the losses count (p. 1804)' }
   co2-hot-water: { page: 1808, meaning: 'step E8: the heat of the CO2 heat pump' }
   rooms: { page: 1812, meaning: 'step C1: what the heating takes from zone 3' }

@@ -46,7 +46,7 @@ inputs:
   K_em_100: { unit: W/K, meaning: 'size of the emitter at its nominal flow: power for each kelvin between the room and the mean of the water. For a fan coil, as measured by NF EN 1397 at the middle speed (p. 981)' }
   K_em_30: { unit: W/K, meaning: the same at 30 % of that flow }
   q_nom_em: { unit: m**3/h, meaning: 'nominal flow of water through the emitter (Table 254, p. 972)' }
-  L_vc: { unit: m, meaning: 'length of the pipes inside the group, there and back together (p. 981)' }
+  L_vc: { unit: m, from: pipes-inside-or-outside.L_vc, run: cooling-of-the-group, meaning: 'length of the pipes inside the group, there and back together (p. 981)' }
   U_vc: { unit: W/(m*K), meaning: 'mean heat loss of those pipes for each metre (Table 254, p. 973)' }
   P_VCV_MV: { unit: W, meaning: 'power of the local fans at middle speed. 0 without fans (Table 254, p. 972)' }
   P_VCV_veille: { unit: W, meaning: 'power of the local fans on standby, with that of a smallest flow of air if there is one (p. 984). 0 without fans' }

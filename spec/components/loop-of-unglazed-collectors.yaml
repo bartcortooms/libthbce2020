@@ -1,0 +1,169 @@
+id: loop-of-unglazed-collectors
+title: Solar collectors that warm the source of a heat pump
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.10.3.2.1 (Eqs. 2892 to 2897), also for 16.10.3.3.1 and 16.10.3.4.2'
+  sheet: 16.10 C_GEN_THERMODYNAMIQUE_heliopac
+summary: >
+  A heat pump can take its heat from solar collectors without glass on the roof. A mixture of water and glycol runs through them and through the evaporator of the machine. The sun and the air outside warm it, and at night the sky cools it.
+  This component follows the liquid once round: from the heat pump through the pipes and the collectors and back. The result is the temperature at which it reaches the heat pump.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour and per loop, in every hour of the year, before heat-pump-at-full-load. theta_boucle is the temperature of the source, both for the table and for the limits of use.
+  It serves the three arrangements of the sheet: a heat pump that makes hot water, alone or beside the heating, one that only heats rooms (both solar-heat-pump-in-an-hour), and one that fills a store in two parts (two-part-store-heat-pump).
+  The hour starts with the liquid as the heat pump left it at the end of the hour before. The electricity that collectors with solar cells make is not calculated here (p. 1542 names such collectors): solar-panels does that.
+  All equal machines hang on one loop. The other heat sources that the sheet names, such as ground water, have no formulas in it, and this component does not cover them.
+
+constants:
+  Dv_machine: { unit: L/h, value: '1000', eq: '2892', page: 1552, meaning: flow for each heat pump. The names of the numbers in this list are ours where the page gives none }
+  rho_wg: { unit: kg/L, value: '1.040', table: '381', page: 1545, meaning: density of the water with glycol }
+  c_wg: { unit: Wh/(kg*K), value: '1.042', table: '381', page: 1545, meaning: its specific heat }
+  h_re: { unit: W/(m**2*K), value: '5.5', table: '381', page: 1545, meaning: 'coefficient of the radiation between the collectors and the sky, printed hre' }
+  H_day: { unit: '1', value: '0.01', eq: '2895', page: '1552, 1553', meaning: height of the sun in degrees above which it is day }
+  degrees: { unit: '1', value: '180', basis: 'Half a turn in degrees. Table 381 (p. 1544) gives both angles in degrees', meaning: turns radians into degrees }
+  percent: { unit: '1', value: '100', basis: 'The unlabelled formula on p. 1553', meaning: turns a percentage into a share }
+
+inputs:
+  R_dim: { unit: '1', meaning: 'number of equal heat pumps on the loop (Table 382, p. 1546)' }
+  S_capteur: { unit: m**2, meaning: 'area of all collectors together, seen by the sun (superficie d’entrée, Table 381, p. 1544)' }
+  Rat_capt_masq: { unit: '1', meaning: 'percentage of that area that is always hidden, for example by collectors above them, from 0 to 100. Hidden collectors still exchange heat with the air (p. 1553)' }
+  beta: { unit: '1', meaning: 'slope of the collectors in degrees: 0 flat, 90 upright (Table 381, p. 1544)' }
+  U_e: { unit: W/K, meaning: 'heat that the pipes lose to the outdoor air for each degree, there and back together, printed Ue' }
+  K_theta: { unit: '1', meaning: 'factor for the angle of the sunlight, from 0 to 1, printed Kθ in Table 381 and Ke in the formula' }
+  eta_0: { unit: '1', meaning: 'optical efficiency of the collectors, from 0 to 2' }
+  b_u: { unit: s/m, meaning: 'how much of the optical efficiency goes with each m/s of wind, printed bu' }
+  b_1: { unit: W/(m**2*K), meaning: 'loss coefficient of the collectors without wind, printed b1' }
+  b_2: { unit: W*s/(m**3*K), meaning: 'what each m/s of wind adds to it, printed b2' }
+  gamma: { unit: '1', meaning: 'height of the sun above the horizon in radians, as in sun-and-sky-on-a-surface. The sheet prints Hs in degrees' }
+  I_sr: { unit: W/m**2, from: shading-by-masks, meaning: 'sunlight on the plane of the collectors, printed Isr*. Run that component for a surface with their orientation and slope' }
+  V_vent: { unit: m/s, meaning: 'wind speed of the weather file, printed Vvent(h): Vent of outdoor-climate, at a height of 10 m. See the reading which-wind' }
+  theta_e: { unit: degC, from: outdoor-climate.theta_ext, meaning: 'temperature of the outdoor air, printed Te' }
+  T_eciel: { unit: degC, from: outdoor-climate, meaning: 'temperature of the sky, printed Teciel' }
+
+state:
+  theta_sortie_PAC_1: { unit: degC, from: [solar-heat-pump-in-an-hour.theta_sortie_PAC, two-part-store-heat-pump.theta_sortie_PAC], take: one, run: { solar-heat-pump-in-an-hour: { heating: heats-rooms, hot-water: hot-water-only }, two-part-store-heat-pump: stock-tank }, meaning: 'temperature at which the liquid left the heat pump at the end of the hour before, after everything that the machine did in it, printed Tsortie_PAC(h−1). For a machine that also heats rooms it is that of the run heating', initial: { is: theta_e_first, because: 'Eq. 2893, p. 1552: the outdoor temperature of the first hour. The name is ours' } }
+
+equations:
+  Dv_boucle: { unit: L/h, eq: '2892', page: 1552, is: (R_dim + 1) * Dv_machine, meaning: 'flow in the loop. The page adds one to the number of machines and does not say why' }
+  C_boucle: { unit: W/K, basis: 'The product Dvboucle_sol × ρwg × cwg of all formulas of the loop. The name is ours', is: Dv_boucle * rho_wg * c_wg, meaning: heat that warms the flow by one degree }
+  theta_entree_capteur: { unit: degC, eq: '2894', page: 1552, is: theta_sortie_PAC_1 - U_e * (theta_sortie_PAC_1 - theta_e) / (2 * C_boucle), meaning: 'temperature at the entry of the collectors, after half of the loss of the pipes' }
+  Q_er: { unit: W/m**2, eq: '2895, 2896', page: 1553, is: '0 if gamma * degrees / pi() > H_day else h_re * (T_eciel - theta_e) * max(0, cos(beta * pi() / degrees))', meaning: 'heat that the sky gives to each m² at night, printed Qer*. Below 0, because a clear sky is colder than the air' }
+  P_rayonnement: { unit: W, basis: 'First part of the unlabelled formula on p. 1553. The name is ours', page: 1553, is: S_capteur * (1 - Rat_capt_masq / percent) * (Q_er + I_sr * eta_0 * K_theta * (1 - b_u * V_vent)), meaning: heat from the sun and the sky }
+  H_capteur: { unit: W/K, basis: 'The product Scapteur × (b1 + b2 × Vvent) of the same formula. The name is ours', page: 1553, is: S_capteur * (b_1 + b_2 * V_vent), meaning: heat that the collectors exchange with the air for each degree }
+  theta_sortie_capteur: { unit: degC, basis: 'Unlabelled formula on p. 1553, printed with the number (1)', page: 1553, is: (P_rayonnement + H_capteur * (theta_e - theta_entree_capteur / 2) + C_boucle * theta_entree_capteur) / (C_boucle + 1 / 2 * H_capteur), meaning: 'temperature at the exit of the collectors. It closes the balance of the collectors, with their mean temperature halfway between entry and exit' }
+  theta_boucle: { unit: degC, eq: '2897', page: 1553, is: theta_sortie_capteur - U_e * (theta_sortie_PAC_1 - theta_e) / (2 * C_boucle), meaning: 'temperature at which the liquid reaches the heat pump, printed Tsortie_boucle and Tentree_PAC. See the reading second-half-of-the-pipes' }
+
+outputs: [C_boucle, theta_entree_capteur, theta_sortie_capteur, theta_boucle]
+
+readings:
+  temperature-of-the-source:
+    kind: contradiction
+    question: With which temperature of the source are the COP and the power read from the table?
+    where: 'θamont = Tentree_PAC in the flowcharts, pp. 1558, 1559, 1564, 1575 and 1576, against the columns of the tables, pp. 1554 to 1569, and p. 923'
+    options:
+      at-the-entry:
+        says: 'With that of the liquid at the entry of the machine, as printed.'
+      mean-of-the-liquid:
+        says: 'With the mean of the liquid that comes in and goes out, as for other machines on water (Eq. 1427, p. 923). With 5 K of cooling it is 2.5 K lower.'
+        effect: elsewhere
+        in: caller
+    chosen: at-the-entry
+    because: 'Every flowchart of the sheet sets the two equal, and it can be calculated. The columns of the tables are means: the point 10/7 °C of a test stands at 8.5 °C. The general sheet for machines on water therefore first takes off half of the cooling. Page 758 too speaks of the mean of the water that comes and goes. This sheet does not name that step, and the flow of its loop is so large that one machine cools the liquid by a few degrees at most.'
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: mean-of-the-liquid
+      against: 'The tables of this sheet (pp. 1554 to 1569) have the mean of the liquid in their columns, and Eq. 1427 (p. 923) and p. 758 use the mean for other machines on water.'
+  second-half-of-the-pipes:
+    kind: wording
+    question: With which temperature do the pipes from the collectors to the heat pump lose heat?
+    where: Eq. 2897, p. 1553
+    options:
+      leaving-the-heat-pump:
+        says: 'With the one at which the liquid left the heat pump, as printed. Both pipes then lose the same.'
+      leaving-the-collectors:
+        says: With the one that the liquid has there, at the exit of the collectors.
+        sets:
+          theta_boucle: theta_sortie_capteur - U_e * (theta_sortie_capteur - theta_e) / (2 * C_boucle)
+    chosen: leaving-the-heat-pump
+    because: >
+      The formula is clear and can be calculated. The sentence above it takes off the second half of the loss of the pipes, and Eq. 2894 the first half: that fits two equal halves of one loss. Physically the liquid in the second pipe is warmer in the sun. With 20 W/K, one machine and collectors that add 10 K, the difference is 0.05 K.
+      Against it, the order of 28 August 2017 on the same systems prints the other temperature at this place (Bulletin officiel MTES–MCT n° 2017/14, p. 29). It belongs to the method of 2012.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: other-document
+      would_choose: leaving-the-collectors
+      against: 'The order of 28 August 2017, which describes the same loop for the method of 2012, takes the temperature at the exit of the collectors (p. 29).'
+  which-wind:
+    kind: wording
+    question: Is the wind that of the weather file or the one corrected for the surroundings?
+    where: 'Vvent(h) in Table 381, p. 1544'
+    options:
+      weather-file:
+        says: The one of the file, at a height of 10 m.
+      corrected:
+        says: 'The corrected one, 0.9 times as strong. Pass V_ventc of outdoor-climate.'
+        effect: elsewhere
+        in: caller
+    chosen: weather-file
+    because: >
+      Page 1544 says only wind speed. Where the document means the other it mostly says corrected, or writes Ventc (pp. 36 and 41). Table 1 (p. 28) calls the wind of the file Vent, and the solar air system of p. 1772 uses the same symbol without a word on a correction. Against it, the sheet on glazed buffer spaces has this symbol in its list (p. 104) and the corrected wind in its formula (p. 114), and the solar panels take the corrected one (p. 1347).
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: corrected
+      against: 'Two other sheets write or list the plain symbol and mean the corrected wind.'
+  loop-of-a-machine-at-rest:
+    kind: gap
+    question: Does the liquid run in an hour in which the heat pump does not work?
+    where: 'Tcharge_PAC(h−1) in the inputs of the loop, p. 1544, which no formula uses'
+    options:
+      always:
+        says: 'Yes. The formulas are used in every hour, whatever the machine did.'
+      with-the-machine:
+        says: 'No, or for a part of the hour only. The sheet has no formula for that.'
+        effect: not-calculated
+    chosen: always
+    because: 'Eqs. 2892 to 2897 have no condition on the machine. The load of the hour before stands among the inputs and is never used, and also stands there in the order of 2017 (p. 29) without any effect. A machine at rest takes no heat, so the liquid then comes close to a balance between the sun, the sky and the air. The electricity of the pump does follow the load (p. 1558).'
+    status: No official answer known.
+
+domain:
+  - { require: R_dim >= 1 and R_dim == floor(R_dim), because: 'it counts machines (p. 1546)' }
+  - { require: S_capteur >= 0 and U_e >= 0 and b_1 >= 0 and b_2 >= 0 and b_u >= 0, because: 'Table 381, pp. 1544 and 1545' }
+  - { require: Rat_capt_masq >= 0 and Rat_capt_masq <= 100, because: it is a percentage }
+  - { require: beta >= 0 and beta <= 90, because: 'Table 381, p. 1544' }
+  - { require: K_theta >= 0 and K_theta <= 1 and eta_0 >= 0 and eta_0 <= 2, because: 'Table 381, p. 1544' }
+  - { require: I_sr >= 0 and V_vent >= 0, because: sunlight and wind are not negative }
+
+properties:
+  - name: the collectors warm the flow with what the sun, the sky and the air give
+    zero: C_boucle * (theta_sortie_capteur - theta_entree_capteur) - P_rayonnement - H_capteur * (theta_e - (theta_entree_capteur + theta_sortie_capteur) / 2)
+  - name: the two pipes lose the same heat, together U_e times the difference
+    zero: C_boucle * ((theta_sortie_PAC_1 - theta_entree_capteur) + (theta_sortie_capteur - theta_boucle)) - U_e * (theta_sortie_PAC_1 - theta_e)
+  - name: without sun, sky and any difference with the air nothing changes
+    when: theta_sortie_PAC_1 == theta_e and I_sr == 0 and T_eciel == theta_e
+    zero: theta_boucle - theta_e
+  - name: by day the sky has no effect
+    when: gamma > 0.001
+    shift: { by: '-3', of: [T_eciel], outputs: [] }
+  - name: at night an upright collector does not see the sky
+    when: gamma <= 0 and beta == 90 and I_sr == 0 and theta_sortie_PAC_1 == theta_e
+    zero: theta_sortie_capteur - theta_e
+  - name: one machine has a flow of 2000 litres an hour
+    when: R_dim == 1
+    zero: Dv_boucle - Dv_machine - Dv_machine
+  - name: only differences of temperature matter
+    shift: { by: '5', of: [theta_sortie_PAC_1, theta_e, T_eciel], outputs: [theta_entree_capteur, theta_sortie_capteur, theta_boucle] }
+  - name: more sun never cools the liquid
+    when: b_u * V_vent <= 1
+    rises: { by: '50', of: [I_sr], outputs: [theta_sortie_capteur, theta_boucle] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

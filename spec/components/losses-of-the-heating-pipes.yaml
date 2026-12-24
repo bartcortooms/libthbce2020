@@ -28,7 +28,7 @@ constants:
   one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
 
 inputs:
-  Q_sys_ch_em: { unit: Wh, per: emitter, from: heating-and-cooling-need, meaning: 'heat that the emitter asks of its pipes in this hour. Pass the same emitters as to temperatures-of-the-heating-pipes. An empty list counts as no demand' }
+  Q_sys_ch_em: { unit: Wh, per: emitter, from: heating-and-cooling-need, only_with: emitter-on-this-network, meaning: 'heat that the emitter asks of its pipes in this hour. Pass the same emitters as to temperatures-of-the-heating-pipes. An empty list counts as no demand' }
   theta_dep: { unit: degC, from: temperatures-of-the-heating-pipes, meaning: temperature of the water that leaves for the emitters }
   theta_ret: { unit: degC, from: temperatures-of-the-heating-pipes, meaning: temperature of the water that comes back }
   Mod_pertes: { unit: '1', from: temperatures-of-the-heating-pipes, meaning: part of the hour in which the pipes are warm and lose heat }
@@ -36,8 +36,8 @@ inputs:
   theta_i_mean: { unit: degC, from: group-heat-balance, run: real-power, meaning: 'average temperature of the air in the group during this hour, printed θi,moy. See the reading temperature-of-the-room' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
   b_therm: { unit: '1', from: unglazed-buffer-space, meaning: 'reduction factor of the space through which the pipes outside the heated volume run. It is b_therm of unglazed-buffer-space, or 1 outdoors. Table 97 (p. 582) speaks of a space without solar gains. Without such pipes it has no effect. No limit is set here, because Eq. 111 (p. 124) can give more than 1. A value below 0 is a space warmer than the group, if it is colder outdoors than in the group. See the reading several-spaces-outside' }
-  L_vc: { unit: m, meaning: 'length of the pipes inside the heated volume, supply and return together. It has no default. See the readings supply-and-return and pipes-in-a-heated-floor' }
-  L_hvc: { unit: m, meaning: 'the same outside the heated volume. It has no default' }
+  L_vc: { unit: m, from: pipes-inside-or-outside.L_vc, run: heating-of-the-group, meaning: 'length of the pipes inside the heated volume, supply and return together. It has no default. See the readings supply-and-return and pipes-in-a-heated-floor' }
+  L_hvc: { unit: m, from: pipes-inside-or-outside.L_hvc, run: heating-of-the-group, meaning: 'the same outside the heated volume. It has no default' }
   U_moyen_vc_ch: { unit: W/(m*K), meaning: 'average heat loss of these pipes per metre inside the heated volume. It has no default' }
   U_moyen_hvc_ch: { unit: W/(m*K), meaning: 'the same outside the heated volume. It has no default' }
   P_aux_ch: { unit: W, meaning: 'electric power of the pump of these pipes. A pump that belongs to the heat source or to shared pipes is counted there. No effect if Mod_circ is 0' }
@@ -187,7 +187,7 @@ readings:
         in: caller
     chosen: not-counted
     because: >
-      The text calls these networks the pipes in contact with the emitters, and does not mention this case. A heated floor is an emitter (p. 569), and the heat of its pipes is what Q_sys_ch_em already asks for. Counting them would
+      The text calls these networks the pipes in contact with the emitters, and does not mention this case. The sheet that sorts pipes into inside and outside says that it is not about heated floors (p. 623). A heated floor is an emitter (p. 569), and the heat of its pipes is what Q_sys_ch_em already asks for. Counting them would
       add the same heat a second time. The input decides, so no formula changes.
     in_2012: The same words (pp. 553 and 566).
     status: No official answer known.

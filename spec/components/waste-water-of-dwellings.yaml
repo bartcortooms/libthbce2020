@@ -1,0 +1,247 @@
+id: waste-water-of-dwellings
+title: Waste water of the dwellings on a heat pump for waste water
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.13.4 (pp. 1607 to 1615)'
+  sheet: 16.13 C_GEN_PAC_sur_eaux_grises
+summary: >
+  Water that ran through a shower, a tap, a washing machine or a dishwasher is still warm when it goes down the drain. A heat pump can use that heat to make hot water for the same building.
+  This component gives the volume and the temperature of the waste water of one hour.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each waste water tank or vat, before waste-water-tank or waste-water-vat-start.
+  The water of the taps is that of hot-water-needs, and Eqs. 2978 to 2992 repeat sheets 9.5 and 9.6: Eqs. 2978 to 2984 are in hot-water-taps, and Eqs. 2985 to 2992 in hot-water-needs, except for one number. See the reading weekly-limit-per-adult.
+  Water of washing machines and dishwashers counts in collective housing only (p. 1607). In a hotel or another building give Is_LL_LV = 0, and as V_uw the water at 40 °C that the taps draw there. Houses, also attached ones, may not use this system (p. 1606). The list on p. 1608 also has the hot water season, which no formula uses: hot-water-needs draws nothing outside it.
+  It is warm water that runs off, not a need: nothing here adds to the demand for hot water. The machines warm their water with electricity that is counted elsewhere (p. 1607).
+
+constants:
+  Debit_heb_LL: { unit: L, value: '24', page: 1609, meaning: 'water of washing machines for each adult equivalent and week, printed Débitheb_LL' }
+  Debit_heb_LV: { unit: L, value: '13.2', page: 1609, meaning: 'the same for dishwashers, printed Débitheb_LV' }
+  theta_LL: { unit: degC, value: '33', page: '1609, 1613', meaning: 'temperature of the water of washing machines, after what the pipes lose' }
+  theta_LV: { unit: degC, value: '48', page: '1609, 1613', meaning: the same for dishwashers }
+  theta_uw: { unit: degC, value: '40', page: 1609, meaning: temperature of the mixed water at the tap }
+  dtheta_uw: { unit: K, value: '7', eq: '2998', page: 1613, meaning: 'what that water loses before it reaches the system. The name is ours. For the exchangers in the drain of a shower the method takes 3 K up to the drain (Eq. 2165, p. 1249)' }
+
+tables:
+  cle_LL:
+    unit: '1'
+    by: [jsem, h_jour]
+    table: without a number
+    page: 1614
+    meaning: 'share of the weekly water of the washing machines that runs off in each hour, by day of the week (1 is Monday) and hour of the day. It adds up to 0.999, and no page corrects that'
+    values:
+      '1': { '1': '0.002', '2': '0.002', '3': '0.003', '4': '0.005', '5': '0.005', '6': '0.002', '7': '0.003', '8': '0.007', '9': '0.012', '10': '0.012', '11': '0.010', '12': '0.007', '13': '0.006', '14': '0.006', '15': '0.006', '16': '0.006', '17': '0.006', '18': '0.006', '19': '0.006', '20': '0.006', '21': '0.005', '22': '0.003', '23': '0.003', '24': '0.002' }
+      '2': { '1': '0.002', '2': '0.002', '3': '0.003', '4': '0.005', '5': '0.005', '6': '0.002', '7': '0.003', '8': '0.007', '9': '0.012', '10': '0.012', '11': '0.010', '12': '0.007', '13': '0.006', '14': '0.006', '15': '0.006', '16': '0.006', '17': '0.006', '18': '0.006', '19': '0.006', '20': '0.006', '21': '0.005', '22': '0.003', '23': '0.003', '24': '0.002' }
+      '3': { '1': '0.002', '2': '0.002', '3': '0.003', '4': '0.005', '5': '0.005', '6': '0.002', '7': '0.003', '8': '0.007', '9': '0.012', '10': '0.012', '11': '0.010', '12': '0.007', '13': '0.006', '14': '0.006', '15': '0.006', '16': '0.006', '17': '0.006', '18': '0.006', '19': '0.006', '20': '0.006', '21': '0.005', '22': '0.003', '23': '0.003', '24': '0.002' }
+      '4': { '1': '0.002', '2': '0.002', '3': '0.003', '4': '0.005', '5': '0.005', '6': '0.002', '7': '0.003', '8': '0.007', '9': '0.012', '10': '0.012', '11': '0.010', '12': '0.007', '13': '0.006', '14': '0.006', '15': '0.006', '16': '0.006', '17': '0.006', '18': '0.006', '19': '0.006', '20': '0.006', '21': '0.005', '22': '0.003', '23': '0.003', '24': '0.002' }
+      '5': { '1': '0.002', '2': '0.002', '3': '0.003', '4': '0.005', '5': '0.005', '6': '0.002', '7': '0.003', '8': '0.007', '9': '0.012', '10': '0.012', '11': '0.010', '12': '0.007', '13': '0.006', '14': '0.006', '15': '0.006', '16': '0.006', '17': '0.006', '18': '0.006', '19': '0.006', '20': '0.006', '21': '0.005', '22': '0.003', '23': '0.003', '24': '0.002' }
+      '6': { '1': '0.002', '2': '0.002', '3': '0.002', '4': '0.004', '5': '0.004', '6': '0.002', '7': '0.002', '8': '0.004', '9': '0.013', '10': '0.017', '11': '0.017', '12': '0.015', '13': '0.011', '14': '0.009', '15': '0.009', '16': '0.009', '17': '0.009', '18': '0.009', '19': '0.009', '20': '0.009', '21': '0.004', '22': '0.004', '23': '0.004', '24': '0.002' }
+      '7': { '1': '0.002', '2': '0.002', '3': '0.002', '4': '0.004', '5': '0.004', '6': '0.002', '7': '0.002', '8': '0.004', '9': '0.013', '10': '0.017', '11': '0.017', '12': '0.015', '13': '0.011', '14': '0.009', '15': '0.009', '16': '0.009', '17': '0.009', '18': '0.009', '19': '0.009', '20': '0.009', '21': '0.004', '22': '0.004', '23': '0.004', '24': '0.002' }
+  cle_LV:
+    unit: '1'
+    by: [jsem, h_jour]
+    table: without a number
+    page: 1614
+    meaning: 'the same for the dishwashers. It adds up to 1'
+    values:
+      '1': { '1': '0.004', '2': '0.006', '3': '0.004', '4': '0.003', '5': '0.001', '6': '0.001', '7': '0.001', '8': '0.004', '9': '0.008', '10': '0.006', '11': '0.004', '12': '0.004', '13': '0.008', '14': '0.011', '15': '0.008', '16': '0.006', '17': '0.004', '18': '0.003', '19': '0.004', '20': '0.008', '21': '0.011', '22': '0.009', '23': '0.008', '24': '0.006' }
+      '2': { '1': '0.004', '2': '0.006', '3': '0.004', '4': '0.003', '5': '0.001', '6': '0.001', '7': '0.001', '8': '0.004', '9': '0.008', '10': '0.006', '11': '0.004', '12': '0.004', '13': '0.008', '14': '0.011', '15': '0.008', '16': '0.006', '17': '0.004', '18': '0.003', '19': '0.004', '20': '0.008', '21': '0.011', '22': '0.009', '23': '0.008', '24': '0.006' }
+      '3': { '1': '0.004', '2': '0.006', '3': '0.004', '4': '0.003', '5': '0.001', '6': '0.001', '7': '0.001', '8': '0.004', '9': '0.008', '10': '0.006', '11': '0.004', '12': '0.004', '13': '0.008', '14': '0.011', '15': '0.008', '16': '0.006', '17': '0.004', '18': '0.003', '19': '0.004', '20': '0.008', '21': '0.011', '22': '0.009', '23': '0.008', '24': '0.006' }
+      '4': { '1': '0.004', '2': '0.006', '3': '0.004', '4': '0.003', '5': '0.001', '6': '0.001', '7': '0.001', '8': '0.004', '9': '0.008', '10': '0.006', '11': '0.004', '12': '0.004', '13': '0.008', '14': '0.011', '15': '0.008', '16': '0.006', '17': '0.004', '18': '0.003', '19': '0.004', '20': '0.008', '21': '0.011', '22': '0.009', '23': '0.008', '24': '0.006' }
+      '5': { '1': '0.004', '2': '0.006', '3': '0.004', '4': '0.003', '5': '0.001', '6': '0.001', '7': '0.001', '8': '0.004', '9': '0.008', '10': '0.006', '11': '0.004', '12': '0.004', '13': '0.008', '14': '0.011', '15': '0.008', '16': '0.006', '17': '0.004', '18': '0.003', '19': '0.004', '20': '0.008', '21': '0.011', '22': '0.009', '23': '0.008', '24': '0.006' }
+      '6': { '1': '0.008', '2': '0.006', '3': '0.004', '4': '0.003', '5': '0.001', '6': '0.001', '7': '0.002', '8': '0.003', '9': '0.006', '10': '0.009', '11': '0.008', '12': '0.008', '13': '0.008', '14': '0.012', '15': '0.014', '16': '0.012', '17': '0.009', '18': '0.006', '19': '0.006', '20': '0.008', '21': '0.011', '22': '0.009', '23': '0.008', '24': '0.008' }
+      '7': { '1': '0.008', '2': '0.006', '3': '0.004', '4': '0.003', '5': '0.001', '6': '0.001', '7': '0.002', '8': '0.003', '9': '0.006', '10': '0.009', '11': '0.008', '12': '0.008', '13': '0.008', '14': '0.012', '15': '0.014', '16': '0.012', '17': '0.009', '18': '0.006', '19': '0.006', '20': '0.008', '21': '0.011', '22': '0.009', '23': '0.008', '24': '0.008' }
+  f_LL:
+    unit: '1'
+    by: [s, m]
+    table: without a number
+    page: 1614
+    meaning: 'factor on that week, by week of the month and month. Months of four weeks have no fifth'
+    values:
+      '1': { '1': '1.15', '2': '1.2', '3': '1.1', '4': '1.1', '5': '1', '6': '0.9', '7': '0.8', '8': '0', '9': '0.9', '10': '1', '11': '1', '12': '1' }
+      '2': { '1': '1.15', '2': '1.2', '3': '1.1', '4': '1.1', '5': '1', '6': '0.9', '7': '0.8', '8': '0', '9': '0.9', '10': '1', '11': '1', '12': '1' }
+      '3': { '1': '1.15', '2': '1.2', '3': '1.1', '4': '1.1', '5': '1', '6': '0.9', '7': '0.8', '8': '0.8', '9': '0.9', '10': '1', '11': '1', '12': '1' }
+      '4': { '1': '1.15', '2': '1.1', '3': '1.1', '4': '1.1', '5': '1', '6': '0.9', '7': '0.8', '8': '0.8', '9': '0.9', '10': '1', '11': '1', '12': '0' }
+      '5': { '3': '1.1', '5': '1', '8': '0.8', '11': '1' }
+  f_LV:
+    unit: '1'
+    by: [s, m]
+    table: without a number
+    page: 1615
+    meaning: 'the same for the dishwashers'
+    values:
+      '1': { '1': '1.15', '2': '1.05', '3': '1.1', '4': '1', '5': '1', '6': '0.9', '7': '0.75', '8': '0', '9': '1', '10': '1.1', '11': '1', '12': '1.05' }
+      '2': { '1': '1.15', '2': '1.05', '3': '1.1', '4': '1', '5': '1', '6': '0.9', '7': '0.75', '8': '0', '9': '1', '10': '1.1', '11': '1', '12': '1.05' }
+      '3': { '1': '1.15', '2': '1.05', '3': '1.1', '4': '1', '5': '1', '6': '0.9', '7': '0.75', '8': '0.85', '9': '1', '10': '1.1', '11': '1', '12': '1.05' }
+      '4': { '1': '1.15', '2': '1.05', '3': '1.1', '4': '1', '5': '1', '6': '0.9', '7': '0.75', '8': '0.85', '9': '1', '10': '1.1', '11': '1', '12': '0' }
+      '5': { '3': '1.1', '5': '1', '8': '0.85', '11': '1' }
+
+inputs:
+  V_uw: { unit: L, from: hot-water-needs.V_uw_em, collect: { sum: emitter }, only_with: taps-draining-to-this-tank, meaning: 'water at 40 °C drawn in this hour by all emitters whose waste water comes here, after the correction for the taps, printed Vuw,hor,corr. All of it runs off as waste water, not only that of showers and baths' }
+  Nadeq: { unit: '1', from: hot-water-needs.N_adeq_em, collect: { sum: emitter }, only_with: taps-draining-to-this-tank, meaning: 'number of adult equivalents in the dwellings whose machines drain here. No effect without them. See the reading adults-of-the-zone' }
+  Is_LL_LV: { unit: '1', meaning: '1 if the water of washing machines and dishwashers comes here too, 0 if not. One answer for both (p. 1608)' }
+  jsem: { unit: '1', from: legal-time, meaning: 'day of the week, 1 for Monday to 7' }
+  h_jour: { unit: '1', from: legal-time, meaning: 'hour of the day in legal time, 1 to 24. See the reading clock-of-the-machines' }
+  m: { unit: '1', from: legal-time, meaning: 'month in the scenarios, 1 to 12, or 0 after the 52 weeks' }
+  s: { unit: '1', from: legal-time, meaning: 'week of that month, 1 to 5, or 0' }
+
+equations:
+  m_lu: { unit: '1', basis: 'Ours. See the reading last-day-of-the-year', is: 1 if m == 0 else m, meaning: month whose factors hold }
+  s_lu: { unit: '1', basis: The same, is: 1 if m == 0 else s, meaning: week whose factors hold }
+  V_hebdo_LL: { unit: L, eq: '2993', page: 1612, is: Nadeq * Debit_heb_LL * Is_LL_LV, meaning: water of the washing machines in a week }
+  V_hebdo_LV: { unit: L, eq: '2994', page: 1612, is: Nadeq * Debit_heb_LV * Is_LL_LV, meaning: water of the dishwashers in a week }
+  V_hor_LL: { unit: L, eq: '2995', page: 1612, is: 'V_hebdo_LL * cle_LL[jsem, h_jour] * f_LL[s_lu, m_lu]', meaning: 'the same in this hour. The sentence below calls the factor monthly, but the tables have one for each week' }
+  V_hor_LV: { unit: L, eq: '2996', page: 1612, is: 'V_hebdo_LV * cle_LV[jsem, h_jour] * f_LV[s_lu, m_lu]', meaning: the same for the dishwashers }
+  V_EG_hor: { unit: L, eq: '2997', page: 1612, is: V_hor_LL + V_hor_LV + V_uw, meaning: all waste water of this hour }
+  T_EG_hor: { unit: degC, eq: '2998', page: 1613, is: (theta_LL * V_hor_LL + theta_LV * V_hor_LV + (theta_uw - dtheta_uw) * V_uw) / (V_hor_LL + V_hor_LV + V_uw), meaning: temperature of that water }
+
+outputs: [V_hor_LL, V_hor_LV, V_EG_hor, T_EG_hor]
+
+readings:
+  weekly-limit-per-adult:
+    kind: contradiction
+    question: Do the taps send at most 392 or 500 litres per adult and week to the drain?
+    where: Eq. 2989, p. 1611, against Eq. 1690, p. 1056
+    options:
+      water-of-the-needs:
+        says: 392 litres. The waste water is the water that hot-water-needs has for the same taps.
+      litres-500-for-both:
+        says: '500 litres, as this sheet prints, for the need and for the waste water of a building with such a heat pump.'
+        effect: elsewhere
+        in: hot-water-needs
+        with: { hot-water-needs: { weekly-limit-per-adult: litres-500 } }
+      litres-500-in-the-drain-only:
+        says: '500 litres for the waste water, and 392 for the need. Multiply V_uw by min(500, 40·A/N) / min(392, 40·A/N) of each emitter, with its floor area A and its number of adults N.'
+        effect: elsewhere
+        in: caller
+    chosen: water-of-the-needs
+    because: >
+      Another official passage contradicts the 500: Eq. 1690 gives 392 for the same dwellings. Page 1611 says that the calculation of sheet 9.6 is taken over here, and names no change. With 500 in the drain only, up to 28 % more water would run off than was drawn, which breaks the balance of the water.
+      Against it, 500 stands clearly in the sheet of this very system, and p. 1607 says that these needs are also what the system has to supply. In 2012 both uses had 500.
+    in_2012: 'Eqs. 1418 and 1422, p. 947, print 500 for all dwellings.'
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: litres-500-for-both
+      against: 'Eq. 2989 (p. 1611), in the sheet of this very system, prints 500.'
+  adults-of-the-zone:
+    kind: wording
+    question: Which number of adults do the machines follow, that of the zone or that of the emitter?
+    where: 'Nadeq in Eqs. 2993 and 2994, p. 1612, with p. 1611'
+    options:
+      of-the-emitter:
+        says: 'That of Eq. 2988, for the dwellings whose water comes here.'
+      of-the-zone:
+        says: 'That of the scenarios for the whole zone (Eqs. 32 to 36, p. 60). Pass it as Nadeq.'
+        effect: elsewhere
+        in: caller
+    chosen: of-the-emitter
+    because: 'Page 1611 gives the name Nadeq to the number of units of the emitter, and Eq. 2988 calculates it. It also says that the number comes from the scenarios, which count the same adults in the same way. The two differ only if a part of the zone drains elsewhere. Its machines then do not send their water here.'
+    status: No official answer known.
+  no-water-in-this-hour:
+    kind: gap
+    question: Which temperature has the waste water in an hour without any?
+    where: Eq. 2998, p. 1613
+    options:
+      that-of-the-taps:
+        says: '33 °C, that of the water of the taps.'
+        sets:
+          T_EG_hor: theta_uw - dtheta_uw if V_EG_hor == 0 else (theta_LL * V_hor_LL + theta_LV * V_hor_LV + (theta_uw - dtheta_uw) * V_uw) / (V_hor_LL + V_hor_LV + V_uw)
+      as-printed:
+        says: 'None. The formula divides 0 by 0.'
+        effect: as-printed
+    chosen: that-of-the-taps
+    because: 'The print cannot be calculated in such an hour, and the scenarios have weeks of holiday without water. The value is ours. It changes nothing, because every later formula multiplies it by a volume of 0.'
+    status: No official answer known, and none is needed.
+  clock-of-the-machines:
+    kind: gap
+    question: Do the columns 1 to 24 follow legal time or UTC?
+    where: Tables of p. 1614
+    options:
+      legal-time:
+        says: 'Legal time. Column 1 is the hour from midnight.'
+      utc:
+        says: 'UTC. Pass the day and hour of that clock.'
+        effect: elsewhere
+        in: caller
+    chosen: legal-time
+    because: 'The tables have the form of the scenarios: days 1 to 7, hours 1 to 24, weeks 1 to 5 and months 1 to 12, with five weeks in the same four months. Page 56 finds a scenario in legal time and numbers its hours in this way.'
+    status: No official answer known.
+  last-day-of-the-year:
+    kind: gap
+    question: Which week holds in the last 25 hours of the year?
+    where: 'Tables of pp. 1614 and 1615, with p. 56'
+    options:
+      first-week-of-january:
+        says: Week 1 of month 1, as if the count started again.
+      last-week-of-december:
+        says: 'Week 4 of month 12, a week of holiday without any water of the machines.'
+        sets:
+          m_lu: 12 if m == 0 else m
+          s_lu: 4 if m == 0 else s
+    chosen: first-week-of-january
+    because: 'The 52 weeks of p. 56 end a day before the year does. zone-schedules has the same question and the reason for this answer. All scenarios must take the same week.'
+    status: Ours. No official answer known.
+
+domain:
+  - { require: V_uw >= 0 and Nadeq >= 0, because: a volume and a number of people are not negative }
+  - { require: Is_LL_LV == 0 or Is_LL_LV == 1, because: 'it says yes or no (p. 1608)' }
+  - { require: (m == 0 and s == 0) or (m >= 1 and s >= 1), because: 'legal-time gives both or none. The tables refuse every number that they do not have' }
+
+properties:
+  - name: 'the water is as warm as its coolest part at least, and as its warmest at most'
+    true: T_EG_hor >= theta_LL and T_EG_hor <= theta_LV
+  - name: without machines all water comes from the taps
+    when: Is_LL_LV == 0
+    true: V_EG_hor == V_uw and T_EG_hor == theta_LL
+  - name: heat of the parts and of the mixture agree
+    zero: V_EG_hor * (T_EG_hor - theta_LL) - V_hor_LV * (theta_LV - theta_LL)
+  - name: in the holidays the machines stand still
+    when: (m == 8 and s <= 2) or (m == 12 and s == 4)
+    true: V_hor_LL + V_hor_LV == 0
+  - name: the shares of a week of the washing machines add up to 0.999 and those of the dishwashers to 1
+    true: >
+      1000 * (
+        cle_LL[1, 1] + cle_LL[1, 2] + cle_LL[1, 3] + cle_LL[1, 4] + cle_LL[1, 5] + cle_LL[1, 6] + cle_LL[1, 7] + cle_LL[1, 8] + cle_LL[1, 9] + cle_LL[1, 10] + cle_LL[1, 11] + cle_LL[1, 12] + cle_LL[1, 13] + cle_LL[1, 14] + cle_LL[1, 15] + cle_LL[1, 16] + cle_LL[1, 17] + cle_LL[1, 18] + cle_LL[1, 19] + cle_LL[1, 20] + cle_LL[1, 21] + cle_LL[1, 22] + cle_LL[1, 23] + cle_LL[1, 24]
+        + cle_LL[2, 1] + cle_LL[2, 2] + cle_LL[2, 3] + cle_LL[2, 4] + cle_LL[2, 5] + cle_LL[2, 6] + cle_LL[2, 7] + cle_LL[2, 8] + cle_LL[2, 9] + cle_LL[2, 10] + cle_LL[2, 11] + cle_LL[2, 12] + cle_LL[2, 13] + cle_LL[2, 14] + cle_LL[2, 15] + cle_LL[2, 16] + cle_LL[2, 17] + cle_LL[2, 18] + cle_LL[2, 19] + cle_LL[2, 20] + cle_LL[2, 21] + cle_LL[2, 22] + cle_LL[2, 23] + cle_LL[2, 24]
+        + cle_LL[3, 1] + cle_LL[3, 2] + cle_LL[3, 3] + cle_LL[3, 4] + cle_LL[3, 5] + cle_LL[3, 6] + cle_LL[3, 7] + cle_LL[3, 8] + cle_LL[3, 9] + cle_LL[3, 10] + cle_LL[3, 11] + cle_LL[3, 12] + cle_LL[3, 13] + cle_LL[3, 14] + cle_LL[3, 15] + cle_LL[3, 16] + cle_LL[3, 17] + cle_LL[3, 18] + cle_LL[3, 19] + cle_LL[3, 20] + cle_LL[3, 21] + cle_LL[3, 22] + cle_LL[3, 23] + cle_LL[3, 24]
+        + cle_LL[4, 1] + cle_LL[4, 2] + cle_LL[4, 3] + cle_LL[4, 4] + cle_LL[4, 5] + cle_LL[4, 6] + cle_LL[4, 7] + cle_LL[4, 8] + cle_LL[4, 9] + cle_LL[4, 10] + cle_LL[4, 11] + cle_LL[4, 12] + cle_LL[4, 13] + cle_LL[4, 14] + cle_LL[4, 15] + cle_LL[4, 16] + cle_LL[4, 17] + cle_LL[4, 18] + cle_LL[4, 19] + cle_LL[4, 20] + cle_LL[4, 21] + cle_LL[4, 22] + cle_LL[4, 23] + cle_LL[4, 24]
+        + cle_LL[5, 1] + cle_LL[5, 2] + cle_LL[5, 3] + cle_LL[5, 4] + cle_LL[5, 5] + cle_LL[5, 6] + cle_LL[5, 7] + cle_LL[5, 8] + cle_LL[5, 9] + cle_LL[5, 10] + cle_LL[5, 11] + cle_LL[5, 12] + cle_LL[5, 13] + cle_LL[5, 14] + cle_LL[5, 15] + cle_LL[5, 16] + cle_LL[5, 17] + cle_LL[5, 18] + cle_LL[5, 19] + cle_LL[5, 20] + cle_LL[5, 21] + cle_LL[5, 22] + cle_LL[5, 23] + cle_LL[5, 24]
+        + cle_LL[6, 1] + cle_LL[6, 2] + cle_LL[6, 3] + cle_LL[6, 4] + cle_LL[6, 5] + cle_LL[6, 6] + cle_LL[6, 7] + cle_LL[6, 8] + cle_LL[6, 9] + cle_LL[6, 10] + cle_LL[6, 11] + cle_LL[6, 12] + cle_LL[6, 13] + cle_LL[6, 14] + cle_LL[6, 15] + cle_LL[6, 16] + cle_LL[6, 17] + cle_LL[6, 18] + cle_LL[6, 19] + cle_LL[6, 20] + cle_LL[6, 21] + cle_LL[6, 22] + cle_LL[6, 23] + cle_LL[6, 24]
+        + cle_LL[7, 1] + cle_LL[7, 2] + cle_LL[7, 3] + cle_LL[7, 4] + cle_LL[7, 5] + cle_LL[7, 6] + cle_LL[7, 7] + cle_LL[7, 8] + cle_LL[7, 9] + cle_LL[7, 10] + cle_LL[7, 11] + cle_LL[7, 12] + cle_LL[7, 13] + cle_LL[7, 14] + cle_LL[7, 15] + cle_LL[7, 16] + cle_LL[7, 17] + cle_LL[7, 18] + cle_LL[7, 19] + cle_LL[7, 20] + cle_LL[7, 21] + cle_LL[7, 22] + cle_LL[7, 23] + cle_LL[7, 24]) == 999
+      and (
+        cle_LV[1, 1] + cle_LV[1, 2] + cle_LV[1, 3] + cle_LV[1, 4] + cle_LV[1, 5] + cle_LV[1, 6] + cle_LV[1, 7] + cle_LV[1, 8] + cle_LV[1, 9] + cle_LV[1, 10] + cle_LV[1, 11] + cle_LV[1, 12] + cle_LV[1, 13] + cle_LV[1, 14] + cle_LV[1, 15] + cle_LV[1, 16] + cle_LV[1, 17] + cle_LV[1, 18] + cle_LV[1, 19] + cle_LV[1, 20] + cle_LV[1, 21] + cle_LV[1, 22] + cle_LV[1, 23] + cle_LV[1, 24]
+        + cle_LV[2, 1] + cle_LV[2, 2] + cle_LV[2, 3] + cle_LV[2, 4] + cle_LV[2, 5] + cle_LV[2, 6] + cle_LV[2, 7] + cle_LV[2, 8] + cle_LV[2, 9] + cle_LV[2, 10] + cle_LV[2, 11] + cle_LV[2, 12] + cle_LV[2, 13] + cle_LV[2, 14] + cle_LV[2, 15] + cle_LV[2, 16] + cle_LV[2, 17] + cle_LV[2, 18] + cle_LV[2, 19] + cle_LV[2, 20] + cle_LV[2, 21] + cle_LV[2, 22] + cle_LV[2, 23] + cle_LV[2, 24]
+        + cle_LV[3, 1] + cle_LV[3, 2] + cle_LV[3, 3] + cle_LV[3, 4] + cle_LV[3, 5] + cle_LV[3, 6] + cle_LV[3, 7] + cle_LV[3, 8] + cle_LV[3, 9] + cle_LV[3, 10] + cle_LV[3, 11] + cle_LV[3, 12] + cle_LV[3, 13] + cle_LV[3, 14] + cle_LV[3, 15] + cle_LV[3, 16] + cle_LV[3, 17] + cle_LV[3, 18] + cle_LV[3, 19] + cle_LV[3, 20] + cle_LV[3, 21] + cle_LV[3, 22] + cle_LV[3, 23] + cle_LV[3, 24]
+        + cle_LV[4, 1] + cle_LV[4, 2] + cle_LV[4, 3] + cle_LV[4, 4] + cle_LV[4, 5] + cle_LV[4, 6] + cle_LV[4, 7] + cle_LV[4, 8] + cle_LV[4, 9] + cle_LV[4, 10] + cle_LV[4, 11] + cle_LV[4, 12] + cle_LV[4, 13] + cle_LV[4, 14] + cle_LV[4, 15] + cle_LV[4, 16] + cle_LV[4, 17] + cle_LV[4, 18] + cle_LV[4, 19] + cle_LV[4, 20] + cle_LV[4, 21] + cle_LV[4, 22] + cle_LV[4, 23] + cle_LV[4, 24]
+        + cle_LV[5, 1] + cle_LV[5, 2] + cle_LV[5, 3] + cle_LV[5, 4] + cle_LV[5, 5] + cle_LV[5, 6] + cle_LV[5, 7] + cle_LV[5, 8] + cle_LV[5, 9] + cle_LV[5, 10] + cle_LV[5, 11] + cle_LV[5, 12] + cle_LV[5, 13] + cle_LV[5, 14] + cle_LV[5, 15] + cle_LV[5, 16] + cle_LV[5, 17] + cle_LV[5, 18] + cle_LV[5, 19] + cle_LV[5, 20] + cle_LV[5, 21] + cle_LV[5, 22] + cle_LV[5, 23] + cle_LV[5, 24]
+        + cle_LV[6, 1] + cle_LV[6, 2] + cle_LV[6, 3] + cle_LV[6, 4] + cle_LV[6, 5] + cle_LV[6, 6] + cle_LV[6, 7] + cle_LV[6, 8] + cle_LV[6, 9] + cle_LV[6, 10] + cle_LV[6, 11] + cle_LV[6, 12] + cle_LV[6, 13] + cle_LV[6, 14] + cle_LV[6, 15] + cle_LV[6, 16] + cle_LV[6, 17] + cle_LV[6, 18] + cle_LV[6, 19] + cle_LV[6, 20] + cle_LV[6, 21] + cle_LV[6, 22] + cle_LV[6, 23] + cle_LV[6, 24]
+        + cle_LV[7, 1] + cle_LV[7, 2] + cle_LV[7, 3] + cle_LV[7, 4] + cle_LV[7, 5] + cle_LV[7, 6] + cle_LV[7, 7] + cle_LV[7, 8] + cle_LV[7, 9] + cle_LV[7, 10] + cle_LV[7, 11] + cle_LV[7, 12] + cle_LV[7, 13] + cle_LV[7, 14] + cle_LV[7, 15] + cle_LV[7, 16] + cle_LV[7, 17] + cle_LV[7, 18] + cle_LV[7, 19] + cle_LV[7, 20] + cle_LV[7, 21] + cle_LV[7, 22] + cle_LV[7, 23] + cle_LV[7, 24]) == 1
+  - name: 'the factors of the 52 weeks add up to 49, so the average is 1 over the weeks without a holiday'
+    true: >
+      f_LL[1, 1] + f_LL[1, 2] + f_LL[1, 3] + f_LL[1, 4] + f_LL[1, 5] + f_LL[1, 6] + f_LL[1, 7] + f_LL[1, 8] + f_LL[1, 9] + f_LL[1, 10] + f_LL[1, 11] + f_LL[1, 12]
+        + f_LL[2, 1] + f_LL[2, 2] + f_LL[2, 3] + f_LL[2, 4] + f_LL[2, 5] + f_LL[2, 6] + f_LL[2, 7] + f_LL[2, 8] + f_LL[2, 9] + f_LL[2, 10] + f_LL[2, 11] + f_LL[2, 12]
+        + f_LL[3, 1] + f_LL[3, 2] + f_LL[3, 3] + f_LL[3, 4] + f_LL[3, 5] + f_LL[3, 6] + f_LL[3, 7] + f_LL[3, 8] + f_LL[3, 9] + f_LL[3, 10] + f_LL[3, 11] + f_LL[3, 12]
+        + f_LL[4, 1] + f_LL[4, 2] + f_LL[4, 3] + f_LL[4, 4] + f_LL[4, 5] + f_LL[4, 6] + f_LL[4, 7] + f_LL[4, 8] + f_LL[4, 9] + f_LL[4, 10] + f_LL[4, 11] + f_LL[4, 12]
+        + f_LL[5, 3] + f_LL[5, 5] + f_LL[5, 8] + f_LL[5, 11] == 49
+      and f_LV[1, 1] + f_LV[1, 2] + f_LV[1, 3] + f_LV[1, 4] + f_LV[1, 5] + f_LV[1, 6] + f_LV[1, 7] + f_LV[1, 8] + f_LV[1, 9] + f_LV[1, 10] + f_LV[1, 11] + f_LV[1, 12]
+        + f_LV[2, 1] + f_LV[2, 2] + f_LV[2, 3] + f_LV[2, 4] + f_LV[2, 5] + f_LV[2, 6] + f_LV[2, 7] + f_LV[2, 8] + f_LV[2, 9] + f_LV[2, 10] + f_LV[2, 11] + f_LV[2, 12]
+        + f_LV[3, 1] + f_LV[3, 2] + f_LV[3, 3] + f_LV[3, 4] + f_LV[3, 5] + f_LV[3, 6] + f_LV[3, 7] + f_LV[3, 8] + f_LV[3, 9] + f_LV[3, 10] + f_LV[3, 11] + f_LV[3, 12]
+        + f_LV[4, 1] + f_LV[4, 2] + f_LV[4, 3] + f_LV[4, 4] + f_LV[4, 5] + f_LV[4, 6] + f_LV[4, 7] + f_LV[4, 8] + f_LV[4, 9] + f_LV[4, 10] + f_LV[4, 11] + f_LV[4, 12]
+        + f_LV[5, 3] + f_LV[5, 5] + f_LV[5, 8] + f_LV[5, 11] == 49
+  - name: working days are alike, and so are the two days of the weekend
+    when: jsem != 5 and jsem != 7
+    true: 'cle_LL[jsem, h_jour] == cle_LL[jsem + 1, h_jour] and cle_LV[jsem, h_jour] == cle_LV[jsem + 1, h_jour]'
+  - name: the first two weeks of a month are alike
+    when: s == 1
+    true: 'f_LL[1, m] == f_LL[2, m] and f_LV[1, m] == f_LV[2, m]'
+  - name: twice the building gives twice the water at the same temperature
+    scale: { by: '2', of: [V_uw, Nadeq], grows: [V_hor_LL, V_hor_LV, V_EG_hor] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

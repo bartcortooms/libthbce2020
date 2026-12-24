@@ -4,6 +4,7 @@
 goes-to:
   balanced-ventilation-flows > ducts-for-extra-ventilation: 'The other way round. A_cond comes from there, as an entered project value for stronger ventilation'
   coil-for-hot-water > setpoint-of-a-tank: 'Only named beside it. Its theta_cons fixes a test point and is not the setpoint'
+  cold-from-making-hot-water > heat-pump-in-an-hour: 'It takes the place of a result of that component. The link is at generation-totals'
   default-heating-of-a-home > generation-control: 'Default data, entered by hand under the name id_fonction'
   default-heating-of-a-home > season-of-a-generation: 'Default data, entered by hand under the name id_desservi_ch'
   demand-of-the-heat-modules-by-service > demand-shares-of-a-generation: 'Rat_bes_gr is for the whole group already, and the other sources there are added up over networks. The program cannot join these two ways in one input, so the meaning there says it'
@@ -26,6 +27,7 @@ goes-to:
   monthly-needs-of-a-group > bbio-of-a-group: 'The three needs are linked. SREF_gr goes to the other component of the sentence'
   pipes-to-the-hot-water-substations > heat-modules-for-heating-and-hot-water: 'The sentence passes them to another component, which is linked'
   supply-fan > ground-duct: 'The flow is that of the hour before in one run and of this hour in the other. A link has one step for all runs'
+  refrigeration-tank-totals > refrigeration-tank-heat-for-the-rooms: 'The sentence names the results of both that go to the cascade. Those are linked'
   tank-draw-through-an-exchanger > exchanger-for-hot-water-in-an-hour: 'Only the order in the hour'
   tank-draw-through-an-exchanger > flow-of-hot-water-draws: 'Only the order in the hour'
   tank-draw-through-an-exchanger-with-a-separate-backup > exchanger-for-hot-water-in-an-hour: 'Only the order in the hour'
@@ -54,6 +56,7 @@ comes-from:
   light-of-common-parts.p_s_mob: 'Only a comparison. It is the input of zone-schedules too, from the same table'
   setpoint-of-a-tank.theta_max_ecs: 'The highest value of the year. A link carries no maximum over the hours'
   solar-air-heating-need.Cef_ch: 'The sum of a first calculation of the whole year, per square metre'
+  solar-heat-pump-in-an-hour.i_ecs_seule: 'The opposite of Aut_ch, while the machine warms a tank. A link takes a result as it is'
   unheated-space-factor.H_iu: 'Calculated once, with open shutters. The other result changes from hour to hour'
   yearly-efficiency-of-a-heater.W_aux: 'The sum of two amounts for one heater, over all hours of the year'
   yearly-energy-of-a-generation.Q_cef: 'The runs over all hours of the year, for one group, one generation or one heater. The caller chooses'
@@ -62,6 +65,21 @@ untaken:
   - reason: 'Another result of the same component is made from it, and that one is taken or is final. It is an output so that a reader can follow the figure'
     inside: yes   # checked: another equation of the same component uses it
     results:
+      waste-water-of-dwellings: [V_hor_LL, V_hor_LV]
+      waste-water-vat-heat: [theta_ballon_prelev, P_cuve_max, P_cuve_brute]
+      waste-water-vat-end: [theta_PR_finale, theta_NR_finale]
+      loop-heater-with-computers: [P_fou, Q_fou, Q_rest]
+      boiler-with-computers: [P_fou]
+      cold-from-making-hot-water: [Q_recup, Q_rest]
+      radiator-with-computers: [Q_CM, Q_cons]
+      refrigeration-heat: [P_cond_dispo, Q_req_sto_recup]
+      refrigeration-tank-losses: [UA_S_util]
+      refrigeration-tank-heat-for-the-rooms: [Q_sto_dispo_ch]
+      refrigeration-tank-totals: [W_aux_pro]
+      loop-of-unglazed-collectors: [theta_entree_capteur, theta_sortie_capteur]
+      solar-heat-pump-in-an-hour: [Q_cons, phi_sout, W_aux_pro]
+      solar-heat-pump-performance-table: [COP_pivot]
+      two-part-store-totals: [W_aux_pro]
       air-around-the-generation: [theta_amb_vc]
       air-warming-window-factors: [ETA_sp, ETA_ap, DSw2_sp_c, DSw2_sp_e, DSw2_ap, DSw3_sp, DSw3_ap]
       air-warming-window-flow: [Q_extrait, Q_def_etanch]
@@ -70,6 +88,7 @@ untaken:
       balanced-ventilation-of-a-dwelling: [W_ech]
       balanced-ventilation-with-recirculated-air: [T_air_souffle_recalcule, q_m_spec_souffle_recalcule, W_vent_recalcule]
       buffer-space-heated-side: [H_et_th_int]
+      pipes-inside-or-outside: [en_vc]
       car-park-fans: [Rmvtpl, Pvent]
       car-park-light: [Ouv, Det, Fh, Pecapp]
       ceiling-fans: [Qv_air_br_p]
@@ -115,6 +134,7 @@ untaken:
       extract-air-heat-pump-at-full-load: [COP_pc]
       extract-air-heat-pump-part-load-data: [Taux_util]
       fans-of-the-emitters: [W_vent_loc, Q_v_recirc]
+      flue-heat-exchanger-of-a-stove: [Pmoy_Ech, Ratt_Ech, Pelec_aux_Ech]
       gas-absorption-heat-pump-power-tables: [Paux_pivot]
       gas-engine-heat-pump-at-full-load: [Pabs_pc]
       gas-engine-heat-pump-gue-table: [GUE_pivot]
@@ -130,17 +150,18 @@ untaken:
       ground-water-loop: [theta_eau_in_PH, theta_eau_out_PH, W_elec_PH]
       group-gains: [f_rs, f_rm]
       heat-modules-for-heating-and-hot-water: [Temps_ECS_CH, Temps_ECS_seule, Temps_CH_seul, Temps_statique, phi_module]
+      heat-moved-between-rooms: [phi_rejet_expCH, phi_rejet]
       heat-of-several-heaters: [hors_compte, Q_fou_compte]
       heat-pump-air-source-fans: [W_aux_am]
       heat-pump-extract-air-limit: [Pech_source_amont_maxi]
       heat-pump-part-load-data: [Taux_util]
-      heat-pump-performance-table: [COP_pivot]
       heat-pump-soil-source: [theta_f]
       heat-pump-source-pumps: [W_aux_am]
       heat-pump-water-source: [theta_f]
       heater-that-takes-turns: [allume, Q_dem, i_ecs_fonction]
       heating-from-a-solar-tank: [UA_hx_bcl_ch, theta_puisage_ch, Q_sto_dispo_ch_SSC, marche_bcl_ch]
-      hot-water-needs: [A_hab_em, N_adeq_em, V_uw_hebdo_corr]
+      hot-water-needs: [A_hab_em, V_uw_hebdo_corr]
+      hot-water-needs-of-other-uses: [V_uw_hebdo, V_uw_hebdo_corr]
       hot-water-pipes-between-groups: [W_aux_dp_e]
       hot-water-pipes-of-a-group: [L_vc_2nd_e, V_vc_2nd_e, V_hvc_2nd_e, Is_successif, phi_pertes_hvc_2nd_e]
       hot-water-substation-of-a-dwelling: [phi_module]
@@ -215,6 +236,7 @@ untaken:
       greenhouse-gas-of-energy: all
       group-windows: [part_baies_sud, part_baies_nord, part_baies_ouest, part_baies_est, Flt1_0, Flt1_1, Flt2_0, Flt2_1, Flt3_0, Flt3_1, part_baies_horiz]
       hours-at-each-load: all
+      limits-of-a-water-heater-on-solar-panels: [E_ecs_an, E_PV_an]
       losses-of-a-zone: all
       monthly-needs-with-equipment: all
       own-electricity-by-month: all
@@ -227,6 +249,11 @@ untaken:
       yearly-energy-of-a-generation: [C_ef_gaz, C_ef_fod, C_ef_cha, C_ef_boi, C_ef_ele, C_ef_rdch, C_ep_rdch, C_ef_rdfr, C_ep_rdfr, C_ep_ch, C_ep_fr, C_ep_ecs, C_ep_gaz, C_ep_fod, C_ep_cha, C_ep_boi, C_ep_ele, C_ef_rdc, C_ep_rdc]
   - reason: 'The text lists it as a result of its sheet, or it is a figure to show. No sheet and no component calculates with it'
     results:
+      boiler-with-computers: [Q_rest, Q_cef_3_50]
+      radiator-with-computers: [P_n_gen_ch, eta_eff]
+      solar-heat-pump-in-an-hour: [COP_LR]
+      two-part-store-heat-pump: [COP_LR]
+      two-part-store-totals: [tau_charge]
       air-inlets: all
       balanced-ventilation-of-a-dwelling: [omega_extr1]
       cogeneration-unit: [eta_eff]
@@ -242,17 +269,18 @@ untaken:
       energy-use-of-a-zone-or-building: [Q_cef_ch, Q_cef_fr, Q_cef_ecs]
       exchanger-for-cooling-with-the-ground: [eta_eff]
       extract-fan: [omega_air_extrait]
+      flue-heat-exchanger-of-a-stove: [Rats_Ech]
       gas-absorption-heat-pump-in-an-hour: [eta_eff]
       gas-engine-heat-pump-in-an-hour: [eta_eff]
       gas-radiator: [eta_eff]
       gas-water-heater: [eta_eff]
+      heat-from-cold-rooms: [P_max, R_fonctecs, Q_prelec, W_aux_pro, phi_vc]
       grey-water-lift-pump: [Q_relevage_em]
       grey-water-recovery: [theta_eg_evac]
       ground-duct: [m_air_out_PC, omega_air_out_PC]
       ground-water-loop: [Q_PH]
       heat-pump-hot-water-before-heating: [eta_eff]
-      heat-pump-in-an-hour: [eta_eff]
-      hot-water-needs: [Q_w_gr]
+      heat-moved-between-rooms: [Q_cons, eta_eff_ch]
       joule-generator: [eta_gnr, W_aux_pro]
       lifts: [Etot]
       light-of-common-parts: [C_ef_circ_ecl_annuel]
@@ -263,13 +291,16 @@ untaken:
       zone-air-balance: [q_m_neuf, q_m_traversant]
   - reason: 'A result of our own or of the page that only checks or explains the calculation. Nothing takes it'
     results:
+      loop-heater-with-computers: [W_non_compte]
+      boiler-with-computers: [W_non_compte]
+      radiator-with-computers: [W_non_compte]
       demand-and-temperature-for-cooling: [Q_rep_fr_1]
       demand-on-one-of-several-heaters: [Rat_pngen]
       demand-on-shared-solar-tanks: [Q_unit]
       element-beside-a-backup-heat-pump: [Q_rest]
       extract-fan: [H_vent]
+      flue-heat-exchanger-of-a-stove: [Rat_ch_Ech]
       generation-control: [Q_rep_1]
-      legal-time: [m, s]
       passes-of-a-tank: [Nb_iter_vp]
       sun-and-sky-on-a-surface: [gamma_p_k, Jour_astro]
       supply-fan: [H_vent]
@@ -277,7 +308,9 @@ untaken:
       two-tanks-in-series: [Q_transfert]
   - reason: 'A warning, or a sign that the calculation must stop. It goes to the user, not to another component'
     results:
+      two-part-store-totals: [alerte_report]
       cold-store-totals: [alerte_report]
+      limits-of-a-water-heater-on-solar-panels: [hors_domaine]
       hot-water-pipes-of-a-group: [Alerte_temp_e]
       tank-that-keeps-a-loop-warm: [alerte_suite]
       tank-totals: [alerte_report, alerte_insuff]
@@ -286,7 +319,6 @@ untaken:
       water-heater-test-draws: [a_gr_em, ah, Q_w_int, theta_b1_debut, theta_b2_debut, theta_b3_debut, theta_b4_debut]
       water-heater-test-match: all
       water-heater-test-setup: [theta_ext, theta_amb, theta_source, V_tot, Statut_UA, theta_max, type_gest_base, z_ech, hrel_ech, z_reg_base, dtheta_base, corr_e, theta_depart_aval_ECS, Fonc_compr, Taux, Statut_taux, Lim_theta, R_dim, Nb_assembl, Syst_Thermo_ECS, Id_fluide_amont]
-      zone-schedules: [ah]
   - reason: 'A value of a table of performance that is made once and then entered, in the arrangement that how_to_use describes'
     results:
       cooling-machine-of-a-ventilation-unit: all
@@ -298,6 +330,8 @@ untaken:
       energy-of-a-generation-by-group: [Q_cef_gen_gr]
       extract-fan: [Cvent]
       gas-radiator: [Q_rest]
+      heat-from-cold-rooms: [Q_rest, Q_cef_ecs]
+      refrigeration-tank-totals: [Q_rest_ecs, Q_cons]
       solar-water-heater-data: [V_ap, dtheta_reg]
       supply-fan: [Cvent]
       tank-draw-through-a-coil-with-a-separate-backup: [Q_rest_ECS]
@@ -305,10 +339,16 @@ untaken:
       tank-draw-with-a-separate-backup: [Q_rest_ECS]
   - reason: 'It has a taker in words that a link cannot express. The meaning of the input there says so'
     results:
+      waste-water-tank: [P_max_amont]
+      waste-water-vat-heat: [P_max_source_amont]
+      cold-from-making-hot-water: [C_ef_fr]
+      two-part-store-draw: [encore]
       demand-of-the-heat-modules-by-service: [Rat_bes_gr]
+      emitter-shares-with-an-air-unit: [Rat_s_A]
       gas-engine-heat-pump-in-an-hour: [Q_ecs]
       ground-water-loop: [W_elec_PH_S]
       heat-modules-for-heating-and-hot-water: [phi_recup]
+      heat-moved-between-rooms: [W_aux_pro]
       hot-water-pipes-between-groups: [Rat_besoins_prim_e]
       hot-water-substation-of-a-dwelling: [phi_recup]
       occupants-and-internal-gains: [N_occ]
@@ -318,6 +358,9 @@ untaken:
       emitter-shares-of-linked-emitters: [variations]
       emitter-shares-with-an-air-unit: [Rat_ch_air, Rat_ch_autres]
       solar-air-share-of-heating: [generateur_solaire, L_vc_principal, L_hvc_principal, L_vc_solaire, L_hvc_solaire]
+  - reason: 'Its taker is not written yet: the part of sheet 6.3 on air handling units of types 2 to 4 (pp. 365 to 370)'
+    results:
+      air-handling-unit-flows: [q_spec_CH, q_cond_CH, q_spec_ZN, q_cond_ZN, q_spec_rafnoc, q_cond_rafnoc, A_cond, Ratfuitevc, Taux_AN_min]
   - reason: 'With the chosen readings nothing uses it'
     results:
       artificial-lighting: [F_ecl_ne]

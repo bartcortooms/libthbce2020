@@ -35,7 +35,7 @@ constants:
 inputs:
   Q_sys_fr_ds: { unit: Wh, per: ds, from: losses-of-the-cooling-pipes, meaning: 'cold that the network of the group asks for in this hour, with its own losses, zero or negative (Eq. 887, p. 587)' }
   A_gr: { unit: m**2, per: ds, meaning: 'useful floor area of the group of this network, as in cooling-pipes-between-groups' }
-  Rat_eff_fr_ds: { unit: '1', per: ds, from: equivalent-cooling-emitter-of-a-group.Rat_eff_fr, collect: { sum: emitter }, meaning: 'share of the cooling of that group that the emitters on this network provide, as in cooling-pipes-between-groups' }
+  Rat_eff_fr_ds: { unit: '1', per: ds, from: equivalent-cooling-emitter-of-a-group.Rat_eff_fr, collect: { sum: emitter }, only_with: emitter-on-this-network, meaning: 'share of the cooling of that group that the emitters on this network provide, as in cooling-pipes-between-groups' }
   Mod_pertes_ds: { unit: '1', per: ds, from: temperatures-of-the-cooling-pipes.Mod_pertes, meaning: 'part of the hour in which the pipes of the group are cold. 0 at rest, and below 1 only for an intermittent network (Eqs. 864 to 867, pp. 578 and 579)' }
   q_nom_fr_ds: { unit: m**3/h, per: ds, meaning: 'design flow of the network, q_nom_fr of temperatures-of-the-cooling-pipes. It counts only for a shared pump of variable speed' }
   delta_fonct: { unit: '1', from: cooling-pipes-between-groups, meaning: '1 if water flows in at least one network, otherwise 0 (Eq. 915, p. 601)' }
@@ -43,8 +43,8 @@ inputs:
   theta_moy: { unit: degC, from: cooling-pipes-between-groups, meaning: 'average temperature of the water in the shared pipes (Eq. 929, p. 609)' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
   b_therm: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction factor of the space through which the pipes outside the heated volume run, or 1 outdoors. Without such pipes it has no effect. No limit is set here, because Eq. 111 (p. 124) can give more than 1. A value below 0 is a space colder than 26 °C while it is warmer outdoors, or the reverse. See the reading several-spaces-outside' }
-  L_vc: { unit: m, meaning: 'length of the shared pipes inside the heated volume, supply and return together. See the reading supply-and-return' }
-  L_hvc: { unit: m, meaning: 'the same outside the heated volume' }
+  L_vc: { unit: m, from: pipes-inside-or-outside.L_vc, run: shared-cooling, meaning: 'length of the shared pipes inside the heated volume, supply and return together. See the reading supply-and-return' }
+  L_hvc: { unit: m, from: pipes-inside-or-outside.L_hvc, run: shared-cooling, meaning: 'the same outside the heated volume' }
   U_moyen_vc_fr: { unit: W/(m*K), meaning: 'average exchange of heat of these pipes per metre inside the heated volume. Table 101 (p. 605) calls it Umoy_vc_fr' }
   U_moyen_hvc_fr: { unit: W/(m*K), meaning: 'the same outside the heated volume' }
   id_circ_fr:

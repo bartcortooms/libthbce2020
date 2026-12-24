@@ -5,7 +5,7 @@ things:
   building:
     is: 'the home as a whole, with the weather and the calendar'
     words: [one-group, whole-year, panels-on-the-building, not-in-the-homes, emitters-without-pipes]
-    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, energy-use-of-a-zone-or-building: all, cep-of-a-building: all, electricity-of-appliances: all, own-electricity-of-a-building: all, own-electricity-by-month: all, energy-by-use-and-kind: all, cooling-lump-sum: all, greenhouse-gas-of-energy: all }
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, energy-use-of-a-zone-or-building: all, cep-of-a-building: all, electricity-of-appliances: all, own-electricity-of-a-building: all, own-electricity-by-month: all, energy-by-use-and-kind: all, cooling-lump-sum: all, greenhouse-gas-of-energy: all, season-day-totals: all, season-running-sums: all }
   east:
     is: 'the photovoltaic panels on the east side with their inverter: one column of the solar air system'
     part_of: building
@@ -21,7 +21,17 @@ things:
     part_of: building
     with: [rooms-generation, sun-generation, water-generation, solar-air]
     words: []
-    runs: { artificial-lighting: all, extract-fan: all, running-season-of-a-group: all, equivalent-emitter-of-a-group: all, restart-of-heating: all, heating-and-cooling-need: all, hot-water-needs: all, recovered-losses: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, pipes-between-groups: all, fans-of-the-emitters: all }
+    runs: { artificial-lighting: all, extract-fan: all, running-season-of-a-group: all, equivalent-emitter-of-a-group: all, restart-of-heating: all, heating-and-cooling-need: all, hot-water-needs: all, recovered-losses: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, pipes-between-groups: all, fans-of-the-emitters: all, demand-of-a-group-on-the-generators: all }
+  radiators-in-the-rooms:
+    is: 'the electric radiators as an emitter of the group'
+    element: emitter
+    part_of: group
+    words: [second-emitter-in-these-rooms]
+  solar-air-in-the-rooms:
+    is: 'the solar air as an emitter of the group: warm air in all rooms'
+    element: emitter
+    part_of: group
+    words: [first-emitter-in-these-rooms]
   south:
     is: 'the thermal collectors on the south side, which make no electricity: another column of the solar air system'
     part_of: solar-air
@@ -68,6 +78,22 @@ things:
     part_of: tank
     words: [makes-hot-water, main-heater]
     runs: { joule-generator: [hot-water] }
+
+has_none:
+  - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
+  - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'a single home has no lift or escalator' }
+  - { components: [light-of-common-parts], page: '502', because: 'a single home. The sheet is for the halls and stairs that several homes share' }
+  - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
+  - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes], page: '607', because: 'no water carries the heat to the rooms, so Eq. 920 gives a shared network without losses or electricity' }
+  - { components: [losses-of-the-heating-pipes, losses-of-the-cooling-pipes], page: '585', because: 'no water carries the heat to the rooms, so Eq. 873 gives pipes without losses or electricity' }
+  - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground, pumps-of-cooling-with-the-ground], page: '984, 986', because: 'no floors or ceilings here are cooled by the ground without a machine. The sheet is for groups without cooling' }
+  - { components: [exchanger-for-cooling-with-the-ground], page: '963', because: 'no exchanger here takes cold from the ground or from ground water beside a machine' }
+  - { components: [electricity-of-a-generation-by-group, cogeneration-unit], page: '1392', because: 'no machine here makes heat and electricity together, so Eq. 2520 adds up nothing' }
+  - { components: [tank-draw-through-a-coil, tank-draw-through-a-coil-with-a-separate-backup], page: '1093, 1094', because: 'no coil in the tank takes heat out: the hot water itself is drawn, which Eq. 1773 counts by its volume' }
+  - { components: [tank-warmed-through-pipes], page: '1097, 1156', because: 'the heater gives its heat inside the tank, in the lowest zone (Eq. 1947), and not through water that enters higher up' }
+  - { components: [exchanger-for-hot-water-in-an-hour, tank-that-keeps-a-loop-warm], page: '1138', because: 'no exchanger for hot water stands beside the tank, so there is no pump for one' }
+  - { components: [tank-draw-for-heating-through-an-exchanger], page: '1118, 1120', because: 'no exchanger for the heating stands beside the tank, so there is no pump for one' }
+  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity], page: '687', because: 'no machine here takes heat from outdoor air, water or the soil through a fan or pump of its own' }
 
 expected:
   - { input: heating-and-cooling-need@group.Aut_ch_pro, from: running-season-of-a-group@group.Aut_ch_eff, page: '524, 554' }
@@ -240,10 +266,14 @@ expected:
   - { input: solar-air-share-of-heating@solar-air.C_ventil, from: solar-air-heat-and-fan@solar-air.C_ventil, page: 1779 }
   - { input: solar-air-share-of-heating@solar-air.Cep_ch_simulation_n1, from: solar-air-heating-need@solar-air.Cep_ch_simulation_n1, page: 1778 }
   - { input: solar-air-share-of-heating@solar-air.SREF, from: reference-area@building.SREF, page: '1769, 1778' }
-  - { input: equivalent-emitter-of-a-group@group.Rat_t_ch, from: [solar-air-share-of-heating@solar-air.Rat_t_principal, solar-air-share-of-heating@solar-air.Rat_t_solaire], page: '1780, 1782', because: 'the radiators take the rest' }
-  - { input: fans-of-the-emitters@group.P_VCV_GV, from: solar-air-share-of-heating@solar-air.P_moy_ventil, page: '1779, 1781', because: 'the same power at each speed, for the emitter of the solar air' }
-  - { input: fans-of-the-emitters@group.P_VCV_MV, from: solar-air-share-of-heating@solar-air.P_moy_ventil, page: '1779, 1781', because: 'the same power at each speed, for the emitter of the solar air' }
-  - { input: fans-of-the-emitters@group.P_VCV_PV, from: solar-air-share-of-heating@solar-air.P_moy_ventil, page: '1779, 1781', because: 'the same power at each speed, for the emitter of the solar air' }
+  - { input: equivalent-emitter-of-a-group@radiators-in-the-rooms.Rat_t_ch, from: solar-air-share-of-heating@solar-air.Rat_t_principal, page: '1780, 1782', because: 'the radiators take the rest' }
+  - { input: equivalent-emitter-of-a-group@solar-air-in-the-rooms.Rat_t_ch, from: solar-air-share-of-heating@solar-air.Rat_t_solaire, page: '1780, 1782' }
+  - { input: fans-of-the-emitters@solar-air-in-the-rooms.P_VCV_GV, from: solar-air-share-of-heating@solar-air.P_moy_ventil, page: '1779, 1781', because: 'the same power at each speed, for the emitter of the solar air' }
+  - { input: fans-of-the-emitters@radiators-in-the-rooms.P_VCV_GV, from: nothing, page: '1779, 1781', because: 'the fan is that of the solar air, and the radiators have none' }
+  - { input: fans-of-the-emitters@solar-air-in-the-rooms.P_VCV_MV, from: solar-air-share-of-heating@solar-air.P_moy_ventil, page: '1779, 1781', because: 'the same power at each speed, for the emitter of the solar air' }
+  - { input: fans-of-the-emitters@radiators-in-the-rooms.P_VCV_MV, from: nothing, page: '1779, 1781', because: 'the fan is that of the solar air, and the radiators have none' }
+  - { input: fans-of-the-emitters@solar-air-in-the-rooms.P_VCV_PV, from: solar-air-share-of-heating@solar-air.P_moy_ventil, page: '1779, 1781', because: 'the same power at each speed, for the emitter of the solar air' }
+  - { input: fans-of-the-emitters@radiators-in-the-rooms.P_VCV_PV, from: nothing, page: '1779, 1781', because: 'the fan is that of the solar air, and the radiators have none' }
   - { input: generation-control@rooms-generation/heating.Aut_ch, from: season-of-a-generation@rooms-generation.Aut_ch, page: 554 }
   - { input: air-around-the-generation@rooms-generation.Aut_ch, from: season-of-a-generation@rooms-generation.Aut_ch, page: 554 }
   - { input: air-around-the-generation@rooms-generation.Aut_fr, from: season-of-a-generation@rooms-generation.Aut_fr, page: 554, because: '0, the group is not cooled' }
@@ -256,3 +286,9 @@ expected:
   - { input: running-season-of-a-group@group.Aut_ch, from: [season-of-a-generation@rooms-generation.Aut_ch, season-of-a-generation@sun-generation.Aut_ch], page: 554 }
   - { input: running-season-of-a-group@group.Aut_fr, from: nothing, zero: [season-of-a-generation@rooms-generation.Aut_fr, season-of-a-generation@sun-generation.Aut_fr], page: 554, because: '0, the group is not cooled' }
   - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@rooms-generation.Q_cef_gen_1_50, generation-totals@water-generation.Q_cef_gen_3_50], zero: [generation-totals@sun-generation.Q_cef_gen_1_50, generation-totals@sun-generation.Q_cef_gen_2_50, generation-totals@sun-generation.Q_cef_gen_3_50, generation-totals@rooms-generation.Q_cef_gen_2_50, generation-totals@rooms-generation.Q_cef_gen_3_50, generation-totals@water-generation.Q_cef_gen_1_50, generation-totals@water-generation.Q_cef_gen_2_50, tank-totals@tank.Q_cef_3_engen], page: '1758, 1779, 1389', because: 'the heat of the solar air is free: see the reading energy-of-the-solar-heat of solar-air-share-of-heating' }
+  - { input: generation-totals@rooms-generation.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }
+  - { input: generation-totals@sun-generation.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }
+  - { input: generation-totals@water-generation.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }
+  - { input: tank-totals@tank.Q_w_sto_unit_report_ch, from: nothing, page: '1156, 1160', because: 'the tank is for hot water only (Id_fousto = 3), so the second step, for the rooms, is not done' }
+  - { input: tank-totals@tank.phi_vc_base, from: nothing, page: '692', because: 'an electric element has no losses' }
+  - { input: tank-totals@tank.W_aux_pro, from: nothing, page: '692', because: 'an electric element has no auxiliaries' }

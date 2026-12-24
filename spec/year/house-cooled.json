@@ -1,14 +1,17 @@
 {
  "about": "The house of house-cep.json, run element, whose heat pump also cools. Only what differs. The names of the parts are those of that file: heating is the generation that heats, and here also cools. cooling holds the same machine as it cools. Everything is invented.",
  "replaced": {
-  "about": "In the energy use only. In the summer comfort a group with cooling counts as one without (p. 1399): i_clim 0 and cooled no stay.",
+  "about": "In place of the values with these names in house.json and house-cep.json, and under every_window in place of those under every_window there. In the energy use only: in the summer comfort a group with cooling counts as one without (p. 1399), so i_clim 0 and cooled no stay.",
+  "in": ["Th-C"],
   "i_clim": 1,
-  "cooled": "yes"
+  "every_window": {
+   "cooled": "yes"
+  }
  },
  "arrangements": {
   "about": "In place of the list of the same part in house-cep.json.",
-  "house": ["one-group", "one-network", "season-with-cooling", "not-in-the-homes", "not-on-a-shared-solar-loop", "not-behind-a-central-solar-tank"],
-  "heating": ["heats-rooms", "cools-rooms", "main-heater", "heater-without-a-tank", "heat-pump-without-limits", "not-in-a-cascade"]
+  "house": ["one-group", "one-network", "emitter-on-this-network", "taps-on-this-system", "networks-of-this-group", "season-with-cooling", "not-in-the-homes", "not-on-a-shared-solar-loop", "not-behind-a-central-solar-tank"],
+  "heating": ["heats-rooms", "cools-rooms", "heats-or-cools", "main-heater", "heater-without-a-tank", "heat-pump-without-limits", "not-in-a-cascade"]
  },
  "house": {
   "equivalent-emitter-of-a-group": {
