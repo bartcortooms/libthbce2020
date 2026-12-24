@@ -240,6 +240,8 @@ function bringBack({ origin: { from, ...origin } }: Trial) {
   else if (!origin.run) base = { inputs: origin.inputs, files: origin.files }
 }
 const launchAgain = () => (base ? begin() : launch())
+/** The same year once more, where the first one failed and nothing else can be shown. */
+export const retry = () => launchAgain()
 /** The house as it was before the trial, with its earlier changes. */
 export function giveBack() {
   const { trial } = state

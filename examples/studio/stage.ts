@@ -2,7 +2,7 @@
 // figure, and the band of the year under both says when.
 import { el, fill, h, tooltip } from './dom.ts'
 import { L } from './i18n.ts'
-import { ahead, backToShown, change, go, houseBefore, reference, shown, stale, state } from './store.ts'
+import { ahead, backToShown, change, go, houseBefore, reference, retry, shown, stale, state } from './store.ts'
 import { backTo } from './houses.ts'
 import { caveats } from './changes.ts'
 import { drawnEnd } from './ends.ts'
@@ -44,6 +44,7 @@ const chooseWeather = () =>
     { type: 'button', onclick: () => go({ sheet: 'weather' }) },
     L('Choisir vos années météo…', 'Choose your weather years…')
   )
+const again = () => h('button.primary', { type: 'button', onclick: retry }, L('Réessayer', 'Try again'))
 const waitingWords = () =>
   state.notice ||
   L(
@@ -110,7 +111,7 @@ export function renderStage() {
               : L('L’année se calcule', 'The year is being calculated')
         ),
         h('p', state.error || waitingWords()),
-        state.notice ? chooseWeather() : state.error ? null : h('progress.unseen', { max: 1, value: state.progress })
+        state.notice ? chooseWeather() : state.error ? again() : h('progress.unseen', { max: 1, value: state.progress })
       )
     )
     return renderYear()
@@ -212,7 +213,7 @@ export function renderBusy() {
     h(
       'button.link',
       { type: 'button', onclick: backToShown },
-      earlier ? backTo(earlier) : L('Revenir à cette maison', 'Go back to that house')
+      earlier ? backTo(earlier) : L('Revenir à la maison d’avant', 'Go back to the previous house')
     )
   )
 }

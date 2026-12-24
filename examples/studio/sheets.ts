@@ -15,6 +15,20 @@ import type { Child } from './dom.ts'
 import type { Computed, Run, Sheet } from './types.ts'
 import type { PreparedClimateSource } from '../../dist/index.js'
 
+/** The credit of the bundled weather as its file holds it, in French, and the same in English. */
+const creditOf = (words: string) =>
+  L(
+    words,
+    words
+      .replace('Données Météo-France', 'Data from Météo-France')
+      .replace(/relevées le (\d+) septembre (\d+)/, 'retrieved on $1 September $2')
+      .replace(' et PVGIS (c) Union européenne', ' and PVGIS (c) European Union')
+      .replace(
+        'Données modifiées. Estimation, pas un calcul réglementaire RE2020.',
+        'Modified data. An estimate, not a regulatory RE2020 calculation.'
+      )
+  )
+
 /** What a sheet holds. `update` draws it again when the state changes while it is open. */
 export interface Opened {
   body: Child[]
@@ -121,7 +135,7 @@ function origin(): Opened {
                   )
                 )
               : station
-                ? h('p.note', station.attribution)
+                ? h('p.note', creditOf(station.attribution))
                 : null,
             (
               [

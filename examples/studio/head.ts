@@ -14,7 +14,8 @@ import {
   changes,
   draw,
   emit,
-  onScreen
+  onScreen,
+  stale
 } from './store.ts'
 import { phone } from './screen.ts'
 import { figuresOf, mains, names, digits, visible, tightest, asOne, verdict, allowanceFrom } from './figures.ts'
@@ -126,6 +127,11 @@ function unsettled(item: Figures, over: string[], who: string) {
         `Depending on the shutter setting, ${who[0].toLowerCase() + who.slice(1)} exceeds its ${listed(either)} ceiling${either.length > 1 ? 's' : ''} or not`
       )
 }
+/** The headline speaks of the house whose figures it reads: a changed one that has none yet is judged by nothing. */
+const named = () =>
+  stale() && !ahead()
+    ? { inputs: state.run!.inputs, before: undefined, from: undefined }
+    : { inputs: state.inputs, before: state.before }
 function title(item: Figures | undefined) {
   // What the study says does not wait for the calculation.
   const study = studyTitle()
@@ -141,7 +147,7 @@ function title(item: Figures | undefined) {
     over = above.map(key => meta[key].short)
   // The house says its own name. That of a file is no subject for a sentence: it stands beside.
   const who = ['own', 'described'].includes(onScreen().origin)
-      ? nameOf({ ...onScreen(), inputs: state.inputs, before: state.before })
+      ? nameOf({ ...onScreen(), ...named() })
       : L('cette maison', 'this house'),
     all = over.length === judged.length,
     count = L(['deux', 'trois', 'quatre'], ['two', 'three', 'four'])

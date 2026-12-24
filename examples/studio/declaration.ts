@@ -98,7 +98,8 @@ export function pasteSheet(): Opened {
     try {
       await openText(area.value)
     } catch (error) {
-      fault.textContent = (error as Error).message
+      // What was pasted is no file.
+      fault.textContent = (error as Error).message.replace(/^Ce fichier/, 'Ce texte').replace(/^This file/, 'This text')
       area.focus()
     }
   }
