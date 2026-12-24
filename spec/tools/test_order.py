@@ -32,6 +32,20 @@ class TestOrder(unittest.TestCase):
         for step in ('zone-air-balance', 'tank-totals', 'running-season-of-a-group'):
             self.assertTrue(self.faults_without(step), step)
 
+    def test_an_element_that_only_a_later_source_has_is_noticed(self):
+        """In the house with a stove: the pipes of the stove from one source, those of the radiators from another."""
+        self.assertEqual(order.passed_over(self.order), [])
+        means = Sources.means
+
+        def two_kinds(sources, name, tag, key, item, every=False):
+            if (sources.year, name, key) != ('stove', 'demand-of-a-group-on-the-generators', 'Q_sys_dp'):
+                return means(sources, name, tag, key, item, every)
+            return [('losses-of-the-shared-heating-pipes', 'Q_sys_ch', ['stove']), ('pipes-between-groups', 'Q_sys_ch', ['radiators'])][:2 if every else 1]
+        with patch.object(Sources, 'means', two_kinds):
+            faults = order.passed_over(self.order)
+        self.assertEqual(len(faults), 1)
+        self.assertIn('leaves out pipes-between-groups.Q_sys_ch for radiators', faults[0])
+
     def test_an_hour_in_the_wrong_order_is_noticed(self):
         steps = self.order.of_hour('element', 2)
         at = [name for name, _ in steps]

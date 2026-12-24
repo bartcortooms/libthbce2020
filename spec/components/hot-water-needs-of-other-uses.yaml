@@ -74,7 +74,7 @@ readings:
           a: "a_16_workbook if Usage_number == '16' else T277_a[Usage_number]"
     chosen: as-in-the-workbook
     because: >
-      Page 1055 says that this amount is fixed in the conventional scenarios, and p. 1409 names the workbook as those scenarios. For all 25 other uses the workbook and the table have the same number. A restaurant with the same meals on seven days needs 5.3 litres, and six sevenths of that is 4.5. The table of 2012 has exactly this ratio: 306 L per meal for six days and 357 L for seven (p. 945). 19.5 is the number of use 13, a restaurant that is open 18 hours a day, so it looks like a slip of copying.
+      Page 1055 says that this amount is fixed in the conventional scenarios, and p. 1409 names the workbook as those scenarios. For all 25 other uses the workbook and the table have the same number. A restaurant with the same meals on seven days needs 5.3 litres, and six sevenths of that is 4.5. The table of 2012 has exactly this ratio: 306 L per meal for six days and 357 L for seven (p. 945 of that text). 19.5 is the number of use 13, a restaurant that is open 18 hours a day, so it looks like a slip of copying.
       Against it, the method itself prints 19.5 twice.
     status: No official answer known.
     doubt:
@@ -116,7 +116,7 @@ readings:
     where: 'p. 1045, with p. 1046 and Eq. 1682, p. 1055, and sheet 9.24, p. 1294'
     options:
       need-stands:
-        says: Yes. Give the group an emitter without losses of its own, supplied by the hot water of the building. For the taps that it does not have, take economical mixer taps, as p. 1294 does in a building without hot water. That is our inference too.
+        says: Yes. Give the group an emitter without losses of its own, supplied by the hot water of the building. For the taps and showers that it does not have, take showers and economical mixer taps, as p. 1294 does in a building without hot water. That is our inference too.
       no-need:
         says: No. Do not run this component for it.
         effect: elsewhere

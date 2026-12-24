@@ -43,8 +43,8 @@ other-heaters-beside-this-one: The generation has more heaters and is no cascade
 not-in-a-cascade: The generation has one heater for this service, or several that are no cascade.
 in-a-cascade: The generation has several heaters for this service, and they are a cascade.
 emitters-without-pipes: 'The emitters of the group give their heat without pipes with water, such as electric radiators. A group with several networks is not meant: add up its networks.'
-air-unit-pipes-that-heat: 'These pipes bring warm water to the coils of an air handling unit (sheet 8.11), and not to heat emitters.'
-air-unit-pipes-that-cool: 'These pipes bring cold water to the coil of an air handling unit (sheet 8.11), and not to emitters in the rooms.'
+air-unit-pipes-that-heat: 'These pipes bring warm water to the coils of an air handling unit (sheet 8.11), and not to heat emitters. In a list of networks it is asked of each network.'
+air-unit-pipes-that-cool: 'These pipes bring cold water to the coil of an air handling unit (sheet 8.11), and not to emitters in the rooms. In a list of networks it is asked of each network.'
 emitter-on-this-network: 'The emitter gives its heat or cold through this network. It is asked of each emitter: the link means those for which it is true, and no others. Emitters without pipes have a fictitious network, one for each generation. So a stove and electric radiators in one group have two (pp. 585, 588 and 603).'
 taps-on-this-system: 'The taps get their hot water from this tank, machine, network or set of tanks. It is asked of each emitter of hot water: the link means those for which it is true, and no others.'
 taps-draining-to-this-tank: 'The waste water of these taps runs to this tank or vat of a heat pump on waste water (sheet 16.13, Emetteur(s) d''ECS connecté(s), p. 1617). It is asked of each emitter of hot water: the link means those for which it is true, and no others. The heat pump may serve other taps than these.'
@@ -57,8 +57,8 @@ borders-this-space: 'The wall or bridge lies between this group and this buffer 
 part-of-this-whole: 'The heater, generation, network, ventilation system, group, car park or lift belongs to the group, zone or building that is being calculated. What serves several zones has a result for each: the link means the one of this zone. It is asked of each result, and the link means those for which it is true, and no others.'
 for-the-same-whole: 'The result was calculated for the same group, zone or building as the one that is being calculated. The result of a building already contains that of its zones, so the two never count together.'
 not-for-solar-air: 'The generation is a real one, and not the one that stands for solar air in the second calculation of sheet 16.20, whose energy does not count. In any other building the word is true of every generation.'
-one-group: The generation or ventilation unit serves one group.
-several-groups: 'The generation serves more than one group, so its energy is shared between them (pp. 948 to 950). The opposite of one-group.'
+one-group: 'The generation or ventilation unit serves one group. For energy it is asked of the generation that used it, not of the zone or building that adds it up.'
+several-groups: 'The generation serves more than one group, so its energy is shared between them (pp. 948 to 950). It is asked of the generation that used the energy, not of the zone or building that adds it up. The opposite of one-group.'
 
 # These six are asked of each emitter, for its place in a home where several emitters heat the same rooms (sheet 8.2)
 emitter-in-the-first-part: 'The emitter heats the first part of the home, printed A: the rooms where the stove or the air unit stands.'

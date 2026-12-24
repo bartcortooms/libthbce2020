@@ -213,8 +213,8 @@ class Sources:
             return group == thing
         return thing == '' or {thing, group} == {'collectors', 'hot-water'}
 
-    def means(self, name, tag, key, item):
-        """The addresses that the links of this input mean here: [(source, output, tags)]."""
+    def means(self, name, tag, key, item, every=False):
+        """The addresses that the links of this input mean here: [(source, output, tags)]. With `take: one` those of the first source that holds, or of every one."""
         now, thing, found = tag.split('/')[-1], tag.split('/')[0], []
         for link in listed(item.get('from')):
             source, _, output = link.partition('.')
@@ -235,9 +235,29 @@ class Sources:
                 tags = tags or [t for t in self.all[source] if (not run or t.split('/')[-1] == run) and self.belongs(t, tag, item.get('per'))]
                 if tags:
                     found.append((source, output, sorted(tags)))
-            if found and item.get('take') != 'all':
+            if found and item.get('take') != 'all' and not every:
                 break
         return found
+
+
+def passed_over(order):
+    """The lists in which a later source has an element beside those of the first. This program and links.rs take one source for the whole list, and tools/follow.py takes the first for each element."""
+    found = {}
+    for year in order.years:
+        sources = Sources(order, year)
+        for name, tags in sources.all.items():
+            for key, item in component(name)['inputs'].items():
+                if not item.get('from') or item.get('take') != 'one' or not item.get('per'):
+                    continue
+                for tag in sorted(t for t in tags if not sources.is_given(name, t, key)):
+                    first, *later = sources.means(name, tag, key, item, every=True) or [None]
+                    served = {t.split('/')[0] for t in first[2]} if first else set()
+                    for source, output, theirs in later:
+                        # '' is the whole house, of which the others are parts
+                        if '' not in served and (beside := {t.split('/')[0] for t in theirs} - served - {''}):
+                            label = f'{address(name, tag)}.{key}: takes {first[0]} for {", ".join(sorted(served))} and leaves out {source}.{output} for {", ".join(sorted(beside))}, which follow.py takes too'
+                            found.setdefault(label, []).append(year)
+    return [f'{label} ({", ".join(years)})' for label, years in found.items()]
 
 
 def over_time(data, item):
@@ -277,7 +297,7 @@ def check(order):
     needed, named = {k: set(v) for k, v in link_faults(order).items()}, exceptions(order)
     faults += [f'{k}: this comes later or not in the hour ({", ".join(sorted(needed[k] - named.get(k, set())))})' for k in sorted(needed) if needed[k] - named.get(k, set())]
     faults += [f'{k}: an exception that is not needed ({", ".join(sorted(named[k] - needed.get(k, set())))})' for k in sorted(named) if named[k] - needed.get(k, set())]
-    return faults
+    return faults + passed_over(order)
 
 
 # --- Two programs that are known to be right

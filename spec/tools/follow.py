@@ -28,6 +28,8 @@ OF_THE_HEATER = {'main-heater', 'backup-heater', 'for-a-water-loop'}
 OF_THE_TANK = {'rooms-only', 'hot-water-only', 'backup-in-the-tank', 'four-equal-zones', 'heating-draws-from-the-tank', 'not-on-a-shared-solar-loop', 'not-behind-a-central-solar-tank'}
 # component@thing/run.name, and of an input also several runs: component@thing/run|run.name
 ADDRESS = re.compile(r'(?P<component>[\w-]+)@(?P<thing>[\w-]+)(/(?P<run>[\w|-]+))?\.(?P<name>\w+)')
+# and these of the network, where a tank or generation takes something from it
+OF_THE_COILS = {'air-unit-pipes-that-heat', 'air-unit-pipes-that-cool'}
 # and these of the generation
 OF_THE_GENERATION = {'in-a-cascade', 'not-in-a-cascade'}
 # These hold for a pair, such as an emitter and its network, or a loop of collectors and its tank. `with` says which belong together. Of taps and of the networks of a group a building has no things
@@ -37,6 +39,10 @@ BELONGS = {'taps-on-this-system', 'taps-draining-to-this-tank', 'networks-of-thi
 OF_A_PAIR = {'emitter-on-this-network', 'loop-of-this-tank'} | BELONGS
 # In these units an input is energy, if a component calculates it during the year. What is found once, before the first hour, is data
 ENERGY = {'Wh', 'kWh', 'W', 'kW', 'Wh/m**2', 'kWh/m**2'}
+# The network of an air handling unit (sheet 8.11). It asks for heat or cold beside the rooms, also where it is part of them (pp. 656 and 668)
+AIR_UNIT = 'pipes-to-an-air-handling-unit'
+# What runs for the rooms, which are no network although they have pipes, and for the heaters
+ROOMS, GENERATION = 'heating-and-cooling-need', 'generation-control'
 # In these the run is a step of the tank or a place for a heater, and no service
 OF_ONE_TANK = {'tank-zones', 'tank-losses', 'exchanger-of-a-tank-heater', 'tank-temperature-at-the-exchanger', 'tank-warmed-through-pipes'}
 
@@ -171,9 +177,31 @@ class Building:
         return self.near(thing)
 
     def joined(self, one, other):
-        """Whether two things stand for the same element of a list: the same thing, one a part of the other, or an emitter and its network."""
-        network = any(e in self.emitters and n in listed(self.things[e].get('with')) for e, n in ((one, other), (other, one)))
-        return one == other or network or one in self.above(other) or other in self.above(one)
+        """Whether two things stand for the same element of a list: the same thing, one a part of the other, or a network and what stands on it. The network of an air handling unit is always an element of its own."""
+        if one == other:
+            return True
+        if {one, other} & self.running(AIR_UNIT):
+            return False
+        return one in self.above(other) or other in self.above(one) or other in self.on_network(one) or one in self.on_network(other)
+
+    def has_pipes(self, thing):
+        """Whether a thing is a network. Rooms or a generation that also calculate their pipes are none."""
+        return any('pipes' in component for component in self.things[thing].get('runs') or {}) and thing not in self.running(ROOMS) | self.running(GENERATION)
+
+    def on_network(self, network):
+        """The emitters that a network heats. If the file describes none, the rooms or networks named beside it."""
+        emitters = [e for e in self.emitters if network in listed(self.things[e].get('with'))]
+        if emitters or not self.has_pipes(network):
+            return emitters
+        beside = [t for t, item in self.things.items() if t in listed(self.things[network].get('with')) or network in listed(item.get('with'))]
+        return [t for t in beside if t not in {*self.above(network), *self.emitters, *self.running(AIR_UNIT), *self.running(GENERATION)}]
+
+    def half_served(self, thing, served):
+        """What stands on this network, or is an emitter of these rooms, and has no result yet while something beside it has one. Then the first source is right for a part only."""
+        parts = self.on_network(thing) or [e for e in self.emitters if thing in self.above(e)]
+        if any(self.joined(thing, one) and one not in parts for one in served) or not set(parts) & set(served):
+            return []
+        return [part for part in parts if not any(self.joined(part, one) for one in served)]
 
     def above(self, thing):
         """The things that this one is part of, and those that they are part of. The nearest first."""
@@ -230,7 +258,7 @@ class Building:
                 if run != ('base' if 'backup-in-the-tank' in self.says(thing, service) else 'heating'):
                     return False
                 continue
-            asked = other if word in OF_THE_HEATER and tank_asks else thing
+            asked = other if word in OF_THE_HEATER and tank_asks or word in OF_THE_COILS and not self.has_pipes(thing) else thing
             only_for = [s for s, more in (self.things[asked].get('words_for') or {}).items() if word in listed(more)]
             if service is None and only_for:
                 self.unclear.append(f'{label}: {word} is true for {", ".join(only_for)} only, and nothing says for which service this link is')
@@ -282,16 +310,20 @@ class Building:
 
     def follow(self, component, thing, run, name, item):
         """The addresses that the input takes. More than one is a list or a sum, or a double source."""
-        found = self.candidates(component, thing, run, name, item)
+        found, label = self.candidates(component, thing, run, name, item), address(component.id, thing, run, name)
         if item.get('take') == 'all':
             # a tank gives 0 for a service that it does not have, which changes no sum
             return [a for _, a, _, has in found if has or not item.get('per')]
         if item.get('per') or set(item.get('collect') or {}) - {'own'}:
             # Of each element the first link that holds counts. Results of one link are elements side by side. A later link adds an element only for a thing that
-            # is not the same element as one that already has its result, such as a heater in its tank or the rooms on their network: part_of says it. A heater without the service is none
+            # is not the same element as one that already has its result, such as a heater in its tank or the rooms on their network: joined() says it. If that result is only for a part of it, nobody can say. A heater without the service is none
             chosen, served = [], []
             for position in sorted({p for p, *_ in found}):
-                more = [(a, t) for p, a, t, has in found if p == position and has and not any(self.joined(t, other) for other in served)]
+                here = [(a, t) for p, a, t, has in found if p == position and has]
+                more = [(a, t) for a, t in here if not any(self.joined(t, other) for other in served)]
+                for a, t in here:
+                    if without := self.half_served(t, served):
+                        self.unclear.append(f'{label}: {a} holds for {", ".join(without)} too, and an earlier source, {" and ".join(chosen)}, only for a part. Say with only_with which one counts')
                 chosen += [a for a, _ in more]
                 served += [t for _, t in more]
             return list(dict.fromkeys(chosen))

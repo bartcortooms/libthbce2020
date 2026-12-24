@@ -67,6 +67,11 @@ things:
     part_of: building
     words: []
     runs: { demand-of-the-heat-modules-by-service: all }
+  offices-air-unit-pipes:
+    is: 'the pipes to the coils of an air handling unit that serves the offices only'
+    part_of: offices-group
+    words: []
+    runs: { losses-of-the-pipes-to-an-air-handling-unit: all }
   flats-radiators:
     is: 'the pipes of the radiators in the flats, fed by the first shared network'
     part_of: flats-group
@@ -206,6 +211,10 @@ expected:
   - { input: energy-use-of-a-zone-or-building@flats.W_ventmoy, from: extract-fan@flats-ventilation.Cvent_g, page: '1391, 1392' }
   - { input: energy-use-of-a-zone-or-building@flats.W_aux_ds, from: [losses-of-the-heating-pipes@flats-radiators.W_aux_ds, losses-of-the-heating-pipes@flats-floor.W_aux_ds], page: '1391, 1392' }
   - { input: energy-use-of-a-zone-or-building@offices.W_aux_dp, from: losses-of-the-shared-heating-pipes@offices-share-of-the-pump.W_aux_dp, page: '606, 1391', because: 'the pump is divided over the groups' }
+  - { input: energy-use-of-a-zone-or-building@offices.W_aux_dCTA, from: losses-of-the-pipes-to-an-air-handling-unit@offices-air-unit-pipes.W_aux_dCTA, page: '1390, 1391', because: 'Eqs. 2505 and 2512: the pumps of the networks of air units, for the groups of the zone' }
+  - { input: energy-use-of-a-zone-or-building@flats.W_aux_dCTA, from: nothing, page: '1390, 1391', because: 'the unit serves no group of the flats' }
+  - { input: energy-use-of-a-zone-or-building@neighbour.W_aux_dCTA, from: nothing, page: '1390, 1391', because: 'the unit serves no group of the neighbour' }
+  - { input: energy-use-of-a-zone-or-building@building.W_aux_dCTA, from: losses-of-the-pipes-to-an-air-handling-unit@offices-air-unit-pipes.W_aux_dCTA, page: '1390, 1391', because: 'both zones, of which one has such a unit' }
   - { input: energy-use-of-a-zone-or-building@offices.W_aux_prim_e, from: hot-water-pipes-between-groups@loop.W_aux_prim_e, page: '1076, 1391' }
   - { input: energy-use-of-a-zone-or-building@flats.W_aux_prim_e, from: hot-water-pipes-between-groups@flats-loop.W_aux_prim_e, page: '1076, 1391' }
   - { input: energy-use-of-a-zone-or-building@flats.W_cef_ecl_park, from: car-park-light@flats-part-of-the-car-park.W_cef_ecl_park, page: '1333, 1387' }

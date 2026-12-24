@@ -323,5 +323,70 @@ class Lists(unittest.TestCase):
         self.assertEqual(self.takes(LISTS.replace('[plant, rooms]', 'plant')), ['long@first.Q', 'rooms@rooms.Q', 'air@second.Q'])
 
 
+ELEMENTS = """
+title: Shared pipes, pipes of an air unit, rooms and emitters
+things:
+  building: { words: [], runs: {} }
+  plant: { part_of: building, words: [], runs: { sums: all } }
+  home: { part_of: building, with: [plant, pipes], words: [], runs: { rooms: all } }
+"""
+PIPES = '  pipes: { part_of: plant, with: home, words: [], runs: { shared-pipes: all } }\n'
+COIL = '  coil: { part_of: [plant, home], words: [], runs: { pipes-to-an-air-handling-unit: all } }\n'
+TWO_EMITTERS = """  left: { element: emitter, part_of: home, with: [pipes, plant], words: [], runs: { early: all } }
+  right: { element: emitter, part_of: home, with: [pipes, plant], words: [], runs: {} }
+"""
+MADE_ELEMENTS = {name: SimpleNamespace(id=name, data={'inputs': {}, **yaml.load(text, Loader=yaml.BaseLoader)}) for name, text in {
+    'sums': "{ inputs: { Q: { unit: Wh, per: dp, from: [early.Q, shared-pipes.Q, rooms.Q, pipes-to-an-air-handling-unit.Q], take: one, meaning: x } }, outputs: [], equations: {} }",
+    **{name: '{ outputs: [Q], equations: { Q: { unit: Wh } } }' for name in ('early', 'shared-pipes', 'rooms', 'pipes-to-an-air-handling-unit')},
+}.items()}
+
+
+@patch('follow.component_of', MADE_ELEMENTS.get)
+class SameElement(unittest.TestCase):
+    """Two sources of a list: when a later one adds an element, when it repeats one, and when nobody can say."""
+
+    def takes(self, *things, order=None):
+        building = Building('elements', yaml.load(ELEMENTS + ''.join(things), Loader=yaml.BaseLoader))
+        item = MADE_ELEMENTS['sums'].data['inputs']['Q']
+        with patch.dict(item, {'from': order or item['from']}):
+            return next(found for label, _, found in building.links() if label == 'sums@plant.Q'), building.unclear
+
+    def test_the_need_of_rooms_on_shared_pipes_counts_once(self):
+        self.assertEqual(self.takes(PIPES), (['shared-pipes@pipes.Q'], []))
+        self.assertEqual(self.takes(PIPES, order=['rooms.Q', 'shared-pipes.Q']), (['rooms@home.Q'], []))
+
+    def test_pipes_of_an_air_unit_are_an_element_beside_the_rooms_that_they_are_part_of(self):
+        self.assertEqual(self.takes(COIL), (['rooms@home.Q', 'pipes-to-an-air-handling-unit@coil.Q'], []))
+
+    def test_pipes_of_an_air_unit_are_an_element_beside_the_generation(self):
+        plant = COIL.replace('[plant, home]', 'plant')
+        with patch.dict(MADE_ELEMENTS, {'rooms': MADE_ELEMENTS['rooms']}):
+            text = yaml.load(ELEMENTS + plant, Loader=yaml.BaseLoader)
+            text['things']['plant']['runs']['early'] = 'all'
+            del text['things']['home']['runs']['rooms']
+            building = Building('elements', text)
+            self.assertEqual(next(found for label, _, found in building.links() if label == 'sums@plant.Q'), ['early@plant.Q', 'pipes-to-an-air-handling-unit@coil.Q'])
+
+    def test_a_network_of_which_only_one_emitter_has_a_result_is_refused(self):
+        found, unclear = self.takes(PIPES, TWO_EMITTERS, order=['early.Q', 'shared-pipes.Q'])
+        self.assertEqual(found, ['early@left.Q'])
+        self.assertEqual(len(unclear), 1)
+        for name in ('early@left.Q', 'shared-pipes@pipes.Q', 'right'):
+            self.assertIn(name, unclear[0])
+
+    def test_a_network_of_which_every_emitter_has_a_result_counts_once(self):
+        both = TWO_EMITTERS.replace('runs: {} }', 'runs: { early: all } }')
+        self.assertEqual(self.takes(PIPES, both, order=['early.Q', 'shared-pipes.Q']), (['early@left.Q', 'early@right.Q'], []))
+
+    def test_shared_pipes_of_which_only_one_home_has_a_result_are_refused(self):
+        other = '  other: { part_of: building, with: [plant, pipes], words: [], runs: {} }\n'
+        found, unclear = self.takes(PIPES.replace('with: home', 'with: [home, other]'), other, order=['rooms.Q', 'shared-pipes.Q'])
+        self.assertEqual((found, len(unclear)), (['rooms@home.Q'], 1))
+
+    def test_results_of_one_source_all_count(self):
+        both = TWO_EMITTERS.replace('runs: {} }', 'runs: { early: all } }')
+        self.assertEqual(len(self.takes(PIPES, both, order=['early.Q'])[0]), 2)
+
+
 if __name__ == '__main__':
     unittest.main()

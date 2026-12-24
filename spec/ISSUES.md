@@ -15352,7 +15352,7 @@ Status: The text itself settles it.
 
 [Hot water that an office, hotel, school or shop needs in one hour](components/hot-water-needs-of-other-uses.yaml), `group-without-taps` · p. 1045, with p. 1046 and Eq. 1682, p. 1055, and sheet 9.24, p. 1294
 
-- `need-stands` **(chosen)**: Yes. Give the group an emitter without losses of its own, supplied by the hot water of the building. For the taps that it does not have, take economical mixer taps, as p. 1294 does in a building without hot water. That is our inference too.
+- `need-stands` **(chosen)**: Yes. Give the group an emitter without losses of its own, supplied by the hot water of the building. For the taps and showers that it does not have, take showers and economical mixer taps, as p. 1294 does in a building without hot water. That is our inference too.
 - `no-need`: No. Do not run this component for it.
 - `assumed-heaters`: Yes, and it is supplied by the water heaters of sheet 9.24.
 
