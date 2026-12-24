@@ -185,7 +185,7 @@ describe('The page keeps still', () => {
             expect(Math.abs(now - before), figure + ', ' + zoom).toBeLessThanOrEqual(2)
           }
           const under = await page.locator('#stage').evaluate(node => node.offsetHeight)
-          await page.locator('#series').selectOption({ index: 1 })
+          await page.locator('.layers button').nth(1).click()
           expect(
             Math.abs((await page.locator('#stage').evaluate(node => node.offsetHeight)) - under),
             figure + ', another series'
