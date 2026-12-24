@@ -84,5 +84,7 @@ panels-on-the-building: The solar panels are on this building.
 panels-on-the-plot: The solar panels are on the plot and not on a building.
 other-buildings: 'The project has other buildings that share the panels on the plot. The link then means their results, never that of this building.'
 
+water-in-the-stale-air: 'The air handling unit cools by letting water evaporate in the stale air, which then cools the fresh air in the exchanger (Type_Humidification_Ete = 2, p. 375).'
+water-in-the-supply-air: 'The air handling unit cools by letting water evaporate in the supply air itself (Type_Humidification_Ete = 1, p. 384).'
 season-with-cooling: 'The group is cooled, or the calculation is another one than Th-C. In Th-C a group without cooling has no cooling season of its own.'
 whole-year: The sums are those of the whole year and not of a month.

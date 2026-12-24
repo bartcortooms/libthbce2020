@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 241 |
-| Contradictions | Two places in the text disagree | 847 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1175 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 520 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 247 |
+| Contradictions | Two places in the text disagree | 856 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1190 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 524 |
 
 ## Errors
 
@@ -528,6 +528,15 @@ In 2012: The equation prints the same numbers (p. 771), but there the column com
 
 Status: Shown from the page itself. No official correction known.
 
+### Which code stands for a humidifier in the stale air, 0 or 2?
+
+[When an air handling unit may cool the air, with a coil or with water that evaporates](components/cooling-season-of-an-air-unit.yaml), `code-of-the-indirect-way` · Type_humidification_Eté in Table 61, p. 346, against pp. 369, 375 and 377
+
+- `two` **(chosen)**: 2, as in the titles and conditions of the calculation.
+- `zero`: 0, as in the table, which has 0 for no humidifier as well. This component uses words, so all results are the same.
+
+Status: Settled by the text.
+
 ### How is the electricity divided if one machine heated and another cooled in the hour before?
 
 [Pumps and fans of a cooling tower](components/cooling-tower-electricity.yaml), `heat-in-both-directions` · Eqs. 1403 and 1404, p. 919, with Eq. 1452, p. 928
@@ -750,6 +759,33 @@ Status: The repetition is shown. No official answer known on what was meant.
 - `share-of-the-year` **(chosen)**: The mass of the year times that share.
 
 Status: Algebra, with the lines around Eq. 2320. No official answer known.
+
+### The procedure FADIAB adds a humidity in kg per kg to one in g per kg. Which unit holds?
+
+[Cooling the air of an air handling unit by letting water evaporate in it](components/evaporative-cooler-of-an-air-unit.yaml), `grams-or-kilograms` · Eqs. 476 and 478, p. 375, with Eq. 530, p. 382, and Eq. 550, p. 384
+
+- `as-printed`: ω stays in kg per kg inside the logarithm, and the result of the procedure is added to a humidity in kg per kg.
+- `grams-inside` **(chosen)**: Inside the procedure all humidities are in g per kg, as Δω is. Its result is divided by 1000 where a humidity in kg per kg takes it.
+
+Status: Settled by the units.
+
+### What does the humidifier do with air that is already more humid than the limit?
+
+[Cooling the air of an air handling unit by letting water evaporate in it](components/evaporative-cooler-of-an-air-unit.yaml), `air-above-the-limit` · The two conditions around Eq. 483, p. 376, and Eqs. 553 and 554, p. 384
+
+- `as-printed`: It brings the air down to the limit. The air leaves drier and warmer than it came, and no water goes anywhere.
+- `nothing` **(chosen)**: Nothing. The air passes unchanged.
+
+Status: Read in Eq. 554. No official answer known.
+
+### The flow of stale air is negative. Is the water that evaporates in it negative too?
+
+[Cooling the air of an air handling unit by letting water evaporate in it](components/evaporative-cooler-of-an-air-unit.yaml), `sign-of-the-stale-air` · Eq. 486, p. 376, with the sign of the flow in Eq. 758, p. 465, and Eq. 578, p. 388
+
+- `as-printed`: Yes. The pump then has negative electricity.
+- `positive` **(chosen)**: No. The size of the flow counts.
+
+Status: Settled by the quantity.
 
 ### Do the equations for the flow and for the power take 3600 seconds in an hour into account?
 
@@ -1019,6 +1055,17 @@ Status: The text itself settles it.
 In 2012: The same equation (Eq. 1000, p. 597).
 
 Status: No official answer known. No effect with one group.
+
+### Does the cold of the coil include the cooling of the air, or only its drying?
+
+[Cooling and drying the supply air in an air handling unit with a cold coil](components/precooling-coil-of-an-air-unit.yaml), `heat-taken-from-the-air` · Eq. 545, p. 383, with Eq. 544
+
+- `as-printed`: Only the drying. The first term is the larger of 0 and a difference that is never above 0, so it is always 0.
+- `both` **(chosen)**: Both. The first term is the difference itself, zero or negative as the second.
+
+In 2012: Equation 742, p. 426, has both terms, but the first is zero or more and the second zero or less, so there the drying is taken off.
+
+Status: Settled by the conservation of energy.
 
 ### In which unit is Pcond_dispo, and how is it compared with a heat in Wh?
 
@@ -2428,6 +2475,15 @@ Status: No official answer known.
 In 2012: Eq. 421, p. 318, prints the same bounds.
 
 Status: No official answer known. FAQ RE2020 086 of the ministry (last changed on 20 June 2024) is evidence for the choice, not an answer. Two editions agree on the bounds.
+
+### The procedure FADIAB adds a humidity in kg per kg to one in g per kg. Which unit holds?
+
+[Warming and moistening the supply air in an air handling unit in winter](components/winter-treatment-of-an-air-unit.yaml), `grams-or-kilograms` · Eqs. 476 and 478, p. 375, with Eq. 530, p. 382, and Eq. 550, p. 384
+
+- `as-printed`: ω stays in kg per kg inside the logarithm, and the result of the procedure is added to a humidity in kg per kg.
+- `grams-inside` **(chosen)**: Inside the procedure all humidities are in g per kg, as Δω is. Its result is divided by 1000 where a humidity in kg per kg takes it.
+
+Status: Settled by the units.
 
 ### Is the result a yearly energy per square metre?
 
@@ -4177,6 +4233,33 @@ In 2012: The same words and the same MIN of two (Eq. 970, p. 582).
 
 Status: No official answer known.
 
+### Has a unit whose groups are not cooled a cooling season in Th-C?
+
+[When an air handling unit may cool the air, with a coil or with water that evaporates](components/cooling-season-of-an-air-unit.yaml), `season-without-cooling` · Eq. 411 and the text above it, p. 363, against p. 90
+
+- `season-of-its-own` **(chosen)**: Yes. For this function the caller calculates the season of the group as if it were cooled.
+- `never`: No. The indicator of such a group is 0 all year (p. 90, which season-of-the-day follows in Th-C), so evaporative cooling never runs there. The caller passes that 0.
+
+Status: No official answer known.
+
+### May water evaporate only in the cooling season, or whenever the unit does not heat?
+
+[When an air handling unit may cool the air, with a coil or with water that evaporates](components/cooling-season-of-an-air-unit.yaml), `season-of-the-water` · The text and the condition of 6.3.3.4.2, p. 363
+
+- `cooling-season` **(chosen)**: Only in the cooling season of the unit, Aut_fr.
+- `outside-the-heating-season`: On every day outside the heating season, also between the two seasons.
+
+Status: Settled by the condition.
+
+### May a unit with a precooling coil let water evaporate in its stale air?
+
+[When an air handling unit may cool the air, with a coil or with water that evaporates](components/cooling-season-of-an-air-unit.yaml), `indirect-way-with-a-precooling-coil` · Eq. 388 and the sentence above it, p. 359
+
+- `refused` **(chosen)**: No. The two exclude each other, whichever air takes up the water.
+- `allowed`: Yes. Only water in the supply air excludes the coil. Not calculated here.
+
+Status: Settled by the condition. No official answer known.
+
 ### Which variation in space do the default convectors have, that of class C or the numbers that Table 265 prints?
 
 [Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `class-or-its-numbers` · Table 265, p. 1017, against Table 260, p. 1012
@@ -5820,6 +5903,24 @@ Status: No official answer known. No effect with one group.
 In 2012: The same equations (Eqs. 1010 and 1013, p. 599). There the other shared networks had the departure too (Eq. 962, p. 580).
 
 Status: No official answer known.
+
+### Does a coil work when the outdoor temperature is exactly at its limit?
+
+[Cooling and drying the supply air in an air handling unit with a cold coil](components/precooling-coil-of-an-air-unit.yaml), `outdoors-at-the-limit` · The conditions above Eq. 522, p. 381, and Eq. 539, p. 383, against Table 61, p. 346
+
+- `only-beyond-it` **(chosen)**: No. It must be warmer outdoors, or colder for the preheating coil.
+- `at-the-limit-too`: Yes. The table says that the coil is allowed at the limit too.
+
+Status: Settled by the condition.
+
+### Behind a ground duct or a water loop in the ground, does the coil follow the outdoor air or the fresh air at the unit?
+
+[Cooling and drying the supply air in an air handling unit with a cold coil](components/precooling-coil-of-an-air-unit.yaml), `outdoor-or-fresh-air` · The first sentence of 6.3.3.4.9.1, p. 380, and that of 6.3.3.4.10, p. 383, against Is_prechaud and Is_prefroid in Table 61, p. 345
+
+- `outdoor-air` **(chosen)**: The outdoor air.
+- `fresh-air`: The fresh air behind the duct or the loop. The caller then passes θan.
+
+Status: Settled by the text and the conditions.
 
 ### Does the standby electricity count as heat given to the rooms, also if nobody asks for heat?
 
@@ -10950,6 +11051,44 @@ In 2012: Page 222 names iocczone too.
 
 Status: Settled by p. 1364.
 
+### Which code stands for steam, 0 or 1?
+
+[Warming and moistening the supply air in an air handling unit in winter](components/winter-treatment-of-an-air-unit.yaml), `codes-of-the-humidifier` · The two cases on p. 381 and Eq. 568, p. 386, against TypeHumidification in Table 61, p. 345
+
+- `as-the-equations` **(chosen)**: 0. The calculation has 0 for steam and 1 for water that evaporates.
+- `as-the-table`: 1. The table has 1 for steam and 2 for water that evaporates. This component uses words, so all results are the same.
+
+In 2012: Page 422 has 1 for steam and 2 for spraying, as the table.
+
+Status: Settled by the text.
+
+### Is the efficiency of a humidifier that lets water evaporate always 80 %, or does the project give it?
+
+[Warming and moistening the supply air in an air handling unit in winter](components/winter-treatment-of-an-air-unit.yaml), `fixed-or-entered-efficiency` · The line below Eq. 530, p. 382, against ηhum in Table 61, p. 345
+
+- `always-80` **(chosen)**: Always 80 %.
+- `entered`: The project gives it, and 80 % holds if nothing is known. Not calculated here.
+
+Status: Read on the page of the calculation.
+
+### Does a coil work when the outdoor temperature is exactly at its limit?
+
+[Warming and moistening the supply air in an air handling unit in winter](components/winter-treatment-of-an-air-unit.yaml), `outdoors-at-the-limit` · The conditions above Eq. 522, p. 381, and Eq. 539, p. 383, against Table 61, p. 346
+
+- `only-beyond-it` **(chosen)**: No. It must be colder outdoors, or warmer for the precooling coil.
+- `at-the-limit-too`: Yes. The table says that the coil is allowed at the limit too.
+
+Status: Settled by the condition.
+
+### Behind a ground duct or a water loop in the ground, does the coil follow the outdoor air or the fresh air at the unit?
+
+[Warming and moistening the supply air in an air handling unit in winter](components/winter-treatment-of-an-air-unit.yaml), `outdoor-or-fresh-air` · The first sentence of 6.3.3.4.9.1, p. 380, and that of 6.3.3.4.10, p. 383, against Is_prechaud and Is_prefroid in Table 61, p. 345
+
+- `outdoor-air` **(chosen)**: The outdoor air.
+- `fresh-air`: The fresh air behind the duct or the loop. The caller then passes θan.
+
+Status: Settled by the text and the conditions.
+
 ### Does the electricity of the fan, or a part of the losses, warm the room?
 
 [Wood stove or insert that heats a house](components/wood-stove.yaml), `heat-of-the-fan` · Eq. 1235 and the sentence above it, p. 747, against the description of phi_vc in Table 141, p. 745
@@ -12744,6 +12883,35 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### In the summer comfort calculation (Th-D), does a unit with cooled groups have a season for passive cooling, and does its cold coil work?
+
+[When an air handling unit may cool the air, with a coil or with water that evaporates](components/cooling-season-of-an-air-unit.yaml), `cooled-groups-in-summer-comfort` · Eqs. 410 and 411, p. 363, and Eq. 389, p. 359, with p. 1399
+
+- `as-uncooled` **(chosen)**: All its groups count as not cooled. So the unit has the season of Eq. 411, and its cold coil is off. In Th-D the caller passes Is_climatise = 0 for every group and Is_prefroid = 0, and leaves out precooling-coil-of-an-air-unit.
+- `as-in-the-project`: The groups stay cooled. The caller passes what the project gives. The unit has the season of its groups with Aut_fr_eff, from a run of the seasons with cooled groups, and its cold coil works in it.
+
+Status: No official answer known.
+
+### Which mean temperature of the groups counts, and at what time?
+
+[When an air handling unit may cool the air, with a coil or with water that evaporates](components/cooling-season-of-an-air-unit.yaml), `mean-of-the-groups` · The condition for Aut_adiab, p. 363, with θi,moy in Table 61, p. 348
+
+- `weighted-by-the-flows` **(chosen)**: The mean at the end of the hour before, weighted by the mass drawn out of each group, as for the bypass of the exchanger.
+- `each-group`: The coolest group at the end of the hour before. The condition carries the index of a group.
+- `one-group`: The warmest group. One group that is warm enough suffices.
+- `plain-mean`: The mean of the groups, each counted once.
+
+Status: Read in the same sheet.
+
+### Does a unit with constant flows let water evaporate fully or not at all, or in part?
+
+[When an air handling unit may cool the air, with a coil or with water that evaporates](components/cooling-season-of-an-air-unit.yaml), `hysteresis` · Table 61, p. 346 (Δθi1, Δθi2) and p. 351 (θhum_1 to θhum_4 and ξhum), with pp. 363 and 366
+
+- `one-limit` **(chosen)**: Fully or not at all, by the one condition of p. 363.
+- `in-part`: In part, by the share ξhum of the table, for which no equation is printed.
+
+Status: Settled by the equations.
+
 ### If a generator stands for several equal machines, are Pngen and the powers of the tower those of one or of all?
 
 [Pumps and fans of a cooling tower](components/cooling-tower-electricity.yaml), `equal-machines` · Eqs. 1402, p. 919, 1449 and 1450, p. 928, against Eq. 1018, p. 674
@@ -14004,6 +14172,53 @@ Status: No official answer known.
 
 - `add-up` **(chosen)**: Add up what each machine takes when it is empty. Give Slowspeed yes, and as Pslowspeed the low power of those that slow down plus the Pnoload of the others, for each direction.
 - `not-covered`: The method covers only buildings in which all machines are alike.
+
+Status: No official answer known.
+
+### What does the procedure give if the air is saturated from the start, so that the loop never runs?
+
+[Cooling the air of an air handling unit by letting water evaporate in it](components/evaporative-cooler-of-an-air-unit.yaml), `loop-that-never-runs` · Eq. 476, p. 375, whose last line uses the Ω of the pass before
+
+- `as-printed`: Nothing. Such an hour cannot be calculated, because the last line divides by a difference that does not exist.
+- `the-first-guess` **(chosen)**: Δω as it stands then, so the first guess. For saturated air this is 0.
+
+Status: Follows from the page.
+
+### In which unit does the curve of the pump take the flow of water?
+
+[Cooling the air of an air handling unit by letting water evaporate in it](components/evaporative-cooler-of-an-air-unit.yaml), `units-of-the-pump` · Eq. 566, p. 386, with Eqs. 486 and 559, pp. 376 and 385, and the flow of water in Table 61, p. 348
+
+- `kg-per-second` **(chosen)**: In kg/s, as the sheet calculates it.
+- `litres-per-hour`: In litres per hour, which is the number that the 3600 suggests. The result is then in thousandths of a watt.
+
+Status: No official answer known.
+
+### What if the unit is in its heating and its cooling season on the same day?
+
+[Cooling the air of an air handling unit by letting water evaporate in it](components/evaporative-cooler-of-an-air-unit.yaml), `both-seasons-at-once` · 6.3.3.4.9, p. 380, and 6.3.3.4.11, p. 384, which both start from θsouf2 and both give θsouf3
+
+- `one-after-the-other` **(chosen)**: The humidifier takes the air as the winter treatment leaves it.
+- `from-the-fan`: Both take the air behind the fan, and the last one counts. In an hour in which this device works the caller then passes the air behind the fan.
+
+In 2012: Equation 717, p. 422, takes the air behind the humidifier for the cold coil.
+
+Status: No official answer known.
+
+### Do the equations for a device that does not work undo what the others did?
+
+[Cooling the air of an air handling unit by letting water evaporate in it](components/evaporative-cooler-of-an-air-unit.yaml), `humidifier-that-rests-and-the-others` · Eqs. 546 and 547, p. 384, and Eqs. 557 to 559, p. 385, against Eqs. 486, 528, 532 and 535
+
+- `passes-the-air-on` **(chosen)**: No. The air of the device before it passes unchanged, and each humidifier has its own water.
+- `last-equation-counts`: Yes. The supply air is then that behind the fan, and the water in the stale air is 0 in every hour.
+
+Status: Settled by the conservation of energy.
+
+### Is the efficiency of a humidifier for summer always 80 %, or does the project give it?
+
+[Cooling the air of an air handling unit by letting water evaporate in it](components/evaporative-cooler-of-an-air-unit.yaml), `entered-efficiency` · ηhum_indir and ηhum_dir in Table 61, p. 347, with pp. 375 and 384
+
+- `always-80` **(chosen)**: Always 80 %.
+- `entered`: The project gives that of its product, and 80 % holds if nothing is known. Not calculated here.
 
 Status: No official answer known.
 
@@ -15475,6 +15690,39 @@ Status: No official answer known. It changes the losses of the pipes in every ho
 In 2012: The same table (p. 598).
 
 Status: The text settles it.
+
+### How much of the air touches the coil if the air is as cold as the coil, or colder?
+
+[Cooling and drying the supply air in an air handling unit with a cold coil](components/precooling-coil-of-an-air-unit.yaml), `air-colder-than-the-coil` · Eq. 540, p. 383, which divides by the difference
+
+- `as-printed`: The equation has no value if both are equal. If the air is colder it gives a share of zero or less.
+- `none` **(chosen)**: None. The coil does nothing in such an hour.
+
+In 2012: Equation 717, p. 422, is the same.
+
+Status: Follows from the page.
+
+### What if the set temperature of the air lies below the temperature of the coil?
+
+[Cooling and drying the supply air in an air handling unit with a cold coil](components/precooling-coil-of-an-air-unit.yaml), `set-temperature-below-the-coil` · Eqs. 539, 540 and 544, p. 383
+
+- `refused` **(chosen)**: Such a unit cannot be calculated. The two settings contradict each other.
+- `as-printed`: Air that is warmer than the coil still reaches the set temperature, and the share that passes the coil is negative. Other air passes unchanged.
+- `as-cold-as-the-coil`: The air becomes as cold as the coil and no colder.
+
+Status: No official answer known.
+
+### What if the unit is in its heating and its cooling season on the same day?
+
+[Cooling and drying the supply air in an air handling unit with a cold coil](components/precooling-coil-of-an-air-unit.yaml), `both-seasons-at-once` · 6.3.3.4.9, p. 380, and 6.3.3.4.10, p. 383, which both start from θsouf2 and both give θsouf3, with Fig. 69, p. 342
+
+- `one-after-the-other` **(chosen)**: The coil takes the air as the winter treatment leaves it.
+- `from-the-fan`: Both take the air behind the fan, and the last one counts. In an hour in which this device works the caller then passes the air behind the fan.
+- `order-of-the-figure`: One after the other, but the cold coil stands before the winter humidifier.
+
+In 2012: Equation 717, p. 422, takes the air behind the humidifier for the cold coil.
+
+Status: No official answer known.
 
 ### Is the electricity of the computers part of any use of the building, for example when it has solar panels?
 
@@ -22750,6 +22998,44 @@ In 2012: Page 222 takes the same means and does not help.
 
 Status: No official answer known.
 
+### What does the procedure give if the air is saturated from the start, so that the loop never runs?
+
+[Warming and moistening the supply air in an air handling unit in winter](components/winter-treatment-of-an-air-unit.yaml), `loop-that-never-runs` · Eq. 476, p. 375, whose last line uses the Ω of the pass before
+
+- `as-printed`: Nothing. Such an hour cannot be calculated, because the last line divides by a difference that does not exist.
+- `the-first-guess` **(chosen)**: Δω as it stands then, so the first guess. For saturated air this is 0.
+
+Status: Follows from the page.
+
+### In which unit does the curve of the pump take the flow of water?
+
+[Warming and moistening the supply air in an air handling unit in winter](components/winter-treatment-of-an-air-unit.yaml), `units-of-the-pump` · Eq. 568, p. 386, with Eq. 534, p. 382, and the flow of water in Table 61, p. 348
+
+- `kg-per-second` **(chosen)**: In kg/s, as the sheet calculates it.
+- `litres-per-hour`: In litres per hour, which is the number that the 3600 suggests. The result is then in thousandths of a watt.
+
+Status: No official answer known.
+
+### Where does the energy for steam count if the humidifier makes it with electricity and no hot water?
+
+[Warming and moistening the supply air in an air handling unit in winter](components/winter-treatment-of-an-air-unit.yaml), `steam-made-with-electricity` · Eq. 529, p. 381, with Eq. 939, p. 615, and Eq. 778, p. 469
+
+- `network-without-pipes` **(chosen)**: As the demand on a network without pipes, whose generation uses electricity. Pass Q_HR to pipes-to-an-air-handling-unit in every case.
+- `nowhere`: Nowhere. Only steam from a network counts.
+
+In 2012: Equation 743, p. 426, calls the energy of the steam an electric power too.
+
+Status: No official answer known.
+
+### Does the unit warm the air again after water has cooled it by evaporating?
+
+[Warming and moistening the supply air in an air handling unit in winter](components/winter-treatment-of-an-air-unit.yaml), `heat-after-the-humidifier` · Eqs. 532 and 533, p. 382
+
+- `False` **(chosen)**: No. The air can reach the rooms cooler than the set temperature of the coil, and the rooms then need more heat.
+- `warmed-again`: Yes, up to the set temperature. No equation has this.
+
+Status: Settled by the equations.
+
 ### Which kinds of energy of the heater count?
 
 [Wood burnt in a year, by kind of heater, fuel and use](components/wood-by-heater-and-fuel.yaml), `only-the-wood` · Eq. 2444, p. 1374, which leaves the index énergie open
@@ -23937,6 +24223,15 @@ In 2012: Eq. 891, p. 526, prints the same sum.
 
 Status: Settled by p. 550.
 
+### What happens if the project gives a base temperature below 22 °C?
+
+[When an air handling unit may cool the air, with a coil or with water that evaporates](components/cooling-season-of-an-air-unit.yaml), `lowest-base` · The last sentence of p. 363
+
+- `raised-to-22` **(chosen)**: 22 °C holds instead.
+- `refused`: The project may not give one.
+
+Status: Read on the page.
+
 ### How do several machines share the electricity of one tower?
 
 [Pumps and fans of a cooling tower](components/cooling-tower-electricity.yaml), `how-machines-share-the-tower` · Eq. 1452, p. 928
@@ -24468,6 +24763,15 @@ Status: Settled by the two tables.
 - `trips-of-the-hour`: The trips in this hour, BVz · NBz · Uz(h).
 
 Status: Settled by that sentence.
+
+### Is the result that of the printed steps, or the exact humidity at the wet-bulb temperature?
+
+[Cooling the air of an air handling unit by letting water evaporate in it](components/evaporative-cooler-of-an-air-unit.yaml), `steps-or-the-exact-value` · Eq. 476, p. 375
+
+- `steps` **(chosen)**: That of the steps of 0.1 g/kg, with a straight line between the last two.
+- `exact`: The exact value, at which Ω is 0. It differs by less than 0.0002 g/kg above 10 °C.
+
+Status: Settled by the text.
 
 ### Is the ratio of the flows in the search that of the hour or that of the test?
 
@@ -28173,6 +28477,24 @@ Status: The sentence on p. 260.
 In 2012: Eqs. 198, 201 and 202, pp. 163–164, have one mean under the condition IMOIS ≤ 2.
 
 Status: No official answer known.
+
+### Is the result that of the printed steps, or the exact humidity at the wet-bulb temperature?
+
+[Warming and moistening the supply air in an air handling unit in winter](components/winter-treatment-of-an-air-unit.yaml), `steps-or-the-exact-value` · Eq. 476, p. 375
+
+- `steps` **(chosen)**: That of the steps of 0.1 g/kg, with a straight line between the last two.
+- `exact`: The exact value, at which Ω is 0. It differs by less than 0.0002 g/kg above 10 °C.
+
+Status: Settled by the text.
+
+### What does the steam humidifier do with air that already holds more water than saturated air?
+
+[Warming and moistening the supply air in an air handling unit in winter](components/winter-treatment-of-an-air-unit.yaml), `steam-in-air-that-is-too-humid` · Eqs. 526 and 527, p. 381
+
+- `down-to-saturation` **(chosen)**: It brings the air down to saturation, at the same temperature and without heat.
+- `nothing`: Nothing. The air keeps its humidity.
+
+Status: Settled by the text.
 
 ### What are the twelve parts?
 

@@ -107,6 +107,77 @@ power-of-the-supply-fan-on-warm-nights:
     balanced-ventilation-of-a-dwelling.power-of-the-supply-fan: { its-own: its-own, of-the-other-fan: that-of-the-extract-fan }
     flows-of-a-balanced-ventilation-unit.power-of-the-supply-fan: { its-own: its-own, of-the-other-fan: as-printed }
 
+grams-in-the-humidity-of-saturated-air:
+  question: 'The rule for how much water air can take up adds kilograms to grams. Which unit holds?'
+  answers:
+    as-printed: 'Both as printed.'
+    grams-inside: 'Grams, and the result is turned back into kilograms.'
+  follows: grams-inside
+  members:
+    winter-treatment-of-an-air-unit.grams-or-kilograms: { as-printed: as-printed, grams-inside: grams-inside }
+    evaporative-cooler-of-an-air-unit.grams-or-kilograms: { as-printed: as-printed, grams-inside: grams-inside }
+
+air-that-is-saturated-from-the-start:
+  question: 'How much water can air take up that is already saturated?'
+  answers:
+    as-printed: 'The rule gives no value.'
+    the-first-guess: 'None.'
+  follows: the-first-guess
+  members:
+    winter-treatment-of-an-air-unit.loop-that-never-runs: { as-printed: as-printed, the-first-guess: the-first-guess }
+    evaporative-cooler-of-an-air-unit.loop-that-never-runs: { as-printed: as-printed, the-first-guess: the-first-guess }
+
+steps-of-the-humidity-of-saturated-air:
+  question: 'The rule for how much water air can take up goes on in steps. Does the result of the steps count, or the exact value?'
+  answers:
+    steps: 'That of the steps.'
+    exact: 'The exact value.'
+  follows: steps
+  members:
+    winter-treatment-of-an-air-unit.steps-or-the-exact-value: { steps: steps, exact: exact }
+    evaporative-cooler-of-an-air-unit.steps-or-the-exact-value: { steps: steps, exact: exact }
+
+outdoors-at-the-limit-of-a-coil:
+  question: 'Does a coil that warms or cools the fresh air work when the outdoor temperature is exactly at its limit?'
+  answers:
+    only-beyond-it: 'No.'
+    at-the-limit-too: 'Yes.'
+  follows: only-beyond-it
+  members:
+    winter-treatment-of-an-air-unit.outdoors-at-the-limit: { only-beyond-it: only-beyond-it, at-the-limit-too: at-the-limit-too }
+    precooling-coil-of-an-air-unit.outdoors-at-the-limit: { only-beyond-it: only-beyond-it, at-the-limit-too: at-the-limit-too }
+
+air-that-starts-a-coil:
+  question: 'Behind a duct or a water loop in the ground, does a coil in a ventilation unit follow the outdoor air or the fresh air that reaches the unit?'
+  answers:
+    outdoor-air: 'The outdoor air.'
+    fresh-air: 'The fresh air that reaches the unit.'
+  follows: outdoor-air
+  members:
+    winter-treatment-of-an-air-unit.outdoor-or-fresh-air: { outdoor-air: outdoor-air, fresh-air: fresh-air }
+    precooling-coil-of-an-air-unit.outdoor-or-fresh-air: { outdoor-air: outdoor-air, fresh-air: fresh-air }
+
+unit-that-warms-and-cools-on-one-day:
+  question: 'On a day in the heating and the cooling season, which air does the device for cooling in a ventilation unit take?'
+  answers:
+    one-after-the-other: 'The air as the devices for winter leave it.'
+    from-the-fan: 'The air behind the fan, and the last result counts.'
+    order-of-the-figure: 'One after the other, but the cold coil stands before the winter humidifier.'
+  follows: one-after-the-other
+  members:
+    precooling-coil-of-an-air-unit.both-seasons-at-once: { one-after-the-other: one-after-the-other, from-the-fan: from-the-fan, order-of-the-figure: order-of-the-figure }
+    evaporative-cooler-of-an-air-unit.both-seasons-at-once: { one-after-the-other: one-after-the-other, from-the-fan: from-the-fan }
+
+flow-in-the-curve-of-a-humidifier-pump:
+  question: 'The electricity of the pump of a humidifier follows a curve of its flow of water. In which unit is that flow?'
+  answers:
+    kg-per-second: 'Kilograms per second.'
+    litres-per-hour: 'Litres per hour.'
+  follows: kg-per-second
+  members:
+    winter-treatment-of-an-air-unit.units-of-the-pump: { kg-per-second: kg-per-second, litres-per-hour: litres-per-hour }
+    evaporative-cooler-of-an-air-unit.units-of-the-pump: { kg-per-second: kg-per-second, litres-per-hour: litres-per-hour }
+
 cooling-season-of-a-group-without-cooling:
   question: 'When it is only the summer comfort that is judged, or when a home has no cooling system, does the home still have a cooling season?'
   answers:
@@ -119,6 +190,7 @@ cooling-season-of-a-group-without-cooling:
     extra-ventilation.season-of-an-uncooled-group: { never: never, as-if-cooled: season-as-if-cooled, comfort-period: comfort-period }
     ceiling-fans.energy-use-without-a-cooling-season: { never: as-printed, as-if-cooled: season-as-if-cooled, comfort-period: comfort-period }
     season-of-a-network.unit-without-a-cooled-group: { never: never, as-if-cooled: equivalent-season }
+    cooling-season-of-an-air-unit.season-without-cooling: { never: never, as-if-cooled: season-of-its-own }
 
 running-season-in-summer-comfort:
   question: 'In the summer comfort calculation, does the equipment of a group of rooms follow the season of that group, or a season that comes from the heater or cooler?'

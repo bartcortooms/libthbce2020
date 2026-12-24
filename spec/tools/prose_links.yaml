@@ -92,7 +92,6 @@ untaken:
       artificial-lighting: [Einat_2, C2]
       balance-of-a-water-loop: [Q_transfert_BE, Q_sys_BE_ch, Q_sys_BE_fr]
       balanced-ventilation-of-a-dwelling: [W_ech]
-      flows-of-a-balanced-ventilation-unit: [q_m_rep_cond]
       stale-air-of-an-air-unit: [theta_extr1]
       exchanger-of-an-air-unit: [delta_bypass, epsilon, theta_souf_ag]
       supply-fan-of-an-air-unit: [omega_souf_mel]

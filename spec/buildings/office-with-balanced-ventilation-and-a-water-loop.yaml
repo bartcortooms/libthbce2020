@@ -38,6 +38,7 @@ things:
     runs: { ground-water-loop: all, coil-of-a-ground-water-loop: all }
 
 has_none:
+  - { components: [winter-treatment-of-an-air-unit, evaporative-cooler-of-an-air-unit, precooling-coil-of-an-air-unit], page: '380, 383, 384', because: 'the unit has no coil or humidifier behind its fan, and none in the stale air' }
   - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'the office is small and has no lift or escalator' }
   - { components: [light-of-common-parts], page: '502', because: 'the sheet is for the halls and stairs that several homes share. This is an office' }

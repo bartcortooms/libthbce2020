@@ -15,7 +15,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per unit and per hour, for every kind of unit of sheet 6.3, after exchanger-of-an-air-unit. A balanced unit of a home or a small office (type 1) has no mixing box: all its supplied air is fresh.
-  theta_souf2 and omega_souf2 go to supply-ducts-of-an-air-unit, unless a coil or a humidifier follows the fan.
+  theta_souf2 and omega_souf2 go to supply-ducts-of-an-air-unit, unless a coil or a humidifier follows the fan: winter-treatment-of-an-air-unit, precooling-coil-of-an-air-unit or evaporative-cooler-of-an-air-unit.
   Page 380 puts the supply fan between the mixing box and the coil that heats the fresh air.
 
 constants:

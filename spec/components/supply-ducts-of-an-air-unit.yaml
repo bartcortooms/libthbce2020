@@ -36,8 +36,8 @@ constants:
   one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step. The equations leave it out }
 
 inputs:
-  theta_souf3: { unit: degC, from: supply-fan-of-an-air-unit.theta_souf2, run: same, meaning: 'air that leaves the unit. Without a coil or a humidifier behind the fan it is the air behind the fan (Eq. 558, p. 385)' }
-  omega_souf3: { unit: '1', from: supply-fan-of-an-air-unit.omega_souf2, run: same, meaning: 'its humidity in kg of water vapour per kg of dry air (Eq. 557, p. 385)' }
+  theta_souf3: { unit: degC, from: [evaporative-cooler-of-an-air-unit.theta_out, precooling-coil-of-an-air-unit.theta_souf3, winter-treatment-of-an-air-unit.theta_souf3, supply-fan-of-an-air-unit.theta_souf2], take: one, serves: {}, run: { evaporative-cooler-of-an-air-unit: supply-air, supply-fan-of-an-air-unit: same }, only_with: { evaporative-cooler-of-an-air-unit.theta_out: water-in-the-supply-air }, meaning: 'air that leaves the unit. Without a coil or a humidifier behind the fan it is the air behind the fan (Eq. 558, p. 385)' }
+  omega_souf3: { unit: '1', from: [evaporative-cooler-of-an-air-unit.omega_out, precooling-coil-of-an-air-unit.omega_souf3, winter-treatment-of-an-air-unit.omega_souf3, supply-fan-of-an-air-unit.omega_souf2], take: one, serves: {}, run: { evaporative-cooler-of-an-air-unit: supply-air, supply-fan-of-an-air-unit: same }, only_with: { evaporative-cooler-of-an-air-unit.omega_out: water-in-the-supply-air }, meaning: 'its humidity in kg of water vapour per kg of dry air (Eq. 557, p. 385)' }
   theta_lnc: { unit: degC, per: group, from: stale-air-of-an-air-unit, run: same, meaning: 'temperature around the ducts outside the heated volume (Eq. 471, p. 374)' }
   q_m_sou_cond_g: { unit: kg/s, per: group, from: flows-of-a-balanced-ventilation-unit, run: same, meaning: 'mass that passes the supply fan for this group (Eq. 420, p. 365). 0 for a group without inlets' }
   q_m_sou_spec_g: { unit: kg/s, per: group, from: flows-of-a-balanced-ventilation-unit, run: same, meaning: 'mass that reaches the group as sheet 6.3 has it (Eq. 429, p. 367). Used only by an option of the reading mass-flow-of-the-group' }
@@ -49,8 +49,8 @@ inputs:
   Pvent_rep: { unit: W, from: flows-of-a-balanced-ventilation-unit, run: same, meaning: electric power of the extract fan in this hour }
   Pvent_sou: { unit: W, from: flows-of-a-balanced-ventilation-unit, run: same, meaning: electric power of the supply fan in this hour }
   W_ech: { unit: W, from: exchanger-of-an-air-unit, run: same, meaning: electricity of the exchanger }
-  W_aux_adiab: { unit: W, meaning: 'electricity of the pump of a humidifier that cools the air (Eqs. 566 and 567, p. 386). 0 without one' }
-  W_aux_chaudHR: { unit: W, meaning: 'electricity of the pump of a humidifier for winter (Eqs. 568 and 569, p. 386). 0 without one' }
+  W_aux_adiab: { unit: W, from: evaporative-cooler-of-an-air-unit, run: { evaporative-cooler-of-an-air-unit: { stale-air: water-in-the-stale-air, supply-air: water-in-the-supply-air } }, meaning: 'electricity of the pump of a humidifier that cools the air (Eqs. 566 and 567, p. 386). 0 without one' }
+  W_aux_chaudHR: { unit: W, from: winter-treatment-of-an-air-unit, meaning: 'electricity of the pump of a humidifier for winter (Eqs. 568 and 569, p. 386). 0 without one' }
   W_elec_PH_S: { unit: Wh, from: ground-water-loop, run: flow-of-this-hour, collect: { own: unit }, meaning: 'part of this unit in the electricity of the pump of a ground water loop. 0 without one' }
 
 runs:

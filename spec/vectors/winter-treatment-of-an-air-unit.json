@@ -1,0 +1,4283 @@
+{
+ "component": "winter-treatment-of-an-air-unit",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-preheat-on",
+   "origin": "independent-reading",
+   "why": "colder than the threshold",
+   "given": {
+    "theta_souf2": 14.2,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.5,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 15,
+    "T_cons_prechaud": 18,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "theta_souf3": 18,
+    "Q_prechaud": 1911.4
+   }
+  },
+  {
+   "id": "reader-preheat-threshold-not-passed",
+   "origin": "independent-reading",
+   "why": "warmer than the threshold",
+   "given": {
+    "theta_souf2": 14.2,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.5,
+    "theta_ext": 16,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 15,
+    "T_cons_prechaud": 18,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "theta_souf3": 14.2,
+    "Q_prechaud": 0
+   }
+  },
+  {
+   "id": "reader-preheat-at-threshold",
+   "origin": "independent-reading",
+   "why": "theta_ext equal to the threshold",
+   "given": {
+    "theta_souf2": 14.2,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.5,
+    "theta_ext": 15,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 15,
+    "T_cons_prechaud": 18,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "theta_souf3": 14.2,
+    "Q_prechaud": 0
+   }
+  },
+  {
+   "id": "reader-preheat-at-threshold-too",
+   "origin": "independent-reading",
+   "why": "theta_ext equal to the threshold",
+   "given": {
+    "theta_souf2": 14.2,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.5,
+    "theta_ext": 15,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 15,
+    "T_cons_prechaud": 18,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "readings": {
+    "outdoors-at-the-limit": "at-the-limit-too"
+   },
+   "expect": {
+    "theta_souf3": 18,
+    "Q_prechaud": 1911.4
+   }
+  },
+  {
+   "id": "reader-preheat-already-warm",
+   "origin": "independent-reading",
+   "why": "supply air already warmer than the set temperature",
+   "given": {
+    "theta_souf2": 19.3,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.5,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 15,
+    "T_cons_prechaud": 18,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "theta_souf3": 19.3,
+    "Q_prechaud": 0
+   }
+  },
+  {
+   "id": "reader-preheat-no-season",
+   "origin": "independent-reading",
+   "why": "not the heating season",
+   "given": {
+    "theta_souf2": 14.2,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.5,
+    "theta_ext": 2,
+    "Aut_ch": 0,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 15,
+    "T_cons_prechaud": 18,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "theta_souf3": 14.2,
+    "Q_prechaud": 0
+   }
+  },
+  {
+   "id": "reader-winter-steam",
+   "origin": "independent-reading",
+   "why": "steam, no limit",
+   "given": {
+    "theta_souf2": 18,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.5,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "steam",
+    "omega_cons": 0.007
+   },
+   "expect": {
+    "theta_souf3": 18,
+    "omega_souf3": 0.007,
+    "Q_HR": 3751.5
+   }
+  },
+  {
+   "id": "reader-winter-steam-other-code",
+   "origin": "independent-reading",
+   "why": "steam, no limit",
+   "given": {
+    "theta_souf2": 18,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.5,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.007
+   },
+   "expect": {
+    "theta_souf3": 11.2156461328729,
+    "omega_souf3": 0.00672893242316268,
+    "Q_HR": 0
+   }
+  },
+  {
+   "id": "reader-winter-steam-limit",
+   "origin": "independent-reading",
+   "why": "steam, limited by saturation",
+   "given": {
+    "theta_souf2": 8,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.5,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "steam",
+    "omega_cons": 0.0085
+   },
+   "expect": {
+    "theta_souf3": 8,
+    "omega_souf3": 0.00669339069528695,
+    "Q_HR": 3368.08506445633
+   }
+  },
+  {
+   "id": "reader-winter-evap",
+   "origin": "independent-reading",
+   "why": "evaporation, no limit",
+   "given": {
+    "theta_souf2": 20,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.5,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.006
+   },
+   "expect": {
+    "theta_souf3": 15.0278330019881,
+    "omega_souf3": 0.006,
+    "Q_HR": 0
+   }
+  },
+  {
+   "id": "reader-winter-evap-kilograms",
+   "origin": "independent-reading",
+   "why": "evaporation, no limit",
+   "given": {
+    "theta_souf2": 20,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.5,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.006
+   },
+   "readings": {
+    "grams-or-kilograms": "as-printed"
+   },
+   "expect": {
+    "theta_souf3": 15.0278330019881,
+    "omega_souf3": 0.006,
+    "Q_HR": 0
+   }
+  },
+  {
+   "id": "reader-winter-evap-other-code",
+   "origin": "independent-reading",
+   "why": "evaporation, no limit",
+   "given": {
+    "theta_souf2": 20,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.5,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "steam",
+    "omega_cons": 0.006
+   },
+   "expect": {
+    "theta_souf3": 20,
+    "omega_souf3": 0.006,
+    "Q_HR": 2501
+   }
+  },
+  {
+   "id": "reader-winter-evap-limit",
+   "origin": "independent-reading",
+   "why": "evaporation, limited by Eq.530",
+   "given": {
+    "theta_souf2": 18,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.5,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.008
+   },
+   "expect": {
+    "theta_souf3": 11.2156461328729,
+    "omega_souf3": 0.00672893242316268,
+    "Q_HR": 0
+   }
+  },
+  {
+   "id": "reader-winter-evap-limit-kilograms",
+   "origin": "independent-reading",
+   "why": "evaporation, limited by Eq.530",
+   "given": {
+    "theta_souf2": 18,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.5,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.008
+   },
+   "readings": {
+    "grams-or-kilograms": "as-printed"
+   },
+   "expect": {
+    "theta_souf3": 8.05566600397614,
+    "omega_souf3": 0.008,
+    "Q_HR": 0
+   }
+  },
+  {
+   "id": "reader-winter-reached",
+   "origin": "independent-reading",
+   "why": "set humidity already reached (evaporation)",
+   "given": {
+    "theta_souf2": 20,
+    "omega_souf2": 0.0075,
+    "q_m_sou_cond": 0.5,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.007
+   },
+   "expect": {
+    "theta_souf3": 20,
+    "omega_souf3": 0.0075,
+    "Q_HR": 0
+   }
+  },
+  {
+   "id": "reader-winter-reached-kilograms",
+   "origin": "independent-reading",
+   "why": "set humidity already reached (evaporation)",
+   "given": {
+    "theta_souf2": 20,
+    "omega_souf2": 0.0075,
+    "q_m_sou_cond": 0.5,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.007
+   },
+   "readings": {
+    "grams-or-kilograms": "as-printed"
+   },
+   "expect": {
+    "theta_souf3": 20,
+    "omega_souf3": 0.0075,
+    "Q_HR": 0
+   }
+  },
+  {
+   "id": "reader-winter-reached-steam",
+   "origin": "independent-reading",
+   "why": "set humidity already reached (steam)",
+   "given": {
+    "theta_souf2": 20,
+    "omega_souf2": 0.0075,
+    "q_m_sou_cond": 0.5,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "steam",
+    "omega_cons": 0.007
+   },
+   "expect": {
+    "theta_souf3": 20,
+    "omega_souf3": 0.0075,
+    "Q_HR": 0
+   }
+  },
+  {
+   "id": "reader-winter-none",
+   "origin": "independent-reading",
+   "why": "no humidifier, or not the season",
+   "given": {
+    "theta_souf2": 20,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.5,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "theta_souf3": 20,
+    "omega_souf3": 0.004,
+    "Q_HR": 0
+   }
+  },
+  {
+   "id": "reader-winter-steam-supersaturated",
+   "origin": "independent-reading",
+   "why": "steam, incoming air more humid than saturated: water disappears",
+   "given": {
+    "theta_souf2": 8,
+    "omega_souf2": 0.0076,
+    "q_m_sou_cond": 0.5,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "steam",
+    "omega_cons": 0.007
+   },
+   "expect": {
+    "theta_souf3": 8,
+    "omega_souf3": 0.00669339069528695,
+    "Q_HR": 0
+   }
+  },
+  {
+   "id": "reader-b-07",
+   "origin": "independent-reading",
+   "why": "small flow, set humidity reached",
+   "given": {
+    "theta_souf2": 20,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.1,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.006
+   },
+   "expect": {
+    "omega_souf3": 0.006,
+    "theta_souf3": 15.0278330019881,
+    "W_aux_chaudHR": 0.336514610433574
+   }
+  },
+  {
+   "id": "reader-b-07-litres",
+   "origin": "independent-reading",
+   "why": "small flow, set humidity reached",
+   "given": {
+    "theta_souf2": 20,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.1,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.006
+   },
+   "readings": {
+    "units-of-the-pump": "litres-per-hour"
+   },
+   "expect": {
+    "omega_souf3": 0.006,
+    "theta_souf3": 15.0278330019881,
+    "W_aux_chaudHR": 1.10851796958047
+   }
+  },
+  {
+   "id": "reader-b-08",
+   "origin": "independent-reading",
+   "why": "cool air, limited",
+   "given": {
+    "theta_souf2": 10,
+    "omega_souf2": 0.003,
+    "q_m_sou_cond": 2,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.005
+   },
+   "expect": {
+    "omega_souf3": 0.00477146329865773,
+    "theta_souf3": 5.59599432411234,
+    "W_aux_chaudHR": 5.95866181857554
+   }
+  },
+  {
+   "id": "reader-b-08-litres",
+   "origin": "independent-reading",
+   "why": "cool air, limited",
+   "given": {
+    "theta_souf2": 10,
+    "omega_souf2": 0.003,
+    "q_m_sou_cond": 2,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.005
+   },
+   "readings": {
+    "units-of-the-pump": "litres-per-hour"
+   },
+   "expect": {
+    "omega_souf3": 0.00477146329865773,
+    "theta_souf3": 5.59599432411234,
+    "W_aux_chaudHR": 8.15531279668668
+   }
+  },
+  {
+   "id": "reader-b-09",
+   "origin": "independent-reading",
+   "why": "limited, set humidity 0.012",
+   "given": {
+    "theta_souf2": 25,
+    "omega_souf2": 0.005,
+    "q_m_sou_cond": 15,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.012
+   },
+   "expect": {
+    "omega_souf3": 0.00872064492091792,
+    "theta_souf3": 15.7501660564456,
+    "W_aux_chaudHR": 93.2346803878126
+   }
+  },
+  {
+   "id": "reader-b-09-litres",
+   "origin": "independent-reading",
+   "why": "limited, set humidity 0.012",
+   "given": {
+    "theta_souf2": 25,
+    "omega_souf2": 0.005,
+    "q_m_sou_cond": 15,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.012
+   },
+   "readings": {
+    "units-of-the-pump": "litres-per-hour"
+   },
+   "expect": {
+    "omega_souf3": 0.00872064492091792,
+    "theta_souf3": 15.7501660564456,
+    "W_aux_chaudHR": 14.3836675830165
+   }
+  },
+  {
+   "id": "reader-b-10",
+   "origin": "independent-reading",
+   "why": "set humidity exactly 1 kg/kg: always the limit",
+   "given": {
+    "theta_souf2": 22,
+    "omega_souf2": 0.0045,
+    "q_m_sou_cond": 6,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "evaporation",
+    "omega_cons": 1
+   },
+   "expect": {
+    "omega_souf3": 0.00779809218893754,
+    "theta_souf3": 13.8006674308819,
+    "W_aux_chaudHR": 33.2117179753021
+   }
+  },
+  {
+   "id": "reader-b-10-litres",
+   "origin": "independent-reading",
+   "why": "set humidity exactly 1 kg/kg: always the limit",
+   "given": {
+    "theta_souf2": 22,
+    "omega_souf2": 0.0045,
+    "q_m_sou_cond": 6,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "evaporation",
+    "omega_cons": 1
+   },
+   "readings": {
+    "units-of-the-pump": "litres-per-hour"
+   },
+   "expect": {
+    "omega_souf3": 0.00779809218893754,
+    "theta_souf3": 13.8006674308819,
+    "W_aux_chaudHR": 12.3004420510212
+   }
+  },
+  {
+   "id": "reader-b-11",
+   "origin": "independent-reading",
+   "why": "much water, set humidity reached",
+   "given": {
+    "theta_souf2": 35,
+    "omega_souf2": 0.007,
+    "q_m_sou_cond": 40,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.011
+   },
+   "expect": {
+    "omega_souf3": 0.011,
+    "theta_souf3": 25.0556660039761,
+    "W_aux_chaudHR": 263.77187753702
+   }
+  },
+  {
+   "id": "reader-b-11-litres",
+   "origin": "independent-reading",
+   "why": "much water, set humidity reached",
+   "given": {
+    "theta_souf2": 35,
+    "omega_souf2": 0.007,
+    "q_m_sou_cond": 40,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.011
+   },
+   "readings": {
+    "units-of-the-pump": "litres-per-hour"
+   },
+   "expect": {
+    "omega_souf3": 0.011,
+    "theta_souf3": 25.0556660039761,
+    "W_aux_chaudHR": 19.628897342036
+   }
+  },
+  {
+   "id": "reader-b-12",
+   "origin": "independent-reading",
+   "why": "very much water, limited, set humidity 0.02",
+   "given": {
+    "theta_souf2": 32,
+    "omega_souf2": 0.006,
+    "q_m_sou_cond": 60,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.02
+   },
+   "expect": {
+    "omega_souf3": 0.0108663763013808,
+    "theta_souf3": 19.9017821771836,
+    "W_aux_chaudHR": 473.455100660974
+   }
+  },
+  {
+   "id": "reader-b-12-litres",
+   "origin": "independent-reading",
+   "why": "very much water, limited, set humidity 0.02",
+   "given": {
+    "theta_souf2": 32,
+    "omega_souf2": 0.006,
+    "q_m_sou_cond": 60,
+    "theta_ext": 5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 0,
+    "T_cons_prechaud": 0,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.02
+   },
+   "readings": {
+    "units-of-the-pump": "litres-per-hour"
+   },
+   "expect": {
+    "omega_souf3": 0.0108663763013808,
+    "theta_souf3": 19.9017821771836,
+    "W_aux_chaudHR": 36.9570105625301
+   }
+  },
+  {
+   "id": "reader-d-02",
+   "origin": "independent-reading",
+   "why": "preheating on",
+   "given": {
+    "theta_souf2": 15.2,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 1.2,
+    "theta_ext": 7,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 19,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "theta_souf3": 19,
+    "Q_prechaud": 4587.36
+   }
+  },
+  {
+   "id": "coil-only",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "Q_prechaud": 4164.84,
+    "omega_souf3": 0.004,
+    "theta_souf3": 18,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 18,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.00675633523048367,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "no-coil",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.004,
+    "theta_souf3": 13.4,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 13.4,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.00675633523048367,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "too-warm-outdoors-for-the-coil",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 12.5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.004,
+    "theta_souf3": 13.4,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 13.4,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.00675633523048367,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "outdoors-at-the-limit-of-the-coil",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 12,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.004,
+    "theta_souf3": 13.4,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 13.4,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.00675633523048367,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "air-already-warm-enough",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 19,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.004,
+    "theta_souf3": 19,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 19,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.00675633523048367,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "steam",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "steam",
+    "omega_cons": 0.007
+   },
+   "expect": {
+    "Q_prechaud": 4164.84,
+    "omega_souf3": 0.007,
+    "theta_souf3": 18,
+    "Q_HR": 6752.7,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 18,
+    "hum_active": 1,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.013061863979103593,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "steam-up-to-saturation",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "steam",
+    "omega_cons": 0.02
+   },
+   "expect": {
+    "Q_prechaud": 4164.84,
+    "omega_souf3": 0.013061863979103593,
+    "theta_souf3": 18,
+    "Q_HR": 20397.349630564277,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 18,
+    "hum_active": 1,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.013061863979103593,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "steam-in-humid-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": 0.008,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "steam",
+    "omega_cons": 0.007
+   },
+   "expect": {
+    "Q_prechaud": 4164.84,
+    "omega_souf3": 0.008,
+    "theta_souf3": 18,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 18,
+    "hum_active": 1,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.013061863979103593,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "water",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.006
+   },
+   "expect": {
+    "Q_prechaud": 4164.84,
+    "omega_souf3": 0.006,
+    "theta_souf3": 13.027833001988071,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 3.0280061718420197
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 18,
+    "hum_active": 1,
+    "theta_wet": 18,
+    "omega_wet": 0.004,
+    "omega_log": 4,
+    "d_first": 3.1266,
+    "g_wet": 7.411120669474293,
+    "passes": 3,
+    "d_last": 3.4266,
+    "Omega_last": -1.1606462172508338,
+    "Omega_prev": 6.3591852932843125,
+    "FADIAB": 3.4111655289533442,
+    "omega_gain": 0.0034111655289533445,
+    "omega_lim_hum": 0.006728932423162676,
+    "q_m_eau_hiver": 0.0018
+   }
+  },
+  {
+   "id": "water-up-to-80-percent",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.02
+   },
+   "expect": {
+    "Q_prechaud": 4164.84,
+    "omega_souf3": 0.006728932423162676,
+    "theta_souf3": 11.21564613287291,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 4.131262366804991
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 18,
+    "hum_active": 1,
+    "theta_wet": 18,
+    "omega_wet": 0.004,
+    "omega_log": 4,
+    "d_first": 3.1266,
+    "g_wet": 7.411120669474293,
+    "passes": 3,
+    "d_last": 3.4266,
+    "Omega_last": -1.1606462172508338,
+    "Omega_prev": 6.3591852932843125,
+    "FADIAB": 3.4111655289533442,
+    "omega_gain": 0.0034111655289533445,
+    "omega_lim_hum": 0.006728932423162676,
+    "q_m_eau_hiver": 0.002456039180846408
+   }
+  },
+  {
+   "id": "water-in-humid-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": 0.0065,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.006
+   },
+   "expect": {
+    "Q_prechaud": 4164.84,
+    "omega_souf3": 0.0065,
+    "theta_souf3": 18,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 18,
+    "hum_active": 1,
+    "theta_wet": 18,
+    "omega_wet": 0.0065,
+    "omega_log": 6.5,
+    "d_first": 2.2176,
+    "g_wet": 8.860836345654207,
+    "passes": 2,
+    "d_last": 2.4176,
+    "Omega_last": -3.9375676855472337,
+    "Omega_prev": 3.0072242925577926,
+    "FADIAB": 2.3609018627777294,
+    "omega_gain": 0.0023609018627777294,
+    "omega_lim_hum": 0.008388721490222184,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "water-without-a-coil",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 8,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.02
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.005049058837100914,
+    "theta_souf3": 5.39195213559703,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 1.5884537482879235
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 8,
+    "hum_active": 1,
+    "theta_wet": 8,
+    "omega_wet": 0.004,
+    "omega_log": 4,
+    "d_first": 0.5816,
+    "g_wet": 5.311212067231995,
+    "passes": 8,
+    "d_last": 1.3816,
+    "Omega_last": -6.171008534633073,
+    "Omega_prev": 2.610038624721862,
+    "FADIAB": 1.311323546376143,
+    "omega_gain": 0.0013113235463761432,
+    "omega_lim_hum": 0.005049058837100914,
+    "q_m_eau_hiver": 0.0009441529533908231
+   }
+  },
+  {
+   "id": "water-in-saturated-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 18,
+    "omega_souf2": 0.0135,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.02
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0135,
+    "theta_souf3": 18,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 18,
+    "hum_active": 1,
+    "theta_wet": 18,
+    "omega_wet": 0.0135,
+    "omega_log": 13.5,
+    "d_first": 0,
+    "g_wet": 13.359471714508569,
+    "passes": 0,
+    "d_last": 0,
+    "Omega_last": -8.347190417429092,
+    "Omega_prev": -8.347190417429092,
+    "FADIAB": 0,
+    "omega_gain": 0,
+    "omega_lim_hum": 0.0135,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "water-in-air-below-zero",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": -4,
+    "omega_souf2": 0.001,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": -6,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.02
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0019598017697597995,
+    "theta_souf3": -6.386147342116559,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 1.4533184138020374
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": -4,
+    "hum_active": 1,
+    "theta_wet": -4,
+    "omega_wet": 0.001,
+    "omega_log": 1,
+    "d_first": 0,
+    "g_wet": 2.1997479810613476,
+    "passes": 12,
+    "d_last": 1.2,
+    "Omega_last": -0.037478163053598634,
+    "Omega_prev": 15.087626065519629,
+    "FADIAB": 1.1997522121997493,
+    "omega_gain": 0.0011997522121997494,
+    "omega_lim_hum": 0.0019598017697597995,
+    "q_m_eau_hiver": 0.0008638215927838195
+   }
+  },
+  {
+   "id": "water-in-very-dry-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": 1e-05,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.02
+   },
+   "expect": {
+    "Q_prechaud": 4164.84,
+    "omega_souf3": 0.004254954785968296,
+    "theta_souf3": 7.446687952577826,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 6.425199421331098
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 18,
+    "hum_active": 1,
+    "theta_wet": 18,
+    "omega_wet": 1e-05,
+    "omega_log": 0.01,
+    "d_first": 4.577364,
+    "g_wet": 5.316084138291716,
+    "passes": 8,
+    "d_last": 5.377364,
+    "Omega_last": -6.246010294282705,
+    "Omega_prev": 2.5301100856269585,
+    "FADIAB": 5.30619348246037,
+    "omega_gain": 0.005306193482460369,
+    "omega_lim_hum": 0.004254954785968296,
+    "q_m_eau_hiver": 0.003820459307371466
+   }
+  },
+  {
+   "id": "a-lot-of-water",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 30,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 35,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.02
+   },
+   "expect": {
+    "Q_prechaud": 651888,
+    "omega_souf3": 0.01004548562653136,
+    "theta_souf3": 19.97041794040265,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 298.1875004250633
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 35,
+    "hum_active": 1,
+    "theta_wet": 35,
+    "omega_wet": 0.004,
+    "omega_log": 4,
+    "d_first": 7.4531,
+    "g_wet": 11.556850392845543,
+    "passes": 2,
+    "d_last": 7.6531,
+    "Omega_last": -6.0193920581708165,
+    "Omega_prev": 0.23497878685987583,
+    "FADIAB": 7.5568570331642,
+    "omega_gain": 0.0075568570331642,
+    "omega_lim_hum": 0.01004548562653136,
+    "q_m_eau_hiver": 0.18136456879594082
+   }
+  },
+  {
+   "id": "not-the-heating-season",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 0,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "steam",
+    "omega_cons": 0.007
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.004,
+    "theta_souf3": 13.4,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 13.4,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.009668155243102787,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "stronger-ventilation",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 1,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.006
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.004,
+    "theta_souf3": 13.4,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 13.4,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.00675633523048367,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "no-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.006
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.006,
+    "theta_souf3": 13.027833001988071,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 18,
+    "hum_active": 1,
+    "theta_wet": 18,
+    "omega_wet": 0.004,
+    "omega_log": 4,
+    "d_first": 3.1266,
+    "g_wet": 7.411120669474293,
+    "passes": 3,
+    "d_last": 3.4266,
+    "Omega_last": -1.1606462172508338,
+    "Omega_prev": 6.3591852932843125,
+    "FADIAB": 3.4111655289533442,
+    "omega_gain": 0.0034111655289533445,
+    "omega_lim_hum": 0.006728932423162676,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "refused-negative-flow",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": -0.1,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-season",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 0.5,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-status",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0.5,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-humidity",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "none",
+    "omega_cons": -0.001
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-water-than-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "none",
+    "omega_cons": 1.1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-far-below-zero",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": -236,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-water-in-air-of-61-degrees",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 61,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.006
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-water-in-air-of-60-degrees",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 60,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.006
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-water-in-air-of-minus-50-degrees",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": -50,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.006
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-water-in-impossible-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": 0.1,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.006
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "air-with-less-than-no-water",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": -0.0005,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 18,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.02
+   },
+   "expect": {
+    "Q_prechaud": 4164.84,
+    "omega_souf3": 0.0037449547859682956,
+    "theta_souf3": 7.446687952577826,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 6.425199421331098
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 18,
+    "hum_active": 1,
+    "theta_wet": 18,
+    "omega_wet": 1e-05,
+    "omega_log": 0.01,
+    "d_first": 4.577364,
+    "g_wet": 5.316084138291716,
+    "passes": 8,
+    "d_last": 5.377364,
+    "Omega_last": -6.246010294282705,
+    "Omega_prev": 2.5301100856269585,
+    "FADIAB": 5.30619348246037,
+    "omega_gain": 0.005306193482460369,
+    "omega_lim_hum": 0.0037449547859682956,
+    "q_m_eau_hiver": 0.003820459307371466
+   }
+  },
+  {
+   "id": "refused-set-temperature-below-zero",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.4,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": 2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": -1,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "coil-set-to-zero",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": -3,
+    "omega_souf2": 0.004,
+    "q_m_sou_cond": 0.9,
+    "theta_ext": -6,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12,
+    "T_cons_prechaud": 0,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "Q_prechaud": 2716.2,
+    "omega_souf3": 0.004,
+    "theta_souf3": 0,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 0,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.00675633523048367,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 25.3,
+    "omega_souf2": 0.0091,
+    "q_m_sou_cond": 0,
+    "theta_ext": 14.6,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 8.9,
+    "T_cons_prechaud": 20.4,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.0085
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0091,
+    "theta_souf3": 25.3,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 25.3,
+    "hum_active": 1,
+    "theta_wet": 25.3,
+    "omega_wet": 0.0091,
+    "omega_log": 9.1,
+    "d_first": 3.13009,
+    "g_wet": 12.361915720083196,
+    "passes": 2,
+    "d_last": 3.33009,
+    "Omega_last": -4.164142894770661,
+    "Omega_prev": 1.9472051606332972,
+    "FADIAB": 3.2619521217934313,
+    "omega_gain": 0.003261952121793431,
+    "omega_lim_hum": 0.011709561697434746,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 0.6,
+    "omega_souf2": 0.006,
+    "q_m_sou_cond": 1.41,
+    "theta_ext": -1.7,
+    "Aut_ch": 0,
+    "i_rafnoc_active": 1,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 9.2,
+    "T_cons_prechaud": 16.3,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.006,
+    "theta_souf3": 0.6,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 0.6,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.00875633523048367,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 10.2,
+    "omega_souf2": 0.0015,
+    "q_m_sou_cond": 5.66,
+    "theta_ext": -1.7,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 14.4,
+    "T_cons_prechaud": 15.7,
+    "type_hiver": "steam",
+    "omega_cons": 0.0041
+   },
+   "expect": {
+    "Q_prechaud": 31316.78,
+    "omega_souf3": 0.0041,
+    "theta_souf3": 15.7,
+    "Q_HR": 36804.716,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 15.7,
+    "hum_active": 1,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.011253140752084483,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 5.1,
+    "omega_souf2": 0.0104,
+    "q_m_sou_cond": 0.51,
+    "theta_ext": -2.7,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 1,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 15.3,
+    "T_cons_prechaud": 20.6,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.0122
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0104,
+    "theta_souf3": 5.1,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 5.1,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.01315633523048367,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 8.7,
+    "omega_souf2": 0.0076,
+    "q_m_sou_cond": 2.75,
+    "theta_ext": 2.4,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 10.3,
+    "T_cons_prechaud": 19.8,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.005
+   },
+   "expect": {
+    "Q_prechaud": 30708.15,
+    "omega_souf3": 0.0076,
+    "theta_souf3": 19.8,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 19.8,
+    "hum_active": 1,
+    "theta_wet": 19.8,
+    "omega_wet": 0.0076,
+    "omega_log": 7.6,
+    "d_first": 2.27574,
+    "g_wet": 9.97315129008061,
+    "passes": 1,
+    "d_last": 2.37574,
+    "Omega_last": -0.1714770026334884,
+    "Omega_prev": 6.467274047855802,
+    "FADIAB": 2.3731570291771846,
+    "omega_gain": 0.0023731570291771844,
+    "omega_lim_hum": 0.009498525623341747,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 9.8,
+    "omega_souf2": 0.0009,
+    "q_m_sou_cond": 5.98,
+    "theta_ext": -5.3,
+    "Aut_ch": 0,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 7,
+    "T_cons_prechaud": 20.8,
+    "type_hiver": "steam",
+    "omega_cons": 0.0053
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0009,
+    "theta_souf3": 9.8,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 9.8,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.0075798652680794144,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 32.3,
+    "omega_souf2": 0.0049,
+    "q_m_sou_cond": 0,
+    "theta_ext": 15.8,
+    "Aut_ch": 0,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 10.7,
+    "T_cons_prechaud": 23.5,
+    "type_hiver": "steam",
+    "omega_cons": 0.007
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0049,
+    "theta_souf3": 32.3,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 32.3,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.031150988500754432,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 1.6,
+    "omega_souf2": 0.0033,
+    "q_m_sou_cond": 0.2,
+    "theta_ext": -8.8,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 14.5,
+    "T_cons_prechaud": 18.4,
+    "type_hiver": "steam",
+    "omega_cons": 0.0069
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.004235801335129298,
+    "theta_souf3": 1.6,
+    "Q_HR": 468.08782783167516,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 1.6,
+    "hum_active": 1,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.004235801335129298,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 6,
+    "omega_souf2": 0.0042,
+    "q_m_sou_cond": 1.5,
+    "theta_ext": 1.8,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 1,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 9.6,
+    "T_cons_prechaud": 14.1,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0042,
+    "theta_souf3": 6,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 6,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.0069563352304836705,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 19.8,
+    "omega_souf2": 0.0088,
+    "q_m_sou_cond": 0.31,
+    "theta_ext": 5.1,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12.9,
+    "T_cons_prechaud": 16.2,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.0078
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0088,
+    "theta_souf3": 19.8,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 19.8,
+    "hum_active": 1,
+    "theta_wet": 19.8,
+    "omega_wet": 0.0088,
+    "omega_log": 8.8,
+    "d_first": 1.83942,
+    "g_wet": 10.730202384737924,
+    "passes": 1,
+    "d_last": 1.93942,
+    "Omega_last": -0.5935387608943031,
+    "Omega_prev": 5.857668742734653,
+    "FADIAB": 1.930219571079361,
+    "omega_gain": 0.001930219571079361,
+    "omega_lim_hum": 0.01034417565686349,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 15.7,
+    "omega_souf2": 0.0104,
+    "q_m_sou_cond": 3.24,
+    "theta_ext": 2.5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 10.7,
+    "T_cons_prechaud": 22.7,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.008
+   },
+   "expect": {
+    "Q_prechaud": 22816.08,
+    "omega_souf3": 0.0104,
+    "theta_souf3": 22.7,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 22.7,
+    "hum_active": 1,
+    "theta_wet": 22.7,
+    "omega_wet": 0.0104,
+    "omega_log": 10.4,
+    "d_first": 1.99571,
+    "g_wet": 12.535545819432468,
+    "passes": 2,
+    "d_last": 2.19571,
+    "Omega_last": -3.6574013370872196,
+    "Omega_prev": 2.425622369593201,
+    "FADIAB": 2.1355852739847023,
+    "omega_gain": 0.0021355852739847023,
+    "omega_lim_hum": 0.012108468219187762,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": -1,
+    "omega_souf2": 0.0094,
+    "q_m_sou_cond": 0,
+    "theta_ext": -12.4,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 14.9,
+    "T_cons_prechaud": 14.7,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0094,
+    "theta_souf3": 14.7,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 14.7,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.01215633523048367,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 3.9,
+    "omega_souf2": 0.0091,
+    "q_m_sou_cond": 0,
+    "theta_ext": -8.3,
+    "Aut_ch": 0,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 7.9,
+    "T_cons_prechaud": 16.9,
+    "type_hiver": "steam",
+    "omega_cons": 0.0092
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0091,
+    "theta_souf3": 3.9,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 3.9,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.005006944389351964,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 3.1,
+    "omega_souf2": 0.0017,
+    "q_m_sou_cond": 1.82,
+    "theta_ext": -7.3,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 15.3,
+    "T_cons_prechaud": 14.1,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.0074
+   },
+   "expect": {
+    "Q_prechaud": 20140.12,
+    "omega_souf3": 0.004643719136194162,
+    "theta_souf3": 6.781668429799602,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 9.008504078741396
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 14.1,
+    "hum_active": 1,
+    "theta_wet": 14.1,
+    "omega_wet": 0.0017,
+    "omega_log": 1.7,
+    "d_first": 2.97033,
+    "g_wet": 5.379604799546208,
+    "passes": 8,
+    "d_last": 3.77033,
+    "Omega_last": -7.894415154808437,
+    "Omega_prev": 0.8112764579705518,
+    "FADIAB": 3.6796489202427027,
+    "omega_gain": 0.003679648920242703,
+    "omega_lim_hum": 0.004643719136194162,
+    "q_m_eau_hiver": 0.005357568827873376
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": -1.3,
+    "omega_souf2": 0.0041,
+    "q_m_sou_cond": 0,
+    "theta_ext": -5.7,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 15,
+    "T_cons_prechaud": 16.7,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.0078
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.006561848416781457,
+    "theta_souf3": 10.579639273985663,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 16.7,
+    "hum_active": 1,
+    "theta_wet": 16.7,
+    "omega_wet": 0.0041,
+    "omega_log": 4.1,
+    "d_first": 2.75939,
+    "g_wet": 7.1772583183547525,
+    "passes": 4,
+    "d_last": 3.15939,
+    "Omega_last": -6.23286528535984,
+    "Omega_prev": 1.3608297033713515,
+    "FADIAB": 3.0773105209768206,
+    "omega_gain": 0.0030773105209768205,
+    "omega_lim_hum": 0.006561848416781457,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 5.4,
+    "omega_souf2": 0.0035,
+    "q_m_sou_cond": 0,
+    "theta_ext": -7.4,
+    "Aut_ch": 0,
+    "i_rafnoc_active": 1,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 10.1,
+    "T_cons_prechaud": 17.5,
+    "type_hiver": "steam",
+    "omega_cons": 0.01
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0035,
+    "theta_souf3": 5.4,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 5.4,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.005574373123945437,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 12.1,
+    "omega_souf2": 0.0096,
+    "q_m_sou_cond": 0.6,
+    "theta_ext": -2.2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 5.7,
+    "T_cons_prechaud": 22.6,
+    "type_hiver": "steam",
+    "omega_cons": 0.007
+   },
+   "expect": {
+    "Q_prechaud": 6337.8,
+    "omega_souf3": 0.0096,
+    "theta_souf3": 22.6,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 22.6,
+    "hum_active": 1,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.0174582301644908,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 2.9,
+    "omega_souf2": 0.0101,
+    "q_m_sou_cond": 1.82,
+    "theta_ext": 1.6,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 1,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 6.4,
+    "T_cons_prechaud": 22.2,
+    "type_hiver": "steam",
+    "omega_cons": 0.0078
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0101,
+    "theta_souf3": 2.9,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 2.9,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.004657618991754265,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": -6.2,
+    "omega_souf2": 0.0055,
+    "q_m_sou_cond": 0,
+    "theta_ext": -8.7,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 17.3,
+    "T_cons_prechaud": 18,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.0175
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0077156358520017254,
+    "theta_souf3": 12.49174426853249,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 18,
+    "hum_active": 1,
+    "theta_wet": 18,
+    "omega_wet": 0.0055,
+    "omega_log": 5.5,
+    "d_first": 2.5812,
+    "g_wet": 8.269514376050234,
+    "passes": 2,
+    "d_last": 2.7812,
+    "Omega_last": -0.8354205469904973,
+    "Omega_prev": 6.33238114079975,
+    "FADIAB": 2.7695448150021567,
+    "omega_gain": 0.0027695448150021566,
+    "omega_lim_hum": 0.0077156358520017254,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": -9.9,
+    "omega_souf2": 0.0072,
+    "q_m_sou_cond": 3.57,
+    "theta_ext": -12.8,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 15.6,
+    "T_cons_prechaud": 18.7,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.0078
+   },
+   "expect": {
+    "Q_prechaud": 102714.612,
+    "omega_souf3": 0.0078,
+    "theta_souf3": 17.20834990059642,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 3.6031683260861835
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 18.7,
+    "hum_active": 1,
+    "theta_wet": 18.7,
+    "omega_wet": 0.0072,
+    "omega_log": 7.2,
+    "d_first": 2.14123,
+    "g_wet": 9.454195391990543,
+    "passes": 2,
+    "d_last": 2.34123,
+    "Omega_last": -5.876552283202002,
+    "Omega_prev": 0.8775509725782178,
+    "FADIAB": 2.2542228569248213,
+    "omega_gain": 0.002254222856924821,
+    "omega_lim_hum": 0.009003378285539857,
+    "q_m_eau_hiver": 0.002142
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 5,
+    "omega_souf2": 0.0078,
+    "q_m_sou_cond": 0,
+    "theta_ext": -12.5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 7,
+    "T_cons_prechaud": 17.1,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0078,
+    "theta_souf3": 17.1,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 17.1,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.01055633523048367,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 18.9,
+    "omega_souf2": 0.0089,
+    "q_m_sou_cond": 0.36,
+    "theta_ext": 10.5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 16.9,
+    "T_cons_prechaud": 19.1,
+    "type_hiver": "steam",
+    "omega_cons": 0.0087
+   },
+   "expect": {
+    "Q_prechaud": 72.432,
+    "omega_souf3": 0.0089,
+    "theta_souf3": 19.1,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 19.1,
+    "hum_active": 1,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.014013590203216892,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": -11.6,
+    "omega_souf2": 0.0076,
+    "q_m_sou_cond": 4.67,
+    "theta_ext": -15,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 13.7,
+    "T_cons_prechaud": 21.9,
+    "type_hiver": "steam",
+    "omega_cons": 0.0109
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0015175311647789107,
+    "theta_souf3": -11.6,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": -11.6,
+    "hum_active": 1,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.0015175311647789107,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 5.2,
+    "omega_souf2": 0.0063,
+    "q_m_sou_cond": 4.56,
+    "theta_ext": 0.5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 11.4,
+    "T_cons_prechaud": 16.4,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.0143
+   },
+   "expect": {
+    "Q_prechaud": 51378.432,
+    "omega_souf3": 0.007950543271418512,
+    "theta_souf3": 12.296611608531116,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 12.651883932832485
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 16.4,
+    "hum_active": 1,
+    "theta_wet": 16.4,
+    "omega_wet": 0.0063,
+    "omega_log": 6.3,
+    "d_first": 1.88312,
+    "g_wet": 8.36313268523301,
+    "passes": 2,
+    "d_last": 2.08312,
+    "Omega_last": -1.4217645132833832,
+    "Omega_prev": 5.708123046808215,
+    "FADIAB": 2.06317908927314,
+    "omega_gain": 0.0020631790892731397,
+    "omega_lim_hum": 0.007950543271418512,
+    "q_m_eau_hiver": 0.0075264773176684134
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 22.8,
+    "omega_souf2": 0.0086,
+    "q_m_sou_cond": 2.21,
+    "theta_ext": 15.3,
+    "Aut_ch": 0,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 6.3,
+    "T_cons_prechaud": 23.9,
+    "type_hiver": "steam",
+    "omega_cons": 0.0178
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0086,
+    "theta_souf3": 22.8,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 22.8,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.017675685457911202,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 23.6,
+    "omega_souf2": 0.0069,
+    "q_m_sou_cond": 0,
+    "theta_ext": 12.2,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 7.5,
+    "T_cons_prechaud": 14.5,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0069,
+    "theta_souf3": 23.6,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 23.6,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.00965633523048367,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 20.7,
+    "omega_souf2": 0.0092,
+    "q_m_sou_cond": 2.3,
+    "theta_ext": 13.3,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 15,
+    "T_cons_prechaud": 17.8,
+    "type_hiver": "steam",
+    "omega_cons": 0.0182
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.015506304082479909,
+    "theta_souf3": 20.7,
+    "Q_HR": 36275.75297364918,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 20.7,
+    "hum_active": 1,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.015506304082479909,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": -5.9,
+    "omega_souf2": 0.0092,
+    "q_m_sou_cond": 5.47,
+    "theta_ext": -14.4,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 6.7,
+    "T_cons_prechaud": 15.8,
+    "type_hiver": "steam",
+    "omega_cons": 0.0154
+   },
+   "expect": {
+    "Q_prechaud": 119411.194,
+    "omega_souf3": 0.011326946460648446,
+    "theta_souf3": 15.8,
+    "Q_HR": 29097.627246507236,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 15.8,
+    "hum_active": 1,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.011326946460648446,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 20.8,
+    "omega_souf2": 0.005,
+    "q_m_sou_cond": 1.87,
+    "theta_ext": 16.4,
+    "Aut_ch": 0,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 16.3,
+    "T_cons_prechaud": 19.2,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.0088
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.005,
+    "theta_souf3": 20.8,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 20.8,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.00775633523048367,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 4.5,
+    "omega_souf2": 0.0018,
+    "q_m_sou_cond": 3.1,
+    "theta_ext": -3.7,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 9.8,
+    "T_cons_prechaud": 14.2,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.0074
+   },
+   "expect": {
+    "Q_prechaud": 30250.42,
+    "omega_souf3": 0.004718754130188192,
+    "theta_souf3": 6.94373351928363,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 15.206786268263322
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 14.2,
+    "hum_active": 1,
+    "theta_wet": 14.2,
+    "omega_wet": 0.0018,
+    "omega_log": 1.8,
+    "d_first": 2.95942,
+    "g_wet": 5.448391532268983,
+    "passes": 7,
+    "d_last": 3.65942,
+    "Omega_last": -0.9574536114991681,
+    "Omega_prev": 7.764639810671775,
+    "FADIAB": 3.6484426627352398,
+    "omega_gain": 0.00364844266273524,
+    "omega_lim_hum": 0.004718754130188192,
+    "q_m_eau_hiver": 0.009048137803583396
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 3.77,
+    "theta_ext": 10.9,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 5.6,
+    "T_cons_prechaud": 14.6,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.0124
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.007954034390223108,
+    "theta_souf3": 12.844890646174958,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 13.64973275444943
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 18.2,
+    "hum_active": 1,
+    "theta_wet": 18.2,
+    "omega_wet": 0.0058,
+    "omega_log": 5.8,
+    "d_first": 2.52302,
+    "g_wet": 8.49248279084573,
+    "passes": 2,
+    "d_last": 2.72302,
+    "Omega_last": -2.1575535109085546,
+    "Omega_prev": 4.9217280645134895,
+    "FADIAB": 2.6925429877788845,
+    "omega_gain": 0.0026925429877788843,
+    "omega_lim_hum": 0.007954034390223108,
+    "q_m_eau_hiver": 0.008120709651141115
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0109,
+    "q_m_sou_cond": 5.42,
+    "theta_ext": 11.1,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 14.9,
+    "T_cons_prechaud": 20.8,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0109,
+    "theta_souf3": 25.1,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 25.1,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.01365633523048367,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 21.9,
+    "omega_souf2": 0.0029,
+    "q_m_sou_cond": 5.9,
+    "theta_ext": 7.8,
+    "Aut_ch": 0,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 16.1,
+    "T_cons_prechaud": 21.4,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0029,
+    "theta_souf3": 21.9,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 21.9,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.0056563352304836705,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 25.6,
+    "omega_souf2": 0.0098,
+    "q_m_sou_cond": 1.11,
+    "theta_ext": 15.7,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 11.6,
+    "T_cons_prechaud": 15.6,
+    "type_hiver": "steam",
+    "omega_cons": 0.0057
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0098,
+    "theta_souf3": 25.6,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 25.6,
+    "hum_active": 1,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.020978504360171638,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": -2.6,
+    "omega_souf2": 0.0076,
+    "q_m_sou_cond": 5.84,
+    "theta_ext": -11.4,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 1,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 9.2,
+    "T_cons_prechaud": 21.1,
+    "type_hiver": "steam",
+    "omega_cons": 0.0135
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0076,
+    "theta_souf3": -2.6,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": -2.6,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.003094453104477497,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.01,
+    "q_m_sou_cond": 2.36,
+    "theta_ext": 12.7,
+    "Aut_ch": 0,
+    "i_rafnoc_active": 1,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 9.6,
+    "T_cons_prechaud": 17.3,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.0079
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.01,
+    "theta_souf3": 18.2,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 18.2,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.012756335230483671,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13.1,
+    "omega_souf2": 0.0068,
+    "q_m_sou_cond": 1.04,
+    "theta_ext": -0.4,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12.1,
+    "T_cons_prechaud": 16.7,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.0047
+   },
+   "expect": {
+    "Q_prechaud": 3766.464,
+    "omega_souf3": 0.0068,
+    "theta_souf3": 16.7,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 16.7,
+    "hum_active": 1,
+    "theta_wet": 16.7,
+    "omega_wet": 0.0068,
+    "omega_log": 6.8,
+    "d_first": 1.77767,
+    "g_wet": 8.729491966494027,
+    "passes": 2,
+    "d_last": 1.97767,
+    "Omega_last": -3.363437751290291,
+    "Omega_prev": 3.6277117098272162,
+    "FADIAB": 1.9295600608548475,
+    "omega_gain": 0.0019295600608548475,
+    "omega_lim_hum": 0.008343648048683878,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 9.3,
+    "omega_souf2": 0.003,
+    "q_m_sou_cond": 2.44,
+    "theta_ext": -3.8,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 13.2,
+    "T_cons_prechaud": 23.3,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.0085
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.004663816999301773,
+    "theta_souf3": 5.163612012670244,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 6.827363280663456
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 9.3,
+    "hum_active": 1,
+    "theta_wet": 9.3,
+    "omega_wet": 0.003,
+    "omega_log": 3,
+    "d_first": 1.27605,
+    "g_wet": 5.079751095537668,
+    "passes": 9,
+    "d_last": 2.17605,
+    "Omega_last": -8.624424488752167,
+    "Omega_prev": 0.3333407611812348,
+    "FADIAB": 2.0797712491272162,
+    "omega_gain": 0.0020797712491272165,
+    "omega_lim_hum": 0.004663816999301773,
+    "q_m_eau_hiver": 0.0040597134782963265
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 34,
+    "omega_souf2": 0.0039,
+    "q_m_sou_cond": 1.76,
+    "theta_ext": 17.1,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 14.1,
+    "T_cons_prechaud": 17.4,
+    "type_hiver": "steam",
+    "omega_cons": 0.0077
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0077,
+    "theta_souf3": 34,
+    "Q_HR": 16726.688,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 34,
+    "hum_active": 1,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.03433020745983858,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 13,
+    "omega_souf2": 0.0061,
+    "q_m_sou_cond": 2.23,
+    "theta_ext": 5.9,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 17.3,
+    "T_cons_prechaud": 22.5,
+    "type_hiver": "steam",
+    "omega_cons": 0.0045
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0061,
+    "theta_souf3": 13,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 13,
+    "hum_active": 1,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.009413533492484383,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 14.3,
+    "omega_souf2": 0.0092,
+    "q_m_sou_cond": 0.59,
+    "theta_ext": 10.9,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 8.4,
+    "T_cons_prechaud": 23.9,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.0133
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.009521224531869753,
+    "theta_souf3": 13.501408991842693,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0.31888583844381674
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 14.3,
+    "hum_active": 1,
+    "theta_wet": 14.3,
+    "omega_wet": 0.0092,
+    "omega_log": 9.2,
+    "d_first": 0.29423,
+    "g_wet": 9.60151458277488,
+    "passes": 2,
+    "d_last": 0.49423,
+    "Omega_last": -6.220970196498105,
+    "Omega_prev": 0.4899411445294543,
+    "FADIAB": 0.4015306648371909,
+    "omega_gain": 0.0004015306648371909,
+    "omega_lim_hum": 0.009521224531869753,
+    "q_m_eau_hiver": 0.0001895224738031541
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 10.5,
+    "omega_souf2": 0.0106,
+    "q_m_sou_cond": 3.2,
+    "theta_ext": -4,
+    "Aut_ch": 0,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 11,
+    "T_cons_prechaud": 20.7,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0106,
+    "theta_souf3": 10.5,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 10.5,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.01335633523048367,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 0.2,
+    "omega_souf2": 0.0035,
+    "q_m_sou_cond": 3.92,
+    "theta_ext": -4.4,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 7.1,
+    "T_cons_prechaud": 14.1,
+    "type_hiver": "steam",
+    "omega_cons": 0.0057
+   },
+   "expect": {
+    "Q_prechaud": 54814.928,
+    "omega_souf3": 0.0057,
+    "theta_souf3": 14.1,
+    "Q_HR": 21568.624,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 14.1,
+    "hum_active": 1,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.010128338166530634,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": -2.8,
+    "omega_souf2": 0.0012,
+    "q_m_sou_cond": 3.37,
+    "theta_ext": -6.5,
+    "Aut_ch": 0,
+    "i_rafnoc_active": 1,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 14.2,
+    "T_cons_prechaud": 22.3,
+    "type_hiver": "steam",
+    "omega_cons": 0.0059
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0012,
+    "theta_souf3": -2.8,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": -2.8,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.003047669947787514,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 6.9,
+    "omega_souf2": 0.0101,
+    "q_m_sou_cond": 1.33,
+    "theta_ext": -5,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 9.8,
+    "T_cons_prechaud": 17.9,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.0154
+   },
+   "expect": {
+    "Q_prechaud": 14717.78,
+    "omega_souf3": 0.010881300611555811,
+    "theta_souf3": 15.95762144184783,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 1.7482224770044055
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 17.9,
+    "hum_active": 1,
+    "theta_wet": 17.9,
+    "omega_wet": 0.0101,
+    "omega_log": 10.1,
+    "d_first": 0.88319,
+    "g_wet": 11.076613691938078,
+    "passes": 1,
+    "d_last": 0.98319,
+    "Omega_last": -0.41845989740495143,
+    "Omega_prev": 5.956385945400081,
+    "FADIAB": 0.9766257644447631,
+    "omega_gain": 0.000976625764444763,
+    "omega_lim_hum": 0.010881300611555811,
+    "q_m_eau_hiver": 0.0010391298133692278
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": -0.2,
+    "omega_souf2": 0.0106,
+    "q_m_sou_cond": 1.59,
+    "theta_ext": -1.9,
+    "Aut_ch": 0,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 14.2,
+    "T_cons_prechaud": 19.1,
+    "type_hiver": "steam",
+    "omega_cons": 0.02
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0106,
+    "theta_souf3": -0.2,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": -0.2,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.00370763058157013,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 24,
+    "omega_souf2": 0.0014,
+    "q_m_sou_cond": 0.72,
+    "theta_ext": 13.3,
+    "Aut_ch": 0,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 6.7,
+    "T_cons_prechaud": 23.5,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.007
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0014,
+    "theta_souf3": 24,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 24,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.00415633523048367,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": -3.9,
+    "omega_souf2": 0.001,
+    "q_m_sou_cond": 5.84,
+    "theta_ext": -14.7,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 5.3,
+    "T_cons_prechaud": 20.1,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "Q_prechaud": 141000.96,
+    "omega_souf3": 0.001,
+    "theta_souf3": 20.1,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 20.1,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.0037563352304836703,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 17.6,
+    "omega_souf2": 0.0109,
+    "q_m_sou_cond": 5.88,
+    "theta_ext": 12.7,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12.6,
+    "T_cons_prechaud": 20.7,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.0172
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.01139414617875904,
+    "theta_souf3": 16.3715113388903,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 4.887143179494656
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 17.6,
+    "hum_active": 1,
+    "theta_wet": 17.6,
+    "omega_wet": 0.0109,
+    "omega_log": 10.9,
+    "d_first": 0.51596,
+    "g_wet": 11.517679600248865,
+    "passes": 2,
+    "d_last": 0.71596,
+    "Omega_last": -6.153754077372362,
+    "Omega_prev": 0.107870474429666,
+    "FADIAB": 0.6176827234487993,
+    "omega_gain": 0.0006176827234487993,
+    "omega_lim_hum": 0.01139414617875904,
+    "q_m_eau_hiver": 0.0029055795311031516
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 2.3,
+    "omega_souf2": 0.0021,
+    "q_m_sou_cond": 3.25,
+    "theta_ext": -5.2,
+    "Aut_ch": 0,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 7.7,
+    "T_cons_prechaud": 16.4,
+    "type_hiver": "steam",
+    "omega_cons": 0.006
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0021,
+    "theta_souf3": 2.3,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 2.3,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.004458529134627126,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 5.3,
+    "omega_souf2": 0.0051,
+    "q_m_sou_cond": 0,
+    "theta_ext": 1.1,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 15.9,
+    "T_cons_prechaud": 22.3,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0051,
+    "theta_souf3": 5.3,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 5.3,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.00785633523048367,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 2.1,
+    "omega_souf2": 0.0019,
+    "q_m_sou_cond": 0.25,
+    "theta_ext": -14.4,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 15.9,
+    "T_cons_prechaud": 23.4,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.0132
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.003063621644530664,
+    "theta_souf3": -0.7928605695538674,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0.4894638625145207
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 2.1,
+    "hum_active": 1,
+    "theta_wet": 2.1,
+    "omega_wet": 0.0019,
+    "omega_log": 1.9,
+    "d_first": 0,
+    "g_wet": 3.3542839427622835,
+    "passes": 15,
+    "d_last": 1.5,
+    "Omega_last": -5.1710619690207,
+    "Omega_prev": 6.200671364839288,
+    "FADIAB": 1.45452705566333,
+    "omega_gain": 0.00145452705566333,
+    "omega_lim_hum": 0.003063621644530664,
+    "q_m_eau_hiver": 0.000290905411132666
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 4.7,
+    "omega_souf2": 0.006,
+    "q_m_sou_cond": 1.6,
+    "theta_ext": -7.1,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 7.3,
+    "T_cons_prechaud": 20,
+    "type_hiver": "none",
+    "omega_cons": 0
+   },
+   "expect": {
+    "Q_prechaud": 24626.88,
+    "omega_souf3": 0.006,
+    "theta_souf3": 20,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 20,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.00875633523048367,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 14.5,
+    "omega_souf2": 0.0061,
+    "q_m_sou_cond": 1.91,
+    "theta_ext": 8.3,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 15.3,
+    "T_cons_prechaud": 22.4,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.0074
+   },
+   "expect": {
+    "Q_prechaud": 15179.534,
+    "omega_souf3": 0.0074,
+    "theta_souf3": 19.168091451292245,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 4.176598179442695
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 22.4,
+    "hum_active": 1,
+    "theta_wet": 22.4,
+    "omega_wet": 0.0061,
+    "omega_log": 6.1,
+    "d_first": 3.48284,
+    "g_wet": 9.68780622160155,
+    "passes": 2,
+    "d_last": 3.68284,
+    "Omega_last": -6.353705753458888,
+    "Omega_prev": 0.3328091725511822,
+    "FADIAB": 3.587817318920752,
+    "omega_gain": 0.0035878173189207514,
+    "omega_lim_hum": 0.008970253855136601,
+    "q_m_eau_hiver": 0.002483
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": -11.5,
+    "omega_souf2": 0.006,
+    "q_m_sou_cond": 0,
+    "theta_ext": -13.4,
+    "Aut_ch": 0,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 5.8,
+    "T_cons_prechaud": 16.8,
+    "type_hiver": "steam",
+    "omega_cons": 0.0086
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.006,
+    "theta_souf3": -11.5,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": -11.5,
+    "hum_active": 0,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.0015300753801110267,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 1,
+    "omega_souf2": 0.0067,
+    "q_m_sou_cond": 4.82,
+    "theta_ext": -12.3,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "0",
+    "T_ex_prechaud": 11.6,
+    "T_cons_prechaud": 22.3,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.0082
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0067,
+    "theta_souf3": 1,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 1,
+    "hum_active": 1,
+    "theta_wet": 1,
+    "omega_wet": 0.0067,
+    "omega_log": 6.7,
+    "d_first": 0,
+    "g_wet": 5.262602841168537,
+    "passes": 0,
+    "d_last": 0,
+    "Omega_last": -118.63777622967321,
+    "Omega_prev": -118.63777622967321,
+    "FADIAB": 0,
+    "omega_gain": 0,
+    "omega_lim_hum": 0.0067,
+    "q_m_eau_hiver": 0
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 10.1,
+    "omega_souf2": 0.0026,
+    "q_m_sou_cond": 5.17,
+    "theta_ext": 9.6,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 12.2,
+    "T_cons_prechaud": 19.8,
+    "type_hiver": "evaporation",
+    "omega_cons": 0.0076
+   },
+   "expect": {
+    "Q_prechaud": 50449.894,
+    "omega_souf3": 0.006147243701528989,
+    "theta_souf3": 10.981255966675944,
+    "Q_HR": 0,
+    "W_aux_chaudHR": 30.785053317232208
+   },
+   "intermediate": {
+    "prechaud_active": 1,
+    "theta_souf_prechaud": 19.8,
+    "hum_active": 1,
+    "theta_wet": 19.8,
+    "omega_wet": 0.0026,
+    "omega_log": 2.6,
+    "d_first": 4.09374,
+    "g_wet": 7.033966496184694,
+    "passes": 4,
+    "d_last": 4.49374,
+    "Omega_last": -4.5812890139168285,
+    "Omega_prev": 3.0944425377708913,
+    "FADIAB": 4.4340546269112355,
+    "omega_gain": 0.004434054626911235,
+    "omega_lim_hum": 0.006147243701528989,
+    "q_m_eau_hiver": 0.01833924993690487
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "theta_souf2": 21.2,
+    "omega_souf2": 0.0021,
+    "q_m_sou_cond": 3.95,
+    "theta_ext": 7.6,
+    "Aut_ch": 1,
+    "i_rafnoc_active": 0,
+    "Is_prechaud": "1",
+    "T_ex_prechaud": 6.1,
+    "T_cons_prechaud": 22.8,
+    "type_hiver": "steam",
+    "omega_cons": 0.0076
+   },
+   "expect": {
+    "Q_prechaud": 0,
+    "omega_souf3": 0.0076,
+    "theta_souf3": 21.2,
+    "Q_HR": 54334.225,
+    "W_aux_chaudHR": 0
+   },
+   "intermediate": {
+    "prechaud_active": 0,
+    "theta_souf_prechaud": 21.2,
+    "hum_active": 1,
+    "theta_wet": 20,
+    "omega_wet": 0.005,
+    "omega_log": 5,
+    "d_first": 3.272,
+    "g_wet": 8.445363132601445,
+    "passes": 2,
+    "d_last": 3.472,
+    "Omega_last": -1.886598956235626,
+    "Omega_prev": 5.210958173783949,
+    "FADIAB": 3.4454190381045877,
+    "omega_gain": 0.0034454190381045875,
+    "omega_lim_hum": 0.016000473971870616,
+    "q_m_eau_hiver": 0
+   }
+  }
+ ]
+}
