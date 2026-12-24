@@ -49,7 +49,7 @@ has_none:
   - { components: [tank-warmed-through-pipes], page: '1097, 1156', because: 'the heater gives its heat inside the tank, in the lowest zone (Eq. 1947), and not through water that enters higher up' }
   - { components: [exchanger-for-hot-water-in-an-hour, tank-that-keeps-a-loop-warm], page: '1138', because: 'no exchanger for hot water stands beside the tank, so there is no pump for one' }
   - { components: [tank-draw-for-heating-through-an-exchanger], page: '1118, 1120', because: 'no exchanger for the heating stands beside the tank, so there is no pump for one' }
-  - { components: [heat-pump-extract-air-limit], page: '813', because: 'the machine takes its heat from outdoor air. Eq. 1291 has this limit for extracted air only' }
+  - { components: [heat-pump-extract-air-limit, waste-water-heat-pump-limit], page: '813', because: 'the machine takes its heat from outdoor air. Eq. 1291 has this limit for extracted air only' }
 
 left_out:
   - { components: [fans-of-the-emitters], page: '524', because: 'whether the emitters have fans is not described. Their electricity would come on top' }

@@ -31,7 +31,7 @@ has_none:
   - { components: [exchanger-for-cooling-with-the-ground], page: '963', because: 'no exchanger here takes cold from the ground or from ground water beside a machine' }
   - { components: [solar-inverter], page: '1392, 1393', because: 'no solar panels with an inverter on the building or its plot' }
   - { components: [electricity-of-a-generation-by-group, cogeneration-unit], page: '1392', because: 'no machine here makes heat and electricity together, so Eq. 2520 adds up nothing' }
-  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity], page: '687', because: 'no machine here takes heat from outdoor air, water or the soil through a fan or pump of its own' }
+  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity, waste-water-heat-pump-pump], page: '687', because: 'no machine here takes heat from outdoor air, water or the soil through a fan or pump of its own' }
   - { components: [tank-totals, tank-totals-with-a-backup, cold-store-totals, two-part-store-totals], page: '688, 1338', because: 'no tank in this building, so Eqs. 1058 and 2359 add up nothing' }
 
 left_out:

@@ -1515,6 +1515,7 @@ limit-before-or-after-the-reduction:
   follows: reduction-first
   members:
     heat-pump-performance-table.cap-and-reduction: { reduction-first: after, limit-first: before }
+    waste-water-heat-pump-performance-table.declared-value: { reduction-first: as-in-the-general-sheet, limit-first: cap-before-the-factor }
     cooling-machine-performance-table.cap-and-reduction: { reduction-first: after, limit-first: before }
     cooling-machine-on-water-table.cap-and-reduction: { reduction-first: after, limit-first: before }
 

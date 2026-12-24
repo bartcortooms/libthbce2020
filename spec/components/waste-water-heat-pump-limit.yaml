@@ -1,0 +1,129 @@
+id: waste-water-heat-pump-limit
+title: Greatest heat that a heat pump can give with its waste water
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.13.6.2 (Pfousource_amont_maxi, p. 1634) with 16.13.5.2.3.3 (p. 1619) and 16.13.5.3.4.3 (Eq. 3069, p. 1631)'
+  sheet: 16.13 C_GEN_PAC_sur_eaux_grises
+summary: >
+  The waste water of a building holds only so much heat. When little of it is left, the heat pump cannot give what it could with a full tank. This component says how much heat one machine can give in this hour with the heat that the tank of its source still has.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour, after the last run of heat-pump-at-full-load and before heat-pump-in-an-hour, which takes the smaller of this limit and the heat at full load. Choose waste-water there for its input air.
+  Give it P_max_source_amont of waste-water-vat-heat for the system ERS, and P_max_amont of waste-water-tank for the system Facteur 7.
+  heat-pump-in-an-hour then lowers the heat, and with it the electricity of the compressor: see its reading electricity-when-the-waste-water-is-the-limit.
+
+inputs:
+  systeme: { unit: choice, one_of: [ers, facteur-7], meaning: 'which system it is (p. 1606). It says whether P_max_source is heat taken from the water or heat given. See the reading heat-taken-or-heat-given' }
+  P_max_source: { unit: W, from: [waste-water-vat-heat.P_max_source_amont, waste-water-tank.P_max_amont], take: one, meaning: 'greatest power of the source in this hour for all machines together, printed PmaxSourceAmont(h)' }
+  R_dim: { unit: '1', meaning: 'number of equal machines that share the source (p. 1634)' }
+  Pfou_pc_brut: { unit: W, from: heat-pump-at-full-load, meaning: 'heat that one machine gives at full load at the temperatures of this hour, before any limit (Eq. 3091, p. 1644)' }
+  Pabs_pc: { unit: W, from: heat-pump-at-full-load, meaning: 'electricity that one machine uses then (Eq. 3089, p. 1644), with its power at rest, as in Eq. 1455. Eq. 1333 (p. 820) takes the heat from the source without that part, so a machine at its limit takes a little more than the source has: at most its power at rest' }
+
+equations:
+  P_max_source_act: { unit: W, basis: 'As Eq. 1453, p. 929, for extracted air. See the reading limit-of-all-machines. The name is ours', is: P_max_source / R_dim, meaning: the same for one machine }
+  Pfou_source_amont_maxi:
+    unit: W
+    page: 1634
+    basis: 'The page has the name without a formula. For the system ERS as Eq. 1455, p. 929'
+    is: >
+      Pfou_pc_brut if systeme == 'ers' and Pfou_pc_brut <= Pabs_pc
+      else (P_max_source_act * Pfou_pc_brut / (Pfou_pc_brut - Pabs_pc) if systeme == 'ers' else P_max_source_act)
+    meaning: 'greatest heat that one machine can give with its waste water. See the reading cop-of-one-or-less'
+
+outputs: [P_max_source_act, Pfou_source_amont_maxi]
+
+readings:
+  does-the-source-limit-the-machine:
+    kind: gap
+    question: Can the machine give no more than its waste water allows?
+    where: 'Pfousource_amont_maxi, p. 1634, which no equation of section 16.13.6 uses, with Eq. 1291, p. 813'
+    options:
+      limited:
+        says: 'Yes, as Eq. 1291 limits a machine on extracted air.'
+      no-limit:
+        says: 'No. Eq. 3091 (p. 1644) has no limit, and Eq. 1291 names extracted air only.'
+        sets:
+          Pfou_source_amont_maxi: Pfou_pc_brut
+    chosen: limited
+    because: 'Page 1634 lists the greatest power of the source among the inputs of the machine, and Eq. 3069 (p. 1631) calculates it in every hour. It has no other use than this. Without it the machine takes heat that is not there: a buffer tank of 500 L at 5 °C holds 2.3 kWh above 1 °C, and a machine that takes 12 kW from it would leave it at -16 °C (reason C). The sheet calculates no such number for the system Facteur 7. There its tank would hold less than no water (Eq. 3002, p. 1619): see the readings of waste-water-tank. Two judges who saw only the pages chose this apart from each other, 78 and 80 % sure.'
+    status: No official answer known. The balance of the source leads to the choice.
+  heat-taken-or-heat-given:
+    kind: gap
+    question: Is the greatest power of the vat heat that the machines can take from it, or heat that they can give?
+    where: 'Eq. 3069, p. 1631, with PmaxSourceAmont, p. 1622, and Pfousource_amont_maxi, p. 1634'
+    options:
+      heat-taken:
+        says: 'Heat that they can take, for the system ERS. The machine gives that heat and the electricity it uses with it at the COP of full load, as Eqs. 1454 and 1455 (p. 929) do for extracted air.'
+      heat-given:
+        says: 'Heat that they can give, as it stands.'
+        sets:
+          Pfou_source_amont_maxi: P_max_source_act
+    chosen: heat-taken
+    because: 'Eq. 3069 is the heat of the water above its lowest temperature, so what can be taken out of it. Eq. 3047 (p. 1629) takes from it the heat without the electricity. Page 929 calls such a number Pech and makes Pfou from it with the electricity of the compressor, which also ends in the heat. Page 1634 uses that same name Pfou for the limit of this machine. Against it, pp. 1622 and 1634 describe the two in the same words, greatest power available, and print no step between them. Of four judges who saw only the pages three chose this, about 65 % sure, and one the heat given, 55 % sure. For the system Facteur 7 the sheet itself takes the heat given out of the tank (Vp_GW, p. 1619), so there it is heat given: see the reading heat-given-or-heat-taken of waste-water-tank.'
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: heat-given
+      against: 'Pages 1622 and 1634 describe the two numbers in the same words, and no page of this sheet converts one into the other.'
+  limit-of-all-machines:
+    kind: gap
+    question: Does each of several equal machines have the whole source, or only its part?
+    where: 'Pfousource_amont_maxi and Rdim, p. 1634'
+    options:
+      its-part:
+        says: 'Its part: the source divided by the number of machines.'
+      all-of-it:
+        says: 'The whole. No formula divides it.'
+        sets:
+          P_max_source_act: P_max_source
+    chosen: its-part
+    because: 'The machines stand on one tank. If each could take all of its heat, three machines would take three times what the water has (reason C). Page 929 divides the extracted air by the same number (Eq. 1453). Two judges who saw only the pages both divided it.'
+    status: The balance of the source settles it. No effect with one machine.
+  cop-of-one-or-less:
+    kind: gap
+    question: What is the limit for a machine that gives no more heat than the electricity it uses?
+    where: 'Eq. 1455, p. 929, used for the system ERS'
+    options:
+      as-printed:
+        says: 'The equation divides by zero, or gives a negative power.'
+        effect: not-calculated
+      no-limit:
+        says: 'There is none, because the machine takes no heat from the water. Its full load is returned.'
+    chosen: no-limit
+    because: 'The same question as for extracted air: see the reading of this name of heat-pump-extract-air-limit. With this machine it needs a very poor COP, for example 1.8 at the pivot with water at 65 °C and a cold source: 1.8 × 0.6 × 0.9 = 0.97.'
+    status: No official answer known.
+
+domain:
+  - { require: P_max_source >= 0, because: a source gives no negative heat }
+  - { require: R_dim >= 1 and R_dim == floor(R_dim), because: 'it counts machines (p. 1634)' }
+  - { require: Pfou_pc_brut >= 0, because: the machine gives heat }
+  - { require: Pabs_pc > 0, because: a machine at full load uses electricity }
+
+properties:
+  - name: what the machines give is the heat of the water and their electricity
+    when: "systeme == 'ers' and Pfou_pc_brut > Pabs_pc"
+    zero: R_dim * (Pfou_source_amont_maxi - Pabs_pc * Pfou_source_amont_maxi / Pfou_pc_brut) - P_max_source
+  - name: with Facteur 7 the limits of all machines add up to that of the tank
+    when: "systeme == 'facteur-7'"
+    zero: R_dim * Pfou_source_amont_maxi - P_max_source
+  - name: water without heat stops the machine
+    when: "P_max_source == 0 and (systeme == 'facteur-7' or Pfou_pc_brut > Pabs_pc)"
+    zero: Pfou_source_amont_maxi
+  - name: the machine gives at least what it takes
+    when: "systeme == 'facteur-7' or Pfou_pc_brut > Pabs_pc"
+    true: Pfou_source_amont_maxi >= P_max_source_act
+  - name: a machine that takes nothing from the water is not limited by it
+    when: "systeme == 'ers' and Pfou_pc_brut <= Pabs_pc"
+    zero: Pfou_source_amont_maxi - Pfou_pc_brut
+  - name: more heat in the water never lowers the limit
+    rises: { by: '100', of: [P_max_source] }
+  - name: twice the water for twice the machines changes nothing
+    scale: { by: '2', of: [P_max_source, R_dim] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. For a machine that gives hardly more than it uses the formula divides by a small difference. The cases stay at a COP of 1.01 or more, or at most 1

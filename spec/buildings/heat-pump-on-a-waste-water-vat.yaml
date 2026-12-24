@@ -36,13 +36,13 @@ things:
     is: 'the heat pump on waste water, the only heater of the tank'
     part_of: tank
     words: [makes-hot-water, main-heater, heat-pump-without-limits, not-in-a-cascade]
-    runs: { heat-pump-part-load-data: all, heat-pump-at-full-load: [hot-water], heat-pump-in-an-hour: [hot-water], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: all }
+    runs: { waste-water-heat-pump-performance-table: all, waste-water-heat-pump-limit: all, waste-water-heat-pump-pump: all, heat-pump-part-load-data: all, heat-pump-at-full-load: [hot-water], heat-pump-in-an-hour: [hot-water], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: all }
   vat:
     is: 'the vat of waste water with its exchangers and the small buffer tank of the heat pump'
     part_of: water-generation
     with: [pump, group]
     words: []
-    runs: { waste-water-of-dwellings: all, waste-water-vat-start: all, waste-water-vat-heat: all, waste-water-vat-end: all }
+    runs: { waste-water-of-dwellings: all, waste-water-vat-start: all, waste-water-buffer-tank-draw: all, waste-water-vat-heat: all, waste-water-vat-end: all }
 
 has_none:
   - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
@@ -145,10 +145,11 @@ expected:
   - { input: tank-zones@tank/heating.phi_pertes_4, from: [tank-losses@tank.phi_pertes_4], page: '1092 (Eq. 1770), 1097 (Eq. 1786)', because: 'the losses are taken off once, after the draws' }
   - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_4, from: nothing, page: '1097 (note), 1104, 1129', because: 'the draws are calculated without the losses, so that they do not count twice' }
   - { input: exchanger-of-a-tank-heater@pump/base.P_max, from: [heat-pump-at-full-load@pump/hot-water.Pfou_pc_brut], page: '1149; the formula itself is not in the 2020 pages', because: 'heat that one machine can give at full load; depends in turn on theta_aval, so within the hour it must be solved together; see doubts' }
-  - { input: waste-water-vat-heat@vat.phi_rejet_1, from: heat-pump-in-an-hour@pump/hot-water.phi_rejet, page: '1629', because: 'Eqs. 3046 and 3047, the heat that the machine took in the hour before. It is for all machines already' }
+  - { input: waste-water-buffer-tank-draw@vat.phi_rejet_1, from: heat-pump-in-an-hour@pump/hot-water.phi_rejet, page: '1629', because: 'Eqs. 3046 and 3047, the heat that the machine took in the hour before. It is for all machines already' }
   - { input: waste-water-vat-heat@vat.T_charge_1, from: heat-pump-in-an-hour@pump/hot-water.tau_charge, page: '1631', because: 'Eq. 3064, the load of the hour before' }
-  - { input: waste-water-vat-heat@vat.P_max_PAC_1, from: heat-pump-at-full-load@pump/hot-water.Pfou_pc_brut, page: '1631, 1636', because: 'Eq. 3062 with the greatest power on p. 1636' }
-  - { input: waste-water-vat-heat@vat.theta_ballon_1, from: waste-water-vat-heat@vat.theta_retour_amont, page: '1629', because: 'Eq. 3047, its own result of the hour before' }
+  - { input: waste-water-vat-heat@vat.P_max_PAC, from: heat-pump-at-full-load@pump/hot-water.Pfou_pc_brut, page: '1631, 1636', because: 'Eq. 3062 with the greatest power of this hour, p. 1636, from the first run in the hour' }
+  - { input: waste-water-vat-heat@vat.theta_ballon_prelev, from: waste-water-buffer-tank-draw@vat.theta_ballon_prelev, page: '1629', because: 'Eq. 3047' }
+  - { input: waste-water-buffer-tank-draw@vat.theta_ballon_1, from: waste-water-vat-heat@vat.theta_retour_amont, page: '1629', because: 'Eq. 3047, the temperature at the end of the hour before' }
   - { input: waste-water-vat-heat@vat.theta_EGech_moy, from: waste-water-vat-start@vat.theta_EGech_moy, page: '1626', because: 'Eq. 3023' }
   - { input: waste-water-vat-start@vat.T_EG_hor, from: waste-water-of-dwellings@vat.T_EG_hor, page: '1624', because: 'Eq. 3009' }
   - { input: waste-water-vat-start@vat.V_EG_hor, from: waste-water-of-dwellings@vat.V_EG_hor, page: '1624', because: 'Eq. 3010' }
@@ -176,8 +177,15 @@ expected:
   - { input: tank-totals@tank.Q_w_sto_unit_report_ch, from: nothing, page: '1156, 1160', because: 'the tank is for hot water only (Id_fousto = 3), so the second step, for the rooms, is not done' }
   - { input: tank-totals@tank.phi_vc_base, from: nothing, page: '748', because: 'the page announces such losses of a heat pump, but no equation gives them. We take 0: see the reading losses-to-the-rooms of heat-pump-in-an-hour' }
   - { input: generation-totals@radiator-generation.W_aux_am_gnr, from: nothing, page: '687', because: 'electric radiators have no source' }
-  - { input: generation-totals@water-generation.W_aux_am_gnr, from: nothing, page: '1639', because: 'the page counts the pump that brings the waste water to the machine in the electricity of the machine itself, so it must not come a second time here' }
-  - { input: heat-pump-in-an-hour@pump/hot-water.Pfou_source_amont_maxi, from: without-effect, page: '813, 1631', because: 'Eq. 1291 has this limit for extracted air only. The vat has a limit of its own, waste-water-vat-heat.P_max_source_amont, which is the heat taken from the water and not the heat given, so it may not be filled in here as it is' }
+  - { input: generation-totals@water-generation.W_aux_am_gnr, from: waste-water-heat-pump-pump@pump.W_aux_am_gnr, page: '1639, 687', because: 'the electricity of the system is that of the compressor and of the pump that brings the water, and the pump of a source is added here' }
+  - { input: heat-pump-in-an-hour@pump/hot-water.Pfou_source_amont_maxi, from: waste-water-heat-pump-limit@pump.Pfou_source_amont_maxi, page: '1634, 1631', because: 'the greatest heat that the machine can give with what the vat has' }
+  - { input: waste-water-heat-pump-limit@pump.P_max_source, from: waste-water-vat-heat@vat.P_max_source_amont, page: '1631', because: 'Eq. 3069' }
+  - { input: waste-water-heat-pump-limit@pump.Pfou_pc_brut, from: heat-pump-at-full-load@pump/hot-water.Pfou_pc_brut, page: '1644', because: 'Eq. 3091' }
+  - { input: waste-water-heat-pump-limit@pump.Pabs_pc, from: heat-pump-at-full-load@pump/hot-water.Pabs_pc, page: '1644', because: 'Eq. 3089' }
+  - { input: waste-water-heat-pump-pump@pump.tau_charge, from: heat-pump-in-an-hour@pump/hot-water.tau_charge, page: '1644, 1645', because: 'Eqs. 3088 and 3098: the pump works when the machine works' }
+  - { input: heat-pump-at-full-load@pump/hot-water.Pabs_util_1, from: waste-water-heat-pump-performance-table@pump.Pabs_util_1, page: '1643', because: 'the table of absorbed powers for the source at 16 degC' }
+  - { input: heat-pump-at-full-load@pump/hot-water.Pabs_util_2, from: waste-water-heat-pump-performance-table@pump.Pabs_util_2, page: '1643', because: 'the table of absorbed powers for the source at 19 degC' }
+  - { input: heat-pump-at-full-load@pump/hot-water.Pabs_util_3, from: waste-water-heat-pump-performance-table@pump.Pabs_util_3, page: '1643', because: 'the table of absorbed powers for the source at 22 degC' }
   - { input: demand-of-a-group-on-the-generators@group.Q_sys_gr, from: heating-and-cooling-need@group.Q_sys_ch_em, page: '585, 593', because: 'electric radiators have no pipes, so the group asks what they ask' }
   - { input: demand-of-a-group-on-the-generators@group.Q_sys_ds_req, from: pipes-between-groups@group.Q_sys_ds_req_ch, page: '593', because: 'Eq. 889, a sum over one group' }
   - { input: demand-of-a-group-on-the-generators@group.Q_sys_dp, from: pipes-between-groups@group.Q_sys_ch, page: '607, 668', because: 'the shared network has no losses of its own' }

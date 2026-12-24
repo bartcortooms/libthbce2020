@@ -1,6 +1,6 @@
 id: waste-water-tank
 title: Waste water tank with a changing level, the source of a heat pump
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -14,7 +14,7 @@ how_to_use: >
   Run it once per hour for each such tank, after waste-water-of-dwellings and before the heat pump. It works out where the hour before left the tank (p. 1619), so nearly all it needs comes from that hour. The water that arrives in this hour counts in the next.
   Order in the hour: the temperature and the volume of the water at the start of the hour, from the state (the page has the volume first, which gives the same); then the water that is on its way in this hour, theta_c_GW, which the next hour needs.
   theta_amont is the temperature of the source for the machine, and P_max_amont the heat that it can give with the water in this hour.
-  The other system of the sheet, ERS, has a vat with heat exchangers: see waste-water-vat-start. What this tank loses stands in the reading losses-for-the-rooms. The pump that brings the water to the machine is not here.
+  The other system of the sheet, ERS, has a vat with heat exchangers: see waste-water-vat-start. Whether the loss of this tank warms the building: see the reading losses-for-the-rooms. The pump that brings the water to the machine is not here.
 
 constants:
   rho_w: { unit: kg/L, value: '1', page: 1618, meaning: density of water }
@@ -130,7 +130,7 @@ readings:
         effect: elsewhere
         in: caller
     chosen: heat-given
-    because: 'Page 1616 defines QfouPAC as the power that the machine gives to the hot water tank, and the formula uses it. It counts more water than the machine needs, so it is a careful rule and breaks no balance: the water simply leaves a little warmer than 5 °C.'
+    because: 'Page 1616 defines QfouPAC as the power that the machine gives to the hot water tank, and the formula uses it. It counts more water than the machine needs, so it is a careful rule and breaks no balance: the water simply leaves some degrees warmer than 5 °C.'
     status: The page settles it. No official answer known.
   temperature-of-the-water-used:
     kind: contradiction
@@ -213,7 +213,7 @@ domain:
   - { require: UA_s_GW >= 0 and UA_collecteur_GW >= 0 and L_vc_coll_e >= 0, because: 'pp. 1616 and 1617' }
   - { require: Q_fou_PAC_1 >= 0, because: the machine gives heat }
   - { require: theta_z_GW_1 > theta_evac, because: 'the machine cools the water to 5 °C, and the formula of Vp_GW divides by the difference. Water of 33 °C or more that cools in pipe and tank towards air of 20 °C stays far above it in any ordinary tank' }
-  - { require: UA_s_util_GW * one_hour <= V_tot_GW * rho_w * c_w, because: 'a tank that lost more than this would become colder than the air in one hour. For 1000 L that is 1163 W/K, or 969 as entered without proof. Because the loss counts an hour late (Eq. 3007), a tank above a quarter of it can still pass the temperature of the air for an hour or two. Real tanks lose a hundred times less' }
+  - { require: UA_s_util_GW * one_hour <= V_tot_GW * rho_w * c_w, because: 'a tank that lost more than this would become colder than the air in one hour. For 1000 L that is 1163 W/K, or 969 as entered without proof. Because the loss counts an hour late (Eq. 3007), a tank above a quarter of it can still pass the temperature of the air for some hours, and close to the limit it swings around it. Real tanks lose a hundred times less' }
 
 properties:
   - name: water that came in is there, was used or ran over

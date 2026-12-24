@@ -57,7 +57,7 @@ has_none:
   - { components: [tank-warmed-through-pipes], page: '1097, 1156', because: 'the heater gives its heat inside the tank, in the lowest zone (Eq. 1947), and not through water that enters higher up' }
   - { components: [exchanger-for-hot-water-in-an-hour, tank-that-keeps-a-loop-warm], page: '1138', because: 'no exchanger for hot water stands beside the tank, so there is no pump for one' }
   - { components: [tank-draw-for-heating-through-an-exchanger], page: '1118, 1120', because: 'no exchanger for the heating stands beside the tank, so there is no pump for one' }
-  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity], page: '1747', because: 'the fan for the outdoor air that is added is in the electricity of the unit (Waux_pro), and the fans of the ventilation are counted with the ventilation' }
+  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity, waste-water-heat-pump-pump], page: '1747', because: 'the fan for the outdoor air that is added is in the electricity of the unit (Waux_pro), and the fans of the ventilation are counted with the ventilation' }
   - { components: [fans-of-the-emitters], page: '524, 1712', because: 'the supply air of the ventilation unit warms the rooms, and its fans count with the ventilation (p. 1712). No other emitter has a fan' }
 
 left_out:

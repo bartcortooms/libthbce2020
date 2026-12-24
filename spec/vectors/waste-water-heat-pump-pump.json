@@ -1,0 +1,1027 @@
+{
+ "component": "waste-water-heat-pump-pump",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-p01-load-0-62",
+   "why": "part load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompe": 185,
+    "tau_charge": 0.62
+   },
+   "expect": {
+    "C_pompe": 185,
+    "W_aux_am_gnr": 185
+   }
+  },
+  {
+   "id": "reader-p01-load-0-62-share",
+   "why": "part load",
+   "origin": "independent-reading",
+   "readings": {
+    "whole-hour": "with-the-load"
+   },
+   "given": {
+    "P_pompe": 185,
+    "tau_charge": 0.62
+   },
+   "expect": {
+    "C_pompe": 114.7,
+    "W_aux_am_gnr": 114.7
+   }
+  },
+  {
+   "id": "reader-p01-load-0-62-variable",
+   "why": "part load",
+   "origin": "independent-reading",
+   "readings": {
+    "whole-hour": "as-a-pump-with-variable-speed"
+   },
+   "given": {
+    "P_pompe": 185,
+    "tau_charge": 0.62
+   },
+   "expect": {
+    "C_pompe": 114.7,
+    "W_aux_am_gnr": 114.7
+   }
+  },
+  {
+   "id": "reader-p02-full-load",
+   "why": "asked exactly the full power",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompe": 185,
+    "tau_charge": 1
+   },
+   "expect": {
+    "C_pompe": 185,
+    "W_aux_am_gnr": 185
+   }
+  },
+  {
+   "id": "reader-p02-full-load-share",
+   "why": "asked exactly the full power",
+   "origin": "independent-reading",
+   "readings": {
+    "whole-hour": "with-the-load"
+   },
+   "given": {
+    "P_pompe": 185,
+    "tau_charge": 1
+   },
+   "expect": {
+    "C_pompe": 185,
+    "W_aux_am_gnr": 185
+   }
+  },
+  {
+   "id": "reader-p02-full-load-variable",
+   "why": "asked exactly the full power",
+   "origin": "independent-reading",
+   "readings": {
+    "whole-hour": "as-a-pump-with-variable-speed"
+   },
+   "given": {
+    "P_pompe": 185,
+    "tau_charge": 1
+   },
+   "expect": {
+    "C_pompe": 185,
+    "W_aux_am_gnr": 185
+   }
+  },
+  {
+   "id": "reader-p03-more-than-full",
+   "why": "asked more than can be given",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompe": 185,
+    "tau_charge": 1
+   },
+   "expect": {
+    "C_pompe": 185,
+    "W_aux_am_gnr": 185
+   }
+  },
+  {
+   "id": "reader-p04-low-load",
+   "why": "load 0.11, below 0.3",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompe": 185,
+    "tau_charge": 0.11
+   },
+   "expect": {
+    "C_pompe": 185,
+    "W_aux_am_gnr": 185
+   }
+  },
+  {
+   "id": "reader-p04-low-load-share",
+   "why": "load 0.11, below 0.3",
+   "origin": "independent-reading",
+   "readings": {
+    "whole-hour": "with-the-load"
+   },
+   "given": {
+    "P_pompe": 185,
+    "tau_charge": 0.11
+   },
+   "expect": {
+    "C_pompe": 20.35,
+    "W_aux_am_gnr": 20.35
+   }
+  },
+  {
+   "id": "reader-p04-low-load-variable",
+   "why": "load 0.11, below 0.3",
+   "origin": "independent-reading",
+   "readings": {
+    "whole-hour": "as-a-pump-with-variable-speed"
+   },
+   "given": {
+    "P_pompe": 185,
+    "tau_charge": 0.11
+   },
+   "expect": {
+    "C_pompe": 55.5,
+    "W_aux_am_gnr": 55.5
+   }
+  },
+  {
+   "id": "reader-p05-nothing-asked-share",
+   "why": "load 0",
+   "origin": "independent-reading",
+   "readings": {
+    "whole-hour": "with-the-load"
+   },
+   "given": {
+    "P_pompe": 185,
+    "tau_charge": 0
+   },
+   "expect": {
+    "C_pompe": 0,
+    "W_aux_am_gnr": 0
+   }
+  },
+  {
+   "id": "reader-p06-stopped-by-temperature",
+   "why": "heat asked, but the machine is stopped by its temperature limits",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompe": 185,
+    "tau_charge": 0
+   },
+   "expect": {
+    "C_pompe": 0,
+    "W_aux_am_gnr": 0
+   }
+  },
+  {
+   "id": "reader-p06-stopped-by-temperature-share",
+   "why": "heat asked, but the machine is stopped by its temperature limits",
+   "origin": "independent-reading",
+   "readings": {
+    "whole-hour": "with-the-load"
+   },
+   "given": {
+    "P_pompe": 185,
+    "tau_charge": 0
+   },
+   "expect": {
+    "C_pompe": 0,
+    "W_aux_am_gnr": 0
+   }
+  },
+  {
+   "id": "reader-p07-empty-source",
+   "why": "heat asked, but the source gives none, so Pfou_pc = 0",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompe": 92.5,
+    "tau_charge": 0
+   },
+   "expect": {
+    "C_pompe": 0,
+    "W_aux_am_gnr": 0
+   }
+  },
+  {
+   "id": "reader-p08-one-machine",
+   "why": "one machine, load 0.45",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompe": 92.5,
+    "tau_charge": 0.45
+   },
+   "expect": {
+    "C_pompe": 92.5,
+    "W_aux_am_gnr": 92.5
+   }
+  },
+  {
+   "id": "reader-p08-one-machine-share",
+   "why": "one machine, load 0.45",
+   "origin": "independent-reading",
+   "readings": {
+    "whole-hour": "with-the-load"
+   },
+   "given": {
+    "P_pompe": 92.5,
+    "tau_charge": 0.45
+   },
+   "expect": {
+    "C_pompe": 41.625,
+    "W_aux_am_gnr": 41.625
+   }
+  },
+  {
+   "id": "reader-p08-one-machine-variable",
+   "why": "one machine, load 0.45",
+   "origin": "independent-reading",
+   "readings": {
+    "whole-hour": "as-a-pump-with-variable-speed"
+   },
+   "given": {
+    "P_pompe": 92.5,
+    "tau_charge": 0.45
+   },
+   "expect": {
+    "C_pompe": 41.625,
+    "W_aux_am_gnr": 41.625
+   }
+  },
+  {
+   "id": "part-load",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 180,
+    "tau_charge": 0.4
+   },
+   "expect": {
+    "C_pompe": 180,
+    "W_aux_am_gnr": 180
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "hardly-any-load",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 180,
+    "tau_charge": 0.001
+   },
+   "expect": {
+    "C_pompe": 180,
+    "W_aux_am_gnr": 180
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "full-load",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 180,
+    "tau_charge": 1
+   },
+   "expect": {
+    "C_pompe": 180,
+    "W_aux_am_gnr": 180
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "machine-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 180,
+    "tau_charge": 0
+   },
+   "expect": {
+    "C_pompe": 0,
+    "W_aux_am_gnr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "no-pump",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 0,
+    "tau_charge": 0.4
+   },
+   "expect": {
+    "C_pompe": 0,
+    "W_aux_am_gnr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-negative-power",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": -1,
+    "tau_charge": 0.4
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-load",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 180,
+    "tau_charge": -0.1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-load-above-one",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 180,
+    "tau_charge": 1.1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-9",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 1281,
+    "tau_charge": 0.39
+   },
+   "expect": {
+    "C_pompe": 1281,
+    "W_aux_am_gnr": 1281
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-10",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 574,
+    "tau_charge": 0.97
+   },
+   "expect": {
+    "C_pompe": 574,
+    "W_aux_am_gnr": 574
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-11",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 951,
+    "tau_charge": 0.77
+   },
+   "expect": {
+    "C_pompe": 951,
+    "W_aux_am_gnr": 951
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 676,
+    "tau_charge": 0.95
+   },
+   "expect": {
+    "C_pompe": 676,
+    "W_aux_am_gnr": 676
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 968,
+    "tau_charge": 0.76
+   },
+   "expect": {
+    "C_pompe": 968,
+    "W_aux_am_gnr": 968
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 735,
+    "tau_charge": 0
+   },
+   "expect": {
+    "C_pompe": 0,
+    "W_aux_am_gnr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 198,
+    "tau_charge": 0.39
+   },
+   "expect": {
+    "C_pompe": 198,
+    "W_aux_am_gnr": 198
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 1304,
+    "tau_charge": 0.48
+   },
+   "expect": {
+    "C_pompe": 1304,
+    "W_aux_am_gnr": 1304
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 735,
+    "tau_charge": 0
+   },
+   "expect": {
+    "C_pompe": 0,
+    "W_aux_am_gnr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 57,
+    "tau_charge": 0
+   },
+   "expect": {
+    "C_pompe": 0,
+    "W_aux_am_gnr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 1335,
+    "tau_charge": 0
+   },
+   "expect": {
+    "C_pompe": 0,
+    "W_aux_am_gnr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 363,
+    "tau_charge": 0
+   },
+   "expect": {
+    "C_pompe": 0,
+    "W_aux_am_gnr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 732,
+    "tau_charge": 0.88
+   },
+   "expect": {
+    "C_pompe": 732,
+    "W_aux_am_gnr": 732
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 398,
+    "tau_charge": 0.29
+   },
+   "expect": {
+    "C_pompe": 398,
+    "W_aux_am_gnr": 398
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 939,
+    "tau_charge": 0.27
+   },
+   "expect": {
+    "C_pompe": 939,
+    "W_aux_am_gnr": 939
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 1282,
+    "tau_charge": 0.08
+   },
+   "expect": {
+    "C_pompe": 1282,
+    "W_aux_am_gnr": 1282
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 1366,
+    "tau_charge": 0.51
+   },
+   "expect": {
+    "C_pompe": 1366,
+    "W_aux_am_gnr": 1366
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 521,
+    "tau_charge": 0.49
+   },
+   "expect": {
+    "C_pompe": 521,
+    "W_aux_am_gnr": 521
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 1218,
+    "tau_charge": 0.97
+   },
+   "expect": {
+    "C_pompe": 1218,
+    "W_aux_am_gnr": 1218
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 762,
+    "tau_charge": 0.96
+   },
+   "expect": {
+    "C_pompe": 762,
+    "W_aux_am_gnr": 762
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 476,
+    "tau_charge": 0.16
+   },
+   "expect": {
+    "C_pompe": 476,
+    "W_aux_am_gnr": 476
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 1144,
+    "tau_charge": 0.57
+   },
+   "expect": {
+    "C_pompe": 1144,
+    "W_aux_am_gnr": 1144
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 408,
+    "tau_charge": 0
+   },
+   "expect": {
+    "C_pompe": 0,
+    "W_aux_am_gnr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 1309,
+    "tau_charge": 0.89
+   },
+   "expect": {
+    "C_pompe": 1309,
+    "W_aux_am_gnr": 1309
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 924,
+    "tau_charge": 0.57
+   },
+   "expect": {
+    "C_pompe": 924,
+    "W_aux_am_gnr": 924
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 29,
+    "tau_charge": 0.15
+   },
+   "expect": {
+    "C_pompe": 29,
+    "W_aux_am_gnr": 29
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 196,
+    "tau_charge": 0
+   },
+   "expect": {
+    "C_pompe": 0,
+    "W_aux_am_gnr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 755,
+    "tau_charge": 0.8
+   },
+   "expect": {
+    "C_pompe": 755,
+    "W_aux_am_gnr": 755
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 952,
+    "tau_charge": 0.49
+   },
+   "expect": {
+    "C_pompe": 952,
+    "W_aux_am_gnr": 952
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 720,
+    "tau_charge": 0.48
+   },
+   "expect": {
+    "C_pompe": 720,
+    "W_aux_am_gnr": 720
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 105,
+    "tau_charge": 0
+   },
+   "expect": {
+    "C_pompe": 0,
+    "W_aux_am_gnr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 312,
+    "tau_charge": 0.28
+   },
+   "expect": {
+    "C_pompe": 312,
+    "W_aux_am_gnr": 312
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 1410,
+    "tau_charge": 0.48
+   },
+   "expect": {
+    "C_pompe": 1410,
+    "W_aux_am_gnr": 1410
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 21,
+    "tau_charge": 0
+   },
+   "expect": {
+    "C_pompe": 0,
+    "W_aux_am_gnr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 1238,
+    "tau_charge": 0
+   },
+   "expect": {
+    "C_pompe": 0,
+    "W_aux_am_gnr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 1450,
+    "tau_charge": 0
+   },
+   "expect": {
+    "C_pompe": 0,
+    "W_aux_am_gnr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 246,
+    "tau_charge": 0.5
+   },
+   "expect": {
+    "C_pompe": 246,
+    "W_aux_am_gnr": 246
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 1160,
+    "tau_charge": 0.3
+   },
+   "expect": {
+    "C_pompe": 1160,
+    "W_aux_am_gnr": 1160
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 425,
+    "tau_charge": 0.21
+   },
+   "expect": {
+    "C_pompe": 425,
+    "W_aux_am_gnr": 425
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 497,
+    "tau_charge": 0
+   },
+   "expect": {
+    "C_pompe": 0,
+    "W_aux_am_gnr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 1205,
+    "tau_charge": 0.19
+   },
+   "expect": {
+    "C_pompe": 1205,
+    "W_aux_am_gnr": 1205
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 1460,
+    "tau_charge": 0.06
+   },
+   "expect": {
+    "C_pompe": 1460,
+    "W_aux_am_gnr": 1460
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 1357,
+    "tau_charge": 0.49
+   },
+   "expect": {
+    "C_pompe": 1357,
+    "W_aux_am_gnr": 1357
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 1051,
+    "tau_charge": 0.58
+   },
+   "expect": {
+    "C_pompe": 1051,
+    "W_aux_am_gnr": 1051
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 1358,
+    "tau_charge": 0.16
+   },
+   "expect": {
+    "C_pompe": 1358,
+    "W_aux_am_gnr": 1358
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 420,
+    "tau_charge": 0.61
+   },
+   "expect": {
+    "C_pompe": 420,
+    "W_aux_am_gnr": 420
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 317,
+    "tau_charge": 0
+   },
+   "expect": {
+    "C_pompe": 0,
+    "W_aux_am_gnr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 582,
+    "tau_charge": 0.46
+   },
+   "expect": {
+    "C_pompe": 582,
+    "W_aux_am_gnr": 582
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 1268,
+    "tau_charge": 0.82
+   },
+   "expect": {
+    "C_pompe": 1268,
+    "W_aux_am_gnr": 1268
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 1244,
+    "tau_charge": 0
+   },
+   "expect": {
+    "C_pompe": 0,
+    "W_aux_am_gnr": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 43,
+    "tau_charge": 0.03
+   },
+   "expect": {
+    "C_pompe": 43,
+    "W_aux_am_gnr": 43
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "P_pompe": 893,
+    "tau_charge": 0.64
+   },
+   "expect": {
+    "C_pompe": 893,
+    "W_aux_am_gnr": 893
+   },
+   "intermediate": {}
+  }
+ ]
+}

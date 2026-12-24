@@ -1,6 +1,6 @@
 id: waste-water-vat-end
 title: Waste water vat with heat exchangers at the end of an hour
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -152,7 +152,7 @@ domain:
 
 properties:
   - name: all heat comes from the water, if it has enough above the lowest temperature
-    when: Q_cuve == 0 or Q_cuve <= rho_w * c_w * (V_PS * (theta_PS - theta_EGmin) + V_PR * (theta_PR - theta_EGmin) + V_NS * (theta_NS - theta_EGmin) + V_NR * (theta_NR - theta_EGmin))
+    when: (Q_manque == 0 or Q_manque > Q_arrondi) and (Q_cuve == 0 or Q_cuve <= rho_w * c_w * (V_PS * (theta_PS - theta_EGmin) + V_PR * (theta_PR - theta_EGmin) + V_NS * (theta_NS - theta_EGmin) + V_NR * (theta_NR - theta_EGmin)))
     zero: rho_w * c_w * (V_PS * (theta_PS - theta_PS_finale) + V_PR * (theta_PR - theta_PR_finale) + V_NS * (theta_NS - theta_NS_finale) + V_NR * (theta_NR - theta_NR_finale)) - Q_cuve
   - name: no part that is above the lowest temperature becomes warmer or falls below it
     when: theta_PS >= theta_EGmin and theta_PR >= theta_EGmin and theta_NS >= theta_EGmin and theta_NR >= theta_EGmin
@@ -174,4 +174,4 @@ properties:
 accuracy:
   absolute: '1e-9'
   relative: 'yes'
-  basis: 'Rounding only. Every formula is closed. A missing heat of less than 0.001 Wh is let pass'
+  basis: 'Rounding only. Every formula is closed. A missing heat of at most 0.001 Wh is let pass'

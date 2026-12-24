@@ -40,7 +40,7 @@ has_none:
   - { components: [tank-warmed-through-pipes], page: '1097, 1156', because: 'the heaters give their heat inside the tank, and not through water that enters higher up' }
   - { components: [exchanger-for-hot-water-in-an-hour, tank-that-keeps-a-loop-warm], page: '1138', because: 'no exchanger for hot water stands beside the tank, so there is no pump for one' }
   - { components: [tank-draw-for-heating-through-an-exchanger], page: '1118, 1120', because: 'no exchanger for the heating stands beside the tank, so there is no pump for one' }
-  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity], page: '687', because: 'no machine here takes heat from outdoor air, water or the soil through a fan or pump of its own' }
+  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity, waste-water-heat-pump-pump], page: '687', because: 'no machine here takes heat from outdoor air, water or the soil through a fan or pump of its own' }
 
 left_out:
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'whether the building has a lift or an escalator is not described. Its electricity would come on top' }

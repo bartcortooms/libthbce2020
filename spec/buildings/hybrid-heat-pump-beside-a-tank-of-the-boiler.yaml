@@ -42,7 +42,7 @@ has_none:
   - { components: [tank-warmed-through-pipes], page: '1097, 1156', because: 'the heater gives its heat inside the tank, in the lowest zone (Eq. 1947), and not through water that enters higher up' }
   - { components: [exchanger-for-hot-water-in-an-hour, tank-that-keeps-a-loop-warm], page: '1138', because: 'no exchanger for hot water stands beside the tank, so there is no pump for one' }
   - { components: [tank-draw-for-heating-through-an-exchanger], page: '1118, 1120', because: 'no exchanger for the heating stands beside the tank, so there is no pump for one' }
-  - { components: [heat-pump-extract-air-limit], page: '813', because: 'the machine takes its heat from outdoor air. Eq. 1291 has this limit for extracted air only' }
+  - { components: [heat-pump-extract-air-limit, waste-water-heat-pump-limit], page: '813', because: 'the machine takes its heat from outdoor air. Eq. 1291 has this limit for extracted air only' }
 
 expected:
   - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_3_50, heat-of-several-heaters@generation/heating.Q_cef_engen_compte, tank-totals@tank.Q_cef_3_engen], zero: [generation-totals@generation.Q_cef_gen_2_50, tank-totals@tank.Q_cef_1_engen], page: '688, 1163, 1389, 1390', because: 'electricity comes from the totals of the generation, gas straight from the heating cascade and from the tank' }

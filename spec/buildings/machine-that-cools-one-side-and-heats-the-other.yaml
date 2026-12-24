@@ -47,7 +47,7 @@ has_none:
   - { components: [return-from-emitters-cooled-by-the-ground], page: '984, 986', because: 'no floors or ceilings here are cooled by the ground without a machine. The sheet is for groups without cooling' }
   - { components: [exchanger-for-cooling-with-the-ground], page: '963', because: 'no exchanger here takes cold from the ground or from ground water beside a machine' }
   - { components: [tank-totals, tank-totals-with-a-backup, cold-store-totals, two-part-store-totals], page: '688', because: 'no tank for the heating or cooling. The hot water is left out' }
-  - { components: [heat-pump-extract-air-limit], page: '813', because: 'the machine takes its heat from the ground. Eq. 1291 has this limit for extracted air only' }
+  - { components: [heat-pump-extract-air-limit, waste-water-heat-pump-limit], page: '813', because: 'the machine takes its heat from the ground. Eq. 1291 has this limit for extracted air only' }
 
 left_out:
   - { components: [hot-water-pipes-between-groups, loop-heater-with-computers], page: '688, 1339, 1390', because: 'the hot water with its pipes is left out. It would come on top' }

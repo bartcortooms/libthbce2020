@@ -1,6 +1,6 @@
 {
  "component": "waste-water-vat-heat",
- "version": "0.1.1",
+ "version": "0.1.2",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -28,13 +28,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 17.0,
-    "phi_rejet_1": -8000.0,
     "T_charge_1": 0.6,
-    "P_max_PAC_1": 9000.0
+    "theta_ballon_prelev": 10.1212381771281,
+    "P_max_PAC": 9000.0
    },
    "expect": {
-    "theta_ballon_prelev": 10.1212381771281,
     "P_cuve_max": 6421.77297297297,
     "P_cuve_brute": 4340.55199274941,
     "Q_cuve": 4340.55199274941,
@@ -66,13 +64,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 6.0,
-    "phi_rejet_1": -3000.0,
     "T_charge_1": 0.6,
-    "P_max_PAC_1": 30000.0
+    "theta_ballon_prelev": 3.42046431642304,
+    "P_max_PAC": 30000.0
    },
    "expect": {
-    "theta_ballon_prelev": 3.42046431642304,
     "P_cuve_max": 2287.23333333333,
     "P_cuve_brute": 50838.9653195758,
     "Q_cuve": 2287.23333333333,
@@ -104,13 +100,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 6.0,
-    "phi_rejet_1": -6400.0,
     "T_charge_1": 1.0,
-    "P_max_PAC_1": 20000.0
+    "theta_ballon_prelev": 0.496990541702494,
+    "P_max_PAC": 20000.0
    },
    "expect": {
-    "theta_ballon_prelev": 0.496990541702494,
     "P_cuve_max": 12493.5511363636,
     "P_cuve_brute": 15300.0859600954,
     "Q_cuve": 12493.5511363636,
@@ -142,13 +136,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 300.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 17.0,
-    "phi_rejet_1": -2000.0,
     "T_charge_1": 0.8,
-    "P_max_PAC_1": 2500.0
+    "theta_ballon_prelev": 11.2676984809401,
+    "P_max_PAC": 2500.0
    },
    "expect": {
-    "theta_ballon_prelev": 11.2676984809401,
     "P_cuve_max": 7464.65880681818,
     "P_cuve_brute": 77475.2075923682,
     "Q_cuve": 7464.65880681818,
@@ -180,13 +172,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 38.0,
-    "phi_rejet_1": -1000.0,
     "T_charge_1": 0.1,
-    "P_max_PAC_1": 9000.0
+    "theta_ballon_prelev": 37.140154772141,
+    "P_max_PAC": 9000.0
    },
    "expect": {
-    "theta_ballon_prelev": 37.140154772141,
     "P_cuve_max": 9000.0,
     "P_cuve_brute": -34175.2778973298,
     "Q_cuve": 0.0,
@@ -218,13 +208,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 23.0,
-    "phi_rejet_1": -600.0,
     "T_charge_1": 1.0,
-    "P_max_PAC_1": 1200.0
+    "theta_ballon_prelev": 22.4840928632846,
+    "P_max_PAC": 1200.0
    },
    "expect": {
-    "theta_ballon_prelev": 22.4840928632846,
     "P_cuve_max": 1200.0,
     "P_cuve_brute": 4903.08839673724,
     "Q_cuve": 1200.0,
@@ -256,13 +244,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 12.0,
-    "phi_rejet_1": -2000.0,
     "T_charge_1": 0.6,
-    "P_max_PAC_1": 9000.0
+    "theta_ballon_prelev": 10.280309544282,
+    "P_max_PAC": 9000.0
    },
    "expect": {
-    "theta_ballon_prelev": 10.280309544282,
     "P_cuve_max": 4335.0,
     "P_cuve_brute": 2733.52106620808,
     "Q_cuve": 2733.52106620808,
@@ -294,13 +280,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 20.0,
-    "phi_rejet_1": -0.0,
     "T_charge_1": 0.0,
-    "P_max_PAC_1": 9000.0
+    "theta_ballon_prelev": 20.0,
+    "P_max_PAC": 9000.0
    },
    "expect": {
-    "theta_ballon_prelev": 20.0,
     "P_cuve_max": 15393.1960227273,
     "P_cuve_brute": 3738.06818181818,
     "Q_cuve": 3738.06818181818,
@@ -332,13 +316,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 3.0,
-    "phi_rejet_1": -1200.0,
     "T_charge_1": 0.5,
-    "P_max_PAC_1": 9000.0
+    "theta_ballon_prelev": 1.96818572656922,
+    "P_max_PAC": 9000.0
    },
    "expect": {
-    "theta_ballon_prelev": 1.96818572656922,
     "P_cuve_max": 2409.07142857143,
     "P_cuve_brute": 57910.0870593293,
     "Q_cuve": 2409.07142857143,
@@ -370,13 +352,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 3.0,
-    "phi_rejet_1": -600.0,
     "T_charge_1": 0.5,
-    "P_max_PAC_1": 9000.0
+    "theta_ballon_prelev": 2.48409286328461,
+    "P_max_PAC": 9000.0
    },
    "expect": {
-    "theta_ballon_prelev": 2.48409286328461,
     "P_cuve_max": -1137.15555555556,
     "P_cuve_brute": 10529.9505588994,
     "Q_cuve": 0.0,
@@ -409,13 +389,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 15.0,
-    "phi_rejet_1": 0.0,
     "T_charge_1": 0,
-    "P_max_PAC_1": 9000.0
+    "theta_ballon_prelev": 15.0,
+    "P_max_PAC": 9000.0
    },
    "expect": {
-    "theta_ballon_prelev": 15.0,
     "P_cuve_max": 5032.91891891892,
     "P_cuve_brute": 272.918918918919,
     "Q_cuve": 272.918918918919,
@@ -447,13 +425,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 300.0,
     "R_dim": 3.0,
-    "theta_ballon_1": 17.0,
-    "phi_rejet_1": -3000.0,
     "T_charge_1": 0.8,
-    "P_max_PAC_1": 2500.0
+    "theta_ballon_prelev": 8.40154772141015,
+    "P_max_PAC": 2500.0
    },
    "expect": {
-    "theta_ballon_prelev": 8.40154772141015,
     "P_cuve_max": 8464.65880681818,
     "P_cuve_brute": 89656.3483203705,
     "Q_cuve": 8464.65880681818,
@@ -482,13 +458,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 300.0,
     "R_dim": 3.0,
-    "theta_ballon_1": 17.0,
-    "phi_rejet_1": -3000.0,
     "T_charge_1": 0.8,
-    "P_max_PAC_1": 2500.0
+    "theta_ballon_prelev": 8.40154772141015,
+    "P_max_PAC": 2500.0
    },
    "expect": {
-    "theta_ballon_prelev": 8.40154772141015,
     "P_cuve_max": 13464.6588068182,
     "P_cuve_brute": 89656.3483203705,
     "Q_cuve": 13464.6588068182,
@@ -520,13 +494,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 2.0,
-    "phi_rejet_1": -1163.0,
     "T_charge_1": 0.5,
-    "P_max_PAC_1": 9000.0
+    "theta_ballon_prelev": 1.0,
+    "P_max_PAC": 9000.0
    },
    "expect": {
-    "theta_ballon_prelev": 1.0,
     "P_cuve_max": -1137.15555555556,
     "P_cuve_brute": 13557.5,
     "Q_cuve": 0.0,
@@ -558,13 +530,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 4.0,
-    "phi_rejet_1": -400.0,
     "T_charge_1": 0.5,
-    "P_max_PAC_1": 9000.0
+    "theta_ballon_prelev": 3.65606190885641,
+    "P_max_PAC": 9000.0
    },
    "expect": {
-    "theta_ballon_prelev": 3.65606190885641,
     "P_cuve_max": 0.0,
     "P_cuve_brute": 9881.63370593293,
     "Q_cuve": 0.0,
@@ -596,13 +566,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 4.0,
-    "phi_rejet_1": -7000.0,
     "T_charge_1": 1.0,
-    "P_max_PAC_1": 9000.0
+    "theta_ballon_prelev": -2.0189165950129,
+    "P_max_PAC": 9000.0
    },
    "expect": {
-    "theta_ballon_prelev": -2.0189165950129,
     "P_cuve_max": -1137.15555555556,
     "P_cuve_brute": 24816.0898538263,
     "Q_cuve": 0.0,
@@ -634,13 +602,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 17.0,
-    "phi_rejet_1": -8000.0,
     "T_charge_1": 0.6,
-    "P_max_PAC_1": 9000.0
+    "theta_ballon_prelev": 10.1212381771281,
+    "P_max_PAC": 9000.0
    },
    "expect": {
-    "theta_ballon_prelev": 10.1212381771281,
     "P_cuve_max": 6421.77297297297,
     "P_cuve_brute": 4340.55199274941,
     "Q_cuve": 4340.55199274941,
@@ -672,13 +638,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 17.0,
-    "phi_rejet_1": -8000.0,
     "T_charge_1": 0.1,
-    "P_max_PAC_1": 9000.0
+    "theta_ballon_prelev": 10.1212381771281,
+    "P_max_PAC": 9000.0
    },
    "expect": {
-    "theta_ballon_prelev": 10.1212381771281,
     "P_cuve_max": 6421.77297297297,
     "P_cuve_brute": 3490.55199274941,
     "Q_cuve": 3490.55199274941,
@@ -711,13 +675,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 15.0,
-    "phi_rejet_1": 0.0,
     "T_charge_1": 0,
-    "P_max_PAC_1": 9000.0
+    "theta_ballon_prelev": 15.0,
+    "P_max_PAC": 9000.0
    },
    "expect": {
-    "theta_ballon_prelev": 15.0,
     "P_cuve_max": 10226.6015625,
     "P_cuve_brute": 717.1875,
     "Q_cuve": 717.1875,
@@ -749,13 +711,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 15.6166702493551,
-    "phi_rejet_1": -4000.0,
     "T_charge_1": 0.4,
-    "P_max_PAC_1": 9000.0
+    "theta_ballon_prelev": 12.1772893379192,
+    "P_max_PAC": 9000.0
    },
    "expect": {
-    "theta_ballon_prelev": 12.1772893379192,
     "P_cuve_max": 16142.5376670836,
     "P_cuve_brute": 9901.98091729852,
     "Q_cuve": 9901.98091729852,
@@ -787,13 +747,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 20.691460376009,
-    "phi_rejet_1": -6000.0,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 9000.0
+    "theta_ballon_prelev": 15.5323890088551,
+    "P_max_PAC": 9000.0
    },
    "expect": {
-    "theta_ballon_prelev": 15.5323890088551,
     "P_cuve_max": 19049.1920925106,
     "P_cuve_brute": 11547.1675664891,
     "Q_cuve": 11547.1675664891,
@@ -825,13 +783,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 25.4611659361889,
-    "phi_rejet_1": -3000.0,
     "T_charge_1": 0.3,
-    "P_max_PAC_1": 9000.0
+    "theta_ballon_prelev": 22.8816302526119,
+    "P_max_PAC": 9000.0
    },
    "expect": {
-    "theta_ballon_prelev": 22.8816302526119,
     "P_cuve_max": 9000.0,
     "P_cuve_brute": -1115.26298049486,
     "Q_cuve": 0.0,
@@ -863,13 +819,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 22.8816302526119,
-    "phi_rejet_1": -0.0,
     "T_charge_1": 0.0,
-    "P_max_PAC_1": 9000.0
+    "theta_ballon_prelev": 22.8816302526119,
+    "P_max_PAC": 9000.0
    },
    "expect": {
-    "theta_ballon_prelev": 22.8816302526119,
     "P_cuve_max": 9000.0,
     "P_cuve_brute": -32.5050610149309,
     "Q_cuve": 0.0,
@@ -901,13 +855,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 22.8816302526119,
-    "phi_rejet_1": -5000.0,
     "T_charge_1": 0.5,
-    "P_max_PAC_1": 9000.0
+    "theta_ballon_prelev": 18.582404113317,
+    "P_max_PAC": 9000.0
    },
    "expect": {
-    "theta_ballon_prelev": 18.582404113317,
     "P_cuve_max": 13873.736155814,
     "P_cuve_brute": 4549.64796728594,
     "Q_cuve": 4549.64796728594,
@@ -939,13 +891,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 22.4943972064261,
-    "phi_rejet_1": -2000.0,
     "T_charge_1": 0.2,
-    "P_max_PAC_1": 9000.0
+    "theta_ballon_prelev": 20.7747067507082,
+    "P_max_PAC": 9000.0
    },
    "expect": {
-    "theta_ballon_prelev": 20.7747067507082,
     "P_cuve_max": 13832.3951516065,
     "P_cuve_brute": 3505.47609896166,
     "Q_cuve": 3505.47609896166,
@@ -977,13 +927,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 1000.0,
     "R_dim": 2.0,
-    "theta_ballon_1": 23.7888736457741,
-    "phi_rejet_1": -7000.0,
     "T_charge_1": 0.8,
-    "P_max_PAC_1": 9000.0
+    "theta_ballon_prelev": 17.7699570507612,
+    "P_max_PAC": 9000.0
    },
    "expect": {
-    "theta_ballon_prelev": 17.7699570507612,
     "P_cuve_max": 20992.1879957557,
     "P_cuve_brute": 12308.6172012381,
     "Q_cuve": 12308.6172012381,
@@ -1015,13 +963,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 500.0,
     "R_dim": 1.0,
-    "theta_ballon_1": 4.0,
-    "phi_rejet_1": 0.0,
     "T_charge_1": 0,
-    "P_max_PAC_1": 4000.0
+    "theta_ballon_prelev": 4.0,
+    "P_max_PAC": 4000.0
    },
    "expect": {
-    "theta_ballon_prelev": 4.0,
     "P_cuve_max": 1918.95,
     "P_cuve_brute": 2231.25,
     "Q_cuve": 1918.95,
@@ -1050,13 +996,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 500.0,
     "R_dim": 1.0,
-    "theta_ballon_1": 7.3,
-    "phi_rejet_1": -100.0,
     "T_charge_1": 0.1,
-    "P_max_PAC_1": 4000.0
+    "theta_ballon_prelev": 7.1280309544282,
+    "P_max_PAC": 4000.0
    },
    "expect": {
-    "theta_ballon_prelev": 7.1280309544282,
     "P_cuve_max": 96.3,
     "P_cuve_brute": -480.587958982198,
     "Q_cuve": 0.0,
@@ -1085,13 +1029,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 500.0,
     "R_dim": 1.0,
-    "theta_ballon_1": 7.1280309544282,
-    "phi_rejet_1": -100.0,
     "T_charge_1": 0.1,
-    "P_max_PAC_1": 4000.0
+    "theta_ballon_prelev": 6.95606190885641,
+    "P_max_PAC": 4000.0
    },
    "expect": {
-    "theta_ballon_prelev": 6.95606190885641,
     "P_cuve_max": -262.720314639661,
     "P_cuve_brute": -707.67593500102,
     "Q_cuve": 0.0,
@@ -1120,13 +1062,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 500.0,
     "R_dim": 1.0,
-    "theta_ballon_1": 6.95606190885641,
-    "phi_rejet_1": -0.0,
     "T_charge_1": 0.0,
-    "P_max_PAC_1": 4000.0
+    "theta_ballon_prelev": 6.95606190885641,
+    "P_max_PAC": 4000.0
    },
    "expect": {
-    "theta_ballon_prelev": 6.95606190885641,
     "P_cuve_max": 4600.89166947773,
     "P_cuve_brute": 1899.95982029884,
     "Q_cuve": 1899.95982029884,
@@ -1155,13 +1095,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 500.0,
     "R_dim": 1.0,
-    "theta_ballon_1": 10.2234046780719,
-    "phi_rejet_1": -200.0,
     "T_charge_1": 0.2,
-    "P_max_PAC_1": 4000.0
+    "theta_ballon_prelev": 9.87946658692835,
+    "P_max_PAC": 4000.0
    },
    "expect": {
-    "theta_ballon_prelev": 9.87946658692835,
     "P_cuve_max": 687.607752109168,
     "P_cuve_brute": -2451.68503908553,
     "Q_cuve": 0.0,
@@ -1193,13 +1131,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 100.0,
     "R_dim": 1.0,
-    "theta_ballon_1": 15.0,
-    "phi_rejet_1": 0.0,
     "T_charge_1": 0,
-    "P_max_PAC_1": 20000.0
+    "theta_ballon_prelev": 15.0,
+    "P_max_PAC": 20000.0
    },
    "expect": {
-    "theta_ballon_prelev": 15.0,
     "P_cuve_max": 13476.2625,
     "P_cuve_brute": 1792.96875,
     "Q_cuve": 1792.96875,
@@ -1228,13 +1164,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 100.0,
     "R_dim": 1.0,
-    "theta_ballon_1": 30.4167562338779,
-    "phi_rejet_1": -900.0,
     "T_charge_1": 0.4,
-    "P_max_PAC_1": 20000.0
+    "theta_ballon_prelev": 22.678149183147,
+    "P_max_PAC": 20000.0
    },
    "expect": {
-    "theta_ballon_prelev": 22.678149183147,
     "P_cuve_max": 20238.7595170455,
     "P_cuve_brute": 6890.03593273665,
     "Q_cuve": 6890.03593273665,
@@ -1263,13 +1197,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 100.0,
     "R_dim": 1.0,
-    "theta_ballon_1": 81.9217943485525,
-    "phi_rejet_1": -900.0,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 20000.0
+    "theta_ballon_prelev": 74.1831872978216,
+    "P_max_PAC": 20000.0
    },
    "expect": {
-    "theta_ballon_prelev": 74.1831872978216,
     "P_cuve_max": 20000.0,
     "P_cuve_brute": -71077.1184891114,
     "Q_cuve": 0.0,
@@ -1298,13 +1230,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 100.0,
     "R_dim": 1.0,
-    "theta_ballon_1": 74.1831872978216,
-    "phi_rejet_1": -900.0,
     "T_charge_1": 0.3,
-    "P_max_PAC_1": 20000.0
+    "theta_ballon_prelev": 66.4445802470907,
+    "P_max_PAC": 20000.0
    },
    "expect": {
-    "theta_ballon_prelev": 66.4445802470907,
     "P_cuve_max": 20000.0,
     "P_cuve_brute": -61548.72786526,
     "Q_cuve": 0.0,
@@ -1333,13 +1263,11 @@
     "theta_amont_min": 1.0,
     "V_ballon_amont": 100.0,
     "R_dim": 1.0,
-    "theta_ballon_1": 66.4445802470907,
-    "phi_rejet_1": -900.0,
     "T_charge_1": 0.0,
-    "P_max_PAC_1": 20000.0
+    "theta_ballon_prelev": 58.7059731963599,
+    "P_max_PAC": 20000.0
    },
    "expect": {
-    "theta_ballon_prelev": 58.7059731963599,
     "P_cuve_max": 20000.0,
     "P_cuve_brute": -51184.1135824222,
     "Q_cuve": 0.0,
@@ -1367,29 +1295,25 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": {
-    "theta_ballon_prelev": 19.981083404987103,
-    "P_cuve_max": 19674,
-    "P_cuve_brute": 25564.316423043852,
-    "Q_cuve": 19674,
+    "P_cuve_max": 19652,
+    "P_cuve_brute": 25500,
+    "Q_cuve": 19652,
     "theta_retour_amont": 36.897678417884784,
     "P_max_source_amont": 41749
    },
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 7000,
-    "Q_amont_PAC_1": 7000,
     "P_cuve_max_echange": 78200,
     "P_cuve_max_potentielle": 29307.6,
-    "P_cuve_max_stockable": 19674,
-    "theta_amont_PAC_cuve": 16.481083404987103,
-    "P_cuve": 19674
+    "P_cuve_max_stockable": 19652,
+    "theta_amont_PAC_cuve": 16.5,
+    "P_cuve": 19652
    }
   },
   {
@@ -1412,29 +1336,25 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": {
-    "theta_ballon_prelev": 19.981083404987103,
     "P_cuve_max": 7820,
-    "P_cuve_brute": 2556.431642304385,
-    "Q_cuve": 2556.431642304385,
-    "theta_retour_amont": 22.17921895297024,
-    "P_max_source_amont": 24631.431642304386
+    "P_cuve_brute": 2550,
+    "Q_cuve": 2550,
+    "theta_retour_amont": 22.19260533104041,
+    "P_max_source_amont": 24647
    },
    "intermediate": {
     "UA_echangeur": 340,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 7000,
-    "Q_amont_PAC_1": 7000,
     "P_cuve_max_echange": 7820,
     "P_cuve_max_potentielle": 29307.6,
-    "P_cuve_max_stockable": 19674,
-    "theta_amont_PAC_cuve": 16.481083404987103,
-    "P_cuve": 2556.431642304385
+    "P_cuve_max_stockable": 19652,
+    "theta_amont_PAC_cuve": 16.5,
+    "P_cuve": 2550
    }
   },
   {
@@ -1457,28 +1377,24 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 3,
-    "phi_rejet_1": -6000,
+    "theta_ballon_prelev": -2,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": {
-    "theta_ballon_prelev": -2.159071367153912,
     "P_cuve_max": 7820,
-    "P_cuve_brute": 10084.08426483233,
+    "P_cuve_brute": 10030,
     "Q_cuve": 7820,
-    "theta_retour_amont": 4.564918314703354,
-    "P_max_source_amont": 4146
+    "theta_retour_amont": 4.723989681857265,
+    "P_max_source_amont": 4331
    },
    "intermediate": {
     "UA_echangeur": 340,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 6000,
-    "Q_amont_PAC_1": 6000,
     "P_cuve_max_echange": 7820,
     "P_cuve_max_potentielle": 29307.6,
-    "P_cuve_max_stockable": 45423,
-    "theta_amont_PAC_cuve": -5.659071367153913,
+    "P_cuve_max_stockable": 45238,
+    "theta_amont_PAC_cuve": -5.5,
     "P_cuve": 7820
    }
   },
@@ -1502,28 +1418,24 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": {
-    "theta_ballon_prelev": 19.981083404987103,
     "P_cuve_max": 3954.2,
-    "P_cuve_brute": 25564.316423043852,
+    "P_cuve_brute": 25500,
     "Q_cuve": 3954.2,
-    "theta_retour_amont": 23.381083404987102,
-    "P_max_source_amont": 26029.2
+    "theta_retour_amont": 23.4,
+    "P_max_source_amont": 26051.2
    },
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 7000,
-    "Q_amont_PAC_1": 7000,
     "P_cuve_max_echange": 78200,
     "P_cuve_max_potentielle": 3954.2,
-    "P_cuve_max_stockable": 19674,
-    "theta_amont_PAC_cuve": 16.481083404987103,
+    "P_cuve_max_stockable": 19652,
+    "theta_amont_PAC_cuve": 16.5,
     "P_cuve": 3954.2
    }
   },
@@ -1547,28 +1459,24 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 5,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": -1,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": {
-    "theta_ballon_prelev": -1.0189165950128978,
     "P_cuve_max": 0,
-    "P_cuve_brute": 35764.31642304385,
+    "P_cuve_brute": 35700,
     "Q_cuve": 0,
-    "theta_retour_amont": -1.0189165950128978,
+    "theta_retour_amont": -1,
     "P_max_source_amont": 0
    },
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 7000,
-    "Q_amont_PAC_1": 7000,
     "P_cuve_max_echange": 17000,
     "P_cuve_max_potentielle": 0,
-    "P_cuve_max_stockable": 23163,
-    "theta_amont_PAC_cuve": -4.5189165950128976,
+    "P_cuve_max_stockable": 23141,
+    "theta_amont_PAC_cuve": -4.5,
     "P_cuve": 0
    }
   },
@@ -1592,28 +1500,24 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": {
-    "theta_ballon_prelev": 19.981083404987103,
     "P_cuve_max": 3256.4,
-    "P_cuve_brute": 25564.316423043852,
+    "P_cuve_brute": 25500,
     "Q_cuve": 3256.4,
-    "theta_retour_amont": 22.781083404987104,
-    "P_max_source_amont": 25331.4
+    "theta_retour_amont": 22.8,
+    "P_max_source_amont": 25353.4
    },
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 7000,
-    "Q_amont_PAC_1": 7000,
     "P_cuve_max_echange": 78200,
     "P_cuve_max_potentielle": 3256.4,
-    "P_cuve_max_stockable": 19674,
-    "theta_amont_PAC_cuve": 16.481083404987103,
+    "P_cuve_max_stockable": 19652,
+    "theta_amont_PAC_cuve": 16.5,
     "P_cuve": 3256.4
    }
   },
@@ -1637,13 +1541,11 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 20,
-    "phi_rejet_1": 0,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": {
-    "theta_ballon_prelev": 20,
     "P_cuve_max": 19652,
     "P_cuve_brute": 13600,
     "Q_cuve": 13600,
@@ -1653,8 +1555,6 @@
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 0,
-    "Q_amont_PAC_1": 0,
     "P_cuve_max_echange": 78200,
     "P_cuve_max_potentielle": 29307.6,
     "P_cuve_max_stockable": 19652,
@@ -1682,13 +1582,11 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 24,
-    "phi_rejet_1": 0,
+    "theta_ballon_prelev": 24,
     "T_charge_1": 0,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": {
-    "theta_ballon_prelev": 24,
     "P_cuve_max": 15000,
     "P_cuve_brute": 0,
     "Q_cuve": 0,
@@ -1698,8 +1596,6 @@
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 0,
-    "Q_amont_PAC_1": 0,
     "P_cuve_max_echange": 78200,
     "P_cuve_max_potentielle": 29307.6,
     "P_cuve_max_stockable": 15000,
@@ -1727,13 +1623,11 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": 0,
+    "theta_ballon_prelev": 26,
     "T_charge_1": 0,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": {
-    "theta_ballon_prelev": 26,
     "P_cuve_max": 15000,
     "P_cuve_brute": -6800,
     "Q_cuve": 0,
@@ -1743,8 +1637,6 @@
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 0,
-    "Q_amont_PAC_1": 0,
     "P_cuve_max_echange": 78200,
     "P_cuve_max_potentielle": 29307.6,
     "P_cuve_max_stockable": 15000,
@@ -1772,29 +1664,25 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": {
-    "theta_ballon_prelev": 19.981083404987103,
-    "P_cuve_max": 19674,
-    "P_cuve_brute": 25564.316423043852,
-    "Q_cuve": 19674,
+    "P_cuve_max": 19652,
+    "P_cuve_brute": 25500,
+    "Q_cuve": 19652,
     "theta_retour_amont": 36.897678417884784,
     "P_max_source_amont": 41749
    },
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 7000,
-    "Q_amont_PAC_1": 7000,
     "P_cuve_max_echange": 78200,
     "P_cuve_max_potentielle": 62336.8,
-    "P_cuve_max_stockable": 19674,
-    "theta_amont_PAC_cuve": 16.481083404987103,
-    "P_cuve": 19674
+    "P_cuve_max_stockable": 19652,
+    "theta_amont_PAC_cuve": 16.5,
+    "P_cuve": 19652
    }
   },
   {
@@ -1817,28 +1705,24 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 3,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -21000,
+    "theta_ballon_prelev": 8,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": {
-    "theta_ballon_prelev": 7.943250214961307,
     "P_cuve_max": 29307.6,
-    "P_cuve_brute": 66492.94926913155,
+    "P_cuve_brute": 66300,
     "Q_cuve": 29307.6,
-    "theta_retour_amont": 33.143250214961306,
-    "P_max_source_amont": 37382.6
+    "theta_retour_amont": 33.2,
+    "P_max_source_amont": 37448.6
    },
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 7000,
-    "Q_amont_PAC_1": 7000,
     "P_cuve_max_echange": 78200,
     "P_cuve_max_potentielle": 29307.6,
-    "P_cuve_max_stockable": 63674,
-    "theta_amont_PAC_cuve": 4.443250214961307,
+    "P_cuve_max_stockable": 63608,
+    "theta_amont_PAC_cuve": 4.5,
     "P_cuve": 29307.6
    }
   },
@@ -1862,28 +1746,24 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 2,
-    "phi_rejet_1": -9000,
+    "theta_ballon_prelev": -6,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": {
-    "theta_ballon_prelev": -5.738607050730868,
     "P_cuve_max": -15700.5,
-    "P_cuve_brute": 21211.263972484954,
+    "P_cuve_brute": 22100,
     "Q_cuve": 0,
-    "theta_retour_amont": -5.738607050730868,
+    "theta_retour_amont": -6,
     "P_max_source_amont": 0
    },
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 9000,
-    "Q_amont_PAC_1": 9000,
     "P_cuve_max_echange": -13600,
     "P_cuve_max_potentielle": -15700.5,
-    "P_cuve_max_stockable": 18185,
-    "theta_amont_PAC_cuve": -9.238607050730868,
+    "P_cuve_max_stockable": 18489,
+    "theta_amont_PAC_cuve": -9.5,
     "P_cuve": 0
    }
   },
@@ -1907,28 +1787,24 @@
     "theta_amont_min": 3,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": {
-    "theta_ballon_prelev": 19.981083404987103,
     "P_cuve_max": 3489,
-    "P_cuve_brute": 25564.316423043852,
+    "P_cuve_brute": 25500,
     "Q_cuve": 3489,
-    "theta_retour_amont": 22.981083404987103,
-    "P_max_source_amont": 23238
+    "theta_retour_amont": 23,
+    "P_max_source_amont": 23260
    },
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 7000,
-    "Q_amont_PAC_1": 7000,
     "P_cuve_max_echange": 71400,
     "P_cuve_max_potentielle": 3489,
-    "P_cuve_max_stockable": 19674,
-    "theta_amont_PAC_cuve": 16.481083404987103,
+    "P_cuve_max_stockable": 19652,
+    "theta_amont_PAC_cuve": 16.5,
     "P_cuve": 3489
    }
   },
@@ -1952,28 +1828,24 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": {
-    "theta_ballon_prelev": 19.981083404987103,
     "P_cuve_max": 0,
     "P_cuve_brute": 0,
     "Q_cuve": 0,
-    "theta_retour_amont": 19.981083404987103,
-    "P_max_source_amont": 22075
+    "theta_retour_amont": 20,
+    "P_max_source_amont": 22097
    },
    "intermediate": {
     "UA_echangeur": 0,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 7000,
-    "Q_amont_PAC_1": 7000,
     "P_cuve_max_echange": 0,
     "P_cuve_max_potentielle": 29307.6,
-    "P_cuve_max_stockable": 19674,
-    "theta_amont_PAC_cuve": 16.481083404987103,
+    "P_cuve_max_stockable": 19652,
+    "theta_amont_PAC_cuve": 16.5,
     "P_cuve": 0
    }
   },
@@ -1997,29 +1869,25 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 0
+    "P_max_PAC": 0
    },
    "expect": {
-    "theta_ballon_prelev": 19.981083404987103,
-    "P_cuve_max": 4674,
-    "P_cuve_brute": 25564.316423043852,
-    "Q_cuve": 4674,
+    "P_cuve_max": 4652,
+    "P_cuve_brute": 25500,
+    "Q_cuve": 4652,
     "theta_retour_amont": 24,
     "P_max_source_amont": 26749
    },
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 7000,
-    "Q_amont_PAC_1": 7000,
     "P_cuve_max_echange": 78200,
     "P_cuve_max_potentielle": 29307.6,
-    "P_cuve_max_stockable": 4674,
-    "theta_amont_PAC_cuve": 16.481083404987103,
-    "P_cuve": 4674
+    "P_cuve_max_stockable": 4652,
+    "theta_amont_PAC_cuve": 16.5,
+    "P_cuve": 4652
    }
   },
   {
@@ -2042,13 +1910,11 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 20,
-    "phi_rejet_1": 0,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": {
-    "theta_ballon_prelev": 20,
     "P_cuve_max": 19652,
     "P_cuve_brute": 13600,
     "Q_cuve": 0,
@@ -2058,8 +1924,6 @@
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 0,
-    "Q_amont_PAC_1": 0,
     "P_cuve_max_echange": 78200,
     "P_cuve_max_potentielle": 29307.6,
     "P_cuve_max_stockable": 19652,
@@ -2087,13 +1951,11 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 20,
-    "phi_rejet_1": 0,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": {
-    "theta_ballon_prelev": 20,
     "P_cuve_max": 19652,
     "P_cuve_brute": 13600,
     "Q_cuve": 13600,
@@ -2103,8 +1965,6 @@
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 0,
-    "Q_amont_PAC_1": 0,
     "P_cuve_max_echange": 78200,
     "P_cuve_max_potentielle": 29307.6,
     "P_cuve_max_stockable": 19652,
@@ -2132,10 +1992,9 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": "refused"
   },
@@ -2159,10 +2018,9 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": "refused"
   },
@@ -2186,10 +2044,9 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 0,
     "R_dim": 1,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": "refused"
   },
@@ -2213,10 +2070,9 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": "refused"
   },
@@ -2240,10 +2096,9 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": "refused"
   },
@@ -2267,10 +2122,9 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": "refused"
   },
@@ -2294,10 +2148,9 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": "refused"
   },
@@ -2321,10 +2174,9 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": "refused"
   },
@@ -2348,10 +2200,9 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": "refused"
   },
@@ -2375,10 +2226,9 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1.5,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": "refused"
   },
@@ -2402,37 +2252,9 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 0,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
-   },
-   "expect": "refused"
-  },
-  {
-   "id": "refused-a-machine-that-gives-heat-to-its-source",
-   "origin": "evaluator",
-   "given": {
-    "h": 400,
-    "theta_EGech_moy": 24,
-    "V_PR": 900,
-    "V_PS": 300,
-    "V_NR": 300,
-    "V_NS": 0,
-    "theta_PR": 22,
-    "theta_PS": 16,
-    "theta_NR": 32,
-    "theta_NS": 32,
-    "S_ech": 20,
-    "UA_surface": 170,
-    "theta_EGmin": 6,
-    "theta_amont_min": 1,
-    "V_ballon_amont": 1000,
-    "R_dim": 1,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": 10,
-    "T_charge_1": 0.7,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": "refused"
   },
@@ -2456,10 +2278,9 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 1.1,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": "refused"
   },
@@ -2483,10 +2304,9 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": 20,
     "T_charge_1": -0.1,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": "refused"
   },
@@ -2510,15 +2330,14 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 26,
-    "phi_rejet_1": -7000,
+    "theta_ballon_prelev": 20,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": -1
+    "P_max_PAC": -1
    },
    "expect": "refused"
   },
   {
-   "id": "random-33",
+   "id": "random-32",
    "origin": "evaluator",
    "given": {
     "h": 3146,
@@ -2537,33 +2356,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 500,
     "R_dim": 3,
-    "theta_ballon_1": 34.8,
-    "phi_rejet_1": -12000,
+    "theta_ballon_prelev": 30.1,
     "T_charge_1": 0.5,
-    "P_max_PAC_1": 20000
+    "P_max_PAC": 20000
    },
    "expect": {
-    "theta_ballon_prelev": 14.16371453138435,
-    "P_cuve_max": 67871.35,
-    "P_cuve_brute": 109046.74118658641,
-    "Q_cuve": 67871.35,
-    "theta_retour_amont": 130.88142734307826,
-    "P_max_source_amont": 75526.05
+    "P_cuve_max": 60000,
+    "P_cuve_brute": 680,
+    "Q_cuve": 680,
+    "theta_retour_amont": 31.26938950988822,
+    "P_max_source_amont": 17601.65
    },
    "intermediate": {
     "UA_echangeur": 6800,
     "C_ballon": 581.5,
-    "P_amont_PAC_1": 4000,
-    "Q_amont_PAC_1": 4000,
     "P_cuve_max_echange": 181560,
     "P_cuve_max_potentielle": 152734.464,
-    "P_cuve_max_stockable": 67871.35,
-    "theta_amont_PAC_cuve": 11.66371453138435,
-    "P_cuve": 67871.35
+    "P_cuve_max_stockable": 60000,
+    "theta_amont_PAC_cuve": 27.6,
+    "P_cuve": 680
    }
   },
   {
-   "id": "random-34",
+   "id": "random-33",
    "origin": "evaluator",
    "given": {
     "h": 7111,
@@ -2582,33 +2397,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 2,
-    "theta_ballon_1": 24.3,
-    "phi_rejet_1": -10920,
+    "theta_ballon_prelev": 20.2,
     "T_charge_1": 0.35,
-    "P_max_PAC_1": 39000
+    "P_max_PAC": 39000
    },
    "expect": {
-    "theta_ballon_prelev": 14.910490111779879,
     "P_cuve_max": 23205,
-    "P_cuve_brute": 12868.583404987103,
-    "Q_cuve": 12868.583404987103,
-    "theta_retour_amont": 25.975480141863372,
-    "P_max_source_amont": 29046.483404987102
+    "P_cuve_brute": 8372.5,
+    "Q_cuve": 8372.5,
+    "theta_retour_amont": 27.399054170249354,
+    "P_max_source_amont": 30702.1
    },
    "intermediate": {
     "UA_echangeur": 850,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 5460,
-    "Q_amont_PAC_1": 5460,
     "P_cuve_max_echange": 23205,
     "P_cuve_max_potentielle": 34764.7449,
-    "P_cuve_max_stockable": 93572,
-    "theta_amont_PAC_cuve": 13.160490111779879,
-    "P_cuve": 12868.583404987103
+    "P_cuve_max_stockable": 87420.3,
+    "theta_amont_PAC_cuve": 18.45,
+    "P_cuve": 8372.5
    }
   },
   {
-   "id": "random-35",
+   "id": "random-34",
    "origin": "evaluator",
    "given": {
     "h": 5046,
@@ -2627,33 +2438,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 300,
     "R_dim": 3,
-    "theta_ballon_1": 30.1,
-    "phi_rejet_1": -21600,
+    "theta_ballon_prelev": 25.7,
     "T_charge_1": 0.9,
-    "P_max_PAC_1": 20000
+    "P_max_PAC": 20000
    },
    "expect": {
-    "theta_ballon_prelev": -31.808856405846946,
     "P_cuve_max": 8228,
-    "P_cuve_brute": 20913.011177987963,
-    "Q_cuve": 8228,
-    "theta_retour_amont": -8.226167956434509,
-    "P_max_source_amont": 0
+    "P_cuve_brute": 1360,
+    "Q_cuve": 1360,
+    "theta_retour_amont": 29.597965032960733,
+    "P_max_source_amont": 9977.83
    },
    "intermediate": {
     "UA_echangeur": 340,
     "C_ballon": 348.9,
-    "P_amont_PAC_1": 7200,
-    "Q_amont_PAC_1": 7200,
     "P_cuve_max_echange": 8228,
     "P_cuve_max_potentielle": 48731.0956,
-    "P_cuve_max_stockable": 79890.39,
-    "theta_amont_PAC_cuve": -36.308856405846946,
-    "P_cuve": 8228
+    "P_cuve_max_stockable": 60000,
+    "theta_amont_PAC_cuve": 21.2,
+    "P_cuve": 1360
    }
   },
   {
-   "id": "random-36",
+   "id": "random-35",
    "origin": "evaluator",
    "given": {
     "h": 6721,
@@ -2672,33 +2479,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 2000,
     "R_dim": 2,
-    "theta_ballon_1": 39.8,
-    "phi_rejet_1": -9880,
+    "theta_ballon_prelev": 34.8,
     "T_charge_1": 0.65,
-    "P_max_PAC_1": 19000
+    "P_max_PAC": 19000
    },
    "expect": {
-    "theta_ballon_prelev": 35.55236457437661,
     "P_cuve_max": 21080,
-    "P_cuve_brute": -5527.00988822012,
+    "P_cuve_brute": -4887.5,
     "Q_cuve": 0,
-    "theta_retour_amont": 35.55236457437661,
-    "P_max_source_amont": 80368.8
+    "theta_retour_amont": 34.8,
+    "P_max_source_amont": 78618.8
    },
    "intermediate": {
     "UA_echangeur": 850,
     "C_ballon": 2326,
-    "P_amont_PAC_1": 4940,
-    "Q_amont_PAC_1": 4940,
     "P_cuve_max_echange": 21080,
     "P_cuve_max_potentielle": 152908.3325,
     "P_cuve_max_stockable": 38000,
-    "theta_amont_PAC_cuve": 32.30236457437661,
+    "theta_amont_PAC_cuve": 31.55,
     "P_cuve": 0
    }
   },
   {
-   "id": "random-37",
+   "id": "random-36",
    "origin": "evaluator",
    "given": {
     "h": 1143,
@@ -2717,33 +2520,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 300,
     "R_dim": 2,
-    "theta_ballon_1": 19,
-    "phi_rejet_1": -8320,
+    "theta_ballon_prelev": 15.2,
     "T_charge_1": 0.4,
-    "P_max_PAC_1": 26000
+    "P_max_PAC": 26000
    },
    "expect": {
-    "theta_ballon_prelev": -4.846374319289195,
-    "P_cuve_max": 63250.76,
-    "P_cuve_brute": 232875.34537116654,
-    "Q_cuve": 63250.76,
+    "P_cuve_max": 56256.58,
+    "P_cuve_brute": 96560,
+    "Q_cuve": 56256.58,
     "theta_retour_amont": 176.43983949555746,
     "P_max_source_amont": 61210.96
    },
    "intermediate": {
     "UA_echangeur": 6800,
     "C_ballon": 348.9,
-    "P_amont_PAC_1": 4160,
-    "Q_amont_PAC_1": 4160,
     "P_cuve_max_echange": 179520,
     "P_cuve_max_potentielle": 195270.7238,
-    "P_cuve_max_stockable": 63250.76,
-    "theta_amont_PAC_cuve": -6.846374319289195,
-    "P_cuve": 63250.76
+    "P_cuve_max_stockable": 56256.58,
+    "theta_amont_PAC_cuve": 13.2,
+    "P_cuve": 56256.58
    }
   },
   {
-   "id": "random-38",
+   "id": "random-37",
    "origin": "evaluator",
    "given": {
     "h": 6997,
@@ -2762,33 +2561,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 2,
-    "theta_ballon_1": 31,
-    "phi_rejet_1": 0,
+    "theta_ballon_prelev": 26.5,
     "T_charge_1": 0,
-    "P_max_PAC_1": 10000
+    "P_max_PAC": 10000
    },
    "expect": {
-    "theta_ballon_prelev": 31,
     "P_cuve_max": 20000,
-    "P_cuve_brute": -43520,
+    "P_cuve_brute": -12920,
     "Q_cuve": 0,
-    "theta_retour_amont": 31,
-    "P_max_source_amont": 34890
+    "theta_retour_amont": 26.5,
+    "P_max_source_amont": 29656.5
    },
    "intermediate": {
     "UA_echangeur": 6800,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 0,
-    "Q_amont_PAC_1": 0,
     "P_cuve_max_echange": 160480,
     "P_cuve_max_potentielle": 104897.2502,
     "P_cuve_max_stockable": 20000,
-    "theta_amont_PAC_cuve": 31,
+    "theta_amont_PAC_cuve": 26.5,
     "P_cuve": 0
    }
   },
   {
-   "id": "random-39",
+   "id": "random-38",
    "origin": "evaluator",
    "given": {
     "h": 3828,
@@ -2807,33 +2602,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 2,
-    "theta_ballon_1": 31.6,
-    "phi_rejet_1": -4560,
+    "theta_ballon_prelev": 27,
     "T_charge_1": 0.15,
-    "P_max_PAC_1": 38000
+    "P_max_PAC": 38000
    },
    "expect": {
-    "theta_ballon_prelev": 27.679105760963026,
     "P_cuve_max": 25670,
-    "P_cuve_brute": -18409.479793637147,
+    "P_cuve_brute": -17255,
     "Q_cuve": 0,
-    "theta_retour_amont": 27.679105760963026,
-    "P_max_source_amont": 31027.8
+    "theta_retour_amont": 27,
+    "P_max_source_amont": 30238
    },
    "intermediate": {
     "UA_echangeur": 1700,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 2280,
-    "Q_amont_PAC_1": 2280,
     "P_cuve_max_echange": 25670,
     "P_cuve_max_potentielle": 102641.728,
     "P_cuve_max_stockable": 76000,
-    "theta_amont_PAC_cuve": 26.929105760963026,
+    "theta_amont_PAC_cuve": 26.25,
     "P_cuve": 0
    }
   },
   {
-   "id": "random-40",
+   "id": "random-39",
    "origin": "evaluator",
    "given": {
     "h": 6368,
@@ -2852,33 +2643,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 3,
-    "theta_ballon_1": 30,
-    "phi_rejet_1": -17280,
+    "theta_ballon_prelev": 25.6,
     "T_charge_1": 0.6,
-    "P_max_PAC_1": 24000
+    "P_max_PAC": 24000
    },
    "expect": {
-    "theta_ballon_prelev": 15.141874462596732,
     "P_cuve_max": 6970,
-    "P_cuve_brute": 3181.762682717111,
-    "Q_cuve": 3181.762682717111,
-    "theta_retour_amont": 17.877697921510844,
-    "P_max_source_amont": 19628.76268271711
+    "P_cuve_brute": -374,
+    "Q_cuve": 0,
+    "theta_retour_amont": 25.6,
+    "P_max_source_amont": 28609.8
    },
    "intermediate": {
     "UA_echangeur": 340,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 5760,
-    "Q_amont_PAC_1": 5760,
     "P_cuve_max_echange": 6970,
     "P_cuve_max_potentielle": 74065.5387,
-    "P_cuve_max_stockable": 79394.5,
-    "theta_amont_PAC_cuve": 12.141874462596732,
-    "P_cuve": 3181.762682717111
+    "P_cuve_max_stockable": 72000,
+    "theta_amont_PAC_cuve": 22.6,
+    "P_cuve": 0
    }
   },
   {
-   "id": "random-41",
+   "id": "random-40",
    "origin": "evaluator",
    "given": {
     "h": 6975,
@@ -2897,33 +2684,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 300,
     "R_dim": 1,
-    "theta_ballon_1": 25.1,
-    "phi_rejet_1": -2520,
+    "theta_ballon_prelev": 20.9,
     "T_charge_1": 0.35,
-    "P_max_PAC_1": 18000
+    "P_max_PAC": 18000
    },
    "expect": {
-    "theta_ballon_prelev": 17.877300085984523,
-    "P_cuve_max": 22194.72,
-    "P_cuve_brute": 11706.794926913155,
-    "Q_cuve": 11706.794926913155,
-    "theta_retour_amont": 51.43073925741805,
-    "P_max_source_amont": 17595.284926913155
+    "P_cuve_max": 21140.1,
+    "P_cuve_brute": 9137.5,
+    "Q_cuve": 9137.5,
+    "theta_retour_amont": 47.08945256520493,
+    "P_max_source_amont": 16080.61
    },
    "intermediate": {
     "UA_echangeur": 850,
     "C_ballon": 348.9,
-    "P_amont_PAC_1": 2520,
-    "Q_amont_PAC_1": 2520,
     "P_cuve_max_echange": 24565,
     "P_cuve_max_potentielle": 173065.5648,
-    "P_cuve_max_stockable": 22194.72,
-    "theta_amont_PAC_cuve": 16.127300085984523,
-    "P_cuve": 11706.794926913155
+    "P_cuve_max_stockable": 21140.1,
+    "theta_amont_PAC_cuve": 19.15,
+    "P_cuve": 9137.5
    }
   },
   {
-   "id": "random-42",
+   "id": "random-41",
    "origin": "evaluator",
    "given": {
     "h": 3466,
@@ -2942,33 +2725,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 300,
     "R_dim": 2,
-    "theta_ballon_1": 21.4,
-    "phi_rejet_1": -14560,
+    "theta_ballon_prelev": 17.4,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 26000
+    "P_max_PAC": 26000
    },
    "expect": {
-    "theta_ballon_prelev": -20.331155058756092,
     "P_cuve_max": 20485,
-    "P_cuve_brute": 41591.481799942674,
-    "Q_cuve": 20485,
-    "theta_retour_amont": 38.38194325021496,
-    "P_max_source_amont": 13042.56
+    "P_cuve_brute": 9520,
+    "Q_cuve": 9520,
+    "theta_retour_amont": 44.685755230725135,
+    "P_max_source_amont": 15241.96
    },
    "intermediate": {
     "UA_echangeur": 850,
     "C_ballon": 348.9,
-    "P_amont_PAC_1": 7280,
-    "Q_amont_PAC_1": 7280,
     "P_cuve_max_echange": 20485,
     "P_cuve_max_potentielle": 127182.4236,
-    "P_cuve_max_stockable": 67850.93,
-    "theta_amont_PAC_cuve": -23.831155058756092,
-    "P_cuve": 20485
+    "P_cuve_max_stockable": 54686.53,
+    "theta_amont_PAC_cuve": 13.9,
+    "P_cuve": 9520
    }
   },
   {
-   "id": "random-43",
+   "id": "random-42",
    "origin": "evaluator",
    "given": {
     "h": 5061,
@@ -2987,33 +2766,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 2000,
     "R_dim": 1,
-    "theta_ballon_1": 31.3,
-    "phi_rejet_1": -5100,
+    "theta_ballon_prelev": 26.8,
     "T_charge_1": 0.85,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": {
-    "theta_ballon_prelev": 29.107394668959586,
-    "P_cuve_max": 16145.8,
-    "P_cuve_brute": 32249.716251074806,
-    "Q_cuve": 16145.8,
+    "P_cuve_max": 21512.8,
+    "P_cuve_brute": 47940,
+    "Q_cuve": 21512.8,
     "theta_retour_amont": 36.04883920894239,
     "P_max_source_amont": 81523.6
    },
    "intermediate": {
     "UA_echangeur": 6800,
     "C_ballon": 2326,
-    "P_amont_PAC_1": 5100,
-    "Q_amont_PAC_1": 5100,
     "P_cuve_max_echange": 194480,
     "P_cuve_max_potentielle": 224813.2498,
-    "P_cuve_max_stockable": 16145.8,
-    "theta_amont_PAC_cuve": 24.857394668959586,
-    "P_cuve": 16145.8
+    "P_cuve_max_stockable": 21512.8,
+    "theta_amont_PAC_cuve": 22.55,
+    "P_cuve": 21512.8
    }
   },
   {
-   "id": "random-44",
+   "id": "random-43",
    "origin": "evaluator",
    "given": {
     "h": 1389,
@@ -3032,33 +2807,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 2000,
     "R_dim": 1,
-    "theta_ballon_1": 30.1,
-    "phi_rejet_1": -1900,
+    "theta_ballon_prelev": 25.6,
     "T_charge_1": 0.95,
-    "P_max_PAC_1": 5000
+    "P_max_PAC": 5000
    },
    "expect": {
-    "theta_ballon_prelev": 29.283147033533965,
     "P_cuve_max": 5000,
-    "P_cuve_brute": -15752.699914015477,
+    "P_cuve_brute": -3230,
     "Q_cuve": 0,
-    "theta_retour_amont": 29.283147033533965,
-    "P_max_source_amont": 65786.6
+    "theta_retour_amont": 25.6,
+    "P_max_source_amont": 57219.6
    },
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 2326,
-    "P_amont_PAC_1": 1900,
-    "Q_amont_PAC_1": 1900,
     "P_cuve_max_echange": 64260,
     "P_cuve_max_potentielle": 15070.154,
     "P_cuve_max_stockable": 5000,
-    "theta_amont_PAC_cuve": 24.533147033533965,
+    "theta_amont_PAC_cuve": 20.85,
     "P_cuve": 0
    }
   },
   {
-   "id": "random-45",
+   "id": "random-44",
    "origin": "evaluator",
    "given": {
     "h": 4687,
@@ -3077,33 +2848,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 300,
     "R_dim": 3,
-    "theta_ballon_1": 31.9,
-    "phi_rejet_1": -19440,
+    "theta_ballon_prelev": 27.4,
     "T_charge_1": 0.45,
-    "P_max_PAC_1": 36000
+    "P_max_PAC": 36000
    },
    "expect": {
-    "theta_ballon_prelev": -23.817970765262253,
     "P_cuve_max": 74460,
-    "P_cuve_brute": 166491.10060189167,
-    "Q_cuve": 74460,
-    "theta_retour_amont": 189.59561478933793,
-    "P_max_source_amont": 65801.01
+    "P_cuve_brute": -7650,
+    "Q_cuve": 0,
+    "theta_retour_amont": 27.4,
+    "P_max_source_amont": 9210.96
    },
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 348.9,
-    "P_amont_PAC_1": 6480,
-    "Q_amont_PAC_1": 6480,
     "P_cuve_max_echange": 74460,
     "P_cuve_max_potentielle": 126786.5384,
-    "P_cuve_max_stockable": 124299.9,
-    "theta_amont_PAC_cuve": -26.067970765262253,
-    "P_cuve": 74460
+    "P_cuve_max_stockable": 108000,
+    "theta_amont_PAC_cuve": 25.15,
+    "P_cuve": 0
    }
   },
   {
-   "id": "random-46",
+   "id": "random-45",
    "origin": "evaluator",
    "given": {
     "h": 805,
@@ -3122,33 +2889,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 500,
     "R_dim": 2,
-    "theta_ballon_1": 15,
-    "phi_rejet_1": -10240,
+    "theta_ballon_prelev": 11.4,
     "T_charge_1": 0.4,
-    "P_max_PAC_1": 32000
+    "P_max_PAC": 32000
    },
    "expect": {
-    "theta_ballon_prelev": -2.6096302665520206,
     "P_cuve_max": 6664,
-    "P_cuve_brute": 8571.274290627687,
-    "Q_cuve": 6664,
-    "theta_retour_amont": 8.850386930352537,
-    "P_max_source_amont": 4565
+    "P_cuve_brute": 3808,
+    "Q_cuve": 3808,
+    "theta_retour_amont": 17.948581255374034,
+    "P_max_source_amont": 9855.6
    },
    "intermediate": {
     "UA_echangeur": 340,
     "C_ballon": 581.5,
-    "P_amont_PAC_1": 5120,
-    "Q_amont_PAC_1": 5120,
     "P_cuve_max_echange": 6664,
     "P_cuve_max_potentielle": 70973.238,
-    "P_cuve_max_stockable": 77496.4,
-    "theta_amont_PAC_cuve": -4.609630266552021,
-    "P_cuve": 6664
+    "P_cuve_max_stockable": 69349.8,
+    "theta_amont_PAC_cuve": 9.4,
+    "P_cuve": 3808
    }
   },
   {
-   "id": "random-47",
+   "id": "random-46",
    "origin": "evaluator",
    "given": {
     "h": 2001,
@@ -3167,33 +2930,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 3,
-    "theta_ballon_1": 37.7,
-    "phi_rejet_1": -2640,
+    "theta_ballon_prelev": 32.9,
     "T_charge_1": 0.2,
-    "P_max_PAC_1": 11000
+    "P_max_PAC": 11000
    },
    "expect": {
-    "theta_ballon_prelev": 35.430008598452275,
     "P_cuve_max": 20787.462,
-    "P_cuve_brute": -27421.014617368874,
+    "P_cuve_brute": -23120,
     "Q_cuve": 0,
-    "theta_retour_amont": 35.430008598452275,
-    "P_max_source_amont": 40042.1
+    "theta_retour_amont": 32.9,
+    "P_max_source_amont": 37099.7
    },
    "intermediate": {
     "UA_echangeur": 1700,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 880,
-    "Q_amont_PAC_1": 880,
     "P_cuve_max_echange": 29410,
     "P_cuve_max_potentielle": 20787.462,
     "P_cuve_max_stockable": 33000,
-    "theta_amont_PAC_cuve": 34.430008598452275,
+    "theta_amont_PAC_cuve": 31.9,
     "P_cuve": 0
    }
   },
   {
-   "id": "random-48",
+   "id": "random-47",
    "origin": "evaluator",
    "given": {
     "h": 8317,
@@ -3212,33 +2971,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 300,
     "R_dim": 3,
-    "theta_ballon_1": 24.9,
-    "phi_rejet_1": 0,
+    "theta_ballon_prelev": 20.8,
     "T_charge_1": 0,
-    "P_max_PAC_1": 7000
+    "P_max_PAC": 7000
    },
    "expect": {
-    "theta_ballon_prelev": 24.9,
-    "P_cuve_max": 22465.38,
-    "P_cuve_brute": 7140,
-    "Q_cuve": 7140,
-    "theta_retour_amont": 45.36431642304385,
-    "P_max_source_amont": 15478.71
+    "P_cuve_max": 23895.87,
+    "P_cuve_brute": 14110,
+    "Q_cuve": 14110,
+    "theta_retour_amont": 61.24138721696761,
+    "P_max_source_amont": 21018.22
    },
    "intermediate": {
     "UA_echangeur": 1700,
     "C_ballon": 348.9,
-    "P_amont_PAC_1": 0,
-    "Q_amont_PAC_1": 0,
     "P_cuve_max_echange": 47770,
     "P_cuve_max_potentielle": 174237.171,
-    "P_cuve_max_stockable": 22465.38,
-    "theta_amont_PAC_cuve": 24.9,
-    "P_cuve": 7140
+    "P_cuve_max_stockable": 23895.87,
+    "theta_amont_PAC_cuve": 20.8,
+    "P_cuve": 14110
    }
   },
   {
-   "id": "random-49",
+   "id": "random-48",
    "origin": "evaluator",
    "given": {
     "h": 6043,
@@ -3257,33 +3012,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 300,
     "R_dim": 1,
-    "theta_ballon_1": 38.8,
-    "phi_rejet_1": -1140,
+    "theta_ballon_prelev": 33.9,
     "T_charge_1": 0.15,
-    "P_max_PAC_1": 19000
+    "P_max_PAC": 19000
    },
    "expect": {
-    "theta_ballon_prelev": 35.53258813413586,
     "P_cuve_max": 19000,
-    "P_cuve_brute": -2365.199914015477,
+    "P_cuve_brute": -977.5,
     "Q_cuve": 0,
-    "theta_retour_amont": 35.53258813413586,
-    "P_max_source_amont": 12048.42
+    "theta_retour_amont": 33.9,
+    "P_max_source_amont": 11478.81
    },
    "intermediate": {
     "UA_echangeur": 850,
     "C_ballon": 348.9,
-    "P_amont_PAC_1": 1140,
-    "Q_amont_PAC_1": 1140,
     "P_cuve_max_echange": 26350,
     "P_cuve_max_potentielle": 211604.9425,
     "P_cuve_max_stockable": 19000,
-    "theta_amont_PAC_cuve": 34.78258813413586,
+    "theta_amont_PAC_cuve": 33.15,
     "P_cuve": 0
    }
   },
   {
-   "id": "random-50",
+   "id": "random-49",
    "origin": "evaluator",
    "given": {
     "h": 8097,
@@ -3302,33 +3053,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 2000,
     "R_dim": 1,
-    "theta_ballon_1": 23.2,
-    "phi_rejet_1": -1500,
+    "theta_ballon_prelev": 19.2,
     "T_charge_1": 0.75,
-    "P_max_PAC_1": 5000
+    "P_max_PAC": 5000
    },
    "expect": {
-    "theta_ballon_prelev": 22.555116079105762,
-    "P_cuve_max": 10221.6,
-    "P_cuve_brute": 5095.651332760103,
-    "Q_cuve": 5095.651332760103,
-    "theta_retour_amont": 24.745851819759288,
-    "P_max_source_amont": 55232.8513327601
+    "P_cuve_max": 18025.6,
+    "P_cuve_brute": 7947.5,
+    "Q_cuve": 7947.5,
+    "theta_retour_amont": 22.616809974204642,
+    "P_max_source_amont": 50280.7
    },
    "intermediate": {
     "UA_echangeur": 850,
     "C_ballon": 2326,
-    "P_amont_PAC_1": 1500,
-    "Q_amont_PAC_1": 1500,
     "P_cuve_max_echange": 20230,
     "P_cuve_max_potentielle": 101390.34,
-    "P_cuve_max_stockable": 10221.6,
-    "theta_amont_PAC_cuve": 18.805116079105762,
-    "P_cuve": 5095.651332760103
+    "P_cuve_max_stockable": 18025.6,
+    "theta_amont_PAC_cuve": 15.45,
+    "P_cuve": 7947.5
    }
   },
   {
-   "id": "random-51",
+   "id": "random-50",
    "origin": "evaluator",
    "given": {
     "h": 1924,
@@ -3347,33 +3094,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 2000,
     "R_dim": 3,
-    "theta_ballon_1": 30.4,
-    "phi_rejet_1": -32760,
+    "theta_ballon_prelev": 26,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 39000
+    "P_max_PAC": 39000
    },
    "expect": {
-    "theta_ballon_prelev": 16.315735167669818,
     "P_cuve_max": 27849.3143,
-    "P_cuve_brute": 52933.000859845226,
-    "Q_cuve": 27849.3143,
-    "theta_retour_amont": 28.28878516766982,
-    "P_max_source_amont": 63473.7143
+    "P_cuve_brute": -12920,
+    "Q_cuve": 0,
+    "theta_retour_amont": 26,
+    "P_max_source_amont": 58150
    },
    "intermediate": {
     "UA_echangeur": 6800,
     "C_ballon": 2326,
-    "P_amont_PAC_1": 10920,
-    "Q_amont_PAC_1": 10920,
     "P_cuve_max_echange": 133280,
     "P_cuve_max_potentielle": 27849.3143,
-    "P_cuve_max_stockable": 126965.2,
-    "theta_amont_PAC_cuve": 12.81573516766982,
-    "P_cuve": 27849.3143
+    "P_cuve_max_stockable": 117000,
+    "theta_amont_PAC_cuve": 22.5,
+    "P_cuve": 0
    }
   },
   {
-   "id": "random-52",
+   "id": "random-51",
    "origin": "evaluator",
    "given": {
     "h": 5924,
@@ -3392,33 +3135,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 300,
     "R_dim": 2,
-    "theta_ballon_1": 36.6,
-    "phi_rejet_1": -12760,
+    "theta_ballon_prelev": 31.8,
     "T_charge_1": 0.55,
-    "P_max_PAC_1": 29000
+    "P_max_PAC": 29000
    },
    "expect": {
-    "theta_ballon_prelev": 0.027916308397821724,
-    "P_cuve_max": 61037.6127,
-    "P_cuve_brute": 206190.1691028948,
-    "Q_cuve": 61037.6127,
-    "theta_retour_amont": 174.97091630839782,
-    "P_max_source_amont": 60698.4527
+    "P_cuve_max": 58000,
+    "P_cuve_brute": -9860,
+    "Q_cuve": 0,
+    "theta_retour_amont": 31.8,
+    "P_max_source_amont": 10746.12
    },
    "intermediate": {
     "UA_echangeur": 6800,
     "C_ballon": 348.9,
-    "P_amont_PAC_1": 6380,
-    "Q_amont_PAC_1": 6380,
     "P_cuve_max_echange": 180880,
     "P_cuve_max_potentielle": 61037.6127,
-    "P_cuve_max_stockable": 67619.9,
-    "theta_amont_PAC_cuve": -2.7220836916021782,
-    "P_cuve": 61037.6127
+    "P_cuve_max_stockable": 58000,
+    "theta_amont_PAC_cuve": 29.05,
+    "P_cuve": 0
    }
   },
   {
-   "id": "random-53",
+   "id": "random-52",
    "origin": "evaluator",
    "given": {
     "h": 7033,
@@ -3437,33 +3176,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 300,
     "R_dim": 1,
-    "theta_ballon_1": 31.1,
-    "phi_rejet_1": -12920,
+    "theta_ballon_prelev": 26.6,
     "T_charge_1": 0.85,
-    "P_max_PAC_1": 38000
+    "P_max_PAC": 38000
    },
    "expect": {
-    "theta_ballon_prelev": -5.930667813126971,
     "P_cuve_max": 18785,
-    "P_cuve_brute": 28288.567641157926,
-    "Q_cuve": 18785,
-    "theta_retour_amont": 47.90997420464316,
-    "P_max_source_amont": 16366.89
+    "P_cuve_brute": 637.5,
+    "Q_cuve": 637.5,
+    "theta_retour_amont": 28.427171109200344,
+    "P_max_source_amont": 9569.34
    },
    "intermediate": {
     "UA_echangeur": 850,
     "C_ballon": 348.9,
-    "P_amont_PAC_1": 12920,
-    "Q_amont_PAC_1": 12920,
     "P_cuve_max_echange": 18785,
     "P_cuve_max_potentielle": 101314.745,
-    "P_cuve_max_stockable": 48128.8,
-    "theta_amont_PAC_cuve": -10.18066781312697,
-    "P_cuve": 18785
+    "P_cuve_max_stockable": 38000,
+    "theta_amont_PAC_cuve": 22.35,
+    "P_cuve": 637.5
    }
   },
   {
-   "id": "random-54",
+   "id": "random-53",
    "origin": "evaluator",
    "given": {
     "h": 1077,
@@ -3482,33 +3217,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 300,
     "R_dim": 3,
-    "theta_ballon_1": 16,
-    "phi_rejet_1": -9600,
+    "theta_ballon_prelev": 12.3,
     "T_charge_1": 0.2,
-    "P_max_PAC_1": 40000
+    "P_max_PAC": 40000
    },
    "expect": {
-    "theta_ballon_prelev": -11.515047291487532,
     "P_cuve_max": 6902,
-    "P_cuve_brute": 11497.116079105761,
-    "Q_cuve": 6902,
-    "theta_retour_amont": 8.267125250788192,
-    "P_max_source_amont": 2535.5
+    "P_cuve_brute": 3400,
+    "Q_cuve": 3400,
+    "theta_retour_amont": 22.044912582401835,
+    "P_max_source_amont": 7342.57
    },
    "intermediate": {
     "UA_echangeur": 340,
     "C_ballon": 348.9,
-    "P_amont_PAC_1": 3200,
-    "Q_amont_PAC_1": 3200,
     "P_cuve_max_echange": 6902,
     "P_cuve_max_potentielle": 63504.6846,
-    "P_cuve_max_stockable": 131449.17,
-    "theta_amont_PAC_cuve": -12.515047291487532,
-    "P_cuve": 6902
+    "P_cuve_max_stockable": 123140.1,
+    "theta_amont_PAC_cuve": 11.3,
+    "P_cuve": 3400
    }
   },
   {
-   "id": "random-55",
+   "id": "random-54",
    "origin": "evaluator",
    "given": {
     "h": 8377,
@@ -3527,33 +3258,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 39.5,
-    "phi_rejet_1": -1760,
+    "theta_ballon_prelev": 34.6,
     "T_charge_1": 0.2,
-    "P_max_PAC_1": 22000
+    "P_max_PAC": 22000
    },
    "expect": {
-    "theta_ballon_prelev": 37.98667239896819,
     "P_cuve_max": 22000,
-    "P_cuve_brute": -11854.68615649183,
+    "P_cuve_brute": -340,
     "Q_cuve": 0,
-    "theta_retour_amont": 37.98667239896819,
-    "P_max_source_amont": 43015.5
+    "theta_retour_amont": 34.6,
+    "P_max_source_amont": 39076.8
    },
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 1760,
-    "Q_amont_PAC_1": 1760,
     "P_cuve_max_echange": 110500,
     "P_cuve_max_potentielle": 88741.552,
     "P_cuve_max_stockable": 22000,
-    "theta_amont_PAC_cuve": 36.98667239896819,
+    "theta_amont_PAC_cuve": 33.6,
     "P_cuve": 0
    }
   },
   {
-   "id": "random-56",
+   "id": "random-55",
    "origin": "evaluator",
    "given": {
     "h": 5958,
@@ -3572,33 +3299,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 500,
     "R_dim": 1,
-    "theta_ballon_1": 23.5,
-    "phi_rejet_1": 0,
+    "theta_ballon_prelev": 19.4,
     "T_charge_1": 0,
-    "P_max_PAC_1": 40000
+    "P_max_PAC": 40000
    },
    "expect": {
-    "theta_ballon_prelev": 23.5,
     "P_cuve_max": 39950,
-    "P_cuve_brute": 1700,
-    "Q_cuve": 1700,
-    "theta_retour_amont": 26.42347377472055,
-    "P_max_source_amont": 14783.75
+    "P_cuve_brute": 8670,
+    "Q_cuve": 8670,
+    "theta_retour_amont": 34.3097162510748,
+    "P_max_source_amont": 19369.6
    },
    "intermediate": {
     "UA_echangeur": 1700,
     "C_ballon": 581.5,
-    "P_amont_PAC_1": 0,
-    "Q_amont_PAC_1": 0,
     "P_cuve_max_echange": 39950,
     "P_cuve_max_potentielle": 151903.3842,
-    "P_cuve_max_stockable": 40581.5,
-    "theta_amont_PAC_cuve": 23.5,
-    "P_cuve": 1700
+    "P_cuve_max_stockable": 42965.65,
+    "theta_amont_PAC_cuve": 19.4,
+    "P_cuve": 8670
    }
   },
   {
-   "id": "random-57",
+   "id": "random-56",
    "origin": "evaluator",
    "given": {
     "h": 5341,
@@ -3617,33 +3340,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 300,
     "R_dim": 3,
-    "theta_ballon_1": 33.5,
-    "phi_rejet_1": -33480,
+    "theta_ballon_prelev": 28.8,
     "T_charge_1": 0.9,
-    "P_max_PAC_1": 31000
+    "P_max_PAC": 31000
    },
    "expect": {
-    "theta_ballon_prelev": -62.45872742906277,
     "P_cuve_max": 48120.288,
-    "P_cuve_brute": 645039.3465176268,
-    "Q_cuve": 48120.288,
-    "theta_retour_amont": 75.46127257093723,
-    "P_max_source_amont": 25979.538
+    "P_cuve_brute": 24480,
+    "Q_cuve": 24480,
+    "theta_retour_amont": 98.9633705932932,
+    "P_max_source_amont": 34179.42
    },
    "intermediate": {
     "UA_echangeur": 6800,
     "C_ballon": 348.9,
-    "P_amont_PAC_1": 11160,
-    "Q_amont_PAC_1": 11160,
     "P_cuve_max_echange": 182920,
     "P_cuve_max_potentielle": 48120.288,
-    "P_cuve_max_stockable": 124526.16,
-    "theta_amont_PAC_cuve": -66.95872742906276,
-    "P_cuve": 48120.288
+    "P_cuve_max_stockable": 93000,
+    "theta_amont_PAC_cuve": 24.3,
+    "P_cuve": 24480
    }
   },
   {
-   "id": "random-58",
+   "id": "random-57",
    "origin": "evaluator",
    "given": {
     "h": 2641,
@@ -3662,33 +3381,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 300,
     "R_dim": 3,
-    "theta_ballon_1": 14.4,
-    "phi_rejet_1": -20400,
+    "theta_ballon_prelev": 10.9,
     "T_charge_1": 0.85,
-    "P_max_PAC_1": 20000
+    "P_max_PAC": 20000
    },
    "expect": {
-    "theta_ballon_prelev": -44.06947549441101,
-    "P_cuve_max": 86087.07,
-    "P_cuve_brute": 537332.4333619948,
-    "Q_cuve": 86087.07,
+    "P_cuve_max": 66908.22,
+    "P_cuve_brute": 163540,
+    "Q_cuve": 66908.22,
     "theta_retour_amont": 202.66904557179708,
     "P_max_source_amont": 70362.33
    },
    "intermediate": {
     "UA_echangeur": 6800,
     "C_ballon": 348.9,
-    "P_amont_PAC_1": 6800,
-    "Q_amont_PAC_1": 6800,
     "P_cuve_max_echange": 201960,
     "P_cuve_max_potentielle": 231232.7772,
-    "P_cuve_max_stockable": 86087.07,
-    "theta_amont_PAC_cuve": -48.31947549441101,
-    "P_cuve": 86087.07
+    "P_cuve_max_stockable": 66908.22,
+    "theta_amont_PAC_cuve": 6.65,
+    "P_cuve": 66908.22
    }
   },
   {
-   "id": "random-59",
+   "id": "random-58",
    "origin": "evaluator",
    "given": {
     "h": 1885,
@@ -3707,33 +3422,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 2000,
     "R_dim": 2,
-    "theta_ballon_1": 20.3,
-    "phi_rejet_1": -1000,
+    "theta_ballon_prelev": 16.4,
     "T_charge_1": 0.25,
-    "P_max_PAC_1": 5000
+    "P_max_PAC": 5000
    },
    "expect": {
-    "theta_ballon_prelev": 19.870077386070506,
-    "P_cuve_max": 17047.6,
-    "P_cuve_brute": 7275.868443680138,
-    "Q_cuve": 7275.868443680138,
-    "theta_retour_amont": 22.99813776598458,
-    "P_max_source_amont": 51167.66844368014
+    "P_cuve_max": 25119,
+    "P_cuve_brute": 13175,
+    "Q_cuve": 13175,
+    "theta_retour_amont": 22.064230438521065,
+    "P_max_source_amont": 48995.4
    },
    "intermediate": {
     "UA_echangeur": 1700,
     "C_ballon": 2326,
-    "P_amont_PAC_1": 500,
-    "Q_amont_PAC_1": 500,
     "P_cuve_max_echange": 37230,
     "P_cuve_max_potentielle": 178117.1716,
-    "P_cuve_max_stockable": 17047.6,
-    "theta_amont_PAC_cuve": 18.620077386070506,
-    "P_cuve": 7275.868443680138
+    "P_cuve_max_stockable": 25119,
+    "theta_amont_PAC_cuve": 15.15,
+    "P_cuve": 13175
    }
   },
   {
-   "id": "random-60",
+   "id": "random-59",
    "origin": "evaluator",
    "given": {
     "h": 3091,
@@ -3752,33 +3463,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 500,
     "R_dim": 2,
-    "theta_ballon_1": 8.6,
-    "phi_rejet_1": -2880,
+    "theta_ballon_prelev": 5.4,
     "T_charge_1": 0.4,
-    "P_max_PAC_1": 9000
+    "P_max_PAC": 9000
    },
    "expect": {
-    "theta_ballon_prelev": 3.6472914875322444,
-    "P_cuve_max": 30707.35,
-    "P_cuve_brute": 81099.20894239037,
-    "Q_cuve": 30707.35,
+    "P_cuve_max": 29688.15,
+    "P_cuve_brute": 75140,
+    "Q_cuve": 29688.15,
     "theta_retour_amont": 56.454428202923474,
     "P_max_source_amont": 32246.75
    },
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 581.5,
-    "P_amont_PAC_1": 1440,
-    "Q_amont_PAC_1": 1440,
     "P_cuve_max_echange": 83300,
     "P_cuve_max_potentielle": 149144.5156,
-    "P_cuve_max_stockable": 30707.35,
-    "theta_amont_PAC_cuve": 1.6472914875322442,
-    "P_cuve": 30707.35
+    "P_cuve_max_stockable": 29688.15,
+    "theta_amont_PAC_cuve": 3.4,
+    "P_cuve": 29688.15
    }
   },
   {
-   "id": "random-61",
+   "id": "random-60",
    "origin": "evaluator",
    "given": {
     "h": 2898,
@@ -3797,33 +3504,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 2000,
     "R_dim": 1,
-    "theta_ballon_1": 6.1,
-    "phi_rejet_1": 0,
+    "theta_ballon_prelev": 3,
     "T_charge_1": 0,
-    "P_max_PAC_1": 12000
+    "P_max_PAC": 12000
    },
    "expect": {
-    "theta_ballon_prelev": 6.1,
     "P_cuve_max": 7514,
-    "P_cuve_brute": 5780,
-    "Q_cuve": 5780,
-    "theta_retour_amont": 8.584952708512468,
-    "P_max_source_amont": 17642.6
+    "P_cuve_brute": 6834,
+    "Q_cuve": 6834,
+    "theta_retour_amont": 5.9380911435941535,
+    "P_max_source_amont": 11486
    },
    "intermediate": {
     "UA_echangeur": 340,
     "C_ballon": 2326,
-    "P_amont_PAC_1": 0,
-    "Q_amont_PAC_1": 0,
     "P_cuve_max_echange": 7514,
     "P_cuve_max_potentielle": 48015.618,
-    "P_cuve_max_stockable": 51542,
-    "theta_amont_PAC_cuve": 6.1,
-    "P_cuve": 5780
+    "P_cuve_max_stockable": 58752.6,
+    "theta_amont_PAC_cuve": 3,
+    "P_cuve": 6834
    }
   },
   {
-   "id": "random-62",
+   "id": "random-61",
    "origin": "evaluator",
    "given": {
     "h": 259,
@@ -3842,33 +3545,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 500,
     "R_dim": 1,
-    "theta_ballon_1": 36.1,
-    "phi_rejet_1": -1300,
+    "theta_ballon_prelev": 31.3,
     "T_charge_1": 0.25,
-    "P_max_PAC_1": 13000
+    "P_max_PAC": 13000
    },
    "expect": {
-    "theta_ballon_prelev": 33.86440240756664,
     "P_cuve_max": 6698,
-    "P_cuve_brute": -4050.896818572657,
+    "P_cuve_brute": -3179,
     "Q_cuve": 0,
-    "theta_retour_amont": 33.86440240756664,
-    "P_max_source_amont": 19110.65
+    "theta_retour_amont": 31.3,
+    "P_max_source_amont": 17619.45
    },
    "intermediate": {
     "UA_echangeur": 340,
     "C_ballon": 581.5,
-    "P_amont_PAC_1": 1300,
-    "Q_amont_PAC_1": 1300,
     "P_cuve_max_echange": 6698,
     "P_cuve_max_potentielle": 26723.414,
     "P_cuve_max_stockable": 13000,
-    "theta_amont_PAC_cuve": 32.61440240756664,
+    "theta_amont_PAC_cuve": 30.05,
     "P_cuve": 0
    }
   },
   {
-   "id": "random-63",
+   "id": "random-62",
    "origin": "evaluator",
    "given": {
     "h": 1855,
@@ -3887,33 +3586,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 500,
     "R_dim": 1,
-    "theta_ballon_1": 8.3,
-    "phi_rejet_1": -560,
+    "theta_ballon_prelev": 5.1,
     "T_charge_1": 0.05,
-    "P_max_PAC_1": 28000
+    "P_max_PAC": 28000
    },
    "expect": {
-    "theta_ballon_prelev": 7.336973344797936,
     "P_cuve_max": 7616,
-    "P_cuve_brute": 5546.429062768701,
-    "Q_cuve": 5546.429062768701,
-    "theta_retour_amont": 16.875114467358042,
-    "P_max_source_amont": 9231.379062768701
+    "P_cuve_brute": 6307,
+    "Q_cuve": 6307,
+    "theta_retour_amont": 15.946087704213241,
+    "P_max_source_amont": 8691.15
    },
    "intermediate": {
     "UA_echangeur": 340,
     "C_ballon": 581.5,
-    "P_amont_PAC_1": 560,
-    "Q_amont_PAC_1": 560,
     "P_cuve_max_echange": 7616,
     "P_cuve_max_potentielle": 156251.376,
-    "P_cuve_max_stockable": 37340.65,
-    "theta_amont_PAC_cuve": 7.086973344797936,
-    "P_cuve": 5546.429062768701
+    "P_cuve_max_stockable": 38641.45,
+    "theta_amont_PAC_cuve": 4.85,
+    "P_cuve": 6307
    }
   },
   {
-   "id": "random-64",
+   "id": "random-63",
    "origin": "evaluator",
    "given": {
     "h": 3812,
@@ -3932,33 +3627,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 2000,
     "R_dim": 1,
-    "theta_ballon_1": 6,
-    "phi_rejet_1": -5440,
+    "theta_ballon_prelev": 2.9,
     "T_charge_1": 0.85,
-    "P_max_PAC_1": 16000
+    "P_max_PAC": 16000
    },
    "expect": {
-    "theta_ballon_prelev": 3.66122098022356,
     "P_cuve_max": 6324,
-    "P_cuve_brute": 6864.18486672399,
+    "P_cuve_brute": 7123,
     "Q_cuve": 6324,
-    "theta_retour_amont": 6.380051590713672,
-    "P_max_source_amont": 12514
+    "theta_retour_amont": 5.618830610490112,
+    "P_max_source_amont": 10743.4
    },
    "intermediate": {
     "UA_echangeur": 340,
     "C_ballon": 2326,
-    "P_amont_PAC_1": 5440,
-    "Q_amont_PAC_1": 5440,
     "P_cuve_max_echange": 6324,
     "P_cuve_max_potentielle": 109159.18,
-    "P_cuve_max_stockable": 53073.6,
-    "theta_amont_PAC_cuve": -0.5887790197764402,
+    "P_cuve_max_stockable": 54844.2,
+    "theta_amont_PAC_cuve": -1.35,
     "P_cuve": 6324
    }
   },
   {
-   "id": "random-65",
+   "id": "random-64",
    "origin": "evaluator",
    "given": {
     "h": 1844,
@@ -3977,33 +3668,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 300,
     "R_dim": 2,
-    "theta_ballon_1": 15.8,
-    "phi_rejet_1": -2160,
+    "theta_ballon_prelev": 12.2,
     "T_charge_1": 0.1,
-    "P_max_PAC_1": 27000
+    "P_max_PAC": 27000
    },
    "expect": {
-    "theta_ballon_prelev": 9.609114359415305,
     "P_cuve_max": 46528.9551,
-    "P_cuve_brute": 45869.01117798796,
-    "Q_cuve": 45869.01117798796,
-    "theta_retour_amont": 141.07661558609334,
-    "P_max_source_amont": 48872.73117798796
+    "P_cuve_brute": 37060,
+    "Q_cuve": 37060,
+    "theta_retour_amont": 118.41954714818,
+    "P_max_source_amont": 40967.68
    },
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 348.9,
-    "P_amont_PAC_1": 1080,
-    "Q_amont_PAC_1": 1080,
     "P_cuve_max_echange": 73440,
     "P_cuve_max_potentielle": 46528.9551,
-    "P_cuve_max_stockable": 58532.52,
-    "theta_amont_PAC_cuve": 9.109114359415305,
-    "P_cuve": 45869.01117798796
+    "P_cuve_max_stockable": 57628.56,
+    "theta_amont_PAC_cuve": 11.7,
+    "P_cuve": 37060
    }
   },
   {
-   "id": "random-66",
+   "id": "random-65",
    "origin": "evaluator",
    "given": {
     "h": 4423,
@@ -4022,33 +3709,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 2,
-    "theta_ballon_1": 35.6,
-    "phi_rejet_1": -25200,
+    "theta_ballon_prelev": 30.9,
     "T_charge_1": 0.9,
-    "P_max_PAC_1": 35000
+    "P_max_PAC": 35000
    },
    "expect": {
-    "theta_ballon_prelev": 13.931900257953568,
     "P_cuve_max": 35870,
-    "P_cuve_brute": 21535.769561478934,
-    "Q_cuve": 21535.769561478934,
-    "theta_retour_amont": 32.449328943662024,
-    "P_max_source_amont": 36575.56956147894
+    "P_cuve_brute": -7310,
+    "Q_cuve": 0,
+    "theta_retour_amont": 30.9,
+    "P_max_source_amont": 34773.7
    },
    "intermediate": {
     "UA_echangeur": 1700,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 12600,
-    "Q_amont_PAC_1": 12600,
     "P_cuve_max_echange": 35870,
     "P_cuve_max_potentielle": 73791.0707,
-    "P_cuve_max_stockable": 79499.5,
-    "theta_amont_PAC_cuve": 9.431900257953568,
-    "P_cuve": 21535.769561478934
+    "P_cuve_max_stockable": 70000,
+    "theta_amont_PAC_cuve": 26.4,
+    "P_cuve": 0
    }
   },
   {
-   "id": "random-67",
+   "id": "random-66",
    "origin": "evaluator",
    "given": {
     "h": 8619,
@@ -4067,33 +3750,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 300,
     "R_dim": 2,
-    "theta_ballon_1": 39.9,
-    "phi_rejet_1": -3200,
+    "theta_ballon_prelev": 34.9,
     "T_charge_1": 0.2,
-    "P_max_PAC_1": 20000
+    "P_max_PAC": 20000
    },
    "expect": {
-    "theta_ballon_prelev": 30.728317569504156,
     "P_cuve_max": 40000,
-    "P_cuve_brute": -898.139868157065,
+    "P_cuve_brute": -7990,
     "Q_cuve": 0,
-    "theta_retour_amont": 30.728317569504156,
-    "P_max_source_amont": 10372.21
+    "theta_retour_amont": 34.9,
+    "P_max_source_amont": 11827.71
    },
    "intermediate": {
     "UA_echangeur": 1700,
     "C_ballon": 348.9,
-    "P_amont_PAC_1": 1600,
-    "Q_amont_PAC_1": 1600,
     "P_cuve_max_echange": 47940,
     "P_cuve_max_potentielle": 207146.582,
     "P_cuve_max_stockable": 40000,
-    "theta_amont_PAC_cuve": 29.728317569504156,
+    "theta_amont_PAC_cuve": 33.9,
     "P_cuve": 0
    }
   },
   {
-   "id": "random-68",
+   "id": "random-67",
    "origin": "evaluator",
    "given": {
     "h": 7138,
@@ -4112,33 +3791,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 2000,
     "R_dim": 3,
-    "theta_ballon_1": 27.3,
-    "phi_rejet_1": -9600,
+    "theta_ballon_prelev": 23.1,
     "T_charge_1": 1,
-    "P_max_PAC_1": 8000
+    "P_max_PAC": 8000
    },
    "expect": {
-    "theta_ballon_prelev": 23.17274290627687,
-    "P_cuve_max": 28715.4,
-    "P_cuve_brute": 11946.33705932932,
-    "Q_cuve": 11946.33705932932,
-    "theta_retour_amont": 28.3087433617065,
-    "P_max_source_amont": 63520.13705932932
+    "P_cuve_max": 28884.6,
+    "P_cuve_brute": 12070,
+    "Q_cuve": 12070,
+    "theta_retour_amont": 28.289165950128975,
+    "P_max_source_amont": 63474.6
    },
    "intermediate": {
     "UA_echangeur": 1700,
     "C_ballon": 2326,
-    "P_amont_PAC_1": 3200,
-    "Q_amont_PAC_1": 3200,
     "P_cuve_max_echange": 41140,
     "P_cuve_max_potentielle": 81281.8374,
-    "P_cuve_max_stockable": 28715.4,
-    "theta_amont_PAC_cuve": 18.17274290627687,
-    "P_cuve": 11946.33705932932
+    "P_cuve_max_stockable": 28884.6,
+    "theta_amont_PAC_cuve": 18.1,
+    "P_cuve": 12070
    }
   },
   {
-   "id": "random-69",
+   "id": "random-68",
    "origin": "evaluator",
    "given": {
     "h": 4598,
@@ -4157,33 +3832,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 3,
-    "theta_ballon_1": 10.1,
-    "phi_rejet_1": 0,
+    "theta_ballon_prelev": 6.8,
     "T_charge_1": 0,
-    "P_max_PAC_1": 26000
+    "P_max_PAC": 26000
    },
    "expect": {
-    "theta_ballon_prelev": 10.1,
     "P_cuve_max": 92140,
-    "P_cuve_brute": 61200,
-    "Q_cuve": 61200,
-    "theta_retour_amont": 62.722527944969904,
-    "P_max_source_amont": 71783.3
+    "P_cuve_brute": 72420,
+    "Q_cuve": 72420,
+    "theta_retour_amont": 69.06999140154772,
+    "P_max_source_amont": 79165.4
    },
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 0,
-    "Q_amont_PAC_1": 0,
     "P_cuve_max_echange": 92140,
     "P_cuve_max_potentielle": 169172.306,
-    "P_cuve_max_stockable": 98934,
-    "theta_amont_PAC_cuve": 10.1,
-    "P_cuve": 61200
+    "P_cuve_max_stockable": 102771.9,
+    "theta_amont_PAC_cuve": 6.8,
+    "P_cuve": 72420
    }
   },
   {
-   "id": "random-70",
+   "id": "random-69",
    "origin": "evaluator",
    "given": {
     "h": 2588,
@@ -4202,33 +3873,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 32.4,
-    "phi_rejet_1": -2300,
+    "theta_ballon_prelev": 27.8,
     "T_charge_1": 0.25,
-    "P_max_PAC_1": 23000
+    "P_max_PAC": 23000
    },
    "expect": {
-    "theta_ballon_prelev": 30.422355975924333,
     "P_cuve_max": 7276,
-    "P_cuve_brute": -2302.6010318142735,
+    "P_cuve_brute": -1411,
     "Q_cuve": 0,
-    "theta_retour_amont": 30.422355975924333,
-    "P_max_source_amont": 34218.2
+    "theta_retour_amont": 27.8,
+    "P_max_source_amont": 31168.4
    },
    "intermediate": {
     "UA_echangeur": 340,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 2300,
-    "Q_amont_PAC_1": 2300,
     "P_cuve_max_echange": 7276,
     "P_cuve_max_potentielle": 93779.668,
     "P_cuve_max_stockable": 23000,
-    "theta_amont_PAC_cuve": 29.172355975924333,
+    "theta_amont_PAC_cuve": 26.55,
     "P_cuve": 0
    }
   },
   {
-   "id": "random-71",
+   "id": "random-70",
    "origin": "evaluator",
    "given": {
     "h": 4388,
@@ -4247,33 +3914,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 300,
     "R_dim": 1,
-    "theta_ballon_1": 33.3,
-    "phi_rejet_1": -3600,
+    "theta_ballon_prelev": 28.7,
     "T_charge_1": 1,
-    "P_max_PAC_1": 9000
+    "P_max_PAC": 9000
    },
    "expect": {
-    "theta_ballon_prelev": 22.981857265692174,
     "P_cuve_max": 6392,
-    "P_cuve_brute": 618.1685296646604,
-    "Q_cuve": 618.1685296646604,
-    "theta_retour_amont": 24.753621466508054,
-    "P_max_source_amont": 8287.63852966466
+    "P_cuve_brute": -1326,
+    "Q_cuve": 0,
+    "theta_retour_amont": 28.7,
+    "P_max_source_amont": 9664.53
    },
    "intermediate": {
     "UA_echangeur": 340,
     "C_ballon": 348.9,
-    "P_amont_PAC_1": 3600,
-    "Q_amont_PAC_1": 3600,
     "P_cuve_max_echange": 6392,
     "P_cuve_max_potentielle": 91921.6592,
     "P_cuve_max_stockable": 9000,
-    "theta_amont_PAC_cuve": 17.981857265692174,
-    "P_cuve": 618.1685296646604
+    "theta_amont_PAC_cuve": 23.7,
+    "P_cuve": 0
    }
   },
   {
-   "id": "random-72",
+   "id": "random-71",
    "origin": "evaluator",
    "given": {
     "h": 5989,
@@ -4292,33 +3955,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 300,
     "R_dim": 1,
-    "theta_ballon_1": 28.8,
-    "phi_rejet_1": 0,
+    "theta_ballon_prelev": 24.4,
     "T_charge_1": 0,
-    "P_max_PAC_1": 7000
+    "P_max_PAC": 7000
    },
    "expect": {
-    "theta_ballon_prelev": 28.8,
-    "P_cuve_max": 7000,
-    "P_cuve_brute": -1360,
-    "Q_cuve": 0,
-    "theta_retour_amont": 28.8,
-    "P_max_source_amont": 9699.42
+    "P_cuve_max": 7139.56,
+    "P_cuve_brute": 136,
+    "Q_cuve": 136,
+    "theta_retour_amont": 24.789796503296074,
+    "P_max_source_amont": 8300.26
    },
    "intermediate": {
     "UA_echangeur": 340,
     "C_ballon": 348.9,
-    "P_amont_PAC_1": 0,
-    "Q_amont_PAC_1": 0,
     "P_cuve_max_echange": 8092,
     "P_cuve_max_potentielle": 116957.095,
-    "P_cuve_max_stockable": 7000,
-    "theta_amont_PAC_cuve": 28.8,
-    "P_cuve": 0
+    "P_cuve_max_stockable": 7139.56,
+    "theta_amont_PAC_cuve": 24.4,
+    "P_cuve": 136
    }
   },
   {
-   "id": "random-73",
+   "id": "random-72",
    "origin": "evaluator",
    "given": {
     "h": 2374,
@@ -4337,33 +3996,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 300,
     "R_dim": 2,
-    "theta_ballon_1": 28.9,
-    "phi_rejet_1": -2400,
+    "theta_ballon_prelev": 24.5,
     "T_charge_1": 0.1,
-    "P_max_PAC_1": 30000
+    "P_max_PAC": 30000
    },
    "expect": {
-    "theta_ballon_prelev": 22.02123817712812,
     "P_cuve_max": 57677.7057,
-    "P_cuve_brute": 36987.7901977644,
-    "Q_cuve": 36987.7901977644,
-    "theta_retour_amont": 128.03382114578505,
-    "P_max_source_amont": 44322.100197764405
+    "P_cuve_brute": 28560,
+    "Q_cuve": 28560,
+    "theta_retour_amont": 106.3572656921754,
+    "P_max_source_amont": 36759.15
    },
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 348.9,
-    "P_amont_PAC_1": 1200,
-    "Q_amont_PAC_1": 1200,
     "P_cuve_max_echange": 106760,
     "P_cuve_max_potentielle": 57677.7057,
-    "P_cuve_max_stockable": 63621.15,
-    "theta_amont_PAC_cuve": 21.52123817712812,
-    "P_cuve": 36987.7901977644
+    "P_cuve_max_stockable": 62756.31,
+    "theta_amont_PAC_cuve": 24,
+    "P_cuve": 28560
    }
   },
   {
-   "id": "random-74",
+   "id": "random-73",
    "origin": "evaluator",
    "given": {
     "h": 8217,
@@ -4382,33 +4037,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 22.4,
-    "phi_rejet_1": -2860,
+    "theta_ballon_prelev": 18.4,
     "T_charge_1": 0.65,
-    "P_max_PAC_1": 11000
+    "P_max_PAC": 11000
    },
    "expect": {
-    "theta_ballon_prelev": 19.9408426483233,
     "P_cuve_max": 10472,
-    "P_cuve_brute": 5137.113499570078,
-    "Q_cuve": 5137.113499570078,
-    "theta_retour_amont": 24.357965175898606,
-    "P_max_source_amont": 27165.31349957008
+    "P_cuve_brute": 5661,
+    "Q_cuve": 5661,
+    "theta_retour_amont": 23.267583834909715,
+    "P_max_source_amont": 25897.2
    },
    "intermediate": {
     "UA_echangeur": 340,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 2860,
-    "Q_amont_PAC_1": 2860,
     "P_cuve_max_echange": 10472,
     "P_cuve_max_potentielle": 138338.85,
-    "P_cuve_max_stockable": 24792.2,
-    "theta_amont_PAC_cuve": 16.6908426483233,
-    "P_cuve": 5137.113499570078
+    "P_cuve_max_stockable": 26584.2,
+    "theta_amont_PAC_cuve": 15.15,
+    "P_cuve": 5661
    }
   },
   {
-   "id": "random-75",
+   "id": "random-74",
    "origin": "evaluator",
    "given": {
     "h": 1279,
@@ -4427,33 +4078,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 2000,
     "R_dim": 1,
-    "theta_ballon_1": 7.7,
-    "phi_rejet_1": -8160,
+    "theta_ballon_prelev": 4.6,
     "T_charge_1": 0.85,
-    "P_max_PAC_1": 24000
+    "P_max_PAC": 24000
    },
    "expect": {
-    "theta_ballon_prelev": 4.191831470335339,
     "P_cuve_max": 9112,
-    "P_cuve_brute": 9471.777300085985,
+    "P_cuve_brute": 9333,
     "Q_cuve": 9112,
-    "theta_retour_amont": 8.109286328460877,
-    "P_max_source_amont": 16536.2
+    "theta_retour_amont": 8.517454858125538,
+    "P_max_source_amont": 17485.6
    },
    "intermediate": {
     "UA_echangeur": 340,
     "C_ballon": 2326,
-    "P_amont_PAC_1": 8160,
-    "Q_amont_PAC_1": 8160,
     "P_cuve_max_echange": 9112,
     "P_cuve_max_potentielle": 196119.1323,
-    "P_cuve_max_stockable": 78912.6,
-    "theta_amont_PAC_cuve": -0.05816852966466036,
+    "P_cuve_max_stockable": 77963.2,
+    "theta_amont_PAC_cuve": 0.35,
     "P_cuve": 9112
    }
   },
   {
-   "id": "random-76",
+   "id": "random-75",
    "origin": "evaluator",
    "given": {
     "h": 6851,
@@ -4472,33 +4119,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 2000,
     "R_dim": 1,
-    "theta_ballon_1": 28.4,
-    "phi_rejet_1": 0,
+    "theta_ballon_prelev": 24.1,
     "T_charge_1": 0,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": {
-    "theta_ballon_prelev": 28.4,
     "P_cuve_max": 7004,
-    "P_cuve_brute": -2312,
+    "P_cuve_brute": -850,
     "Q_cuve": 0,
-    "theta_retour_amont": 28.4,
-    "P_max_source_amont": 63732.4
+    "theta_retour_amont": 24.1,
+    "P_max_source_amont": 53730.6
    },
    "intermediate": {
     "UA_echangeur": 340,
     "C_ballon": 2326,
-    "P_amont_PAC_1": 0,
-    "Q_amont_PAC_1": 0,
     "P_cuve_max_echange": 7004,
     "P_cuve_max_potentielle": 80743.601,
     "P_cuve_max_stockable": 15000,
-    "theta_amont_PAC_cuve": 28.4,
+    "theta_amont_PAC_cuve": 24.1,
     "P_cuve": 0
    }
   },
   {
-   "id": "random-77",
+   "id": "random-76",
    "origin": "evaluator",
    "given": {
     "h": 3037,
@@ -4517,33 +4160,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 2000,
     "R_dim": 3,
-    "theta_ballon_1": 18.8,
-    "phi_rejet_1": -17340,
+    "theta_ballon_prelev": 15,
     "T_charge_1": 0.85,
-    "P_max_PAC_1": 17000
+    "P_max_PAC": 17000
    },
    "expect": {
-    "theta_ballon_prelev": 11.345141874462596,
     "P_cuve_max": 7310,
-    "P_cuve_brute": 5237.651762682717,
-    "Q_cuve": 5237.651762682717,
-    "theta_retour_amont": 13.596926811127565,
-    "P_max_source_amont": 29300.45176268272
+    "P_cuve_brute": 3995,
+    "Q_cuve": 3995,
+    "theta_retour_amont": 16.717540842648322,
+    "P_max_source_amont": 36559
    },
    "intermediate": {
     "UA_echangeur": 340,
     "C_ballon": 2326,
-    "P_amont_PAC_1": 5780,
-    "Q_amont_PAC_1": 5780,
     "P_cuve_max_echange": 7310,
     "P_cuve_max_potentielle": 107435.614,
-    "P_cuve_max_stockable": 76946.2,
-    "theta_amont_PAC_cuve": 7.0951418744625965,
-    "P_cuve": 5237.651762682717
+    "P_cuve_max_stockable": 68445,
+    "theta_amont_PAC_cuve": 10.75,
+    "P_cuve": 3995
    }
   },
   {
-   "id": "random-78",
+   "id": "random-77",
    "origin": "evaluator",
    "given": {
     "h": 1263,
@@ -4562,33 +4201,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 2000,
     "R_dim": 2,
-    "theta_ballon_1": 36.9,
-    "phi_rejet_1": -2400,
+    "theta_ballon_prelev": 32.1,
     "T_charge_1": 0.15,
-    "P_max_PAC_1": 20000
+    "P_max_PAC": 20000
    },
    "expect": {
-    "theta_ballon_prelev": 35.868185726569216,
     "P_cuve_max": 39443.9591,
-    "P_cuve_brute": -50041.83147033534,
+    "P_cuve_brute": -37230,
     "Q_cuve": 0,
-    "theta_retour_amont": 35.868185726569216,
-    "P_max_source_amont": 81103.4
+    "theta_retour_amont": 32.1,
+    "P_max_source_amont": 72338.6
    },
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 2326,
-    "P_amont_PAC_1": 1200,
-    "Q_amont_PAC_1": 1200,
     "P_cuve_max_echange": 65960,
     "P_cuve_max_potentielle": 39443.9591,
     "P_cuve_max_stockable": 40000,
-    "theta_amont_PAC_cuve": 35.118185726569216,
+    "theta_amont_PAC_cuve": 31.35,
     "P_cuve": 0
    }
   },
   {
-   "id": "random-79",
+   "id": "random-78",
    "origin": "evaluator",
    "given": {
     "h": 6182,
@@ -4607,33 +4242,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 3,
-    "theta_ballon_1": 18.3,
-    "phi_rejet_1": -26040,
+    "theta_ballon_prelev": 14.6,
     "T_charge_1": 0.7,
-    "P_max_PAC_1": 31000
+    "P_max_PAC": 31000
    },
    "expect": {
-    "theta_ballon_prelev": -4.09036973344798,
     "P_cuve_max": 20485,
-    "P_cuve_brute": 27786.814273430784,
-    "Q_cuve": 20485,
-    "theta_retour_amont": 13.523559759243335,
-    "P_max_source_amont": 14564.9
+    "P_cuve_brute": 11900,
+    "Q_cuve": 11900,
+    "theta_retour_amont": 24.832158211521925,
+    "P_max_source_amont": 27716.8
    },
    "intermediate": {
     "UA_echangeur": 850,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 8680,
-    "Q_amont_PAC_1": 8680,
     "P_cuve_max_echange": 20485,
     "P_cuve_max_potentielle": 51362.732,
-    "P_cuve_max_stockable": 126948.4,
-    "theta_amont_PAC_cuve": -7.59036973344798,
-    "P_cuve": 20485
+    "P_cuve_max_stockable": 105211.5,
+    "theta_amont_PAC_cuve": 11.1,
+    "P_cuve": 11900
    }
   },
   {
-   "id": "random-80",
+   "id": "random-79",
    "origin": "evaluator",
    "given": {
     "h": 1492,
@@ -4652,33 +4283,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 300,
     "R_dim": 1,
-    "theta_ballon_1": 16.7,
-    "phi_rejet_1": -2880,
+    "theta_ballon_prelev": 13,
     "T_charge_1": 0.4,
-    "P_max_PAC_1": 18000
+    "P_max_PAC": 18000
    },
    "expect": {
-    "theta_ballon_prelev": 8.44548581255374,
     "P_cuve_max": 20060,
-    "P_cuve_brute": 15431.33705932932,
-    "Q_cuve": 15431.33705932932,
-    "theta_retour_amont": 52.674024245713156,
-    "P_max_source_amont": 18029.06705932932
+    "P_cuve_brute": 11560,
+    "Q_cuve": 11560,
+    "theta_retour_amont": 46.132702780166234,
+    "P_max_source_amont": 15746.8
    },
    "intermediate": {
     "UA_echangeur": 850,
     "C_ballon": 348.9,
-    "P_amont_PAC_1": 2880,
-    "Q_amont_PAC_1": 2880,
     "P_cuve_max_echange": 20060,
     "P_cuve_max_potentielle": 101508.966,
-    "P_cuve_max_stockable": 23636.31,
-    "theta_amont_PAC_cuve": 6.44548581255374,
-    "P_cuve": 15431.33705932932
+    "P_cuve_max_stockable": 22047.24,
+    "theta_amont_PAC_cuve": 11,
+    "P_cuve": 11560
    }
   },
   {
-   "id": "random-81",
+   "id": "random-80",
    "origin": "evaluator",
    "given": {
     "h": 6078,
@@ -4697,33 +4324,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 500,
     "R_dim": 3,
-    "theta_ballon_1": 19.9,
-    "phi_rejet_1": -11760,
+    "theta_ballon_prelev": 16,
     "T_charge_1": 0.35,
-    "P_max_PAC_1": 28000
+    "P_max_PAC": 28000
    },
    "expect": {
-    "theta_ballon_prelev": -0.3235597592433362,
     "P_cuve_max": 9554,
-    "P_cuve_brute": 10599.010318142735,
-    "Q_cuve": 9554,
-    "theta_retour_amont": 16.106362854686157,
-    "P_max_source_amont": 8784.35
+    "P_cuve_brute": 5049,
+    "Q_cuve": 5049,
+    "theta_retour_amont": 24.682717110920034,
+    "P_max_source_amont": 13771.5
    },
    "intermediate": {
     "UA_echangeur": 340,
     "C_ballon": 581.5,
-    "P_amont_PAC_1": 3920,
-    "Q_amont_PAC_1": 3920,
     "P_cuve_max_echange": 9554,
     "P_cuve_max_potentielle": 62529.1602,
-    "P_cuve_max_stockable": 101109.8,
-    "theta_amont_PAC_cuve": -2.073559759243336,
-    "P_cuve": 9554
+    "P_cuve_max_stockable": 91617.65,
+    "theta_amont_PAC_cuve": 14.25,
+    "P_cuve": 5049
    }
   },
   {
-   "id": "random-82",
+   "id": "random-81",
    "origin": "evaluator",
    "given": {
     "h": 1976,
@@ -4742,33 +4365,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 2,
-    "theta_ballon_1": 34.7,
-    "phi_rejet_1": 0,
+    "theta_ballon_prelev": 30,
     "T_charge_1": 0,
-    "P_max_PAC_1": 20000
+    "P_max_PAC": 20000
    },
    "expect": {
-    "theta_ballon_prelev": 34.7,
     "P_cuve_max": 40000,
-    "P_cuve_brute": -43860,
+    "P_cuve_brute": -27880,
     "Q_cuve": 0,
-    "theta_retour_amont": 34.7,
-    "P_max_source_amont": 39193.1
+    "theta_retour_amont": 30,
+    "P_max_source_amont": 33727
    },
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 0,
-    "Q_amont_PAC_1": 0,
     "P_cuve_max_echange": 70720,
     "P_cuve_max_potentielle": 41688.7817,
     "P_cuve_max_stockable": 40000,
-    "theta_amont_PAC_cuve": 34.7,
+    "theta_amont_PAC_cuve": 30,
     "P_cuve": 0
    }
   },
   {
-   "id": "random-83",
+   "id": "random-82",
    "origin": "evaluator",
    "given": {
     "h": 6631,
@@ -4787,33 +4406,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 2000,
     "R_dim": 1,
-    "theta_ballon_1": 23.3,
-    "phi_rejet_1": 0,
+    "theta_ballon_prelev": 19.3,
     "T_charge_1": 0,
-    "P_max_PAC_1": 12000
+    "P_max_PAC": 12000
    },
    "expect": {
-    "theta_ballon_prelev": 23.3,
-    "P_cuve_max": 30608,
-    "P_cuve_brute": 13600,
-    "Q_cuve": 13600,
-    "theta_retour_amont": 29.1469475494411,
-    "P_max_source_amont": 65469.8
+    "P_cuve_max": 39912,
+    "P_cuve_brute": 20400,
+    "Q_cuve": 20400,
+    "theta_retour_amont": 28.07042132416165,
+    "P_max_source_amont": 62965.8
    },
    "intermediate": {
     "UA_echangeur": 1700,
     "C_ballon": 2326,
-    "P_amont_PAC_1": 0,
-    "Q_amont_PAC_1": 0,
     "P_cuve_max_echange": 51510,
     "P_cuve_max_potentielle": 139822.838,
-    "P_cuve_max_stockable": 30608,
-    "theta_amont_PAC_cuve": 23.3,
-    "P_cuve": 13600
+    "P_cuve_max_stockable": 39912,
+    "theta_amont_PAC_cuve": 19.3,
+    "P_cuve": 20400
    }
   },
   {
-   "id": "random-84",
+   "id": "random-83",
    "origin": "evaluator",
    "given": {
     "h": 2202,
@@ -4832,33 +4447,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 500,
     "R_dim": 3,
-    "theta_ballon_1": 13,
-    "phi_rejet_1": -16200,
+    "theta_ballon_prelev": 9.5,
     "T_charge_1": 0.9,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": {
-    "theta_ballon_prelev": -14.858985382631126,
     "P_cuve_max": 49130,
-    "P_cuve_brute": 83740.27515047291,
-    "Q_cuve": 49130,
-    "theta_retour_amont": 69.62940670679278,
-    "P_max_source_amont": 39908
+    "P_cuve_brute": 42330,
+    "Q_cuve": 42330,
+    "theta_retour_amont": 82.2944969905417,
+    "P_max_source_amont": 47272.75
    },
    "intermediate": {
     "UA_echangeur": 1700,
     "C_ballon": 581.5,
-    "P_amont_PAC_1": 5400,
-    "Q_amont_PAC_1": 5400,
     "P_cuve_max_echange": 49130,
     "P_cuve_max_potentielle": 162350.148,
-    "P_cuve_max_stockable": 71027.35,
-    "theta_amont_PAC_cuve": -19.358985382631126,
-    "P_cuve": 49130
+    "P_cuve_max_stockable": 56862.6,
+    "theta_amont_PAC_cuve": 5,
+    "P_cuve": 42330
    }
   },
   {
-   "id": "random-85",
+   "id": "random-84",
    "origin": "evaluator",
    "given": {
     "h": 7170,
@@ -4877,33 +4488,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 500,
     "R_dim": 3,
-    "theta_ballon_1": 19.2,
-    "phi_rejet_1": -13200,
+    "theta_ballon_prelev": 15.4,
     "T_charge_1": 0.55,
-    "P_max_PAC_1": 20000
+    "P_max_PAC": 20000
    },
    "expect": {
-    "theta_ballon_prelev": -3.499914015477214,
     "P_cuve_max": 7276,
-    "P_cuve_brute": 9740.970765262253,
-    "Q_cuve": 7276,
-    "theta_retour_amont": 9.01255374032674,
-    "P_max_source_amont": 4659.3
+    "P_cuve_brute": 3315,
+    "Q_cuve": 3315,
+    "theta_retour_amont": 21.100773860705072,
+    "P_max_source_amont": 11688.6
    },
    "intermediate": {
     "UA_echangeur": 340,
     "C_ballon": 581.5,
-    "P_amont_PAC_1": 4400,
-    "Q_amont_PAC_1": 4400,
     "P_cuve_max_echange": 7276,
     "P_cuve_max_potentielle": 116811.72,
-    "P_cuve_max_stockable": 75060.8,
-    "theta_amont_PAC_cuve": -6.249914015477214,
-    "P_cuve": 7276
+    "P_cuve_max_stockable": 64070.5,
+    "theta_amont_PAC_cuve": 12.65,
+    "P_cuve": 3315
    }
   },
   {
-   "id": "random-86",
+   "id": "random-85",
    "origin": "evaluator",
    "given": {
     "h": 4684,
@@ -4922,33 +4529,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 8.6,
-    "phi_rejet_1": -2520,
+    "theta_ballon_prelev": 5.4,
     "T_charge_1": 0.3,
-    "P_max_PAC_1": 21000
+    "P_max_PAC": 21000
    },
    "expect": {
-    "theta_ballon_prelev": 6.433190025795357,
-    "P_cuve_max": 41662.8,
-    "P_cuve_brute": 65507.153912295784,
-    "Q_cuve": 41662.8,
+    "P_cuve_max": 42864.4,
+    "P_cuve_brute": 69020,
+    "Q_cuve": 42864.4,
     "theta_retour_amont": 42.25674978503869,
     "P_max_source_amont": 47981.6
    },
    "intermediate": {
     "UA_echangeur": 3400,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 2520,
-    "Q_amont_PAC_1": 2520,
     "P_cuve_max_echange": 78880,
     "P_cuve_max_potentielle": 91609.0448,
-    "P_cuve_max_stockable": 41662.8,
-    "theta_amont_PAC_cuve": 4.933190025795357,
-    "P_cuve": 41662.8
+    "P_cuve_max_stockable": 42864.4,
+    "theta_amont_PAC_cuve": 3.9,
+    "P_cuve": 42864.4
    }
   },
   {
-   "id": "random-87",
+   "id": "random-86",
    "origin": "evaluator",
    "given": {
     "h": 7277,
@@ -4967,33 +4570,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 3,
-    "theta_ballon_1": 12.8,
-    "phi_rejet_1": -2700,
+    "theta_ballon_prelev": 9.4,
     "T_charge_1": 0.15,
-    "P_max_PAC_1": 15000
+    "P_max_PAC": 15000
    },
    "expect": {
-    "theta_ballon_prelev": 10.47841788478074,
     "P_cuve_max": 59027.1346,
-    "P_cuve_brute": 154846.75838349096,
+    "P_cuve_brute": 162180,
     "Q_cuve": 59027.1346,
-    "theta_retour_amont": 61.23261788478074,
-    "P_max_source_amont": 70050.5346
+    "theta_retour_amont": 60.1542,
+    "P_max_source_amont": 68796.3346
    },
    "intermediate": {
     "UA_echangeur": 6800,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 900,
-    "Q_amont_PAC_1": 900,
     "P_cuve_max_echange": 214200,
     "P_cuve_max_potentielle": 59027.1346,
-    "P_cuve_max_stockable": 70611.1,
-    "theta_amont_PAC_cuve": 9.72841788478074,
+    "P_cuve_max_stockable": 71865.3,
+    "theta_amont_PAC_cuve": 8.65,
     "P_cuve": 59027.1346
    }
   },
   {
-   "id": "random-88",
+   "id": "random-87",
    "origin": "evaluator",
    "given": {
     "h": 5292,
@@ -5012,33 +4611,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 1000,
     "R_dim": 1,
-    "theta_ballon_1": 11.1,
-    "phi_rejet_1": -6400,
+    "theta_ballon_prelev": 7.8,
     "T_charge_1": 0.5,
-    "P_max_PAC_1": 32000
+    "P_max_PAC": 32000
    },
    "expect": {
-    "theta_ballon_prelev": 5.596990541702493,
-    "P_cuve_max": 57473.2,
-    "P_cuve_brute": 165940.46431642305,
-    "Q_cuve": 57473.2,
+    "P_cuve_max": 54911.1,
+    "P_cuve_brute": 150960,
+    "Q_cuve": 54911.1,
     "theta_retour_amont": 55.015047291487534,
     "P_max_source_amont": 62819.5
    },
    "intermediate": {
     "UA_echangeur": 6800,
     "C_ballon": 1163,
-    "P_amont_PAC_1": 6400,
-    "Q_amont_PAC_1": 6400,
     "P_cuve_max_echange": 180200,
     "P_cuve_max_potentielle": 106572.3191,
-    "P_cuve_max_stockable": 57473.2,
-    "theta_amont_PAC_cuve": 3.0969905417024934,
-    "P_cuve": 57473.2
+    "P_cuve_max_stockable": 54911.1,
+    "theta_amont_PAC_cuve": 5.3,
+    "P_cuve": 54911.1
    }
   },
   {
-   "id": "random-89",
+   "id": "random-88",
    "origin": "evaluator",
    "given": {
     "h": 3829,
@@ -5057,33 +4652,29 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 500,
     "R_dim": 1,
-    "theta_ballon_1": 24.5,
-    "phi_rejet_1": -840,
+    "theta_ballon_prelev": 20.4,
     "T_charge_1": 0.3,
-    "P_max_PAC_1": 7000
+    "P_max_PAC": 7000
    },
    "expect": {
-    "theta_ballon_prelev": 23.055460017196904,
-    "P_cuve_max": 8130.75,
-    "P_cuve_brute": 23422.87188306105,
-    "Q_cuve": 8130.75,
+    "P_cuve_max": 9674.9,
+    "P_cuve_brute": 41480,
+    "Q_cuve": 9674.9,
     "theta_retour_amont": 37.03783319002579,
     "P_max_source_amont": 20956
    },
    "intermediate": {
     "UA_echangeur": 6800,
     "C_ballon": 581.5,
-    "P_amont_PAC_1": 840,
-    "Q_amont_PAC_1": 840,
     "P_cuve_max_echange": 163200,
     "P_cuve_max_potentielle": 99975.5505,
-    "P_cuve_max_stockable": 8130.75,
-    "theta_amont_PAC_cuve": 21.555460017196904,
-    "P_cuve": 8130.75
+    "P_cuve_max_stockable": 9674.9,
+    "theta_amont_PAC_cuve": 18.9,
+    "P_cuve": 9674.9
    }
   },
   {
-   "id": "random-90",
+   "id": "random-89",
    "origin": "evaluator",
    "given": {
     "h": 3842,
@@ -5102,29 +4693,66 @@
     "theta_amont_min": 1,
     "V_ballon_amont": 2000,
     "R_dim": 2,
-    "theta_ballon_1": 20.1,
-    "phi_rejet_1": -3080,
+    "theta_ballon_prelev": 16.3,
     "T_charge_1": 0.55,
-    "P_max_PAC_1": 7000
+    "P_max_PAC": 7000
    },
    "expect": {
-    "theta_ballon_prelev": 18.775838349097164,
     "P_cuve_max": 24820,
-    "P_cuve_brute": 12048.037403267412,
-    "Q_cuve": 12048.037403267412,
-    "theta_retour_amont": 23.955562082230184,
-    "P_max_source_amont": 53394.637403267414
+    "P_cuve_brute": 14152.5,
+    "Q_cuve": 14152.5,
+    "theta_retour_amont": 22.384479793637144,
+    "P_max_source_amont": 49740.3
    },
    "intermediate": {
     "UA_echangeur": 850,
     "C_ballon": 2326,
-    "P_amont_PAC_1": 1540,
-    "Q_amont_PAC_1": 1540,
     "P_cuve_max_echange": 24820,
     "P_cuve_max_potentielle": 199438.4506,
-    "P_cuve_max_stockable": 40572.6,
-    "theta_amont_PAC_cuve": 16.025838349097164,
-    "P_cuve": 12048.037403267412
+    "P_cuve_max_stockable": 46331.4,
+    "theta_amont_PAC_cuve": 13.55,
+    "P_cuve": 14152.5
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "h": 5718,
+    "theta_EGech_moy": 28.4,
+    "V_PR": 1975,
+    "V_PS": 1325,
+    "V_NR": 1325,
+    "V_NS": 0,
+    "theta_PR": 21.6,
+    "theta_PS": 20.6,
+    "theta_NR": 36.2,
+    "theta_NS": 36.2,
+    "S_ech": 2,
+    "UA_surface": 170,
+    "theta_EGmin": 6,
+    "theta_amont_min": 1,
+    "V_ballon_amont": 2000,
+    "R_dim": 1,
+    "theta_ballon_prelev": 13.2,
+    "T_charge_1": 0,
+    "P_max_PAC": 9000
+   },
+   "expect": {
+    "P_cuve_max": 9316,
+    "P_cuve_brute": 5168,
+    "Q_cuve": 5168,
+    "theta_retour_amont": 15.421840068787619,
+    "P_max_source_amont": 33545.2
+   },
+   "intermediate": {
+    "UA_echangeur": 340,
+    "C_ballon": 2326,
+    "P_cuve_max_echange": 9316,
+    "P_cuve_max_potentielle": 104867.71,
+    "P_cuve_max_stockable": 44355.2,
+    "theta_amont_PAC_cuve": 13.2,
+    "P_cuve": 5168
    }
   }
  ]

@@ -1,0 +1,1217 @@
+{
+ "component": "waste-water-buffer-tank-draw",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-b01-three-machines",
+   "why": "three machines took heat in the hour before",
+   "origin": "independent-reading",
+   "given": {
+    "V_ballon_amont": 1500,
+    "R_dim": 3,
+    "theta_ballon_1": 17.4,
+    "phi_rejet_1": -11550
+   },
+   "expect": {
+    "theta_ballon_prelev": 10.7791917454858
+   }
+  },
+  {
+   "id": "reader-b01-three-machines-given",
+   "why": "three machines took heat in the hour before",
+   "origin": "independent-reading",
+   "given": {
+    "V_ballon_amont": 1500,
+    "R_dim": 3,
+    "theta_ballon_1": 17.4,
+    "phi_rejet_1": -15600
+   },
+   "expect": {
+    "theta_ballon_prelev": 8.45760963026655
+   }
+  },
+  {
+   "id": "reader-b01-three-machines-all",
+   "why": "three machines took heat in the hour before",
+   "origin": "independent-reading",
+   "readings": {
+    "heat-of-one-machine": "of-all-machines"
+   },
+   "given": {
+    "V_ballon_amont": 1500,
+    "R_dim": 3,
+    "theta_ballon_1": 17.4,
+    "phi_rejet_1": -11550.0
+   },
+   "expect": {
+    "theta_ballon_prelev": -2.46242476354256
+   }
+  },
+  {
+   "id": "reader-b02-one-machine",
+   "why": "one machine: every R_dim reading agrees",
+   "origin": "independent-reading",
+   "given": {
+    "V_ballon_amont": 800,
+    "R_dim": 1,
+    "theta_ballon_1": 9.7,
+    "phi_rejet_1": -3290
+   },
+   "expect": {
+    "theta_ballon_prelev": 6.16388650042992
+   }
+  },
+  {
+   "id": "reader-b02-one-machine-given",
+   "why": "one machine: every R_dim reading agrees",
+   "origin": "independent-reading",
+   "given": {
+    "V_ballon_amont": 800,
+    "R_dim": 1,
+    "theta_ballon_1": 9.7,
+    "phi_rejet_1": -4300
+   },
+   "expect": {
+    "theta_ballon_prelev": 5.07833190025795
+   }
+  },
+  {
+   "id": "reader-b03-below-the-minimum",
+   "why": "the machines took more than the tank held above 1 °C",
+   "origin": "independent-reading",
+   "given": {
+    "V_ballon_amont": 600,
+    "R_dim": 2,
+    "theta_ballon_1": 4.2,
+    "phi_rejet_1": -5400
+   },
+   "expect": {
+    "theta_ballon_prelev": -3.53860705073087
+   }
+  },
+  {
+   "id": "reader-b03-below-the-minimum-given",
+   "why": "the machines took more than the tank held above 1 °C",
+   "origin": "independent-reading",
+   "given": {
+    "V_ballon_amont": 600,
+    "R_dim": 2,
+    "theta_ballon_1": 4.2,
+    "phi_rejet_1": -7800
+   },
+   "expect": {
+    "theta_ballon_prelev": -6.97798796216681
+   }
+  },
+  {
+   "id": "reader-b04-machine-off",
+   "why": "load 0 in the hour before: compressor 0, auxiliaries 90 W",
+   "origin": "independent-reading",
+   "given": {
+    "V_ballon_amont": 1100,
+    "R_dim": 2,
+    "theta_ballon_1": 12.6,
+    "phi_rejet_1": 0
+   },
+   "expect": {
+    "theta_ballon_prelev": 12.6
+   }
+  },
+  {
+   "id": "reader-b05-first-hour",
+   "why": "first hour, reading 9b: theta_amb 18.5 is the value before it, nothing taken yet; under 9a the equation is not used",
+   "origin": "independent-reading",
+   "given": {
+    "V_ballon_amont": 1500,
+    "R_dim": 3,
+    "theta_ballon_1": 18.5,
+    "phi_rejet_1": 0
+   },
+   "expect": {
+    "theta_ballon_prelev": 18.5
+   }
+  },
+  {
+   "id": "reader-b06-limit-reached",
+   "why": "the machines took exactly P_maxSourceAmont(h-1) together: the tank ends at 1 °C",
+   "origin": "independent-reading",
+   "given": {
+    "V_ballon_amont": 1300,
+    "R_dim": 2,
+    "theta_ballon_1": 8.4,
+    "phi_rejet_1": -11188.06
+   },
+   "expect": {
+    "theta_ballon_prelev": 1
+   }
+  },
+  {
+   "id": "reader-b06-limit-reached-net",
+   "why": "same, with the heat taken of Eq. 1333",
+   "origin": "independent-reading",
+   "given": {
+    "V_ballon_amont": 1300,
+    "R_dim": 2,
+    "theta_ballon_1": 8.4,
+    "phi_rejet_1": -11288.06
+   },
+   "expect": {
+    "theta_ballon_prelev": 0.933858059395463
+   }
+  },
+  {
+   "id": "one-machine",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 1000,
+    "R_dim": 1,
+    "theta_ballon_1": 26,
+    "phi_rejet_1": -7000
+   },
+   "expect": {
+    "theta_ballon_prelev": 19.981083404987103
+   },
+   "intermediate": {
+    "C_ballon": 1163,
+    "P_amont_PAC_1": 7000,
+    "Q_amont_PAC_1": 7000
+   }
+  },
+  {
+   "id": "three-machines",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 1000,
+    "R_dim": 3,
+    "theta_ballon_1": 26,
+    "phi_rejet_1": -21000
+   },
+   "expect": {
+    "theta_ballon_prelev": 7.943250214961307
+   },
+   "intermediate": {
+    "C_ballon": 1163,
+    "P_amont_PAC_1": 7000,
+    "Q_amont_PAC_1": 7000
+   }
+  },
+  {
+   "id": "machine-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 1000,
+    "R_dim": 1,
+    "theta_ballon_1": 26,
+    "phi_rejet_1": 0
+   },
+   "expect": {
+    "theta_ballon_prelev": 26
+   },
+   "intermediate": {
+    "C_ballon": 1163,
+    "P_amont_PAC_1": 0,
+    "Q_amont_PAC_1": 0
+   }
+  },
+  {
+   "id": "small-buffer-tank",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 300,
+    "R_dim": 1,
+    "theta_ballon_1": 26,
+    "phi_rejet_1": -7000
+   },
+   "expect": {
+    "theta_ballon_prelev": 5.936944683290341
+   },
+   "intermediate": {
+    "C_ballon": 348.9,
+    "P_amont_PAC_1": 7000,
+    "Q_amont_PAC_1": 7000
+   }
+  },
+  {
+   "id": "cooled-below-zero",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 1000,
+    "R_dim": 1,
+    "theta_ballon_1": 2,
+    "phi_rejet_1": -9000
+   },
+   "expect": {
+    "theta_ballon_prelev": -5.738607050730868
+   },
+   "intermediate": {
+    "C_ballon": 1163,
+    "P_amont_PAC_1": 9000,
+    "Q_amont_PAC_1": 9000
+   }
+  },
+  {
+   "id": "refused-no-buffer-tank",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 0,
+    "R_dim": 1,
+    "theta_ballon_1": 26,
+    "phi_rejet_1": -7000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-machine",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 1000,
+    "R_dim": 1.5,
+    "theta_ballon_1": 26,
+    "phi_rejet_1": -7000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-machine",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 1000,
+    "R_dim": 0,
+    "theta_ballon_1": 26,
+    "phi_rejet_1": -7000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-a-machine-that-gives-heat-to-its-source",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 1000,
+    "R_dim": 1,
+    "theta_ballon_1": 26,
+    "phi_rejet_1": 10
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-10",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 1000,
+    "R_dim": 3,
+    "theta_ballon_1": 24.7,
+    "phi_rejet_1": -45000
+   },
+   "expect": {
+    "theta_ballon_prelev": -13.993035253654343
+   },
+   "intermediate": {
+    "C_ballon": 1163,
+    "P_amont_PAC_1": 15000,
+    "Q_amont_PAC_1": 15000
+   }
+  },
+  {
+   "id": "random-11",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 300,
+    "R_dim": 2,
+    "theta_ballon_1": 8.2,
+    "phi_rejet_1": -10800
+   },
+   "expect": {
+    "theta_ballon_prelev": -22.754428202923474
+   },
+   "intermediate": {
+    "C_ballon": 348.9,
+    "P_amont_PAC_1": 5400,
+    "Q_amont_PAC_1": 5400
+   }
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 300,
+    "R_dim": 1,
+    "theta_ballon_1": 27.2,
+    "phi_rejet_1": -8550
+   },
+   "expect": {
+    "theta_ballon_prelev": 2.6944110060189166
+   },
+   "intermediate": {
+    "C_ballon": 348.9,
+    "P_amont_PAC_1": 8550,
+    "Q_amont_PAC_1": 8550
+   }
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 500,
+    "R_dim": 1,
+    "theta_ballon_1": 9.3,
+    "phi_rejet_1": -3500
+   },
+   "expect": {
+    "theta_ballon_prelev": 3.2810834049871023
+   },
+   "intermediate": {
+    "C_ballon": 581.5,
+    "P_amont_PAC_1": 3500,
+    "Q_amont_PAC_1": 3500
+   }
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 1000,
+    "R_dim": 2,
+    "theta_ballon_1": 37.9,
+    "phi_rejet_1": -3000
+   },
+   "expect": {
+    "theta_ballon_prelev": 35.32046431642304
+   },
+   "intermediate": {
+    "C_ballon": 1163,
+    "P_amont_PAC_1": 1500,
+    "Q_amont_PAC_1": 1500
+   }
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 300,
+    "R_dim": 1,
+    "theta_ballon_1": 17.4,
+    "phi_rejet_1": -1000
+   },
+   "expect": {
+    "theta_ballon_prelev": 14.53384924047005
+   },
+   "intermediate": {
+    "C_ballon": 348.9,
+    "P_amont_PAC_1": 1000,
+    "Q_amont_PAC_1": 1000
+   }
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 300,
+    "R_dim": 2,
+    "theta_ballon_1": 11.8,
+    "phi_rejet_1": -12500
+   },
+   "expect": {
+    "theta_ballon_prelev": -24.026884494124392
+   },
+   "intermediate": {
+    "C_ballon": 348.9,
+    "P_amont_PAC_1": 6250,
+    "Q_amont_PAC_1": 6250
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 2000,
+    "R_dim": 1,
+    "theta_ballon_1": 20.9,
+    "phi_rejet_1": 0
+   },
+   "expect": {
+    "theta_ballon_prelev": 20.9
+   },
+   "intermediate": {
+    "C_ballon": 2326,
+    "P_amont_PAC_1": 0,
+    "Q_amont_PAC_1": 0
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 2000,
+    "R_dim": 3,
+    "theta_ballon_1": 20.5,
+    "phi_rejet_1": -37050
+   },
+   "expect": {
+    "theta_ballon_prelev": 4.571367153912296
+   },
+   "intermediate": {
+    "C_ballon": 2326,
+    "P_amont_PAC_1": 12350,
+    "Q_amont_PAC_1": 12350
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 1000,
+    "R_dim": 1,
+    "theta_ballon_1": 16.6,
+    "phi_rejet_1": 0
+   },
+   "expect": {
+    "theta_ballon_prelev": 16.6
+   },
+   "intermediate": {
+    "C_ballon": 1163,
+    "P_amont_PAC_1": 0,
+    "Q_amont_PAC_1": 0
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 1000,
+    "R_dim": 1,
+    "theta_ballon_1": 23.9,
+    "phi_rejet_1": -400
+   },
+   "expect": {
+    "theta_ballon_prelev": 23.556061908856407
+   },
+   "intermediate": {
+    "C_ballon": 1163,
+    "P_amont_PAC_1": 400,
+    "Q_amont_PAC_1": 400
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 300,
+    "R_dim": 2,
+    "theta_ballon_1": 15.8,
+    "phi_rejet_1": -1100
+   },
+   "expect": {
+    "theta_ballon_prelev": 12.647234164517053
+   },
+   "intermediate": {
+    "C_ballon": 348.9,
+    "P_amont_PAC_1": 550,
+    "Q_amont_PAC_1": 550
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 1000,
+    "R_dim": 1,
+    "theta_ballon_1": 35.4,
+    "phi_rejet_1": -17500
+   },
+   "expect": {
+    "theta_ballon_prelev": 20.352708512467757
+   },
+   "intermediate": {
+    "C_ballon": 1163,
+    "P_amont_PAC_1": 17500,
+    "Q_amont_PAC_1": 17500
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 2000,
+    "R_dim": 2,
+    "theta_ballon_1": 19,
+    "phi_rejet_1": -18000
+   },
+   "expect": {
+    "theta_ballon_prelev": 11.261392949269132
+   },
+   "intermediate": {
+    "C_ballon": 2326,
+    "P_amont_PAC_1": 9000,
+    "Q_amont_PAC_1": 9000
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 300,
+    "R_dim": 3,
+    "theta_ballon_1": 30.4,
+    "phi_rejet_1": -2250
+   },
+   "expect": {
+    "theta_ballon_prelev": 23.95116079105761
+   },
+   "intermediate": {
+    "C_ballon": 348.9,
+    "P_amont_PAC_1": 750,
+    "Q_amont_PAC_1": 750
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 500,
+    "R_dim": 3,
+    "theta_ballon_1": 9.9,
+    "phi_rejet_1": 0
+   },
+   "expect": {
+    "theta_ballon_prelev": 9.9
+   },
+   "intermediate": {
+    "C_ballon": 581.5,
+    "P_amont_PAC_1": 0,
+    "Q_amont_PAC_1": 0
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 500,
+    "R_dim": 1,
+    "theta_ballon_1": 32.1,
+    "phi_rejet_1": -5850
+   },
+   "expect": {
+    "theta_ballon_prelev": 22.03981083404987
+   },
+   "intermediate": {
+    "C_ballon": 581.5,
+    "P_amont_PAC_1": 5850,
+    "Q_amont_PAC_1": 5850
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 500,
+    "R_dim": 3,
+    "theta_ballon_1": 15.9,
+    "phi_rejet_1": 0
+   },
+   "expect": {
+    "theta_ballon_prelev": 15.9
+   },
+   "intermediate": {
+    "C_ballon": 581.5,
+    "P_amont_PAC_1": 0,
+    "Q_amont_PAC_1": 0
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 500,
+    "R_dim": 3,
+    "theta_ballon_1": 11.8,
+    "phi_rejet_1": -45000
+   },
+   "expect": {
+    "theta_ballon_prelev": -65.58607050730869
+   },
+   "intermediate": {
+    "C_ballon": 581.5,
+    "P_amont_PAC_1": 15000,
+    "Q_amont_PAC_1": 15000
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 2000,
+    "R_dim": 1,
+    "theta_ballon_1": 28.3,
+    "phi_rejet_1": -4500
+   },
+   "expect": {
+    "theta_ballon_prelev": 26.36534823731728
+   },
+   "intermediate": {
+    "C_ballon": 2326,
+    "P_amont_PAC_1": 4500,
+    "Q_amont_PAC_1": 4500
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 1000,
+    "R_dim": 2,
+    "theta_ballon_1": 39.2,
+    "phi_rejet_1": -7200
+   },
+   "expect": {
+    "theta_ballon_prelev": 33.00911435941531
+   },
+   "intermediate": {
+    "C_ballon": 1163,
+    "P_amont_PAC_1": 3600,
+    "Q_amont_PAC_1": 3600
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 300,
+    "R_dim": 3,
+    "theta_ballon_1": 35,
+    "phi_rejet_1": -7500
+   },
+   "expect": {
+    "theta_ballon_prelev": 13.503869303525365
+   },
+   "intermediate": {
+    "C_ballon": 348.9,
+    "P_amont_PAC_1": 2500,
+    "Q_amont_PAC_1": 2500
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 1000,
+    "R_dim": 1,
+    "theta_ballon_1": 34.6,
+    "phi_rejet_1": 0
+   },
+   "expect": {
+    "theta_ballon_prelev": 34.6
+   },
+   "intermediate": {
+    "C_ballon": 1163,
+    "P_amont_PAC_1": 0,
+    "Q_amont_PAC_1": 0
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 2000,
+    "R_dim": 2,
+    "theta_ballon_1": 18.4,
+    "phi_rejet_1": -35200
+   },
+   "expect": {
+    "theta_ballon_prelev": 3.266723989681857
+   },
+   "intermediate": {
+    "C_ballon": 2326,
+    "P_amont_PAC_1": 17600,
+    "Q_amont_PAC_1": 17600
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 500,
+    "R_dim": 2,
+    "theta_ballon_1": 32.1,
+    "phi_rejet_1": 0
+   },
+   "expect": {
+    "theta_ballon_prelev": 32.1
+   },
+   "intermediate": {
+    "C_ballon": 581.5,
+    "P_amont_PAC_1": 0,
+    "Q_amont_PAC_1": 0
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 500,
+    "R_dim": 3,
+    "theta_ballon_1": 10.7,
+    "phi_rejet_1": -4800
+   },
+   "expect": {
+    "theta_ballon_prelev": 2.4454858125537404
+   },
+   "intermediate": {
+    "C_ballon": 581.5,
+    "P_amont_PAC_1": 1600,
+    "Q_amont_PAC_1": 1600
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 2000,
+    "R_dim": 1,
+    "theta_ballon_1": 34.5,
+    "phi_rejet_1": -1200
+   },
+   "expect": {
+    "theta_ballon_prelev": 33.98409286328461
+   },
+   "intermediate": {
+    "C_ballon": 2326,
+    "P_amont_PAC_1": 1200,
+    "Q_amont_PAC_1": 1200
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 300,
+    "R_dim": 3,
+    "theta_ballon_1": 8.2,
+    "phi_rejet_1": -26400
+   },
+   "expect": {
+    "theta_ballon_prelev": -67.46638005159072
+   },
+   "intermediate": {
+    "C_ballon": 348.9,
+    "P_amont_PAC_1": 8800,
+    "Q_amont_PAC_1": 8800
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 1000,
+    "R_dim": 2,
+    "theta_ballon_1": 27.7,
+    "phi_rejet_1": -8000
+   },
+   "expect": {
+    "theta_ballon_prelev": 20.821238177128116
+   },
+   "intermediate": {
+    "C_ballon": 1163,
+    "P_amont_PAC_1": 4000,
+    "Q_amont_PAC_1": 4000
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 2000,
+    "R_dim": 1,
+    "theta_ballon_1": 20.2,
+    "phi_rejet_1": -8000
+   },
+   "expect": {
+    "theta_ballon_prelev": 16.76061908856406
+   },
+   "intermediate": {
+    "C_ballon": 2326,
+    "P_amont_PAC_1": 8000,
+    "Q_amont_PAC_1": 8000
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 2000,
+    "R_dim": 3,
+    "theta_ballon_1": 34.1,
+    "phi_rejet_1": 0
+   },
+   "expect": {
+    "theta_ballon_prelev": 34.1
+   },
+   "intermediate": {
+    "C_ballon": 2326,
+    "P_amont_PAC_1": 0,
+    "Q_amont_PAC_1": 0
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 2000,
+    "R_dim": 1,
+    "theta_ballon_1": 6.6,
+    "phi_rejet_1": 0
+   },
+   "expect": {
+    "theta_ballon_prelev": 6.6
+   },
+   "intermediate": {
+    "C_ballon": 2326,
+    "P_amont_PAC_1": 0,
+    "Q_amont_PAC_1": 0
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 2000,
+    "R_dim": 1,
+    "theta_ballon_1": 13.9,
+    "phi_rejet_1": -6000
+   },
+   "expect": {
+    "theta_ballon_prelev": 11.320464316423044
+   },
+   "intermediate": {
+    "C_ballon": 2326,
+    "P_amont_PAC_1": 6000,
+    "Q_amont_PAC_1": 6000
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 500,
+    "R_dim": 3,
+    "theta_ballon_1": 39.6,
+    "phi_rejet_1": -3600
+   },
+   "expect": {
+    "theta_ballon_prelev": 33.409114359415305
+   },
+   "intermediate": {
+    "C_ballon": 581.5,
+    "P_amont_PAC_1": 1200,
+    "Q_amont_PAC_1": 1200
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 500,
+    "R_dim": 2,
+    "theta_ballon_1": 11.3,
+    "phi_rejet_1": -1600
+   },
+   "expect": {
+    "theta_ballon_prelev": 8.548495270851246
+   },
+   "intermediate": {
+    "C_ballon": 581.5,
+    "P_amont_PAC_1": 800,
+    "Q_amont_PAC_1": 800
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 2000,
+    "R_dim": 2,
+    "theta_ballon_1": 26.2,
+    "phi_rejet_1": -3900
+   },
+   "expect": {
+    "theta_ballon_prelev": 24.52330180567498
+   },
+   "intermediate": {
+    "C_ballon": 2326,
+    "P_amont_PAC_1": 1950,
+    "Q_amont_PAC_1": 1950
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 1000,
+    "R_dim": 3,
+    "theta_ballon_1": 32.9,
+    "phi_rejet_1": 0
+   },
+   "expect": {
+    "theta_ballon_prelev": 32.9
+   },
+   "intermediate": {
+    "C_ballon": 1163,
+    "P_amont_PAC_1": 0,
+    "Q_amont_PAC_1": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 2000,
+    "R_dim": 3,
+    "theta_ballon_1": 33.4,
+    "phi_rejet_1": -31500
+   },
+   "expect": {
+    "theta_ballon_prelev": 19.85743766122098
+   },
+   "intermediate": {
+    "C_ballon": 2326,
+    "P_amont_PAC_1": 10500,
+    "Q_amont_PAC_1": 10500
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 1000,
+    "R_dim": 1,
+    "theta_ballon_1": 29.5,
+    "phi_rejet_1": -1400
+   },
+   "expect": {
+    "theta_ballon_prelev": 28.29621668099742
+   },
+   "intermediate": {
+    "C_ballon": 1163,
+    "P_amont_PAC_1": 1400,
+    "Q_amont_PAC_1": 1400
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 300,
+    "R_dim": 3,
+    "theta_ballon_1": 14.5,
+    "phi_rejet_1": -3600
+   },
+   "expect": {
+    "theta_ballon_prelev": 4.181857265692176
+   },
+   "intermediate": {
+    "C_ballon": 348.9,
+    "P_amont_PAC_1": 1200,
+    "Q_amont_PAC_1": 1200
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 500,
+    "R_dim": 2,
+    "theta_ballon_1": 30.5,
+    "phi_rejet_1": -4400
+   },
+   "expect": {
+    "theta_ballon_prelev": 22.93336199484093
+   },
+   "intermediate": {
+    "C_ballon": 581.5,
+    "P_amont_PAC_1": 2200,
+    "Q_amont_PAC_1": 2200
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 500,
+    "R_dim": 3,
+    "theta_ballon_1": 18.5,
+    "phi_rejet_1": 0
+   },
+   "expect": {
+    "theta_ballon_prelev": 18.5
+   },
+   "intermediate": {
+    "C_ballon": 581.5,
+    "P_amont_PAC_1": 0,
+    "Q_amont_PAC_1": 0
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 1000,
+    "R_dim": 3,
+    "theta_ballon_1": 37.7,
+    "phi_rejet_1": -21450
+   },
+   "expect": {
+    "theta_ballon_prelev": 19.256319862424764
+   },
+   "intermediate": {
+    "C_ballon": 1163,
+    "P_amont_PAC_1": 7150,
+    "Q_amont_PAC_1": 7150
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 300,
+    "R_dim": 3,
+    "theta_ballon_1": 39,
+    "phi_rejet_1": 0
+   },
+   "expect": {
+    "theta_ballon_prelev": 39
+   },
+   "intermediate": {
+    "C_ballon": 348.9,
+    "P_amont_PAC_1": 0,
+    "Q_amont_PAC_1": 0
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 1000,
+    "R_dim": 1,
+    "theta_ballon_1": 13.8,
+    "phi_rejet_1": -2500
+   },
+   "expect": {
+    "theta_ballon_prelev": 11.650386930352537
+   },
+   "intermediate": {
+    "C_ballon": 1163,
+    "P_amont_PAC_1": 2500,
+    "Q_amont_PAC_1": 2500
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 1000,
+    "R_dim": 1,
+    "theta_ballon_1": 26.1,
+    "phi_rejet_1": -17000
+   },
+   "expect": {
+    "theta_ballon_prelev": 11.482631126397248
+   },
+   "intermediate": {
+    "C_ballon": 1163,
+    "P_amont_PAC_1": 17000,
+    "Q_amont_PAC_1": 17000
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 1000,
+    "R_dim": 1,
+    "theta_ballon_1": 29.7,
+    "phi_rejet_1": -8800
+   },
+   "expect": {
+    "theta_ballon_prelev": 22.13336199484093
+   },
+   "intermediate": {
+    "C_ballon": 1163,
+    "P_amont_PAC_1": 8800,
+    "Q_amont_PAC_1": 8800
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 2000,
+    "R_dim": 1,
+    "theta_ballon_1": 36.7,
+    "phi_rejet_1": -8500
+   },
+   "expect": {
+    "theta_ballon_prelev": 33.04565778159931
+   },
+   "intermediate": {
+    "C_ballon": 2326,
+    "P_amont_PAC_1": 8500,
+    "Q_amont_PAC_1": 8500
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 500,
+    "R_dim": 1,
+    "theta_ballon_1": 34.5,
+    "phi_rejet_1": -9600
+   },
+   "expect": {
+    "theta_ballon_prelev": 17.99097162510748
+   },
+   "intermediate": {
+    "C_ballon": 581.5,
+    "P_amont_PAC_1": 9600,
+    "Q_amont_PAC_1": 9600
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 1000,
+    "R_dim": 3,
+    "theta_ballon_1": 23.6,
+    "phi_rejet_1": -13650
+   },
+   "expect": {
+    "theta_ballon_prelev": 11.86311263972485
+   },
+   "intermediate": {
+    "C_ballon": 1163,
+    "P_amont_PAC_1": 4550,
+    "Q_amont_PAC_1": 4550
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "V_ballon_amont": 2000,
+    "R_dim": 2,
+    "theta_ballon_1": 33.5,
+    "phi_rejet_1": -4800
+   },
+   "expect": {
+    "theta_ballon_prelev": 31.436371453138435
+   },
+   "intermediate": {
+    "C_ballon": 2326,
+    "P_amont_PAC_1": 2400,
+    "Q_amont_PAC_1": 2400
+   }
+  }
+ ]
+}

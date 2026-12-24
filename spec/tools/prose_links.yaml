@@ -65,8 +65,11 @@ untaken:
   - reason: 'Another result of the same component is made from it, and that one is taken or is final. It is an output so that a reader can follow the figure'
     inside: yes   # checked: another equation of the same component uses it
     results:
+      waste-water-heat-pump-limit: [P_max_source_act]
+      waste-water-heat-pump-pump: [C_pompe]
+      waste-water-heat-pump-performance-table: [COP_pivot]
       waste-water-of-dwellings: [V_hor_LL, V_hor_LV]
-      waste-water-vat-heat: [theta_ballon_prelev, P_cuve_max, P_cuve_brute]
+      waste-water-vat-heat: [P_cuve_max, P_cuve_brute]
       waste-water-vat-end: [theta_PR_finale, theta_NR_finale]
       loop-heater-with-computers: [P_fou, Q_fou, Q_rest]
       boiler-with-computers: [P_fou]
@@ -339,8 +342,6 @@ untaken:
       tank-draw-with-a-separate-backup: [Q_rest_ECS]
   - reason: 'It has a taker in words that a link cannot express. The meaning of the input there says so'
     results:
-      waste-water-tank: [P_max_amont]
-      waste-water-vat-heat: [P_max_source_amont]
       cold-from-making-hot-water: [C_ef_fr]
       two-part-store-draw: [encore]
       demand-of-the-heat-modules-by-service: [Rat_bes_gr]

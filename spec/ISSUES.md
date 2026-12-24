@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 236 |
-| Contradictions | Two places in the text disagree | 821 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1135 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 503 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 237 |
+| Contradictions | Two places in the text disagree | 826 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1146 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 508 |
 
 ## Errors
 
@@ -2253,6 +2253,15 @@ Status: No official correction known.
 In 2012: The same words (p. 671).
 
 Status: The text itself settles it.
+
+### From which column are the powers of the other two columns made?
+
+[COP and power of a heat pump on waste water that makes hot water](components/waste-water-heat-pump-performance-table.yaml), `column-of-the-pivot` · The last two lines of the table of the powers, p. 1644
+
+- `column-of-the-pivot` **(chosen)**: From that of 19 °C, column 2.
+- `column-5`: From column 5, as printed. The table has three columns, so nothing could be calculated.
+
+Status: Shown from the table. No official correction known.
 
 ### What does the collecting pipe lose, and how much does that cool the water?
 
@@ -6745,7 +6754,16 @@ Status: No official answer known.
 
 In 2012: Page 736 keeps Pfou_pc_brut for the product and calls the limited heat Pfou_pc. The load for the electricity is measured against the first (p. 786), and the load that is handed on against the second (Eq. 1223, p. 790). That is the option falls-with-the-heat.
 
-Status: No official answer known for 2020. The previous official text let the electricity fall. No effect with any other source.
+Status: No official answer known for 2020. The previous official text let the electricity fall. No effect with any other source. For waste water see electricity-when-the-waste-water-is-the-limit.
+
+### If waste water holds enough heat for only a part of the full power, does the electricity fall too?
+
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `electricity-when-the-waste-water-is-the-limit` · Eq. 3097, p. 1645, against the sentence below it, which sends the part load to section 8.23, with Eqs. 1298 to 1303, p. 816
+
+- `falls-with-the-heat` **(chosen)**: Yes. The compressor works like a smaller one with the same COP at full load. Its power at rest stays.
+- `stays-at-full-load`: No, as for extracted air. The limited heat counts as full load, with all the electricity of full load.
+
+Status: No official answer known.
 
 ### Does a machine that is not called in this hour, as a machine that only heats in summer, use its power at rest?
 
@@ -10100,6 +10118,34 @@ In 2012: The same sentences and formulas (Eqs. 1105 and 1106, pp. 671 and 672).
 
 Status: No official answer known.
 
+### With which temperature of the table is the water of the source compared, that of the water that enters the machine or the mean of in and out?
+
+[COP and power of a heat pump on waste water that makes hot water](components/waste-water-heat-pump-performance-table.yaml), `temperature-of-the-columns` · Table 392, p. 1639, with θamont on p. 1634 and Eq. 3071, p. 1632, against p. 758
+
+- `water-against-the-mean` **(chosen)**: The temperature of the water that enters is compared with the means, 16, 19 and 22 °C, as printed.
+- `water-against-water`: With the temperatures of the water that enters, 25, 30 and 35 °C.
+- `mean-against-the-mean`: The columns stand for the means. The caller first takes half of the 5 K by which the machine cools the water (p. 1624) off the temperature of the source, as Eq. 1427 (p. 923) does for other water.
+
+Status: No official answer known. With water of 26 °C the COP is that of the column of 22 °C, 1.1 times that of the pivot, and with the temperatures of the water that enters 0.92 times.
+
+### How much more power does the machine absorb with a source that is 3 K warmer?
+
+[COP and power of a heat pump on waste water that makes hot water](components/waste-water-heat-pump-performance-table.yaml), `power-with-a-warmer-source` · Table 395, p. 1643, against p. 758
+
+- `as-in-the-table` **(chosen)**: 5 %, and 5 % less with a source that is 3 K colder.
+- `rule-of-one-percent`: 3 %, by the rule of 1 % for each degree.
+
+Status: The table settles it.
+
+### Does the electricity of the pump count in the consumption for hot water?
+
+[Electricity of the pump that brings waste water to a heat pump](components/waste-water-heat-pump-pump.yaml), `counted-beside-the-machine` · Page 1639, against Eq. 3097, p. 1645
+
+- `added` **(chosen)**: Yes, beside that of the machine.
+- `left-out`: No. The consumption is the heat divided by the COP, as printed, and the pump is a result that nothing uses.
+
+Status: The sentence on p. 1639 settles it. No official correction known.
+
 ### Do the taps send at most 392 or 500 litres per adult and week to the drain?
 
 [Waste water of the dwellings on a heat pump for waste water](components/waste-water-of-dwellings.yaml), `weekly-limit-per-adult` · Eq. 2989, p. 1611, against Eq. 1690, p. 1056
@@ -10147,6 +10193,15 @@ Status: No official answer known. The effect is very small.
 - `entered`: Entered by the user. Pass that value as UA_surface.
 
 Status: No official answer known.
+
+### Is the water that enters the exchangers cooled by the load of this hour or of the hour before?
+
+[Heat that a heat pump on waste water gets from its vat](components/waste-water-vat-heat.yaml), `load-of-which-hour` · Eq. 3064, p. 1631, against the table on p. 1621
+
+- `hour-before` **(chosen)**: Of the hour before, as the equation prints.
+- `this-hour`: Of this hour, as the table prints. It depends on the result of this component.
+
+Status: The equation settles it.
 
 ### In which unit do the scenarios give the moisture?
 
@@ -21263,6 +21318,107 @@ In 2012: The same formula (Eq. 1104, p. 671).
 
 Status: No official answer known.
 
+### Can the buffer tank become colder than the lowest temperature for the machine?
+
+[Buffer tank of a heat pump on waste water after the heat of the hour before](components/waste-water-buffer-tank-draw.yaml), `below-the-lowest-temperature` · Eq. 3047, p. 1629, with θamontMin, p. 1621
+
+- `as-it-comes` **(chosen)**: Yes. The formula has no lower limit.
+- `never-below`: No. Take θamontMin if the result is lower.
+
+Status: The formula as printed.
+
+### Can the machine give no more than its waste water allows?
+
+[Greatest heat that a heat pump can give with its waste water](components/waste-water-heat-pump-limit.yaml), `does-the-source-limit-the-machine` · Pfousource_amont_maxi, p. 1634, which no equation of section 16.13.6 uses, with Eq. 1291, p. 813
+
+- `limited` **(chosen)**: Yes, as Eq. 1291 limits a machine on extracted air.
+- `no-limit`: No. Eq. 3091 (p. 1644) has no limit, and Eq. 1291 names extracted air only.
+
+Status: No official answer known. The balance of the source leads to the choice.
+
+### Is the greatest power of the vat heat that the machines can take from it, or heat that they can give?
+
+[Greatest heat that a heat pump can give with its waste water](components/waste-water-heat-pump-limit.yaml), `heat-taken-or-heat-given` · Eq. 3069, p. 1631, with PmaxSourceAmont, p. 1622, and Pfousource_amont_maxi, p. 1634
+
+- `heat-taken` **(chosen)**: Heat that they can take, for the system ERS. The machine gives that heat and the electricity it uses with it at the COP of full load, as Eqs. 1454 and 1455 (p. 929) do for extracted air.
+- `heat-given`: Heat that they can give, as it stands.
+
+Status: No official answer known.
+
+### Does each of several equal machines have the whole source, or only its part?
+
+[Greatest heat that a heat pump can give with its waste water](components/waste-water-heat-pump-limit.yaml), `limit-of-all-machines` · Pfousource_amont_maxi and Rdim, p. 1634
+
+- `its-part` **(chosen)**: Its part: the source divided by the number of machines.
+- `all-of-it`: The whole. No formula divides it.
+
+Status: The balance of the source settles it. No effect with one machine.
+
+### What is the limit for a machine that gives no more heat than the electricity it uses?
+
+[Greatest heat that a heat pump can give with its waste water](components/waste-water-heat-pump-limit.yaml), `cop-of-one-or-less` · Eq. 1455, p. 929, used for the system ERS
+
+- `as-printed`: The equation divides by zero, or gives a negative power.
+- `no-limit` **(chosen)**: There is none, because the machine takes no heat from the water. Its full load is returned.
+
+Status: No official answer known.
+
+### Is the temperature of the hot water in the table that of the water that leaves the machine, or the mean of in and out?
+
+[COP and power of a heat pump on waste water that makes hot water](components/waste-water-heat-pump-performance-table.yaml), `temperature-of-the-rows` · Tav in Table 392, p. 1639, with θaval on p. 1634, against p. 758
+
+- `mean` **(chosen)**: The mean. It is what the sheets on the tanks give for the machine.
+- `water-that-leaves`: That of the water that leaves. Pass it to heat-pump-at-full-load as theta_aval.
+
+Status: The two pages settle it.
+
+### Which COP counts at the pivot when nothing was tested?
+
+[COP and power of a heat pump on waste water that makes hot water](components/waste-water-heat-pump-performance-table.yaml), `declared-value` · ValECS_pivot_inter, p. 1640, which no page of this sheet defines, with Eq. 1238, p. 763, and p. 859
+
+- `as-in-the-general-sheet` **(chosen)**: 0.8 times the declared COP, and never more than 3.7. Without a declared COP, 0.8 times 3.7.
+- `cap-before-the-factor`: 0.8 times the declared COP, or 0.8 times 3.7 if it is higher than 3.7.
+- `without-the-factor`: The declared COP itself, and never more than 3.7. The default stays 0.8 times 3.7.
+
+Status: The reference on p. 1640 and the same name on p. 859 settle it.
+
+### What does the pump use in an hour in which the machine works at part load?
+
+[Electricity of the pump that brings waste water to a heat pump](components/waste-water-heat-pump-pump.yaml), `whole-hour` · Eq. 3088, p. 1644, with p. 1645
+
+- `whole-hour` **(chosen)**: Its full power for the whole hour, however small the load.
+- `with-the-load`: Its power times the load of the machine.
+- `as-a-pump-with-variable-speed`: Its power times the load, but at least 0.3 of it, as the second line of Eq. 1445 (p. 927).
+
+Status: No official answer known.
+
+### Is a part of the power of the pump already in the power of the machine from its tests?
+
+[Electricity of the pump that brings waste water to a heat pump](components/waste-water-heat-pump-pump.yaml), `power-in-the-tests` · Ppompe, p. 1636, with pp. 758 and 913
+
+- `only-the-rest` **(chosen)**: It can be. Enter only what the tests leave out.
+- `all-of-it`: Enter all the power of the pump, whatever the tests contain.
+
+Status: No official answer known. The input decides, so no formula changes.
+
+### Is the power that of the pumps of one machine or of all?
+
+[Electricity of the pump that brings waste water to a heat pump](components/waste-water-heat-pump-pump.yaml), `pumps-of-all-machines` · Ppompe, p. 1636, with Rdim, p. 1634
+
+- `of-all` **(chosen)**: Of all. Enter the sum.
+- `of-one`: Of one machine. Enter it times their number.
+
+Status: No official answer known. No effect with one machine. The input decides, so no formula changes.
+
+### Has the system ERS such a pump?
+
+[Electricity of the pump that brings waste water to a heat pump](components/waste-water-heat-pump-pump.yaml), `pump-of-the-system-ers` · Page 1606, with Ppompe, pp. 1636 and 1639
+
+- `entered` **(chosen)**: Yes. Enter the power of the pumps between vat, buffer tank and machine.
+- `none`: No. Enter 0.
+
+Status: No official answer known. The input decides, so no formula changes.
+
 ### Which temperature has the waste water in an hour without any?
 
 [Waste water of the dwellings on a heat pump for waste water](components/waste-water-of-dwellings.yaml), `no-water-in-this-hour` · Eq. 2998, p. 1613
@@ -21337,26 +21493,25 @@ Status: No official answer known.
 
 Status: No official answer known.
 
-### Which power is the greatest power of the machine, PMaxPAC(h)?
+### At which temperatures is the greatest power of the machine taken, PMaxPAC(h)?
 
 [Heat that a heat pump on waste water gets from its vat](components/waste-water-vat-heat.yaml), `greatest-power-of-which-hour` · Eq. 3062, p. 1631, with pp. 1621 and 1636
 
-- `full-load-of-the-hour-before` **(chosen)**: What it gives at full load at the temperatures of the hour before.
-- `full-load-of-this-hour`: The same at the temperatures of this hour.
-- `heat-from-the-source`: What it can take from the buffer tank: that heat without the electricity of its compressor.
-- `full-load-after-the-draw`: What it gives at full load in this hour, with the source at the temperature of Eq. 3047, before the vat adds heat.
-- `nominal`: A fixed number: what it gives at the pivot of its table.
+- `after-the-draw` **(chosen)**: At those of this hour that are known by then: the buffer tank after Eq. 3047, before the vat adds heat, and the hot water tank after the draws.
+- `with-the-heat-of-the-vat`: With the buffer tank as warm as this calculation makes it. The two then depend on each other.
+- `hour-before`: At those of the hour before. Pass that value.
+- `nominal`: A fixed number: what it gives at the pivot of its table. Pass that value.
 
 Status: No official answer known. The limit matters only in the hours in which it is the smallest of the three.
 
-### Is the greatest power of the source heat that the machine can take, or heat that it can give?
+### Does a part of the waste water that is colder than the lowest temperature allowed count against the heat of the other parts?
 
-[Heat that a heat pump on waste water gets from its vat](components/waste-water-vat-heat.yaml), `heat-taken-or-heat-given` · Eq. 3069, p. 1631, with PmaxSourceAmont, p. 1622, and Pfousource_amont_maxi, p. 1634
+[Heat that a heat pump on waste water gets from its vat](components/waste-water-vat-heat.yaml), `water-colder-than-its-limit` · Eq. 3060, p. 1630, with Eqs. 3072 to 3078, pp. 1632 and 1633
 
-- `heat-taken` **(chosen)**: Heat that the machines can take from the buffer tank. Before it limits what one machine gives, divide it by R_dim and turn it into heat given, as Eqs. 1453 to 1455 (p. 929) do for extracted air.
-- `heat-given`: Heat that they can give, as it stands. Divide it by R_dim only.
+- `counts-against` **(chosen)**: Yes, as the sum prints.
+- `counts-as-zero`: No. Such a part has no heat to give, and the others keep theirs.
 
-Status: No official answer known. The formula here is the same for both.
+Status: The formula as printed. No official answer known.
 
 ### Which temperatures has the vat when the calculation starts?
 
@@ -27015,6 +27170,51 @@ In 2012: The same formulas (pp. 671 and 672).
 
 Status: The text itself settles it.
 
+### Is the heat that leaves the buffer tank that which the machine takes, or that which it gives to the hot water?
+
+[Buffer tank of a heat pump on waste water after the heat of the hour before](components/waste-water-buffer-tank-draw.yaml), `heat-taken-or-heat-given` · PamontPAC, Eq. 3046, p. 1629, which no table defines, with QamontPAC, p. 1621, and p. 1619
+
+- `taken` **(chosen)**: That which it takes: the heat that it gives, without the electricity of its compressor.
+- `given`: That which it gives. The electricity then comes out of the water too. Pass minus Q_fou of heat-pump-in-an-hour as phi_rejet_1.
+
+Status: The text and the balance settle it.
+
+### Is the heat taken in the hour before that of one machine or of all?
+
+[Buffer tank of a heat pump on waste water after the heat of the hour before](components/waste-water-buffer-tank-draw.yaml), `heat-of-one-machine` · Eqs. 3046 and 3047, p. 1629, with Eqs. 1332 to 1334, p. 820
+
+- `of-one-machine` **(chosen)**: Of one machine, because Eq. 3047 multiplies it by their number.
+- `of-all-machines`: Of all machines, and Eq. 3047 multiplies it once more.
+
+Status: The balance of the buffer tank settles it.
+
+### Are the empty cells completed from the tested COP, or from the COP after its correction?
+
+[COP and power of a heat pump on waste water that makes hot water](components/waste-water-heat-pump-performance-table.yaml), `defaults-from-which-value` · Pages 1640 and 1641
+
+- `after-the-correction` **(chosen)**: After it. A justified pivot also lowers the cells that are made from it by a tenth.
+- `before-the-correction`: Before it. Only the tested cells lose a tenth.
+
+Status: The order of the page settles it.
+
+### Which cells may hold tested values?
+
+[COP and power of a heat pump on waste water that makes hot water](components/waste-water-heat-pump-performance-table.yaml), `cells-that-may-be-entered` · Table 393, pp. 1639 and 1640, with p. 757
+
+- `full-rows-and-columns` **(chosen)**: All cells of the first rows and the first columns in the printed order: a number of rows and a number of columns.
+- `any-cell`: Every cell on its own. The lines on pp. 1640 and 1641 complete whatever is empty.
+
+Status: The two pages settle it. It decides only which data are refused.
+
+### What says that the machine works?
+
+[Electricity of the pump that brings waste water to a heat pump](components/waste-water-heat-pump-pump.yaml), `when-the-machine-works` · Page 1641: if Vc is not 0, with pp. 1652 and 1658
+
+- `it-gives-heat` **(chosen)**: It gives heat in this hour.
+- `heat-is-asked`: Heat is asked of it: Vc is the volume that is needed to fill the tank (p. 1652). The pump then also runs in an hour in which a limit stops the machine. Pass 1 as tau_charge in such an hour.
+
+Status: No official answer known.
+
 ### Which number of adults do the machines follow, that of the zone or that of the emitter?
 
 [Waste water of the dwellings on a heat pump for waste water](components/waste-water-of-dwellings.yaml), `adults-of-the-zone` · Nadeq in Eqs. 2993 and 2994, p. 1612, with p. 1611
@@ -27042,14 +27242,14 @@ Status: The page settles it. No official answer known.
 
 Status: The order of the formulas settles it.
 
-### Is the heat taken in the hour before that of one machine or of all?
+### Is the greatest power of the machine in the limit of the buffer tank the heat that it gives, or the heat that it takes?
 
-[Heat that a heat pump on waste water gets from its vat](components/waste-water-vat-heat.yaml), `heat-of-one-machine` · Eqs. 3046 and 3047, p. 1629, with Eqs. 1332 to 1334, p. 820
+[Heat that a heat pump on waste water gets from its vat](components/waste-water-vat-heat.yaml), `heat-given-or-heat-taken` · PMaxPAC, Eq. 3062, p. 1631, with pp. 1621 and 1636
 
-- `of-one-machine` **(chosen)**: Of one machine, because Eq. 3047 multiplies it by their number.
-- `of-all-machines`: Of all machines, and Eq. 3047 multiplies it once more.
+- `given` **(chosen)**: The heat that it gives.
+- `taken`: The heat that it takes from the buffer tank: without the electricity of its compressor. Pass that value.
 
-Status: The balance of the buffer tank settles it.
+Status: No official answer known. The limit matters only in the hours in which it is the smallest of the three.
 
 ### Is the power in the limit of the buffer tank that of one machine or of all?
 
