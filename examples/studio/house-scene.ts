@@ -4,7 +4,7 @@
 // legend's colour. x runs east, y north and z up, in metres.
 import { s } from './dom.ts'
 import { wingsOf } from './model.ts'
-import type { Massing, Point } from './model.ts'
+import type { Massing, Point, Skylight } from './model.ts'
 
 /** A corner in plan with its height. */
 export type Corner = readonly [Point, number]
@@ -501,7 +501,39 @@ export function scene(
     ring(roof)
     layers.push(roof)
   } else {
-    const pitch = Math.atan2(rise, halfSpan)
+    const pitch = Math.atan2(rise, halfSpan),
+      skylights = massing.skylights ?? []
+    const slopeOf = ({ edge }: Skylight) => (footprint[edge][across] + footprint[(edge + 1) % footprint.length][across] < 2 * wm ? 0 : 1) // prettier-ignore
+    /** A window in the plane of the roof, a little above the tiles. */
+    const skylight = ({ index, edge, start, width: wide, from, to }: Skylight) => {
+      const [a, b] = [footprint[edge], footprint[(edge + 1) % footprint.length]],
+        length = Math.hypot(b[0] - a[0], b[1] - a[1]),
+        out = normal(a, b, orient),
+        // Metres along the wall below, and from it into the house.
+        at = (u: number, v: number, over = 0.06) => {
+          const [x, y] = lerp(a, b, u / length)
+          return P([x - out[0] * v, y - out[1] * v], height + (v * rise) / halfSpan + SLAB + over)
+        },
+        box = (grow: number, end = to, over?: number) =>
+          [
+            [start - grow, from - grow],
+            [start + wide + grow, from - grow],
+            [start + wide + grow, end + grow],
+            [start - grow, end + grow]
+          ].map(([u, v]) => at(u, v, over)),
+        node = group('window:' + index, 'window' + (guess?.windows?.has(index) ? ' guess' : '')),
+        rail = to - (to - from) / 4
+      node.append(
+        s('path.reveal', { d: path(box(0.07)) }),
+        s('path.face.glass', { d: path(box(0)) }),
+        s('path.frame', { d: path(box(0)) })
+      )
+      if (massing.shutters)
+        node.append(s('path.trim.shutter', { d: path([at(start, rail), at(start + wide, rail), at(start + wide, to), at(start, to)]) })) // prettier-ignore
+      node.parts.push(box(0.07))
+      ring(node)
+      return node
+    }
     const slopes = [
       [w0 - EAVES, -1],
       [w1 + EAVES, 1]
@@ -544,6 +576,7 @@ export function scene(
       }
       ring(roof)
       layers.push(roof)
+      if (slope.visible) for (const item of skylights) if (slopeOf(item) === slope.index) layers.push(skylight(item))
     }
   }
 

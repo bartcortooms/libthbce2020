@@ -2,6 +2,20 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.6.0
+
+### Calculated results
+
+- **Windows in the slopes over heated rooms** are calculated by `compileShape`, with the U of their tilt (Annexe III Eqs. 207 and 208), the bearing of their slope and the shade in front of it. There was no way to describe them in a shape before. (AMB-097)
+
+Every declaration that was accepted before keeps its results, and so do the 21 examples.
+
+### Declarations and interface
+
+Added:
+
+- A `HEATED_GABLE` roof of `HouseShape` accepts `windows`, and a window type `inSlope`, the U of the window laid flat ([how to describe them](docs/any-shape.md#windows-in-the-slopes)). `measureShape` then returns `roofWindowsM2`.
+
 ## 0.5.0
 
 ### Calculated results

@@ -1228,6 +1228,55 @@ describe('The plan of the visitor’s house', () => {
         await close()
       }
     )
+  for (const [size, language] of [
+    [widths[2], 'fr'],
+    [widths[2], 'en'],
+    [widths.find(([width]) => isPhone(width)), 'fr'],
+    [widths.find(([width]) => isPhone(width)), 'en']
+  ])
+    it(`${size[0]} px, ${language}: takes a window in the roof, or says why not`, { timeout: 120000 }, async () => {
+      const { page, errors, close } = await visit(size, language),
+        part = key => page.locator(`[data-key="plan-${key}"]`),
+        front = async () => {
+          await part('wall-m0').focus()
+          await page.keyboard.press('Enter')
+        }
+      await drawIt(page, size)
+      await part('upstairs').click()
+      await part('upper-two').click()
+      await calculated(page)
+      const attic = await value(page)
+      await front()
+      await part('add-roof').click()
+      expect(await page.locator('.planSide .bad').innerText()).toMatch(/chauffés|not heated/)
+      expect(await value(page)).toBe(attic)
+      await part('close').click()
+      await part('upper-gone').click()
+      await part('upstairs').click()
+      await part('upper-slopes').click()
+      await calculated(page)
+      const bare = await value(page)
+      await front()
+      await part('add-roof').click()
+      await calculated(page)
+      expect(await value(page)).not.toBe(bare)
+      expect(await page.locator('.planOpening.guess[data-key="plan-opening-s2"]').count()).toBe(1)
+      expect(await page.locator('.planEditor .house3d .window.guess').count()).toBeGreaterThan(0)
+      await sound(page, 'the roof window')
+      const sill = page.locator('#plan-s-s2')
+      await sill.fill('0,5')
+      await sill.press('Enter')
+      expect(await page.locator('.planSide .bad').innerText()).toMatch(/pente commence|slope begins/)
+      await sill.fill('1,6')
+      await sill.press('Enter')
+      expect(await page.locator('.planOpening.guess[data-key="plan-opening-s2"]').count()).toBe(0)
+      await part('done').click()
+      await calculated(page)
+      expect(await page.locator('.own .plan .skylight').count()).toBe(1)
+      await sound(page, 'the questions')
+      expect(errors).toEqual([])
+      await close()
+    })
   it(
     'stays clear while the figures are made again, and these go pale after half a second',
     { timeout: 90000 },

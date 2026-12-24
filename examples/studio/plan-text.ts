@@ -2,7 +2,8 @@
 // of the front and counterclockwise, then the openings of each level that the visitor placed:
 //   e1200k.n900.w1200.s900_gb0-480-240-215-0.d0-150-90-215-0~
 // `k` is a length that the visitor gave, `g`, `t` and `s` are the ground floor, a full upper floor and rooms under the
-// slopes, and an opening is its kind, its wall, its place, width, height and sill. `~` marks one that is assumed.
+// slopes, and an opening is its kind (`r` lies in the slope over its wall), its wall, its place, width, height and sill.
+// `~` marks one that is assumed.
 // Between the walls and the openings stand, where the plan has them:
 //   u0-300.e700.n600.w700.s600   a smaller upper floor, from its first corner. The openings of `t` are then on its walls
 //   ra.h110.u110                 the roof beside it: f(lat) or a(ttic), its rise, and its U in thousandths
@@ -14,7 +15,7 @@ import type { Floor, Garage, Level, LowerRoof, Opening, OpeningKind, Plan, XY } 
 
 const headings: Record<string, XY> = { e: [1, 0], n: [0, 1], w: [-1, 0], s: [0, -1] }
 const letters: Record<Level, string> = { ground: 'g', two: 't', slopes: 's' }
-const kinds: Record<string, OpeningKind> = { w: 'window', b: 'bay', d: 'door' }
+const kinds: Record<string, OpeningKind> = { w: 'window', b: 'bay', d: 'door', r: 'roof' }
 /** More than any house has, so that a link stays a link. */
 const mostOpenings = 60
 const whole = (value: number) => Math.round(value * 100)
@@ -74,9 +75,11 @@ function check(condition: unknown): asserts condition {
   if (!condition) throw new RangeError('Unknown plan of a house.')
 }
 function readOpening(text: string, level: Level, id: string, walls: number): Opening {
-  const [, letter, wall, ...sizes] = /^([wbd])(\d)-(\d{1,4})-(\d{2,3})-(\d{2,3})-(\d{1,3})(~?)$/.exec(text) ?? [],
+  const [, letter, wall, ...sizes] = /^([wbdr])(\d)-(\d{1,4})-(\d{2,3})-(\d{2,3})-(\d{1,3})(~?)$/.exec(text) ?? [],
     assumed = sizes.pop()
-  check(letter && Number(wall) < walls && (letter !== 'd' || level === 'ground'))
+  check(
+    letter && Number(wall) < walls && (letter !== 'd' || level === 'ground') && (letter !== 'r' || level === 'slopes')
+  )
   const [at, w, h, sill] = sizes.map(size => Number(size) / 100)
   check(w >= 0.3 && w <= 8 && h >= 0.3 && h <= 4)
   return {
