@@ -5,6 +5,7 @@ import { L } from './i18n.ts'
 import { state, go, change, startOf } from './store.ts'
 import { settingsOf } from './options.ts'
 import { look } from './effects.ts'
+import { mains } from './figures.ts'
 import { contextRow, inOrder, keepOrder, leaveList, leverList } from './levers.ts'
 import { panel } from './panel.ts'
 import { accounts, renderNumbers } from './numbers.ts'
@@ -133,7 +134,17 @@ function ask(setting: Offered | '') {
   if (!state.run) return
   const first = inOrder(state.fig)
   if (setting) look(startOf(setting), state.trial ? state : undefined, setting, first)
-  else look(state, undefined, undefined, first, state.inputs.example === 'mine' ? rangeProbes(state, state.fig) : [])
+  // The headline judges every figure of a described house by all it can still be.
+  else
+    look(
+      state,
+      undefined,
+      undefined,
+      first,
+      state.inputs.example === 'mine'
+        ? [state.fig, ...mains.filter(key => key !== state.fig)].flatMap(fig => rangeProbes(state, fig))
+        : []
+    )
 }
 
 /** One companion at a time, for the same house and the same moment: what can be changed, or the calculation. */

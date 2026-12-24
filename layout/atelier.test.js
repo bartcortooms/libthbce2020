@@ -433,7 +433,7 @@ describe('The example and the house of the visitor', () => {
     expect(await page.locator('#toast').innerText()).toMatch(/Votre maison d’avant \([\s\S]+a été remplacée/)
     await page.getByRole('button', { name: 'Annuler', exact: true }).click()
     await calculated(page)
-    expect(await headline(page)).toMatch(/^Ma maison/)
+    expect(await headline(page)).toMatch(/^Estimation\s: /)
     expect(errors).toEqual([])
     await close()
   })

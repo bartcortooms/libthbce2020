@@ -28,6 +28,7 @@ import {
   write,
   zoneFor
 } from './own.ts'
+import { howFar } from './estimate.ts'
 import { planOf, sideWords } from './own-plan.ts'
 import { rangeBox, undecided } from './own-range.ts'
 import { phone } from './screen.ts'
@@ -493,13 +494,18 @@ const more = (key: string, title: string, body: Child) =>
     h('summary', { 'data-key': 'more-' + key }, title),
     body
   )
-/** What it is not, said once where the figures are read. The comparison is in docs/any-shape.md. */
+/** What it is not, said once where the figures are read. How far it was from real studies stands in estimate.ts. */
 const honest = () =>
   h(
     'p.honest',
     L(
-      'Une estimation, pas un résultat certifié. Près d’un plafond, elle ne dit pas si la maison passe : pour 34 bâtiments neufs réels décrits ainsi, le Bbio allait de 37\u00a0% trop bas à 13\u00a0% trop haut, et le DH de 10\u00a0% trop bas à 175\u00a0% trop haut. Une maison ancienne est jugée ici selon les règles du neuf : ce n’est pas son DPE.',
-      'An estimate, not a certified result. Near a ceiling it does not say whether the house passes: for 34 real new buildings described this way, the Bbio went from 37% too low to 13% too high, and the DH from 10% too low to 175% too high. An older house is judged here by the rules for new ones: this is not its DPE.'
+      'Une estimation, pas un résultat certifié. Près d’un plafond, elle ne dit pas si la maison passe. ',
+      'An estimate, not a certified result. Near a ceiling it does not say whether the house passes. '
+    ),
+    howFar(),
+    L(
+      ' Une maison ancienne est jugée ici selon les règles du neuf : ce n’est pas son DPE.',
+      ' An older house is judged here by the rules for new ones: this is not its DPE.'
     )
   )
 /** The described house standing up, drawn from the answers alone: its storeys, its roof and its windows. */
@@ -555,7 +561,7 @@ export function ownForm() {
     'section.house.own',
     h(
       'div.ownHead',
-      h('h2', L('Décrire ma maison', 'Describe my house')),
+      h('h2', L('Décrire votre maison', 'Describe your house')),
       h(
         'p',
         L(

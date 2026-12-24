@@ -29,7 +29,17 @@ import { prepare } from '../examples/studio/compile.ts'
 import { departments } from '../examples/studio/departments.ts'
 import { airFlow, hasHygro } from '../examples/studio/fitted.ts'
 import { between, bothEnds, drawnEnd } from '../examples/studio/ends.ts'
-import { controlRange, describedBy, fits, mostGlass, read, settle, shapeOf, sideNames, write } from '../examples/studio/own.ts'
+import {
+  controlRange,
+  describedBy,
+  fits,
+  mostGlass,
+  read,
+  settle,
+  shapeOf,
+  sideNames,
+  write
+} from '../examples/studio/own.ts'
 import { closedBehind, withGlass } from '../examples/studio/glazing.ts'
 import { changesBetween } from '../examples/studio/changes.ts'
 import { direction, lessonFor, lessons } from '../examples/studio/lessons.ts'
@@ -56,6 +66,7 @@ import { compute, halt, listen } from '../examples/studio/worker.ts'
 import { hottest } from '../examples/studio/lanes.ts'
 import { daysIn, legal, lengthOf, rowOf, rowsIn, startOf, sum } from '../examples/studio/tools.ts'
 import { curvesOf, tooHot } from '../examples/studio/curves.ts'
+import { gaps, howFar, standOf } from '../examples/studio/estimate.ts'
 import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/figures.ts'
 import { statement, withResults, writeStudy } from '../examples/studio/rsee.ts'
 import { headlineOf, meaningOf, placeOf, pointsOf, printed, titleOf } from '../examples/studio/study-figures.ts'
@@ -326,6 +337,61 @@ describe('The time chosen on the year', () => {
       setLanguage('fr')
       vi.unstubAllGlobals()
     }
+  })
+})
+
+describe('What an estimate says of a ceiling', () => {
+  // One year with a figure at a share of its ceiling.
+  const year = (key, share) => ({
+      values: { [key]: 100 * share },
+      limits: { [key]: 100 },
+      over: { [key]: share > 1 }
+    }),
+    stand = (key, ...shares) =>
+      standOf(
+        key,
+        shares.map(share => year(key, share))
+      )
+
+  it('concludes only where the gaps seen against real studies would not turn it around', () => {
+    // A figure p % too low belongs to a study of figure / (1 − p), and one too high to figure / (1 + p).
+    for (const key of ['bbio', 'dh', 'cepNr']) {
+      const [low, high] = gaps[key].map(gap => 1 + gap / 100)
+      expect(stand(key, low * 0.999)).toBe('under')
+      expect(stand(key, low * 1.001)).toBe('near')
+      expect(stand(key, high * 0.999)).toBe('near')
+      expect(stand(key, high * 1.001)).toBe('over')
+    }
+    // Only Cep,nr was compared with studies. Cep is taken to be as far.
+    expect(stand('cep', 1 + gaps.cepNr[1] / 100 + 0.001)).toBe('over')
+  })
+
+  it('concludes for every year the house can still be, or not at all', () => {
+    expect(stand('bbio', 0.5, 0.6)).toBe('under')
+    expect(stand('bbio', 0.5, 0.9)).toBe('near')
+    expect(stand('bbio', 0.5, 1.5)).toBe('open')
+    // Some of them are still to be calculated.
+    expect(standOf('bbio', undefined)).toBe('open')
+  })
+
+  it('states the same gaps in both languages', () => {
+    vi.stubGlobal('document', { documentElement: {} })
+    for (const [language, below, above] of [
+      ['fr', 'trop bas', 'trop haut'],
+      ['en', 'too low', 'too high']
+    ]) {
+      setLanguage(language)
+      for (const [key, [low, high]] of Object.entries(gaps)) {
+        const words = howFar().slice(howFar().indexOf({ bbio: 'Bbio', dh: 'DH', cepNr: 'Cep,nr' }[key]))
+        expect(words).toMatch(
+          new RegExp(
+            `^[^%]* ${Math.abs(low)}\\s?% ${low < 0 ? below : above}[^%]* ${Math.abs(high)}\\s?% ${high < 0 ? below : above}`
+          )
+        )
+      }
+    }
+    setLanguage('fr')
+    vi.unstubAllGlobals()
   })
 })
 
@@ -2051,7 +2117,8 @@ describe('A described house', () => {
   const withoutProducts = (house, plain) => {
     const { assembledSolarFactors, bareLight } = plain.envelope.windowTypes.clear
     house.envelope.wall = plain.envelope.wall
-    for (const type of Object.values(house.envelope.windowTypes)) Object.assign(type, { assembledSolarFactors, bareLight })
+    for (const type of Object.values(house.envelope.windowTypes))
+      Object.assign(type, { assembledSolarFactors, bareLight })
     return house
   }
   it('gives the same three figures as the example house of the same size', { timeout: 60000 }, async () => {
