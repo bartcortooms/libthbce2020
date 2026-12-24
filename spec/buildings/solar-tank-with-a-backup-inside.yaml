@@ -1,0 +1,94 @@
+title: A solar water heater with a backup inside its tank, and electric radiators
+about: 'One home of one group. Solar collectors warm the lower part of one storage tank for hot water. An electric element inside the tank is its backup. Electric radiators heat the rooms and have nothing to do with the tank.'
+
+things:
+  building:
+    is: 'the home as a whole, with the weather and the calendar'
+    words: [one-group, not-in-the-homes, one-network]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, energy-use-of-a-zone-or-building: all, own-electricity-of-a-building: all, cep-of-a-building: all }
+  group:
+    is: 'the rooms and the taps'
+    part_of: building
+    with: [rooms-generation, water-generation]
+    words: [emitters-without-pipes]
+    runs: { running-season-of-a-group: all, equivalent-emitter-of-a-group: all, restart-of-heating: all, heating-and-cooling-need: all, hot-water-needs: all, recovered-losses: all, pipes-between-groups: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all }
+  rooms-generation:
+    is: 'the generation for the rooms'
+    part_of: building
+    words: [heats-rooms, heater-without-a-tank, not-in-a-cascade]
+    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: [heating], temperature-of-a-generation: all, generation-totals: all }
+  radiators:
+    is: 'the electric radiators'
+    part_of: rooms-generation
+    words: [heats-rooms, heater-without-a-tank, not-in-a-cascade]
+    runs: { joule-generator: [heating] }
+  water-generation:
+    is: 'the generation for hot water'
+    part_of: building
+    words: [makes-hot-water, not-in-a-cascade]
+    runs: { air-around-the-generation: all, generation-control: [hot-water], temperature-of-a-generation: all, generation-totals: all }
+  tank:
+    is: 'the solar storage tank for hot water, with a backup inside that warms half of it (f_aux = 0.5)'
+    part_of: water-generation
+    words: [makes-hot-water, hot-water-only, backup-in-the-tank, not-on-a-shared-solar-loop, not-behind-a-central-solar-tank, four-equal-zones]
+    runs: { setpoint-of-a-backup: all, tank-losses: all, passes-of-a-tank: all, tank-draw: [draw-1, draw-2, draw-3, draw-4], tank-zones: [draw-1, draw-2, draw-3, draw-4, base, heating], tank-thermostat-of-a-backup: all, tank-totals: all }
+  loop:
+    is: 'the solar collectors with their pump and exchanger'
+    part_of: water-generation
+    with: [tank]
+    words: []
+    runs: { solar-loop: all, tank-temperature-at-the-exchanger: [base] }
+  element:
+    is: 'the electric element inside the tank, its only heater beside the sun'
+    part_of: tank
+    words: [makes-hot-water, main-heater]
+    runs: { joule-generator: [hot-water] }
+
+expected:
+  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@rooms-generation.Q_cef_gen_1_50, generation-totals@water-generation.Q_cef_gen_3_50, solar-loop@loop.Q_cef_3_50], zero: [generation-totals@rooms-generation.Q_cef_gen_2_50, generation-totals@rooms-generation.Q_cef_gen_3_50, generation-totals@water-generation.Q_cef_gen_1_50, generation-totals@water-generation.Q_cef_gen_2_50, tank-totals@tank.Q_cef_3_engen, solar-loop@loop.Q_cef_1_50], page: '688, 1389', because: 'one group, so the results are taken at once: the electricity of a generation as one sum, and beside it each fuel and the pump of a solar loop' }
+  - { input: cep-of-a-building@building.Q_imp, from: [own-electricity-of-a-building@building.W_elec_IMP, energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ch_bois, energy-use-of-a-zone-or-building@building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building@building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building@building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building@building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building@building.Q_cef_fr_bois, energy-use-of-a-zone-or-building@building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building@building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building@building.Q_cef_ecs_reseau], page: '1366, 1394', because: 'electricity once, as what is imported of it for each use, and the other kinds as they are used' }
+  - { input: recovered-losses@group.phi_vc_tot, from: [generation-totals@rooms-generation.phi_vc_tot, generation-totals@water-generation.phi_vc_tot], page: 1339 }
+  - { input: generation-control@rooms-generation/heating.Q_sys, from: [pipes-between-groups@group.Q_sys_ch], page: '630, 668', because: 'without pipes with water the shared network is fictitious' }
+  - { input: temperature-of-a-generation@rooms-generation.Q_req_tot_ar_ch, from: generation-control@rooms-generation/heating.Q_req_tot_ar, page: 673 }
+  - { input: temperature-of-a-generation@water-generation.Q_req_tot_ar_ch, from: nothing, page: 668, because: '0: this generation does not heat rooms' }
+  - { input: generation-totals@rooms-generation.Q_cef_3_50, from: [nothing], page: 687, because: 'the pump of the loop goes to the energy use beside this sum, once' }
+  - { input: generation-totals@water-generation.Q_cef_1_50, from: nothing, page: 687, because: '0: this generation does not heat rooms' }
+  - { input: generation-totals@rooms-generation.id_relance_ch, from: temperature-of-a-generation@rooms-generation.id_relance_ch, page: 670 }
+  - { input: generation-totals@water-generation.id_relance_ch, from: nothing, page: 670, because: '0: no network for heating hangs on this generation' }
+  - { input: heating-and-cooling-need@group.Aut_ch_pro, from: running-season-of-a-group@group.Aut_ch_eff, page: '506, 554', because: 'the emission takes the effective season and not the one of the group alone' }
+  - { input: heating-and-cooling-need@group.Aut_fr_pro, from: nothing, zero: [running-season-of-a-group@group.Aut_fr_eff], page: '506, 554', because: '0 all year in a group that is not cooled' }
+  - { input: generation-control@rooms-generation/heating.Q_fou_1, from: joule-generator@radiators/heating.Q_fou, page: '673, 677' }
+  - { input: generation-totals@rooms-generation.Q_cef_1_50, from: [joule-generator@radiators/heating.Q_cef_1_50], page: 687 }
+  - { input: generation-totals@rooms-generation.phi_vc, from: [joule-generator@radiators/heating.phi_vc], page: 688 }
+  - { input: joule-generator@radiators/heating.Q_req, from: generation-control@rooms-generation/heating.Q_req, page: 677 }
+  - { input: recovered-losses@group.phi_dec_vc_sto, from: nothing, page: 1338, because: 'only for a central production with tanks or backup heaters in the groups; here the tank belongs to the generation' }
+  - { input: recovered-losses@group.phi_dec_vc_gnr, from: nothing, page: 1338, because: 'only for a central production with tanks or backup heaters in the groups; here the tank belongs to the generation' }
+  - { input: generation-control@water-generation/hot-water.Q_sys, from: [hot-water-pipes-between-groups@group.Q_w_prim_e], page: 668 }
+  - { input: generation-control@water-generation/hot-water.Q_fou_1, from: tank-totals@tank.Q_fou_ECS, page: '673, 1159' }
+  - { input: generation-control@rooms-generation/heating.id_encl, from: without-effect, page: '670, 677', because: 'without effect: heating follows the season' }
+  - { input: generation-control@water-generation/hot-water.id_encl, from: hot-water-pipes-between-groups@group.id_encl, page: 670 }
+  - { input: generation-totals@water-generation.Q_cef_3_50, from: [tank-totals@tank.Q_cef_3_50], page: '1163, 1170', because: 'the pump of the loop goes to the energy use beside this sum, once' }
+  - { input: generation-totals@water-generation.phi_vc, from: [tank-totals@tank.phi_vc_gnr, solar-loop@loop.phi_vc], page: '673, 688, 1163, 1170' }
+  - { input: tank-zones@tank/base.Q_inj_1, from: solar-loop@loop.Q_sol, page: 1160 }
+  - { input: solar-loop@loop.theta_amb, from: air-around-the-generation@water-generation.theta_amb, page: '670, 1156' }
+  - { input: joule-generator@element/hot-water.Q_req, from: tank-thermostat-of-a-backup@tank.Q_req_sto_ap, page: 1149 }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.Q_req_ECS, from: generation-control@water-generation/hot-water.Q_req, page: 1159 }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.Q_req_CH, from: nothing, page: 1160, because: 'the tank serves hot water only' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|heating.Q_inj_1, from: nothing, page: 1160, because: 'the draws take no heat in and the sun enters in the run base; the run heating is that of the backup' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|base.Q_inj_ap, from: nothing, page: 1161, because: 'the backup works after the base' }
+  - { input: tank-zones@tank/heating.Q_inj_ap, from: joule-generator@element/hot-water.Q_fou, page: '1151, 1161' }
+  - { input: tank-totals@tank.Q_req_CH, from: nothing, page: 1160, because: 'the tank serves hot water only' }
+  - { input: tank-totals@tank.Q_req_ECS, from: generation-control@water-generation/hot-water.Q_req, page: 1159 }
+  - { input: tank-totals@tank.Q_cons, from: joule-generator@element/hot-water.Q_cons, page: 1163, because: 'the sun uses no energy of its own; the pump of the loop is counted apart' }
+  - { input: tank-totals@tank.theta_c_base, from: setpoint-of-a-backup@tank.theta_c_ap, page: 1162, because: 'with a backup inside it is the setpoint of the backup' }
+  - { input: solar-loop@loop.Q_req_ch, from: nothing, page: 1160, because: 'the tank serves hot water only' }
+  - { input: solar-loop@loop.Q_req_ecs, from: without-effect, page: '1159, 1170' }
+  - { input: tank-temperature-at-the-exchanger@loop/base.theta_b1_drawn, from: tank-zones@tank/draw-4.theta_b1, page: 1097, because: 'the last draw of the hour, before any heat enters' }
+  - { input: tank-temperature-at-the-exchanger@loop/base.theta_b2_drawn, from: tank-zones@tank/draw-4.theta_b2, page: 1097, because: 'the last draw of the hour, before any heat enters' }
+  - { input: tank-temperature-at-the-exchanger@loop/base.theta_b3_drawn, from: tank-zones@tank/draw-4.theta_b3, page: 1097, because: 'the last draw of the hour, before any heat enters' }
+  - { input: tank-temperature-at-the-exchanger@loop/base.theta_b4_drawn, from: tank-zones@tank/draw-4.theta_b4, page: 1097, because: 'the last draw of the hour, before any heat enters' }
+  - { input: tank-temperature-at-the-exchanger@loop/base.V_1, from: tank-losses@tank.V_z, page: 1091, because: 'the backup warms half of the tank, so the four zones are equal' }
+  - { input: tank-temperature-at-the-exchanger@loop/base.V_2, from: tank-losses@tank.V_z, page: 1091, because: 'the backup warms half of the tank, so the four zones are equal' }
+  - { input: tank-temperature-at-the-exchanger@loop/base.V_3, from: tank-losses@tank.V_z, page: 1091, because: 'the backup warms half of the tank, so the four zones are equal' }
+  - { input: tank-temperature-at-the-exchanger@loop/base.V_4, from: tank-losses@tank.V_z, page: 1091, because: 'the backup warms half of the tank, so the four zones are equal' }
+  - { input: generation-totals@water-generation.phi_vc_sto, from: [tank-totals@tank.phi_vc_sto], page: '688, 1163' }

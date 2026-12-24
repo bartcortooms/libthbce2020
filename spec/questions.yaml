@@ -1336,6 +1336,8 @@ exchanger-with-unequal-flows:
     balanced-ventilation-of-a-dwelling.unequal-flows: { same-heat-with-a-limit: same-heat-with-a-limit, same-heat: same-heat, as-printed: as-printed }
     balanced-ventilation-with-a-heat-pump.unequal-flows: { same-heat-with-a-limit: same-heat-with-a-limit, same-heat: same-heat, as-printed: as-printed }
     heat-pump-of-a-ventilation-unit.unequal-flows: { same-heat-with-a-limit: same-heat-with-a-limit, same-heat: same-heat, as-printed: as-printed }
+    cooling-machine-of-a-ventilation-unit.unequal-flows: { same-heat-with-a-limit: same-heat-with-a-limit, same-heat: same-heat, as-printed: as-printed }
+    balanced-ventilation-with-recirculated-air.unequal-flows: { same-heat-with-a-limit: same-heat-with-a-limit, same-heat: same-heat, as-printed: as-printed }
 
 group-without-air-in-a-ventilation-system:
   question: 'A group of rooms belongs to a ventilation system but gets no air from it, or gives none. The formulas then divide by zero. What holds?'
@@ -1349,6 +1351,7 @@ group-without-air-in-a-ventilation-system:
     supply-fan.group-without-air: { does-not-count: does-not-count, as-printed: as-printed, as-around-the-ducts: as-around-the-ducts }
     balanced-ventilation-of-a-dwelling.group-without-air: { does-not-count: does-not-count, as-printed: as-printed, as-around-the-ducts: as-around-the-ducts }
     balanced-ventilation-with-a-heat-pump.group-without-air: { does-not-count: does-not-count, as-printed: as-printed }
+    balanced-ventilation-with-recirculated-air.group-without-air: { does-not-count: does-not-count, as-printed: as-printed }
 
 first-density-of-the-supplied-air:
   question: 'The supplied air needs its density of the hour before. What is it in the very first hour?'

@@ -1,0 +1,231 @@
+id: permission-to-cool-with-the-ground
+title: When the ground may cool rooms, and how cold its water arrives
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.31.3.2 and 8.31.3.3.1
+  sheet: 8.31 C_Sys_Rafraichissement par geocooling (en groupe non-climatisé)
+summary: >
+  A building without a cooling machine can send water from the ground, or water that the ground has cooled in an exchanger, through ceilings, floors or fan coils. This component begins each hour of such an installation.
+  It says whether the ground may cool: only outside the heating season, and only while its water is cold enough. Then it gives the temperature of the water that leaves, and that of the water that reaches the groups of rooms after the shared pipes.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each installation, before the emitters (p. 977). It covers groups without a cooling system. An exchanger in a building with a cooling system is another sheet: see exchanger-for-cooling-with-the-ground.
+  Then run emitter-cooled-by-the-ground for each emitter, and return-from-emitters-cooled-by-the-ground, which gives theta_d_aval_pc for the next hour. The order in an hour is heat-pump-water-source, this one, the emitters, the return, heat-pump-source-pumps, pumps-of-cooling-with-the-ground.
+  The setpoint for the need is theta_iifr of zone-schedules, as for a group with a cooling system. See the reading setpoint-in-homes.
+  Page 977 says that the permission follows from the source in the hour before. Equation 1599 takes the temperature of this hour, which heat-pump-water-source calculates from the heat of the hour before. So both hold.
+  The edition of 2012 has no sheet like this one.
+
+indexes:
+  em: { meaning: 'an emitter of the installation with the pipes of its group (Geocooling - Emission, p. 971). A group with two kinds of emitter has two' }
+
+constants:
+  rho_e: { unit: kg/m**3, value: '1006', table: '254', page: 976, meaning: 'density of water. Sheet 8.30 has 1000 (p. 966)' }
+  c_e: { unit: J/(kg*K), value: '4190', table: '254', page: 976, meaning: specific heat of water }
+  s_per_h: { unit: s/h, value: '3600', eq: '1635', page: 987, meaning: seconds in an hour. Only Eq. 1635 of this sheet prints it }
+  facteur: { unit: '1', value: '3600', basis: 'Ours, for the reading seconds-or-hours', meaning: what is missing in the printed equations. Only an option that is not chosen uses it }
+  theta_vc_ref_fr: { unit: degC, value: '26', table: '254', page: 976, meaning: temperature of the cooled rooms around the shared pipes }
+  theta_d_min: { unit: degC, value: '15', table: '254', page: 973, meaning: 'lowest set value that the table allows. The name is ours' }
+  theta_d_max: { unit: degC, value: '25', table: '254', page: 973, meaning: 'highest set value that the table allows. The name is ours' }
+  theta_lim_min: { unit: degC, value: '0', table: '254', page: 973, meaning: 'lowest limit for the source that the table allows. The name is ours' }
+  hyst_max: { unit: K, value: '2', table: '254', page: 973, meaning: 'largest hysteresis that the table allows. The name is ours' }
+
+inputs:
+  Is_Echangeur_Intermediaire: { unit: choice, one_of: ['no', 'yes'], meaning: 'whether an exchanger stands between the water of the ground and that of the building, 0 or 1 (Eqs. 1596 and 1597). Without one the same water runs through both' }
+  Aut_ch: { unit: '1', per: em, from: [running-season-of-a-group.Aut_ch_eff, season-of-the-day.Aut_ch_pro], take: one, meaning: '1 if the group of this emitter is in its heating season, otherwise 0. Equation 1598 prints Autch(j), and Table 254 (p. 972) lists the effective permission' }
+  systeme_actif: { unit: '1', per: em, meaning: '1 if another heating or cooling system of the group runs in this hour, otherwise 0. It is the third condition on p. 978, which has no symbol. For a group without a cooling system it is 1 only if it is heated. The name is ours' }
+  theta_amont: { unit: degC, from: heat-pump-water-source, meaning: 'mean of the water that comes from the ground and that goes back. Set delta_theta_Cond_FR of that component to dtheta_source, and see the readings source-after-an-hour-of-rest and difference-on-the-side-of-the-ground of exchanger-for-cooling-with-the-ground' }
+  dtheta_source: { unit: K, meaning: 'by how much the water of the ground warms, nominally, printed Δθd-r,source. 3 K by convention (Table 254, p. 973, and p. 978)' }
+  theta_r_source_lim: { unit: degC, meaning: 'the ground cools only while its water is colder than this. It must lie below theta_d_geo_nom, with room for the difference between the two sides of the exchanger (p. 978)' }
+  theta_d_geo_nom: { unit: degC, meaning: 'set value for the water that leaves for the building (Table 254, p. 973)' }
+  dtheta_hyst: { unit: K, meaning: 'hysteresis of the control of that water. 1 K by convention (p. 980). No effect without an exchanger' }
+  q_nom_em: { unit: m**3/h, per: em, meaning: 'nominal flow of water through the emitter (Table 254, p. 972)' }
+  L_vc_dist: { unit: m, meaning: 'length of the pipes between the groups, there and back together (p. 980). Only the part inside the cooled volume counts, because the rest is taken to lie in the ground or a basement' }
+  U_vc_dist: { unit: W/(m*K), meaning: 'mean heat loss of those pipes for each metre (Table 254, p. 973)' }
+  b_dist: { unit: '1', meaning: 'where those pipes run: 0 among rooms at 26 °C, 1 where it is as warm as outdoors. See the reading direction-of-b' }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor temperature }
+
+state:
+  theta_d_aval_pc_previous:
+    unit: degC
+    from: return-from-emitters-cooled-by-the-ground.theta_d_aval_pc
+    meaning: 'coldest water that the exchanger could make in the hour before. No effect without an exchanger'
+    initial: { is: theta_d_geo_nom, because: 'Ours. The text gives none. With the set value there is no drift, as after an hour without flow' }
+
+equations:
+  Is_saison_ch: { unit: '1', eq: '1598', page: 978, is: 'max_over(em, Aut_ch)', meaning: 1 if at least one of the groups is in its heating season }
+  theta_r_amont: { unit: degC, eq: '1599', page: 978, is: theta_amont - dtheta_source / 2, meaning: water that comes from the ground }
+  On_Off:
+    unit: '1'
+    basis: 'In words on p. 978'
+    is: "1 if Is_saison_ch == 0 and (Is_Echangeur_Intermediaire == 'no' or theta_r_amont < theta_r_source_lim) else 0"
+    meaning: '1 if the installation may cool in this hour. See the reading warm-ground-without-an-exchanger'
+  Is_On: { unit: '1', per: em, basis: 'In words on p. 978', is: On_Off * (1 - systeme_actif), meaning: '1 if this emitter may cool in this hour' }
+  theta_d_aval:
+    unit: degC
+    eq: '1600, 1601'
+    page: 980
+    is: "max(theta_d_aval_pc_previous, theta_d_geo_nom + dtheta_hyst / 2) if Is_Echangeur_Intermediaire == 'yes' else theta_d_geo_nom"
+    meaning: 'water that leaves for the building. If the exchanger could not do it all in the hour before, it is as warm as it was then. See the reading supply-without-an-exchanger'
+  q_nom_dist: { unit: m**3/h, eq: '1604', page: 981, is: 'sum_over(em, q_nom_em)', meaning: nominal flow through the shared pipes }
+  theta_amb_fr: { unit: degC, eq: '1603', page: 980, is: b_dist * theta_vc_ref_fr + (1 - b_dist) * theta_ext, meaning: 'temperature around the shared pipes. Page 985 calls it Eq. 1604' }
+  H_nom_dist: { unit: W/K, basis: 'qnom,dist × ρe × ce in Eqs. 1602 and 1605. The name is ours', is: q_nom_dist * rho_e * c_e / s_per_h * facteur, meaning: 'heat that the nominal flow carries for each kelvin. See the reading seconds-or-hours' }
+  UA_vc_dist: { unit: W/K, basis: 'Uvc_dist × Lvc_dist / 2 in Eq. 1602. The name is ours', is: U_vc_dist * L_vc_dist / 2, meaning: heat that the shared pipes of one direction take up for each kelvin }
+  theta_d_dist: { unit: degC, eq: '1602', page: 980, is: ((H_nom_dist - UA_vc_dist / 2) * theta_d_aval + UA_vc_dist * theta_amb_fr) / (H_nom_dist + UA_vc_dist / 2), meaning: 'water where the pipes of the groups begin, a mean for all groups. It is that of the nominal flow in every hour' }
+
+outputs: [On_Off, Is_On, theta_r_amont, theta_d_aval, q_nom_dist, theta_amb_fr, UA_vc_dist, theta_d_dist]
+
+readings:
+  warm-ground-without-an-exchanger:
+    kind: contradiction
+    question: Does cooling stop when the ground is too warm if there is no exchanger?
+    where: The conditions on p. 978, against p. 977
+    options:
+      as-printed:
+        says: No. Page 978 names the condition only for an installation with an exchanger.
+        effect: as-printed
+      it-stops:
+        says: Yes. The water of the ground must be colder than the limit in both cases.
+        sets:
+          On_Off: 1 if Is_saison_ch == 0 and theta_r_amont < theta_r_source_lim else 0
+    chosen: it-stops
+    because: >
+      Reason A. Page 977 sets a limit on the water that comes back from the ground, and goes on to say which water that is with and without an exchanger. Sheet 8.30 applies the same test without one (Eq. 1573, p. 967). Reason C points the same way: the water leaves at the set value (Eq. 1601), and ground of 22 °C cannot cool water to 18 °C.
+      Without an exchanger p. 977 names the water that leaves for the building. We compare the water from the ground (Eq. 1599) with the limit. The set value must be above the limit (p. 978), so the other comparison would never allow any cooling.
+      Against it, p. 978 names the case with an exchanger, and Table 254 (pp. 972 and 973) lists the limit only for that case. Of three judges who saw only the pages, two chose this, 72 and 85 % sure, and one the print, 62 % sure.
+    status: No official answer known. No effect with an exchanger.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-printed
+      against: 'Page 978 introduces the condition with the words that there is an exchanger, and Table 254 lists the limit under the same heading.'
+  supply-without-an-exchanger:
+    kind: contradiction
+    question: How warm is the water that leaves for the building if there is no exchanger?
+    where: Eq. 1601, p. 980, against Eq. 1642, p. 988
+    options:
+      set-value:
+        says: As warm as the set value.
+      as-the-ground-gives-it:
+        says: As warm as the water that comes from the ground.
+        sets:
+          theta_d_aval: "max(theta_d_aval_pc_previous, theta_d_geo_nom + dtheta_hyst / 2) if Is_Echangeur_Intermediaire == 'yes' else theta_r_amont"
+      the-warmer:
+        says: As the warmer of the two.
+        sets:
+          theta_d_aval: "max(theta_d_aval_pc_previous, theta_d_geo_nom + dtheta_hyst / 2) if Is_Echangeur_Intermediaire == 'yes' else max(theta_d_geo_nom, theta_r_amont)"
+      set-value-and-half-the-hysteresis:
+        says: As with an exchanger, half of the hysteresis warmer than the set value.
+        sets:
+          theta_d_aval: "max(theta_d_aval_pc_previous, theta_d_geo_nom + dtheta_hyst / 2) if Is_Echangeur_Intermediaire == 'yes' else theta_d_geo_nom + dtheta_hyst / 2"
+    chosen: set-value
+    because: >
+      Equation 1601 says it for this very case, and p. 980 assumes that the installation keeps its set value. Page 981 counts on water that is never below 15 °C, so that nothing gets wet. That holds for the set value and not for the ground. Equation 1642 stands at the end of the hour among the last temperatures to find. It can give the temperature on the side of the ground from the set value.
+      Water can leave no colder than the ground gives it. With the limit of the reading warm-ground-without-an-exchanger the ground is always colder than the set value while it cools, so the third option gives the same. Without that limit it would not.
+      Page 980 speaks of the hysteresis before it separates the two cases, but Eq. 1601 leaves it out, and we follow the equation.
+      Of three judges who saw only the pages, two chose this, 60 and 65 % sure, and one the warmer of the two, 55 % sure.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-the-ground-gives-it
+      against: 'Eq. 1642 (p. 988) makes the water that leaves equal to the water of the ground, and Eq. 1585 (p. 969) does the same in sheet 8.30.'
+  setpoint-in-homes:
+    kind: contradiction
+    question: To which temperature does the ground cool a home while people are there?
+    where: The last lines on the setpoint, p. 978, against the lines above them and Eq. 30, p. 59
+    options:
+      as-in-the-scenario:
+        says: To the cooling setpoint of the scenario of its use, normally 26 °C.
+      twenty-eight:
+        says: To 28 °C, the number on p. 978.
+        effect: elsewhere
+        in: caller
+    chosen: as-in-the-scenario
+    because: >
+      Page 978 takes over the setpoint of a group with a cooling system. It then recalls 28 °C for homes, a value that is set elsewhere. Equation 30 takes the setpoint from the scenario, and Figure 1 (p. 18) draws 26 °C for a house. The official workbook of scenarios of 29 April 2026 has 26 °C for homes too. Two judges who saw only the pages and were told of the workbook chose this apart from each other, 90 and 85 % sure. The same choice as setpoint-without-cooling of comfort-gaps. The need is an input of the emitters, so no formula changes.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: twenty-eight
+      against: 'Page 978 gives 28 °C for homes in the sheet for this very system.'
+  seconds-or-hours:
+    kind: error
+    question: Do the products of flow, density and specific heat take the 3600 seconds of an hour into account?
+    where: Eq. 1602, p. 980, against Table 254 and Eq. 1635
+    options:
+      as-printed:
+        says: No. The water then carries 3600 times too much heat.
+        effect: as-printed
+      per-hour:
+        says: Yes. The flow is in m³/h, as in the table.
+        sets:
+          H_nom_dist: q_nom_dist * rho_e * c_e / s_per_h
+    chosen: per-hour
+    because: >
+      Reason C, broken units, as in the same reading of emitter-cooled-by-the-ground. Two judges who saw only the pages chose this apart from each other, 98 and 99 % sure.
+    status: Shown from the units. No official correction known.
+  direction-of-b:
+    kind: contradiction
+    question: Does b_dist = 1 mean pipes among the rooms, or pipes outdoors?
+    where: Eq. 1603, p. 980, against Eqs. 883, 924 and 932, pp. 587, 608 and 609
+    options:
+      as-printed:
+        says: Among the rooms, at 26 °C.
+        effect: as-printed
+      outdoors:
+        says: Outdoors, like the coefficient of the other pipes.
+        sets:
+          theta_amb_fr: b_dist * theta_ext + (1 - b_dist) * theta_vc_ref_fr
+    chosen: outdoors
+    because: >
+      Reason A. Page 980 calls the equation the usual relation for a space between the rooms and the air outdoors. The usual relation, for all other pipes, has the coefficient before the outdoor temperature. Table 254 (p. 973) describes b_dist as the effect of running through spaces that are not cooled, and pipes that stay among the rooms have none.
+      Against it, the equation is clear and can be calculated, p. 980 counts only pipes inside the cooled volume, and nothing says in words what 0 and 1 mean. Two judges who saw only the pages chose this apart from each other, 70 and 62 % sure.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-printed
+      against: 'Eq. 1603 (p. 980) puts b_dist before the 26 °C of the rooms.'
+
+domain:
+  - { require: Aut_ch == 0 or Aut_ch == 1, per: em, because: it is an indicator }
+  - { require: systeme_actif == 0 or systeme_actif == 1, per: em, because: it is an indicator }
+  - { require: q_nom_em > 0, per: em, because: water has to flow through an emitter }
+  - { require: count(em) >= 1, because: an installation without emitters cools nothing }
+  - { require: dtheta_source >= 0, because: 'the ground takes up heat (Table 254, p. 973)' }
+  - { require: theta_d_geo_nom >= theta_d_min and theta_d_geo_nom <= theta_d_max, because: 'Table 254, p. 973' }
+  - { require: dtheta_hyst >= 0 and dtheta_hyst <= hyst_max, because: 'Table 254, p. 973' }
+  - { require: theta_r_source_lim >= theta_lim_min, because: 'Table 254, p. 973' }
+  - { require: theta_r_source_lim < theta_d_geo_nom, because: page 978 says that it must be so }
+  - { require: L_vc_dist >= 0 and U_vc_dist >= 0, because: they are a length and a heat loss }
+  - { require: b_dist >= 0 and b_dist <= 1, because: 'Table 254, p. 973' }
+  - { require: UA_vc_dist <= 2 * H_nom_dist, because: 'with longer pipes Eq. 1602 would bring the water past the temperature around them' }
+
+properties:
+  - name: the shared pipes exchange heat with what is around them
+    zero: H_nom_dist * (theta_d_dist - theta_d_aval) - U_vc_dist * L_vc_dist / 2 * (theta_amb_fr - (theta_d_aval + theta_d_dist) / 2)
+  - name: the water does not get warmer or colder than what is around the pipes
+    true: (theta_amb_fr - theta_d_aval) * (theta_amb_fr - theta_d_dist) >= -(theta_amb_fr - theta_d_aval) ** 2 / 10 ** 9
+  - name: water never leaves colder than its set value
+    true: theta_d_aval >= theta_d_geo_nom
+  - name: while the ground cools, its water is colder than the water that leaves
+    when: On_Off == 1
+    true: theta_r_amont < theta_d_aval
+  - name: one group in its heating season stops the whole installation
+    per: em
+    when: Aut_ch == 1
+    true: On_Off == 0
+  - name: no emitter cools while another system of its group runs, or while the installation rests
+    per: em
+    true: Is_On <= On_Off and Is_On + systeme_actif <= 1 and (Is_On == 1 or On_Off == 0 or systeme_actif == 1)
+  - name: pipes as warm as outdoors, with air and water warmer by half a kelvin
+    when: b_dist == 1 and 2 * theta_d_geo_nom <= theta_d_min + theta_d_max
+    shift: { by: '0.5', of: [theta_ext, theta_d_geo_nom, theta_d_aval_pc_previous], outputs: [theta_d_aval, theta_amb_fr, theta_d_dist] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

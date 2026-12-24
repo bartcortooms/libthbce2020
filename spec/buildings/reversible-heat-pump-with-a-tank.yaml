@@ -1,0 +1,93 @@
+title: A heat pump that heats and cools the rooms and warms a hot-water tank
+about: 'One home of one group. One electric heat pump from outdoor air to water heats and cools the rooms through pipes with water, without a tank for that, and is the only heater of a storage tank for hot water. It warms the tank before it cools or heats in the same hour (p. 674).'
+
+things:
+  building:
+    is: 'the home as a whole, with the weather and the calendar'
+    words: [one-group, not-in-the-homes, one-network]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, energy-use-of-a-zone-or-building: all, own-electricity-of-a-building: all, cep-of-a-building: all }
+  group:
+    is: 'the rooms, with emitters for heat and cold, and the taps'
+    part_of: building
+    with: [generation]
+    words: [season-with-cooling]
+    runs: { running-season-of-a-group: all, equivalent-emitter-of-a-group: all, restart-of-heating: all, heating-and-cooling-need: all, hot-water-needs: all, recovered-losses: all, temperatures-of-the-heating-pipes: all, losses-of-the-heating-pipes: all, pipes-between-groups: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, equivalent-cooling-emitter-of-a-group: all, temperatures-of-the-cooling-pipes: all, losses-of-the-cooling-pipes: all, cooling-pipes-between-groups: all }
+  generation:
+    is: 'the generation of heat and cold'
+    part_of: building
+    words: [heats-rooms, cools-rooms, makes-hot-water, not-in-a-cascade]
+    words_for: { heating: [heater-without-a-tank], cooling: [heater-without-a-tank] }
+    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: all, temperature-of-a-generation: all, generation-totals: all, demand-and-temperature-for-cooling: all }
+  tank:
+    is: 'a storage tank for hot water only'
+    part_of: generation
+    words: [makes-hot-water, hot-water-only, four-equal-zones, not-in-a-cascade, not-on-a-shared-solar-loop, not-behind-a-central-solar-tank]
+    runs: { setpoint-of-a-tank: all, tank-losses: all, passes-of-a-tank: all, tank-draw: [draw-1, draw-2, draw-3, draw-4], tank-zones: [draw-1, draw-2, draw-3, draw-4, heating], tank-thermostat: all, tank-totals: all }
+  pump:
+    is: 'the heat pump: it serves the rooms at once and is the only heater of the tank'
+    part_of: tank
+    words: [heats-rooms, cools-rooms, makes-hot-water, main-heater, heat-pump-without-limits, not-in-a-cascade]
+    words_for: { heating: [heater-without-a-tank], cooling: [heater-without-a-tank] }
+    runs: { heat-pump-air-source: all, heat-pump-at-full-load: [heating, cooling, hot-water], heat-pump-hot-water-before-heating: all, heat-pump-in-an-hour: [heating, cooling], demand-on-a-machine-that-cools: all, exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], source-electricity-by-use: all, heat-pump-air-source-fans: all }
+
+expected:
+  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_2_50, generation-totals@generation.Q_cef_gen_3_50], zero: [tank-totals@tank.Q_cef_3_engen], page: '688, 1389', because: 'one group, so the results are taken at once: the electricity of a generation as one sum, and beside it each fuel and the pump of a solar loop' }
+  - { input: energy-use-of-a-zone-or-building@building.W_aux_ds, from: [losses-of-the-heating-pipes@group.W_aux_ds, losses-of-the-cooling-pipes@group.W_aux_ds], page: '586, 587, 1390' }
+  - { input: cep-of-a-building@building.Q_imp, from: [own-electricity-of-a-building@building.W_elec_IMP, energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ch_bois, energy-use-of-a-zone-or-building@building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building@building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building@building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building@building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building@building.Q_cef_fr_bois, energy-use-of-a-zone-or-building@building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building@building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building@building.Q_cef_ecs_reseau], page: '1366, 1394', because: 'electricity once, as what is imported of it for each use, and the other kinds as they are used' }
+  - { input: recovered-losses@group.phi_pertes_vc_ds, from: [losses-of-the-heating-pipes@group.phi_pertes_vc_ds, losses-of-the-cooling-pipes@group.phi_pertes_vc_ds], page: 1338 }
+  - { input: recovered-losses@group.phi_aux_vc_ds, from: [losses-of-the-heating-pipes@group.phi_aux_vc_ds, losses-of-the-cooling-pipes@group.phi_aux_vc_ds], page: 1338 }
+  - { input: recovered-losses@group.phi_dec_vc_sto, from: nothing, page: '1338, 688', because: 'empty: the tank belongs to the generation, its loss comes in through the total of the generation' }
+  - { input: recovered-losses@group.phi_dec_vc_gnr, from: nothing, page: '1338, 1339', because: 'empty: only for a central production with heaters in the homes' }
+  - { input: pipes-between-groups@group.Q_sys_ch_ds, from: [losses-of-the-heating-pipes@group.Q_sys_ch_ds], page: '586, 589' }
+  - { input: generation-control@generation/heating.Q_sys, from: [pipes-between-groups@group.Q_sys_ch], page: '656, 668' }
+  - { input: generation-control@generation/hot-water.Q_sys, from: [hot-water-pipes-between-groups@group.Q_w_prim_e], page: '668, 1081' }
+  - { input: generation-control@generation/heating.id_encl, from: without-effect, page: '677, 680', because: 'without effect: the heating season decides for heating' }
+  - { input: generation-control@generation/hot-water.id_encl, from: hot-water-pipes-between-groups@group.id_encl, page: '670, 1078' }
+  - { input: generation-totals@generation.id_relance_ch, from: temperature-of-a-generation@generation.id_relance_ch, page: '670, 688' }
+  - { input: generation-control@generation/heating.Q_fou_1, from: heat-pump-in-an-hour@pump/heating.Q_fou, page: '674, 677' }
+  - { input: generation-control@generation/hot-water.Q_fou_1, from: tank-totals@tank.Q_fou_ECS, page: '674, 1159', because: 'the generation is served by the tank, not by the heater of the tank' }
+  - { input: generation-totals@generation.Q_cef_1_50, from: [heat-pump-in-an-hour@pump/heating.Q_cef_1_50], page: '688, 820' }
+  - { input: generation-totals@generation.Q_cef_2_50, from: [heat-pump-in-an-hour@pump/cooling.Q_cef_2_50], page: '688, 820' }
+  - { input: generation-totals@generation.Q_cef_3_50, from: [tank-totals@tank.Q_cef_3_50], page: '688, 1163', because: 'the tank already reports what the heat pump used for it' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.Q_inj_1, from: nothing, page: '1104, 1159', because: '0: the heat is put in after the last draw' }
+  - { input: tank-zones@tank/heating.Q_inj_1, from: heat-pump-hot-water-before-heating@pump/hot-water.Q_fou, page: '1151, 1160' }
+  - { input: tank-totals@tank.Q_req_CH, from: nothing, page: '1155, 1163', because: '0: the tank serves hot water only' }
+  - { input: tank-totals@tank.Q_req_ECS, from: generation-control@generation/hot-water.Q_req, page: 1159 }
+  - { input: tank-totals@tank.Q_cons, from: heat-pump-hot-water-before-heating@pump/hot-water.Q_cons, page: '1163, 820' }
+  - { input: heat-pump-hot-water-before-heating@pump/hot-water.Q_req, from: exchanger-of-a-tank-heater@pump/base.Q_req, page: 1149 }
+  - { input: heat-pump-in-an-hour@pump/heating.Q_req, from: generation-control@generation/heating.Q_req, page: '677, 680' }
+  - { input: heat-pump-in-an-hour@pump/cooling.Q_req, from: demand-on-a-machine-that-cools@pump.Q_req, page: 679 }
+  - { input: demand-on-a-machine-that-cools@pump.Q_rest_prec, from: nothing, page: 679, because: '0: the only machine that cools' }
+  - { input: heating-and-cooling-need@group.Aut_ch_pro, from: running-season-of-a-group@group.Aut_ch_eff, page: '524, 506, 555', because: 'for the energy use the effective season counts, not that of the group alone' }
+  - { input: heating-and-cooling-need@group.Aut_fr_pro, from: running-season-of-a-group@group.Aut_fr_eff, page: '524, 506, 555' }
+  - { input: generation-control@generation/heating.i_a_refroidi, from: demand-on-a-machine-that-cools@pump.i_a_refroidi, page: 680 }
+  - { input: generation-control@generation/hot-water.i_a_refroidi, from: without-effect, page: '675, 680', because: 'without effect: only the heating is stopped by the cooling' }
+  - { input: heat-pump-hot-water-before-heating@pump/hot-water.en_service, from: tank-thermostat@tank.en_service, page: '667, 1109', because: 'the heater of a tank is driven by the tank' }
+  - { input: heat-pump-in-an-hour@pump/heating.en_service, from: generation-control@generation/heating.appel, page: 680, because: 'not called for heating in an hour in which it cooled' }
+  - { input: heat-pump-in-an-hour@pump/cooling.en_service, from: demand-on-a-machine-that-cools@pump.appel, page: '679, 680' }
+  - { input: demand-on-a-machine-that-cools@pump.R_fonctecs, from: heat-pump-hot-water-before-heating@pump/hot-water.tau_charge, page: '679, 818' }
+  - { input: source-electricity-by-use@pump.Aut_fr, from: season-of-a-generation@generation.Aut_fr, page: '687, 554' }
+  - { input: source-electricity-by-use@pump.i_a_refroidi, from: demand-on-a-machine-that-cools@pump.i_a_refroidi, page: '687, 679' }
+  - { input: source-electricity-by-use@pump.tau_charge_ecs, from: heat-pump-hot-water-before-heating@pump/hot-water.tau_charge, page: '687, 820' }
+  - { input: source-electricity-by-use@pump.R_fonctecs, from: heat-pump-hot-water-before-heating@pump/hot-water.tau_charge, page: '687, 818' }
+  - { input: source-electricity-by-use@pump.tau_charge_ch, from: heat-pump-in-an-hour@pump/heating.tau_charge, page: '687, 820' }
+  - { input: source-electricity-by-use@pump.tau_charge_fr, from: heat-pump-in-an-hour@pump/cooling.tau_charge, page: '687, 820' }
+  - { input: tank-totals@tank.theta_c_base, from: setpoint-of-a-tank@tank.theta_c_base, page: 1162 }
+  - { input: heat-pump-at-full-load@pump/heating.theta_aval, from: temperature-of-a-generation@generation.theta_aval_ch, page: 672 }
+  - { input: heat-pump-at-full-load@pump/cooling.theta_aval, from: demand-and-temperature-for-cooling@generation.theta_aval_fr, page: 672 }
+  - { input: heat-pump-at-full-load@pump/hot-water.theta_aval, from: exchanger-of-a-tank-heater@pump/base.theta_aval, page: '1149, 1150' }
+  - { input: heat-pump-hot-water-before-heating@pump/hot-water.theta_aval, from: exchanger-of-a-tank-heater@pump/base.theta_aval, page: '1149, 1150' }
+  - { input: heat-pump-in-an-hour@pump/heating.theta_aval, from: temperature-of-a-generation@generation.theta_aval_ch, page: 672 }
+  - { input: heat-pump-in-an-hour@pump/cooling.theta_aval, from: demand-and-temperature-for-cooling@generation.theta_aval_fr, page: 672 }
+  - { input: exchanger-of-a-tank-heater@pump/base.theta_injecte_base, from: without-effect, page: 1097, because: 'without effect: the heat comes in through an exchanger and not through pipes that send water into the tank' }
+  - { input: tank-temperature-at-the-exchanger@pump/base.theta_b1_drawn, from: tank-zones@tank/draw-4.theta_b1, page: 1097 }
+  - { input: tank-temperature-at-the-exchanger@pump/base.theta_b2_drawn, from: tank-zones@tank/draw-4.theta_b2, page: 1097 }
+  - { input: tank-temperature-at-the-exchanger@pump/base.theta_b3_drawn, from: tank-zones@tank/draw-4.theta_b3, page: 1097 }
+  - { input: tank-temperature-at-the-exchanger@pump/base.theta_b4_drawn, from: tank-zones@tank/draw-4.theta_b4, page: 1097 }
+  - { input: tank-temperature-at-the-exchanger@pump/base.V_1, from: tank-losses@tank.V_z, page: '1091, 1096', because: 'four equal zones' }
+  - { input: tank-temperature-at-the-exchanger@pump/base.V_2, from: tank-losses@tank.V_z, page: '1091, 1096', because: 'four equal zones' }
+  - { input: tank-temperature-at-the-exchanger@pump/base.V_3, from: tank-losses@tank.V_z, page: '1091, 1096', because: 'four equal zones' }
+  - { input: tank-temperature-at-the-exchanger@pump/base.V_4, from: tank-losses@tank.V_z, page: '1091, 1096', because: 'four equal zones' }
+  - { input: exchanger-of-a-tank-heater@pump/base.P_max, from: heat-pump-at-full-load@pump/hot-water.Pfou_pc_brut, page: '1149, 818', because: 'the only full power for hot water; these pages do not print the equation of the exchanger itself, and this power in turn depends on theta_aval' }
+  - { input: heat-pump-air-source-fans@pump.phi_rejet_gnr_previous, from: [heat-pump-hot-water-before-heating@pump/hot-water.phi_rejet, heat-pump-in-an-hour@pump/heating.phi_rejet, heat-pump-in-an-hour@pump/cooling.phi_rejet], page: 821 }
+  - { input: generation-totals@generation.phi_vc_sto, from: [tank-totals@tank.phi_vc_sto], page: '688, 1163' }

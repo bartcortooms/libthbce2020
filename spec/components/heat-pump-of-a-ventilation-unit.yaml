@@ -14,10 +14,10 @@ how_to_use: >
   Run it once per unit, before the first hour of the year. It is for a unit with an exchanger that works while it heats, or one that mixes air of the rooms or outdoor air into the two streams. Without either, the test results need no correction (p. 1731): enter them in heat-pump-performance-table as heating-extract-to-air.
   The results are a table with temperatures of its own. The method wants another one (step 3, p. 1733): five downstream temperatures, 5, 10, 15, 20 and 25 °C, by five upstream temperatures, −15, −7, 2, 7 and 20 °C. Find its 25 cells with heat-pump-at-full-load, one run for each. It keeps the value at the edge for a cell outside the five by five temperatures, which many are: the exchanger makes the supply air warmer than 10 °C at most outdoor temperatures. There, theta_aval and theta_amont are the temperatures of the cell, and N_amont is 5. Val_theta_aval is theta_av, and Val_theta_amont_1 to _5 are theta_am_1 to _5.
   COP_util_1 to _5 are COP_int_1 to _5, and Pabs_util_1 to _5 are Pabs_int_1 to _5. Enter COP_pc and Pabs_pc of each run, the last divided by 1000, in heat-pump-performance-table as heating-air, with 5 rows and 5 columns. The status, certified or justified, is that of the tests (p. 1729).
-  In every hour the machine then takes its two temperatures from balanced-ventilation-with-a-heat-pump: they are those behind the exchanger too.
+  In every hour the machine then takes its two temperatures from balanced-ventilation-with-a-heat-pump, or from balanced-ventilation-with-recirculated-air for a unit that recirculates air: they are those behind the exchanger too.
   theta_min_am is the lowest upstream temperature for heat-pump-in-an-hour, if the maker gives a lowest outdoor temperature.
   A unit that mixes room air into the supply air and has no exchanger has one upstream temperature at all outdoor temperatures. heat-pump-at-full-load then needs a single column: N_amont is 1. Take the fourth, that of the compulsory test. The page does not say this. A perfect exchanger without fan power has one downstream temperature in the same way: that domain is not covered by step 3.
-  The conversion for cooling (Eqs. 3277 to 3280) is not covered.
+  For the test for cooling (Eqs. 3277 to 3280) use cooling-machine-of-a-ventilation-unit.
 
 indexes:
   row: 'the five temperatures of fresh air of the calculation, in any order'

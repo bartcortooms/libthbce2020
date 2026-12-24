@@ -10,6 +10,10 @@ Each step finds errors that the others miss. The [journal](JOURNAL.md) gives the
 6. **Compare** with an existing implementation, and explain every difference. Never change a value to make them agree.
 7. **Compare with earlier notes** on the same calculation, after the blind reading and never before. A note is a lead: only the official page decides.
 
+## When equipment is added
+
+Units, ranges and a balance over one component do not show a link to the wrong heater. In the first three buildings on paper 15 of 44 sources were wrong, and no other check had seen it. So describe a building with the new equipment in [`buildings/`](FORMAT.md#buildings-on-paper), with things, runs and words. Give the output of `tools/follow.py BUILDING --questions` to someone who has not seen the links, and let them write the sources from the official pages. Then run `tools/follow.py`. Never copy a source from what the tool prints.
+
 ## When a component departs from the print
 
 The formula is followed as the current edition prints it. A departure needs one of three reasons, and `because` gives it in words:

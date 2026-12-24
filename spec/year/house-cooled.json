@@ -7,7 +7,7 @@
  },
  "arrangements": {
   "about": "In place of the list of the same part in house-cep.json.",
-  "house": ["one-group", "one-network", "season-with-cooling", "not-on-a-shared-solar-loop", "not-behind-a-central-solar-tank"],
+  "house": ["one-group", "one-network", "season-with-cooling", "not-in-the-homes", "not-on-a-shared-solar-loop", "not-behind-a-central-solar-tank"],
   "heating": ["heats-rooms", "cools-rooms", "main-heater", "heater-without-a-tank", "heat-pump-without-limits", "not-in-a-cascade"]
  },
  "house": {

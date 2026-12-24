@@ -18,7 +18,7 @@ how_to_use: >
   Run it once per source and per hour, before the full-load performance of the heat pump, in the place of heat-pump-air-source. All machines on the same source get the same temperature (Eq. 1440, p. 926, and Eq. 1008, p. 671).
   theta_amont goes to heat-pump-at-full-load and to the limits of use of the machine. For ground water behind an exchanger run heat-pump-ground-water-exchanger first. The electricity of the pumps is in heat-pump-source-pumps.
   Refrigerant pipes in the soil are another kind of source, with its own sheet: heat-pump-soil-source. A cooling tower serves machines that only cool (p. 927) and has its own component, cooling-tower-water (Eqs. 1428 to 1436, pp. 924 and 925).
-  Cooling a building with the ground and no machine is sheet 8.31, and not here either.
+  It also serves cooling with the ground and no machine. The exchanger then counts as a generator: exchanger-for-cooling-with-the-ground (sheet 8.30) in a building with a cooling system, and permission-to-cool-with-the-ground with return-from-emitters-cooled-by-the-ground (sheet 8.31) in one without.
 
 indexes:
   generator: { meaning: 'a heat pump on this source, or a number of equal ones that the method treats as one' }
@@ -36,10 +36,10 @@ state:
   phi_rejet_gnr_previous:
     unit: W
     per: generator
-    from: [heat-pump-in-an-hour.phi_rejet, heat-pump-hot-water-before-heating.phi_rejet]
+    from: [heat-pump-in-an-hour.phi_rejet, gas-absorption-heat-pump-in-an-hour.phi_rejet, heat-pump-hot-water-before-heating.phi_rejet]
     take: all
     collect: { sum: run }
-    meaning: 'heat that the machine gave to the source in the hour before, in W. Page 821 (Eq. 1338) prints Wh for the hour, the same number. Negative when it heats rooms or water, positive when it cools rooms'
+    meaning: 'heat that the machine gave to the source in the hour before, in W. For an exchanger that cools with the ground and no machine it is phi_rejet of exchanger-for-cooling-with-the-ground or of return-from-emitters-cooled-by-the-ground. Page 821 (Eq. 1338) prints Wh for the hour, the same number. Negative when it heats rooms or water, positive when it cools rooms'
     initial: { is: 0, because: 'The text gives none for probes and loops. For ground water behind an exchanger it is 0 at the first hour of a season (note on p. 922), also if the machine ran just before. Give 0 there for the other sources too' }
 
 equations:

@@ -24,4 +24,5 @@ jobs:
       - run: .venv/bin/python spec/tools/issues.py --check
       - run: .venv/bin/python spec/tools/doubts.py --check
       - run: .venv/bin/python spec/tools/chain.py
+      - run: .venv/bin/python spec/tools/follow.py
       - run: PATH="$PWD/.venv/bin:$PATH" sh spec/tools/rust/run.sh   # all years of the invented house, about a minute

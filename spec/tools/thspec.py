@@ -419,9 +419,15 @@ GIVEN = ('constants', 'inputs', 'state')
 
 
 def run_of(item, source):
-    """The run of the component `source` that a link takes. `run` is one name, or one for each source that has runs."""
+    """The run of the component `source` that a link takes. `run` is one name, or one for each source that has runs. {run: words} if words choose it."""
     run = item.get('run')
     return run.get(source) if isinstance(run, dict) else run
+
+
+def runs_of(item, source):
+    """[(run, the words that must be true for it)] of a link, one for each run that it can take."""
+    run = run_of(item, source)
+    return [(one, [words] if isinstance(words, str) else words) for one, words in run.items()] if isinstance(run, dict) else [(run, [])]
 
 
 
@@ -467,7 +473,13 @@ class Component:
 
     def broken_link(self, name, item, output, other):
         """What is wrong with one link to the component `other`, or None."""
-        runs, run = other.data.get('runs') or {}, run_of(item, other.id)
+        for run, _ in runs_of(item, other.id):
+            if fault := self.broken_run(name, item, output, other, run):
+                return fault
+        return None
+
+    def broken_run(self, name, item, output, other, run):
+        runs = other.data.get('runs') or {}
         if output not in other.data['outputs']:
             return f'{self.id}: {name}: {other.id} has no output {output}'
         if other.units()[output] != parse_unit(item['unit']):

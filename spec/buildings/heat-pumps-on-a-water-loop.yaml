@@ -1,0 +1,58 @@
+title: Heat pumps on a water loop, with a boiler and a dry cooling tower
+about: Two groups of rooms, each with a reversible heat pump on one loop of water. A gas boiler warms the loop and a dry cooling tower cools it. One of the two groups and its heat pump are written out. Hot water is not looked at.
+
+things:
+  building:
+    is: the group with its weather, its people and the fictitious network of the air
+    words: [one-network, season-with-cooling]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, heating-and-cooling-need: all, season-of-the-day: all, season-of-a-generation: all, running-season-of-a-group: all, pipes-between-groups: all, cooling-pipes-between-groups: all, reference-area: all }
+  generation:
+    is: "the loop with all that is on it, a generation of its own (p. 637)"
+    part_of: building
+    words: [heats-rooms, cools-rooms]
+    runs: { demand-shares-of-a-generation: [heating, cooling], temperature-of-a-generation: all, demand-and-temperature-for-cooling: all, ground-temperature-of-the-month: all, heat-pump-water-source: all, balance-of-a-water-loop: all, generation-totals: all }
+  pump:
+    is: "the heat pump of the group"
+    part_of: generation
+    words: [heats-rooms, cools-rooms, on-a-water-loop]
+    words_for: { heating: [heater-without-a-tank] }
+    runs: { demand-on-heat-pumps-of-a-water-loop: all, heat-pump-at-full-load: [heating, cooling], heat-pump-in-an-hour: [heating, cooling] }
+  boiler:
+    is: "the gas boiler of the loop"
+    part_of: generation
+    words: [for-a-water-loop, heats-rooms, heater-without-a-tank]
+    runs: { combustion-boiler: all }
+  tower:
+    is: "the dry cooling tower of the loop"
+    part_of: generation
+    words: [for-a-water-loop, cools-rooms]
+    runs: { cooling-tower-water: all, cooling-tower-on-a-water-loop: all }
+
+expected:
+  - { input: demand-on-heat-pumps-of-a-water-loop@pump.Q_req_gr_ch, from: demand-shares-of-a-generation@generation/heating.Q_req_gr, page: '633, 639' }
+  - { input: demand-on-heat-pumps-of-a-water-loop@pump.Q_req_gr_fr, from: demand-shares-of-a-generation@generation/cooling.Q_req_gr, page: '633, 638' }
+  - { input: demand-on-heat-pumps-of-a-water-loop@pump.Aut_ch, from: running-season-of-a-group@building.Aut_ch_eff, page: 638 }
+  - { input: demand-on-heat-pumps-of-a-water-loop@pump.Aut_fr, from: running-season-of-a-group@building.Aut_fr_eff, page: 638 }
+  - { input: demand-on-heat-pumps-of-a-water-loop@pump.Q_rest_ch_1, from: heat-pump-in-an-hour@pump/heating.Q_rest, page: 640 }
+  - { input: demand-on-heat-pumps-of-a-water-loop@pump.Q_rest_fr_1, from: heat-pump-in-an-hour@pump/cooling.Q_rest, page: 639 }
+  - { input: heat-pump-in-an-hour@pump/heating.Q_req, from: demand-on-heat-pumps-of-a-water-loop@pump.Q_req_ch, page: 639 }
+  - { input: heat-pump-in-an-hour@pump/cooling.Q_req, from: demand-on-heat-pumps-of-a-water-loop@pump.Q_req_fr, page: 638 }
+  - { input: heat-pump-in-an-hour@pump/heating.en_service, from: demand-on-heat-pumps-of-a-water-loop@pump.appel_ch, page: 639 }
+  - { input: heat-pump-in-an-hour@pump/cooling.en_service, from: demand-on-heat-pumps-of-a-water-loop@pump.appel_fr, page: 638 }
+  - { input: heat-pump-in-an-hour@pump/heating|cooling.theta_amont, from: heat-pump-water-source@generation.theta_amont, page: 925 }
+  - { input: heat-pump-in-an-hour@pump/heating.theta_aval, from: temperature-of-a-generation@generation.theta_aval_ch, page: '633, 663' }
+  - { input: heat-pump-in-an-hour@pump/cooling.theta_aval, from: demand-and-temperature-for-cooling@generation.theta_aval_fr, page: '633, 663' }
+  - { input: balance-of-a-water-loop@generation.phi_rejet, from: [heat-pump-in-an-hour@pump/heating.phi_rejet, heat-pump-in-an-hour@pump/cooling.phi_rejet], page: 640 }
+  - { input: balance-of-a-water-loop@generation.theta_be, from: ground-temperature-of-the-month@generation.theta_b, page: 925 }
+  - { input: balance-of-a-water-loop@generation.Aut_ch, from: season-of-a-generation@building.Aut_ch, page: 642 }
+  - { input: balance-of-a-water-loop@generation.Aut_fr, from: season-of-a-generation@building.Aut_fr, page: 643 }
+  - { input: balance-of-a-water-loop@generation.Q_rest_chaud_1, from: combustion-boiler@boiler.Q_rest_ch, page: 643 }
+  - { input: balance-of-a-water-loop@generation.Q_rest_froid_1, from: cooling-tower-on-a-water-loop@tower.Q_rest, page: 644 }
+  - { input: combustion-boiler@boiler.Q_req_ch, from: balance-of-a-water-loop@generation.Q_req_chaud, page: 642 }
+  - { input: combustion-boiler@boiler.theta_aval_ch, from: balance-of-a-water-loop@generation.theta_aval_chaud, page: 642 }
+  - { input: combustion-boiler@boiler.Aut_ch, from: season-of-a-generation@building.Aut_ch, page: 642 }
+  - { input: cooling-tower-on-a-water-loop@tower.Q_req, from: balance-of-a-water-loop@generation.Q_req_froid, page: 643 }
+  - { input: cooling-tower-on-a-water-loop@tower.theta_amont, from: heat-pump-water-source@generation.theta_amont, page: 643 }
+  - { input: cooling-tower-on-a-water-loop@tower.theta_es_tour, from: cooling-tower-water@tower.theta_es_tour, page: 643 }
+  - { input: generation-totals@generation.Q_cef_1_50, from: [heat-pump-in-an-hour@pump/heating.Q_cef_1_50, combustion-boiler@boiler.Q_cef_1_50], page: '640, 642' }
+  - { input: generation-totals@generation.Q_cef_2_50, from: [heat-pump-in-an-hour@pump/cooling.Q_cef_2_50, cooling-tower-on-a-water-loop@tower.Q_cef_2_50], page: '639, 644' }

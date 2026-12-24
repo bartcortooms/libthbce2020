@@ -1,0 +1,50 @@
+title: A boiler with one tank for heating and hot water
+about: One home. A gas boiler warms a storage tank through an exchanger. The tank gives the hot water and the water of the radiators.
+
+things:
+  building:
+    is: the home, with its weather, people and pipes
+    words: [one-group, not-in-the-homes, one-network]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-a-generation: all, air-around-the-generation: all, pipes-between-groups: all, hot-water-pipes-between-groups: all, losses-of-the-heating-pipes: all, reference-area: all, restart-of-heating: all }
+  generation:
+    is: "the heat generation of the home"
+    part_of: building
+    words: [heats-rooms, makes-hot-water, not-in-a-cascade]
+    runs: { generation-control: all, temperature-of-a-generation: all, generation-totals: all, energy-use-of-a-zone-or-building: all, recovered-losses: all }
+  tank:
+    is: "a storage tank for both services"
+    part_of: generation
+    words: [heating-draws-from-the-tank, heats-rooms, makes-hot-water, four-equal-zones, not-on-a-shared-solar-loop, not-behind-a-central-solar-tank]
+    runs: { tank-losses: all, tank-zones: [draw-1, draw-2, draw-3, draw-4, rooms-1, rooms-2, rooms-3, rooms-4, heating], tank-draw: all, tank-totals: all, setpoint-of-a-tank: all, tank-thermostat: all, passes-of-a-tank: all, heating-water-at-a-tank: all }
+  boiler:
+    is: "a gas boiler, the only heater of the tank"
+    part_of: tank
+    words: [heats-rooms, makes-hot-water, main-heater]
+    runs: { combustion-boiler: all, boiler-performance: all, yearly-efficiency-of-a-heater: all, exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base] }
+
+expected:
+  - { input: generation-control@generation/heating.Q_sys, from: [pipes-between-groups@building.Q_sys_ch], page: 668 }
+  - { input: generation-control@generation/hot-water.Q_sys, from: [hot-water-pipes-between-groups@building.Q_w_prim_e], page: '668, 1081' }
+  - { input: generation-control@generation/heating.Q_fou_1, from: tank-totals@tank.Q_fou_CH, page: '673, 1160' }
+  - { input: generation-control@generation/hot-water.Q_fou_1, from: tank-totals@tank.Q_fou_ECS, page: '673, 1159' }
+  - { input: generation-control@generation/heating.id_encl, from: without-effect, page: 670, because: 'this run is for the rooms' }
+  - { input: generation-control@generation/hot-water.id_encl, from: hot-water-pipes-between-groups@building.id_encl, page: '670, 1078' }
+  - { input: generation-totals@generation.Q_cef_1_50, from: [tank-totals@tank.Q_cef_1_50], page: 1163, because: 'the report of the tank already holds what the boiler used' }
+  - { input: generation-totals@generation.Q_cef_3_50, from: [tank-totals@tank.Q_cef_3_50], page: 1163, because: 'the report of the tank already holds what the boiler used' }
+  - { input: generation-totals@generation.phi_vc, from: [tank-totals@tank.phi_vc_gnr], page: '688, 1163', because: 'the losses of the boiler are in phi_vc_gnr' }
+  - { input: generation-totals@generation.id_relance_ch, from: temperature-of-a-generation@generation.id_relance_ch, page: '670, 688' }
+  - { input: energy-use-of-a-zone-or-building@generation.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_3_50, tank-totals@tank.Q_cef_1_engen, tank-totals@tank.Q_cef_3_engen], zero: [generation-totals@generation.Q_cef_gen_2_50], page: '688, 1389', because: 'one group, so the results are taken at once: the electricity of a generation as one sum, and beside it each fuel and the pump of a solar loop' }
+  - { input: recovered-losses@generation.phi_dec_vc_sto, from: nothing, page: 1338, because: 'no decentralised tanks or heaters behind a central production' }
+  - { input: recovered-losses@generation.phi_dec_vc_gnr, from: nothing, page: 1338, because: 'no decentralised tanks or heaters behind a central production' }
+  - { input: tank-totals@tank.Q_req_CH, from: generation-control@generation/heating.Q_req, page: '1160, 1163' }
+  - { input: tank-totals@tank.Q_req_ECS, from: generation-control@generation/hot-water.Q_req, page: '1159, 1163' }
+  - { input: tank-totals@tank.phi_vc_base, from: combustion-boiler@boiler.phi_vc, page: '1163, 708' }
+  - { input: tank-totals@tank.Q_cons, from: combustion-boiler@boiler.Q_cef_3_engen, page: '1163, 707', because: 'the boiler does nothing without the tank, so this is all of it' }
+  - { input: tank-totals@tank.W_aux_pro, from: combustion-boiler@boiler.Q_cef_3_50, page: '1163, 707', because: 'the boiler does nothing without the tank, so this is all of it' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|rooms-1|rooms-2|rooms-3|rooms-4.Q_inj_1, from: nothing, page: '1159, 1160', because: 'no heat is added while water is drawn' }
+  - { input: tank-zones@tank/heating.Q_inj_1, from: combustion-boiler@boiler.Q_fou_ecs, page: '1160, 1151, 707', because: 'the boiler does nothing without the tank, so this is all of it' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|rooms-1|rooms-2|rooms-3|rooms-4|heating.Q_inj_ap, from: nothing, page: 1161, because: 'no backup heater' }
+  - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ch, from: [combustion-boiler@boiler.Q_fou_ch], page: '959, 697', because: 'the heat of the heater itself, for the service in which the tank calls it' }
+  - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ecs, from: [combustion-boiler@boiler.Q_fou_ecs], page: '959, 697', because: 'the heat of the heater itself, for the service in which the tank calls it' }
+  - { input: exchanger-of-a-tank-heater@boiler/base.theta_injecte_base, from: without-effect, page: '1098, 1161', because: 'the boiler warms the tank through an exchanger, not through pipes into its top' }
+  - { input: generation-totals@generation.phi_vc_sto, from: [tank-totals@tank.phi_vc_sto], page: '688, 1163' }

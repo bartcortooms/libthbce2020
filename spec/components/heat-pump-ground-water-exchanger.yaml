@@ -17,7 +17,7 @@ how_often: { is: hour }
 how_to_use: >
   Run it once per hour for this source only, before heat-pump-water-source, which takes T_retour_amont. Keep T_depart_amont for the next hour. Words of the sheet: departure is the water that leaves the machine for the exchanger, return is the water that comes back to the machine.
   The electricity of the two pumps is in heat-pump-source-pumps.
-  Sheet 8.31 describes a similar exchanger that cools a building without a machine. It is not here.
+  Similar exchangers cool a building without a machine: see exchanger-for-cooling-with-the-ground and return-from-emitters-cooled-by-the-ground.
 
 indexes:
   generator: { meaning: 'a heat pump on this source, or a number of equal ones that the method treats as one' }
@@ -50,10 +50,10 @@ state:
   phi_rejet_gnr_previous:
     unit: W
     per: generator
-    from: [heat-pump-in-an-hour.phi_rejet, heat-pump-hot-water-before-heating.phi_rejet]
+    from: [heat-pump-in-an-hour.phi_rejet, gas-absorption-heat-pump-in-an-hour.phi_rejet, heat-pump-hot-water-before-heating.phi_rejet]
     take: all
     collect: { sum: run }
-    meaning: 'heat that the machine gave to the source in the hour before, in W. Page 821 (Eq. 1338) prints Wh for the hour, the same number. Negative when it heats rooms or water, positive when it cools rooms'
+    meaning: 'heat that the machine gave to the source in the hour before, in W. For an exchanger that cools with the ground and no machine it is phi_rejet of exchanger-for-cooling-with-the-ground or of return-from-emitters-cooled-by-the-ground. Page 821 (Eq. 1338) prints Wh for the hour, the same number. Negative when it heats rooms or water, positive when it cools rooms'
     initial: { is: 0, because: at the first hour of a season (note on p. 922). premier_pas does this }
   T_depart_amont_previous:
     unit: degC

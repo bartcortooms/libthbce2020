@@ -1,0 +1,686 @@
+id: cogeneration-unit
+title: Heat, electricity and fuel of a machine that makes heat and electricity
+version: 0.1.2
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.21.3.2, with Table 137 of 8.21.3.1.2
+  sheet: 8.21 C_GEN_système de cogénération
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A cogeneration unit follows the demand for heat. It makes hot water first and then heats the rooms, and the electricity comes along.
+  The engine runs steadily between a least and a full power. Below that it goes on and off and makes no electricity. Above it a second burner helps, if there is one. Losses, electricity and auxiliaries lie on straight lines between these points, and the fuel is the sum of heat, electricity and losses.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for a machine, or for a number of equal machines, after generation-control has been run for each service that it has. cogeneration-performance gives its values, once. For one use only, pass 0 as the demand of the other.
+  Q_prelec is the electricity that the engine makes. It goes to electricity-of-a-generation-by-group, and from there to own-electricity-of-a-building. Do not take it off the electricity that the machine uses, nor off its fuel: Q_cef_1_50 and Q_cef_3_50 are the auxiliaries only, and the fuel is all that is burnt, for the electricity too.
+  Page 742 names a quantity tdispo,ch that is defined nowhere and stands in no equation. The time left for heating is R_puisdispo.
+  The load is at most 1. If the engine alone can give as much as the whole machine, no hour counts as one with the burner, so fx is never divided by 0.
+  Q_cef_1_engen and Q_cef_3_engen are fuel for heating and for hot water, on the lower heating value (PCI): cell 10 for gas and LPG, 20 for oil and 40 for wood (Table 136, p. 732).
+  Q_fou_ecs and Q_fou_ch go back to generation-control, each as Q_fou_1 of its service in the next hour. phi_vc goes to generation-totals.
+  The sheet supposes a buffer or a hydraulic separator that keeps the engine running evenly, hot water from a tank, and an engine that starts at once (p. 739). It counts no loss for the hour after the machine stops, unless it stays connected.
+  A machine without a burner of its own passes what it cannot give to another heater of the generation, as Q_rest_ecs and Q_rest_ch.
+  The outputs are those of all equal machines together, except the loads and the efficiency.
+
+constants:
+  t_h: { unit: h, value: '1', table: '135', page: 731, meaning: length of a time step }
+  W_per_kW: { unit: W/kW, value: '1000', eq: '1185, 1186, 1187', page: 737, meaning: the printed factor 1000 }
+  cent: { unit: '1', value: '100', eq: '1195, 1198, 1200', page: '738, 739', meaning: 'the printed 100 %' }
+  ecart_ref: { unit: K, value: '30', eq: '1184', page: 737, meaning: 'difference between water and air for which phi_thstab_30 is given. The name is ours' }
+  exposant: { unit: '1', value: '1.25', eq: '1184', page: 737, meaning: 'the printed exponent. The name is ours' }
+  f_pa: { unit: '1', value: '0.3', table: '135', page: '730, 742', meaning: 'part of the losses that goes to the air around the machine' }
+  P_veilleuse: { unit: W, value: '0', eq: '1204', page: 741, meaning: 'power of a pilot flame. The page gives no value, and the 0 is ours. See the reading pilot-flame' }
+
+inputs:
+  ind_condensation: { unit: choice, one_of: [standard, condensing], meaning: 'whether the machine condenses the water vapour of its flue gas (0 or 1, Table 137, p. 732)' }
+  id_app_inte: { unit: choice, one_of: [without-burner, with-burner], meaning: 'the same as in cogeneration-performance' }
+  id_fougen: { unit: choice, one_of: [heating, hot-water, both], meaning: 'what the machine is for: 1, 3 or 4 (p. 728)' }
+  id_raccord_gnr: { unit: choice, one_of: [permanent, isolated], meaning: 'whether the machine stays connected to the pipes when it does not work, or can be shut off (p. 727). See the reading number-of-the-connection' }
+  R_dim: { unit: '1', meaning: 'number of equal machines (p. 727)' }
+  id_pos_gen: { unit: '1', meaning: '1 if the machine is in the heated volume, 0 if not (p. 728)' }
+  P_th_sup0: { unit: kW, meaning: 'nominal heating power of the engine alone, the same as in cogeneration-performance' }
+  P_th_sup100: { unit: kW, meaning: 'nominal heating power of the engine and its burner, the same as in cogeneration-performance. No effect without a burner' }
+  P_th_chp_min: { unit: kW, from: cogeneration-performance, meaning: 'least heating power at which the engine runs without stopping' }
+  PCSI: { unit: '1', from: cogeneration-performance, meaning: higher heating value of the fuel divided by the lower one }
+  eta_th_sup0: { unit: '1', from: cogeneration-performance, meaning: 'thermal efficiency of the engine alone at full load, in percent on PCS' }
+  eta_el_sup0: { unit: '1', from: cogeneration-performance, meaning: 'its electric efficiency, in percent on PCS' }
+  eta_th_sup100: { unit: '1', from: cogeneration-performance, meaning: 'thermal efficiency of the engine and its burner at full load. Without a burner that of the engine alone' }
+  eta_el_sup100: { unit: '1', from: cogeneration-performance, meaning: 'their electric efficiency. Without a burner that of the engine alone' }
+  Pw_aux_sup0: { unit: W, from: cogeneration-performance, meaning: 'electric power of the auxiliaries with the engine alone at full load' }
+  Pw_aux_sup100: { unit: W, from: cogeneration-performance, meaning: 'the same with the burner at full load. No effect without a burner' }
+  phi_thstab_30: { unit: W, from: cogeneration-performance, meaning: loss at rest with water 30 K warmer than the air }
+  Pw_aux_veille: { unit: W, from: cogeneration-performance, meaning: electric power of the auxiliaries on standby }
+  Q_req_ecs: { unit: Wh, from: [demand-on-one-of-several-heaters.Q_req, heater-that-takes-turns.Q_req, generation-control.Q_req, tank-thermostat.Q_req_sto_base, tank-thermostat-of-a-backup.Q_req_sto_ap], take: one, run: { generation-control: hot-water, demand-on-one-of-several-heaters: hot-water, heater-that-takes-turns: hot-water }, only_with: { demand-on-one-of-several-heaters.Q_req: [makes-hot-water, heater-without-a-tank], heater-that-takes-turns.Q_req: [makes-hot-water, heater-without-a-tank], generation-control.Q_req: [makes-hot-water, heater-without-a-tank], tank-thermostat.Q_req_sto_base: [makes-hot-water, main-heater], tank-thermostat-of-a-backup.Q_req_sto_ap: makes-hot-water }, meaning: 'heat asked of all equal machines for hot water in this hour, with what was left from earlier. 0 for a machine that makes none. The links to the two thermostats are those of a tank that makes hot water, and give what one tank asks' }
+  Q_req_ch: { unit: Wh, from: [tank-thermostat.Q_req_sto_base, tank-thermostat-of-a-backup.Q_req_sto_ap, demand-on-one-of-several-heaters.Q_req, heater-that-takes-turns.Q_req, generation-control.Q_req], take: one, run: { generation-control: heating, demand-on-one-of-several-heaters: heating, heater-that-takes-turns: heating }, only_with: { tank-thermostat.Q_req_sto_base: [rooms-only, main-heater], tank-thermostat-of-a-backup.Q_req_sto_ap: rooms-only, demand-on-one-of-several-heaters.Q_req: [heats-rooms, heater-without-a-tank], heater-that-takes-turns.Q_req: [heats-rooms, heater-without-a-tank], generation-control.Q_req: [heats-rooms, heater-without-a-tank] }, meaning: 'the same for the rooms. The links to the two thermostats are those of a tank for heating only. 0 for a tank that also makes hot water: its thermostat asks for everything in Q_req_ecs' }
+  theta_aval_ecs: { unit: degC, from: [temperature-of-a-generation, exchanger-of-a-tank-heater.theta_aval], take: one, run: { exchanger-of-a-tank-heater: base }, only_with: { temperature-of-a-generation: heater-without-a-tank, exchanger-of-a-tank-heater.theta_aval: main-heater }, meaning: 'average temperature of the water when the machine makes hot water. The link to exchanger-of-a-tank-heater is that of the main heater of a tank, and a backup takes the run backup' }
+  theta_aval_ch: { unit: degC, from: [temperature-of-a-generation.theta_aval_ch, exchanger-of-a-tank-heater.theta_aval], take: one, run: { exchanger-of-a-tank-heater: base }, only_with: { temperature-of-a-generation.theta_aval_ch: heater-without-a-tank, exchanger-of-a-tank-heater.theta_aval: main-heater }, meaning: 'the same when it heats the rooms' }
+  theta_amb: { unit: degC, from: air-around-the-generation, meaning: temperature of the air around the machine }
+  Aut_ch: { unit: '1', from: season-of-a-generation, meaning: 1 in the heating season of the generation }
+  id_encl: { unit: '1', from: [hot-water-pipes-between-groups, zone-schedules.i_ecs], take: one, meaning: '1 on a day on which water is heated (Eq. 1007, p. 670), as in generation-control. A machine for hot water alone can be meant for a part of the year (id_hivernal, p. 657). In an hour without a demand outside its months p. 675 does not call it: give 0 then. heater-that-takes-turns finds those months (i_ecs_fonction)' }
+
+tables:
+  T137_alpha_th:
+    unit: 1/K
+    by: [ind_condensation]
+    table: '137, first line'
+    page: 732
+    meaning: 'points of thermal efficiency lost for each kelvin of warmer water'
+    values: { standard: '0.04', condensing: '0.2' }
+  T137_alpha_el:
+    unit: 1/K
+    by: [ind_condensation]
+    table: '137, second line'
+    page: 732
+    meaning: 'points of electric efficiency lost for each kelvin of warmer water'
+    values: { standard: '0', condensing: '0' }
+  T137_theta_sup0:
+    unit: degC
+    by: [ind_condensation]
+    table: '137, third line'
+    page: 732
+    meaning: 'temperature of the water at which the efficiencies of the engine alone are measured'
+    values: { standard: '53.5', condensing: '35' }
+  T137_theta_sup100:
+    unit: degC
+    by: [ind_condensation]
+    table: '137, fourth line'
+    page: 732
+    meaning: 'the same for the engine with its burner'
+    values: { standard: '70', condensing: '50' }
+
+equations:
+  i_ecs_seule: { unit: '1', basis: 'The steps for hot water, p. 675', is: "1 if id_fougen == 'hot-water' or Aut_ch == 0 else 0", meaning: '1 if the machine can only make hot water in this hour. The sheet takes it as an input (p. 727)' }
+  theta_repos: { unit: degC, basis: 'Ours, for an hour without demand', is: 'theta_aval_ch if i_ecs_seule == 0 else theta_aval_ecs', meaning: 'temperature of the water in a machine at rest. See the reading temperature-at-rest' }
+  theta_aval: { unit: degC, eq: '1179', page: 736, is: '(Q_req_ecs * theta_aval_ecs + Q_req_ch * theta_aval_ch) / (Q_req_ecs + Q_req_ch)', meaning: 'temperature of the water in this hour, averaged over the two services by what they ask' }
+  alpha_th: { unit: 1/K, basis: 'Table 137, p. 732', is: 'T137_alpha_th[ind_condensation]', meaning: thermal efficiency lost for each kelvin }
+  alpha_el: { unit: 1/K, basis: 'Table 137, p. 732', is: 'T137_alpha_el[ind_condensation]', meaning: electric efficiency lost for each kelvin }
+  theta_ref_sup0: { unit: degC, basis: 'Table 137, p. 732', is: 'T137_theta_sup0[ind_condensation]', meaning: 'printed θav,ref,chp100+sup0' }
+  theta_ref_sup100: { unit: degC, basis: 'Table 137, p. 732', is: 'T137_theta_sup100[ind_condensation]', meaning: 'printed θav,ref,chp100+sup100' }
+  eta_el_sup0_h: { unit: '1', eq: '1181', page: 736, is: eta_el_sup0 + alpha_el * (theta_ref_sup0 - theta_aval), meaning: 'electric efficiency of the engine alone at this temperature, in percent. The slope is 0 for both kinds' }
+  eta_th_sup0_h: { unit: '1', eq: '1180', page: 736, is: eta_th_sup0 + alpha_th * (theta_ref_sup0 - theta_aval), meaning: 'thermal efficiency of the engine alone at this temperature, in percent. See the readings efficiencies-above-100 and figure-of-the-correction' }
+  eta_el_sup100_h: { unit: '1', eq: '1183', page: 737, is: eta_el_sup100 + alpha_el * (theta_ref_sup100 - theta_aval), meaning: 'electric efficiency with the burner at this temperature' }
+  eta_th_sup100_h: { unit: '1', eq: '1182', page: 736, is: eta_th_sup100 + alpha_th * (theta_ref_sup100 - theta_aval), meaning: 'thermal efficiency with the burner at this temperature' }
+  phi_thstab: { unit: W, eq: '1184', page: 737, is: 'max(0 * phi_thstab_30, phi_thstab_30 * ((theta_aval - theta_amb) / ecart_ref) ** exposant)', meaning: loss of one machine at rest }
+  P_max_chp: { unit: W, eq: '1186', page: 737, is: W_per_kW * P_th_sup0 * eta_th_sup0_h / eta_th_sup0, meaning: 'greatest heating power of the engine alone at this temperature' }
+  P_max: { unit: W, eq: '1185', page: 737, is: "W_per_kW * P_th_sup100 * eta_th_sup100_h / eta_th_sup100 if id_app_inte == 'with-burner' else P_max_chp", meaning: 'greatest heating power of the machine. Without a burner it is that of the engine, as the page says' }
+  P_min_chp: { unit: W, eq: '1187', page: 737, is: W_per_kW * P_th_chp_min * eta_th_sup100_h / eta_th_sup100, meaning: 'least heating power of the engine at this temperature. See the reading least-power-without-a-burner' }
+  P_ngen: { unit: kW, eq: '1173, 1174', page: 733, is: "P_th_sup100 if id_app_inte == 'with-burner' else P_th_sup0", meaning: 'nominal heating power of the machine, in kW here' }
+  eta_th_nom: { unit: '1', eq: '1185, 1186', page: 737, is: "eta_th_sup100 if id_app_inte == 'with-burner' else eta_th_sup0", meaning: 'thermal efficiency at that power. The name is ours' }
+  eta_el_nom: { unit: '1', eq: '1185, 1186', page: 737, is: "eta_el_sup100 if id_app_inte == 'with-burner' else eta_el_sup0", meaning: 'electric efficiency at that power. The name is ours' }
+  theta_ref_nom: { unit: degC, basis: 'Table 137, p. 732', is: "theta_ref_sup100 if id_app_inte == 'with-burner' else theta_ref_sup0", meaning: 'temperature at which they are measured. The name is ours' }
+  eta_th_ecs: { unit: '1', eq: '1180, 1182', page: 736, is: eta_th_nom + alpha_th * (theta_ref_nom - theta_aval_ecs), meaning: 'thermal efficiency at full load at the temperature for hot water. The name is ours' }
+  eta_th_ch: { unit: '1', eq: '1180, 1182', page: 736, is: eta_th_nom + alpha_th * (theta_ref_nom - theta_aval_ch), meaning: 'the same at the temperature for heating' }
+  P_max_ecs: { unit: W, eq: '1185, 1186', page: 737, is: W_per_kW * P_ngen * eta_th_ecs / eta_th_nom, meaning: 'greatest heating power at the temperature for hot water' }
+  P_max_ch: { unit: W, eq: '1185, 1186', page: '737, 738', is: W_per_kW * P_ngen * eta_th_ch / eta_th_nom, meaning: 'the same at the temperature for heating' }
+  Q_fouact_ecs: { unit: Wh, eq: '1188', page: 737, is: 'min(P_max_ecs * t_h, Q_req_ecs / R_dim)', meaning: 'heat that one machine gives to hot water, printed Qfou,ECS' }
+  R_fonctecs: { unit: '1', eq: '1189', page: 737, is: 'Q_fouact_ecs / (P_max * t_h)', meaning: 'part of the hour that the hot water would take at full power. See the reading power-for-the-hot-water-time' }
+  R_puisdispo: { unit: '1', eq: '1192', page: 738, is: 1 - R_fonctecs, meaning: 'part of the hour that is left for heating' }
+  Q_fouact_ch: { unit: Wh, eq: '1191', page: 738, is: 'min(R_puisdispo * P_max_ch * t_h, Q_req_ch / R_dim)', meaning: 'heat that one machine gives to the rooms, printed Qfou,CH' }
+  tau_charge_ch: { unit: '1', eq: '1193', page: 738, is: Q_fouact_ch / (R_puisdispo * P_max_ch * t_h), meaning: 'part of the power that is left for heating and is used. The page leaves out the length of the time step' }
+  Q_fouact: { unit: Wh, eq: '1202', page: 739, is: Q_fouact_ch + Q_fouact_ecs, meaning: 'heat that one machine gives, printed Qfou' }
+  tau_charge: { unit: '1', eq: '1203', page: 739, is: R_fonctecs + R_puisdispo * tau_charge_ch, meaning: 'part of the power used in this hour, for both services' }
+  charge: { unit: '1', basis: 'The conditions on pp. 740 and 741', page: '740, 741', is: tau_charge, meaning: 'load that decides how the machine works. The name is ours. See the reading load-or-heat' }
+  phi_pertes_chp_min: { unit: W, eq: '1195', page: 738, is: (cent / (eta_th_sup0_h + eta_el_sup0_h) - 1) * P_min_chp, meaning: 'losses of the engine at its least power, through its walls and its flue. See the reading losses-from-two-efficiencies' }
+  Pw_prelec_chp_min: { unit: W, eq: '1196', page: 738, is: eta_el_sup0_h / eta_th_sup0_h * P_min_chp, meaning: electric power that the engine makes at its least power }
+  Pw_aux_chp_min: { unit: W, eq: '1197', page: 738, is: Pw_aux_sup0 * P_min_chp / P_max_chp, meaning: electric power of the auxiliaries at the least power }
+  phi_pertes_sup0: { unit: W, eq: '1198', page: 739, is: (cent / (eta_th_sup0_h + eta_el_sup0_h) - 1) * P_max_chp, meaning: losses of the engine alone at full load }
+  Pw_prelec_sup0: { unit: W, eq: '1199', page: 739, is: eta_el_sup0_h / eta_th_sup0_h * P_max_chp, meaning: electric power that the engine alone makes at full load }
+  phi_pertes_sup100: { unit: W, eq: '1200', page: 739, is: (cent / (eta_th_sup100_h + eta_el_sup100_h) - 1) * P_max, meaning: 'losses of the engine with its burner at full load. Used with a burner only' }
+  Pw_prelec_sup100: { unit: W, eq: '1201', page: 739, is: eta_el_sup100_h / eta_th_sup100_h * P_max, meaning: 'electric power that the engine makes when its burner is at full load too' }
+  marche: { unit: choice, one_of: [rest, cycling, engine, engine-and-burner], basis: 'The cases on pp. 739 to 742', is: "'rest' if charge == 0 else ('cycling' if charge <= P_min_chp / P_max else ('engine' if charge <= P_max_chp / P_max or id_app_inte == 'without-burner' else 'engine-and-burner'))", meaning: 'how the machine works in this hour. Cycling: it goes on and off below its least power. The words are ours. See the reading exactly-at-a-limit' }
+  fx_cycl: { unit: '1', eq: '1207', page: 741, is: "P_min_chp / P_max * charge if marche == 'cycling' else 0", meaning: 'printed fx: place between rest and the least power. The three names are ours. See the reading place-between-two-points' }
+  fx_chp: { unit: '1', eq: '1211', page: 741, is: "P_max_chp / P_max * charge if marche == 'engine' else 0", meaning: 'printed fx: place between the least power and the engine at full load' }
+  fx_app: { unit: '1', eq: '1215', page: 742, is: "charge if marche == 'engine-and-burner' else 0", meaning: 'printed fx: place between the engine and the engine with its burner, both at full load' }
+  Q_pertes_arret: { unit: Wh, eq: '1219', page: 742, is: 0 * phi_thstab * t_h, meaning: 'losses of one machine at rest. See the reading losses-at-rest' }
+  Q_pertesact: { unit: Wh, eq: '1204, 1208, 1212, 1219', page: '741, 742', is: "Q_pertes_arret if marche == 'rest' else ((fx_cycl * phi_pertes_chp_min + (1 - fx_cycl) * (phi_thstab + P_veilleuse)) * t_h if marche == 'cycling' else ((fx_chp * phi_pertes_sup0 + (1 - fx_chp) * phi_pertes_chp_min) * t_h if marche == 'engine' else (fx_app * phi_pertes_sup100 + (1 - fx_app) * phi_pertes_sup0) * t_h))", meaning: 'losses of one machine, printed Qpertes' }
+  Q_prelecact: { unit: Wh, eq: '1205, 1209, 1213, 1218', page: '741, 742', is: "0 * Pw_prelec_sup0 * t_h if marche == 'rest' or marche == 'cycling' else ((fx_chp * Pw_prelec_sup0 + (1 - fx_chp) * Pw_prelec_chp_min) * t_h if marche == 'engine' else (fx_app * Pw_prelec_sup100 + (1 - fx_app) * Pw_prelec_sup0) * t_h)", meaning: 'electricity that one machine makes, printed Qprelec. See the reading electricity-when-cycling' }
+  W_auxact: { unit: Wh, eq: '1206, 1210, 1214, 1221', page: '741, 742', is: "Pw_aux_veille * t_h if marche == 'rest' else ((fx_cycl * Pw_aux_chp_min + (1 - fx_cycl) * Pw_aux_veille) * t_h if marche == 'cycling' else ((fx_chp * Pw_aux_sup0 + (1 - fx_chp) * Pw_aux_chp_min) * t_h if marche == 'engine' else (fx_app * Pw_aux_sup100 + (1 - fx_app) * Pw_aux_sup0) * t_h))", meaning: 'electricity that the auxiliaries of one machine use, printed Waux,pro' }
+  Q_cons_arret: { unit: Wh, eq: '1220', page: 742, is: "(phi_thstab if id_raccord_gnr == 'permanent' else 0 * phi_thstab) * t_h", meaning: 'fuel of one machine at rest. See the reading fuel-for-losses-at-rest' }
+  Q_consact: { unit: Wh, eq: '1216, 1220', page: 742, is: "Q_cons_arret if marche == 'rest' else (Q_fouact + Q_prelecact + Q_pertesact) / PCSI", meaning: 'fuel of one machine, on the lower heating value, printed Qcons' }
+  appel: { unit: '1', basis: 'The steps for hot water and for heating, pp. 674, 675 and 677', is: "1 if (id_fougen != 'heating' and id_encl == 1 and (Q_req_ecs > 0 or i_ecs_seule == 1)) or (id_fougen != 'hot-water' and Aut_ch == 1) else 0", meaning: '1 if the machine is called in this hour. If not, all its results are 0 (p. 668). The name is ours. See the reading hour-without-a-call' }
+  part_double: { unit: '1', eq: '1224', page: 743, is: R_fonctecs, meaning: 'part of hot water in an hour with both services. The name is ours. See the reading who-bears-the-fuel' }
+  part_repos: { unit: '1', eq: '1224', page: 743, is: '1', meaning: 'part of hot water in an hour without any heat. The name is ours. See the reading who-bears-the-rest' }
+  part_ecs: { unit: '1', eq: '1224', page: 743, is: "part_repos if marche == 'rest' else (1 if i_ecs_seule == 1 or tau_charge_ch == 0 else part_double)", meaning: 'part of what the machine uses that counts for hot water. The name is ours' }
+  Q_fou_ecs: { unit: Wh, eq: '1188', page: 737, is: R_dim * Q_fouact_ecs, meaning: 'heat given to hot water by all machines. The factor R_dim comes from p. 743' }
+  Q_fou_ch: { unit: Wh, eq: '1191', page: 738, is: R_dim * Q_fouact_ch, meaning: heat given to the rooms by all machines }
+  Q_fou: { unit: Wh, eq: '1202, 1217', page: '739, 742', is: R_dim * Q_fouact, meaning: heat given }
+  Q_rest_ecs: { unit: Wh, eq: '1190', page: 737, is: R_dim * (Q_req_ecs - Q_fouact_ecs), meaning: 'hot water demand that is not met. See the reading rest-of-several-machines' }
+  Q_rest_ch: { unit: Wh, eq: '1194', page: 738, is: R_dim * (Q_req_ch - Q_fouact_ch), meaning: heating demand that is not met }
+  Q_cons: { unit: Wh, eq: '1216, 1220', page: 742, is: appel * R_dim * Q_consact, meaning: 'fuel used, on the lower heating value, for heat and electricity together' }
+  Q_prelec: { unit: Wh, eq: '1205, 1209, 1213, 1218', page: '741, 742', is: appel * R_dim * Q_prelecact, meaning: 'electricity made, zero or positive. What the auxiliaries use is not taken off. The page adds it to what the generation makes (p. 743)' }
+  Q_pertes: { unit: Wh, eq: '1204, 1208, 1212, 1219', page: '741, 742', is: appel * R_dim * Q_pertesact, meaning: 'losses, through walls and flue' }
+  W_aux_pro: { unit: Wh, eq: '1206, 1210, 1214, 1221', page: '741, 742', is: appel * R_dim * W_auxact, meaning: 'electricity that the auxiliaries use' }
+  phi_vc: { unit: Wh, eq: '1222', page: 742, is: id_pos_gen * f_pa * (Q_pertes + W_aux_pro), meaning: 'losses that warm the house. See the reading losses-of-several-machines' }
+  eta_eff: { unit: '1', eq: '1223', page: 743, is: Q_fou / Q_cons if Q_cons != 0 else 0, meaning: 'heat for the fuel used, on the lower heating value. The electricity is not in it. The page prints 0 for an hour without fuel' }
+  Q_cef_3_engen: { unit: Wh, eq: '1224', page: 743, is: part_ecs * Q_cons, meaning: 'fuel for hot water, printed Qcef(ecs;id_engen)' }
+  Q_cef_3_50: { unit: Wh, eq: '1224', page: 743, is: part_ecs * W_aux_pro, meaning: 'electricity used for hot water, printed Qcef(ecs;élec.)' }
+  Q_cef_1_engen: { unit: Wh, eq: '1224', page: 743, is: (1 - part_ecs) * Q_cons, meaning: fuel for heating }
+  Q_cef_1_50: { unit: Wh, eq: '1224', page: 743, is: (1 - part_ecs) * W_aux_pro, meaning: electricity used for heating }
+
+outputs: [Q_fou_ecs, Q_fou_ch, Q_fou, Q_rest_ecs, Q_rest_ch, Q_cons, Q_prelec, Q_pertes, W_aux_pro, tau_charge, tau_charge_ch, R_fonctecs, eta_eff, phi_vc, Q_cef_1_engen, Q_cef_3_engen, Q_cef_1_50, Q_cef_3_50]
+
+readings:
+  place-between-two-points:
+    kind: error
+    question: How far is the machine between two known points of its load?
+    where: Eqs. 1207, 1211 and 1215, pp. 741 and 742, against Figure 116, p. 741, and pp. 727 and 738
+    options:
+      between-the-two-points:
+        says: fx goes from 0 at the lower point to 1 at the upper one.
+        sets:
+          fx_cycl: "charge * P_max / P_min_chp if marche == 'cycling' else 0"
+          fx_chp: "(1 if P_max_chp <= P_min_chp else (charge * P_max - P_min_chp) / (P_max_chp - P_min_chp)) if marche == 'engine' else 0"
+          fx_app: "(charge * P_max - P_max_chp) / (P_max - P_max_chp) if marche == 'engine-and-burner' else 0"
+      as-printed:
+        says: fx is the load times the ratio of two powers, or the load itself.
+        effect: as-printed
+      only-the-first:
+        says: Eq. 1207 is upside down, and the two others stand.
+        sets:
+          fx_cycl: "charge * P_max / P_min_chp if marche == 'cycling' else 0"
+    chosen: between-the-two-points
+    because: >
+      Reason A. Pages 727 and 738 speak of straight lines between the known points, and Figure 116 draws them without a break, except for the electricity at the least power. As printed the calculation does not pass through the points. Take an engine of 10 kW that can go down to 6 kW, with a burner to 20 kW. Eq. 1207 gives 0.09 at the least power and Eq. 1211 gives 0.25 at the full load of the engine, and both must be 1 there.
+      The boiler sheet prints the chosen forms (Eqs. 1094 and 1097, pp. 705 and 706). The guard for equal powers is ours. Against it, three clear equations stand in a row, and the last one is right at full load.
+    status: No official answer known. The figure decides.
+  losses-from-two-efficiencies:
+    kind: error
+    question: What does an engine lose that gives heat and electricity?
+    where: Eqs. 1195, 1198 and 1200, pp. 738 and 739, against the efficiencies in Table 135, pp. 728 and 729, and Eqs. 1176 and 1196
+    options:
+      what-the-fuel-has-left:
+        says: The fuel less the heat and the electricity. The fuel is the heat divided by the thermal efficiency.
+        sets:
+          phi_pertes_chp_min: (cent - eta_th_sup0_h - eta_el_sup0_h) / eta_th_sup0_h * P_min_chp
+          phi_pertes_sup0: (cent - eta_th_sup0_h - eta_el_sup0_h) / eta_th_sup0_h * P_max_chp
+          phi_pertes_sup100: (cent - eta_th_sup100_h - eta_el_sup100_h) / eta_th_sup100_h * P_max
+      as-printed:
+        says: 100 % divided by both efficiencies together, less 1, times the heat alone.
+        effect: as-printed
+    chosen: what-the-fuel-has-left
+    because: >
+      Reason C, and A for the definition of the efficiency. An engine of 10 kW with 66 % and 24 % burns 15 152 W, makes 3636 W of electricity and so loses 1515 W. As printed it loses 1111 W. Eq. 1216 then gives it less fuel than its own efficiency says, and it would work at 67.8 % instead of 66 %.
+      The printed factor is right for heat and electricity together, but stands before the heat alone. Without electricity both are the same, as in the boiler sheet (Eq. 1088, p. 705). Against it, the page prints the same form three times.
+    status: No official answer known. The energy balance decides.
+  power-for-the-hot-water-time:
+    kind: contradiction
+    question: By which greatest power is the heat for hot water divided to find its part of the hour?
+    where: Eq. 1189, p. 737, with p. 740, against Table 135, p. 730, and p. 667
+    options:
+      at-the-hot-water-temperature:
+        says: By that at the temperature for hot water, the one in Eq. 1188.
+        sets:
+          R_fonctecs: 'Q_fouact_ecs / (P_max_ecs * t_h)'
+      at-the-mean-temperature:
+        says: By that at the mean temperature of the two services.
+        effect: as-printed
+      at-most-the-hour:
+        says: The same, but never more than the whole hour.
+        sets:
+          R_fonctecs: 'min(1, Q_fouact_ecs / (P_max * t_h))'
+    chosen: at-the-hot-water-temperature
+    because: >
+      Reason A. Table 135 and p. 667 define this part as the time that hot water takes at full power, and the boiler sheet divides by the power for hot water (Eq. 1084, p. 704). Reason C holds too. If hot water is cooler than the heating and needs all power, the mean gives more than an hour, and Eq. 1191 a negative heat for the rooms.
+      Against it, p. 740 gives Pmax(h) at the mean temperature, and the third option would be a smaller change. The two powers differ by a few percent.
+    status: No official answer known. Medium confidence.
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: at-most-the-hour
+      against: 'Page 740 gives the power that Eq. 1189 names at the mean temperature of the two services.'
+  least-power-without-a-burner:
+    kind: contradiction
+    question: Which efficiency corrects the least power of the engine for the temperature?
+    where: Eq. 1187, p. 737, with the sentence above Eq. 1186 and p. 733
+    options:
+      with-the-burner-if-there-is-one:
+        says: As printed, that of the engine with its burner. Without a burner that of the engine alone.
+        sets:
+          P_min_chp: "W_per_kW * P_th_chp_min * (eta_th_sup100_h / eta_th_sup100 if id_app_inte == 'with-burner' else eta_th_sup0_h / eta_th_sup0)"
+      always-the-engine-alone:
+        says: Always that of the engine alone, as in Eq. 1186.
+        sets:
+          P_min_chp: W_per_kW * P_th_chp_min * eta_th_sup0_h / eta_th_sup0
+      as-printed:
+        says: That of the engine with its burner, also without one. It has no value then. This option uses the efficiency of the engine with the temperature of Table 137 for the burner.
+        effect: as-printed
+    chosen: with-the-burner-if-there-is-one
+    because: >
+      Reason B, for a machine without a burner only. It has no efficiency with a burner (p. 733). With a burner the equation can be calculated and breaks nothing. Against it, the sentence above the equations speaks of the module alone, and p. 736 gives the module alone the other efficiency, so the indexes may be a slip. The two differ by about 1 % of the least power for a standard machine, and by up to about 4 % for a condensing one.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: always-the-engine-alone
+      against: 'The sentence on page 737 above the equation is about the engine alone, whose efficiency has other indexes (p. 736).'
+  losses-at-rest:
+    kind: error
+    question: Does a machine that burns fuel at rest lose heat?
+    where: Eq. 1219 against Eq. 1220 and the sentence above them, p. 742, with Eq. 1222
+    options:
+      what-it-burns:
+        says: Yes, as much as its loss at rest, if it stays connected. A part of that warms the house.
+        sets:
+          Q_pertes_arret: "(phi_thstab if id_raccord_gnr == 'permanent' else 0 * phi_thstab) * t_h"
+      as-printed:
+        says: No. It burns fuel, and nothing comes of it.
+        effect: as-printed
+    chosen: what-it-burns
+    because: >
+      Reason C. The fuel of Eq. 1220 is not heat for a use and not electricity, so as printed it disappears. The sentence above calls it the losses at rest. The two other sheets for heaters with a flame give such losses, equal to the fuel, and pass a part to the room (Eqs. 1089 and 1090, p. 705, and 1150 to 1161, pp. 723 and 724). A machine that is shut off burns nothing and keeps the printed 0.
+      Against it, the equation is clear, and the sentence can mean that these losses count in the fuel only.
+    status: No official answer known. Medium confidence.
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: as-printed
+      against: 'Page 742 prints losses of 0 in an hour at rest, and says that the losses at rest are counted in the fuel.'
+  fuel-for-losses-at-rest:
+    kind: contradiction
+    question: Are the losses at rest divided by PCSI to find the fuel?
+    where: Eq. 1220 against Eq. 1216, p. 742
+    options:
+      not-divided:
+        says: No, as printed.
+      divided:
+        says: Yes, as in an hour in which the machine works.
+        sets:
+          Q_cons_arret: "(phi_thstab if id_raccord_gnr == 'permanent' else 0 * phi_thstab) * t_h / PCSI"
+    chosen: not-divided
+    because: >
+      The equation prints no division, and neither do the two other sheets for heaters with a flame (Eqs. 1090 and 1108, pp. 705 and 707, and 1151 and 1158, pp. 723 and 724). A flame also loses heat through its flue, so more fuel than the loss breaks nothing. Against it, Eq. 1216 divides the same loss as soon as the machine gives a little heat. An hour at rest then costs 11 % more gas.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: divided
+      against: 'Page 742 converts the same losses to the lower heating value as soon as the machine gives a little heat (Eq. 1216).'
+  number-of-the-connection:
+    kind: contradiction
+    question: Does 0 or 1 mean a machine that stays connected to the pipes?
+    where: idraccord_gnr, p. 727, against p. 742
+    options:
+      by-its-words:
+        says: The words count. A machine that stays connected burns fuel at rest, one that is shut off does not.
+      by-the-number:
+        says: The numbers of p. 727 go into Eq. 1220. A machine that is shut off then burns fuel at rest, and one that stays connected does not.
+        effect: elsewhere
+        in: caller
+    chosen: by-its-words
+    because: Page 727 has 0 for permanent and 1 for a machine that can be shut off, as pp. 658, 695, 711 and 723 have. Page 742 says 1 for permanent, and explains that the losses count because nothing shuts the machine off. Both agree on the words.
+    status: The text itself settles it.
+  who-bears-the-rest:
+    kind: contradiction
+    question: Does heating or hot water bear what a machine uses in an hour without any demand?
+    where: Eq. 1224, p. 743, against pp. 667 and 724
+    options:
+      heating-in-its-season:
+        says: Heating in the heating season, and hot water outside it or if the machine makes only that.
+        sets:
+          part_repos: i_ecs_seule
+      always-hot-water:
+        says: Hot water, also for a machine that only heats rooms.
+        effect: as-printed
+    chosen: heating-in-its-season
+    because: >
+      Reason A. Page 667 gives what a heater uses without a load to heating. Page 687 prints just the chosen rule for the auxiliaries at the source of a heater without a load (Eq. 1055), and p. 724 says the same of the losses at rest in the heating season. The steps on pp. 675 and 677 then call the machine for heating only. As printed a machine without hot water would use energy for it. An hour with hot water and no heating stays as printed.
+    status: No official answer known.
+  who-bears-the-fuel:
+    kind: error
+    question: How are fuel and electricity shared in an hour with both hot water and heating?
+    where: Eq. 1224, p. 743, with Eq. 1055, p. 687
+    options:
+      by-the-heat-given:
+        says: In proportion to the heat that each service gets.
+        sets:
+          part_double: Q_fouact_ecs / Q_fouact if Q_fouact > 0 else 0
+      by-the-time-of-hot-water:
+        says: Hot water bears the part of the hour that it would take at full power, and heating the rest.
+      by-its-part-of-the-load:
+        says: Hot water bears that part divided by the load of the hour, as in Eq. 1055.
+        sets:
+          part_double: R_fonctecs / tau_charge
+    chosen: by-the-time-of-hot-water
+    because: >
+      As printed. The equation is clear and is written for just this hour, and its two parts add up to the whole. It divides what was used and takes nothing from the balance, so Cep does not change, only the results by use.
+      Against it, a machine of 10 kW that gives 1 kWh to each service uses about 2.2 kWh of fuel, and hot water then bears 0.2 kWh of it for 1 kWh of heat. The rule fits a machine that works at full load all hour. Then all options agree. Eq. 1055 (p. 687) divides this same part by the load of the hour.
+    status: No official answer known. Low confidence.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: by-the-heat-given
+      against: 'With a small load the service that needs less time gets heat for much less fuel than it holds, and Eq. 1055 on page 687 divides the same part by the load of the hour.'
+  electricity-when-cycling:
+    kind: contradiction
+    question: Does the engine make electricity while it goes on and off below its least power?
+    where: Eq. 1205 and p. 741 against p. 740
+    options:
+      none:
+        says: No, as printed.
+      while-it-runs:
+        says: Yes, in proportion to the time that it runs.
+        sets:
+          Q_prelecact: "0 * Pw_prelec_sup0 * t_h if marche == 'rest' else (fx_cycl * Pw_prelec_chp_min * t_h if marche == 'cycling' else ((fx_chp * Pw_prelec_sup0 + (1 - fx_chp) * Pw_prelec_chp_min) * t_h if marche == 'engine' else (fx_app * Pw_prelec_sup100 + (1 - fx_app) * Pw_prelec_sup0) * t_h))"
+      only-without-a-burner:
+        says: Only a machine without a burner of its own makes it, because nothing else can give the heat.
+        sets:
+          Q_prelecact: "0 * Pw_prelec_sup0 * t_h if marche == 'rest' or (marche == 'cycling' and id_app_inte == 'with-burner') else (fx_cycl * Pw_prelec_chp_min * t_h if marche == 'cycling' else ((fx_chp * Pw_prelec_sup0 + (1 - fx_chp) * Pw_prelec_chp_min) * t_h if marche == 'engine' else (fx_app * Pw_prelec_sup100 + (1 - fx_app) * Pw_prelec_sup0) * t_h))"
+    chosen: none
+    because: >
+      Eq. 1205, the sentence above it and Figures 115 and 116 agree: only a burner works there, and the line of the electricity starts at the least power. The fuel then holds the heat and the losses, so nothing is lost. Against it, p. 740 says that the module alone works, on and off, and a machine without a burner has nothing else to burn with.
+    in_2012: Eqs. 1195 and 1196, pp. 707 and 708, also give no electricity below a least load.
+    status: No official answer known. An equation, a sentence and two figures outweigh one sentence.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: while-it-runs
+      against: 'Page 740 says that below its least power the machine works with its engine only, going on and off.'
+  one-call-or-two:
+    kind: contradiction
+    question: Does a machine work once in an hour with both services, or once for each of them?
+    where: Eqs. 1179, 1202 and 1203, pp. 736 and 739, with Eq. 1224, p. 743, against the steps on pp. 674, 675 and 677
+    options:
+      once:
+        says: Once. The load is that of both services together, and it decides how the machine works.
+      once-for-each:
+        says: Twice, each with its own load, and the results are added up.
+        effect: not-calculated
+    chosen: once
+    because: >
+      The sheet of the machine adds up the heat and the load of both services, averages their temperatures, and shares the fuel between them afterwards. None of that is needed if each call has one service. Against it, the steps call the machine for hot water and then for heating, and add the results.
+      It counts near the least power: an engine that must give 6 kW, asked for 5 kWh and 4 kWh, makes electricity in one call and none in two. The boiler is read in the same way.
+    status: No official answer known. The sheet of the machine decides.
+  efficiencies-above-100:
+    kind: gap
+    question: What if the correction for cool water brings heat and electricity above 100 % of the fuel?
+    where: Eqs. 1180 and 1182, p. 736, with Eqs. 1195, 1198 and 1200
+    options:
+      at-most-the-fuel:
+        says: The thermal efficiency is at most what the electricity leaves, for the losses and for the power.
+        sets:
+          eta_th_sup0_h: min(cent - eta_el_sup0_h, eta_th_sup0 + alpha_th * (theta_ref_sup0 - theta_aval))
+          eta_th_sup100_h: min(cent - eta_el_sup100_h, eta_th_sup100 + alpha_th * (theta_ref_sup100 - theta_aval))
+          eta_th_ecs: min(cent - eta_el_nom, eta_th_nom + alpha_th * (theta_ref_nom - theta_aval_ecs))
+          eta_th_ch: min(cent - eta_el_nom, eta_th_nom + alpha_th * (theta_ref_nom - theta_aval_ch))
+      as-printed:
+        says: Nothing happens. The losses are then negative.
+        effect: as-printed
+      refused:
+        says: Such a machine is refused.
+        effect: not-calculated
+    chosen: at-most-the-fuel
+    because: >
+      Reason C. A condensing engine with 90 % and 8 % at 35 °C would have 101 % with water of 20 °C. More than 100 % of the higher heating value is impossible, and the losses would be below 0. Nothing changes below that limit. The boiler has the same limit here: see efficiency-above-100 of combustion-boiler. Against it, the page prints no limit after the correction.
+    status: No official answer known. Medium confidence.
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: as-printed
+      against: 'Equations 1180 and 1182 on page 736 print no limit.'
+  temperature-at-rest:
+    kind: gap
+    question: How warm is the water in a machine without any demand?
+    where: Eq. 1179, p. 736, with Eqs. 1184 and 1220
+    options:
+      of-the-service-that-bears-it:
+        says: As warm as for heating in the heating season, and else as for hot water.
+        sets:
+          theta_aval: '(Q_req_ecs * theta_aval_ecs + Q_req_ch * theta_aval_ch) / (Q_req_ecs + Q_req_ch) if Q_req_ecs + Q_req_ch > 0 else theta_repos'
+      as-printed:
+        says: Zero divided by zero. There is no result.
+        effect: as-printed
+      warmest:
+        says: As warm as for the warmer service of the machine.
+        effect: not-calculated
+    chosen: of-the-service-that-bears-it
+    because: Reason B. The loss at rest needs a temperature in just this hour. The service that bears it gives the temperature. It is that for heating in the season, unless the machine only makes hot water (p. 724 for the losses, p. 675 for the season). See who-bears-the-rest.
+    status: No official answer known.
+  air-warmer-than-the-water:
+    kind: wording
+    question: What is the loss at rest if the air is warmer than the water?
+    where: Eq. 1184, p. 737
+    options:
+      no-loss:
+        says: 0. Take the larger of 0 and the difference before raising it to the power 1.25.
+        sets:
+          phi_thstab: 'phi_thstab_30 * (max(0, theta_aval - theta_amb) / ecart_ref) ** exposant'
+      as-printed:
+        says: The larger of 0 and the power of a negative number. That number does not exist, so there is no result.
+        effect: as-printed
+    chosen: no-loss
+    because: Reason B. The equation takes the larger of 0 and the loss, so it means a loss of 0. The same loss of a gas water heater has the larger of the two inside the power (Eq. 1127, p. 718).
+    status: The text itself settles it.
+  hour-taken-by-hot-water:
+    kind: gap
+    question: What is the load of heating in an hour that hot water takes completely?
+    where: Eq. 1193, p. 738, with p. 677
+    options:
+      none:
+        says: 0. The machine gives nothing to the rooms.
+        sets:
+          tau_charge_ch: Q_fouact_ch / (R_puisdispo * P_max_ch * t_h) if R_puisdispo > 0 else 0
+      as-printed:
+        says: Zero divided by zero. There is no result.
+        effect: as-printed
+    chosen: none
+    because: Reason B. Page 677 calls the machine for heating only if some power is left, and p. 668 sets all results to 0 at the start of the hour.
+    status: The text itself settles it.
+  pilot-flame:
+    kind: gap
+    question: How much does the pilot flame use?
+    where: Pveilleuse in Eq. 1204, p. 741
+    options:
+      nothing:
+        says: 0. The sheet knows no pilot flame.
+      to-be-declared:
+        says: A power that the maker gives. Not calculated here.
+        effect: not-calculated
+    chosen: nothing
+    because: >
+      Reason B. No table of the sheet has the name, no status gives a default, and Eq. 1220 for an hour at rest leaves it out. In Figure 116 the line of the losses starts at the loss at rest alone. Against it, p. 739 speaks of a use by a pilot flame at rest that is not zero.
+    status: No official answer known.
+  rest-of-several-machines:
+    kind: error
+    question: What is left over with several equal machines, the demand less the heat of one or of all?
+    where: Eqs. 1190 and 1194, pp. 737 and 738, with R_dim on p. 743
+    options:
+      heat-of-all:
+        says: Of all.
+        sets:
+          Q_rest_ecs: Q_req_ecs - Q_fou_ecs
+          Q_rest_ch: Q_req_ch - Q_fou_ch
+      as-printed:
+        says: Of one, and the result is then multiplied by their number, as p. 743 asks for every energy.
+        effect: as-printed
+      heat-of-one:
+        says: Of one, and the result is not multiplied.
+        sets:
+          Q_rest_ecs: Q_req_ecs - Q_fouact_ecs
+          Q_rest_ch: Q_req_ch - Q_fouact_ch
+    chosen: heat-of-all
+    because: Reason C. Eqs. 1188 and 1191 divide the demand by the number, so the heat in these equations is that of one machine. Two machines that meet a demand of 10 kWh would leave 10 kWh. The sheet for heat pumps multiplies a rest that was found for one machine (Eq. 1354, p. 887). With one machine both are the same.
+    status: No official answer known. The energy balance decides.
+  losses-of-several-machines:
+    kind: wording
+    question: Is the heat for the house multiplied twice by the number of machines?
+    where: Eq. 1222, p. 742, with the sentence on R_dim, p. 743
+    options:
+      once:
+        says: No. It is that of one machine times their number.
+      electricity-twice:
+        says: Yes for the electricity. Waux,pro is multiplied as an output, goes into Eq. 1222, and the result is multiplied again.
+        sets:
+          phi_vc: id_pos_gen * f_pa * (Q_pertes + R_dim * W_aux_pro)
+    chosen: once
+    because: The sentence multiplies at the end of the calculation, when the heat for the house has already been found for one machine. Otherwise two machines would give the house more heat from their auxiliaries than twice one machine does.
+    status: The text itself settles it.
+  figure-of-the-correction:
+    kind: contradiction
+    question: Does warmer water make the machine better or worse?
+    where: Figure 114, p. 736, against Eqs. 1180 and 1182 and the note on p. 732
+    options:
+      worse:
+        says: Worse, as the equations and the note say.
+      better:
+        says: Better, as the rising line of the figure shows. The sign of the correction changes.
+        sets:
+          eta_th_sup0_h: eta_th_sup0 - alpha_th * (theta_ref_sup0 - theta_aval)
+          eta_th_sup100_h: eta_th_sup100 - alpha_th * (theta_ref_sup100 - theta_aval)
+          eta_th_ecs: eta_th_nom - alpha_th * (theta_ref_nom - theta_aval_ecs)
+          eta_th_ch: eta_th_nom - alpha_th * (theta_ref_nom - theta_aval_ch)
+    chosen: worse
+    because: The note works an example, 70 % at 70 °C and 70.4 % at 60 °C, and the equations give just that.
+    status: The text itself settles it.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: better
+      against: 'The line in the figure on page 736 rises, so warmer water would make the machine better.'
+  load-or-heat:
+    kind: contradiction
+    question: Does the load or the heat given decide how the machine works, if the two services have water of different temperatures?
+    where: The conditions and the factors on pp. 740 to 742, against the words above them on pp. 739 and 740 and Figures 115 and 116
+    options:
+      load:
+        says: The load τcharge, the sum of the parts of the hour.
+      heat-given:
+        says: The heat of both services for the greatest power at the mean temperature.
+        sets:
+          charge: Q_fouact / (P_max * t_h)
+    chosen: load
+    because: >
+      Every condition and every factor fx prints τcharge. The words and the figures speak of the heat given, which is the same as long as one power holds for all of it. With two temperatures the two differ by a few parts in a thousand, and only the load reaches exactly 1 at full power.
+    status: The text itself settles it.
+  exactly-at-a-limit:
+    kind: contradiction
+    question: Does an engine at exactly its least power make electricity?
+    where: The conditions on p. 740 against those on p. 741
+    options:
+      not-yet:
+        says: No. The lower range contains its end, as p. 741 prints.
+      already:
+        says: Yes. Each range starts at its lower limit.
+        sets:
+          marche: "'rest' if charge == 0 else ('cycling' if charge < P_min_chp / P_max else ('engine' if charge < P_max_chp / P_max or id_app_inte == 'without-burner' else 'engine-and-burner'))"
+    chosen: not-yet
+    because: Page 740 leaves the limits out of every range, so it gives no answer there, and p. 741 puts them in the range below. An engine without a burner that cannot run below its full power never makes electricity then.
+    status: The text itself settles it.
+  hour-without-a-call:
+    kind: gap
+    question: What does a machine use outside the periods of its services?
+    where: §8.21.3.2.7, p. 742, with pp. 668, 674, 675 and 677
+    options:
+      nothing:
+        says: Nothing. A machine for rooms uses nothing in summer.
+      always-standby:
+        says: What a machine at rest uses, in every hour of the year.
+        sets:
+          appel: '1'
+    chosen: nothing
+    because: The sheet describes what happens when the machine is called. Pages 674 and 677 switch it off for a service outside its period, p. 675 calls it for hot water only if there is a demand or if it can make nothing else, and p. 668 sets all results to 0 at the start of the hour. The boiler is read in the same way.
+    status: The text itself settles it.
+
+domain:
+  - { require: R_dim >= 1, because: 'the least number in Table 135 (p. 727)' }
+  - { require: P_th_sup0 > 0, because: the load is divided by it }
+  - { require: "id_app_inte == 'without-burner' or P_th_sup100 > P_th_sup0", because: the burner adds heat }
+  - { require: P_th_chp_min >= 0 and P_th_chp_min <= P_th_sup0, because: it is the least power of the same engine }
+  - { require: PCSI > 0, because: the fuel is divided by it }
+  - { require: eta_th_sup0 > 0 and eta_el_sup0 >= 0 and eta_th_sup0 + eta_el_sup0 <= cent, because: 'heat and electricity together are at most what the fuel holds' }
+  - { require: eta_th_sup100 > 0 and eta_el_sup100 >= 0 and eta_th_sup100 + eta_el_sup100 <= cent, because: 'the same with the burner. Without one cogeneration-performance gives the values of the engine' }
+  - { require: Pw_aux_sup0 >= 0 and Pw_aux_sup100 >= 0 and Pw_aux_veille >= 0, because: the auxiliaries use electricity }
+  - { require: phi_thstab_30 >= 0, because: a machine that is warmer than the air loses heat }
+  - { require: id_pos_gen == 0 or id_pos_gen == 1, because: it is an indicator }
+  - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }
+  - { require: id_encl == 0 or id_encl == 1, because: it is an indicator }
+  - { require: Q_req_ecs >= 0 and Q_req_ch >= 0, because: a machine is asked for heat }
+  - { require: "Q_req_ecs == 0 or (id_encl == 1 and id_fougen != 'heating')", because: 'generation-control asks for 0 while the machine is off, and a machine for rooms has no such demand' }
+  - { require: "Q_req_ch == 0 or (Aut_ch == 1 and id_fougen != 'hot-water')", because: the same for heating }
+  - { require: eta_th_sup0_h > 0, because: 'with such hot water the engine would give no heat, and the electricity is divided by its efficiency' }
+  - { require: eta_th_sup100_h > 0, because: the same with the burner }
+  - { require: P_max_ecs > 0 and P_max_ch > 0, because: the same for each service }
+
+properties:
+  - name: the fuel holds the heat, the electricity and the losses
+    when: Q_fou > 0
+    zero: PCSI * Q_cons - Q_fou - Q_prelec - Q_pertes
+  - name: a machine at rest burns what it loses
+    when: Q_fou == 0
+    true: Q_cons == Q_pertes and Q_prelec == 0
+  - name: what is given and what is left make up the demand
+    zero: abs(Q_fou_ecs + Q_rest_ecs - Q_req_ecs) + abs(Q_fou_ch + Q_rest_ch - Q_req_ch)
+  - name: a machine that is too weak has its measured efficiencies, corrected for the water
+    when: "Q_rest_ch > 0 and Q_req_ecs == 0 and id_app_inte == 'with-burner' and P_max > P_max_chp"
+    zero: abs(PCSI * Q_cons * eta_th_sup100_h - 100 * Q_fou) + abs(Q_prelec * eta_th_sup100_h - eta_el_sup100_h * Q_fou)
+  - name: the same without a burner
+    when: "Q_rest_ch > 0 and Q_req_ecs == 0 and id_app_inte == 'without-burner' and P_min_chp < P_max_chp"
+    zero: abs(PCSI * Q_cons * eta_th_sup0_h - 100 * Q_fou) + abs(Q_prelec * eta_th_sup0_h - eta_el_sup0_h * Q_fou)
+  - name: the auxiliaries of a machine that is too weak take their full power
+    when: "Q_rest_ch > 0 and P_max > P_max_chp"
+    zero: W_aux_pro - R_dim * Pw_aux_sup100 * t_h
+  - name: the engine alone makes electricity in a fixed proportion to its heat
+    when: "marche == 'engine' and Q_req_ecs == 0"
+    zero: Q_prelec * eta_th_sup0_h - eta_el_sup0_h * Q_fou
+  - name: the engine alone works at its efficiency at any steady load
+    when: "marche == 'engine' and Q_req_ecs == 0"
+    zero: PCSI * Q_cons * eta_th_sup0_h - 100 * Q_fou
+  - name: the auxiliaries of the engine alone follow its heat
+    when: "marche == 'engine' and Q_req_ecs == 0"
+    zero: W_aux_pro * P_max_chp - Pw_aux_sup0 * Q_fou
+  - name: below its least power the engine makes no electricity
+    when: tau_charge * P_max <= P_min_chp
+    true: Q_prelec == 0
+  - name: each place lies between its two points
+    true: fx_cycl >= 0 and fx_cycl <= 1 + 1 / 10 ** 9 and fx_chp >= 0 and fx_chp <= 1 + 1 / 10 ** 9 and fx_app >= 0 and fx_app <= 1 + 1 / 10 ** 9
+  - name: no result is negative
+    true: Q_prelec >= 0 and Q_pertes >= 0 and Q_cons >= 0 and W_aux_pro >= 0 and Q_fou_ch >= 0 and Q_fou_ecs >= 0 and phi_vc >= 0
+  - name: the load lies between 0 and 1
+    true: tau_charge >= 0 and tau_charge <= 1 + 1 / 10 ** 12 and R_fonctecs >= 0 and R_fonctecs <= 1 and tau_charge_ch >= 0 and tau_charge_ch <= 1
+  - name: every kind of energy is counted once
+    zero: abs(Q_cef_1_engen + Q_cef_3_engen - Q_cons) + abs(Q_cef_1_50 + Q_cef_3_50 - W_aux_pro)
+  - name: a machine for rooms uses nothing for hot water in the season, and nothing at all outside it
+    when: "id_fougen == 'heating'"
+    true: Q_cef_3_engen == 0 and Q_cef_3_50 == 0 and (Aut_ch == 1 or W_aux_pro == 0)
+  - name: a machine for hot water uses nothing for heating
+    when: "id_fougen == 'hot-water'"
+    true: Q_cef_1_engen == 0 and Q_cef_1_50 == 0
+  - name: a machine at rest in the season stands by for heating
+    when: "Aut_ch == 1 and id_fougen != 'hot-water' and Q_req_ecs == 0 and Q_req_ch == 0"
+    zero: abs(Q_cef_1_50 - R_dim * Pw_aux_veille * t_h) + abs(Q_cef_3_50)
+  - name: a machine that makes hot water and nothing else stands by on a day with hot water
+    when: "id_encl == 1 and (id_fougen == 'hot-water' or (id_fougen == 'both' and Aut_ch == 0)) and Q_req_ecs == 0"
+    zero: Q_cef_3_50 - R_dim * Pw_aux_veille * t_h
+  - name: on a day without hot water outside the heating season nothing is used
+    when: id_encl == 0 and Aut_ch == 0
+    true: Q_cons == 0 and W_aux_pro == 0
+  - name: a machine that is shut off burns nothing at rest
+    when: "id_raccord_gnr == 'isolated' and Q_fou == 0"
+    true: Q_cons == 0 and Q_pertes == 0
+  - name: a machine outside the heated volume does not warm the house
+    when: id_pos_gen == 0
+    true: phi_vc == 0
+  - name: inside, the house gets 30 % of losses and auxiliaries
+    when: id_pos_gen == 1
+    zero: 10 * phi_vc - 3 * (Q_pertes + W_aux_pro)
+  - name: the efficiency is the heat for the fuel used
+    zero: eta_eff * Q_cons - Q_fou
+  - name: twice as many machines for twice the demand use and make twice as much at the same load
+    scale: { by: '2', of: [R_dim, Q_req_ecs, Q_req_ch], grows: [Q_fou_ecs, Q_fou_ch, Q_fou, Q_rest_ecs, Q_rest_ch, Q_cons, Q_prelec, Q_pertes, W_aux_pro, phi_vc, Q_cef_1_engen, Q_cef_3_engen, Q_cef_1_50, Q_cef_3_50] }
+  - name: a machine twice as large in every way uses and makes twice as much for twice the demand
+    scale: { by: '2', of: [P_th_sup0, P_th_sup100, P_th_chp_min, Pw_aux_sup0, Pw_aux_sup100, Pw_aux_veille, phi_thstab_30, Q_req_ecs, Q_req_ch], grows: [Q_fou_ecs, Q_fou_ch, Q_fou, Q_rest_ecs, Q_rest_ch, Q_cons, Q_prelec, Q_pertes, W_aux_pro, phi_vc, Q_cef_1_engen, Q_cef_3_engen, Q_cef_1_50, Q_cef_3_50] }
+  - name: a larger demand for heating never lowers the heat, the rest or the load
+    when: "Aut_ch == 1 and id_fougen != 'hot-water' and Q_req_ecs == 0"
+    rises: { by: '700', of: [Q_req_ch], outputs: [Q_fou_ch, Q_rest_ch, Q_fou, tau_charge] }
+  - name: more hot water never leaves more heat for the rooms
+    when: "id_encl == 1 and id_fougen != 'heating'"
+    rises: { by: '700', of: [Q_req_ecs], outputs: [Q_fou_ecs, Q_rest_ecs, Q_rest_ch, R_fonctecs] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding only. The electricity jumps where the load passes the least power of the engine: a load within rounding of that limit can fall on either side.
+    The step at a demand of 0 is exact.

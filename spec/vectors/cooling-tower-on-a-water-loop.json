@@ -1,0 +1,3184 @@
+{
+ "component": "cooling-tower-on-a-water-loop",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-02-h1",
+   "why": "cooling only, two groups, dry tower with room to spare",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 2.4,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 18,
+    "Q_req": 13844.387755102
+   },
+   "expect": {
+    "Q_fou": 13844.387755102,
+    "tau_charge": 0.709725961471396,
+    "Q_rest": 0,
+    "Q_cef_2_50": 532.294471103547
+   }
+  },
+  {
+   "id": "reader-02-e-h1",
+   "why": "cooling only, two groups, dry tower with room to spare",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 2.4,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 27.5,
+    "theta_es_tour": 18,
+    "Q_req": 13844.387755102
+   },
+   "expect": {
+    "Q_fou": 13844.387755102,
+    "tau_charge": 0.522955971610503,
+    "Q_rest": 0,
+    "Q_cef_2_50": 392.216978707877
+   }
+  },
+  {
+   "id": "reader-03-h1",
+   "why": "both at once, more cooling than heating",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 18,
+    "Q_req": 6098.7012987013
+   },
+   "expect": {
+    "Q_fou": 6098.7012987013,
+    "tau_charge": 0.500235239811453,
+    "Q_rest": 0,
+    "Q_cef_2_50": 375.17642985859
+   }
+  },
+  {
+   "id": "reader-04-h1",
+   "why": "both at once, more heating than cooling",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 18,
+    "Q_req": 612.244897959184
+   },
+   "expect": {
+    "Q_fou": 612.244897959184,
+    "tau_charge": 0.0502183101538633,
+    "Q_rest": 0,
+    "Q_cef_2_50": 37.6637326153975
+   }
+  },
+  {
+   "id": "reader-05-h1",
+   "why": "both at once, exactly equal: both terms of MIN are 5000 Wh",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 18,
+    "Q_req": 1000
+   },
+   "expect": {
+    "Q_fou": 1000,
+    "tau_charge": 0.0820232399179768,
+    "Q_rest": 0,
+    "Q_cef_2_50": 61.5174299384826
+   }
+  },
+  {
+   "id": "reader-07-h1",
+   "why": "both seasons allowed, group A with a cooling demand: both headings are true",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 18,
+    "Q_req": 4564.80392156863
+   },
+   "expect": {
+    "Q_fou": 4564.80392156863,
+    "tau_charge": 0.374420007237345,
+    "Q_rest": 0,
+    "Q_cef_2_50": 280.815005428009
+   }
+  },
+  {
+   "id": "reader-08-h1",
+   "why": "both demands in the same group in the same hour",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 18,
+    "Q_req": 4530.70261437909
+   },
+   "expect": {
+    "Q_fou": 4530.70261437909,
+    "tau_charge": 0.37162290753622,
+    "Q_rest": 0,
+    "Q_cef_2_50": 278.717180652165
+   }
+  },
+  {
+   "id": "reader-09-h1",
+   "why": "heating demand while only cooling is allowed: headings \"Aut_ch != 1\" and \"Q_req_ch > 0\" are both true",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 18,
+    "Q_req": 4897.95918367347
+   },
+   "expect": {
+    "Q_fou": 4897.95918367347,
+    "tau_charge": 0.401746481230907,
+    "Q_rest": 0,
+    "Q_cef_2_50": 301.30986092318
+   }
+  },
+  {
+   "id": "reader-11-h1",
+   "why": "no demand at all, both seasons: heating mode at zero load, auxiliaries only",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 18,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "Q_cef_2_50": 0
+   }
+  },
+  {
+   "id": "reader-13-h2",
+   "why": "remainder of cooling waits, no demand, both seasons: heating mode is chosen",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 18,
+    "Q_req": 3812.40196078431
+   },
+   "expect": {
+    "Q_fou": 3812.40196078431,
+    "tau_charge": 0.312705560693177,
+    "Q_rest": 0,
+    "Q_cef_2_50": 234.529170519883
+   }
+  },
+  {
+   "id": "reader-15-h1",
+   "why": "cooling beyond the heat pumps, four hours",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 18,
+    "Q_req": 10090.1360544218
+   },
+   "expect": {
+    "Q_fou": 10090.1360544218,
+    "tau_charge": 0.827625650396864,
+    "Q_rest": 0,
+    "Q_cef_2_50": 620.719237797648
+   }
+  },
+  {
+   "id": "reader-15-h2",
+   "why": "cooling beyond the heat pumps, four hours",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 18,
+    "Q_req": 8865.6462585034
+   },
+   "expect": {
+    "Q_fou": 8865.6462585034,
+    "tau_charge": 0.727189030089137,
+    "Q_rest": 0,
+    "Q_cef_2_50": 545.391772566853
+   }
+  },
+  {
+   "id": "reader-15-h3",
+   "why": "cooling beyond the heat pumps, four hours",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 18,
+    "Q_req": 3850
+   },
+   "expect": {
+    "Q_fou": 3850,
+    "tau_charge": 0.315789473684211,
+    "Q_rest": 0,
+    "Q_cef_2_50": 236.842105263158
+   }
+  },
+  {
+   "id": "reader-17-h1",
+   "why": "tower too small, five hours in a row, both seasons later",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 0.6,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 21,
+    "Q_req": 11323.4693877551
+   },
+   "expect": {
+    "Q_fou": 2786.66666666667,
+    "tau_charge": 1,
+    "Q_rest": 8536.80272108844,
+    "Q_cef_2_50": 750
+   }
+  },
+  {
+   "id": "reader-17-h2",
+   "why": "tower too small, five hours in a row, both seasons later",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 0.6,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 20,
+    "Q_req": 17922.5170068027
+   },
+   "expect": {
+    "Q_fou": 3483.33333333333,
+    "tau_charge": 1,
+    "Q_rest": 14439.1836734694,
+    "Q_cef_2_50": 750
+   }
+  },
+  {
+   "id": "reader-17-h3",
+   "why": "tower too small, five hours in a row, both seasons later",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 0.6,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 18,
+    "Q_req": 16326.4285714286
+   },
+   "expect": {
+    "Q_fou": 4876.66666666667,
+    "tau_charge": 1,
+    "Q_rest": 11449.7619047619,
+    "Q_cef_2_50": 750
+   }
+  },
+  {
+   "id": "reader-17-h4",
+   "why": "tower too small, five hours in a row, both seasons later",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 0.6,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 18,
+    "Q_req": 11596.7006802721
+   },
+   "expect": {
+    "Q_fou": 4876.66666666667,
+    "tau_charge": 1,
+    "Q_rest": 6720.03401360544,
+    "Q_cef_2_50": 750
+   }
+  },
+  {
+   "id": "reader-17-h5",
+   "why": "tower too small, five hours in a row, both seasons later",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 0.6,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 18,
+    "Q_req": 6720.03401360544
+   },
+   "expect": {
+    "Q_fou": 4876.66666666667,
+    "tau_charge": 1,
+    "Q_rest": 1843.36734693878,
+    "Q_cef_2_50": 750
+   }
+  },
+  {
+   "id": "reader-17-c-h1",
+   "why": "tower too small, five hours in a row, both seasons later",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 0.6,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 27.5,
+    "theta_es_tour": 21,
+    "Q_req": 11323.4693877551
+   },
+   "expect": {
+    "Q_fou": 4528.33333333333,
+    "tau_charge": 1,
+    "Q_rest": 6795.13605442177,
+    "Q_cef_2_50": 750
+   }
+  },
+  {
+   "id": "reader-17-c-h2",
+   "why": "tower too small, five hours in a row, both seasons later",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 0.6,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 27.5,
+    "theta_es_tour": 20,
+    "Q_req": 16180.8503401361
+   },
+   "expect": {
+    "Q_fou": 5225,
+    "tau_charge": 1,
+    "Q_rest": 10955.8503401361,
+    "Q_cef_2_50": 750
+   }
+  },
+  {
+   "id": "reader-17-c-h3",
+   "why": "tower too small, five hours in a row, both seasons later",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 0.6,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 27.5,
+    "theta_es_tour": 18,
+    "Q_req": 12843.0952380952
+   },
+   "expect": {
+    "Q_fou": 6618.33333333333,
+    "tau_charge": 1,
+    "Q_rest": 6224.7619047619,
+    "Q_cef_2_50": 750
+   }
+  },
+  {
+   "id": "reader-17-c-h4",
+   "why": "tower too small, five hours in a row, both seasons later",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 0.6,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 27.5,
+    "theta_es_tour": 18,
+    "Q_req": 6371.70068027211
+   },
+   "expect": {
+    "Q_fou": 6371.70068027211,
+    "tau_charge": 0.962734930285385,
+    "Q_rest": 0,
+    "Q_cef_2_50": 722.051197714039
+   }
+  },
+  {
+   "id": "reader-17-c-h5",
+   "why": "tower too small, five hours in a row, both seasons later",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 0.6,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 27.5,
+    "theta_es_tour": 18,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "Q_cef_2_50": 0
+   }
+  },
+  {
+   "id": "reader-18-h1",
+   "why": "loop exactly at the leaving temperature of the tower: P_max = 0, 0/0 or x/0",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 25,
+    "Q_req": 7599.48979591837
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 7599.48979591837,
+    "Q_cef_2_50": 0
+   }
+  },
+  {
+   "id": "reader-18-a-h1",
+   "why": "loop exactly at the leaving temperature of the tower: P_max = 0, 0/0 or x/0",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 25,
+    "Q_req": 7599.48979591837
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 1,
+    "Q_rest": 7599.48979591837,
+    "Q_cef_2_50": 750
+   },
+   "readings": {
+    "tower-that-cannot-cool": "full-load"
+   }
+  },
+  {
+   "id": "reader-18-b-h1",
+   "why": "loop exactly at the leaving temperature of the tower: P_max = 0, 0/0 or x/0",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 27.5,
+    "theta_es_tour": 25,
+    "Q_req": 7599.48979591837
+   },
+   "expect": {
+    "Q_fou": 4354.16666666667,
+    "tau_charge": 1,
+    "Q_rest": 3245.3231292517,
+    "Q_cef_2_50": 750
+   }
+  },
+  {
+   "id": "reader-19-h1",
+   "why": "loop colder than the leaving water of the tower, and nothing to cool: 0/0",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 16,
+    "theta_es_tour": 25,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "Q_cef_2_50": 0
+   }
+  },
+  {
+   "id": "reader-20-h1",
+   "why": "load exactly equal to P_max of the tower: tau = 1, remainder 0",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.2,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 20,
+    "Q_req": 6966.66666666667
+   },
+   "expect": {
+    "Q_fou": 6966.66666666667,
+    "tau_charge": 1,
+    "Q_rest": 0,
+    "Q_cef_2_50": 750
+   }
+  },
+  {
+   "id": "reader-21-h1",
+   "why": "tower held at its set point; wet tower (wet-bulb temperature is an input)",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 24,
+    "theta_es_tour": 18,
+    "Q_req": 8722.95918367347
+   },
+   "expect": {
+    "Q_fou": 8722.95918367347,
+    "tau_charge": 0.834732936236696,
+    "Q_rest": 0,
+    "Q_cef_2_50": 626.049702177522
+   }
+  },
+  {
+   "id": "reader-21-h2",
+   "why": "tower held at its set point; wet tower (wet-bulb temperature is an input)",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 24,
+    "theta_es_tour": 20,
+    "Q_req": 8722.95918367347
+   },
+   "expect": {
+    "Q_fou": 6966.66666666667,
+    "tau_charge": 1,
+    "Q_rest": 1756.2925170068,
+    "Q_cef_2_50": 750
+   }
+  },
+  {
+   "id": "reader-21-b-h1",
+   "why": "tower held at its set point; wet tower (wet-bulb temperature is an input)",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 26.5,
+    "theta_es_tour": 18,
+    "Q_req": 8722.95918367347
+   },
+   "expect": {
+    "Q_fou": 8722.95918367347,
+    "tau_charge": 0.589223249108256,
+    "Q_rest": 0,
+    "Q_cef_2_50": 441.917436831192
+   }
+  },
+  {
+   "id": "reader-21-b-h2",
+   "why": "tower held at its set point; wet tower (wet-bulb temperature is an input)",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 26.5,
+    "theta_es_tour": 20,
+    "Q_req": 8722.95918367347
+   },
+   "expect": {
+    "Q_fou": 8722.95918367347,
+    "tau_charge": 0.770522710372334,
+    "Q_rest": 0,
+    "Q_cef_2_50": 577.892032779251
+   }
+  },
+  {
+   "id": "reader-26-h1",
+   "why": "no heater for the loop although heat is taken",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 18,
+    "Q_req": 489.795918367347
+   },
+   "expect": {
+    "Q_fou": 489.795918367347,
+    "tau_charge": 0.0401746481230907,
+    "Q_rest": 0,
+    "Q_cef_2_50": 30.130986092318
+   }
+  },
+  {
+   "id": "reader-28-h1",
+   "why": "generation outside its heating season while group B still heats (groups and generation have different seasons), then in season",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 18,
+    "Q_req": 1411.40522875817
+   },
+   "expect": {
+    "Q_fou": 1411.40522875817,
+    "tau_charge": 0.115768029699918,
+    "Q_rest": 0,
+    "Q_cef_2_50": 86.8260222749387
+   }
+  },
+  {
+   "id": "reader-28-h2",
+   "why": "generation outside its heating season while group B still heats (groups and generation have different seasons), then in season",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 18,
+    "Q_req": 2618.20261437908
+   },
+   "expect": {
+    "Q_fou": 2618.20261437908,
+    "tau_charge": 0.21475346119309,
+    "Q_rest": 0,
+    "Q_cef_2_50": 161.065095894817
+   }
+  },
+  {
+   "id": "reader-29-h2",
+   "why": "tower out of season while group A still cools, then in season",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 1.5,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 25,
+    "theta_es_tour": 18,
+    "Q_req": 1946.60130718954
+   },
+   "expect": {
+    "Q_fou": 1946.60130718954,
+    "tau_charge": 0.159666546044255,
+    "Q_rest": 0,
+    "Q_cef_2_50": 119.749909533191
+   }
+  },
+  {
+   "id": "reader-32-h1",
+   "why": "three groups, six hours, heating to cooling and back, small heater and tower, everything carried",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 0.6,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 22,
+    "theta_es_tour": 18,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "Q_cef_2_50": 0
+   }
+  },
+  {
+   "id": "reader-32-h2",
+   "why": "three groups, six hours, heating to cooling and back, small heater and tower, everything carried",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 0.6,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 22,
+    "theta_es_tour": 18,
+    "Q_req": 612.244897959184
+   },
+   "expect": {
+    "Q_fou": 612.244897959184,
+    "tau_charge": 0.219705106923152,
+    "Q_rest": 0,
+    "Q_cef_2_50": 164.778830192364
+   }
+  },
+  {
+   "id": "reader-32-h3",
+   "why": "three groups, six hours, heating to cooling and back, small heater and tower, everything carried",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 0.6,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 22,
+    "theta_es_tour": 18,
+    "Q_req": 12971.2244897959
+   },
+   "expect": {
+    "Q_fou": 2786.66666666667,
+    "tau_charge": 1,
+    "Q_rest": 10184.5578231293,
+    "Q_cef_2_50": 750
+   }
+  },
+  {
+   "id": "reader-32-h4",
+   "why": "three groups, six hours, heating to cooling and back, small heater and tower, everything carried",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 0.6,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 22,
+    "theta_es_tour": 19,
+    "Q_req": 22713.6734693878
+   },
+   "expect": {
+    "Q_fou": 2090,
+    "tau_charge": 1,
+    "Q_rest": 20623.6734693878,
+    "Q_cef_2_50": 750
+   }
+  },
+  {
+   "id": "reader-32-h5",
+   "why": "three groups, six hours, heating to cooling and back, small heater and tower, everything carried",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 0.6,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 22,
+    "theta_es_tour": 18,
+    "Q_req": 20868.5714285714
+   },
+   "expect": {
+    "Q_fou": 2786.66666666667,
+    "tau_charge": 1,
+    "Q_rest": 18081.9047619048,
+    "Q_cef_2_50": 750
+   }
+  },
+  {
+   "id": "reader-32-h6",
+   "why": "three groups, six hours, heating to cooling and back, small heater and tower, everything carried",
+   "origin": "independent-reading",
+   "given": {
+    "q_v_nom_tour": 0.6,
+    "P_pompes_tour": 300,
+    "P_vent_tour": 450,
+    "theta_amont": 22,
+    "theta_es_tour": 18,
+    "Q_req": 18081.9047619048
+   },
+   "expect": {
+    "Q_fou": 2786.66666666667,
+    "tau_charge": 1,
+    "Q_rest": 15295.2380952381,
+    "Q_cef_2_50": 750
+   }
+  },
+  {
+   "id": "part-load",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 10,
+    "P_pompes_tour": 500,
+    "P_vent_tour": 900,
+    "theta_amont": 26,
+    "theta_es_tour": 21,
+    "Q_req": 20000
+   },
+   "expect": {
+    "Q_fou": 20000,
+    "tau_charge": 0.3444976076555024,
+    "Q_rest": 0,
+    "W_pompes_tour": 172.2488038277512,
+    "W_vent_tour": 310.04784688995215,
+    "Q_cef_2_50": 482.29665071770336
+   },
+   "intermediate": {
+    "P_max": 58055.555555555555
+   }
+  },
+  {
+   "id": "full-load-and-heat-left",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 10,
+    "P_pompes_tour": 500,
+    "P_vent_tour": 900,
+    "theta_amont": 26,
+    "theta_es_tour": 21,
+    "Q_req": 80000
+   },
+   "expect": {
+    "Q_fou": 58055.555555555555,
+    "tau_charge": 1,
+    "Q_rest": 21944.444444444445,
+    "W_pompes_tour": 500,
+    "W_vent_tour": 900,
+    "Q_cef_2_50": 1400
+   },
+   "intermediate": {
+    "P_max": 58055.555555555555
+   }
+  },
+  {
+   "id": "nothing-asked",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 10,
+    "P_pompes_tour": 500,
+    "P_vent_tour": 900,
+    "theta_amont": 26,
+    "theta_es_tour": 21,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 58055.555555555555
+   }
+  },
+  {
+   "id": "water-as-warm-as-the-loop",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 10,
+    "P_pompes_tour": 500,
+    "P_vent_tour": 900,
+    "theta_amont": 26,
+    "theta_es_tour": 26,
+    "Q_req": 20000
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 20000,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "water-warmer-than-the-loop",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 10,
+    "P_pompes_tour": 500,
+    "P_vent_tour": 900,
+    "theta_amont": 26,
+    "theta_es_tour": 28,
+    "Q_req": 20000
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 20000,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "tower-without-fans",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 10,
+    "P_pompes_tour": 500,
+    "P_vent_tour": 0,
+    "theta_amont": 26,
+    "theta_es_tour": 21,
+    "Q_req": 20000
+   },
+   "expect": {
+    "Q_fou": 20000,
+    "tau_charge": 0.3444976076555024,
+    "Q_rest": 0,
+    "W_pompes_tour": 172.2488038277512,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 172.2488038277512
+   },
+   "intermediate": {
+    "P_max": 58055.555555555555
+   }
+  },
+  {
+   "id": "tower-without-flow",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 0,
+    "P_pompes_tour": 500,
+    "P_vent_tour": 900,
+    "theta_amont": 26,
+    "theta_es_tour": 21,
+    "Q_req": 20000
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 20000,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "refused-negative-flow",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": -1,
+    "P_pompes_tour": 500,
+    "P_vent_tour": 900,
+    "theta_amont": 26,
+    "theta_es_tour": 21,
+    "Q_req": 20000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-pumps",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 10,
+    "P_pompes_tour": -1,
+    "P_vent_tour": 900,
+    "theta_amont": 26,
+    "theta_es_tour": 21,
+    "Q_req": 20000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-fans",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 10,
+    "P_pompes_tour": 500,
+    "P_vent_tour": -1,
+    "theta_amont": 26,
+    "theta_es_tour": 21,
+    "Q_req": 20000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-heat",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 10,
+    "P_pompes_tour": 500,
+    "P_vent_tour": 900,
+    "theta_amont": 26,
+    "theta_es_tour": 21,
+    "Q_req": -1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 8.9,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 836,
+    "theta_amont": 23.6,
+    "theta_es_tour": 21.2,
+    "Q_req": 23504
+   },
+   "expect": {
+    "Q_fou": 23504,
+    "tau_charge": 0.9476909843556798,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 792.2696629213483,
+    "Q_cef_2_50": 792.2696629213483
+   },
+   "intermediate": {
+    "P_max": 24801.333333333332
+   }
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 13.7,
+    "P_pompes_tour": 1453,
+    "P_vent_tour": 2177,
+    "theta_amont": 18.4,
+    "theta_es_tour": 18.1,
+    "Q_req": 7466
+   },
+   "expect": {
+    "Q_fou": 4772.166666666667,
+    "tau_charge": 1,
+    "Q_rest": 2693.8333333333335,
+    "W_pompes_tour": 1453,
+    "W_vent_tour": 2177,
+    "Q_cef_2_50": 3630
+   },
+   "intermediate": {
+    "P_max": 4772.166666666667
+   }
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 11.7,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 157,
+    "theta_amont": 19.2,
+    "theta_es_tour": 22.4,
+    "Q_req": 48912
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 48912,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 13,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "theta_amont": 26.2,
+    "theta_es_tour": 22.9,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 49811.666666666664
+   }
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 18.4,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "theta_amont": 30.8,
+    "theta_es_tour": 25.6,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 111095.11111111111
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 17.1,
+    "P_pompes_tour": 914,
+    "P_vent_tour": 0,
+    "theta_amont": 29.5,
+    "theta_es_tour": 12.9,
+    "Q_req": 29709
+   },
+   "expect": {
+    "Q_fou": 29709,
+    "tau_charge": 0.09013844347422427,
+    "Q_rest": 0,
+    "W_pompes_tour": 82.38653733544098,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 82.38653733544098
+   },
+   "intermediate": {
+    "P_max": 329593
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 9.5,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 3546,
+    "theta_amont": 28.1,
+    "theta_es_tour": 22.9,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 57358.88888888889
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 4.7,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "theta_amont": 27,
+    "theta_es_tour": 20,
+    "Q_req": 48376
+   },
+   "expect": {
+    "Q_fou": 38200.555555555555,
+    "tau_charge": 1,
+    "Q_rest": 10175.444444444445,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 38200.555555555555
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 12.1,
+    "P_pompes_tour": 591,
+    "P_vent_tour": 3299,
+    "theta_amont": 26.5,
+    "theta_es_tour": 20.1,
+    "Q_req": 64039
+   },
+   "expect": {
+    "Q_fou": 64039,
+    "tau_charge": 0.7122056526553047,
+    "Q_rest": 0,
+    "W_pompes_tour": 420.91354071928504,
+    "W_vent_tour": 2349.56644810985,
+    "Q_cef_2_50": 2770.479988829135
+   },
+   "intermediate": {
+    "P_max": 89916.44444444444
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 1.2,
+    "P_pompes_tour": 2666,
+    "P_vent_tour": 0,
+    "theta_amont": 30.3,
+    "theta_es_tour": 27.2,
+    "Q_req": 11903
+   },
+   "expect": {
+    "Q_fou": 4319.333333333333,
+    "tau_charge": 1,
+    "Q_rest": 7583.666666666667,
+    "W_pompes_tour": 2666,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 2666
+   },
+   "intermediate": {
+    "P_max": 4319.333333333333
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 13.4,
+    "P_pompes_tour": 1578,
+    "P_vent_tour": 0,
+    "theta_amont": 19.6,
+    "theta_es_tour": 28.6,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 10.2,
+    "P_pompes_tour": 907,
+    "P_vent_tour": 1312,
+    "theta_amont": 18.5,
+    "theta_es_tour": 12.4,
+    "Q_req": 25349
+   },
+   "expect": {
+    "Q_fou": 25349,
+    "tau_charge": 0.3508787309731328,
+    "Q_rest": 0,
+    "W_pompes_tour": 318.2470089926315,
+    "W_vent_tour": 460.3528950367503,
+    "Q_cef_2_50": 778.5999040293817
+   },
+   "intermediate": {
+    "P_max": 72244.33333333333
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 17.4,
+    "P_pompes_tour": 562,
+    "P_vent_tour": 0,
+    "theta_amont": 23.4,
+    "theta_es_tour": 18.5,
+    "Q_req": 36118
+   },
+   "expect": {
+    "Q_fou": 36118,
+    "tau_charge": 0.36484179548737494,
+    "Q_rest": 0,
+    "W_pompes_tour": 205.04108906390474,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 205.04108906390474
+   },
+   "intermediate": {
+    "P_max": 98996.33333333333
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 7.9,
+    "P_pompes_tour": 1167,
+    "P_vent_tour": 0,
+    "theta_amont": 25.9,
+    "theta_es_tour": 16.4,
+    "Q_req": 6909
+   },
+   "expect": {
+    "Q_fou": 6909,
+    "tau_charge": 0.07928494241478568,
+    "Q_rest": 0,
+    "W_pompes_tour": 92.52552779805488,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 92.52552779805488
+   },
+   "intermediate": {
+    "P_max": 87141.38888888889
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 18.7,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 3622,
+    "theta_amont": 21,
+    "theta_es_tour": 13.5,
+    "Q_req": 68899
+   },
+   "expect": {
+    "Q_fou": 68899,
+    "tau_charge": 0.42309341657498145,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 1532.4443548345828,
+    "Q_cef_2_50": 1532.4443548345828
+   },
+   "intermediate": {
+    "P_max": 162845.83333333334
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 5,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "theta_amont": 18.2,
+    "theta_es_tour": 28.6,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 10.4,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 1705,
+    "theta_amont": 19.4,
+    "theta_es_tour": 20.4,
+    "Q_req": 10918
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 10918,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 4.2,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 527,
+    "theta_amont": 20.9,
+    "theta_es_tour": 13.1,
+    "Q_req": 83064
+   },
+   "expect": {
+    "Q_fou": 38038,
+    "tau_charge": 1,
+    "Q_rest": 45026,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 527,
+    "Q_cef_2_50": 527
+   },
+   "intermediate": {
+    "P_max": 38038
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 7.2,
+    "P_pompes_tour": 1150,
+    "P_vent_tour": 0,
+    "theta_amont": 27.8,
+    "theta_es_tour": 14.2,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 113696
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 3.4,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 2333,
+    "theta_amont": 30.8,
+    "theta_es_tour": 16.8,
+    "Q_req": 57602
+   },
+   "expect": {
+    "Q_fou": 55268.88888888889,
+    "tau_charge": 1,
+    "Q_rest": 2333.1111111111113,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 2333,
+    "Q_cef_2_50": 2333
+   },
+   "intermediate": {
+    "P_max": 55268.88888888889
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 15.5,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 171,
+    "theta_amont": 24.1,
+    "theta_es_tour": 16.5,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 136778.88888888888
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 10.1,
+    "P_pompes_tour": 1415,
+    "P_vent_tour": 0,
+    "theta_amont": 29.8,
+    "theta_es_tour": 27.1,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 31663.5
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 12.7,
+    "P_pompes_tour": 722,
+    "P_vent_tour": 0,
+    "theta_amont": 24.5,
+    "theta_es_tour": 28.2,
+    "Q_req": 19096
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 19096,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 4.2,
+    "P_pompes_tour": 2305,
+    "P_vent_tour": 0,
+    "theta_amont": 21.9,
+    "theta_es_tour": 24.5,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 10.4,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 291,
+    "theta_amont": 27.1,
+    "theta_es_tour": 16.2,
+    "Q_req": 5316
+   },
+   "expect": {
+    "Q_fou": 5316,
+    "tau_charge": 0.040387907601813926,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 11.752881112127852,
+    "Q_cef_2_50": 11.752881112127852
+   },
+   "intermediate": {
+    "P_max": 131623.55555555556
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 6.8,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 3593,
+    "theta_amont": 28,
+    "theta_es_tour": 23.3,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 37109.11111111111
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 11.5,
+    "P_pompes_tour": 2658,
+    "P_vent_tour": 0,
+    "theta_amont": 27.2,
+    "theta_es_tour": 22,
+    "Q_req": 20044
+   },
+   "expect": {
+    "Q_fou": 20044,
+    "tau_charge": 0.2886751692243683,
+    "Q_rest": 0,
+    "W_pompes_tour": 767.298599798371,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 767.298599798371
+   },
+   "intermediate": {
+    "P_max": 69434.44444444444
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 19.1,
+    "P_pompes_tour": 593,
+    "P_vent_tour": 0,
+    "theta_amont": 20.7,
+    "theta_es_tour": 29.5,
+    "Q_req": 10037
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 10037,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 16.1,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 2282,
+    "theta_amont": 20.8,
+    "theta_es_tour": 12.7,
+    "Q_req": 11148
+   },
+   "expect": {
+    "Q_fou": 11148,
+    "tau_charge": 0.07362279215826127,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 168.0072117051522,
+    "Q_cef_2_50": 168.0072117051522
+   },
+   "intermediate": {
+    "P_max": 151420.5
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 9.1,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 3973,
+    "theta_amont": 29.6,
+    "theta_es_tour": 28.9,
+    "Q_req": 11049
+   },
+   "expect": {
+    "Q_fou": 7396.277777777777,
+    "tau_charge": 1,
+    "Q_rest": 3652.722222222222,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 3973,
+    "Q_cef_2_50": 3973
+   },
+   "intermediate": {
+    "P_max": 7396.277777777777
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 14.3,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "theta_amont": 30.1,
+    "theta_es_tour": 19.6,
+    "Q_req": 23642
+   },
+   "expect": {
+    "Q_fou": 23642,
+    "tau_charge": 0.13560793273711935,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 174340.83333333334
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 1.7,
+    "P_pompes_tour": 1830,
+    "P_vent_tour": 3857,
+    "theta_amont": 31.4,
+    "theta_es_tour": 21.7,
+    "Q_req": 36192
+   },
+   "expect": {
+    "Q_fou": 19146.722222222223,
+    "tau_charge": 1,
+    "Q_rest": 17045.277777777777,
+    "W_pompes_tour": 1830,
+    "W_vent_tour": 3857,
+    "Q_cef_2_50": 5687
+   },
+   "intermediate": {
+    "P_max": 19146.722222222223
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 5.6,
+    "P_pompes_tour": 234,
+    "P_vent_tour": 0,
+    "theta_amont": 30.4,
+    "theta_es_tour": 20.7,
+    "Q_req": 31844
+   },
+   "expect": {
+    "Q_fou": 31844,
+    "tau_charge": 0.504886865711608,
+    "Q_rest": 0,
+    "W_pompes_tour": 118.14352657651627,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 118.14352657651627
+   },
+   "intermediate": {
+    "P_max": 63071.555555555555
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 7.8,
+    "P_pompes_tour": 2987,
+    "P_vent_tour": 2006,
+    "theta_amont": 26.4,
+    "theta_es_tour": 24.9,
+    "Q_req": 81682
+   },
+   "expect": {
+    "Q_fou": 13585,
+    "tau_charge": 1,
+    "Q_rest": 68097,
+    "W_pompes_tour": 2987,
+    "W_vent_tour": 2006,
+    "Q_cef_2_50": 4993
+   },
+   "intermediate": {
+    "P_max": 13585
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 18,
+    "P_pompes_tour": 1102,
+    "P_vent_tour": 0,
+    "theta_amont": 31.6,
+    "theta_es_tour": 27.3,
+    "Q_req": 71158
+   },
+   "expect": {
+    "Q_fou": 71158,
+    "tau_charge": 0.7917881384221653,
+    "Q_rest": 0,
+    "W_pompes_tour": 872.5505285412262,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 872.5505285412262
+   },
+   "intermediate": {
+    "P_max": 89870
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 4.5,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 3389,
+    "theta_amont": 20,
+    "theta_es_tour": 27,
+    "Q_req": 37960
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 37960,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 13.4,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 248,
+    "theta_amont": 32,
+    "theta_es_tour": 27,
+    "Q_req": 35756
+   },
+   "expect": {
+    "Q_fou": 35756,
+    "tau_charge": 0.4596215096764979,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 113.98613439977147,
+    "Q_cef_2_50": 113.98613439977147
+   },
+   "intermediate": {
+    "P_max": 77794.44444444444
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 9.6,
+    "P_pompes_tour": 1282,
+    "P_vent_tour": 298,
+    "theta_amont": 31.8,
+    "theta_es_tour": 14.4,
+    "Q_req": 37992
+   },
+   "expect": {
+    "Q_fou": 37992,
+    "tau_charge": 0.19588351757135786,
+    "Q_rest": 0,
+    "W_pompes_tour": 251.1226695264808,
+    "W_vent_tour": 58.37328823626464,
+    "Q_cef_2_50": 309.49595776274543
+   },
+   "intermediate": {
+    "P_max": 193952
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 17.6,
+    "P_pompes_tour": 1028,
+    "P_vent_tour": 0,
+    "theta_amont": 26.5,
+    "theta_es_tour": 26.9,
+    "Q_req": 8795
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 8795,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 11.8,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 1441,
+    "theta_amont": 30.8,
+    "theta_es_tour": 29.3,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 20551.666666666668
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 3.5,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "theta_amont": 19,
+    "theta_es_tour": 20.1,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 16.5,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "theta_amont": 31.7,
+    "theta_es_tour": 17.6,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 270132.5
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 12.6,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 2082,
+    "theta_amont": 31.4,
+    "theta_es_tour": 28.3,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 45353
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 15.8,
+    "P_pompes_tour": 2104,
+    "P_vent_tour": 3188,
+    "theta_amont": 19.5,
+    "theta_es_tour": 28.9,
+    "Q_req": 50754
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 50754,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 14.5,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "theta_amont": 18.1,
+    "theta_es_tour": 26.4,
+    "Q_req": 36365
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 36365,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 17.6,
+    "P_pompes_tour": 499,
+    "P_vent_tour": 1832,
+    "theta_amont": 21.3,
+    "theta_es_tour": 26.8,
+    "Q_req": 15122
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 15122,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 10,
+    "P_pompes_tour": 2762,
+    "P_vent_tour": 0,
+    "theta_amont": 29.7,
+    "theta_es_tour": 25.4,
+    "Q_req": 72375
+   },
+   "expect": {
+    "Q_fou": 49927.77777777778,
+    "tau_charge": 1,
+    "Q_rest": 22447.222222222223,
+    "W_pompes_tour": 2762,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 2762
+   },
+   "intermediate": {
+    "P_max": 49927.77777777778
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 4.5,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 1998,
+    "theta_amont": 19.7,
+    "theta_es_tour": 16.5,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 16720
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 5.6,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 397,
+    "theta_amont": 30.3,
+    "theta_es_tour": 20.5,
+    "Q_req": 61685
+   },
+   "expect": {
+    "Q_fou": 61685,
+    "tau_charge": 0.968036394325331,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 384.3104485471564,
+    "Q_cef_2_50": 384.3104485471564
+   },
+   "intermediate": {
+    "P_max": 63721.77777777778
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 13.6,
+    "P_pompes_tour": 2481,
+    "P_vent_tour": 0,
+    "theta_amont": 24.1,
+    "theta_es_tour": 17.4,
+    "Q_req": 17644
+   },
+   "expect": {
+    "Q_fou": 17644,
+    "tau_charge": 0.16676678526870292,
+    "Q_rest": 0,
+    "W_pompes_tour": 413.748394251652,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 413.748394251652
+   },
+   "intermediate": {
+    "P_max": 105800.44444444444
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 6.3,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 1129,
+    "theta_amont": 25,
+    "theta_es_tour": 17.5,
+    "Q_req": 21497
+   },
+   "expect": {
+    "Q_fou": 21497,
+    "tau_charge": 0.3918341307814992,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 442.3807336523126,
+    "Q_cef_2_50": 442.3807336523126
+   },
+   "intermediate": {
+    "P_max": 54862.5
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 15.5,
+    "P_pompes_tour": 1319,
+    "P_vent_tour": 0,
+    "theta_amont": 20.3,
+    "theta_es_tour": 27.4,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 9.2,
+    "P_pompes_tour": 2857,
+    "P_vent_tour": 531,
+    "theta_amont": 30.3,
+    "theta_es_tour": 13.9,
+    "Q_req": 8609
+   },
+   "expect": {
+    "Q_fou": 8609,
+    "tau_charge": 0.0491413690400686,
+    "Q_rest": 0,
+    "W_pompes_tour": 140.396891347476,
+    "W_vent_tour": 26.094066960276425,
+    "Q_cef_2_50": 166.4909583077524
+   },
+   "intermediate": {
+    "P_max": 175188.44444444444
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 16.4,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "theta_amont": 21.2,
+    "theta_es_tour": 17.7,
+    "Q_req": 30530
+   },
+   "expect": {
+    "Q_fou": 30530,
+    "tau_charge": 0.4580797892736275,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 66647.77777777778
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 1.8,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 3318,
+    "theta_amont": 25.7,
+    "theta_es_tour": 16.3,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 19646
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 17.5,
+    "P_pompes_tour": 516,
+    "P_vent_tour": 0,
+    "theta_amont": 24.8,
+    "theta_es_tour": 21.3,
+    "Q_req": 26025
+   },
+   "expect": {
+    "Q_fou": 26025,
+    "tau_charge": 0.36594082609120204,
+    "Q_rest": 0,
+    "W_pompes_tour": 188.82546626306024,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 188.82546626306024
+   },
+   "intermediate": {
+    "P_max": 71118.05555555556
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 9.8,
+    "P_pompes_tour": 2131,
+    "P_vent_tour": 0,
+    "theta_amont": 21.4,
+    "theta_es_tour": 18.3,
+    "Q_req": 34717
+   },
+   "expect": {
+    "Q_fou": 34717,
+    "tau_charge": 0.9841938318775573,
+    "Q_rest": 0,
+    "W_pompes_tour": 2097.3170557310746,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 2097.3170557310746
+   },
+   "intermediate": {
+    "P_max": 35274.555555555555
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 7.8,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "theta_amont": 22.8,
+    "theta_es_tour": 19.6,
+    "Q_req": 8769
+   },
+   "expect": {
+    "Q_fou": 8769,
+    "tau_charge": 0.3025740706661759,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 28981.333333333332
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 15.7,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "theta_amont": 23.4,
+    "theta_es_tour": 16.1,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 133074.94444444444
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 5.1,
+    "P_pompes_tour": 920,
+    "P_vent_tour": 1548,
+    "theta_amont": 18.5,
+    "theta_es_tour": 21.7,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 3.5,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 3619,
+    "theta_amont": 31.1,
+    "theta_es_tour": 14,
+    "Q_req": 5569
+   },
+   "expect": {
+    "Q_fou": 5569,
+    "tau_charge": 0.08013814440407238,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 290.01994459833793,
+    "Q_cef_2_50": 290.01994459833793
+   },
+   "intermediate": {
+    "P_max": 69492.5
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 17.5,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "theta_amont": 24,
+    "theta_es_tour": 29.3,
+    "Q_req": 65751
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 65751,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 4.7,
+    "P_pompes_tour": 2538,
+    "P_vent_tour": 2038,
+    "theta_amont": 27.9,
+    "theta_es_tour": 27.7,
+    "Q_req": 79508
+   },
+   "expect": {
+    "Q_fou": 1091.4444444444443,
+    "tau_charge": 1,
+    "Q_rest": 78416.55555555556,
+    "W_pompes_tour": 2538,
+    "W_vent_tour": 2038,
+    "Q_cef_2_50": 4576
+   },
+   "intermediate": {
+    "P_max": 1091.4444444444443
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 12.7,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "theta_amont": 20.9,
+    "theta_es_tour": 24.9,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 5,
+    "P_pompes_tour": 276,
+    "P_vent_tour": 3929,
+    "theta_amont": 29.7,
+    "theta_es_tour": 26.8,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 16836.11111111111
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 18,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "theta_amont": 22.2,
+    "theta_es_tour": 12.6,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 200640
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 4.2,
+    "P_pompes_tour": 1192,
+    "P_vent_tour": 3581,
+    "theta_amont": 31.2,
+    "theta_es_tour": 26.3,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 23895.666666666668
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 6.8,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 1682,
+    "theta_amont": 30.6,
+    "theta_es_tour": 19.8,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 85272
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 7.4,
+    "P_pompes_tour": 1703,
+    "P_vent_tour": 2252,
+    "theta_amont": 20,
+    "theta_es_tour": 20,
+    "Q_req": 81447
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 81447,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 11.8,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "theta_amont": 18.8,
+    "theta_es_tour": 25.2,
+    "Q_req": 63564
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 63564,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 6.6,
+    "P_pompes_tour": 277,
+    "P_vent_tour": 471,
+    "theta_amont": 23.7,
+    "theta_es_tour": 16.2,
+    "Q_req": 22220
+   },
+   "expect": {
+    "Q_fou": 22220,
+    "tau_charge": 0.3866028708133971,
+    "Q_rest": 0,
+    "W_pompes_tour": 107.088995215311,
+    "W_vent_tour": 182.08995215311006,
+    "Q_cef_2_50": 289.17894736842106
+   },
+   "intermediate": {
+    "P_max": 57475
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 17.8,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 1604,
+    "theta_amont": 22.4,
+    "theta_es_tour": 12.3,
+    "Q_req": 1120
+   },
+   "expect": {
+    "Q_fou": 1120,
+    "tau_charge": 0.005365409397237772,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 8.606116673169387,
+    "Q_cef_2_50": 8.606116673169387
+   },
+   "intermediate": {
+    "P_max": 208744.55555555556
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 9.6,
+    "P_pompes_tour": 2933,
+    "P_vent_tour": 0,
+    "theta_amont": 26.6,
+    "theta_es_tour": 26.2,
+    "Q_req": 35868
+   },
+   "expect": {
+    "Q_fou": 4458.666666666667,
+    "tau_charge": 1,
+    "Q_rest": 31409.333333333332,
+    "W_pompes_tour": 2933,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 2933
+   },
+   "intermediate": {
+    "P_max": 4458.666666666667
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 8.8,
+    "P_pompes_tour": 457,
+    "P_vent_tour": 3514,
+    "theta_amont": 27.7,
+    "theta_es_tour": 12.9,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 151223.11111111112
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 10.6,
+    "P_pompes_tour": 1557,
+    "P_vent_tour": 870,
+    "theta_amont": 22.7,
+    "theta_es_tour": 18.2,
+    "Q_req": 80602
+   },
+   "expect": {
+    "Q_fou": 55385,
+    "tau_charge": 1,
+    "Q_rest": 25217,
+    "W_pompes_tour": 1557,
+    "W_vent_tour": 870,
+    "Q_cef_2_50": 2427
+   },
+   "intermediate": {
+    "P_max": 55385
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 8.1,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "theta_amont": 30.4,
+    "theta_es_tour": 23.2,
+    "Q_req": 67855
+   },
+   "expect": {
+    "Q_fou": 67716,
+    "tau_charge": 1,
+    "Q_rest": 139,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 67716
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 2.9,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "theta_amont": 29.2,
+    "theta_es_tour": 24.6,
+    "Q_req": 25092
+   },
+   "expect": {
+    "Q_fou": 15489.222222222223,
+    "tau_charge": 1,
+    "Q_rest": 9602.777777777777,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 15489.222222222223
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 6.9,
+    "P_pompes_tour": 1251,
+    "P_vent_tour": 439,
+    "theta_amont": 26.1,
+    "theta_es_tour": 29.6,
+    "Q_req": 21164
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 21164,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 17.6,
+    "P_pompes_tour": 1213,
+    "P_vent_tour": 814,
+    "theta_amont": 22.5,
+    "theta_es_tour": 12.6,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 202312
+   }
+  },
+  {
+   "id": "random-91",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 2.2,
+    "P_pompes_tour": 1558,
+    "P_vent_tour": 1425,
+    "theta_amont": 26.9,
+    "theta_es_tour": 15.3,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 29631.555555555555
+   }
+  },
+  {
+   "id": "random-92",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 3.2,
+    "P_pompes_tour": 786,
+    "P_vent_tour": 0,
+    "theta_amont": 24.7,
+    "theta_es_tour": 25.4,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-93",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 1.6,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "theta_amont": 24.2,
+    "theta_es_tour": 23,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 2229.3333333333335
+   }
+  },
+  {
+   "id": "random-94",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 2,
+    "P_pompes_tour": 1652,
+    "P_vent_tour": 3682,
+    "theta_amont": 28.2,
+    "theta_es_tour": 22.2,
+    "Q_req": 78028
+   },
+   "expect": {
+    "Q_fou": 13933.333333333334,
+    "tau_charge": 1,
+    "Q_rest": 64094.666666666664,
+    "W_pompes_tour": 1652,
+    "W_vent_tour": 3682,
+    "Q_cef_2_50": 5334
+   },
+   "intermediate": {
+    "P_max": 13933.333333333334
+   }
+  },
+  {
+   "id": "random-95",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 2.8,
+    "P_pompes_tour": 648,
+    "P_vent_tour": 0,
+    "theta_amont": 23.7,
+    "theta_es_tour": 23.6,
+    "Q_req": 21959
+   },
+   "expect": {
+    "Q_fou": 325.1111111111111,
+    "tau_charge": 1,
+    "Q_rest": 21633.88888888889,
+    "W_pompes_tour": 648,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 648
+   },
+   "intermediate": {
+    "P_max": 325.1111111111111
+   }
+  },
+  {
+   "id": "random-96",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 17.8,
+    "P_pompes_tour": 529,
+    "P_vent_tour": 2704,
+    "theta_amont": 25.5,
+    "theta_es_tour": 14,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 237679.44444444444
+   }
+  },
+  {
+   "id": "random-97",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 8.5,
+    "P_pompes_tour": 919,
+    "P_vent_tour": 0,
+    "theta_amont": 21.6,
+    "theta_es_tour": 29.2,
+    "Q_req": 22179
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 22179,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-98",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 5.3,
+    "P_pompes_tour": 2243,
+    "P_vent_tour": 333,
+    "theta_amont": 19.2,
+    "theta_es_tour": 21.8,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-99",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 12,
+    "P_pompes_tour": 763,
+    "P_vent_tour": 2662,
+    "theta_amont": 21.5,
+    "theta_es_tour": 26.9,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-100",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 12.6,
+    "P_pompes_tour": 1333,
+    "P_vent_tour": 232,
+    "theta_amont": 28.4,
+    "theta_es_tour": 19.5,
+    "Q_req": 28209
+   },
+   "expect": {
+    "Q_fou": 28209,
+    "tau_charge": 0.21664733846874593,
+    "Q_rest": 0,
+    "W_pompes_tour": 288.79090217883834,
+    "W_vent_tour": 50.26218252474905,
+    "Q_cef_2_50": 339.0530847035874
+   },
+   "intermediate": {
+    "P_max": 130207
+   }
+  },
+  {
+   "id": "random-101",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 2.8,
+    "P_pompes_tour": 2566,
+    "P_vent_tour": 686,
+    "theta_amont": 31.2,
+    "theta_es_tour": 14.7,
+    "Q_req": 33051
+   },
+   "expect": {
+    "Q_fou": 33051,
+    "tau_charge": 0.6161250233020568,
+    "Q_rest": 0,
+    "W_pompes_tour": 1580.9768097930778,
+    "W_vent_tour": 422.66176598521093,
+    "Q_cef_2_50": 2003.6385757782887
+   },
+   "intermediate": {
+    "P_max": 53643.333333333336
+   }
+  },
+  {
+   "id": "random-102",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 8.8,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "theta_amont": 22.8,
+    "theta_es_tour": 22.8,
+    "Q_req": 72638
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 72638,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-103",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 10.1,
+    "P_pompes_tour": 1514,
+    "P_vent_tour": 0,
+    "theta_amont": 21.3,
+    "theta_es_tour": 15.2,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 71536.05555555556
+   }
+  },
+  {
+   "id": "random-104",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 7.1,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 3830,
+    "theta_amont": 21.6,
+    "theta_es_tour": 27.2,
+    "Q_req": 31117
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 31117,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 0
+   }
+  },
+  {
+   "id": "random-105",
+   "origin": "evaluator",
+   "given": {
+    "q_v_nom_tour": 6.7,
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "theta_amont": 22.5,
+    "theta_es_tour": 14.9,
+    "Q_req": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "tau_charge": 0,
+    "Q_rest": 0,
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "Q_cef_2_50": 0
+   },
+   "intermediate": {
+    "P_max": 59123.77777777778
+   }
+  }
+ ]
+}

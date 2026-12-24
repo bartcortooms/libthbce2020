@@ -15,7 +15,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per tower and per hour, after the load of all machines on that tower is known, and only in hours in which they may run (p. 687 and the note on p. 927). Then give W_aux_am_gnr to generation-totals, which adds it to the electricity of each machine. With one machine the whole amount is for that machine. The temperature of the water is in cooling-tower-water.
-  The water that evaporates is not calculated in the text. The electricity of a tower that cools a water loop has the same two formulas (Eq. 973, p. 644), but with the load of the tower.
+  The water that evaporates is not calculated in the text. The electricity of a tower that cools a water loop has the same two formulas (Eq. 973, p. 644), but with the load of the tower: see cooling-tower-on-a-water-loop.
 
 indexes:
   generator: { meaning: 'a cooling machine on this tower, or a number of equal ones that the method treats as one' }
@@ -33,7 +33,8 @@ state:
   phi_rejet_gnr_previous:
     unit: W
     per: generator
-    from: heat-pump-in-an-hour.phi_rejet
+    from: [heat-pump-in-an-hour.phi_rejet, gas-absorption-heat-pump-in-an-hour.phi_rejet]
+    take: one
     collect: { sum: run }
     meaning: 'heat that the machine gave to the source in the hour before (Eq. 1338, p. 821, in Wh for the hour, the same number). Positive when it cools rooms, negative if it heats. Table 243 (pp. 914 and 917) describes it for captured water only, but Eq. 1452 needs it for a tower too'
     initial: { is: 0, because: 'The note on p. 922 says so for the first hour of a season, for ground water. With 0 for all, Eq. 1452 divides by nominal power' }

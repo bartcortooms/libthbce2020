@@ -11,7 +11,7 @@ from fractions import Fraction
 import yaml
 
 from doubts import all_faults, doubt_faults
-from thspec import ROOT, Component, SpecError, SpecFault, run_of, serves, elements, evaluate, parse_unit, real, words_in
+from thspec import ROOT, Component, SpecError, SpecFault, run_of, runs_of, serves, elements, evaluate, parse_unit, real, words_in
 import samples
 
 
@@ -264,12 +264,20 @@ def words_of(item):
     return [(link, [words] if isinstance(words, str) else words) for link, words in (given.items() if isinstance(given, dict) else [(None, given)])]
 
 
+def words_of_runs(item):
+    """The words of `run`: of each source with several runs."""
+    run = item.get('run')
+    return [words for source in (run if isinstance(run, dict) else []) for _, words in runs_of(item, source) if isinstance(run[source], dict)]
+
+
 def arranged(component):
     """The same for `only_with`: in which arrangement a link holds."""
     faults, missing, known = [], [], arrangements()
     for name, item in {**component.data['inputs'], **(component.data.get('state') or {})}.items():
         label, links = f'{component.id}: {name}', item.get('from') or []
         links = [links] if isinstance(links, str) else links
+        for words in words_of_runs(item):
+            faults += [f'{label}: run: {word} is not in arrangements.yaml' for word in words if word not in known] or ([] if words else [f'{label}: run has a word, or a list of words, for each run'])
         if 'only_with' not in item:
             if links and 'serves' not in item and item.get('step') != 'run' and RESTRICTS.search(item.get('meaning', '')) and not {l.split('.')[0] for l in links} <= ONLY_THERE:
                 missing.append(f'{label}: the meaning says when a link holds, and neither only_with nor serves does')
@@ -292,7 +300,7 @@ def arrangement_faults():
     known, used = arrangements(), set()
     for path in (ROOT / 'components').glob('*.yaml'):
         data = yaml.load(path.read_text(encoding='utf8'), Loader=yaml.BaseLoader)
-        used |= {word for section in ('inputs', 'state') for item in (data.get(section) or {}).values() for _, words in words_of(item) for word in words}
+        used |= {word for section in ('inputs', 'state') for item in (data.get(section) or {}).values() for words in [*(w for _, w in words_of(item)), *words_of_runs(item)] for word in words}
     faults = [f'{word}: no link has this word in only_with' for word in known if word not in used]
     for path in sorted((ROOT / 'year').glob('house*.json')):
         parts = json.loads(path.read_text(encoding='utf8')).get('arrangements', {})

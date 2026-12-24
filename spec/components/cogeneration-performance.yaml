@@ -1,0 +1,323 @@
+id: cogeneration-performance
+title: Efficiencies, powers and losses of a machine that makes heat and electricity
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.21.3.1
+  sheet: 8.21 C_GEN_système de cogénération
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A cogeneration unit is an engine or a turbine that burns fuel, makes electricity with it and heats the building with what is left. Some have a second burner for cold days.
+  This component says which efficiencies, electric powers and losses the calculation uses. A value without a certificate is made worse, and a value that nobody knows is replaced by a default.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once per machine, before the first hour, and give the results to cogeneration-unit.
+  It covers combustion engines, Stirling engines and micro-turbines that burn less than 70 kW of fuel and give less than 50 kW of electricity (p. 727). The page does not say on which heating value the 70 kW are, so nothing is refused for it here. Check it yourself: 50 kW of heat at 66 % already need 76 kW. Fuel cells are left out by the sheet.
+  The machine is described at two loads: the engine alone at full load (chp100+sup0, here sup0), and the engine and its burner both at full load (chp100+sup100, here sup100). Without a burner only the first exists, and the results for sup100 are those for sup0.
+  Efficiencies are in percent of the higher heating value (PCS), as Table 135 says (p. 729): 60 and not 0.60. That of the electricity is what the engine makes, for the fuel burnt. What the auxiliaries use is not taken off: it is counted apart.
+  All powers are those of one machine, also if several equal ones work together.
+  Values must be measured after the standard NF EN 50465 (p. 733).
+
+constants:
+  W_per_kW: { unit: W/kW, value: '1000', table: '140', page: 734, meaning: 'the printed factor 1000. For the electric powers see the reading kilowatts-or-watts' }
+  P_fiche: { unit: kW, value: '70', table: '135', page: '728, 729', meaning: 'greatest heating power in the table. The name is ours' }
+  one_kW: { unit: kW, value: '1', eq: '1178', page: 734, meaning: 'the formulas take the number of kilowatts. The name is ours' }
+  cent: { unit: '1', value: '100', table: '135', page: 729, meaning: 'all of the fuel, in percent. The name is ours' }
+  eta_appoint: { unit: '1', value: '90', eq: '1176', page: 734, meaning: 'default thermal efficiency of the burner, in percent. The name is ours' }
+  Pw_aux_1: { unit: kW, value: 45/1000, eq: '1178', page: 734, meaning: 'default electric power of the auxiliaries of a machine of 1 kW, also in Table 138. The name is ours' }
+  n_aux: { unit: '1', value: '0.48', eq: '1178', page: 734, meaning: 'the printed exponent, also in Table 138. The name is ours' }
+  part_min: { unit: '1', value: '0.60', table: '140', page: 734, meaning: 'default least power for the power of the engine. The name is ours' }
+  part_stab: { unit: '1', value: '0.0425', table: '140', page: 734, meaning: 'default loss at rest of a machine of 1 kW for its power, the printed 4.25 %. The name is ours' }
+  n_stab: { unit: '1', value: '0.4', table: '140', page: 734, meaning: 'the printed exponent. The name is ours' }
+  Pw_aux_veille_def: { unit: W, value: '15', table: '140', page: 735, meaning: default electric power on standby }
+
+inputs:
+  type_combustible: { unit: choice, one_of: [natural-gas, lpg, oil, logs, pellets, chips], meaning: 'fuel of the engine and of its burner. LPG is butane or propane, logs, pellets and chips are wood. See the reading number-of-the-fuel' }
+  type_chp: { unit: choice, one_of: [combustion-engine, stirling, micro-turbine], meaning: 'kind of machine: 0, 1 or 2 (Table 135, p. 728)' }
+  id_app_inte: { unit: choice, one_of: [without-burner, with-burner], meaning: 'whether the machine has a burner of its own beside the engine (0 or 1, p. 728). A separate boiler is another heater of the generation, and not meant here' }
+  P_th_sup0: { unit: kW, meaning: 'nominal heating power of the engine alone, at full load, printed Pth;chp_100+sup_0,nom (p. 729)' }
+  P_th_sup100: { unit: kW, meaning: 'nominal heating power of the engine and the burner together, printed Pth;chp_100+sup_100,nom (p. 728). No effect without a burner, for example 0' }
+  statut_sup0: { unit: choice, one_of: [certified, tested, declared, default], meaning: 'where the next three values come from, printed Statut_chp100sup0: certified by an accredited body (3), measured by an accredited laboratory (2, justifiée), declared by the maker (1), or unknown (0)' }
+  eta_th_sup0_saisi: { unit: '1', meaning: 'heat for the fuel burnt, as entered, for the engine alone, in percent on PCS. No effect with the status default' }
+  eta_el_sup0_saisi: { unit: '1', meaning: 'electricity for the fuel burnt, as entered, for the engine alone, in percent on PCS. No effect with the status default' }
+  Pw_aux_sup0_saisi: { unit: kW, meaning: 'electric power that the auxiliaries take, as entered, for the engine alone. No effect with the status default' }
+  statut_sup100: { unit: choice, one_of: [certified, tested, declared, default], meaning: 'the same as statut_sup0 for the engine with its burner, printed Statut_chp100sup100. No effect without a burner' }
+  eta_th_sup100_saisi: { unit: '1', meaning: 'heat for the fuel burnt, as entered, for the engine with its burner. No effect without a burner or with the status default' }
+  eta_el_sup100_saisi: { unit: '1', meaning: 'electricity for the fuel burnt, as entered, for the engine with its burner. No effect in the same cases' }
+  Pw_aux_sup100_saisi: { unit: kW, meaning: 'electric power that the auxiliaries take, as entered, for the engine with its burner. No effect in the same cases. See the reading status-of-the-auxiliaries' }
+  statut_P_min: { unit: choice, one_of: [measured, default], meaning: 'where the least power comes from, printed Statut_Pth_chp_min (p. 729)' }
+  P_th_chp_min_saisi: { unit: kW, meaning: 'least heating power at which the engine can run without stopping, as entered. No effect with the status default' }
+  statut_phi_thstab: { unit: choice, one_of: [measured, default], meaning: 'where the loss at rest comes from, printed Statut_Phi_th_stab_30' }
+  phi_thstab_30_saisi: { unit: W, meaning: 'loss of the machine with water of 50 °C in a room of 20 °C, as entered. No effect with the status default' }
+  statut_Pw_veille: { unit: choice, one_of: [measured, default], meaning: 'where the electric power on standby comes from, printed Statut_Pw_aux_veille' }
+  Pw_aux_veille_saisi: { unit: W, meaning: 'electric power that the auxiliaries take on standby, as entered. No effect with the status default' }
+
+tables:
+  T136:
+    unit: '1'
+    by: [type_combustible]
+    table: '136'
+    page: 732
+    meaning: 'PCSI, the higher heating value divided by the lower one. The words are ours'
+    values: { natural-gas: '1.11', lpg: '1.09', oil: '1.07', logs: '1.08', pellets: '1.08', chips: '1.08' }
+  T138_th:
+    unit: '1'
+    by: [type_chp]
+    table: '138, first line'
+    page: 734
+    meaning: 'greatest thermal efficiency that a machine with declared or no data can have, in percent on PCS'
+    values: { combustion-engine: '66', stirling: '80', micro-turbine: '66' }
+  T138_el:
+    unit: '1'
+    by: [type_chp]
+    table: '138, second line'
+    page: 734
+    meaning: 'the same for the electricity'
+    values: { combustion-engine: '24', stirling: '15', micro-turbine: '24' }
+  retenue:
+    unit: '1'
+    by: [statut]
+    table: 'none. The list of statuses in §8.21.3.1.3'
+    page: '733, 734'
+    meaning: 'part of an efficiency that is kept. The name is ours. See the reading certified-values'
+    values: { certified: '1', tested: '0.9', declared: '0.8', default: '0.8' }
+  majoration:
+    unit: '1'
+    by: [statut]
+    table: 'none. The same list'
+    page: '733, 734'
+    meaning: 'factor by which an electric power of the auxiliaries is raised. The name is ours'
+    values: { certified: '1', tested: '1.1', declared: '1.2', default: '1.2' }
+
+functions:
+  retenu:
+    of: { r: '1', saisi: '1', maximum: '1', cas: '1' }
+    unit: '1'
+    basis: 'The four statuses in §8.21.3.1.3, p. 733'
+    meaning: 'efficiency that counts. cas is 0 for a default, 1 for a declared value and 2 for the others. The name is ours'
+    is: r * maximum if cas == 0 else (min(r * saisi, maximum) if cas == 1 else r * saisi)
+  releve:
+    of: { r: '1', saisi: kW, maximum: kW, cas: '1' }
+    unit: kW
+    basis: 'The four statuses in §8.21.3.1.3, p. 733'
+    meaning: 'electric power that counts, in the same cases. The name is ours'
+    is: r * maximum if cas == 0 else (max(r * saisi, maximum) if cas == 1 else r * saisi)
+
+equations:
+  PCSI: { unit: '1', basis: 'Table 136, p. 732', is: 'T136[type_combustible]', meaning: higher heating value of the fuel divided by the lower one }
+  P_ngen: { unit: W, eq: '1173, 1174', page: 733, is: "W_per_kW * (P_th_sup100 if id_app_inte == 'with-burner' else P_th_sup0)", meaning: 'nominal heating power of the machine, with its burner. The page prints no factor, and gives this result in W and the powers in kW' }
+  cas_sup0: { unit: '1', basis: 'The statuses on p. 733', is: "0 if statut_sup0 == 'default' else (1 if statut_sup0 == 'declared' else 2)", meaning: 'case of the functions above. The name is ours' }
+  cas_sup100: { unit: '1', basis: 'The statuses on p. 733', is: "0 if statut_sup100 == 'default' else (1 if statut_sup100 == 'declared' else 2)", meaning: 'the same with the burner' }
+  eta_th_sup0_max: { unit: '1', basis: 'Table 138, p. 734', is: 'T138_th[type_chp]', meaning: 'greatest thermal efficiency of the engine alone with declared or no data, printed ηth,chp100+sup0,nom' }
+  eta_el_sup0_max: { unit: '1', basis: 'Table 138, p. 734', is: 'T138_el[type_chp]', meaning: 'the same for the electricity' }
+  Pw_aux_sup0_max: { unit: kW, basis: 'Table 138, p. 734', is: Pw_aux_1 * (P_th_sup0 / one_kW) ** n_aux, meaning: 'electric power of the auxiliaries of such an engine' }
+  eta_th_sup0: { unit: '1', basis: 'The four statuses on pp. 733 and 734. The pages give no formula', is: 'retenu(retenue[statut_sup0], eta_th_sup0_saisi, eta_th_sup0_max, cas_sup0)', meaning: 'thermal efficiency of the engine alone at full load, in percent on PCS, printed ηth,chp100+sup0,nom' }
+  eta_el_sup0: { unit: '1', basis: 'The four statuses on pp. 733 and 734', is: 'retenu(retenue[statut_sup0], eta_el_sup0_saisi, eta_el_sup0_max, cas_sup0)', meaning: 'electric efficiency of the engine alone at full load, printed ηel,chp100+sup0,nom' }
+  Pw_aux_sup0: { unit: W, basis: 'The four statuses on pp. 733 and 734', is: 'W_per_kW * releve(majoration[statut_sup0], Pw_aux_sup0_saisi, Pw_aux_sup0_max, cas_sup0)', meaning: 'electric power of the auxiliaries with the engine alone at full load, printed Pwaux,chp100+sup0. See the reading kilowatts-or-watts' }
+  fx: { unit: '1', eq: '1175', page: 734, is: "P_th_sup0 / P_th_sup100 if id_app_inte == 'with-burner' else 1", meaning: 'part of the heat that comes from the engine at full load. 1 without a burner' }
+  eta_th_sup100_max: { unit: '1', eq: '1176', page: 734, is: 1 / (fx / eta_th_sup0_max + (1 - fx) / eta_appoint), meaning: 'greatest thermal efficiency of the engine and its burner with declared or no data. See the reading engine-inside-the-default' }
+  eta_el_sup100_max: { unit: '1', eq: '1177', page: 734, is: fx * eta_el_sup0_max * eta_th_sup100_max / eta_th_sup0_max, meaning: 'the same for the electricity. The burner makes none' }
+  Pw_aux_sup100_max: { unit: kW, eq: '1178', page: 734, is: "Pw_aux_1 * ((P_th_sup100 if id_app_inte == 'with-burner' else P_th_sup0) / one_kW) ** n_aux", meaning: 'electric power of the auxiliaries of such a machine' }
+  eta_th_sup100: { unit: '1', basis: 'The four statuses on pp. 733 and 734', is: "retenu(retenue[statut_sup100], eta_th_sup100_saisi, eta_th_sup100_max, cas_sup100) if id_app_inte == 'with-burner' else eta_th_sup0", meaning: 'thermal efficiency of the engine and its burner at full load, printed ηth,chp100+sup100,nom. Without a burner that of the engine' }
+  eta_el_sup100: { unit: '1', basis: 'The four statuses on pp. 733 and 734', is: "retenu(retenue[statut_sup100], eta_el_sup100_saisi, eta_el_sup100_max, cas_sup100) if id_app_inte == 'with-burner' else eta_el_sup0", meaning: 'electric efficiency of the engine and its burner at full load, printed ηel,chp100+sup100,nom. Without a burner that of the engine' }
+  Pw_aux_sup100: { unit: W, basis: 'The four statuses on pp. 733 and 734', is: "W_per_kW * releve(majoration[statut_sup100], Pw_aux_sup100_saisi, Pw_aux_sup100_max, cas_sup100) if id_app_inte == 'with-burner' else Pw_aux_sup0", meaning: 'electric power of the auxiliaries with the engine and its burner at full load, printed Pwaux,chp100+sup100. Without a burner that of the engine' }
+  P_th_chp_min: { unit: kW, basis: 'Table 140, p. 734', is: "part_min * P_th_sup0 if statut_P_min == 'default' else P_th_chp_min_saisi", meaning: 'least heating power at which the engine can run without stopping' }
+  phi_thstab_30: { unit: W, basis: 'Table 140, pp. 734 and 735', is: "part_stab * P_ngen / (P_ngen / W_per_kW / one_kW) ** n_stab if statut_phi_thstab == 'default' else phi_thstab_30_saisi", meaning: 'loss of the machine with water 30 K warmer than the air. The page prints the power in kW and the factor 1000, which is P_ngen in W' }
+  Pw_aux_veille: { unit: W, basis: 'Table 140, p. 735', is: "Pw_aux_veille_def if statut_Pw_veille == 'default' else Pw_aux_veille_saisi", meaning: electric power of the auxiliaries on standby }
+
+outputs: [PCSI, P_ngen, eta_th_sup0, eta_el_sup0, Pw_aux_sup0, eta_th_sup100, eta_el_sup100, Pw_aux_sup100, P_th_chp_min, phi_thstab_30, Pw_aux_veille]
+
+readings:
+  status-of-the-auxiliaries:
+    kind: contradiction
+    question: Which status decides on the electric power of the auxiliaries of a machine with a burner?
+    where: type_valeur_Pwaux,chp_100+sup_100 in Table 135, p. 728, against §8.21.3.1.3, p. 733
+    options:
+      common:
+        says: That of the two efficiencies, Statut_chp100sup100, with its factors.
+      its-own:
+        says: One of its own, default or measured. A measured power then counts as entered, and the default is that of Eq. 1178 without a factor.
+        effect: not-calculated
+    chosen: common
+    because: >
+      Page 733 names this power beside the efficiencies, says that Statut_chp100sup100 governs it, and gives a factor for each status. The table lists another status under this name, but describes it as that of the heating power, for which no equation has a default. Without the burner the table itself puts the three values under one status (p. 729).
+    status: The text itself settles it.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: its-own
+      against: 'The table on page 728 lists a status with the name of this electric power, with the words default and measured only.'
+  values-of-a-condensing-machine:
+    kind: gap
+    question: Do the greatest values with declared or no data also hold for a condensing machine?
+    where: Table 138, p. 734, whose line indcondensation says « 0 » for every kind, with §8.21.3.1.3, p. 733
+    options:
+      the-same:
+        says: Yes. The three values of the table hold for every machine of the kind.
+      refused:
+        says: No. A condensing machine needs measured or certified values.
+        effect: not-calculated
+      as-a-standard-machine:
+        says: They hold, and the machine then counts as a standard one, also in Table 137.
+        effect: elsewhere
+        in: cogeneration-unit
+    chosen: the-same
+    because: >
+      Page 733 gives every machine with declared or no data the values of Tables 138 and 139, and makes no exception. No other table has values for a condensing one. Against it, the table names only the standard machine, so an engine that condenses and has declared data can count for no more than one that does not. A certificate avoids the question.
+    status: No official answer known.
+  wood-in-a-combustion-engine:
+    kind: gap
+    question: Which values does a combustion engine on wood have with declared or no data?
+    where: Table 138, p. 734, with the fuels of Table 136, p. 732
+    options:
+      refused:
+        says: None. It needs tested or certified values.
+      as-the-others:
+        says: Those of the other fuels, 66 % and 24 %.
+        effect: not-calculated
+    chosen: refused
+    because: >
+      The table has a column for gas and LPG and one for oil under the combustion engine, and none for wood. Against it, the two columns hold the same values, and those of Stirling engines and turbines do not depend on the fuel.
+    status: No official answer known.
+  engine-inside-the-default:
+    kind: wording
+    question: Which efficiency of the engine goes into the default for the engine with its burner?
+    where: Eqs. 1176 and 1177, p. 734, with the sentence above them and the statuses on p. 733
+    options:
+      of-the-table:
+        says: That of Table 138. The factor of the status comes after it.
+      of-this-machine:
+        says: That of this engine, after its own status. A certified engine then also improves the default with the burner.
+        sets:
+          eta_th_sup100_max: 1 / (fx / eta_th_sup0 + (1 - fx) / eta_appoint)
+          eta_el_sup100_max: fx * eta_el_sup0 * eta_th_sup100_max / eta_th_sup0
+    chosen: of-the-table
+    because: >
+      The sentence above the equations takes the values of the table above, and the caption makes the results greatest values, to which p. 733 then applies the factor. Against it, the equations write the symbols that p. 733 uses for the values of the machine. With the default for both, the second option would lower the engine twice.
+    status: The text itself settles it.
+  certified-values:
+    kind: gap
+    question: What becomes of a certified value?
+    where: Status 3 in §8.21.3.1.3, p. 734
+    options:
+      as-entered:
+        says: It is used as it is.
+      at-most-the-table:
+        says: It is used, but no better than the tables allow.
+        effect: not-calculated
+    chosen: as-entered
+    because: >
+      The page describes the certificate and ends without a rule. The factors come closer to 1 with better proof, 0.8 and 0.9, and only a declared value is held against the tables. The boiler sheet uses a certified value as it is (p. 700).
+    status: No official answer known.
+  kilowatts-or-watts:
+    kind: error
+    question: Are the electric powers of the auxiliaries in kW or in W?
+    where: Table 135, pp. 728 and 729, and Tables 138 and 139, p. 734, against Eqs. 1197, 1210 and 1214, pp. 738, 741 and 742
+    options:
+      converted:
+        says: They are entered in kW. The hourly equations need W, so this component multiplies by 1000.
+      not-converted:
+        says: The number of kW goes into the hourly equations as if it were W. The auxiliaries of a machine of 10 kW would take 0.14 W at full load, and 15 W at rest.
+        effect: not-calculated
+    chosen: converted
+    because: >
+      The tables give kW, and the hourly equations give W and Wh and add the power on standby, which is in W. Without the factor the units do not fit. The equations for the heat print the factor 1000 in the same place (Eqs. 1185 to 1187, p. 737). A boiler has the same formula with 45 and the exponent 0.48, and its result is in W (Eq. 1076, p. 701).
+    status: No official answer known. The units decide.
+  number-of-the-fuel:
+    kind: contradiction
+    question: Does natural gas have the number 0 or 1?
+    where: type_combustible in Table 135, p. 728, against Table 136, p. 732
+    options:
+      by-its-name:
+        says: Neither counts here. The fuel is given in words.
+      by-its-number:
+        says: A number of the first table is looked up in the second. Gas has then no value, and LPG gets that of gas.
+        effect: not-calculated
+    chosen: by-its-name
+    because: The first table counts the six fuels from 0 and the second from 1, with the same names in the same order.
+    status: The text itself settles it.
+
+domain:
+  - { require: P_th_sup0 > 0 and P_th_sup0 <= P_fiche, because: 'Table 135 ends at 70 kW (p. 729), and the loads are divided by the power' }
+  - { require: "id_app_inte == 'without-burner' or (P_th_sup100 > P_th_sup0 and P_th_sup100 <= P_fiche)", because: 'the burner adds heat. Table 135 ends at 70 kW (p. 728)' }
+  - { require: "statut_sup0 == 'default' or (eta_th_sup0_saisi > 0 and eta_el_sup0_saisi >= 0 and eta_th_sup0_saisi + eta_el_sup0_saisi <= cent)", because: 'heat and electricity together are at most what the fuel holds. A machine that gives no heat has no load to calculate with' }
+  - { require: "id_app_inte == 'without-burner' or statut_sup100 == 'default' or (eta_th_sup100_saisi > 0 and eta_el_sup100_saisi >= 0 and eta_th_sup100_saisi + eta_el_sup100_saisi <= cent)", because: the same with the burner }
+  - { require: "statut_sup0 == 'certified' or statut_sup0 == 'tested' or type_chp != 'combustion-engine' or type_combustible == 'natural-gas' or type_combustible == 'lpg' or type_combustible == 'oil'", because: 'Table 138 has no values for a combustion engine on wood. See the reading wood-in-a-combustion-engine' }
+  - { require: "id_app_inte == 'without-burner' or statut_sup100 == 'certified' or statut_sup100 == 'tested' or type_chp != 'combustion-engine' or type_combustible == 'natural-gas' or type_combustible == 'lpg' or type_combustible == 'oil'", because: 'the same. Table 139 starts from Table 138' }
+  - { require: Pw_aux_sup0_saisi >= 0 and Pw_aux_sup100_saisi >= 0 and Pw_aux_veille_saisi >= 0, because: 'the auxiliaries use electricity. What the engine makes is counted apart' }
+  - { require: "statut_P_min == 'default' or (P_th_chp_min_saisi >= 0 and P_th_chp_min_saisi <= P_th_sup0)", because: it is the least power of the same engine }
+  - { require: phi_thstab_30_saisi >= 0, because: 'a machine that is warmer than the air loses heat' }
+
+properties:
+  - name: certified values are used as they are
+    when: "statut_sup0 == 'certified'"
+    zero: abs(eta_th_sup0 - eta_th_sup0_saisi) + abs(eta_el_sup0 - eta_el_sup0_saisi) + abs(Pw_aux_sup0 / W_per_kW - Pw_aux_sup0_saisi) / one_kW
+  - name: the same with the burner
+    when: "statut_sup100 == 'certified' and id_app_inte == 'with-burner'"
+    zero: abs(eta_th_sup100 - eta_th_sup100_saisi) + abs(eta_el_sup100 - eta_el_sup100_saisi) + abs(Pw_aux_sup100 / W_per_kW - Pw_aux_sup100_saisi) / one_kW
+  - name: a tested value loses a tenth, and its auxiliaries take a tenth more
+    when: "statut_sup0 == 'tested'"
+    zero: abs(10 * eta_th_sup0 - 9 * eta_th_sup0_saisi) + abs(10 * eta_el_sup0 - 9 * eta_el_sup0_saisi) + abs(10 * Pw_aux_sup0 / W_per_kW - 11 * Pw_aux_sup0_saisi) / one_kW
+  - name: a declared value never counts as better than it is, nor as better than the table
+    when: "statut_sup0 == 'declared'"
+    true: eta_th_sup0 < eta_th_sup0_saisi and eta_el_sup0 <= eta_el_sup0_saisi and eta_th_sup0 <= T138_th[type_chp] and eta_el_sup0 <= T138_el[type_chp] and Pw_aux_sup0 >= W_per_kW * Pw_aux_sup0_saisi
+  - name: a declared value counts for four fifths, or as the table
+    when: "statut_sup0 == 'declared'"
+    zero: abs(5 * eta_th_sup0 - min(4 * eta_th_sup0_saisi, 5 * T138_th[type_chp])) + abs(5 * eta_el_sup0 - min(4 * eta_el_sup0_saisi, 5 * T138_el[type_chp]))
+  - name: the same with the burner
+    when: "statut_sup100 == 'declared' and id_app_inte == 'with-burner'"
+    zero: abs(5 * eta_th_sup100 - min(4 * eta_th_sup100_saisi, 5 * eta_th_sup100_max)) + abs(5 * eta_el_sup100 - min(4 * eta_el_sup100_saisi, 5 * eta_el_sup100_max))
+  - name: a declared power of the auxiliaries counts for a fifth more, or as the table
+    when: "statut_sup0 == 'declared'"
+    zero: (Pw_aux_sup0 / W_per_kW - max(1.2 * Pw_aux_sup0_saisi, Pw_aux_sup0_max)) / one_kW
+  - name: no machine gives more than its fuel holds
+    true: eta_th_sup0 > 0 and eta_el_sup0 >= 0 and eta_th_sup0 + eta_el_sup0 <= 100 + 1 / 10 ** 9 and eta_th_sup100 > 0 and eta_el_sup100 >= 0 and eta_th_sup100 + eta_el_sup100 <= 100 + 1 / 10 ** 9
+  - name: with both defaults the burner makes no electricity
+    when: "statut_sup0 == 'default' and statut_sup100 == 'default' and id_app_inte == 'with-burner'"
+    zero: (P_th_sup100 * eta_el_sup100 / eta_th_sup100 - P_th_sup0 * eta_el_sup0 / eta_th_sup0) / one_kW
+  - name: with both defaults the fuel is that of the engine and that of the burner, whose own efficiency of 90 % loses a fifth too
+    when: "statut_sup0 == 'default' and statut_sup100 == 'default' and id_app_inte == 'with-burner'"
+    zero: (P_th_sup100 / eta_th_sup100 - P_th_sup0 / eta_th_sup0 - (P_th_sup100 - P_th_sup0) / 72) / one_kW
+  - name: a machine without a burner has one point of full load
+    when: "id_app_inte == 'without-burner'"
+    zero: abs(eta_th_sup100 - eta_th_sup0) + abs(eta_el_sup100 - eta_el_sup0) + abs(Pw_aux_sup100 - Pw_aux_sup0) / (W_per_kW * one_kW) + abs(P_ngen / W_per_kW - P_th_sup0) / one_kW
+  - name: without a burner what is entered for it has no effect
+    when: "id_app_inte == 'without-burner'"
+    scale: { by: '0.5', of: [P_th_sup100, eta_th_sup100_saisi, eta_el_sup100_saisi, Pw_aux_sup100_saisi] }
+  - name: what is entered has no effect when the default is used
+    when: "statut_sup0 == 'default'"
+    scale: { by: '0.5', of: [eta_th_sup0_saisi, eta_el_sup0_saisi, Pw_aux_sup0_saisi] }
+  - name: the same with the burner, when the default is used
+    when: "statut_sup100 == 'default'"
+    scale: { by: '0.5', of: [eta_th_sup100_saisi, eta_el_sup100_saisi, Pw_aux_sup100_saisi] }
+  - name: a least power has no effect when the default is used
+    when: "statut_P_min == 'default'"
+    scale: { by: '0.5', of: [P_th_chp_min_saisi] }
+  - name: a loss at rest has no effect when the default is used
+    when: "statut_phi_thstab == 'default'"
+    scale: { by: '0.5', of: [phi_thstab_30_saisi] }
+  - name: a power on standby has no effect when the default is used
+    when: "statut_Pw_veille == 'default'"
+    scale: { by: '0.5', of: [Pw_aux_veille_saisi] }
+  - name: a measured least power counts as it is
+    when: "statut_P_min == 'measured'"
+    zero: P_th_chp_min - P_th_chp_min_saisi
+  - name: so does a measured loss at rest
+    when: "statut_phi_thstab == 'measured'"
+    zero: phi_thstab_30 - phi_thstab_30_saisi
+  - name: so does a measured power on standby
+    when: "statut_Pw_veille == 'measured'"
+    zero: Pw_aux_veille - Pw_aux_veille_saisi
+  - name: the engine never runs steadily above its full load
+    true: P_th_chp_min >= 0 and P_th_chp_min <= P_th_sup0
+  - name: the fuel holds more on the higher heating value, and natural gas has the largest difference
+    true: PCSI > 1 and PCSI <= 1.11
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

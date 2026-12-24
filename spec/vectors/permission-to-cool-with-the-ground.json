@@ -1,0 +1,7725 @@
+{
+ "component": "permission-to-cool-with-the-ground",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-p1-01",
+   "why": "allowed, exchange of the last hour was sufficient: nominal + half hysteresis",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.2,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.0,
+    "theta_d_aval_pc_previous": 17.3
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 13.7
+   }
+  },
+  {
+   "id": "reader-p1-02",
+   "why": "last hour insufficient: its water temperature is kept",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.2,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.0,
+    "theta_d_aval_pc_previous": 19.45
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 19.45,
+    "theta_r_amont": 13.7
+   }
+  },
+  {
+   "id": "reader-p1-03",
+   "why": "last hour exactly at the limit nominal + half hysteresis",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.2,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.0,
+    "theta_d_aval_pc_previous": 18.5
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 13.7
+   }
+  },
+  {
+   "id": "reader-p1-04",
+   "why": "first hour: no value of the hour before",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.2,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.0,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 13.7
+   }
+  },
+  {
+   "id": "reader-p1-05",
+   "why": "one group of the two in the heating season: off for all",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     1.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.2,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.0,
+    "theta_d_aval_pc_previous": 17.3
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 13.7
+   }
+  },
+  {
+   "id": "reader-p1-06",
+   "why": "source too warm",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 18.7,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.0,
+    "theta_d_aval_pc_previous": 17.3
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 17.2
+   }
+  },
+  {
+   "id": "reader-p1-07",
+   "why": "source exactly at the limit, \"inferieure\" strict",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 18.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.0,
+    "theta_d_aval_pc_previous": 17.3
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 16.5
+   }
+  },
+  {
+   "id": "reader-p1-09",
+   "why": "one group has its own heating or cooling running: Is_On false for that group only",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     1.0,
+     0.0
+    ],
+    "theta_amont": 15.2,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.0,
+    "theta_d_aval_pc_previous": 17.3
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     0,
+     1
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 13.7
+   }
+  },
+  {
+   "id": "reader-p1-10",
+   "why": "hysteresis 0, spread 5, other temperatures",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 17.1,
+    "dtheta_source": 5.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 0.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.0,
+    "theta_d_aval_pc_previous": 17.9
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 18.0,
+    "theta_r_amont": 14.6
+   }
+  },
+  {
+   "id": "reader-p1-11",
+   "why": "hysteresis at its maximum 2, water at the maximum 25",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 26.3,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 24.9,
+    "theta_d_geo_nom": 25.0,
+    "dtheta_hyst": 2.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.0,
+    "theta_d_aval_pc_previous": 17.3
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 26.0,
+    "theta_r_amont": 24.8
+   }
+  },
+  {
+   "id": "reader-p1-12",
+   "why": "no exchanger: water at nominal, no hysteresis, no condition on the source",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 19.4,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 17.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.0,
+    "theta_d_aval_pc_previous": 17.0
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 17.0
+   },
+   "readings": {
+    "warm-ground-without-an-exchanger": "as-printed"
+   }
+  },
+  {
+   "id": "reader-p1-14",
+   "why": "no exchanger, 1599 and the limit also apply (as in sheet 8.30): 17.9 > 16.5, off",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 19.4,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 17.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.0,
+    "theta_d_aval_pc_previous": 17.0
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_d_aval": 17.0,
+    "theta_r_amont": 17.9
+   }
+  },
+  {
+   "id": "reader-p1-15",
+   "why": "no exchanger, 1642 read as source to supply: water at theta_r_amont",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 19.4,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 17.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.0,
+    "theta_d_aval_pc_previous": 17.0
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 17.9
+   },
+   "readings": {
+    "warm-ground-without-an-exchanger": "as-printed",
+    "supply-without-an-exchanger": "as-the-ground-gives-it"
+   }
+  },
+  {
+   "id": "reader-p1-16",
+   "why": "no exchanger, heating season: off",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 19.4,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 17.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.0,
+    "theta_d_aval_pc_previous": 17.0
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_d_aval": 17.0
+   },
+   "readings": {
+    "warm-ground-without-an-exchanger": "as-printed"
+   }
+  },
+  {
+   "id": "reader-p1-17",
+   "why": "no exchanger, cold source with 1599 and the limit: allowed",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 14.2,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 17.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.0,
+    "theta_d_aval_pc_previous": 17.0
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 12.7,
+    "theta_r_amont": 12.7
+   },
+   "readings": {
+    "supply-without-an-exchanger": "as-the-ground-gives-it"
+   }
+  },
+  {
+   "id": "reader-p1-18",
+   "why": "lowest nominal temperature 15 accepted",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 12.9,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 13.0,
+    "theta_d_geo_nom": 15.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.0,
+    "theta_d_aval_pc_previous": 17.3
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 17.3,
+    "theta_r_amont": 11.4
+   }
+  },
+  {
+   "id": "reader-p1-19",
+   "why": "refused: nominal below 15",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.2,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 13.0,
+    "theta_d_geo_nom": 14.9,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.0,
+    "theta_d_aval_pc_previous": 17.3
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-p1-20",
+   "why": "refused: nominal above 25",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.2,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 25.1,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.0,
+    "theta_d_aval_pc_previous": 17.3
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-p1-21",
+   "why": "refused: limit of the source equal to the nominal temperature",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.2,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 18.0,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.0,
+    "theta_d_aval_pc_previous": 17.3
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-p1-22",
+   "why": "refused: limit of the source above the nominal temperature",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.2,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 19.0,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.0,
+    "theta_d_aval_pc_previous": 17.3
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-p1-23",
+   "why": "refused: hysteresis above 2",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.2,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 2.1,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.0,
+    "theta_d_aval_pc_previous": 17.3
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-p1-24",
+   "why": "refused: negative spread at the source",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.2,
+    "dtheta_source": -3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.0,
+    "theta_d_aval_pc_previous": 17.3
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-p3-01",
+   "why": "two emitters, pump kind 2",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.375,
+    "theta_d_dist": 18.5818652601142
+   }
+  },
+  {
+   "id": "reader-p3-02",
+   "why": "two emitters, pump kind 1 (constant)",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.375,
+    "theta_d_dist": 18.5818652601142
+   }
+  },
+  {
+   "id": "reader-p3-03",
+   "why": "two emitters, pump kind 3",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.375,
+    "theta_d_dist": 18.5818652601142
+   }
+  },
+  {
+   "id": "reader-p3-04",
+   "why": "pump kind 0: no pump, no electricity",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.375,
+    "theta_d_dist": 18.5818652601142
+   }
+  },
+  {
+   "id": "reader-p3-06",
+   "why": "both emitters at full flow, pump kind 2: nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.375,
+    "theta_d_dist": 18.5818652601142
+   }
+  },
+  {
+   "id": "reader-p3-07",
+   "why": "both emitters at full flow, pump kind 3: nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.375,
+    "theta_d_dist": 18.5818652601142
+   }
+  },
+  {
+   "id": "reader-p3-08",
+   "why": "only the first emitter runs; the second keeps its supply gain at nominal flow (printed)",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.375,
+    "theta_d_dist": 18.5818652601142
+   }
+  },
+  {
+   "id": "reader-p3-09",
+   "why": "only the first emitter runs; supply gains at the flow of the hour",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.375,
+    "theta_d_dist": 18.5818652601142
+   }
+  },
+  {
+   "id": "reader-p3-10",
+   "why": "no flow, constant pump stopped; only fans recoverable; 1645",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.375,
+    "theta_d_dist": 18.5818652601142
+   }
+  },
+  {
+   "id": "reader-p3-12",
+   "why": "cooling not allowed, constant pump all the same (1629 literally)",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.375,
+    "theta_d_dist": 18.5818652601142
+   }
+  },
+  {
+   "id": "reader-p3-14",
+   "why": "no flow, pump kind 2",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.375,
+    "theta_d_dist": 18.5818652601142
+   }
+  },
+  {
+   "id": "reader-p3-15",
+   "why": "no flow, pump kind 3",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.375,
+    "theta_d_dist": 18.5818652601142
+   }
+  },
+  {
+   "id": "reader-p3-16",
+   "why": "return gains positive as printed: supply and return cancel",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.375,
+    "theta_d_dist": 18.5818652601142
+   }
+  },
+  {
+   "id": "reader-p3-17",
+   "why": "1625 as printed: mixes the outlet of the emitters, gains of the return pipes in the groups lost",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.375,
+    "theta_d_dist": 18.5818652601142
+   }
+  },
+  {
+   "id": "reader-p3-18",
+   "why": "U_vc_Lmax.L_max read as the whole length",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.375,
+    "theta_d_dist": 18.5818652601142
+   }
+  },
+  {
+   "id": "reader-p3-19",
+   "why": "b=1 means outside, as in 924, 932 and 933",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.75,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 30.125,
+    "theta_d_dist": 18.6072319604313
+   }
+  },
+  {
+   "id": "reader-p3-20",
+   "why": "b=1: pipes wholly inside, 26 degrees",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.0,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 26.0,
+    "theta_d_dist": 18.5691819099557
+   }
+  },
+  {
+   "id": "reader-p3-21",
+   "why": "b=0: pipes at outdoor temperature",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 1.0,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 31.5,
+    "theta_d_dist": 18.6199153105899
+   }
+  },
+  {
+   "id": "reader-p3-22",
+   "why": "b=0 and a cold night: water loses heat on the way",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 1.0,
+    "theta_ext": 12.0,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 12.0,
+    "theta_d_dist": 18.4400423447051
+   }
+  },
+  {
+   "id": "reader-p3-23",
+   "why": "no pipes between the groups",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.375,
+    "theta_d_dist": 18.5
+   }
+  },
+  {
+   "id": "reader-p3-24",
+   "why": "flow without 3600, as printed",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.375,
+    "theta_d_dist": 18.500022845688
+   },
+   "readings": {
+    "seconds-or-hours": "as-printed"
+   }
+  },
+  {
+   "id": "reader-p3-26",
+   "why": "very small flow: return water passes the surroundings (as printed)",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 240.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.375,
+    "theta_d_dist": 18.7265898026753
+   }
+  },
+  {
+   "id": "reader-p3-27",
+   "why": "very small flow: bounded",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 240.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.375,
+    "theta_d_dist": 18.7265898026753
+   }
+  },
+  {
+   "id": "reader-p3-29",
+   "why": "refused: b above 1",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": -0.19999999999999996,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-p3-32",
+   "why": "refused: negative length",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": -5.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-day-02-h1",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 1",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 14.6,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 21.2,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 13.1
+   }
+  },
+  {
+   "id": "reader-day-02-h1",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 1",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 21.2,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 24.8,
+    "theta_d_dist": 18.5581128043628
+   }
+  },
+  {
+   "id": "reader-day-02-h4",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 4",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 14.75,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 19.3,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 13.25
+   }
+  },
+  {
+   "id": "reader-day-02-h4",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 4",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 19.3,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 24.325,
+    "theta_d_dist": 18.5537312833989
+   }
+  },
+  {
+   "id": "reader-day-02-h7",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 7",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 14.9,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 20.9,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 13.4
+   }
+  },
+  {
+   "id": "reader-day-02-h7",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 7",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 20.9,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 24.725,
+    "theta_d_dist": 18.5574209852632
+   }
+  },
+  {
+   "id": "reader-day-02-h10",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 10",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.05,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 26.7,
+    "theta_d_aval_pc_previous": 13.5004960199862
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 13.55
+   }
+  },
+  {
+   "id": "reader-day-02-h10",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 10",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 26.7,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 26.175,
+    "theta_d_dist": 18.5707961545213
+   }
+  },
+  {
+   "id": "reader-day-02-h13",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 13",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.2,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 31.0,
+    "theta_d_aval_pc_previous": 14.8517439714156
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 13.7
+   }
+  },
+  {
+   "id": "reader-day-02-h13",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 13",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.0,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.25,
+    "theta_d_dist": 18.5807122282816
+   }
+  },
+  {
+   "id": "reader-day-02-h16",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 16",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.35,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 33.2,
+    "theta_d_aval_pc_previous": 17.8235820828686
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 13.85
+   }
+  },
+  {
+   "id": "reader-day-02-h16",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 16",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 33.2,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.8,
+    "theta_d_dist": 18.585785568345
+   }
+  },
+  {
+   "id": "reader-day-02-h19",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 19",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.5,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 30.4,
+    "theta_d_aval_pc_previous": 18.2853111835749
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 14.0
+   }
+  },
+  {
+   "id": "reader-day-02-h19",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 19",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 30.4,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.1,
+    "theta_d_dist": 18.5793285900825
+   }
+  },
+  {
+   "id": "reader-day-02-h22",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 22",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.65,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 25.2,
+    "theta_d_aval_pc_previous": 14.7042180034429
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 14.15
+   }
+  },
+  {
+   "id": "reader-day-02-h22",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 22",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 25.2,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 25.8,
+    "theta_d_dist": 18.5673370590235
+   }
+  },
+  {
+   "id": "reader-day-04-h3",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 3",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 14.7,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 19.8,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 13.2
+   }
+  },
+  {
+   "id": "reader-day-04-h3",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 3",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 19.8,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 24.45,
+    "theta_d_dist": 18.5548843152315
+   }
+  },
+  {
+   "id": "reader-day-04-h6",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 6",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 14.85,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 19.6,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 13.35
+   }
+  },
+  {
+   "id": "reader-day-04-h6",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 6",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 19.6,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 24.4,
+    "theta_d_dist": 18.5544231024985
+   }
+  },
+  {
+   "id": "reader-day-04-h9",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 9",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 24.9,
+    "theta_d_aval_pc_previous": 13.4520929119643
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 13.5
+   }
+  },
+  {
+   "id": "reader-day-04-h9",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 9",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 24.9,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 25.725,
+    "theta_d_dist": 18.566645239924
+   }
+  },
+  {
+   "id": "reader-day-04-h12",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 12",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.15,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 29.8,
+    "theta_d_aval_pc_previous": 17.995626140046
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 13.65
+   }
+  },
+  {
+   "id": "reader-day-04-h12",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 12",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 29.8,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 26.95,
+    "theta_d_dist": 18.5779449518834
+   }
+  },
+  {
+   "id": "reader-day-04-h15",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 15",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.3,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 32.9,
+    "theta_d_aval_pc_previous": 21.7405516730149
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 21.7405516730149,
+    "theta_r_amont": 13.8
+   }
+  },
+  {
+   "id": "reader-day-04-h15",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 15",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 21.7405516730149,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 32.9,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.725,
+    "theta_d_dist": 21.7957537483872
+   }
+  },
+  {
+   "id": "reader-day-04-h18",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 18",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.45,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 31.9,
+    "theta_d_aval_pc_previous": 23.0938105940725
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 23.0938105940725,
+    "theta_r_amont": 13.95
+   }
+  },
+  {
+   "id": "reader-day-04-h18",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 18",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 23.0938105940725,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.9,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.475,
+    "theta_d_dist": 23.1342238008698
+   }
+  },
+  {
+   "id": "reader-day-04-h21",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 21",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.6,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 26.9,
+    "theta_d_aval_pc_previous": 22.8918969785715
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 22.8918969785715,
+    "theta_r_amont": 14.1
+   }
+  },
+  {
+   "id": "reader-day-04-h21",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 21",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 22.8918969785715,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 26.9,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 26.225,
+    "theta_d_dist": 22.9226423696517
+   }
+  },
+  {
+   "id": "reader-day-04-h24",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 24",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.75,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 22.4,
+    "theta_d_aval_pc_previous": 16.1580390091483
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 14.25
+   }
+  },
+  {
+   "id": "reader-day-04-h24",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 24",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 22.4,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 25.1,
+    "theta_d_dist": 18.560880080761
+   }
+  },
+  {
+   "id": "reader-day-05-h3",
+   "why": "same with rejected heat limited to P_n_geo, hour 3",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 14.7,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 19.8,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 13.2
+   }
+  },
+  {
+   "id": "reader-day-05-h3",
+   "why": "same with rejected heat limited to P_n_geo, hour 3",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 19.8,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 24.45,
+    "theta_d_dist": 18.5548843152315
+   }
+  },
+  {
+   "id": "reader-day-05-h6",
+   "why": "same with rejected heat limited to P_n_geo, hour 6",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 14.85,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 19.6,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 13.35
+   }
+  },
+  {
+   "id": "reader-day-05-h6",
+   "why": "same with rejected heat limited to P_n_geo, hour 6",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 19.6,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 24.4,
+    "theta_d_dist": 18.5544231024985
+   }
+  },
+  {
+   "id": "reader-day-05-h9",
+   "why": "same with rejected heat limited to P_n_geo, hour 9",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 24.9,
+    "theta_d_aval_pc_previous": 13.4520929119643
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 13.5
+   }
+  },
+  {
+   "id": "reader-day-05-h9",
+   "why": "same with rejected heat limited to P_n_geo, hour 9",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 24.9,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 25.725,
+    "theta_d_dist": 18.566645239924
+   }
+  },
+  {
+   "id": "reader-day-05-h12",
+   "why": "same with rejected heat limited to P_n_geo, hour 12",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.15,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 29.8,
+    "theta_d_aval_pc_previous": 17.995626140046
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 13.65
+   }
+  },
+  {
+   "id": "reader-day-05-h12",
+   "why": "same with rejected heat limited to P_n_geo, hour 12",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 29.8,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 26.95,
+    "theta_d_dist": 18.5779449518834
+   }
+  },
+  {
+   "id": "reader-day-05-h15",
+   "why": "same with rejected heat limited to P_n_geo, hour 15",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.3,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 32.9,
+    "theta_d_aval_pc_previous": 21.7405516730149
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 21.7405516730149,
+    "theta_r_amont": 13.8
+   }
+  },
+  {
+   "id": "reader-day-05-h15",
+   "why": "same with rejected heat limited to P_n_geo, hour 15",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 21.7405516730149,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 32.9,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.725,
+    "theta_d_dist": 21.7957537483872
+   }
+  },
+  {
+   "id": "reader-day-05-h18",
+   "why": "same with rejected heat limited to P_n_geo, hour 18",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.45,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 31.9,
+    "theta_d_aval_pc_previous": 23.0938105940725
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 23.0938105940725,
+    "theta_r_amont": 13.95
+   }
+  },
+  {
+   "id": "reader-day-05-h18",
+   "why": "same with rejected heat limited to P_n_geo, hour 18",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 23.0938105940725,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.9,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 27.475,
+    "theta_d_dist": 23.1342238008698
+   }
+  },
+  {
+   "id": "reader-day-05-h21",
+   "why": "same with rejected heat limited to P_n_geo, hour 21",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.6,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 26.9,
+    "theta_d_aval_pc_previous": 22.8918969785715
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 22.8918969785715,
+    "theta_r_amont": 14.1
+   }
+  },
+  {
+   "id": "reader-day-05-h21",
+   "why": "same with rejected heat limited to P_n_geo, hour 21",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 22.8918969785715,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 26.9,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 26.225,
+    "theta_d_dist": 22.9226423696517
+   }
+  },
+  {
+   "id": "reader-day-05-h24",
+   "why": "same with rejected heat limited to P_n_geo, hour 24",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 15.75,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18.0,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.5,
+     0.5
+    ],
+    "L_vc_dist": 0.0,
+    "U_vc_dist": 0.0,
+    "b_dist": 0.0,
+    "theta_ext": 22.4,
+    "theta_d_aval_pc_previous": 16.1580390091483
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_d_aval": 18.5,
+    "theta_r_amont": 14.25
+   }
+  },
+  {
+   "id": "reader-day-05-h24",
+   "why": "same with rejected heat limited to P_n_geo, hour 24",
+   "origin": "independent-reading",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "systeme_actif": [
+     0.0,
+     0.0
+    ],
+    "theta_amont": 10.0,
+    "dtheta_source": 3.0,
+    "theta_r_source_lim": 12.0,
+    "theta_d_geo_nom": 18.5,
+    "dtheta_hyst": 1.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "L_vc_dist": 86.0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 22.4,
+    "theta_d_aval_pc_previous": 18.0
+   },
+   "expect": {
+    "q_nom_dist": 1.07,
+    "theta_amb_fr": 25.1,
+    "theta_d_dist": 18.560880080761
+   }
+  },
+  {
+   "id": "cold-ground",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_r_amont": 12.5,
+    "theta_d_aval": 18.5,
+    "q_nom_dist": 1.05,
+    "theta_amb_fr": 27.375,
+    "UA_vc_dist": 11.61,
+    "theta_d_dist": 18.583417270191227
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1229.4158333333332
+   }
+  },
+  {
+   "id": "exchanger-too-small-in-the-hour-before",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 20.4
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_r_amont": 12.5,
+    "theta_d_aval": 20.4,
+    "q_nom_dist": 1.05,
+    "theta_amb_fr": 27.375,
+    "UA_vc_dist": 11.61,
+    "theta_d_dist": 20.46555892502353
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1229.4158333333332
+   }
+  },
+  {
+   "id": "hour-before-exactly-at-the-control",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 18.5
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_r_amont": 12.5,
+    "theta_d_aval": 18.5,
+    "q_nom_dist": 1.05,
+    "theta_amb_fr": 27.375,
+    "UA_vc_dist": 11.61,
+    "theta_d_dist": 18.583417270191227
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1229.4158333333332
+   }
+  },
+  {
+   "id": "one-group-in-its-heating-season",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     1
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 12.5,
+    "theta_d_aval": 18.5,
+    "q_nom_dist": 1.05,
+    "theta_amb_fr": 27.375,
+    "UA_vc_dist": 11.61,
+    "theta_d_dist": 18.583417270191227
+   },
+   "intermediate": {
+    "Is_saison_ch": 1,
+    "H_nom_dist": 1229.4158333333332
+   }
+  },
+  {
+   "id": "one-group-is-heated",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     1
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     0
+    ],
+    "theta_r_amont": 12.5,
+    "theta_d_aval": 18.5,
+    "q_nom_dist": 1.05,
+    "theta_amb_fr": 27.375,
+    "UA_vc_dist": 11.61,
+    "theta_d_dist": 18.583417270191227
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1229.4158333333332
+   }
+  },
+  {
+   "id": "ground-at-its-limit",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 18,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 16.5,
+    "theta_d_aval": 18.5,
+    "q_nom_dist": 1.05,
+    "theta_amb_fr": 27.375,
+    "UA_vc_dist": 11.61,
+    "theta_d_dist": 18.583417270191227
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1229.4158333333332
+   }
+  },
+  {
+   "id": "ground-just-below-its-limit",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 17.9,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_r_amont": 16.4,
+    "theta_d_aval": 18.5,
+    "q_nom_dist": 1.05,
+    "theta_amb_fr": 27.375,
+    "UA_vc_dist": 11.61,
+    "theta_d_dist": 18.583417270191227
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1229.4158333333332
+   }
+  },
+  {
+   "id": "ground-too-warm",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 19,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 17.5,
+    "theta_d_aval": 18.5,
+    "q_nom_dist": 1.05,
+    "theta_amb_fr": 27.375,
+    "UA_vc_dist": 11.61,
+    "theta_d_dist": 18.583417270191227
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1229.4158333333332
+   }
+  },
+  {
+   "id": "without-an-exchanger",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 20.4
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_r_amont": 12.5,
+    "theta_d_aval": 18,
+    "q_nom_dist": 1.05,
+    "theta_amb_fr": 27.375,
+    "UA_vc_dist": 11.61,
+    "theta_d_dist": 18.088116834709044
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1229.4158333333332
+   }
+  },
+  {
+   "id": "without-an-exchanger-and-too-warm",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 22,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 20.5,
+    "theta_d_aval": 18,
+    "q_nom_dist": 1.05,
+    "theta_amb_fr": 27.375,
+    "UA_vc_dist": 11.61,
+    "theta_d_dist": 18.088116834709044
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1229.4158333333332
+   }
+  },
+  {
+   "id": "without-an-exchanger-at-the-limit",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 18,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 16.5,
+    "theta_d_aval": 18,
+    "q_nom_dist": 1.05,
+    "theta_amb_fr": 27.375,
+    "UA_vc_dist": 11.61,
+    "theta_d_dist": 18.088116834709044
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1229.4158333333332
+   }
+  },
+  {
+   "id": "pipes-among-the-rooms",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_r_amont": 12.5,
+    "theta_d_aval": 18.5,
+    "q_nom_dist": 1.05,
+    "theta_amb_fr": 26,
+    "UA_vc_dist": 11.61,
+    "theta_d_dist": 18.570493467767236
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1229.4158333333332
+   }
+  },
+  {
+   "id": "pipes-as-warm-as-outdoors",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 1,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_r_amont": 12.5,
+    "theta_d_aval": 18.5,
+    "q_nom_dist": 1.05,
+    "theta_amb_fr": 31.5,
+    "UA_vc_dist": 11.61,
+    "theta_d_dist": 18.622188677463207
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1229.4158333333332
+   }
+  },
+  {
+   "id": "cold-night",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 1,
+    "theta_ext": 12,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_r_amont": 12.5,
+    "theta_d_aval": 18.5,
+    "q_nom_dist": 1.05,
+    "theta_amb_fr": 12,
+    "UA_vc_dist": 11.61,
+    "theta_d_dist": 18.438905661268397
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1229.4158333333332
+   }
+  },
+  {
+   "id": "no-shared-pipes",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 0,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_r_amont": 12.5,
+    "theta_d_aval": 18.5,
+    "q_nom_dist": 1.05,
+    "theta_amb_fr": 27.375,
+    "UA_vc_dist": 0,
+    "theta_d_dist": 18.5
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1229.4158333333332
+   }
+  },
+  {
+   "id": "pipes-that-lose-nothing",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_r_amont": 12.5,
+    "theta_d_aval": 18.5,
+    "q_nom_dist": 1.05,
+    "theta_amb_fr": 27.375,
+    "UA_vc_dist": 0,
+    "theta_d_dist": 18.5
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1229.4158333333332
+   }
+  },
+  {
+   "id": "water-that-does-not-warm",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 0,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_r_amont": 14,
+    "theta_d_aval": 18.5,
+    "q_nom_dist": 1.05,
+    "theta_amb_fr": 27.375,
+    "UA_vc_dist": 11.61,
+    "theta_d_dist": 18.583417270191227
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1229.4158333333332
+   }
+  },
+  {
+   "id": "one-emitter",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1
+    ],
+    "theta_r_amont": 12.5,
+    "theta_d_aval": 18.5,
+    "q_nom_dist": 0.6,
+    "theta_amb_fr": 27.375,
+    "UA_vc_dist": 11.61,
+    "theta_d_dist": 18.645467497417627
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 702.5233333333333
+   }
+  },
+  {
+   "id": "lowest-set-value",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 12,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 14,
+    "theta_d_geo_nom": 15,
+    "dtheta_hyst": 0,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_r_amont": 10.5,
+    "theta_d_aval": 17,
+    "q_nom_dist": 1.05,
+    "theta_amb_fr": 27.375,
+    "UA_vc_dist": 11.61,
+    "theta_d_dist": 17.097515963744673
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1229.4158333333332
+   }
+  },
+  {
+   "id": "highest-set-value",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 24,
+    "theta_d_geo_nom": 25,
+    "dtheta_hyst": 2,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_r_amont": 12.5,
+    "theta_d_aval": 26,
+    "q_nom_dist": 1.05,
+    "theta_amb_fr": 27.375,
+    "UA_vc_dist": 11.61,
+    "theta_d_dist": 26.012923802423995
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1229.4158333333332
+   }
+  },
+  {
+   "id": "refused-season",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0.5
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-other-system",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     2
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-flow",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-emitters",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [],
+    "systeme_actif": [],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-warming",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": -1,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-set-value-too-low",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 13,
+    "theta_d_geo_nom": 14.9,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-set-value-too-high",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 25.1,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-hysteresis",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": -0.1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-large-hysteresis",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 2.1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "lowest-limit",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 0,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 12.5,
+    "theta_d_aval": 18.5,
+    "q_nom_dist": 1.05,
+    "theta_amb_fr": 27.375,
+    "UA_vc_dist": 11.61,
+    "theta_d_dist": 18.583417270191227
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1229.4158333333332
+   }
+  },
+  {
+   "id": "refused-limit-below-the-table",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": -0.1,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-limit-at-the-set-value",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 18,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-length",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": -1,
+    "U_vc_dist": 0.27,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-loss",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": -0.1,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-b-below-zero",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": -0.1,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-b-above-one",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.27,
+    "b_dist": 1.1,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-endless-pipes",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.5,
+    "theta_d_geo_nom": 18,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.6,
+     0.45
+    ],
+    "L_vc_dist": 9000,
+    "U_vc_dist": 1,
+    "b_dist": 0.25,
+    "theta_ext": 31.5,
+    "theta_d_aval_pc_previous": 17
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 23.4,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.05,
+    "theta_d_geo_nom": 20.51,
+    "dtheta_hyst": 2,
+    "q_nom_em": [
+     0.4,
+     0.36
+    ],
+    "L_vc_dist": 63,
+    "U_vc_dist": 0.58,
+    "b_dist": 0.54,
+    "theta_ext": 17.4,
+    "theta_d_aval_pc_previous": 21.3
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 21.9,
+    "theta_d_aval": 21.51,
+    "q_nom_dist": 0.76,
+    "theta_amb_fr": 21.356,
+    "UA_vc_dist": 18.27,
+    "theta_d_dist": 21.506870315231243
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 889.8628888888888
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     1,
+     0
+    ],
+    "theta_amont": 21.3,
+    "dtheta_source": 0.2,
+    "theta_r_source_lim": 21.1,
+    "theta_d_geo_nom": 22.15,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.16,
+     0.74
+    ],
+    "L_vc_dist": 68,
+    "U_vc_dist": 0.4,
+    "b_dist": 1,
+    "theta_ext": 12.9,
+    "theta_d_aval_pc_previous": 21.8
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 21.2,
+    "theta_d_aval": 22.65,
+    "q_nom_dist": 1.9,
+    "theta_amb_fr": 12.9,
+    "UA_vc_dist": 13.6,
+    "theta_d_dist": 22.590576947351046
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 2224.657222222222
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 14.9,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 13.04,
+    "theta_d_geo_nom": 15.74,
+    "dtheta_hyst": 1.5,
+    "q_nom_em": [
+     0.45
+    ],
+    "L_vc_dist": 165,
+    "U_vc_dist": 0.55,
+    "b_dist": 0,
+    "theta_ext": 25.9,
+    "theta_d_aval_pc_previous": 15.9
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0
+    ],
+    "theta_r_amont": 13.4,
+    "theta_d_aval": 15.74,
+    "q_nom_dist": 0.45,
+    "theta_amb_fr": 26,
+    "UA_vc_dist": 45.375,
+    "theta_d_dist": 16.587096873976492
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 526.8925
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 19.6,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 12.03,
+    "theta_d_geo_nom": 15.17,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.31,
+     0.37
+    ],
+    "L_vc_dist": 185,
+    "U_vc_dist": 0.51,
+    "b_dist": 0.33,
+    "theta_ext": 34.1,
+    "theta_d_aval_pc_previous": 18.7
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 18.1,
+    "theta_d_aval": 18.7,
+    "q_nom_dist": 1.68,
+    "theta_amb_fr": 28.673,
+    "UA_vc_dist": 47.175,
+    "theta_d_dist": 18.93634270482623
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1967.0653333333332
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 17.9,
+    "dtheta_source": 1,
+    "theta_r_source_lim": 23.61,
+    "theta_d_geo_nom": 24.04,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.15,
+     0.18
+    ],
+    "L_vc_dist": 129,
+    "U_vc_dist": 0.5,
+    "b_dist": 0.6,
+    "theta_ext": 15.1,
+    "theta_d_aval_pc_previous": 20.9
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_r_amont": 17.4,
+    "theta_d_aval": 24.04,
+    "q_nom_dist": 1.33,
+    "theta_amb_fr": 19.46,
+    "UA_vc_dist": 32.25,
+    "theta_d_dist": 23.946122789536826
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1557.2600555555555
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     1,
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0,
+     0
+    ],
+    "theta_amont": 22.3,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 14.17,
+    "theta_d_geo_nom": 16.61,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.91,
+     0.15,
+     0.42
+    ],
+    "L_vc_dist": 124,
+    "U_vc_dist": 0.27,
+    "b_dist": 1,
+    "theta_ext": 23.2,
+    "theta_d_aval_pc_previous": 17.4
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0,
+     0
+    ],
+    "theta_r_amont": 20.8,
+    "theta_d_aval": 17.4,
+    "q_nom_dist": 2.48,
+    "theta_amb_fr": 23.2,
+    "UA_vc_dist": 16.74,
+    "theta_d_dist": 17.433340508931252
+   },
+   "intermediate": {
+    "Is_saison_ch": 1,
+    "H_nom_dist": 2903.763111111111
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     1
+    ],
+    "theta_amont": 10.4,
+    "dtheta_source": 1.6,
+    "theta_r_source_lim": 20.95,
+    "theta_d_geo_nom": 21.96,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.74,
+     0.95
+    ],
+    "L_vc_dist": 182,
+    "U_vc_dist": 0.49,
+    "b_dist": 0,
+    "theta_ext": 15.6,
+    "theta_d_aval_pc_previous": 25.7
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     0
+    ],
+    "theta_r_amont": 9.6,
+    "theta_d_aval": 25.7,
+    "q_nom_dist": 1.69,
+    "theta_amb_fr": 26,
+    "UA_vc_dist": 44.59,
+    "theta_d_dist": 25.706684926720975
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1978.7740555555556
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 9.1,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 22.54,
+    "theta_d_geo_nom": 23.66,
+    "dtheta_hyst": 1.8,
+    "q_nom_em": [
+     1.05,
+     0.58
+    ],
+    "L_vc_dist": 81,
+    "U_vc_dist": 0.03,
+    "b_dist": 0.41,
+    "theta_ext": 22.7,
+    "theta_d_aval_pc_previous": 22.8
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_r_amont": 7.6,
+    "theta_d_aval": 24.56,
+    "q_nom_dist": 1.63,
+    "theta_amb_fr": 24.647,
+    "UA_vc_dist": 1.215,
+    "theta_d_dist": 24.56005536817454
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1908.5217222222223
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 21.7,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 14.58,
+    "theta_d_geo_nom": 21.01,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.58,
+     1.69
+    ],
+    "L_vc_dist": 186,
+    "U_vc_dist": 0.57,
+    "b_dist": 0,
+    "theta_ext": 36.8,
+    "theta_d_aval_pc_previous": 18.8
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 20.2,
+    "theta_d_aval": 21.01,
+    "q_nom_dist": 3.27,
+    "theta_amb_fr": 26,
+    "UA_vc_dist": 53.01,
+    "theta_d_dist": 21.078612776934076
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 3828.7521666666667
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "systeme_actif": [
+     1,
+     0
+    ],
+    "theta_amont": 16,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 18.17,
+    "theta_d_geo_nom": 22.73,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.81,
+     1.11
+    ],
+    "L_vc_dist": 80,
+    "U_vc_dist": 0.4,
+    "b_dist": 0,
+    "theta_ext": 15.3,
+    "theta_d_aval_pc_previous": 22.1
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 14.5,
+    "theta_d_aval": 23.23,
+    "q_nom_dist": 1.92,
+    "theta_amb_fr": 26,
+    "UA_vc_dist": 16,
+    "theta_d_dist": 23.249644739890407
+   },
+   "intermediate": {
+    "Is_saison_ch": 1,
+    "H_nom_dist": 2248.074666666667
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14.7,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 13.01,
+    "theta_d_geo_nom": 19.43,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.62,
+     1.95
+    ],
+    "L_vc_dist": 110,
+    "U_vc_dist": 0.39,
+    "b_dist": 1,
+    "theta_ext": 12.7,
+    "theta_d_aval_pc_previous": 15.6
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 13.2,
+    "theta_d_aval": 19.93,
+    "q_nom_dist": 3.57,
+    "theta_amb_fr": 12.7,
+    "UA_vc_dist": 21.45,
+    "theta_d_dist": 19.89299375690834
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 4180.013833333333
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0,
+     0,
+     1
+    ],
+    "systeme_actif": [
+     0,
+     0,
+     1
+    ],
+    "theta_amont": 22.4,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 19.15,
+    "theta_d_geo_nom": 22.01,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.61,
+     1.35,
+     1.93
+    ],
+    "L_vc_dist": 110,
+    "U_vc_dist": 0.19,
+    "b_dist": 0,
+    "theta_ext": 31.3,
+    "theta_d_aval_pc_previous": 18.5
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0,
+     0
+    ],
+    "theta_r_amont": 20.9,
+    "theta_d_aval": 22.01,
+    "q_nom_dist": 3.89,
+    "theta_amb_fr": 26,
+    "UA_vc_dist": 10.45,
+    "theta_d_dist": 22.019143914541445
+   },
+   "intermediate": {
+    "Is_saison_ch": 1,
+    "H_nom_dist": 4554.692944444444
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "systeme_actif": [
+     1,
+     0
+    ],
+    "theta_amont": 18.4,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 12.71,
+    "theta_d_geo_nom": 17.52,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.32,
+     1.52
+    ],
+    "L_vc_dist": 84,
+    "U_vc_dist": 0.49,
+    "b_dist": 0,
+    "theta_ext": 28.4,
+    "theta_d_aval_pc_previous": 20
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 16.9,
+    "theta_d_aval": 20,
+    "q_nom_dist": 1.84,
+    "theta_amb_fr": 26,
+    "UA_vc_dist": 20.58,
+    "theta_d_dist": 20.057042680995743
+   },
+   "intermediate": {
+    "Is_saison_ch": 1,
+    "H_nom_dist": 2154.4048888888888
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 14.2,
+    "dtheta_source": 4.6,
+    "theta_r_source_lim": 12.76,
+    "theta_d_geo_nom": 17.89,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.68
+    ],
+    "L_vc_dist": 9,
+    "U_vc_dist": 0.45,
+    "b_dist": 0,
+    "theta_ext": 19.6,
+    "theta_d_aval_pc_previous": 21.2
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1
+    ],
+    "theta_r_amont": 11.9,
+    "theta_d_aval": 21.2,
+    "q_nom_dist": 1.68,
+    "theta_amb_fr": 26,
+    "UA_vc_dist": 2.025,
+    "theta_d_dist": 21.204938829062232
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1967.0653333333332
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     1
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 10.8,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 17.62,
+    "theta_d_geo_nom": 21.89,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.32
+    ],
+    "L_vc_dist": 157,
+    "U_vc_dist": 0.47,
+    "b_dist": 1,
+    "theta_ext": 22,
+    "theta_d_aval_pc_previous": 24.3
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0
+    ],
+    "theta_r_amont": 9.3,
+    "theta_d_aval": 24.3,
+    "q_nom_dist": 0.32,
+    "theta_amb_fr": 22,
+    "UA_vc_dist": 36.895,
+    "theta_d_dist": 24.084144604812785
+   },
+   "intermediate": {
+    "Is_saison_ch": 1,
+    "H_nom_dist": 374.6791111111111
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     1
+    ],
+    "theta_amont": 10.9,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 11.46,
+    "theta_d_geo_nom": 15.86,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.71,
+     1.58
+    ],
+    "L_vc_dist": 56,
+    "U_vc_dist": 0.26,
+    "b_dist": 1,
+    "theta_ext": 26,
+    "theta_d_aval_pc_previous": 15.7
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     0
+    ],
+    "theta_r_amont": 9.4,
+    "theta_d_aval": 16.36,
+    "q_nom_dist": 2.29,
+    "theta_amb_fr": 26,
+    "UA_vc_dist": 7.28,
+    "theta_d_dist": 16.386138114166247
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 2681.2973888888887
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 22.3,
+    "dtheta_source": 4.9,
+    "theta_r_source_lim": 12.37,
+    "theta_d_geo_nom": 20.28,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.74,
+     0.71
+    ],
+    "L_vc_dist": 15,
+    "U_vc_dist": 0.17,
+    "b_dist": 1,
+    "theta_ext": 26.4,
+    "theta_d_aval_pc_previous": 14.5
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 19.85,
+    "theta_d_aval": 20.78,
+    "q_nom_dist": 1.45,
+    "theta_amb_fr": 26.4,
+    "UA_vc_dist": 1.275,
+    "theta_d_dist": 20.784218965275862
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1697.7647222222222
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 23.7,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 22.17,
+    "theta_d_geo_nom": 23.13,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.29
+    ],
+    "L_vc_dist": 150,
+    "U_vc_dist": 0.44,
+    "b_dist": 1,
+    "theta_ext": 24.4,
+    "theta_d_aval_pc_previous": 27.1
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0
+    ],
+    "theta_r_amont": 22.2,
+    "theta_d_aval": 23.13,
+    "q_nom_dist": 0.29,
+    "theta_amb_fr": 24.4,
+    "UA_vc_dist": 33,
+    "theta_d_dist": 23.247707213643164
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 339.55294444444445
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 9.8,
+    "dtheta_source": 0.2,
+    "theta_r_source_lim": 18.71,
+    "theta_d_geo_nom": 21.91,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.34
+    ],
+    "L_vc_dist": 17,
+    "U_vc_dist": 0.08,
+    "b_dist": 0.16,
+    "theta_ext": 33.4,
+    "theta_d_aval_pc_previous": 22.3
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1
+    ],
+    "theta_r_amont": 9.7,
+    "theta_d_aval": 22.41,
+    "q_nom_dist": 1.34,
+    "theta_amb_fr": 27.184,
+    "UA_vc_dist": 0.68,
+    "theta_d_dist": 22.41206863049896
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1568.9687777777779
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 19.4,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 17.62,
+    "theta_d_geo_nom": 18.23,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.41,
+     0.52
+    ],
+    "L_vc_dist": 86,
+    "U_vc_dist": 0.01,
+    "b_dist": 1,
+    "theta_ext": 16.9,
+    "theta_d_aval_pc_previous": 21.2
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 17.9,
+    "theta_d_aval": 21.2,
+    "q_nom_dist": 0.93,
+    "theta_amb_fr": 16.9,
+    "UA_vc_dist": 0.43,
+    "theta_d_dist": 21.1983023087163
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1088.9111666666668
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     1
+    ],
+    "theta_amont": 21.6,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 14.09,
+    "theta_d_geo_nom": 18.1,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.17
+    ],
+    "L_vc_dist": 171,
+    "U_vc_dist": 0.32,
+    "b_dist": 1,
+    "theta_ext": 33.9,
+    "theta_d_aval_pc_previous": 20.5
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0
+    ],
+    "theta_r_amont": 20.1,
+    "theta_d_aval": 20.5,
+    "q_nom_dist": 1.17,
+    "theta_amb_fr": 33.9,
+    "UA_vc_dist": 27.36,
+    "theta_d_dist": 20.76497822167598
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1369.9205
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 18.3,
+    "dtheta_source": 0.2,
+    "theta_r_source_lim": 14.14,
+    "theta_d_geo_nom": 20.96,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.12
+    ],
+    "L_vc_dist": 115,
+    "U_vc_dist": 0.2,
+    "b_dist": 0,
+    "theta_ext": 27.8,
+    "theta_d_aval_pc_previous": 22.8
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0
+    ],
+    "theta_r_amont": 18.2,
+    "theta_d_aval": 22.8,
+    "q_nom_dist": 0.12,
+    "theta_amb_fr": 26,
+    "UA_vc_dist": 11.5,
+    "theta_d_dist": 23.051615902854383
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 140.50466666666668
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     1
+    ],
+    "systeme_actif": [
+     0,
+     1
+    ],
+    "theta_amont": 21.4,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 15.24,
+    "theta_d_geo_nom": 19.62,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.06,
+     1.09
+    ],
+    "L_vc_dist": 196,
+    "U_vc_dist": 0.11,
+    "b_dist": 1,
+    "theta_ext": 36.1,
+    "theta_d_aval_pc_previous": 14.2
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 19.9,
+    "theta_d_aval": 20.12,
+    "q_nom_dist": 2.15,
+    "theta_amb_fr": 36.1,
+    "UA_vc_dist": 10.78,
+    "theta_d_dist": 20.18828395868511
+   },
+   "intermediate": {
+    "Is_saison_ch": 1,
+    "H_nom_dist": 2517.3752777777777
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 13.6,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 13.14,
+    "theta_d_geo_nom": 16.13,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.13
+    ],
+    "L_vc_dist": 173,
+    "U_vc_dist": 0.21,
+    "b_dist": 0.24,
+    "theta_ext": 33.5,
+    "theta_d_aval_pc_previous": 11.3
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1
+    ],
+    "theta_r_amont": 12.1,
+    "theta_d_aval": 16.13,
+    "q_nom_dist": 1.13,
+    "theta_amb_fr": 27.8,
+    "UA_vc_dist": 18.165,
+    "theta_d_dist": 16.289128227309984
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1323.0856111111111
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0,
+     1
+    ],
+    "systeme_actif": [
+     1,
+     0,
+     0
+    ],
+    "theta_amont": 11,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 15.32,
+    "theta_d_geo_nom": 17.75,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.61,
+     1.51,
+     1.87
+    ],
+    "L_vc_dist": 3,
+    "U_vc_dist": 0.42,
+    "b_dist": 1,
+    "theta_ext": 14.8,
+    "theta_d_aval_pc_previous": 20.9
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0,
+     0
+    ],
+    "theta_r_amont": 9.5,
+    "theta_d_aval": 20.9,
+    "q_nom_dist": 4.99,
+    "theta_amb_fr": 14.8,
+    "UA_vc_dist": 0.63,
+    "theta_d_dist": 20.89934228624871
+   },
+   "intermediate": {
+    "Is_saison_ch": 1,
+    "H_nom_dist": 5842.652388888889
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 9.8,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 18.17,
+    "theta_d_geo_nom": 24.15,
+    "dtheta_hyst": 1.7,
+    "q_nom_em": [
+     0.59,
+     1.01
+    ],
+    "L_vc_dist": 141,
+    "U_vc_dist": 0.37,
+    "b_dist": 0.52,
+    "theta_ext": 26.2,
+    "theta_d_aval_pc_previous": 23.3
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_r_amont": 8.3,
+    "theta_d_aval": 24.15,
+    "q_nom_dist": 1.6,
+    "theta_amb_fr": 26.104,
+    "UA_vc_dist": 26.085,
+    "theta_d_dist": 24.177019222735616
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1873.3955555555556
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0,
+     1
+    ],
+    "systeme_actif": [
+     0,
+     1
+    ],
+    "theta_amont": 16.2,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 20.38,
+    "theta_d_geo_nom": 24.52,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.7,
+     1.04
+    ],
+    "L_vc_dist": 189,
+    "U_vc_dist": 0.09,
+    "b_dist": 0,
+    "theta_ext": 18.3,
+    "theta_d_aval_pc_previous": 25.9
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 14.7,
+    "theta_d_aval": 24.52,
+    "q_nom_dist": 2.74,
+    "theta_amb_fr": 26,
+    "UA_vc_dist": 8.505,
+    "theta_d_dist": 24.52391832707834
+   },
+   "intermediate": {
+    "Is_saison_ch": 1,
+    "H_nom_dist": 3208.189888888889
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     1,
+     1
+    ],
+    "theta_amont": 13.9,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 14.1,
+    "theta_d_geo_nom": 21.33,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.95,
+     0.75
+    ],
+    "L_vc_dist": 77,
+    "U_vc_dist": 0.08,
+    "b_dist": 1,
+    "theta_ext": 37.8,
+    "theta_d_aval_pc_previous": 17.6
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 12.4,
+    "theta_d_aval": 21.83,
+    "q_nom_dist": 1.7,
+    "theta_amb_fr": 37.8,
+    "UA_vc_dist": 3.08,
+    "theta_d_dist": 21.85469228793401
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1990.4827777777778
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0,
+     0
+    ],
+    "systeme_actif": [
+     1,
+     0,
+     0
+    ],
+    "theta_amont": 19.9,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 13.68,
+    "theta_d_geo_nom": 19.01,
+    "dtheta_hyst": 0.1,
+    "q_nom_em": [
+     1.57,
+     0.67,
+     1.01
+    ],
+    "L_vc_dist": 36,
+    "U_vc_dist": 0.48,
+    "b_dist": 1,
+    "theta_ext": 27.2,
+    "theta_d_aval_pc_previous": 18.4
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0,
+     0
+    ],
+    "theta_r_amont": 18.4,
+    "theta_d_aval": 19.06,
+    "q_nom_dist": 3.25,
+    "theta_amb_fr": 27.2,
+    "UA_vc_dist": 8.64,
+    "theta_d_dist": 19.07846088559936
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 3805.3347222222224
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     1,
+     0
+    ],
+    "theta_amont": 16.5,
+    "dtheta_source": 5.5,
+    "theta_r_source_lim": 19.88,
+    "theta_d_geo_nom": 21.25,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.23,
+     0.67
+    ],
+    "L_vc_dist": 134,
+    "U_vc_dist": 0.33,
+    "b_dist": 1,
+    "theta_ext": 19.2,
+    "theta_d_aval_pc_previous": 23.5
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     0,
+     1
+    ],
+    "theta_r_amont": 13.75,
+    "theta_d_aval": 21.25,
+    "q_nom_dist": 1.9,
+    "theta_amb_fr": 19.2,
+    "UA_vc_dist": 22.11,
+    "theta_d_dist": 21.229726594706833
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 2224.657222222222
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     1
+    ],
+    "theta_amont": 18,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.15,
+    "theta_d_geo_nom": 19.02,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.01
+    ],
+    "L_vc_dist": 170,
+    "U_vc_dist": 0.58,
+    "b_dist": 1,
+    "theta_ext": 23.4,
+    "theta_d_aval_pc_previous": 16.7
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0
+    ],
+    "theta_r_amont": 16.5,
+    "theta_d_aval": 19.52,
+    "q_nom_dist": 1.01,
+    "theta_amb_fr": 23.4,
+    "UA_vc_dist": 49.3,
+    "theta_d_dist": 19.67844855607808
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1182.5809444444444
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     1
+    ],
+    "systeme_actif": [
+     0,
+     1
+    ],
+    "theta_amont": 9.7,
+    "dtheta_source": 5.3,
+    "theta_r_source_lim": 23.97,
+    "theta_d_geo_nom": 24.87,
+    "dtheta_hyst": 1.2,
+    "q_nom_em": [
+     0.93,
+     0.2
+    ],
+    "L_vc_dist": 74,
+    "U_vc_dist": 0.19,
+    "b_dist": 0,
+    "theta_ext": 23.6,
+    "theta_d_aval_pc_previous": 24.7
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 7.05,
+    "theta_d_aval": 25.47,
+    "q_nom_dist": 1.13,
+    "theta_amb_fr": 26,
+    "UA_vc_dist": 7.03,
+    "theta_d_dist": 25.472808607178976
+   },
+   "intermediate": {
+    "Is_saison_ch": 1,
+    "H_nom_dist": 1323.0856111111111
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     1
+    ],
+    "systeme_actif": [
+     1
+    ],
+    "theta_amont": 10.5,
+    "dtheta_source": 3.8,
+    "theta_r_source_lim": 11.68,
+    "theta_d_geo_nom": 15.57,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.21
+    ],
+    "L_vc_dist": 29,
+    "U_vc_dist": 0.37,
+    "b_dist": 1,
+    "theta_ext": 25.2,
+    "theta_d_aval_pc_previous": 15.3
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0
+    ],
+    "theta_r_amont": 8.6,
+    "theta_d_aval": 15.57,
+    "q_nom_dist": 1.21,
+    "theta_amb_fr": 25.2,
+    "UA_vc_dist": 5.365,
+    "theta_d_dist": 15.606398175928954
+   },
+   "intermediate": {
+    "Is_saison_ch": 1,
+    "H_nom_dist": 1416.755388888889
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     1,
+     0
+    ],
+    "theta_amont": 17.1,
+    "dtheta_source": 4.4,
+    "theta_r_source_lim": 14.49,
+    "theta_d_geo_nom": 19.16,
+    "dtheta_hyst": 0,
+    "q_nom_em": [
+     0.64,
+     1.22,
+     1.34
+    ],
+    "L_vc_dist": 119,
+    "U_vc_dist": 0.31,
+    "b_dist": 0,
+    "theta_ext": 23.8,
+    "theta_d_aval_pc_previous": 21.5
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0,
+     0
+    ],
+    "theta_r_amont": 14.9,
+    "theta_d_aval": 21.5,
+    "q_nom_dist": 3.2,
+    "theta_amb_fr": 26,
+    "UA_vc_dist": 18.445,
+    "theta_d_dist": 21.52209856209106
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 3746.791111111111
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 21.3,
+    "dtheta_source": 2.7,
+    "theta_r_source_lim": 18.8,
+    "theta_d_geo_nom": 24.34,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.34
+    ],
+    "L_vc_dist": 128,
+    "U_vc_dist": 0.38,
+    "b_dist": 0,
+    "theta_ext": 13.8,
+    "theta_d_aval_pc_previous": 20.4
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0
+    ],
+    "theta_r_amont": 19.95,
+    "theta_d_aval": 24.84,
+    "q_nom_dist": 0.34,
+    "theta_amb_fr": 26,
+    "UA_vc_dist": 24.32,
+    "theta_d_dist": 24.90876477564581
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 398.09655555555554
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     1,
+     0,
+     0
+    ],
+    "systeme_actif": [
+     1,
+     1,
+     1
+    ],
+    "theta_amont": 19.7,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.78,
+    "theta_d_geo_nom": 24.54,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.71,
+     0.73,
+     1.45
+    ],
+    "L_vc_dist": 42,
+    "U_vc_dist": 0.49,
+    "b_dist": 1,
+    "theta_ext": 12.9,
+    "theta_d_aval_pc_previous": 21
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0,
+     0
+    ],
+    "theta_r_amont": 18.2,
+    "theta_d_aval": 25.04,
+    "q_nom_dist": 3.89,
+    "theta_amb_fr": 12.9,
+    "UA_vc_dist": 10.29,
+    "theta_d_dist": 25.012604157971843
+   },
+   "intermediate": {
+    "Is_saison_ch": 1,
+    "H_nom_dist": 4554.692944444444
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     1
+    ],
+    "theta_amont": 13.6,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 11.16,
+    "theta_d_geo_nom": 18.76,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.04
+    ],
+    "L_vc_dist": 170,
+    "U_vc_dist": 0.02,
+    "b_dist": 1,
+    "theta_ext": 21.9,
+    "theta_d_aval_pc_previous": 14.4
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0
+    ],
+    "theta_r_amont": 12.1,
+    "theta_d_aval": 19.26,
+    "q_nom_dist": 1.04,
+    "theta_amb_fr": 21.9,
+    "UA_vc_dist": 1.7,
+    "theta_d_dist": 19.263683044445827
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1217.707111111111
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 23.6,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 12.94,
+    "theta_d_geo_nom": 16.49,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1
+    ],
+    "L_vc_dist": 43,
+    "U_vc_dist": 0.1,
+    "b_dist": 0.65,
+    "theta_ext": 30.8,
+    "theta_d_aval_pc_previous": 13.1
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0
+    ],
+    "theta_r_amont": 22.1,
+    "theta_d_aval": 16.49,
+    "q_nom_dist": 1,
+    "theta_amb_fr": 29.12,
+    "UA_vc_dist": 2.15,
+    "theta_d_dist": 16.513170412016088
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1170.8722222222223
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 14.9,
+    "dtheta_source": 2.4,
+    "theta_r_source_lim": 15.11,
+    "theta_d_geo_nom": 16.04,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.42
+    ],
+    "L_vc_dist": 168,
+    "U_vc_dist": 0.14,
+    "b_dist": 0.13,
+    "theta_ext": 20.7,
+    "theta_d_aval_pc_previous": 13.7
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1
+    ],
+    "theta_r_amont": 13.7,
+    "theta_d_aval": 16.04,
+    "q_nom_dist": 0.42,
+    "theta_amb_fr": 25.311,
+    "UA_vc_dist": 11.76,
+    "theta_d_dist": 16.259085227192806
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 491.7663333333333
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     1
+    ],
+    "theta_amont": 19,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 12,
+    "theta_d_geo_nom": 19.1,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.58,
+     1.86
+    ],
+    "L_vc_dist": 121,
+    "U_vc_dist": 0.39,
+    "b_dist": 1,
+    "theta_ext": 34.6,
+    "theta_d_aval_pc_previous": 15
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 17.5,
+    "theta_d_aval": 19.1,
+    "q_nom_dist": 3.44,
+    "theta_amb_fr": 34.6,
+    "UA_vc_dist": 23.595,
+    "theta_d_dist": 19.190534381151217
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 4027.8004444444446
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 18.9,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 7.6,
+    "theta_d_geo_nom": 15.48,
+    "dtheta_hyst": 1.3,
+    "q_nom_em": [
+     0.32,
+     1.63
+    ],
+    "L_vc_dist": 92,
+    "U_vc_dist": 0.27,
+    "b_dist": 0,
+    "theta_ext": 29.8,
+    "theta_d_aval_pc_previous": 19.4
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 17.4,
+    "theta_d_aval": 19.4,
+    "q_nom_dist": 1.95,
+    "theta_amb_fr": 26,
+    "UA_vc_dist": 12.42,
+    "theta_d_dist": 19.435804844987413
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 2283.2008333333333
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 16.5,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.53,
+    "theta_d_geo_nom": 22.11,
+    "dtheta_hyst": 0,
+    "q_nom_em": [
+     1.61
+    ],
+    "L_vc_dist": 121,
+    "U_vc_dist": 0.5,
+    "b_dist": 0,
+    "theta_ext": 23.5,
+    "theta_d_aval_pc_previous": 23.7
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1
+    ],
+    "theta_r_amont": 15,
+    "theta_d_aval": 23.7,
+    "q_nom_dist": 1.61,
+    "theta_amb_fr": 26,
+    "UA_vc_dist": 30.25,
+    "theta_d_dist": 23.73661400274885
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1885.1042777777777
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0,
+     0,
+     0
+    ],
+    "systeme_actif": [
+     1,
+     0,
+     0
+    ],
+    "theta_amont": 20.5,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 17.73,
+    "theta_d_geo_nom": 20.87,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.86,
+     0.63,
+     1.74
+    ],
+    "L_vc_dist": 119,
+    "U_vc_dist": 0.23,
+    "b_dist": 1,
+    "theta_ext": 27.2,
+    "theta_d_aval_pc_previous": 16.3
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0,
+     0
+    ],
+    "theta_r_amont": 19,
+    "theta_d_aval": 20.87,
+    "q_nom_dist": 4.23,
+    "theta_amb_fr": 27.2,
+    "UA_vc_dist": 13.685,
+    "theta_d_dist": 20.887466225316718
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 4952.7895
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     1
+    ],
+    "theta_amont": 19.7,
+    "dtheta_source": 4.1,
+    "theta_r_source_lim": 21.5,
+    "theta_d_geo_nom": 24.47,
+    "dtheta_hyst": 1.2,
+    "q_nom_em": [
+     0.51
+    ],
+    "L_vc_dist": 108,
+    "U_vc_dist": 0.05,
+    "b_dist": 1,
+    "theta_ext": 17.6,
+    "theta_d_aval_pc_previous": 19.6
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     0
+    ],
+    "theta_r_amont": 17.65,
+    "theta_d_aval": 24.47,
+    "q_nom_dist": 0.51,
+    "theta_amb_fr": 17.6,
+    "UA_vc_dist": 2.7,
+    "theta_d_dist": 24.439007251246114
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 597.1448333333333
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 13.4,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 13.89,
+    "theta_d_geo_nom": 19.77,
+    "dtheta_hyst": 1.5,
+    "q_nom_em": [
+     0.53
+    ],
+    "L_vc_dist": 168,
+    "U_vc_dist": 0.47,
+    "b_dist": 0.84,
+    "theta_ext": 21.8,
+    "theta_d_aval_pc_previous": 14.1
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1
+    ],
+    "theta_r_amont": 11.9,
+    "theta_d_aval": 19.77,
+    "q_nom_dist": 0.53,
+    "theta_amb_fr": 22.472,
+    "UA_vc_dist": 39.48,
+    "theta_d_dist": 19.936600937873006
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 620.5622777777778
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 10.5,
+    "dtheta_source": 0.8,
+    "theta_r_source_lim": 11.48,
+    "theta_d_geo_nom": 18.18,
+    "dtheta_hyst": 1.3,
+    "q_nom_em": [
+     1.52
+    ],
+    "L_vc_dist": 141,
+    "U_vc_dist": 0.41,
+    "b_dist": 0.44,
+    "theta_ext": 35.5,
+    "theta_d_aval_pc_previous": 18.9
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1
+    ],
+    "theta_r_amont": 10.1,
+    "theta_d_aval": 18.9,
+    "q_nom_dist": 1.52,
+    "theta_amb_fr": 30.18,
+    "UA_vc_dist": 28.905,
+    "theta_d_dist": 19.081725753810726
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1779.7257777777777
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0,
+     1
+    ],
+    "theta_amont": 13.8,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 15.27,
+    "theta_d_geo_nom": 15.95,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.61,
+     1.55,
+     0.57
+    ],
+    "L_vc_dist": 139,
+    "U_vc_dist": 0.25,
+    "b_dist": 0.53,
+    "theta_ext": 24.6,
+    "theta_d_aval_pc_previous": 10.4
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1,
+     0
+    ],
+    "theta_r_amont": 12.3,
+    "theta_d_aval": 16.45,
+    "q_nom_dist": 3.73,
+    "theta_amb_fr": 25.258,
+    "UA_vc_dist": 17.375,
+    "theta_d_dist": 16.484972022402392
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 4367.353388888889
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 14.6,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 22.64,
+    "theta_d_geo_nom": 24.63,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.63,
+     1.06
+    ],
+    "L_vc_dist": 107,
+    "U_vc_dist": 0.23,
+    "b_dist": 0.57,
+    "theta_ext": 29.5,
+    "theta_d_aval_pc_previous": 22.8
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     1
+    ],
+    "theta_r_amont": 13.1,
+    "theta_d_aval": 25.13,
+    "q_nom_dist": 1.69,
+    "theta_amb_fr": 27.995,
+    "UA_vc_dist": 12.305,
+    "theta_d_dist": 25.14776077049366
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1978.7740555555556
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 11.7,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 17.74,
+    "theta_d_geo_nom": 19.08,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.38
+    ],
+    "L_vc_dist": 12,
+    "U_vc_dist": 0.27,
+    "b_dist": 0,
+    "theta_ext": 21.9,
+    "theta_d_aval_pc_previous": 21.4
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1
+    ],
+    "theta_r_amont": 10.2,
+    "theta_d_aval": 21.4,
+    "q_nom_dist": 0.38,
+    "theta_amb_fr": 26,
+    "UA_vc_dist": 1.62,
+    "theta_d_dist": 21.416718212077605
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 444.9314444444444
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 19.9,
+    "dtheta_source": 1.1,
+    "theta_r_source_lim": 20.37,
+    "theta_d_geo_nom": 24.27,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.56
+    ],
+    "L_vc_dist": 4,
+    "U_vc_dist": 0.03,
+    "b_dist": 0,
+    "theta_ext": 30.3,
+    "theta_d_aval_pc_previous": 24
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1
+    ],
+    "theta_r_amont": 19.35,
+    "theta_d_aval": 24.27,
+    "q_nom_dist": 1.56,
+    "theta_amb_fr": 26,
+    "UA_vc_dist": 0.06,
+    "theta_d_dist": 24.27005682718186
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1826.5606666666667
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 17.7,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 13.24,
+    "theta_d_geo_nom": 20.46,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.27,
+     1.51
+    ],
+    "L_vc_dist": 163,
+    "U_vc_dist": 0.15,
+    "b_dist": 0,
+    "theta_ext": 19.4,
+    "theta_d_aval_pc_previous": 19.5
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 16.2,
+    "theta_d_aval": 20.96,
+    "q_nom_dist": 2.78,
+    "theta_amb_fr": 26,
+    "UA_vc_dist": 12.225,
+    "theta_d_dist": 20.97889340887912
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 3255.0247777777777
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 11.3,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 13.85,
+    "theta_d_geo_nom": 15.47,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.22
+    ],
+    "L_vc_dist": 82,
+    "U_vc_dist": 0.33,
+    "b_dist": 0,
+    "theta_ext": 21.5,
+    "theta_d_aval_pc_previous": 14.7
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1
+    ],
+    "theta_r_amont": 9.8,
+    "theta_d_aval": 15.97,
+    "q_nom_dist": 0.22,
+    "theta_amb_fr": 26,
+    "UA_vc_dist": 13.53,
+    "theta_d_dist": 16.483343535590777
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 257.5918888888889
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 15.2,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 12.35,
+    "theta_d_geo_nom": 20.21,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.32
+    ],
+    "L_vc_dist": 167,
+    "U_vc_dist": 0.38,
+    "b_dist": 1,
+    "theta_ext": 28.4,
+    "theta_d_aval_pc_previous": 21.5
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0
+    ],
+    "theta_r_amont": 13.7,
+    "theta_d_aval": 21.5,
+    "q_nom_dist": 1.32,
+    "theta_amb_fr": 28.4,
+    "UA_vc_dist": 31.73,
+    "theta_d_dist": 21.64021692698232
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1545.5513333333333
+   }
+  },
+  {
+   "id": "random-91",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     1
+    ],
+    "theta_amont": 14.5,
+    "dtheta_source": 1.9,
+    "theta_r_source_lim": 17.54,
+    "theta_d_geo_nom": 19.53,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.6,
+     1.08
+    ],
+    "L_vc_dist": 148,
+    "U_vc_dist": 0.59,
+    "b_dist": 0,
+    "theta_ext": 33.4,
+    "theta_d_aval_pc_previous": 19
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     0
+    ],
+    "theta_r_amont": 13.55,
+    "theta_d_aval": 20.03,
+    "q_nom_dist": 2.68,
+    "theta_amb_fr": 26,
+    "UA_vc_dist": 43.66,
+    "theta_d_dist": 20.11249030835883
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 3137.9375555555557
+   }
+  },
+  {
+   "id": "random-92",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 22.1,
+    "dtheta_source": 2.7,
+    "theta_r_source_lim": 13.02,
+    "theta_d_geo_nom": 20.33,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.1
+    ],
+    "L_vc_dist": 40,
+    "U_vc_dist": 0.33,
+    "b_dist": 0.87,
+    "theta_ext": 34.1,
+    "theta_d_aval_pc_previous": 16.2
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0
+    ],
+    "theta_r_amont": 20.75,
+    "theta_d_aval": 20.83,
+    "q_nom_dist": 1.1,
+    "theta_amb_fr": 33.047,
+    "UA_vc_dist": 6.6,
+    "theta_d_dist": 20.892444615872446
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1287.9594444444444
+   }
+  },
+  {
+   "id": "random-93",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 17.5,
+    "dtheta_source": 1.5,
+    "theta_r_source_lim": 18.22,
+    "theta_d_geo_nom": 19.17,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.82
+    ],
+    "L_vc_dist": 78,
+    "U_vc_dist": 0.42,
+    "b_dist": 0.68,
+    "theta_ext": 34.5,
+    "theta_d_aval_pc_previous": 17.8
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1
+    ],
+    "theta_r_amont": 16.75,
+    "theta_d_aval": 19.17,
+    "q_nom_dist": 1.82,
+    "theta_amb_fr": 31.78,
+    "UA_vc_dist": 16.38,
+    "theta_d_dist": 19.26655664635789
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 2130.9874444444445
+   }
+  },
+  {
+   "id": "random-94",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 22.3,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 16.83,
+    "theta_d_geo_nom": 22.4,
+    "dtheta_hyst": 0.7,
+    "q_nom_em": [
+     1.73
+    ],
+    "L_vc_dist": 30,
+    "U_vc_dist": 0.23,
+    "b_dist": 0.45,
+    "theta_ext": 34.6,
+    "theta_d_aval_pc_previous": 24.4
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0
+    ],
+    "theta_r_amont": 20.8,
+    "theta_d_aval": 24.4,
+    "q_nom_dist": 1.73,
+    "theta_amb_fr": 29.87,
+    "UA_vc_dist": 3.45,
+    "theta_d_dist": 24.409308530571252
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 2025.6089444444444
+   }
+  },
+  {
+   "id": "random-95",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "no",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 18.8,
+    "dtheta_source": 4.1,
+    "theta_r_source_lim": 15.74,
+    "theta_d_geo_nom": 23.62,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     0.4
+    ],
+    "L_vc_dist": 61,
+    "U_vc_dist": 0.02,
+    "b_dist": 0.21,
+    "theta_ext": 17.3,
+    "theta_d_aval_pc_previous": 25.4
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0
+    ],
+    "theta_r_amont": 16.75,
+    "theta_d_aval": 23.62,
+    "q_nom_dist": 0.4,
+    "theta_amb_fr": 24.173,
+    "UA_vc_dist": 0.61,
+    "theta_d_dist": 23.6207197849159
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 468.3488888888889
+   }
+  },
+  {
+   "id": "random-96",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     0,
+     1
+    ],
+    "theta_amont": 13.9,
+    "dtheta_source": 1.1,
+    "theta_r_source_lim": 14.92,
+    "theta_d_geo_nom": 21.27,
+    "dtheta_hyst": 1.5,
+    "q_nom_em": [
+     1.89,
+     0.57
+    ],
+    "L_vc_dist": 71,
+    "U_vc_dist": 0.42,
+    "b_dist": 0.47,
+    "theta_ext": 16.8,
+    "theta_d_aval_pc_previous": 17.6
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1,
+     0
+    ],
+    "theta_r_amont": 13.35,
+    "theta_d_aval": 22.02,
+    "q_nom_dist": 2.46,
+    "theta_amb_fr": 21.676,
+    "UA_vc_dist": 14.91,
+    "theta_d_dist": 22.01822389403147
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 2880.3456666666666
+   }
+  },
+  {
+   "id": "random-97",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "systeme_actif": [
+     1,
+     0
+    ],
+    "theta_amont": 10.6,
+    "dtheta_source": 5.1,
+    "theta_r_source_lim": 17.85,
+    "theta_d_geo_nom": 23.83,
+    "dtheta_hyst": 2,
+    "q_nom_em": [
+     1.65,
+     1.55
+    ],
+    "L_vc_dist": 154,
+    "U_vc_dist": 0.32,
+    "b_dist": 1,
+    "theta_ext": 23.3,
+    "theta_d_aval_pc_previous": 22.2
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     0,
+     1
+    ],
+    "theta_r_amont": 8.05,
+    "theta_d_aval": 24.83,
+    "q_nom_dist": 3.2,
+    "theta_amb_fr": 23.3,
+    "UA_vc_dist": 24.64,
+    "theta_d_dist": 24.819971246157483
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 3746.791111111111
+   }
+  },
+  {
+   "id": "random-98",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 17.9,
+    "dtheta_source": 3,
+    "theta_r_source_lim": 13.38,
+    "theta_d_geo_nom": 21.13,
+    "dtheta_hyst": 0,
+    "q_nom_em": [
+     0.12
+    ],
+    "L_vc_dist": 5,
+    "U_vc_dist": 0.18,
+    "b_dist": 0.46,
+    "theta_ext": 29.8,
+    "theta_d_aval_pc_previous": 23.3
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0
+    ],
+    "theta_r_amont": 16.4,
+    "theta_d_aval": 23.3,
+    "q_nom_dist": 0.12,
+    "theta_amb_fr": 27.748,
+    "UA_vc_dist": 0.45,
+    "theta_d_dist": 23.314223013863458
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 140.50466666666668
+   }
+  },
+  {
+   "id": "random-99",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0
+    ],
+    "systeme_actif": [
+     0
+    ],
+    "theta_amont": 9.3,
+    "dtheta_source": 1.1,
+    "theta_r_source_lim": 15.96,
+    "theta_d_geo_nom": 17.58,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.18
+    ],
+    "L_vc_dist": 28,
+    "U_vc_dist": 0.5,
+    "b_dist": 0.15,
+    "theta_ext": 29.7,
+    "theta_d_aval_pc_previous": 18.8
+   },
+   "expect": {
+    "On_Off": 1,
+    "Is_On": [
+     1
+    ],
+    "theta_r_amont": 8.75,
+    "theta_d_aval": 18.8,
+    "q_nom_dist": 1.18,
+    "theta_amb_fr": 26.555,
+    "UA_vc_dist": 7,
+    "theta_d_dist": 18.839191289252355
+   },
+   "intermediate": {
+    "Is_saison_ch": 0,
+    "H_nom_dist": 1381.6292222222223
+   }
+  },
+  {
+   "id": "random-100",
+   "origin": "evaluator",
+   "given": {
+    "Is_Echangeur_Intermediaire": "yes",
+    "Aut_ch": [
+     0,
+     1
+    ],
+    "systeme_actif": [
+     0,
+     0
+    ],
+    "theta_amont": 20.4,
+    "dtheta_source": 1.2,
+    "theta_r_source_lim": 12.35,
+    "theta_d_geo_nom": 16.65,
+    "dtheta_hyst": 1,
+    "q_nom_em": [
+     1.99,
+     0.24
+    ],
+    "L_vc_dist": 11,
+    "U_vc_dist": 0.19,
+    "b_dist": 0.53,
+    "theta_ext": 30.3,
+    "theta_d_aval_pc_previous": 17.4
+   },
+   "expect": {
+    "On_Off": 0,
+    "Is_On": [
+     0,
+     0
+    ],
+    "theta_r_amont": 19.8,
+    "theta_d_aval": 17.4,
+    "q_nom_dist": 2.23,
+    "theta_amb_fr": 28.279,
+    "UA_vc_dist": 1.045,
+    "theta_d_dist": 17.404353153712535
+   },
+   "intermediate": {
+    "Is_saison_ch": 1,
+    "H_nom_dist": 2611.0450555555553
+   }
+  }
+ ]
+}

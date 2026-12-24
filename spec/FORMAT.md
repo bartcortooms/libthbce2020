@@ -132,7 +132,7 @@ An equation can have the unit `choice` too. Its formula then gives one of the wo
 
 - `from: legal-time` is its output of the same name.
 - `from: group-heat-balance.theta_i_mean` is its output `theta_i_mean`, which has another name here.
-- `run: without-power` says which of the `runs` of that component. If it has any, every link to it names one. `run: same` is the run with the name of the one being calculated here. `run: { tank-draw: draw-1 }` names one for each source.
+- `run: without-power` says which of the `runs` of that component. If it has any, every link to it names one. `run: same` is the run with the name of the one being calculated here. `run: { tank-draw: draw-1 }` names one for each source. `run: { heat-pump-in-an-hour: { hot-water: makes-hot-water, heating: rooms-only } }` names several runs of a source, each with its word, or a list of words, as in `only_with`: read it as one source for each run, in this order.
 - `from: [tank-totals, joule-generator, combustion-boiler]` names several components, and `take` says how many count. With `take: one` one of them gives the value, or the value of each element: of those that the project has for this service, heater, group or element, the first in the list. Here a tank comes before the heater in it. With `take: all` every source that the project has counts, joined in the order of the list, or added if `collect` says `sum`. `run` counts for those that have runs.
 - `serves: { pipes-between-groups.Q_sys_ch: heating, tank-draw: [draw-1, draw-2] }` says in which `runs` of the component being calculated a source counts, written as in `from`. A source that is not named there serves every run, so `serves: {}`, which names none, says that **every source serves every run**. In a run that no source serves, `meaning` says what to take. A component without `runs` that is calculated once per service uses the words `heating`, `cooling` and `hot-water`. Take away the sources that do not serve the run first, and then let `take` choose.
 - `only_with: makes-hot-water` says in which arrangement a link holds, in a word of [`arrangements.yaml`](arrangements.yaml). **Do not follow the link unless the word is true** of what is being calculated: this heater, tank, generation, group or building. Of a list, `[makes-hot-water, heater-without-a-tank]`, all words must be true. One word or list counts for all sources. `only_with: { combustion-boiler.Q_fou: main-heater }` gives it for each source, written as in `from`, and a source that is not named there holds in every arrangement. A link that does not hold does not count for `take`, and `meaning` says what to take instead, mostly 0 or an empty list. A condition that changes from hour to hour is no arrangement: it stands in `meaning` only.
@@ -143,6 +143,29 @@ An equation can have the unit `choice` too. Its formula then gives one of the wo
 - Otherwise `collect` says how: `{ own: group }` takes the element for which this component is calculated, `{ each: emitter }` all elements one after the other, and `{ sum: system }` their sum. The word after `sum` is an index of the source, or what the source is calculated for. `{ sum: run }` adds up its runs, and then `run` is left out. With two words, as in `{ sum: emitter, each: group }`, each source follows the word whose index is its own: one that gives a value for each emitter is added up, one that gives a value for each group gives an element for each.
 
 An input without `from` comes from the building, the weather or the scenarios, or from several components. Its `meaning` says which.
+
+### Buildings on paper
+
+Each file in [`buildings/`](buildings) describes an invented building and says **which result an input must take there**. The sources are written by hand from the official pages. Nothing is calculated, so any program can be tested with them: a wrong source gives a plausible number and no error.
+
+| Field | Meaning |
+| --- | --- |
+| `things` | What the building has: heaters, tanks, generations, the home itself. `is` describes it |
+| `part_of`, `with` | What a thing belongs to, and what stands beside it. A heater is part of the tank that it warms. A result is taken from the thing itself, from what it is part of, from its own parts or from what stands beside it |
+| `after` | The heater just before this one in a cascade |
+| `words`, `words_for` | The words of [`arrangements.yaml`](arrangements.yaml) that are true of it, always or for one service only |
+| `runs` | The components that are calculated for it: `all`, or the names of the runs. For a component without `runs`, the services for which it is calculated apart |
+| `expected` | For an input the source or sources in `from`, or `nothing`, with the `page` that says so |
+
+An address is `component@thing/run.name`. `tank-draw@tank/draw-1|draw-2.V_z` is the same input in two runs. In `from`:
+
+- `nothing`: no component gives the value there. It is 0 or an empty list, or it comes from the project.
+- `without-effect`: the value changes nothing there, so any source will do. It is not checked.
+- `zero` beside `from` names sources that give exactly 0 there. A program may add them or not.
+
+**Words about a tank are asked of the tank,** also where its heater takes something: `rooms-only`, `hot-water-only`, `heating-draws-from-the-tank`, `backup-in-the-tank`, `four-equal-zones` and the two on solar tanks. `in-a-cascade` and `not-in-a-cascade` are asked of the generation. `main-heater` and `backup-heater` are asked of the heater, also where its tank takes something. `run-of-the-main-heater` follows from the run and is not listed here.
+
+`tools/follow.py` follows the links of the components through these buildings and fails on a missing, wrong or double source. `--open` lists the inputs with a choice for which nobody has written the source. They are not checked.
 
 ### Time
 

@@ -480,6 +480,9 @@ class Gen:
                 links, run, per = item.get('from') or [], item.get('run', ''), item.get('per', '')
                 links = [l if '.' in l else f'{l}.{n}' for l in ([links] if isinstance(links, str) else links)]
                 runs = [run.get(l.split('.')[0], '') if isinstance(run, dict) else run for l in links]
+                # a source with a word for each of its runs is one source for each
+                ways = [(l, r, [w] if isinstance(w, str) else w) for l, one in zip(links, runs) for r, w in (one.items() if isinstance(one, dict) else [(one, [])])]
+                links, runs, more = [w[0] for w in ways], [w[1] for w in ways], [w[2] for w in ways]
                 serves = {k if '.' in k else f'{k}.{n}': [v] if isinstance(v, str) else v for k, v in (item.get('serves') or {}).items()}
                 if set(serves) - set(links):
                     raise Untranslatable(f'{n}: serves names {set(serves) - set(links)}, which is no source')
@@ -488,7 +491,7 @@ class Gen:
                 only = {k if '.' in k else f'{k}.{n}': v for k, v in only.items()} if isinstance(only, dict) else {l: only for l in links}
                 if set(only) - set(links):
                     raise Untranslatable(f'{n}: only_with names {set(only) - set(links)}, which is no source')
-                only = [[only[l]] if isinstance(only.get(l), str) else only.get(l, []) for l in links]
+                only = [([only[l]] if isinstance(only.get(l), str) else only.get(l, [])) + words for l, words in zip(links, more)]
                 index = indexes.get(per)
                 window = index.get('window', '') if isinstance(index, dict) else ''
                 first = item['initial']['is'] if isinstance(item.get('initial'), dict) else ''

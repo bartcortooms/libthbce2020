@@ -1,0 +1,46 @@
+title: A ventilation unit with a heat pump that also blows air of the rooms back
+about: One home, heated and cooled by the air of its balanced ventilation. While it heats or cools, the unit mixes air of the rooms with the fresh air and outdoor air with the stale air. A heat exchanger stands before the heat pump. Hot water is not looked at.
+
+things:
+  building:
+    is: the home, with its weather, its people, its ventilation unit and the fictitious network of the warm air
+    words: [one-group, one-network, season-with-cooling]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, group-heat-balance: [without-power, convective-power, radiant-power, real-power], heating-and-cooling-need: all, season-of-a-generation: all, pipes-between-groups: all, cooling-pipes-between-groups: all, reference-area: all, balanced-ventilation-flows: [extract, supply], balanced-ventilation-of-a-dwelling: all, balanced-ventilation-with-a-heat-pump: all, balanced-ventilation-with-recirculated-air: all }
+  generation:
+    is: "the heat pump of the unit as a generation of its own"
+    part_of: building
+    words: [heats-rooms, cools-rooms]
+    words_for: { heating: [heater-without-a-tank, not-in-a-cascade] }
+    runs: { generation-control: [heating], temperature-of-a-generation: all, demand-and-temperature-for-cooling: all, generation-totals: all, energy-use-of-a-zone-or-building: all }
+  pump:
+    is: "the heat pump, from stale air to supply air"
+    part_of: generation
+    words: [heats-rooms, cools-rooms]
+    words_for: { heating: [heater-without-a-tank, not-in-a-cascade] }
+    runs: { demand-on-a-machine-that-cools: all, heat-pump-air-source: all, heat-pump-at-full-load: [heating, cooling], heat-pump-extract-air-limit: [heating, cooling], heat-pump-in-an-hour: [heating, cooling] }
+
+expected:
+  - { input: balanced-ventilation-with-recirculated-air@building.id_ch, from: balanced-ventilation-with-a-heat-pump@building.id_ch, page: 1722 }
+  - { input: balanced-ventilation-with-recirculated-air@building.epsilon, from: balanced-ventilation-of-a-dwelling@building.epsilon, page: 1727 }
+  - { input: balanced-ventilation-with-recirculated-air@building.Q_sys_ch, from: heating-and-cooling-need@building.Q_sys_ch_em, page: 1728 }
+  - { input: balanced-ventilation-with-recirculated-air@building.Q_sys_fr, from: heating-and-cooling-need@building.Q_sys_fr_em, page: 1728 }
+  - { input: balanced-ventilation-with-recirculated-air@building.T_air_souffle, from: balanced-ventilation-of-a-dwelling@building.T_air_souffle, page: 1728 }
+  - { input: balanced-ventilation-with-recirculated-air@building.q_m_spec_souffle, from: balanced-ventilation-of-a-dwelling@building.q_m_spec_souffle, page: 1728 }
+  - { input: balanced-ventilation-with-recirculated-air@building.q_dep_rep, from: balanced-ventilation-flows@building/extract.q_dep, page: 1720 }
+  - { input: balanced-ventilation-with-recirculated-air@building.q_dep_sou, from: balanced-ventilation-flows@building/supply.q_dep, page: 1720 }
+  - { input: balanced-ventilation-with-recirculated-air@building.theta_i_mean, from: group-heat-balance@building/real-power.theta_i_mean, page: 1726 }
+  - { input: pipes-between-groups@building.Q_sys_ch_ds, from: balanced-ventilation-with-recirculated-air@building.Q_sys_ch_recalcule, page: 1728 }
+  - { input: cooling-pipes-between-groups@building.Q_sys_fr_ds, from: balanced-ventilation-with-recirculated-air@building.Q_sys_fr_recalcule, page: 1728 }
+  - { input: temperature-of-a-generation@generation.theta_i_aval_eq, from: balanced-ventilation-with-recirculated-air@building.theta_i_aval_eq, page: 596 }
+  - { input: demand-and-temperature-for-cooling@generation.theta_i_aval_eq, from: balanced-ventilation-with-recirculated-air@building.theta_i_aval_eq, page: 596 }
+  - { input: heat-pump-air-source@pump.T_air_extrait, from: balanced-ventilation-with-recirculated-air@building.T_air_extrait_recalcule, page: 1708 }
+  - { input: heat-pump-extract-air-limit@pump/heating|cooling.q_m_air_extrait, from: balanced-ventilation-with-recirculated-air@building.q_m_air_extrait_recalcule, page: 1708 }
+  - { input: heat-pump-in-an-hour@pump/heating|cooling.theta_amont, from: heat-pump-air-source@pump.theta_amont, page: 1708 }
+  - { input: heat-pump-in-an-hour@pump/heating.theta_aval, from: temperature-of-a-generation@generation.theta_aval_ch, page: 671 }
+  - { input: heat-pump-in-an-hour@pump/cooling.theta_aval, from: demand-and-temperature-for-cooling@generation.theta_aval_fr, page: 672 }
+  - { input: heat-pump-in-an-hour@pump/heating.Q_req, from: generation-control@generation/heating.Q_req, page: 667 }
+  - { input: heat-pump-in-an-hour@pump/cooling.Q_req, from: demand-on-a-machine-that-cools@pump.Q_req, page: 676 }
+  - { input: balanced-ventilation-with-a-heat-pump@building.Q_fou_ch_1, from: heat-pump-in-an-hour@pump/heating.Q_fou, page: 1709 }
+  - { input: energy-use-of-a-zone-or-building@generation.W_ventmoy, from: balanced-ventilation-with-recirculated-air@building.W_aux_v_gr_recalcule, page: 1728 }
+  - { input: balanced-ventilation-with-a-heat-pump@building.Q_fou_fr_1, from: heat-pump-in-an-hour@pump/cooling.Q_fou, page: 1709 }
+  - { input: energy-use-of-a-zone-or-building@generation.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_2_50], page: 670 }

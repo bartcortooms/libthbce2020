@@ -19,7 +19,7 @@ how_to_use: >
   Extra flows and ducts come from ducts-for-extra-ventilation, once per building. The normal flows must be calculated with the area of the ducts from there.
   Codes 2 and 4 run all year, also while the heating is on. Whether that cools rooms that are being heated depends only on the settings with _mis, so check them.
   The previous method, Th-BCE 2012, has no sheet on this subject.
-  Not covered: a ground duct or a water loop that works in step with this function (pp. 432 and 440), extraction at low pressure (low-pressure-extract-fan has no other power for these hours), and air handling units. For these Eq. 777 sets the fresh air to 100 %, and Eq. 778 switches off frost protection, heating, cooling and humidifying of the air. A system without these parts always has 100 % fresh air (p. 353).
+  A water loop in the ground can also start the larger flows and fan powers: pass 1 to the other components in every hour outside the heating season in which its pump runs, see stronger-ventilation-with-the-pump of ground-water-loop. Not covered: a ground duct that works in step with this function (p. 432), extraction at low pressure (low-pressure-extract-fan has no other power for these hours), and air handling units. For these Eq. 777 sets the fresh air to 100 %, and Eq. 778 switches off frost protection, heating, cooling and humidifying of the air. A system without these parts always has 100 % fresh air (p. 353).
 
 indexes:
   group: { meaning: a group of rooms that the system serves }
