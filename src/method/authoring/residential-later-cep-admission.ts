@@ -340,26 +340,45 @@ export function composedHeatingFloor(stage: InstallationGraphStage): Residential
   };
 }
 
-/**
- * AMB-093, Annexe IV §§1.3.3 and 1.5.2. A wall of a higher heated level can have the attic of a lower roof behind it. It shares
- * the reduction of that attic with the ceiling below, which the roof inventory recomputes from the declared areas.
- */
-function assessWallBehindAttic(wall: Building['envelope']['walls'][number], path: string,
-  attics: NonNullable<ResidentialCepAssembledEnvelope2026['nonSolarizedAttics']>, roofs: Building['envelope']['roofs']): Reason | undefined {
-  const owners = attics.filter(item => Array.isArray(item?.walls) && item.walls.some(entry => entry?.wallId === wall.id && entry.wallPath === path));
-  const ceiling = roofs.find(roof => roof.id === owners[0]?.roofId);
-  if (owners.length !== 1 || owners[0].atticId !== wall.bufferSpaceId || ceiling?.bufferSpaceId !== wall.bufferSpaceId ||
-      wall.inclination !== 90 || wall.isInterior === true || wall.mixedGroundVoid !== undefined || wall.bFactor !== undefined || wall.opaqueSolar !== undefined) {
-    return boundary([path, 'cep.thermalInputRoute.nonSolarizedAttics'],
-      'A wall behind an attic needs one attic that lists it, with a ceiling below that attic and no competing selector.');
-  }
+type LaterWall = Building['envelope']['walls'][number];
+type SpaceWalls = { walls?: { wallId: string; wallPath: string }[] };
+const lists = (space: SpaceWalls | undefined, wall: LaterWall, path: string) =>
+  Array.isArray(space?.walls) && space.walls.some(entry => entry?.wallId === wall.id && entry.wallPath === path);
+
+/** AMB-093/094, Annexe IV §§1.3.3 and 1.5.2. A wall towards an unheated space takes one reduction b, and neither sun nor sky. */
+function assessShelteredWall(wall: LaterWall, path: string, owner: string, expected: number | undefined): Reason | undefined {
+  if (wall.inclination !== 90 || wall.isInterior === true || wall.mixedGroundVoid !== undefined || wall.bFactor !== undefined || wall.opaqueSolar !== undefined)
+    return boundary([path], `A wall behind ${owner} is vertical and has no competing selector.`);
   const declared = wall.declaredEffectiveBoundary;
   if (declared?.kind !== 'DECLARED_EFFECTIVE' || declared.factorSource !== 'DECLARED' || declared.bSolar !== 0 || declared.bVoute !== 0 ||
-      declared.sfE === undefined || declared.bTherm !== ceiling.declaredEffectiveBoundary?.bTherm) {
+      declared.sfE === undefined || expected === undefined || Math.abs(declared.bTherm - expected) > 1e-12) {
     return mismatch([`${path}.declaredEffectiveBoundary`],
-      'A wall behind a non-solarized attic receives neither sun nor sky and has the thermal reduction of its ceiling.');
+      `A wall behind ${owner} receives neither sun nor sky and has the thermal reduction of that space.`);
   }
   return undefined;
+}
+
+/**
+ * The attic of a lower roof shares its reduction with the ceiling below, which the roof inventory recomputes. That of a garage
+ * is recomputed here from the declared areas.
+ */
+function assessWallBehindSpace(wall: LaterWall, path: string, route: ResidentialCepAssembledEnvelope2026, request: ResidentialHouseRequest): Reason | undefined {
+  const attics = (route.nonSolarizedAttics ?? []).filter(item => lists(item, wall, path));
+  const spaces = (route.nonSolarizedSpaces ?? []).filter(item => lists(item, wall, path));
+  if (attics.length + spaces.length !== 1 || (attics[0]?.atticId ?? spaces[0]?.spaceId) !== wall.bufferSpaceId)
+    return boundary([path, 'cep.thermalInputRoute'], 'A wall behind an unheated space needs exactly one declared space that lists it.');
+  if (attics.length === 1) {
+    const ceiling = request.building.envelope.roofs.find(roof => roof.id === attics[0].roofId && roof.bufferSpaceId === wall.bufferSpaceId);
+    return assessShelteredWall(wall, path, 'an attic', ceiling?.declaredEffectiveBoundary?.bTherm);
+  }
+  const [space] = spaces, entry = `cep.thermalInputRoute.nonSolarizedSpaces[${route.nonSolarizedSpaces!.indexOf(space)}]`;
+  if (space.kind !== 'GARAGE' || space.solarized !== false || space.dhwHeatRejection !== 0 || space.method !== 'DEFAULT_TABLE')
+    return boundary([entry], 'Only a non-solarized garage without heat rejection, with the default table, was audited.');
+  try {
+    return assessShelteredWall(wall, path, 'a garage', selectAtticBFactor({ ...space.table, buildingId: request.building.id, atticId: space.spaceId }).value);
+  } catch (error) {
+    return boundary([`${entry}.table`], `Selected reduction of the garage is incomplete or invalid: ${String(error)}.`);
+  }
 }
 
 
@@ -429,7 +448,7 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
     const index = envelope.walls.indexOf(wall);
     const path = `building.envelope.walls[${index}]`;
     if (wall.bufferSpaceId !== undefined) {
-      const refused = assessWallBehindAttic(wall, path, atticEntries, roofs);
+      const refused = assessWallBehindSpace(wall, path, route, request);
       if (refused !== undefined) return refused;
       const missing = sourceFor(`${path}.uValue`, wall.id);
       if (missing !== undefined) return missing;
@@ -445,6 +464,10 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
       const missing = sourceFor(`${path}.${field}`, wall.id);
       if (missing !== undefined) return missing;
     }
+  }
+  for (const [index, space] of (route.nonSolarizedSpaces ?? []).entries()) for (const field of ['aiuInsulation', 'aueInsulation', 'ratioSource', 'uvSource']) {
+    const missing = sourceFor(`cep.thermalInputRoute.nonSolarizedSpaces[${index}].table.${field}`, space.spaceId);
+    if (missing !== undefined) return missing;
   }
   // ✅ Annexe III Table48 β is measured from horizontal; §5.17.3.4 reassembles Incl_k=2
   // Roof films at actual β. Th-Bat 2026 §4.3.1.3.1/Table67 applies to « Toute inclinaison ».

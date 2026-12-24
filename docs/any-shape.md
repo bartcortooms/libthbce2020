@@ -51,6 +51,7 @@ console.log(report.bbio.value, report.dh.value, report.cep.value)
 | Roof | Flat, an unheated attic under slopes of one pitch, or heated rooms under a centred gable |
 | Lower roof | Beside a smaller upper floor: flat, or an unheated attic |
 | Sides | Outside, or a party wall with a heated neighbour |
+| Garage | One unheated garage against the ground floor, also in the hollow corner of an L |
 | Shade | A long wall or a row of trees in front of a side, at a distance and a height |
 | Openings | Vertical, placed on a side of a level |
 
@@ -76,6 +77,24 @@ A lower attic also needs what an outline cannot tell: `outerM2`, the area of its
 
 These are refused: an upper floor above the open air, a wall that steps back by less than its own thickness, and heated rooms under the slopes above a larger ground floor.
 
+### An unheated garage against the house
+
+`shape.garage` stands on a side of the ground floor. `startM` runs from the first corner of that side, as for an opening, and the garage may go past its ends. In the hollow corner of an L it stands before two walls.
+
+```js
+const withGarage = structuredClone(house)
+withGarage.shape.garage = { sideId: 'court-north', startM: 0, widthM: 5, depthM: 4, heightM: 2.6,
+  // Its two free walls and its flat roof. The house and the floor on the ground do not count.
+  outerM2: 9 * 2.6 + 5 * 4 }
+withGarage.envelope.garage = { aueInsulation: 'NON_INSULATED', uvUe: 3, source: 'Table 6 of Annexe IV §1.5.2, garage of a house' }
+console.table(measureShape(withGarage.shape).garage)
+const garageReport = await simulate(compileShape(withGarage, climate))
+```
+
+`heightM` is the height up to which the garage covers the wall of the house, from the inside of the ground floor. `outerM2` is asked because the shape does not say what roof the garage has. `envelope.garage` says whether its own walls and roof are insulated, and how much outdoor air enters. Where an end or the top of the garage meets the wall away from a corner or the ceiling, `junctions.garageEdge` is asked too.
+
+These are refused: a window or an outside door behind the garage, a garage on a party wall or in the house, and one that rises along the upper floor. A door between the house and the garage cannot be declared, so it counts as wall. A garage inside the outline of the house, under heated rooms, is not described either.
+
 ## How it is calculated
 
 No equation of the method is written here. The compact route first authors and checks a rectangle with the same floor area, perimeter, levels, roof, openings and equipment. An L always has such a rectangle, because it is less compact than any rectangle. The slab, the volume, the roof, the lengths of the horizontal junctions and all that concerns the equipment are then right. With a smaller upper floor, the volume, the roofs and the junctions between the levels are replaced too. `declareShape` replaces the walls, the openings, the masks and the inside corner by those of the real outline, and returns a `StudyDeclaration` for `compileDeclaration`.
@@ -91,9 +110,11 @@ No equation of the method is written here. The compact route first authors and c
 | Lower roof | The interior area of the ground floor that is not under the upper floor and its walls (Annexe IV §1.3.5, Figure 5) |
 | Foot of an upper wall | Its interior length is a roof step where the ground floor continues outside it, and a junction with the floor between the levels where it does not |
 | Lower attic | Its own coefficient b, from its ceiling and the upper walls behind it ([AMB-093](choices-envelope.md)) |
+| Wall behind a garage | Its interior length behind the garage, up to the lower of the ceiling and `heightM`. It has the coefficient b of the garage and gets neither sun nor sky ([AMB-094](choices-envelope.md)) |
+| Shade of a garage | 36 azimuthal sectors for each window, from its middle to the top of the garage (Annexe III §3.2.3.14) |
 | Low floor and mean height | From 1.80 m under the slopes, for the ceilings of the regulation |
 
-[Tests](../tests/any-shape.test.js) hold each shape that another route also knows against that route: the rectangle with every example installation, two storeys under a flat roof, an attic and a heated gable, and the drawn L with a shaded window. All three figures agree to better than 1 part in 100,000. Most agree to the last bit. The rest comes from the order in which equal areas are added: the control thresholds of a year carry a difference in the sixteenth digit to the sixth. The areas, volume and lengths of an L of two storeys under an attic are held against values worked out by hand. [Other tests](../tests/shape-levels.test.js) do the same for smaller upper floors, and hold one over the end of a rectangle against the same house [drawn level by level](drawing.md).
+[Tests](../tests/any-shape.test.js) hold each shape that another route also knows against that route: the rectangle with every example installation, two storeys under a flat roof, an attic and a heated gable, and the drawn L with a shaded window. All three figures agree to better than 1 part in 100,000. Most agree to the last bit. The rest comes from the order in which equal areas are added: the control thresholds of a year carry a difference in the sixteenth digit to the sixth. The areas, volume and lengths of an L of two storeys under an attic are held against values worked out by hand. [Tests of garages](../tests/shape-garage.test.js) hold the areas, the edges and b against values worked out by hand from the tables. [Other tests](../tests/shape-levels.test.js) do the same for smaller upper floors, and hold one over the end of a rectangle against the same house [drawn level by level](drawing.md).
 
 ## What stays with the caller
 
@@ -143,4 +164,4 @@ The 15 importable single houses were changed from the study to the form one grou
 - **DH and Cep were not split in steps.** The import carries no equipment. With the glazing of the study the DH gap falls from +59 to +39 % (A) and from +72 to +42 % (B). The setting of automatic shutters alone moves DH by 78 % of the study in the median of the single houses, so without it no closer figure can be given.
 - **Hot water** alone adds about 20 % of the Cep,nr of the study in four of the five dossiers. The form asks what heats the water. It assumes the product and a tank of 200 L, and does not ask its size: 150 or 300 L moves the Cep of the house at the start by 5 % at most. The five houses with a pellet stove were calculated with a heat pump, since the page refuses a stove above 100 m². Their Cep and Cep,nr are not like for like.
 - **The rows** cannot be imported, so the cause of their low Bbio is not established. The rows with automatic shutters and those with manual ones are both below the study.
-- **What the form lacks** for these 34 buildings: an upper floor smaller than the ground floor (19, judged by the areas; the library calculates it, the form does not ask it yet), an unheated space against a wall (12), roof windows (7).
+- **What the form lacks** for these 34 buildings: an upper floor smaller than the ground floor (19, judged by the areas; the library calculates it, the form does not ask it yet), an unheated space against a wall (12; the library calculates a garage, the form does not ask it yet), roof windows (7).

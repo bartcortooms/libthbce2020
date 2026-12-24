@@ -7,6 +7,7 @@ Each version says what it changes in **calculated results** and in **declaration
 ### Calculated results
 
 - **A house whose upper floor is smaller than its ground floor** is calculated by `compileShape`, with a flat roof or an unheated attic over the rest of the ground floor. It was refused before. (AMB-093)
+- **A wall against an unheated garage** is calculated by `compileShape`, with the coefficient b of the garage from Annexe IV §1.5.2 and its shade on the windows. (AMB-094)
 
 The 21 examples keep their results.
 
@@ -16,6 +17,8 @@ Added:
 
 - An upper `ShapeLevel` accepts its own `outline` and `sides`, `HouseShape` a `lowerRoof`, and `ShapeEnvelope` the constructions and junctions of that roof ([how to describe it](docs/any-shape.md#an-upper-floor-smaller-than-the-ground-floor)). `measureShape` then returns `step`. Shapes without them are read as before.
 - An attic of `cep.thermalInputRoute.nonSolarizedAttics` accepts `walls`, the walls of a higher level behind it.
+- `HouseShape` accepts a `garage`, and `ShapeEnvelope` its insulation, air loss and `junctions.garageEdge` ([how to describe it](docs/any-shape.md#an-unheated-garage-against-the-house)). `measureShape` then returns `garage`.
+- `cep.thermalInputRoute` accepts `nonSolarizedSpaces`, a garage with the walls towards it. The reduction b is recalculated from it and compared.
 
 ## 0.4.0
 

@@ -125,6 +125,9 @@ export interface ResidentialCepAssembledEnvelope2026 {
     { method?: 'EXPLICIT_LOSSES'; losses: UnheatedBufferLossInput; table?: never } |
     { method: 'DEFAULT_TABLE'; table: Omit<AtticBFactorSelectorInput, 'buildingId' | 'atticId'>; losses?: never }
   ))>;
+  /** AMB-094: an unheated space on the ground beside the rooms, whose walls towards them share one table reduction. */
+  nonSolarizedSpaces?: { spaceId: string; kind: 'GARAGE'; solarized: false; dhwHeatRejection: 0; method: 'DEFAULT_TABLE';
+    table: Omit<AtticBFactorSelectorInput, 'buildingId' | 'atticId'>; walls: { wallId: string; wallPath: string }[] }[];
   /**
    * REQ-071/028/033/041: one entry per bay carrying equivalent contour-inclusive masks. The caller
    * declares that the bay's c/e Sw were assembled on the Th-Bat 2026 §3.3.2.3.2 « débords latéraux
