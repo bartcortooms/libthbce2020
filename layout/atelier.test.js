@@ -1031,11 +1031,10 @@ describe('A reload', () => {
       await page.locator(`[data-key="${key}"]`).click()
       await calculated(page)
       expect(await value(page), key).toBe(figure)
+      // The choices of one setting stay up after a cancel. What was changed stands over the list.
+      if (key === 'giveback') await page.locator('button.back').click()
       await expect.poll(() => page.locator('.changes li').count(), key).toBe(left)
-      if (key === 'giveback') {
-        await page.getByRole('radio').first().click()
-        await calculated(page)
-      }
+      if (key === 'giveback') await choose(page, 'roof', 0)
     }
     expect(errors).toEqual([])
     await close()
@@ -1222,7 +1221,7 @@ describe('Nothing changes or misleads unannounced', () => {
           expect(chosen, name).toMatch(/décembre|janvier|février|hiver/i)
           await page.locator('#tab-dh').click()
           expect(await time(), name).toMatch(/juin|juillet|août|septembre/i)
-          expect(await note.innerText()).toMatch(/Le DH ne compte rien .* : voici le pic d’inconfort/)
+          expect(await note.innerText()).toMatch(/Le DH ne compte rien .*\s: voici le pic d’inconfort/)
           expect(await page.locator('.stageHead h2').innerText()).not.toMatch(/ne compte rien/)
           await page.locator('#tab-cep').click()
           expect(await time(), name).toBe(chosen)
@@ -1920,7 +1919,8 @@ describe('A changed figure', () => {
   for (const size of [widths[0], widths[2]])
     it(`${size[0]} px: shows the house before and after, and says which`, { timeout: 60000 }, async () => {
       const { page, errors, close } = await visit(size)
-      await pickSetting(page, isPhone(size[0]), 'wall', 3)
+      if (isPhone(size[0])) await openSettings(page)
+      await choose(page, 'wall', 3)
       await page.locator('[data-key="keep"]:visible').click()
       await calculated(page)
       if (isPhone(size[0])) await page.locator('#aside .close').click()
@@ -1974,7 +1974,7 @@ describe('An estimate', () => {
     const { page, close } = await visit(widths[2])
     await page.locator('[data-key="entry"]').click()
     await calculated(page)
-    expect(await headline(page)).toBe('Estimation : trop de valeurs supposées pour conclure')
+    expect(await headline(page)).toMatch(/^Estimation\s: trop de valeurs supposées pour conclure$/)
     for (const words of await page.locator('.tab .standing').allInnerTexts())
       expect(words).toMatch(/^Sous ou au-dessus (du plafond )?de /)
     expect(await page.locator('.tab .gauge i:not(.plain, .limit)').count()).toBe(0)

@@ -137,7 +137,7 @@ function staysUnder(item: Figures, who: string) {
     ? who +
         L(
           ' reste sous ses plafonds, mais passe le premier seuil d’inconfort d’été',
-          ' stays under its ceilings, but passes the first threshold of summer discomfort'
+          ' stays under its ceilings, but passes the first discomfort threshold'
         )
     : who + L(' reste sous ses plafonds thermiques', ' stays under its thermal ceilings')
 }
