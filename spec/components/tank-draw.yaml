@@ -1,6 +1,6 @@
 id: tank-draw
 title: Hot water or heating water drawn from a storage tank
-version: 0.4.0
+version: 0.4.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -35,7 +35,7 @@ how_to_use: >
 
   The page stops the passes as soon as nothing is missing (p. 1105). Here all four can always be done: a pass with nothing to draw has V_p = 0 and leaves the tank as it is. The results of draw-4 are then those of the hour, and those of rooms-4 for the heating.
   Its condition for going on can only mean what the pass before left, since nothing is known yet of the pass to come.
-  Left out: a separate backup heater (pp. 1106–1108), which has tank-draw-with-a-separate-backup, a tank with an exchanger for the hot water or the heating (p. 1108), shared networks with a loop (Eq. 1951, p. 1159), and cold water that the heat of used water has warmed before it enters the tank (Eq. 1774, p. 1094).
+  Left out: a separate backup heater (pp. 1106–1108), which has tank-draw-with-a-separate-backup, a tank with an exchanger for the hot water, which has tank-draw-through-a-coil or tank-draw-through-an-exchanger, one with an exchanger for the heating (p. 1108), shared networks with a loop (Eq. 1951, p. 1159), and cold water that the heat of used water has warmed before it enters the tank (Eq. 1774, p. 1094).
 
 constants:
   rho_w: { unit: kg/L, value: '1', table: '284', page: 1103, meaning: density of water }

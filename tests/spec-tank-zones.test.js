@@ -82,7 +82,8 @@ const pipes = given => given.Q_inj_2 !== 0 || given.Q_inj_3 !== 0 || given.Q_inj
 const done = cases.filter(item => item.expect !== 'refused' && !item.readings && !pipes(item.given) && (item.given.service === 'hot-water' || item.given.V_p === 0))
 // The library accepts only a tank as an hour leaves it: ordered, and not above its maximum.
 const ordered = ({ given }) => before(given).every((value, i, all) => value <= given.theta_max && (i === 0 || value >= all[i - 1]))
-const draws = done.filter(item => ordered(item) && item.given.V_p > 0 && item.given.theta_b4_before > item.given.theta_entrant)
+// The library goes on with the next draw, and does not accept a tank that is then cooler than the water that enters.
+const draws = done.filter(item => ordered(item) && item.given.V_p > 0 && item.given.theta_b4_before > item.given.theta_entrant && item.expect.theta_b4 > item.given.theta_entrant)
 const heatings = done.filter(item => ordered(item) && item.given.V_p === 0 && item.given.Q_inj_ap === 0 && room(item.given))
 const backups = done.filter(item => ordered(item) && item.given.Q_inj_ap > 0 && sensorOfBackup(item) > 0 && missing(item) >= item.given.Q_inj_ap)
 

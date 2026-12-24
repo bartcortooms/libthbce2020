@@ -461,6 +461,7 @@
     "z_inj_ch": 1
    },
    "tank-totals": {
+    "W_circ_prim": 0,
     "Q_req_CH": 0,
     "Q_w_sto_unit_report_ch": 0,
     "phi_vc_base": 0

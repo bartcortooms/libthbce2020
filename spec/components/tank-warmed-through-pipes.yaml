@@ -1,6 +1,6 @@
 id: tank-warmed-through-pipes
 title: A tank that its heater warms through pipes at the top and the bottom
-version: 0.1.0
+version: 0.1.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -27,7 +27,7 @@ constants:
 
 inputs:
   Q_fou_sto_base: { unit: Wh, from: [heat-pump-in-an-hour.Q_fou, heat-pump-hot-water-before-heating.Q_fou, combustion-boiler.Q_fou], take: one, run: { heat-pump-in-an-hour: hot-water, heat-pump-hot-water-before-heating: hot-water }, meaning: 'heat that the heater gives to one tank in this hour, printed Qfou,sto,base (Table 281, p. 1087). The link is that of a tank that makes hot water, alone or beside the heating. For a tank for heating only, take the run heating of a heat pump' }
-  theta_injecte_base: { unit: degC, from: setpoint-of-a-tank.theta_c_base, meaning: 'temperature of the water that the heater sends into the top of the tank, printed θinjecté,base (Table 281, p. 1087). See the reading how-warm-is-the-water-sent-in' }
+  theta_injecte_base: { unit: degC, from: [coil-for-hot-water.theta_cons, exchanger-for-hot-water.theta_cons, setpoint-of-a-tank.theta_c_base], take: one, meaning: 'temperature of the water that the heater sends into the top of the tank, printed θinjecté,base (Table 281, p. 1087). See the reading how-warm-is-the-water-sent-in' }
   V_z: { unit: L, from: tank-losses, meaning: volume of each zone }
   phi_pertes_1: { unit: W, from: tank-losses, meaning: 'heat lost by zone 1, at the bottom, in this hour' }
   phi_pertes_2: { unit: W, from: tank-losses, meaning: the same for zone 2 }
@@ -213,7 +213,7 @@ readings:
         says: Yes, each from 1 to 4, as the table allows.
         effect: not-calculated
     chosen: top-and-bottom
-    because: The equations fill the tank from the highest zone down to zone 1, whatever the two numbers are. The paragraph is about pipes at the top and the bottom.
+    because: Page 1098 says that the water leaves, by convention, from the lowest zone, and that the piston moves the water of all zones. The paragraph is about pipes at the top and the bottom. The equations fill the tank from zone 4 down, and the number of the upper pipe stands in none of them.
     status: No official answer known. No effect with the conventional values.
   which-tanks:
     kind: contradiction

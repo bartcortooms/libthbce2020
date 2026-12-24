@@ -1,0 +1,137 @@
+id: exchanger-for-hot-water
+title: How well an exchanger beside a tank of heating water heats the hot water
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.12.3.2.2 and 9.12.3.2.3, with Table 288
+  sheet: 9.12 C_STO_Échangeur ballon
+summary: >
+  Some tanks hold heating water and make hot water in a plate exchanger beside the tank. A pump sends water of the tank through one side, and cold water runs through the other side in the opposite direction and leaves warm.
+  This component turns the nominal power of the exchanger, which the maker gives, into the heat that it passes for each degree of difference.
+how_often: { is: once, page: 1133 }
+how_to_use: >
+  Run it once for each tank with such an exchanger. Its results go to exchanger-for-hot-water-in-an-hour. For theta_cons and Type_Application see coil-for-hot-water, which does the same for a coil inside the tank and holds the reading setpoint-of-several-homes.
+  The page searches the coefficient step by step. The formulas here give the same coefficient at once.
+
+constants:
+  rho_e: { unit: kg/m**3, value: '998', table: '286', page: 1128, meaning: density of water in this sheet }
+  c_e: { unit: Wh/(kg*K), value: '1.163', table: '286', page: 1128, meaning: specific heat of water }
+  W_per_kW: { unit: W/kW, value: '1000', eq: '1876', page: 1134, meaning: watts in a kilowatt }
+  theta_ef_nom: { unit: degC, value: '15', eq: '1876', page: 1134, meaning: 'cold water in the test of the exchanger. The name is ours' }
+  ecart_nom: { unit: K, value: '5', eq: '1876', page: 1134, meaning: 'how much cooler than the water of the tank the hot water leaves in that test. The name is ours' }
+
+inputs:
+  P_ech_ecs: { unit: kW, meaning: 'nominal power of the exchanger, printed PechECS: with water of theta_cons from the tank at the nominal flow, cold water at 15 °C and hot water 5 °C below theta_cons (p. 1133)' }
+  qv_prim_nom: { unit: m**3/h, meaning: 'nominal flow on the side of the tank (Table 286, p. 1126)' }
+  Type_Application: { unit: choice, one_of: [one-home, several-homes], meaning: 'whom the tank serves, 0 or 1 in Table 286 (p. 1126). The words are ours' }
+
+tables:
+  T288:
+    table: "288"
+    page: 1133
+    unit: degC
+    by: [Type_Application]
+    meaning: conventional setpoint of a tank of heating water that makes hot water
+    values: { one-home: '55', several-homes: '60' }
+
+equations:
+  theta_cons: { unit: degC, basis: 'Table 288, p. 1133', is: 'T288[Type_Application]', meaning: 'temperature at which the tank is kept, printed θcons' }
+  qv_ecs_nom: { unit: m**3/h, eq: '1876', page: 1134, is: W_per_kW * P_ech_ecs / (rho_e * c_e * (theta_cons - ecart_nom - theta_ef_nom)), meaning: flow of the hot water in the test }
+  qv_min_nom: { unit: m**3/h, eq: '1877', page: 1134, is: 'min(qv_ecs_nom, qv_prim_nom)', meaning: 'the smaller of the two flows. The name is ours' }
+  eps_eff_nom:
+    unit: '1'
+    eq: '1877'
+    page: 1134
+    is: (theta_cons - ecart_nom - theta_ef_nom) / (theta_cons - theta_ef_nom) * qv_min_nom / qv_ecs_nom
+    meaning: 'effectiveness in the test: the heat passed as a part of the greatest possible heat. See the reading fraction-turned-over'
+  R_d_nom: { unit: '1', eq: '1878', page: 1134, is: 'qv_min_nom / max(qv_ecs_nom, qv_prim_nom)', meaning: ratio of the two flows in the test }
+  NUT_nom:
+    unit: '1'
+    eq: '1880 to 1882'
+    page: 1134
+    is: eps_eff_nom / (1 - eps_eff_nom) if R_d_nom == 1 else log((1 - eps_eff_nom * R_d_nom) / (1 - eps_eff_nom)) / (1 - R_d_nom)
+    meaning: 'number of transfer units that gives this effectiveness: Eq. 1881 solved for it, and Eq. 1890 if the two flows are equal. See the reading when-the-search-stops'
+  UA_ech: { unit: W/K, eq: '1880', page: 1134, is: NUT_nom * rho_e * c_e * qv_min_nom, meaning: 'heat that the exchanger passes for each degree. See the reading factor-3600' }
+
+outputs: [theta_cons, qv_ecs_nom, UA_ech]
+
+readings:
+  fraction-turned-over:
+    kind: contradiction
+    question: By which flow is the effectiveness in the test divided?
+    where: Eq. 1877, p. 1134, against Eq. 1892, p. 1136
+    options:
+      by-the-smaller:
+        says: By the smaller of the two flows.
+        sets:
+          eps_eff_nom: (theta_cons - ecart_nom - theta_ef_nom) / (theta_cons - theta_ef_nom) * qv_ecs_nom / qv_min_nom
+      as-printed:
+        says: 'By the flow of the hot water, with the smaller flow above the line.'
+        effect: as-printed
+    chosen: by-the-smaller
+    because: >
+      Eq. 1892 uses the same effectiveness for each hour, and there the flow of the hot water stands above the line and the smaller flow below. With the print, an exchanger with less flow on the side of the tank would not give its nominal power in its own test. Both are the same if the tank side has at least the flow of the hot water.
+    status: Conservation of energy, and the other equation of the sheet. No official answer known.
+  when-the-search-stops:
+    kind: gap
+    question: Does the coefficient depend on where the search stops?
+    where: Eqs. 1879 to 1882, p. 1134
+    options:
+      exact:
+        says: No. Take the coefficient that gives the effectiveness exactly.
+      first-within-one-percent:
+        says: Take the first value whose effectiveness is within 0.01 of it.
+        effect: not-calculated
+    chosen: exact
+    because: >
+      The page asks for a difference below 0.01, starting from 50 W/K per kW, but does not give the bounds or the steps of the search, so the value at which it stops is not defined. All of them lie around the exact one. An error of 0.01 in the effectiveness can change the coefficient by about 10 %.
+    status: No official answer known.
+  factor-3600:
+    kind: error
+    question: What does the factor 3600 in the number of transfer units do?
+    where: Eqs. 1880 and 1888, pp. 1134 and 1135, against Eqs. 1926 and 1930, pp. 1143 and 1144
+    options:
+      left-out:
+        says: Nothing. Leave it out of both equations.
+      as-printed:
+        says: 'Keep it in both. The coefficient is then 3600 times smaller, and the results of the hour are the same.'
+        sets:
+          UA_ech: NUT_nom * rho_e * c_e * qv_min_nom / 3600
+    chosen: left-out
+    because: >
+      With flows in m³/h and the specific heat in Wh, the units are right without it. It belongs to a specific heat in joules. The two equations for a coil have no such factor. It must not stay in one of the two only.
+    status: Units. It changes no temperature.
+  ratio-in-the-search:
+    kind: wording
+    question: Is the ratio of the flows in the search that of the hour or that of the test?
+    where: Eq. 1881, p. 1134
+    options:
+      of-the-test:
+        says: That of the test.
+      of-the-hour:
+        says: That of the hour, as Rd(h) prints below the line.
+        effect: not-calculated
+    chosen: of-the-test
+    because: The search is done once, before the first hour (p. 1133), so no hour exists yet. The exponents of the same equation print the ratio of the test.
+    status: The text itself settles it.
+
+domain:
+  - { require: P_ech_ecs > 0 and qv_prim_nom > 0, because: an exchanger passes heat between two flows }
+  - { require: qv_prim_nom * (theta_cons - theta_ef_nom) > qv_ecs_nom * (theta_cons - ecart_nom - theta_ef_nom), because: 'the water of the tank must carry the nominal power. With less flow no exchanger can pass it' }
+
+properties:
+  - name: the exchanger has the effectiveness of its test
+    when: R_d_nom < 1
+    zero: '(1 - exp(-NUT_nom * (1 - R_d_nom))) / (1 - R_d_nom * exp(-NUT_nom * (1 - R_d_nom))) - eps_eff_nom'
+  - name: in its own test it gives its nominal power
+    zero: 'eps_eff_nom * qv_min_nom * rho_e * c_e * (theta_cons - theta_ef_nom) - W_per_kW * P_ech_ecs'
+  - name: no exchanger passes more than all the heat
+    true: eps_eff_nom > 0 and eps_eff_nom < 1 and UA_ech > 0
+  - name: twice the power and twice the flow are twice the exchanger
+    scale: { by: '2', of: [P_ech_ecs, qv_prim_nom], grows: [qv_ecs_nom, UA_ech] }
+
+accuracy:
+  absolute: '1e-6'
+  relative: 'yes'
+  basis: 'Rounding only. If the two flows are nearly equal, the logarithm and the difference below it are both close to 0, and a program in double precision loses digits.'

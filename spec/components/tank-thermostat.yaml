@@ -1,6 +1,6 @@
 id: tank-thermostat
 title: Thermostat and permitted hours of a storage tank
-version: 0.4.0
+version: 0.5.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -38,14 +38,14 @@ constants:
   one_day: { unit: h, value: '24', section: 3.1.3, page: 31, meaning: 'number of hours in a day. The legal time stays below it, but hleg may also be given as 24, which counts as 0' }
 
 inputs:
-  theta_c_base: { unit: degC, from: setpoint-of-a-tank, meaning: 'setpoint, the temperature that the heater aims at, printed θc_base. 55 °C for a tank that serves hot water only (Eq. 1948, p. 1156)' }
+  theta_c_base: { unit: degC, from: [coil-for-hot-water.theta_cons, exchanger-for-hot-water.theta_cons, setpoint-of-a-tank.theta_c_base], take: one, meaning: 'setpoint, the temperature that the heater aims at, printed θc_base. 55 °C for a tank that serves hot water only (Eq. 1948, p. 1156), but theta_cons if it holds heating water (Table 288, p. 1133)' }
   type_gest_base: { unit: choice, one_of: [permanent, night, day], meaning: 'hours at which the heater may work (Table 284, p. 1101): 0 always, 1 at night only, 2 by day only. See the reading number-of-the-day-programme' }
   hleg: { unit: h, from: legal-time.Hleg_deb, meaning: 'legal time at the start of the hour, a whole number from 0 to 23. 24 is always accepted too, and gives the same results as 0. It serves whoever counts the hours at their end. See the reading start-or-end-of-the-hour' }
   Statut_dtheta: { unit: choice, one_of: [entered, default], from: heat-pump-water-heater-data, meaning: 'whether the hysteresis is entered (1) or the default (2) (Table 284, p. 1102)' }
   dtheta_base: { unit: K, from: heat-pump-water-heater-data, meaning: 'hysteresis: how far the water may cool below the setpoint before the thermostat reacts. From 0 to 20 K (Table 284, p. 1102). No effect with default' }
   z_reg_base: { unit: '1', meaning: 'zone with the temperature sensor, from 1 at the bottom to 4 at the top. See the reading zone-of-the-sensor' }
   V_z: { unit: L, from: tank-losses, meaning: volume of each zone }
-  V_p_h: { unit: L, from: tank-draw.V_p, collect: { sum: run }, meaning: 'water drawn in this hour, printed Vp(h): the sum over all passes, for hot water and for the heating. See the reading draws-that-count' }
+  V_p_h: { unit: L, from: [tank-draw-through-a-coil.V_p_coil, tank-draw-through-an-exchanger.V_p, tank-draw.V_p], take: all, collect: { sum: run }, meaning: 'water drawn in this hour, printed Vp(h): the sum over all passes, for hot water and for the heating. For a coil in the tank it is the water that ran through the coil, see the reading draw-through-a-coil. See the reading draws-that-count' }
   theta_b1_drawn: { unit: degC, from: tank-zones.theta_b1, run: draw-4, meaning: 'temperature of zone 1 after the last draw of this hour, printed θbz(i−1). The link is that of a tank for hot water only. If the tank serves the heating, it is the run rooms-4. The same holds for the next three. The names with drawn are ours' }
   theta_b2_drawn: { unit: degC, from: tank-zones.theta_b2, run: draw-4, meaning: 'the same for zone 2' }
   theta_b3_drawn: { unit: degC, from: tank-zones.theta_b3, run: draw-4, meaning: 'the same for zone 3' }
@@ -130,6 +130,21 @@ readings:
       Table 284 describes Vp(h) as the volume drawn in the time step, Eq. 1799 adds up the passes of the loop, and that loop serves the two services in turn (Eqs. 1791 and 1792, p. 1105). No page leaves one of them out. Against it, no page says that the two are added, and Eq. 1799 can be read as written once for each loop.
       If the heating did not count, the heater of a buffer tank would start only below its hysteresis.
     status: No official answer known. No effect in a tank for hot water only.
+  draw-through-a-coil:
+    kind: gap
+    question: Does hot water that a coil in the tank makes switch the heater on, though no water leaves the tank?
+    where: Eq. 1813, p. 1110, with p. 1129
+    options:
+      counts:
+        says: Yes, as a draw of water does.
+      no-volume:
+        says: No. Vp(h) is 0 with a coil. Leave the coil out of V_p_h. The heater then waits until the water is below its lower limit.
+        effect: elsewhere
+        in: caller
+    chosen: counts
+    because: >
+      Page 1129 says that with a coil one no longer reckons in volumes but in heat, and gives no Vp(h) for this equation. Sheet 9.11 lists a drawn volume as a result only for an exchanger beside the tank (p. 1115), which speaks for the other option. But the first condition stands for the use of the tank. With a hysteresis of 2 K and hot water at 53 °C from a tank at 55 °C, a heater that waits would leave the tank unable to deliver.
+    status: No official answer known. No effect without a coil.
   days-without-hot-water:
     kind: gap
     question: Does the heater of a tank stay off on a day on which no water is heated, as in the holidays of a school, or outside the heating season for a tank for the heating?

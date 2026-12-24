@@ -1,0 +1,202 @@
+id: flow-of-hot-water-draws
+title: Flow of the hot water while it is drawn
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.12.3.1, with the end of 9.10.3.1.3 (p. 1108)
+  sheet: 9.12 C_STO_Échangeur ballon
+summary: >
+  The method knows how much hot water is drawn in an hour, but not how fast it runs. An exchanger that heats this water needs the flow: the faster the water runs, the less warm it gets.
+  This component divides the water of the hour into equal draws of 8 minutes at 6 litres per minute, assumes that some of them happen at the same time, and gives the flow that follows.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for a tank of heating water that makes hot water through an exchanger, inside the tank or beside it. qv_aval, theta_retour_aval and theta_depart_aval go to tank-draw-through-a-coil, or to exchanger-for-hot-water-in-an-hour and tank-draw-through-an-exchanger. t_puis is only for the pump of an exchanger beside the tank (p. 1131).
+  Run it in every hour, also without a draw, so that it remembers the last one.
+  With several identical tanks, give each its share of the water. The text does not say so: p. 1108 speaks of the water of the whole generation, which would give more draws and more flow in each tank.
+  Left out: networks with a loop, whose heating is calculated apart (§9.12.3.2.4.2), and cold water that used water has warmed.
+
+constants:
+  theta_puisage: { unit: degC, value: '40', eq: '1866', page: 1130, meaning: 'temperature of the water at the tap. The name is ours' }
+  duree_puisage: { unit: '1', value: '8', eq: '1867', page: 1130, meaning: 'length of one draw, counted in minutes. The name is ours' }
+  debit_puisage: { unit: L, value: '6', eq: '1867, 1869, 1870', page: 1130, meaning: 'water at 40 °C that one draw gives at the tap in each minute. The name is ours. See the reading flow-of-one-draw' }
+  m3h_per_Lmin: { unit: m**3/(h*L), value: '0.06', eq: '1869', page: 1130, meaning: 'turns litres in each minute into m³/h. The name is ours' }
+  L_per_m3: { unit: L/m**3, value: '1000', basis: Units, meaning: litres in a cubic metre }
+  y_0: { unit: '1', value: '0.8', eq: '1871', page: 1131, meaning: 'numerator of the factor for draws at the same time. The name is ours' }
+  part_heure: { unit: h, value: '0.13', eq: '1872, 1873', page: 1131, meaning: 'length of one draw in hours: 8 of 60 minutes, rounded by the page. The name is ours' }
+  un_puisage: { unit: '1', value: '2', eq: '1872', page: 1131, meaning: 'number by which the length of a single draw is multiplied. The name is ours. See the reading time-of-a-single-draw' }
+  one_hour: { unit: h, value: '1', table: '286', page: 1128, meaning: length of a time step }
+
+inputs:
+  V_uw: { unit: L, from: hot-water-needs.V_uw_em, collect: { sum: emitter }, meaning: 'water at 40 °C drawn in this hour, over all emitters of all groups that the tank serves. The name is ours. See the reading which-volume' }
+  theta_ef: { unit: degC, from: outdoor-climate.theta_cw, meaning: 'temperature of the cold water, printed θef' }
+  theta_depart: { unit: degC, from: hot-water-pipes-between-groups.theta_depart_prim_e, meaning: 'temperature that the water must have when it leaves for the pipes, printed θdépart,aval. Without shared pipes pass 53, as in tank-draw. The reading temperature-to-deliver there names 48 °C as the other value: it matters more behind an exchanger' }
+
+state:
+  V_ef_ecs_1: { unit: m**3, from: flow-of-hot-water-draws.V_ef_ecs, meaning: 'V_ef_ecs of the hour before', initial: { is: 0, because: 'Nothing is drawn before the calculation starts' } }
+  theta_retour_aval_1: { unit: degC, from: flow-of-hot-water-draws.theta_retour_aval, meaning: 'theta_retour_aval of the hour before', initial: { is: 15, because: 'Ours, from the note on p. 1130. No effect, since nothing can be owed before the first draw' } }
+  theta_depart_aval_1: { unit: degC, from: flow-of-hot-water-draws.theta_depart_aval, meaning: 'theta_depart_aval of the hour before', initial: { is: 55, because: 'Ours, from the same note. No effect either' } }
+
+equations:
+  theta_retour_aval: { unit: degC, eq: '1929', page: 1143, is: theta_ef if V_uw > 0 else theta_retour_aval_1, meaning: 'temperature at which the water enters the exchanger. See the reading hours-without-a-draw' }
+  theta_depart_aval: { unit: degC, basis: 'Table 286, p. 1125, with the end of p. 1108', is: theta_depart if V_uw > 0 else theta_depart_aval_1, meaning: 'temperature that it must have when it leaves' }
+  R_temp: { unit: '1', eq: '1866', page: 1130, is: (theta_puisage - theta_retour_aval) / (theta_depart_aval - theta_retour_aval), meaning: 'part of the water at the tap that comes from the tank. The rest is cold water added there' }
+  V_ef_ecs: { unit: m**3, basis: 'Table 286, p. 1125. The page prints no formula', is: V_uw / L_per_m3 * R_temp if V_uw > 0 else V_ef_ecs_1, meaning: 'hot water drawn in this hour, before cold water is added, printed Vef,ecs' }
+  V_eq_un_puisage: { unit: L, eq: '1867', page: 1130, is: duree_puisage * debit_puisage * R_temp, meaning: hot water of one draw }
+  rapport: { unit: '1', eq: '1868', page: 1130, is: V_ef_ecs * L_per_m3 / V_eq_un_puisage, meaning: 'the hot water of the hour, counted in draws. The name is ours. The page divides m³ by litres, see the reading litres-and-cubic-metres' }
+  N_puisage: { unit: '1', eq: '1868', page: 1130, is: 'max(1, floor(rapport))', meaning: 'number of draws in this hour, printed with ENTIER. See the reading rounding' }
+  Y: { unit: '1', eq: '1871', page: 1131, is: y_0 / sqrt(N_puisage - 1) if N_puisage > 1 else 1, meaning: 'part of the draws that happen at the same time. The page leaves it out for a single draw (Eq. 1869), which is the same as 1' }
+  qv_aval: { unit: m**3/h, eq: '1869, 1870, 1928', page: '1130, 1143', is: m3h_per_Lmin * N_puisage * debit_puisage * R_temp * Y, meaning: 'flow of the hot water through the exchanger, printed qvef,ecs and qv,aval. See the reading which-flow' }
+  t_puis: { unit: h, eq: '1872, 1873', page: 1131, is: 'un_puisage * part_heure if N_puisage == 1 else min(one_hour, N_puisage * Y * part_heure)', meaning: 'time during which water is drawn in this hour' }
+
+outputs: [qv_aval, theta_retour_aval, theta_depart_aval, V_ef_ecs, t_puis]
+
+readings:
+  which-flow:
+    kind: contradiction
+    question: How fast does the hot water of an hour run through the exchanger?
+    where: Eqs. 1866 to 1871, pp. 1130 and 1131, against Eq. 1809, p. 1108
+    options:
+      equal-draws:
+        says: As fast as a number of draws of 8 minutes, some of them at the same time.
+      five-minutes:
+        says: All the water of the hour runs in 5 minutes, so the flow is 12 times the volume.
+        sets:
+          qv_aval: 'V_ef_ecs * 12 / one_hour'
+    chosen: equal-draws
+    because: >
+      Eq. 1809 stands in the sheet on the control of the tank, and p. 1129 says that the sheet on the exchanger changes that very paragraph (9.10.3.1.3) for a tank of heating water. Page 1143 names this flow again for a coil. One full bath in 5 minutes would need a very large exchanger.
+    status: The text settles it. No official answer known.
+  which-volume:
+    kind: gap
+    question: What is the hot water drawn in the hour, for which no sheet has a formula?
+    where: Vef,ecs in Table 286, p. 1125, and Table 284, p. 1101
+    options:
+      water-at-the-taps:
+        says: The hot part of the water that is drawn at the taps.
+      heat-asked-of-the-tank:
+        says: 'The heat asked of the tank, divided by the heat in one litre. It then includes what the pipes lose and what was left over.'
+        effect: not-calculated
+    chosen: water-at-the-taps
+    because: >
+      Both tables speak of the hot water that is drawn, before cold water is added. The heat that the pipes lose is not drawn. Eq. 1866 gives the hot part of water at 40 °C, and hot-water-needs gives that water.
+    status: No official answer known.
+  litres-and-cubic-metres:
+    kind: contradiction
+    question: Is the volume of one draw in litres or in cubic metres?
+    where: Eq. 1867, p. 1130, against Eq. 1868 and Table 286, p. 1127
+    options:
+      convert:
+        says: Eq. 1867 gives litres. Turn one of the two volumes into the unit of the other before dividing.
+      as-printed:
+        says: Divide m³ by litres. The number of draws is then always 1.
+        sets:
+          rapport: 'V_ef_ecs * L_per_m3 / (V_eq_un_puisage * 1000)'
+    chosen: convert
+    because: Eq. 1867 multiplies minutes by litres per minute, and the note below it gives 30 l. Table 286 gives m³ for both volumes. Without converting, the figures on p. 1131 for up to 100 draws would have no use.
+    status: Units. No official answer known.
+  rounding:
+    kind: contradiction
+    question: Is the number of draws rounded up or down?
+    where: Eq. 1868 and the sentence above it, p. 1130
+    options:
+      up:
+        says: Up, as the sentence says.
+        sets:
+          N_puisage: 'max(1, -floor(-rapport))'
+      down:
+        says: Down, as ENTIER does in a spreadsheet, but to 1 at least.
+        effect: as-printed
+    chosen: up
+    because: >
+      The sentence defines the number as the whole number directly above the ratio. ENTIER is not defined on the page. Rounded down, up to half of the water of an hour would belong to no draw. The 1 in Eq. 1868 would then have a use for small draws, which speaks for the other option.
+    status: No official answer known.
+  flow-of-one-draw:
+    kind: contradiction
+    question: Does one draw run at 6 or at 8 litres per minute?
+    where: p. 1130, the list below Eq. 1870 against the text above Eq. 1866 and Eqs. 1867 to 1870
+    options:
+      six:
+        says: 6 L/min.
+      eight:
+        says: 8 L/min, as the list says.
+        sets:
+          V_eq_un_puisage: 'duree_puisage * debit_puisage * 8 / 6 * R_temp'
+          qv_aval: 'm3h_per_Lmin * N_puisage * debit_puisage * 8 / 6 * R_temp * Y'
+    chosen: six
+    because: The convention and all four equations print 6. The note gives 30 l for one draw, which is right with 6 only. The 8 of the list is the number of minutes.
+    status: The text settles it.
+  time-of-a-single-draw:
+    kind: contradiction
+    question: How long is water drawn in an hour with a single draw?
+    where: Eqs. 1872 and 1873 against Figure 192, p. 1131
+    options:
+      as-printed:
+        says: 0.26 h, twice the length of a draw.
+      once:
+        says: 0.13 h, the length of a draw.
+        sets:
+          t_puis: 'part_heure if N_puisage == 1 else min(one_hour, N_puisage * Y * part_heure)'
+      figure:
+        says: 'As the curve: about 0.17 h for one draw and the same number in Eq. 1873, which is a draw of 10 minutes.'
+        sets:
+          t_puis: 'min(one_hour, N_puisage * Y * one_hour / 6)'
+    chosen: as-printed
+    because: >
+      The two equations and the list below them agree on 0.13. The curve fits neither: it starts near 0.17, passes 0.44 at 10 draws and reaches 1 near 55 draws, where Eq. 1873 gives 0.35 and 0.78. It was drawn with another number. With the print, one draw takes longer than two (0.26 against 0.21 h).
+      It changes only the electricity of the pump of an exchanger beside the tank, by a few Wh a day.
+    status: No official answer known.
+  hours-without-a-draw:
+    kind: gap
+    question: Which flow counts if heat is still owed in an hour in which nothing is drawn?
+    where: The end of p. 1108, with Eq. 1868, p. 1130
+    options:
+      last-draw:
+        says: The volume and the two temperatures of the last hour with a draw.
+      one-draw:
+        says: One draw at the temperatures of this hour, because Eq. 1868 never gives less than 1.
+        sets:
+          theta_retour_aval: theta_ef
+          theta_depart_aval: theta_depart
+          V_ef_ecs: V_uw / L_per_m3 * R_temp
+      nothing-is-drawn:
+        says: None. The heat waits for the next hour with a draw. Leave out the passes of this hour.
+        effect: elsewhere
+        in: caller
+    chosen: last-draw
+    because: Page 1108 gives this rule for hot water made through an exchanger. The sheet on the exchanger takes that paragraph as its base (p. 1129). Page 1134 applies its paragraph on an exchanger beside the tank only in hours with a draw, which speaks for the last option. But the rule of p. 1108 would then have no use.
+    status: No official answer known.
+
+domain:
+  - { require: V_uw >= 0 and V_ef_ecs_1 >= 0, because: water leaves the taps }
+  - { require: theta_ef < theta_puisage and theta_retour_aval_1 < theta_puisage, because: 'cold water is colder than the water at the tap. Otherwise Eq. 1866 gives no hot water' }
+  - { require: theta_depart >= theta_puisage and theta_depart_aval_1 >= theta_puisage, because: 'cold water is added at the tap, never more hot water than is drawn' }
+
+properties:
+  - name: the example of the note on p. 1130, 30 L of the 48 L at the tap
+    when: (theta_puisage - theta_retour_aval) * 8 == (theta_depart_aval - theta_retour_aval) * 5
+    zero: V_eq_un_puisage * 8 - duree_puisage * debit_puisage * 5
+  - name: enough draws for all the water, and never one too many
+    true: 'N_puisage * V_eq_un_puisage >= V_ef_ecs * L_per_m3 and (N_puisage == 1 or (N_puisage - 1) * V_eq_un_puisage < V_ef_ecs * L_per_m3)'
+  - name: one litre in each minute is 60 litres in an hour
+    zero: m3h_per_Lmin * one_hour * L_per_m3 - 60
+  - name: the draws are whole draws
+    true: N_puisage >= 1 and N_puisage == floor(N_puisage)
+  - name: the hot water and the cold water added give the water at the tap
+    when: V_uw > 0
+    zero: 'V_ef_ecs * L_per_m3 * (theta_depart_aval - theta_retour_aval) - V_uw * (theta_puisage - theta_retour_aval)'
+  - name: draws at the same time never run faster than all together
+    true: Y > 0 and Y <= 1 and qv_aval <= m3h_per_Lmin * N_puisage * debit_puisage * R_temp
+  - name: water is drawn for at most the whole hour
+    true: t_puis > 0 and t_puis <= one_hour
+  - name: an hour without a draw changes nothing
+    when: V_uw == 0
+    true: V_ef_ecs == V_ef_ecs_1 and theta_retour_aval == theta_retour_aval_1 and theta_depart_aval == theta_depart_aval_1
+  - name: a draw makes the last one forgotten
+    when: V_uw > 0
+    scale: { by: '2', of: [V_ef_ecs_1] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: 'Rounding only. Where the water is exactly a whole number of draws, a program in double precision may find one draw more. Cases exactly there are left out.'

@@ -1,6 +1,6 @@
 id: exchanger-of-a-tank-heater
 title: Temperature that a heater meets when it warms a tank through an exchanger
-version: 0.2.0
+version: 0.2.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -34,7 +34,7 @@ constants:
 
 inputs:
   Type_Raccordement_Base: { unit: choice, one_of: [exchanger, pipes], meaning: 'how the heater is connected to the tank (Table 281, p. 1088): 0 an exchanger in the lower part, 1 pipes at the top and the bottom. The words are ours' }
-  theta_injecte_base: { unit: degC, from: setpoint-of-a-tank.theta_c_base, meaning: 'temperature of the water that the heater sends into the top of the tank through pipes, as in tank-warmed-through-pipes. No effect with exchanger' }
+  theta_injecte_base: { unit: degC, from: [coil-for-hot-water.theta_cons, exchanger-for-hot-water.theta_cons, setpoint-of-a-tank.theta_c_base], take: one, serves: {}, meaning: 'temperature of the water that the heater sends into the top of the tank through pipes, as in tank-warmed-through-pipes. No effect with exchanger' }
   Q_req_sto: { unit: Wh, from: [tank-thermostat.Q_req_sto_base, tank-thermostat-of-a-backup.Q_req_sto_ap], take: one, serves: { tank-thermostat.Q_req_sto_base: base, tank-thermostat-of-a-backup.Q_req_sto_ap: backup }, meaning: 'heat that the thermostat of one tank asks in this hour. Q_req_sto_base in the run base and Q_req_sto_ap in the run backup (Eq. 1945, p. 1149)' }
   theta_b_moy_ech: { unit: degC, from: tank-temperature-at-the-exchanger, run: same, meaning: 'mean temperature of the tank along the exchanger in this hour, after the draws and before any heat goes in' }
   P_max: { unit: W, from: heat-pump-at-full-load.Pfou_pc_brut, meaning: 'greatest heat that one machine can give at the temperatures of this hour (2012, p. 989). The link holds for a heat pump without limits, calculated with theta_b_moy_ech as downstream temperature. For another heater it is its power. With 0 theta_aval is the temperature of the tank. See the readings temperature-of-the-greatest-power and limits-of-the-machine' }
@@ -83,7 +83,7 @@ readings:
         effect: as-printed
     chosen: mean-of-the-water
     because: >
-      Page 1161 takes the zone of the heater and adds a correction for the exchanger. It does not name a tank without one. Page 671 defines the working temperature of a generation as the mean of departure and return, and p. 758 says the same of the tables of a heat pump. For this tank both are known, because Eq. 1787 has the water before and after the heater. As with an exchanger, the water that leaves the tank has the mean temperature of the lowest zone in this hour, half before the draws and half after them. For the other choice see the reading zone-or-mean-for-the-base of tank-temperature-at-the-exchanger.
+      Page 1161 takes the zone of the heater and adds a correction for the exchanger. It does not name a tank without one. Page 671 defines the working temperature of a generation as the mean of departure and return, and p. 758 says the same of the tables of a heat pump. For this tank both can be taken: the water is warmed from that of the lowest zone to the temperature sent in (Eq. 1787, p. 1098). As with an exchanger, the water that leaves the tank has the mean temperature of the lowest zone in this hour, half before the draws and half after them. Equation 1787 itself takes the zone after the draws, which is cooler after a large draw. For the other choice see the reading zone-or-mean-for-the-base of tank-temperature-at-the-exchanger.
       The bottom gets warmer when more than one zone of water comes in. The mean of what leaves then depends on the heat of the heater, which is calculated after this temperature. It matters in an hour that heats a layered tank completely: from 20, 40, 52 and 55 °C to 55 °C the heater works at 37.5 °C here and would work at 46 °C with that option. In a tank that is nearly even there is no difference.
       Against the choice, p. 1147 says that heaters with water always warm the tank through an exchanger, while p. 1155 and Table 281 (p. 1088) name pipes too. Also, p. 671 exempts the heaters of tanks from another rule, that all heaters of a generation work at one temperature, and p. 1800 takes the lowest zone for a CO2 heat pump, whose table of performance is made for that.
       It matters for a heat pump. A tank at 30 °C at the bottom that is filled with water at 50 °C has it work at 40 °C and not at 30 °C, and it then needs about a fifth more electricity.

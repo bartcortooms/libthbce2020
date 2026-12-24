@@ -1,6 +1,6 @@
 id: tank-zones
 title: Temperatures of the four zones of a storage tank
-version: 0.7.0
+version: 0.8.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -21,7 +21,7 @@ how_to_use: >
   the temperature at the top after the run before. tank-draw (sheet 9.10, Eqs. 1793 to 1798) decides that between two
   runs, and stops as soon as nothing is left to draw. A tank that serves the heating has up to four more runs for that, rooms-1 to rooms-4, after those for the hot water or in their place, with heating as service. A solar tank with a coil for the rooms has the run coil in the place of these four, between the hot water and base. Give each run the results of the last one that was done. The results of the run heating are the
   temperatures at the end of the hour (Eq. 1790, p. 1099).
-  This component covers a tank for hot water, for the heating or for both, warmed in zone 1 by an electric element, a heat pump, a boiler or a solar loop, with or without a backup heater inside it. A tank with one heater that is connected by pipes at the top and the bottom takes its heat from tank-warmed-through-pipes, which spreads it over the zones (Eqs. 1787 to 1789, pp. 1098–1099). It leaves out hot water that is heated by an exchanger inside the tank (Eq. 1777, p. 1094), zones of unequal volume (p. 1091: with a backup, the zones are equal only if its part f_aux of the tank is 0.5, the default. Do not use this component for another f_aux). The temperature seen by an exchanger (Eqs. 1781 to 1785, pp. 1096–1097) is not needed here. For a heat pump tank-temperature-at-the-exchanger gives it. The
+  This component covers a tank for hot water, for the heating or for both, warmed in zone 1 by an electric element, a heat pump, a boiler or a solar loop, with or without a backup heater inside it. A tank with one heater that is connected by pipes at the top and the bottom takes its heat from tank-warmed-through-pipes, which spreads it over the zones (Eqs. 1787 to 1789, pp. 1098–1099). Hot water may also be made by a coil inside the tank or an exchanger beside it, see tank-draw-through-a-coil and tank-draw-through-an-exchanger. It leaves out zones of unequal volume (p. 1091: with a backup, the zones are equal only if its part f_aux of the tank is 0.5, the default. Do not use this component for another f_aux, except for heating water that makes hot water, see the reading equal-zones-with-a-coil). The temperature seen by an exchanger (Eqs. 1781 to 1785, pp. 1096–1097) is not needed here. For a heat pump tank-temperature-at-the-exchanger gives it. The
   sheet of an electric element takes no temperature (pp. 690–692). Everything here is for one tank. tank-totals counts identical ones.
   Water that comes from a loop, or that waste water has warmed first, changes only theta_entrant. See the readings water-from-a-loop and preheated-water. The alert on energy that is carried over (Eq. 1780, p. 1095) is in tank-totals.
 
@@ -38,12 +38,12 @@ inputs:
   z_p_ch: { unit: '1', meaning: 'zone from which the heating takes its water, from 1 at the bottom to 4 at the top, printed zp,ch (Table 281, p. 1089). The table gives no conventional value: take 4 if the project says nothing, which is our choice. No effect for hot water. For a tank without heating pass 4' }
   z_inj_ch: { unit: '1', meaning: 'zone in which the water of the heating comes back, printed zinj,ch (Table 281, p. 1088). It may be the same zone, but not a higher one (p. 1093). Take 1 if the project says nothing, which is our choice. For a tank without heating pass 1' }
   V_z: { unit: L, from: tank-losses, meaning: volume of each zone }
-  V_p: { unit: L, from: [tank-draw, tank-draw-with-a-separate-backup], take: one, serves: { tank-draw: [draw-1, draw-2, draw-3, draw-4, rooms-1, rooms-2, rooms-3, rooms-4], tank-draw-with-a-separate-backup: [draw-1, draw-2, draw-3, draw-4] }, run: same, meaning: 'water drawn in this run, printed Vp in Eqs. 1773 and 1776 and Vp(i) on p. 1105. Each draw takes it from the run with the same name (Eqs. 1794, 1795, 1797 and 1798, pp. 1105–1106). 0 in the runs coil, base and heating. See the readings volume-of-the-run, unit-of-the-volume-drawn and cutting-the-draw' }
-  theta_entrant: { unit: degC, from: [heating-water-at-a-tank.theta_entrant_ch, central-solar-tank.theta_entrant_dec, grey-water-recovery, outdoor-climate.theta_cw], take: one, serves: { heating-water-at-a-tank.theta_entrant_ch: [rooms-1, rooms-2, rooms-3, rooms-4], central-solar-tank.theta_entrant_dec: [draw-1, draw-2, draw-3, draw-4], grey-water-recovery: [draw-1, draw-2, draw-3, draw-4], outdoor-climate.theta_cw: [draw-1, draw-2, draw-3, draw-4] }, run: { central-solar-tank: before-the-draws }, meaning: 'temperature of the water that enters. For heating it is the water that comes back from the networks (p. 1093). For hot water it enters at the bottom. In the usual case it is cold water from the mains (p. 1159), otherwise water that waste water has warmed, or that comes from a central solar tank. See the readings water-from-a-loop and preheated-water. For a solar tank with a coil for the rooms sheets 9.19 and 9.20 print the cold water (Eqs. 2134 and 2148, pp. 1223 and 1234). Without a draw it has no effect' }
-  Q_inj_1: { unit: Wh, from: [tank-warmed-through-pipes.Q_inj_1, joule-generator.Q_fou, heat-pump-hot-water-before-heating.Q_fou, heat-pump-in-an-hour.Q_fou, combustion-boiler.Q_fou, solar-loop.Q_sol, shared-solar-loop.Q_sol_unit, central-solar-tank.Q_fou_unit], take: one, serves: { tank-warmed-through-pipes.Q_inj_1: heating, joule-generator.Q_fou: [base, heating], heat-pump-hot-water-before-heating.Q_fou: [base, heating], heat-pump-in-an-hour.Q_fou: [base, heating], combustion-boiler.Q_fou: [base, heating], solar-loop.Q_sol: [base, heating], shared-solar-loop.Q_sol_unit: [base, heating], central-solar-tank.Q_fou_unit: [base, heating] }, run: { heat-pump-in-an-hour: hot-water, heat-pump-hot-water-before-heating: hot-water, shared-solar-loop: after-the-loop, central-solar-tank: after-the-draws }, collect: { own: ensemble }, meaning: 'heat that the only or main heater, or the sun, gives to zone 1 in this hour. For an electric heater it is what it really supplies (Eq. 1067, p. 692), printed Qfou there and Qfou,sto,base in Table 281. For heat pumps it is what all machines of this one tank give. For a heater connected by pipes it is only the part of its heat that zone 1 gains, see tank-warmed-through-pipes. For several tanks on one solar loop it is Q_sol_unit of shared-solar-loop. The links hold for the run heating of a tank without a backup, and for the run base of a tank with one. In all other runs it is 0' }
-  Q_inj_2: { unit: Wh, from: tank-warmed-through-pipes, serves: { tank-warmed-through-pipes: heating }, meaning: 'heat that zone 2 gains from a heater connected by pipes, printed Qinj[2] (Table 281, p. 1087). 0 in all other runs, and for a tank whose heater has an exchanger or is inside' }
-  Q_inj_3: { unit: Wh, from: tank-warmed-through-pipes, serves: { tank-warmed-through-pipes: heating }, meaning: the same for zone 3 }
-  Q_inj_4: { unit: Wh, from: tank-warmed-through-pipes, serves: { tank-warmed-through-pipes: heating }, meaning: 'the same for zone 4. Below 0 if the water sent in is cooler than the top of the tank' }
+  V_p: { unit: L, from: [tank-draw-through-an-exchanger, tank-draw, tank-draw-with-a-separate-backup], take: one, serves: { tank-draw-through-an-exchanger: [draw-1, draw-2, draw-3, draw-4], tank-draw: [draw-1, draw-2, draw-3, draw-4, rooms-1, rooms-2, rooms-3, rooms-4], tank-draw-with-a-separate-backup: [draw-1, draw-2, draw-3, draw-4] }, run: same, meaning: 'water drawn in this run, printed Vp in Eqs. 1773 and 1776 and Vp(i) on p. 1105. Each draw takes it from the run with the same name (Eqs. 1794, 1795, 1797 and 1798, pp. 1105–1106). 0 in the runs coil, base and heating, and in the draws of a tank with a coil for hot water, which takes heat and no water. See the readings volume-of-the-run, unit-of-the-volume-drawn and cutting-the-draw' }
+  theta_entrant: { unit: degC, from: [tank-draw-through-an-exchanger.theta_retour_ballon, heating-water-at-a-tank.theta_entrant_ch, central-solar-tank.theta_entrant_dec, grey-water-recovery, outdoor-climate.theta_cw], take: one, serves: { tank-draw-through-an-exchanger.theta_retour_ballon: [draw-1, draw-2, draw-3, draw-4], heating-water-at-a-tank.theta_entrant_ch: [rooms-1, rooms-2, rooms-3, rooms-4], central-solar-tank.theta_entrant_dec: [draw-1, draw-2, draw-3, draw-4], grey-water-recovery: [draw-1, draw-2, draw-3, draw-4], outdoor-climate.theta_cw: [draw-1, draw-2, draw-3, draw-4] }, run: { tank-draw-through-an-exchanger: same, central-solar-tank: before-the-draws }, meaning: 'temperature of the water that enters. With an exchanger for hot water beside the tank it is the water that comes back from it. For heating it is the water that comes back from the networks (p. 1093). For hot water it enters at the bottom. In the usual case it is cold water from the mains (p. 1159), otherwise water that waste water has warmed, or that comes from a central solar tank. See the readings water-from-a-loop and preheated-water. For a solar tank with a coil for the rooms sheets 9.19 and 9.20 print the cold water (Eqs. 2134 and 2148, pp. 1223 and 1234). Without a draw it has no effect' }
+  Q_inj_1: { unit: Wh, from: [tank-draw-through-a-coil.Q_inj_1, tank-warmed-through-pipes.Q_inj_1, joule-generator.Q_fou, heat-pump-hot-water-before-heating.Q_fou, heat-pump-in-an-hour.Q_fou, combustion-boiler.Q_fou, solar-loop.Q_sol, shared-solar-loop.Q_sol_unit, central-solar-tank.Q_fou_unit], take: one, serves: { tank-draw-through-a-coil.Q_inj_1: [draw-1, draw-2, draw-3, draw-4], tank-warmed-through-pipes.Q_inj_1: heating, joule-generator.Q_fou: [base, heating], heat-pump-hot-water-before-heating.Q_fou: [base, heating], heat-pump-in-an-hour.Q_fou: [base, heating], combustion-boiler.Q_fou: [base, heating], solar-loop.Q_sol: [base, heating], shared-solar-loop.Q_sol_unit: [base, heating], central-solar-tank.Q_fou_unit: [base, heating] }, run: { tank-draw-through-a-coil: same, heat-pump-in-an-hour: hot-water, heat-pump-hot-water-before-heating: hot-water, shared-solar-loop: after-the-loop, central-solar-tank: after-the-draws }, collect: { own: ensemble }, meaning: 'heat that the only or main heater, or the sun, gives to zone 1 in this hour. For an electric heater it is what it really supplies (Eq. 1067, p. 692), printed Qfou there and Qfou,sto,base in Table 281. For heat pumps it is what all machines of this one tank give. For a heater connected by pipes it is only the part of its heat that zone 1 gains, see tank-warmed-through-pipes. In a draw through a coil it is the heat that the coil takes out, below 0 (Eq. 1777, p. 1094). For several tanks on one solar loop it is Q_sol_unit of shared-solar-loop. The links hold for the run heating of a tank without a backup, and for the run base of a tank with one, and those of a coil for its draws. In all other runs it is 0' }
+  Q_inj_2: { unit: Wh, from: [tank-draw-through-a-coil, tank-warmed-through-pipes], take: one, serves: { tank-draw-through-a-coil: [draw-1, draw-2, draw-3, draw-4], tank-warmed-through-pipes: heating }, run: { tank-draw-through-a-coil: same }, meaning: 'heat that zone 2 gains from a heater connected by pipes, printed Qinj[2] (Table 281, p. 1087), or that a coil for hot water takes out in a draw, printed Qprel[2] and below 0. 0 in all other runs, and for a tank whose heater has an exchanger or is inside' }
+  Q_inj_3: { unit: Wh, from: [tank-draw-through-a-coil, tank-warmed-through-pipes], take: one, serves: { tank-draw-through-a-coil: [draw-1, draw-2, draw-3, draw-4], tank-warmed-through-pipes: heating }, run: { tank-draw-through-a-coil: same }, meaning: the same for zone 3 }
+  Q_inj_4: { unit: Wh, from: [tank-draw-through-a-coil, tank-warmed-through-pipes], take: one, serves: { tank-draw-through-a-coil: [draw-1, draw-2, draw-3, draw-4], tank-warmed-through-pipes: heating }, run: { tank-draw-through-a-coil: same }, meaning: 'the same for zone 4. Below 0 if the water sent in is cooler than the top of the tank' }
   Q_inj_ap: { unit: Wh, from: [joule-generator.Q_fou, combustion-boiler.Q_fou_ecs, heating-from-a-solar-tank.Q_i_ech], take: one, serves: { joule-generator.Q_fou: heating, combustion-boiler.Q_fou_ecs: heating, heating-from-a-solar-tank.Q_i_ech: coil }, meaning: 'heat that the backup heater gives to zone z_ap in this hour, Qinj of Eq. 1786 for that zone. The first two links hold for the run heating of a tank with a backup inside, an electric element or a boiler. In the run coil it is the heat that the coil for the rooms takes out, below 0. In all other runs, and without a backup, it is 0. The name is ours' }
   z_ap: { unit: '1', meaning: 'zone in which the backup gives its heat, from 1 at the bottom to 4 at the top (Table 284, p. 1102). See the reading zone-of-the-backup in tank-thermostat-of-a-backup. In the run coil it is the zone of that coil, 2 (Eqs. 2129 and 2143, pp. 1223 and 1233). It has no effect if Q_inj_ap is 0. Pass 3 for a tank without a backup' }
   phi_pertes_1: { unit: W, from: tank-losses, serves: { tank-losses: [base, heating] }, meaning: 'heat lost by zone 1 in this hour. The link holds for the run heating of a tank without a backup, and for the run base of a tank with one. In all other runs it is 0. See the reading losses-with-a-backup' }
@@ -53,7 +53,7 @@ inputs:
   theta_max: { unit: degC, meaning: 'highest temperature that the tank allows, entered by the user between 0 and 100 °C. Table 281 (p. 1088) prints no conventional value, see the reading value-of-the-maximum. A tank that starts above it is not refused: Eq. 1779 brings it down in the first run. That happens in the first hour of the year if the maximum is below 50 °C' }
 
 runs:
-  draw-1: { page: '1105, 1159', meaning: 'V_p is the first draw, Q_inj_1 and the losses are 0. It starts from the end of the previous hour' }
+  draw-1: { page: '1105, 1159', meaning: 'V_p is the first draw, Q_inj_1 and the losses are 0. With a coil for hot water V_p is 0, and Q_inj_1 to Q_inj_4 are the heat that it takes. It starts from the end of the previous hour' }
   draw-2: { page: '1106, 1159', meaning: 'the second draw, only if energy is left to draw. It starts from the results of draw-1' }
   draw-3: { page: '1106, 1159', meaning: the third in the same way. It starts from the results of draw-2 }
   draw-4: { page: '1106, 1159', meaning: 'the fourth and last. It starts from the results of draw-3. What is still left is carried over to the next hour (p. 1106), and tank-draw says how' }
@@ -95,13 +95,13 @@ equations:
   theta_d4: { unit: degC, eq: '1773, 1776', page: '1093, 1094', is: 'pushed_up(theta_b4_before, theta_entrant if z_inj == 4 else theta_b3_before, V_p, V_z) if z_p == 4 else theta_b4_before', meaning: 'the same for zone 4. Hot water is drawn here (Eq. 1772, p. 1093)' }
   theta_h1:
     unit: degC
-    eq: '1786'
-    page: 1097
+    eq: '1777, 1786'
+    page: '1094, 1097'
     is: theta_d1 + (Q_inj_1 + heat_in(Q_inj_ap, z_ap, 1) - phi_pertes_1 * one_hour) / (rho_w * c_w * V_z)
-    meaning: 'zone 1 after the heat and the losses. The page does not print the factor one_hour, see the reading losses-in-watts. It can be far hotter than the water above it, until the mixing below'
-  theta_h2: { unit: degC, eq: '1786', page: 1097, is: 'theta_d2 + (Q_inj_2 + heat_in(Q_inj_ap, z_ap, 2) - phi_pertes_2 * one_hour) / (rho_w * c_w * V_z)', meaning: the same for zone 2 }
-  theta_h3: { unit: degC, eq: '1786', page: 1097, is: 'theta_d3 + (Q_inj_3 + heat_in(Q_inj_ap, z_ap, 3) - phi_pertes_3 * one_hour) / (rho_w * c_w * V_z)', meaning: the same for zone 3 }
-  theta_h4: { unit: degC, eq: '1786', page: 1097, is: 'theta_d4 + (Q_inj_4 + heat_in(Q_inj_ap, z_ap, 4) - phi_pertes_4 * one_hour) / (rho_w * c_w * V_z)', meaning: the same for zone 4 }
+    meaning: 'zone 1 after the heat and the losses, or after the heat that a coil took out. The page does not print the factor one_hour, see the reading losses-in-watts. It can be far hotter than the water above it, until the mixing below'
+  theta_h2: { unit: degC, eq: '1777, 1786', page: '1094, 1097', is: 'theta_d2 + (Q_inj_2 + heat_in(Q_inj_ap, z_ap, 2) - phi_pertes_2 * one_hour) / (rho_w * c_w * V_z)', meaning: the same for zone 2 }
+  theta_h3: { unit: degC, eq: '1777, 1786', page: '1094, 1097', is: 'theta_d3 + (Q_inj_3 + heat_in(Q_inj_ap, z_ap, 3) - phi_pertes_3 * one_hour) / (rho_w * c_w * V_z)', meaning: the same for zone 3 }
+  theta_h4: { unit: degC, eq: '1777, 1786', page: '1094, 1097', is: 'theta_d4 + (Q_inj_4 + heat_in(Q_inj_ap, z_ap, 4) - phi_pertes_4 * one_hour) / (rho_w * c_w * V_z)', meaning: the same for zone 4 }
   m_12: { unit: degC, eq: '1778', page: '1094, 1095', is: (theta_h1 + theta_h2) / 2, meaning: 'temperature of zones 1 and 2 if they mix. The page weights each zone by its volume, and here all volumes are equal' }
   m_23: { unit: degC, eq: '1778', page: '1094, 1095', is: (theta_h2 + theta_h3) / 2, meaning: the same for zones 2 and 3 }
   m_34: { unit: degC, eq: '1778', page: '1094, 1095', is: (theta_h3 + theta_h4) / 2, meaning: the same for zones 3 and 4 }
@@ -128,6 +128,20 @@ equations:
 outputs: [theta_b1, theta_b2, theta_b3, theta_b4]
 
 readings:
+  equal-zones-with-a-coil:
+    kind: contradiction
+    question: How large are the zones of a tank of heating water that makes hot water, if a backup heater warms another part than half of it?
+    where: Eqs. 1874 and 1875, p. 1132, and 1921 and 1922, p. 1142, against p. 1091
+    options:
+      equal:
+        says: Four equal zones, whatever that part is.
+      by-the-part:
+        says: By the part of the tank that the backup heater warms, as p. 1091 says for all tanks with one.
+        effect: not-calculated
+    chosen: equal
+    because: >
+      Pages 1132 and 1142 say it for just these tanks, whether the hot water is made by an exchanger beside the tank or a coil inside it, and name that part. Page 1091 is the general rule. The number of passes in one hour still follows from the part (Eq. 1950, p. 1157), which was made for zones of other sizes.
+    status: The text for these tanks settles it. No effect without a backup heater, or if it warms half of the tank.
   zones-outside-the-draw:
     kind: gap
     question: What happens to a zone below the one where the water of the heating comes back, or above the one where it leaves?
@@ -145,17 +159,17 @@ readings:
     status: Conservation of mass. No official answer known.
   heat-taken-by-a-coil:
     kind: error
-    question: Which equation cools the tank when a coil inside it takes heat for the rooms?
+    question: Which equation cools the tank when a coil inside it takes heat for the rooms or for hot water?
     where: Eq. 1777, p. 1094, against Eq. 1786, p. 1097, with step 3, pp. 1225 and 1236
     options:
       as-heat-given:
-        says: Eq. 1786, with the heat taken as a negative heat of zone 2, and without losses.
+        says: Eq. 1786, with the heat taken as a negative heat of its zone, and without losses.
       as-printed:
         says: 'Eq. 1777. It divides by the volume times 1/3600, so the water would cool 3600 times too much. It is not calculated here.'
         effect: not-calculated
     chosen: as-heat-given
     because: >
-      Step 3 of sheets 9.19 and 9.20 gives zone 2 the heat −Qpuisé and says that the losses are not counted, which is Eq. 1786. Eq. 1777 is for a coil too, but its heat is in Wh and its specific heat in Wh/(kg·K) (Table 281), so the factor 1/3600 breaks the units and the conservation of energy. Without it both equations are the same.
+      Step 3 of sheets 9.19 and 9.20 gives zone 2 the heat −Qpuisé and says that the losses are not counted, which is Eq. 1786. Eq. 1777 is for a coil too, but its heat is in Wh and its specific heat in Wh/(kg·K) (Table 281), so the factor 1/3600 breaks the units and the conservation of energy. Without it both equations are the same. That also settles it for the coil for hot water of sheet 9.12, which takes heat from all four zones (Eq. 1938, p. 1145).
       Table 281 (p. 1087) also describes the heat taken as negative, while Eq. 1777 subtracts it.
     status: Units and conservation of energy. No official answer known.
   losses-in-watts:
@@ -449,6 +463,9 @@ properties:
   - name: a run without draw, heat or losses leaves an ordered tank as it is
     when: V_p == 0 and Q_inj_1 == 0 and Q_inj_2 == 0 and Q_inj_3 == 0 and Q_inj_4 == 0 and Q_inj_ap == 0 and phi_pertes_1 == 0 and phi_pertes_2 == 0 and phi_pertes_3 == 0 and phi_pertes_4 == 0 and theta_b1_before <= theta_b2_before and theta_b2_before <= theta_b3_before and theta_b3_before <= theta_b4_before and theta_b4_before <= theta_max
     true: theta_b1 == theta_b1_before and theta_b2 == theta_b2_before and theta_b3 == theta_b3_before and theta_b4 == theta_b4_before
+  - name: a coil that only takes heat out warms no zone, before the mixing
+    when: V_p == 0 and Q_inj_ap == 0 and Q_inj_1 <= 0 and Q_inj_2 <= 0 and Q_inj_3 <= 0 and Q_inj_4 <= 0 and phi_pertes_1 >= 0 and phi_pertes_2 >= 0 and phi_pertes_3 >= 0 and phi_pertes_4 >= 0
+    true: theta_h1 <= theta_b1_before and theta_h2 <= theta_b2_before and theta_h3 <= theta_b3_before and theta_h4 <= theta_b4_before
   - name: each zone gains its own heat and loses its own losses
     when: V_p == 0 and Q_inj_ap == 0
     true: >

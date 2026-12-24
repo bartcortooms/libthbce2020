@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 130 |
-| Contradictions | Two places in the text disagree | 524 |
-| Gaps | The text does not say what to do, or leaves something undefined | 698 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 333 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 132 |
+| Contradictions | Two places in the text disagree | 538 |
+| Gaps | The text does not say what to do, or leaves something undefined | 707 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 334 |
 
 ## Errors
 
@@ -431,6 +431,15 @@ Status: The repetition is shown. No official answer known on what was meant.
 - `share-of-the-year` **(chosen)**: The mass of the year times that share.
 
 Status: Algebra, with the lines around Eq. 2320. No official answer known.
+
+### What does the factor 3600 in the number of transfer units do?
+
+[How well an exchanger beside a tank of heating water heats the hot water](components/exchanger-for-hot-water.yaml), `factor-3600` · Eqs. 1880 and 1888, pp. 1134 and 1135, against Eqs. 1926 and 1930, pp. 1143 and 1144
+
+- `left-out` **(chosen)**: Nothing. Leave it out of both equations.
+- `as-printed`: Keep it in both. The coefficient is then 3600 times smaller, and the results of the hour are the same.
+
+Status: Units. It changes no temperature.
 
 ### Over what is the power of the fan divided?
 
@@ -1228,6 +1237,15 @@ In 2012: Sheet 5.2 goes from the preliminaries straight to the direct irradiance
 
 Status: Geometry. No official answer known.
 
+### Can the water leave a zone warmer than the zone itself?
+
+[Heat that a coil for hot water takes from a tank of heating water](components/tank-draw-through-a-coil.yaml), `water-warmer-than-the-tank` · Eqs. 1934 and 1936, p. 1144
+
+- `never` **(chosen)**: No. It is warmed at most to the temperature of the zone.
+- `as-printed`: Yes, if the coil is large or the water runs slowly.
+
+Status: Conservation of energy and the direction of heat. No official answer known.
+
 ### Which number selects the day programme?
 
 [Thermostat and permitted hours of a storage tank](components/tank-thermostat.yaml), `number-of-the-day-programme` · Eqs. 1811 and 1812, p. 1109, against Table 284, p. 1101
@@ -1277,11 +1295,11 @@ Status: Units. No official answer known.
 
 Status: The text settles it.
 
-### Which equation cools the tank when a coil inside it takes heat for the rooms?
+### Which equation cools the tank when a coil inside it takes heat for the rooms or for hot water?
 
 [Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `heat-taken-by-a-coil` · Eq. 1777, p. 1094, against Eq. 1786, p. 1097, with step 3, pp. 1225 and 1236
 
-- `as-heat-given` **(chosen)**: Eq. 1786, with the heat taken as a negative heat of zone 2, and without losses.
+- `as-heat-given` **(chosen)**: Eq. 1786, with the heat taken as a negative heat of its zone, and without losses.
 - `as-printed`: Eq. 1777. It divides by the volume times 1/3600, so the water would cool 3600 times too much. It is not calculated here.
 
 Status: Units and conservation of energy. No official answer known.
@@ -2073,6 +2091,34 @@ Status: Settled by Annexe II.
 
 Status: Annexe II. No official answer known on which number of the timetable is meant.
 
+### At which temperature is a tank of heating water kept if it only makes hot water?
+
+[How well a coil inside a tank of heating water heats the hot water](components/coil-for-hot-water.yaml), `setpoint-of-several-homes` · Table 288 and the sentence above it, p. 1133, against Eq. 1948, p. 1156, and Table 286, p. 1126
+
+- `by-the-table` **(chosen)**: At 55 °C for one home and 60 °C for several, which is theta_cons.
+- `always-55`: At 55 °C, as every tank for hot water only. Take theta_c_base of setpoint-of-a-tank for the heater instead of theta_cons.
+- `entered`: At what the user enters, from 55 to 100 °C.
+
+Status: No official answer known. No effect for one home, unless another temperature is entered.
+
+### How warm is the hot water in the test of a coil for several homes?
+
+[How well a coil inside a tank of heating water heats the hot water](components/coil-for-hot-water.yaml), `hot-water-in-the-test` · Eq. 1924 against the list above it and Eq. 1923, p. 1143
+
+- `five-below-the-tank` **(chosen)**: 5 °C below the setpoint, so 55 °C.
+- `as-printed`: 50 °C, as Eq. 1924 prints for every tank.
+
+Status: No official answer known. No effect for one home.
+
+### Does the coil start at the bottom of the tank?
+
+[How well a coil inside a tank of heating water heats the hot water](components/coil-for-hot-water.yaml), `position-of-the-coil` · p. 1142 against the default height of 25 % in sheet 9.11
+
+- `whole-height` **(chosen)**: Yes. It runs from the bottom to the top.
+- `from-a-quarter`: It starts at a quarter of the height, so zone 1 has no part in it.
+
+Status: The text settles it.
+
 ### Does each service count its losses and electricity over the whole hour, also when the boiler serves both?
 
 [Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `rest-counted-twice` · Eqs. 1092 to 1097, pp. 705–706, and 1104 to 1109, p. 707, against Rfonctecs in Table 114, p. 698, and p. 667, Eq. 1104, and sheet 8.20, pp. 721–724
@@ -2820,6 +2866,15 @@ Status: No official answer known.
 
 Status: Settled by p. 1316.
 
+### By which flow is the effectiveness in the test divided?
+
+[How well an exchanger beside a tank of heating water heats the hot water](components/exchanger-for-hot-water.yaml), `fraction-turned-over` · Eq. 1877, p. 1134, against Eq. 1892, p. 1136
+
+- `by-the-smaller` **(chosen)**: By the smaller of the two flows.
+- `as-printed`: By the flow of the hot water, with the smaller flow above the line.
+
+Status: Conservation of energy, and the other equation of the sheet. No official answer known.
+
 ### At which temperature does a heater work that is connected to the tank by pipes?
 
 [Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml), `heater-without-an-exchanger` · Step 3, p. 1161, against pp. 671 and 758, with Eq. 1787, p. 1098
@@ -3015,6 +3070,52 @@ Status: Follows the equation. It hardly ever matters.
 In 2012: The same equation and sentence (Eqs. 1040 and 1041, p. 645).
 
 Status: The text itself settles it.
+
+### How fast does the hot water of an hour run through the exchanger?
+
+[Flow of the hot water while it is drawn](components/flow-of-hot-water-draws.yaml), `which-flow` · Eqs. 1866 to 1871, pp. 1130 and 1131, against Eq. 1809, p. 1108
+
+- `equal-draws` **(chosen)**: As fast as a number of draws of 8 minutes, some of them at the same time.
+- `five-minutes`: All the water of the hour runs in 5 minutes, so the flow is 12 times the volume.
+
+Status: The text settles it. No official answer known.
+
+### Is the volume of one draw in litres or in cubic metres?
+
+[Flow of the hot water while it is drawn](components/flow-of-hot-water-draws.yaml), `litres-and-cubic-metres` · Eq. 1867, p. 1130, against Eq. 1868 and Table 286, p. 1127
+
+- `convert` **(chosen)**: Eq. 1867 gives litres. Turn one of the two volumes into the unit of the other before dividing.
+- `as-printed`: Divide m³ by litres. The number of draws is then always 1.
+
+Status: Units. No official answer known.
+
+### Is the number of draws rounded up or down?
+
+[Flow of the hot water while it is drawn](components/flow-of-hot-water-draws.yaml), `rounding` · Eq. 1868 and the sentence above it, p. 1130
+
+- `up` **(chosen)**: Up, as the sentence says.
+- `down`: Down, as ENTIER does in a spreadsheet, but to 1 at least.
+
+Status: No official answer known.
+
+### Does one draw run at 6 or at 8 litres per minute?
+
+[Flow of the hot water while it is drawn](components/flow-of-hot-water-draws.yaml), `flow-of-one-draw` · p. 1130, the list below Eq. 1870 against the text above Eq. 1866 and Eqs. 1867 to 1870
+
+- `six` **(chosen)**: 6 L/min.
+- `eight`: 8 L/min, as the list says.
+
+Status: The text settles it.
+
+### How long is water drawn in an hour with a single draw?
+
+[Flow of the hot water while it is drawn](components/flow-of-hot-water-draws.yaml), `time-of-a-single-draw` · Eqs. 1872 and 1873 against Figure 192, p. 1131
+
+- `as-printed` **(chosen)**: 0.26 h, twice the length of a draw.
+- `once`: 0.13 h, the length of a draw.
+- `figure`: As the curve: about 0.17 h for one draw and the same number in Eq. 1873, which is a draw of 10 minutes.
+
+Status: No official answer known.
 
 ### Is an efficiency of exactly 100 % on the higher heating value refused?
 
@@ -5982,6 +6083,42 @@ In 2012: Neither table gives a value (pp. 934 and 950).
 
 Status: No official answer known.
 
+### By which flow is the heat divided to find how far the water of the tank cools?
+
+[Water that an exchanger for hot water draws from a tank of heating water](components/tank-draw-through-an-exchanger.yaml), `which-flow-cools` · Eqs. 1894 and 1895, p. 1136, against Eqs. 1915, p. 1141, 1844, p. 1119, and 1831, p. 1118
+
+- `flow-of-the-tank-side` **(chosen)**: By the flow on the side of the tank. That water gives the heat.
+- `as-printed`: By the flow of the hot water.
+
+Status: Conservation of energy, and the other equations. No official answer known.
+
+### With a pump of constant speed, from which temperature does the water of the tank cool?
+
+[Water that an exchanger for hot water draws from a tank of heating water](components/tank-draw-through-an-exchanger.yaml), `water-after-the-valve` · Eq. 1894, p. 1136, with the sentence above it, against Eq. 1831, p. 1118
+
+- `after-the-valve` **(chosen)**: From theta_entree_ech, the temperature after the valve that mixes cooler water into it.
+- `as-printed`: From the temperature of the top of the tank.
+
+Status: The text and the other sheet. No official answer known.
+
+### Which density has the water of the tank?
+
+[Water that an exchanger for hot water draws from a tank of heating water](components/tank-draw-through-an-exchanger.yaml), `density-of-the-water` · Table 286, p. 1128, against Table 281, p. 1090
+
+- `as-each-table` **(chosen)**: 998 kg/m³ here, and 1 kg/L in tank-zones.
+- `one-density`: The same in both.
+
+Status: No official answer known. The effect is small.
+
+### What is still missing if a later pass finds the top of the tank too cool?
+
+[Water that an exchanger for hot water draws from a tank of heating water](components/tank-draw-through-an-exchanger.yaml), `rest-of-a-stopped-draw` · Eq. 1903, p. 1137, against Eq. 1899
+
+- `what-was-left` **(chosen)**: What the pass before left.
+- `demand-of-the-hour`: The whole demand of the hour, as Eq. 1903 prints it.
+
+Status: Conservation of energy. No official answer known.
+
 ### Does the draw go on after a pass with lukewarm water?
 
 [Hot water drawn from a tank that a second heater completes](components/tank-draw-with-a-separate-backup.yaml), `leaving-the-loop` · The words under Eqs. 2001 and 2005, p. 1185, against pp. 1184 and 1185
@@ -6162,6 +6299,15 @@ Status: No official answer known.
 - `no-second-tank`: For two tanks, as the number 2 says in Table 291.
 
 Status: The text settles it.
+
+### How large are the zones of a tank of heating water that makes hot water, if a backup heater warms another part than half of it?
+
+[Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `equal-zones-with-a-coil` · Eqs. 1874 and 1875, p. 1132, and 1921 and 1922, p. 1142, against p. 1091
+
+- `equal` **(chosen)**: Four equal zones, whatever that part is.
+- `by-the-part`: By the part of the tank that the backup heater warms, as p. 1091 says for all tanks with one.
+
+Status: The text for these tanks settles it. No effect without a backup heater, or if it warms half of the tank.
 
 ### How can Eq. 1786 subtract a loss in W from a heat in Wh?
 
@@ -8735,6 +8881,33 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### Does the coefficient depend on where the search stops?
+
+[How well an exchanger beside a tank of heating water heats the hot water](components/exchanger-for-hot-water.yaml), `when-the-search-stops` · Eqs. 1879 to 1882, p. 1134
+
+- `exact` **(chosen)**: No. Take the coefficient that gives the effectiveness exactly.
+- `first-within-one-percent`: Take the first value whose effectiveness is within 0.01 of it.
+
+Status: No official answer known.
+
+### Can a pump with variable speed give more than its nominal flow?
+
+[How warm a tank must be for an exchanger beside it to make hot water](components/exchanger-for-hot-water-in-an-hour.yaml), `more-than-the-nominal-flow` · Eq. 1887, p. 1135, with Eq. 1908, p. 1138
+
+- `as-printed` **(chosen)**: Yes, if more hot water runs than in the test. The electricity stays that of the nominal flow.
+- `at-most-nominal`: No.
+
+Status: No official answer known.
+
+### Does the pump run in an hour in which no heat is asked?
+
+[How warm a tank must be for an exchanger beside it to make hot water](components/exchanger-for-hot-water-in-an-hour.yaml), `pump-without-a-draw` · pp. 1134 and 1137, with Eqs. 1872 and 1907
+
+- `only-when-asked` **(chosen)**: No. It runs only if hot water is asked, or was still owed.
+- `always`: Yes, for the time of one draw in every hour of the year, because Eq. 1868 never counts less than 1 draw.
+
+Status: The text settles it for hours without a draw, not for a tank that is too cool. No official answer known.
+
 ### How much warmer than the tank is the fluid of the heater?
 
 [Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml), `rise-through-the-exchanger` · Step 1, p. 1149, and step 3, p. 1161
@@ -9236,6 +9409,25 @@ Status: No official answer known. No effect without such a unit.
 - `served-part`: Only the part that the heaters of this generation serve, for example without a bathroom that has an electric radiator.
 
 In 2012: The same symbol in Eq. 1040, p. 645.
+
+Status: No official answer known.
+
+### What is the hot water drawn in the hour, for which no sheet has a formula?
+
+[Flow of the hot water while it is drawn](components/flow-of-hot-water-draws.yaml), `which-volume` · Vef,ecs in Table 286, p. 1125, and Table 284, p. 1101
+
+- `water-at-the-taps` **(chosen)**: The hot part of the water that is drawn at the taps.
+- `heat-asked-of-the-tank`: The heat asked of the tank, divided by the heat in one litre. It then includes what the pipes lose and what was left over.
+
+Status: No official answer known.
+
+### Which flow counts if heat is still owed in an hour in which nothing is drawn?
+
+[Flow of the hot water while it is drawn](components/flow-of-hot-water-draws.yaml), `hours-without-a-draw` · The end of p. 1108, with Eq. 1868, p. 1130
+
+- `last-draw` **(chosen)**: The volume and the two temperatures of the last hour with a draw.
+- `one-draw`: One draw at the temperatures of this hour, because Eq. 1868 never gives less than 1.
+- `nothing-is-drawn`: None. The heat waits for the next hour with a draw. Leave out the passes of this hour.
 
 Status: No official answer known.
 
@@ -12931,6 +13123,24 @@ In 2012: Table 1, p. 39, has the same minimum, and Eqs. 1, 2, 5, 7 and 10, pp. 4
 
 Status: No official answer known.
 
+### After how many passes does the hour end if heat is still missing?
+
+[Heat that a coil for hot water takes from a tank of heating water](components/tank-draw-through-a-coil.yaml), `number-of-passes` · §9.12.3.3.4.1, pp. 1143 to 1145, with Figure 190, p. 1129, and p. 1159, against Eq. 1905, p. 1137
+
+- `four` **(chosen)**: After four, as for the other tanks.
+- `until-nothing-is-missing`: Only when nothing is missing or the water leaves too cool. Go on with the same formulas after draw-4.
+
+Status: No official answer known.
+
+### Does the next pass start from what the last one left, and who sets its temperatures?
+
+[Heat that a coil for hot water takes from a tank of heating water](components/tank-draw-through-a-coil.yaml), `heat-carried-from-pass-to-pass` · Eqs. 1932 and 1940, pp. 1144 and 1145, with p. 1129
+
+- `as-for-other-tanks` **(chosen)**: It starts from Q_w_sto_unit_report, and tank-zones gives the temperatures.
+- `demand-of-the-hour`: Every pass starts from the demand of the hour. The same heat is then given again.
+
+Status: The text settles it.
+
 ### Are the four zones equal if the backup heater stands outside the tank?
 
 [Hot water drawn from a tank that a second heater completes](components/tank-draw-with-a-separate-backup.yaml), `zones-of-a-tank-for-preheating` · The list on p. 1091, with Eq. 1950, p. 1157
@@ -12990,6 +13200,15 @@ Status: No official answer known.
 - `one-zone`: 0, an exchanger in one zone.
 
 Status: No official answer known.
+
+### Does hot water that a coil in the tank makes switch the heater on, though no water leaves the tank?
+
+[Thermostat and permitted hours of a storage tank](components/tank-thermostat.yaml), `draw-through-a-coil` · Eq. 1813, p. 1110, with p. 1129
+
+- `counts` **(chosen)**: Yes, as a draw of water does.
+- `no-volume`: No. Vp(h) is 0 with a coil. Leave the coil out of V_p_h. The heater then waits until the water is below its lower limit.
+
+Status: No official answer known. No effect without a coil.
 
 ### Does the heater of a tank stay off on a day on which no water is heated, as in the holidays of a school, or outside the heating season for a tank for the heating?
 
@@ -13053,6 +13272,15 @@ Status: No official answer known.
 - `always-the-upper-half`: In the zone that the user enters, but the part of the tank that it heats is always the two upper zones.
 
 Status: No official answer known.
+
+### Where does the electricity of the pump between the tank and an exchanger for hot water count?
+
+[What a storage tank gave, used and lost](components/tank-totals.yaml), `pump-of-an-exchanger` · Eq. 1913, p. 1139, against Eq. 1960, p. 1163
+
+- `with-the-hot-water` **(chosen)**: With the hot water, once for each tank.
+- `not-counted`: Nowhere, as Eq. 1960 does not name it.
+
+Status: No official answer known. No effect without such an exchanger.
 
 ### If a tank for hot water and heating is heated in an hour in which nothing is asked, for which use does the energy count?
 
@@ -15212,6 +15440,15 @@ Status: Settled by the two tables.
 - `trips-of-the-hour`: The trips in this hour, BVz · NBz · Uz(h).
 
 Status: Settled by that sentence.
+
+### Is the ratio of the flows in the search that of the hour or that of the test?
+
+[How well an exchanger beside a tank of heating water heats the hot water](components/exchanger-for-hot-water.yaml), `ratio-in-the-search` · Eq. 1881, p. 1134
+
+- `of-the-test` **(chosen)**: That of the test.
+- `of-the-hour`: That of the hour, as Rd(h) prints below the line.
+
+Status: The text itself settles it.
 
 ### Does the function still run in the hour that begins at the end time?
 

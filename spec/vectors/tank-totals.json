@@ -1,6 +1,6 @@
 {
  "component": "tank-totals",
- "version": "0.4.1",
+ "version": "0.5.0",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -9,6 +9,7 @@
    "why": "Step 1 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -38,6 +39,7 @@
    "why": "Step 2 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -67,6 +69,7 @@
    "why": "Step 3 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -96,6 +99,7 @@
    "why": "Step 4 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -125,6 +129,7 @@
    "why": "Step 5 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -154,6 +159,7 @@
    "why": "Step 6 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -183,6 +189,7 @@
    "why": "Step 7 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -212,6 +219,7 @@
    "why": "Step 8 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -241,6 +249,7 @@
    "why": "Step 9 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -270,6 +279,7 @@
    "why": "Step 10 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -299,6 +309,7 @@
    "why": "Step 11 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -328,6 +339,7 @@
    "why": "Step 12 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -357,6 +369,7 @@
    "why": "Step 13 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -386,6 +399,7 @@
    "why": "Step 14 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -415,6 +429,7 @@
    "why": "Step 15 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -444,6 +459,7 @@
    "why": "Step 16 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -473,6 +489,7 @@
    "why": "Step 17 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -502,6 +519,7 @@
    "why": "Step 18 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -531,6 +549,7 @@
    "why": "Step 19 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -560,6 +579,7 @@
    "why": "Step 20 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -589,6 +609,7 @@
    "why": "Step 21 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -618,6 +639,7 @@
    "why": "Step 22 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -647,6 +669,7 @@
    "why": "Step 23 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -676,6 +699,7 @@
    "why": "Step 24 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -705,6 +729,7 @@
    "why": "Step 25 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -734,6 +759,7 @@
    "why": "Step 26 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -763,6 +789,7 @@
    "why": "Step 27 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -792,6 +819,7 @@
    "why": "Step 28 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -821,6 +849,7 @@
    "why": "Step 29 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -850,6 +879,7 @@
    "why": "Step 30 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -879,6 +909,7 @@
    "why": "Step 31 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -908,6 +939,7 @@
    "why": "Step 32 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -937,6 +969,7 @@
    "why": "Step 33 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -966,6 +999,7 @@
    "why": "Step 34 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -995,6 +1029,7 @@
    "why": "Step 35 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1024,6 +1059,7 @@
    "why": "Step 36 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1053,6 +1089,7 @@
    "why": "Step 37 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1082,6 +1119,7 @@
    "why": "Step 38 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1111,6 +1149,7 @@
    "why": "Step 39 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1140,6 +1179,7 @@
    "why": "Step 40 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1169,6 +1209,7 @@
    "why": "Step 41 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1198,6 +1239,7 @@
    "why": "Step 42 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1227,6 +1269,7 @@
    "why": "Step 43 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1256,6 +1299,7 @@
    "why": "Step 44 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1285,6 +1329,7 @@
    "why": "Step 45 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1314,6 +1359,7 @@
    "why": "Step 46 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1343,6 +1389,7 @@
    "why": "Step 47 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1372,6 +1419,7 @@
    "why": "Step 48 of night-base",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1401,6 +1449,7 @@
    "why": "Step 1 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1430,6 +1479,7 @@
    "why": "Step 2 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1459,6 +1509,7 @@
    "why": "Step 8 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1488,6 +1539,7 @@
    "why": "Step 9 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1517,6 +1569,7 @@
    "why": "Step 10 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1546,6 +1599,7 @@
    "why": "Step 11 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1575,6 +1629,7 @@
    "why": "Step 12 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1604,6 +1659,7 @@
    "why": "Step 13 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1633,6 +1689,7 @@
    "why": "Step 14 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1662,6 +1719,7 @@
    "why": "Step 15 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1691,6 +1749,7 @@
    "why": "Step 16 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1720,6 +1779,7 @@
    "why": "Step 17 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1749,6 +1809,7 @@
    "why": "Step 18 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1778,6 +1839,7 @@
    "why": "Step 19 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1807,6 +1869,7 @@
    "why": "Step 20 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1836,6 +1899,7 @@
    "why": "Step 21 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1865,6 +1929,7 @@
    "why": "Step 22 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1894,6 +1959,7 @@
    "why": "Step 23 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1923,6 +1989,7 @@
    "why": "Step 24 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1952,6 +2019,7 @@
    "why": "Step 25 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -1981,6 +2049,7 @@
    "why": "Step 26 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2010,6 +2079,7 @@
    "why": "Step 27 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2039,6 +2109,7 @@
    "why": "Step 28 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2068,6 +2139,7 @@
    "why": "Step 29 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2097,6 +2169,7 @@
    "why": "Step 30 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2126,6 +2199,7 @@
    "why": "Step 31 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2155,6 +2229,7 @@
    "why": "Step 32 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2184,6 +2259,7 @@
    "why": "Step 33 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2213,6 +2289,7 @@
    "why": "Step 34 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2242,6 +2319,7 @@
    "why": "Step 35 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2271,6 +2349,7 @@
    "why": "Step 36 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2300,6 +2379,7 @@
    "why": "Step 37 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2329,6 +2409,7 @@
    "why": "Step 38 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2358,6 +2439,7 @@
    "why": "Step 39 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2387,6 +2469,7 @@
    "why": "Step 40 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2416,6 +2499,7 @@
    "why": "Step 41 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2445,6 +2529,7 @@
    "why": "Step 42 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2474,6 +2559,7 @@
    "why": "Step 43 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2503,6 +2589,7 @@
    "why": "Step 44 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2532,6 +2619,7 @@
    "why": "Step 45 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2561,6 +2649,7 @@
    "why": "Step 46 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2590,6 +2679,7 @@
    "why": "Step 47 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2619,6 +2709,7 @@
    "why": "Step 48 of always-weak-zreg4",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2648,6 +2739,7 @@
    "why": "Step 2 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2677,6 +2769,7 @@
    "why": "Step 3 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2706,6 +2799,7 @@
    "why": "Step 4 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2735,6 +2829,7 @@
    "why": "Step 5 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2764,6 +2859,7 @@
    "why": "Step 6 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2793,6 +2889,7 @@
    "why": "Step 7 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2822,6 +2919,7 @@
    "why": "Step 8 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2851,6 +2949,7 @@
    "why": "Step 9 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2880,6 +2979,7 @@
    "why": "Step 10 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2909,6 +3009,7 @@
    "why": "Step 11 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2938,6 +3039,7 @@
    "why": "Step 12 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2967,6 +3069,7 @@
    "why": "Step 13 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -2996,6 +3099,7 @@
    "why": "Step 14 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3025,6 +3129,7 @@
    "why": "Step 15 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3054,6 +3159,7 @@
    "why": "Step 16 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3083,6 +3189,7 @@
    "why": "Step 17 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3112,6 +3219,7 @@
    "why": "Step 18 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3141,6 +3249,7 @@
    "why": "Step 19 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3170,6 +3279,7 @@
    "why": "Step 20 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3199,6 +3309,7 @@
    "why": "Step 21 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3228,6 +3339,7 @@
    "why": "Step 22 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3257,6 +3369,7 @@
    "why": "Step 23 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3286,6 +3399,7 @@
    "why": "Step 24 of departure-55-strict",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3318,6 +3432,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3350,6 +3465,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3382,6 +3498,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3414,6 +3531,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3446,6 +3564,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3478,6 +3597,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3510,6 +3630,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3542,6 +3663,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3574,6 +3696,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3606,6 +3729,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3638,6 +3762,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3670,6 +3795,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3702,6 +3828,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3734,6 +3861,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3766,6 +3894,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3798,6 +3927,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3830,6 +3960,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3862,6 +3993,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3894,6 +4026,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3926,6 +4059,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3958,6 +4092,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -3990,6 +4125,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4022,6 +4158,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4054,6 +4191,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4086,6 +4224,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4118,6 +4257,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4150,6 +4290,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4182,6 +4323,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4214,6 +4356,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4246,6 +4389,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4278,6 +4422,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4310,6 +4455,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4342,6 +4488,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4374,6 +4521,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4406,6 +4554,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4438,6 +4587,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4470,6 +4620,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4502,6 +4653,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4534,6 +4686,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4566,6 +4719,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4598,6 +4752,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4630,6 +4785,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4662,6 +4818,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4694,6 +4851,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4726,6 +4884,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4758,6 +4917,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4790,6 +4950,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4822,6 +4983,7 @@
     "several-tanks": "one"
    },
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4851,6 +5013,7 @@
    "why": "Step 1 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4880,6 +5043,7 @@
    "why": "Step 2 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4909,6 +5073,7 @@
    "why": "Step 3 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4938,6 +5103,7 @@
    "why": "Step 4 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4967,6 +5133,7 @@
    "why": "Step 5 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -4996,6 +5163,7 @@
    "why": "Step 6 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5025,6 +5193,7 @@
    "why": "Step 7 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5054,6 +5223,7 @@
    "why": "Step 8 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5083,6 +5253,7 @@
    "why": "Step 9 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5112,6 +5283,7 @@
    "why": "Step 10 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5141,6 +5313,7 @@
    "why": "Step 11 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5170,6 +5343,7 @@
    "why": "Step 12 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5199,6 +5373,7 @@
    "why": "Step 13 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5228,6 +5403,7 @@
    "why": "Step 14 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5257,6 +5433,7 @@
    "why": "Step 15 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5286,6 +5463,7 @@
    "why": "Step 16 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5315,6 +5493,7 @@
    "why": "Step 17 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5344,6 +5523,7 @@
    "why": "Step 18 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5373,6 +5553,7 @@
    "why": "Step 19 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5402,6 +5583,7 @@
    "why": "Step 20 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5431,6 +5613,7 @@
    "why": "Step 21 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5460,6 +5643,7 @@
    "why": "Step 22 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5489,6 +5673,7 @@
    "why": "Step 23 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5518,6 +5703,7 @@
    "why": "Step 24 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5547,6 +5733,7 @@
    "why": "Step 25 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5576,6 +5763,7 @@
    "why": "Step 26 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5605,6 +5793,7 @@
    "why": "Step 27 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5634,6 +5823,7 @@
    "why": "Step 28 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5663,6 +5853,7 @@
    "why": "Step 29 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5692,6 +5883,7 @@
    "why": "Step 30 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5721,6 +5913,7 @@
    "why": "Step 31 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5750,6 +5943,7 @@
    "why": "Step 32 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5779,6 +5973,7 @@
    "why": "Step 33 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5808,6 +6003,7 @@
    "why": "Step 34 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5837,6 +6033,7 @@
    "why": "Step 35 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5866,6 +6063,7 @@
    "why": "Step 36 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5895,6 +6093,7 @@
    "why": "Step 37 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5924,6 +6123,7 @@
    "why": "Step 38 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5953,6 +6153,7 @@
    "why": "Step 39 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -5982,6 +6183,7 @@
    "why": "Step 40 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -6011,6 +6213,7 @@
    "why": "Step 41 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -6040,6 +6243,7 @@
    "why": "Step 42 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -6069,6 +6273,7 @@
    "why": "Step 43 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -6098,6 +6303,7 @@
    "why": "Step 44 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -6127,6 +6333,7 @@
    "why": "Step 45 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -6156,6 +6363,7 @@
    "why": "Step 46 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -6185,6 +6393,7 @@
    "why": "Step 47 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -6214,6 +6423,7 @@
    "why": "Step 48 of two-tanks-rest-times-nb",
    "origin": "independent-reading",
    "given": {
+    "W_circ_prim": 0,
     "theta_c_base": 55,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
@@ -6242,6 +6452,7 @@
    "id": "buffer-with-a-heat-pump",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 45,
@@ -6286,6 +6497,7 @@
    "id": "buffer-that-leaves-a-rest",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 45,
@@ -6330,6 +6542,7 @@
    "id": "buffer-that-gives-nothing",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 45,
@@ -6374,6 +6587,7 @@
    "id": "buffer-in-summer",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 45,
@@ -6418,6 +6632,7 @@
    "id": "two-buffers-with-a-rest",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 45,
@@ -6462,6 +6677,7 @@
    "id": "buffer-with-a-boiler",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -6506,6 +6722,7 @@
    "id": "two-buffers-with-a-boiler-each",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -6550,6 +6767,7 @@
    "id": "tank-for-both",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 60,
@@ -6594,6 +6812,7 @@
    "id": "tank-for-both-with-two-rests",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 60,
@@ -6638,6 +6857,7 @@
    "id": "tank-for-both-with-a-boiler",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 60,
@@ -6682,6 +6902,7 @@
    "id": "tank-for-both-in-summer",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 60,
@@ -6726,6 +6947,7 @@
    "id": "tank-for-both-without-hot-water",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 60,
@@ -6770,6 +6992,7 @@
    "id": "tank-for-both-without-any-demand",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 60,
@@ -6814,6 +7037,7 @@
    "id": "hot-water-with-a-boiler",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "other",
     "theta_c_base": 55,
@@ -6858,6 +7082,7 @@
    "id": "fuel-heater-that-uses-less-fuel-than-electricity",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -6902,6 +7127,7 @@
    "id": "buffer-warmer-than-its-setpoint-and-below-55",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 45,
@@ -6946,6 +7172,7 @@
    "id": "tank-for-both-below-its-setpoint",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 60,
@@ -6990,6 +7217,7 @@
    "id": "refused-hot-water-from-a-buffer",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 45,
@@ -7013,6 +7241,7 @@
    "id": "refused-heating-from-a-tank-for-hot-water",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -7036,6 +7265,7 @@
    "id": "refused-more-left-than-asked-for-the-heating",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 45,
@@ -7059,6 +7289,7 @@
    "id": "refused-negative-rest-of-the-heating",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 45,
@@ -7082,6 +7313,7 @@
    "id": "refused-negative-losses-of-the-heater",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 45,
@@ -7105,6 +7337,7 @@
    "id": "refused-negative-fuel",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -7128,6 +7361,7 @@
    "id": "refused-negative-demand",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 60,
@@ -7151,6 +7385,7 @@
    "id": "refused-negative-heating",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 60,
@@ -7174,6 +7409,7 @@
    "id": "ordinary-hour",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -7218,6 +7454,7 @@
    "id": "hour-without-demand",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -7262,6 +7499,7 @@
    "id": "part-of-the-demand-left",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -7306,6 +7544,7 @@
    "id": "nothing-given",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -7350,6 +7589,7 @@
    "id": "three-tanks-with-a-rest",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -7394,6 +7634,7 @@
    "id": "two-cold-tanks-that-give-nothing",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -7438,6 +7679,7 @@
    "id": "tank-in-a-garage",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -7482,6 +7724,7 @@
    "id": "room-warmer-than-the-tank",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -7526,6 +7769,7 @@
    "id": "24-hours-with-a-rest",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -7570,6 +7814,7 @@
    "id": "25-hours-with-a-rest",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -7614,6 +7859,7 @@
    "id": "warning-stays-after-the-water-is-back",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -7658,6 +7904,7 @@
    "id": "cool-for-167-hours",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -7702,6 +7949,7 @@
    "id": "cool-for-168-hours",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -7746,6 +7994,7 @@
    "id": "cool-for-169-hours",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -7790,6 +8039,7 @@
    "id": "warm-again-after-a-week",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -7834,6 +8084,7 @@
    "id": "heat-pump",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -7878,6 +8129,7 @@
    "id": "three-tanks-with-a-heat-pump-each",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -7922,6 +8174,7 @@
    "id": "heat-pump-at-rest",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -7966,6 +8219,7 @@
    "id": "refused-negative-auxiliaries",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -7989,6 +8243,7 @@
    "id": "refused-heater-that-uses-less-than-at-rest",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -8012,6 +8267,7 @@
    "id": "refused-no-tank",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -8035,6 +8291,7 @@
    "id": "refused-one-tank-and-a-half",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -8058,6 +8315,7 @@
    "id": "refused-position-2",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -8081,6 +8339,7 @@
    "id": "refused-more-left-than-asked",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -8104,6 +8363,7 @@
    "id": "refused-negative-rest",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -8127,6 +8387,7 @@
    "id": "refused-negative-electricity",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -8150,6 +8411,7 @@
    "id": "refused-half-an-hour-with-a-rest",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -8173,6 +8435,7 @@
    "id": "refused-half-a-cool-hour",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -8196,6 +8459,7 @@
    "id": "refused-negative-hours-with-a-rest",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -8219,6 +8483,7 @@
    "id": "refused-negative-cool-hours",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -8242,6 +8507,7 @@
    "id": "random-56",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "other",
     "theta_c_base": 55,
@@ -8286,6 +8552,7 @@
    "id": "random-57",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 45,
@@ -8330,6 +8597,7 @@
    "id": "random-58",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -8374,6 +8642,7 @@
    "id": "random-59",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -8418,6 +8687,7 @@
    "id": "random-60",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -8462,6 +8732,7 @@
    "id": "random-61",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -8506,6 +8777,7 @@
    "id": "random-62",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 55,
@@ -8550,6 +8822,7 @@
    "id": "random-63",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 55,
@@ -8594,6 +8867,7 @@
    "id": "random-64",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -8638,6 +8912,7 @@
    "id": "random-65",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -8682,6 +8957,7 @@
    "id": "random-66",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 60,
@@ -8726,6 +9002,7 @@
    "id": "random-67",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 45,
@@ -8770,6 +9047,7 @@
    "id": "random-68",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 45,
@@ -8814,6 +9092,7 @@
    "id": "random-69",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 55,
@@ -8858,6 +9137,7 @@
    "id": "random-70",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "other",
     "theta_c_base": 55,
@@ -8902,6 +9182,7 @@
    "id": "random-71",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -8946,6 +9227,7 @@
    "id": "random-72",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 45,
@@ -8990,6 +9272,7 @@
    "id": "random-73",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -9034,6 +9317,7 @@
    "id": "random-74",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "other",
     "theta_c_base": 55,
@@ -9078,6 +9362,7 @@
    "id": "random-75",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 45,
@@ -9122,6 +9407,7 @@
    "id": "random-76",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -9166,6 +9452,7 @@
    "id": "random-77",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -9210,6 +9497,7 @@
    "id": "random-78",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -9254,6 +9542,7 @@
    "id": "random-79",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 45,
@@ -9298,6 +9587,7 @@
    "id": "random-80",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -9342,6 +9632,7 @@
    "id": "random-81",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -9386,6 +9677,7 @@
    "id": "random-82",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -9430,6 +9722,7 @@
    "id": "random-83",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 60,
@@ -9474,6 +9767,7 @@
    "id": "random-84",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -9518,6 +9812,7 @@
    "id": "random-85",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -9562,6 +9857,7 @@
    "id": "random-86",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 55,
@@ -9606,6 +9902,7 @@
    "id": "random-87",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -9650,6 +9947,7 @@
    "id": "random-88",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 55,
@@ -9694,6 +9992,7 @@
    "id": "random-89",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -9738,6 +10037,7 @@
    "id": "random-90",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 60,
@@ -9782,6 +10082,7 @@
    "id": "random-91",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -9826,6 +10127,7 @@
    "id": "random-92",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -9870,6 +10172,7 @@
    "id": "random-93",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 60,
@@ -9914,6 +10217,7 @@
    "id": "random-94",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 60,
@@ -9958,6 +10262,7 @@
    "id": "random-95",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 60,
@@ -10002,6 +10307,7 @@
    "id": "random-96",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 60,
@@ -10046,6 +10352,7 @@
    "id": "random-97",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 60,
@@ -10090,6 +10397,7 @@
    "id": "random-98",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -10134,6 +10442,7 @@
    "id": "random-99",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -10178,6 +10487,7 @@
    "id": "random-100",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 45,
@@ -10222,6 +10532,7 @@
    "id": "random-101",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -10266,6 +10577,7 @@
    "id": "random-102",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -10310,6 +10622,7 @@
    "id": "random-103",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -10354,6 +10667,7 @@
    "id": "random-104",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -10398,6 +10712,7 @@
    "id": "random-105",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 60,
@@ -10442,6 +10757,7 @@
    "id": "random-106",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 60,
@@ -10486,6 +10802,7 @@
    "id": "random-107",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 60,
@@ -10530,6 +10847,7 @@
    "id": "random-108",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -10574,6 +10892,7 @@
    "id": "random-109",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 55,
@@ -10618,6 +10937,7 @@
    "id": "random-110",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -10662,6 +10982,7 @@
    "id": "random-111",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 45,
@@ -10706,6 +11027,7 @@
    "id": "random-112",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 55,
@@ -10750,6 +11072,7 @@
    "id": "random-113",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 60,
@@ -10794,6 +11117,7 @@
    "id": "random-114",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -10838,6 +11162,7 @@
    "id": "random-115",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "other",
     "theta_c_base": 60,
@@ -10882,6 +11207,7 @@
    "id": "random-116",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -10926,6 +11252,7 @@
    "id": "random-117",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -10970,6 +11297,7 @@
    "id": "random-118",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -11014,6 +11342,7 @@
    "id": "random-119",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -11058,6 +11387,7 @@
    "id": "random-120",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -11102,6 +11432,7 @@
    "id": "random-121",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -11146,6 +11477,7 @@
    "id": "random-122",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -11190,6 +11522,7 @@
    "id": "random-123",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "other",
     "theta_c_base": 55,
@@ -11234,6 +11567,7 @@
    "id": "random-124",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "hot-water",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -11278,6 +11612,7 @@
    "id": "random-125",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -11322,6 +11657,7 @@
    "id": "random-126",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -11366,6 +11702,7 @@
    "id": "random-127",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 55,
@@ -11410,6 +11747,7 @@
    "id": "random-128",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -11454,6 +11792,7 @@
    "id": "random-129",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 60,
@@ -11498,6 +11837,7 @@
    "id": "random-130",
    "origin": "evaluator",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "electricity",
     "theta_c_base": 55,
@@ -11543,6 +11883,7 @@
    "origin": "independent-reading",
    "why": "one tank, all given, both uses. Reading: no choice",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 57,
@@ -11582,6 +11923,7 @@
    "origin": "independent-reading",
    "why": "one tank, part left for both uses. Reading: no choice",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 57,
@@ -11621,6 +11963,7 @@
    "origin": "independent-reading",
    "why": "three tanks, part left. Reading: Q_rest as printed: what one tank leaves (1953, 1957), though Q_req is of all",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 57,
@@ -11663,6 +12006,7 @@
    "origin": "independent-reading",
    "why": "three tanks, part left. Reading: Q_rest = Nb times what one tank leaves",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 57,
@@ -11702,6 +12046,7 @@
    "origin": "independent-reading",
    "why": "both uses possible, no need this hour, the heater runs for the losses. Reading: id 4 with no need is not covered by note 2: heating",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 57,
@@ -11741,6 +12086,7 @@
    "origin": "independent-reading",
    "why": "both uses possible, no need this hour, the heater runs for the losses. Reading: id 4 with no need is not covered by note 2: hot water",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 57,
@@ -11783,6 +12129,7 @@
    "origin": "independent-reading",
    "why": "heating only, no need, the heater runs for the losses. Reading: note 2: on heating",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 57,
@@ -11822,6 +12169,7 @@
    "origin": "independent-reading",
    "why": "the heater uses electricity: one column holds both. Reading: no choice",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "electricity",
     "theta_c_base": 57,
@@ -11864,6 +12212,7 @@
    "origin": "independent-reading",
    "why": "24 hours reached: no alert yet. Reading: \"depasse 24\": > 24",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 57,
@@ -11906,6 +12255,7 @@
    "origin": "independent-reading",
    "why": "25th hour: alert. Reading: \"depasse 24\": > 24",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 57,
@@ -11948,6 +12298,7 @@
    "origin": "independent-reading",
    "why": "nothing left after hours with something left. Reading: counter kept as printed (1780): not consecutive hours",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 57,
@@ -11987,6 +12338,7 @@
    "origin": "independent-reading",
    "why": "168 hours below the setpoint: no message. Reading: > 168 as printed; \"sur 168h consecutives\" would give it here",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 57,
@@ -12026,6 +12378,7 @@
    "origin": "independent-reading",
    "why": "169 hours below the setpoint: message. Reading: > 168 as printed",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 57,
@@ -12065,6 +12418,7 @@
    "origin": "independent-reading",
    "why": "top exactly at the setpoint: counter back to 0. Reading: strict < as printed",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 57,
@@ -12104,6 +12458,7 @@
    "origin": "independent-reading",
    "why": "outside the heated volume: tank losses give nothing. Reading: Id_pos_gen is not in 1962, so the heater losses remain as they come in",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 57,
@@ -12143,6 +12498,7 @@
    "origin": "independent-reading",
    "why": "place warmer than the tank: negative losses. Reading: no limit at 0 is printed",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 57,
@@ -12182,6 +12538,7 @@
    "origin": "independent-reading",
    "why": "heating only, draw from zone 3 and return in zone 2, four hours, one without need. Reading: carried heat not added",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 50,
@@ -12221,6 +12578,7 @@
    "origin": "independent-reading",
    "why": "heating only, draw from zone 3 and return in zone 2, four hours, one without need. Reading: carried heat not added",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 50,
@@ -12263,6 +12621,7 @@
    "origin": "independent-reading",
    "why": "heating only, draw from zone 3 and return in zone 2, four hours, one without need. Reading: carried heat not added",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 50,
@@ -12302,6 +12661,7 @@
    "origin": "independent-reading",
    "why": "heating only, draw from zone 3 and return in zone 2, four hours, one without need. Reading: carried heat not added",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 50,
@@ -12341,6 +12701,7 @@
    "origin": "independent-reading",
    "why": "heating and hot water, three hours, hot water first. Reading: the heating loop starts from the field that hot water left",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 60,
@@ -12383,6 +12744,7 @@
    "origin": "independent-reading",
    "why": "heating and hot water, three hours, hot water first. Reading: the heating loop starts from the field that hot water left",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 60,
@@ -12425,6 +12787,7 @@
    "origin": "independent-reading",
    "why": "heating and hot water, three hours, hot water first. Reading: the heating loop starts from the field that hot water left",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 60,
@@ -12464,6 +12827,7 @@
    "origin": "independent-reading",
    "why": "heating and hot water, three hours, hot water first. Reading: the heating loop reads theta_b,zp(h-1) at i=1 as printed; the balance does not close",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 60,
@@ -12506,6 +12870,7 @@
    "origin": "independent-reading",
    "why": "heating and hot water, three hours, hot water first. Reading: the heating loop reads theta_b,zp(h-1) at i=1 as printed; the balance does not close",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 60,
@@ -12548,6 +12913,7 @@
    "origin": "independent-reading",
    "why": "heating and hot water, three hours, hot water first. Reading: the heating loop reads theta_b,zp(h-1) at i=1 as printed; the balance does not close",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 60,
@@ -12587,6 +12953,7 @@
    "origin": "independent-reading",
    "why": "two tanks, both uses, heat left over, then hours without need. Reading: carried heat not added",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 58,
@@ -12629,6 +12996,7 @@
    "origin": "independent-reading",
    "why": "two tanks, both uses, heat left over, then hours without need. Reading: carried heat not added",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 58,
@@ -12671,6 +13039,7 @@
    "origin": "independent-reading",
    "why": "two tanks, both uses, heat left over, then hours without need. Reading: carried heat not added",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 58,
@@ -12713,6 +13082,7 @@
    "origin": "independent-reading",
    "why": "two tanks, both uses, heat left over, then hours without need. Reading: carried heat not added",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 58,
@@ -12755,6 +13125,7 @@
    "origin": "independent-reading",
    "why": "two tanks, both uses, heat left over, then hours without need. Reading: the generation adds the heat left (all tanks) to the next Q_req; Q_rest of all tanks",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 58,
@@ -12794,6 +13165,7 @@
    "origin": "independent-reading",
    "why": "two tanks, both uses, heat left over, then hours without need. Reading: the generation adds the heat left (all tanks) to the next Q_req; Q_rest of all tanks",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 58,
@@ -12833,6 +13205,7 @@
    "origin": "independent-reading",
    "why": "two tanks, both uses, heat left over, then hours without need. Reading: the generation adds the heat left (all tanks) to the next Q_req; Q_rest of all tanks",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 58,
@@ -12872,6 +13245,7 @@
    "origin": "independent-reading",
    "why": "two tanks, both uses, heat left over, then hours without need. Reading: the generation adds the heat left (all tanks) to the next Q_req; Q_rest of all tanks",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 58,
@@ -12911,6 +13285,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -12950,6 +13325,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -12989,6 +13365,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13028,6 +13405,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13067,6 +13445,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13106,6 +13485,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13145,6 +13525,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13184,6 +13565,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13223,6 +13605,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13262,6 +13645,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13301,6 +13685,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13340,6 +13725,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13379,6 +13765,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13418,6 +13805,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) and (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13457,6 +13845,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13496,6 +13885,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13535,6 +13925,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13574,6 +13965,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13613,6 +14005,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13652,6 +14045,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13691,6 +14085,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13730,6 +14125,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13769,6 +14165,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13808,6 +14205,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13847,6 +14245,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13886,6 +14285,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13925,6 +14325,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -13964,6 +14365,7 @@
    "origin": "independent-reading",
    "why": "thermostat around its band, setpoint 45, small heater, fourteen hours. Reading: (1813) or (1814)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 45,
@@ -14003,6 +14405,7 @@
    "origin": "independent-reading",
    "why": "setpoint equal to the highest departure temperature, allowed on p. 1156. Reading: strict > (1794): a tank exactly at its setpoint never gives heat",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 50,
@@ -14045,6 +14448,7 @@
    "origin": "independent-reading",
    "why": "setpoint equal to the highest departure temperature, allowed on p. 1156. Reading: strict > (1794): a tank exactly at its setpoint never gives heat",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 50,
@@ -14087,6 +14491,7 @@
    "origin": "independent-reading",
    "why": "setpoint equal to the highest departure temperature, allowed on p. 1156. Reading: >=",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 50,
@@ -14126,6 +14531,7 @@
    "origin": "independent-reading",
    "why": "setpoint equal to the highest departure temperature, allowed on p. 1156. Reading: >=",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "heating",
     "id_engen": "other",
     "theta_c_base": 50,
@@ -14165,6 +14571,7 @@
    "origin": "independent-reading",
    "why": "hot water drawn, no need for heating, sensor in its band and falling. Reading: V_p(h) of 1813 is that of both loops",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 57,
@@ -14204,6 +14611,7 @@
    "origin": "independent-reading",
    "why": "hot water drawn, no need for heating, sensor in its band and falling. Reading: V_p(h) of 1813 is that of both loops",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 57,
@@ -14243,6 +14651,7 @@
    "origin": "independent-reading",
    "why": "hot water drawn, no need for heating, sensor in its band and falling. Reading: V_p(h) of 1813 is that of the last loop (1799 is written once per loop)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 57,
@@ -14282,6 +14691,7 @@
    "origin": "independent-reading",
    "why": "hot water drawn, no need for heating, sensor in its band and falling. Reading: V_p(h) of 1813 is that of the last loop (1799 is written once per loop)",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 57,
@@ -14321,6 +14731,7 @@
    "origin": "independent-reading",
    "why": "day programme with both uses: the heater starts at 11. Reading: type 2 for the day programme",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 59,
@@ -14360,6 +14771,7 @@
    "origin": "independent-reading",
    "why": "day programme with both uses: the heater starts at 11. Reading: type 2 for the day programme",
    "given": {
+    "W_circ_prim": 0,
     "id_fou_sto": "both",
     "id_engen": "other",
     "theta_c_base": 59,
@@ -14396,6 +14808,189 @@
     "Q_cef_1_engen": 4666.66666666667,
     "Q_cef_3_engen": 3111.11111111111
    }
+  },
+  {
+   "id": "pump-of-an-exchanger",
+   "origin": "evaluator",
+   "given": {
+    "id_fou_sto": "hot-water",
+    "id_engen": "electricity",
+    "theta_c_base": 55,
+    "Q_req_CH": 0,
+    "Q_w_sto_unit_report_ch": 0,
+    "phi_vc_base": 0,
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1800,
+    "W_aux_pro": 0,
+    "W_circ_prim": 12,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 55,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 1500,
+    "Q_rest_CH": 0,
+    "Q_fou_CH": 0,
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 1812,
+    "Q_cef_1_engen": 0,
+    "Q_cef_3_engen": 0,
+    "phi_vc_sto": 56,
+    "phi_vc_gnr": 0,
+    "nbh_report_e": 3,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec": 1800,
+    "Q_autre": 0
+   }
+  },
+  {
+   "id": "pumps-of-two-tanks-for-both",
+   "origin": "evaluator",
+   "given": {
+    "id_fou_sto": "both",
+    "id_engen": "electricity",
+    "theta_c_base": 60,
+    "Q_req_CH": 3000,
+    "Q_w_sto_unit_report_ch": 0,
+    "phi_vc_base": 0,
+    "Q_req_ECS": 1000,
+    "Nb_assembl": 2,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1600,
+    "W_aux_pro": 0,
+    "W_circ_prim": 12,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 60,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 1000,
+    "Q_rest_CH": 0,
+    "Q_fou_CH": 3000,
+    "Q_cef_1_50": 2400,
+    "Q_cef_3_50": 824,
+    "Q_cef_1_engen": 0,
+    "Q_cef_3_engen": 0,
+    "phi_vc_sto": 112,
+    "phi_vc_gnr": 0,
+    "nbh_report_e": 3,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 0.75,
+    "Q_elec": 1600,
+    "Q_autre": 0
+   }
+  },
+  {
+   "id": "pump-beside-a-boiler",
+   "origin": "evaluator",
+   "given": {
+    "id_fou_sto": "both",
+    "id_engen": "other",
+    "theta_c_base": 60,
+    "Q_req_CH": 3000,
+    "Q_w_sto_unit_report_ch": 0,
+    "phi_vc_base": 150,
+    "Q_req_ECS": 1000,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 4800,
+    "W_aux_pro": 60,
+    "W_circ_prim": 12,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 60,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 1000,
+    "Q_rest_CH": 0,
+    "Q_fou_CH": 3000,
+    "Q_cef_1_50": 45,
+    "Q_cef_3_50": 27,
+    "Q_cef_1_engen": 3600,
+    "Q_cef_3_engen": 1200,
+    "phi_vc_sto": 56,
+    "phi_vc_gnr": 150,
+    "nbh_report_e": 3,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 0.75,
+    "Q_elec": 60,
+    "Q_autre": 4800
+   }
+  },
+  {
+   "id": "refused-negative-pump",
+   "origin": "evaluator",
+   "given": {
+    "id_fou_sto": "hot-water",
+    "id_engen": "electricity",
+    "theta_c_base": 55,
+    "Q_req_CH": 0,
+    "Q_w_sto_unit_report_ch": 0,
+    "phi_vc_base": 0,
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1800,
+    "W_aux_pro": 0,
+    "W_circ_prim": -1,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 55,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-pump-of-a-buffer",
+   "origin": "evaluator",
+   "given": {
+    "id_fou_sto": "heating",
+    "id_engen": "electricity",
+    "theta_c_base": 45,
+    "Q_req_CH": 4000,
+    "Q_w_sto_unit_report_ch": 0,
+    "phi_vc_base": 0,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_w_sto_unit_report": 0,
+    "Q_cons": 1300,
+    "W_aux_pro": 30,
+    "W_circ_prim": 12,
+    "phi_pertes": 56,
+    "Id_pos_gen": 1,
+    "theta_b4": 45,
+    "nbh_report_e_1": 3,
+    "nbh_temp_sto_insuff_1": 5
+   },
+   "expect": "refused"
   }
  ]
 }

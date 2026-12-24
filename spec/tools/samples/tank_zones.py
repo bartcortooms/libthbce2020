@@ -20,6 +20,8 @@ def draw(rng):
     kind = rng.random()
     if kind < 0.4:
         return {**given, 'V_p': zone if rng.random() < 0.2 else pick(rng, 0.5, float(zone))}
+    if kind > 0.92:
+        return {**given, 'service': 'hot-water', 'Q_inj_1': pick(rng, -400, 0, 0), **{name: pick(rng, -200, 0, 0) for name in PIPES}}
     if kind < 0.45:
         return {**given, **dict(zip(BEFORE, sorted(water, key=float))), 'theta_max': '90'}
     if kind < 0.6:
@@ -52,6 +54,8 @@ KELVIN = '58.15'
 
 # Cases chosen for a reason. The name says which.
 NAMED = {
+    'heat-for-a-coil': {**ORDINARY, **water(55, 55, 55, 55), 'Q_inj_1': '-290.75', 'Q_inj_2': '-116.3', 'Q_inj_3': '-58.15'},
+    'heat-for-a-coil-mostly-from-the-top': {**ORDINARY, **water(55, 55, 55, 55), 'Q_inj_2': '-116.3', 'Q_inj_3': '-58.15', 'Q_inj_4': '-290.75'},
     'heat-through-pipes': {**HEATING, 'Q_inj_1': '1163', 'Q_inj_2': '700', 'Q_inj_3': '174.45', 'Q_inj_4': '0'},
     'heat-through-pipes-that-cools-the-top': {**HEATING, 'Q_inj_1': '1163', 'Q_inj_2': '700', 'Q_inj_3': '-50', 'Q_inj_4': '-500'},
     'refused-pipes-in-a-draw': {**ORDINARY, 'V_p': '20', 'Q_inj_3': '100'},
