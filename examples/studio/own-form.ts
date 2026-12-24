@@ -32,6 +32,7 @@ import { howFar } from './estimate.ts'
 import { setBackM } from './own-glass.ts'
 import { planOf, sideWords } from './own-plan.ts'
 import { rangeBox, undecided } from './own-range.ts'
+import { rechargeable, rechargeHours } from './own-water.ts'
 import { phone } from './screen.ts'
 import type { HouseShape } from '../../dist/index.js'
 import type { WaterWord } from './equipment.ts'
@@ -435,8 +436,30 @@ function waterQuestion(own: Own, inputs: Inputs) {
       now === 'gas'
         ? L('sans ballon, supposé', 'no tank, assumed')
         : L('ballon de 200 L supposé', '200 L tank, assumed'),
+      hasTank(inputs) && !rechargeable(inputs)
+        ? L(
+            ', chauffé à toute heure : quelques heures par jour peuvent ne pas suffire à cette machine',
+            ', heated at any time: a few hours a day may not be enough for this machine'
+          )
+        : null,
       options.length < all.length ? L(' ; selon le chauffage décidé', '; as the decided heating allows') : null
     ]
+  )
+}
+/** Gas heats the water as it is drawn: there is no tank to ask about. */
+const hasTank = (inputs: Inputs) => waterWord(inputs) !== 'gas'
+const asksRecharge = (inputs: Inputs) => hasTank(inputs) && rechargeable(inputs)
+function rechargeQuestion(own: Own, answers: Answers) {
+  const { night, day } = rechargeHours
+  return question(
+    L('Quand le ballon chauffe-t-il ?', 'When does the tank heat?'),
+    'own-recharge',
+    select('recharge', answers, [
+      ['any', L('à toute heure', 'at any time')],
+      ['night', L(`la nuit, de ${night[0]} h à ${night[1]} h`, `at night, from ${night[0]}:00 to ${night[1]}:00`)],
+      ['day', L(`l’après-midi, de ${day[0]} h à ${day[1]} h`, `in the afternoon, from ${day[0]}:00 to ${day[1]}:00`)]
+    ]),
+    mark(own, 'recharge')
   )
 }
 /** What the form counts and does not ask, in words. */
@@ -459,6 +482,7 @@ export function assumed(inputs: Inputs) {
     if (side && key.endsWith('Glass')) return answers[`${side}Beside`] !== 'joined'
     if (key === 'cutWidth' || key === 'cutDepth') return answers.corner !== 'none'
     if (key === 'corner' || key === 'roof') return !slopes
+    if (key === 'recharge') return asksRecharge(inputs)
     return key !== 'pitch' || slopes || answers.roof === 'attic'
   })
   return (
@@ -589,7 +613,8 @@ export function ownForm() {
       ]),
       more('daily', L('Volets et eau chaude', 'Shutters and hot water'), [
         shutterQuestion(own, inputs),
-        waterQuestion(own, inputs)
+        waterQuestion(own, inputs),
+        asksRecharge(inputs) ? rechargeQuestion(own, answers) : null
       ]),
       more('inside', L('Surface, pièces et altitude', 'Area, rooms and altitude'), insideQuestions(own, answers)),
       small

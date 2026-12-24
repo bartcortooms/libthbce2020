@@ -14,6 +14,8 @@ export type Beside = 'open' | 'joined' | 'house' | 'trees'
 export type Corner = 'none' | 'front-right' | 'back-right' | 'back-left' | 'front-left'
 export type Storeys = 'one' | 'two' | 'slopes'
 export type Wet = 'shared' | 'one' | 'two' | 'two-two'
+/** When the hot water tank heats: at any time, at night, or in the afternoon. */
+export type Recharge = 'any' | 'night' | 'day'
 
 /** Everything a visitor can say of the house itself. Lengths are in metres, outside. */
 export interface Answers {
@@ -36,6 +38,7 @@ export interface Answers {
   front: number
   rooms: number
   wet: Wet
+  recharge: Recharge
   /** The windows of a side, in m². */
   frontGlass: number
   rightGlass: number
@@ -103,6 +106,7 @@ export const words: { readonly [Key in WordAnswer]: readonly Answers[Key][] } = 
   corner: ['none', 'front-right', 'back-right', 'back-left', 'front-left'],
   roof: ['attic', 'flat'],
   wet: ['shared', 'one', 'two', 'two-two'],
+  recharge: ['any', 'night', 'day'],
   frontBeside: besides,
   rightBeside: besides,
   backBeside: besides,
@@ -179,8 +183,8 @@ const glazed: Record<SideName, number> = { front: 8.5, right: 3.5, back: 2.5, le
 export const compared = {
   buildings: 34,
   bbio: { low: -30, high: 18 },
-  dh: { low: -15, high: 127 },
-  cepNr: { low: -10, high: 73 },
+  dh: { low: -16, high: 124 },
+  cepNr: { low: -10, high: 69 },
   /** How many of them the form puts above their Bbio ceiling, by the setting of the shutters. */
   aboveBbio: [3, 6]
 } as const
@@ -285,6 +289,8 @@ export const roomsBy = (rooms: number, floors: number) =>
 const usualWet = (rooms: number): Wet => (rooms > 5 ? 'two' : 'one')
 /** Width and depth of a house of some 80 to 110 m². */
 const sizes: Record<Storeys, readonly [number, number]> = { one: [12, 9], two: [9, 8], slopes: [10, 8] }
+/** What is assumed whatever the other answers are. */
+const always = { place: '37', altitude: 'low', roof: 'attic', ceiling: 2.5, recharge: 'any' } as const
 /** Every answer: the ones given, and what is assumed of the others. What cannot stand beside another answer gives way. */
 export function settle(own: Own): Answers {
   const { storeys = 'one', front = 0 } = own,
@@ -303,29 +309,31 @@ export function settle(own: Own): Answers {
     // Between two neighbours the windows of a whole house stand in front and at the back.
     share = (name: SideName) => glazed[name] / total(free.map(side => glazed[side])),
     given = (name: SideName) => own[`${name}Glass`] ?? half((area * 18 * share(name)) / 76)
-  const answers: Answers = {
-    ...plan,
-    place: own.place ?? '37',
-    altitude: own.altitude ?? 'low',
-    roof: own.roof ?? 'attic',
-    ceiling: own.ceiling ?? 2.5,
-    area,
-    front: storeys === 'slopes' ? (Math.round(front / 90) % 4) * 90 : front,
-    rooms,
-    wet: own.wet ?? usualWet(rooms),
-    frontGlass: 0,
-    rightGlass: 0,
-    backGlass: 0,
-    leftGlass: 0,
-    frontBeside: beside('front'),
-    rightBeside: beside('right'),
-    backBeside: beside('back'),
-    leftBeside: beside('left'),
-    frontAway: away('front'),
-    rightAway: away('right'),
-    backAway: away('back'),
-    leftAway: away('left')
-  }
+  const { place, altitude, roof, ceiling, recharge } = { ...always, ...own },
+    answers: Answers = {
+      ...plan,
+      place,
+      altitude,
+      roof,
+      ceiling,
+      area,
+      front: storeys === 'slopes' ? (Math.round(front / 90) % 4) * 90 : front,
+      rooms,
+      wet: own.wet ?? usualWet(rooms),
+      recharge,
+      frontGlass: 0,
+      rightGlass: 0,
+      backGlass: 0,
+      leftGlass: 0,
+      frontBeside: beside('front'),
+      rightBeside: beside('right'),
+      backBeside: beside('back'),
+      leftBeside: beside('left'),
+      frontAway: away('front'),
+      rightAway: away('right'),
+      backAway: away('back'),
+      leftAway: away('left')
+    }
   for (const name of free) answers[`${name}Glass`] = Math.min(given(name), mostGlass(answers, name))
   return answers
 }

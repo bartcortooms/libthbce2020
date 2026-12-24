@@ -24,10 +24,22 @@ import {
   siteOfDeclaration
 } from '../examples/studio/model.ts'
 import { packages } from '../examples/studio/packages.ts'
-import { allowed, equipmentKeys, offers, refusal, sizeOffer, waterBy, waterWord } from '../examples/studio/equipment.ts'
+import {
+  allowed,
+  equipmentKeys,
+  equipmentWords,
+  offers,
+  refusal,
+  sizeOffer,
+  waterBy,
+  waterWord
+} from '../examples/studio/equipment.ts'
 import { prepare } from '../examples/studio/compile.ts'
 import { departments } from '../examples/studio/departments.ts'
-import { airFlow, hasHygro } from '../examples/studio/fitted.ts'
+import { airFlow, beyondStove, hasHygro } from '../examples/studio/fitted.ts'
+import { assumed } from '../examples/studio/own-form.ts'
+import { usualPumps } from '../examples/studio/own-water.ts'
+import { testOf } from '../examples/studio/water-test.ts'
 import { between, bothEnds, drawnEnd } from '../examples/studio/ends.ts'
 import {
   compared,
@@ -2092,7 +2104,9 @@ describe('A described house', () => {
       { storeys: 'two' },
       { storeys: 'slopes', width: 9, depth: 7 },
       { corner: 'back-right', rooms: 5, wet: 'two-two', width: 11 },
-      { width: 15, depth: 9, rooms: 6, wet: 'shared' }
+      { width: 15, depth: 9, rooms: 6, wet: 'shared' },
+      { storeys: 'two', width: 10, depth: 8 },
+      { width: 18, depth: 12 }
     ]
     let refused = 0
     for (const own of houses)
@@ -2114,7 +2128,73 @@ describe('A described house', () => {
             refused += Number(Boolean(fault))
           }
     expect(refused).toBeGreaterThan(50)
-    expect(refused).toBeLessThan(300)
+    expect(refused).toBeLessThan(450)
+  })
+  it('leaves whole bedrooms to the electric panels where a pellet stove may not heat the whole house', () => {
+    // 35 + 5 × 11 + 2 + 6 parts are 98. Of 120 m² the bathroom takes 7.3 and a bedroom 13.5: 99.2 m² are left for the stove.
+    // Of 124 m² the same leaves 102.5, so a second bedroom goes.
+    const fit = { rooms: 6, wet: 'one', floors: [120] },
+      inputs = { ...describedInputs({ width: 15, depth: 9.8, rooms: 6, wet: 'one' }), heat: 'pellet', water: 'tank' },
+      { emitter } = declare(inputs).installation.pelletHeatingInstallation,
+      area = part => emitter.rooms.filter(room => room.part === part).reduce((sum, { areaM2 }) => sum + areaM2, 0)
+    expect(beyondStove(fit)).toEqual(['bedroom-5'])
+    expect(beyondStove({ ...fit, floors: [124] })).toEqual(['bedroom-5', 'bedroom-4'])
+    expect(beyondStove({ rooms: 4, wet: 'one', floors: [95] })).toEqual([])
+    expect(beyondStove({ rooms: 7, wet: 'two', floors: [100, 100] })).toBeUndefined()
+    expect(area('A') + area('B')).toBeLessThanOrEqual(100)
+    expect(area('O')).toBeGreaterThan(0)
+    expect(area('A')).toBeGreaterThan(area('O') + area('BATH'))
+    expect(area('A') + area('B') + area('O') + area('BATH')).toBeCloseTo(emitter.groupAreaM2, 9)
+    expect(equipmentWords('heat', inputs)[1]).toContain('panneaux électriques')
+    expect(refusal({ ...inputs, heat: 'logs' })).toMatch(/100 m²/)
+  })
+  it('runs the test of a heat pump water heater as sheet 9.22 does, and finds the published medians again', () => {
+    // The components of spec/ (water-heater-test-*, tank-*, heat-pump-*), chained hour by hour, give these for the same machine.
+    const check = testOf({ cop: 3.1, absorbedW: 450, loss: 1.93 }, 55)
+    expect(check.heatingMin).toBeCloseTo(335.91603, 4)
+    expect(check.standbyW).toBeCloseTo(28.636707, 5)
+    expect(check.cop).toBeCloseTo(2.8233226, 6)
+    for (const { machine, test } of Object.values(usualPumps)) {
+      const found = testOf(machine, test.waterC)
+      // Eq. 2249 asks for 0.01 %.
+      expect(Math.hypot(...Object.keys(found).map(key => found[key] / test[key] - 1))).toBeLessThan(1e-4)
+    }
+  })
+  it('gives a described house the usual hot water, and leaves the examples as they are', () => {
+    const of = (own, set) => declare({ ...describedInputs(own), ...set }).installation,
+      pump = of({}, { heat: 'pump', water: 'same' }),
+      heater = of({}, { heat: 'air', water: 'heat-pump' }).domesticHotWater,
+      tank = of({ recharge: 'night' }, { heat: 'panels', water: 'tank' }).domesticHotWater,
+      { machine } = usualPumps.heating
+    expect(pump.hp.ecs.performance).toEqual({
+      kind: 'DECLARED_COP',
+      declaredCopPivot: machine.cop,
+      absorbedPowerPivotW: machine.absorbedW
+    })
+    expect(pump.tank).toMatchObject({ standingLossStatus: 'JUSTIFIED', standingLossCoefficient: machine.loss })
+    expect(pump.secondary.heatedPipeLength).toEqual({ kind: 'SOURCE_EQ1730' })
+    expect(pump.tank.controller.programming).toBe('PERMANENT')
+    expect(heater.generator.performance.declaredCopPivot).toBe(usualPumps.heater.machine.cop)
+    // 1.73 kWh a day at 45 K.
+    expect(tank.tank.lossCoefficient).toBeCloseTo(1.6019, 4)
+    expect(tank.controller.programming).toBe('NIGHT_ONLY')
+    // A few hours a day leave this machine cold, and an electric tank in a large house: the calculation would stop.
+    const large = { recharge: 'day', storeys: 'two', width: 18, depth: 12, area: 101 },
+      when = ({ domesticHotWater, tank }) => (domesticHotWater ?? { controller: tank.controller }).controller.programming
+    expect(when(of({ recharge: 'day' }, { heat: 'air', water: 'heat-pump' }))).toBe('PERMANENT')
+    expect(when(of(large, { heat: 'panels', water: 'tank' }))).toBe('PERMANENT')
+    expect(when(of(large, { heat: 'pump', water: 'same' }))).toBe('DAY_ONLY')
+    expect(declare({ ...defaults, heat: 'pump', water: 'same' }).installation.hp.ecs.performance.copPivot).toBe(3.3)
+    expect(
+      declare({ ...defaults, heat: 'panels', water: 'tank' }).installation.domesticHotWater.tank.lossStatus
+    ).toMatch(/DEFAULT/)
+  })
+  it('asks when the tank heats only where there is a tank', () => {
+    const house = describedInputs({})
+    expect(
+      assumed({ ...house, heat: 'panels', water: 'tank' }) - assumed({ ...house, heat: 'panels', water: 'gas' })
+    ).toBe(1)
+    expect(assumed(describedInputs({ recharge: 'any' }))).toBe(assumed(house) - 1)
   })
   /** The described house with the glazing and the junctions of the example, and no door, shutter box or sill in its walls. */
   const withoutProducts = (house, plain) => {
@@ -2167,7 +2247,8 @@ describe('A described house', () => {
   })
   it('takes usual junctions, each with its source', () => {
     const of = (own, more) => declare({ ...describedInputs(own), ...more }).envelope.junctions
-    const psi = (...given) => Object.fromEntries(Object.entries(of(...given)).map(([kind, { psiValue }]) => [kind, psiValue]))
+    const psi = (...given) =>
+      Object.fromEntries(Object.entries(of(...given)).map(([kind, { psiValue }]) => [kind, psiValue]))
     // 9 × 8 m outside is 8.3 × 7.3 m inside: two gables of 7.3 m in an edge of 31.2 m.
     const two = { storeys: 'two', width: 9, depth: 8 }
     expect(psi(two)).toEqual({
@@ -2186,10 +2267,16 @@ describe('A described house', () => {
     expect(atticOuterM2).toBeCloseTo(footprintM2 * Math.SQRT2 + (2 * 5.3 ** 2) / 4, 9)
     // Slopes of 45° over 9.3 × 7.3 m: eaves of 9.3 m and four edges of 3.65 × √2 m.
     const edges = 4 * 3.65 * Math.SQRT2
-    expect(psi({ storeys: 'slopes', width: 10, depth: 8, pitch: 45 }).wallRoof).toBeCloseTo((0.04 * 18.6 + 0.07 * edges) / (18.6 + edges), 9)
+    expect(psi({ storeys: 'slopes', width: 10, depth: 8, pitch: 45 }).wallRoof).toBeCloseTo(
+      (0.04 * 18.6 + 0.07 * edges) / (18.6 + edges),
+      9
+    )
     expect(psi({ ...two, roof: 'flat' }).wallRoof).toBe(0.18)
-    expect([1, 2, 3, 4, 5].map(inertia => psi(two, { inertia }).intermediateFloor)).toEqual([0.16, 0.16, 0.26, 0.26, 0.26])
-    for (const { source } of Object.values(of(two))) expect(source).toMatch(/Th-U 5\/5.* p\. \d+|Avis Technique|of our own/)
+    expect([1, 2, 3, 4, 5].map(inertia => psi(two, { inertia }).intermediateFloor)).toEqual([
+      0.16, 0.16, 0.26, 0.26, 0.26
+    ])
+    for (const { source } of Object.values(of(two)))
+      expect(source).toMatch(/Th-U 5\/5.* p\. \d+|Avis Technique|of our own/)
   })
   // Worked out by hand from the tables of Annexe IV. 1.2 × 1.2 m: Ks = 0.6 / 0.2 = 3 and K = 0.6 / 0.35 = 1.714.
   it.each([

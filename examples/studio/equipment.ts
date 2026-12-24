@@ -2,7 +2,7 @@
 // one of them changes. The tests compile every combination in every house and compare the answer with these rules.
 import { L, n } from './i18n.ts'
 import { describedBy } from './own.ts'
-import { airFlow, hasHygro, hygroW } from './fitted.ts'
+import { airFlow, beyondStove, hasHygro, hygroW, reach } from './fitted.ts'
 import type { Equipment, Heat, Inputs, Patch, Vent, Water } from './types.ts'
 
 export type EquipmentKey = keyof Equipment
@@ -109,13 +109,24 @@ const storeyed = (inputs: Inputs) =>
   inputs.example === 'pitched' ||
   inputs.example === 'attic' ||
   (inputs.example === 'mine' && describedBy(inputs).floors.length > 1)
+/** What a pellet stove leaves to the electric heaters of a large house. */
+function farRooms(inputs: Inputs) {
+  const count = (inputs.example === 'mine' && inputs.heat === 'pellet' && beyondStove(roomsOf(inputs))?.length) || 0
+  if (!count) return undefined
+  const [quantity, french, english] =
+    count > 1 ? [n(count, 0), 'chambres n’ont', 'bedrooms have'] : [L('une', 'one'), 'chambre n’a', 'bedroom has']
+  return L(
+    `la méthode limite la zone d’un poêle à ${reach} m², donc ${quantity} ${french} que des panneaux électriques`,
+    `the method limits the area of a stove to ${reach} m², so ${quantity} ${english} electric panels alone`
+  )
+}
 /** One setting of the equipment in words, and what the calculation takes. */
 export function equipmentWords(key: EquipmentKey, inputs: Inputs): Words {
   switch (key) {
     case 'heat': {
       const [words, value] = heats()[inputs.heat],
-        floors = storeyed(inputs) && onTwoStoreys(inputs.heat, inputs.example === 'mine')
-      return [words, floors ? value + L(' ; ', '; ') + floors : value]
+        floors = storeyed(inputs) ? onTwoStoreys(inputs.heat, inputs.example === 'mine') : undefined
+      return [words, [value, floors, farRooms(inputs)].filter(Boolean).join(L(' ; ', '; '))]
     }
     case 'water':
       return inputs.water === 'same' && inputs.heat === 'gas'
@@ -159,11 +170,31 @@ export const isEquipment = (value: Equipment) =>
   (['hygro', 'fixed', 'recovery'] as unknown[]).includes(value.vent) &&
   typeof value.cooling === 'boolean' &&
   typeof value.solar === 'boolean'
-/** The largest area that one stove or one indoor unit may heat, in m². For cooling alone the method sets no limit. */
-const reach = 100
 /** The useful area of each floor, where it can be more than a stove or one indoor unit may heat. */
 const floorsOf = (inputs: Inputs) =>
   inputs.example === 'mine' ? describedBy(inputs).floors : inputs.example === 'rectangle' ? [inputs.size] : []
+/** Why a stove cannot heat this house, or nothing. */
+function stoveRefusal(inputs: Inputs) {
+  if (floorsOf(inputs).reduce((sum, area) => sum + area, 0) <= reach) return undefined
+  if (inputs.example === 'mine' && inputs.heat === 'pellet')
+    return beyondStove(roomsOf(inputs))
+      ? undefined
+      : L(
+          `La méthode limite la zone d’un poêle à ${reach} m². Ici il ne chaufferait pas plus que les panneaux électriques, et le calcul ne connaît pas ce cas.`,
+          `The method limits the area of a stove to ${reach} m². Here it would heat no more than the electric panels, and the calculation does not know that case.`
+        )
+  const limit = L(
+    `La méthode limite la zone d’un poêle à ${reach} m².`,
+    `The method limits the area of a stove to ${reach} m².`
+  )
+  return inputs.example === 'mine'
+    ? limit +
+        L(
+          ' Pour un poêle à bûches, le calcul ne connaît pas encore de pièces au-delà.',
+          ' For a log stove the calculation does not know any rooms beyond it yet.'
+        )
+    : limit
+}
 /** Why the calculation refuses this equipment in this house, or nothing. */
 export function refusal(inputs: Inputs): string | undefined {
   const { heat, water, vent, cooling } = inputs,
@@ -171,11 +202,8 @@ export function refusal(inputs: Inputs): string | undefined {
     stove = heat === 'pellet' || heat === 'logs',
     slab = heat === 'floor' || heat === 'floor-default',
     large = floors.some(area => area > reach)
-  if (stove && floors.reduce((sum, area) => sum + area, 0) > reach)
-    return L(
-      `La méthode limite la zone d’un poêle à ${reach} m².`,
-      `The method limits the area of a stove to ${reach} m².`
-    )
+  const tooLarge = stove && stoveRefusal(inputs)
+  if (tooLarge) return tooLarge
   if (large && heat === 'air')
     return L(
       `Un seul split ne chauffe pas plus de ${reach} m² dans la méthode.`,

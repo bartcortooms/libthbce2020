@@ -135,6 +135,7 @@ interface Room extends Part {
   levelId: string
   areaM2: number
   use: string
+  part: string
   source: string
 }
 interface Circuit {
@@ -147,7 +148,8 @@ interface Survey {
   roomCoverage: string
   levelInventory?: object[]
   electricBath: Circuit
-  electricB?: Circuit
+  electricB?: Circuit & { emitterId: string; generatorId: string; generationId: string }
+  outsideElectric?: object
   electricOwnership?: { electricAB: Circuit }
 }
 const levelNames = ['ground', 'upper']
@@ -172,6 +174,26 @@ function roomsIn({ rooms, wet, floors }: Fit) {
     return items.map(({ size, ...room }) => ({ ...room, levelId: levelNames[i], areaM2: (size * floors[i]) / all }))
   })
 }
+/** The largest area that one stove or one indoor unit may heat, in m². For cooling alone the method sets no limit. */
+export const reach = 100
+/**
+ * The bedrooms that a pellet stove leaves to their electric heaters in a large house (Annexe III §8.2.4): whole rooms, from
+ * the last one, until the rest without the bathrooms has 100 m² at most. Nothing where the stove would then heat no more
+ * than the electric heaters (p. 533), which the library does not calculate.
+ */
+export function beyondStove(fit: Fit): string[] | undefined {
+  const rooms = roomsIn(fit),
+    area = (list: typeof rooms) => list.reduce((sum, { areaM2 }) => sum + areaM2, 0),
+    baths = rooms.filter(({ model }) => model === 'bath'),
+    served = rooms.filter(({ model }) => model !== 'bath'),
+    left: typeof rooms = []
+  while (area(served) > reach) {
+    const last = served.findLastIndex(({ model }) => model === 'bedroom-1')
+    if (last < 0) return undefined
+    left.push(...served.splice(last, 1))
+  }
+  return served.length > 1 && served[0].areaM2 > area(baths) + area(left) ? left.map(({ roomId }) => roomId) : undefined
+}
 function survey(emitter: Survey, fit: Fit) {
   const models = new Map(emitter.rooms.map(room => [room.roomId, room])),
     door = emitter.connections[0]
@@ -182,6 +204,18 @@ function survey(emitter: Survey, fit: Fit) {
     areaM2,
     source: note(roomId + ', ' + levelId + ' floor')
   }))
+  const beyond = emitter.electricB ? (beyondStove(fit) ?? []) : []
+  if (emitter.electricB && beyond.length) {
+    for (const room of emitter.rooms) if (beyond.includes(room.roomId)) room.part = 'O'
+    const { emitterId, generatorId, generationId } = emitter.electricB
+    emitter.outsideElectric = {
+      kind: 'COMMON_WITH_B',
+      emitterId,
+      generatorId,
+      generationId,
+      source: note(`rooms beyond the ${reach} m² of the stove, heated by the panels alone`)
+    }
+  }
   const listed = (chosen: (room: Room) => boolean) =>
     emitter.rooms.filter(chosen).map(({ roomId, areaM2, source }) => ({ roomId, areaM2, source }))
   emitter.electricBath.rooms = listed(({ use }) => use === 'BATHROOM')
@@ -192,8 +226,9 @@ function survey(emitter: Survey, fit: Fit) {
     .filter(({ roomId }) => roomId !== 'living')
     .map(({ roomId }) => ({ ...door, secondRoomId: roomId }))
   emitter.groupAreaM2 = fit.floors.reduce((sum, area) => sum + area, 0)
-  if (fit.floors.length > 1) emitter.roomCoverage = 'COMPLETE_ACTUAL_ROOMS'
-  if (fit.floors.length > 1 || emitter.levelInventory)
+  const complete = fit.floors.length > 1 || beyond.length > 0
+  if (complete) emitter.roomCoverage = 'COMPLETE_ACTUAL_ROOMS'
+  if (complete || emitter.levelInventory)
     emitter.levelInventory = fit.floors.map((areaM2, i) => ({
       levelId: levelNames[i],
       areaM2,

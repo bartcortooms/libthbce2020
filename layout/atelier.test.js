@@ -806,6 +806,10 @@ describe('The visitor’s own house', () => {
         // The part that was opened stays open, and the ✕ of the first answer is still there.
         expect(await page.locator('details.more[open]').count()).toBe(2)
         expect(await page.locator('[data-key="forget-storeys"]').count()).toBe(1)
+        await page.locator('[data-key="more-daily"]').click()
+        await page.locator('#own-recharge').selectOption('night')
+        await calculated(page)
+        expect(await page.locator('[data-key="forget-recharge"]').count()).toBe(1)
         await page.locator('[data-key="more-inside"]').click()
         await sound(page, 'every question')
         const wide = await page.evaluate(() => {
@@ -908,7 +912,7 @@ describe('The visitor’s own house', () => {
     await calculated(page)
     // How far it was from real studies is said where the figures are read.
     expect(await page.locator('.honest').innerText()).toMatch(
-      /Près d’un plafond.*30\s% trop bas.*le DH de 15\s% trop bas/
+      /Près d’un plafond.*30\s% trop bas.*le DH de 16\s% trop bas/
     )
     // What is chosen beside the questions is an answer, and no change to measure.
     await choose(page, 'roof', 3)
