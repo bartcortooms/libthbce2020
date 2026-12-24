@@ -419,7 +419,7 @@ domain:
 
 properties:
   - name: with a night control of the element the heat pump starts at midnight
-    when: type_prod_stockage == 'backup-inside-night-control' and hleg == 0
+    when: type_prod_stockage == 'backup-inside-night-control' and (hleg == 0 or hleg == one_day)
     true: i_active_base == 1
   - name: the heater of a tank is in service all year
     true: en_service == 1

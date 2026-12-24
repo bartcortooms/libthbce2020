@@ -87,12 +87,12 @@ readings:
       included:
         says: Yes. "De 7 à 22" includes 22, and an absence is filled up to its last hour.
       excluded:
-        says: 'No, as in some programming languages. h_deb and h_fin then go up to 21, and h up to the hour before h_fin. An absence that ends in hour 22 is night, and the last hour of others stays −1.'
+        says: 'No, as in some programming languages. h_deb and h_fin then go up to 21, and h up to the hour before h_fin. An absence that ends in hour 22 is night. The last hour of any other stays −1, unless one more absence of that day ends in hour 21 or earlier: the loop up to the end of that one fills it.'
         sets:
-          p_s_occ_gpm: 1 if present == 1 else (0 if derniere + 1 >= h_deb_min and prochaine - 1 < h_fin_max and h_jour < prochaine - 1 else -1)
+          p_s_occ_gpm: 1 if present == 1 else (0 if derniere + 1 >= h_deb_min and max_over(heure, h if p_s_occ == 1 and h <= h_fin_max else 0) > min_over(heure, h if p_s_occ == 0 and h > h_jour else hours_per_day + 1) else -1)
     chosen: included
     because: >
-      That is ordinary French. The loop tests that h_fin is an empty hour, so it belongs to the absence. Without the last hour an absence of one hour would never count.
+      That is ordinary French. The loop tests that h_fin is an empty hour, so it belongs to the absence. Without the last hour an absence of one hour would count only in some cases, when another one follows on the same day.
     in_2012: Eq. 44, p. 68, has the same words.
     status: The words of the page.
   product-with-the-holidays:

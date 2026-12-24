@@ -142,6 +142,11 @@ readings:
     because: >
       §9.24.2 gives the scope by use, and a use belongs to a zone (p. 57). Every group with these uses needs hot water (Table 277, p. 1054), and its emitters must serve its whole area (p. 1046), so a shop left without the sheet could not be calculated. Against it, the title, the introduction and §9.24.3 speak of buildings that are not equipped.
     status: No official answer known. Uncertain.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: whole-building-without
+      against: The title, the introduction and §9.24.3 (p. 1294) speak of buildings that are not equipped, and not of parts of them.
   area-for-the-limit:
     kind: gap
     question: Is the limit of 750 m² measured over the whole building if the sheet holds for a part of it only?

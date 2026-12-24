@@ -135,7 +135,7 @@ readings:
       refused:
         says: Such a unit cannot be calculated. The two settings contradict each other.
       as-printed:
-        says: Air that is warmer than the coil still reaches the set temperature, and the share that passes the coil is negative. Other air passes unchanged.
+        says: All air that is warmer than the set temperature still reaches it, even if it is colder than the coil. For air warmer than the coil the share that passes beside it is negative.
         effect: not-calculated
       as-cold-as-the-coil:
         says: The air becomes as cold as the coil and no colder.
@@ -170,7 +170,7 @@ readings:
       level: medium
       sign: medium-confidence
       would_choose: from-the-fan
-      against: 'Equations 540 and 542 to 545 print the air behind the fan, and that is a clear print. Figure 69 has the humidifier behind the cold coil.'
+      against: 'Equations 540 and 542 to 545 print the air behind the fan, and that is a clear print. Figure 69 has the humidifier behind the cold coil. And p. 385 takes the air that leaves the unit from the humidifier, the cold coil or (« ou ») the evaporative cooler, as if only one of them worked.'
 
 domain:
   - { require: q_m_sou_cond >= 0, because: the supply fan blows air into the rooms }

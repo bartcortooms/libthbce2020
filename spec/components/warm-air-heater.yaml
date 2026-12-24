@@ -52,9 +52,9 @@ inputs:
   ventilateur_emission: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether a fan blows the warm air into the room (Table 128). It only matters for the default electric power. The name is ours. See the reading fan-in-the-room' }
   P_ngen: { unit: kW, meaning: 'useful nominal power of one heater (Table 123, p. 711)' }
   P_int: { unit: kW, meaning: 'useful power of one heater at part load, about 30 % of the nominal one (Table 123, pp. 712 and 713). The limit of 300 kW does not touch it. See the readings unknown-intermediate-power and heater-with-one-power' }
-  R_dim: { unit: '1', meaning: 'number of equal heaters (Table 123, p. 711, which allows any number above 0). 1 if nothing else is known' }
+  R_dim: { unit: '1', meaning: 'number of equal heaters (Table 123, p. 711, which also allows 0 and fractions. For 0 see the domain). 1 if nothing else is known' }
   id_raccord_gnr: { unit: choice, one_of: [permanent, isolated], meaning: 'whether the heater stays connected when it does not work (0) or can be shut off (1) (Table 123, p. 711). See the reading connection-of-a-single-heater' }
-  id_pos_gen: { unit: '1', meaning: '1 if the heater is in the heated volume, 0 if not (Table 123, p. 711)' }
+  id_pos_gen: { unit: '1', meaning: '1 if the heater is in the heated volume, 0 if not (Table 123, p. 711). If it is not known the table takes 1' }
   id_pertes_parois: { unit: choice, one_of: [no-fan, fan, flue-damper], meaning: 'what keeps air from passing through the heater at rest (Table 131, p. 725): nothing (1), a fan in the path of the air or the flue gas (2), or a damper in the flue (3). See the readings fan-and-damper and unknown-walls' }
   statut_R_pn: { unit: choice, one_of: [certified, tested, declared, default], meaning: 'where R_pn comes from (pp. 718 and 719): certified by an accredited body, measured by an independent accredited laboratory (justifiée), declared by the maker, or unknown. The name is ours' }
   R_pn_saisi: { unit: '1', meaning: 'efficiency at nominal power as entered, in percent on PCI. No effect with the status default' }
@@ -205,8 +205,8 @@ readings:
         sets:
           rendement_PCS: max(R_pn, R_pint) / (cent * PCSI)
     chosen: as-entered
-    because: The page tests what is entered, before the calculations. The names in the equation are those of the values after the reduction, which speaks against it. gas-radiator chooses the same.
-    in_2012: Page 682 has the same words.
+    because: The page tests what is entered, before the calculations. The sheet of the boilers has the same test and says that it comes before the reduction (p. 700). The names in the equation are those of the values after the reduction, which speaks against it. gas-radiator chooses the same.
+    in_2012: Page 682 has nearly the same words.
     status: The text itself settles it.
   reduction-in-points:
     kind: wording
@@ -252,8 +252,8 @@ readings:
         says: They are missing by mistake, and the default cannot be calculated.
         effect: not-calculated
     chosen: zero
-    because: The cells are empty. A note says that grey cells are for values that are not needed. The table has a number for A and C, and an equation with nothing for B can only be used with 0.
-    in_2012: Table 121, p. 701, leaves the same cells empty. Its boilers have numbers there, from 1 to 6.
+    because: The cells are empty. The table has a number for A and C, and an equation with nothing for B can only be used with 0. Against it, a note says that grey cells are for values that are not needed, and these cells are white.
+    in_2012: Table 121, p. 701, leaves the same cells empty and white. Its boilers have numbers there, from 1 to 6.
     status: No official answer known.
   above-300-kW:
     kind: wording
@@ -388,7 +388,7 @@ readings:
       of-this-sheet:
         says: Those of this sheet. A heater that stays connected loses heat in every hour of the season.
       of-the-boilers:
-        says: Those of the boilers. No heater loses more after one hour of rest, connected or not. The loss of that hour is that of the hour before, up to the air around the heater.
+        says: Those of the boilers. No heater loses more after one hour of rest, connected or not. The loss of that hour is that of the hour before, up to the air around the heater. The boilers do not divide it by the efficiency (Eq. 1080, p. 704). That division stays here.
         sets:
           Q_PX_arret: 'R_puis_dispo * Q_P0prev_1 if id_a_fonctionne_1 == 1 else 0 * Q_P0prev_1'
     chosen: of-this-sheet
@@ -592,7 +592,7 @@ readings:
           Q_PX: Q_PX_marche if id_a_fonctionne > 0 else Q_PX_arret
           W_auxact: R_puis_dispo * (tau_charge * (Waux_nom - Wveille) + Wveille) * one_hour
     chosen: nothing
-    because: Page 677 switches the heater off for heating outside its season, and p. 668 sets all results to 0 at the start of the hour. Sheet 8.20 itself does not mention the season.
+    because: Page 677 switches the heater off for heating outside its season, and p. 668 sets all results to 0 at the start of the hour. Sheet 8.20 mentions the season only for heaters that also make hot water. Outside it their losses and electricity at rest count for hot water (p. 724). For a heater that only heats rooms it says nothing.
     status: The text itself settles it, in sheet 8.17.
   walls-in-a-working-hour:
     kind: wording
@@ -760,7 +760,7 @@ readings:
         in: caller
     chosen: as-measured
     because: >
-      Page 716 speaks of penalties for values without a certificate, and the sheet prints them for the efficiencies only. For boilers p. 701 says that a loss does not need a certificate. The input decides, so no formula changes.
+      Page 716 speaks of penalties for values without a certificate, and the sheet prints them for the efficiencies only. For boilers pp. 700 and 701 say that neither a loss nor an electric power needs a certificate. The input decides, so no formula changes.
       FAQ RE2020 046 of the ministry (last changed on 20 June 2024) says in general that values without a certificate are lowered by a larger or smaller amount. It gives no figure and does not name these heaters. See the reading value-without-a-certificate of gas-water-heater.
     status: No official answer known. FAQ RE2020 046 of the ministry speaks for the other option, without a figure to use.
     doubt:

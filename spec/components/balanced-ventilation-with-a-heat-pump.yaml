@@ -262,7 +262,7 @@ readings:
           q_sou_mode_cond: q_sou_mode_dep + sum_over(group, q_fuites_sou)
     chosen: air-blown-in
     because: >
-      The next equation gives the same flow for each group, and starts from the air blown in. Their sum is the flow of the unit only in the second option. As printed, mass is lost if the two sides differ. With equal flows on both sides nothing changes. The two equations before them, for the total flow (3189 and 3194), have the same slip, and nothing uses their results. For a unit that recirculates air Eqs. 3205 and 3209 (p. 1720) start from the air blown in.
+      Eqs. 3192 and 3197 (pp. 1718 and 1719) give the same flow for each group, and start from the air blown in. Their sum is the flow of the unit only in the second option. As printed, mass is lost or appears if the two sides differ. With equal flows on both sides nothing changes. The two equations before them, for the total flow (3189 and 3194), have the same slip, and nothing uses their results. For a unit that recirculates air Eqs. 3205 and 3209 (p. 1720) start from the air blown in.
     status: Shown from the equations. No official correction known.
   flow-in-the-extract-duct:
     kind: contradiction

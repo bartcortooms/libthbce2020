@@ -168,13 +168,13 @@ readings:
           q_m_spec_souffle: q_m_sou_spec_g
     chosen: sheet-5-6
     because: >
-      Equation 157 stands in the sheet of the air balance and names balanced ventilation. All other flows of the balance use the same densities, and the balance compares them. Against it, Figure 72 (p. 358) hands mass flows from sheet 6.3 to the thermal calculation. balanced-ventilation-of-a-dwelling makes the same choice.
+      Equation 157 stands in the sheet of the air balance and names balanced ventilation. All other flows of the balance use the same densities, and the balance compares them. Table 21 (p. 137) gives sheet 5.6 the volume flows as inputs, and Table 61 has no mass flow to the groups among the results of sheet 6.3 (pp. 347 and 348), only among its internal variables (p. 350). Against it, the text and Figure 72 on p. 358 hand the mass flow of the supplied air from sheet 6.3 to the thermal calculation, and p. 136 says that the mass flows of sheet 5.6 are in dry air, while its Eqs. 132 and 133 (p. 142) give the density of moist air. balanced-ventilation-of-a-dwelling makes the same choice.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: outvoted
       would_choose: sheet-6-3
-      against: 'The figure on page 358 hands the mass flows calculated in the ventilation sheet to the thermal calculation. We take those of the air balance sheet instead.'
+      against: 'The text and the figure on page 358 hand the mass flow of the supplied air, calculated in the ventilation sheet, to the thermal calculation. We take those of the air balance sheet instead.'
   reference-temperature:
     kind: contradiction
     question: At which temperature does air weigh 1.2 kg/m³?

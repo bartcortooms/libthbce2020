@@ -10,7 +10,7 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 253 |
 | Contradictions | Two places in the text disagree | 940 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1074 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1076 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 687 |
 
 ## Errors
@@ -3081,7 +3081,7 @@ Status: The equation and its sentence support the choice. No official answer kno
 
 [Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `powers-of-the-supply-fan` · Eq. 391, p. 360, against the second line of Eq. 3185, p. 1717, for a unit with a heat pump
 
-- `its-own` **(chosen)**: Its own, at the usual and at the kitchen flow.
+- `its-own` **(chosen)**: Its own, at the normal and at the high flow.
 - `of-the-extract-fan`: Those of the extract fan, as the sheet on units with a heat pump prints. For such a unit only.
 
 Status: No official answer known.
@@ -3465,7 +3465,7 @@ Status: No official answer known.
 
 ### Does the electricity of the auxiliaries count 2.3 times?
 
-[Boiler that warms a hot water tank with computers](components/boiler-with-computers.yaml), `factor-of-primary-energy` · Eq. 3151, p. 1675, against Table 397, p. 1674, and Table 333 with Eq. 2426, pp. 1371 and 1372
+[Boiler that warms a hot water tank with computers](components/boiler-with-computers.yaml), `factor-of-primary-energy` · Eq. 3151, p. 1675, against Table 397, p. 1674, and Table 333 with Eq. 2488, pp. 1371 and 1377
 
 - `once` **(chosen)**: No. It counts as it is. The factor of primary energy comes later, for the whole building.
 - `as-printed`: Yes, 2.3 times. The building then multiplies it by 2.3 again.
@@ -5615,7 +5615,7 @@ Status: No official answer known.
 
 [Mass of air through a balanced ventilation unit, and the power of its fans](components/flows-of-a-balanced-ventilation-unit.yaml), `unit-for-several-zones` · The first paragraph of chapter 6, p. 321, against the sums over all groups of the unit in Eqs. 430 and 452, pp. 367 and 371
 
-- `zone-by-zone` **(chosen)**: Once for each zone, with its groups and its part of the powers of the fans by floor area. No formula changes.
+- `zone-by-zone` **(chosen)**: Once for each zone, with its groups and its part of the powers and of the flows of the fans by floor area (p. 321). The caller passes both. No formula changes.
 - `as-a-whole`: Once for the unit, with the groups of all zones. No formula changes.
 
 Status: No official answer known.
@@ -7481,7 +7481,7 @@ Status: No official answer known.
 
 - `stays-at-full-load` **(chosen)**: No. The limited heat counts as full load, with all the electricity of full load. The COP then falls.
 - `falls-with-the-heat`: Yes. The machine works as at the same heat with enough air. The electricity is counted against the full power without the limit of the air.
-- `as-a-smaller-machine`: Yes. The limited heat counts as full load, with the electricity that the COP of full load gives for it.
+- `as-a-smaller-machine`: Yes. The limited heat counts as full load, with the electricity that the COP of full load gives for it. This has no meaning if that electricity is not more than the power at rest or, for a compressor with variable speed, if LRcontmin_util times that electricity is not more than Ccp_util times the power at rest (Eq. 1307).
 
 In 2012: Page 736 keeps Pfou_pc_brut for the product and calls the limited heat Pfou_pc. The load for the electricity is measured against the first (p. 786), and the load that is handed on against the second (Eq. 1223, p. 790). That is the option falls-with-the-heat.
 
@@ -11265,7 +11265,7 @@ Status: No official answer known. The 2012 text agrees.
 [Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `which-rules-at-rest` · Eqs. 1150 and 1153, p. 723, against Eqs. 1104 to 1107, p. 707, and the sentence of §8.20.3.6.1.4, p. 719
 
 - `of-this-sheet` **(chosen)**: Those of this sheet. A heater that stays connected loses heat in every hour of the season.
-- `of-the-boilers`: Those of the boilers. No heater loses more after one hour of rest, connected or not. The loss of that hour is that of the hour before, up to the air around the heater.
+- `of-the-boilers`: Those of the boilers. No heater loses more after one hour of rest, connected or not. The loss of that hour is that of the hour before, up to the air around the heater. The boilers do not divide it by the efficiency (Eq. 1080, p. 704). That division stays here.
 
 In 2012: Boilers and warm-air heaters shared Eqs. 1163 and 1166, p. 695, which are the same as here.
 
@@ -16103,7 +16103,7 @@ Status: Follows from the page.
 [Cooling and drying the supply air in an air handling unit with a cold coil](components/precooling-coil-of-an-air-unit.yaml), `set-temperature-below-the-coil` · Eqs. 539, 540 and 544, p. 383
 
 - `refused` **(chosen)**: Such a unit cannot be calculated. The two settings contradict each other.
-- `as-printed`: Air that is warmer than the coil still reaches the set temperature, and the share that passes the coil is negative. Other air passes unchanged.
+- `as-printed`: All air that is warmer than the set temperature still reaches it, even if it is colder than the coil. For air warmer than the coil the share that passes beside it is negative.
 - `as-cold-as-the-coil`: The air becomes as cold as the coil and no colder.
 
 Status: No official answer known.
@@ -16197,7 +16197,7 @@ Status: No official answer known for 2020. The previous official text prints it.
 
 [Heat for the rooms from a tank warmed by refrigeration](components/refrigeration-tank-heat-for-the-rooms.yaml), `temperature-that-the-heating-needs` · Tch_max of the generation, pp. 1836 and 1852
 
-- `highest-of-the-networks` **(chosen)**: The highest average of departure and return under design conditions, of all networks. It is the same in every hour (Eq. 980, p. 664).
+- `highest-of-the-networks` **(chosen)**: The highest average of departure and return under design conditions, of all networks. It is the same in every hour (Eq. 900, p. 597, and Eq. 980, p. 664).
 - `of-this-hour`: The temperature at which water must leave for the heating in this hour. Pass theta_depart_aval_ch of heating-water-at-a-tank.
 - `highest-departure`: The highest temperature at which water leaves for the networks, theta_dep_dim_ch of pipes-between-groups. Pass that value.
 
@@ -17313,6 +17313,16 @@ Status: No official answer known. No effect with only-the-heater.
 
 Status: Shown from the equations. Two judges chose differently, both with low confidence. No effect with only-the-heater.
 
+### How does the electricity of a pump count that lifts the waste water of several groups to a shared exchanger?
+
+[Heat that one exchanger takes from the drains of several groups](components/grey-water-recovery-of-several-groups.yaml), `lifting-pump-of-a-shared-exchanger` · Section 9.21.7, pp. 1267 and 1268 (Eqs. 2220 to 2224), with pp. 1242 to 1245
+
+- `once` **(chosen)**: Once, for the shared exchanger. Run grey-water-lift-pump one time for it, with the water that all groups send through it, the showers and baths of all groups that drain to it, and its own pump.
+- `in-each-group`: In the emitter of each group, each with its own water and its own showers, but with the full power of the pump, and all results added up.
+- `not-at-all`: Not at all. The section would then hold only for exchangers inside one group.
+
+Status: No official answer known.
+
 ### What does the duct give in an hour in which no unit takes air?
 
 [Outdoor air that passes through a buried duct](components/ground-duct.yaml), `no-air` · Eqs. 723 and 724, p. 437
@@ -17890,10 +17900,10 @@ Status: No official answer known.
 
 ### How do the limit of extracted air and the time left after hot water go together?
 
-[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `air-limit-in-the-time-left` · Eqs. 1291 and 1293, p. 813
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `air-limit-in-the-time-left` · Eqs. 1291 to 1294, pp. 813 and 814
 
 - `both` **(chosen)**: The air limits the power, and the time that is left then reduces it.
-- `time-only`: Eq. 1293 replaces Eq. 1291. The air does not limit the heating of such a machine.
+- `time-only`: Eq. 1293 replaces Eq. 1291, and for cooling Eq. 1294 replaces Eq. 1292. The air does not limit the heating or the cooling of such a machine after hot water. This does not cover an hour without hot water, in which the inputs do not show that the machine has several services and the air still limits it.
 - `air-of-the-whole-hour`: The time reduces the heat of full load, and the air of the whole hour limits the result.
 
 Status: No official answer known. No effect on a machine with one service, or on other air.
@@ -18276,6 +18286,15 @@ Status: No official answer known.
 In 2012: Page 512 has the same two sentences and names only Bbio and Th-C.
 
 Status: No official answer known. Uncertain.
+
+### Do the variations in space and time count in the need of a group that the ground cools?
+
+[Heat or cold that a group needs in one hour](components/heating-and-cooling-need.yaml), `variations-with-cooling-by-the-ground` · The setpoint and the need, p. 978, against Eq. 800, p. 521, and Tables 84 and 87, pp. 515 and 518
+
+- `none` **(chosen)**: No. Pass 0 for delta_vs_eq_fr and delta_vt_eq_fr.
+- `those-of-the-emitter`: Yes. Pass those of the emitter that the ground cools, as for any emitter that cools.
+
+Status: No official answer known.
 
 ### What happens in a group that needs heat or cold and whose emitters cannot give it, or not all of it?
 
@@ -21920,7 +21939,7 @@ Status: No official answer known.
 - `zero` **(chosen)**: 0. The efficiency does not depend on the power.
 - `not-known`: They are missing by mistake, and the default cannot be calculated.
 
-In 2012: Table 121, p. 701, leaves the same cells empty. Its boilers have numbers there, from 1 to 6.
+In 2012: Table 121, p. 701, leaves the same cells empty and white. Its boilers have numbers there, from 1 to 6.
 
 Status: No official answer known.
 
@@ -22198,7 +22217,7 @@ Status: No official answer known.
 
 ### What happens if the machine uses more water than the tank holds?
 
-[Waste water tank with a changing level, the source of a heat pump](components/waste-water-tank.yaml), `more-water-than-there-is` · Eq. 3002, p. 1619, with p. 1634
+[Waste water tank with a changing level, the source of a heat pump](components/waste-water-tank.yaml), `more-water-than-there-is` · Eq. 3002, p. 1619, with pp. 1618 and 1634
 
 - `limit-of-the-machine` **(chosen)**: It cannot: P_max_amont limits its heat. The volume stops at 0, also against a rest of rounding.
 - `as-printed`: The volume can fall below 0.
@@ -22821,7 +22840,7 @@ Status: No official answer known.
 - `network-without-pipes` **(chosen)**: As the demand on a network without pipes, whose generation uses electricity. Pass Q_HR to pipes-to-an-air-handling-unit in every case.
 - `nowhere`: Nowhere. Only steam from a network counts.
 
-In 2012: Equation 743, p. 426, calls the energy of the steam an electric power too.
+In 2012: Page 410 sends the energy of a steam humidifier to the electricity meter, and Eq. 743, p. 426, calls it an electric power too.
 
 Status: No official answer known.
 
@@ -27606,7 +27625,7 @@ Status: Settled by the last rows of the tables.
 [Whether an empty zone counts as empty by day or by night](components/occupancy-for-shutters.yaml), `last-hour-of-a-loop` · Eq. 52, p. 62
 
 - `included` **(chosen)**: Yes. "De 7 à 22" includes 22, and an absence is filled up to its last hour.
-- `excluded`: No, as in some programming languages. h_deb and h_fin then go up to 21, and h up to the hour before h_fin. An absence that ends in hour 22 is night, and the last hour of others stays −1.
+- `excluded`: No, as in some programming languages. h_deb and h_fin then go up to 21, and h up to the hour before h_fin. An absence that ends in hour 22 is night. The last hour of any other stays −1, unless one more absence of that day ends in hour 21 or earlier: the loop up to the end of that one fills it.
 
 In 2012: Eq. 44, p. 68, has the same words.
 
@@ -29147,7 +29166,7 @@ Status: The equations support the choice.
 
 ### Does an extra flow that is lower than the ordinary one replace it?
 
-[Volume of air on one side of the ventilation of an office, a school or another building that is not a home](components/ventilation-flows-outside-homes.yaml), `extra-flow-below-the-ordinary-flow` · Eq. 775, p. 468, against p. 461
+[Volume of air on one side of the ventilation of an office, a school or another building that is not a home](components/ventilation-flows-outside-homes.yaml), `extra-flow-below-the-ordinary-flow` · Eq. 775, p. 468, and the lines above Eq. 760, p. 465, against p. 461
 
 - `replace` **(chosen)**: Yes. The project gives the flow, and it counts as given.
 - `larger-of-the-two`: No. The larger flow counts. The powers of the fans do not change with this option.
@@ -29161,7 +29180,7 @@ Status: The equation supports the choice.
 - `as-entered` **(chosen)**: As entered. A declared 112 % is refused.
 - `after-the-reduction`: After the reduction. A declared 112 % is then used as 86 %.
 
-In 2012: Page 682 has the same words.
+In 2012: Page 682 has nearly the same words.
 
 Status: The text itself settles it.
 
@@ -29888,7 +29907,7 @@ Status: Settled by Eqs. 1494, 1055 and 1117. In which row Eq. 1055 puts them for
 [Final and primary energy of a boiler room by use and by kind of energy](components/yearly-energy-of-a-generation.yaml), `name-of-the-hot-water-cell` · Eqs. 1511 and 1513, p. 954
 
 - `the-same` **(chosen)**: No. It is the energy for hot water, line 3 of the table.
-- `another`: Yes. It is the energy for heating, as the letters ch say.
+- `another`: Yes. It is the energy for heating, as the letters ch say. Use this option only for a generation, and for a generation and one group. For one heater (Eq. 1508, p. 953) and for a heat pump and one group (Eq. 1510, p. 954) the page prints Qcef(3;en).
 
 Status: The text itself settles it.
 

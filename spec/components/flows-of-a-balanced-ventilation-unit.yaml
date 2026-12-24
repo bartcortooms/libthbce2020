@@ -147,14 +147,14 @@ readings:
     chosen: occupied-above-zero
     because: >
       Equation 458 prints the condition isvent(h) = 1, and Table 61 (p. 343) explains only the value 1. But the schedules have fractions for shops and for the two industrial uses: see indicators-or-shares of zone-schedules. Taken word for word, such an hour has the power of an empty one.
-      Reason A: Page 331 calls the indicator true when the zone is occupied for ventilation. An hour that is occupied for a part of it is occupied, so it counts as one with people. A mean fits a fraction better and would give an hour with the share 0.5 half of the difference between the two values, but no page has that formula.
-      The power must follow the same answer as the flow (p. 336 tests the flow with true and false), and ventilation-flows-outside-homes answers so. Against it, a fraction does not meet the printed condition, and pp. 337 (Eqs. 406 to 408) and 365 test the flows of units with recirculated air with the value 1 too.
+      Reason A: Page 331 calls the indicator true when the zone is occupied for ventilation. An hour that is occupied for a part of it is occupied, so it counts as one with people. A mean fits a fraction better and would give an hour with the share 0.5 the power halfway between the two values, but no page has that formula.
+      The power must follow the same answer as the flow (p. 336, whose equations this unit takes, tests the flow with true and false), and ventilation-flows-outside-homes answers so. Against it, a fraction does not meet the printed condition, p. 365 tests the flows of units with recirculated air with the value 1, and so does p. 337 (Eqs. 406 to 408), under a title that names balanced units too.
     status: No official answer known.
     doubt:
       level: high
       sign: second-reader
       would_choose: only-one-is-occupied
-      against: 'Two judges who saw only the question, the options and the pages chose this option (57 and 72 % sure). Pages 337, 365 and 372 test the indicator with the value 1 and treat every other hour as empty.'
+      against: 'Two judges who saw only the question, the options and the pages chose this option (57 and 72 % sure). Pages 337, 365 and 372 test the indicator of this hour with the value 1 and put every other hour under the opposite case. But pp. 355 and 356 describe an empty hour by the value 0, and pp. 365 and 372 test the hour before with 0.'
   power-of-the-supply-fan:
     kind: contradiction
     question: Which power does the supply fan have while stronger ventilation runs?
@@ -185,13 +185,13 @@ readings:
           q_m_spec_repris: q_m_rep_spec_g
     chosen: sheet-5-6
     because: >
-      Equation 156 stands in the sheet of the air balance and names balanced ventilation. All other flows of the balance use the same densities, and the balance compares them. Against it, Figure 72 (p. 358) hands mass flows from sheet 6.3 to the thermal calculation. The two differ by 0.3 % for the reference and 0.6 % for the humidity at 0.01 kg/kg. balanced-ventilation-of-a-dwelling makes the same choice.
+      Equation 156 stands in the sheet of the air balance and names balanced ventilation. All other flows of the balance use the same densities, and the balance compares them. Table 21 (p. 137) gives sheet 5.6 the volume flows as inputs, and Table 61 has no mass flow to the groups among the results of sheet 6.3 (pp. 347 and 348), only among its internal variables (p. 350). Against it, the text and Figure 72 on p. 358 hand the mass flow of the supplied air from sheet 6.3 to the thermal calculation, though not that of the extracted air, and p. 136 says that the mass flows of sheet 5.6 are in dry air, while its Eqs. 132 and 133 (p. 142) give the density of moist air. The two differ by 0.3 % for the reference and 0.6 % for the humidity at 0.01 kg/kg. balanced-ventilation-of-a-dwelling makes the same choice.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: outvoted
       would_choose: sheet-6-3
-      against: 'The figure on page 358 hands the mass flows calculated in the ventilation sheet to the thermal calculation. We take those of the air balance sheet instead.'
+      against: 'The text and the figure on page 358 hand the mass flow of the supplied air, calculated in the ventilation sheet, to the thermal calculation. We take those of the air balance sheet instead.'
   reference-temperature:
     kind: contradiction
     question: At which temperature does air weigh 1.2 kg/m³?
@@ -244,7 +244,7 @@ readings:
     where: The first paragraph of chapter 6, p. 321, against the sums over all groups of the unit in Eqs. 430 and 452, pp. 367 and 371
     options:
       zone-by-zone:
-        says: Once for each zone, with its groups and its part of the powers of the fans by floor area. No formula changes.
+        says: Once for each zone, with its groups and its part of the powers and of the flows of the fans by floor area (p. 321). The caller passes both. No formula changes.
       as-a-whole:
         says: Once for the unit, with the groups of all zones. No formula changes.
         effect: elsewhere

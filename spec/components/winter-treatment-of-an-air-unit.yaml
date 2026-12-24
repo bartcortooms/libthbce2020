@@ -257,8 +257,8 @@ readings:
         in: caller
     chosen: network-without-pipes
     because: >
-      Eq. 939 adds the heat of the steam if the network supplies it (« si elles sont assurées par le réseau »). Eq. 778 calls it an electric power, but no equation of the sheet adds it to the electricity of the unit: of the humidifier, Eqs. 568 and 570 count only the pump. Sheet 8.11 has networks that do not exist as pipes (« réseau de distribution fictif », Table 103, p. 612). We take that as the place for an electric device. Otherwise the energy would be used and never counted.
-    in_2012: Equation 743, p. 426, calls the energy of the steam an electric power too.
+      Eq. 939 adds the heat of the steam if the network supplies it (« si elles sont assurées par le réseau »). Eq. 778 calls it an electric power, but no equation of the sheet adds it to the electricity of the unit: of the humidifier, Eqs. 568 and 570 count only the pump. Sheet 8.11 has networks that do not exist as pipes (« réseau de distribution fictif », Table 103, p. 612). Page 610 uses them for a coil with a heating element (« batterie à effet joule »), and p. 615 asks that a unit that humidifies be tied to a network with that function. So an electric device belongs there. Otherwise the energy would be used and never counted.
+    in_2012: Page 410 sends the energy of a steam humidifier to the electricity meter, and Eq. 743, p. 426, calls it an electric power too.
     status: No official answer known.
   outdoor-or-fresh-air:
     kind: contradiction
@@ -308,7 +308,7 @@ properties:
     when: "type_hiver == 'evaporation'"
     zero: q_m_eau_hiver - q_m_sou_cond * (omega_souf3 - omega_souf2)
   - name: water that evaporates never makes the air more than saturated
-    when: "hum_active == 1 and type_hiver == 'evaporation' and omega_souf2 < omega_sat(theta_souf_prechaud)"
+    when: "hum_active == 1 and type_hiver == 'evaporation' and theta_souf_prechaud >= -30 * theta_one and omega_souf2 < omega_sat(theta_souf_prechaud)"
     true: omega_souf3 <= omega_sat(theta_souf3) * 1.0001
   - name: no humidifier dries the air, unless it held more than saturated air does
     when: omega_souf2 <= omega_sat(theta_souf_prechaud)

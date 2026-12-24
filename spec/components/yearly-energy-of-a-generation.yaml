@@ -41,7 +41,7 @@ inputs:
 runs:
   heater: { page: '943, 951', meaning: 'one heater alone, as yearly-efficiency-of-a-heater needs it. The names of the runs are ours' }
   generation: { page: '945, 951', meaning: 'a whole generation, heaters that work together' }
-  group: { page: '946, 951', meaning: 'the part of one group in it, or in one heat pump' }
+  group: { page: '946, 947, 951, 952', meaning: 'the part of one group in it, or in one heat pump' }
 
 equations:
   CoefEP_reseau_ch: { unit: '1', basis: 'Table 251, p. 948', is: CoefEP_reseau, meaning: 'primary energy for 1 kWh from a district heating network. See the reading which-column' }
@@ -142,7 +142,7 @@ readings:
       the-same:
         says: No. It is the energy for hot water, line 3 of the table.
       another:
-        says: Yes. It is the energy for heating, as the letters ch say.
+        says: Yes. It is the energy for heating, as the letters ch say. Use this option only for a generation, and for a generation and one group. For one heater (Eq. 1508, p. 953) and for a heat pump and one group (Eq. 1510, p. 954) the page prints Qcef(3;en).
         sets:
           C_ep_ecs: "sum_over(amount, Q_cef * Coef_ep if poste == 'ch' else 0 * Q_cef)"
     chosen: the-same

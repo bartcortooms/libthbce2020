@@ -36,7 +36,7 @@ runs:
   draw-1: { page: 1805, meaning: 'the first draw for hot water, step E1. The names of the runs are ours' }
   draw-2: { page: 1805, meaning: the second }
   draw-3: { page: 1805, meaning: the third }
-  draw-4: { page: 1805, meaning: the fourth and last }
+  draw-4: { page: 1805, meaning: 'the fourth and last. See the reading number-of-passes of cold-store-draw' }
   hot-water: { page: 1807, meaning: 'step E5: the losses of the hour, with the heat that the water heat pump moves during hot water. In an hour for hot water only that machine is off and only the losses count (p. 1804)' }
   co2-hot-water: { page: 1808, meaning: 'step E8: the heat of the CO2 heat pump' }
   rooms: { page: 1812, meaning: 'step C1: what the heating takes from zone 3' }

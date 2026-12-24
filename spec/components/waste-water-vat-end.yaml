@@ -138,7 +138,7 @@ readings:
         effect: elsewhere
         in: caller
     chosen: nowhere
-    because: 'The sheet does not list these losses among its results, and no passage takes them. Page 1092 speaks of the tanks in which a generation stores heat, and the vat is the source. Two judges who saw only the pages chose this apart from each other, 72 and 75 % sure.'
+    because: 'The table of results on p. 1622 does not list these losses, and only Eqs. 3079 and 3082 take them, for the water of the vat. Against it, p. 1634 names heat losses that can be recovered among what the sheet calculates for the heat pump, but no equation there gives them. Page 1092 speaks of the tanks in which a generation stores heat, and the vat is the source. Two judges who saw only the pages chose this apart from each other, 72 and 75 % sure.'
     status: No official answer known.
 
 domain:
@@ -160,15 +160,17 @@ properties:
       theta_PS_finale <= theta_PS and theta_PR_finale <= theta_PR and theta_NS_finale <= theta_NS and theta_NR_finale <= theta_NR
       and theta_PS_finale >= theta_EGmin and theta_PR_finale >= theta_EGmin and theta_NS_finale >= theta_EGmin and theta_NR_finale >= theta_EGmin
   - name: the new water that stays gives heat only when the rest is at its lowest temperature
-    when: theta_NR_finale < theta_NR
+    when: theta_NR_finale < theta_NR and (V_PR == 0 or theta_PR >= theta_EGmin) and (V_NS == 0 or theta_NS >= theta_EGmin)
     true: (V_PS == 0 or theta_PS_finale <= theta_EGmin) and (V_PR == 0 or theta_PR_finale <= theta_EGmin) and (V_NS == 0 or theta_NS_finale <= theta_EGmin)
   - name: the water that stays carries the heat of its parts, less the loss
+    when: V_PR + V_NR == V_ech
     zero: rho_w * c_w * (V_ech * (theta_EGech_finale - theta_amb) - V_NR * (theta_NR_finale - theta_amb) - V_PR * (theta_PR_finale - theta_amb)) + Pe_ech * one_hour
   - name: the loss of the exchanger zone never takes it past the temperature of the air
     true: min(theta_EGech_mitige, theta_amb) <= theta_EGech_finale and theta_EGech_finale <= max(theta_EGech_mitige, theta_amb)
   - name: the loss of the settling zone never takes it past the temperature of the air
     true: min(theta_EGdec, theta_amb) <= theta_EGdec_finale and theta_EGdec_finale <= max(theta_EGdec, theta_amb)
   - name: only differences of temperature matter
+    when: V_PR + V_NR == V_ech
     shift: { by: '3', of: [theta_PR, theta_PS, theta_NR, theta_NS, theta_EGdec, theta_EGmin, theta_amb] }
 
 accuracy:

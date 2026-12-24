@@ -184,7 +184,7 @@ readings:
         effect: not-calculated
     chosen: whole-demand
     because: >
-      This departs from the print, because the printed name has no value: Table 110 has no Qrep_tot_ar. It has Qreq_tot_ar (p. 660), the total demand with what was carried over, and Figure 108 begins with Qreq_tot. For heating and hot water Eqs. 1048, 1050 (p. 685) and 2012 (p. 1188) print Qreq_tot_ar in the same step. The page prints the step once for all services. We take the demand of cooling for cooling, as heat-of-several-heaters does for the others.
+      This departs from the print, because the printed name has no value: Table 110 has no Qrep_tot_ar. It has Qreq_tot_ar (p. 660), the total demand with what was carried over, and Figure 108 begins with Qreq_tot. For heaters in turn that make heat and hot water, Eqs. 1047 to 1050 (p. 685) print Qreq_tot_ar in the same step, and so does Eq. 2012 (p. 1188). Against it, Eqs. 1035, 1036, 1039, 1040, 1043 and 1044 (pp. 681, 682 and 684), for heaters in turn with one service, print Qrep_tot_ar too. The page prints the step once for all services. We take the demand of cooling for cooling, as heat-of-several-heaters does for the others.
     in_2012: Eq. 1072, p. 658, prints Qreq_tot_ar.
     status: No official answer known. The 2012 text agrees.
   one-start-for-all-services:

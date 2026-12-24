@@ -17,7 +17,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Not for the unit of sheet 16.19, which has formulas of its own: that is compact-unit-in-an-hour.
-  Run it once per use and per hour, for a machine that only makes hot water, or for the heating and the cooling of a machine with other services, after heat-pump-at-full-load and, for extracted air, heat-pump-extract-air-limit, or for waste water waste-water-heat-pump-limit. heat-pump-part-load-data gives its fixed data once a year. For a heat pump on waste water (sheet 16.13) p. 1645 sends the part load to this sheet, and Eqs. 3090 and 3092 to 3096 are Eqs. 1295 and 1296 again. Eq. 3092 prints PfouLR where Eq. 1296 has Pfoupc, with the same result. Its pump is in waste-water-heat-pump-pump. It also holds for a water heater on the return of the heating, sheet 16.12, whose Eqs. 2952 to 2976 (pp. 1601 to 1605) are Eqs. 1295 to 1333 again, with some slips: see water-heater-on-heating-water-part-load-data, which gives its fixed data. Its phi_rejet goes to water-heater-on-heating-water-effect-on-the-rooms in the same hour. It also holds for a CO2 heat pump of sheet 16.5, whose Eqs. 2576 to 2582 (pp. 1446 and 1447) are Eqs. 1327 to 1333, with outdoor for the air and none for the limits (p. 1439).
+  Run it once per use and per hour, for a machine that only makes hot water, or for the heating and the cooling of a machine with other services, after heat-pump-at-full-load and, for extracted air, heat-pump-extract-air-limit, or for waste water waste-water-heat-pump-limit. heat-pump-part-load-data gives its fixed data once a year. For a heat pump on waste water (sheet 16.13) p. 1645 sends the part load to this sheet, and Eqs. 3090 and 3092 to 3096 are Eqs. 1295 and 1296 again. Eq. 3090 prints Qreq_act on both sides, a slip for Qreq. Eq. 3092 prints PfouLR where Eq. 1296 has Pfoupc, with the same result. Its pump is in waste-water-heat-pump-pump. It also holds for a water heater on the return of the heating, sheet 16.12, whose Eqs. 2952 to 2976 (pp. 1601 to 1605) are Eqs. 1295 to 1333 again, with some slips: see water-heater-on-heating-water-part-load-data, which gives its fixed data. Its phi_rejet goes to water-heater-on-heating-water-effect-on-the-rooms in the same hour. It also holds for a CO2 heat pump of sheet 16.5, whose Eqs. 2576 to 2582 (pp. 1446 and 1447) are Eqs. 1327 to 1333, with outdoor for the air and none for the limits (p. 1439).
   Keep phi_rejet for the next hour: unglazed-buffer-space, the sources in water and in the soil, their pumps, heat-pump-air-source-fans and the two components for a cooling tower take it. For a single service it is also the sum of Eq. 1338 (p. 821). For a machine that also makes hot water, add that of heat-pump-hot-water-before-heating. tau_charge goes to source-electricity-by-use, which gives the load of all services together to heat-pump-air-source-fans, heat-pump-source-pumps or cooling-tower-electricity.
   Q_cons already contains the power at rest. Never add W_aux_pro to it: see the reading power-at-rest-in-two-results. For a tank give Q_fou to tank-zones, or to tank-warmed-through-pipes if the machine is connected by pipes, and Q_cons and W_aux_pro to tank-totals. The electricity of pumps or fans at the source comes on top: W_aux_am_gnr of heat-pump-source-pumps, heat-pump-air-source-fans or cooling-tower-electricity (p. 687), which generation-totals adds. Pass 0 for phi_vc to generation-totals: see the reading losses-to-the-rooms.
   R_puis_dispo is 1 for a machine with one service. A machine that also makes hot water makes it first. This component then does its heating, with the part of the hour that is left.
@@ -134,7 +134,7 @@ equations:
   W_aux_pro_act: { unit: W, basis: 'Waux-0 in Eq. 1337, p. 820. The name is ours', is: W_aux_0, meaning: 'power at rest of one machine, as Eq. 1337 counts it. See the reading second-result-beside-hot-water' }
   W_aux_pro: { unit: Wh, eq: '1337', page: 820, is: W_aux_pro_act * one_hour * R_dim, meaning: 'power at rest of all machines, given a second time. For a machine with one service that is called, Q_cons contains all of it. After hot water in the same hour Q_cons contains less. See the readings power-at-rest-in-two-results, second-result-beside-hot-water and electricity-out-of-season' }
   Q_cef_1_50: { unit: Wh, eq: '1327', page: 820, is: "Q_cons if id_fougen == 'heating' else 0 * Q_cons", meaning: 'electricity for heating, printed Qcef-ch(id_engen), with 50 for electricity (p. 753)' }
-  Q_cef_2_50: { unit: Wh, eq: '1327, 2931', page: '820, 1588', is: "Q_cons if id_fougen == 'cooling' else 0 * Q_cons", meaning: 'electricity for cooling. The 2 stands for cooling (p. 676). Sheet 16.11 repeats Eqs. 1327 to 1334 with two slips: see the readings number-for-hot-water and heat-to-the-air of cold-from-making-hot-water' }
+  Q_cef_2_50: { unit: Wh, eq: '1327, 2931', page: '820, 1588', is: "Q_cons if id_fougen == 'cooling' else 0 * Q_cons", meaning: 'electricity for cooling. The 2 stands for cooling (p. 676). Sheet 16.11 repeats Eqs. 1327 to 1331 and 1334 with two slips: see the readings number-for-hot-water and heat-to-the-air of cold-from-making-hot-water' }
   Q_cef_3_50: { unit: Wh, eq: '1327', page: 820, is: "Q_cons if id_fougen == 'hot-water' else 0 * Q_cons", meaning: 'electricity for hot water' }
 
 outputs: [Q_fou, Q_cons, Q_rest, tau_charge, eta_eff, phi_rejet, W_aux_pro, Q_cef_1_50, Q_cef_2_50, Q_cef_3_50]
@@ -152,7 +152,7 @@ readings:
         sets:
           Pfou_ref: "Pfou_pc_brut * R_dispo if air == 'extract' else Pfou_brut_dispo"
       as-a-smaller-machine:
-        says: Yes. The limited heat counts as full load, with the electricity that the COP of full load gives for it.
+        says: Yes. The limited heat counts as full load, with the electricity that the COP of full load gives for it. This has no meaning if that electricity is not more than the power at rest or, for a compressor with variable speed, if LRcontmin_util times that electricity is not more than Ccp_util times the power at rest (Eq. 1307).
         sets:
           Pabs_ref: "Pabs_pc * Pfou_brut_air / Pfou_pc_brut if air == 'extract' and Pfou_brut_air > 0 else Pabs_pc"
     chosen: stays-at-full-load
@@ -255,18 +255,18 @@ readings:
   air-limit-in-the-time-left:
     kind: gap
     question: How do the limit of extracted air and the time left after hot water go together?
-    where: Eqs. 1291 and 1293, p. 813
+    where: Eqs. 1291 to 1294, pp. 813 and 814
     options:
       both:
         says: The air limits the power, and the time that is left then reduces it.
       time-only:
-        says: Eq. 1293 replaces Eq. 1291. The air does not limit the heating of such a machine.
+        says: Eq. 1293 replaces Eq. 1291, and for cooling Eq. 1294 replaces Eq. 1292. The air does not limit the heating or the cooling of such a machine after hot water. This does not cover an hour without hot water, in which the inputs do not show that the machine has several services and the air still limits it.
         sets:
-          Pfou_brut_dispo: Pfou_pc_brut * R_dispo
+          Pfou_brut_dispo: "Pfou_pc_brut * R_dispo if air == 'extract' and R_puis_dispo < 1 else Pfou_brut_air * R_dispo"
       air-of-the-whole-hour:
         says: The time reduces the heat of full load, and the air of the whole hour limits the result.
         sets:
-          Pfou_brut_dispo: "min(Pfou_pc_brut * R_dispo, Pfou_source_amont_maxi) if air == 'extract' or air == 'waste-water' else Pfou_pc_brut * R_dispo"
+          Pfou_brut_dispo: "min(Pfou_pc_brut * R_dispo, Pfou_source_amont_maxi) if air == 'extract' else Pfou_brut_air * R_dispo"
     chosen: both
     because: >
       The two equations stand under different headings, give the same name a value, and do not mention each other. The air flows through the machine all the

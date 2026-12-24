@@ -21,7 +21,7 @@ how_to_use: >
 constants:
   N_zone: { unit: '1', value: '4', eq: '3381', page: 1842, meaning: number of zones. The names of the numbers in this list are ours }
   f_justified: { unit: '1', value: '1.1', section: 16.24.4, page: 1842, meaning: factor on a value that was tested and not certified }
-  UA_1: { unit: W/K, value: '0.175', section: 16.24.4, page: 1842, meaning: 'default loss coefficient of a tank of one litre. The figure prints the number without a unit. With litres it gives the default of Eq. 1768 (p. 1092) for ordinary tanks' }
+  UA_1: { unit: W/K, value: '0.175', section: 16.24.4, page: 1842, meaning: 'default loss coefficient of a tank of one litre. The figure prints the number without a unit. With litres it gives the default of Table 282 (p. 1091) for ordinary tanks, turned into W/K by Eq. 1768 (p. 1092)' }
   e_UA: { unit: '1', value: '0.55', section: 16.24.4, page: 1842, meaning: power of the volume in the default }
   one_litre: { unit: L, value: '1', basis: The figure on p. 1842 raises the volume in litres to a power, meaning: turns the volume into a number }
 
@@ -103,7 +103,7 @@ readings:
           phi_pertes_4: 'max(U_z * (theta_b4_prev - theta_amb), 0 * U_z * (theta_b4_prev - theta_amb))'
     chosen: it-can
     because: >
-      Neither formula has a minimum, and where the sheet wants one it prints it, as in steps E3 and C1. The limits in the tables say what is expected. The sheet on heat pumps around a tank has the same formula for a tank with a bottom of 15 °C (pp. 1796 and 1806).
+      Neither formula has a minimum, and where the sheet wants one it prints it, as in steps E3 and C1. The limits in the tables say what is expected. The sheet on heat pumps around a tank has the same formula for a tank with a bottom of 15 °C (pp. 1784, 1796 and 1806).
       It rarely matters: the tank is kept at 60 °C, and the water that comes back is warmer than most rooms. Two judges who saw only the pages chose this apart from each other, 82 and 73 % sure.
     status: No official answer known.
     doubt: { level: medium, sign: outvoted, would_choose: never-below-0, against: 'Table 423 (p. 1840) gives 0 as the lowest value of the loss.' }

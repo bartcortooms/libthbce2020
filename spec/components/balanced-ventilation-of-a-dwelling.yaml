@@ -67,7 +67,7 @@ inputs:
   Pvent_pointe_sou: { unit: W, from: flue-heat-exchanger-of-a-stove, only_with: supply-air-through-a-flue-exchanger, meaning: the same at the high flow }
   P_vent_rafnoc_rep: { unit: W, meaning: 'electric power of the extract fan while that function runs (Table 75, p. 463), at the flow that then passes the fan. The project gives it. Without the function any number that is not negative will do, such as 0' }
   P_vent_rafnoc_souf: { unit: W, meaning: 'electric power of the supply fan while that function runs (Table 75, p. 463), at the flow that then passes the fan. The project gives it. Without the function any number that is not negative will do, such as 0' }
-  epsilon_saisi: { unit: '1', meaning: 'efficiency of the exchanger as documented, 0 to 1 (Table 61, p. 346): the share of the temperature difference that the fresh air recovers. It must hold for the weekly mean flow of the dwelling (p. 360): see the reading flow-of-the-efficiency. 0 if there is no exchanger' }
+  epsilon_saisi: { unit: '1', meaning: 'efficiency of the exchanger as documented, 0 to 1 (Table 61, p. 346): the share of the temperature difference that the fresh air recovers. It must hold for the flows of « la zone neutre en occupation » (p. 360), which we take as the weekly mean flow of the dwelling: see the reading flow-of-the-efficiency. 0 if there is no exchanger' }
   statut_echangeur: { unit: choice, one_of: [declared, justified, certified], meaning: 'what supports that value. Printed idstatut_echangeur 0, 1 and 2. declared if nothing is known (Table 61, p. 346)' }
   P_ech: { unit: W, meaning: 'electric power of the exchanger, for the motor of a rotary one (Table 61, p. 346). Give 0 for plates, and also without an exchanger: Eq. 496 then has no electricity, but epsilon_saisi does not switch it off here' }
   theta_s_ech_rep_LIM: { unit: degC, meaning: 'lowest temperature allowed for the stale air behind the exchanger, −10 to 10 (Table 61, p. 347). Table 62 (p. 379) has a default of 5 °C for homes, as "autres cas"' }
@@ -104,8 +104,8 @@ functions:
 
 equations:
   Dugd_max: { unit: h, eq: '390', page: 360, is: 'max_over(terminal, Dugd)', meaning: 'hours per week in which the fans run at the high flow: those of the outlet that has the most. Printed Dugd again' }
-  Pvent_sou: { unit: W, eq: '391, 392, 458 and 779', page: '360, 372, 469', is: P_vent_rafnoc_souf if i_rafnoc_active == 1 else ((h_week - Dugd_max) * Pvent_base_sou + Dugd_max * Pvent_pointe_sou) / h_week, meaning: 'power of the supply fan in this hour. Without stronger ventilation it is the mean over the week, and Eqs. 392 and 459 give the same in empty hours. See the reading power-of-the-supply-fan' }
-  Pvent_rep: { unit: W, eq: '393, 394, 457, 458 and 779', page: '360, 372, 469', is: P_vent_rafnoc_rep if i_rafnoc_active == 1 else ((h_week - Dugd_max) * Pvent_base_rep + Dugd_max * Pvent_pointe_rep) / h_week, meaning: 'the same for the extract fan, with Eqs. 394 and 459' }
+  Pvent_sou: { unit: W, eq: '391, 392, 458, 459 and 779', page: '360, 372, 469', is: P_vent_rafnoc_souf if i_rafnoc_active == 1 else ((h_week - Dugd_max) * Pvent_base_sou + Dugd_max * Pvent_pointe_sou) / h_week, meaning: 'power of the supply fan in this hour. Without stronger ventilation it is the mean over the week, and Eqs. 392 and 459 give the same in empty hours. See the reading power-of-the-supply-fan' }
+  Pvent_rep: { unit: W, eq: '393, 394, 457 to 459 and 779', page: '360, 372, 469', is: P_vent_rafnoc_rep if i_rafnoc_active == 1 else ((h_week - Dugd_max) * Pvent_base_rep + Dugd_max * Pvent_pointe_rep) / h_week, meaning: 'the same for the extract fan, with Eqs. 394 and 459' }
   A_cond_rep_ext: { unit: m**2, per: group, basis: 'Described without a formula in Table 61, p. 348, and on p. 360. See the reading ducts-outside', is: (1 - Ratfuitevc_rep) * A_cond_rep, meaning: area of the extract ducts outside the heated volume }
   A_cond_sou_ext: { unit: m**2, per: group, basis: The same for the supply ducts, is: (1 - Ratfuitevc_souffle) * A_cond_souffle, meaning: area of the supply ducts outside the heated volume }
   H_cond_rep_ext: { unit: W/K, per: group, eq: '395', page: 360, is: A_cond_rep_ext / (R_rep + R_surface), meaning: heat that the extract ducts lose per kelvin }
@@ -189,7 +189,7 @@ readings:
     where: 'Eq. 391, p. 360, against the second line of Eq. 3185, p. 1717, for a unit with a heat pump'
     options:
       its-own:
-        says: Its own, at the usual and at the kitchen flow.
+        says: Its own, at the normal and at the high flow.
       of-the-extract-fan:
         says: 'Those of the extract fan, as the sheet on units with a heat pump prints. For such a unit only.'
         sets:
@@ -278,14 +278,13 @@ readings:
           q_m_spec_souffle: 'max(0, q_m_sou_cond_g - 1 / s_per_h * rho_air_souffle_1 * (q_souffle_cond - q_spec_souffle))'
     chosen: sheet-5-6
     because: >
-      Equations 156 and 157 stand in the sheet of the air balance and name balanced ventilation. They print the same symbols as the balance itself. All other flows of the balance use the same densities, and the balance compares them. Against it, Figure 72 (p. 358) hands mass flows
-      from sheet 6.3 to the thermal calculation. The two differ by the reference of 19 or 20 °C, 0.3 %, by the humidity, 0.6 % at 0.01 kg/kg, and by the change of the supplied air from one hour to the next.
+      Equations 156 and 157 stand in the sheet of the air balance and name balanced ventilation. They print the same symbols as the balance itself. All other flows of the balance use the same densities, and the balance compares them. Table 21 (p. 137) gives sheet 5.6 the volume flows as inputs, and Table 61 has no mass flow to the groups among the results of sheet 6.3 (pp. 347 and 348), only among its internal variables (p. 350). Against it, the text and Figure 72 on p. 358 hand the mass flow of the supplied air from sheet 6.3 to the thermal calculation, and p. 136 says that the mass flows of sheet 5.6 are in dry air, while its Eqs. 132 and 133 (p. 142) give the density of moist air. The two differ by the reference of 19 or 20 °C, 0.3 %, by the humidity, 0.6 % at 0.01 kg/kg, and by the change of the supplied air from one hour to the next.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: outvoted
       would_choose: sheet-6-3
-      against: 'The figure on page 358 hands the mass flows calculated in the ventilation sheet to the thermal calculation. We take those of the air balance sheet instead.'
+      against: 'The text and the figure on page 358 hand the mass flow of the supplied air, calculated in the ventilation sheet, to the thermal calculation. We take those of the air balance sheet instead.'
   reference-temperature:
     kind: contradiction
     question: At which temperature does air weigh 1.2 kg/m³?

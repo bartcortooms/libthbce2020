@@ -93,7 +93,7 @@ readings:
     chosen: as-uncooled
     because: >
       Page 1399 says it of a cooled group in this calculation: « le groupe est passé en non climatisé (on Isclimatisé=0) et le système de climatisation est désactivé ». Eq. 389 allows a cold coil only beside a cooled group, and then none is left. Eq. 411 gives such a unit a season for passive cooling, which needs no machine.
-      The check of Eq. 389 itself belongs to the project, before the calculation. No page speaks of the units here.
+      The check of Eq. 389 itself belongs to the project, before the calculation. Page 342 has these units in the summer comfort calculation too (« Th-DC »), but no page says what their season and their cold coil do there.
     status: No official answer known.
   mean-of-the-groups:
     kind: gap
@@ -117,7 +117,7 @@ readings:
     chosen: weighted-by-the-flows
     because: >
       The text above the condition says that « la température moyenne des groupes reliés à la centrale » decides, « au pas de temps précédent ». Table 61 calls this symbol "Température moyenne barycentrique des groupes connectés", without its weights, and p. 369 explains the same symbol as the mean of the temperatures of the extracted flows. Against it, the condition prints the index g, and a note on p. 357 lets the unit cool all groups « lorsqu’un de ces groupes est dans des conditions thermiques telles que l’activation du rafraichissement adiabatique est autorisée ». That note stands under the units with a variable flow, and it speaks for the option one-group. But it only tells that all groups then get the air together, and the text on p. 363 gives the condition.
-      In a unit whose flows depend on this answer (type 4, pp. 366 to 371), the flows of this hour would run in a circle. No page says which count there. We take those of the hour before.
+      In a unit whose flows depend on this answer (type 4, pp. 366 to 371), the flows of this hour would run in a circle. No page says which flows count there. Page 366 takes the mean temperature itself from the hour before, so we take the flows of that hour too.
       With one group all four are the same. Two judges who saw only the pages chose this apart from each other, 85 and 83 % sure.
     status: Read in the same sheet.
   season-of-the-water:
@@ -144,7 +144,7 @@ readings:
         says: In part, by the share ξhum of the table, for which no equation is printed.
         effect: not-calculated
     chosen: one-limit
-    because: 'Table 61 calls ξhum the "pourcentage d’utilisation" of the humidifier in this hour, but no equation gives it or uses it. The temperatures θhum_1 to θhum_4 steer the air flow of a unit that follows the need (Eqs. 426, 427 and 449, pp. 366 to 371), and not the humidifier.'
+    because: 'Table 61 calls ξhum the "pourcentage d’utilisation" of the humidifier in this hour, but no equation gives it or uses it. In the equations the temperatures θhum_1 to θhum_4 steer only the air flow of a unit that follows the need (Eqs. 426, 427 and 449, pp. 366 to 371). Against it, Table 61 says that they are for the humidifier (p. 351), and that θi_base, Δθi1 and Δθi2, from which Eq. 426 makes them, are for the evaporative cooling (p. 346). But only θi_base, which is also θhum_4, decides about the water, in the condition on p. 363.'
     status: Settled by the equations.
   indirect-way-with-a-precooling-coil:
     kind: contradiction

@@ -46,7 +46,7 @@ state:
   theta_b4_before: { unit: degC, from: refrigeration-tank-zones.theta_b4, run: heating, step: run, serves: { refrigeration-tank-zones.theta_b4: draw-1 }, meaning: 'temperature of the top zone before this pass, printed T4(i−1). The link holds for draw-1. The next passes take it from the pass before: draw-2 from the run draw-1, and so on', initial: { is: 60, because: 'Eq. 3385, p. 1842, with Tcons_sto of Table 423, p. 1840. The 50 °C of p. 1092 is for the tanks of the general sheet' } }
 
 equations:
-  P_ech_dispo_ecs: { unit: W, page: 1847, basis: 'Step E1, printed without a number', is: P_ech_ecs * W_per_kW, meaning: 'power that the exchanger can pass on, printed Pech_dispo_ecs' }
+  P_ech_dispo_ecs: { unit: W, page: 1847, basis: 'Step E1, printed without a number', is: P_ech_ecs * W_per_kW, meaning: 'power that the exchanger can pass on, printed Pech_dispo_ecs. The step also prints what is left of it after the hour. No later step uses that, so it is left out here' }
   Q_w_sto_unit: { unit: Wh, page: 1847, basis: 'Step E1, printed without a number', is: "min(Q_req_ecs, P_ech_dispo_ecs * one_hour) if passage == 'first' else max(Q_report_before, 0 * Q_report_before)", meaning: 'heat that this pass must give, printed Qw_sto_unit(i). The maximum only takes away what rounding leaves below 0' }
   theta_entrant: { unit: degC, page: 1847, basis: 'Step E1, printed without a number', is: theta_aval + dtheta_ech, meaning: 'temperature of the water that comes back into the bottom of the heating tank' }
   V_p:
@@ -97,7 +97,7 @@ readings:
     chosen: bottom-of-the-hot-water-tank
     because: >
       Page 1161 gives the main heater of a tank the temperature of its zone as θaval, and adds a correction if an exchanger stands between them. Here step E1 adds ΔTech for that same exchanger, so with the correction it would count twice.
-      Against it, the sheet does not say what θaval is, and p. 1161 has the correction for every tank with an exchanger. Two judges who saw only the pages chose this apart from each other, 57 and 62 % sure.
+      Against it, the sheet does not say what θaval is, and p. 1161 has the correction for every tank with an exchanger. The same step in sheet 16.10 (p. 1571) tests the top against the highest temperature of the hot water networks and draws with that of the cold water, but there the tank itself gives the hot water. Two judges who saw only the pages chose this apart from each other, 57 and 62 % sure.
     in_2012: The annex for Th-BCE 2012 does not list it either.
     status: No official answer known.
     doubt: { level: high, sign: conflict, would_choose: with-the-exchanger-of-the-general-sheet, against: 'Page 1161 raises the temperature of the zone by a correction for every main heater with an exchanger.' }
@@ -151,9 +151,14 @@ readings:
         says: 'The volume is the heat divided by 0. Nothing can be calculated.'
         effect: as-printed
     chosen: gives-nothing
-    because: 'Reason B: the test lets this case pass, and the next formula then divides by 0. Water that comes back as warm as it left has given no heat, and the box beside the test, for a tank that can give nothing, fits it. The heat is the same with both options that can be calculated. Two judges who saw only the pages did not agree: one chose this and the other a whole zone, each 62 % sure.'
+    because: 'Reason B: the test lets this case pass, and the next formula then divides by 0. Water that comes back as warm as it left has given no heat, and the box beside the test, for a tank that can give nothing, fits it. The heat for the hot water in this hour is the same with both options that can be calculated. The layers of the tank differ afterwards, so the heat for the rooms in the same hour and the heat of later hours can differ too. Two judges who saw only the pages did not agree: one chose this and the other a whole zone, each 62 % sure.'
     in_2012: The annex for Th-BCE 2012 prints the same test (p. 11).
     status: Shown from the formula. No official correction known.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: a-whole-zone-goes-round
+      against: The test on p. 1847 (T4 ≥ θaval + ΔTech) lets a top that is exactly as warm pass on to the calculation of the volume, and one of two judges chose this option.
   heat-left-over:
     kind: wording
     question: Is heat that the tank could not give asked again in the next hour?
@@ -181,7 +186,7 @@ readings:
         effect: none
     chosen: four
     because: >
-      Eq. 3383 gives 4. The counter starts at 1, and the test stands after the pass and before the counter rises: after pass 4 it asks whether 4 ≤ 4. The stores on p. 1571 and p. 1805 have the same test, and Table 383 (p. 1550) calls the number the greatest one. So all three follow the number.
+      Eq. 3383 gives 4. The counter starts at 1, and the test stands after the pass and before the counter rises: after pass 4 it asks whether 4 ≤ 4. The stores on p. 1571 and p. 1805 have the same test, and Table 423 (p. 1840), like Table 383 (p. 1550), calls the number the greatest one. So all three follow the number.
       Here it makes no difference. After four full passes the whole tank holds the water that came back, and after a pass that was not full nothing is missing or the top is too cool. A fifth would give nothing. This holds because the tank starts each hour in layers with the warmest on top: each step that gives it heat ends with the mixing.
     status: Shown from the step itself, and in 1,500 calculated hours. No official answer known.
 

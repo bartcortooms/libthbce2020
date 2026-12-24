@@ -78,8 +78,8 @@ equations:
   Rat_surf: { unit: '1', per: group, eq: '944', page: 616, is: Rat_dess, meaning: 'share of the group in the losses of the pipes' }
   q_spec_tot: { unit: m**3/h, basis: 'The lower part of Eqs. 946 and 948, p. 616', is: 'sum_over(group, q_spec_souffle)', meaning: 'flow of this hour into all groups. The name is ours' }
   Rat_q: { unit: '1', per: group, basis: 'The fraction in Eqs. 946 and 948, p. 616', is: 'q_spec_souffle / q_spec_tot if q_spec_tot > 0 and (Q_sys_ch > 0 or Q_sys_fr < 0) else Rat_dess', meaning: 'share of the group in the flow of this hour or, if the coils ask for nothing, in the highest flows. The name is ours. See the reading demand-without-air-in-the-rooms' }
-  Rat_bes_ch: { unit: '1', per: group, eq: 945 to 947, page: 616, is: id_fonction_ch * Rat_q, meaning: 'share of the group in the heat of this network, 0 if it cools' }
-  Rat_bes_fr: { unit: '1', per: group, eq: 945 to 948, page: 616, is: id_fonction_fr * Rat_q, meaning: 'share of the group in its cold, 0 if it heats' }
+  Rat_bes_ch: { unit: '1', per: group, eq: 946 and 947, page: 616, is: id_fonction_ch * Rat_q, meaning: 'share of the group in the heat of this network, 0 if it cools' }
+  Rat_bes_fr: { unit: '1', per: group, eq: 945 and 948, page: 616, is: id_fonction_fr * Rat_q, meaning: 'share of the group in its cold, 0 if it heats' }
   Q_sys: { unit: Wh, basis: 'Ours. One of the two is 0', is: Q_sys_ch + Q_sys_fr, meaning: 'heat, or cold as a negative number, that the coils ask of the network' }
   Q_sys_gr: { unit: Wh, per: group, basis: 'Ours. The page gives the share only', is: (Rat_bes_ch + Rat_bes_fr) * Q_sys, meaning: the part of it that counts for the group }
   theta_dep_extreme: { unit: degC, basis: 'The two cases of Eqs. 953 and 956, p. 618', is: "theta_ret_dim + dtheta_em_dim if id_gest == 'constant-return' else theta_dep_dim", meaning: 'departure temperature under design conditions. The name is ours' }
@@ -180,7 +180,7 @@ readings:
         in: caller
     chosen: while-it-heats-or-cools
     because: >
-      The heading names CTA DAC together with the variable units, and leaves only balanced ventilation to Eq. 941. For air handling units p. 333 defines only the flows in the two modes. Against it, Table 103 describes the flow of Eq. 941 as that of a system DAC, and the other as that of a system DAV.
+      The heading names CTA DAC together with the variable units, and leaves only balanced ventilation to Eq. 941. Page 333 defines only the flows in the two modes. Its title names balanced ventilation too, which Eq. 941 leaves out of that, so it does not settle the question. Against it, Table 103 describes the flow of Eq. 941 as that of a system DAC, and the other as that of a system DAV.
     in_2012: The headings follow the table, CTA DAC for the first equation and CTA DAV for the second (Eqs. 998 and 999, p. 596).
     status: No official answer known. No effect with one group.
   area-of-several-groups:
@@ -274,6 +274,10 @@ properties:
     zero: sum_over(group, Rat_surf) - 1
   - name: the shares in the demand add up to 1
     zero: sum_over(group, Rat_bes_ch + Rat_bes_fr) - 1
+  - name: if the coils ask for nothing, each group has its share of the highest flows
+    when: Q_sys == 0
+    per: group
+    zero: Rat_bes_ch + Rat_bes_fr - Rat_dess
   - name: the groups together ask what the network asks
     zero: sum_over(group, Q_sys_gr) - Q_sys
   - name: the size of the demand is that of its heat or of its cold

@@ -109,7 +109,7 @@ readings:
     chosen: of-one-boiler
     because: >
       Reason A. Table 398 defines Paux_chaudière as the power of the auxiliaries of one boiler, and Table 397 (p. 1673) does so too for the tank. The sentence above Eq. 3157 speaks of the auxiliaries of the system. The radiator of the same maker multiplies its standby power by the number of radiators (Eq. 3134, p. 1668), and sheet 8.20 the auxiliaries of a heater that burns fuel by the number of heaters (Eq. 1167, p. 726).
-      Against it, the equation is printed clearly, and several boilers may share one router.
+      Against it, the equation is printed clearly, and p. 1671 has one computer cabinet at the foot of the building for one or several boilers.
     status: No official answer known. The table supports the choice.
     doubt:
       level: medium
@@ -158,7 +158,7 @@ readings:
     chosen: power-that-is-left
     because: >
       The equation has the power on its left side. Table 398 (p. 1676) allows only a slope of 0 or below and a height of 0 or above, so the line falls as the water gets warmer, as a power does and a loss does not.
-      Against it, the tables call it a function of the loss of power, and Table 397 (p. 1673) also allows a positive slope.
+      Against it, the sentence above the equation says that the loss of power is modelled so, the tables call the line a function of the loss of power, and Table 397 (p. 1673) also allows a positive slope.
     status: The text itself settles it.
   line-without-bounds:
     kind: gap
@@ -194,7 +194,7 @@ readings:
           theta_ref: theta_retour_prim_e
     chosen: mean-of-the-loop
     because: >
-      All three conditions and the equation print it. Against it, the boiler stands at the end of the loop (p. 1675), and the sentences speak of the water at the entry of the boiler. The mean is a simplification that breaks no balance.
+      All three conditions and the equation print it, and p. 671 takes the mean of departure and return as the temperature at which a generation works. Against it, the boiler stands at the end of the loop (p. 1675), the sentences speak of the water at the entry of the boiler, and Table 398 (p. 1676) and the sentence below the third condition name the temperature downstream (θaval). The mean is a simplification that breaks no balance.
     status: The text itself settles it.
   heat-asked-of-the-loop-heater:
     kind: wording

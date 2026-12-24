@@ -38,8 +38,8 @@ constants:
   M_w: { unit: g, value: '18', table: '21', page: 141, meaning: mass of one mole of water }
   g_n: { unit: m/s**2, value: '9.81', table: '21', page: 141, meaning: 'gravity, printed g' }
   R_H_EA: { unit: '1', value: '0.92', table: '21', page: 141, meaning: 'height of the inlets as a share of the storey, without vertical air transfer' }
-  h_max_1: { unit: m, value: '15', basis: 'Below Table 25', page: '149, 152', meaning: greatest height that counts with vertical air transfer }
-  h_max_0: { unit: m, value: '3', basis: 'Below Table 25', page: '149, 152', meaning: greatest height that counts without it }
+  h_max_1: { unit: m, value: '15', basis: 'Below Tables 25 and 29', page: '149, 152', meaning: greatest height that counts with vertical air transfer }
+  h_max_0: { unit: m, value: '3', basis: 'Below Tables 25 and 29', page: '149, 152', meaning: greatest height that counts without it }
   C_d: { unit: '1', value: '0.68', table: '21', page: 141, meaning: discharge coefficient }
   dP_ref_1: { unit: Pa, value: '20', table: '21', page: 141, meaning: reference pressure difference for air inlets }
   k_A: { unit: h/m, value: '0.0001', eq: '141', page: 147, meaning: the printed factor 10⁻⁴. See the component air-inlets }
@@ -295,10 +295,10 @@ equations:
     { unit: W/K, eq: '34', page: 156, is: 'sum_over(group, C_pa * q_m_def)',
       meaning: 'heat carried by the air through the leaks of the zone, per kelvin. See the reading flow-in-H_v_def. Eq. 2407 (p. 1362) reports its mean over January and February as the loss through the leaks' }
   Q_v_def_entr:
-    { unit: m**3/h, per: group, eq: '23', basis: '§5.6.3.10.1, no number', page: '153, 160', is: 'max(q_v_def_vb, 0) + max(q_v_def_sb, 0) + max(q_v_def_vh, 0) + max(q_v_def_sh, 0) + max(q_v_def_t, 0)',
+    { unit: m**3/h, per: group, basis: '§5.6.3.10.1, no number', page: 160, is: 'max(q_v_def_vb, 0) + max(q_v_def_sb, 0) + max(q_v_def_vh, 0) + max(q_v_def_sh, 0) + max(q_v_def_t, 0)',
       meaning: 'volume that enters through the leaks' }
   Q_v_def_sort:
-    { unit: m**3/h, per: group, eq: '23', basis: '§5.6.3.10.1, no number', page: '153, 160', is: 'min(q_v_def_vb, 0) + min(q_v_def_sb, 0) + min(q_v_def_vh, 0) + min(q_v_def_sh, 0) + min(q_v_def_t, 0)',
+    { unit: m**3/h, per: group, basis: '§5.6.3.10.1, no number', page: 160, is: 'min(q_v_def_vb, 0) + min(q_v_def_sb, 0) + min(q_v_def_vh, 0) + min(q_v_def_sh, 0) + min(q_v_def_t, 0)',
       meaning: 'volume that leaves through the leaks, negative' }
   Q_v_EA_entr:
     { unit: m**3/h, per: group, basis: '§5.6.3.10.2, no number', page: 160, is: 's_per_h * (max(q_v_EA_vb, 0) + max(q_v_EA_sb, 0) + max(q_v_EA_vh, 0) + max(q_v_EA_sh, 0))',

@@ -42,7 +42,7 @@ functions:
 
 equations:
   Q_sto_dispo_ch: { unit: Wh, page: 1852, basis: 'Step C1, printed without a number', is: 'rho_w * c_w * V_z * (chaleur_au_dessus(theta_b1, theta_ch_max) + chaleur_au_dessus(theta_b2, theta_ch_max) + chaleur_au_dessus(theta_b3, theta_ch_max) + chaleur_au_dessus(theta_b4, theta_ch_max))', meaning: 'heat of the four zones above the temperature that the heating needs' }
-  Q_sto_fou_ch: { unit: Wh, page: 1852, basis: 'Step C1, printed without a number', is: "min(Q_req_CH, Q_sto_dispo_ch) if Fonct_Systeme == 'hot-water-and-heating' else 0 * Q_req_CH", meaning: 'heat that the tank gives to the rooms' }
+  Q_sto_fou_ch: { unit: Wh, page: '1851, 1852', basis: 'Step C1, printed without a number, with the condition in the title of 16.24.4.3.2', is: "min(Q_req_CH, Q_sto_dispo_ch) if Fonct_Systeme == 'hot-water-and-heating' else 0 * Q_req_CH", meaning: 'heat that the tank gives to the rooms' }
   Q_rest_ch: { unit: Wh, page: 1852, basis: 'Step C1, printed without a number', is: Q_req_CH - Q_sto_fou_ch, meaning: 'heat that is still missing, asked of the backup' }
 
 outputs: [Q_sto_dispo_ch, Q_sto_fou_ch, Q_rest_ch]
@@ -54,7 +54,7 @@ readings:
     where: 'Tch_max of the generation, pp. 1836 and 1852'
     options:
       highest-of-the-networks:
-        says: 'The highest average of departure and return under design conditions, of all networks. It is the same in every hour (Eq. 980, p. 664).'
+        says: 'The highest average of departure and return under design conditions, of all networks. It is the same in every hour (Eq. 900, p. 597, and Eq. 980, p. 664).'
       of-this-hour:
         says: 'The temperature at which water must leave for the heating in this hour. Pass theta_depart_aval_ch of heating-water-at-a-tank.'
         effect: elsewhere

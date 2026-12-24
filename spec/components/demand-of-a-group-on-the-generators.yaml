@@ -79,7 +79,7 @@ readings:
         in: caller
     chosen: counted
     because: >
-      Page 656 says that a shared network means both kinds in the whole sheet. Against it, its table gives the share of a group only for the first kind, and Eq. 893 (p. 594) is in a sheet that does not treat air handling units. No page says which share a group has in such a network. pipes-to-an-air-handling-unit gives the share of a group in them (p. 616). The input decides, so no formula changes.
+      Page 656 says that a shared network means both kinds in the whole sheet. Against it, its table gives the share of a group only for the first kind, and Eq. 893 (p. 594) is in a sheet that does not treat air handling units. Eqs. 945 to 948 (p. 616) give the share of a group in such a network by its flow of blown air, see pipes-to-an-air-handling-unit. The input decides, so no formula changes.
     status: No official answer known. No effect on a house without such a unit.
 
 domain:

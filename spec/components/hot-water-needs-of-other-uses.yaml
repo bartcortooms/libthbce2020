@@ -40,7 +40,7 @@ tables:
 
 inputs:
   Usage_number: { unit: choice, one_of: ['3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, by its number in Table 4 (p. 57): 3 offices, 4 to 7 teaching and libraries, 8 to 11 hotels (8 and 9 nights, 10 and 11 days), 12 nurseries, 13 to 16 restaurants, 17 shops, 18 changing rooms, 19 to 21 health, 22 airport terminals, 23 and 24 industry and crafts, 25 and 28 sports, 26 and 27 school restaurants. Homes are 1 and 2: see hot-water-needs' }
-  A_gr: { unit: m**2, meaning: 'useful floor area of the group, halls and stairs included (Table 276, p. 1050)' }
+  A_gr: { unit: m**2, meaning: 'useful floor area of the group (Table 276, p. 1050). The corridors and halls belong to it: pp. 24 to 26 give them a share of the area' }
   Rat_eme: { unit: '1', per: emitter, meaning: 'share of that area which the emitter serves. The shares of a group add up to 1 (Eq. 1673, p. 1046)' }
   Nu_em: { unit: m**2, per: emitter, meaning: 'number of units that the emitter serves, as entered: the m² of useful floor area (Table 277). It should be the share of the emitter times the area of the group, A_gr_em. See the readings what-is-counted and entered-or-calculated' }
   corr_e: { unit: '1', per: emitter, from: hot-water-taps, meaning: 'correction for the taps, showers and baths (Eq. 1678, p. 1048). Below 1 they save water, above 1 they use more' }
@@ -55,7 +55,7 @@ equations:
   V_uw_em: { unit: L, per: emitter, eq: '1681', page: 1053, is: V_uw_hebdo_corr * ah, meaning: 'water at 40 °C drawn in this hour. Eq. 1681 is a × ah × Nu, and the page adds that §9.6.3.3 corrects these' }
   Q_w_em: { unit: Wh, per: emitter, eq: '1680, 1693', page: '1053, 1057', is: rho_w * c_w * V_uw_em * (theta_uw - theta_cw), meaning: heat needed for that water }
   Q_w_gr: { unit: Wh, eq: '1693', page: 1057, is: 'rho_w * c_w * (sum_over(emitter, V_uw_hebdo_corr) * ah) * (theta_uw - theta_cw)', meaning: 'the same for the whole group. The number 1693 covers both formulas' }
-  Q_w_bruts_gr: { unit: Wh, eq: '1694', page: 1057, is: 'rho_w * c_w * (sum_over(emitter, V_uw_hebdo) * ah) * (theta_uw - theta_cw)', meaning: 'the same without the correction. The sheet calls it an indicator for information only, but Eq. 2927 (p. 1585) uses it to limit the cold from a heat pump water heater, and the monthly needs start from it (p. 1366)' }
+  Q_w_bruts_gr: { unit: Wh, eq: '1694', page: 1057, is: 'rho_w * c_w * (sum_over(emitter, V_uw_hebdo) * ah) * (theta_uw - theta_cw)', meaning: 'the same without the correction. The sheet calls it an indicator for information only, but Eq. 2927 (p. 1585) uses it to limit the cold that the heat pump of section 16.11 gives while it makes hot water, and the monthly needs start from it (p. 1366)' }
 
 outputs: [A_gr_em, V_uw_hebdo, V_uw_hebdo_corr, V_uw_em, Q_w_em, Q_w_gr, Q_w_bruts_gr]
 

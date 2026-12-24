@@ -255,7 +255,7 @@ readings:
         in: caller
     chosen: weekly-mean
     because: >
-      Page 360 asks for flows that belong to « la zone neutre en occupation ». Outside homes this is the flow of an hour with people. A home has its weekly mean in every hour (sheet 6.2, Eq. 403, p. 336, « quelle que soit l’occupation », printed there for other systems). Equations 391 to 394 on the same p. 360 call the power at that mean the one "en occupation et inoccupation". And p. 378 uses one efficiency in every hour. Against it, a home never runs at its mean flow, only at the normal and the high one, and p. 360 does not name homes. balanced-ventilation-of-a-dwelling has the same question.
+      Page 360 asks for flows that belong to « la zone neutre en occupation ». Outside homes this is the flow of an hour with people. A home has its weekly mean in every hour (sheet 6.2, Eq. 403, p. 336, « quelle que soit l’occupation », printed there for other systems). Equations 391 to 394 on the same p. 360 take the mean power of the fans over the week, with weights of the same kind (the longest Dugd of its terminals, Eq. 390), and use it "en occupation et inoccupation". And p. 378 uses one efficiency in every hour. Against it, a home never runs at its mean flow, only at the normal and the high one, and p. 360 does not name homes. balanced-ventilation-of-a-dwelling has the same question.
     status: No official answer known. Read on the same page.
   power-of-an-exchanger-in-frost:
     kind: contradiction

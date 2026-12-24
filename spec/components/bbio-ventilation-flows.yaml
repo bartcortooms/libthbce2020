@@ -368,14 +368,14 @@ readings:
     chosen: occupied-above-zero
     because: >
       The print is not clear here, because it knows only true and false (Table 56, p. 327). So this is a choice between readings. The reading indicators-or-shares of zone-schedules found fractions for shops and for the two industrial uses. Homes do not meet the question.
-      Page 331 calls the indicator true when the zone is occupied for ventilation. An hour that is occupied for a part of it is occupied, so it counts as one with people. A mean fits a fraction better and would give an hour with the share 0.5 half of the difference between the two values, but no page has that formula.
+      Page 331 calls the indicator true when the zone is occupied for ventilation. An hour that is occupied for a part of it is occupied, so it counts as one with people. A mean fits a fraction better and would give an hour with the share 0.5 the flow halfway between the two values, but no page has that formula.
     in_2012: Page 373 also has only true and false.
     status: No official answer known.
     doubt:
       level: high
       sign: second-reader
       would_choose: only-one-is-occupied
-      against: 'Two judges who saw only the question, the options and the pages chose this option (57 and 72 % sure). Pages 337, 365 and 372 test the indicator with the value 1 and treat every other hour as empty.'
+      against: 'Two judges who saw only the question, the options and the pages chose this option (57 and 72 % sure). Pages 337, 365 and 372 test the indicator of this hour with the value 1 and put every other hour under the opposite case. But pp. 355 and 356 describe an empty hour by the value 0, and pp. 365 and 372 test the hour before with 0.'
 
 domain:
   - { require: SREF_gr > 0, because: a group has a floor }

@@ -22,7 +22,7 @@ constants:
   rho_w: { unit: kg/L, value: '1', table: '423', page: 1840, meaning: density of water }
   c_w: { unit: Wh/(kg*K), value: '1.163', table: '423', page: 1840, meaning: specific heat of water }
   one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step. The sheet adds powers in W and energies in Wh }
-  W_per_kW: { unit: W/kW, value: '1000', basis: 'The step mixes kW with W and Wh. See the reading kilowatts-and-watt-hours', meaning: turns kilowatts into watts }
+  W_per_kW: { unit: W/kW, value: '1000', basis: 'The step mixes kW with W and Wh. See the reading kilowatts-and-watts', meaning: turns kilowatts into watts }
   theta_cons_sto: { unit: degC, value: '60', table: '423', page: 1840, meaning: 'temperature to which the tank is warmed, printed Tcons_sto' }
 
 tables:

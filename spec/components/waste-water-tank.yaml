@@ -131,7 +131,7 @@ readings:
         effect: elsewhere
         in: caller
     chosen: heat-given
-    because: 'Page 1616 defines QfouPAC as the power that the machine gives to the hot water tank, and the formula uses it. It counts more water than the machine needs, so it is a careful rule and breaks no balance: the water simply leaves some degrees warmer than 5 °C.'
+    because: 'Page 1616 defines QfouPAC as the power that the machine gives to the hot water tank, and the formula uses it. It counts more water than the machine needs, so it is a careful rule and breaks no balance: the water simply leaves some degrees warmer than 5 °C. Against it, for the other system (ERS) the sheet takes the heat that the machine draws from the source (Eqs. 3046 and 3047, p. 1629).'
     status: The page settles it. No official answer known.
   temperature-of-the-water-used:
     kind: contradiction
@@ -178,7 +178,7 @@ readings:
   more-water-than-there-is:
     kind: gap
     question: What happens if the machine uses more water than the tank holds?
-    where: Eq. 3002, p. 1619, with p. 1634
+    where: Eq. 3002, p. 1619, with pp. 1618 and 1634
     options:
       limit-of-the-machine:
         says: 'It cannot: P_max_amont limits its heat. The volume stops at 0, also against a rest of rounding.'
@@ -188,7 +188,7 @@ readings:
         says: The volume can fall below 0.
         effect: as-printed
     chosen: limit-of-the-machine
-    because: 'A volume below 0 is impossible, and the losses would then warm the tank. Page 1634 lists the greatest power of the source among the inputs of the machine for both systems, and the sheet calculates it for the ERS only (Eq. 3069). The water of this hour arrives during the hour, so only what is there at its start is counted. Eq. 3002 lets a machine use that water too: nothing goes wrong if a program allows it, as long as the volume stays above 0.'
+    because: 'A volume below 0 is impossible, and the loss of a warm tank (Eq. 3005) would then be below 0. Page 1618 says that the volume drawn does not exceed that of the smallest zone, and this tank has one zone. Eq. 3002 does not show that limit. Page 1634 lists the greatest power of the source among the inputs of the machine for both systems, and the sheet calculates it for the ERS only (Eq. 3069). The water of this hour arrives during the hour, so only what is there at its start is counted. Eq. 3002 lets a machine use that water too: nothing goes wrong if a program allows it, as long as the volume stays above 0.'
     status: No official answer known.
   empty-tank:
     kind: gap

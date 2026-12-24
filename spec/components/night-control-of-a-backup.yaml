@@ -136,6 +136,11 @@ readings:
     chosen: stays-off
     because: 'The words say that the element is not switched on again that night, and the box has the condition for the last hour inside the case in which the setpoint was not yet reached. Against it, the sentence on the last hour says “automatically” and names no exception.'
     status: No official answer known. Two judges chose the same, with medium confidence.
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: works
+      against: The sentence on the last hour (p. 1112) says that the element is then switched on automatically if heat is still missing, and names no exception.
   first-hour-of-the-night:
     kind: contradiction
     question: May the element work in the first hour of the night?
@@ -201,6 +206,11 @@ readings:
       Against it, the box is the algorithm that is called, and Qrequis is 0 or more than 0 in its two tests, which cover all cases if “0” means “nothing is lacking”. The last hour is tested with the sum, in the words as well. And if one zone is cool in a tank that is warm as a whole and is cooling, the element can start although Qrequis is below 0.
       In a tank of which no zone gets warmer than its setpoint, all three options agree.
     status: No official answer known. Two judges, who saw only the pages, chose the same, with medium confidence. In a tank for hot water only both heaters stop at the same setpoint, so there we expect no effect.
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: nothing-lacking
+      against: The box on p. 1112 tests the heat that the whole tank still lacks, and not each zone. The last hour is tested with that sum in the words too.
   setpoint-reached-by-day:
     kind: contradiction
     question: Does a tank that was warm during the day keep the element off in the night that follows?
@@ -216,6 +226,11 @@ readings:
     because: >
       The words limit the rule to the night in which the setpoint is reached. With a heat pump that may work all day the tank is warm in some hour of almost every day, and the element would then almost never work, even after an evening with many showers. Against it, the box is called at each time step, and its line on the setpoint names no hour, and the wiping at 6 h, an hour after the night, would do as well for a mark that is set by day.
     status: No official answer known. Two judges, who saw only the pages, chose the same, with medium confidence.
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: from-six-on
+      against: The box on p. 1112 is called at each time step, and its line on the setpoint names no hour.
   hours-left-before-midnight:
     kind: gap
     question: How many hours of the night are left in the hour before midnight?

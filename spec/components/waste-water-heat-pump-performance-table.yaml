@@ -4,7 +4,7 @@ version: 0.1.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
-  section: '16.13.6.3 (pp. 1639 to 1641 and 1643 to 1644, Tables 392 to 395)'
+  section: '16.13.6.3 (pp. 1639 to 1641, Tables 392 to 394) and 16.13.6.5 (pp. 1643 and 1644, Table 395)'
   sheet: 16.13 C_GEN_PAC_sur_eaux_grises
 summary: >
   A heat pump gives more heat for the same electricity when its source is warm and the water that it heats is cool. The maker gives the COP and the electric power of this machine at one point at least: a source of 19 °C on average, and hot water of 45 °C.

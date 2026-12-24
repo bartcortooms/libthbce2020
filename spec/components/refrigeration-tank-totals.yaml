@@ -75,9 +75,14 @@ readings:
         effect: elsewhere
         in: caller
     chosen: only-inside
-    because: 'ΦVC is the name of the losses to the heated volume in the whole method. The tank stands where its generation is, and for other tanks Eq. 1961 (p. 1163) multiplies the losses by the indicator of that place. This sheet does not name the indicator. Two judges who saw only the pages chose this apart from each other, 78 and 78 % sure.'
+    because: 'In the general sheet on tanks ΦVC is the name of the losses to the heated volume (p. 1163). The tank stands where its generation is, and for other tanks Eq. 1961 (p. 1163) multiplies the losses by the indicator of that place. This sheet does not name the indicator. Against it, Table 422 (p. 1837) calls ΦVC the losses to the surroundings, and p. 1846 takes all losses without a condition. Two judges who saw only the pages chose this apart from each other, 78 and 78 % sure.'
     in_2012: The annex for Th-BCE 2012 calls ΦVC the losses to the surroundings too (p. 3).
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: always
+      against: Page 1846 prints ΦVC = Pe without a condition, and Table 422 (p. 1837) calls it the losses to the surroundings.
   what-the-backup-must-give:
     kind: gap
     question: Is the heat that is missing for the hot water asked of the backup, or does the backup look at the hot water tank?

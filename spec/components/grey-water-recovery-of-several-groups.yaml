@@ -13,10 +13,10 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Only for an exchanger that several groups share (Type_recup 0, p. 1242). For an exchanger inside one group grey-water-recovery is enough, also if it serves several homes.
-  First run grey-water-recovery for the emitter of each group that drains to this exchanger, with one unit for it: as Nb_relies the showers and baths of the group that drain to one shared exchanger, as Nb_non_relies the others, also counted for one exchanger, and as Nb_echangeurs the number of identical shared exchangers that this group itself drains to, the same for all groups of the run. Exchangers that serve other groups get a run of their own. To take them as one unit is our choice: Eqs. 2193 and 2194 give the flow of one unit, and Eqs. 2201 to 2203 take one value for each group. Its lengths are those of the drain of the group, up to the shared one. Take from it only the flows, V_eg_recup and theta_eg_ech. Do not use its Q_w_em and theta_entrant: this component gives both, for each group.
+  First run grey-water-recovery for the emitter of each group that drains to this exchanger, with one unit for it: as Nb_relies the showers and baths of the group that drain to one shared exchanger, as Nb_non_relies the others, also counted for one exchanger, and as Nb_echangeurs the number of identical shared exchangers that this group itself drains to, the same for all groups of the run. Exchangers that serve other groups get a run of their own. To take them as one unit is our choice: Eqs. 2193 and 2194 give the flow of one unit, and Eqs. 2201 to 2203 take one value for each group. Its lengths are those of the drain of the group, up to the shared one. Take from it only the flows, V_eg_recup and theta_eg_ech. Do not use its Q_w_em and theta_entrant: this component gives both, for each group. For a pump that lifts the water to the exchanger see the reading lifting-pump-of-a-shared-exchanger.
   Then run this component once, with all groups whose drains lead to this exchanger, in whatever zone they lie (p. 1242). Page 1263 prints “gr ∈ zone” (Eqs. 2201 to 2203). The flows are added up as they are: the sheet has a factor for draws at the same time inside a group only.
   Pass heater as T_position, here and in grey-water-recovery: see the reading position-of-a-shared-exchanger. Q_w_em takes the place of that of hot-water-needs, and theta_entrant that of the cold water, as described in grey-water-recovery. If one tank serves these groups, see one-tank-for-several-emitters there. The other readings of that component hold here too.
-  The titles on p. 1266 give the numbers of the two types the other way round. The lines under them agree with p. 1242: 0 is several groups. A search of the text of 2012 for this kind of recovery found nothing.
+  Table 303 (p. 1265) also lists a coefficient UAech_eg, which no formula uses. The titles on p. 1266 give the numbers of the two types the other way round. The lines under them agree with p. 1242: 0 is several groups. A search of the text of 2012 for this kind of recovery found nothing.
 indexes:
   group: 'the groups whose drains lead to this exchanger, each with its emitter that has recovery'
 constants:
@@ -88,7 +88,7 @@ equations:
   theta_ep: { unit: degC, eq: '2218', page: 1267, is: 'theta_cw + eps_ech_eg * (theta_eg_ech - theta_cw) * min(C_eg, C_ef) / C_ef', meaning: 'temperature of the preheated water, the same for all groups' }
   theta_eg_evac: { unit: degC, eq: '2219', page: 1267, is: 'theta_eg_ech + eps_ech_eg * (theta_cw - theta_eg_ech) * min(C_eg, C_ef) / C_eg', meaning: temperature of the waste water behind the exchanger }
   theta_ec: { unit: degC, per: group, eq: '1679', page: 1048, is: theta_2nd_e, meaning: 'temperature of the hot water at the taps, printed θec(h), as in grey-water-recovery' }
-  V_db: { unit: L, per: group, basis: 'Eqs. 2157 to 2160, p. 1248, as grey-water-recovery reads them', is: Rat_douches_bains / 100 * V_uw_em, meaning: 'water at 40 °C for all showers and baths of the emitter. The name is ours' }
+  V_db: { unit: L, per: group, basis: 'Eqs. 2157 to 2161, pp. 1248 and 1249, as grey-water-recovery reads them. Eq. 2161 prints the other part of the water, 100 less this percentage', is: Rat_douches_bains / 100 * V_uw_em, meaning: 'water at 40 °C for all showers and baths of the emitter. The name is ours' }
   V_relies: { unit: L, per: group, basis: The same, is: Nb_echangeurs * V_eg_recup, meaning: 'the part of it that runs through an exchanger afterwards. The name is ours' }
   V_ec_db:
     unit: L
@@ -265,6 +265,33 @@ readings:
     chosen: no-loss
     because: The result does not depend on the share that is chosen.
     status: Shown from the equations. No official answer known.
+  lifting-pump-of-a-shared-exchanger:
+    kind: gap
+    question: How does the electricity of a pump count that lifts the waste water of several groups to a shared exchanger?
+    where: Section 9.21.7, pp. 1267 and 1268 (Eqs. 2220 to 2224), with pp. 1242 to 1245
+    options:
+      once:
+        says: Once, for the shared exchanger. Run grey-water-lift-pump one time for it, with the water that all groups send through it, the showers and baths of all groups that drain to it, and its own pump.
+      in-each-group:
+        says: In the emitter of each group, each with its own water and its own showers, but with the full power of the pump, and all results added up.
+        effect: elsewhere
+        in: caller
+      not-at-all:
+        says: Not at all. The section would then hold only for exchangers inside one group.
+        effect: elsewhere
+        in: caller
+    chosen: once
+    because: >
+      Equation 2222 sizes the pump by the showers that drain to one exchanger, and p. 1242 says that the drains of several groups lead to one here. The section has no condition on the kind of recovery, so the pump is not left out. In each group apart, one pump would have
+      several nominal flows and could run for more than the whole hour: with ten groups of five showers, and 200 L from each group, that is 2.1 hours in one hour, against 0.7 for all together. Against it, the symbols of Eqs. 2220 to 2224 carry the index of the group and the emitter,
+      p. 1245 lists the power of the pump with the inputs of the emitter, and no equation for several groups is printed. The page does not say how to divide the result between zones. We divide it by the water of each group.
+      Two judges who saw only the pages chose this apart from each other, 60 and 70 % sure.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: in-each-group
+      against: Page 1245 lists the power of the pump and its consumption with the emitter of a group, and Eqs. 2220 to 2224 carry the index of the group.
 domain:
   - { require: count(group) >= 1, because: an exchanger serves at least one group }
   - { require: Nb_echangeurs >= 1, because: there is at least one exchanger }

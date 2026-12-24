@@ -199,10 +199,10 @@ properties:
     true: q_rafnoc >= 0
   - name: no air is lost or added between the terminals and the total
     zero: abs(q_rafnoc) - sum_over(terminal, q_spec_rafnoc)
-  - name: default ducts of a flat are large enough for the extra flow and for the high flow
+  - name: default ducts in any building but a house are large enough for the extra flow and for the high flow
     when: Usage_number != '1' and Is_surf_cond_def == '1'
     true: A_cond >= Ratdebcond * sum_over(terminal, q_spec_rafnoc) and A_cond >= Ratdebcond * sum_over(terminal, q_spec_conv_pointe) and A_cond <= Ratdebcond * (sum_over(terminal, q_spec_rafnoc) + sum_over(terminal, q_spec_conv_pointe))
-  - name: an extra flow below the high flow of every terminal leaves the default ducts of a flat as they are
+  - name: an extra flow below the high flow of every terminal leaves the default ducts in any building but a house as they are
     when: Usage_number != '1' and Is_surf_cond_def == '1' and sum_over(terminal, max(q_spec_rafnoc, q_spec_conv_pointe) - q_spec_conv_pointe) == 0
     zero: A_cond - Ratdebcond * sum_over(terminal, q_spec_conv_pointe)
   - name: twice the terminals and ducts take twice the air
@@ -219,7 +219,7 @@ properties:
   - name: own ducts whose extra flow is never above the high flow keep their area
     when: Is_surf_cond_def == '0' and sum_over(terminal, max(q_spec_rafnoc, q_spec_conv_pointe) - q_spec_conv_pointe) == 0
     zero: A_cond - sum_over(terminal, A_cond_projet)
-  - name: own ducts of a flat whose extra flow is above the high flow at every terminal are as large as the default ones
+  - name: own ducts in any building but a house whose extra flow is above the high flow at every terminal are as large as the default ones
     when: Usage_number != '1' and Is_surf_cond_def == '0' and sum_over(terminal, 1 if q_spec_rafnoc <= q_spec_conv_pointe else 0) == 0
     zero: A_cond - Ratdebcond * sum_over(terminal, q_spec_rafnoc)
   - name: own ducts of a house keep their area

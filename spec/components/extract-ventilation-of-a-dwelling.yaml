@@ -32,7 +32,7 @@ indexes:
 
 constants:
   Crdbnr: { unit: '1', value: '1', section: 6.2.3.2.2.2, page: 336, meaning: 'reduction of the flow by controls. 1 in every home, whether people are in or out' }
-  h_week: { unit: h, value: '168', eq: '403', basis: 'p. 332 and 403', page: '332, 336', meaning: 'the printed 168, hours in a week. The name is ours' }
+  h_week: { unit: h, value: '168', eq: '403', basis: 'Also in the formula without a number on p. 332', page: '332, 336', meaning: 'the printed 168, hours in a week. The name is ours' }
   s_per_h: { unit: s/h, value: '3600', eq: 154 and 419, page: '155, 339', meaning: seconds in an hour }
   rho_ref: { unit: kg/m**3, value: '1.2', table: '21', page: 141, meaning: reference density of air at 19 °C }
   theta_ref: { unit: degC, value: '19', table: '21', page: 141, meaning: reference temperature }

@@ -220,7 +220,7 @@ readings:
     because: >
       Page 819 gives the power at rest of such a machine to the cooling in the cooling season, and writes that iECS_seule is false (« faux ») then. The lines on p. 675 look at the heating season only. They were written for every heater, and p. 819 for this machine.
       Page 819 also says that this power counts once for all services. While only the cooling is in season it is called in every hour in which hot water leaves time (p. 676), and its run has this power for that time: see the reading power-at-rest-beside-hot-water of heat-pump-in-an-hour. With 1 here the same power would count twice.
-      Against it, the lines on pp. 675, 678 and 685 are the only ones that calculate the indicator, and the first case on p. 819 speaks of hot water outside the heating season without naming the cooling season. For a machine that does not cool the two options are the same.
+      Against it, the lines on pp. 675, 678 and 685 are the only ones that calculate the indicator for a machine with several services (p. 683 sets it to 1 for heaters in turn that only make hot water), p. 687 takes Autch = 0 to mean the same as idecs_seule = 1, and the first case on p. 819 speaks of hot water outside the heating season without naming the cooling season. For a machine that does not cool the two options are the same.
     status: No official answer known. Two judges who saw only the pages chose this apart from each other, 72 and 62 % sure.
     doubt:
       level: medium

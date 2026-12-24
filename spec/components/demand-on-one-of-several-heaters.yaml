@@ -131,7 +131,7 @@ readings:
         effect: not-calculated
     chosen: whole-demand
     because: >
-      Table 110 has no Qrep_tot_ar. It has Qreq_tot_ar (p. 660), the total demand with what was carried over. With what was left over alone, nothing would ever be heated, because nothing is left over in the first hour. Figure 108 begins with Qreq_tot, and Eq. 2012 (p. 1188), the same step for homes that share solar collectors, prints Qreq_tot_ar.
+      Table 110 has no Qrep_tot_ar. It has Qreq_tot_ar (p. 660), the total demand with what was carried over. With what was left over alone, nothing would ever be heated, because nothing is left over in the first hour. Figure 108 begins with Qreq_tot, and Eq. 2012 (p. 1188), the same step for homes that share solar collectors, prints Qreq_tot_ar. So do Eqs. 1047 to 1050 (p. 685), for heaters in turn that make heat and hot water. Against it, Eqs. 1035, 1036, 1039, 1040, 1043 and 1044 (pp. 681, 682 and 684), for heaters in turn with one service, print Qrep_tot_ar too.
     in_2012: Eq. 1072, p. 658, prints Qreq_tot_ar.
     status: No official answer known. The 2012 text agrees.
   one-start-for-all-services:
