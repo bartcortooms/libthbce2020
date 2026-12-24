@@ -736,6 +736,23 @@ describe('A study that the visitor received', () => {
       // Both come from the same calculation of the same envelope.
       const [its, ours] = (await page.locator('.twoBar b').allInnerTexts()).map(text => Number(text.replace(',', '.')))
       expect(Math.abs(its - ours)).toBeLessThan(0.02 * its)
+      // Its DH and its Cep are shown as blocks of one area: a length times a height is the figure, whatever the mix.
+      for (const [figure, count] of [
+        ['dh', 3],
+        ['cep', 2]
+      ]) {
+        await page.locator('#tab-' + figure).click()
+        const areas = await page.locator('.sameBlock i').evaluateAll(blocks =>
+          blocks.map(block => {
+            const { width, height } = block.getBoundingClientRect()
+            return width * height
+          })
+        )
+        expect(areas).toHaveLength(count)
+        for (const area of areas) expect(Math.abs(area / areas[0] - 1), figure).toBeLessThan(0.02)
+        await sound(page, 'the study, ' + figure)
+      }
+      await page.locator('#tab-bbio').click()
       // The page says so again after a reload.
       await page.reload()
       await calculated(page)
