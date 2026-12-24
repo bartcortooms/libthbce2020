@@ -12,7 +12,7 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 235 |
 | Contradictions | Two places in the text disagree | 1028 |
-| Gaps | The text does not say what to do, or leaves something undefined | 824 |
+| Gaps | The text does not say what to do, or leaves something undefined | 825 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 934 |
 
 ## Errors
@@ -17095,6 +17095,17 @@ Status: No official answer known.
 
 - `not-for-a-single-heater`: No. The only heater for the rooms always counts, also in a restart.
 - `as-printed` **(chosen)**: Yes. The only heater has the highest number, so its heat does not count while the heating restarts. It is asked again in the next hour.
+
+In 2012: The rule is not there (p. 649).
+
+Status: No official answer known.
+
+### A boiler that is left out in a restart still burns fuel to stay warm. Does that count?
+
+[Heat that several heaters gave together, and what is left](components/heat-of-several-heaters.yaml), `fuel-at-rest-in-a-restart` · §8.17.3.5.6, p. 670, with Eqs. 1104 to 1109 (p. 707) and 1117 (p. 708)
+
+- `not-counted` **(chosen)**: No. Its fuel and its electricity at rest for the heating count nowhere, and that part of its losses does not warm the rooms. What belongs to hot water stays.
+- `counted`: Yes, under heating, and its losses warm the rooms. Only the use that goes with the heat is left out. For combustion-boiler, add Q_cef_1_engen and Q_cef_1_50 of a run with 0 for Q_req_ch to what counts, and leave phi_vc as it is.
 
 In 2012: The rule is not there (p. 649).
 

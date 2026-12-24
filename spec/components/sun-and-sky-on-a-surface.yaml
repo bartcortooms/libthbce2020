@@ -16,7 +16,7 @@ summary: >
   exchanged with the cold sky, and the height of the sun as seen by the slats of a blind.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per surface and per hour. Nothing shades the surface here. Shading (Eqs. 19 to 26) is another calculation.
+  Run it once per surface and per hour. A floor over the ground, a crawl space or a cellar needs no run: give opaque-walls 0 for its sun and its sky. That is ours, see the reading ground-crawl-space-or-cellar there. Nothing shades the surface here. Shading (Eqs. 19 to 26) is another calculation.
   It multiplies Drp, Dfp and Rrp, and Erp, Efp and Errp, by reduction factors (p. 51). The results are the Drp*, Dfp*,
   Rrp*, Erp*, Efp* and Errp* that walls, windows and thermal bridges take as inputs. The factor for Rrp and Errp is
   always 1 (Eq. 25). Without any shading all factors are 1 (p. 39), and Drp_k of a wall, for example, is Drp. The text

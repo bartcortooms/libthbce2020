@@ -147,6 +147,7 @@ readings:
       This sheet prints pch(t) without the s, and p. 556 wants restarts after weeks of absence, which the table of the week does not know. With it, an empty house would also be
       heated up before each hour in which the table of an ordinary week has somebody come home, and the setpoint would drop when that hour begins.
       Against it, sheet 4.1 hands out pch_s and Pfr_s under the title of the restart and hands out no others.
+      In the invented block of flats with one boiler (year/buildings/block-of-flats-with-a-shared-boiler.yaml) the other option gives 109.9 kWh/m² of primary energy in place of 108.6.
     in_2012: Table 87, p. 541, prints the same symbols without the s.
     status: No official answer known.
     doubt:

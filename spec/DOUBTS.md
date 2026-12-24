@@ -11,11 +11,11 @@ The official text of Th-BCE 2020 leaves questions open. We chose an answer to ea
 
 This file is written by `tools/doubts.py`. Change the component, [questions.yaml](questions.yaml) or the measurement, not this file. [PROCESS.md](PROCESS.md#doubt) has the rule for the levels.
 
-Of 3,021 readings 649 have a doubt: 177 high and 472 medium. Readings that rest on the same question count as one here, which leaves 580.
+Of 3,022 readings 650 have a doubt: 177 high and 473 medium. Readings that rest on the same question count as one here, which leaves 581.
 
 ## Which of these change a result?
 
-34 of the 580 change a yearly result of one of our buildings by 1% or more. These are the 20 largest. The first column is the number of the full entry below. **Another building can react otherwise**, above all one with other equipment.
+34 of the 581 change a yearly result of one of our buildings by 1% or more. These are the 20 largest. The first column is the number of the full entry below. **Another building can react otherwise**, above all one with other equipment.
 
 | Entry | Question | Doubt | Largest change |
 | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ The others:
 | 35 | Measured: less than 1% in every building |
 | 59 | Measured, but none of our buildings comes where it matters |
 | 206 | No number: none of our buildings has this equipment or this use |
-| 168 | No number: it is about an input, which the project or the program gives |
+| 169 | No number: it is about an input, which the project or the program gives |
 | 19 | No number: the difference lies in another component |
 | 57 | No number: the other answer has no formula |
 | 2 | No number: with the other answer the calculation stops |
@@ -62,7 +62,7 @@ The others:
 | medium | `judged-again` | It was a high doubt, and a judge who saw only the pages chose as we do, at least 80 % sure | 70 |
 | medium | `outvoted` | One passage in force says otherwise about the same thing, two or more say what we follow | 228 |
 | medium | `medium-confidence` | We state medium confidence ourselves | 36 |
-| medium | `inferred-both-ways` | No passage says it directly, and one elsewhere points the other way | 134 |
+| medium | `inferred-both-ways` | No passage says it directly, and one elsewhere points the other way | 135 |
 | medium | `other-document` | Only the method of 2012 or the preparatory report of 2019 points to an answer, and to the other one | 4 |
 
 Measured: three invented houses in invented weather. base is the house of YEAR.md, heavy the same with thick walls that store much heat, large-windows the same with windows of twice the size. The results with a stove are those of the home of house-stove.json: a pellet stove, electric radiators, sun for the hot water, and solar panels. And seven more invented buildings in invented weather, for the options with a doubt only: a home with cooling, one with a tank for the heating, a small block of flats (YEAR.md), and the four of year/buildings: an office with electric radiators, and homes with a boiler, a reversible heat pump and a solar tank. In the last three only the doubts that the first three houses do not reach were measured.
@@ -1091,6 +1091,7 @@ It can be larger in another building.
 | Which wind limit holds for outside blinds if the project gives none?<br>[glazed-buffer-space-control.wind-limit](components/glazed-buffer-space-control.yaml) = `none` | 15 m/s. | Table 15 (p. 110) leaves the column of conventional values empty for this wind limit. The 15 m/s that we use is printed only in the 2012 method. | medium, `inferred-both-ways` | No number: this is about an input. The difference lies in what the project or the program gives. |
 | In a building with several uses, by which area is the energy of one part divided?<br>[greenhouse-gas-of-energy.area-of-a-part-of-a-building](components/greenhouse-gas-of-energy.yaml) = `area-of-the-building` | By its own. The result of the building is then the mean of the parts, weighted by their areas. | The list of symbols describes the area in the equations as that of the building. For materials, Eq. 29 (page numbered 62) divides the sum of all parts by the area of the whole building. | medium, `inferred-both-ways` | No number: this is about an input. The difference lies in what the project or the program gives. |
 | Heaters and hot water equipment use some electricity for controls, fans and pumps. Under which use does it count?<br>`use-that-carries-the-electricity-of-equipment`, 3 places, among them [grey-water-lift-pump.use-of-the-electricity](components/grey-water-lift-pump.yaml) | Under the use that they serve, such as hot water. | The equations that add up the electricity by use (p. 1390) have no term for this pump. We place it under hot water only by analogy with the auxiliaries of heaters. | medium, `inferred-both-ways` | Not calculated: the difference lies elsewhere (Energy that a group, a zone or a building uses in one hour). |
+| A boiler that is left out in a restart still burns fuel to stay warm. Does that count?<br>[heat-of-several-heaters.fuel-at-rest-in-a-restart](components/heat-of-several-heaters.yaml) = `counted` | No. Its fuel and its electricity at rest for the heating count nowhere, and that part of its losses does not warm the rooms. What belongs to hot water stays. | Page 723 wants the losses of a gas heater at rest to show up as consumption. Page 670 may mean only the use that goes with the heat that is not given. | medium, `inferred-both-ways` | No number: this is about an input. The difference lies in what the project or the program gives. |
 | Some air handling units calculate their hour twice, before and after the heating and cooling of the rooms. Which stale air does the heat pump get?<br>[heat-pump-air-source.hour-of-the-stale-air](components/heat-pump-air-source.yaml) = `first-result` | That of the second calculation if there is one, with the mean temperature of the rooms in this hour. | Pages 388 and 389 give the values of the second calculation names of their own. The sheet that gives the heat pump its air (p. 919) does not use them. | medium, `inferred-both-ways` | No number: this is about an input. The difference lies in what the project or the program gives. |
 | Does a machine that heats a tank use its power at rest in every hour, or only in hours in which it is called?<br>[heat-pump-in-an-hour.rest-hours-of-a-tank](components/heat-pump-in-an-hour.yaml) = `only-when-allowed` | In every hour in which its hot water service is switched on. Pass 1 for en_service in all hours, also in summer. On days without hot water that holds too, with the chosen option of days-without-hot-water in tank-thermostat. | Page 1160, on tanks, says that the heater is called if it is allowed to work. The page that calls it also without a demand (p. 675) is about hot water without a tank. No page says it for the power at rest of a machine with a tank. | medium, `inferred-both-ways` | No number: this is about an input. The difference lies in what the project or the program gives. |
 | The tool takes 90 °C as highest temperature of the tank and 0 as height of the exchanger. Do they also hold in the year?<br>[heat-pump-water-heater-data.highest-temperature-and-height](components/heat-pump-water-heater-data.yaml) = `as-in-the-tool` | No. Enter those of the product, as for every tank. | The table on p. 1280 sets 90 °C and a height of 0 in the tool. Its three results repeat the test only with that height, because with another height the heat pump meets warmer water. | medium, `inferred-both-ways` | No number: this is about an input. The difference lies in what the project or the program gives. |

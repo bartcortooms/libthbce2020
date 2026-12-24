@@ -520,7 +520,7 @@ python3 -m unittest discover -s spec/tools -p test_joins.py
 | Energy of the boiler room that counts | Shares of both groups | none |
 | Gas that the boiler burns | Gas that counts | 561 kWh |
 
-The 561 kWh, 1.2 kWh/m², are the losses of the boiler at rest for the heating, in the 888 hours of a restart. In such an hour the boiler works for the hot water only, and nothing of its heating counts (p. 670). The heat is asked again later, this gas is not.
+The 561 kWh, 1.2 kWh/m², are the losses of the boiler at rest for the heating, in the 888 hours of a restart. In such an hour the boiler works for the hot water only, and nothing of its heating counts (p. 670). The heat is asked again later, this gas is not. No page says so in as many words: see the reading `fuel-at-rest-in-a-restart` of heat-of-several-heaters.
 
 **What changes the results without a warning:**
 
@@ -535,7 +535,7 @@ The 561 kWh, 1.2 kWh/m², are the losses of the boiler at rest for the heating, 
 | The people of the whole zone, which `N_adeq` already counts, are added up again over the two groups for the lift | Cep +0.3 |
 | The summer comfort with `weather.json` alone, without the hot spell | DH 14 and 74 |
 
-**People must move about in the timetables.** With `p_mob` 0 in every hour, as in `scenarios.json`, the light of the halls is 0 without a warning. Here it takes 5.3 kWh/m² of electricity. The lift refuses to calculate: its use in the year would be 0.
+**People must move about in the timetables.** With `p_mob` 0 in every hour, as in `scenarios.json`, the light of the halls is 0 without a warning. Here it takes 5.3 kWh/m² of electricity, 2,556 kWh, more than twice the 1,146 of all lamps in the flats. That is our timetable, which has more movement than a real house, and not the sheet: see light-of-common-parts. The lift refuses to calculate: its use in the year would be 0.
 
 ## An office that its ventilation units heat and cool
 

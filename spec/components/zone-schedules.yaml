@@ -76,7 +76,7 @@ equations:
   i_ecs: { unit: '1', eq: '47', page: 62, is: 0 if i_enseignement == 1 and i_vac == 0 else 1, meaning: '1 if the hot water circuit of the zone may run. It stops only in the holidays of schools' }
   i_occ_zone: { unit: '1', eq: '49', page: 62, is: p_a_occ * p_s_occ, meaning: '1 if the zone is occupied in this hour, otherwise 0. People who sleep are there' }
   I_ecl: { unit: '1', eq: '54', page: 63, is: p_a_light * p_s_light, meaning: '1 if lighting is allowed in this hour, otherwise 0. See the reading indicators-or-shares' }
-  p_ch_s: { unit: '1', eq: '55', page: 63, is: p_s_ch, meaning: 'heating in this hour according to the week alone, for the restart after a reduction. See the reading restart-in-holidays' }
+  p_ch_s: { unit: '1', eq: '55', page: 63, is: p_s_ch, meaning: 'heating in this hour according to the week alone. Eq. 55 hands it out for the restart, but restart-of-heating takes p_ch, with the weeks of the year, unless you choose week-only in its reading which-indicator. See the reading restart-in-holidays' }
   p_fr_s: { unit: '1', eq: '55', page: 63, is: p_s_fr, meaning: the same for cooling }
 
 outputs: [i_hebergement, i_enseignement, theta_iich, theta_iifr, Uk, I_vent, ah, i_vac, i_ecs, i_occ_zone, I_ecl, p_ch, p_fr, p_ch_s, p_fr_s]

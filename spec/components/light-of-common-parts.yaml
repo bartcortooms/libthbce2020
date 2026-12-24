@@ -12,7 +12,8 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per zone. Give one hour, and the only value of W_cef_ecl_parties_communes is what energy-use-of-a-zone-or-building takes under that name. Give all 8,760 hours, and C_ef_circ_ecl_annuel is the use of
-  the year. With fewer hours it is the part of those hours only. The balance of the building needs only the first. Everything is fixed by the area and the timetable, so a better lamp or a presence detector in the stairs changes nothing.
+  the year. With fewer hours it is the part of those hours only. The balance of the building needs only the first.
+  Take the official timetable of movement (the workbook of p. 1409). The 2.19 W is not the power of real lamps: p. 503 derives it from the use of a year, so it fits only that timetable. If the halls are a tenth of the useful area (p. 24), it is about 20 W for each m² of hall. An invented timetable that is too busy gives too much light, and the result shows no sign of it. Everything is fixed by the area and the timetable, so a better lamp or a presence detector in the stairs changes nothing.
   The sheet gives electricity only. It does not say whether the heat of these lamps warms the building. artificial-lighting calculates the lamps in the rooms: its reading on circulation areas asks
   whether halls and stairs can count twice.
   The sheet writes the same quantities in several ways. The energy of the hour is Wef in Table 80 and Wcef in the equations. The power is Pef_ecl_parties_communes in Eq. 791 and Pef_circ_ecl in Eq. 792. The energy of the year is Cef_annuel_parties_communes in the table and Cef_circ_ecl_annuel in Eq. 794.
@@ -76,6 +77,7 @@ readings:
     because: >
       The equation is complete without them, and the text above it says that the profile of use is copied from that of the lifts, whose equation (Eq. 31, p. 60) has the same two values and no others. Annexe II, §3.3 (page numbered 48), names only the power and the movement of the lifts. Against it, the table calls the factors corrections
       for exactly this light, and no equation of the sheet uses them. If they are 1 or less, as Table 3 (p. 53) has it for the factors of the same name, the other option never gives more light.
+      In the invented block of flats with one boiler (year/buildings/block-of-flats-with-a-shared-boiler.yaml, 480 m²) the halls take 2,556 kWh a year and the lamps in all flats 1,146. With the factors of the people in the flats as the two factors, the halls would take 1,544. So the factors are not the main cause: that is our invented timetable, see how_to_use.
     status: The equation, supported by Annexe II. No official answer known.
     doubt:
       level: medium
