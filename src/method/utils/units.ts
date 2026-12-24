@@ -445,6 +445,9 @@ export function carbonTotalAreaToDensity(total: KgCO2, area: SquareMeters): KgCO
 
 // Validation functions
 
+/** A temperature that nothing in a house reaches. Its own class, so that a numerical search can tell a trial that cannot exist from any other error. */
+export class TemperatureRangeError extends Error {}
+
 /**
  * Validate temperature is within acceptable bounds.
  *
@@ -461,7 +464,7 @@ export function validateTemperature(tempCelsius: number): void {
     tempCelsius < MIN_VALID_TEMP_CELSIUS - TEMPERATURE_TOLERANCE ||
     tempCelsius > MAX_VALID_TEMP_CELSIUS + TEMPERATURE_TOLERANCE
   ) {
-    throw new Error(
+    throw new TemperatureRangeError(
       `Temperature ${tempCelsius}°C is outside valid range [${MIN_VALID_TEMP_CELSIUS}, ${MAX_VALID_TEMP_CELSIUS}] (±${TEMPERATURE_TOLERANCE}°C tolerance)`
     );
   }
