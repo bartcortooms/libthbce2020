@@ -1,0 +1,159 @@
+id: cold-store-co2-heat-pump
+title: The CO2 heat pump of a tank with a cold reserve, in one hour
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.21.4.4.1.4 and 16.21.4.4.2.4: steps E7 and C6, pp. 1810 and 1817'
+  sheet: 16.21, heat pumps around a tank with a cold reserve
+summary: >
+  The CO2 heat pump takes cold water from the bottom of the tank and warms it to 65 °C with heat from the outdoor air. First it gives what the hot water or the rooms still miss, and then it fills the tank.
+  This component gives its heat and its electricity for one hour.
+how_often: { is: hour }
+how_to_use: >
+  Run it for hot water in every hour of the year, and then for heating in the heating season, each time after cold-store-demand-on-the-co2-heat-pump and heat-pump-at-full-load. cold-store-draw describes the hour. The source is the outdoor air: heat-pump-air-source with outdoor.
+  heat-pump-performance-table with store-co2 and heat-pump-part-load-data make its data once a year, both with hot-water as usage. All powers are those of one machine.
+  For hot water the formulas are those of heat-pump-in-an-hour. For heating they differ in two things: the power at rest is not counted again, and the load is compared with the whole power and not with the part that is left. The sheet has no limits of use.
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step. The sheet adds powers in W and energies in Wh }
+
+inputs:
+  usage: { unit: choice, one_of: [hot-water, heating], meaning: 'the service of this run. It has the name of the run' }
+  Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of the generation, 0 outside it. Page 1190 makes this the opposite of idEcs_seul (p. 1785), which is 1 in an hour for hot water only' }
+  Q_req_inst: { unit: Wh, from: [cold-store-draw.Q_w_sto_unit_report, cold-store-water-heat-pump.Q_rest_ch], take: one, run: { cold-store-draw: draw-5, cold-store-water-heat-pump: heating }, serves: { cold-store-draw.Q_w_sto_unit_report: hot-water, cold-store-water-heat-pump.Q_rest_ch: heating }, only_with: { cold-store-water-heat-pump.Q_rest_ch: heater-before-this-one }, meaning: 'heat that is needed at once, printed Qreq_inst_PAC_CO2: what the draws could not give, or what the rooms still miss after the water heat pump (pp. 1804 and 1811)' }
+  Q_req_ball: { unit: Wh, from: cold-store-demand-on-the-co2-heat-pump, meaning: heat that the tank asks }
+  R_puis_dispo: { unit: '1', from: cold-store-co2-heat-pump.R_puis_dispo_apres, run: hot-water, step: run, serves: { cold-store-co2-heat-pump.R_puis_dispo_apres: heating }, meaning: 'part of the power that the machine has left after the run for hot water of this same hour, printed Rpuis_dispo_PAC_CO2. No effect for hot water, for example 1' }
+  R_dim: { unit: '1', meaning: 'number of equal machines (p. 1789)' }
+  COP_pc: { unit: '1', from: heat-pump-at-full-load, meaning: COP of one machine at full load at the temperatures of this run }
+  Pabs_pc: { unit: W, from: heat-pump-at-full-load, meaning: electric power that one machine absorbs then }
+  W_aux_0: { unit: W, from: heat-pump-part-load-data, meaning: 'power that one machine uses at rest, printed Paux_PAC_CO2: the share Taux of the power at the pivot (p. 1803)' }
+  D_eq: { unit: '1', from: heat-pump-part-load-data, meaning: 'lost time of each start, as a number of minutes. 0.5 (p. 1789)' }
+  D_fou0: { unit: '1', from: heat-pump-part-load-data, meaning: 'time that the machine runs when the load comes close to 0, as a number of minutes. 26 (p. 1790)' }
+  LRcontmin_util: { unit: '1', from: heat-pump-part-load-data, meaning: 'smallest load without stops, printed LRcontmin. 1 for a compressor that only switches on and off (Fonc_compr = 2)' }
+  Ccp_util: { unit: '1', from: heat-pump-part-load-data, meaning: 'COP at that load divided by the one at full load, printed CCPLRcontmin' }
+
+runs:
+  hot-water: { page: 1810, meaning: 'step E7' }
+  heating: { page: 1817, meaning: 'step C6, with the power that is left' }
+
+equations:
+  R_dispo: { unit: '1', page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: "1 if usage == 'hot-water' else (R_puis_dispo if Aut_ch == 1 else 0)", meaning: 'part of the power that counts in this run. The name is ours' }
+  Q_req_act: { unit: Wh, page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: (Q_req_inst + Q_req_ball) / R_dim, meaning: heat asked of one machine }
+  Pfou_pc: { unit: W, page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: COP_pc * Pabs_pc, meaning: heat that one machine gives at full load }
+  Pfou_LR: { unit: W, page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: 'min(Q_req_act / one_hour, Pfou_pc * R_dispo)', meaning: heat that one machine gives in this hour }
+  LR: { unit: '1', page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: Pfou_LR / Pfou_pc, meaning: 'load of the machine, compared with its whole power' }
+  regime: { unit: choice, one_of: [rest, cycling, continuous], page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: "'rest' if Pfou_LR == 0 else ('continuous' if LR >= LRcontmin_util else 'cycling')", meaning: 'how the compressor works. The page tests Pfou_LR against LRcontmin times Pfou_pc, which is the same. A compressor that only switches on and off always cycles. The name and the words are ours. See the reading minimum-load-of-1' }
+  Pcomp_pc: { unit: W, page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: Pabs_pc - W_aux_0, meaning: 'power of the compressor alone at full load, printed Pcomp_pc' }
+  CCP_net: { unit: '1', page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: LRcontmin_util * Pcomp_pc * Ccp_util / (LRcontmin_util * Pabs_pc - Ccp_util * W_aux_0), meaning: 'Ccp_util for the compressor alone, printed CCPLRcontmin_net' }
+  COP_pc_net: { unit: '1', page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: Pfou_pc / Pcomp_pc, meaning: 'COP of the compressor alone at full load' }
+  COP_LRcontmin_net: { unit: '1', page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: COP_pc_net * CCP_net, meaning: the same at the minimum load }
+  COP_LR_net: { unit: '1', page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: "COP_pc_net * (1 + (CCP_net - 1) * (1 - LR) / (1 - LRcontmin_util)) if regime == 'continuous' else COP_LRcontmin_net", meaning: 'the same at the load of this hour. The page prints LRLRcontmin for the minimum load' }
+  Pfou_LRcontmin: { unit: W, page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: LRcontmin_util * Pfou_pc, meaning: 'the same as Pfou_pc at the minimum load' }
+  LR_cycl: { unit: '1', page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: Pfou_LR / Pfou_LRcontmin, meaning: 'load compared with the minimum load' }
+  Pcomp_LRcontmin: { unit: W, page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: Pfou_LRcontmin / COP_LRcontmin_net, meaning: power of the compressor at the minimum load }
+  Pcomp_LR:
+    unit: W
+    page: '1810, 1817'
+    basis: 'Steps E7 and C6, printed without a number'
+    is: >
+      Pfou_LR / COP_LR_net if regime == 'continuous' else Pcomp_LRcontmin * (1 - (LRcontmin_util - LR) / LRcontmin_util)
+    meaning: 'power of the compressor in this hour. 0 at rest'
+  Pcompma_LR:
+    unit: W
+    page: '1810, 1817'
+    basis: 'Steps E7 and C6, printed without a number'
+    is: >
+      Pcomp_LRcontmin * D_eq * LR_cycl * (1 - LR_cycl) / D_fou0 if regime == 'cycling' else 0 * Pcomp_LRcontmin
+    meaning: 'power that is lost by starting and stopping'
+  W_aux_h: { unit: W, page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: "W_aux_0 if usage == 'hot-water' else 0 * W_aux_0", meaning: 'power at rest that this run counts. See the reading power-at-rest-in-an-hour-with-heating' }
+  Pabs_LR: { unit: W, page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: Pcomp_LR + W_aux_h + Pcompma_LR, meaning: electric power of one machine in this hour }
+  Q_cons: { unit: Wh, page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: R_dim * Pabs_LR * one_hour, meaning: electricity of all machines }
+  Q_fou: { unit: Wh, page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: R_dim * Pfou_LR * one_hour, meaning: heat that they give }
+  Q_fou_inst: { unit: Wh, page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: 'min(Q_req_inst, Q_fou)', meaning: 'the part that goes to the hot water or the rooms at once. They come first' }
+  Q_fou_ball: { unit: Wh, page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: Q_fou - Q_fou_inst, meaning: the part that goes into the tank }
+  Q_reste: { unit: Wh, page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: Q_req_inst - Q_fou_inst, meaning: 'heat that is still missing at the end of this run, printed Qw_sto_unit_report for hot water and Qrest_ch for heating' }
+  R_puis_dispo_apres: { unit: '1', page: 1810, basis: 'Step E7, printed without a number', is: 1 - LR, meaning: part of the power that is left for the heating of the same hour }
+  tau_charge: { unit: '1', page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: LR, meaning: load of the machine in this run }
+
+outputs: [Q_cons, Q_fou, Q_fou_inst, Q_fou_ball, Q_reste, R_puis_dispo_apres, tau_charge]
+
+readings:
+  power-at-rest-in-an-hour-with-heating:
+    kind: wording
+    question: Is the power at rest counted once or twice in an hour with hot water and heating?
+    where: 'Pabs_LR in steps E7 and C6, pp. 1810 and 1817'
+    options:
+      once:
+        says: 'Once, with the hot water, for the whole hour.'
+      twice:
+        says: With the hot water and again with the heating, if the machine works then.
+        sets:
+          W_aux_h: "W_aux_0 if usage == 'hot-water' or Pfou_LR > 0 else 0 * W_aux_0"
+    chosen: once
+    because: 'The steps for hot water add it, also when the machine stands still, and the steps for heating leave it out in both cases. The hot water comes first in every hour, so the whole hour has it once.'
+    status: The steps settle it. No official answer known.
+  minimum-load-of-1:
+    kind: gap
+    question: What holds for a compressor that can slow down but has a minimum load of 1?
+    where: 'The factor (1 − LR) / (1 − LRLRcontmin) and the test before it, pp. 1810 and 1817'
+    options:
+      as-on-off:
+        says: 'It is counted as one that switches on and off. Ccp_util then has no effect.'
+        sets:
+          regime: "'rest' if Pfou_LR == 0 else ('continuous' if LRcontmin_util < 1 and LR >= LRcontmin_util else 'cycling')"
+          CCP_net: LRcontmin_util * Pcomp_pc * Ccp_util / (LRcontmin_util * Pabs_pc - Ccp_util * W_aux_0) if LRcontmin_util < 1 else 1
+      as-printed:
+        says: 'At full load it is counted as one that slows down, and the formula divides 0 by 0.'
+        effect: not-calculated
+    chosen: as-on-off
+    because: 'At full load both sets of formulas should give the full power, and the one for switching on and off does. Below it the page already takes that one. heat-pump-in-an-hour has the same reading.'
+    status: No official answer known.
+
+domain:
+  - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }
+  - { require: Q_req_inst >= 0 and Q_req_ball >= 0, because: what is asked is not negative }
+  - { require: COP_pc > 0, because: the machine gives heat }
+  - { require: R_dim >= 1 and R_dim == floor(R_dim), because: 'it counts machines (p. 1789)' }
+  - { require: Pabs_pc > W_aux_0 and W_aux_0 >= 0, because: 'the compressor uses power, and the COP of the compressor alone divides by it' }
+  - { require: D_eq >= 0 and D_fou0 > 0, because: 'both are times, and the cost of the starts divides by the second' }
+  - { require: LRcontmin_util > 0 and LRcontmin_util <= 1, because: 'it is a load, and the formulas divide by it' }
+  - { require: Ccp_util > 0, because: the machine works at its minimum load }
+  - { require: LRcontmin_util * Pabs_pc > Ccp_util * W_aux_0, because: 'at its minimum load the machine must absorb more than at rest, or CCPLRcontmin_net has no meaning. heat-pump-in-an-hour asks the same' }
+  - { require: R_puis_dispo >= 0 and R_puis_dispo <= 1, because: it is a part of the hour }
+
+properties:
+  - name: the heat goes to its use or to the tank
+    zero: Q_fou - Q_fou_inst - Q_fou_ball
+  - name: what was needed at once is given or still missing
+    zero: Q_req_inst - Q_fou_inst - Q_reste
+  - name: the machine never gives more than was asked
+    true: Q_fou <= Q_req_inst + Q_req_ball and Q_fou_ball <= Q_req_ball
+  - name: the tank gets nothing while hot water or rooms still miss heat
+    when: Q_reste > 0
+    zero: Q_fou_ball
+  - name: at full load it uses what the table says, less its power at rest in the run for heating
+    when: LR == 1
+    zero: Q_cons - R_dim * one_hour * (Pabs_pc if usage == 'hot-water' else Pabs_pc - W_aux_0)
+  - name: hot water and heating together never load the machine above 1
+    true: LR >= 0 and LR <= R_dispo
+  - name: an hour without a demand costs only the power at rest, and that once
+    when: Q_req_inst == 0 and Q_req_ball == 0
+    zero: Q_cons - (R_dim * W_aux_0 * one_hour if usage == 'hot-water' else 0 * R_dim * W_aux_0 * one_hour)
+  - name: outside the season nothing goes to the rooms
+    when: usage == 'heating' and Aut_ch == 0
+    true: Q_fou == 0 and Q_cons == 0
+  - name: at the minimum load the electricity follows the coefficient that was entered
+    when: LR == LRcontmin_util and LRcontmin_util < 1 and usage == 'hot-water'
+    zero: Q_cons * Ccp_util - R_dim * one_hour * LRcontmin_util * Pabs_pc
+  - name: below the minimum load each start costs, and the compressor keeps the efficiency that it has there
+    when: LR > 0 and LRcontmin_util < 1 and LR < LRcontmin_util
+    zero: (Pcomp_LR + Pcompma_LR) * CCP_net * D_fou0 - Pcomp_pc * LR * (D_fou0 + D_eq * (1 - LR / LRcontmin_util))
+  - name: a compressor that only switches on and off loses by its starts, and nothing else
+    when: LRcontmin_util == 1
+    zero: (Pcomp_LR + Pcompma_LR) * D_fou0 - Pcomp_pc * LR * (D_fou0 + D_eq * (1 - LR))
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: 'Rounding only. Every formula is closed. If LRcontmin_util * Pabs_pc is hardly more than Ccp_util * W_aux_0, CCP_net loses digits'

@@ -1454,6 +1454,7 @@ order-of-filling-the-performance-table:
   follows: column-first
   members:
     heat-pump-performance-table.order-of-filling: { column-first: column-first, row-first: row-first }
+    heat-pump-performance-table.filling-around-a-cold-store: { column-first: as-here, row-first: as-for-a-co2-heat-pump }
     cooling-machine-performance-table.order-of-filling: { column-first: column-first, row-first: row-first }
     cooling-machine-on-water-table.order-of-filling: { column-first: column-first, row-first: row-first }
 
@@ -1974,6 +1975,55 @@ people-in-a-house-or-a-flat:
   follows: equations
   members:
     occupants-and-internal-gains.formula-of-houses-and-of-flats: { equations: as-in-the-equations, figure: as-in-the-figure }
+
+electricity-of-a-tank-for-both-uses-without-a-demand:
+  question: 'A tank serves the hot water and the heating of the rooms. In an hour in which nobody asks for heat, its heater still warms it. For which use does that electricity count?'
+  answers:
+    hot-water: 'For the hot water. The tank is kept warm for it all year.'
+    heating: 'For the heating. A page on heaters at rest says this.'
+  follows: hot-water
+  members:
+    tank-totals.tank-for-both-without-a-demand: { hot-water: hot-water, heating: heating }
+    cold-store-totals.hour-without-a-demand: { hot-water: hot-water, heating: heating }
+
+setpoints-of-a-tank-with-a-cold-reserve:
+  question: 'How warm must the bottom and the top of a tank with a cold reserve be?'
+  answers:
+    fixed: '15 °C at the bottom and 65 °C at the top, as the text says in words.'
+    entered: 'As the project says.'
+  follows: fixed
+  members:
+    cold-store-zones.values-of-the-setpoints: { fixed: 15-and-65, entered: entered }
+    cold-store-demand-on-the-water-heat-pump.values-of-the-setpoints: { fixed: 15-and-65, entered: entered }
+    cold-store-demand-on-the-co2-heat-pump.values-of-the-setpoints: { fixed: 15-and-65, entered: entered }
+
+rest-power-of-the-machines-at-a-cold-reserve:
+  question: 'Two heat pumps around a tank make hot water and then heat the rooms in the same hour. Is their power at rest counted once or twice?'
+  answers:
+    once: 'Once, with the hot water, for the whole hour.'
+    twice: 'With the hot water, and again with the heating.'
+  follows: once
+  members:
+    cold-store-water-heat-pump.power-at-rest-in-an-hour-with-heating: { once: once, twice: twice }
+    cold-store-co2-heat-pump.power-at-rest-in-an-hour-with-heating: { once: once, twice: twice }
+
+losses-of-the-cold-bottom-of-a-tank:
+  question: 'A heat pump keeps the bottom of a tank at 15 °C. The losses of the tank cool that bottom too. Does the machine take those losses on top, or does it take less heat because of them?'
+  answers:
+    on-top: 'On top. The formula has a plus sign.'
+    less: 'Less. The bottom then ends at exactly 15 °C.'
+  follows: on-top
+  members:
+    cold-store-demand-on-the-water-heat-pump.losses-of-the-cold-zone: { on-top: as-printed, less: taken-off }
+
+small-load-of-the-heat-pump-at-a-cold-reserve:
+  question: 'The heat pump that cools the bottom of the tank also helps to heat the rooms. How long does it run at a very small load then?'
+  answers:
+    emitters: 'As long as the radiators or floors ask, as for a machine that heats the rooms directly.'
+    hot-water: '26 minutes, as when it makes hot water.'
+  follows: emitters
+  members:
+    cold-store-water-heat-pump.time-when-the-load-is-small: { emitters: by-the-emitter, hot-water: hot-water }
 
 hot-water-pipes-in-the-hour-after-use:
   question: 'Hot water stays behind in the pipes after a tap closes. Do the pipes also lose heat in the next hour, when nobody draws water?'

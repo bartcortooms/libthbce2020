@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 204 |
-| Contradictions | Two places in the text disagree | 710 |
-| Gaps | The text does not say what to do, or leaves something undefined | 879 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 412 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 208 |
+| Contradictions | Two places in the text disagree | 713 |
+| Gaps | The text does not say what to do, or leaves something undefined | 891 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 420 |
 
 ## Errors
 
@@ -315,6 +315,42 @@ Status: No official answer known. The energy balance decides.
 - `per-second` **(chosen)**: Yes. The flow is then in kg/s.
 
 Status: Shown from the units. No official correction known.
+
+### How warm must the bottom and the top of the tank be?
+
+[What a tank with a cold reserve asks of its CO2 heat pump](components/cold-store-demand-on-the-co2-heat-pump.yaml), `values-of-the-setpoints` · Eqs. 3318 to 3320, p. 1795, and the steps on pp. 1806 to 1815, against Table 417, p. 1787
+
+- `15-and-65` **(chosen)**: 15 °C at the bottom and 65 °C at the top.
+- `entered`: As the project says. No list has them as something to enter.
+
+Status: Page 1784 settles it. No official correction known.
+
+### How warm must the bottom and the top of the tank be?
+
+[What a tank with a cold reserve asks of its water heat pump](components/cold-store-demand-on-the-water-heat-pump.yaml), `values-of-the-setpoints` · Eqs. 3318 to 3320, p. 1795, and the steps on pp. 1806 to 1815, against Table 417, p. 1787
+
+- `15-and-65` **(chosen)**: 15 °C at the bottom and 65 °C at the top.
+- `entered`: As the project says. No list has them as something to enter.
+
+Status: Page 1784 settles it. No official correction known.
+
+### How does the volume go on if the CO2 heat pump sends in more than one zone?
+
+[Temperatures in a tank with a cold reserve after each step of the hour](components/cold-store-zones.yaml), `water-that-is-left-over` · The loop over j in steps E8 and C7, pp. 1808 and 1815
+
+- `never-more-than-one-zone` **(chosen)**: It cannot. The machine never gives the tank more than was asked, which is the heat of one zone.
+- `several-passes`: In up to five passes. The box prints Vb(j) = MIN[Vb(j−1); Vz_min], and this loses the rest after two of them, because Vb(j−1) is then one zone and not what was left. This is not written out.
+
+Status: Shown from the steps themselves. No official answer known.
+
+### How warm must the bottom and the top of the tank be?
+
+[Temperatures in a tank with a cold reserve after each step of the hour](components/cold-store-zones.yaml), `values-of-the-setpoints` · Eqs. 3318 to 3320, p. 1795, and the steps on pp. 1806 to 1815, against Table 417, p. 1787
+
+- `15-and-65` **(chosen)**: 15 °C at the bottom and 65 °C at the top.
+- `entered`: As the project says. No list has them as something to enter.
+
+Status: Page 1784 settles it. No official correction known.
 
 ### Which two electric powers does a boiler between part load and full load lie between?
 
@@ -3170,6 +3206,33 @@ Status: No official answer known. No effect for one home.
 - `from-a-quarter`: It starts at a quarter of the height, so zone 1 has no part in it.
 
 Status: The text settles it.
+
+### At which temperature does the machine give its heat?
+
+[What a tank with a cold reserve asks of its water heat pump](components/cold-store-demand-on-the-water-heat-pump.yaml), `water-that-the-machine-warms` · θaval in step E4, p. 1809, and in step C3, p. 1816
+
+- `each-as-printed` **(chosen)**: For hot water at the mean of zone 2 now and in the hour before. For heating at zone 2 with half of the rise in the condenser.
+- `as-for-heating`: At zone 2 with half of the rise in both.
+
+Status: No official answer known.
+
+### Which heat does the generation count as given?
+
+[Results of a tank with a cold reserve and its two heat pumps in one hour](components/cold-store-totals.yaml), `heat-that-counts-as-given` · Qfou in the boxes of results, pp. 1804 and 1811, against Qrest_ch there and Eq. 1028, p. 677
+
+- `heat-that-the-uses-got` **(chosen)**: What the hot water and the rooms got: what they asked less what is still missing.
+- `heat-of-the-machines`: What the machines gave, Qfou_PAC_Eau_Eau + Qsout_PAC_Eau_Eau + Qfou_PAC_CO2, as the boxes print. In an hour in which the tank is refilled that is more than was asked. It is one sum for both uses, and is not written out.
+
+Status: Shown from the equations. No official answer known.
+
+### From which temperature does the CO2 heat pump warm the water that it sends into the top?
+
+[Temperatures in a tank with a cold reserve after each step of the hour](components/cold-store-zones.yaml), `water-through-the-co2-heat-pump` · The first box of steps E8 and C7, pp. 1808 and 1815, against pp. 1784, 1807 and 1814 and Eq. 1787, p. 1098
+
+- `as-printed`: From that of zone 4 (E8) or zone 3 (C7). The volume is then the heat divided by a small difference, and far too large. With 62 °C at the top and 15 °C at the bottom the tank gains some sixteen times a small amount of heat that the machine gave, and more than twice the heat of a full zone, when all of it ends at 65 °C. It needs up to five passes, which are not written out.
+- `from-the-bottom` **(chosen)**: From that of zone 1, where the machine takes the water.
+
+Status: No official correction known.
 
 ### Does each service count its losses and electricity over the whole hour, also when the boiler serves both?
 
@@ -10290,6 +10353,106 @@ Status: No official answer known.
 
 Status: The text itself settles it.
 
+### What holds for a compressor that can slow down but has a minimum load of 1?
+
+[The CO2 heat pump of a tank with a cold reserve, in one hour](components/cold-store-co2-heat-pump.yaml), `minimum-load-of-1` · The factor (1 − LR) / (1 − LRLRcontmin) and the test before it, pp. 1810 and 1817
+
+- `as-on-off` **(chosen)**: It is counted as one that switches on and off. Ccp_util then has no effect.
+- `as-printed`: At full load it is counted as one that slows down, and the formula divides 0 by 0.
+
+Status: No official answer known.
+
+### What are the two differences of temperature in the machine, and does the evaporator make the source cooler or warmer than the bottom of the tank?
+
+[What a tank with a cold reserve asks of its water heat pump](components/cold-store-demand-on-the-water-heat-pump.yaml), `sign-of-the-two-differences` · Δθevap and Δθcond in steps E4 and C3, pp. 1809 and 1816, which no list names
+
+- `change-of-the-water` **(chosen)**: Each is the change of the water that passes. The evaporator cools it, so Δθevap is below 0. Both are 5 K if nothing else is known.
+- `size-of-the-change`: Each is the size of the change, above 0. The source then counts as 2.5 K warmer than the bottom of the tank instead of cooler. Pass 5 for dtheta_evap, which the domain refuses.
+
+Status: No official answer known.
+
+### Which temperature of the hot water pipes must the top of the tank exceed?
+
+[Hot water taken from a tank with a cold reserve](components/cold-store-draw.yaml), `temperature-that-the-hot-water-needs` · Tecs_max of the generation, pp. 1785 and 1805, with Eq. 982, p. 665, and Eqs. 1976 and 2071, pp. 1178 and 1204
+
+- `departure-of-the-pipes` **(chosen)**: The highest temperature at which hot water leaves for the pipes of the generation.
+- `highest-in-the-year`: The highest one of the whole year, as for the setpoint of an ordinary tank. Pass that value in every hour.
+
+Status: No official answer known.
+
+### Which temperature of the heating networks must the tank exceed?
+
+[Heat for the rooms from a tank with a cold reserve](components/cold-store-heat-for-the-rooms.yaml), `temperature-that-the-heating-needs` · Tch_max of the generation, pp. 1785 and 1812
+
+- `highest-of-the-networks` **(chosen)**: The highest average of departure and return under design conditions, of all networks. It is the same in every hour (Eq. 980, p. 664).
+- `of-this-hour`: The temperature at which water must leave for the heating in this hour. Pass theta_depart_aval_ch of heating-water-at-a-tank.
+- `highest-departure`: The highest temperature at which water leaves for the networks, theta_dep_dim_ch of pipes-between-groups. Pass that value.
+
+Status: No official answer known.
+
+### To which use does the electricity go in the heating season if neither hot water nor heating asks for heat?
+
+[Results of a tank with a cold reserve and its two heat pumps in one hour](components/cold-store-totals.yaml), `hour-without-a-demand` · The last two formulas on p. 1811, which then divide by 0
+
+- `hot-water` **(chosen)**: To hot water.
+- `heating`: To heating.
+
+Status: No official answer known.
+
+### Do the losses warm the home if the tank stands outside the heated volume?
+
+[Results of a tank with a cold reserve and its two heat pumps in one hour](components/cold-store-totals.yaml), `tank-outside-the-heated-volume` · ΦVC = Pe, p. 1804
+
+- `only-inside` **(chosen)**: Only if the generation is in the heated volume.
+- `always`: Always, as printed. Pass 1 for Id_pos_gen.
+
+Status: No official answer known.
+
+### What holds for a compressor that can slow down but has a minimum load of 1?
+
+[The water heat pump that keeps the bottom of a tank cold, in one hour](components/cold-store-water-heat-pump.yaml), `minimum-load-of-1` · The factor (1 − LR) / (1 − LRLRcontmin) and the test before it, pp. 1809 and 1816
+
+- `as-on-off` **(chosen)**: It is counted as one that switches on and off. Ccp_util then has no effect.
+- `as-printed`: At full load it is counted as one that slows down, and the formula divides 0 by 0.
+
+Status: No official answer known.
+
+### Which time of running at a very small load, Dfou0, holds for this machine while it helps to heat the rooms?
+
+[The water heat pump that keeps the bottom of a tank cold, in one hour](components/cold-store-water-heat-pump.yaml), `time-when-the-load-is-small` · Dfou0, p. 1792, which refers to § 8.23, and step C3, p. 1816
+
+- `by-the-emitter` **(chosen)**: That of the emitters (Table 216, p. 809): 32, 19, 6 or 2 minutes. For hot water it is 26.
+- `hot-water`: 26 minutes, as for hot water, because the machine works with the water of a tank in both runs. Pass 26 in both.
+
+Status: No official answer known.
+
+### What is Pcircu?
+
+[The water heat pump that keeps the bottom of a tank cold, in one hour](components/cold-store-water-heat-pump.yaml), `power-of-the-pumps` · The last line of steps E4 and C3, pp. 1809 and 1816
+
+- `entered` **(chosen)**: The power of the pumps of this machine, which the project gives.
+- `none`: Nothing, because no list has it. Pass 0.
+
+Status: No official answer known.
+
+### How do the zones mix?
+
+[Temperatures in a tank with a cold reserve after each step of the hour](components/cold-store-zones.yaml), `mixing-of-the-zones` · “Calcul_melange_zones”, called on pp. 1805, 1807, 1808, 1812, 1813 and 1815
+
+- `as-in-other-tanks` **(chosen)**: As in sheet 9.9: a zone that is warmer than the one above mixes with it, and with the next ones, until no zone is warmer than the one above.
+- `no-mixing`: Not at all. A warm zone then stays below a cooler one.
+
+Status: No official answer known.
+
+### Does the highest temperature that the tank allows limit the zones?
+
+[Temperatures in a tank with a cold reserve after each step of the hour](components/cold-store-zones.yaml), `highest-temperature-of-the-tank` · θmax, p. 1785, which no step uses
+
+- `no-limit` **(chosen)**: No. It is only a characteristic of the product.
+- `limited`: Yes, as in Eq. 1779 (p. 1095) for ordinary tanks. A zone above it falls to it, and the heat is lost. This needs one more input and is not written out.
+
+Status: No official answer known.
+
 ### What is Waux_min?
 
 [Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `undefined-electric-power` · Eqs. 1093 and 1096, pp. 705–706, against Table 114, p. 696
@@ -13865,6 +14028,15 @@ Status: No official answer known.
 - `the-larger-class`: The one of the machines above 100 kW, 0.60.
 
 In 2012: The same gap (pp. 724, 730 and 731).
+
+Status: No official answer known.
+
+### In which order do the tables of the two heat pumps around a tank with a cold reserve grow from the pivot?
+
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `filling-around-a-cold-store` · Pages 1796 to 1803, which print coefficients and no order, against Eqs. 1238 and 1239, pp. 762 and 763, and sheet 16.5, p. 1446
+
+- `as-here` **(chosen)**: As for all machines of sheet 8.23: first the column of the pivot, and then every row from that column.
+- `as-for-a-co2-heat-pump`: As for the CO2 heat pumps of sheet 16.5: first the row of the pivot, and then every column from that row. It differs only if some cells beside the pivot are entered.
 
 Status: No official answer known.
 
@@ -19023,6 +19195,78 @@ Status: No official answer known.
 - `all-units`: That of all units on the loop together, as the tables say.
 
 Status: No official answer known. No effect with one unit.
+
+### Is the power at rest counted once or twice in an hour with hot water and heating?
+
+[The CO2 heat pump of a tank with a cold reserve, in one hour](components/cold-store-co2-heat-pump.yaml), `power-at-rest-in-an-hour-with-heating` · Pabs_LR in steps E7 and C6, pp. 1810 and 1817
+
+- `once` **(chosen)**: Once, with the hot water, for the whole hour.
+- `twice`: With the hot water and again with the heating, if the machine works then.
+
+Status: The steps settle it. No official answer known.
+
+### Does the machine take more heat from the bottom if the bottom loses heat by itself?
+
+[What a tank with a cold reserve asks of its water heat pump](components/cold-store-demand-on-the-water-heat-pump.yaml), `losses-of-the-cold-zone` · The first formula of step E3, p. 1806, with step E5, p. 1807
+
+- `as-printed` **(chosen)**: Yes. The losses of zone 1 are added. In a room that is warmer than the bottom they are below 0, so the machine takes less.
+- `taken-off`: No. They are taken off, and the bottom then ends the hour at exactly 15 °C.
+
+Status: No official answer known.
+
+### Who adds the heat that the tank could not give in the hour before, the generation or the tank?
+
+[Hot water taken from a tank with a cold reserve](components/cold-store-draw.yaml), `energy-left-over` · The first box of step E1, p. 1805, with Eq. 1016, p. 673
+
+- `the-tank` **(chosen)**: The tank, as printed. Qreq_ecs is then the demand of this hour alone.
+- `the-generation`: The generation. Qreq_ecs has it already, and the tank does not add it.
+
+Status: The step itself settles it. No official answer known.
+
+### How many passes can one hour have, four or five?
+
+[Hot water taken from a tank with a cold reserve](components/cold-store-draw.yaml), `number-of-passes` · The test i ≤ Nbiter after the calculation of pass i, p. 1805, with Eq. 3316, p. 1795
+
+- `five` **(chosen)**: Five. After the fourth pass the test still holds, so a fifth follows if heat is missing.
+- `four`: Four, the number of zones. Leave out the run draw-5 and pass on what draw-4 left.
+
+Status: The step itself settles it. No official answer known.
+
+### Do the losses count with the temperatures at the start of the hour or after the draws?
+
+[Heat that a tank with a cold reserve loses in one hour](components/cold-store-losses.yaml), `time-of-the-losses` · Eq. 3321, p. 1796, against step E2, p. 1806
+
+- `start-of-the-hour` **(chosen)**: Those at the start, the end of the hour before.
+- `after-the-draws`: Those after the draws of hot water. Pass the results of the run draw-5 of cold-store-zones.
+
+Status: The step itself settles it. No official answer known.
+
+### Does the count of hours with missing hot water start again after an hour in which nothing was missing?
+
+[Results of a tank with a cold reserve and its two heat pumps in one hour](components/cold-store-totals.yaml), `count-that-never-falls` · The box with Nbhreport, p. 1805, and Table 417, p. 1786
+
+- `never` **(chosen)**: No. It counts all such hours of the year.
+- `starts-again`: Yes. Only hours in a row count.
+
+Status: The step settles it. No official answer known.
+
+### Is the power at rest counted once or twice in an hour with hot water and heating?
+
+[The water heat pump that keeps the bottom of a tank cold, in one hour](components/cold-store-water-heat-pump.yaml), `power-at-rest-in-an-hour-with-heating` · Pabs_LR in steps E4 and C3, pp. 1809 and 1816
+
+- `once` **(chosen)**: Once, with the hot water, for the whole hour.
+- `twice`: With the hot water and again with the heating, if the machine works then.
+
+Status: The steps settle it. No official answer known.
+
+### Does the power at rest warm the tank while the machine stands still?
+
+[The water heat pump that keeps the bottom of a tank cold, in one hour](components/cold-store-water-heat-pump.yaml), `heat-of-a-machine-at-rest` · The box for a machine that stands still and Qfou in step E4, p. 1809
+
+- `it-does` **(chosen)**: Yes. The heat given is the heat taken plus all electricity, also if nothing is taken.
+- `only-while-it-works`: No. A machine that stands still gives nothing.
+
+Status: The step settles it. No official answer known.
 
 ### What is the loss at rest if the air is warmer than the water?
 

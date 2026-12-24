@@ -1,0 +1,3721 @@
+{
+ "component": "cold-store-totals",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-E1-hours-previous",
+   "origin": "independent-reading",
+   "why": "report at h-1 zero, report at h not zero: not counted",
+   "given": {
+    "Q_req_ECS": 9000,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 0,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 9000,
+    "Q_reste_CH": 0,
+    "phi_pertes": 0,
+    "Id_pos_gen": 1,
+    "Aut_ch": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 3
+   },
+   "expect": {
+    "nbh_report": 3,
+    "alerte_report": 0
+   }
+  },
+  {
+   "id": "reader-E1-hours-stop",
+   "origin": "independent-reading",
+   "why": "the 25th hour stops the calculation",
+   "given": {
+    "Q_req_ECS": 9000,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 0,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 9800,
+    "Q_reste_CH": 0,
+    "phi_pertes": 0,
+    "Id_pos_gen": 1,
+    "Aut_ch": 1,
+    "Q_report_hour_1": 800,
+    "nbh_report_1": 24
+   },
+   "expect": {
+    "nbh_report": 25,
+    "alerte_report": 1
+   }
+  },
+  {
+   "id": "reader-hour-water-1-first",
+   "origin": "independent-reading",
+   "why": "hot water only, first hour of the year (3318)-(3320)",
+   "given": {
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 300,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 116.15,
+    "Id_pos_gen": 1,
+    "Aut_ch": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_3_50": 300,
+    "Q_cef_1_50": 0,
+    "phi_vc_sto": 116.15,
+    "nbh_report": 0
+   }
+  },
+  {
+   "id": "reader-hour-water-2-after-1",
+   "origin": "independent-reading",
+   "why": "next hour, large draw",
+   "given": {
+    "Q_req_ECS": 31000,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 12949.7549401491,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 94.2214875322442,
+    "Id_pos_gen": 1,
+    "Aut_ch": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_3_50": 12949.7549401491,
+    "Q_cef_1_50": 0,
+    "phi_vc_sto": 94.2214875322442,
+    "nbh_report": 0
+   }
+  },
+  {
+   "id": "reader-hour-water-3-after-2",
+   "origin": "independent-reading",
+   "why": "next hour, no draw",
+   "given": {
+    "Q_req_ECS": 0,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 300,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 94.6313477964139,
+    "Id_pos_gen": 1,
+    "Aut_ch": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_3_50": 300,
+    "Q_cef_1_50": 0,
+    "phi_vc_sto": 94.6313477964139,
+    "nbh_report": 0
+   }
+  },
+  {
+   "id": "reader-hour-water-4-cold-tank",
+   "origin": "independent-reading",
+   "why": "zone 4 too cold: the CO2 machine gives hot water directly, a part is reported",
+   "given": {
+    "Q_req_ECS": 39000,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 13000.8869475494,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 27567.5915913615,
+    "Q_reste_CH": 0,
+    "phi_pertes": 42.78,
+    "Id_pos_gen": 1,
+    "Aut_ch": 0,
+    "Q_report_hour_1": 2300,
+    "nbh_report_1": 2
+   },
+   "expect": {
+    "Q_cef_3_50": 13000.8869475494,
+    "Q_cef_1_50": 0,
+    "phi_vc_sto": 42.78,
+    "nbh_report": 3
+   }
+  },
+  {
+   "id": "reader-hour-water-5",
+   "origin": "independent-reading",
+   "why": "zone 4 at 61 C, part of a zone drawn",
+   "given": {
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 9006.57083029572,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 117.3,
+    "Id_pos_gen": 1,
+    "Aut_ch": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_3_50": 9006.57083029572,
+    "Q_cef_1_50": 0,
+    "phi_vc_sto": 117.3,
+    "nbh_report": 0
+   }
+  },
+  {
+   "id": "reader-hour-heating-1-first",
+   "origin": "independent-reading",
+   "why": "heating season, first hour of the year",
+   "given": {
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 7400,
+    "Q_cons_eau_ecs": 60,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 300,
+    "Q_cons_CO2_ch": 12347.9608312159,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 134.55,
+    "Id_pos_gen": 1,
+    "Aut_ch": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_3_50": 6679.82556512628,
+    "Q_cef_1_50": 6028.13526608957,
+    "phi_vc_sto": 134.55,
+    "nbh_report": 0
+   }
+  },
+  {
+   "id": "reader-hour-heating-2-after-1",
+   "origin": "independent-reading",
+   "why": "next hour; the heat not given for heating comes back through the generation",
+   "given": {
+    "Q_req_ECS": 21000,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 60,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 300,
+    "Q_cons_CO2_ch": 14356.9075101274,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 152.98084939851,
+    "Id_pos_gen": 1,
+    "Aut_ch": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_3_50": 10199.8368882071,
+    "Q_cef_1_50": 4517.0706219203,
+    "phi_vc_sto": 152.98084939851,
+    "nbh_report": 0
+   }
+  },
+  {
+   "id": "reader-hour-heating-3-after-2",
+   "origin": "independent-reading",
+   "why": "next hour, no hot water",
+   "given": {
+    "Q_req_ECS": 0,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 60,
+    "Q_cons_eau_ch": 1247.29689274425,
+    "Q_cons_CO2_ecs": 300,
+    "Q_cons_CO2_ch": 12162.7358400433,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 15.6510081176965,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 143.151966327657,
+    "Id_pos_gen": 1,
+    "Aut_ch": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_3_50": 0,
+    "Q_cef_1_50": 13785.6837409053,
+    "phi_vc_sto": 143.151966327657,
+    "nbh_report": 0
+   }
+  },
+  {
+   "id": "reader-hour-heating-4",
+   "origin": "independent-reading",
+   "why": "both machines in both passes",
+   "given": {
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555.156491059392,
+    "Q_cons_eau_ch": 611.745128383307,
+    "Q_cons_CO2_ecs": 12468.4446582359,
+    "Q_cons_CO2_ch": 1751.98259060663,
+    "W_aux_pro_ecs": 6.65294608341921,
+    "W_aux_pro_ch": 7.81894620187531,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 135.7,
+    "Id_pos_gen": 1,
+    "Aut_ch": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_3_50": 7216.84378495306,
+    "Q_cef_1_50": 8184.95697561749,
+    "phi_vc_sto": 135.7,
+    "nbh_report": 0
+   }
+  },
+  {
+   "id": "reader-hour-heating-4-losses-subtracted",
+   "origin": "independent-reading",
+   "why": "same data",
+   "given": {
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 550.909692697775,
+    "Q_cons_eau_ch": 613.387250373984,
+    "Q_cons_CO2_ecs": 12468.1787359196,
+    "Q_cons_CO2_ch": 1748.56929117794,
+    "W_aux_pro_ecs": 6.59543506255362,
+    "W_aux_pro_ch": 7.83815533060823,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 135.7,
+    "Id_pos_gen": 1,
+    "Aut_ch": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_3_50": 7213.88138266355,
+    "Q_cef_1_50": 8181.5971778989,
+    "phi_vc_sto": 135.7,
+    "nbh_report": 0
+   }
+  },
+  {
+   "id": "reader-hour-heating-4-circulator-is-Paux",
+   "origin": "independent-reading",
+   "why": "same data",
+   "given": {
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555.156491059392,
+    "Q_cons_eau_ch": 611.745128383307,
+    "Q_cons_CO2_ecs": 12468.4446582359,
+    "Q_cons_CO2_ch": 1751.98259060663,
+    "W_aux_pro_ecs": 4.98970956256441,
+    "W_aux_pro_ch": 5.86420965140648,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 135.7,
+    "Id_pos_gen": 1,
+    "Aut_ch": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_3_50": 7215.14850614249,
+    "Q_cef_1_50": 8183.03428135673,
+    "phi_vc_sto": 135.7,
+    "nbh_report": 0
+   }
+  },
+  {
+   "id": "reader-hour-heating-5-no-request",
+   "origin": "independent-reading",
+   "why": "both requests zero: 0/0 as printed, electricity to heating",
+   "given": {
+    "Q_req_ECS": 0,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 257.256761304067,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 12415.0209761823,
+    "Q_cons_CO2_ch": 775.67859655292,
+    "W_aux_pro_ecs": 2.62111133577919,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 135.7,
+    "Id_pos_gen": 1,
+    "Aut_ch": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_3_50": 0,
+    "Q_cef_1_50": 13450.5774453751,
+    "phi_vc_sto": 135.7,
+    "nbh_report": 0
+   },
+   "readings": {
+    "hour-without-a-demand": "heating"
+   }
+  },
+  {
+   "id": "reader-hour-heating-5-no-request-to-water",
+   "origin": "independent-reading",
+   "why": "same, electricity to hot water",
+   "given": {
+    "Q_req_ECS": 0,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 257.256761304067,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 12415.0209761823,
+    "Q_cons_CO2_ch": 775.67859655292,
+    "W_aux_pro_ecs": 2.62111133577919,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 135.7,
+    "Id_pos_gen": 1,
+    "Aut_ch": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_3_50": 13450.5774453751,
+    "Q_cef_1_50": 0,
+    "phi_vc_sto": 135.7,
+    "nbh_report": 0
+   }
+  },
+  {
+   "id": "reader-hour-heating-6-shortage",
+   "origin": "independent-reading",
+   "why": "very cold: hot water and heating both reported",
+   "given": {
+    "Q_req_ECS": 39000,
+    "Q_req_CH": 26000,
+    "Q_cons_eau_ecs": 60,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 13002.247566638,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 27563.3018948059,
+    "Q_reste_CH": 26000,
+    "phi_pertes": 61.18,
+    "Id_pos_gen": 1,
+    "Aut_ch": 1,
+    "Q_report_hour_1": 2300,
+    "nbh_report_1": 2
+   },
+   "expect": {
+    "Q_cef_3_50": 7837.3485399828,
+    "Q_cef_1_50": 5224.8990266552,
+    "phi_vc_sto": 61.18,
+    "nbh_report": 3
+   }
+  },
+  {
+   "id": "winter-hour-for-the-rooms-from-the-co2-heat-pump-only",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 14782,
+    "Q_cef_3_50": 0,
+    "Q_fou_ECS": 0,
+    "Q_fou_CH": 9300,
+    "phi_vc_sto": 136,
+    "nbh_report": 0,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 13030,
+    "Q_cons_tot_ch": 1752,
+    "part_ch": 1
+   }
+  },
+  {
+   "id": "winter-hour-with-both-and-the-water-machine-off",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 7855.5771428571425,
+    "Q_cef_3_50": 6926.4228571428575,
+    "Q_fou_ECS": 8200,
+    "Q_fou_CH": 9300,
+    "phi_vc_sto": 136,
+    "nbh_report": 0,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 13030,
+    "Q_cons_tot_ch": 1752,
+    "part_ch": 0.5314285714285715
+   }
+  },
+  {
+   "id": "winter-hour-with-both",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 8185.062857142857,
+    "Q_cef_3_50": 7216.937142857143,
+    "Q_fou_ECS": 8200,
+    "Q_fou_CH": 9300,
+    "phi_vc_sto": 136,
+    "nbh_report": 0,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 13030,
+    "Q_cons_tot_ch": 2372,
+    "part_ch": 0.5314285714285715
+   }
+  },
+  {
+   "id": "summer-hour",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 12468,
+    "Q_fou_ECS": 8200,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 136,
+    "nbh_report": 0,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 12468,
+    "Q_cons_tot_ch": 0,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "summer-hour-without-a-demand",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 100,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 100,
+    "Q_fou_ECS": 0,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 136,
+    "nbh_report": 0,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 100,
+    "Q_cons_tot_ch": 0,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "winter-hour-for-the-rooms-only",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 15402,
+    "Q_cef_3_50": 0,
+    "Q_fou_ECS": 0,
+    "Q_fou_CH": 9300,
+    "phi_vc_sto": 136,
+    "nbh_report": 0,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 13030,
+    "Q_cons_tot_ch": 2372,
+    "part_ch": 1
+   }
+  },
+  {
+   "id": "winter-hour-for-hot-water-only",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 15402,
+    "Q_fou_ECS": 8200,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 136,
+    "nbh_report": 0,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 13030,
+    "Q_cons_tot_ch": 2372,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "winter-hour-without-a-demand-refills-the-tank",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 15402,
+    "Q_fou_ECS": 0,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 136,
+    "nbh_report": 0,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 13030,
+    "Q_cons_tot_ch": 2372,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "both-are-short-of-heat",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 300,
+    "Q_reste_CH": 2000,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 1000,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 8185.062857142857,
+    "Q_cef_3_50": 7216.937142857143,
+    "Q_fou_ECS": 8900,
+    "Q_fou_CH": 7300,
+    "phi_vc_sto": 136,
+    "nbh_report": 1,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 13030,
+    "Q_cons_tot_ch": 2372,
+    "part_ch": 0.5314285714285715
+   }
+  },
+  {
+   "id": "all-that-was-asked-is-missing",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 9200,
+    "Q_reste_CH": 9300,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 1000,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 8185.062857142857,
+    "Q_cef_3_50": 7216.937142857143,
+    "Q_fou_ECS": 0,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 136,
+    "nbh_report": 1,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 13030,
+    "Q_cons_tot_ch": 2372,
+    "part_ch": 0.5314285714285715
+   }
+  },
+  {
+   "id": "hour-24-with-missing-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 300,
+    "Q_reste_CH": 2000,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 1000,
+    "nbh_report_1": 23
+   },
+   "expect": {
+    "Q_cef_1_50": 8185.062857142857,
+    "Q_cef_3_50": 7216.937142857143,
+    "Q_fou_ECS": 8900,
+    "Q_fou_CH": 7300,
+    "phi_vc_sto": 136,
+    "nbh_report": 24,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 13030,
+    "Q_cons_tot_ch": 2372,
+    "part_ch": 0.5314285714285715
+   }
+  },
+  {
+   "id": "hour-25-with-missing-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 300,
+    "Q_reste_CH": 2000,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 1000,
+    "nbh_report_1": 24
+   },
+   "expect": {
+    "Q_cef_1_50": 8185.062857142857,
+    "Q_cef_3_50": 7216.937142857143,
+    "Q_fou_ECS": 8900,
+    "Q_fou_CH": 7300,
+    "phi_vc_sto": 136,
+    "nbh_report": 25,
+    "alerte_report": 1
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 13030,
+    "Q_cons_tot_ch": 2372,
+    "part_ch": 0.5314285714285715
+   }
+  },
+  {
+   "id": "after-hour-25-nothing-missing",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 25
+   },
+   "expect": {
+    "Q_cef_1_50": 8185.062857142857,
+    "Q_cef_3_50": 7216.937142857143,
+    "Q_fou_ECS": 8200,
+    "Q_fou_CH": 9300,
+    "phi_vc_sto": 136,
+    "nbh_report": 25,
+    "alerte_report": 1
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 13030,
+    "Q_cons_tot_ch": 2372,
+    "part_ch": 0.5314285714285715
+   }
+  },
+  {
+   "id": "hot-water-only-now-missing",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 300,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 8185.062857142857,
+    "Q_cef_3_50": 7216.937142857143,
+    "Q_fou_ECS": 7900,
+    "Q_fou_CH": 9300,
+    "phi_vc_sto": 136,
+    "nbh_report": 0,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 13030,
+    "Q_cons_tot_ch": 2372,
+    "part_ch": 0.5314285714285715
+   }
+  },
+  {
+   "id": "tank-in-a-cellar",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 8185.062857142857,
+    "Q_cef_3_50": 7216.937142857143,
+    "Q_fou_ECS": 8200,
+    "Q_fou_CH": 9300,
+    "phi_vc_sto": 0,
+    "nbh_report": 0,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 13030,
+    "Q_cons_tot_ch": 2372,
+    "part_ch": 0.5314285714285715
+   }
+  },
+  {
+   "id": "cold-tank-in-a-warm-room",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": -12,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 8185.062857142857,
+    "Q_cef_3_50": 7216.937142857143,
+    "Q_fou_ECS": 8200,
+    "Q_fou_CH": 9300,
+    "phi_vc_sto": -12,
+    "nbh_report": 0,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 13030,
+    "Q_cons_tot_ch": 2372,
+    "part_ch": 0.5314285714285715
+   }
+  },
+  {
+   "id": "refused-rooms-that-ask-in-summer",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-season",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0.5,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": -1,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-heating",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": -1,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-missing-than-asked",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 9201,
+    "Q_reste_CH": 2000,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 1000,
+    "nbh_report_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-missing-than-the-rooms-asked",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 300,
+    "Q_reste_CH": 9301,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 1000,
+    "nbh_report_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-rest",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": -1,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-rest-for-the-rooms",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": -1,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-rest-of-the-hour-before",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": -1,
+    "nbh_report_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-inside",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 0.5,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-count",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": -1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-an-hour-in-the-count",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 1.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-water-machine-that-makes-electricity-for-water",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": -1,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-water-machine-that-makes-electricity-for-rooms",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": -1,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-co2-machine-that-makes-electricity-for-water",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": -1,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-co2-machine-that-makes-electricity-for-rooms",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": -1,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-pump-that-makes-electricity-for-water",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": -1,
+    "W_aux_pro_ch": 8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-pump-that-makes-electricity-for-rooms",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8200,
+    "Q_req_CH": 9300,
+    "Q_cons_eau_ecs": 555,
+    "Q_cons_eau_ch": 612,
+    "Q_cons_CO2_ecs": 12468,
+    "Q_cons_CO2_ch": 1752,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": -1,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 136,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 397,
+    "Q_cons_eau_ecs": 621.8,
+    "Q_cons_eau_ch": 1064.5,
+    "Q_cons_CO2_ecs": 5706.5,
+    "Q_cons_CO2_ch": 7341.4,
+    "W_aux_pro_ecs": 17.7,
+    "W_aux_pro_ch": 50.9,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 210,
+    "phi_pertes": 84.5,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 14802.8,
+    "Q_cef_3_50": 0,
+    "Q_fou_ECS": 0,
+    "Q_fou_CH": 187,
+    "phi_vc_sto": 0,
+    "nbh_report": 0,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 6346,
+    "Q_cons_tot_ch": 8456.8,
+    "part_ch": 1
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 12420,
+    "Q_req_CH": 16400,
+    "Q_cons_eau_ecs": 39.9,
+    "Q_cons_eau_ch": 894.8,
+    "Q_cons_CO2_ecs": 7274.3,
+    "Q_cons_CO2_ch": 6515.4,
+    "W_aux_pro_ecs": 40.5,
+    "W_aux_pro_ch": 12.7,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 210.4,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 19471,
+    "nbh_report_1": 8
+   },
+   "expect": {
+    "Q_cef_1_50": 8409.182512144343,
+    "Q_cef_3_50": 6368.417487855656,
+    "Q_fou_ECS": 31891,
+    "Q_fou_CH": 16400,
+    "phi_vc_sto": 210.4,
+    "nbh_report": 9,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 7354.7,
+    "Q_cons_tot_ch": 7422.9,
+    "part_ch": 0.5690492713393477
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 2396,
+    "Q_req_CH": 4243,
+    "Q_cons_eau_ecs": 661.8,
+    "Q_cons_eau_ch": 413.2,
+    "Q_cons_CO2_ecs": 1997,
+    "Q_cons_CO2_ch": 2913.2,
+    "W_aux_pro_ecs": 38.3,
+    "W_aux_pro_ch": 18.1,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 156.3,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 1
+   },
+   "expect": {
+    "Q_cef_1_50": 3861.200301250188,
+    "Q_cef_3_50": 2180.3996987498117,
+    "Q_fou_ECS": 2396,
+    "Q_fou_CH": 4243,
+    "phi_vc_sto": 0,
+    "nbh_report": 1,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 2697.1,
+    "Q_cons_tot_ch": 3344.5,
+    "part_ch": 0.6391022744389215
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 1190.7,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 272.6,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 25
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 1190.7,
+    "Q_fou_ECS": 0,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 0,
+    "nbh_report": 25,
+    "alerte_report": 1
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 1190.7,
+    "Q_cons_tot_ch": 0,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 16148,
+    "Q_cons_eau_ecs": 935.9,
+    "Q_cons_eau_ch": 907.5,
+    "Q_cons_CO2_ecs": 4630.4,
+    "Q_cons_CO2_ch": 1956.2,
+    "W_aux_pro_ecs": 28.8,
+    "W_aux_pro_ch": 18.5,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 12835,
+    "phi_pertes": 161.2,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 24
+   },
+   "expect": {
+    "Q_cef_1_50": 8477.3,
+    "Q_cef_3_50": 0,
+    "Q_fou_ECS": 0,
+    "Q_fou_CH": 3313,
+    "phi_vc_sto": 161.2,
+    "nbh_report": 24,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 5595.1,
+    "Q_cons_tot_ch": 2882.2,
+    "part_ch": 1
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 4518,
+    "Q_req_CH": 1153,
+    "Q_cons_eau_ecs": 392.3,
+    "Q_cons_eau_ch": 95.6,
+    "Q_cons_CO2_ecs": 5784.3,
+    "Q_cons_CO2_ch": 3068.7,
+    "W_aux_pro_ecs": 7.4,
+    "W_aux_pro_ch": 39.5,
+    "Q_reste_ECS": 10158,
+    "Q_reste_CH": 637,
+    "phi_pertes": -16.8,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 8402,
+    "nbh_report_1": 25
+   },
+   "expect": {
+    "Q_cef_1_50": 1908.6816081819784,
+    "Q_cef_3_50": 7479.118391818021,
+    "Q_fou_ECS": 2762,
+    "Q_fou_CH": 516,
+    "phi_vc_sto": -16.8,
+    "nbh_report": 26,
+    "alerte_report": 1
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 6184,
+    "Q_cons_tot_ch": 3203.8,
+    "part_ch": 0.20331511197319696
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 4380.6,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 235.8,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 13561,
+    "nbh_report_1": 1
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 4380.6,
+    "Q_fou_ECS": 13561,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 0,
+    "nbh_report": 2,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 4380.6,
+    "Q_cons_tot_ch": 0,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 16824,
+    "Q_req_CH": 14107,
+    "Q_cons_eau_ecs": 1263.5,
+    "Q_cons_eau_ch": 834.8,
+    "Q_cons_CO2_ecs": 5566.9,
+    "Q_cons_CO2_ch": 6460.8,
+    "W_aux_pro_ecs": 19.2,
+    "W_aux_pro_ch": 45.8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 257.7,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 11639,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 6472.226471824383,
+    "Q_cef_3_50": 7718.773528175617,
+    "Q_fou_ECS": 28463,
+    "Q_fou_CH": 14107,
+    "phi_vc_sto": 0,
+    "nbh_report": 1,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 6849.6,
+    "Q_cons_tot_ch": 7341.4,
+    "part_ch": 0.45607966118133914
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 14574,
+    "Q_req_CH": 19782,
+    "Q_cons_eau_ecs": 192.6,
+    "Q_cons_eau_ch": 714.4,
+    "Q_cons_CO2_ecs": 6614,
+    "Q_cons_CO2_ch": 7821.4,
+    "W_aux_pro_ecs": 54.5,
+    "W_aux_pro_ch": 39.5,
+    "Q_reste_ECS": 7474,
+    "Q_reste_CH": 14385,
+    "phi_pertes": -0.8,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 8932,
+    "nbh_report_1": 25
+   },
+   "expect": {
+    "Q_cef_1_50": 8888.19608801956,
+    "Q_cef_3_50": 6548.20391198044,
+    "Q_fou_ECS": 16032,
+    "Q_fou_CH": 5397,
+    "phi_vc_sto": -0.8,
+    "nbh_report": 26,
+    "alerte_report": 1
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 6861.1,
+    "Q_cons_tot_ch": 8575.3,
+    "part_ch": 0.5757946210268948
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 11968,
+    "Q_req_CH": 15617,
+    "Q_cons_eau_ecs": 1321,
+    "Q_cons_eau_ch": 1172.9,
+    "Q_cons_CO2_ecs": 5294.9,
+    "Q_cons_CO2_ch": 385.6,
+    "W_aux_pro_ecs": 48.3,
+    "W_aux_pro_ch": 45.3,
+    "Q_reste_ECS": 8774,
+    "Q_reste_CH": 0,
+    "phi_pertes": 23.3,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 2519,
+    "nbh_report_1": 25
+   },
+   "expect": {
+    "Q_cef_1_50": 4680.853942359979,
+    "Q_cef_3_50": 3587.146057640022,
+    "Q_fou_ECS": 5713,
+    "Q_fou_CH": 15617,
+    "phi_vc_sto": 0,
+    "nbh_report": 26,
+    "alerte_report": 1
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 6664.2,
+    "Q_cons_tot_ch": 1603.8,
+    "part_ch": 0.5661410186695668
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 16390,
+    "Q_req_CH": 12997,
+    "Q_cons_eau_ecs": 82.5,
+    "Q_cons_eau_ch": 702.8,
+    "Q_cons_CO2_ecs": 2840.5,
+    "Q_cons_CO2_ch": 4691.6,
+    "W_aux_pro_ecs": 4.1,
+    "W_aux_pro_ch": 1.8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 88.1,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 24
+   },
+   "expect": {
+    "Q_cef_1_50": 3681.1491509851294,
+    "Q_cef_3_50": 4642.150849014871,
+    "Q_fou_ECS": 16390,
+    "Q_fou_CH": 12997,
+    "phi_vc_sto": 0,
+    "nbh_report": 24,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 2927.1,
+    "Q_cons_tot_ch": 5396.2,
+    "part_ch": 0.44227039166978593
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 5974,
+    "Q_req_CH": 9275,
+    "Q_cons_eau_ecs": 724,
+    "Q_cons_eau_ch": 452.5,
+    "Q_cons_CO2_ecs": 4571,
+    "Q_cons_CO2_ch": 2820.8,
+    "W_aux_pro_ecs": 58.8,
+    "W_aux_pro_ch": 51.2,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 186.8,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 21
+   },
+   "expect": {
+    "Q_cef_1_50": 5278.4597350645945,
+    "Q_cef_3_50": 3399.8402649354057,
+    "Q_fou_ECS": 5974,
+    "Q_fou_CH": 9275,
+    "phi_vc_sto": 186.8,
+    "nbh_report": 21,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 5353.8,
+    "Q_cons_tot_ch": 3324.5,
+    "part_ch": 0.6082366056790609
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 6061,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 792,
+    "Q_cons_eau_ch": 824.2,
+    "Q_cons_CO2_ecs": 3103.2,
+    "Q_cons_CO2_ch": 4788.2,
+    "W_aux_pro_ecs": 20.4,
+    "W_aux_pro_ch": 48.9,
+    "Q_reste_ECS": 1314,
+    "Q_reste_CH": 0,
+    "phi_pertes": 33.5,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 13324,
+    "nbh_report_1": 23
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 9576.9,
+    "Q_fou_ECS": 18071,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 33.5,
+    "nbh_report": 24,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 3915.6,
+    "Q_cons_tot_ch": 5661.3,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 5237,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 191.1,
+    "Q_cons_eau_ch": 1312.7,
+    "Q_cons_CO2_ecs": 6702.5,
+    "Q_cons_CO2_ch": 5099.3,
+    "W_aux_pro_ecs": 11.4,
+    "W_aux_pro_ch": 43.3,
+    "Q_reste_ECS": 1346,
+    "Q_reste_CH": 0,
+    "phi_pertes": 19.4,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 24
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 13360.3,
+    "Q_fou_ECS": 3891,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 0,
+    "nbh_report": 24,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 6905,
+    "Q_cons_tot_ch": 6455.3,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 11555,
+    "Q_req_CH": 12627,
+    "Q_cons_eau_ecs": 1247.2,
+    "Q_cons_eau_ch": 600.8,
+    "Q_cons_CO2_ecs": 1748.8,
+    "Q_cons_CO2_ch": 8691.6,
+    "W_aux_pro_ecs": 17,
+    "W_aux_pro_ch": 6.1,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 183.2,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 24
+   },
+   "expect": {
+    "Q_cef_1_50": 6428.637436936564,
+    "Q_cef_3_50": 5882.862563063436,
+    "Q_fou_ECS": 11555,
+    "Q_fou_CH": 12627,
+    "phi_vc_sto": 183.2,
+    "nbh_report": 24,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 3013,
+    "Q_cons_tot_ch": 9298.5,
+    "part_ch": 0.522165246877843
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 14786,
+    "Q_req_CH": 3943,
+    "Q_cons_eau_ecs": 471.8,
+    "Q_cons_eau_ch": 252,
+    "Q_cons_CO2_ecs": 913.4,
+    "Q_cons_CO2_ch": 8115.2,
+    "W_aux_pro_ecs": 59.4,
+    "W_aux_pro_ch": 55.4,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 227.7,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 7062,
+    "nbh_report_1": 25
+   },
+   "expect": {
+    "Q_cef_1_50": 2077.332991617278,
+    "Q_cef_3_50": 7789.867008382722,
+    "Q_fou_ECS": 21848,
+    "Q_fou_CH": 3943,
+    "phi_vc_sto": 0,
+    "nbh_report": 26,
+    "alerte_report": 1
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 1444.6,
+    "Q_cons_tot_ch": 8422.6,
+    "part_ch": 0.21052912595440226
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 13182,
+    "Q_cons_eau_ecs": 680.3,
+    "Q_cons_eau_ch": 1395.3,
+    "Q_cons_CO2_ecs": 7798,
+    "Q_cons_CO2_ch": 4010,
+    "W_aux_pro_ecs": 50.9,
+    "W_aux_pro_ch": 45.8,
+    "Q_reste_ECS": 3180,
+    "Q_reste_CH": 0,
+    "phi_pertes": 101,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 17142,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 13980.3,
+    "Q_cef_3_50": 0,
+    "Q_fou_ECS": 13962,
+    "Q_fou_CH": 13182,
+    "phi_vc_sto": 0,
+    "nbh_report": 1,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 8529.2,
+    "Q_cons_tot_ch": 5451.1,
+    "part_ch": 1
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Q_req_ECS": 10151,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 1957.1,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 67,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 23
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 1957.1,
+    "Q_fou_ECS": 10151,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 0,
+    "nbh_report": 23,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 1957.1,
+    "Q_cons_tot_ch": 0,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 17250,
+    "Q_req_CH": 5250,
+    "Q_cons_eau_ecs": 1334.6,
+    "Q_cons_eau_ch": 206.6,
+    "Q_cons_CO2_ecs": 3656.3,
+    "Q_cons_CO2_ch": 8162.2,
+    "W_aux_pro_ecs": 46.7,
+    "W_aux_pro_ch": 49.6,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": -14.7,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 25
+   },
+   "expect": {
+    "Q_cef_1_50": 3139.733333333333,
+    "Q_cef_3_50": 10316.266666666666,
+    "Q_fou_ECS": 17250,
+    "Q_fou_CH": 5250,
+    "phi_vc_sto": 0,
+    "nbh_report": 25,
+    "alerte_report": 1
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 5037.6,
+    "Q_cons_tot_ch": 8418.4,
+    "part_ch": 0.23333333333333334
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 497.3,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 133.8,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 497.3,
+    "Q_fou_ECS": 0,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 133.8,
+    "nbh_report": 0,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 497.3,
+    "Q_cons_tot_ch": 0,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 18918,
+    "Q_req_CH": 7272,
+    "Q_cons_eau_ecs": 52.3,
+    "Q_cons_eau_ch": 1252.5,
+    "Q_cons_CO2_ecs": 2462.3,
+    "Q_cons_CO2_ch": 74.5,
+    "W_aux_pro_ecs": 46.9,
+    "W_aux_pro_ch": 15.3,
+    "Q_reste_ECS": 9423,
+    "Q_reste_CH": 0,
+    "phi_pertes": 263.6,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 9
+   },
+   "expect": {
+    "Q_cef_1_50": 1083.9417182130585,
+    "Q_cef_3_50": 2819.8582817869415,
+    "Q_fou_ECS": 9495,
+    "Q_fou_CH": 7272,
+    "phi_vc_sto": 263.6,
+    "nbh_report": 9,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 2561.5,
+    "Q_cons_tot_ch": 1342.3,
+    "part_ch": 0.27766323024054984
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 1079.8,
+    "Q_cons_eau_ch": 2.4,
+    "Q_cons_CO2_ecs": 3678.3,
+    "Q_cons_CO2_ch": 1926.6,
+    "W_aux_pro_ecs": 57.7,
+    "W_aux_pro_ch": 53,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 214.1,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 18753,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 6797.8,
+    "Q_fou_ECS": 18753,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 214.1,
+    "nbh_report": 1,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 4815.8,
+    "Q_cons_tot_ch": 1982,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 6997,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 794.2,
+    "Q_cons_eau_ch": 589.8,
+    "Q_cons_CO2_ecs": 5096.1,
+    "Q_cons_CO2_ch": 127.2,
+    "W_aux_pro_ecs": 33.9,
+    "W_aux_pro_ch": 49,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 100.1,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 632,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 6690.2,
+    "Q_fou_ECS": 7629,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 0,
+    "nbh_report": 1,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 5924.2,
+    "Q_cons_tot_ch": 766,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 6884.6,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 21.8,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 3073,
+    "nbh_report_1": 24
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 6884.6,
+    "Q_fou_ECS": 3073,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 21.8,
+    "nbh_report": 25,
+    "alerte_report": 1
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 6884.6,
+    "Q_cons_tot_ch": 0,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Q_req_ECS": 13015,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 1561.3,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 7916,
+    "Q_reste_CH": 0,
+    "phi_pertes": 139,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 1
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 1561.3,
+    "Q_fou_ECS": 5099,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 0,
+    "nbh_report": 1,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 1561.3,
+    "Q_cons_tot_ch": 0,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8314,
+    "Q_req_CH": 11291,
+    "Q_cons_eau_ecs": 78.9,
+    "Q_cons_eau_ch": 53.1,
+    "Q_cons_CO2_ecs": 8731.1,
+    "Q_cons_CO2_ch": 50.1,
+    "W_aux_pro_ecs": 55.3,
+    "W_aux_pro_ch": 31.5,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 10133,
+    "phi_pertes": -15.2,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 29
+   },
+   "expect": {
+    "Q_cef_1_50": 5183.320581484315,
+    "Q_cef_3_50": 3816.6794185156846,
+    "Q_fou_ECS": 8314,
+    "Q_fou_CH": 1158,
+    "phi_vc_sto": -15.2,
+    "nbh_report": 29,
+    "alerte_report": 1
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 8865.3,
+    "Q_cons_tot_ch": 134.7,
+    "part_ch": 0.5759245090538128
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Q_req_ECS": 7528,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 376,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 1751,
+    "Q_reste_CH": 0,
+    "phi_pertes": 178.4,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 376,
+    "Q_fou_ECS": 5777,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 0,
+    "nbh_report": 0,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 376,
+    "Q_cons_tot_ch": 0,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 2698.5,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 191.3,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 23
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 2698.5,
+    "Q_fou_ECS": 0,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 191.3,
+    "nbh_report": 23,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 2698.5,
+    "Q_cons_tot_ch": 0,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8875,
+    "Q_req_CH": 18482,
+    "Q_cons_eau_ecs": 644.3,
+    "Q_cons_eau_ch": 424.1,
+    "Q_cons_CO2_ecs": 5590.5,
+    "Q_cons_CO2_ch": 2179.1,
+    "W_aux_pro_ecs": 30.6,
+    "W_aux_pro_ch": 17.8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 58.3,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 16
+   },
+   "expect": {
+    "Q_cef_1_50": 6003.5254157985155,
+    "Q_cef_3_50": 2882.874584201484,
+    "Q_fou_ECS": 8875,
+    "Q_fou_CH": 18482,
+    "phi_vc_sto": 0,
+    "nbh_report": 16,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 6265.4,
+    "Q_cons_tot_ch": 2621,
+    "part_ch": 0.6755857732938553
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 14810,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 956,
+    "Q_cons_eau_ch": 475.8,
+    "Q_cons_CO2_ecs": 389.6,
+    "Q_cons_CO2_ch": 8070.1,
+    "W_aux_pro_ecs": 25.9,
+    "W_aux_pro_ch": 34.2,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 185.3,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 7505,
+    "nbh_report_1": 23
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 9951.6,
+    "Q_fou_ECS": 22315,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 185.3,
+    "nbh_report": 24,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 1371.5,
+    "Q_cons_tot_ch": 8580.1,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 16492,
+    "Q_req_CH": 1053,
+    "Q_cons_eau_ecs": 1279.6,
+    "Q_cons_eau_ch": 1092.2,
+    "Q_cons_CO2_ecs": 8954.8,
+    "Q_cons_CO2_ch": 3192.6,
+    "W_aux_pro_ecs": 49.8,
+    "W_aux_pro_ch": 43.3,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 298.9,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 876.9878540894841,
+    "Q_cef_3_50": 13735.312145910515,
+    "Q_fou_ECS": 16492,
+    "Q_fou_CH": 1053,
+    "phi_vc_sto": 298.9,
+    "nbh_report": 0,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 10284.2,
+    "Q_cons_tot_ch": 4328.1,
+    "part_ch": 0.06001709888857224
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 14895,
+    "Q_req_CH": 7112,
+    "Q_cons_eau_ecs": 676,
+    "Q_cons_eau_ch": 531.5,
+    "Q_cons_CO2_ecs": 4449.4,
+    "Q_cons_CO2_ch": 6334.2,
+    "W_aux_pro_ecs": 54.8,
+    "W_aux_pro_ch": 31.6,
+    "Q_reste_ECS": 13078,
+    "Q_reste_CH": 1667,
+    "phi_pertes": 80.2,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 3903.0844731221882,
+    "Q_cef_3_50": 8174.415526877811,
+    "Q_fou_ECS": 1817,
+    "Q_fou_CH": 5445,
+    "phi_vc_sto": 80.2,
+    "nbh_report": 0,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 5180.2,
+    "Q_cons_tot_ch": 6897.3,
+    "part_ch": 0.3231699004862089
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 2808,
+    "Q_req_CH": 19010,
+    "Q_cons_eau_ecs": 361,
+    "Q_cons_eau_ch": 297.1,
+    "Q_cons_CO2_ecs": 3911.4,
+    "Q_cons_CO2_ch": 1317.5,
+    "W_aux_pro_ecs": 37.6,
+    "W_aux_pro_ch": 58.3,
+    "Q_reste_ECS": 865,
+    "Q_reste_CH": 1142,
+    "phi_pertes": 201.5,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 5212.894353286278,
+    "Q_cef_3_50": 770.0056467137226,
+    "Q_fou_ECS": 1943,
+    "Q_fou_CH": 17868,
+    "phi_vc_sto": 201.5,
+    "nbh_report": 0,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 4310,
+    "Q_cons_tot_ch": 1672.9,
+    "part_ch": 0.8712989274910624
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 8956.1,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 8968,
+    "Q_reste_CH": 0,
+    "phi_pertes": 289.5,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 18315,
+    "nbh_report_1": 23
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 8956.1,
+    "Q_fou_ECS": 9347,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 289.5,
+    "nbh_report": 24,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 8956.1,
+    "Q_cons_tot_ch": 0,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 19130,
+    "Q_req_CH": 8725,
+    "Q_cons_eau_ecs": 106.9,
+    "Q_cons_eau_ch": 1152.3,
+    "Q_cons_CO2_ecs": 4337.2,
+    "Q_cons_CO2_ch": 3919,
+    "W_aux_pro_ecs": 34.8,
+    "W_aux_pro_ch": 5.6,
+    "Q_reste_ECS": 12163,
+    "Q_reste_CH": 0,
+    "phi_pertes": 15.5,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 5
+   },
+   "expect": {
+    "Q_cef_1_50": 2993.1558068569375,
+    "Q_cef_3_50": 6562.644193143063,
+    "Q_fou_ECS": 6967,
+    "Q_fou_CH": 8725,
+    "phi_vc_sto": 15.5,
+    "nbh_report": 5,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 4478.9,
+    "Q_cons_tot_ch": 5076.9,
+    "part_ch": 0.3132292227607252
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 9517,
+    "Q_cons_eau_ecs": 1028.9,
+    "Q_cons_eau_ch": 456.9,
+    "Q_cons_CO2_ecs": 2167.5,
+    "Q_cons_CO2_ch": 2253.9,
+    "W_aux_pro_ecs": 10.9,
+    "W_aux_pro_ch": 55.9,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 207.8,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 25
+   },
+   "expect": {
+    "Q_cef_1_50": 5974,
+    "Q_cef_3_50": 0,
+    "Q_fou_ECS": 0,
+    "Q_fou_CH": 9517,
+    "phi_vc_sto": 207.8,
+    "nbh_report": 25,
+    "alerte_report": 1
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 3207.3,
+    "Q_cons_tot_ch": 2766.7,
+    "part_ch": 1
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 15622,
+    "Q_req_CH": 14418,
+    "Q_cons_eau_ecs": 1452.6,
+    "Q_cons_eau_ch": 705.3,
+    "Q_cons_CO2_ecs": 8438.9,
+    "Q_cons_CO2_ch": 4365.3,
+    "W_aux_pro_ecs": 48.5,
+    "W_aux_pro_ch": 25.6,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 112.6,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 26
+   },
+   "expect": {
+    "Q_cef_1_50": 7216.775352862849,
+    "Q_cef_3_50": 7819.424647137151,
+    "Q_fou_ECS": 15622,
+    "Q_fou_CH": 14418,
+    "phi_vc_sto": 112.6,
+    "nbh_report": 26,
+    "alerte_report": 1
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 9940,
+    "Q_cons_tot_ch": 5096.2,
+    "part_ch": 0.4799600532623169
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Q_req_ECS": 397,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 2359.4,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 236.2,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 16067,
+    "nbh_report_1": 23
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 2359.4,
+    "Q_fou_ECS": 16464,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 236.2,
+    "nbh_report": 24,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 2359.4,
+    "Q_cons_tot_ch": 0,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 11537,
+    "Q_req_CH": 13390,
+    "Q_cons_eau_ecs": 374.5,
+    "Q_cons_eau_ch": 95.9,
+    "Q_cons_CO2_ecs": 6628.7,
+    "Q_cons_CO2_ch": 4047.1,
+    "W_aux_pro_ecs": 7,
+    "W_aux_pro_ch": 46.6,
+    "Q_reste_ECS": 9799,
+    "Q_reste_CH": 2977,
+    "phi_pertes": 273,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 31
+   },
+   "expect": {
+    "Q_cef_1_50": 6016.180125967826,
+    "Q_cef_3_50": 5183.619874032174,
+    "Q_fou_ECS": 1738,
+    "Q_fou_CH": 10413,
+    "phi_vc_sto": 0,
+    "nbh_report": 31,
+    "alerte_report": 1
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 7010.2,
+    "Q_cons_tot_ch": 4189.6,
+    "part_ch": 0.5371685321137722
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 11918,
+    "Q_req_CH": 18431,
+    "Q_cons_eau_ecs": 641.3,
+    "Q_cons_eau_ch": 1125.1,
+    "Q_cons_CO2_ecs": 2520.7,
+    "Q_cons_CO2_ch": 3811.7,
+    "W_aux_pro_ecs": 27.4,
+    "W_aux_pro_ch": 52.5,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 5038,
+    "phi_pertes": 72.4,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 8207,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 4966.938604237372,
+    "Q_cef_3_50": 3211.761395762628,
+    "Q_fou_ECS": 20125,
+    "Q_fou_CH": 13393,
+    "phi_vc_sto": 0,
+    "nbh_report": 1,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 3189.4,
+    "Q_cons_tot_ch": 4989.3,
+    "part_ch": 0.6073017232857755
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Q_req_ECS": 18944,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 6584.5,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 4296,
+    "Q_reste_CH": 0,
+    "phi_pertes": 58.9,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 23
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 6584.5,
+    "Q_fou_ECS": 14648,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 0,
+    "nbh_report": 23,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 6584.5,
+    "Q_cons_tot_ch": 0,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 2282.6,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 153.7,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 1
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 2282.6,
+    "Q_fou_ECS": 0,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 153.7,
+    "nbh_report": 1,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 2282.6,
+    "Q_cons_tot_ch": 0,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 584.6,
+    "Q_cons_eau_ch": 1415.1,
+    "Q_cons_CO2_ecs": 407.6,
+    "Q_cons_CO2_ch": 4140.8,
+    "W_aux_pro_ecs": 26.7,
+    "W_aux_pro_ch": 29.7,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 197.7,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 2
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 6604.5,
+    "Q_fou_ECS": 0,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 197.7,
+    "nbh_report": 2,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 1018.9,
+    "Q_cons_tot_ch": 5585.6,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Q_req_ECS": 3914,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 8902,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": -17.2,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 25
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 8902,
+    "Q_fou_ECS": 3914,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 0,
+    "nbh_report": 25,
+    "alerte_report": 1
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 8902,
+    "Q_cons_tot_ch": 0,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Q_req_ECS": 10584,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 8310.7,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 276,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 3942,
+    "nbh_report_1": 24
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 8310.7,
+    "Q_fou_ECS": 14526,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 0,
+    "nbh_report": 25,
+    "alerte_report": 1
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 8310.7,
+    "Q_cons_tot_ch": 0,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 361.5,
+    "Q_cons_eau_ch": 1008.9,
+    "Q_cons_CO2_ecs": 8515.2,
+    "Q_cons_CO2_ch": 938.6,
+    "W_aux_pro_ecs": 58.2,
+    "W_aux_pro_ch": 2,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 252.3,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 10884.4,
+    "Q_fou_ECS": 0,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 252.3,
+    "nbh_report": 0,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 8934.9,
+    "Q_cons_tot_ch": 1949.5,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Q_req_ECS": 6537,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 3211.8,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 5722,
+    "Q_reste_CH": 0,
+    "phi_pertes": 68.2,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 36
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 3211.8,
+    "Q_fou_ECS": 815,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 0,
+    "nbh_report": 36,
+    "alerte_report": 1
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 3211.8,
+    "Q_cons_tot_ch": 0,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 9683,
+    "Q_req_CH": 15959,
+    "Q_cons_eau_ecs": 1354.4,
+    "Q_cons_eau_ch": 594.7,
+    "Q_cons_CO2_ecs": 917.9,
+    "Q_cons_CO2_ch": 4392.7,
+    "W_aux_pro_ecs": 10,
+    "W_aux_pro_ch": 52.1,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 145.5,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 4
+   },
+   "expect": {
+    "Q_cef_1_50": 4556.922478745808,
+    "Q_cef_3_50": 2764.8775212541923,
+    "Q_fou_ECS": 9683,
+    "Q_fou_CH": 15959,
+    "phi_vc_sto": 145.5,
+    "nbh_report": 4,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 2282.3,
+    "Q_cons_tot_ch": 5039.5,
+    "part_ch": 0.6223773496607129
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 11646,
+    "Q_cons_eau_ecs": 1172.9,
+    "Q_cons_eau_ch": 488.3,
+    "Q_cons_CO2_ecs": 8196.7,
+    "Q_cons_CO2_ch": 4703.1,
+    "W_aux_pro_ecs": 9.6,
+    "W_aux_pro_ch": 58.8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 4441,
+    "phi_pertes": 14.5,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 1
+   },
+   "expect": {
+    "Q_cef_1_50": 14629.4,
+    "Q_cef_3_50": 0,
+    "Q_fou_ECS": 0,
+    "Q_fou_CH": 7205,
+    "phi_vc_sto": 14.5,
+    "nbh_report": 1,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 9379.2,
+    "Q_cons_tot_ch": 5250.2,
+    "part_ch": 1
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 471,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 972.4,
+    "Q_cons_eau_ch": 1080.1,
+    "Q_cons_CO2_ecs": 5698,
+    "Q_cons_CO2_ch": 7586.4,
+    "W_aux_pro_ecs": 35.9,
+    "W_aux_pro_ch": 56,
+    "Q_reste_ECS": 442,
+    "Q_reste_CH": 0,
+    "phi_pertes": -5.7,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 23
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 15428.8,
+    "Q_fou_ECS": 29,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": -5.7,
+    "nbh_report": 23,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 6706.3,
+    "Q_cons_tot_ch": 8722.5,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8868,
+    "Q_req_CH": 9575,
+    "Q_cons_eau_ecs": 1275.1,
+    "Q_cons_eau_ch": 431.9,
+    "Q_cons_CO2_ecs": 5173,
+    "Q_cons_CO2_ch": 2766.3,
+    "W_aux_pro_ecs": 5.4,
+    "W_aux_pro_ch": 21.2,
+    "Q_reste_ECS": 10930,
+    "Q_reste_CH": 0,
+    "phi_pertes": 245.9,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 6150,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 5021.852057691265,
+    "Q_cef_3_50": 4651.047942308735,
+    "Q_fou_ECS": 4088,
+    "Q_fou_CH": 9575,
+    "phi_vc_sto": 0,
+    "nbh_report": 1,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 6453.5,
+    "Q_cons_tot_ch": 3219.4,
+    "part_ch": 0.5191671636935422
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 189.9,
+    "Q_cons_eau_ch": 142.8,
+    "Q_cons_CO2_ecs": 1149.9,
+    "Q_cons_CO2_ch": 6035.8,
+    "W_aux_pro_ecs": 0.8,
+    "W_aux_pro_ch": 44,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 193.2,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 1
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 7563.2,
+    "Q_fou_ECS": 0,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 0,
+    "nbh_report": 1,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 1340.6,
+    "Q_cons_tot_ch": 6222.6,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 5427.3,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 218.5,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 25
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 5427.3,
+    "Q_fou_ECS": 0,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 218.5,
+    "nbh_report": 25,
+    "alerte_report": 1
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 5427.3,
+    "Q_cons_tot_ch": 0,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Q_req_ECS": 8328,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 7269.6,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 6020,
+    "Q_reste_CH": 0,
+    "phi_pertes": 225.8,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 24
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 7269.6,
+    "Q_fou_ECS": 2308,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 0,
+    "nbh_report": 24,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 7269.6,
+    "Q_cons_tot_ch": 0,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 3633,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 636.8,
+    "Q_cons_eau_ch": 937.2,
+    "Q_cons_CO2_ecs": 3004.4,
+    "Q_cons_CO2_ch": 1181.2,
+    "W_aux_pro_ecs": 39.9,
+    "W_aux_pro_ch": 45.1,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": -34.8,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 14897,
+    "nbh_report_1": 1
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 5844.6,
+    "Q_fou_ECS": 18530,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 0,
+    "nbh_report": 2,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 3681.1,
+    "Q_cons_tot_ch": 2163.5,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 19977,
+    "Q_cons_eau_ecs": 620.1,
+    "Q_cons_eau_ch": 1466.6,
+    "Q_cons_CO2_ecs": 6562.1,
+    "Q_cons_CO2_ch": 467.5,
+    "W_aux_pro_ecs": 47.3,
+    "W_aux_pro_ch": 53.1,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": -37.6,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 25
+   },
+   "expect": {
+    "Q_cef_1_50": 9216.7,
+    "Q_cef_3_50": 0,
+    "Q_fou_ECS": 0,
+    "Q_fou_CH": 19977,
+    "phi_vc_sto": 0,
+    "nbh_report": 25,
+    "alerte_report": 1
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 7229.5,
+    "Q_cons_tot_ch": 1987.2,
+    "part_ch": 1
+   }
+  },
+  {
+   "id": "random-91",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 3373,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 885.4,
+    "Q_cons_eau_ch": 1154.1,
+    "Q_cons_CO2_ecs": 3641.6,
+    "Q_cons_CO2_ch": 7283.6,
+    "W_aux_pro_ecs": 51.5,
+    "W_aux_pro_ch": 26.2,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 143.2,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 13
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 13042.4,
+    "Q_fou_ECS": 3373,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 143.2,
+    "nbh_report": 13,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 4578.5,
+    "Q_cons_tot_ch": 8463.9,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-92",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 4858,
+    "Q_req_CH": 6354,
+    "Q_cons_eau_ecs": 183.5,
+    "Q_cons_eau_ch": 144,
+    "Q_cons_CO2_ecs": 7675.4,
+    "Q_cons_CO2_ch": 1045.7,
+    "W_aux_pro_ecs": 28.1,
+    "W_aux_pro_ch": 49.4,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 1265,
+    "phi_pertes": 260.3,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 24
+   },
+   "expect": {
+    "Q_cef_1_50": 5171.890777738137,
+    "Q_cef_3_50": 3954.209222261862,
+    "Q_fou_ECS": 4858,
+    "Q_fou_CH": 5089,
+    "phi_vc_sto": 0,
+    "nbh_report": 24,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 7887,
+    "Q_cons_tot_ch": 1239.1,
+    "part_ch": 0.5667142347484838
+   }
+  },
+  {
+   "id": "random-93",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 10668,
+    "Q_cons_eau_ecs": 1492.3,
+    "Q_cons_eau_ch": 741.5,
+    "Q_cons_CO2_ecs": 4248.4,
+    "Q_cons_CO2_ch": 3490.8,
+    "W_aux_pro_ecs": 29.9,
+    "W_aux_pro_ch": 13.3,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": -23.7,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 1
+   },
+   "expect": {
+    "Q_cef_1_50": 10016.2,
+    "Q_cef_3_50": 0,
+    "Q_fou_ECS": 0,
+    "Q_fou_CH": 10668,
+    "phi_vc_sto": -23.7,
+    "nbh_report": 1,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 5770.6,
+    "Q_cons_tot_ch": 4245.6,
+    "part_ch": 1
+   }
+  },
+  {
+   "id": "random-94",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 0,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 1493.8,
+    "Q_cons_eau_ch": 1443.4,
+    "Q_cons_CO2_ecs": 5909.5,
+    "Q_cons_CO2_ch": 7782.2,
+    "W_aux_pro_ecs": 7.9,
+    "W_aux_pro_ch": 51.9,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 164.3,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 16763,
+    "nbh_report_1": 24
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 16688.7,
+    "Q_fou_ECS": 16763,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 164.3,
+    "nbh_report": 25,
+    "alerte_report": 1
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 7411.2,
+    "Q_cons_tot_ch": 9277.5,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-95",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Q_req_ECS": 7866,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 4917.3,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 104.3,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 9769,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 4917.3,
+    "Q_fou_ECS": 17635,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 104.3,
+    "nbh_report": 1,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 4917.3,
+    "Q_cons_tot_ch": 0,
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "random-96",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 8237,
+    "Q_req_CH": 8886,
+    "Q_cons_eau_ecs": 789.7,
+    "Q_cons_eau_ch": 1261.6,
+    "Q_cons_CO2_ecs": 5276,
+    "Q_cons_CO2_ch": 3298.7,
+    "W_aux_pro_ecs": 15.4,
+    "W_aux_pro_ch": 26.8,
+    "Q_reste_ECS": 6222,
+    "Q_reste_CH": 0,
+    "phi_pertes": 211.9,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 5536.274321088595,
+    "Q_cef_3_50": 5131.925678911406,
+    "Q_fou_ECS": 2015,
+    "Q_fou_CH": 8886,
+    "phi_vc_sto": 0,
+    "nbh_report": 0,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 6081.1,
+    "Q_cons_tot_ch": 4587.1,
+    "part_ch": 0.5189511183787887
+   }
+  },
+  {
+   "id": "random-97",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 19715,
+    "Q_req_CH": 12939,
+    "Q_cons_eau_ecs": 243.9,
+    "Q_cons_eau_ch": 1153,
+    "Q_cons_CO2_ecs": 319.8,
+    "Q_cons_CO2_ch": 6423.1,
+    "W_aux_pro_ecs": 4.6,
+    "W_aux_pro_ch": 21.9,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 114.1,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 24
+   },
+   "expect": {
+    "Q_cef_1_50": 3235.859487352239,
+    "Q_cef_3_50": 4930.440512647761,
+    "Q_fou_ECS": 19715,
+    "Q_fou_CH": 12939,
+    "phi_vc_sto": 114.1,
+    "nbh_report": 24,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 568.3,
+    "Q_cons_tot_ch": 7598,
+    "part_ch": 0.3962454829423654
+   }
+  },
+  {
+   "id": "random-98",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 5602,
+    "Q_req_CH": 1811,
+    "Q_cons_eau_ecs": 1232.2,
+    "Q_cons_eau_ch": 708.9,
+    "Q_cons_CO2_ecs": 4698.6,
+    "Q_cons_CO2_ch": 1740.1,
+    "W_aux_pro_ecs": 8.2,
+    "W_aux_pro_ch": 48.8,
+    "Q_reste_ECS": 0,
+    "Q_reste_CH": 0,
+    "phi_pertes": 287.4,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 0,
+    "nbh_report_1": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 2061.1149062457844,
+    "Q_cef_3_50": 6375.685093754216,
+    "Q_fou_ECS": 5602,
+    "Q_fou_CH": 1811,
+    "phi_vc_sto": 287.4,
+    "nbh_report": 0,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 5939,
+    "Q_cons_tot_ch": 2497.8,
+    "part_ch": 0.24430055308242277
+   }
+  },
+  {
+   "id": "random-99",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Q_req_ECS": 13189,
+    "Q_req_CH": 7972,
+    "Q_cons_eau_ecs": 504.8,
+    "Q_cons_eau_ch": 814.1,
+    "Q_cons_CO2_ecs": 5151.6,
+    "Q_cons_CO2_ch": 8332.1,
+    "W_aux_pro_ecs": 50.2,
+    "W_aux_pro_ch": 29.6,
+    "Q_reste_ECS": 3943,
+    "Q_reste_CH": 7294,
+    "phi_pertes": 243.1,
+    "Id_pos_gen": 0,
+    "Q_report_hour_1": 6259,
+    "nbh_report_1": 25
+   },
+   "expect": {
+    "Q_cef_1_50": 5606.6581352488065,
+    "Q_cef_3_50": 9275.741864751193,
+    "Q_fou_ECS": 15505,
+    "Q_fou_CH": 678,
+    "phi_vc_sto": 0,
+    "nbh_report": 26,
+    "alerte_report": 1
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 5706.6,
+    "Q_cons_tot_ch": 9175.8,
+    "part_ch": 0.37673077831860496
+   }
+  },
+  {
+   "id": "random-100",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Q_req_ECS": 1076,
+    "Q_req_CH": 0,
+    "Q_cons_eau_ecs": 0,
+    "Q_cons_eau_ch": 0,
+    "Q_cons_CO2_ecs": 7682,
+    "Q_cons_CO2_ch": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "Q_reste_ECS": 10171,
+    "Q_reste_CH": 0,
+    "phi_pertes": 189.1,
+    "Id_pos_gen": 1,
+    "Q_report_hour_1": 9439,
+    "nbh_report_1": 23
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 7682,
+    "Q_fou_ECS": 344,
+    "Q_fou_CH": 0,
+    "phi_vc_sto": 189.1,
+    "nbh_report": 24,
+    "alerte_report": 0
+   },
+   "intermediate": {
+    "Q_cons_tot_ecs": 7682,
+    "Q_cons_tot_ch": 0,
+    "part_ch": 0
+   }
+  }
+ ]
+}

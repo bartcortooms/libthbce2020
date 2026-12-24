@@ -1,0 +1,205 @@
+id: cold-store-zones
+title: Temperatures in a tank with a cold reserve after each step of the hour
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.21.4.4.1.2 and 16.21.4.4.2.2: steps E1, E5, E8, C1, C4 and C7, pp. 1805 to 1815'
+  sheet: 16.21, heat pumps around a tank with a cold reserve
+summary: >
+  A tall tank stays warm at the top and cool at the bottom. Here it is counted as four equal zones. Hot water takes hot water from the top and brings cold water back into the bottom. The CO2 heat pump does the opposite: it takes cold water from the bottom and puts it back into the top at 65 °C. The water heat pump moves heat from the bottom zone to the third.
+  This component gives the temperatures of the four zones after each of these steps. If a zone has become warmer than the one above it, the two mix.
+how_often: { is: hour }
+how_to_use: >
+  Run it after each step of the hour, in the order of its runs. cold-store-draw describes the hour. In each run only the quantities of that step count, and all others are 0. Each run starts from the results of the one before.
+  Outside the heating season the last three runs get only zeros and change nothing.
+
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '417', page: 1787, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '417', page: 1787, meaning: specific heat of water }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step. The sheet adds powers in W and energies in Wh }
+  theta_cons_z34: { unit: degC, value: '65', table: '417', page: '1784, 1787', meaning: 'temperature of the water that the CO2 heat pump sends into the top, printed Tcons_ball_z34 and Tcons_ball_PAC_CO2. See the reading values-of-the-setpoints' }
+
+inputs:
+  V_z: { unit: L, from: cold-store-losses, meaning: volume of each zone }
+  V_p: { unit: L, from: cold-store-draw, run: same, serves: { cold-store-draw: [draw-1, draw-2, draw-3, draw-4, draw-5] }, meaning: 'water that this draw takes from the top and brings back into the bottom. 0 in the other runs' }
+  theta_entrant: { unit: degC, from: cold-store-draw, run: same, serves: { cold-store-draw: [draw-1, draw-2, draw-3, draw-4, draw-5] }, meaning: 'temperature of the water that comes back. No effect in the other runs, for example 15' }
+  Q_sout: { unit: Wh, from: cold-store-water-heat-pump, run: same, serves: { cold-store-water-heat-pump: [hot-water, heating] }, meaning: 'heat that the water heat pump takes from zone 1, printed Qsout with a minus sign, so 0 or less. 0 in the runs other than hot-water and heating' }
+  Q_inj_3: { unit: Wh, from: [cold-store-water-heat-pump.Q_fou_ball, cold-store-heat-for-the-rooms.Q_inj_3], take: one, run: { cold-store-water-heat-pump: same }, serves: { cold-store-water-heat-pump.Q_fou_ball: [hot-water, heating], cold-store-heat-for-the-rooms.Q_inj_3: rooms }, meaning: 'heat that zone 3 gets. In the runs hot-water and heating it comes from the water heat pump. In the run rooms it is what the heating takes, below 0. 0 in the other runs' }
+  phi_pertes_1: { unit: W, from: cold-store-losses, serves: { cold-store-losses: hot-water }, meaning: 'heat that zone 1 loses in this hour. 0 in all runs but hot-water, so also in those for the heating (p. 1813)' }
+  phi_pertes_2: { unit: W, from: cold-store-losses, serves: { cold-store-losses: hot-water }, meaning: the same for zone 2 }
+  phi_pertes_3: { unit: W, from: cold-store-losses, serves: { cold-store-losses: hot-water }, meaning: the same for zone 3 }
+  phi_pertes_4: { unit: W, from: cold-store-losses, serves: { cold-store-losses: hot-water }, meaning: the same for zone 4 }
+  Q_fou_ball_CO2: { unit: Wh, from: cold-store-co2-heat-pump.Q_fou_ball, run: hot-water, serves: { cold-store-co2-heat-pump.Q_fou_ball: co2-hot-water }, meaning: 'heat that the CO2 heat pump gives to the tank. The link is that of co2-hot-water. In co2-rooms it is the run heating. 0 in the other runs' }
+
+runs:
+  draw-1: { page: 1805, meaning: 'the first draw for hot water, step E1. The names of the runs are ours' }
+  draw-2: { page: 1805, meaning: the second }
+  draw-3: { page: 1805, meaning: the third }
+  draw-4: { page: 1805, meaning: the fourth }
+  draw-5: { page: 1805, meaning: the fifth and last }
+  hot-water: { page: 1807, meaning: 'step E5: the losses of the hour, with the heat that the water heat pump moves during hot water. In an hour for hot water only that machine is off and only the losses count (p. 1804)' }
+  co2-hot-water: { page: 1808, meaning: 'step E8: the heat of the CO2 heat pump' }
+  rooms: { page: 1812, meaning: 'step C1: what the heating takes from zone 3' }
+  heating: { page: 1813, meaning: 'step C4: the heat that the water heat pump moves during the heating' }
+  co2-rooms: { page: 1815, meaning: 'step C7: the heat of the CO2 heat pump during the heating. Its results are those at the end of the hour' }
+
+state:
+  theta_b1_before: { unit: degC, from: cold-store-zones.theta_b1, run: co2-rooms, step: run, serves: { cold-store-zones.theta_b1: draw-1 }, meaning: 'temperature of zone 1 before this run, printed T1(i−1). The link is that of draw-1, which starts from the end of the hour before. Every other run starts from the run above it in the list', initial: { is: 15, because: 'Eq. 3318, p. 1795' } }
+  theta_b2_before: { unit: degC, from: cold-store-zones.theta_b2, run: co2-rooms, step: run, serves: { cold-store-zones.theta_b2: draw-1 }, meaning: the same for zone 2, initial: { is: 40, because: 'Eq. 3319, p. 1795' } }
+  theta_b3_before: { unit: degC, from: cold-store-zones.theta_b3, run: co2-rooms, step: run, serves: { cold-store-zones.theta_b3: draw-1 }, meaning: the same for zone 3, initial: { is: 65, because: 'Eq. 3320, p. 1795' } }
+  theta_b4_before: { unit: degC, from: cold-store-zones.theta_b4, run: co2-rooms, step: run, serves: { cold-store-zones.theta_b4: draw-1 }, meaning: 'the same for zone 4, at the top', initial: { is: 65, because: 'Eq. 3320, p. 1795' } }
+
+functions:
+  replaced:
+    of: { theta: degC, theta_new: degC, v: L, V: L }
+    unit: degC
+    basis: 'Steps E1, E8 and C7, printed without a number'
+    page: '1805, 1808, 1815'
+    is: (theta * (V - v) + theta_new * v) / V
+    meaning: 'temperature of a zone after the volume v left it and as much came in at theta_new. The name is ours'
+
+equations:
+  theta_d1: { unit: degC, page: 1805, basis: 'Step E1, printed without a number', is: 'replaced(theta_b1_before, theta_entrant, V_p, V_z)', meaning: 'zone 1 after the draw. The names with d, c and h are ours' }
+  theta_d2: { unit: degC, page: 1805, basis: 'Step E1, printed without a number', is: 'replaced(theta_b2_before, theta_b1_before, V_p, V_z)', meaning: 'zone 2, which takes water from zone 1' }
+  theta_d3: { unit: degC, page: 1805, basis: 'Step E1, printed without a number', is: 'replaced(theta_b3_before, theta_b2_before, V_p, V_z)', meaning: the same for zone 3 }
+  theta_d4: { unit: degC, page: 1805, basis: 'Step E1, printed without a number', is: 'replaced(theta_b4_before, theta_b3_before, V_p, V_z)', meaning: the same for zone 4 }
+  V_b:
+    unit: L
+    page: '1808, 1815'
+    basis: 'Steps E8 and C7, printed without a number'
+    is: 'min(Q_fou_ball_CO2 / (rho_w * c_w * (theta_cons_z34 - theta_d4)), V_z) if Q_fou_ball_CO2 > 0 else 0 * V_z'
+    meaning: 'water that the CO2 heat pump takes from the bottom and sends into the top, printed Vb. The formula is that of step E8. Step C7 prints zone 3 where E8 has zone 4. See the readings water-through-the-co2-heat-pump and water-that-is-left-over'
+  theta_c1: { unit: degC, page: '1808, 1815', basis: 'Steps E8 and C7, printed without a number', is: 'replaced(theta_d1, theta_d2, V_b, V_z)', meaning: 'zone 1 after that, with water from zone 2' }
+  theta_c2: { unit: degC, page: '1808, 1815', basis: 'Steps E8 and C7, printed without a number', is: 'replaced(theta_d2, theta_d3, V_b, V_z)', meaning: the same for zone 2 }
+  theta_c3: { unit: degC, page: '1808, 1815', basis: 'Steps E8 and C7, printed without a number', is: 'replaced(theta_d3, theta_d4, V_b, V_z)', meaning: the same for zone 3 }
+  theta_c4: { unit: degC, page: '1808, 1815', basis: 'Steps E8 and C7, printed without a number', is: 'replaced(theta_d4, theta_cons_z34, V_b, V_z)', meaning: 'zone 4, which gets the water at 65 °C' }
+  theta_h1: { unit: degC, page: '1807, 1813', basis: 'Steps E5 and C4, printed without a number', is: theta_c1 + (Q_sout - phi_pertes_1 * one_hour) / (rho_w * c_w * V_z), meaning: 'zone 1 after heat was taken from it and its losses. No run has water and heat at the same time' }
+  theta_h2: { unit: degC, page: 1807, basis: 'Step E5, printed without a number', is: theta_c2 - phi_pertes_2 * one_hour / (rho_w * c_w * V_z), meaning: zone 2 after its losses }
+  theta_h3: { unit: degC, page: '1807, 1812, 1813', basis: 'Steps E5, C1 and C4, printed without a number', is: theta_c3 + (Q_inj_3 - phi_pertes_3 * one_hour) / (rho_w * c_w * V_z), meaning: 'zone 3 after the heat that it got or gave and its losses' }
+  theta_h4: { unit: degC, page: 1807, basis: 'Step E5, printed without a number', is: theta_c4 - phi_pertes_4 * one_hour / (rho_w * c_w * V_z), meaning: zone 4 after its losses }
+  m_12: { unit: degC, eq: '1778', page: '1094, 1095', is: (theta_h1 + theta_h2) / 2, meaning: 'temperature if zones 1 and 2 mix' }
+  m_23: { unit: degC, eq: '1778', page: '1094, 1095', is: (theta_h2 + theta_h3) / 2, meaning: the same for zones 2 and 3 }
+  m_34: { unit: degC, eq: '1778', page: '1094, 1095', is: (theta_h3 + theta_h4) / 2, meaning: the same for zones 3 and 4 }
+  m_123: { unit: degC, eq: '1778', page: '1094, 1095', is: (theta_h1 + theta_h2 + theta_h3) / 3, meaning: the same for the three lowest zones }
+  m_234: { unit: degC, eq: '1778', page: '1094, 1095', is: (theta_h2 + theta_h3 + theta_h4) / 3, meaning: the same for the three highest zones }
+  m_1234: { unit: degC, eq: '1778', page: 1095, is: (theta_h1 + theta_h2 + theta_h3 + theta_h4) / 4, meaning: the same for the whole tank }
+  theta_b1: { unit: degC, basis: 'Ours, as in tank-zones: the result of the procedure on pp. 1094 and 1095 for equal zones, in one formula', is: 'min(theta_h1, m_12, m_123, m_1234)', meaning: 'temperature of zone 1, at the bottom, after this run. A zone that is warmer than the one above mixes with it, until no zone is. See the reading mixing-of-the-zones' }
+  theta_b2: { unit: degC, basis: The same, is: 'max(min(m_12, m_123, m_1234), min(theta_h2, m_23, m_234))', meaning: the same for zone 2 }
+  theta_b3: { unit: degC, basis: The same, is: 'max(min(m_123, m_1234), min(m_23, m_234), min(theta_h3, m_34))', meaning: the same for zone 3 }
+  theta_b4: { unit: degC, basis: The same, is: 'max(m_1234, m_234, m_34, theta_h4)', meaning: 'the same for zone 4, at the top' }
+
+outputs: [theta_b1, theta_b2, theta_b3, theta_b4]
+
+readings:
+  water-through-the-co2-heat-pump:
+    kind: contradiction
+    question: From which temperature does the CO2 heat pump warm the water that it sends into the top?
+    where: 'The first box of steps E8 and C7, pp. 1808 and 1815, against pp. 1784, 1807 and 1814 and Eq. 1787, p. 1098'
+    options:
+      as-printed:
+        says: 'From that of zone 4 (E8) or zone 3 (C7). The volume is then the heat divided by a small difference, and far too large. With 62 °C at the top and 15 °C at the bottom the tank gains some sixteen times a small amount of heat that the machine gave, and more than twice the heat of a full zone, when all of it ends at 65 °C. It needs up to five passes, which are not written out.'
+        effect: not-calculated
+      from-the-bottom:
+        says: 'From that of zone 1, where the machine takes the water.'
+        sets:
+          V_b: 'min(Q_fou_ball_CO2 / (rho_w * c_w * (theta_cons_z34 - theta_d1)), V_z) if Q_fou_ball_CO2 > 0 else 0 * V_z'
+    chosen: from-the-bottom
+    because: >
+      The box divides by 65 °C minus the temperature of zone 4, or of zone 3 for the heating. But the steps below it take the water out of zone 1 and push all zones down. A litre then brings the heat from zone 1 to 65 °C, so the printed volume makes heat from nothing, which no accounting can allow.
+      The rest of the sheet uses zone 1. Page 1784 says that the machine warms the water of the lower part and sends it into the upper part. Steps E6 and C5 ask for the heat of one zone from the temperature of zone 1 to 65 °C (pp. 1807 and 1814), and the machine works with zone 1 as its water (pp. 1810 and 1817). For ordinary tanks that are warmed through pipes, Eq. 1787 (p. 1098) prints the same volume with zone 1.
+      With zone 1 the heat asked fills exactly one zone, and the tank gains what the machine gave.
+      A reader and two judges who saw only the pages chose this apart from each other, 80, 90 and 93 % sure.
+    status: No official correction known.
+  water-that-is-left-over:
+    kind: error
+    question: How does the volume go on if the CO2 heat pump sends in more than one zone?
+    where: 'The loop over j in steps E8 and C7, pp. 1808 and 1815'
+    options:
+      never-more-than-one-zone:
+        says: 'It cannot. The machine never gives the tank more than was asked, which is the heat of one zone.'
+      several-passes:
+        says: 'In up to five passes. The box prints Vb(j) = MIN[Vb(j−1); Vz_min], and this loses the rest after two of them, because Vb(j−1) is then one zone and not what was left. This is not written out.'
+        effect: not-calculated
+    chosen: never-more-than-one-zone
+    because: >
+      Steps E6 and C5 ask for the heat that warms one zone from the temperature of zone 1 to 65 °C. With the volume of the reading water-through-the-co2-heat-pump that is one zone, or less if the machine cannot give it all. So one pass is always enough, and the loop has no work.
+    status: Shown from the steps themselves. No official answer known.
+  mixing-of-the-zones:
+    kind: gap
+    question: How do the zones mix?
+    where: '“Calcul_melange_zones”, called on pp. 1805, 1807, 1808, 1812, 1813 and 1815'
+    options:
+      as-in-other-tanks:
+        says: 'As in sheet 9.9: a zone that is warmer than the one above mixes with it, and with the next ones, until no zone is warmer than the one above.'
+      no-mixing:
+        says: Not at all. A warm zone then stays below a cooler one.
+        sets:
+          theta_b1: theta_h1
+          theta_b2: theta_h2
+          theta_b3: theta_h3
+          theta_b4: theta_h4
+    chosen: as-in-other-tanks
+    because: >
+      The sheet calls the procedure and never describes it. Table 417 (p. 1787) still has the number a of the zone that is compared with all zones above it. Sheet 9.9 has the same number and describes the procedure with it (Eq. 1778, pp. 1094 and 1095).
+    status: No official answer known.
+  highest-temperature-of-the-tank:
+    kind: gap
+    question: Does the highest temperature that the tank allows limit the zones?
+    where: 'θmax, p. 1785, which no step uses'
+    options:
+      no-limit:
+        says: No. It is only a characteristic of the product.
+      limited:
+        says: 'Yes, as in Eq. 1779 (p. 1095) for ordinary tanks. A zone above it falls to it, and the heat is lost. This needs one more input and is not written out.'
+        effect: not-calculated
+    chosen: no-limit
+    because: >
+      Every step prints its formulas, and none has the limit. Eq. 1779 belongs to the same passage on mixing that we take for the reading mixing-of-the-zones, which speaks for it. It would never count in a tank that allows the 65 °C of the CO2 heat pump, as long as the water heat pump stops at or below that temperature too (θmax_av, p. 1792).
+    status: No official answer known.
+  values-of-the-setpoints:
+    kind: error
+    question: How warm must the bottom and the top of the tank be?
+    where: 'Eqs. 3318 to 3320, p. 1795, and the steps on pp. 1806 to 1815, against Table 417, p. 1787'
+    options:
+      15-and-65:
+        says: '15 °C at the bottom and 65 °C at the top.'
+      entered:
+        says: 'As the project says. No list has them as something to enter.'
+        effect: not-calculated
+    chosen: 15-and-65
+    because: >
+      No list names the two setpoints. But in Table 417 the values 15 and 65 stand beside a heat for the rooms in Wh and a volume that is listed for the second time, just above the difference in the exchanger and the tolerances of the two thermostats. They make no sense there. Page 1784 says that the bottom is kept at 15 °C and that the water goes back into the top at 65 °C.
+    status: Page 1784 settles it. No official correction known.
+
+domain:
+  - { require: V_z > 0, because: a tank holds water }
+  - { require: V_p >= 0 and V_p <= V_z, because: cold-store-draw never gives more than one zone }
+  - { require: Q_sout <= 0, because: 'the water heat pump takes heat from zone 1 (pp. 1809 and 1816)' }
+  - { require: Q_fou_ball_CO2 >= 0, because: the CO2 heat pump gives heat }
+  - { require: V_p == 0 or Q_fou_ball_CO2 == 0, because: no run has both }
+  - { require: Q_fou_ball_CO2 == 0 or theta_cons_z34 > theta_d1, because: 'the machine warms water. Without this the volume has no meaning' }
+  - { require: '1000000 * Q_fou_ball_CO2 <= 1000001 * rho_w * c_w * V_z * max(theta_cons_z34 - theta_d1, 0 * (theta_cons_z34 - theta_d1))', because: 'the machine never gives more than was asked, the heat of one zone (pp. 1807 and 1814). The millionth leaves room for rounding' }
+
+properties:
+  - name: the tank gains exactly the heat that goes in and loses what goes out
+    when: rho_w * c_w * V_z * (theta_cons_z34 - theta_d1) >= Q_fou_ball_CO2
+    zero: rho_w * c_w * V_z * (theta_b1 + theta_b2 + theta_b3 + theta_b4 - theta_b1_before - theta_b2_before - theta_b3_before - theta_b4_before) - rho_w * c_w * V_p * (theta_entrant - theta_b4_before) - Q_fou_ball_CO2 - Q_sout - Q_inj_3 + (phi_pertes_1 + phi_pertes_2 + phi_pertes_3 + phi_pertes_4) * one_hour
+  - name: no zone is warmer than the one above it
+    true: theta_b1 <= theta_b2 and theta_b2 <= theta_b3 and theta_b3 <= theta_b4
+  - name: a step in which nothing happens changes nothing
+    when: V_p == 0 and Q_fou_ball_CO2 == 0 and Q_sout == 0 and Q_inj_3 == 0 and phi_pertes_1 == 0 and phi_pertes_2 == 0 and phi_pertes_3 == 0 and phi_pertes_4 == 0 and theta_b1_before <= theta_b2_before and theta_b2_before <= theta_b3_before and theta_b3_before <= theta_b4_before
+    true: theta_b1 == theta_b1_before and theta_b2 == theta_b2_before and theta_b3 == theta_b3_before and theta_b4 == theta_b4_before
+  - name: a draw of a whole zone moves every zone up by one
+    when: V_p == V_z and Q_sout == 0 and Q_inj_3 == 0 and phi_pertes_1 == 0 and phi_pertes_2 == 0 and phi_pertes_3 == 0 and phi_pertes_4 == 0 and theta_entrant <= theta_b1_before and theta_b1_before <= theta_b2_before and theta_b2_before <= theta_b3_before
+    true: theta_b1 == theta_entrant and theta_b2 == theta_b1_before and theta_b3 == theta_b2_before and theta_b4 == theta_b3_before
+  - name: a zone filled by the CO2 heat pump moves every zone down by one
+    when: Q_fou_ball_CO2 == rho_w * c_w * V_z * (theta_cons_z34 - theta_b1_before) and V_p == 0 and Q_fou_ball_CO2 > 0 and Q_sout == 0 and Q_inj_3 == 0 and phi_pertes_1 == 0 and phi_pertes_2 == 0 and phi_pertes_3 == 0 and phi_pertes_4 == 0 and theta_b2_before <= theta_b3_before and theta_b3_before <= theta_b4_before and theta_b4_before <= theta_cons_z34
+    true: theta_b1 == theta_b2_before and theta_b2 == theta_b3_before and theta_b3 == theta_b4_before and theta_b4 == theta_cons_z34
+  - name: more heat from the water heat pump never cools a zone
+    rises: { by: '100', of: [Q_inj_3] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed
