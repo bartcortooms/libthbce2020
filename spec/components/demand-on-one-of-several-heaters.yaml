@@ -27,6 +27,7 @@ how_to_use: >
 
   There is no outdoor temperature at which a backup starts. It starts in every hour in which the heaters before it cannot give everything: because it is cold, because the hot water took their time, or because their sheet stops them at their limits of use (p. 814).
   A boiler as a backup is the same as an electric one here. combustion-boiler takes the demands for both services at once, and finds the time that is left by itself. Run this component for its hot water and for its heating first, and give it both demands.
+  Run it for the heating of a single heat pump too, if that also makes hot water, with a tank or without: the rooms get only the time that is left.
   A tank counts as one heater, the first (p. 673). It needs no run if it is the only one for its service: tank-draw takes the demand from generation-control. A heater that warms a tank follows the thermostat of the tank and not this component (p. 667), but it may heat the rooms with the time that is left.
   Heat needed for a tank with two heaters is shared inside the tank, by tank-thermostat and tank-thermostat-of-a-backup.
 
