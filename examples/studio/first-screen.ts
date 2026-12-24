@@ -2,6 +2,7 @@
 // between them give way, one after the other, and stand over the accounts, in « Le calcul ». The picture never does.
 import { h } from './dom.ts'
 import { phone } from './screen.ts'
+import { state } from './store.ts'
 
 /** Up to this height the year stands at the foot of the first screen. On a higher one it follows the picture. */
 const low = 950
@@ -30,7 +31,9 @@ export function fitFirstScreen(root: HTMLElement) {
     // In a small column the names under the bar can take a second row with a change on trial: its room is kept, so that
     // the change moves nothing.
     spare = root.clientWidth < 700 ? 24 : 0
-  for (const name of study ? [...words, ...last] : words) {
+  // With the accounts open the largest loss stands right beside the picture, and leaves it first.
+  const order = state.beside === 'calc' ? ['.largest', ...words] : words
+  for (const name of study ? [...order, ...last] : order) {
     if (over() <= -spare) break
     const node = root.querySelector<HTMLElement>(name)
     if (!node) continue

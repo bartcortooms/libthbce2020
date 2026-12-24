@@ -196,8 +196,12 @@ describe('The page keeps still', () => {
       await beside(page, 'calc')
       const places = () =>
         page.evaluate(() =>
-          [...document.querySelectorAll('#numbers .lead, #numbers .accounts tr, #image .frame, .stripFoot')].map(node =>
-            Math.round(node.getBoundingClientRect().top + scrollY)
+          // The accounts scroll in their own column, and a click may bring its row into sight: they are read from its top.
+          [...document.querySelectorAll('#numbers .lead, #numbers .accounts tr, #image .frame, .stripFoot')].map(
+            node => {
+              const from = node.closest('#numbers')?.getBoundingClientRect().top ?? -scrollY
+              return Math.round(node.getBoundingClientRect().top - from)
+            }
           )
         )
       const before = await places()
