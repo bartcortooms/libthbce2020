@@ -591,7 +591,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .planLengths { position: absolute; inset: 0; pointer-events: none; }
 .planLength { position: absolute; width: 46px; height: 24px; padding: 0; text-align: center; font-size: 13.5px; font-weight: 600; border: 1px solid transparent; border-radius: 4px; background: var(--paper); transform: translate(-50%, -50%); pointer-events: auto; cursor: text; } .planLength.upright { transform: translate(-50%, -50%) rotate(-90deg); }
 .planLength.guess, .planField .guess, .planList .guess, .planLine .guess { color: var(--faint); font-style: italic; font-weight: 400; } .planLength.indoors:not(:focus) { background: none; }
-.planLength:hover { border-color: var(--edge); } .planLength:focus { width: 60px; outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); z-index: 2; color: var(--ink); font-style: normal; } .planLength.upright:focus { transform: translate(-50%, -50%); }
+.planLength:hover { border-color: var(--edge); } .planLength:focus { width: 54px; outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); z-index: 2; color: var(--ink); font-style: normal; } .planLength.upright:focus { transform: translate(-50%, -50%); }
 .planHint { font-size: 13px; color: var(--soft); min-height: 20px; margin-top: 6px; } .planHint.bad, .planEditor .bad { color: var(--over); }
 .planView .house3d { display: block; width: 100%; height: clamp(130px, calc(50vh - 220px), 240px); } .planView .compass { display: none; } .planSide { border-top: 1px solid var(--rule); padding-top: 10px; margin-top: 6px; } .walking .planView { display: none; } .walking .planSide { border: 0; margin: 0; }
 .planHead { position: relative; padding-right: 40px; margin-bottom: 8px; } .planHead h3 { font: 620 17px/1.25 var(--text); } .planHead p { color: var(--soft); font-size: 13.5px; margin-top: 2px; } .planHead .x { position: absolute; right: -6px; top: -6px; }
@@ -606,7 +606,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 @media (max-width: 959px) {
   .planEditor { grid-template-columns: minmax(0, 1fr); gap: 8px; } .planEditor .ownHead { grid-column: 1; } .planSheet { height: 330px; margin-inline: -8px; } .planBeside { display: flex; flex-direction: column; } .planSide { order: 1; border: 0; margin: 0; } .planView { order: 2; } .planView .house3d { height: 190px; }
   .planBar .seg button { min-height: 44px; } .planTurns .link, .planActs .link { min-height: 44px; } .planField, .planLine { min-height: 52px; font-size: 14.5px; } .planIn input, .planSide select { min-height: 44px; font-size: 16px; } .planSide .second, .planClose .primary { min-height: 44px; } .planRow { min-height: 44px; align-items: center; font-size: 14.5px; } .planHead .x { width: 44px; height: 44px; }
-  .planLength { height: 28px; } .planLength:focus { font-size: 16px; width: 66px; height: 34px; }
+  .planLength { height: 28px; } .planLength:focus { font-size: 16px; width: 54px; height: 34px; }
 }
 /* The range keeps its height while it is calculated. */
 .reach { margin: 10px 0 12px; font-size: 13px; } .reach b { font-weight: 600; } .reach > small { display: block; min-height: 18px; color: var(--soft); font-size: 12.5px; } .reachTrack { display: block; position: relative; height: 10px; margin: 6px 0 5px; border-radius: 5px; background: var(--track); }
