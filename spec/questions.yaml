@@ -2044,3 +2044,13 @@ power-of-a-heat-pump-with-warmer-water:
   members:
     heat-pump-performance-table.power-with-a-warmer-source: { more: rule-for-ground-water, less: as-in-the-tables }
     water-heater-on-heating-water-performance-table.power-with-water-at-35-degrees: { more: rule-of-one-percent, less: as-in-the-table }
+
+number-of-draws-from-a-store:
+  question: 'The hot water of an hour leaves a store in several draws. The text prints a greatest number, and a test after each draw that lets one more follow. How many can there be?'
+  answers:
+    the-number: 'The printed number.'
+    one-more: 'One more than that.'
+  follows: the-number
+  members:
+    two-part-store-draw.number-of-draws: { the-number: as-many, one-more: one-more }
+    cold-store-draw.number-of-passes: { the-number: four, one-more: five }

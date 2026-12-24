@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 225 |
-| Contradictions | Two places in the text disagree | 783 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1066 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 472 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 227 |
+| Contradictions | Two places in the text disagree | 789 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1070 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 478 |
 
 ## Errors
 
@@ -315,6 +315,24 @@ Status: No official answer known. The energy balance decides.
 - `per-second` **(chosen)**: Yes. The flow is then in kg/s.
 
 Status: Shown from the units. No official correction known.
+
+### Does the electricity of the cooler count for cooling or for hot water?
+
+[Cooling that comes for free while a heat pump makes hot water, in one hour](components/cold-from-making-hot-water.yaml), `number-for-hot-water` · Qcef(3;50) in Eq. 2931, p. 1588, against Table 338, p. 1389
+
+- `cooling` **(chosen)**: For cooling, number 2, although the page prints 3.
+- `hot-water`: For hot water, number 3 as printed.
+
+Status: Shown from p. 1389. No official correction known.
+
+### How much heat does the cooler give to the air outside?
+
+[Cooling that comes for free while a heat pump makes hot water, in one hour](components/cold-from-making-hot-water.yaml), `heat-to-the-air` · Eq. 2936, p. 1589, against Eq. 1334, p. 820
+
+- `as-in-the-general-sheet` **(chosen)**: The cold and the electricity of the compressor together, a positive number, without the 0 that the page prints.
+- `never-any`: As printed: the smaller of 0 and a sum that is never below 0, so always 0.
+
+Status: Shown from the balance and from p. 820. No official correction known.
 
 ### How warm must the bottom and the top of the tank be?
 
@@ -3453,6 +3471,51 @@ Status: No official answer known. No effect for one home.
 
 Status: The text settles it.
 
+### The page gives the electricity for cooling twice. Which one goes on?
+
+[Cooling that comes for free while a heat pump makes hot water, in one hour](components/cold-from-making-hot-water.yaml), `electricity-that-counts` · Eq. 2929 against Eqs. 2930 and 2931, p. 1588
+
+- `corrected` **(chosen)**: That of Eq. 2929, for the cold that is left.
+- `of-the-machine`: That of Eqs. 2930 and 2931: what the cooler reports for all the cold. What comes with the hot water then changes nothing.
+
+Status: Shown from the purpose of the sheet. No official answer known.
+
+### Is the efficiency that of the hour or that of the year?
+
+[Cooling that comes for free while a heat pump makes hot water, in one hour](components/cold-from-making-hot-water.yaml), `which-efficiency` · The sentence before Eq. 2929, p. 1588, against the equation
+
+- `of-the-hour` **(chosen)**: That of the hour, EERLR(h).
+- `of-the-year`: That of the year: all cold of the year divided by all electricity of the cooler.
+
+Status: No official answer known.
+
+### Is the cold what the coolers in the rooms need, or what is asked of the machine, with the losses of the pipes?
+
+[Cooling that comes for free while a heat pump makes hot water, in one hour](components/cold-from-making-hot-water.yaml), `cold-of-the-rooms-or-of-the-generation` · Qreq-fr with gr in Eqs. 2927 and 2928, pp. 1585 and 1588, and Table 384, p. 1577, against Eq. 2498, p. 1389
+
+- `asked-of-the-cooler` **(chosen)**: What is asked of the machine, with the losses of the pipes.
+- `of-the-rooms`: What the coolers in the rooms need, without those losses.
+
+Status: No official answer known.
+
+### Is the ratio the printed one, or the cold power divided by the hot power beside it?
+
+[How much cold a heat pump gives for free while it makes hot water, from the maker's table](components/cold-from-making-hot-water-data.yaml), `table-or-the-two-powers` · Table 386, pp. 1585 to 1588, against Eq. 2926, p. 1584
+
+- `table` **(chosen)**: The printed ratio.
+- `two-powers`: The quotient of the two powers in the same line. It is 0.4 to 4.3 % higher, 3 % on average.
+
+Status: No official answer known.
+
+### Does the cooler have limits of use?
+
+[How much cold a heat pump gives for free while it makes hot water, from the maker's table](components/cold-from-making-hot-water-data.yaml), `limits-of-the-cooler` · Lim_θ_fr, p. 1578, against Theta_Max_Am and Theta_Min_Av, p. 1583
+
+- `without` **(chosen)**: No. Give none in heat-pump-in-an-hour, and the two temperatures have no effect.
+- `with-limits`: Yes: up to 45 °C outside and down to 0 °C for the water. Give either there with these two.
+
+Status: No official answer known.
+
 ### At which temperature does the machine give its heat?
 
 [What a tank with a cold reserve asks of its water heat pump](components/cold-store-demand-on-the-water-heat-pump.yaml), `water-that-the-machine-warms` · θaval in step E4, p. 1809, and in step C3, p. 1816
@@ -3461,6 +3524,15 @@ Status: The text settles it.
 - `as-for-heating`: At zone 2 with half of the rise in both.
 
 Status: No official answer known.
+
+### How many passes can one hour have, four or five?
+
+[Hot water taken from a tank with a cold reserve](components/cold-store-draw.yaml), `number-of-passes` · The test i ≤ Nbiter after the calculation of pass i, p. 1805, against Eq. 3316, p. 1795
+
+- `four` **(chosen)**: Four, the number of zones, although the test as drawn lets a fifth follow if heat is missing.
+- `five`: Five. After the fourth pass the test still holds, so a fifth follows if heat is missing.
+
+Status: Shown from the step itself. No official answer known.
 
 ### Which heat does the generation count as given?
 
@@ -5390,9 +5462,9 @@ Status: No official answer known.
 
 ### Which coefficients count for cold water and for a cold source, those of the formulas or those of the printed tables?
 
-[COP and power of a heat pump on solar collectors that makes hot water](components/solar-heat-pump-performance-table.yaml), `formula-or-table` · Eqs. 2900 and 2902, pp. 1554 and 1556, against the matrices of coefficients on pp. 1554 to 1557, and the same on pp. 1567 to 1569
+[COP and power of a heat pump on solar collectors that makes hot water](components/solar-heat-pump-performance-table.yaml), `formula-or-table` · Eqs. 2900 and 2902, pp. 1554 and 1556, against the matrices of coefficients on pp. 1554 to 1557, and the matrices on pp. 1567 to 1569, where only the formulas for the power are printed again (Eqs. 2923 and 2924)
 
-- `each-case-as-printed` **(chosen)**: The formulas for a tested machine, where the page tells how to calculate them. The second table for a declared value or the default, where the page gives only that table.
+- `each-case-as-printed` **(chosen)**: The formulas for a tested machine, where the matrix names them. The second table for a declared value or the default, where the page gives only that table.
 - `formulas`: The formulas in all cases.
 - `tables`: The printed tables in all cases.
 
@@ -11348,6 +11420,42 @@ Status: No official answer known.
 - `always-standby`: What a machine at rest uses, in every hour of the year.
 
 Status: The text itself settles it.
+
+### What is the electricity in an hour in which the cooler gives nothing and its efficiency is 0?
+
+[Cooling that comes for free while a heat pump makes hot water, in one hour](components/cold-from-making-hot-water.yaml), `cooler-that-gives-nothing` · Eq. 2929, p. 1588
+
+- `as-the-cooler-reports` **(chosen)**: What the cooler reports: its power at rest, shared like the demand.
+- `nothing`: Nothing.
+
+Status: Shown from the equation. No official answer known.
+
+### Has the cooler the whole hour, although the same machine also makes hot water?
+
+[Cooling that comes for free while a heat pump makes hot water, in one hour](components/cold-from-making-hot-water.yaml), `time-for-hot-water` · Pp. 1582 and 1583, with p. 679
+
+- `whole-hour` **(chosen)**: Yes. It is entered as a machine of its own.
+- `what-hot-water-leaves`: No. The time for hot water is taken off, as for a machine for both uses.
+
+Status: No official answer known.
+
+### Is the cold that comes with the hot water also limited by the cold power of the machine?
+
+[Cooling that comes for free while a heat pump makes hot water, in one hour](components/cold-from-making-hot-water.yaml), `cold-power-of-the-machine` · The sentence before Eq. 2926, p. 1584, with Eq. 2927, p. 1585
+
+- `ratio-only` **(chosen)**: No. The ratio is the only limit from the machine.
+- `power-for-an-hour`: Yes. In one hour it cannot be more than the cold power of Table 386 for one hour.
+
+Status: The page itself settles it. No official answer known.
+
+### The cooler is entered as two or four equal machines. Is the power that is entered that of the whole machine or of one compressor?
+
+[How much cold a heat pump gives for free while it makes hot water, from the maker's table](components/cold-from-making-hot-water-data.yaml), `power-of-one-compressor` · Rdim, Pabs and Table 385, p. 1583, against p. 1580
+
+- `one-compressor` **(chosen)**: That of one compressor: divide the power of the machine by the number of compressors.
+- `whole-machine`: That of the whole machine, as in the data sheet. The cooler is then two or four times as strong as it is.
+
+Status: Shown from the equations. No official answer known.
 
 ### What holds for a compressor that can slow down but has a minimum load of 1?
 
@@ -21689,6 +21797,71 @@ Status: No official answer known.
 
 Status: No official answer known. No effect with one unit.
 
+### Is the cooler calculated with all the cold, and its electricity corrected afterwards, or is it calculated with the cold that is left?
+
+[Cooling that comes for free while a heat pump makes hot water, in one hour](components/cold-from-making-hot-water.yaml), `cooler-calculated-once` · Pp. 1582 and 1588
+
+- `afterwards` **(chosen)**: With all the cold. The efficiency of that calculation then counts for what is left.
+- `with-what-is-left`: With what is left. The cooler then works at a lower load. Eqs. 2929 and 2930 give the same if something is left and the cooler can give it.
+
+Status: No official answer known.
+
+### If the hot water brings all the cold, does the cooler still use its power at rest?
+
+[Cooling that comes for free while a heat pump makes hot water, in one hour](components/cold-from-making-hot-water.yaml), `cooler-with-nothing-left` · Eq. 2929, p. 1588
+
+- `nothing` **(chosen)**: No, as printed: nothing left, no electricity.
+- `power-at-rest`: Yes, as in an hour in which nothing is asked.
+
+Status: The page itself settles it. No official answer known.
+
+### If the cooler cannot give all the cold of the hour, does the electricity count for all of it?
+
+[Cooling that comes for free while a heat pump makes hot water, in one hour](components/cold-from-making-hot-water.yaml), `cooler-that-is-too-weak` · Eqs. 2928 and 2929, p. 1588
+
+- `for-all` **(chosen)**: Yes, as printed. It can then be more than the cooler can use in an hour.
+- `as-much-as-it-can-use`: No. It is at most what the cooler reports.
+
+Status: The page itself settles it. No official answer known.
+
+### Does the cold of the hour include what the cooler could not give in the hours before?
+
+[Cooling that comes for free while a heat pump makes hot water, in one hour](components/cold-from-making-hot-water.yaml), `cold-left-over` · Qreq-fr in Eqs. 2927 and 2928, pp. 1585 and 1588
+
+- `this-hour-alone` **(chosen)**: No. It is what the group asks for in this hour (Eq. 1003, p. 669).
+- `with-the-rest`: Yes, as in the demand on the machines (Eq. 1015, p. 673).
+
+Status: No official answer known.
+
+### Can the hot water of one group bring the cold of another?
+
+[Cooling that comes for free while a heat pump makes hot water, in one hour](components/cold-from-making-hot-water.yaml), `each-group-by-itself` · Eq. 2927, p. 1585
+
+- `by-itself` **(chosen)**: No. The smaller of the two is taken for each group.
+- `together`: Yes. The smaller of the two is taken for all groups together and shared like the cold that they ask for.
+
+Status: The page itself settles it. No official answer known.
+
+### Which heat for hot water brings the cold?
+
+[Cooling that comes for free while a heat pump makes hot water, in one hour](components/cold-from-making-hot-water.yaml), `which-hot-water` · Qw_bruts with gr in Eq. 2927, p. 1585
+
+- `need-at-the-taps` **(chosen)**: What the taps need, as printed.
+- `asked-of-the-generation`: What is asked of the generation, with the losses of the pipes.
+- `after-taps-that-save-water`: What the taps need after the correction for those that save water (Eq. 1693, p. 1057).
+- `given-to-the-tank`: What the heat pump gives to the tank in this hour.
+
+Status: The page itself settles it. No official answer known.
+
+### Do the other results of the cooler change, such as the cold that it gives and its load?
+
+[Cooling that comes for free while a heat pump makes hot water, in one hour](components/cold-from-making-hot-water.yaml), `other-results-of-the-cooler` · Eqs. 2930 and 2932 to 2936, pp. 1588 and 1589
+
+- `stay` **(chosen)**: No. They are those of the cooler with all the cold.
+- `without-the-free-cold`: Yes. The cold that comes with the hot water is taken out of them too.
+
+Status: No official answer known.
+
 ### Is the power at rest counted once or twice in an hour with hot water and heating?
 
 [The CO2 heat pump of a tank with a cold reserve, in one hour](components/cold-store-co2-heat-pump.yaml), `power-at-rest-in-an-hour-with-heating` · Pabs_LR in steps E7 and C6, pp. 1810 and 1817
@@ -21716,21 +21889,12 @@ Status: No official answer known.
 
 Status: The step itself settles it. No official answer known.
 
-### How many passes can one hour have, four or five?
-
-[Hot water taken from a tank with a cold reserve](components/cold-store-draw.yaml), `number-of-passes` · The test i ≤ Nbiter after the calculation of pass i, p. 1805, with Eq. 3316, p. 1795
-
-- `five` **(chosen)**: Five. After the fourth pass the test still holds, so a fifth follows if heat is missing.
-- `four`: Four, the number of zones. Leave out the run draw-5 and pass on what draw-4 left.
-
-Status: The step itself settles it. No official answer known.
-
 ### Do the losses count with the temperatures at the start of the hour or after the draws?
 
 [Heat that a tank with a cold reserve loses in one hour](components/cold-store-losses.yaml), `time-of-the-losses` · Eq. 3321, p. 1796, against step E2, p. 1806
 
 - `start-of-the-hour` **(chosen)**: Those at the start, the end of the hour before.
-- `after-the-draws`: Those after the draws of hot water. Pass the results of the run draw-5 of cold-store-zones.
+- `after-the-draws`: Those after the draws of hot water. Pass the results of the run draw-4 of cold-store-zones.
 
 Status: The step itself settles it. No official answer known.
 
@@ -23050,7 +23214,7 @@ Status: No official answer known.
 [Heat and electricity of a heat pump on solar collectors in one hour](components/solar-heat-pump-in-an-hour.yaml), `starts-in-a-part-of-the-hour` · Pcompma_LR in the flowcharts, pp. 1559 and 1564, against Eqs. 1293 and 1302, pp. 813 and 816
 
 - `load-of-the-hour` **(chosen)**: Yes. The load is that of the whole hour, as printed.
-- `load-of-the-free-part`: No. The load is that of the free part of the hour, as in the general sheet, and the starts count for that part.
+- `load-of-the-free-part`: No. The load is that of the free part of the hour, as in the general sheet. That the starts then count for that part only is our addition: Eq. 1302 has no such factor.
 
 Status: The page itself settles it. No official answer known.
 

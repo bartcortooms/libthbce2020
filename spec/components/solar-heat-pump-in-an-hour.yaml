@@ -1,6 +1,6 @@
 id: solar-heat-pump-in-an-hour
 title: Heat and electricity of a heat pump on solar collectors in one hour
-version: 0.1.0
+version: 0.1.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -265,7 +265,7 @@ readings:
       load-of-the-hour:
         says: 'Yes. The load is that of the whole hour, as printed.'
       load-of-the-free-part:
-        says: 'No. The load is that of the free part of the hour, as in the general sheet, and the starts count for that part.'
+        says: 'No. The load is that of the free part of the hour, as in the general sheet. That the starts then count for that part only is our addition: Eq. 1302 has no such factor.'
         sets:
           Pcompma_LR: part * Pcomp_pc * D_eq * (LR / part) * (1 - LR / part) / D_fou0 if part > 0 else 0 * Pcomp_pc
     chosen: load-of-the-hour

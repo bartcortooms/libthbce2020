@@ -4,6 +4,7 @@
 goes-to:
   balanced-ventilation-flows > ducts-for-extra-ventilation: 'The other way round. A_cond comes from there, as an entered project value for stronger ventilation'
   coil-for-hot-water > setpoint-of-a-tank: 'Only named beside it. Its theta_cons fixes a test point and is not the setpoint'
+  cold-from-making-hot-water > heat-pump-in-an-hour: 'It takes the place of a result of that component. The link is at generation-totals'
   default-heating-of-a-home > generation-control: 'Default data, entered by hand under the name id_fonction'
   default-heating-of-a-home > season-of-a-generation: 'Default data, entered by hand under the name id_desservi_ch'
   demand-of-the-heat-modules-by-service > demand-shares-of-a-generation: 'Rat_bes_gr is for the whole group already, and the other sources there are added up over networks. The program cannot join these two ways in one input, so the meaning there says it'
@@ -62,6 +63,7 @@ untaken:
   - reason: 'Another result of the same component is made from it, and that one is taken or is final. It is an output so that a reader can follow the figure'
     inside: yes   # checked: another equation of the same component uses it
     results:
+      cold-from-making-hot-water: [Q_recup, Q_rest]
       radiator-with-computers: [Q_CM, Q_cons]
       loop-of-unglazed-collectors: [theta_entree_capteur, theta_sortie_capteur]
       solar-heat-pump-in-an-hour: [Q_cons, phi_sout, W_aux_pro]
@@ -321,6 +323,7 @@ untaken:
       tank-draw-with-a-separate-backup: [Q_rest_ECS]
   - reason: 'It has a taker in words that a link cannot express. The meaning of the input there says so'
     results:
+      cold-from-making-hot-water: [C_ef_fr]
       two-part-store-draw: [encore]
       demand-of-the-heat-modules-by-service: [Rat_bes_gr]
       emitter-shares-with-an-air-unit: [Rat_s_A]

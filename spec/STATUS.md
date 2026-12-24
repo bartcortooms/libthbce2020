@@ -39,6 +39,8 @@ Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA
 | [cogeneration-unit](components/cogeneration-unit.yaml) | 1173, 1174, 1179–1224 | One reader, 110 cases | Yes, then corrected | 2 of 5,931: the guard of the efficiency in an hour without a call | Python, agrees. How fuel is divided between heating and hot water (1224) went back to the print afterwards, in that program too | Has none |
 | [coil-for-hot-water](components/coil-for-hot-water.yaml) | 1921–1927 | One reader, 8 cases | Yes, twice, then corrected | 0 of 69 | Python, agrees | Has none |
 | [coil-of-a-ground-water-loop](components/coil-of-a-ground-water-loop.yaml) | 399–408, 628–635 | One reader, 29 cases | Yes, then corrected | 2 of 121, divisions by zero that are refused anyway | Python, agrees | Has none |
+| [cold-from-making-hot-water](components/cold-from-making-hot-water.yaml) | 2927–2929 | One reader, 24 cases | Yes, then corrected | 0 | Python, agrees | Has none |
+| [cold-from-making-hot-water-data](components/cold-from-making-hot-water-data.yaml) | 2926 | One reader, 24 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [cold-store-co2-heat-pump](components/cold-store-co2-heat-pump.yaml) | None with a number | One reader, 32 cases | Yes, then corrected | 3 wrong names | Python, agrees | Has none |
 | [cold-store-demand-on-the-co2-heat-pump](components/cold-store-demand-on-the-co2-heat-pump.yaml) | None with a number | One reader, 27 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [cold-store-demand-on-the-water-heat-pump](components/cold-store-demand-on-the-water-heat-pump.yaml) | None with a number | One reader, 23 cases | Yes, then corrected | 0 | Python, agrees | Has none |

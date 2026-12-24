@@ -1,6 +1,6 @@
 id: cold-store-losses
 title: Heat that a tank with a cold reserve loses in one hour
-version: 0.1.0
+version: 0.1.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -60,7 +60,7 @@ readings:
       start-of-the-hour:
         says: Those at the start, the end of the hour before.
       after-the-draws:
-        says: 'Those after the draws of hot water. Pass the results of the run draw-5 of cold-store-zones.'
+        says: 'Those after the draws of hot water. Pass the results of the run draw-4 of cold-store-zones.'
         effect: elsewhere
         in: caller
     chosen: start-of-the-hour

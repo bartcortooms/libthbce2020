@@ -5,6 +5,7 @@
 
 heats-rooms: This heater, machine, tank or generation heats rooms.
 cools-rooms: This machine or generation cools rooms.
+cools-while-making-hot-water: 'This cooler stands for the cold side of a heat pump that takes heat out of the rooms to make hot water (sheet 16.11, p. 1582).'
 makes-hot-water: This heater, machine, tank or generation makes hot water.
 heats-or-cools: 'This heater, or the only heater of this generation, heats rooms and cools them, but never both in one hour (pp. 667 and 813). Not true of the machines of sheet 8.16, which bring heat from one room to another: a VRF system that does so (type 509) and a thermofrigopompe (type 508).'
 rooms-only: This tank serves the heating and nothing else.
