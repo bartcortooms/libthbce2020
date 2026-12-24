@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 151 |
-| Contradictions | Two places in the text disagree | 567 |
-| Gaps | The text does not say what to do, or leaves something undefined | 746 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 346 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 155 |
+| Contradictions | Two places in the text disagree | 572 |
+| Gaps | The text does not say what to do, or leaves something undefined | 755 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 348 |
 
 ## Errors
 
@@ -951,6 +951,39 @@ In 2012: Eq. 1298 (p. 880) is the same.
 
 Status: Shown from the equations. No official correction known.
 
+### For heating and hot water, is the first call of a heater one for hot water?
+
+[Whether a heater that takes turns with others is on, and what it is asked for](components/heater-that-takes-turns.yaml), `service-of-the-first-call` · Eq. 1051, p. 685, against pp. 685 and 686
+
+- `hot-water` **(chosen)**: Yes. The service is 3 in the first call and 1 in the second.
+- `heating`: No. Eq. 1051 sets the service to 1 before both calls, and nothing changes it. Not calculated here.
+
+In 2012: The step prints no number. The number 3 stands before the first call (p. 668) and 1 before the second (p. 668).
+
+Status: The text itself settles it. The 2012 text agrees.
+
+### Under which service do the results count that the page adds to hot water after a call for heating or cooling?
+
+[Whether a heater that takes turns with others is on, and what it is asked for](components/heater-that-takes-turns.yaml), `results-under-the-wrong-service` · The updates on pp. 682, 684 and 686, and the temperature in the call for cooling, p. 682
+
+- `own-service` **(chosen)**: Under the service of the call. The call for cooling takes the temperature for cooling.
+- `as-printed`: Under hot water. Heat and cold are added to Qfou_ecs, and cooling takes the temperature for heating, θaval_ch. Not calculated here.
+
+In 2012: Page 663 prints Qfou_fr and θaval_fr for cooling, and p. 666 Qfou_ch for heating.
+
+Status: No official answer known. The 2012 text agrees.
+
+### Does the first heater find the whole demand or only what was left over from the hour before?
+
+[Whether a heater that takes turns with others is on, and what it is asked for](components/heater-that-takes-turns.yaml), `name-in-the-first-step` · Eqs. 1035, 1036, 1039, 1040, 1043 and 1044, pp. 681, 682 and 684, against Eqs. 1047 to 1050, p. 685
+
+- `whole-demand` **(chosen)**: The whole demand, with what was left over.
+- `what-was-left`: What was left over, because these equations print the name Qrep. Not calculated here.
+
+In 2012: Eqs. 1080, 1084 and 1088 (pp. 662, 663 and 665) print Qreq_tot_ar.
+
+Status: No official answer known. The 2012 text agrees.
+
 ### What stands between the first temperature and the fraction for the air and the surface point?
 
 [Heat or cold that a group needs in one hour](components/heating-and-cooling-need.yaml), `missing-plus-signs` · Eqs. 825 and 826, p. 528, first and second line
@@ -1499,6 +1532,17 @@ Status: No official answer known. The 2012 text agrees.
 - `as-printed`: W/(m.K). Then Formula 7 gives no loss in W/K. Not calculated here.
 
 Status: No official correction known.
+
+### Are these the warnings for cooling, although the words say that they are for heating and hot water?
+
+[Warnings for cooling machines that are too weak](components/warnings-for-weak-coolers.yaml), `text-about-heating` · The first lines of §8.17.3.9.3, p. 688
+
+- `cooling` **(chosen)**: Yes.
+- `heating-and-hot-water`: No. The words repeat those of §8.17.3.9.2 and name heating and hot water. Not calculated here.
+
+In 2012: The same words (p. 671).
+
+Status: The text itself settles it.
 
 ### How long does the hour last after the drying has stopped?
 
@@ -4499,6 +4543,50 @@ Status: No official answer known.
 
 Status: The text itself settles it.
 
+### If a kind of heater counts for several equal ones, whose number belongs to the power of the next kind in the limit, that of this kind or that of the next?
+
+[Whether a heater that takes turns with others is on, and what it is asked for](components/heater-that-takes-turns.yaml), `number-in-the-limit` · The condition for the count, pp. 681, 683, 684 and 685, against the words in brackets behind it and Figure 109, p. 655
+
+- `of-this-kind` **(chosen)**: That of this kind, as printed. Two boilers of 30 kW before one of 20 kW are too strong up to 2 × 20 = 40 kWh.
+- `of-the-next-kind`: That of the next kind. The two boilers are too strong up to 1 × 20 = 20 kWh, all that the next one can give.
+
+In 2012: The condition prints the number without any mark, Rdim · Pngen with gnr+1 above it (pp. 662, 664, 665 and 667).
+
+Status: No official answer known.
+
+### Which heaters for two services can take turns?
+
+[Whether a heater that takes turns with others is on, and what it is asked for](components/heater-that-takes-turns.yaml), `heaters-for-two-services` · p. 681, against the title of §8.17.3.7.2.3.4, p. 685, and Table 110, p. 657
+
+- `heating-and-hot-water` **(chosen)**: Those for heating and hot water. Machines that heat and cool cannot.
+- `by-the-number`: The number 4 is excluded. That is heating and hot water in the table, so the whole part on pp. 685 to 687 would have no use. Not calculated here.
+
+In 2012: The same sentence with the same number (p. 662).
+
+Status: The text itself settles it.
+
+### Does a heater for both services make hot water on a day of the heating season on which no water is heated?
+
+[Whether a heater that takes turns with others is on, and what it is asked for](components/heater-that-takes-turns.yaml), `days-without-hot-water` · p. 685, against §8.17.3.5.7, p. 670
+
+- `it-is-made` **(chosen)**: Yes, what is asked is made. One of the two seasons is enough for both calls.
+- `it-waits`: No. What is asked waits for the next day with hot water.
+
+In 2012: The same condition (p. 667).
+
+Status: No official answer known.
+
+### In which months does a heater for hot water work that Table 110 calls all-year, winter or summer?
+
+[Whether a heater that takes turns with others is on, and what it is asked for](components/heater-that-takes-turns.yaml), `numbers-of-the-seasons` · Table 110, p. 657, against the conditions on p. 683
+
+- `by-the-words` **(chosen)**: All year: every month. Winter: October to May. Summer: May to October.
+- `by-the-numbers`: The number of the table goes into the condition. All-year is 1 and works from October to May, winter is 2 and works from May to October, and summer is 3 and never works.
+
+In 2012: There is no such value (p. 635).
+
+Status: No official answer known.
+
 ### Does a building without a cooling system have a cooling need in Bbio?
 
 [Heat or cold that a group needs in one hour](components/heating-and-cooling-need.yaml), `homes-without-cooling` · Eq. 807, p. 523, §8.1.3.1.1, p. 513, and Eqs. 797 and 810, pp. 520 and 524, against Annexe II, §5.2.1, page numbered 93
@@ -7054,6 +7142,17 @@ Status: No official answer known.
 
 - `consumption-and-summer` **(chosen)**: Consumption (Th-C) and the summer indicator Th-D, with the installed system. Not the Bbio.
 - `consumption-only`: Consumption only. The caller then needs another flow for Th-D.
+
+Status: No official answer known.
+
+### Does the warning come in the 6th hour in a row or in the 7th, and in the 72nd or the 73rd?
+
+[Warnings for cooling machines that are too weak](components/warnings-for-weak-coolers.yaml), `from-or-after-the-limit` · Eqs. 1063 and 1064 against the sentences above them, p. 689
+
+- `after` **(chosen)**: In the 7th and the 73rd, as the formulas print.
+- `from`: In the 6th and the 72nd, as the sentences say.
+
+In 2012: The same sentences and formulas (Eqs. 1105 and 1106, pp. 671 and 672).
 
 Status: No official answer known.
 
@@ -11372,6 +11471,83 @@ In 2012: Page 864 has the same sentence.
 
 Status: No official answer known.
 
+### When is the last and weakest heater switched off, which has no next one?
+
+[Whether a heater that takes turns with others is on, and what it is asked for](components/heater-that-takes-turns.yaml), `limit-of-the-last-heater` · The condition for the count, pp. 681, 683, 684 and 685, with Figure 109, p. 655
+
+- `without-demand` **(chosen)**: After 20 hours without any demand. The power of the next heater is 0.
+- `never`: Never. Nothing can replace it, so it stays on for the whole season.
+
+In 2012: The same condition (pp. 662 to 667).
+
+Status: No official answer known.
+
+### Is a heater on or off before the first hour?
+
+[Whether a heater that takes turns with others is on, and what it is asked for](components/heater-that-takes-turns.yaml), `first-hour` · The condition for the count, pp. 681, 683, 684 and 685
+
+- `False` **(chosen)**: Off, with the count at 0. A heater that is needed starts in the first hour.
+- `True`: On, with the count at 20. All heaters then stay on for at least 19 hours. Pass 20 as the first count.
+
+In 2012: No first value either.
+
+Status: No official answer known.
+
+### What becomes of the count while the heaters are switched off for the season?
+
+[Whether a heater that takes turns with others is on, and what it is asked for](components/heater-that-takes-turns.yaml), `count-outside-the-season` · pp. 681, 682, 684 and 685
+
+- `back-to-0` **(chosen)**: It goes to 0. In the next season a heater starts when it is needed.
+- `waits`: It stays as it was, and goes on in the next season.
+
+In 2012: The same words (pp. 662 to 667).
+
+Status: No official answer known.
+
+### If a kind counts for several equal heaters, does the power of one or of all of them decide its place?
+
+[Whether a heater that takes turns with others is on, and what it is asked for](components/heater-that-takes-turns.yaml), `order-of-equal-heaters` · p. 681, with p. 655
+
+- `of-one` **(chosen)**: That of one of them.
+- `of-all`: That of all of them together. Not calculated here.
+
+In 2012: The same sentences (pp. 632 and 662).
+
+Status: No official answer known.
+
+### What if two kinds of heater have the same nominal power?
+
+[Whether a heater that takes turns with others is on, and what it is asked for](components/heater-that-takes-turns.yaml), `two-heaters-of-the-same-power` · pp. 681 to 686, the last line of each loop
+
+- `in-any-order` **(chosen)**: Both take part. The caller puts one first, and keeps that order all year.
+- `only-one`: The next heater must be weaker, so the second one is never called. Not calculated here.
+
+In 2012: The same words (pp. 663 to 669).
+
+Status: No official answer known.
+
+### Outside the heating season, does heating that is still waiting count in the demand that decides about the turn?
+
+[Whether a heater that takes turns with others is on, and what it is asked for](components/heater-that-takes-turns.yaml), `heat-that-waits-for-the-season` · The condition for the count, p. 685
+
+- `counts` **(chosen)**: Yes. The page adds both demands without a condition.
+- `left-out`: No. Only the hot water counts then.
+
+In 2012: The same condition (p. 667).
+
+Status: No official answer known.
+
+### Is a water heater too strong if the next one does not work in this month?
+
+[Whether a heater that takes turns with others is on, and what it is asked for](components/heater-that-takes-turns.yaml), `next-heater-out-of-its-months` · The condition for the count, p. 683, with the condition for the months below it
+
+- `as-printed` **(chosen)**: Yes. The limit takes the power of the next heater in every month.
+- `skip-it`: No. Leave out the heaters that do not work in this month, and take the next one that does.
+
+In 2012: There are no months (p. 664).
+
+Status: No official answer known.
+
 ### Which emitter heats the group in Th-D, the conventional one of Bbio or the one of the project?
 
 [Heat or cold that a group needs in one hour](components/heating-and-cooling-need.yaml), `emitter-in-summer-comfort` · §§8.1.3.1.1 and 8.1.3.1.2, p. 513, which name Bbio and Th-C but not Th-D, and p. 168, which compares only Bbio and Cep
@@ -14707,6 +14883,28 @@ In 2012: Eq. 832, p. 459, is the same.
 
 Status: Read in the equation.
 
+### Does an hour count in which the cooling restarts after an absence?
+
+[Warnings for cooling machines that are too weak](components/warnings-for-weak-coolers.yaml), `hour-of-a-restart` · Eq. 1062, p. 688, beside Eq. 1059 on the same page
+
+- `counts` **(chosen)**: Yes, as every other hour.
+- `does-not-count`: No. It sets the count back to 0, as for heating.
+
+In 2012: Neither formula has the condition (Eqs. 1101 and 1104, p. 671). The 2020 text added it for heating alone.
+
+Status: No official answer known.
+
+### Does the count go on when the machines are switched off for the season and cold is still missing?
+
+[Warnings for cooling machines that are too weak](components/warnings-for-weak-coolers.yaml), `rest-that-waits-for-the-season` · Eq. 1062, p. 688
+
+- `goes-on` **(chosen)**: Yes. The formula tests only what is missing.
+- `only-in-the-season`: No. Do not run this component outside the cooling season, and begin the next one with a count of 0.
+
+In 2012: The same formula (Eq. 1104, p. 671).
+
+Status: No official answer known.
+
 ### What is the humidity of a group before the first hour of the year?
 
 [Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `first-hour` · Table 89, p. 544, Eq. 834, p. 548, and Table 21, p. 137
@@ -16975,6 +17173,18 @@ In 2012: Eq. 1256 (p. 872) is the same.
 
 Status: The equation settles it.
 
+### For how many hours does a heater stay on after the last hour in which it was needed?
+
+[Whether a heater that takes turns with others is on, and what it is asked for](components/heater-that-takes-turns.yaml), `length-of-the-delay` · The two conditions with the count, pp. 681, 683, 684 and 685, with Table 110, p. 658
+
+- `19-hours` **(chosen)**: For 19 hours. The count is lowered first and then tested, so it reaches 0 in the 20th hour, and the heater is off in that hour.
+- `20-hours`: For 20 hours. The table speaks of 20 hours before the heater is cut off, so it is off from the 21st.
+- `none`: It is switched off at once. Figure 109 (p. 655) shows for each demand only the heaters that fit it.
+
+In 2012: The same steps and the same 20 hours (pp. 635 and 662).
+
+Status: The text itself settles it.
+
 ### Is the extra heating before people come back part of Bbio?
 
 [Heat or cold that a group needs in one hour](components/heating-and-cooling-need.yaml), `restart-after-an-absence` · Eq. 800, p. 521, which takes the higher of the setpoint and a restart temperature, against p. 168
@@ -18712,6 +18922,17 @@ Status: The text itself, by the equations and the tables.
 - `outdoors`: That of the outdoor air.
 
 Status: Read in the equations.
+
+### Does a warning go out when the machines can meet the demand again?
+
+[Warnings for cooling machines that are too weak](components/warnings-for-weak-coolers.yaml), `warning-that-stays` · Eqs. 1063 and 1064, p. 689, with Table 110, p. 659
+
+- `stays` **(chosen)**: No. Once given, it stays until the end of the calculation.
+- `goes-out`: Yes. It says how things are in this hour.
+
+In 2012: The same formulas (pp. 671 and 672).
+
+Status: The text itself settles it.
 
 ### Is ρi,g(h−1) made from the air at the end of the previous hour, or is it the density that the previous hour worked with?
 

@@ -22,7 +22,7 @@ how_to_use: >
   The nominal power for cooling is a value of its own, not that for heating (p. 674).
   A machine for heating, cooling and hot water counts here as one that heats and cools. See the reading machine-for-three-services.
   An input that has no effect must still be within the limits of the domain.
-  Left out: tanks of cold water, which come first in a cascade (p. 673), machines that take turns by their power (mode 3, pp. 681 to 687), machines that move heat from one room to another (types 508 and 509, note on p. 677), water loops, and the sharing among groups.
+  Left out: tanks of cold water, which come first in a cascade (p. 673), machines that take turns (mode 3, pp. 681 to 687), which are in heater-that-takes-turns, machines that move heat from one room to another (types 508 and 509, note on p. 677), water loops, and the sharing among groups.
 
 indexes:
   autre: every other machine of the generation that cools. The list is empty for a machine alone

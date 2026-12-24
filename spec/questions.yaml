@@ -999,6 +999,7 @@ months-of-a-water-heater:
   members:
     demand-on-one-of-several-heaters.numbers-of-the-seasons: { by-the-words: by-the-words, by-the-numbers: by-the-numbers }
     generation-control.water-heater-of-the-whole-year: { by-the-words: all-year, by-the-numbers: eight-months }
+    heater-that-takes-turns.numbers-of-the-seasons: { by-the-words: by-the-words, by-the-numbers: by-the-numbers }
 
 missing-heat-when-the-season-ends:
   question: 'Some heat is still missing when the heating is switched off for the season. Is it kept until the next season?'

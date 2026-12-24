@@ -1,0 +1,169 @@
+id: warnings-for-weak-coolers
+title: Warnings for cooling machines that are too weak
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.17.3.9.3
+  sheet: 8.17 C_GEN_Gestion/régulation de la génération
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  An air conditioner that is too weak leaves a part of the cold for the next hour. This component counts for how many hours in a row that has happened, and gives a warning when it lasts too long. generation-totals does nearly the same for heating and hot water, but leaves out the hours of a restart for heating.
+  The warnings change no energy. They tell the designer that the machines may be too small.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each generation that cools rooms, the text's word for the machines that work together (p. 653), after all its machines. It holds for all three ways of working together, for machines that share the demand, that work one after the other, or that take turns.
+  Q_rep_fr is what is left over. demand-and-temperature-for-cooling has the same number one hour later, as Q_rep_fr_1, and adds it to the new demand. Keep the results named under state for the next hour.
+  Run it in every hour of the year. See the reading rest-that-waits-for-the-season.
+  Left out: the heating and the hot water, which have a count of their own in generation-totals, and tanks of cold water: p. 688 has the tanks checked elsewhere.
+
+indexes:
+  gnr: 'machines of the generation that cool, also those that were not switched on. Equal machines count as one, with what they give together'
+
+constants:
+  pas: { unit: h, value: '1', eq: '1062', page: 688, meaning: 'the printed 1. The count is in time steps, and Table 110 (p. 662) gives it in hours' }
+  limite_court: { unit: h, value: '6', eq: '1063', page: 689, meaning: limit for the first warning. The name is ours }
+  limite_long: { unit: h, value: '72', eq: '1064', page: 689, meaning: limit for the second warning. The name is ours }
+  tolerance: { unit: '1', value: '1e-9', basis: 'Ours, as in heat-of-several-heaters. The cold of several machines is a sum of rounded numbers', meaning: part of the demand below which a rest is only rounding }
+
+inputs:
+  Q_req_tot_ar_fr: { unit: Wh, from: demand-and-temperature-for-cooling, meaning: 'cold asked of the generation in this hour, with what was left over from the hour before, zero or positive (Eq. 1015, p. 673)' }
+  Q_fou_fr: { unit: Wh, per: gnr, from: [heat-pump-in-an-hour.Q_fou, district-network-substation.Q_fou], take: one, run: { heat-pump-in-an-hour: cooling }, meaning: 'cold that the machine gave in this hour, a positive number. 0 if it was not switched on (p. 668)' }
+  id_relance_fr: { unit: '1', from: demand-and-temperature-for-cooling, meaning: '1 while the cooling of at least one group restarts after an absence (Eq. 1006, p. 670). Only an option that is not chosen uses it, see hour-of-a-restart' }
+
+state:
+  Nb_sousdim_fr_1: { unit: h, from: warnings-for-weak-coolers.Nb_sousdim_fr, meaning: 'Nb_sousdim_fr of the hour before', initial: { is: 0, because: 'The sheet gives no first value for the count, only for the warnings. Nothing was missing before the calculation starts' } }
+  id_sousdim_court_fr_1: { unit: '1', from: warnings-for-weak-coolers.id_sousdim_court_fr, meaning: the first warning as it stood in the hour before, initial: { is: 0, because: 'Table 110, p. 659' } }
+  id_sousdim_long_fr_1: { unit: '1', from: warnings-for-weak-coolers.id_sousdim_long_fr, meaning: the second warning as it stood in the hour before, initial: { is: 0, because: 'Table 110, p. 659' } }
+
+equations:
+  Q_rep_fr: { unit: Wh, eq: '1028, 1034, 1038', page: '677, 681, 682', is: 'max(0, Q_req_tot_ar_fr - sum_over(gnr, Q_fou_fr))', meaning: 'cold that is still missing at the end of the hour, printed Qrep_fr. Eqs. 1034 and 1038 take what the last machine leaves, which is the same number. The 0 is ours, for a remainder of rounding' }
+  insuffisant: { unit: '1', eq: '1062', page: '688, 689', is: 1 if Q_rep_fr > tolerance * Q_req_tot_ar_fr else 0, meaning: '1 if this hour counts as one in which the machines were too weak. The page compares with 0. The tolerance is ours and changes nothing but rounding. The name is ours. See the reading hour-of-a-restart' }
+  Nb_sousdim_fr: { unit: h, eq: '1062', page: '688, 689', is: Nb_sousdim_fr_1 + pas if insuffisant == 1 else 0 * pas, meaning: number of such hours in a row }
+  id_sousdim_court_fr: { unit: '1', eq: '1063', page: 689, is: 1 if Nb_sousdim_fr > limite_court else id_sousdim_court_fr_1, meaning: '1 once the machines have been too weak for a while. The page writes it with gnr above, as for one machine, but counts for the generation. See the readings from-or-after-the-limit and warning-that-stays' }
+  id_sousdim_long_fr: { unit: '1', eq: '1064', page: 689, is: 1 if Nb_sousdim_fr > limite_long else id_sousdim_long_fr_1, meaning: 1 once that has lasted critically long }
+
+outputs: [Q_rep_fr, Nb_sousdim_fr, id_sousdim_court_fr, id_sousdim_long_fr]
+
+readings:
+  from-or-after-the-limit:
+    kind: contradiction
+    question: Does the warning come in the 6th hour in a row or in the 7th, and in the 72nd or the 73rd?
+    where: Eqs. 1063 and 1064 against the sentences above them, p. 689
+    options:
+      after:
+        says: In the 7th and the 73rd, as the formulas print.
+        with: { generation-totals: { from-or-after-the-limit: after } }
+      from:
+        says: In the 6th and the 72nd, as the sentences say.
+        with: { generation-totals: { from-or-after-the-limit: from } }
+        sets:
+          id_sousdim_court_fr: 1 if Nb_sousdim_fr >= limite_court else id_sousdim_court_fr_1
+          id_sousdim_long_fr: 1 if Nb_sousdim_fr >= limite_long else id_sousdim_long_fr_1
+    chosen: after
+    because: The formula is the more precise of the two, and the four formulas for heating and cooling (pp. 688 and 689) all print it so. All four sentences say the other. It moves a warning by one hour and changes no energy.
+    in_2012: The same sentences and formulas (Eqs. 1105 and 1106, pp. 671 and 672).
+    status: No official answer known.
+  hour-of-a-restart:
+    kind: gap
+    question: Does an hour count in which the cooling restarts after an absence?
+    where: Eq. 1062, p. 688, beside Eq. 1059 on the same page
+    options:
+      counts:
+        says: Yes, as every other hour.
+      does-not-count:
+        says: No. It sets the count back to 0, as for heating.
+        sets:
+          insuffisant: 1 if Q_rep_fr > tolerance * Q_req_tot_ar_fr and id_relance_fr == 0 else 0
+    chosen: counts
+    because: >
+      Eq. 1062 has no condition for a restart, while Eq. 1059 on the same page has one for heating and hot water. The table has an indicator for the restart of the cooling (p. 662), so it could have been used. Against it, a restart asks for more cold than an ordinary hour, for the same reason as with heat. It changes no energy.
+    in_2012: Neither formula has the condition (Eqs. 1101 and 1104, p. 671). The 2020 text added it for heating alone.
+    status: No official answer known.
+  warning-that-stays:
+    kind: wording
+    question: Does a warning go out when the machines can meet the demand again?
+    where: Eqs. 1063 and 1064, p. 689, with Table 110, p. 659
+    options:
+      stays:
+        says: No. Once given, it stays until the end of the calculation.
+        with: { generation-totals: { warning-that-stays: stays } }
+      goes-out:
+        says: Yes. It says how things are in this hour.
+        with: { generation-totals: { warning-that-stays: goes-out } }
+        sets:
+          id_sousdim_court_fr: 1 if Nb_sousdim_fr > limite_court else 0
+          id_sousdim_long_fr: 1 if Nb_sousdim_fr > limite_long else 0
+    chosen: stays
+    because: Table 110 gives each warning one value per calculation, 0 at the start. The formulas only ever set it to 1.
+    in_2012: The same formulas (pp. 671 and 672).
+    status: The text itself settles it.
+  text-about-heating:
+    kind: error
+    question: Are these the warnings for cooling, although the words say that they are for heating and hot water?
+    where: The first lines of §8.17.3.9.3, p. 688
+    options:
+      cooling:
+        says: Yes.
+      heating-and-hot-water:
+        says: No. The words repeat those of §8.17.3.9.2 and name heating and hot water. Not calculated here.
+        effect: not-calculated
+    chosen: cooling
+    because: The title says cooling, Eqs. 1062 to 1064 use the names for cooling, and Table 110 has warnings for cooling of their own (p. 659).
+    in_2012: The same words (p. 671).
+    status: The text itself settles it.
+  rest-that-waits-for-the-season:
+    kind: gap
+    question: Does the count go on when the machines are switched off for the season and cold is still missing?
+    where: Eq. 1062, p. 688
+    options:
+      goes-on:
+        says: Yes. The formula tests only what is missing.
+      only-in-the-season:
+        says: No. Do not run this component outside the cooling season, and begin the next one with a count of 0.
+        effect: elsewhere
+        in: caller
+    chosen: goes-on
+    because: >
+      The formula names no season. What is missing in the last hour of the season waits until the next summer (reading demand-outside-the-season of demand-and-temperature-for-cooling), so the long warning can then come although the machines are only switched off. generation-totals has the same choice for heating.
+    in_2012: The same formula (Eq. 1104, p. 671).
+    status: No official answer known.
+
+domain:
+  - { require: count(gnr) >= 1, because: a generation that cools has a machine for it }
+  - { require: Q_fou_fr >= 0, per: gnr, because: the cold that a machine gives is counted above 0 here }
+  - { require: Q_req_tot_ar_fr >= 0, because: 'Eq. 994 (p. 668) turns the sign, so a demand for cold is above 0' }
+  - { require: 'sum_over(gnr, Q_fou_fr) <= Q_req_tot_ar_fr * (1 + tolerance)', because: 'the machines together are asked for the demand at most, and none gives more than it is asked. The tolerance is for rounding' }
+  - { require: id_relance_fr == 0 or id_relance_fr == 1, because: it is an indicator }
+  - { require: Nb_sousdim_fr_1 >= 0 and floor(Nb_sousdim_fr_1 / pas) == Nb_sousdim_fr_1 / pas, because: it is a number of hours }
+  - { require: id_sousdim_court_fr_1 == 0 or id_sousdim_court_fr_1 == 1, because: it is an indicator }
+  - { require: id_sousdim_long_fr_1 == 0 or id_sousdim_long_fr_1 == 1, because: it is an indicator }
+  - { require: id_sousdim_long_fr_1 <= id_sousdim_court_fr_1, because: the count passes 6 hours before it passes 72 }
+
+properties:
+  - name: cold that was asked is either given or still missing
+    when: sum_over(gnr, Q_fou_fr) <= Q_req_tot_ar_fr
+    zero: Q_rep_fr + sum_over(gnr, Q_fou_fr) - Q_req_tot_ar_fr
+  - name: an hour in which everything was given ends the count
+    when: Q_req_tot_ar_fr == sum_over(gnr, Q_fou_fr)
+    true: Nb_sousdim_fr == 0
+  - name: an hour without any cold adds one to the count if something was asked
+    when: sum_over(gnr, Q_fou_fr) == 0 and Q_req_tot_ar_fr > 0
+    true: Nb_sousdim_fr == Nb_sousdim_fr_1 + pas
+  - name: a warning is never taken back
+    true: id_sousdim_court_fr >= id_sousdim_court_fr_1 and id_sousdim_long_fr >= id_sousdim_long_fr_1
+  - name: the long warning never comes without the short one
+    true: id_sousdim_long_fr <= id_sousdim_court_fr
+  - name: a new warning comes only after hours that were too weak
+    when: id_sousdim_court_fr > id_sousdim_court_fr_1 or id_sousdim_long_fr > id_sousdim_long_fr_1
+    true: Q_rep_fr > 0 and Nb_sousdim_fr_1 >= 6 * pas
+  - name: twice the cold everywhere gives the same warnings
+    scale: { by: '2', of: [Q_req_tot_ar_fr, Q_fou_fr], grows: [Q_rep_fr] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

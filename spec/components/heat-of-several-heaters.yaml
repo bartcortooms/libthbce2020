@@ -22,7 +22,8 @@ how_to_use: >
   The rule of the restart names only the heat and the consumption. The heater does not work for the heating in that hour, so take 0 for that part of its losses into the rooms, its load and the electricity of the pumps of its source too, as for a heater that was not switched on. What belongs to hot water that it makes in the same hour stays. They are no inputs here. See the reading not-called-or-not-counted.
   If that heater is a tank, it gives nothing to the rooms in that hour, and its own heater does not work either: give 0 for the demand to tank-draw and tank-totals, and 0 for Q_req_sto and en_service. The tank still loses heat. That its heater rests is ours, because the page would leave out its electricity but not the heat that it puts into the tank. hors_compte does not depend on the heat, so a first pass with 0 for Q_fou and Q_cef_50 gives it before the draws.
   In rounded arithmetic the sum of the heat can lie a little above or below the demand where nothing is missing. This component accepts a little above, and gives 0. For the rest, the caller decides: generation-totals counts every hour with a Q_rep above 0, so give it 0 for a Q_rep below about 1e-9 of the demand. Give generation-control at most the demand for Q_fou_1.
-  Left out: cooling, heaters that take turns (mode 3, pp. 681–687), and the sharing among groups.
+  Heaters that take turns (mode 3, pp. 681–687) come from heater-that-takes-turns. Eqs. 1042, 1046 and 1052 take what the last of them leaves, which is the same number as here.
+  Left out: cooling, and the sharing among groups.
 
 constants:
   tolerance: { unit: '1', value: '1e-9', basis: 'Ours. The heat of several heaters is a sum of rounded numbers', meaning: 'part of the demand by which the sum may lie above it' }
@@ -32,7 +33,7 @@ indexes:
 
 inputs:
   id_fonction: { unit: choice, one_of: [heating, hot-water], meaning: the service of this run }
-  id_type_priorite: { unit: choice, one_of: [without-priority, cascade], meaning: 'how the heaters work together, as in demand-on-one-of-several-heaters' }
+  id_type_priorite: { unit: choice, one_of: [without-priority, cascade], meaning: 'how the heaters work together, as in demand-on-one-of-several-heaters. For heaters that take turns (3) enter without-priority: the rule for a restart (p. 670) names a cascade only' }
   id_relance_ch: { unit: '1', from: temperature-of-a-generation, meaning: '1 while the heating of at least one group restarts after an absence (Eq. 1005, p. 670). No effect on hot water, for example 0' }
   id_priorite: { unit: '1', per: gnr, meaning: 'place of the heater in the order for this service, a whole number from 1 (p. 657). No effect without priority' }
   Q_req_tot_ar: { unit: Wh, from: generation-control, run: same, meaning: 'demand of the generation for this service, with what was left over from the hour before' }

@@ -31,7 +31,7 @@ how_to_use: >
   Heat needed for a tank with two heaters is shared inside the tank, by tank-thermostat and tank-thermostat-of-a-backup.
 
   A machine that is asked for cold gives no heat to the rooms in that hour (p. 667). demand-on-a-machine-that-cools says so. Run it for every machine that cools after the hot water and before the heating.
-  Left out: cooling itself (Eqs. 1022 to 1024 and 1032), which is in demand-on-a-machine-that-cools, heaters that take turns by their power (mode 3, pp. 681–687), machines that move heat from one room to another (types 508 and 509), whose heating follows another sheet (note on p. 677), and the sharing among groups. Eqs. 1029 and 1034 have the group on one side and the generation on the other. With one group they are the same.
+  Left out: cooling itself (Eqs. 1022 to 1024 and 1032), which is in demand-on-a-machine-that-cools, heaters that take turns (mode 3, pp. 681–687), which are in heater-that-takes-turns, machines that move heat from one room to another (types 508 and 509), whose heating follows another sheet (note on p. 677), and the sharing among groups. Eqs. 1029 and 1034 have the group on one side and the generation on the other. With one group they are the same.
 
 indexes:
   autre: every other heater of the generation that serves the same service. The list is empty for a single heater

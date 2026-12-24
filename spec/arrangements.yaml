@@ -16,7 +16,7 @@ heater-without-a-tank: The heater gives its heat at once and not to a tank.
 heat-pump-without-limits: 'The heater is a heat pump, and no lack of extracted air limits its power.'
 burns-wood: The boiler burns wood.
 
-heater-before-this-one: 'The generation is a cascade and this is not its first heater. The link then means the result of the heater just before this one, never that of this one.'
+heater-before-this-one: 'The generation is a cascade, or its heaters take turns, and this is not its first heater. The link then means the result of the heater just before this one, never that of this one.'
 other-heaters-beside-this-one: The generation has more heaters and is no cascade. The link then means their results.
 not-in-a-cascade: The generation has one heater for this service, or several that are no cascade.
 one-network: The group has one network of pipes on this shared network.
