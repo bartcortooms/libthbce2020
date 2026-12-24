@@ -1,0 +1,240 @@
+// The scale model of the Atelier: what is drawn has the sizes that the calculation counts, and the light that falls on
+// it comes from where the sun stands.
+import { describe, expect, it } from 'vitest'
+import { declareShape, exampleHouse, siteOf, teachingClimate } from '../dist/index.js'
+import { defaults, declare, massing } from '../examples/studio/model.ts'
+import { areaOf, facing, modelOf } from '../examples/studio/model-parts.ts'
+import { describedMassing } from '../examples/studio/own-massing.ts'
+import { describedBy, write } from '../examples/studio/own.ts'
+import { pathOf, solstice, sunAt } from '../examples/studio/daylight.ts'
+import { shades } from '../examples/studio/model-view.ts'
+import { shuffle, unshuffle } from '../examples/studio/opening.ts'
+import { rowOf } from '../examples/studio/tools.ts'
+
+const model = (example, more = {}) =>
+  modelOf({ ...massing(declare({ ...defaults, example })), ...more })
+/** The areas of the pieces of one kind, by the part of the house they belong to. */
+const areas = (pieces, stuff) =>
+  Object.fromEntries(pieces.filter(piece => piece.stuff === stuff).map(piece => [piece.id, areaOf(piece)]))
+const near = expected =>
+  Object.fromEntries(Object.entries(expected).map(([id, value]) => [id, expect.closeTo(value, 9)]))
+
+describe('the scale model', () => {
+  it('has the walls and windows of a rectangular house', () => {
+    // 10 × 8 m and 2.5 m high, less the windows of each side.
+    const { pieces } = model('house')
+    expect(areas(pieces, 'glass')).toEqual(near({ 'window:0': 8.5, 'window:1': 3.5, 'window:2': 3.5, 'window:3': 2.5 }))
+    const walls = areas(pieces, 'face')
+    expect(walls).toMatchObject(
+      near({ 'wall:0': 25 - 8.5, 'wall:1': 20 - 3.5, 'wall:2': 25 - 2.5, 'wall:3': 20 - 3.5 })
+    )
+  })
+  it('gives a gable to the wall it stands on, unless the space behind it is not heated', () => {
+    // 9 × 5.4 m, 5.8 m to the eaves and 1.125 m more to the ridge.
+    const gable = (5.4 * 1.125) / 2
+    expect(areas(model('pitched').pieces, 'face')).toMatchObject(near({ 'wall:1': 5.4 * 5.8 + gable - 2.5 }))
+    const attic = model('attic').pieces
+    expect(areas(attic, 'face')).toMatchObject(near({ 'wall:1': 5.4 * 5.8 - 2.5 }))
+    expect(attic.filter(({ stuff }) => stuff === 'neutral').map(areaOf)).toEqual([
+      expect.closeTo(gable, 9),
+      expect.closeTo(gable, 9)
+    ])
+  })
+  it('shows every wall its outside, also around an inside corner', () => {
+    for (const example of ['house', 'drawing', 'pitched', 'attic']) {
+      const shape = massing(declare({ ...defaults, example })),
+        walls = modelOf(shape).pieces.filter(({ id, stuff }) => stuff === 'face' && id?.startsWith('wall'))
+      expect(walls.length).toBe(shape.footprint.length)
+      for (const wall of walls) {
+        const edge = Number(wall.id.split(':')[1]),
+          [a, b] = [shape.footprint[edge], shape.footprint[(edge + 1) % shape.footprint.length]],
+          long = Math.hypot(b[0] - a[0], b[1] - a[1]),
+          [x, y, z] = facing(wall.points)
+        // The footprint goes round counterclockwise: outside is on the right of each edge.
+        expect([x, y, z]).toEqual([
+          expect.closeTo((b[1] - a[1]) / long, 9),
+          expect.closeTo((a[0] - b[0]) / long, 9),
+          expect.closeTo(0, 9)
+        ])
+      }
+    }
+  })
+  it('has a shutter for every window of a house with shutters, and none without', () => {
+    const count = shutters => model('house', { shutters }).pieces.filter(({ stuff }) => stuff === 'shutter').length
+    expect(count(true)).toBe(4)
+    expect(count(false)).toBe(0)
+  })
+})
+
+describe('a wall that a joined house covers in part', () => {
+  // The east gable of 8 m: 2.5 m high at its corners and 4.5 m in the middle, so it climbs 0.5 m for each metre.
+  const plain = massing(declare({ ...defaults, example: 'house' })),
+    house = { ...plain, ridge: 4.5, ridgeAxis: 'x', pitch: 27, windows: [], joined: [1] },
+    wallOf = span => {
+      const { pieces } = modelOf({ ...house, ...(span ? { joinedSpan: new Map([[1, span]]) } : {}) })
+      return ['face', 'neutral'].map(stuff =>
+        pieces.filter(piece => piece.stuff === stuff && (stuff === 'neutral' || piece.id === 'wall:1')).map(areaOf)
+      )
+    },
+    close = list => list.map(value => expect.closeTo(value, 9)),
+    whole = 8 * 2.5 + (8 * 2) / 2
+  it('is neutral where the other house stands, and outdoors beyond it', () => {
+    // The first 2 m stand out: 2.5 m high at the corner and 3.5 m where the other house begins.
+    expect(wallOf([2, 12])).toEqual([close([2 * 3]), close([whole - 2 * 3])])
+    // The other way round it stands out beyond ours by 2 m, and leaves the last 2 m.
+    expect(wallOf([-2, 6])).toEqual([close([2 * 3]), close([whole - 2 * 3])])
+  })
+  it('has outdoor parts on both sides of a narrower house', () => {
+    expect(wallOf([1, 6])).toEqual([close([2.75, 2 * 3]), close([whole - 2.75 - 2 * 3])])
+  })
+  it('is neutral as a whole where both are in line', () => {
+    expect(wallOf()).toEqual([[], close([whole])])
+    expect(wallOf([0, 8])).toEqual([[], close([whole])])
+  })
+})
+
+describe('a window in the roof', () => {
+  // 8.7 × 6.7 m outside with walls of 0.35 m, and slopes of 45° that begin at the outer face of the walls.
+  const upright = (id, sideId, start) => ({ id, sideId, typeId: 'clear', startM: start, sillM: 0.5, widthM: 1.6, heightM: 1.25 }),
+    lying = (id, sideId, startM) => ({ id, sideId, typeId: 'roof', startM, upM: 1, widthM: 0.8, heightM: 1.2 }),
+    shape = {
+      outline: [[0, 0], [8.7, 0], [8.7, 6.7], [0, 6.7]].map(([xM, yM]) => ({ xM, yM })),
+      rotationClockwiseDegrees: 0, wallThicknessM: 0.35, intermediateFloorM: 0.3, source: 'test',
+      sides: ['south', 'east', 'north', 'west'].map(id => ({ id, beyond: 'OUTSIDE' })),
+      levels: [
+        { heightM: 2.5, habitableM2: 45, mainRooms: 2, openings: [upright('a', 'south', 2)] },
+        { heightM: 1, habitableM2: 30, mainRooms: 2, openings: [] }
+      ],
+      roof: { kind: 'HEATED_GABLE', pitchDegrees: 45, ridgeAlong: 'x', windows: [lying('r1', 'north', 2), lying('r2', 'south', 4), lying('r3', 'south', 6)] }
+    },
+    house = massing({ ...exampleHouse('air-water'), geometry: undefined, shape }),
+    { pieces, courses } = modelOf({ ...house, shutters: true, guess: { windows: new Set([2]) } }),
+    of = (id, stuff) => pieces.filter(piece => piece.id === id && piece.stuff === stuff),
+    range = (points, axis) => [Math.min, Math.max].map(end => end(...points.map(point => point[axis])))
+  it('has its own size, and leaves that much less roof', () => {
+    expect(areas(pieces, 'glass')).toEqual(near({ 'window:0': 2, 'window:1': 0.96, 'window:2': 0.96, 'window:3': 0.96 }))
+    // Both slopes are alike: the south one has one window more.
+    const { 'roof:0': south, 'roof:1': north } = areas(pieces, 'face')
+    expect(north - south).toBeCloseTo(0.96, 9)
+  })
+  it('lies in the slope over its wall, at its place', () => {
+    const [glass] = of('window:1', 'glass'),
+      flat = Math.SQRT1_2
+    expect(facing(glass.points)).toEqual([expect.closeTo(0, 9), expect.closeTo(flat, 9), expect.closeTo(flat, 9)])
+    // The north wall runs from east to west: 2 m along it is 6.7 m from the west.
+    expect(range(glass.points, 0)).toEqual([expect.closeTo(5.9, 9), expect.closeTo(6.7, 9)])
+    // 1 m up the slope from the inner face of the wall, then 1.2 m more.
+    expect(range(glass.points, 1)).toEqual([expect.closeTo(6.35 - 2.2 * flat, 9), expect.closeTo(6.35 - flat, 9)])
+    // At 45° it rises as much as it goes in, just under the tiles around it.
+    const [low, high] = range(glass.points, 2),
+      [roof] = of('roof:1', 'face'),
+      [edge] = range(roof.holes[0], 2)
+    expect(high - low).toBeCloseTo(1.2 * flat, 9)
+    expect(edge - low).toBeCloseTo(0.1, 9)
+  })
+  it('has a shutter that comes down along the slope, and no tiles across it', () => {
+    const [shutter] = of('window:1', 'shutter'),
+      [top, foot] = [shutter.points.find(p => p[2] === shutter.falls.from), shutter.points.find(p => p[2] === shutter.falls.to)]
+    // From the top to the foot, `aside` leads out by as much as a slope of 45° falls.
+    expect(foot[1] - top[1]).toBeCloseTo(shutter.falls.aside[1] * (top[2] - foot[2]), 9)
+    const hole = of('roof:1', 'face')[0].holes[0],
+      [[x0, x1], [z0, z1]] = [range(hole, 0), range(hole, 2)],
+      beside = courses.filter(({ id, points: [p] }) => id === 'roof:1' && p[2] > z0 && p[2] < z1)
+    expect(beside.length).toBeGreaterThan(2)
+    for (const { points } of beside) {
+      const [a, b] = range(points, 0)
+      expect(b <= x0 + 1e-9 || a >= x1 - 1e-9).toBe(true)
+    }
+  })
+  it('is grey as long as nobody said that it is there', () => {
+    expect(of('window:2', 'glass')[0].guess).toBe(true)
+    expect(of('window:1', 'glass')[0].guess).toBeUndefined()
+  })
+})
+
+describe('what takes the sun of a house', () => {
+  const inputs = own => ({ ...defaults, example: 'mine', own: write(own) }),
+    modelFor = own => modelOf(describedMassing(describedBy(inputs(own)))),
+    own = { width: 10, depth: 8, storeys: 'one', rightBeside: 'house', rightAway: 6, frontBeside: 'trees', frontAway: 9 },
+    { veils, pieces } = modelFor(own),
+    veilOf = id => veils[pieces.find(piece => piece.id === id && piece.stuff === 'face').veil]
+  it('stands as far off and as high as it is counted, before its own side only', () => {
+    expect(veils).toHaveLength(2)
+    expect(veilOf('wall:0')).toMatchObject({ height: 8, leaves: { fromHour: 2520, toHour: 7296 } })
+    expect(veilOf('wall:0').limit - veilOf('wall:0').side).toBeCloseTo(9, 9)
+    expect(veilOf('wall:1')).toMatchObject({ height: 7 })
+    // 10 m to the right wall and 6 m more.
+    expect(veilOf('wall:1').limit).toBeCloseTo(16, 9)
+    for (const id of ['wall:2', 'wall:3']) expect(veilOf(id)).toBeUndefined()
+    // A pane has the shade of its wall, and so has the frame around it.
+    for (const { id, veil } of pieces.filter(({ id }) => id?.startsWith('window:')))
+      expect(veil).toBe(pieces.find(piece => piece.id === id && piece.stuff === 'glass').veil)
+  })
+  it('has the horizon that the calculation writes for the lowest windows of that side', () => {
+    const house = declare(inputs(own)),
+      { windows } = declareShape(house, teachingClimate(siteOf(house))).building.envelope,
+      masks = windows.flatMap(({ baySolar }) => baySolar.azimuthalMasks ?? []),
+      { windows: bays } = describedMassing(describedBy(inputs(own))),
+      [front, right] = [0, 1].map(edge => bays.find(bay => bay.edge === edge)),
+      middleOf = id => {
+        const heights = pieces.find(piece => piece.id === id && piece.stuff === 'glass').points.map(([, , z]) => z)
+        return (Math.min(...heights) + Math.max(...heights)) / 2
+      }
+    for (const [id, kind] of [['wall:0', 'deciduous'], ['wall:1', 'permanent']]) {
+      // What hides the sun from the middle of a window: Eq. 22, from the drawn distance and height and that window alone.
+      const { height, limit, side } = veilOf(id),
+        eye = kind === 'permanent' ? middleOf('window:' + right.index) : middleOf('window:' + front.index),
+        drawn = Array.from({ length: 36 }, (_, i) => {
+          const across = Math.cos(((10 * i - 175) * Math.PI) / 180)
+          return across > 0 ? (Math.atan(((height - eye) * across) / (limit - side)) * 180) / Math.PI : 0
+        }),
+        gap = Math.min(...masks.filter(mask => mask.kind === kind).map(({ horizon }) => Math.max(...horizon.map((value, i) => Math.abs(value - drawn[i])))))
+      expect(Math.max(...drawn)).toBeGreaterThan(20)
+      expect(gap).toBeLessThan(1e-9)
+    }
+  })
+  it('gives shade with leaves on, and none without', () => {
+    const [trees, house] = [veilOf('wall:0'), veilOf('wall:1')]
+    expect([354, 171].map(day => shades(trees, rowOf(day, 12)))).toEqual([false, true])
+    expect([354, 171].map(day => shades(house, rowOf(day, 12)))).toEqual([true, true])
+  })
+  it('is a box with a shadow where a joined house stands forward', () => {
+    const { beside, veils } = modelFor({ width: 10, depth: 8, storeys: 'one', rightBeside: 'joined', rightShift: 2 }),
+      points = beside.flatMap(piece => piece.points),
+      range = axis => [Math.min, Math.max].map(end => end(...points.map(point => point[axis])))
+    expect(veils).toEqual([])
+    // Ours is set back by 2 m: the other one stands out as far in front, 7 m wide and 7 m high, against the wall at 10 m.
+    expect(range(0)).toEqual([expect.closeTo(10.01, 9), expect.closeTo(17, 9)])
+    expect(range(1)[0]).toBeCloseTo(-2, 9)
+    expect(range(2)[1]).toBeCloseTo(7, 9)
+    expect(modelFor({ width: 10, depth: 8, storeys: 'one', rightBeside: 'joined' }).beside).toEqual([])
+  })
+})
+
+describe('the light on the model', () => {
+  const run = { house: declare(defaults) }
+  it('stands as high as the latitude and the season have it', () => {
+    // Tours lies at 47.4° north: at the solstices the sun reaches 90 − 47.4 ± 23.4°.
+    const highest = day => Math.max(...pathOf(run, day).map(([height]) => height))
+    expect(highest(354)).toBeCloseTo(90 - 47.4 - 23.4, 0)
+    expect(highest(171)).toBeCloseTo(90 - 47.4 + 23.4, 0)
+  })
+  it('comes from the west in the afternoon and from the east in the morning', () => {
+    for (const season of ['winter', 'summer']) {
+      const [height, west] = solstice(run, season).sun
+      expect(height).toBeGreaterThan(5)
+      expect(west).toBeGreaterThan(0)
+    }
+    expect(sunAt(run, rowOf(171, 9))[1]).toBeLessThan(0)
+  })
+  it('names the hour of the shadows', () => {
+    expect(solstice(run, 'winter').words).toMatch(/21 déc.* 15 h/)
+    expect(solstice(run, 'summer').words).toMatch(/21 juin.* 16 h/)
+  })
+})
+
+it('the year in the page comes back byte for byte', () => {
+  const values = Uint8Array.from({ length: 4 * 37 }, (_, i) => (i * 31) % 256)
+  expect(shuffle(values)).not.toEqual(values)
+  expect(unshuffle(shuffle(values))).toEqual(values)
+})

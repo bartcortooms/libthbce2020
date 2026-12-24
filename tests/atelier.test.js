@@ -88,7 +88,7 @@ import { howFar, standOf } from '../examples/studio/estimate.ts'
 import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/figures.ts'
 import { statement, withResults, writeStudy } from '../examples/studio/rsee.ts'
 import { headlineOf, meaningOf, placeOf, pointsOf, printed, titleOf } from '../examples/studio/study-figures.ts'
-import { largestLoss, lossOf, readPart } from '../examples/studio/flow.ts'
+import { largestLoss, lossOf, readPart } from '../examples/studio/losses.ts'
 import { meetingPoints } from '../examples/studio/house-symbol.ts'
 import { directionOf, unfold } from '../examples/studio/unfolded.ts'
 import { recognise, refuseBinary } from '../examples/studio/recognise.ts'
@@ -99,7 +99,7 @@ import { syntheticRsee } from './rsee-fixture.js'
 import { effectOf, levers, orderOf } from '../examples/studio/effects.ts'
 import { dismiss, figuresFor, remember, want } from '../examples/studio/results.ts'
 import { annual, flowsOf } from '../examples/studio/energy.ts'
-import { balance } from '../examples/studio/flow.ts'
+import { balance } from '../examples/studio/losses.ts'
 import { bbioAccount, ceilingOf, cepAccount, dhAccount, nodeAccount } from '../examples/studio/accounts.ts'
 import { lineName, monthsIn, pathNames, tally } from '../examples/studio/budget.ts'
 import { jumps } from '../examples/studio/jumps.ts'
@@ -1271,6 +1271,11 @@ describe('Atelier pictures add up to the figure beside them', () => {
       expect(total(everyMonth.map(month => cepAccount(run, { months: [month] }).total))).toBeCloseTo(hourly.total, 3)
       expect(hourly.total + (allowance?.points ?? 0)).toBeCloseTo(values.cep, 1)
       expect(bought.apart).toBe(['pellet', 'logs'].includes(patch.heat))
+      // The shutters of the model on screen are as far down as those of the calculation.
+      for (const { shut } of [run.curves.need, run.curves.summer]) {
+        expect(shut.every(share => share >= 0 && share <= 1)).toBe(true)
+        expect(shut.some(share => share > 0)).toBe(Boolean(run.inputs.shutters))
+      }
       const hot = dhAccount(run)
       expect(total(hot.rows.map(row => row.degreeHours))).toBeCloseTo(values.dh, 1)
       expect(hot.hours).toBe(run.curves.summer.excess.filter(value => value > 0).length)
@@ -1678,8 +1683,8 @@ describe('Atelier palette', () => {
     const css = readFileSync(new URL('../studio.css', folder), 'utf8'),
       named = [...css.matchAll(/var\(--([\w-]+)\)/g)]
         .map(match => match[1])
-        // Fonts, a colour set by the drawing, how much of each calculation is done, and where the bar ended before.
-        .filter(name => !['ui', 'text', 'element-colour', 'bbio', 'dh', 'cep', 'was'].includes(name))
+        // Fonts, widths, a colour set by the drawing, how much of each calculation is done, and where the bar ended before.
+        .filter(name => !['ui', 'text', 'math', 'rail', 'side', 'element-colour', 'bbio', 'dh', 'cep', 'was'].includes(name))
     expect(named.filter(name => !(name in palette))).toEqual([])
   })
 })

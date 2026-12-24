@@ -55,4 +55,4 @@ L’emploi de la bibliothèque, la ligne de commande et le développement sont d
 
 ## Licence
 
-[MIT](LICENSE) © 2025–2026 Bart Cortooms. La licence MIT couvre le logiciel et ses exemples. Les polices IBM Plex Sans et Source Serif 4 conservent leurs [licences SIL Open Font](examples/studio/fonts). Apportez vos propres fichiers météo pour les années conventionnelles : ils ne sont pas distribués.
+[MIT](LICENSE) © 2025–2026 Bart Cortooms. La licence MIT couvre le logiciel et ses exemples. Les polices Radio Canada et Source Serif 4 conservent leurs [licences SIL Open Font](examples/studio/fonts). Apportez vos propres fichiers météo pour les années conventionnelles : ils ne sont pas distribués.

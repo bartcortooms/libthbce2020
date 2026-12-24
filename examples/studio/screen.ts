@@ -30,16 +30,18 @@ export const toHeadline = () =>
 const wide = 880
 /** The picture of the whole year, which leaves room for its sum and for the year under it. */
 const ofYear = () => document.body.dataset.near === '0'
-/** The picture is drawn narrow on a phone, and wherever its column is no wider than one. That of the year takes less. */
-export const isNarrow = () => el('stage').clientWidth < (phone() ? wide : ofYear() ? 690 : 740)
+/** The least room in which a picture is laid out across: with less it stands upright, and none is ever scaled down. */
+const across = () => (ofYear() ? 600 : 740)
+/** The picture is drawn narrow on a phone, and wherever its column is no wider than one. */
+export const isNarrow = () => (phone() ? el('stage').clientWidth < wide : el('image').clientWidth < across())
 /** The width a picture is drawn at: the width it has, so that its words keep one size and its shapes take the rest. */
 export const breadth = (narrow: boolean) => {
   const has = el('image').clientWidth
-  return narrow ? Math.max(330, Math.min(840, has)) : Math.max(ofYear() ? 640 : 790, Math.min(1720, has))
+  return narrow ? Math.max(330, Math.min(840, has)) : Math.max(across(), Math.min(1720, has))
 }
 /** The height of a picture of the year. On a computer its sum and the year under it stay on the first screen: `least` is what it has at any height. */
 export const roomFor = (least: number, wanted: number) =>
-  phone() ? wanted : within(least, innerHeight - (innerHeight > 890 ? 490 : 450), wanted)
+  phone() ? wanted : within(least, innerHeight - (innerHeight > 890 ? 422 : 376), wanted)
 /** `value` when it lies between two bounds, the nearest bound otherwise. */
 export const within = (low: number, value: number, high: number) => Math.max(low, Math.min(high, value))
 /** The two pictures of one hour share a width: the first is the larger, up to where it gains nothing more. */

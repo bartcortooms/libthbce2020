@@ -1,0 +1,84 @@
+// Calculates years for `build.js`, one after the other, away from its own thread: several of these share the list.
+import { parentPort, workerData } from 'node:worker_threads'
+
+// The modules of the page unpack the weather from the document: here it is the text just packed.
+globalThis.document = {
+  documentElement: {},
+  getElementById: id => (id === 'open-weather' ? { textContent: workerData.weather } : null)
+}
+const { siteOf, loadClimate, simulate } = await import('../dist/index.js')
+const { prepare } = await import('./studio/compile.ts')
+const { declare, siteOfDeclaration } = await import('./studio/model.ts')
+const { openYears } = await import('./studio/weather.ts')
+const { figuresOf } = await import('./studio/figures.ts')
+
+const climates = new Map()
+async function climateOf(inputs, house) {
+  const site = siteOfDeclaration(house),
+    key = JSON.stringify([siteOf(house), inputs.future])
+  if (!climates.has(key))
+    climates.set(
+      key,
+      await loadClimate({ location: siteOf(house), ...(await openYears(site.climateZone ?? site.zone, inputs.future)) })
+    )
+  return climates.get(key)
+}
+const yearOf = async (inputs, asked = {}) => {
+  const house = declare(inputs)
+  return { house, report: await simulate(prepare(house, await climateOf(inputs, house)), asked) }
+}
+
+/** The whole year of a house, as the worker of the page would give it, and as the page reads it: see studio/opening.ts. */
+async function wholeYear(inputs) {
+  const { gzipSync } = await import('node:zlib')
+  const { legal } = await import('./studio/tools.ts')
+  const { curvesOf } = await import('./studio/curves.ts')
+  const { shuffle } = await import('./studio/opening.ts')
+  const {
+      house,
+      report: { hours, ...report }
+    } = await yearOf(inputs, {
+      hours: 'all',
+      heatBudget: true,
+      heatBudgetDays: Array.from({ length: 8760 }, (_, hour) => legal(hour)[0])
+    }),
+    curves = Object.entries(curvesOf(hours)).flatMap(([figure, own]) =>
+      Object.entries(own).map(([name, values]) => [[figure, name], values])
+    ),
+    block = new Uint8Array(await new Blob(curves.map(([, values]) => values)).arrayBuffer())
+  return {
+    inputs,
+    house,
+    shell: false,
+    report,
+    names: curves.map(([name]) => name),
+    block: gzipSync(shuffle(block), { level: 9 }).toString('base64')
+  }
+}
+
+/** What the example study prints: the year of its house, as the file of a study gives it. */
+function printedBy({ bbio, ...report }) {
+  const { values, limits } = figuresOf({ bbio, ...report }),
+    { components } = bbio.detail
+  return {
+    bbio: values.bbio,
+    bbioMax: limits.bbio,
+    dh: values.dh,
+    dhMax: limits.dh,
+    cep: values.cep,
+    cepMax: limits.cep,
+    cepNr: values.cepNr,
+    cepNrMax: limits.cepNr,
+    heatingKWhM2: components.heatingNeeds,
+    coolingKWhM2: components.coolingNeeds,
+    lightingKWhM2: components.lightingNeeds
+  }
+}
+const kinds = {
+  figures: async inputs => figuresOf((await yearOf(inputs)).report),
+  study: async inputs => printedBy((await yearOf(inputs)).report),
+  opening: wholeYear
+}
+parentPort.on('message', async ({ kind, name, inputs }) => {
+  parentPort.postMessage({ kind, name, made: await kinds[kind](inputs) })
+})

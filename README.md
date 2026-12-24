@@ -174,4 +174,4 @@ External validation uses [27 public tender cases](docs/validation.md#public-tend
 
 ## License
 
-[MIT](LICENSE) © 2025–2026 Bart Cortooms. Bring your own weather files for conventional years. The MIT licence covers the software and its examples. The bundled IBM Plex Sans and Source Serif 4 fonts retain their [SIL Open Font Licences](examples/studio/fonts). Tender records and conventional weather are private inputs outside this licence.
+[MIT](LICENSE) © 2025–2026 Bart Cortooms. Bring your own weather files for conventional years. The MIT licence covers the software and its examples. The bundled Radio Canada and Source Serif 4 fonts retain their [SIL Open Font Licences](examples/studio/fonts). Tender records and conventional weather are private inputs outside this licence.

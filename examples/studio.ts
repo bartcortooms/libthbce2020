@@ -1,7 +1,9 @@
-// Entry point of the Atelier: one large picture, the figure it leads to, the year under it, the house beside it.
+// Entry point of the Atelier: the house and its three figures on one side, the picture they come from on the other, with
+// the year under it.
 import { el, h } from './studio/dom.ts'
 import { L, language, setLanguage } from './studio/i18n.ts'
 import { state, on, emit, runNow, wantRecord, draw, go } from './studio/store.ts'
+import { rememberOpening } from './studio/opening.ts'
 import { embed } from './studio/results.ts'
 import { onPhoneChange, phone } from './studio/screen.ts'
 import { catchDrops, restoreFromLink } from './studio/open.ts'
@@ -113,12 +115,6 @@ addEventListener('resize', () => {
   height = innerHeight
 })
 onPhoneChange(draw)
-/** The companion is as high as what is seen of its column, so that its foot is on screen wherever the page stands. */
-const fitAside = () =>
-  document.body.style.setProperty('--above', Math.max(0, el('page').getBoundingClientRect().top) + 'px')
-addEventListener('scroll', fitAside, { passive: true })
-addEventListener('resize', fitAside)
-on('draw', fitAside)
 addEventListener('hashchange', restoreFromLink)
 catchDrops()
 /** What lies open over the page closes on a click elsewhere or with Escape. On a phone it opens inside the page. */
@@ -138,14 +134,18 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && phone() && state.sheet === 'house') go({ sheet: '', panel: '' })
 })
 
+/** Everything is in place: the house of the link, that of this tab, or the example, whose year came with the page. */
+function start() {
+  bindLight()
+  bindSheet()
+  bindTerms()
+  setLanguage(language())
+  // A reload prefers what this tab held to the link it came from. Another link adds its house.
+  readAddress()
+  const link = restoreSession()
+  if ((link === location.hash || !restoreFromLink()) && link === undefined) runNow()
+  keepOnLeaving()
+  emit('language')
+}
 embed()
-bindLight()
-bindSheet()
-bindTerms()
-setLanguage(language())
-// A reload prefers what this tab held to the link it came from. Another link adds its house.
-readAddress()
-const link = restoreSession()
-if ((link === location.hash || !restoreFromLink()) && link === undefined) runNow()
-keepOnLeaving()
-emit('language')
+void rememberOpening().then(start)

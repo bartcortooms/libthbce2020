@@ -52,11 +52,13 @@ interface LanesView {
   onPick: (hour: number) => void
   narrow: boolean
   off?: ((row: number) => boolean) | undefined
+  /** Tells which hour is pointed at. */
+  onPoint?: (row: number | undefined) => void
 }
 /** About how wide a title and its key are, in pixels. */
 const wordsWide = (words: string[]) => words.reduce((acc, word) => acc + word.length * 6.9 + 27, 0)
 const toneOf = (colour: string) => Object.entries(palette).find(([, value]) => value === colour)?.[0]
-export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }: LanesView) {
+export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off, onPoint }: LanesView) {
   const left = narrow ? 40 : 46,
     right = 8,
     gap = 10
@@ -253,8 +255,8 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }:
     ignoreTouch(event => {
       const i = at(event),
         r = rows[i]
-      hover.setAttribute('x', x(i) - band / 2)
-      hover.setAttribute('visibility', 'visible')
+      mark(i)
+      onPoint?.(r)
       tooltip(
         event,
         h(
@@ -283,12 +285,18 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }:
       )
     })
   )
+  /** The hour that is pointed at here, or in the picture beside this one. */
+  function mark(i: number) {
+    hover.setAttribute('x', x(Math.max(0, i)) - band / 2)
+    hover.setAttribute('visibility', i < 0 ? 'hidden' : 'visible')
+  }
   svg.addEventListener('pointerleave', event => {
-    hover.setAttribute('visibility', 'hidden')
+    mark(-1)
+    onPoint?.(undefined)
     tooltip(event)
   })
   svg.addEventListener('click', event => onPick(rows[at(event)]))
-  return svg
+  return Object.assign(svg, { point: (row: number | undefined) => mark(row === undefined ? -1 : rows.indexOf(row)) })
 }
 
 /** The days drawn: those in which DH counts hours, a little wider. */

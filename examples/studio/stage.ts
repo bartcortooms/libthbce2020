@@ -70,11 +70,14 @@ function steady(root: HTMLElement) {
   }
   root.style.minHeight = ''
   if (narrow) return
-  tallest = Math.max(tallest, root.offsetHeight)
+  // The year stands at the foot of the screen under every picture, also under one that leaves room.
+  const strip = document.querySelector('.strip')?.getBoundingClientRect(),
+    spare = strip ? innerHeight - scrollY - strip.bottom : 0
+  tallest = Math.max(tallest, root.offsetHeight + Math.max(0, Math.floor(spare)))
   root.style.minHeight = tallest + 'px'
 }
 
-/** On a phone the tabs have no room for what a figure judges: the chosen one says it over its picture. */
+/** What the figure on screen judges stands over its picture: the tabs keep to the figures. */
 function judgesHere() {
   const figures = shown() && figuresOf(shown()!.report),
     key = state.fig === 'cep' && figures && asOne(figures) ? tightest(figures, 'cep').key : state.fig
@@ -170,7 +173,8 @@ export function renderStage() {
   if (over && !phone()) (parts[0] as Element).append(over)
   fill(
     root,
-    phone() ? [judgesHere(), over] : null,
+    judgesHere(),
+    phone() ? over : null,
     studyLead(),
     parts,
     state.near ? adds(run) : null,

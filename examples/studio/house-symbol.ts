@@ -33,7 +33,6 @@ const heights: Record<Path, number> = {
   bridges: 0.91,
   floor: 0.965
 }
-export const fromTop = (a: Path, b: Path) => heights[a] - heights[b]
 
 /** The middle of the bands against the symbol: each at the height of its part, and none over another. */
 export function meetingPoints(list: { id: Path; size: number }[], { y, height }: Room) {

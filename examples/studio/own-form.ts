@@ -4,9 +4,9 @@ import { h } from './dom.ts'
 import { L, language, n, upper } from './i18n.ts'
 import { adopt, describe, draw, fromHere, go, state } from './store.ts'
 import { palette } from './color.ts'
+import { standHouse } from './standing.ts'
 import { departments } from './departments.ts'
 import { allowed, asksLiving, equipmentKeys, equipmentWords, refusal, waterBy, waterWord } from './equipment.ts'
-import { drawHouse } from './house3d.ts'
 import { defaults, describedInputs } from './model.ts'
 import { titles } from './options.ts'
 import {
@@ -747,24 +747,25 @@ const honest = (drawn: boolean, hours: boolean) =>
 /** The described house standing up, drawn from the answers alone: its storeys, its roof and its windows. */
 let facing = -34
 export function viewOf(described: Described, shutters: boolean) {
-  const { svg } = drawHouse(
-    { ...describedMassing(described), shutters },
-    {
+  const shape = { ...describedMassing(described), shutters },
+    guess = shape.guess?.windows,
+    [width, height] = [480, 300],
+    house = standHouse(shape, {
       azimuth: facing,
-      size: [330, 217],
+      // An afternoon between the seasons: it lights the front and one side.
+      sun: [50, 28],
       label: L(
         'La maison décrite, vue de l’extérieur. Flèches gauche et droite pour la tourner.',
         'The described house, seen from outside. Left and right arrows turn it.'
       ),
       paint: id => ({
         label: '',
-        colour: palette[id.startsWith('window') ? 'opening' : id.startsWith('wall') ? 'shell' : 'raised'],
-        selected: false
+        colour: palette[id.startsWith('window') ? (guess?.has(Number(id.split(':')[1])) ? 'void' : 'pane') : 'card']
       }),
       onTurn: next => (facing = next)
-    }
-  )
-  return svg
+    })
+  house.size(width, height, { x: 24, y: 8, width: width - 48, height: height - 20 })
+  return house.node
 }
 /** Under a drawn house: what grey means. */
 export const greyWords = (described: Described) =>
@@ -854,7 +855,7 @@ export function ownForm() {
         : h(
             'p.decide',
             h('b', L('Isolation et équipements', 'Insulation and equipment')),
-            L(' : à droite, dans les réglages. ', ': on the right, in the settings. '),
+            L(' : à gauche, dans les réglages. ', ': on the left, in the settings. '),
             openSettings(inputs)
           ),
       honest(Boolean(described.plan), hoursOpen(inputs))

@@ -5,6 +5,7 @@ import { go, state } from './store.ts'
 import { tooHot } from './curves.ts'
 import { energyPicture } from './energy-flow.ts'
 import { hourly } from './energy.ts'
+import { dayRows, heliodon } from './heliodon.ts'
 import { heatLanes, needLanes } from './lanes-by-figure.ts'
 import { lanesChart } from './lanes.ts'
 import { network, thermometer } from './moment.ts'
@@ -46,17 +47,34 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
       { style: narrow ? {} : { 'grid-template-columns': `minmax(0, ${first}fr) minmax(0, ${second}fr)` } },
       pictures
     )
-  const day = (lanes: Lane[]) =>
-    lanesChart({
+  /** The day of the hour, and the house under the sun of it. */
+  function day(lanes: Lane[]) {
+    const linked: { point?: (row: number | undefined) => void } = {}
+    // On a low screen both take less, so that the model stands above the year.
+    const low = !narrow && innerHeight < 820
+    const drawn = lanesChart({
       W: second,
       from: startOf(legal(hour)[0]),
       count: 24,
       hour,
       narrow: true,
-      lanes,
+      lanes: low ? lanes.map(lane => ({ ...lane, height: Math.round(lane.height * 0.64) })) : lanes,
       off: state.fig === 'dh' ? (r: number) => !s.summer.counted[r] : undefined,
-      onPick: at => go({ hour: at })
+      onPick: at => go({ hour: at }),
+      onPoint: row => linked.point?.(row)
     })
+    const model = heliodon({
+      run,
+      W: second,
+      H: Math.round(Math.min(low ? 140 : 280, second * 0.62)),
+      hour,
+      warm: state.fig === 'dh',
+      rows: dayRows(hour),
+      onHour: drawn.point
+    })
+    if (model) linked.point = model.point
+    return h('div.dayOf', drawn, model?.node)
+  }
   if (state.fig === 'bbio') {
     const { need } = s,
       hot = need.heating[hour],

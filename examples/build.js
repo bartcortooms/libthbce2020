@@ -1,6 +1,7 @@
 import { build } from 'vite'
 import { createHash } from 'node:crypto'
-import process from 'node:process'
+import { availableParallelism } from 'node:os'
+import { Worker } from 'node:worker_threads'
 import { readFile, writeFile } from 'node:fs/promises'
 import { cssVariables } from './studio/color.ts'
 
@@ -26,11 +27,11 @@ async function bundle(name) {
 // The studio embeds its two open-licence typefaces so the page still works from disk, offline.
 const faces = [
   [
-    'IBM Plex Sans',
-    'plex-latin',
+    'Radio Canada',
+    'radio-canada-latin',
     'normal',
-    '100 700',
-    '',
+    '300 700',
+    'font-stretch:75% 100%;',
     'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215'
   ],
   [
@@ -63,7 +64,7 @@ async function fonts() {
     })
   )
   return (
-    '/* IBM Plex Sans and Source Serif 4, SIL Open Font License 1.1. See examples/studio/fonts. */\n' + rules.join('\n')
+    '/* Radio Canada and Source Serif 4, SIL Open Font License 1.1. See examples/studio/fonts. */\n' + rules.join('\n')
   )
 }
 
@@ -85,7 +86,7 @@ await page('lab', 'index')
 const worker = JSON.stringify(await bundle('studio-worker')).replaceAll('<', '\\u003c')
 const embedded = await fonts()
 const licences = await Promise.all(
-  ['IBMPlexSans', 'SourceSerif4'].map(face => readFile('examples/studio/fonts/OFL-' + face + '.txt', 'utf8'))
+  ['RadioCanada', 'SourceSerif4'].map(face => readFile('examples/studio/fonts/OFL-' + face + '.txt', 'utf8'))
 )
 // The open typical years stay gzipped in the page and are unpacked in the browser, one zone at a time.
 const zones = Object.keys(JSON.parse(await readFile('examples/weather/provenance.json', 'utf8')))
@@ -105,38 +106,40 @@ const packed = Object.fromEntries(
   )
 )
 const weather = '<script id="open-weather" type="application/json">' + JSON.stringify(packed) + '</script>'
-const fontNotice = '<script type="text/plain" id="font-licenses">' + licences.join('\n') + '</script>'
+// What others wrote and the page carries comes with its licence: the typefaces, and the library that draws the model.
+licences.push('three.js\n' + (await readFile('node_modules/three/LICENSE', 'utf8')))
+const notices = '<script type="text/plain" id="licenses">' + licences.join('\n') + '</script>'
 
-/** What the example study prints: the year of its house, as the file of a study gives it. */
-const printedBy = ({ values, limits }, { detail }) => ({
-  bbio: values.bbio,
-  bbioMax: limits.bbio,
-  dh: values.dh,
-  dhMax: limits.dh,
-  cep: values.cep,
-  cepMax: limits.cep,
-  cepNr: values.cepNr,
-  cepNrMax: limits.cepNr,
-  heatingKWhM2: detail.components.heatingNeeds,
-  coolingKWhM2: detail.components.coolingNeeds,
-  lightingKWhM2: detail.components.lightingNeeds
-})
+/** Years side by side: one less than the processors, and no more than four, so that the computer stays usable. */
+const threads = Math.max(1, Math.min(4, availableParallelism() - 1))
+/** Gives every task to the first free thread. `done` hears of each year as it comes. */
+function calculate(tasks, done) {
+  const queue = [...tasks]
+  return Promise.all(
+    Array.from({ length: Math.min(threads, queue.length) }, () => {
+      const thread = new Worker(new URL('./known-years.js', import.meta.url), {
+        workerData: { weather: JSON.stringify(packed) }
+      })
+      return new Promise((resolve, reject) => {
+        const next = () => (queue.length ? thread.postMessage(queue.shift()) : resolve())
+        thread.on('error', reject)
+        thread.on('message', answer => {
+          done(answer)
+          next()
+        })
+        next()
+      }).finally(() => thread.terminate())
+    })
+  )
+}
 /**
- * The page opens with the effect of every setting of its example house. They are whole-year runs of the code and weather in this very page, so they are made here, with it.
+ * The page opens with the year of its example house and with the effect of every setting of it. They are whole-year runs
+ * of the code and weather in this very page, so they are made here, with it.
  * They are kept in `dist` under a digest of both: only a change of either calculates them again.
  */
 async function knownResults() {
-  // The modules of the page unpack the weather from the document: here it is the text just packed.
-  globalThis.document = {
-    documentElement: {},
-    getElementById: id => (id === 'open-weather' ? { textContent: JSON.stringify(packed) } : null)
-  }
-  const { siteOf, loadClimate, simulate } = await import('../dist/index.js')
-  const { prepare } = await import('./studio/compile.ts')
-  const { defaults, declare, describedInputs, exampleStudy, siteOfDeclaration } = await import('./studio/model.ts')
-  const { openYears } = await import('./studio/weather.ts')
+  const { defaults, declare, describedInputs, exampleStudy } = await import('./studio/model.ts')
   const { settingsOf, possible, signature } = await import('./studio/options.ts')
-  const { figuresOf } = await import('./studio/figures.ts')
   const wanted = new Map(
     // The example house, and the one that a visitor starts to describe.
     [defaults, describedInputs({})]
@@ -151,31 +154,32 @@ async function knownResults() {
     id = digest([...wanted].map(([name, inputs]) => [name, declare(inputs)])),
     studyId = digest(declare(exampleStudy)),
     file = 'dist/known-results.json'
-  const kept = await readFile(file, 'utf8').then(JSON.parse, () => undefined)
-  if (kept?.id === id && kept.studyId === studyId) return kept
-  const climates = new Map()
-  async function yearOf(inputs) {
-    const house = declare(inputs),
-      place = [siteOfDeclaration(house).climateZone ?? siteOfDeclaration(house).zone, inputs.future],
-      key = JSON.stringify([siteOf(house), inputs.future])
-    if (!climates.has(key))
-      climates.set(key, await loadClimate({ location: siteOf(house), ...(await openYears(...place)) }))
-    return simulate(prepare(house, climates.get(key)), {})
-  }
-  const results = kept?.id === id ? kept.results : {}
-  for (const [name, inputs] of wanted) {
-    if (results[name]) continue
-    results[name] = figuresOf(await yearOf(inputs))
-    process.stdout.write(`\rCalculating the years shown at opening: ${Object.keys(results).length} of ${wanted.size}`)
-  }
-  process.stdout.write('\n')
-  const example = await yearOf(exampleStudy),
-    made = { id, results, studyId, study: printedBy(figuresOf(example), example.bbio) }
+  const kept = await readFile(file, 'utf8').then(JSON.parse, () => undefined),
+    // An interrupted build keeps what it had.
+    results = kept?.id === id ? kept.results : {},
+    study = kept?.studyId === studyId ? kept.study : undefined,
+    opening = kept?.id === id ? kept.opening : undefined,
+    made = { id, results, studyId, study, opening }
+  const tasks = [
+    ...(opening ? [] : [{ kind: 'opening', inputs: defaults }]),
+    ...(study ? [] : [{ kind: 'study', inputs: exampleStudy }]),
+    ...[...wanted].filter(([name]) => !results[name]).map(([name, inputs]) => ({ kind: 'figures', name, inputs }))
+  ]
+  if (!tasks.length) return made
+  let count = 0
+  console.log(`Calculating the ${tasks.length} years shown at opening`)
+  await calculate(tasks, ({ kind, name, made: year }) => {
+    if (kind === 'figures') results[name] = year
+    else made[kind] = year
+    if (++count % 25 === 0) console.log(`${count} of ${tasks.length}`)
+  })
+  // Whichever thread was first, the page is the same.
+  made.results = Object.fromEntries([...wanted.keys()].map(name => [name, results[name]]))
   await writeFile(file, JSON.stringify(made))
   return made
 }
-const { results, study } = await knownResults()
-const known = Object.entries({ 'known-results': results, 'example-study': study })
+const { results, study, opening } = await knownResults()
+const known = Object.entries({ 'known-results': results, 'example-study': study, 'opening-year': opening })
   .map(
     ([id, data]) =>
       `<script id="${id}" type="application/json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`
@@ -184,6 +188,6 @@ const known = Object.entries({ 'known-results': results, 'example-study': study 
 await page(
   'studio',
   'studio',
-  fontNotice + weather + known + '<script id="studio-worker" type="application/json">' + worker + '</script>',
+  notices + weather + known + '<script id="studio-worker" type="application/json">' + worker + '</script>',
   style => style.replace('/*@fonts*/', () => embedded).replace('/*@palette*/', cssVariables)
 )

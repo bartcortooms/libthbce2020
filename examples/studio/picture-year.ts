@@ -9,11 +9,14 @@ import { heat } from './color.ts'
 import { tooHot } from './curves.ts'
 import { energyPicture, sizeOf } from './energy-flow.ts'
 import { annual, flowsOf } from './energy.ts'
-import { flowPicture, largestLoss, thickness } from './flow.ts'
+import { sunOf } from './daylight.ts'
+import { flowPicture, thickness } from './flow.ts'
+import { largestLoss, opensIn, planOf } from './losses.ts'
+import { hasModel } from './model-view.ts'
 import { season } from './lanes.ts'
 import { massing } from './model.ts'
 import { choices } from './options.ts'
-import { monthsBetween, seasonsPicture } from './picture-seasons.ts'
+import { lightOf, monthsBetween, seasonsPicture, seasonThickness } from './picture-seasons.ts'
 import { head, inTypical } from './picture-words.ts'
 import { phone, roomFor, within } from './screen.ts'
 import { total } from './sum.ts'
@@ -110,10 +113,11 @@ function seasonsLead(run: NeedRun) {
 
 /** Which loss is the largest, beside what the colour of the house says: a dark part can be a small one. */
 function largestWords(run: NeedRun, part: Part, when: string) {
+  const { screens, beside } = planOf(run)?.shape ?? {}
   const largest = largestLoss(run, part)
   if (!largest) return []
   const { id, value, share, densest } = largest,
-    names = lossNames(String(part) !== String(monthsIn('winter')))
+    names = lossNames(opensIn(part))
   return [
     h(
       'p.largest',
@@ -126,7 +130,11 @@ function largestWords(run: NeedRun, part: Part, when: string) {
           : L(
               `Par m², la plus forte passe par ${names[densest]} : la couleur le montre.`,
               `For each m², the strongest goes through ${names[densest]}: the colour shows it.`
-            ))
+            )),
+      // The model stands alone in this picture: what takes the sun of a wall is not in sight.
+      hasModel() && (screens?.length || beside?.length)
+        ? L(' Les ombres tiennent compte du voisinage.', ' The shadows include what is nearby.')
+        : ''
     )
   ]
 }
@@ -153,27 +161,27 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
   }
   const others =
       state.before && state.before !== state.run ? [(run === state.run ? state.before : state.run) as NeedRun] : [],
-    // On a computer a narrow column still has room for the two seasons side by side, or for one lying low: the year
-    // stays on the first screen.
-    low = narrow && !phone(),
-    size = narrow ? Math.min(560, W) : W,
+    size = narrow ? Math.min(620, W) : W,
     // Whatever part of the year they show, the pictures of Bbio have one height: the year under them stays in its place.
-    H = Math.round(roomFor(311, within(340, W * 0.335, 480))),
+    H = Math.round(roomFor(290, within(340, W * 0.54, 660))),
     plain = !massing(run.house),
-    key = [whole, narrow, plain, W, L('fr', 'en')].join()
+    // One season has the room of both, under a line with its name.
+    tall = phone() ? Math.round(within(300, size * 0.78, 420)) : H - 30,
+    key = [whole, narrow, plain, W, H, L('fr', 'en')].join()
   if (kept?.key !== key)
     kept = {
       key,
       drawing: whole
-        ? seasonsPicture({ W: size, H, narrow: narrow && !low, plain, onPick: choose, canPick })
+        ? // On a computer a narrow column still has room for the two seasons side by side.
+          seasonsPicture({ W: size, H, narrow: narrow && phone(), plain, onPick: choose, canPick })
         : flowPicture({
             W: size,
-            H: narrow && !low ? Math.round(362 + within(0, (size - 400) * 0.3, 50)) : H,
-            form: low ? 'row' : narrow ? 'upright' : 'wide',
-            narrow,
+            H: tall,
             plain,
-            full: low ? H * 0.36 : narrow ? Math.min(210, size * 0.42) : thickness(H),
+            full: seasonThickness(size, H, narrow && phone()),
+            most: thickness(size, tall),
             name: span,
+            sun: item => sunOf(item, state.period).sun,
             onPick: choose,
             canPick
           })
@@ -193,7 +201,18 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
     ),
     h(
       'div.frame',
-      drawing.svg,
+      'dial' in drawing
+        ? h(
+            'figure.half',
+            h(
+              'figcaption',
+              h('b', span),
+              drawing.hasPlan() ? h('span.lightWords', lightOf(sunOf(run, period).words)) : null,
+              drawing.dial
+            ),
+            drawing.svg
+          )
+        : drawing.svg,
       h(
         'div.legend',
         darkest === undefined
@@ -274,7 +293,7 @@ export function yearOfHeat(run: HeatRun, before: HeatRun | undefined, narrow: bo
     days = whole ? undefined : daysIn(range)
   const chart = season({
     W,
-    H: Math.round(narrow ? 300 : roomFor(310, within(310, W * 0.31, 430))),
+    H: Math.round(narrow ? 300 : roomFor(300, within(310, W * 0.56, 600))),
     run,
     before,
     hour: state.hour,
