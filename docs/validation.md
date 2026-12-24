@@ -79,6 +79,10 @@ Earlier experiments showed substantial disagreement in DH. The [comparison profi
 
 The workbook itself can also matter. In H1c the conventional Th-D outdoor temperature is 1.095 K lower than Th-BC outside the heatwave interval. Keep the original values and apply the documented [site correction](climate.md) once.
 
+## Car parks
+
+The light and the fans of a car park follow Annexe III §§10.3 and 10.4 as printed ([AMB-091 and AMB-092](choices-equipment.md)). **No real study with a ventilated car park has been available**, so the fans rest on the text and on tests with values worked out by hand. The import report says so for such a file.
+
 ## Additional equipment cases
 
 Instantaneous gas water heaters can show material differences in standby fuel. Inspect the [hourly accounts](gas-water.md) before interpreting a total. Integrated backup uses the §9.9.3.2.1 initial temperature of 50 °C at h−1. The earlier reading needed at h−2 by Eq. 1814 uses the same temperature under the library's conventional start. This assumption can affect the first thermostat decision.

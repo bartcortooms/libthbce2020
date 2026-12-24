@@ -198,10 +198,11 @@ The options are those of `importRsee`, and `permitDepositDate` for a file which 
 | Lowest departure temperature and outdoor limit of the water law | Not in the file. They are the defaults of Tableau 96 |
 | Status of the auxiliary power | 0 is read as certified (AMB-090) |
 | Lighting | That of the method for a dwelling, 1 W/m², whatever the file writes |
+| Car parks of the project | Kept: places, levels, use, power of the light, hours of presence detection, fans (§§10.3 and 10.4, AMB-091 and AMB-092). The house carries the part of its floor area in that of all zones of the project |
 
-The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `LATER_ENVELOPE` (a permit from May 2026), `HEATING_SYSTEM`, `HEATING_EMITTERS`, `HEATING_CIRCUIT`, `HEATING_PROGRAMME`, `HEAT_PUMP_VALUES`, `TANK_CONTROL`, `HOT_WATER_NETWORK`, `ELECTRICITY_PRODUCTION`, `SHARED_SERVICES` and `EQUIPMENT_VALUES`.
+The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `LATER_ENVELOPE` (a permit from May 2026), `HEATING_SYSTEM`, `HEATING_EMITTERS`, `HEATING_CIRCUIT`, `HEATING_PROGRAMME`, `HEAT_PUMP_VALUES`, `TANK_CONTROL`, `HOT_WATER_NETWORK`, `ELECTRICITY_PRODUCTION`, `SHARED_SERVICES`, `CAR_PARK_VALUES`, `PROJECT_AREAS` and `EQUIPMENT_VALUES`.
 
-**A project with shared services gets no Cep.** The method spreads the lighting and ventilation of a car park over every zone of the project by floor area (§§10.3 and 10.4), so each house of the project carries a part of it in its Cep. This library does not calculate that part, nor lifts and escalators. Such a file gives the blocker `SHARED_SERVICES` for every house in it, also when the house itself is carried in full.
+**What the project shares.** The method spreads the light and the fans of a car park over every zone of the project by floor area. The file must therefore give the use and the area of each zone, also of the buildings which are not imported. When one is missing, every house of the project gets the blocker `PROJECT_AREAS`. Lifts and escalators are not calculated: a house in a building with one gets `SHARED_SERVICES`. No real study with a ventilated car park has been set beside the result, and the report says so for such a file.
 
 ## In the Atelier
 

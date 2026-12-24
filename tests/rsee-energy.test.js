@@ -53,7 +53,8 @@ describe('reading the installation of a study file', () => {
     expect(blockedBy('<Theta_Amont_Air_Eau_Ch>2<', '<Theta_Amont_Air_Eau_Ch>3<')).toEqual(['HEAT_PUMP_VALUES'])
     expect(blockedBy('<Statut_Taux_Ch>0<', '<Statut_Taux_Ch>2<')).toEqual(['HEAT_PUMP_VALUES'])
     expect(blockedBy('<Theta_Cons>55<', '<Theta_Cons>60<')).toEqual(['TANK_CONTROL'])
-    expect(blockedBy('</Entree_Projet>', '<Parking_Collection><Parking><Index>1</Index></Parking></Parking_Collection></Entree_Projet>')).toEqual(['SHARED_SERVICES'])
+    expect(blockedBy('</Entree_Projet>', '<Parking_Collection><Parking><Index>1</Index></Parking></Parking_Collection></Entree_Projet>')).toEqual(['CAR_PARK_VALUES'])
+    expect(blockedBy('</Batiment>', '<Ascenseur_Collection><Ascenseur><Index>1</Index></Ascenseur></Ascenseur_Collection></Batiment>')).toEqual(['SHARED_SERVICES'])
     expect(blockedBy('</Batiment>', '<PV_install_Collection><PV><Index>1</Index></PV></PV_install_Collection></Batiment>')).toEqual(['ELECTRICITY_PRODUCTION'])
   })
 
