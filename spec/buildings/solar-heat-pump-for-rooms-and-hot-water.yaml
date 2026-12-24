@@ -171,7 +171,6 @@ expected:
   - { input: demand-on-one-of-several-heaters@boiler/heating.R_fonctecs, from: nothing, page: '667-668, 704' }
   - { input: solar-heat-pump-in-an-hour@pump/hot-water.Q_req, from: [exchanger-of-a-tank-heater@pump/base.Q_req], page: '1149, 1558' }
   - { input: solar-heat-pump-in-an-hour@pump/hot-water.en_service, from: [tank-thermostat@tank.en_service], page: '667, 673, 1149' }
-  - { input: solar-heat-pump-in-an-hour@pump/hot-water.i_ecs_seule, from: [demand-on-one-of-several-heaters@pump/heating.i_ecs_seule], page: '678, 1558' }
   - { input: solar-heat-pump-in-an-hour@pump/hot-water.R_puis_dispo, from: nothing, page: '1558, 1559, 1575 and 1576' }
   - { input: solar-heat-pump-in-an-hour@pump/hot-water.theta_aval, from: [exchanger-of-a-tank-heater@pump/base.theta_aval], page: '1149-1150, 1558' }
   - { input: solar-heat-pump-in-an-hour@pump/hot-water.theta_avant, from: [loop-of-unglazed-collectors@loop.theta_boucle], page: '1558' }

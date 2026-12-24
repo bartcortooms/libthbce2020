@@ -17,14 +17,14 @@ how_often: { is: hour }
 how_to_use: >
   It is for a second tank with a heater of its own behind the first: Type_prod_stockage 2 (p. 1155). Each tank has its own tank-losses and tank-zones, with its own volume, temperatures and losses. The order of an hour:
   (1) tank-losses for each tank.
-  (2) The passes for hot water, up to Nb_iter_vp of passes-of-a-tank. In each: tank-draw gives V_p, with the temperatures of the second tank, V_z_min of passes-of-a-tank as V_z, and as theta_entrant the cold water, also if an exchanger for waste water preheats it (see need-from-the-cold-water in grey-water-recovery). Then this component. Then tank-zones for the first tank, with theta_entrant_principal, and after it tank-zones for the second, with theta_entrant_secondaire. Both get the same V_p.
+  (2) The passes for hot water, up to Nb_iter_vp of passes-of-a-tank. In each: tank-draw gives V_p, with the temperatures of the second tank, V_z_min of passes-of-a-tank as V_z, and as theta_entrant the cold water, or with a loop the mixture of Eq. 1951 (p. 1159). It is the cold water also if an exchanger for waste water preheats it (see need-from-the-cold-water in grey-water-recovery). Then this component. Then tank-zones for the first tank, with theta_entrant_principal, and after it tank-zones for the second, with theta_entrant_secondaire. Both get the same V_p.
   (3) The passes for the heating in the same way, with z_p_principal and z_inj_principal as z_p_ch and z_inj_ch of the first tank, and z_p_secondaire and z_inj_secondaire for the second. The first of them starts from what the hot water has left, see first-pass-for-the-heating in tank-draw. The page has an error message for water that enters above the zone from which it leaves (p. 1093). Here that cannot happen in either tank.
   (4) The first tank: tank-thermostat, with second-tank as type_prod_stockage, its heater, and tank-zones in the run heating with that heat and the losses.
   (5) The second tank: tank-thermostat-of-a-backup with the temperatures after the last draw and the losses of this tank, the backup heater, and tank-zones in the run heating with the losses and with that heat as the one of Q_inj_1 to Q_inj_4 that belongs to zone z_ap. Its Q_inj_ap stays 0: that input is for heat that comes after the losses. See the reading losses-of-the-second-tank.
   Whether the backup works after a main heater that has done enough is a question for tank-thermostat-of-a-backup (sensor-before-or-after-the-base).
   (6) tank-totals, with what tank-draw left over, the first tank as the tank, theta_c_ap as its setpoint and the top of the second tank as theta_b4. Then tank-totals-with-a-backup.
   Results are for one pair of tanks.
-  Left out: a tank with a coil for hot water (it may not have a second tank, p. 1142), and shared networks with a loop (Eq. 1951, p. 1159).
+  Left out: a tank with a coil for hot water (it may not have a second tank, p. 1142).
 
 constants:
   rho_w: { unit: kg/L, value: '1', table: '290', page: 1154, meaning: density of water }
@@ -34,7 +34,7 @@ constants:
 
 inputs:
   service: { unit: choice, one_of: [hot-water, heating], meaning: 'what this pass draws for, as in tank-draw' }
-  theta_entrant: { unit: degC, from: [heating-water-at-a-tank.theta_entrant_ch, grey-water-recovery, outdoor-climate.theta_cw], take: one, serves: { heating-water-at-a-tank.theta_entrant_ch: [rooms-1, rooms-2, rooms-3, rooms-4], grey-water-recovery: [draw-1, draw-2, draw-3, draw-4], outdoor-climate.theta_cw: [draw-1, draw-2, draw-3, draw-4] }, meaning: 'temperature of the water that enters the two tanks together, printed θentrant(h): the water that comes back from the heating networks, or the cold water, preheated if there is an exchanger for waste water' }
+  theta_entrant: { unit: degC, from: [heating-water-at-a-tank.theta_entrant_ch, grey-water-recovery, hot-water-pipes-between-groups.theta_entrant_prim_e, outdoor-climate.theta_cw], take: one, serves: { heating-water-at-a-tank.theta_entrant_ch: [rooms-1, rooms-2, rooms-3, rooms-4], grey-water-recovery: [draw-1, draw-2, draw-3, draw-4], hot-water-pipes-between-groups.theta_entrant_prim_e: [draw-1, draw-2, draw-3, draw-4], outdoor-climate.theta_cw: [draw-1, draw-2, draw-3, draw-4] }, meaning: 'temperature of the water that enters the two tanks together, printed θentrant(h): the water that comes back from the heating networks, or the cold water, preheated if there is an exchanger for waste water, or its mixture with the water of a loop (Eq. 1951, p. 1159, which holds for every arrangement)' }
   V_p: { unit: L, from: tank-draw, run: same, meaning: 'water that this pass draws from the second tank' }
   z_p_ch: { unit: '1', meaning: 'zone of the second tank from which the heating takes its water, from 1 at the bottom to 4 at the top, printed zp,ch^appoint. Entered. No effect for hot water, for example 4' }
   z_inj_ch: { unit: '1', meaning: 'zone of the first tank in which the water of the heating comes back, printed zinj,ch^principal. Entered. No effect for hot water, for example 1' }

@@ -56,6 +56,7 @@ comes-from:
   light-of-common-parts.p_s_mob: 'Only a comparison. It is the input of zone-schedules too, from the same table'
   setpoint-of-a-tank.theta_max_ecs: 'The highest value of the year. A link carries no maximum over the hours'
   solar-air-heating-need.Cef_ch: 'The sum of a first calculation of the whole year, per square metre'
+  solar-heat-pump-in-an-hour.i_ecs_seule: 'The opposite of Aut_ch, while the machine warms a tank. A link takes a result as it is'
   unheated-space-factor.H_iu: 'Calculated once, with open shutters. The other result changes from hour to hour'
   yearly-efficiency-of-a-heater.W_aux: 'The sum of two amounts for one heater, over all hours of the year'
   yearly-energy-of-a-generation.Q_cef: 'The runs over all hours of the year, for one group, one generation or one heater. The caller chooses'
