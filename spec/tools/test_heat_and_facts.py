@@ -8,8 +8,8 @@ from join import FOLDER, calculations, read, results, sources
 NAMES = sorted(p.stem for p in FOLDER.glob('*.yaml'))
 WATER = 1.163       # Wh for each litre and kelvin (p. 1091)
 ZONES = '1234'
-# The same name with another meaning in each component, or for each run
-OTHER_MEANING = {'service', 'z_ap', 'poste', 'energie', 'id_fonction', 'id_fougen', 'convection', 'class_em', 'theta_min_am', 'theta_max_av'}
+# The same name with another meaning or other words in each component, or for each run or heater
+OTHER_MEANING = {'service', 'id_type', 'Statut_dtheta', 'z_ap', 'poste', 'energie', 'id_fonction', 'id_fougen', 'convection', 'class_em', 'theta_min_am', 'theta_max_av'}
 WOOD = {'logs': 'buche', 'pellets': 'granules', 'chips': 'plaquettes'}
 ENERGY = {'natural-gas': 'gaz', 'lpg': 'gaz', 'oil': 'fioul', **dict.fromkeys(WOOD, 'bois')}
 

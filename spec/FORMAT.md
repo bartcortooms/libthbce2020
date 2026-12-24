@@ -235,6 +235,22 @@ The same tests follow the heat through every tank, in each hour of the results: 
 
 So compare the temperatures and the COP of some hours too, not only the heat.
 
+**What changes the results of the compact unit without a warning.** One machine in the ventilation warms and cools the fresh air and makes hot water. Its Cep is 74.12 and its DH 486.0.
+
+| Mistake | Effect |
+| --- | --- |
+| The rules of the known home for air-entering-a-group stay. It only draws air out, so the air that this unit blows in never reaches the rooms. Ours had this until the second program found it | Cep −11.0, DH +6 |
+| The fans of the first calculation of the hour, not `W_aux_v_gr_recalcule` | Cep −7.4 |
+| The stale air of the first calculation at the machine | Cep −2.6 |
+| The need of the rooms passed on, not `Q_sys_ch_recalcule` and `Q_sys_fr_recalcule` | Cep −1.6 |
+| Hot water made from the stale air alone, without the outdoor air that the unit adds | Cep −1.1 |
+| The cold that the hot water leaves does not serve the rooms | Cep +0.9 |
+| `Q_cons` for tank-totals, not `Q_cons_sto`, so without the fan for the added air | Cep −0.8 |
+| The unit is left out for cooling in every hour in which `appel` is 0 | Cep +0.6 |
+| `R_fonctecs` for the heating from the element in the tank, not from the unit | Cep −0.4 |
+
+**Follow the air into the heat balance too:** the flows of air-entering-a-group add up to the leaks, the inlets, the windows and what the unit blows in. The balance of the zone alone does not show the first mistake.
+
 ```sh
 python3 spec/tools/join.py boiler-with-one-tank-for-both-services --hours      # its hours. Without --hours also the year, in two minutes or more
 python3 spec/tools/join.py boiler-with-one-tank-for-both-services --sources    # where every input comes from, and what has no value or is used by nothing

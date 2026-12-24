@@ -360,7 +360,7 @@ readings:
     chosen: never
     because: >
       Equation 3238 puts the largest of 0 and the difference around the extra heat only. Equation 3240 puts the smallest of 0 around the whole demand. Both are clear, so we follow them. The two differ if the second calculation blows in warmer air, for instance with a better exchanger at the flow for heating or a warmer fan. A small part is not physical: the first
-      calculation finds the mass with moist air at 19 °C (sheet 5.6), the second with dry air at 20 °C, which is about 0.3 % more. So the demand rises by a few Wh even if the unit changes nothing while it heats.
+      calculation finds the mass with moist air at 19 °C (sheet 5.6), the second with dry air at 20 °C, which is about 0.3 % more. So the demand rises by a few Wh even if the unit changes nothing while it heats. A large part comes from frost: the exchanger stands still in the first calculation and works in the second, and the need of the rooms then keeps the heat for the cold air. In our invented home with a compact unit that is about 400 kWh a year, and with the other option its Cep is 72.2 and not 74.1. See the reading frost.
     status: Settled by the print.
   extra-heat-without-a-demand:
     kind: wording

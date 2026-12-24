@@ -32,7 +32,7 @@ class Buildings(unittest.TestCase):
             out = total('hot water given', 'losses of the tank', 'heating given by the tank', 'heating given by the coil')
             with self.subTest(name):
                 self.assertLess(abs(into - out), 8)         # kWh. What the tank holds more at the end
-                self.assertAlmostEqual(total('heating asked'), total('heating given'), places=3)
+                self.assertAlmostEqual(total('heating asked'), total('heating given', 'heat still owed at the end'), places=3)
                 self.assertEqual(count.get('gas of the boiler, kWh'), count.get('gas of the home, kWh'))
 
     def test_the_power_found_gives_the_temperatures_promised(self):
