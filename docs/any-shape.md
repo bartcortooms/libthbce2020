@@ -124,40 +124,29 @@ The shape says nothing of which equipment fits. A stove or one indoor unit may h
 
 [Décrire ma maison](studio.md#describe-your-own-house) was tried on the new houses of five public tender dossiers, all in mainland France: 16 single houses (A1 to A5 and B2 to B12 of the [imported studies](rsee.md#houses-from-two-public-tender-dossiers), and one from a printed report) and 18 rows of three or four houses. The answers follow a rule written before any result was calculated: outside dimensions, windows per side, orientation to 45°, rooms, neighbours, and the nearest choice the form offers for insulation, glazing, airtightness and equipment. No answer was changed afterwards. A pair of unlike houses in one zone and five rows with a printed report only were left out. The dossiers are few and each holds houses that resemble each other, so these are ranges seen, not a margin of error.
 
-The gap is the form less the study, as a share of the study: median, then lowest and highest. The weather is the conventional years. All was calculated again on 24 December 2026, with the shade of the wall around each window and the junctions of Annexe IV. The 16 single houses and 7 of the rows have automatic shutters. Their setting is not in the answers, so they have two results, one at each end of what products offer.
+The gap is the form less the study, as a share of the study: median, then lowest and highest. The weather is the conventional years. All was calculated again on 24 December 2026, with the shade of the wall around each window. The 16 single houses and 7 of the rows have automatic shutters. Their setting is not in the answers, so they have two results, one at each end of what products offer.
 
 | Houses | Bbio | DH | Cep,nr |
 | --- | ---: | ---: | ---: |
-| 16 single, shutters that close often | +19 % (−3 to +38) | +12 % (−3 to +27) | +37 % (+27 to +57) |
-| 16 single, shutters that seldom close | +25 % (−1 to +43) | +62 % (+34 to +86) | +43 % (+33 to +64) |
-| 18 rows, automatic ones close often | +2 % (−12 to +25) | +12 % (−6 to +137) | +11 % (+1 to +84) |
-| 18 rows, automatic ones seldom close | +2 % (−7 to +27) | +27 % (+9 to +137) | +11 % (+5 to +87) |
-| 16 single, only department, dimensions and storeys | +18 % (−1 to +30) | +56 % (+45 to +100) | +27 % (+11 to +53) |
+| 16 single, shutters that close often | 0 % (−14 to +16) | +6 % (−5 to +21) | +25 % (+15 to +41) |
+| 16 single, shutters that seldom close | +6 % (−9 to +20) | +58 % (+35 to +80) | +31 % (+21 to +48) |
+| 18 rows, automatic ones close often | −15 % (−28 to +3) | +8 % (−12 to +133) | +2 % (−8 to +72) |
+| 18 rows, automatic ones seldom close | −15 % (−23 to +5) | +24 % (+5 to +133) | +2 % (−4 to +75) |
+| 16 single, only department, dimensions and storeys | +4 % (−13 to +23) | +52 % (+40 to +100) | +17 % (+3 to +41) |
 
-**The range between the two shutter settings is not a guarantee that the study lies inside it.** For DH it held 1 of the 16 single houses and 2 of the 7 rows with automatic shutters, for Bbio and Cep,nr none. Other differences are larger than the setting of the shutters.
+**The range between the two shutter settings is not a guarantee that the study lies inside it.** For DH it held 5 of the 16 single houses and 3 of the 7 rows with automatic shutters, for Bbio 3 and 1, for Cep,nr none. Other differences are larger than the setting of the shutters.
 
-**Every value was chosen because it is better founded, and not because it comes closer.** The door, the shutter boxes and catalogue glazing came first. Then the wall around each window began to shade it, and the junctions took the values of Annexe IV §5.3 ([studio](studio.md#the-windows-and-junctions-of-a-described-house)). The rule for that last step was written down before it was calculated, and nothing was changed afterwards. Its effect on the median gap:
+**Values were chosen because they are better founded, and not because they come closer.** The door, the shutter boxes and catalogue glazing came first. Then the wall around each window began to shade it, because the method asks for that ([studio](studio.md#the-windows-of-a-described-house)). The rule was written down before it was calculated, and nothing was changed afterwards. That last step brought DH closer in the median. For Cep,nr it moved the single houses away, from +18 to +25 % and from +27 to +31 %.
 
-| Median gap | Before | Shade of the wall only | Junctions only | Both |
-| --- | ---: | ---: | ---: | ---: |
-| Bbio, 16 single, close often | −12 % | 0 % | +5 % | +19 % |
-| Bbio, 16 single, seldom close | 0 % | +6 % | +16 % | +25 % |
-| Bbio, 18 rows, close often | −17 % | −15 % | −2 % | +2 % |
-| Bbio, 18 rows, seldom close | −16 % | −15 % | −1 % | +2 % |
-| DH, 16 single, close often | +8 % | +6 % | +13 % | +12 % |
-| DH, 16 single, seldom close | +83 % | +58 % | +87 % | +62 % |
-| DH, 18 rows, close often | +21 % | +8 % | +24 % | +12 % |
-| DH, 18 rows, seldom close | +43 % | +24 % | +46 % | +27 % |
+**The coefficients of the junctions are teaching values of our own**, and window sills are not counted. The defaults of Annexe IV §5.3 are no better for a usual house: the text calls them unfavourable, for someone who proves nothing. A sourced set is being sought.
 
-The single houses move away from their studies for Bbio and Cep,nr. The rows come closer for Bbio. The text itself calls its junction values unfavourable, and values calculated for the real junction take precedence over them (§5.3). The small gap of before was partly made of differences that cancelled ([below](#where-the-bbio-gap-comes-from)).
-
-- **Under or over the ceiling.** Every study is under all its ceilings. With every answer given, the form agrees for Bbio in only 1 or 2 of the 16 single houses, by the setting of the shutters, and in 16 of the 18 rows. For DH it agrees in all 34, for Cep,nr in at most 1 single house and in 12 rows. Every disagreement is the form saying “over”. Ten of the 16 single studies are within 5 % of their Bbio ceiling, so a small gap changes the verdict.
+- **Under or over the ceiling.** Every study is under all its ceilings. With every answer given, the form agrees for Bbio in 13 or 10 of the 16 single houses, by the setting of the shutters, and in all 18 rows, for DH in all 34, and for Cep,nr in 12 or 2 single houses and 14 rows. Every disagreement is the form saying “over”. Ten of the 16 single studies are within 5 % of their Bbio ceiling, so a small gap changes the verdict.
 - **The open weather of the page** changed the Bbio gap little when it was tried, before the door and all that followed, by 2 to 3 points in the median.
-- **The three first questions** come as close for Bbio as all of them. That is chance: the ceilings also move by 11 % in the median, because the assumed area is larger than the real one.
+- **The three first questions** seem about as close for Bbio as all of them. That is chance: the ceilings also move by 11 % in the median, because the assumed area is larger than the real one.
 
 ### Where the Bbio gap comes from
 
-The 15 importable single houses were changed from the study to the form one group of values at a time. The form was then still without a door, shutter boxes, catalogue glazing, the shade of the wall around a window, the junctions of Annexe IV and automatic shutters, so these steps do not add up to the gaps above. Each step is a share of the Bbio of the study. The order matters, since the effects are not independent.
+The 15 importable single houses were changed from the study to the form one group of values at a time. The form was then still without a door, shutter boxes, catalogue glazing, the shade of the wall around a window and automatic shutters, so these steps do not add up to the gaps above. Each step is a share of the Bbio of the study. The order matters, since the effects are not independent.
 
 | Step | Change of Bbio, median and range |
 | --- | ---: |

@@ -2048,10 +2048,8 @@ describe('A described house', () => {
     expect(refused).toBeGreaterThan(50)
     expect(refused).toBeLessThan(300)
   })
-  /** The described house with the glazing and the junctions of the example, and no door, shutter box or sill in its walls. */
+  /** The described house with the glazing of the example, and no door or shutter box in its walls. */
   const withoutProducts = (house, plain) => {
-    const [wallRoof, wallFloor, outsideCorner] = plain.envelope.bridges.map(({ psiValue, sfC, sfE, source }) => ({ psiValue, sfC, sfE, source }))
-    Object.assign(house.envelope.junctions, { wallRoof, wallFloor, outsideCorner })
     const { assembledSolarFactors, bareLight } = plain.envelope.windowTypes.clear
     house.envelope.wall = plain.envelope.wall
     for (const type of Object.values(house.envelope.windowTypes)) Object.assign(type, { assembledSolarFactors, bareLight })
@@ -2072,16 +2070,16 @@ describe('A described house', () => {
     // The windows lie lower or higher in the wall, and the rooms ask for 105 m³/h in place of 90.
     for (const key of ['bbio', 'dh', 'cep']) expect(Math.abs(b[key].value / a[key].value - 1), key).toBeLessThan(0.08)
   })
-  it('counts the assumed glazing, door, shutter boxes and sills, and names them', () => {
+  it('counts the assumed glazing, door and shutter boxes, and names them', () => {
     const { envelope, shape } = declare(describedInputs({})),
       { netM2, along } = {
         netM2: measureShape(shape).walls.reduce((sum, wall) => sum + wall.netM2, 0),
         along: shape.levels[0].openings.reduce((sum, { widthM }) => sum + widthM, 0)
       }
-    // A door of 1.94 m² at 1.1 and boxes of 0.3 m at 0.8 in walls at 0.22 W/(m²·K), and sills at 0.07 W/(m·K).
-    const more = 1.94 * (1.1 - 0.22) + along * 0.3 * (0.8 - 0.22) + along * 0.07
+    // A door of 1.94 m² at 1.1 and boxes of 0.3 m at 0.8 in walls at 0.22 W/(m²·K).
+    const more = 1.94 * (1.1 - 0.22) + along * 0.3 * (0.8 - 0.22)
     expect(envelope.wall.uValue).toBeCloseTo(0.22 + more / netM2, 9)
-    expect(envelope.wall.source).toMatch(/door of 1.94 m².*shutter boxes.*window sills/)
+    expect(envelope.wall.source).toMatch(/door of 1.94 m².*shutter boxes/)
     for (const { assembledSolarFactors, bareLight } of Object.values(envelope.windowTypes)) {
       for (const { sw1, sw2 } of Object.values(assembledSolarFactors)) {
         expect(sw1 + sw2).toBeLessThan(0.54 * 0.95)
@@ -2090,7 +2088,7 @@ describe('A described house', () => {
       expect(bareLight.tliSp).toBeLessThan(0.67 * 0.95)
     }
     const bare = declare({ ...describedInputs({}), shutters: false })
-    expect(bare.envelope.wall.uValue).toBeCloseTo(0.22 + (1.94 * (1.1 - 0.22) + along * 0.07) / netM2, 9)
+    expect(bare.envelope.wall.uValue).toBeCloseTo(0.22 + (1.94 * (1.1 - 0.22)) / netM2, 9)
     // The example keeps its own.
     expect(declare(defaults).envelope.wall.uValue).toBe(0.22)
   })
@@ -2108,7 +2106,7 @@ describe('A described house', () => {
     expect(kept.summer).toBeCloseTo(summer, 9)
     expect(kept.light).toBeCloseTo(0.95 * lit, 4)
   })
-  it('turns that shade with the house, and takes the junctions of Annexe IV', () => {
+  it('turns that shade with the house', () => {
     const sun = (own, side) => {
       const { assembledSolarFactors } = Object.entries(declare(describedInputs(own)).envelope.windowTypes).find(([key]) => key.startsWith('casement-' + side))[1]
       return assembledSolarFactors.c.sw1
@@ -2116,11 +2114,6 @@ describe('A described house', () => {
     // A front to the west turns the left side to the north and the right side to the south.
     expect(sun({ front: 90 }, 'right')).toBeGreaterThan(sun({ front: 0 }, 'right'))
     expect(sun({ front: 90 }, 'left')).toBeLessThan(sun({ front: 0 }, 'left'))
-    const { junctions } = declare(describedInputs({ storeys: 'two' })).envelope
-    expect(Object.fromEntries(Object.entries(junctions).map(([key, { psiValue }]) => [key, psiValue]))).toEqual({
-      wallRoof: 0.07, wallFloor: 0.22, outsideCorner: 0.02, insideCorner: 0.18, intermediateFloor: 0.6, ridge: 0.05
-    })
-    expect(junctions.wallFloor.sfC).toBeCloseTo(0.6 * 0.22 * 0.04, 12)
   })
   it('works its shutters by hand, by a motor or by a control with two ends', () => {
     const mine = describedInputs({}),

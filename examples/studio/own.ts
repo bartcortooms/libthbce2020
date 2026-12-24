@@ -171,6 +171,19 @@ const half = (value: number) => Math.round(value * 2) / 2
 /** The windows of a new house: 18 m² for 76 m², nearly half of them in front, as in the example house. */
 const glazed: Record<SideName, number> = { front: 8.5, right: 3.5, back: 2.5, left: 3.5 }
 
+// ---- How far the form was from real studies
+/**
+ * The form less the study, in % of the study: the lowest and the highest of 34 new buildings, at either end of the setting
+ * of automatic shutters. All 34 studies meet their Bbio ceiling. How it was done: docs/any-shape.md.
+ */
+export const compared = {
+  buildings: 34,
+  bbio: { low: -28, high: 20 },
+  dh: { low: -12, high: 133 },
+  /** How many of them the form puts above their Bbio ceiling, by the setting of the shutters. */
+  aboveBbio: [3, 6]
+} as const
+
 // ---- Products that the form can assume. None of these values comes from a study of a real house.
 /** One window for all: the median of nine product lines in the catalogues of three French makers (K-Line, Orion, Millet), read in December 2026. */
 export const typicalGlazing = {
@@ -180,30 +193,6 @@ export const typicalGlazing = {
   light: 0.67,
   solarRange: [0.44, 0.61],
   lightRange: [0.55, 0.7]
-} as const
-/**
- * Annexe IV §5.3.1: coefficients to use where the thicknesses are not known, in W/(m·K). Column A, masonry insulated inside.
- * The walls of the form are insulated masonry and its inertia is medium. With light ceilings that takes a heavy floor on each
- * level (Table 85): a screed on insulation below, and beams with blocks between the levels.
- */
-export const typicalJunctions = {
-  /** Row 31, a light ceiling or roof. */
-  wallRoof: 0.07,
-  /** Row 6, on the ground, insulated under the screed. */
-  wallFloor: 0.22,
-  /** Row 38. */
-  outsideCorner: 0.02,
-  /** Row 37. */
-  insideCorner: 0.18,
-  /**
-   * Row 24 says 0.80 for beams and blocks. Article 22 of the order of 4 August 2021 allows 0.6 at most on average, so a new
-   * house has thermal breaks there.
-   */
-  intermediateFloor: 0.6,
-  /** The text has no value for a ridge. This one is ours. */
-  ridge: 0.05,
-  /** Row 41, under a window. At its sides and above it the coefficient is 0 (row 42). */
-  sill: 0.07
 } as const
 /** An entrance door without glass. Ud: catalogues say 0.7 to 1.1 W/(m²·K), and the form takes the least insulating. */
 export const typicalDoor = {
