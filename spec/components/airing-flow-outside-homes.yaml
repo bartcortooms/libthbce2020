@@ -1,0 +1,116 @@
+id: airing-flow-outside-homes
+title: Fresh air through windows that people open in a building without a ventilation system
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '6.2.3 for the « aération » of uses other than homes, Eqs. 383 to 386, 400 to 402, 412, 413 and 428 to 431, with Tables 56 and 59'
+  sheet: 6.2 C_VEN_Bouche_conduit
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Some offices and classrooms have no ventilation system. People open the windows to get the air that the rules on hygiene ask. Air that must be drawn out, as from a toilet, adds nothing. The method lets in 1.7 times the air that must be supplied. It gives no reason. Probably people open them further and longer than needed.
+  This component gives the flow through the windows of one group in one hour. It has one value while the building is in use and another while it is empty.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each group that is aired by hand, in a building other than a house or collective housing. Pass q_spec_souffle to ventilation-by-opening-windows, which gives its mass and temperature. There as much air leaves as enters. If the windows are opened against the heat too, window-airflow takes the larger of the two flows, not their sum (Eq. 256, p. 271).
+  It is for consumption and the summer indicator Th-D, not for the Bbio, which has an imaginary ventilation system.
+  Do not list rooms that a ventilation system serves: they have ventilation-flows-outside-homes or air-handling-unit-flows.
+  Numbers used twice: 383 to 385 also stand on p. 341, 402 on p. 334, and all from 386 to 439 return in sheet 6.3 (pp. 359 to 369) for other equations.
+  The flows of homes that are aired by hand are not covered. They have a high and a normal flow, and no page gives the hours of the high one for windows.
+
+indexes:
+  room: { meaning: 'a room of the group that is aired through its windows (local)' }
+
+constants:
+  Crdbnr: { unit: '1', value: '1', eq: 'the note below Eq. 401', page: 336, meaning: 'reduction of the flow by a control. 1 for windows, in every hour' }
+  Cfenb: { unit: '1', value: '1.7', table: '56', page: 328, meaning: 'coefficient of the window, which takes the place of the excess Cdep (p. 338)' }
+
+inputs:
+  q_fournir_occ: { unit: m**3/h, per: room, meaning: 'fresh air that the rules on hygiene ask to supply to the room while the building is in use, not negative. 0 if they ask none. Table 56 (p. 327) prints qspec,soufflé,occ. The method gives no values. The name is ours' }
+  q_extraire_occ: { unit: m**3/h, per: room, meaning: 'stale air that the rules ask to draw out of the room then, not negative, as for a toilet. Printed qspec,rep,occ. The name is ours' }
+  q_fournir_inocc: { unit: m**3/h, per: room, meaning: 'the first of the two while the building is empty. The name is ours' }
+  q_extraire_inocc: { unit: m**3/h, per: room, meaning: 'the second while it is empty. The name is ours' }
+  I_vent: { unit: '1', from: zone-schedules, meaning: '1 in an hour in which the zone counts as occupied for ventilation, otherwise 0 (p. 331). It can lie between. See the reading partly-occupied of ventilation-flows-outside-homes, which holds here too' }
+
+equations:
+  q_souffle_max: { unit: m**3/h, per: room, eq: '384', page: '331, 332', is: q_fournir_occ if q_fournir_occ >= q_extraire_occ else 0, meaning: 'air to supply to the room in use. Page 332 keeps the larger flow of a room that has both, and sets the other to 0. We compare them for hours in use and for empty hours apart, which the page does not say' }
+  q_rep_max: { unit: m**3/h, per: room, eq: '383', page: '331, 332', is: 0 if q_fournir_occ >= q_extraire_occ else -q_extraire_occ, meaning: 'air to draw out of the room in use, negative' }
+  q_souffle_min: { unit: m**3/h, per: room, eq: '386', page: '331, 332', is: q_fournir_inocc if q_fournir_inocc >= q_extraire_inocc else 0, meaning: the first of the two when empty }
+  q_rep_min: { unit: m**3/h, per: room, eq: '385', page: '331, 332', is: 0 if q_fournir_inocc >= q_extraire_inocc else -q_extraire_inocc, meaning: the second when empty }
+  occupied: { unit: '1', basis: 'p. 331. See the reading partly-occupied of ventilation-flows-outside-homes', is: 1 if I_vent > 0 else 0, meaning: 1 in an occupied hour }
+  q_souffle_regul: { unit: m**3/h, per: room, eq: 401 and 402, page: 336, is: Crdbnr * q_souffle_max if occupied == 1 else Crdbnr * q_souffle_min, meaning: air to supply in this hour }
+  q_rep_regul: { unit: m**3/h, per: room, eq: 400 and 402, page: 336, is: Crdbnr * q_rep_max if occupied == 1 else Crdbnr * q_rep_min, meaning: 'air to draw out in this hour, negative' }
+  q_souffle_dep: { unit: m**3/h, per: room, eq: '413', page: 338, is: Cfenb * q_souffle_regul, meaning: 'the same with the coefficient of the window. Page 338 puts Cdep = Cfenb for airing, in occupied and in empty hours' }
+  q_rep_dep: { unit: m**3/h, per: room, eq: '412', page: 338, is: Cfenb * q_rep_regul, meaning: 'the same, negative' }
+  q_souffle_total: { unit: m**3/h, eq: '429', page: 341, is: 'sum_over(room, q_souffle_dep)', meaning: 'air to supply to the group, printed qspec_soufflé. Windows have no ducts, and Table 59 (p. 339) sets their leaks to 0. The name is ours' }
+  q_rep_total: { unit: m**3/h, eq: '428', page: 341, is: 'sum_over(room, q_rep_dep)', meaning: 'air to draw out of the group, negative, printed qspec_repris. The name is ours' }
+  q_spec_souffle: { unit: m**3/h, basis: 'Eq. 162, p. 156, which takes the supplied flow. See the reading rooms-that-must-lose-air', is: q_souffle_total, meaning: 'air that enters the group through its windows, not negative' }
+
+outputs: [q_spec_souffle]
+
+readings:
+  rooms-that-must-lose-air:
+    kind: gap
+    question: Does fresh air also enter through the window of a room from which the rules ask to draw air, such as a toilet?
+    where: The paragraph on airing, pp. 331 and 332, with the note on p. 341 and Eqs. 162 and 163, p. 156
+    options:
+      every-room:
+        says: Yes. Every room counts once, with the larger of its two flows.
+        sets:
+          q_spec_souffle: q_souffle_total - q_rep_total
+      supplied-rooms-only:
+        says: No. Only the rooms to which air must be supplied count. That air leaves through the others.
+      larger-sum:
+        says: The larger of the two sums over the group, as the air may pass from one kind of room to the other.
+        sets:
+          q_spec_souffle: max(q_souffle_total, -q_rep_total)
+    chosen: supplied-rooms-only
+    because: >
+      Equations 162 and 163 (p. 156) take the supplied flow and let as much air leave, and Table 68 (p. 430) lists no other flow. The note on p. 341 refers natural ventilation to its own sheet, and p. 429 speaks of one equivalent window for the group. No passage contradicts these equations, and they can be calculated.
+      The only argument for every-room is the sense of p. 332, which takes the larger flow of a room that has both, « soit en extraction soit en fourniture », before the flows of the group are added. That has little sense if a flow to draw out then vanishes. A kitchen that needs 75 m³/h supplied and 110 drawn out gets no air at all.
+    in_2012: Page 373 has the same paragraph.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: every-room
+      against: 'Two readers who did not know our choice chose this, with low and with low to medium confidence, for the sense of p. 332. It keeps the larger of two flows for each room, also if it is one to draw out, and that flow then vanishes.'
+
+domain:
+  - { require: q_fournir_occ >= 0 and q_extraire_occ >= 0 and q_fournir_inocc >= 0 and q_extraire_inocc >= 0, per: room, because: 'Table 56 (p. 327) has the lower bound 0' }
+  - { require: I_vent >= 0 and I_vent <= 1, because: 'zone-schedules gives 0, 1 or a share between' }
+
+properties:
+  - name: air enters
+    true: q_spec_souffle >= 0
+  - name: in use, at least the air to supply enters
+    when: I_vent == 1
+    true: 'q_spec_souffle >= sum_over(room, q_fournir_occ if q_fournir_occ >= q_extraire_occ else 0)'
+  - name: in an occupied hour the flows of empty hours do not count
+    when: I_vent == 1
+    scale: { by: '3', of: [q_fournir_inocc, q_extraire_inocc] }
+  - name: in an empty hour the flows in use do not count
+    when: I_vent == 0
+    scale: { by: '3', of: [q_fournir_occ, q_extraire_occ] }
+  - name: twice the air asked is twice the air
+    scale: { by: '2', of: [q_fournir_occ, q_extraire_occ, q_fournir_inocc, q_extraire_inocc], grows: [q_spec_souffle] }
+  - name: in use the rooms to supply get their flow, times the coefficient
+    when: I_vent > 0
+    zero: q_spec_souffle - Cfenb * sum_over(room, q_fournir_occ if q_fournir_occ >= q_extraire_occ else 0)
+  - name: and in empty hours that of empty hours
+    when: I_vent == 0
+    zero: q_spec_souffle - Cfenb * sum_over(room, q_fournir_inocc if q_fournir_inocc >= q_extraire_inocc else 0)
+  - name: air to draw out is added up apart, from the rooms that need more of it than air supplied
+    when: I_vent > 0
+    zero: q_rep_total + Cfenb * sum_over(room, q_extraire_occ if q_extraire_occ > q_fournir_occ else 0)
+  - name: and in empty hours likewise
+    when: I_vent == 0
+    zero: q_rep_total + Cfenb * sum_over(room, q_extraire_inocc if q_extraire_inocc > q_fournir_inocc else 0)
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Sums and products. Nothing is rounded.

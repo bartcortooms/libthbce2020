@@ -1406,6 +1406,17 @@ as-much-air-in-as-out:
     balanced-ventilation-flows.flow-of-the-inlets: { given-separately: supplied-by-the-caller, equal: equal }
     bbio-ventilation-flows.flows-of-a-home: { given-separately: supplied-by-the-caller, equal: supply-equals-extraction }
 
+hour-that-is-partly-occupied:
+  question: 'In some hours the schedule of a shop or factory says that the ventilation runs for a part, such as 0.5. The sheets on ventilation know only occupied and empty. Which of the two is such an hour?'
+  answers:
+    occupied: 'An occupied hour.'
+    empty: 'An empty hour.'
+    mean: 'Neither. The two flows are averaged with that share.'
+  follows: occupied
+  members:
+    bbio-ventilation-flows.partly-occupied: { occupied: occupied-above-zero, empty: only-one-is-occupied, mean: weighted }
+    ventilation-flows-outside-homes.partly-occupied: { occupied: occupied-above-zero, empty: only-one-is-occupied, mean: weighted }
+
 constant-flow-of-the-imaginary-ventilation:
   question: 'Page 324 calls the ventilation flow in the calculation of needs (Bbio) constant. May it still differ between hours with and without people?'
   answers:

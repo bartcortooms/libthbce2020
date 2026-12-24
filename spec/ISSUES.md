@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 227 |
-| Contradictions | Two places in the text disagree | 800 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1087 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 485 |
+| Contradictions | Two places in the text disagree | 805 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1098 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 489 |
 
 ## Errors
 
@@ -2459,6 +2459,24 @@ Status: No official answer known. The previous official text prints the same.
 - `buffer-space`: At that of the buffer space in every hour. Give Qma_j as inlets in all hours.
 
 Status: No official answer known.
+
+### Which share of the active flow is fresh in a unit that cannot recirculate air?
+
+[Volume of air on one side of an air handling unit, while it heats or cools and in between](components/air-handling-unit-flows.yaml), `share-without-recirculated-air` · Eqs. 393 and 397, p. 333, against Table 56, p. 328, and Eq. 433, p. 368
+
+- `all-fresh` **(chosen)**: All of it.
+- `as-the-division-gives`: The neutral flow divided by the active flow, as in other units.
+
+Status: Table 56 supports the choice. No official answer known.
+
+### Which flow gives the default area of the ducts of a unit with stronger ventilation?
+
+[Volume of air on one side of an air handling unit, while it heats or cools and in between](components/air-handling-unit-flows.yaml), `highest-flow-for-the-ducts` · Eqs. 760 and 761, p. 465, against Eqs. 426 and 427, p. 340
+
+- `active-or-extra` **(chosen)**: The larger of the active flow and the extra flow of each terminal. The caller gives the active flow to ducts-for-extra-ventilation.
+- `neutral-or-extra`: The larger of the neutral flow in use and the extra flow. No formula changes.
+
+Status: Read in both sheets.
 
 ### In which unit does the module enter, and in which does the flow come out?
 
@@ -9826,6 +9844,38 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### Which part of sheet 6.2 gives the flows of a balanced unit without recirculated air?
+
+[Volume of air on one side of the ventilation of an office, a school or another building that is not a home](components/ventilation-flows-outside-homes.yaml), `section-for-balanced-units` · The titles on pp. 331, 333, 336 to 338, 340 and 341, against Eqs. 420 and 443, pp. 365 and 369, Table 61, p. 343, and Eq. 941, p. 615
+
+- `as-other-systems` **(chosen)**: That for other systems, with a flow in use and a flow when empty. This component.
+- `as-an-air-handling-unit`: The one titled « Cas des CTA et des VMC double flux », with an active flow CH and a neutral flow ZN. The project then gives one flow for both sides.
+
+In 2012: The titles on pp. 373 and 374 exclude only units with a variable air flow, so balanced ventilation fell under Eqs. 522 to 525 (p. 373), which are the equations used here.
+
+Status: Read in the sheets and in the previous official text. No official correction known.
+
+### Which flow belongs to an hour whose indicator lies between 0 and 1?
+
+[Volume of air on one side of the ventilation of an office, a school or another building that is not a home](components/ventilation-flows-outside-homes.yaml), `partly-occupied` · p. 331, p. 336 and Table 56, p. 327, with the schedules of the uses
+
+- `occupied-above-zero` **(chosen)**: That of occupied hours.
+- `only-one-is-occupied`: That of empty hours, unless the indicator is exactly 1.
+- `weighted`: A mean of the two flows, weighted with the indicator.
+
+In 2012: Page 373 also has only true and false.
+
+Status: No official answer known.
+
+### Does the excess Cdep of Table 58 come on top of the extra flow?
+
+[Volume of air on one side of the ventilation of an office, a school or another building that is not a home](components/ventilation-flows-outside-homes.yaml), `excess-on-the-extra-flow` · The sentence above Eq. 775, p. 468, against qm_sou_rafnoc_cond in Tables 61 and 64, pp. 348 and 404
+
+- `without` **(chosen)**: No. The extra flow counts as given, and only the leaks are added.
+- `with-excess`: Yes, as for the ordinary flow. No formula changes. The caller then gives the extra flow multiplied by Cdep.
+
+Status: The equation and its sentence support the choice. No official answer known.
+
 ### Does the warning come in the 6th hour in a row or in the 7th, and in the 72nd or the 73rd?
 
 [Warnings for cooling machines that are too weak](components/warnings-for-weak-coolers.yaml), `from-or-after-the-limit` · Eqs. 1063 and 1064 against the sentences above them, p. 689
@@ -10594,6 +10644,53 @@ In 2012: Eq. 285, p. 195, is the same.
 
 Status: Algebra.
 
+### What is the smallest share of fresh air of a group with several inlets?
+
+[Volume of air on one side of an air handling unit, while it heats or cools and in between](components/air-handling-unit-flows.yaml), `rate-for-several-terminals` · Eqs. 393 and 397, p. 333, and Eq. 433, p. 368
+
+- `of-the-sums` **(chosen)**: The neutral flow of all inlets of the group divided by their active flow.
+- `of-each-inlet`: Each inlet has its own. No formula changes. The caller then runs the component for each inlet apart.
+
+Status: Read in the equations.
+
+### What is the share if the group has no active flow?
+
+[Volume of air on one side of an air handling unit, while it heats or cools and in between](components/air-handling-unit-flows.yaml), `rate-without-an-active-flow` · Eqs. 393 and 397, p. 333, which divide by it
+
+- `all-fresh` **(chosen)**: 1. All air is fresh.
+- `refuse`: There is none. The equations are followed as printed.
+
+Status: The equation has no value there.
+
+### What if the neutral flow is larger than the active one?
+
+[Volume of air on one side of an air handling unit, while it heats or cools and in between](components/air-handling-unit-flows.yaml), `more-fresh-air-than-air` · Eqs. 393 and 397, p. 333, with pp. 354 and 355
+
+- `at-most-all` **(chosen)**: The share is 1.
+- `as-the-division-gives`: The share is above 1.
+
+Status: No official answer known.
+
+### Do the ducts leak at the neutral flow if that flow is 0?
+
+[Volume of air on one side of an air handling unit, while it heats or cools and in between](components/air-handling-unit-flows.yaml), `leaks-at-a-flow-of-zero` · The condition qrep,dep = 0 or qsouf,dep = 0, p. 339, and Eqs. 432 to 439, p. 341
+
+- `each-flow-its-own` **(chosen)**: No. The condition is asked of each of the two flows, so the leaks at the neutral flow are then 0.
+- `one-value`: Yes, if one of the two flows is not 0. There is one value for the leaks.
+
+In 2012: Pages 380 and 382 have the same condition and the same name in both.
+
+Status: No official answer known.
+
+### Which leaks come on top of the extra flow?
+
+[Volume of air on one side of an air handling unit, while it heats or cools and in between](components/air-handling-unit-flows.yaml), `leaks-with-the-extra-flow` · Eq. 775 and the sentence below it, p. 468, against p. 339
+
+- `at-the-usual-pressure` **(chosen)**: Those at the active flow. They are 0 only for ducts without an active flow.
+- `of-the-neutral-flow`: Those at the neutral flow of this hour. They are 0 while the clock has stopped it.
+
+Status: No official answer known.
+
 ### How is a fixed inlet described?
 
 [Air flow through one air inlet](components/air-inlets.yaml), `fixed-inlet` · Under Eq. 141, p. 147, and Eq. 144, p. 148
@@ -10798,6 +10895,18 @@ Status: No official answer known.
 
 - `not-counted` **(chosen)**: No.
 - `counted`: Yes. While the building is in use, the flow is multiplied by the 0.9 or 0.8 of that table. The caller gives Q_v_occ so. No formula changes.
+
+Status: No official answer known.
+
+### Does fresh air also enter through the window of a room from which the rules ask to draw air, such as a toilet?
+
+[Fresh air through windows that people open in a building without a ventilation system](components/airing-flow-outside-homes.yaml), `rooms-that-must-lose-air` · The paragraph on airing, pp. 331 and 332, with the note on p. 341 and Eqs. 162 and 163, p. 156
+
+- `every-room`: Yes. Every room counts once, with the larger of its two flows.
+- `supplied-rooms-only` **(chosen)**: No. Only the rooms to which air must be supplied count. That air leaves through the others.
+- `larger-sum`: The larger of the two sums over the group, as the air may pass from one kind of room to the other.
+
+In 2012: Page 373 has the same paragraph.
 
 Status: No official answer known.
 
@@ -20560,6 +20669,55 @@ In 2012: Eq. 832, p. 459, is the same.
 
 Status: Read in the equation.
 
+### Does the reduction hold for the terminals of the rooms with a sensor only, or for the whole system?
+
+[Volume of air on one side of the ventilation of an office, a school or another building that is not a home](components/ventilation-flows-outside-homes.yaml), `rooms-with-and-without-control` · The first Table 57, p. 335, and Eqs. 400 and 401, p. 336
+
+- `each-terminal` **(chosen)**: For each terminal by the control of its own room.
+- `whole-system`: For the whole system. No formula changes. The caller then gives every terminal the same control.
+
+Status: The pages lead to the choice. No official answer known.
+
+### Which flow gives the default area of the ducts if more air flows when the building is empty?
+
+[Volume of air on one side of the ventilation of an office, a school or another building that is not a home](components/ventilation-flows-outside-homes.yaml), `more-air-when-empty` · Eqs. 424 and 425, p. 340, with Eqs. 383 to 386, p. 331
+
+- `flow-in-use` **(chosen)**: The flow in use, printed max.
+- `larger-of-the-two`: The larger of the two flows of each terminal.
+
+In 2012: Eqs. 522 to 525, 560 and 561 (pp. 373 and 381) are the same.
+
+Status: The equations are followed as printed.
+
+### Do the ducts leak in hours in which the clock has stopped the system?
+
+[Volume of air on one side of the ventilation of an office, a school or another building that is not a home](components/ventilation-flows-outside-homes.yaml), `leaks-in-an-hour-without-flow` · The condition qrep,dep = 0 or qsouf,dep = 0, p. 339
+
+- `not-in-that-hour` **(chosen)**: No. The condition is asked in every hour.
+- `all-hours`: Yes, if the system moves air in other hours.
+
+In 2012: Page 380 has the same condition.
+
+Status: Read in the equations.
+
+### Do the ducts leak at the extra flow if the clock has stopped the ordinary flow?
+
+[Volume of air on one side of the ventilation of an office, a school or another building that is not a home](components/ventilation-flows-outside-homes.yaml), `leaks-while-only-the-extra-flow-runs` · Eq. 775 and the sentence below it, p. 468, against p. 339
+
+- `none` **(chosen)**: No. The leaks are those of sheet 6.2 for this hour, which are 0.
+- `at-the-usual-pressure`: Yes, at the pressure of Table 60. Only ducts with neither flow have no leaks.
+
+Status: The pages lead to the choice. No official answer known.
+
+### Do ducts without extra flow leak while stronger ventilation runs elsewhere in the system?
+
+[Volume of air on one side of the ventilation of an office, a school or another building that is not a home](components/ventilation-flows-outside-homes.yaml), `leaks-of-a-side-that-stands-still` · Eq. 775, p. 468, against p. 339
+
+- `as-in-other-hours` **(chosen)**: Yes, if the ordinary flow of this hour is not 0.
+- `none`: No. Ducts in which no air moves have no pressure.
+
+Status: No official answer known.
+
 ### Does an hour count in which the cooling restarts after an absence?
 
 [Warnings for cooling machines that are too weak](components/warnings-for-weak-coolers.yaml), `hour-of-a-restart` · Eq. 1062, p. 688, beside Eq. 1059 on the same page
@@ -21596,6 +21754,28 @@ Status: Settled by Table 21, Eq. 174 and p. 548.
 In 2012: Page 319 says the same as p. 271, and Eq. 276, p. 192, is Eq. 164.
 
 Status: Settled by p. 271.
+
+### Can the air drawn out differ from the air blown in?
+
+[Volume of air on one side of an air handling unit, while it heats or cools and in between](components/air-handling-unit-flows.yaml), `flow-of-the-outlets` · Eqs. 394, 395 and 398, p. 333, and Table 56, p. 328
+
+- `as-much-as-is-blown-in` **(chosen)**: No. The outlets of the group are given the flows of its inlets.
+- `own-flow`: Yes. The field is that of the outlet itself, and the project fills in what it draws. No formula changes. The caller gives the outlets other flows than the inlets.
+
+In 2012: Eqs. 532, 533, 536 and 537 (pp. 374 and 375) are the same for units with a variable air flow. Other units had flows of their own on each side (Eqs. 522 to 525, p. 373).
+
+Status: The equations are followed as printed.
+
+### In which of these units does a control of the flow, such as a CO2 sensor, count for nothing?
+
+[Volume of air on one side of an air handling unit, while it heats or cools and in between](components/air-handling-unit-flows.yaml), `reduction-by-a-control` · The sentence above Eq. 406, p. 337, with p. 354
+
+- `with-recirculated-air` **(chosen)**: In those that can recirculate air. In the others it lowers both flows while the building is in use.
+- `in-every-unit`: In all of them.
+
+In 2012: Page 376, note 2, sets the factor to 1 for all units with a constant flow, and p. 378 does so by default for a variable flow. Neither mentions recirculated air, so both speak for in-every-unit.
+
+Status: The sentence on p. 337.
 
 ### Is the hyphen in front of the unnumbered formula a minus sign?
 
@@ -26074,6 +26254,26 @@ Status: The text itself, by the equations and the tables.
 - `outdoors`: That of the outdoor air.
 
 Status: Read in the equations.
+
+### Is the flow that the project enters the one asked of the terminals, or the one that the installation really moves?
+
+[Volume of air on one side of the ventilation of an office, a school or another building that is not a home](components/ventilation-flows-outside-homes.yaml), `flow-that-the-project-gives` · « débits totaux soufflés ou extraits », p. 331, against « débit volumique spécifique conventionnel », Table 56, p. 327, and Eqs. 412 to 431
+
+- `asked-of-the-terminals` **(chosen)**: The one asked of the terminals, without the excess Cdep and without leaks.
+- `really-moved`: The one that the fan moves. No formula changes. The caller then takes the excess and the leaks out of it first.
+
+In 2012: Page 373 has the same sentence.
+
+Status: The equations support the choice.
+
+### Does an extra flow that is lower than the ordinary one replace it?
+
+[Volume of air on one side of the ventilation of an office, a school or another building that is not a home](components/ventilation-flows-outside-homes.yaml), `extra-flow-below-the-ordinary-flow` · Eq. 775, p. 468, against p. 461
+
+- `replace` **(chosen)**: Yes. The project gives the flow, and it counts as given.
+- `larger-of-the-two`: No. The larger flow counts. The powers of the fans do not change with this option.
+
+Status: The equation supports the choice.
 
 ### Does a warning go out when the machines can meet the demand again?
 

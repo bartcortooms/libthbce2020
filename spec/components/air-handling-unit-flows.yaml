@@ -1,0 +1,332 @@
+id: air-handling-unit-flows
+title: Volume of air on one side of an air handling unit, while it heats or cools and in between
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '6.2.3 for « CTA et VMC double flux », Eqs. 391 to 398, 406 to 411, 415 to 420, 426, 427 and 432 to 439, with Tables 57 to 60, and 6.12.3.4, Eq. 775'
+  sheet: 6.2 C_VEN_Bouche_conduit
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  An air handling unit heats and cools rooms with the air that it blows in. While it does so it moves much air, the active flow (CH), and draws a part of it from the rooms again. In between it moves only the fresh air that hygiene asks, the neutral flow (ZN), which is lower when the building is empty.
+  This component gives both flows of this hour on one side of the unit, for one group, with the excess of a real installation and the leaks of the ducts. It also gives the part of the active flow that must be fresh air. The unit chooses between the two flows: that is sheet 6.3.
+how_often: { is: hour }
+how_to_use: >
+  Run it for each group that the unit serves, extract for its outlets and supply for its inlets. It is for the units of types 2, 3 and 4 of sheet 6.3 (p. 353), which stand only in buildings other than homes (pp. 333 and 354). A balanced unit without recirculated air, type 1, has ventilation-flows-outside-homes: see the reading section-for-balanced-units there.
+  It is for the installed system, so for consumption and the summer indicator Th-D, not for the Bbio.
+  The choice between the two flows needs the restart after a pause and the needs of the hour before, and for types 3 and 4 also those of this hour. Table 56 (p. 327) still lists them (irelance, Idbesoin), but no equation of sheet 6.2 uses them: the choice stands on pp. 365 to 371, and for types 3 and 4 also on pp. 387 and 388. One case there may need the neutral flow in use in an empty hour: a unit with a variable flow (type 4) and adiabatic cooling at work, in an hour of restart or need. The sentence and Figure 73 on p. 366 say qv_sou_ZN,occ, but Eq. 427 (p. 367) prints the neutral flow of this hour. Pages 370 and 371 do the same for the air drawn out. If the first is followed, run this component once more with I_vent = 1 and take only q_spec_ZN and q_cond_ZN from it.
+  Do not use Taux_AN_min when all air is fresh: at the neutral flow (Eq. 433, p. 368), while stronger ventilation runs (Eqs. 432 and 777, pp. 368 and 469), and while indirect adiabatic cooling works (Eq. 440, p. 369).
+  Numbers used twice: 408 also stands on p. 334, and all from 386 to 439 return in sheet 6.3 (pp. 359 to 369) for other equations.
+  The unit takes q_cond_CH or q_cond_ZN by its type, the hours of use and the need for heat and cold (pp. 355, 356, 365 to 371, 387 and 388), and q_cond_rafnoc while stronger ventilation against heat runs. Leaks outside the heated volume are q_cond less q_spec of the same flow.
+  With stronger ventilation against heat, first run ducts-for-extra-ventilation once, with the active flow as the highest ordinary flow. With default ducts then give Is_surf_cond_def = 0, A_cond from there as A_cond_projet, and 0.75 (Table 60, p. 340) as Ratfuitevc_projet.
+  Equations 415 to 418 come back on p. 341, without the first one and with the numbers 383 to 385.
+  These readings of ventilation-flows-outside-homes hold here too, with the same choices: partly-occupied, rooms-with-and-without-control, excess-on-the-extra-flow and leaks-of-a-side-that-stands-still. For the extra flow of each terminal and an area given by the project, see the readings flow-of-the-system-or-of-the-terminal and ducts-given-by-the-project of ducts-for-extra-ventilation. For Ratfuitevc see share-of-leaks-or-of-ducts of extract-fan. So do outlet-without-flow, own-share-with-default-area, class-D and components-that-are-certified of extract-ventilation-of-a-dwelling.
+
+indexes:
+  terminal: { meaning: 'an outlet or an inlet of this side in the group, with its duct. Terminals with the same data can be taken together, with the sum of their flows' }
+
+constants:
+  s_per_h: { unit: s/h, value: '3600', eq: 419 and 420, page: 339, meaning: seconds in an hour }
+  Ratdebcond: { unit: m**2/(m**3/h), value: '0.05', table: '60', page: 340, meaning: m² of duct per m³/h outside homes }
+  Ratfuitevc_defaut: { unit: '1', value: '0.75', table: '60', page: 340, meaning: 'default share of the ducts inside the heated volume, line « Bâtiment non-résidentiel ». The name is ours' }
+  dP_haute: { unit: Pa, value: '250', table: '60', page: 340, meaning: 'pressure in the ducts, the same line. Page 340 counts these units as high pressure. The name is ours' }
+
+tables:
+  T57:
+    unit: '1'
+    by: [regulation]
+    table: '57, the first of that number'
+    page: 335
+    meaning: 'Crdbnr, reduction of the flow by a control, in the hours when the building is in use. The words are ours'
+    values: { none: '1', presence: '0.9', count-or-co2: '0.8' }
+  T58:
+    unit: '1'
+    by: [composants]
+    table: '58'
+    page: 338
+    meaning: 'Cdep, excess of the real flow over what is asked. The third line of the table refers to the assessment of the product: see Cdep_eval'
+    values: { default: '1.3', self-regulating: '1.15' }
+  T59:
+    unit: m**3/(s*m**2*Pa**(667/1000))
+    by: [Cletres]
+    table: '59'
+    page: 339
+    meaning: 'Kres, leak of 1 m² of duct at 1 Pa'
+    values: { A: '0.000027', B: '0.000009', C: '0.000003', DEF: '0.0000675' }
+
+inputs:
+  Isouf: { unit: choice, one_of: ['0', '1'], meaning: 'side of the unit: 0 for the air drawn out, 1 for the air blown in (Table 56, p. 328)' }
+  q_souffle_CH: { unit: m**3/h, per: terminal, meaning: 'active flow, not negative: what is blown in while the unit heats or cools (Table 56, p. 328, and p. 355). For an outlet see the reading flow-of-the-outlets' }
+  q_souffle_ZN_occ: { unit: m**3/h, per: terminal, meaning: 'neutral flow while the building is in use, not negative (Table 56, p. 328). It is the fresh air that hygiene asks (p. 355), also in a unit whose flow is always the active one while people are in (note on p. 333)' }
+  q_souffle_ZN_inocc: { unit: m**3/h, per: terminal, meaning: 'the same while it is empty. 0 if the clock stops the unit' }
+  recyclage: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether the unit can blow air from the rooms in again. The name is ours' }
+  regulation: { unit: choice, per: terminal, one_of: [none, presence, count-or-co2, evaluation], meaning: 'control of the flow in the room of this terminal (first Table 57, p. 335): none, a detector of presence, a counter of people or a CO2 sensor, or a product with a value of its own in an Avis Technique or an equivalent procedure. Without effect with recirculated air' }
+  Crdbnr_eval: { unit: '1', per: terminal, meaning: 'reduction in that document, 0 to 1 (Table 56, p. 328). Used with evaluation only' }
+  composants: { unit: choice, per: terminal, one_of: [default, self-regulating, evaluation], meaning: 'line of Table 58: default, certified self-regulating, or certified humidity-controlled with an assessment' }
+  Cdep_eval: { unit: '1', per: terminal, meaning: Cdep in the assessment. Used with evaluation only }
+  Cletres: { unit: choice, one_of: [A, B, C, DEF], meaning: 'airtightness class of the ducts, DEF if unknown' }
+  Is_surf_cond_def: { unit: choice, one_of: ['0', '1'], meaning: '1 if the ducts have the default values, 0 if the project gives A_cond_projet and Ratfuitevc_projet (p. 339)' }
+  A_cond_projet: { unit: m**2, from: ducts-for-extra-ventilation.A_cond, run: same, meaning: 'outer area of all ducts on this side. Used with 0 only. The project gives it, except in a building with stronger ventilation against heat: there it is the area from the component named here, in every hour. The name is ours' }
+  Ratfuitevc_projet: { unit: '1', meaning: 'share of these ducts inside the heated volume, 0 to 1. Used with 0 only. The name is ours' }
+  I_vent: { unit: '1', from: zone-schedules, meaning: '1 in an hour in which the zone counts as occupied for ventilation, otherwise 0 (p. 331). It can lie between. See the reading partly-occupied of ventilation-flows-outside-homes' }
+  q_rafnoc: { unit: m**3/h, from: ducts-for-extra-ventilation, run: same, meaning: 'flow of all terminals of this side while stronger ventilation against heat runs, without leaks: negative for the outlets, positive for the inlets (Eqs. 758 and 759, p. 465). 0 without the function' }
+
+runs:
+  extract: { page: 333, meaning: 'Isouf is 0, and the inputs describe the outlets and their ducts. The names of the runs are ours, as in balanced-ventilation-flows' }
+  supply: { page: 333, meaning: 'Isouf is 1, and the inputs describe the inlets and their ducts' }
+
+equations:
+  q_CH_max: { unit: m**3/h, per: terminal, eq: 391 and 394, page: 333, is: "-q_souffle_CH if Isouf == '0' else q_souffle_CH", meaning: 'active flow, printed qrep,CH,max and qsoufflé,CH,max. Negative if it leaves the group, as all flows below. The equations set the flow of the other side to 0' }
+  q_ZN_max: { unit: m**3/h, per: terminal, eq: 392 and 395, page: 333, is: "-q_souffle_ZN_occ if Isouf == '0' else q_souffle_ZN_occ", meaning: neutral flow while the building is in use }
+  q_ZN_min: { unit: m**3/h, per: terminal, eq: 396 and 398, page: 333, is: "-q_souffle_ZN_inocc if Isouf == '0' else q_souffle_ZN_inocc", meaning: neutral flow while it is empty }
+  q_CH_total: { unit: m**3/h, basis: 'Sum over the terminals. Page 331 defines the flows for each of them and for the group', is: 'sum_over(terminal, q_souffle_CH)', meaning: 'active flow of all terminals. The name is ours' }
+  q_ZN_occ_total: { unit: m**3/h, basis: The same, is: 'sum_over(terminal, q_souffle_ZN_occ)', meaning: 'neutral flow of all terminals in use. The name is ours' }
+  q_ZN_inocc_total: { unit: m**3/h, basis: The same, is: 'sum_over(terminal, q_souffle_ZN_inocc)', meaning: 'the same when empty. The name is ours' }
+  Taux_AN_min_occ: { unit: '1', eq: '393', page: 333, is: q_ZN_occ_total / q_CH_total, meaning: 'smallest share of fresh air in the active flow while the building is in use. See the reading rate-for-several-terminals' }
+  Taux_AN_min_inocc: { unit: '1', eq: '397', page: 333, is: q_ZN_inocc_total / q_CH_total, meaning: the same while it is empty }
+  occupied: { unit: '1', basis: 'pp. 331 and 337. See the reading partly-occupied of ventilation-flows-outside-homes', is: 1 if I_vent > 0 else 0, meaning: 1 in an occupied hour }
+  Crdbnr: { unit: '1', per: terminal, basis: 'First Table 57, p. 335, and the sentences on p. 337', is: "1 if recyclage == 'yes' or occupied == 0 else (Crdbnr_eval if regulation == 'evaluation' else T57[regulation])", meaning: 'reduction of the flow by the control in this hour. 1 with recirculated air and in empty hours' }
+  q_CH_regul: { unit: m**3/h, per: terminal, eq: 406 and 410, page: '337, 338', is: Crdbnr * q_CH_max, meaning: 'active flow of this hour. In empty hours it is what the unit moves if the rooms need heat or cold' }
+  q_ZN_regul: { unit: m**3/h, per: terminal, eq: 407 and 409, page: '337, 338', is: Crdbnr * q_ZN_max if occupied == 1 else Crdbnr * q_ZN_min, meaning: neutral flow of this hour }
+  Taux_AN_min_heure: { unit: '1', eq: 408 and 411, page: '337, 338', is: Taux_AN_min_occ if occupied == 1 else Taux_AN_min_inocc, meaning: 'smallest share of fresh air in this hour, printed taux_AN_min. The name is ours' }
+  Taux_AN_min_borne: { unit: '1', basis: 'See the reading more-fresh-air-than-air', is: Taux_AN_min_heure, meaning: 'the same, never above 1 with the chosen reading. The name is ours' }
+  Taux_AN_min: { unit: '1', basis: 'Table 56, p. 328. See the reading share-without-recirculated-air', is: Taux_AN_min_borne, meaning: 'smallest share of fresh air in the active flow of this hour, 0 to 1, for the air blown in. The equations take it before Cdep and leaks, and Eq. 433 (p. 368) multiplies the flow with its leaks by it' }
+  Cdep: { unit: '1', per: terminal, basis: 'Table 58, p. 338', is: "Cdep_eval if composants == 'evaluation' else T58[composants]", meaning: excess of the real flow }
+  q_CH_dep_bouche: { unit: m**3/h, per: terminal, eq: 415 and 416, page: '338, 339', is: Cdep * q_CH_regul, meaning: 'active flow of the terminal with that excess, printed with the mark dep. The name is ours' }
+  q_ZN_dep_bouche: { unit: m**3/h, per: terminal, eq: 417 and 418, page: 339, is: Cdep * q_ZN_regul, meaning: 'neutral flow with that excess. The name is ours' }
+  q_CH_dep: { unit: m**3/h, basis: 'Sum over the terminals. Page 331 defines the flows for each of them and for the group', is: 'sum_over(terminal, q_CH_dep_bouche)', meaning: active flow of all terminals }
+  q_ZN_dep: { unit: m**3/h, basis: The same, is: 'sum_over(terminal, q_ZN_dep_bouche)', meaning: neutral flow of all terminals }
+  A_cond: { unit: m**2, eq: 426 and 427, page: 340, is: "A_cond_projet if Is_surf_cond_def == '0' else sum_over(terminal, abs(q_CH_max)) * Ratdebcond", meaning: 'outer area of the ducts on this side, Acond,rep or Acond,soufflé. The same in every hour' }
+  Ratfuitevc: { unit: '1', basis: 'p. 339 and Table 60, p. 340', is: "Ratfuitevc_projet if Is_surf_cond_def == '0' else Ratfuitevc_defaut", meaning: share of the ducts in the heated volume }
+  dP_CH: { unit: Pa, basis: 'p. 339 and Table 60, p. 340', is: 0 if q_CH_dep == 0 else dP_haute, meaning: 'pressure difference between the ducts and their surroundings at the active flow. The name is ours. See the reading leaks-at-a-flow-of-zero' }
+  dP_ZN: { unit: Pa, basis: The same, is: 0 if q_ZN_dep == 0 else dP_haute, meaning: the same at the neutral flow. The name is ours }
+  q_fuites_CH: { unit: m**3/h, eq: 419 and 420, page: 339, is: "-s_per_h * T59[Cletres] * A_cond * dP_CH**0.667 if Isouf == '0' else s_per_h * T59[Cletres] * A_cond * dP_CH**0.667", meaning: 'air that leaks through the walls of all these ducts at the active flow. The page has one name for the leaks, qrepris,fuites or qsoufflé,fuites' }
+  q_fuites_ZN: { unit: m**3/h, eq: 419 and 420, page: 339, is: "-s_per_h * T59[Cletres] * A_cond * dP_ZN**0.667 if Isouf == '0' else s_per_h * T59[Cletres] * A_cond * dP_ZN**0.667", meaning: the same at the neutral flow }
+  q_fuites_rafnoc: { unit: m**3/h, basis: 'The sentence below Eq. 775, p. 468. See the reading leaks-with-the-extra-flow', is: q_fuites_CH, meaning: 'the same while stronger ventilation runs. The name is ours' }
+  q_spec_CH: { unit: m**3/h, eq: 432 and 433, page: 341, is: q_CH_dep + Ratfuitevc * q_fuites_CH, meaning: 'air drawn out of the group, negative, or blown into it, positive, at the active flow: through the terminals, and through leaks of the ducts in the heated volume' }
+  q_spec_ZN: { unit: m**3/h, eq: 434 and 435, page: 341, is: q_ZN_dep + Ratfuitevc * q_fuites_ZN, meaning: the same at the neutral flow }
+  q_cond_CH: { unit: m**3/h, eq: 436 and 437, page: 341, is: q_CH_dep + q_fuites_CH, meaning: 'air that passes the fan at the active flow, with all leaks. Printed qrep,CH,cond and qsou,CH,cond, and in Table 61 (p. 344) qrep,CH_cond and qsou,CH_cond' }
+  q_cond_ZN: { unit: m**3/h, eq: 438 and 439, page: 341, is: q_ZN_dep + q_fuites_ZN, meaning: the same at the neutral flow }
+  q_spec_rafnoc: { unit: m**3/h, eq: '775', page: 468, is: q_rafnoc + Ratfuitevc * q_fuites_rafnoc, meaning: 'air drawn out of the group or blown into it while stronger ventilation runs. It has no excess Cdep and no reduction Crdbnr (p. 468). The name is ours' }
+  q_cond_rafnoc: { unit: m**3/h, eq: '775', page: 468, is: q_rafnoc + q_fuites_rafnoc, meaning: 'the same as it passes the fan, with all leaks. Table 61 (p. 344) prints qrep,rafnoc_cond and qsou,rafnoc_cond' }
+
+outputs: [q_spec_CH, q_cond_CH, q_spec_ZN, q_cond_ZN, q_spec_rafnoc, q_cond_rafnoc, A_cond, Ratfuitevc, Taux_AN_min]
+
+readings:
+  flow-of-the-outlets:
+    kind: wording
+    question: Can the air drawn out differ from the air blown in?
+    where: Eqs. 394, 395 and 398, p. 333, and Table 56, p. 328
+    options:
+      as-much-as-is-blown-in:
+        says: No. The outlets of the group are given the flows of its inlets.
+      own-flow:
+        says: Yes. The field is that of the outlet itself, and the project fills in what it draws. No formula changes. The caller gives the outlets other flows than the inlets.
+        effect: elsewhere
+        in: caller
+    chosen: as-much-as-is-blown-in
+    because: >
+      The equations set the air drawn out to minus the air blown in, with the marks of the same group and system, and Table 56 has no flow for the air drawn out of these units. The two sides can still differ by Cdep and by their leaks. Against it, an outlet with its duct is an object of its own, so the program might ask it for a flow of its own,
+      and a building where air passes from offices to toilets needs that. A second system that only draws air out can stand for them.
+    in_2012: Eqs. 532, 533, 536 and 537 (pp. 374 and 375) are the same for units with a variable air flow. Other units had flows of their own on each side (Eqs. 522 to 525, p. 373).
+    status: The equations are followed as printed.
+  rate-for-several-terminals:
+    kind: gap
+    question: What is the smallest share of fresh air of a group with several inlets?
+    where: Eqs. 393 and 397, p. 333, and Eq. 433, p. 368
+    options:
+      of-the-sums:
+        says: The neutral flow of all inlets of the group divided by their active flow.
+      of-each-inlet:
+        says: Each inlet has its own. No formula changes. The caller then runs the component for each inlet apart.
+        effect: elsewhere
+        in: caller
+    chosen: of-the-sums
+    because: >
+      Page 331 defines the flows for the group, and Eq. 433 multiplies the share by the flow of the group from this system. The inlets of a group get the same mixture. Against it, p. 333 calls it the share « de la bouche », of the inlet. Both options give the same fresh air if all inlets have the same Cdep, the same Crdbnr and ducts in proportion to their active flow, and no share is above 1.
+    status: Read in the equations.
+  reduction-by-a-control:
+    kind: wording
+    question: In which of these units does a control of the flow, such as a CO2 sensor, count for nothing?
+    where: The sentence above Eq. 406, p. 337, with p. 354
+    options:
+      with-recirculated-air:
+        says: 'In those that can recirculate air. In the others it lowers both flows while the building is in use.'
+      in-every-unit:
+        says: In all of them.
+        sets:
+          Crdbnr: 1
+    chosen: with-recirculated-air
+    because: >
+      Page 337 gives the factor 1 « en présence d’un système avec recyclage de l’air, comme les CTA avec recyclage », and Eqs. 406 and 407 keep the factor for the others. Page 354 says that all air handling units have a loop for recirculated air. But pp. 327, 333 and 469 speak of units « avec recyclage » or « en cas de recyclage », so there seem to be others.
+    in_2012: Page 376, note 2, sets the factor to 1 for all units with a constant flow, and p. 378 does so by default for a variable flow. Neither mentions recirculated air, so both speak for in-every-unit.
+    status: The sentence on p. 337.
+  share-without-recirculated-air:
+    kind: contradiction
+    question: Which share of the active flow is fresh in a unit that cannot recirculate air?
+    where: Eqs. 393 and 397, p. 333, against Table 56, p. 328, and Eq. 433, p. 368
+    options:
+      all-fresh:
+        says: All of it.
+        sets:
+          Taux_AN_min: "1 if recyclage == 'no' else Taux_AN_min_borne"
+      as-the-division-gives:
+        says: The neutral flow divided by the active flow, as in other units.
+        effect: as-printed
+    chosen: all-fresh
+    because: >
+      Table 56 defines the share for « en cas de recyclage ». Equation 433 treats all air that is not fresh as recirculated air, which this unit does not have. The rest of the air would come from nowhere (reason C). Where no air can be recirculated, Eq. 440 (p. 369) also makes all of it fresh. Page 354 describes no such unit, but pp. 327, 333, 337 and 469 name recirculation as something that a unit can have or not.
+    status: Table 56 supports the choice. No official answer known.
+  rate-without-an-active-flow:
+    kind: gap
+    question: What is the share if the group has no active flow?
+    where: Eqs. 393 and 397, p. 333, which divide by it
+    options:
+      all-fresh:
+        says: '1. All air is fresh.'
+        sets:
+          Taux_AN_min_occ: 1 if q_CH_total == 0 else q_ZN_occ_total / q_CH_total
+          Taux_AN_min_inocc: 1 if q_CH_total == 0 else q_ZN_inocc_total / q_CH_total
+      refuse:
+        says: There is none. The equations are followed as printed.
+        effect: as-printed
+    chosen: all-fresh
+    because: >
+      A group with outlets only has no active flow, and the equation cannot be calculated. Any value will do there, because it is multiplied by a flow of 0. 1 is the share at the neutral flow (p. 356).
+    status: The equation has no value there.
+  more-fresh-air-than-air:
+    kind: gap
+    question: What if the neutral flow is larger than the active one?
+    where: Eqs. 393 and 397, p. 333, with pp. 354 and 355
+    options:
+      at-most-all:
+        says: The share is 1.
+        sets:
+          Taux_AN_min_borne: min(1, Taux_AN_min_heure)
+      as-the-division-gives:
+        says: The share is above 1.
+        effect: as-printed
+    chosen: at-most-all
+    because: >
+      Equation 433 (p. 368) multiplies the air blown in by this share. Above 1 the unit would take in more fresh air than it blows in, which is impossible. Page 354 expects active flows above those for hygiene.
+    status: No official answer known.
+  leaks-at-a-flow-of-zero:
+    kind: gap
+    question: Do the ducts leak at the neutral flow if that flow is 0?
+    where: The condition qrep,dep = 0 or qsouf,dep = 0, p. 339, and Eqs. 432 to 439, p. 341
+    options:
+      each-flow-its-own:
+        says: No. The condition is asked of each of the two flows, so the leaks at the neutral flow are then 0.
+      one-value:
+        says: Yes, if one of the two flows is not 0. There is one value for the leaks.
+        sets:
+          dP_CH: 0 if q_CH_dep == 0 and q_ZN_dep == 0 else dP_haute
+          dP_ZN: 0 if q_CH_dep == 0 and q_ZN_dep == 0 else dP_haute
+    chosen: each-flow-its-own
+    because: >
+      The condition names a flow without CH or ZN, and these units have none. It says that ducts without a flow are without pressure. A unit that the clock has stopped, with a neutral flow of 0, would otherwise still move the air of its leaks. Against it, the page prints one name for the leaks in the equations for both flows, and there is one calculation of them.
+    in_2012: Pages 380 and 382 have the same condition and the same name in both.
+    status: No official answer known.
+  leaks-with-the-extra-flow:
+    kind: gap
+    question: Which leaks come on top of the extra flow?
+    where: Eq. 775 and the sentence below it, p. 468, against p. 339
+    options:
+      at-the-usual-pressure:
+        says: Those at the active flow. They are 0 only for ducts without an active flow.
+      of-the-neutral-flow:
+        says: Those at the neutral flow of this hour. They are 0 while the clock has stopped it.
+        sets:
+          q_fuites_rafnoc: q_fuites_ZN
+    chosen: at-the-usual-pressure
+    because: >
+      Page 468 takes the leaks from sheet 6.2. That prints one name for them, and by the reading leaks-at-a-flow-of-zero we calculate two values, which differ only if one of the flows is 0. The value at the active flow fits here, because the ducts are under pressure while the function runs.
+      Against it, the functions for the night (1 and 2) often run when the unit would otherwise be at its neutral flow. For a system with one flow, ventilation-flows-outside-homes gives no leaks in that case, because there the condition on p. 339 names the flow that is 0. Here it names a flow that the unit does not have.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: of-the-neutral-flow
+      against: 'One sentence on p. 468 serves all systems, and for a system with one flow we read it the other way. Its functions for the night often run when the clock has stopped the neutral flow.'
+  highest-flow-for-the-ducts:
+    kind: contradiction
+    question: Which flow gives the default area of the ducts of a unit with stronger ventilation?
+    where: Eqs. 760 and 761, p. 465, against Eqs. 426 and 427, p. 340
+    options:
+      active-or-extra:
+        says: The larger of the active flow and the extra flow of each terminal. The caller gives the active flow to ducts-for-extra-ventilation.
+      neutral-or-extra:
+        says: The larger of the neutral flow in use and the extra flow. No formula changes.
+        effect: elsewhere
+        in: [ducts-for-extra-ventilation]
+    chosen: active-or-extra
+    because: >
+      Equations 760 and 761 print qrep,max and qsouf,max, which these units do not have, and refer to this sheet for them. It takes the active flow for their ducts. The ducts must carry the largest of all flows.
+    status: Read in both sheets.
+
+domain:
+  - { require: q_souffle_CH >= 0 and q_souffle_ZN_occ >= 0 and q_souffle_ZN_inocc >= 0, per: terminal, because: 'Table 56 (p. 328) has the lower bound 0. The equations add the sign' }
+  - { require: Crdbnr_eval >= 0 and Crdbnr_eval <= 1, per: terminal, because: 'Table 56 (p. 328) has these bounds' }
+  - { require: Cdep_eval >= 0, per: terminal, because: the excess does not turn the flow round }
+  - { require: A_cond_projet >= 0, because: an area is not negative }
+  - { require: Ratfuitevc_projet >= 0 and Ratfuitevc_projet <= 1, because: 'it is a share. Table 56 (p. 328) prints 0 and 1 for it' }
+  - { require: I_vent >= 0 and I_vent <= 1, because: 'zone-schedules gives 0, 1 or a share between' }
+  - { require: "q_rafnoc <= 0 if Isouf == '0' else q_rafnoc >= 0", because: 'Table 75 (p. 463) gives these limits: air drawn out is negative and air blown in positive' }
+
+properties:
+  - name: air drawn out is negative, and the fan moves at least what leaves the group
+    when: Isouf == '0'
+    true: q_spec_CH <= 0 and q_cond_CH <= q_spec_CH and q_spec_ZN <= 0 and q_cond_ZN <= q_spec_ZN and q_spec_rafnoc <= 0 and q_cond_rafnoc <= q_spec_rafnoc
+  - name: air blown in is positive, and the fan moves at least what reaches the group
+    when: Isouf == '1'
+    true: q_spec_CH >= 0 and q_cond_CH >= q_spec_CH and q_spec_ZN >= 0 and q_cond_ZN >= q_spec_ZN and q_spec_rafnoc >= 0 and q_cond_rafnoc >= q_spec_rafnoc
+  - name: the share of fresh air lies between nothing and all
+    true: Taux_AN_min >= 0 and Taux_AN_min <= 1
+  - name: a unit that cannot recirculate air blows in fresh air only
+    when: recyclage == 'no'
+    zero: Taux_AN_min - 1
+  - name: the smallest amount of fresh air in the active flow is the neutral flow
+    when: recyclage == 'yes' and q_CH_total > 0 and occupied == 1 and q_ZN_occ_total <= q_CH_total
+    zero: Taux_AN_min * q_CH_total - q_ZN_occ_total
+  - name: in an occupied hour the flow of empty hours does not count
+    when: I_vent == 1
+    scale: { by: '3', of: [q_souffle_ZN_inocc] }
+  - name: in an empty hour the neutral flow in use and the control do not count
+    when: I_vent == 0
+    scale: { by: '1/2', of: [q_souffle_ZN_occ, Crdbnr_eval] }
+  - name: with recirculated air a control has no effect
+    when: recyclage == 'yes'
+    scale: { by: '1/2', of: [Crdbnr_eval] }
+  - name: a unit without a neutral flow in this hour stands still at that flow
+    when: q_ZN_dep == 0
+    true: q_cond_ZN == 0 and q_spec_ZN == 0
+  - name: the leaks outside the heated volume are the same share at each flow
+    zero: (q_cond_CH - q_spec_CH) - (1 - Ratfuitevc) * q_fuites_CH
+  - name: and at the neutral flow
+    zero: (q_cond_ZN - q_spec_ZN) - (1 - Ratfuitevc) * q_fuites_ZN
+  - name: at the extra flow the ducts leak as much as at the active flow
+    zero: (q_cond_rafnoc - q_rafnoc) - (q_cond_CH - q_CH_dep)
+  - name: twice the terminals and ducts take twice the air
+    scale:
+      by: '2'
+      of: [A_cond_projet, q_souffle_CH, q_souffle_ZN_occ, q_souffle_ZN_inocc, q_rafnoc]
+      grows: [q_spec_CH, q_cond_CH, q_spec_ZN, q_cond_ZN, q_spec_rafnoc, q_cond_rafnoc, A_cond]
+  - name: with default ducts the values of the project do not count
+    when: Is_surf_cond_def == '1'
+    scale: { by: '0.5', of: [A_cond_projet, Ratfuitevc_projet] }
+  - name: the excess of an assessed product counts as given, at both flows
+    per: terminal
+    when: composants == 'evaluation'
+    zero: (q_CH_dep_bouche - Cdep_eval * q_CH_regul) + 3 * (q_ZN_dep_bouche - Cdep_eval * q_ZN_regul)
+  - name: and so does the reduction by an assessed control, without recirculated air
+    per: terminal
+    when: regulation == 'evaluation' and recyclage == 'no' and I_vent > 0
+    zero: q_CH_regul - Crdbnr_eval * q_CH_max
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Sums, products, a few quotients and one power. Nothing is rounded.

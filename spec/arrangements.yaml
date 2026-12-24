@@ -34,6 +34,8 @@ stands-for-a-flue-exchanger: 'The heater is the imaginary wood stove that stands
 supply-air-through-a-flue-exchanger: 'The supply fan of this ventilation unit also moves the air through a heat exchanger in the flue of a wood stove (assembly ALLIANCE of sheet 16.2).'
 
 bridge-without-a-direction: 'This surface is one of the four parts of a thermal bridge that the project enters by its length only (p. 296).'
+draws-air-out-only: 'The ventilation system draws air out of the rooms and blows none in. The fresh air comes through air inlets and leaks. A unit that does both is not meant.'
+
 taps-by-default: 'The building has no hot water, and the project has no hot water taps in this group. So economical mixer taps are assumed (sheet 9.24, p. 1294).'
 
 heater-before-this-one: 'The generation is a cascade, or its heaters take turns, and this is not its first heater. The link then means the result of the heater just before this one, never that of this one.'

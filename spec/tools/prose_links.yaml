@@ -345,6 +345,9 @@ untaken:
       emitter-shares-of-linked-emitters: [variations]
       emitter-shares-with-an-air-unit: [Rat_ch_air, Rat_ch_autres]
       solar-air-share-of-heating: [generateur_solaire, L_vc_principal, L_hvc_principal, L_vc_solaire, L_hvc_solaire]
+  - reason: 'Its taker is not written yet: the part of sheet 6.3 on air handling units of types 2 to 4 (pp. 365 to 370)'
+    results:
+      air-handling-unit-flows: [q_spec_CH, q_cond_CH, q_spec_ZN, q_cond_ZN, q_spec_rafnoc, q_cond_rafnoc, A_cond, Ratfuitevc, Taux_AN_min]
   - reason: 'With the chosen readings nothing uses it'
     results:
       artificial-lighting: [F_ecl_ne]
