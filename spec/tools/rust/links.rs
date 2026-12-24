@@ -170,8 +170,9 @@ impl World {
         }
         let good: fn(&Slot) -> bool = if i.state && i.window.is_empty() { |s| s.before.is_some() } else { |s| s.now.is_some() };
         let mut found: Vec<(&str, Vec<usize>)> = vec![];
-        for l in picked.unwrap_or(i.from) {
-            let n = i.from.iter().position(|x| x == l).unwrap_or_else(|| panic!("{me} has no link {l}"));
+        // a source with several runs, each with its word, is there once for each
+        for (at, l) in picked.unwrap_or(i.from).iter().enumerate() {
+            let n = if picked.is_none() { at } else { i.from.iter().position(|x| x == l).unwrap_or_else(|| panic!("{me} has no link {l}")) };
             if i.take == "one" && !found.is_empty() { break; }
             if picked.is_none() && !serves(n) { continue; }
             let (of, out) = l.split_once('.').unwrap();

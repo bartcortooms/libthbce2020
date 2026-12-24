@@ -1,0 +1,104 @@
+title: A ventilation unit whose heat pump warms the supply air
+about: 'One home of one group. A ventilation unit blows in fresh air and takes out used air, with a heat exchanger. A small electric heat pump behind the exchanger takes heat from the extracted air and warms the supply air: the only heating of the rooms (p. 1705). An electric tank makes the hot water.'
+
+things:
+  building:
+    is: 'the home as a whole, with the weather and the calendar'
+    words: [one-group, not-in-the-homes, emitters-without-pipes]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, energy-use-of-a-zone-or-building: all, own-electricity-of-a-building: all, cep-of-a-building: all }
+  group:
+    is: 'the rooms and the taps'
+    part_of: building
+    with: [rooms-generation, water-generation]
+    words: []
+    runs: { running-season-of-a-group: all, equivalent-emitter-of-a-group: all, restart-of-heating: all, heating-and-cooling-need: all, hot-water-needs: all, recovered-losses: all, balanced-ventilation-flows: all, group-heat-balance: all, zone-air-balance: all, air-entering-a-group: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, pipes-between-groups: all }
+  unit:
+    is: 'the ventilation unit'
+    part_of: group
+    words: []
+    runs: { balanced-ventilation-of-a-dwelling: all, balanced-ventilation-with-a-heat-pump: all }
+  rooms-generation:
+    is: 'the generation for the rooms'
+    part_of: building
+    with: [unit]
+    words: [heats-rooms, heater-without-a-tank, not-in-a-cascade]
+    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: [heating], temperature-of-a-generation: all, generation-totals: all }
+  pump:
+    is: 'the heat pump in the ventilation unit, the only heater of the rooms'
+    part_of: rooms-generation
+    with: [unit]
+    words: [heats-rooms, heater-without-a-tank]
+    runs: { heat-pump-air-source: all, heat-pump-at-full-load: all, heat-pump-extract-air-limit: all, heat-pump-in-an-hour: [heating], source-electricity-by-use: all, heat-pump-air-source-fans: all }
+  water-generation:
+    is: 'the generation for hot water'
+    part_of: building
+    words: [makes-hot-water, not-in-a-cascade]
+    runs: { air-around-the-generation: all, generation-control: [hot-water], temperature-of-a-generation: all, generation-totals: all }
+  tank:
+    is: 'the electric storage tank for hot water'
+    part_of: water-generation
+    words: [makes-hot-water, hot-water-only, four-equal-zones, not-on-a-shared-solar-loop, not-behind-a-central-solar-tank]
+    runs: { setpoint-of-a-tank: all, tank-losses: all, passes-of-a-tank: all, tank-draw: [draw-1, draw-2, draw-3, draw-4], tank-zones: [draw-1, draw-2, draw-3, draw-4, heating], tank-thermostat: all, tank-totals: all }
+  element:
+    is: 'the electric element of the tank'
+    part_of: tank
+    words: [makes-hot-water, main-heater]
+    runs: { joule-generator: [hot-water] }
+
+expected:
+  - { input: cep-of-a-building@building.Q_imp, from: [own-electricity-of-a-building@building.W_elec_IMP, energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ch_bois, energy-use-of-a-zone-or-building@building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building@building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building@building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building@building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building@building.Q_cef_fr_bois, energy-use-of-a-zone-or-building@building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building@building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building@building.Q_cef_ecs_reseau], page: '1366, 1394', because: 'electricity once, as what is imported of it for each use, and the other kinds as they are used' }
+  - { input: heating-and-cooling-need@group.Aut_ch_pro, from: running-season-of-a-group@group.Aut_ch_eff, page: '524, 554' }
+  - { input: heating-and-cooling-need@group.Aut_fr_pro, from: [nothing], zero: [running-season-of-a-group@group.Aut_fr_eff], page: '90, 554', because: 'the group is not cooled' }
+  - { input: recovered-losses@group.phi_dec_vc_sto, from: nothing, page: 1338, because: 'no decentralised tanks behind a central production' }
+  - { input: recovered-losses@group.phi_dec_vc_gnr, from: nothing, page: 1338, because: 'no decentralised heaters behind a central production' }
+  - { input: recovered-losses@group.phi_vc_tot, from: [generation-totals@rooms-generation.phi_vc_tot, generation-totals@water-generation.phi_vc_tot], page: '688, 1339' }
+  - { input: generation-control@water-generation/hot-water.Q_sys, from: [hot-water-pipes-between-groups@group.Q_w_prim_e], page: '668, 1081' }
+  - { input: generation-control@water-generation/hot-water.Q_fou_1, from: tank-totals@tank.Q_fou_ECS, page: '673, 1159', because: 'the tank is the heater of this generation' }
+  - { input: generation-control@water-generation/hot-water.id_encl, from: hot-water-pipes-between-groups@group.id_encl, page: '670, 1078' }
+  - { input: temperature-of-a-generation@water-generation.Q_req_tot_ar_ch, from: nothing, page: 673, because: 'the generation does not heat rooms' }
+  - { input: temperature-of-a-generation@water-generation.theta_i_aval_eq, from: without-effect, page: 672, because: 'the generation does not heat rooms' }
+  - { input: generation-totals@water-generation.Q_cef_1_50, from: nothing, page: 1163, because: 'the tank makes hot water only, so all its electricity counts as hot water' }
+  - { input: generation-totals@water-generation.Q_cef_2_50, from: nothing, page: 1163, because: 'the tank does not cool' }
+  - { input: generation-totals@water-generation.Q_cef_3_50, from: [tank-totals@tank.Q_cef_3_50], page: '1163, 688', because: 'the report of the tank already holds what the element used' }
+  - { input: generation-totals@water-generation.phi_vc, from: [tank-totals@tank.phi_vc_gnr], page: '688, 1163' }
+  - { input: generation-totals@water-generation.id_relance_ch, from: nothing, zero: [temperature-of-a-generation@water-generation.id_relance_ch], page: '670, 688', because: '0 here, no group is heated by this generation' }
+  - { input: joule-generator@element/hot-water.Q_req, from: tank-thermostat@tank.Q_req_sto_base, page: '1149, 1160' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.Q_req_ECS, from: generation-control@water-generation/hot-water.Q_req, page: '1159, 667' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.Q_req_CH, from: nothing, page: 1160, because: 'the tank does not heat rooms' }
+  - { input: tank-totals@tank.Q_req_ECS, from: generation-control@water-generation/hot-water.Q_req, page: '1159, 1163' }
+  - { input: tank-totals@tank.Q_req_CH, from: nothing, page: 1163, because: 'the tank does not heat rooms' }
+  - { input: tank-totals@tank.Q_cons, from: joule-generator@element/hot-water.Q_cons, page: '1163, 692' }
+  - { input: tank-totals@tank.W_aux_pro, from: nothing, zero: [joule-generator@element/hot-water.W_aux_pro], page: '1163, 692' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.Q_inj_1, from: nothing, page: 1159, because: 'no heat is added while water is drawn' }
+  - { input: tank-zones@tank/heating.Q_inj_1, from: joule-generator@element/hot-water.Q_fou, page: '1160, 1151' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|heating.Q_inj_ap, from: nothing, page: 1161, because: 'no backup heater' }
+  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@rooms-generation.Q_cef_gen_1_50, generation-totals@water-generation.Q_cef_gen_3_50], zero: [generation-totals@rooms-generation.Q_cef_gen_2_50, generation-totals@rooms-generation.Q_cef_gen_3_50, generation-totals@water-generation.Q_cef_gen_1_50, generation-totals@water-generation.Q_cef_gen_2_50, tank-totals@tank.Q_cef_3_engen], page: '688, 1389', because: 'one group, so the results are taken at once: the electricity of a generation as one sum, and beside it each fuel and the pump of a solar loop' }
+  - { input: energy-use-of-a-zone-or-building@building.W_ventmoy, from: [balanced-ventilation-with-a-heat-pump@unit.W_aux_v_gr_recalcule], page: '1390, 1712' }
+  - { input: pipes-between-groups@group.Q_sys_ch_ds, from: [balanced-ventilation-with-a-heat-pump@unit.Q_sys_ch_recalcule], page: '1712, 1704' }
+  - { input: balanced-ventilation-with-a-heat-pump@unit.Q_req_tot_ar_ch_1, from: generation-control@rooms-generation/heating.Q_req_tot_ar, page: 1709 }
+  - { input: generation-control@rooms-generation/heating.Q_sys, from: [pipes-between-groups@group.Q_sys_ch], page: 668 }
+  - { input: generation-control@rooms-generation/heating.Q_fou_1, from: heat-pump-in-an-hour@pump/heating.Q_fou, page: '673, 677' }
+  - { input: generation-control@rooms-generation/heating.id_encl, from: without-effect, page: 670, because: 'the generation makes no hot water' }
+  - { input: temperature-of-a-generation@rooms-generation.Q_req_tot_ar_ch, from: generation-control@rooms-generation/heating.Q_req_tot_ar, page: 673 }
+  - { input: temperature-of-a-generation@rooms-generation.theta_i_aval_eq, from: [balanced-ventilation-with-a-heat-pump@unit.theta_i_aval_eq], page: '596, 672' }
+  - { input: generation-totals@rooms-generation.Q_cef_1_50, from: [heat-pump-in-an-hour@pump/heating.Q_cef_1_50], page: '687, 1708', because: 'the fans of the ducts are an input of their own, and use nothing in this unit (p. 1708)' }
+  - { input: generation-totals@rooms-generation.Q_cef_2_50, from: nothing, page: 687, because: 'the heat pump does not cool' }
+  - { input: generation-totals@rooms-generation.Q_cef_3_50, from: nothing, page: 687, because: 'the heat pump makes no hot water' }
+  - { input: generation-totals@rooms-generation.phi_vc, from: [nothing], page: 688, because: 'no listed result gives such a loss of the heat pump' }
+  - { input: generation-totals@rooms-generation.id_relance_ch, from: temperature-of-a-generation@rooms-generation.id_relance_ch, page: '670, 688' }
+  - { input: heat-pump-in-an-hour@pump/heating.Q_req, from: generation-control@rooms-generation/heating.Q_req, page: 677 }
+  - { input: heat-pump-in-an-hour@pump/heating.en_service, from: generation-control@rooms-generation/heating.appel, page: 669 }
+  - { input: heat-pump-in-an-hour@pump/heating.theta_aval, from: temperature-of-a-generation@rooms-generation.theta_aval_ch, page: 672 }
+  - { input: heat-pump-at-full-load@pump.theta_aval, from: temperature-of-a-generation@rooms-generation.theta_aval_ch, page: 672 }
+  - { input: source-electricity-by-use@pump.tau_charge_ch, from: heat-pump-in-an-hour@pump/heating.tau_charge, page: 687 }
+  - { input: source-electricity-by-use@pump.Aut_fr, from: nothing, page: 554, because: 'the group is not cooled' }
+  - { input: source-electricity-by-use@pump.tau_charge_ecs, from: nothing, page: 687, because: 'the heat pump makes no hot water' }
+  - { input: source-electricity-by-use@pump.R_fonctecs, from: nothing, page: 687, because: 'the heat pump makes no hot water' }
+  - { input: source-electricity-by-use@pump.tau_charge_fr, from: nothing, page: 687, because: 'the heat pump does not cool' }
+  - { input: heat-pump-air-source@pump.T_air_extrait, from: balanced-ventilation-with-a-heat-pump@unit.T_air_extrait_recalcule, page: 1712 }
+  - { input: heat-pump-extract-air-limit@pump.q_m_air_extrait, from: balanced-ventilation-with-a-heat-pump@unit.q_m_air_extrait_recalcule, page: 1712 }
+  - { input: heating-and-cooling-need@group.theta_0_0, from: [group-heat-balance@group/without-power.theta_i_mean, group-heat-balance@group/without-power.theta_i_end, group-heat-balance@group/without-power.theta_s_mean, group-heat-balance@group/without-power.theta_s_end, group-heat-balance@group/without-power.theta_mq_mean, group-heat-balance@group/without-power.theta_mq_end, group-heat-balance@group/without-power.theta_rm_mean, group-heat-balance@group/without-power.theta_rm_end, group-heat-balance@group/without-power.theta_op_mean, group-heat-balance@group/without-power.theta_op_end], page: '522, 528' }
+  - { input: heating-and-cooling-need@group.theta_10_0, from: [group-heat-balance@group/convective-power.theta_i_mean, group-heat-balance@group/convective-power.theta_i_end, group-heat-balance@group/convective-power.theta_s_mean, group-heat-balance@group/convective-power.theta_s_end, group-heat-balance@group/convective-power.theta_mq_mean, group-heat-balance@group/convective-power.theta_mq_end, group-heat-balance@group/convective-power.theta_rm_mean, group-heat-balance@group/convective-power.theta_rm_end, group-heat-balance@group/convective-power.theta_op_mean, group-heat-balance@group/convective-power.theta_op_end], page: '522, 528' }
+  - { input: heating-and-cooling-need@group.theta_0_10, from: [group-heat-balance@group/radiant-power.theta_i_mean, group-heat-balance@group/radiant-power.theta_i_end, group-heat-balance@group/radiant-power.theta_s_mean, group-heat-balance@group/radiant-power.theta_s_end, group-heat-balance@group/radiant-power.theta_mq_mean, group-heat-balance@group/radiant-power.theta_mq_end, group-heat-balance@group/radiant-power.theta_rm_mean, group-heat-balance@group/radiant-power.theta_rm_end, group-heat-balance@group/radiant-power.theta_op_mean, group-heat-balance@group/radiant-power.theta_op_end], page: '522, 528' }
+  - { input: air-entering-a-group@group.q_m, from: [balanced-ventilation-of-a-dwelling@unit.q_m_spec_souffle, zone-air-balance@group.q_m_hall, zone-air-balance@group.q_m_neuf_EA, zone-air-balance@group.q_m_neuf_def], page: '157, 158', because: 'q_m_neuf is the sum of the two flows through the envelope (Eq. 171)' }
+  - { input: generation-totals@water-generation.phi_vc_sto, from: [tank-totals@tank.phi_vc_sto], page: '688, 1163' }

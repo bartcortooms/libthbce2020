@@ -1,0 +1,48 @@
+title: A gas boiler for radiators and direct hot water
+about: 'One home of one group. One gas boiler, without any tank, heats the water of the radiators and makes hot water at the moment that it is drawn (p. 667).'
+
+things:
+  building:
+    is: 'the home as a whole, with the weather and the calendar'
+    words: [one-group, not-in-the-homes, one-network]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, energy-use-of-a-zone-or-building: all, own-electricity-of-a-building: all, cep-of-a-building: all }
+  group:
+    is: 'the rooms, with their radiators and taps'
+    part_of: building
+    with: [generation]
+    words: []
+    runs: { running-season-of-a-group: all, equivalent-emitter-of-a-group: all, restart-of-heating: all, heating-and-cooling-need: all, hot-water-needs: all, recovered-losses: all, temperatures-of-the-heating-pipes: all, losses-of-the-heating-pipes: all, pipes-between-groups: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all }
+  generation:
+    is: 'the heat generation'
+    part_of: building
+    words: [heats-rooms, makes-hot-water, heater-without-a-tank, not-in-a-cascade]
+    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: all, temperature-of-a-generation: all, generation-totals: all }
+  boiler:
+    is: 'the gas boiler, the only heater'
+    part_of: generation
+    words: [heats-rooms, makes-hot-water, heater-without-a-tank, not-in-a-cascade]
+    runs: { boiler-performance: all, combustion-boiler: all, yearly-efficiency-of-a-heater: all }
+
+expected:
+  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_3_50, combustion-boiler@boiler.Q_cef_1_engen, combustion-boiler@boiler.Q_cef_3_engen], zero: [generation-totals@generation.Q_cef_gen_2_50], page: '688, 1389', because: 'one group, so the results are taken at once: the electricity of a generation as one sum, and beside it each fuel and the pump of a solar loop' }
+  - { input: cep-of-a-building@building.Q_imp, from: [own-electricity-of-a-building@building.W_elec_IMP, energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ch_bois, energy-use-of-a-zone-or-building@building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building@building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building@building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building@building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building@building.Q_cef_fr_bois, energy-use-of-a-zone-or-building@building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building@building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building@building.Q_cef_ecs_reseau], page: '1366, 1394', because: 'electricity once, as what is imported of it for each use, and the other kinds as they are used' }
+  - { input: recovered-losses@group.phi_dec_vc_gnr, from: nothing, page: '1338, 1339', because: 'empty: only for a central production with heaters in the homes; the loss of the boiler comes in through the generation' }
+  - { input: pipes-between-groups@group.Q_sys_ch_ds, from: [losses-of-the-heating-pipes@group.Q_sys_ch_ds], page: '586, 589' }
+  - { input: generation-control@generation/heating.Q_sys, from: [pipes-between-groups@group.Q_sys_ch], page: '656, 668' }
+  - { input: generation-control@generation/hot-water.Q_sys, from: [hot-water-pipes-between-groups@group.Q_w_prim_e], page: '668, 1081' }
+  - { input: generation-control@generation/heating.id_encl, from: without-effect, page: '677, 680', because: 'without effect: the heating season decides for heating' }
+  - { input: generation-control@generation/hot-water.id_encl, from: hot-water-pipes-between-groups@group.id_encl, page: '670, 1078' }
+  - { input: generation-totals@generation.id_relance_ch, from: temperature-of-a-generation@generation.id_relance_ch, page: '670, 688' }
+  - { input: generation-control@generation/heating.Q_fou_1, from: combustion-boiler@boiler.Q_fou_ch, page: '673, 677' }
+  - { input: generation-control@generation/hot-water.Q_fou_1, from: combustion-boiler@boiler.Q_fou_ecs, page: '673, 677' }
+  - { input: generation-totals@generation.Q_cef_1_50, from: [combustion-boiler@boiler.Q_cef_1_50], page: '688, 708' }
+  - { input: generation-totals@generation.Q_cef_3_50, from: [combustion-boiler@boiler.Q_cef_3_50], page: '688, 708' }
+  - { input: combustion-boiler@boiler.Q_req_ecs, from: generation-control@generation/hot-water.Q_req, page: '675, 704' }
+  - { input: combustion-boiler@boiler.Q_req_ch, from: generation-control@generation/heating.Q_req, page: '677, 706' }
+  - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ch, from: [combustion-boiler@boiler.Q_fou_ch], page: 959 }
+  - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ecs, from: [combustion-boiler@boiler.Q_fou_ecs], page: 959 }
+  - { input: heating-and-cooling-need@group.Aut_ch_pro, from: running-season-of-a-group@group.Aut_ch_eff, page: '524, 506, 555', because: 'for the energy use the effective season counts, not that of the group alone' }
+  - { input: heating-and-cooling-need@group.Aut_fr_pro, from: [nothing], zero: [running-season-of-a-group@group.Aut_fr_eff], page: '90, 554', because: 'the group is not cooled, so the value is 0 all year' }
+  - { input: combustion-boiler@boiler.id_encl, from: hot-water-pipes-between-groups@group.id_encl, page: '670, 1078' }
+  - { input: combustion-boiler@boiler.theta_aval_ecs, from: temperature-of-a-generation@generation.theta_aval_ecs, page: 671 }
+  - { input: combustion-boiler@boiler.theta_aval_ch, from: temperature-of-a-generation@generation.theta_aval_ch, page: '671, 672' }

@@ -318,6 +318,8 @@ class Notation(unittest.TestCase):
                 (one, text, '', ''), (f'{one}, only_with: main-heater', text, '', ''), (f'{one}, only_with: [main-heater, one-group]', text, '', ''),
                 (f'{one}, only_with: {{ tank-totals.phi_vc_sto: main-heater }}', text, '', ''), (f'{one}, only_with: main-heating', text, 'main-heating is not in arrangements.yaml', ''),
                 (f'{one}, only_with: {{ tank-totals: main-heater }}', text, 'tank-totals is not in `from`', ''), ('only_with: main-heater', text, 'has no `from`', ''),
+                ('from: heat-pump-in-an-hour.Q_cons, run: { heat-pump-in-an-hour: { heating: rooms-only, hot-water: [makes-hot-water, main-heater] } }', text, '', ''),
+                ('from: heat-pump-in-an-hour.Q_cons, run: { heat-pump-in-an-hour: { heating: rooms } }', text, 'run: rooms is not in arrangements.yaml', ''),
                 (f'{one}, only_with: {{}}', text, 'leave it out', ''), (f'{one}, only_with: []', text, 'a word, or a list', ''),
                 (one, "meaning: 'heat. The link holds for a tank in a home'", '', 'neither only_with nor serves'), (one, "meaning: 'heat. The link is that of a tank for hot water only'", '', 'neither only_with nor serves'),
                 ('from: default-heating-of-a-home.P', "meaning: 'heat. The link holds for a home delivered without heating'", '', '')):

@@ -7,6 +7,7 @@ A specification of the French energy method for new buildings, one calculation a
 - **To see how much of the method is written,** read the [coverage](COVERAGE.md), sheet by sheet.
 - **To implement a component,** read [FORMAT.md](FORMAT.md) and one file of [`components/`](components). Then test with its file in [`vectors/`](vectors).
 - **To join them into a whole year,** for the Bbio, the energy use (Cep) or the summer comfort (DH), read [YEAR.md](YEAR.md). It comes with an invented house, invented weather and the expected results. A [Rust program](tools/rust) made from the components calculates all three.
+- **To check that your program joins them rightly,** also for equipment that the invented house does not have, use the [buildings on paper](FORMAT.md#buildings-on-paper).
 - **To check or add one,** read [PROCESS.md](PROCESS.md).
 - **To see where the official text is wrong or unclear,** read the [list of problems](ISSUES.md).
 - **To see which of our choices could reasonably change,** and how much that matters, read the [list of doubts](DOUBTS.md).
@@ -34,6 +35,7 @@ python3 spec/tools/compare.py COMPONENT --random 1000 -- ./your-program
 python3 spec/tools/mutate.py COMPONENT --jobs 4      # which planted errors would go unnoticed
 python3 spec/tools/mutate.py COMPONENT --comparisons # only < for <= and > for >=, much faster
 python3 spec/tools/chain.py                          # the components of a group together
+python3 spec/tools/follow.py                         # which result each input takes, in buildings on paper
 python3 spec/tools/year.py                           # the invented year, in about 12 seconds
 python3 spec/tools/doubts.py                         # writes DOUBTS.md: where a choice could change
 python3 -m unittest discover -s spec/tools

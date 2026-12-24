@@ -4,7 +4,7 @@ from collections import defaultdict, deque
 
 import fast
 import year
-from thspec import Component, run_of, serves
+from thspec import Component, run_of, runs_of, serves
 
 
 class Exact(year.Components):
@@ -118,6 +118,11 @@ class Links(year.Components):
 
     def wanted(self, key, item, source, output, state, per, value, runs):
         """Whether the value is right, or None if this check cannot tell."""
+        if isinstance(run_of(item, source), dict):
+            # the words of the house are not known here: one of the runs must have given it
+            answers = [self.wanted(key, {**item, 'run': run}, source, output, state, per, value, runs) for run, _ in runs_of(item, source)]
+            return None if all(a is None for a in answers) else any(answers)
+
         def same(a, b):
             return a == b or (not isinstance(a, str) and abs(a - b) <= 1e-9)
         groups, run = [(hour, [result[output] for result in results]) for hour, results in self.past[source]], run_of(item, source)

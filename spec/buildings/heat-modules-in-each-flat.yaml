@@ -1,0 +1,57 @@
+title: Heat modules for heating and hot water in each flat
+about: 'A small block of flats, calculated as one group. One gas boiler warms the water of one shared network of pipes, without a tank. A heat module in each flat makes hot water and heats the radiators from that network (sheet 16.8).'
+
+things:
+  building:
+    is: 'the block as a whole, with the weather and the calendar'
+    words: [one-group, not-in-the-homes, one-network]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, energy-use-of-a-zone-or-building: all, own-electricity-of-a-building: all, cep-of-a-building: all }
+  group:
+    is: 'the flats, with their radiators and taps'
+    part_of: building
+    with: [generation, network]
+    words: []
+    runs: { running-season-of-a-group: all, equivalent-emitter-of-a-group: all, restart-of-heating: all, heating-and-cooling-need: all, hot-water-needs: all, recovered-losses: all, temperatures-of-the-heating-pipes: all, losses-of-the-heating-pipes: all, hot-water-pipes-of-a-group: all, demand-of-a-group-on-the-generators: all }
+  network:
+    is: 'the shared pipes with a heat module in each flat'
+    part_of: building
+    with: [generation]
+    words: []
+    runs: { hot-water-substation-of-a-dwelling: all, heating-through-heat-modules: all, heat-modules-for-heating-and-hot-water: all, pipes-to-the-hot-water-substations: all, demand-of-the-heat-modules-by-service: all }
+  generation:
+    is: 'the heat generation'
+    part_of: building
+    words: [heats-rooms, makes-hot-water, heater-without-a-tank, not-in-a-cascade]
+    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: all, temperature-of-a-generation: all, generation-totals: all, demand-shares-of-a-generation: [heating, hot-water] }
+  boiler:
+    is: 'the gas boiler, the only heater'
+    part_of: generation
+    words: [heats-rooms, makes-hot-water, heater-without-a-tank]
+    runs: { boiler-performance: all, combustion-boiler: all }
+
+expected:
+  - { input: cep-of-a-building@building.Q_imp, from: [own-electricity-of-a-building@building.W_elec_IMP, energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ch_bois, energy-use-of-a-zone-or-building@building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building@building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building@building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building@building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building@building.Q_cef_fr_bois, energy-use-of-a-zone-or-building@building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building@building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building@building.Q_cef_ecs_reseau], page: '1366, 1394', because: 'electricity once, as what is imported of it for each use, and the other kinds as they are used' }
+  - { input: heating-and-cooling-need@group.Aut_ch_pro, from: running-season-of-a-group@group.Aut_ch_eff, page: '524, 554' }
+  - { input: heating-and-cooling-need@group.Aut_fr_pro, from: [nothing], zero: [running-season-of-a-group@group.Aut_fr_eff], page: '90, 554', because: 'the group is not cooled' }
+  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_3_50, combustion-boiler@boiler.Q_cef_1_engen, combustion-boiler@boiler.Q_cef_3_engen, demand-of-the-heat-modules-by-service@network.C_aux_ch, demand-of-the-heat-modules-by-service@network.C_aux_ecs], zero: [generation-totals@generation.Q_cef_gen_2_50], page: '688, 1389', because: 'one group, so the results are taken at once: the electricity of a generation as one sum, and beside it each fuel and the pump of a solar loop' }
+  - { input: demand-of-a-group-on-the-generators@group.Q_sys_gr, from: [demand-of-the-heat-modules-by-service@network.Q_sys_gr], page: '593, 1525' }
+  - { input: demand-of-a-group-on-the-generators@group.Q_sys_ds_req, from: [demand-of-the-heat-modules-by-service@network.Q_sys_ds_req], page: '593, 1525' }
+  - { input: demand-of-a-group-on-the-generators@group.Q_sys_dp, from: [demand-of-the-heat-modules-by-service@network.Q_sys_ch], page: '593, 1525' }
+  - { input: pipes-to-the-hot-water-substations@network.Q_sys_ds_req, from: heat-modules-for-heating-and-hot-water@network.Q_totale, page: 1520 }
+  - { input: pipes-to-the-hot-water-substations@network.q_moyen, from: heat-modules-for-heating-and-hot-water@network.q_moyen, page: 1520 }
+  - { input: pipes-to-the-hot-water-substations@network.theta_ret, from: heat-modules-for-heating-and-hot-water@network.theta_out_prim, page: 1521 }
+  - { input: pipes-to-the-hot-water-substations@network.Mod_pertes, from: heat-modules-for-heating-and-hot-water@network.Mod_pertes, page: 1521 }
+  - { input: pipes-to-the-hot-water-substations@network.Mod_circ, from: heat-modules-for-heating-and-hot-water@network.Mod_circ, page: 1522 }
+  - { input: generation-control@generation/heating.Q_sys, from: [demand-of-the-heat-modules-by-service@network.Q_sys_ch], page: '668, 1525' }
+  - { input: demand-shares-of-a-generation@generation/heating.Q_sys, from: [demand-of-the-heat-modules-by-service@network.Q_sys_ch], page: 1525 }
+  - { input: generation-control@generation/heating.Q_fou_1, from: combustion-boiler@boiler.Q_fou_ch, page: '673, 707' }
+  - { input: combustion-boiler@boiler.Q_req_ch, from: generation-control@generation/heating.Q_req, page: '677, 695' }
+  - { input: combustion-boiler@boiler.theta_aval_ch, from: temperature-of-a-generation@generation.theta_aval_ch, page: 671 }
+  - { input: generation-control@generation/hot-water.Q_sys, from: [demand-of-the-heat-modules-by-service@network.Q_sys_ecs], page: '668, 1525' }
+  - { input: demand-shares-of-a-generation@generation/hot-water.Q_sys, from: [demand-of-the-heat-modules-by-service@network.Q_sys_ecs], page: 1525 }
+  - { input: generation-control@generation/hot-water.Q_fou_1, from: combustion-boiler@boiler.Q_fou_ecs, page: '673, 707' }
+  - { input: combustion-boiler@boiler.Q_req_ecs, from: generation-control@generation/hot-water.Q_req, page: '677, 695' }
+  - { input: combustion-boiler@boiler.theta_aval_ecs, from: temperature-of-a-generation@generation.theta_aval_ecs, page: 671 }
+  - { input: generation-totals@generation.Q_cef_1_50, from: [combustion-boiler@boiler.Q_cef_1_50], page: '708, 1521', because: 'the electronics of the modules (p. 1521) go to the energy use beside this sum, once' }
+  - { input: generation-totals@generation.Q_cef_3_50, from: [combustion-boiler@boiler.Q_cef_3_50], page: '708, 1521', because: 'the electronics of the modules (p. 1521) go to the energy use beside this sum, once' }
+  - { input: generation-totals@generation.id_relance_ch, from: temperature-of-a-generation@generation.id_relance_ch, page: '670, 688' }

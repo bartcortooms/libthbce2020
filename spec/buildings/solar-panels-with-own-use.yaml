@@ -1,0 +1,120 @@
+title: Solar panels whose electricity the home uses itself
+about: 'One home of one group with electric radiators and an electric hot-water tank. Panels on two sides of the roof, each side with its own inverter, make electricity. The home uses what it can in the same hour and exports the rest (sheet 14.2).'
+
+things:
+  building:
+    is: 'the home as a whole, with the weather and the calendar'
+    words: [one-group, whole-year, panels-on-the-building, not-in-the-homes, emitters-without-pipes]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, energy-use-of-a-zone-or-building: all, cep-of-a-building: all, electricity-of-appliances: all, own-electricity-of-a-building: all, own-electricity-by-month: all, energy-by-use-and-kind: all, cooling-lump-sum: all, greenhouse-gas-of-energy: all }
+  east:
+    is: 'the panels on the east side with their inverter'
+    part_of: building
+    words: []
+    runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all, solar-panels: all, solar-inverter: all }
+  west:
+    is: 'the panels on the west side with their inverter'
+    part_of: building
+    words: []
+    runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all, solar-panels: all, solar-inverter: all }
+  group:
+    is: 'the rooms and the taps'
+    part_of: building
+    with: [rooms-generation, water-generation]
+    words: []
+    runs: { artificial-lighting: all, extract-fan: all, running-season-of-a-group: all, equivalent-emitter-of-a-group: all, restart-of-heating: all, heating-and-cooling-need: all, hot-water-needs: all, recovered-losses: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, pipes-between-groups: all }
+  rooms-generation:
+    is: 'the generation for the rooms'
+    part_of: building
+    words: [heats-rooms, heater-without-a-tank, not-in-a-cascade]
+    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: [heating], temperature-of-a-generation: all, generation-totals: all }
+  radiators:
+    is: 'the electric radiators'
+    part_of: rooms-generation
+    words: [heats-rooms, heater-without-a-tank]
+    runs: { joule-generator: [heating] }
+  water-generation:
+    is: 'the generation for hot water'
+    part_of: building
+    words: [makes-hot-water, not-in-a-cascade]
+    runs: { air-around-the-generation: all, generation-control: [hot-water], temperature-of-a-generation: all, generation-totals: all }
+  tank:
+    is: 'the electric storage tank for hot water'
+    part_of: water-generation
+    words: [makes-hot-water, hot-water-only, four-equal-zones, not-on-a-shared-solar-loop, not-behind-a-central-solar-tank]
+    runs: { setpoint-of-a-tank: all, tank-losses: all, passes-of-a-tank: all, tank-draw: [draw-1, draw-2, draw-3, draw-4], tank-zones: [draw-1, draw-2, draw-3, draw-4, heating], tank-thermostat: all, tank-totals: all }
+  element:
+    is: 'the electric element of the tank'
+    part_of: tank
+    words: [makes-hot-water, main-heater]
+    runs: { joule-generator: [hot-water] }
+
+expected:
+  - { input: heating-and-cooling-need@group.Aut_ch_pro, from: running-season-of-a-group@group.Aut_ch_eff, page: '524, 554' }
+  - { input: heating-and-cooling-need@group.Aut_fr_pro, from: [nothing], zero: [running-season-of-a-group@group.Aut_fr_eff], page: '90, 554', because: 'the group is not cooled' }
+  - { input: recovered-losses@group.phi_dec_vc_sto, from: nothing, page: 1338, because: 'no decentralised tanks behind a central production' }
+  - { input: recovered-losses@group.phi_dec_vc_gnr, from: nothing, page: 1338, because: 'no decentralised heaters behind a central production' }
+  - { input: recovered-losses@group.phi_vc_tot, from: [generation-totals@rooms-generation.phi_vc_tot, generation-totals@water-generation.phi_vc_tot], page: '688, 1339' }
+  - { input: generation-control@water-generation/hot-water.Q_sys, from: [hot-water-pipes-between-groups@group.Q_w_prim_e], page: '668, 1081' }
+  - { input: generation-control@water-generation/hot-water.Q_fou_1, from: tank-totals@tank.Q_fou_ECS, page: '673, 1159', because: 'the tank is the heater of this generation' }
+  - { input: generation-control@water-generation/hot-water.id_encl, from: hot-water-pipes-between-groups@group.id_encl, page: '670, 1078' }
+  - { input: temperature-of-a-generation@water-generation.Q_req_tot_ar_ch, from: nothing, page: 673, because: 'the generation does not heat rooms' }
+  - { input: generation-totals@water-generation.Q_cef_1_50, from: nothing, page: 1163, because: 'the tank makes hot water only, so all its electricity counts as hot water' }
+  - { input: generation-totals@water-generation.Q_cef_3_50, from: [tank-totals@tank.Q_cef_3_50], page: '1163, 688', because: 'the report of the tank already holds what the element used' }
+  - { input: generation-totals@water-generation.phi_vc, from: [tank-totals@tank.phi_vc_gnr], page: '688, 1163' }
+  - { input: generation-totals@water-generation.id_relance_ch, from: nothing, zero: [temperature-of-a-generation@water-generation.id_relance_ch], page: '670, 688', because: '0 here, no group is heated by this generation' }
+  - { input: joule-generator@element/hot-water.Q_req, from: tank-thermostat@tank.Q_req_sto_base, page: '1149, 1160' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.Q_req_ECS, from: generation-control@water-generation/hot-water.Q_req, page: '1159, 667' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.Q_req_CH, from: nothing, page: 1160, because: 'the tank does not heat rooms' }
+  - { input: tank-totals@tank.Q_req_ECS, from: generation-control@water-generation/hot-water.Q_req, page: '1159, 1163' }
+  - { input: tank-totals@tank.Q_req_CH, from: nothing, page: 1163, because: 'the tank does not heat rooms' }
+  - { input: tank-totals@tank.Q_cons, from: joule-generator@element/hot-water.Q_cons, page: '1163, 692' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.Q_inj_1, from: nothing, page: 1159, because: 'no heat is added while water is drawn' }
+  - { input: tank-zones@tank/heating.Q_inj_1, from: joule-generator@element/hot-water.Q_fou, page: '1160, 1151' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|heating.Q_inj_ap, from: nothing, page: 1161, because: 'no backup heater' }
+  - { input: generation-control@rooms-generation/heating.Q_fou_1, from: joule-generator@radiators/heating.Q_fou, page: '673, 677' }
+  - { input: temperature-of-a-generation@rooms-generation.Q_req_tot_ar_ch, from: generation-control@rooms-generation/heating.Q_req_tot_ar, page: 673 }
+  - { input: generation-totals@rooms-generation.Q_cef_1_50, from: [joule-generator@radiators/heating.Q_cef_1_50], page: '693, 688' }
+  - { input: generation-totals@rooms-generation.Q_cef_3_50, from: nothing, page: 692, because: 'the radiators make no hot water' }
+  - { input: generation-totals@rooms-generation.phi_vc, from: [joule-generator@radiators/heating.phi_vc], page: '688, 692', because: '0 by Eq. 1070' }
+  - { input: generation-totals@rooms-generation.id_relance_ch, from: temperature-of-a-generation@rooms-generation.id_relance_ch, page: '670, 688' }
+  - { input: generation-control@rooms-generation/heating.id_encl, from: without-effect, page: 670, because: 'the generation makes no hot water' }
+  - { input: joule-generator@radiators/heating.Q_req, from: generation-control@rooms-generation/heating.Q_req, page: '677, 690' }
+  - { input: generation-control@rooms-generation/heating.Q_sys, from: [pipes-between-groups@group.Q_sys_ch], page: '668, 588' }
+  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@rooms-generation.Q_cef_gen_1_50, generation-totals@water-generation.Q_cef_gen_3_50], zero: [generation-totals@rooms-generation.Q_cef_gen_2_50, generation-totals@rooms-generation.Q_cef_gen_3_50, generation-totals@water-generation.Q_cef_gen_1_50, generation-totals@water-generation.Q_cef_gen_2_50, tank-totals@tank.Q_cef_3_engen], page: '688, 1389', because: 'one group, so the results are taken at once: the electricity of a generation as one sum, and beside it each fuel and the pump of a solar loop' }
+  - { input: cep-of-a-building@building.Q_imp, from: [own-electricity-of-a-building@building.W_elec_IMP, energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ch_bois, energy-use-of-a-zone-or-building@building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building@building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building@building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building@building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building@building.Q_cef_fr_bois, energy-use-of-a-zone-or-building@building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building@building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building@building.Q_cef_ecs_reseau], page: '1366, 1394', because: 'electricity once, as what is imported of it for each use, and the other kinds as they are used' }
+  - { input: own-electricity-of-a-building@building.W_elec_cons, from: [energy-use-of-a-zone-or-building@building.W_elec_cons_ch, energy-use-of-a-zone-or-building@building.W_elec_cons_fr, energy-use-of-a-zone-or-building@building.W_elec_cons_ecs, energy-use-of-a-zone-or-building@building.W_elec_cons_ecl, energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist, energy-use-of-a-zone-or-building@building.W_elec_cons_depl, electricity-of-appliances@building.W_cef_mobilier], page: 1394, because: 'all uses, with the plug loads' }
+  - { input: own-electricity-of-a-building@building.W_elec_tous_usages_autre, from: nothing, page: 1393, because: 'no other building shares the panels' }
+  - { input: own-electricity-of-a-building@building.P_ond, from: [solar-inverter@east.P_ond, solar-inverter@west.P_ond], page: '1392, 1393' }
+  - { input: own-electricity-of-a-building@building.P_ond_projet, from: nothing, page: 1393, because: 'all panels are on the building, none on the plot' }
+  - { input: energy-by-use-and-kind@building/imported.Q, from: [energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ch_bois, energy-use-of-a-zone-or-building@building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building@building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building@building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building@building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building@building.Q_cef_fr_bois, energy-use-of-a-zone-or-building@building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building@building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building@building.Q_cef_ecs_reseau, own-electricity-of-a-building@building.W_elec_IMP], page: 1375 }
+  - { input: energy-by-use-and-kind@building/used.Q, from: [energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ch_bois, energy-use-of-a-zone-or-building@building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building@building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building@building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building@building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building@building.Q_cef_fr_bois, energy-use-of-a-zone-or-building@building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building@building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building@building.Q_cef_ecs_reseau, energy-use-of-a-zone-or-building@building.W_elec_cons_ch, energy-use-of-a-zone-or-building@building.W_elec_cons_fr, energy-use-of-a-zone-or-building@building.W_elec_cons_ecs, energy-use-of-a-zone-or-building@building.W_elec_cons_ecl, energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist, energy-use-of-a-zone-or-building@building.W_elec_cons_depl, electricity-of-appliances@building.W_cef_mobilier], page: '1375, 1376' }
+  - { input: energy-by-use-and-kind@building/imported|used.Cef_fr_elec_refroidissement, from: cooling-lump-sum@building.Cef_fr_elec_refroidissement_bat, page: 1385 }
+  - { input: solar-inverter@east.P_PV, from: solar-panels@east.P_PV, page: '1350, 1353' }
+  - { input: solar-inverter@east.Pc, from: solar-panels@east.Pc, page: 1354 }
+  - { input: shading-by-masks@east.Drp, from: sun-and-sky-on-a-surface@east.Drp, page: 40 }
+  - { input: shading-by-masks@east.Dfp, from: sun-and-sky-on-a-surface@east.Dfp, page: 40 }
+  - { input: shading-by-masks@east.Rrp, from: sun-and-sky-on-a-surface@east.Rrp, page: 40 }
+  - { input: shading-by-masks@east.Erp, from: sun-and-sky-on-a-surface@east.Erp, page: 41 }
+  - { input: shading-by-masks@east.Efp, from: sun-and-sky-on-a-surface@east.Efp, page: 41 }
+  - { input: shading-by-masks@east.Errp, from: sun-and-sky-on-a-surface@east.Errp, page: 41 }
+  - { input: shading-by-masks@east.F_E_Az_dir, from: shading-by-horizon@east.F_E_Az_dir, page: 37 }
+  - { input: shading-by-masks@east.F_E_Az_cad_dir, from: shading-by-horizon@east.F_E_Az_cad_dir, page: 37 }
+  - { input: solar-panels@east.Drp_ev, from: shading-by-masks@east.Drp_ev, page: '36, 1345' }
+  - { input: solar-panels@east.Dfp_ev, from: shading-by-masks@east.Dfp_ev, page: '36, 1345' }
+  - { input: solar-panels@east.Rrp_ev, from: shading-by-masks@east.Rrp_ev, page: '36, 1345' }
+  - { input: solar-panels@east.theta, from: sun-and-sky-on-a-surface@east.theta, page: '1345, 40' }
+  - { input: solar-inverter@west.P_PV, from: solar-panels@west.P_PV, page: '1350, 1353' }
+  - { input: solar-inverter@west.Pc, from: solar-panels@west.Pc, page: 1354 }
+  - { input: shading-by-masks@west.Drp, from: sun-and-sky-on-a-surface@west.Drp, page: 40 }
+  - { input: shading-by-masks@west.Dfp, from: sun-and-sky-on-a-surface@west.Dfp, page: 40 }
+  - { input: shading-by-masks@west.Rrp, from: sun-and-sky-on-a-surface@west.Rrp, page: 40 }
+  - { input: shading-by-masks@west.Erp, from: sun-and-sky-on-a-surface@west.Erp, page: 41 }
+  - { input: shading-by-masks@west.Efp, from: sun-and-sky-on-a-surface@west.Efp, page: 41 }
+  - { input: shading-by-masks@west.Errp, from: sun-and-sky-on-a-surface@west.Errp, page: 41 }
+  - { input: shading-by-masks@west.F_E_Az_dir, from: shading-by-horizon@west.F_E_Az_dir, page: 37 }
+  - { input: shading-by-masks@west.F_E_Az_cad_dir, from: shading-by-horizon@west.F_E_Az_cad_dir, page: 37 }
+  - { input: solar-panels@west.Drp_ev, from: shading-by-masks@west.Drp_ev, page: '36, 1345' }
+  - { input: solar-panels@west.Dfp_ev, from: shading-by-masks@west.Dfp_ev, page: '36, 1345' }
+  - { input: solar-panels@west.Rrp_ev, from: shading-by-masks@west.Rrp_ev, page: '36, 1345' }
+  - { input: solar-panels@west.theta, from: sun-and-sky-on-a-surface@west.theta, page: '1345, 40' }
+  - { input: generation-totals@water-generation.phi_vc_sto, from: [tank-totals@tank.phi_vc_sto], page: '688, 1163' }

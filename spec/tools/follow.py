@@ -1,0 +1,338 @@
+"""Follow the links between the components through buildings on paper, and compare them with the sources that the official pages give.
+
+    python3 spec/tools/follow.py                       every building in spec/buildings. Fails on a missing, wrong or double source
+    python3 spec/tools/follow.py heat-pump             only the buildings with this in their name
+    python3 spec/tools/follow.py heat-pump --open      also the links with a choice for which nobody has written the right source
+    python3 spec/tools/follow.py heat-pump --all       every link and what it gives
+    python3 spec/tools/follow.py heat-pump --questions the same inputs without their links, for someone who answers from the pages alone
+
+Nothing is calculated: a building says which things it has, which words of arrangements.yaml are true of each, and which components run for it.
+FORMAT.md, Buildings on paper, explains the files.
+"""
+import argparse
+import re
+import sys
+from functools import cache
+
+import yaml
+
+from thspec import ROOT, Component, runs_of, serves
+
+SERVICES = {'heating': 'heats-rooms', 'cooling': 'cools-rooms', 'hot-water': 'makes-hot-water'}
+# How a name says its service: Q_sys_ch, Q_fou_ECS, Q_cef_3_50
+NAMES = {'heating': r'_ch(?![a-z])|_CH(?![A-Z])|_1_(40|50|60|engen)|^rooms-', 'cooling': r'_fr(?![a-z])|_2_(50|60)', 'hot-water': r'ecs|ECS|_3_(50|60|engen)|_e_|^draw-'}
+# Where a tank takes something from its heaters, these are asked of the heater
+OF_THE_HEATER = {'main-heater', 'backup-heater'}
+# and these are always asked of the tank, also where its heater takes something
+OF_THE_TANK = {'rooms-only', 'hot-water-only', 'backup-in-the-tank', 'four-equal-zones', 'heating-draws-from-the-tank', 'not-on-a-shared-solar-loop', 'not-behind-a-central-solar-tank'}
+# component@thing/run.name, and of an input also several runs: component@thing/run|run.name
+ADDRESS = re.compile(r'(?P<component>[\w-]+)@(?P<thing>[\w-]+)(/(?P<run>[\w|-]+))?\.(?P<name>\w+)')
+# and these of the generation
+OF_THE_GENERATION = {'in-a-cascade', 'not-in-a-cascade'}
+# In these the run is a step of the tank or a place for a heater, and no service
+OF_ONE_TANK = {'tank-zones', 'tank-losses', 'exchanger-of-a-tank-heater', 'tank-temperature-at-the-exchanger', 'tank-warmed-through-pipes'}
+
+
+def listed(value):
+    return [] if value is None or value == '' else [value] if isinstance(value, str) else list(value)
+
+
+@cache
+def component_of(name):
+    return Component.load(name)
+
+
+@cache
+def known_words():
+    return set(yaml.load((ROOT / 'arrangements.yaml').read_text(encoding='utf8'), Loader=yaml.BaseLoader))
+
+
+def service_of(*names):
+    """The service that the first of these runs, outputs or inputs names."""
+    for name in names:
+        found = [service for service, pattern in NAMES.items() if name == service or name and re.search(pattern, name)]
+        if len(found) == 1:
+            return found[0]
+    return None
+
+
+def spread(label):
+    """One address for each of its runs: a@b/c|d.e is a@b/c.e and a@b/d.e."""
+    at = ADDRESS.fullmatch(label)
+    return [address(at['component'], at['thing'], run, at['name']) for run in (at['run'] or '').split('|')] if at else [label]
+
+
+def address(component, thing, run, name):
+    return f'{component}@{thing}{"/" + run if run else ""}.{name}'
+
+
+class Building:
+    def __init__(self, name, data):
+        self.name, self.data, self.things, self.unclear = name, data, data['things'], []
+        self.expected = data.get('expected') or []
+        # component -> [(thing, its runs)]. A component without runs has the run None, or the services if it is calculated once for each
+        self.places = {}
+        for thing, item in self.things.items():
+            for component, runs in (item.get('runs') or {}).items():
+                every = list(component_of(component).data.get('runs') or {}) or [None]
+                self.places.setdefault(component, []).append((thing, every if runs == 'all' else listed(runs)))
+
+    @classmethod
+    def load(cls, path):
+        return cls(path.stem, yaml.load(path.read_text(encoding='utf8'), Loader=yaml.BaseLoader))
+
+    def faults(self):
+        """What is wrong with the file itself."""
+        found = []
+        for thing, item in self.things.items():
+            found += [f'{thing}: {other} is no thing of this building' for key in ('part_of', 'with', 'after') for other in listed(item.get(key)) if other not in self.things]
+            words = listed(item.get('words')) + [w for service, more in (item.get('words_for') or {}).items() for w in listed(more)]
+            found += [f'{thing}: {word} is not in arrangements.yaml' for word in words if word not in known_words()]
+            found += [f'{thing}: words_for: {service} is no service' for service in item.get('words_for') or {} if service not in SERVICES]
+            for component, runs in (item.get('runs') or {}).items():
+                known = component_of(component).data.get('runs') or SERVICES
+                if runs != 'all' and not (listed(runs) and set(listed(runs)) <= set(known)):
+                    found.append(f'{thing}: {component}: the runs are {", ".join(known)}')
+        for item in self.expected:
+            label = item.get('input', '?')
+            for one in [*spread(label), *(a for a in [*listed(item.get('from')), *listed(item.get('zero'))] if a not in ('nothing', 'without-effect'))]:
+                at = ADDRESS.fullmatch(one)
+                if not at or (at['thing'], at['run']) not in {(thing, run) for thing, runs in self.places.get(at['component'], []) for run in runs}:
+                    found.append(f'{label}: {one} is no calculation of this building')
+                    continue
+                data = component_of(at['component']).data
+                if at['name'] not in ({**data['inputs'], **(data.get('state') or {})} if one in spread(label) else data['outputs']):
+                    found.append(f'{label}: {at["component"]} has no {"input" if one in spread(label) else "output"} {at["name"]}')
+            if not listed(item.get('from')):
+                found.append(f'{label}: from is a list of sources, nothing or without-effect')
+            if not item.get('page'):
+                found.append(f'{label}: no page')
+        return found
+
+    def above(self, thing):
+        """The things that this one is part of, and those that they are part of. The nearest first."""
+        found = []
+        for one in listed(self.things[thing].get('part_of')):
+            found += [t for t in (one, *self.above(one)) if t not in found]
+        return found
+
+    def near(self, thing):
+        """The things of which a result can be meant: itself, what it is part of, what is part of it, and what stands beside it or beside what it is part of."""
+        mine = [thing, *self.above(thing)]
+        beside = [t for one in mine for t, item in self.things.items() if t in listed(self.things[one].get('with')) or one in listed(item.get('with'))]
+        return list(dict.fromkeys([*mine, *(t for t in self.things if thing in self.above(t)), *beside]))
+
+    def says(self, thing, service):
+        """The words that are true of a thing for a service. What is true of the building is true of all in it."""
+        words = set()
+        for one in dict.fromkeys((thing, *self.above(thing), *self.tanks_of(thing))):
+            item = self.things[one]
+            said = set(listed(item.get('words'))) | set(listed((item.get('words_for') or {}).get(service)))
+            words |= said if one in (thing, 'building') else said & (OF_THE_TANK if one in self.running('tank-totals') else OF_THE_GENERATION)
+        return words
+
+    def tanks_of(self, thing):
+        """The tank that a thing is, is part of, or stands beside, as solar collectors do."""
+        beside = [t for t in listed(self.things[thing].get('with')) if self.above(t) == self.above(thing)]
+        return [t for t in (thing, *self.above(thing), *beside) if t in self.running('tank-totals')]
+
+    def only_service(self, thing):
+        """The service of a tank that has one, and of what runs for that tank. The run `heating` of a tank for hot water is no service."""
+        tanks = self.tanks_of(thing)
+        mine = [service for service, word in SERVICES.items() if tanks and word in listed(self.things[tanks[0]].get('words'))]
+        return mine[0] if len(mine) == 1 else None
+
+    def service(self, thing, component, *names):
+        """The service of a link: that of a tank with one, or what the names say."""
+        mine = self.only_service(thing)
+        return (mine if component in OF_ONE_TANK else None) or service_of(*names) or mine
+
+    def serving(self, thing, service):
+        """Whether a heater or tank has a service. Of anything else the question makes no sense."""
+        words = set(listed(self.things[thing].get('words')))
+        return service is None or not words & set(SERVICES.values()) or SERVICES[service] in words
+
+    def true(self, words, thing, other, service, run, label):
+        """Whether the words hold for a link of `thing` to a result of `other`."""
+        tank_asks = thing in self.above(other) and other != thing
+        for word in words:
+            if word == 'run-of-the-main-heater':        # the run says it
+                if run != ('base' if 'backup-in-the-tank' in self.says(thing, service) else 'heating'):
+                    return False
+                continue
+            asked = other if word in OF_THE_HEATER and tank_asks else thing
+            only_for = [s for s, more in (self.things[asked].get('words_for') or {}).items() if word in listed(more)]
+            if service is None and only_for:
+                self.unclear.append(f'{label}: {word} is true for {", ".join(only_for)} only, and nothing says for which service this link is')
+            if word not in self.says(asked, service):
+                return False
+        return True
+
+    def candidates(self, component, thing, run, name, item):
+        """[(position of the link, address, thing, whether that thing has the service)] of every result that the fields of the input allow."""
+        found, label = [], address(component.id, thing, run, name)
+        given = item.get('only_with') or []
+        for position, link in enumerate(listed(item['from'])):
+            source, _, output = link.partition('.')
+            output = output or name
+            if run and not serves(item, name, source, output, run):
+                continue
+            words = listed(given.get(link)) if isinstance(given, dict) else listed(given)
+            wanted = [(run if r == 'same' else r, more) for r, more in runs_of(item, source)]
+            before = listed(self.things[thing].get('after')) if 'heater-before-this-one' in words else None
+            if before is not None:
+                near = [t for one in before for t in (one, *self.above(one)) if t not in self.above(thing) or t in self.running('tank-totals')]
+            else:
+                near = self.near(thing)
+            for other, runs in self.places.get(source, []):
+                if other not in near:
+                    continue
+                if not component_of(source).data.get('runs'):
+                    # once in all, or once for each service: then that of this service, if the names say which
+                    service = self.service(thing, component.id, run, output, name)
+                    meant = [(r, []) for r in ([service] if service in runs else runs)]
+                else:
+                    meant = [(r, []) for r in runs] if (item.get('collect') or {}).get('sum') == 'run' else [(r, more) for r, more in wanted if r in runs]
+                for theirs, more in meant:
+                    service = self.service(thing, component.id, run, theirs, output, name)
+                    if run is None and item.get('serves') and not serves(item, name, source, output, service):
+                        continue
+                    # In a list the words are asked of each element
+                    asked = other if item.get('per') and thing in self.above(other) else thing
+                    if not self.true([*words, *more], asked, other, service, run, label):
+                        continue
+                    found.append((position, address(source, other, theirs, output), other, self.serving(other, service)))
+        return found
+
+    def running(self, component):
+        return {thing for thing, item in self.things.items() if component in (item.get('runs') or {})}
+
+    def follow(self, component, thing, run, name, item):
+        """The addresses that the input takes. More than one is a list or a sum, or a double source."""
+        found = self.candidates(component, thing, run, name, item)
+        if item.get('take') == 'all':
+            # a tank gives 0 for a service that it does not have, which changes no sum
+            return [a for _, a, _, has in found if has or not item.get('per')]
+        heaters = any(set(SERVICES.values()) & set(listed(self.things[t].get('words'))) for _, _, t, _ in found)
+        if item.get('per') and not heaters or not found:
+            return [a for p, a, _, _ in found if p == found[0][0] or item.get('take') != 'one']
+        if item.get('per') or set(item.get('collect') or {}) - {'own'}:
+            # each element takes the first link that gives something for it, or for what it is part of. A heater without the service is no element
+            chosen = []
+            for element in dict.fromkeys(t for _, _, t, has in found if has):
+                mine = [(p, a) for p, a, t, _ in found if t in (element, *self.above(element))]
+                chosen += [a for p, a in mine if p == min(mine)[0]]
+            return list(dict.fromkeys(chosen))
+        first = [(a, t) for p, a, t, _ in found if p == found[0][0] or item.get('take') != 'one']
+        for near in (thing, *self.above(thing)):
+            if own := [a for a, t in first if t == near]:
+                return own
+        return [a for a, _ in first]
+
+    def links(self):
+        """(address of the input, its declaration, what it takes) for every input that names a source."""
+        for name, places in self.places.items():
+            component = component_of(name)
+            for thing, runs in places:
+                for run in runs:
+                    for section in ('inputs', 'state'):
+                        for key, item in (component.data.get(section) or {}).items():
+                            if item.get('from'):
+                                yield address(name, thing, run, key), item, self.follow(component, thing, run, key, item)
+
+    def choice(self, item):
+        """Whether an input leaves a choice in this building: more than one of its calculations could be meant, or a word decides."""
+        places = {(link.partition('.')[0], link, thing) for link in listed(item['from']) for thing, _ in self.places.get(link.partition('.')[0], [])}
+        return bool(places) and (len(places) > 1 or 'only_with' in item)
+
+    def compare(self):
+        """(faults, number of links with a written source, links with a choice and none)."""
+        rows = {label: (item, found) for label, item, found in self.links()}
+        faults, right, idle = list(dict.fromkeys(self.unclear)), {}, set()
+        for item in [{**item, 'input': one} for item in self.expected for one in spread(item['input'])]:
+            if item['from'] == 'without-effect':
+                idle.add(item['input'])
+                continue
+            right[item['input']] = [a for a in listed(item['from']) if a != 'nothing']
+            if item['input'] not in rows:
+                faults.append(f'{item["input"]}: the input names no source, and p. {item["page"]} gives {" and ".join(listed(item["from"]))}')
+                continue
+            found = [a for a in rows[item['input']][1] if a not in listed(item.get('zero'))]
+            if sorted(found) == sorted(right[item['input']]):
+                continue
+            kind = 'missing' if not set(found) - set(right[item['input']]) else 'double' if right[item['input']] and set(right[item['input']]) < set(found) else 'wrong'
+            faults.append(f'{item["input"]}: {kind} source\n      takes  {" and ".join(found) or "nothing"}\n      p. {item["page"]}: {" and ".join(right[item["input"]]) or "nothing"}'
+                          + (f'. {item["because"]}' if item.get('because') else ''))
+        several = [label for label, (item, found) in rows.items() if len(found) > 1 and label not in {*right, *idle}
+                   and not (item.get('per') or item.get('collect') or item.get('take') == 'all')]
+        faults += [f'{label}: double source: {" and ".join(rows[label][1])}' for label in several]
+        return faults, len(right), [label for label, (item, _) in rows.items() if label not in {*right, *idle} and self.choice(item)]
+
+    def questions(self):
+        """The inputs that leave a choice, and what the building calculates in the same unit. Nothing about the links."""
+        lines = [f'# {self.data["title"]}', '', self.data.get('about', ''), '', '## Things', '']
+        for thing, item in self.things.items():
+            part = f', part of {", ".join(listed(item["part_of"]))}' if item.get('part_of') else ''
+            lines.append(f'- **{thing}**{part}{", after " + ", ".join(listed(item["after"])) if item.get("after") else ""}: {item.get("is", "")}')
+        lines += ['', '## Inputs', '']
+        units, runs = {}, {}
+        for label, item, _ in self.links():
+            at = ADDRESS.fullmatch(label)
+            own = {link.partition('.')[0] for link in listed(item['from'])} == {at['component']}
+            if self.choice(item) and not own:
+                runs.setdefault((item['unit'], f'{at["component"]}@{at["thing"]}', at['name']), (item, []))[1].append(at['run'])
+        for (unit, where, name), (item, those) in runs.items():
+            label = f'{where}{"/" + "|".join(those) if those != [None] else ""}.{name}'
+            units.setdefault(unit, []).append(f'- `{label}`{" (a list)" if item.get("per") else ""}: {plain(item["meaning"])}')
+        for unit, inputs in units.items():
+            lines += [f'### In {unit}', '', *inputs, '', 'Results in this unit:', '']
+            for name, places in self.places.items():
+                component = component_of(name)
+                for output in component.data['outputs']:
+                    # an input that is handed over has a meaning too
+                    declared = {**component.data['inputs'], **(component.data.get('state') or {}), **component.data['equations']}[output]
+                    if declared.get('unit') == unit:
+                        where = ', '.join(f'@{thing}' + (f'/{"|".join(runs)}' if runs != [None] else '') for thing, runs in places)
+                        lines.append(f'- `{name}.{output}` {where}: {plain(declared.get("meaning", ""))}')
+            lines.append('')
+        return '\n'.join(lines)
+
+
+def plain(meaning):
+    """The first sentence of a meaning, if it names no component and no link."""
+    first = re.split(r'(?<!\bp)(?<!\bpp)(?<!\bEq)(?<!\bEqs)\. (?=[A-Z0-9])', meaning)[0]
+    return '; '.join(part for part in first.split('; ') if not re.search(r'\blinks?\b|\b[a-z]+(-[a-z]+){1,}\b(?= gives)', part))
+
+
+def buildings(part=''):
+    return [Building.load(path) for path in sorted((ROOT / 'buildings').glob('*.yaml')) if part in path.stem]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('building', nargs='?', default='')
+    for flag in ('open', 'all', 'questions'):
+        parser.add_argument(f'--{flag}', action='store_true')
+    asked = parser.parse_args()
+    chosen, wrong = buildings(asked.building), 0
+    if not chosen:
+        sys.exit(f'no building has {asked.building} in its name')
+    for building in chosen:
+        if asked.questions:
+            print(building.questions())
+            continue
+        faults = building.faults()
+        checked, without = 0, []
+        if not faults:
+            if asked.all:
+                for label, _, found in building.links():
+                    print(f'  {label}: {" and ".join(found) or "nothing"}')
+            faults, checked, without = building.compare()
+        wrong += len(faults)
+        print(f'{building.name}: {checked} links checked, {len(faults)} wrong, {len(without)} with a choice and no written source')
+        print(''.join(f'  {fault}\n' for fault in faults) + ''.join(f'  open: {label}\n' for label in without if asked.open), end='')
+    sys.exit(bool(wrong))
+
+
+if __name__ == '__main__':
+    main()

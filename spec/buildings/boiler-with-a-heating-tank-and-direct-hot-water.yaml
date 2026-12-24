@@ -1,0 +1,66 @@
+title: A boiler with a tank for the heating, and hot water without a tank
+about: One home. A gas boiler warms a buffer tank for the radiators through an exchanger, and makes hot water at once, without a tank (p. 1156).
+
+things:
+  building:
+    is: the home, with its weather, people and pipes
+    words: [one-group, not-in-the-homes, one-network]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-a-generation: all, air-around-the-generation: all, pipes-between-groups: all, hot-water-pipes-between-groups: all, losses-of-the-heating-pipes: all, reference-area: all, restart-of-heating: all }
+  generation:
+    is: "the heat generation of the home"
+    part_of: building
+    words: [heats-rooms, makes-hot-water, not-in-a-cascade]
+    words_for: { hot-water: [heater-without-a-tank] }
+    runs: { generation-control: all, temperature-of-a-generation: all, generation-totals: all, energy-use-of-a-zone-or-building: all, recovered-losses: all }
+  tank:
+    is: "a buffer tank for the heating only"
+    part_of: generation
+    words: [heating-draws-from-the-tank, heats-rooms, rooms-only, four-equal-zones, not-in-a-cascade, not-on-a-shared-solar-loop, not-behind-a-central-solar-tank]
+    runs: { tank-losses: all, tank-zones: [rooms-1, rooms-2, rooms-3, rooms-4, heating], tank-draw: [rooms-1, rooms-2, rooms-3, rooms-4], tank-totals: all, setpoint-of-a-tank: all, tank-thermostat: all, passes-of-a-tank: all, heating-water-at-a-tank: all }
+  boiler:
+    is: "a gas boiler, the only heater of the tank. It also makes hot water at once"
+    part_of: tank
+    words: [heats-rooms, makes-hot-water, main-heater, not-in-a-cascade]
+    words_for: { hot-water: [heater-without-a-tank] }
+    runs: { combustion-boiler: all, boiler-performance: all, yearly-efficiency-of-a-heater: all, exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base] }
+
+expected:
+  - { input: generation-control@generation/heating.Q_sys, from: [pipes-between-groups@building.Q_sys_ch], page: '656, 668' }
+  - { input: generation-control@generation/hot-water.Q_sys, from: [hot-water-pipes-between-groups@building.Q_w_prim_e], page: '668, 1081' }
+  - { input: generation-control@generation/heating.id_encl, from: without-effect, page: '677, 680', because: 'without effect: the heating season decides for heating' }
+  - { input: generation-control@generation/hot-water.id_encl, from: hot-water-pipes-between-groups@building.id_encl, page: '670, 1078' }
+  - { input: generation-totals@generation.id_relance_ch, from: temperature-of-a-generation@generation.id_relance_ch, page: '670, 688' }
+  - { input: generation-control@generation/heating.Q_fou_1, from: tank-totals@tank.Q_fou_CH, page: '677, 1160' }
+  - { input: generation-control@generation/hot-water.Q_fou_1, from: combustion-boiler@boiler.Q_fou_ecs, page: '667, 677' }
+  - { input: generation-totals@generation.Q_cef_1_50, from: [tank-totals@tank.Q_cef_1_50], page: '688, 1163', because: 'the tank already reports the electricity of the boiler for it' }
+  - { input: generation-totals@generation.Q_cef_3_50, from: [combustion-boiler@boiler.Q_cef_3_50], page: '688, 708' }
+  - { input: generation-totals@generation.phi_vc, from: [tank-totals@tank.phi_vc_gnr], page: '688, 708, 1163', because: 'it already holds the whole loss of the boiler, for both services, so the boiler is not added' }
+  - { input: energy-use-of-a-zone-or-building@generation.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_3_50, combustion-boiler@boiler.Q_cef_3_engen, tank-totals@tank.Q_cef_1_engen], zero: [generation-totals@generation.Q_cef_gen_2_50], page: '688, 1389', because: 'one group, so the results are taken at once: the electricity of a generation as one sum, and beside it each fuel and the pump of a solar loop' }
+  - { input: recovered-losses@generation.phi_dec_vc_sto, from: nothing, page: '1338, 688', because: 'empty: the tank belongs to the generation, its loss comes in through the total of the generation' }
+  - { input: recovered-losses@generation.phi_dec_vc_gnr, from: nothing, page: '1338, 1339', because: 'empty: only for a central production with heaters in the homes' }
+  - { input: tank-zones@tank/rooms-1|rooms-2|rooms-3|rooms-4.Q_inj_1, from: nothing, page: 1104, because: '0: the heat is put in after the last draw' }
+  - { input: tank-zones@tank/heating.Q_inj_1, from: combustion-boiler@boiler.Q_fou_ch, page: '1151, 1160' }
+  - { input: tank-zones@tank/rooms-1|rooms-2|rooms-3|rooms-4|heating.Q_inj_ap, from: nothing, page: 1155, because: '0: no backup heater' }
+  - { input: tank-totals@tank.Q_req_CH, from: generation-control@generation/heating.Q_req, page: 1160 }
+  - { input: tank-totals@tank.phi_vc_base, from: combustion-boiler@boiler.phi_vc, page: '1151, 1163' }
+  - { input: tank-totals@tank.Q_req_ECS, from: nothing, page: '1155, 1163', because: '0: the tank serves the heating only' }
+  - { input: tank-totals@tank.Q_cons, from: combustion-boiler@boiler.Q_cef_1_engen, page: '708, 1163', because: 'the part for heating: Q_cons of the boiler also holds the hot water that it makes at once' }
+  - { input: tank-totals@tank.W_aux_pro, from: combustion-boiler@boiler.Q_cef_1_50, page: '708, 1163', because: 'the part for heating: W_aux_pro of the boiler also holds that for hot water' }
+  - { input: combustion-boiler@boiler.Q_req_ecs, from: generation-control@generation/hot-water.Q_req, page: '667, 704' }
+  - { input: combustion-boiler@boiler.Q_req_ch, from: tank-thermostat@tank.Q_req_sto_base, page: 1149, because: 'the exchanger passes the demand of the thermostat on unchanged (p. 1149)' }
+  - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ch, from: [combustion-boiler@boiler.Q_fou_ch], page: 959 }
+  - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ecs, from: [combustion-boiler@boiler.Q_fou_ecs], page: 959 }
+  - { input: combustion-boiler@boiler.id_encl, from: hot-water-pipes-between-groups@building.id_encl, page: '670, 1078' }
+  - { input: tank-totals@tank.theta_c_base, from: setpoint-of-a-tank@tank.theta_c_base, page: 1162 }
+  - { input: combustion-boiler@boiler.theta_aval_ecs, from: temperature-of-a-generation@generation.theta_aval_ecs, page: 671 }
+  - { input: combustion-boiler@boiler.theta_aval_ch, from: exchanger-of-a-tank-heater@boiler/base.theta_aval, page: '671, 1149' }
+  - { input: exchanger-of-a-tank-heater@boiler/base.theta_injecte_base, from: without-effect, page: 1097, because: 'without effect: the heat comes in through an exchanger and not through pipes that send water into the tank' }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.theta_b1_drawn, from: tank-zones@tank/rooms-4.theta_b1, page: 1097 }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.theta_b2_drawn, from: tank-zones@tank/rooms-4.theta_b2, page: 1097 }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.theta_b3_drawn, from: tank-zones@tank/rooms-4.theta_b3, page: 1097 }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.theta_b4_drawn, from: tank-zones@tank/rooms-4.theta_b4, page: 1097 }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.V_1, from: tank-losses@tank.V_z, page: '1091, 1096', because: 'four equal zones' }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.V_2, from: tank-losses@tank.V_z, page: '1091, 1096', because: 'four equal zones' }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.V_3, from: tank-losses@tank.V_z, page: '1091, 1096', because: 'four equal zones' }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.V_4, from: tank-losses@tank.V_z, page: '1091, 1096', because: 'four equal zones' }
+  - { input: generation-totals@generation.phi_vc_sto, from: [tank-totals@tank.phi_vc_sto], page: '688, 1163' }

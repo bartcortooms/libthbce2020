@@ -33,10 +33,10 @@ inputs:
   phi_pertes_2: { unit: W, from: tank-losses, meaning: the same for zone 2 }
   phi_pertes_3: { unit: W, from: tank-losses, meaning: the same for zone 3 }
   phi_pertes_4: { unit: W, from: tank-losses, meaning: 'the same for zone 4, at the top' }
-  theta_b1_drawn: { unit: degC, from: tank-zones.theta_b1, run: draw-4, only_with: hot-water-only, meaning: 'temperature of zone 1 after the last draw of this hour. The link is that of a tank for hot water only. If the tank serves the heating, it is the run rooms-4. If not, and tank-that-keeps-a-loop-warm is used, it is the run loop. If nothing was drawn, it is the temperature at the end of the previous hour. The same holds for the next three. The names with drawn are ours' }
-  theta_b2_drawn: { unit: degC, from: tank-zones.theta_b2, run: draw-4, only_with: hot-water-only, meaning: the same for zone 2 }
-  theta_b3_drawn: { unit: degC, from: tank-zones.theta_b3, run: draw-4, only_with: hot-water-only, meaning: the same for zone 3 }
-  theta_b4_drawn: { unit: degC, from: tank-zones.theta_b4, run: draw-4, only_with: hot-water-only, meaning: the same for zone 4 }
+  theta_b1_drawn: { unit: degC, from: tank-zones.theta_b1, run: { tank-zones: { draw-4: hot-water-only, rooms-4: heating-draws-from-the-tank } }, meaning: 'temperature of zone 1 after the last draw of this hour. It is the run draw-4 of a tank for hot water only, and rooms-4 if the heating draws from the tank. If a tank serves no heating, and tank-that-keeps-a-loop-warm is used, it is the run loop. If nothing was drawn, it is the temperature at the end of the previous hour. The same holds for the next three. The names with drawn are ours' }
+  theta_b2_drawn: { unit: degC, from: tank-zones.theta_b2, run: { tank-zones: { draw-4: hot-water-only, rooms-4: heating-draws-from-the-tank } }, meaning: the same for zone 2 }
+  theta_b3_drawn: { unit: degC, from: tank-zones.theta_b3, run: { tank-zones: { draw-4: hot-water-only, rooms-4: heating-draws-from-the-tank } }, meaning: the same for zone 3 }
+  theta_b4_drawn: { unit: degC, from: tank-zones.theta_b4, run: { tank-zones: { draw-4: hot-water-only, rooms-4: heating-draws-from-the-tank } }, meaning: the same for zone 4 }
 
 functions:
   cooled:
