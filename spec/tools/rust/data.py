@@ -1,7 +1,7 @@
 """Writes the house, the timetables and the weather of a run as plain lines for the program: data.py SPEC FOLDER RUN [HOUSE]
 The line `arrangements` of a scope has the words of only_with that are true there.
-RUN is bbio, element, heat-pump, cooled, buffer, dh, or dh- and one of the four houses with equipment, HOUSE one of HOUSES. A line of house.txt: scope, input, L for a list or S, values.
-Scopes: * the house, w0 an element, a component, or component#use."""
+RUN is bbio, element, heat-pump, cooled, buffer, flats, dh, or dh- and one of the five homes with equipment, HOUSE one of HOUSES. A line of house.txt: scope, input, L for a list or S, values.
+Scopes: * the house, w0 an element, a component, or component#use. In a home with several groups of rooms also g0 a group, g0/w0 its window and component#g0."""
 import json
 import math
 import sys
@@ -57,29 +57,33 @@ def write(spec, folder, run, house='base'):
     H, S, W, C, D = map(read, ('house', 'scenarios', 'weather', 'house-cep', 'house-dh'))
     summer, heater = run.startswith('dh'), run.removeprefix('dh-')
     other = None
-    if heater in ('cooled', 'buffer'):      # the run element with a few differences
-        other, heater = read(f'house-{heater}'), 'element'
+    if heater in ('cooled', 'buffer', 'flats'):      # the run element with a few differences, or without its heater
+        other, heater = read(f'house-{heater}'), 'flats' if heater == 'flats' else 'element'
+    groups = other.get('groups', []) if other else []
     equations = {}
     for k, v in W['equations'].items():
         if summer and k == 'c':
             equations |= D['weather']['new_equation']
         equations[k] = D['weather']['changed_equations'].get(k, v) if summer else v
     HOUSES[house](H, D, equations)
-    new = {} if other is None or summer else other.get('replaced', {})      # some of them belong to each window
-    for d in (H['house'], H['bbio'], H['every_wall'], H['every_bridge'], H['every_window'], C['replaced']):
+    new = {} if other is None or summer and not groups else other.get('replaced', {})      # some of them belong to each window
+    for d in (H['house'], H['bbio'], H['every_wall'], H['every_bridge'], H['every_window'], H['without_effect']['values'], C['replaced'], D['replaced']):
         d.update({k: v for k, v in new.items() if k in d and k != 'about'})
 
-    def elements(kind, common):
-        return [{**common, 'beta': x.get('beta_k', x.get('beta_b')), **({'alpha': x['alpha_b']} if 'alpha_b' in x else {}), **x} for x in ({**common, **e} for e in H[kind])]
+    def elements(kind, common, of):
+        return [{**common, 'beta': x.get('beta_k', x.get('beta_b')), **({'alpha': x['alpha_b']} if 'alpha_b' in x else {}), **x} for x in ({**common, **e} for e in of[kind])]
     without = H['without_effect']['values']
-    walls = elements('walls', {**H['every_wall'], **{k: without[k] for k in ('S_f_c_v_k', 'S_f_e_v_k')}})
-    bridges, windows = elements('bridges', H['every_bridge']), elements('windows', H['every_window'])
     parts = [('*', H['house']), ('*', H['not_there']['values']), ('*', H['bbio']), ('*', without), ('*', S['values'])]
-    for letter, rows, takers in (('k', walls, ['opaque-walls']), ('l', bridges, ['thermal-bridges']), ('w', windows, ['window-airflow', 'group-windows'])):
-        parts += [(f'{letter}{n}', r) for n, r in enumerate(rows)]
-        parts += [(t, {k: [r[k] for r in rows] for k in rows[0] if all(k in r for r in rows)}) for t in takers]
+    for g, of in [(f'g{n}', x) for n, x in enumerate(groups)] or [('', H)]:
+        walls = elements('walls', {**H['every_wall'], **{k: without[k] for k in ('S_f_c_v_k', 'S_f_e_v_k')}}, of)
+        bridges, windows = elements('bridges', H['every_bridge'], of), elements('windows', H['every_window'], of)
+        for letter, rows, takers in (('k', walls, ['opaque-walls']), ('l', bridges, ['thermal-bridges']), ('w', windows, ['window-airflow', 'group-windows'])):
+            parts += [(f'{g}/{letter}{n}' if g else f'{letter}{n}', r) for n, r in enumerate(rows)]
+            parts += [(f'{t}#{g}' if g else t, {k: [r[k] for r in rows] for k in rows[0] if all(k in r for r in rows)}) for t in takers]
+        if g:
+            parts += [(g, of['house'])] + [(f'{component}#{g}', values) for component, values in of['components'].items()]
     # the summer year of a house with pipes and a tank takes from house-dh.json only the components that house-cep.json does not have
-    files = ([D] if summer else []) + ([C] if heater in ('element', 'heat-pump') else [])
+    files = ([D] if summer else []) + ([C] if heater in ('element', 'heat-pump', 'flats') else [])
     if len(files) == 2:
         there = {**C['house'], **C['not_there']['house']}
         files[0] = {'house': {k: v for k, v in D['house'].items() if k not in there}, 'not_there': {}}
@@ -89,11 +93,11 @@ def write(spec, folder, run, house='base'):
         files.append(other)
     words = {}      # what is true of the house, the generations and the heater: a later file replaces the list of a part
     for file in files:
-        words |= {part: list_ for part, list_ in file.get('arrangements', {}).items() if part in ('house', 'heating', 'hot-water', heater)}
-    parts += [('*', {'arrangements': words.get('house', [])}), ('heating', {'arrangements': words.get('heating', [])}),
+        words |= {part: list_ for part, list_ in file.get('arrangements', {}).items() if part in ('house', 'generation', 'heating', 'second', 'hot-water', heater)}
+    parts += [('*', {'arrangements': words.get('house', [])}), *((part, {'arrangements': words.get(part, [])}) for part in ('generation', 'heating', 'second')),
               ('hot-water', {'arrangements': words.get('hot-water', []) + words.get(heater, [])})]
     for file in files:
-        for part, use in [('house', ''), ('heating', '#heating'), ('cooling', '#heating/cooling'), ('hot-water', '#hot-water'), (heater, '#hot-water')]:
+        for part, use in [('house', ''), ('heating', '#heating'), *([('heating', '#second'), ('second', '#second')] if groups else []), ('cooling', '#heating/cooling'), ('hot-water', '#hot-water'), (heater, '#hot-water')]:
             for d in (file.get(part, {}), file['not_there'].get(part, {})):
                 parts += [(component + use, values) for component, values in d.items()]
     text = lambda x: repr(x) if isinstance(x, float) else str(x).replace(' ', '~')

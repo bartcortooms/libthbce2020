@@ -8,7 +8,7 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 155 |
 | Contradictions | Two places in the text disagree | 572 |
-| Gaps | The text does not say what to do, or leaves something undefined | 755 |
+| Gaps | The text does not say what to do, or leaves something undefined | 757 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 348 |
 
 ## Errors
@@ -11717,6 +11717,16 @@ In 2012: Table 209, p. 942, lists the same input, and Eqs. 1412 to 1426, pp. 944
 
 Status: No official answer known.
 
+### How much water flows through the loop?
+
+[Hot water pipes shared by several groups](components/hot-water-pipes-between-groups.yaml), `flow-of-the-loop` · qvboucleECS in Eq. 1951, p. 1159, against p. 1080 and Eqs. 1742 and 1744, pp. 1079 and 1080
+
+- `from-its-losses` **(chosen)**: As much as cools by 5 K when it loses the heat of the hour. With a heater in the loop the tank sees no loop, and cold water enters.
+- `no-flow`: None. Cold water enters the tank, as in a home without a loop.
+- `entered`: A constant flow that somebody enters.
+
+Status: No official answer known. Two programs, written apart from each other, first differed here.
+
 ### Does a network of a group count in the highest temperature on days on which it is stopped?
 
 [Hot water pipes shared by several groups](components/hot-water-pipes-between-groups.yaml), `networks-at-rest` · Eqs. 1740, 1753 and 1762, pp. 1079, 1083 and 1085
@@ -13432,6 +13442,15 @@ Status: Algebra. No official answer known.
 In 2012: The method has no such period.
 
 Status: No official answer known.
+
+### How does a group get its own heating season back in autumn if the season of another group already heats it?
+
+[Needs and discomfort of the last four weeks](components/season-running-sums.yaml), `autumn-in-a-group-heated-by-others` · Eqs. 68 to 70 and 81, pp. 86 and 89, with Eqs. 839 and 840, p. 554
+
+- `by-its-own-cold` **(chosen)**: Only by its own degree-hours too cold, as printed. They stay close to 0 in rooms that were heated an hour before, so its own season can stay off until the end of the year.
+- `with-the-generation`: As soon as the shared generation heats it. The caller then passes the heating season to the windows and shutters of the group.
+
+Status: No official answer known. The invented flats show it.
 
 ### What happens to the 672 hours when the clock changes?
 

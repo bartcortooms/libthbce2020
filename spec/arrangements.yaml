@@ -20,6 +20,7 @@ heater-before-this-one: 'The generation is a cascade, or its heaters take turns,
 other-heaters-beside-this-one: The generation has more heaters and is no cascade. The link then means their results.
 not-in-a-cascade: The generation has one heater for this service, or several that are no cascade.
 one-network: The group has one network of pipes on this shared network.
+emitters-without-pipes: 'The emitters of the group give their heat without pipes with water, such as electric radiators. A group with several networks is not meant: add up its networks.'
 one-group: The generation or ventilation unit serves one group.
 
 tanks-or-heaters-in-the-homes: 'A central production also has tanks or backup heaters in the groups (p. 1338). The link then means those. generation-totals leaves them out.'

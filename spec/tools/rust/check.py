@@ -1,8 +1,9 @@
 """Compares the program with everything the specification can compare: check.py SPEC PROGRAM FOLDER
 First the written cases of every component, with their own tolerances. Then the six years against expected.json, expected-cep.json, expected-dh.json and
-expected-homes.json, the DH that the energy use takes against four more summer years, and what the program gives itself in all ten against given.json.
+expected-homes.json, the DH that the energy use takes against five more summer years, and what the program gives itself in all twelve against given.json.
 Last a smaller tank, from which a draw takes more than one zone."""
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -87,6 +88,9 @@ expected = {name: json.loads((spec / 'year' / f'{name}.json').read_text()) for n
 def compare_given(run, lines):
     """What the program gave itself must be what given.json lists: the same names, and every value that has no rule."""
     found = {k: v for k, v in ((l.split(' ') + [''])[1:3] for l in lines if l.startswith('given '))}
+    found_in = {re.sub('@g[01]([./])', lambda m: '.' if m[1] == '.' else '@', k): [] for k in found}     # the groups of a home share their entries
+    for k, v in found.items():
+        found_in[re.sub('@g[01]([./])', lambda m: '.' if m[1] == '.' else '@', k)].append(v)
     listed = {}
     for i in json.loads((spec / 'year' / 'given.json').read_text())['inputs']:
         if run in i.get('runs', [run]):
@@ -94,11 +98,12 @@ def compare_given(run, lines):
             if name in listed:
                 fail(f'{run}: given.json has {name} twice')
             listed[name] = i.get('value')
-    for name in sorted(found.keys() ^ listed.keys()):
-        fail(f'{run}: {name} is given {"by the program and not in given.json" if name in found else "in given.json and not by the program"}')
-    for name in found.keys() & listed.keys():
-        if listed[name] is not None and (found[name] == 'varies' or far(found[name], listed[name] if isinstance(listed[name], list) else [listed[name]])):
-            fail(f'{run}: {name} is {found[name]} and in given.json {listed[name]}')
+    for name in sorted(found_in.keys() ^ listed.keys()):
+        fail(f'{run}: {name} is given {"by the program and not in given.json" if name in found_in else "in given.json and not by the program"}')
+    for name in found_in.keys() & listed.keys():
+        for value in found_in[name] if listed[name] is not None else []:
+            if value == 'varies' or far(value, listed[name] if isinstance(listed[name], list) else [listed[name]]):
+                fail(f'{run}: {name} is {value} and in given.json {listed[name]}')
 
 
 untaken = {}
@@ -109,7 +114,7 @@ def year(run, whole, common):
     data.write(spec, folder / run, run)
     columns, limits, worst = common['columns'], common['tolerance'], 0
     of = {**OF, **({'Q_inj_1': 'joule-generator@hot-water.Q_fou'} if run == 'element' else {})}
-    done = subprocess.run([program, 'year', run, folder / run, 'given', 'rows=' + ','.join(of[c] for c in columns)], capture_output=True, text=True)
+    done = subprocess.run([program, 'year', run, folder / run, 'given', 'rows=' + ','.join(of.get(c, c) for c in columns)], capture_output=True, text=True)
     if done.returncode:
         return fail(f'{run}: {done.stderr[-300:]}')
     (folder / f'{run}.txt').write_text(' '.join(columns) + '\n' + done.stdout)      # kept: 8760 hours, then the results of the year
@@ -131,10 +136,13 @@ def year(run, whole, common):
     for k, v in whole['months'].items() if 'months' in whole else ():
         for m, x in enumerate(v):
             near(f'{k} month {m + 1}', result[k][m] if k in result else sum(r[columns.index(k)] for r in rows[24 * MONTHS[m]:24 * MONTHS[m + 1]]) / 1000, x, limits['month'])
-    changes = [result['changes_of_season'][n:n + 4] for n in range(0, len(result['changes_of_season']), 4)]
-    size = len(whole['changes_of_season']['rows'][0])
-    if [c[:size] for n, c in enumerate(changes) if n == 0 or c[1:size] != changes[n - 1][1:size]] != whole['changes_of_season']['rows']:
-        fail(f'{run} changes of season: {changes}')
+    for rows_of, listed in whole['changes_of_season'].items():         # rows, or the name of each group
+        if rows_of == 'columns':
+            continue
+        found = result['changes_of_season' if rows_of == 'rows' else f'changes_of_season.{rows_of}']
+        changes, size = [found[n:n + 4] for n in range(0, len(found), 4)], len(listed[0])
+        if [c[:size] for n, c in enumerate(changes) if n == 0 or c[1:size] != changes[n - 1][1:size]] != listed:
+            fail(f'{run} changes of season: {changes}')
     if 'O_Cef_annuel' in result:       # the twelve months and the lump sum for cooling make the year
         for k in ('ch', 'fr', 'ecs', 'ecl', 'auxvent', 'auxdist'):
             lump = 0 if k != 'fr' else result['O_Cef_annuel'][0] - sum(result['month.O_Cef'])
@@ -150,6 +158,17 @@ def year(run, whole, common):
     print(f'{run}: {main} {result[main][0]!r}, largest difference {worst:.1e} of what is allowed')
 
 
+def named(part):
+    """Every component.input that a house file gives itself."""
+    for k, v in part.items() if isinstance(part, dict) else ():
+        yield from (f'{k}.{i}' for i in (v if isinstance(v, dict) else ()))
+        yield from (n for x in (v if isinstance(v, list) else [v]) for n in named(x))
+
+
+def without_groups(names):
+    return {re.sub('#g[01](?=[.])', '', re.sub('#g[01]/', '#', k)) for k in names}
+
+
 bbio, cep, dh, homes = expected.values()
 year('bbio', bbio, bbio)
 for run in ('element', 'heat-pump'):
@@ -157,20 +176,21 @@ for run in ('element', 'heat-pump'):
 year('dh', dh, dh)
 for run, whole in homes['runs'].items():
     year(run, whole, {**homes, **whole})
-    listed = json.loads((spec / 'year' / f'house-{run}.json').read_text())['given_by_a_link']
-    if untaken.get(run, set()) - untaken.get('element', set()) != set(listed):
-        fail(f'{run}: the values of house-cep.json that a link gives here are not those of given_by_a_link: {sorted((untaken.get(run, set()) - untaken.get("element", set())) ^ set(listed))}')
+    house = json.loads((spec / 'year' / f'house-{run}.json').read_text())
+    found = {k.replace('#second.', '#heating.') for k in without_groups(untaken.get(run, set())) - without_groups(untaken.get('element', set())) if re.sub('#[^.]*', '', k) not in set(named(house))}
+    if found != set(house['given_by_a_link']):
+        fail(f'{run}: the values of house-cep.json that a link gives here are not those of given_by_a_link: {sorted(found ^ set(house["given_by_a_link"]))}')
 # the lump sum for cooling in the energy use takes the discomfort of that same house, which a summer year of its own gives
-for run, file in (('dh-element', 'cep'), ('dh-heat-pump', 'cep'), ('dh-cooled', 'cooled'), ('dh-buffer', 'buffer')):
-    given = json.loads((spec / 'year' / f'house-{file}.json').read_text())['house']['cooling-lump-sum']['DH'][0]
+for run, file in (('dh-element', 'cep'), ('dh-heat-pump', 'cep'), ('dh-cooled', 'cooled'), ('dh-buffer', 'buffer'), ('dh-flats', 'flats')):
+    given = json.loads((spec / 'year' / f'house-{file}.json').read_text())['house']['cooling-lump-sum']['DH']
     data.write(spec, folder / run, run)
     done = subprocess.run([program, 'year', run, folder / run, 'given'], capture_output=True, text=True)
     if done.returncode == 0:
         compare_given(run, done.stdout.splitlines())
     (folder / f'{run}.txt').write_text(done.stdout)
-    found = [float(l[5:]) for l in done.stdout.splitlines() if l.startswith('DH = ')]
-    print(f'{run}: DH {found[0]!r}' if found else done.stderr[-300:])
-    if not found or round(found[0], 1) != given:
+    found = [[float(x) for x in l[5:].split(',')] for l in done.stdout.splitlines() if l.startswith('DH = ')]
+    print(f'{run}: DH {", ".join(map(repr, found[0]))}' if found else done.stderr[-300:])
+    if not found or [round(x, 1) for x in found[0]] != given:
         fail(f'{run}: DH is {given} in house-{file}.json')
 # a tank of 100 L, so that hot water is drawn from the second zone too: the heat that goes in must come out, get lost or stay
 data.write(spec, folder / 'small-tank', 'element')

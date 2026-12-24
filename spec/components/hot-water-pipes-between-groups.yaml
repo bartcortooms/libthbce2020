@@ -1,6 +1,6 @@
 id: hot-water-pipes-between-groups
 title: Hot water pipes shared by several groups
-version: 0.1.2
+version: 0.2.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -26,7 +26,7 @@ how_to_use: >
   All lengths are entered. The sheet has no default for them, nor for U_prim_e and P_circ_e.
   Solar tanks shared by a building, with a backup heater in each home (CESCAI): the loop leaves the tank as warm as the tank is (depart_ballon = 1). Eq. 2076 (p. 1205) then takes the two losses from the heat in the tank. It does so also if a heater in the loop
   makes up for them. The sheet of that system does not say whether that is meant: see the reading loop-with-a-heater of central-solar-tank.
-  A tank with a loop needs the temperature of the water that comes back, theta_retour_prim_e, and the flow in the loop (Eq. 1951, p. 1159). This sheet calls the flow constant (p. 1080) and gives no value or formula for it.
+  theta_entrant_prim_e goes to tank-draw and tank-zones for a tank behind the loop, in place of the cold water. See the reading flow-of-the-loop.
   Not here: networks that bring heating water to a small heat exchanger in each flat. They have sheets of their own (16.8, p. 1481, and 16.9, p. 1526). For the second see hot-water-substation-of-a-dwelling and pipes-to-the-hot-water-substations, for the first also heating-through-heat-modules, heat-modules-for-heating-and-hot-water and demand-of-the-heat-modules-by-service. A loop heater that is a digital boiler has one too (p. 1675).
   A single pipe that neither goes round nor has a wire cannot be described. Type_reseau none ignores its losses.
 
@@ -46,7 +46,7 @@ inputs:
   theta_2nd_e: { unit: degC, per: ds_e, meaning: 'temperature of the water in the network of the group, the same value as in hot-water-pipes-of-a-group. See the reading temperature-of-the-pipes there' }
   i_ecs: { unit: '1', per: ds_e, from: zone-schedules, meaning: '1 on a day on which water is heated for the zone of that group, otherwise 0. It is 0 only in the holidays of buildings for teaching (Eq. 47, p. 62). Table 280 gives it for a day and Eq. 1736 prints an hour. It is the same all day, so that makes no difference' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
-  theta_cw: { unit: degC, from: outdoor-climate, meaning: 'temperature of the cold water. No effect with a loop' }
+  theta_cw: { unit: degC, from: outdoor-climate, meaning: 'temperature of the cold water. With a loop it only counts for theta_entrant_prim_e' }
   b_therm: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction factor of the space through which the pipes outside the heated volume run, in this hour. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors. Without such pipes it has no effect. As in hot-water-pipes-of-a-group no limit is set. The text does not say what to do if the pipes cross several spaces, or lie in the ground' }
   U_prim_e: { unit: W/(m*K), meaning: 'heat that one metre of pipe loses per kelvin. One value for all pipes, inside and outside the heated volume' }
   L_vc_prim_bcl_e: { unit: m, meaning: 'length of the loop inside the heated volume. No effect without a loop. See the reading length-of-a-loop' }
@@ -107,10 +107,35 @@ equations:
     page: '1081, 1082, 1084, 1085'
     is: "Q_2nd_total + phi_pertes_vc_prim_e + phi_pertes_hvc_prim_e if Type_reseau == 'loop' and Is_rechauf_bcl_e == 0 else Q_2nd_total"
     meaning: 'heat that the shared network asks of the generation. The second half of Eq. 1752 is on p. 1082. A loop heater or a wire makes up for the losses, and the generation then does not see them'
+  boucle_au_ballon: { unit: '1', basis: 'Eq. 1951, p. 1159, is for a loop. The name is ours', is: "1 if Type_reseau == 'loop' and Is_rechauf_bcl_e == 0 and phi_pertes_prim_e > 0 and theta_depart_prim_e > theta_cw else 0", meaning: '1 if the generation warms water that comes back from the loop' }
+  part_froide: { unit: Wh/K, basis: 'Vsoutiré,ECS of Eq. 1951, times the heat that warms one litre by one kelvin. The name is ours', is: Q_2nd_total / (theta_depart_prim_e - theta_cw) if boucle_au_ballon == 1 else 0 * Q_2nd_total / dtheta_boucle, meaning: 'cold water that replaces what the homes drew. That heat stands on both sides of Eq. 1951 and cancels' }
+  part_boucle: { unit: Wh/K, basis: 'qvboucleECS of Eq. 1951 in the same form. The name is ours', is: phi_pertes_prim_e / dtheta_boucle if boucle_au_ballon == 1 else 0 * phi_pertes_prim_e / dtheta_boucle, meaning: 'water that comes back from the loop: the flow that cools by 5 K when it loses the heat of Eq. 1744. See the reading flow-of-the-loop' }
+  theta_entrant_prim_e: { unit: degC, eq: '1951', page: 1159, is: (part_froide * theta_cw + part_boucle * theta_retour_prim_e) / (part_froide + part_boucle) if boucle_au_ballon == 1 else theta_cw, meaning: 'temperature of the water that enters the tank, the mean of the two by their flows, printed θentrant,ECS' }
 
-outputs: [id_encl, A_dess_e, Rat_surface_prim_e, Rat_besoins_prim_e, theta_depart_prim_e, theta_retour_prim_e, theta_moy_prim_e, phi_pertes_vc_prim_e, phi_pertes_hvc_prim_e, W_rechauffe, W_aux_dp_e, W_aux_prim_e, phi_aux_vc_dp_e, Q_w_prim_e]
+outputs: [id_encl, A_dess_e, Rat_surface_prim_e, Rat_besoins_prim_e, theta_depart_prim_e, theta_retour_prim_e, theta_moy_prim_e, phi_pertes_vc_prim_e, phi_pertes_hvc_prim_e, W_rechauffe, W_aux_dp_e, W_aux_prim_e, phi_aux_vc_dp_e, Q_w_prim_e, theta_entrant_prim_e]
 
 readings:
+  flow-of-the-loop:
+    kind: gap
+    question: How much water flows through the loop?
+    where: qvboucleECS in Eq. 1951, p. 1159, against p. 1080 and Eqs. 1742 and 1744, pp. 1079 and 1080
+    options:
+      from-its-losses:
+        says: As much as cools by 5 K when it loses the heat of the hour. With a heater in the loop the tank sees no loop, and cold water enters.
+      no-flow:
+        says: None. Cold water enters the tank, as in a home without a loop.
+        sets:
+          theta_entrant_prim_e: theta_cw
+      entered:
+        says: A constant flow that somebody enters.
+        effect: not-calculated
+    chosen: from-its-losses
+    because: >
+      Page 1159 mixes the water of the loop with the cold water by their flows, and no page gives the flow of the loop. But the losses are given (Eq. 1744) and the water comes back 5 K colder (Eq. 1742). Only one flow fits both.
+      With it the volume that leaves the tank, warmed from this mixture to the temperature of departure, takes exactly the heat of Eq. 1752. With another flow the two would not agree.
+      Against it, p. 1080 calls the flow constant, and this one changes a little with the temperature outdoors if a part of the loop runs outside. That sentence is about the pump.
+      A heater in the loop makes up for the losses (Eq. 1746), so Eq. 1752 asks the tank for nothing on behalf of the loop.
+    status: No official answer known. Two programs, written apart from each other, first differed here.
   group-that-asks-for-nothing:
     kind: contradiction
     question: Which share of the demand has a group that asks for no hot water in an hour in which others do?
@@ -292,6 +317,12 @@ domain:
   - { require: P_circ_e >= 0, because: 'a pump uses electricity (Table 280, p. 1076)' }
 
 properties:
+  - name: warming the water that enters to the temperature of departure takes the heat asked of the generation
+    when: Type_reseau == 'loop' and Is_rechauf_bcl_e == 0 and phi_pertes_vc_prim_e + phi_pertes_hvc_prim_e > 0 and theta_depart_prim_e > theta_cw
+    zero: (sum_over(ds_e, Q_w_2nd_e) / (theta_depart_prim_e - theta_cw) + (phi_pertes_vc_prim_e + phi_pertes_hvc_prim_e) / (theta_depart_prim_e - theta_retour_prim_e)) * (theta_depart_prim_e - theta_entrant_prim_e) - Q_w_prim_e
+  - name: without a loop that the tank keeps warm, cold water enters
+    when: Type_reseau != 'loop' or Is_rechauf_bcl_e == 1 or theta_depart_prim_e <= theta_cw or phi_pertes_vc_prim_e + phi_pertes_hvc_prim_e <= 0
+    zero: theta_entrant_prim_e - theta_cw
   - name: the heat that generation, loop heater and wire supply is drawn or lost
     when: phi_pertes_vc_prim_e + phi_pertes_hvc_prim_e >= 0
     zero: Q_w_prim_e + W_rechauffe + W_trac_prim_e - sum_over(ds_e, Q_w_2nd_e) - phi_pertes_vc_prim_e - phi_pertes_hvc_prim_e

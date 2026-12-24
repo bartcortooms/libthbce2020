@@ -1,6 +1,6 @@
 # What of Annexe III is covered
 
-**1,936 of 3,387 equation numbers are cited (about 57 %). 34 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**1,937 of 3,387 equation numbers are cited (about 57 %). 34 of the 124 sheets in the table have nothing: no component and no cited equation.**
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026. STATUS.md may not list the newest components yet.
 
@@ -93,7 +93,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 9.11 | Heat exchanger between a tank and the pipes | 1114–1123 | 0 of 41 | – | 1825–1865 | Nothing written yet. |
 | 9.12 | Hot water made through a tank of technical water (*eau technique*), which an exchanger keeps apart from the taps | 1124–1146 | 51 of 79 | [coil-for-hot-water](components/coil-for-hot-water.yaml), [exchanger-for-hot-water](components/exchanger-for-hot-water.yaml), [exchanger-for-hot-water-in-an-hour](components/exchanger-for-hot-water-in-an-hour.yaml), [flow-of-hot-water-draws](components/flow-of-hot-water-draws.yaml), [tank-draw-through-a-coil](components/tank-draw-through-a-coil.yaml), [tank-draw-through-an-exchanger](components/tank-draw-through-an-exchanger.yaml) | 1874–1875, 1879, 1883–1885, 1893, 1900–1901, 1904–1906, 1909–1920, 1941–1944 | Networks with a loop, a separate heater behind the tank (1914–1920) and a second tank for the backup heater. Some other numbers are named only in the texts of the components. |
 | 9.13 | Heater with an exchanger for a tank | 1147–1151 | 1 of 2 | [exchanger-of-a-tank-heater](components/exchanger-of-a-tank-heater.yaml) | 1946 | Eq. 1946, which only gives the heat of the heater another name. |
-| 9.14 | Assembly of tanks and heaters | 1152–1163 | 12 of 16 | [exchanger-of-a-tank-heater](components/exchanger-of-a-tank-heater.yaml), [heating-water-at-a-tank](components/heating-water-at-a-tank.yaml), [setpoint-of-a-tank](components/setpoint-of-a-tank.yaml), [tank-draw](components/tank-draw.yaml), [tank-draw-with-a-separate-backup](components/tank-draw-with-a-separate-backup.yaml), [tank-thermostat](components/tank-thermostat.yaml), [tank-thermostat-of-a-backup](components/tank-thermostat-of-a-backup.yaml), [tank-totals](components/tank-totals.yaml) | 1947, 1949–1951 | A loop that returns to the tank (1951), two tanks in series (1949), and two settings that the components state in words (1947, 1950). |
+| 9.14 | Assembly of tanks and heaters | 1152–1163 | 13 of 16 | [exchanger-of-a-tank-heater](components/exchanger-of-a-tank-heater.yaml), [heating-water-at-a-tank](components/heating-water-at-a-tank.yaml), [setpoint-of-a-tank](components/setpoint-of-a-tank.yaml), [tank-draw](components/tank-draw.yaml), [tank-draw-with-a-separate-backup](components/tank-draw-with-a-separate-backup.yaml), [tank-thermostat](components/tank-thermostat.yaml), [tank-thermostat-of-a-backup](components/tank-thermostat-of-a-backup.yaml), [tank-totals](components/tank-totals.yaml) | 1947, 1949–1950 | A loop that returns to the tank (1951), two tanks in series (1949), and two settings that the components state in words (1947, 1950). |
 | 9.15 | Solar loop | 1164–1170 | 11 of 11 | [solar-loop](components/solar-loop.yaml) | – | Every numbered equation is cited. Written for a tank for hot water only. |
 | 9.16 | Shared solar collectors with a tank in each home (*CESCI*) | 1171–1196 | 19 of 89 | [demand-on-shared-solar-tanks](components/demand-on-shared-solar-tanks.yaml), [shared-solar-loop](components/shared-solar-loop.yaml), [tank-draw-with-a-separate-backup](components/tank-draw-with-a-separate-backup.yaml) | 1974–1982, 1986, 1991–1998, 2011–2062 | Most other numbers repeat equations of other sheets or fix settings. The components calculate them under the number of the sheet they come from. Missing: a set of collectors with tanks in several groups. |
 | 9.17 | Shared solar tank with a tank and backup in each home (*CESCAI*) | 1197–1213 | 10 of 53 | [central-solar-tank](components/central-solar-tank.yaml), [demand-on-shared-solar-tanks](components/demand-on-shared-solar-tanks.yaml) | 2063–2067, 2071–2072, 2074, 2081–2115 | Most other numbers repeat equations of other sheets or fix settings. The components calculate them under the number of the sheet they come from. Missing: pipes of different temperatures in one set. |
@@ -165,7 +165,7 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 Counted on 23 December 2026.
 
 - The equation numbers of the Annexe run from 1 to 3,387. 834 of them are in part 16.
-- 1,936 are cited by at least one of the 196 components, about 57 %.
+- 1,937 are cited by at least one of the 196 components, about 57 %.
 
 A script takes the numbers at the right margin of the PDF’s text, sheet by sheet, and compares them with the single numbers, lists and ranges under `eq` in each component.
 
@@ -181,7 +181,7 @@ Read the counts with care:
 
 The order is our estimate of how often houses and flats have it. It does not come from statistics.
 
-1. **A year with several groups or zones.** [YEAR.md](YEAR.md) joins the components for one zone with one group, also with a machine that cools or with a buffer tank.
+1. **A year with several zones.** [YEAR.md](YEAR.md) joins the components for one zone, with one group or two, also with a machine that cools or with a buffer tank.
 2. **A tank for heating with a second heater** (9.14).
 3. **Hot water made through technical water in blocks with a loop** (9.12), and the exchanger of 9.11.
 4. **Machines that cool** on water, soil or extracted air (8.23), and ventilation units with a heat pump that recirculate air (16.18).

@@ -41,6 +41,7 @@ HOLIDAY = {'i_ecs': ['0', '0'], 'Q_w_2nd_e': ['0', '0']}
 # Cases chosen for a reason. The name says which.
 NAMED = {
     'flats-with-a-loop': flats(),
+    'loop-from-a-tank-as-cold-as-the-mains': flats(depart_ballon='1', theta_b4_centr_1='10', L_vc_prim_bcl_e='0', b_therm='1', theta_ext='-20'),
     'flats-with-a-loop-and-a-heater-in-it': flats(Is_rechauf_bcl_e='1'),
     'flats-with-a-wire': flats(Type_reseau='traced'),
     'flats-without-shared-pipes': flats(Type_reseau='none'),

@@ -9,7 +9,7 @@ The official text of Th-BCE 2020 leaves questions open. We chose an answer to ea
 
 This file is written by `tools/doubts.py`. Change the component, [questions.yaml](questions.yaml) or the measurement, not this file. [FORMAT.md](FORMAT.md#doubt) has the rule for the levels.
 
-Of 1,830 readings 396 have a doubt: 87 high and 309 medium. Readings that rest on the same question count as one here, which leaves 350.
+Of 1,832 readings 396 have a doubt: 87 high and 309 medium. Readings that rest on the same question count as one here, which leaves 350.
 
 | Level | Sign | Meaning | Readings |
 | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ Of 1,830 readings 396 have a doubt: 87 high and 309 medium. Readings that rest o
 
 Measured: three invented houses in invented weather. base is the house of YEAR.md, heavy the same with thick walls that store much heat, large-windows the same with windows of twice the size.
 
-**39 components have changed since:** balanced-ventilation-flows 0.1.2, balanced-ventilation-of-a-dwelling 0.1.3, central-solar-tank 0.1.3, cep-of-a-building 0.1.2, combustion-boiler 0.1.2, demand-on-one-of-several-heaters 0.1.1, energy-use-of-a-zone-or-building 0.1.5, exchanger-of-a-tank-heater 0.1.1, extra-ventilation 0.1.3, extract-fan 0.1.2, extract-ventilation-of-a-dwelling 0.1.4, generation-control 0.2.7, generation-totals 0.1.5, glazed-buffer-space-control 0.1.3, greenhouse-gas-of-energy 0.1.1, grey-water-recovery 0.1.2, heat-of-several-heaters 0.1.2, heat-pump-in-an-hour 0.1.1, heat-pump-performance-table 0.1.3, lifts 0.1.1, long-heat-storage 0.4.2, monthly-needs-of-a-group 0.1.2, own-electricity-of-a-building 0.1.4, recovered-losses 0.1.5, season-of-the-day 0.1.4, shared-solar-loop 0.1.4, solar-loop 0.1.2, source-electricity-by-use 0.1.2, summer-comfort-limit 0.1.4, supply-fan 0.1.1, tank-draw 0.3.3, tank-draw-with-a-separate-backup 0.1.2, tank-losses 0.3.1, tank-temperature-at-the-exchanger 0.1.2, tank-thermostat 0.3.3, tank-thermostat-of-a-backup 0.1.2, tank-totals 0.3.1, tank-zones 0.4.1, water-heater-test-hour 0.1.1. Measure again with `tools/option_effects.py`.
+**40 components have changed since:** balanced-ventilation-flows 0.1.2, balanced-ventilation-of-a-dwelling 0.1.3, central-solar-tank 0.1.3, cep-of-a-building 0.1.2, combustion-boiler 0.1.2, demand-on-one-of-several-heaters 0.1.1, energy-use-of-a-zone-or-building 0.1.5, exchanger-of-a-tank-heater 0.1.1, extra-ventilation 0.1.3, extract-fan 0.1.2, extract-ventilation-of-a-dwelling 0.1.4, generation-control 0.2.7, generation-totals 0.1.5, glazed-buffer-space-control 0.1.3, greenhouse-gas-of-energy 0.1.1, grey-water-recovery 0.1.2, heat-of-several-heaters 0.1.2, heat-pump-in-an-hour 0.1.1, heat-pump-performance-table 0.1.3, hot-water-pipes-between-groups 0.1.2, lifts 0.1.1, long-heat-storage 0.4.2, monthly-needs-of-a-group 0.1.2, own-electricity-of-a-building 0.1.4, recovered-losses 0.1.5, season-of-the-day 0.1.4, shared-solar-loop 0.1.4, solar-loop 0.1.2, source-electricity-by-use 0.1.2, summer-comfort-limit 0.1.4, supply-fan 0.1.1, tank-draw 0.3.3, tank-draw-with-a-separate-backup 0.1.2, tank-losses 0.3.1, tank-temperature-at-the-exchanger 0.1.2, tank-thermostat 0.3.3, tank-thermostat-of-a-backup 0.1.2, tank-totals 0.3.1, tank-zones 0.4.1, water-heater-test-hour 0.1.1. Measure again with `tools/option_effects.py`.
 
 ## Strong evidence for another answer, and a clear effect
 
