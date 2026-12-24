@@ -11,7 +11,7 @@ import re
 import subprocess
 import sys
 
-from order import Order, Sources, address, component, listed, read
+from order import GROUP, Order, Sources, address, component, listed, read
 
 ELEMENTS = {'wall': ('walls', 'k'), 'bridge': ('bridges', 'l'), 'window': ('windows', 'w')}
 KINDS = {letter: (rows, f'every_{one}') for one, (rows, letter) in ELEMENTS.items()}
@@ -68,7 +68,7 @@ class Files:
     def places(self, name, tag, key, item):
         """Where this value can stand, the first place first: (place, value). FORMAT.md says what comes before: given.json, a link that holds, and `initial` in its first step."""
         parts = [p for p in tag.split('/') if p]
-        group = parts.pop(0) if parts and parts[0] in ('g0', 'g1') else None
+        group = parts.pop(0) if parts and GROUP.fullmatch(parts[0]) else None
         rows = self.special['groups'][int(group[1])] if group else self.house
         thing, now = parts[0] if parts else '', '/'.join(parts)
         # 1. For this component: in the part of the thing, in that of the group, in `house`. In each the home comes before the older files

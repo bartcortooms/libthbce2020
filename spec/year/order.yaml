@@ -293,11 +293,12 @@ hour:
       - energy-use-of-a-zone-or-building
       - { for: panels, do: [solar-panels, solar-inverter] }
       - own-electricity-of-a-building
-  - { in: Th-B, at: last-hour-of-a-month, do: [monthly-needs-of-a-group] }
+  - { in: Th-B, at: last-hour-of-a-month, each: group, do: [monthly-needs-of-a-group] }
 
 # --- After the last hour
 end:
-  - { in: Th-B, do: [bbio-of-a-group, bbio-of-a-zone-or-building] }
+  - { in: Th-B, each: group, do: [bbio-of-a-group] }
+  - { in: Th-B, do: [bbio-of-a-zone-or-building] }
   - { in: Th-D, each: group, do: [summer-degree-hours] }
   - { in: Th-C, do: [cooling-lump-sum, cep-of-a-building] }
   - { in: Th-C, each: month, do: [energy-by-use-and-kind, monthly-needs-with-equipment] }

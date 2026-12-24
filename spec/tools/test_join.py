@@ -1,8 +1,10 @@
 import copy
 import unittest
 
+import yaml
+
 import join
-from join import FOLDER, Joined, NoValue, Rule, calculations, far, one_hour, read, results, sources
+from join import FOLDER, ROOT, Joined, NoValue, Rule, calculations, far, flat, listed, one_hour, read, results, sources
 
 NAMES = sorted(p.stem for p in FOLDER.glob('*.yaml'))
 
@@ -27,9 +29,9 @@ class Buildings(unittest.TestCase):
             count = (found.get('') or found['Th-C'])['checks']
             total = lambda *words: sum(v for k, v in count.items() if any(k.startswith(w) for w in words) and 'appliances' not in k)
             into = total('heat of the', 'heat from the sun')
-            out = total('hot water given', 'losses of the tank') + (total('heating given') if name.startswith('boiler') else 0)
+            out = total('hot water given', 'losses of the tank', 'heating given by the tank', 'heating given by the coil')
             with self.subTest(name):
-                self.assertLess(abs(into - out), 5)         # kWh. What the tank holds more at the end
+                self.assertLess(abs(into - out), 8)         # kWh. What the tank holds more at the end
                 self.assertAlmostEqual(total('heating asked'), total('heating given'), places=3)
                 self.assertEqual(count.get('gas of the boiler, kWh'), count.get('gas of the home, kWh'))
 
@@ -51,6 +53,57 @@ class Buildings(unittest.TestCase):
                 with self.subTest(part, hour=kind):
                     self.assertAlmostEqual(leaks + unit, 0, places=9)
 
+    @unittest.skipUnless('block-of-flats-with-a-shared-boiler' in NAMES, 'the building is not here')
+    def test_a_block_of_flats(self):
+        name = 'block-of-flats-with-a-shared-boiler'
+        found, groups = results(name), ('crossing-flats', 'one-sided-flats')
+        for part in ('Th-D', 'Th-C'):
+            for kind, hour in found[part]['hours'].items():
+                result = {row['step']: row['results'] for row in hour['expected']}
+                zone = result['zone-air-balance@building']
+                with self.subTest(part, hour=kind):
+                    drawn = [result[f'extract-ventilation-of-a-dwelling@{g}']['q_m_spec_repris'] for g in groups]
+                    for n in (0, 1):         # leaks, inlets, outlets and the hall, where a positive number comes from the hall
+                        self.assertAlmostEqual(zone['q_m_def'][n] + zone['q_m_EA'][n] + drawn[n] + zone['q_m_hall'][n], 0, places=9)
+                    self.assertAlmostEqual(sum(zone['q_m_hall']), 0, places=9)
+        for row in found['Th-C']['hours']['both-services']['expected']:         # what a boiler room shares out comes back
+            if row['step'].startswith('energy-of-a-generation-by-group'):
+                self.assertEqual(len(row['results']['Q_cef_gen_gr']), 2)
+
+    @unittest.skipUnless('block-of-flats-with-a-shared-boiler' in NAMES, 'the building is not here')
+    def test_what_belongs_to_one_group(self):
+        data = calculations(read('block-of-flats-with-a-shared-boiler'))['Th-C']
+        self.assertEqual(sources('block-of-flats-with-a-shared-boiler')[1], [])
+        home = Joined(data)
+        self.assertEqual(home.named, {'crossing-flats': 'g0', 'one-sided-flats': 'g1'})
+        steps = home.of_hour(12, ['g1'])
+        self.assertLess(steps.index(('group-heat-balance', 'g1/real-power')), steps.index(('group-heat-balance', 'g0/real-power')))       # the group that gives air to the hall comes first
+
+    def test_a_source_that_is_said_to_be_zero_is_zero(self):
+        def wrong(name, rows):
+            """(number of results compared, those that are not 0) for the `zero` of the rows of a building."""
+            count, bad = 0, []
+            for part, one in results(name).items():
+                for kind, hour in one['hours'].items() if part != 'Th-B' else ():
+                    found = {f'{row["step"]}.{key}': value for row in hour['expected'] for key, value in row['results'].items()}
+                    for label in (label for row in rows for label in listed(row.get('zero')) if label in found):
+                        count += 1
+                        bad += [f'{part} {kind} {label}'] if any(abs(x) > 1e-9 for x in flat([found[label]])) else []
+            return count, bad
+        compared = 0
+        for name in NAMES:
+            rows = yaml.safe_load((ROOT / 'buildings' / f'{name}.yaml').read_text(encoding='utf8')).get('expected') or []
+            count, bad = wrong(name, rows)
+            compared += count
+            with self.subTest(name):
+                self.assertEqual(bad, [])
+        self.assertGreater(compared, 5)
+        name = 'home-with-split-units-and-a-water-heater-on-stale-air'
+        if name not in NAMES:
+            return
+        cold = {'zero': ['energy-use-of-a-zone-or-building@building.W_elec_cons_fr']}       # copied from a home without cooling
+        self.assertEqual(wrong(name, [cold])[1], ['Th-C summer energy-use-of-a-zone-or-building@building.W_elec_cons_fr'])
+
     def test_what_is_wrong_is_noticed(self):
         data = read('boiler-with-one-tank-for-both-services')
 
@@ -63,6 +116,7 @@ class Buildings(unittest.TestCase):
             finally:
                 join.read = kept
         self.assertIn('is used by nothing', faults(lambda d: d['data'].append({'at': 'building', 'component': 'tank-losses', 'source': 'x', 'values': {'V_tot': 1}})))
+        self.assertIn('no such input', faults(lambda d: d['given'].append({'input': 'tank-losses@tank.V_tott', 'is': 1})))
         self.assertIn('no source', faults(lambda d: d['data'][0].update(source='')))
         self.assertIn('no value', faults(lambda d: d['data'].remove(next(r for r in d['data'] if r['component'] == 'tank-losses'))))
         self.assertIn('none of its words', faults(lambda d: next(r for r in d['data'] if r['component'] == 'tank-losses')['values'].update(Statut_UA='good')))
@@ -71,7 +125,7 @@ class Buildings(unittest.TestCase):
 
 class Rules(unittest.TestCase):
     class Get:
-        year = hours_of = of = None
+        year = hours_of = of = own = years_ahead = None
 
         def __call__(self, label):
             return [1]

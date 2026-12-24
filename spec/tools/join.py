@@ -17,6 +17,7 @@ import yaml
 import fast
 from follow import ADDRESS, Building, component_of
 from order import ELEMENT, Order, Sources, address, component, listed
+from order import join as inside_of, surfaces
 from order import read as read_json
 from thspec import ROOT, Component
 from values import ELEMENTS, OF_HOUSE, Files, own
@@ -32,16 +33,18 @@ SINCE = {'i_occ_zone': ('zone-schedules', 'i_occ_zone'), **{k: ('comfort-gaps', 
          'Q_sys_ch': ('heating-and-cooling-need', 'Q_sys_ch_brut'), 'Q_sys_fr': ('heating-and-cooling-need', 'Q_sys_fr_brut'),
          **{k: ('demand-of-a-group-on-the-generators', k) for k in ('Q_req_gen_ch', 'Q_req_gen_fr')}}
 DAYS = ('Nb_h_occ_jour', 'DH_ch_jour', 'DH_fr_jour', 'B_ch_jour', 'B_fr_jour', 'Aut_ch_pro', 'Aut_ch_eff')
+OF_A_GROUP = ('group', 'ds', 'ensemble')      # a list with one for each of these has one for each group: the group itself, its network or its set of tanks. A group with two networks is refused
 LISTS = {
-    'season-day-totals': lambda j: {key: [row[key] for row in j.since] for key in SINCE},
-    'season-running-sums': lambda j: {'age': list(range(len(j.days))), **{key: [day[key] for day in j.days] for key in DAYS}},
+    'season-day-totals': lambda j: {key: [row[key] for row in j.since[j.group]] for key in SINCE},
+    'season-running-sums': lambda j: {'age': list(range(len(j.days[j.group]))), **{key: [day[key] for day in j.days[j.group]] for key in DAYS}},
     'running-mean-outdoor-temperature': lambda j: {'T_e': j.day_before},
     'restart-of-heating': lambda j: {'n_ahead': list(range(7))} | {key: [j.ahead[(j.h - 1 + n) % 8760][key] for n in range(7)] for key in ('p_ch', 'p_fr')},
-    'monthly-needs-of-a-group': lambda j: {key: [*past, j.now[j.of_month(key), ''][key]] for key, past in j.month.items()},
-    'bbio-of-a-group': lambda j: {key: [j.daily['monthly-needs-of-a-group', ''][day][key] for day in sorted(j.daily['monthly-needs-of-a-group', ''])] for key in ('B_Ch_mois', 'B_Fr_mois', 'B_Ecl_mois')},
-    'long-heat-storage': lambda j: {'theta_mq_past': j.mass, 'age': list(range(1, len(j.mass) + 1)), 'hour': j.h},
+    'monthly-needs-of-a-group': lambda j: {key: [*past, j.of_group(j.of_month(key))[key]] for key, past in j.month[j.group].items()},
+    'bbio-of-a-group': lambda j: {key: [found[key] for _, found in sorted(j.daily['monthly-needs-of-a-group', j.group].items())] for key in ('B_Ch_mois', 'B_Fr_mois', 'B_Ecl_mois')},
+    'long-heat-storage': lambda j: {'theta_mq_past': j.mass[j.group], 'age': list(range(1, len(j.mass[j.group]) + 1)), 'hour': j.h},
     'adaptive-comfort-period': lambda j: {'j': list(range(1, 366)), 'theta_rm': j.means},
     'summer-degree-hours': lambda j: {'is_confort_adaptatif': [j.now['adaptive-comfort-period', '']['is_confort_adaptatif'][day - 1] for day in j.day_of]},
+    'imaginary-hall': lambda j: {'theta_i': [j.now['group-heat-balance', f'{g}/real-power']['theta_i_end'] if g in j.giving else 0 for g in j.home.groups]},      # a group that takes this air is not calculated yet, and any number does
 }
 MONTH = {'Q_sys_ch': 'heating-and-cooling-need', 'Q_sys_fr': 'heating-and-cooling-need', 'C_ECL_GR': 'artificial-lighting'}
 OTHER_USES = 'artificial-lighting-of-other-uses'
@@ -50,8 +53,10 @@ FIRST = {'theta_i_first': lambda j: 19, 'theta_mq_first': lambda j: 18, 'theta_o
 RULES = [
     ('air-entering-a-group', '', 'omega_o', 'all_of(0, 0, 0)'),
     ('air-entering-a-group', '', 'theta_o', 'all_of(0, [outdoor-climate.theta_ext], 0)'),
-    ('air-entering-a-group', '', 'q_m', 'all_of([zone-air-balance.q_m_neuf_def], [zone-air-balance.q_m_neuf_EA], [window-airflow.Qma_j])'),
+    ('air-entering-a-group', '', 'q_m', 'all_of(own([zone-air-balance.q_m_neuf_def]), own([zone-air-balance.q_m_neuf_EA]), [window-airflow.Qma_j])'),
 ]
+FROM_THE_HALL = {'origin': lambda j: 'hall', 'q_m': lambda j: j.now['zone-air-balance', '']['q_m_hall'][j.home.groups.index(j.group)],      # and one more for a group that takes air from the hall
+                 'theta_o': lambda j: j.now['imaginary-hall', '']['theta_hall'], 'omega_o': lambda j: j.now['imaginary-hall', '']['omega_hall']}
 IN_BBIO = {'omega_o': '[bbio-ventilation.omega_air_souffle]', 'theta_o': '[bbio-ventilation.T_air_souffle]', 'q_m': '[bbio-ventilation.q_m_spec_souffle]'}      # the fourth flow there
 
 
@@ -110,7 +115,8 @@ class Rule:
     """A value that a file gives by a formula: numbers, and results in [brackets]."""
 
     def __init__(self, text):
-        """[a@b.c] is a result. year('a@b.c') is its sum over the year, hours('a@b.c') its 8760 values, both only at the end of the year."""
+        """[a@b.c] is a result. year('a@b.c') is its sum over the year, hours('a@b.c') its 8760 values, both only at the end of the year.
+        own([a.b]) is the number of this group in a list with one for each group. ahead('zone-schedules.b') has the 8760 values that are known before the first hour."""
         self.text = text
         self.code = compile(re.sub(r'\[([\w-]+(?:@[\w/-]+)?\.\w+)\]', lambda m: f'_({m[1]!r})', text), text, 'eval')
 
@@ -118,7 +124,7 @@ class Rule:
         def result(label):
             found = get(label)
             return Several(found) if isinstance(found, list) else found
-        value = eval(self.code, {'_': result, 'small': small, 'max': max, 'min': min, 'all_of': lambda *v: flat(v), 'year': get.year, 'hours': get.hours_of, 'of': get.of})
+        value = eval(self.code, {'_': result, 'small': small, 'max': max, 'min': min, 'all_of': lambda *v: flat(v), 'year': get.year, 'hours': get.hours_of, 'of': get.of, 'own': get.own, 'ahead': get.years_ahead, 'total': lambda v: sum(flat(v)), 'highest': lambda v: max(flat(v))})
         return list(value) if isinstance(value, Several) else value
 
 
@@ -126,8 +132,9 @@ class OwnFiles(Files):
     """The house and the timetables of a building that is no known home. Nothing of a known home counts for it."""
 
     def __init__(self, order, year, house, timetables):
-        self.year, self.home, self.kind, self.heater, self.special, self.equipment = year, None, order.years[year]['calculation'], None, {}, []
+        self.year, self.home, self.kind, self.heater, self.equipment = year, None, order.years[year]['calculation'], None, []
         self.house, self.scenarios, self.label = read_json(f'buildings/{house}'), read_json(f'buildings/{timetables}'), house
+        self.special = {'groups': [{'components': {}, 'house': {}, **one} for one in self.house['groups']]} if 'groups' in self.house else {}
         self.hourly = {f'{table[0]}_{x}_{table[2:]}' for table in self.scenarios['tables'] for x in 'as'} | set(read_json('weather.json')['outputs'])
         self.general = {part: own(self.house[part].get('values', self.house[part])) for part in OF_HOUSE}
         self.general['scenarios'] = own(self.scenarios['values'])
@@ -142,32 +149,53 @@ class Home:
 
     def __init__(self, name, house=None, timetables=None):
         self.name, self.order = name, Order()
+        self.groups = []
+        if house:                      # the walls and windows of this building, and not of the known home
+            whole = read_json(f'buildings/{house}')
+            self.groups = [f'g{n}' for n in range(len(whole.get('groups', [])))]
+            if len(self.groups) == 1 or len(self.groups) > 10:
+                raise SystemExit(f'{house}: this program knows a building of one group, without `groups`, and one of two to ten')
+            self.order.surfaces[self.order.years[name]['home']] = surfaces(dict(zip(self.groups, whole['groups'])) if self.groups else {'': whole})
         self.files, self.sources = OwnFiles(self.order, name, house, timetables) if house else Files(self.order, name), Sources(self.order, name)
+        self.sources.files = self.files         # Sources.use looks for id_fonction in the files of this building
         self.given = {(i.get('component', ''), i.get('use', ''), i['input']): i['value'] for i in read_json('given.json')['inputs'] if name in i.get('runs', [name]) and 'value' in i}
         self.kind = kind = self.order.years[name]['calculation']
         self.given |= {(c, use, key): Rule(f'{text[:-1]}, {IN_BBIO[key]})' if kind == 'Th-B' else text) for c, use, key, text in RULES}
         self.kept, self.first, self.idle = {}, {}, {}
 
-    def steps(self, part, flags=frozenset()):
-        return list(self.order.expand(part, self.name, flags))
+    def steps(self, part, flags=frozenset(), groups=None, givers=1):
+        return list(self.order.expand(part, self.name, flags, groups, givers))
 
-    def of_hour(self, h):
-        flags = frozenset(self.order.when(h))
-        if flags not in self.kept:
-            self.kept[flags] = self.steps('hour', flags)
-        return self.kept[flags]
+    def of_hour(self, h, giving=None):
+        """The steps of the hour. `giving` names the groups that give air to the hall, if another one takes it: they come first (p. 134)."""
+        giving = self.groups[:1] if giving is None else giving
+        flags = frozenset(self.order.when(h)) | ({'hall-gives-air'} if giving else set())
+        if (flags, *giving) not in self.kept:
+            self.kept[flags, *giving] = self.steps('hour', flags, giving + [g for g in self.groups if g not in giving] or None, len(giving))
+        return self.kept[flags, *giving]
+
+    def group_of(self, tag):
+        first = tag.partition('/')[0]
+        return first if first in self.groups else ''
 
     def every(self):
         return [s for part in ('once', 'end') for s in self.steps(part)] + [s for h in (1, 2, 9, 25, 33, 8760) for s in self.of_hour(h)]
+
+    def walls_of(self, group):
+        return (self.files.special['groups'][self.groups.index(group)] if group in self.groups else self.files.house)['walls']
 
     def rule(self, name, tag, key):
         parts = tag.split('/')
         return next((self.given[name, use, key] for use in dict.fromkeys((tag, parts[-1], '')) if (name, use, key) in self.given), None)
 
-    def links(self, name, tag, key, item):
+    def emitters(self, name, tag, key):
+        """Things that each have their own number of this input. A known home has none: its files give the lists."""
+        return []
+
+    def links(self, name, tag, key, item, emitter=None):
         return [(source, t, output) for source, output, tags in self.sources.means(name, tag, key, item) for t in tags]
 
-    def value(self, name, tag, key, item):
+    def value(self, name, tag, key, item, emitter=None):
         return self.files.find(name, tag, key, item)
 
 
@@ -187,7 +215,22 @@ class Joined(Home):
         self.building = Building(data['building'], building)
         if faults := self.building.faults():
             raise SystemExit('\n'.join(faults))
+        for one in listed(data.get('without')):         # the links of the building do not see these, so that an input with several sources takes the next one
+            name, _, at = one.partition('@')
+            thing, _, run = at.partition('/')
+            places = self.building.places.get(name, [])
+            if not any(t == thing and (run or None) in runs for t, runs in places):
+                raise SystemExit(f'{data["building"]}: without: the building has no {one}')
+            left = [(t, [r for r in runs if t != thing or r != (run or None)]) for t, runs in places]
+            self.building.places[name] = [(t, runs) for t, runs in left if runs]
         self.rooms, self.own = data['rooms'], {}
+        self.named = dict(zip([one['name'] for one in self.files.special.get('groups', [])] if self.groups else [], self.groups))      # the thing of each group
+        if absent := [name for name in self.named if name not in self.building.things]:
+            raise SystemExit(f'{data["building"]}: no thing has the name of this group: {", ".join(absent)}')
+        named = [self.named[thing] for thing in self.building.things if thing in self.named]
+        if named != sorted(named):
+            raise SystemExit(f'{data["building"]}: the groups stand in another order in the file of the house')
+        self.absent = {self.step(one) for one in listed(data.get('without'))}       # calculations of the building that this one has not: nothing takes a result of them
         self.takes = {}
         for item in data.get('given') or []:       # a rule of the building, before every link
             if 'all_0' in item:                    # not calculated in an hour in which this holds: every result is 0
@@ -221,14 +264,31 @@ class Joined(Home):
                 self.sources.all.setdefault(name, set()).add(tag)
 
     def inside(self, match):
+        """An address of the building as one of the calculation, in brackets or quotes. [a@radiators.b] becomes [a.b][1]."""
         head, _, output = match[1].rpartition('.')
-        return f'{address(*self.step(head))}.{output}'
+        name, _, tag = head.partition('@')
+        thing, _, run = tag.partition('/')
+        if thing not in self.building.emitters:
+            return f'{address(*self.step(head))}.{output}'
+        source, tag, output = self.of_emitter(name, thing, run, output)
+        if match.string[match.start() - 1] != '[' or not output.endswith(']'):
+            raise SystemExit(f'{self.data["building"]}: {match[0]}: an emitter only in [brackets], and only where each emitter has its own number')
+        return f'{address(source, tag)}.{output[:-1].replace("[", "][")}'
+
+    def of_emitter(self, name, thing, run, output):
+        """(component, tag, output) of a result of one emitter: b[1] is the number of the second emitter in the list b. The order is that of the things in spec/buildings."""
+        host = next(one for one in self.building.above(thing) if one in self.building.running(name))
+        return *self.step(f'{name}@{host}' + (f'/{run}' if run else '')), f'{output}[{self.building.each(host, name, output).index(thing)}]'
+
+    def emitters(self, name, tag, key):
+        full = self.full(name, tag)
+        return [one for one in self.building.each(full[0], name, key) if one in self.building.emitters] if full else []
 
     def step(self, text):
         """(component, tag). The house and its group have no name in a tag."""
         name, _, tag = text.partition('@')
         thing, _, run = tag.partition('/')
-        return name, run if thing in self.rooms else tag
+        return name, run if thing in self.rooms else inside_of(self.named[thing], run) if thing in self.named else tag
 
     def full(self, name, tag):
         """(thing, run) in spec/buildings, or None."""
@@ -238,23 +298,31 @@ class Joined(Home):
                     return thing, run
         return None
 
-    def steps(self, part, flags=frozenset()):
+    def of_the_house(self, thing):
+        return thing in self.rooms or thing in self.named
+
+    def place_of(self, tag):
+        """(thing, run) of a step of the house itself."""
+        group = self.group_of(tag)
+        return next((thing for thing, g in self.named.items() if g == group), self.rooms[-1]), tag[len(group):].lstrip('/') if group else tag
+
+    def steps(self, part, flags=frozenset(), groups=None, givers=1):
         if part in ('ahead', 'ahead_end'):
             return super().steps(part, flags)
         order, shared = self.data['order'], []
-        own = [self.step(s) for s in listed(order.get(part))]
+        own = [step for step in (self.step(s) for s in listed(order.get(part) or part == 'end' and self.data.get('end') or [])) if step not in self.absent]
         if part == 'end':
             return own
         done = False
-        for name, tag in super().steps(part, flags):
+        for name, tag in super().steps(part, flags, groups, givers):
             if name == ENVELOPE and part == 'hour':
                 break
             if name in ('season-of-a-generation', 'running-season-of-a-group') and part == 'hour' and 'midnight' in order:
-                shared += [] if done else [self.step(s) for s in order['midnight']]
+                shared += [] if done else [step for step in map(self.step, order['midnight']) if step not in self.absent]
                 done = True
-            elif part == 'hour' and name in order.get('instead', {}):       # other components for the same step
-                shared += [self.step(s) for s in order['instead'][name]]
-            elif not (part == 'once' and (tag or (name, tag) in own)) and name not in order.get('without', []):
+            elif part == 'hour' and (at := next((one for one in order.get('instead', {}) if self.step(one) == (name, tag)), name)) in order.get('instead', {}):       # other components for the same step, or for one group
+                shared += [self.step(s) for s in order['instead'][at]]
+            elif (name, tag) not in self.absent and not (part == 'once' and (tag and tag not in self.groups or (name, tag) in own)) and name not in order.get('without', []):
                 shared.append((name, tag))
         return shared + own
 
@@ -262,9 +330,9 @@ class Joined(Home):
         if (name, tag, key) in self.own:
             return self.own[name, tag, key]
         full = self.full(name, tag)
-        return None if full and full[0] not in self.rooms else super().rule(name, tag, key)
+        return None if full and not self.of_the_house(full[0]) else super().rule(name, tag, key)
 
-    def links(self, name, tag, key, item):
+    def links(self, name, tag, key, item, emitter=None):
         full, places, takes = self.full(name, tag), self.building.places, self.takes.get((name, tag), {})
         for link in listed(item['from']):
             source, _, output = link.partition('.')
@@ -272,17 +340,19 @@ class Joined(Home):
                 return [(source, takes[source], output or key)]
         if full and any(link.partition('.')[0] in places for link in listed(item['from'])):
             found = []
-            for one in self.building.follow(component_of(name), full[0], full[1], key, item):
+            for one in self.building.follow(component_of(name), emitter or full[0], full[1], key, item):
                 at = ADDRESS.fullmatch(one)
-                found.append((*self.step(f'{at["component"]}@{at["thing"]}' + (f'/{at["run"]}' if at['run'] else '')), at['name']))
+                found.append(self.of_emitter(*at.group('component', 'thing', 'run', 'name')) if at['thing'] in self.building.emitters else (*self.step(f'{at["component"]}@{at["thing"]}' + (f'/{at["run"]}' if at['run'] else '')), at['name']))
+            found = [one for one in found if one[:2] not in self.absent]
             if found or not all(link.partition('.')[0] in places for link in listed(item['from'])):
                 if found:
                     return found
             else:
                 return []
-        if tag.partition('/')[0] and not ELEMENT.fullmatch(tag) and tag not in (component(name).get('runs') or {}):
+        if tag.partition('/')[0] and not self.group_of(tag) and not ELEMENT.fullmatch(tag) and tag not in (component(name).get('runs') or {}):
             # a thing: the house itself gives what no thing of the building does, such as the weather
-            return [(s, '', o or key) for s, _, o in (link.partition('.') for link in listed(item['from'])) if (s, '') in self.calculated and s not in places][:1]
+            run = item['run'] if isinstance(item.get('run'), str) else ''
+            return [(s, run, o or key) for s, _, o in (link.partition('.') for link in listed(item['from'])) if (s, run) in self.calculated and s not in places][:1]
         found = [(source, self.where(source, t), output) for source, t, output in super().links(name, tag, key, item)]
         return list(dict.fromkeys(one for one in found if one[1] is not None))      # two generations of the home can be one here
 
@@ -290,16 +360,16 @@ class Joined(Home):
         """The tag here of a result that the known home has under `tag`."""
         if (source, tag) in self.calculated:
             return tag
-        tags = {t for s, t in self.calculated if s == source}
+        tags = {t for s, t in self.calculated if s == source and self.group_of(t) in ('', self.group_of(tag))}
         return tags.pop() if len(tags) == 1 else None
 
-    def value(self, name, tag, key, item):
-        """A thing takes what the file of the building says, for its run or for all its runs. Only the rooms then take what the known home says."""
-        full = self.full(name, tag) or (self.rooms[-1], tag)
-        for scope in (f'{full[0]}/{full[1]}' if full[1] else None, full[0], *(self.rooms if full[0] in self.rooms else ())):
+    def value(self, name, tag, key, item, emitter=None):
+        """A thing takes what the file of the building says, for its run or for all its runs. Only the rooms then take what the known home says, and never for an emitter."""
+        full = self.full(name, tag) or self.place_of(tag)
+        for scope in (emitter, f'{full[0]}/{full[1]}' if full[1] else None, full[0], *(self.rooms if self.of_the_house(full[0]) else ())):
             if (scope, name, key) in self.values:
                 return f'{self.data["building"]}.yaml: {scope}', self.values[scope, name, key][0]
-        if full[0] in self.rooms:
+        if self.of_the_house(full[0]) and not emitter:
             return self.files.find(name, tag, key, item)
         return (TIMETABLE, None) if key in self.files.hourly else (None, None)
 
@@ -311,8 +381,9 @@ class Join:
         self.weather, self.hours, self.ahead = weather(home.kind), {}, []
         self.setpoint, self.series, self.before = {}, {}, {}
         self.start, self.taken_before, self.made_now, self.from_before = {}, {}, set(), False
-        self.since, self.days, self.day_before, self.today = None, [], [], []
-        self.month, self.mass, self.means, self.day_of = {key: [] for key in MONTH}, [], [], []
+        self.group, self.giving, groups = '', [], home.groups or ['']      # the lists over time are kept for each group
+        self.since, self.days, self.day_before, self.today = {g: None for g in groups}, {g: [] for g in groups}, [], []
+        self.month, self.mass, self.means, self.day_of = {g: {key: [] for key in MONTH} for g in groups}, {g: [] for g in groups}, [], []
         self.h, self.j, self.hourly, self.first_omega = 0, 0, {}, 0
         self.table = home.files.scenarios['tables']
         self.look_ahead()
@@ -332,7 +403,7 @@ class Join:
     def of(self, calculation, label):
         """A result at the end of the year of a calculation that came before this one."""
         name, _, output = label.rpartition('.')
-        found = [one for key, one in self.before[calculation]['year'].items() if key == name or '@' not in name and key.startswith(f'{name}@')]
+        found = [one for key, one in self.before[calculation]['year'].items() if name in (key, address(*self.home.step(key))) or '@' not in name and key.startswith(f'{name}@')]
         if len(found) != 1:
             raise NoValue(f'{calculation}: {len(found)} results named {name}')
         return found[0][output]
@@ -340,15 +411,40 @@ class Join:
     def hours_of(self, label):
         return self.series[label]
 
-    def plan(self, name, tag, key):
-        """(rule, links, place, value, declaration): what the files say of this input. It is the same all year."""
-        if (name, tag, key) not in self.plans:
+    def years_ahead(self, label):
+        source, _, output = label.rpartition('.')
+        if source != 'zone-schedules':
+            raise NoValue(f'{label}: only zone-schedules is known before the first hour')
+        return [row[output] for row in self.ahead]
+
+    def own(self, values):
+        """Of a list with a number for each group, that of the group that is calculated now."""
+        if not self.home.groups:
+            return values
+        if not self.group or len(values) != len(self.home.groups):
+            raise NoValue(f'own({values}): not one for each group, or asked by no group')
+        return values[self.home.groups.index(self.group)]
+
+    def of_group(self, name, run=''):
+        """The results of a component for this group, or for all groups together."""
+        return next((self.now[name, tag] for tag in (inside_of(self.group, run), run) if (name, tag) in self.now), None)
+
+    def of_all_runs(self, source, output):
+        """The sum over the runs of a component, such as heating and cooling, for this group or for all groups together."""
+        found = [(tag, one[output]) for (name, tag), one in self.now.items() if name == source and self.home.group_of(tag) in ('', self.group)]
+        if not found and self.home.kind != 'Th-B':       # the Bbio has no generation
+            raise NoValue(f'hour {self.h}: {source} is not calculated, and the seasons need it')
+        return sum(value for _, value in found)
+
+    def plan(self, name, tag, key, emitter=None):
+        """(rule, links, place, value, declaration): what the files say of this input, or of one emitter in it. It is the same all year."""
+        if (name, tag, key, emitter) not in self.plans:
             item = self.items[name][key]
             rule = self.home.rule(name, tag, key)
-            links = self.home.links(name, tag, key, item) if rule is None and item.get('from') else []
-            place, value = self.home.value(name, tag, key, item) if rule is None else (None, None)
-            self.plans[name, tag, key] = rule, links, place, value, item
-        return self.plans[name, tag, key]
+            links = self.home.links(name, tag, key, item, emitter) if rule is None and item.get('from') else []
+            place, value = self.home.value(name, tag, key, item, emitter) if rule is None else (None, None)
+            self.plans[name, tag, key, emitter] = rule, links, place, value, item
+        return self.plans[name, tag, key, emitter]
 
     @staticmethod
     def thing(source, tag):
@@ -357,7 +453,11 @@ class Join:
         return head if run in (component(source).get('runs') or {}) else tag
 
     def result(self, source, tag, output, item, state):
-        """One result of now or before, as the input says. None if there is none yet."""
+        """One result of now or before, as the input says. None if there is none yet. An output b[1] is the second number of b."""
+        if output.endswith(']'):
+            output, _, place = output[:-1].partition('[')
+            found = self.result(source, tag, output, item, state)
+            return None if found is None else found[int(place)]
         step = item.get('step')
         before = self.last.get((source, self.thing(source, tag))) if step == 'run' else None
         self.from_before |= state and step != 'run' or step in ('2 hours', 'day') or before is not None and id(before) not in self.made_now
@@ -377,6 +477,8 @@ class Join:
             head, _, output = label.rpartition('.')
             source, _, tag = head.partition('@')
             at = source, tag, output
+            if self.group and at[:2] not in self.now and not self.home.group_of(tag):       # the house itself: that of this group
+                at = source, inside_of(self.group, tag), output
         found = self.now.get(at[:2])
         if found is None and at[1] and at[0] == 'tank-zones':
             found = self.last.get(at[:2])           # without a run: what the tank is now, after its last run
@@ -387,45 +489,81 @@ class Join:
     def input(self, name, tag, key):
         if (name, tag, key) in self.start:
             return self.start[name, tag, key]
-        rule, links, place, value, item = self.plan(name, tag, key)
+        rule, *_ = self.plan(name, tag, key)
         if (name, tag, key) in self.home.first and self.stamp.get((name, tag)) != self.h:
             first = self.home.first[name, tag, key]
             return first(self) if isinstance(first, Rule) else first
         if rule is not None:
             return rule(self) if isinstance(rule, Rule) else rule
+        if emitters := self.home.emitters(name, tag, key):
+            return [self.of_one(name, tag, key, emitter, n, len(emitters)) for n, emitter in enumerate(emitters)]
+        return self.taken(name, tag, key)
+
+    def of_one(self, name, tag, key, emitter, n, many):
+        """The number of one emitter. A list in the file of the building has one for each."""
+        found = self.taken(name, tag, key, emitter)
+        if isinstance(found, list):
+            if len(found) not in (1, many) or len(found) == 1 and not self.plan(name, tag, key, emitter)[1]:
+                raise NoValue(f'{address(name, tag)}.{key}: {len(found)} values for {many} emitters')
+            found = found[n if len(found) == many else 0]
+        return found
+
+    def taken(self, name, tag, key, emitter=None):
+        """An input that no rule gives: from its links, or else from the files."""
+        _, links, place, value, item = self.plan(name, tag, key, emitter)
         if key == 'h' and 'from' not in item:
             return self.h
         if links:
             parts = [self.result(*link, item, key in (component(name).get('state') or {})) for link in links]
             if None not in parts:
-                return self.shape(parts, item, links)
+                return self.shape(parts, item, links, tag)
         if value is not None and place != TIMETABLE:
             return value
         if key in self.hourly:
             return self.hourly[key]
         if 'initial' in item:
             first = item['initial']['is']
-            own = self.home.value(name, tag, first, item)[1]
+            own = self.home.value(name, tag, first, item, emitter)[1]
             return FIRST[first](self) if first in FIRST else float(first) if own is None else own
-        raise NoValue(f'{address(name, tag)}.{key}: nothing gives it a value ({links or item.get("from") or "no link"})')
+        raise NoValue(f'{address(name, tag)}.{key}: nothing gives {emitter or "it"} a value ({links or item.get("from") or "no link"})')
 
-    def shape(self, parts, item, links):
+    def shape(self, parts, item, links, tag):
         collect = item.get('collect') or {}
+        if self.home.groups and self.group:
+            whole = [not self.home.group_of(t) and isinstance(part, list) and len(part) == len(self.home.groups) for part, (_, t, _) in zip(parts, links)]
+            if collect.get('own') == 'group':
+                parts = [self.own(part) if one else part for one, part in zip(whole, parts)]
+            elif 'sum' in collect and any(whole):
+                raise NoValue(f'{links}: a sum that also holds the other groups. Name those of this group in given, with own')
         if collect.get('own') == 'temperature':
-            return parts[0][TEMPERATURES.index('theta_op_end')]
+            found = [part[TEMPERATURES.index('theta_op_end')] for part in parts]
+            return found if len(found) > 1 else found[0]         # a unit for several groups has the temperature of each
         if collect.get('own') == 'day':
             return parts[0][self.j - 1]
         if item.get('per') == 'wall' and ELEMENT.fullmatch(links[0][1].split('/')[-1]):         # the floor sees no sun and no sky (given.json)
             walls = {int(tag.split('/')[-1][1:]): value for (_, tag, _), value in zip(links, parts)}
-            return [walls.get(n, 0) for n in range(len(self.home.files.house['walls']))]
+            return [walls.get(n, 0) for n in range(len(self.home.walls_of(self.group)))]
+        if 'sum' in collect and collect['sum'] != 'group' and item.get('per') in OF_A_GROUP and self.home.groups and not self.group:
+            return [self.sum_for(group, parts, links) for group in self.home.groups]
         if 'sum' in collect:
             total = sum(flat(parts))
             return [total] if item.get('per') else total
-        if item.get('per'):
-            return flat(parts)
+        if item.get('per'):         # one number of the whole building holds for each of its groups, such as the outdoor air at the inlets
+            return parts[0] if item.get('take') != 'all' and len(parts) == 1 and not links[0][1] else flat(parts)
         if len(parts) > 1:
             raise NoValue(f'several sources and no list: {links}')
         return parts[0]
+
+    def sum_for(self, group, parts, links):
+        """What all sources give for one group: those of the group itself, and its number in a list of the whole building."""
+        total = 0
+        for part, (_, tag, _) in zip(parts, links):
+            where = self.home.group_of(tag)
+            if not where and not (isinstance(part, list) and len(part) == len(self.home.groups)):
+                raise NoValue(f'{links}: a sum for each group, and not known for which one')
+            if where in ('', None, group):
+                total += sum(flat([part])) if where else part[self.home.groups.index(group)]
+        return total
 
     # --- one calculation
     def inputs(self, name, tag):
@@ -439,6 +577,8 @@ class Join:
                 given[key] = self.input(name, tag, key)
                 if self.from_before:
                     self.taken_before[name, tag, key] = given[key]
+        if name == 'air-entering-a-group' and self.giving and self.group not in self.giving:
+            given |= {key: [*given[key], more(self)] for key, more in FROM_THE_HALL.items()}
         size = {}
         for key, item in items.items():
             if item.get('per') and isinstance(given[key], list):
@@ -448,10 +588,13 @@ class Join:
                 given[key] = [given[key]] * size.get(item['per'], 1)
             elif not item.get('per') and isinstance(given[key], list) and len(given[key]) == 1:
                 given[key] = given[key][0]
+            elif not item.get('per') and isinstance(given[key], list) and key not in (LISTS[name](self) if name in LISTS else ()):
+                raise NoValue(f'{address(name, tag)}.{key}: one value is asked, and {len(given[key])} are given')
         return given
 
     def run(self, name, tag, watch=None):
         self.load(name)
+        self.group = self.home.group_of(tag)
         idle = (name, tag) in self.home.idle and self.home.idle[name, tag](self)
         given = {} if idle else self.inputs(name, tag)
         try:
@@ -471,7 +614,7 @@ class Join:
     # --- the year
     def of_month(self, key):
         """The component that gives this result in this building."""
-        return OTHER_USES if key == 'C_ECL_GR' and (OTHER_USES, '') in self.now else MONTH[key]
+        return OTHER_USES if key == 'C_ECL_GR' and self.of_group(OTHER_USES) else MONTH[key]
 
     def look_ahead(self):
         steps = [name for name, _ in self.home.steps('ahead')]
@@ -499,8 +642,9 @@ class Join:
         self.h, self.j, self.day_before, self.today = 0, 0, [], []
         self.now, self.stamp, self.last, self.daily = dict(known), dict.fromkeys(known, 0), dict(known), {}
         first = {'Aut_ch_pro': 1, 'Aut_fr_pro': 0, 'Saison_gr': 3}         # before 9 h on day 1 (given.json)
-        self.now['season-of-the-day', ''] = self.last['season-of-the-day', ''] = first
-        self.stamp['season-of-the-day', ''] = 0
+        for g in self.home.groups or ['']:
+            self.now['season-of-the-day', g] = self.last['season-of-the-day', g] = first
+            self.stamp['season-of-the-day', g] = 0
 
     def once(self):
         self.hourly = {'p_s_occ': [v for day in self.table['p_occ']['week'] for v in day]}
@@ -509,30 +653,44 @@ class Join:
 
     def hour(self, h, watch=None):
         self.h, self.hourly, self.made_now, self.taken_before = h, dict(self.hours[h]), set(), {}
-        for name, tag in self.home.of_hour(h):
-            if name == 'season-running-sums' and self.since is None:
-                self.since = []
+        steps, at, self.giving = self.home.of_hour(h, []), 0, []
+        while at < len(steps):
+            (name, tag), at = steps[at], at + 1
+            g = self.home.group_of(tag)
+            if name == 'season-running-sums' and self.since[g] is None:
+                self.since[g] = []
             if name == 'running-mean-outdoor-temperature':
                 self.day_before, self.today = self.today, []
             if name == 'occupancy-for-shutters':
                 self.hourly['p_s_occ'] = self.table['p_occ']['week'][int(self.now['legal-time', '']['jsem']) - 1]
-            season = self.now.get(('season-of-the-day', ''))
+            season = self.now.get(('season-of-the-day', g))
             found = self.run(name, tag, watch)
             if name == 'legal-time':
                 self.j = int(found['j'])
             if name == 'occupancy-for-shutters':
                 self.hourly['p_s_occ'] = self.hours[h]['p_s_occ']
             if name == 'season-day-totals':
-                self.days = [{**found, 'Aut_ch_pro': season['Aut_ch_pro'], 'Aut_ch_eff': self.daily['running-season-of-a-group', ''][self.j - 1]['Aut_ch_eff'] if ('running-season-of-a-group', '') in self.daily else season['Aut_ch_pro']}, *self.days[:28]]
-                self.since = []
+                running = self.daily.get(('running-season-of-a-group', g))
+                self.days[g] = [{**found, 'Aut_ch_pro': season['Aut_ch_pro'], 'Aut_ch_eff': running[self.j - 1]['Aut_ch_eff'] if running else season['Aut_ch_pro']}, *self.days[g][:28]]
+                self.since[g] = []
+            if name == 'zone-air-balance' and self.home.groups:      # who gives air to the hall is known only now. The steps so far are the same
+                flows = {one: small(x) for one, x in zip(self.home.groups, found['q_m_hall'], strict=True)}
+                if min(flows.values()) < 0 < max(flows.values()):
+                    self.giving = [one for one, x in flows.items() if x < 0]
+                    steps = self.home.of_hour(h, self.giving)
+                    if steps[at - 1] != (name, tag):
+                        raise NoValue(f'hour {h}: zone-air-balance is not at the same place in both orders')
         self.today.append(self.now['outdoor-climate', '']['T_e'])
-        if self.since is not None:
-            self.since.append({key: self.now[source, ''][output] if (source, '') in self.now else 0 for key, (source, output) in SINCE.items()})      # the Bbio has no generation
-        for key, past in self.month.items():
-            past.append(self.now[self.of_month(key), ''][key])
-            if self.stamp.get(('monthly-needs-of-a-group', '')) == h:
-                past.clear()
-        self.mass = [self.now['group-heat-balance', 'real-power']['theta_mq_end'], *self.mass[:336]]
+        for self.group in self.home.groups or ['']:
+            g = self.group
+            if self.since[g] is not None:
+                self.since[g].append({key: self.of_all_runs(source, output) for key, (source, output) in SINCE.items()})
+            for key, past in self.month[g].items():
+                past.append(self.of_group(self.of_month(key))[key])
+                if self.stamp.get(('monthly-needs-of-a-group', g)) == h:
+                    past.clear()
+            self.mass[g] = [self.of_group('group-heat-balance', 'real-power')['theta_mq_end'], *self.mass[g][:336]]
+        self.group = ''
         self.prev2, self.prev = self.prev, dict(self.now)
 
 
@@ -582,7 +740,7 @@ def calculations(data):
 
 def full_address(home, name, tag):
     """The address with its thing, also for the house."""
-    thing, run = home.full(name, tag) or (home.rooms[-1], tag)
+    thing, run = home.full(name, tag) or home.place_of(tag)
     return address(name, '/'.join(filter(None, (thing, run))))
 
 
@@ -593,7 +751,7 @@ def shown(home, watch):
     for name, tag, given, found in watch:
         if (name, tag) in own:
             rows.append({'step': full_address(home, name, tag), 'inputs': given, 'results': found})
-        elif not ELEMENT.fullmatch(tag):
+        elif not ELEMENT.fullmatch(tag.rpartition('/')[2]):
             rows.append({'step': full_address(home, name, tag), 'results': found})
     return tidy(rows)
 
@@ -607,7 +765,7 @@ def one_hour(home, h, start, standing):
         head, _, key = label.rpartition('.')
         join.start[(*names[head], key)] = value
         if key == 'theta_mq_past':
-            join.mass = list(value)
+            join.mass[home.group_of(names[head][1])] = list(value)
     for label, found in standing.items():
         join.now[names[label]] = join.last[names[label]] = found
         join.stamp[names[label]] = 0
@@ -621,6 +779,12 @@ def calculate(name):
     for kind, data in calculations(read(name)).items():
         found[kind] = one_year(name, data, found)
     return found
+
+
+def one_number(found):
+    if len(found) != 1:
+        raise NoValue(f'a check that counts hours takes one number, and not {found}')
+    return found[0]
 
 
 def one_year(name, data, before):
@@ -640,7 +804,8 @@ def one_year(name, data, before):
     end = join.whole({o for one in of.values() for o in one}, each_hour)
     if missing := data['hours'].keys() - hours.keys():
         raise SystemExit(f'{name}: no such hour: {missing}')
-    counts = {c: tidy(rules[c](*([flat([x])[0] for x in join.series[o]] for o in one))) for c, one in of.items()}
+    amount = {c['name']: sum if c['rule'] == 'kWh' else one_number for c in data['checks']}         # energy with one number for each group is added up
+    counts = {c: tidy(rules[c](*([amount[c](flat([x])) for x in join.series[o]] for o in one))) for c, one in of.items()}
     return {'hours': {k: hours[k] for k in data['hours']}, 'year': {full_address(home, *k): tidy(end[address(*k)]) for k in home.steps('end')}, 'checks': counts}
 
 
@@ -693,25 +858,36 @@ def sources(name):
     return lines, faults
 
 
+def asked(home, name, tag, c):
+    """(input, its declaration, emitter) for all inputs of a calculation. The emitter is None unless the building describes each one, and no rule gives the list."""
+    for key, item in {**c['inputs'], **(c.get('state') or {})}.items():
+        emitters = home.emitters(name, tag, key) if home.rule(name, tag, key) is None else []
+        yield from ((key, item, emitter) for emitter in emitters or [None])
+
+
 def sources_of(data):
     home, lines, faults, used = Joined(data), [], [], set()
     for part, hour in (('once', 0), ('hour', 1), ('hour', 9), ('hour', 33), ('hour', 25), ('end', 0)):
         steps = home.of_hour(hour) if part == 'hour' else home.steps(part)
         for at, (step, tag) in enumerate(steps):
-            c, where = component(step), full_address(home, step, tag)
-            things = where.partition('@')[2]
-            for key, item in {**c['inputs'], **(c.get('state') or {})}.items():
+            c, here = component(step), full_address(home, step, tag)
+            things = here.partition('@')[2]
+            beside = {}
+            for key, item, emitter in asked(home, step, tag, c):
+                where = f'{step}@{emitter}' if emitter else here
                 if key == 'h' and 'from' not in item or step in LISTS and item.get('per') or (step, key) == ('long-heat-storage', 'hour'):
                     continue
                 state, rule = key in (c.get('state') or {}), home.rule(step, tag, key)
-                links = home.links(step, tag, key, item) if rule is None and item.get('from') else []
-                place, value = home.value(step, tag, key, item) if rule is None else (None, None)
+                links = home.links(step, tag, key, item, emitter) if rule is None and item.get('from') else []
+                place, value = home.value(step, tag, key, item, emitter) if rule is None else (None, None)
                 if place and hasattr(home.files, 'label'):
-                    place = place.replace('house.json', home.files.label)
+                    place = place.replace('house-flats.json', home.files.label).replace('house.json', home.files.label)
                 first_pass = (step, tag, key) in home.first and (step, tag) in steps[at + 1:]
                 if part == 'hour' and not state and not item.get('step') and not first_pass:
                     faults += [f'{where}.{key}: {full_address(home, source, t)}.{output} comes later in the hour, or not at all' for source, t, output in links
                                if component(source)['how_often']['is'] == 'hour' and source not in ONCE_IS_ENOUGH and (source, t) not in steps[:at]]
+                if state:       # without this the first value would hold all year
+                    faults += [f'{where}.{key}: {full_address(home, source, t)}.{output} is never calculated' for source, t, output in links if (source, t) not in home.calculated]
                 if part == 'once' and not first_pass:
                     faults += [f'{where}.{key}: {full_address(home, source, t)}.{output} comes later' for source, t, output in links if (source, t) not in steps[:at]]
                 if rule is None and not links and value is None and ('initial' not in item or item.get('from')) and key not in home.files.hourly:
@@ -726,15 +902,22 @@ def sources_of(data):
                 words = [k for k, i in c['inputs'].items() if len({(source, output) for source, _, output in links}) > 1 and i.get('per') == item.get('per') and 'one_of' in i and not i.get('from') and home.rule(step, tag, k) is None]
                 if item.get('per') and words:
                     faults.append(f'{where}.{key}: only the order of its {len(links)} links says which of them belongs to a word of {", ".join(words)}. Name them in given')
+                if item.get('per') and len(links) > 1 and 'sum' not in (item.get('collect') or {}):
+                    beside.setdefault(item['per'], {})[key] = [full_address(home, s, t).partition('@')[2].partition('/')[0] for s, t, _ in links]
                 thing = things.partition('/')[0]
-                scope = next((one for one in (things, thing, *(home.rooms if thing in home.rooms else ())) if (one, step, key) in home.values), None)
+                scope = next((one for one in (emitter, things, thing, *(home.rooms if home.of_the_house(thing) else ())) if (one, step, key) in home.values), None)
                 if scope:
                     used.add((scope, step, key))
                     if (rule is not None or links) and 'initial' not in item:
                         faults.append(f'{where}.{key}: a value in data, and also {"a rule" if rule is not None else "a link that holds"}')
                 text = f'rule: {rule.text if isinstance(rule, Rule) else rule}' if rule is not None else 'link: ' + ', '.join(f'{full_address(home, s, t)}.{o}' for s, t, o in links) if links else f'{place}: {value}'
                 lines.append(f'{where}.{key} <- {text}')
+            for per, lists in beside.items():        # Q_fou[1] and Q_cef[1] must mean the same heater
+                for n, key in enumerate(lists):
+                    if first := next((one for one in list(lists)[:n] if sorted(lists[key]) == sorted(lists[one]) and lists[key] != lists[one]), None):
+                        faults.append(f'{where}.{key}: its links stand in the order {", ".join(lists[key])}, and those of {first} in the order {", ".join(lists[first])}. Name them in given')
     faults += [f'data: {one}@{scope}.{key} is used by nothing' for scope, one, key in home.values.keys() - used]
+    faults += [f'given: {full_address(home, step, tag)}.{key}: there is no such input' for step, tag, key in {**home.own, **home.first} if key not in component(step)['inputs'] and key not in (component(step).get('state') or {})]
     faults += [f'data: {row["at"]}, {row["component"]}: no source' for row in home.data['data'] if not str(row.get('source', '')).strip()]
     return list(dict.fromkeys(lines)), sorted(set(faults))
 
