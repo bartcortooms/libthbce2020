@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 218 |
-| Contradictions | Two places in the text disagree | 755 |
-| Gaps | The text does not say what to do, or leaves something undefined | 983 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 439 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 219 |
+| Contradictions | Two places in the text disagree | 760 |
+| Gaps | The text does not say what to do, or leaves something undefined | 992 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 441 |
 
 ## Errors
 
@@ -1378,6 +1378,17 @@ Status: Shown from the figure. No official correction known.
 - `all-for-a-part-of-the-hour`: The whole result of Eqs. 1321 and 1322 is a power while the machine runs, and Eq. 1327 lacks the part LR of the hour. Then nothing is used in an hour without hot water, and the COP of Eq. 1323 stays as printed.
 
 Status: Shown from the equations. No official correction known.
+
+### What does the compressor use if the full power in the table is less than the power at rest?
+
+[Hot water in one hour from a heat pump that also heats the rooms](components/heat-pump-hot-water-before-heating.yaml), `full-power-below-the-power-at-rest` · Eq. 1300, p. 816, with the 0.001 kW of sheet 16.4, p. 1434
+
+- `nothing` **(chosen)**: Nothing. All the heat then comes from the source.
+- `full-power`: The power of the table, without taking off the power at rest. The source then gives a little less.
+- `less-than-nothing`: A power below 0, as the equation gives. The source then gives more than all the heat.
+- `refused`: There is no result. Hardly any hybrid heat pump that makes hot water could then be calculated.
+
+Status: Shown from the equation. No official answer known.
 
 ### Is the power of the fan divided by the density of air as well?
 
@@ -5018,6 +5029,53 @@ Status: The definition settles it. No official answer known.
 - `largest`: A largest one, as the verb says.
 
 Status: No official answer known.
+
+### If a cell beside the pivot was tested too, with another kind of proof, which proof counts for it?
+
+[Where a hybrid heat pump leaves the hot water to its boiler](components/hot-water-table-of-a-hybrid-heat-pump.yaml), `proof-of-other-cells` · {COR(i,j)}ecs, pp. 1433 and 1436, against p. 757
+
+- `that-of-the-pivot` **(chosen)**: That of the pivot, for the whole table. Enter that word for every tested cell in heat-pump-performance-table.
+- `its-own`: Its own. This component gets only the proof of the pivot, so it cannot compare such a cell before its correction.
+
+Status: No official answer known. It matters only with two kinds of proof in one table.
+
+### Does the power of these cells become 0 or 1 W?
+
+[Where a hybrid heat pump leaves the hot water to its boiler](components/hot-water-table-of-a-hybrid-heat-pump.yaml), `almost-nothing-or-nothing` · Aim 3, p. 1432, and the title of step 3, pp. 1433 and 1434, against its formula and Tableau 356, pp. 1434 and 1435
+
+- `one-watt` **(chosen)**: 1 W, the printed 0.001 in kW (p. 750).
+- `nothing`: 0. The general sheet does not accept a table with such a cell (p. 762, which p. 782 applies to hot water). The heat pump would then make no hot water in that hour and be free for the rooms.
+
+Status: The text itself settles it. No official answer known.
+
+### Does the heat pump stop when one of its two limits is passed, or only when both are?
+
+[Outdoor temperature below which a hybrid heat pump leaves the heating to its boiler](components/limits-of-a-hybrid-heat-pump.yaml), `number-or-words` · Lim_Theta, p. 1431: the number 2 with the words « l’une ou l’autre température de source », against the list on p. 751 and Eq. 1296, p. 814. Also pp. 1592 and 1595
+
+- `one-is-enough` **(chosen)**: When one of them is passed, as the words say. It is number 1 in the list of the general sheet.
+- `both-are-needed`: Only when both are passed, as number 2 of the general sheet.
+
+Status: No official answer known. Two judges who saw only the pages chose this apart from each other, 93 and 97 % sure.
+
+### Do these limits hold for heating the rooms, for making hot water, or for both?
+
+[Outdoor temperature below which a hybrid heat pump leaves the heating to its boiler](components/limits-of-a-hybrid-heat-pump.yaml), `limits-for-which-service` · The words « en ECS » beside Lim_Theta, p. 1431, and Theta_Max_Av, p. 1432, against the heading and the first sentences of 16.4.3.2, p. 1431
+
+- `rooms` **(chosen)**: For heating the rooms. For hot water the heat pump has the limits of its maker.
+- `hot-water-too`: For both. Give the results to heat-pump-hot-water-before-heating as well.
+- `hot-water-only`: For hot water only. The rooms are heated by the heat pump in any weather that its maker allows.
+
+Status: No official answer known.
+
+### If the boiler alone makes the hot water in a tank, what does the generation contain?
+
+[Outdoor temperature below which a hybrid heat pump leaves the heating to its boiler](components/limits-of-a-hybrid-heat-pump.yaml), `tank-of-the-boiler` · Kind 2 on p. 1431: the sentences against the list of parts
+
+- `tank-with-the-boiler` **(chosen)**: A tank with the boiler as its only heater, and the heat pump beside it for the rooms.
+- `tank-with-the-heat-pump`: The heat pump as main heater of the tank, as the name « source_ballon_base » in the list says.
+- `no-tank`: No tank, because the list has none. The boiler makes hot water while it is used.
+
+Status: The sentences settle it. No official answer known.
 
 ### Which part of the ducts loses heat outside the heated rooms, 0.75 or the part that the leaks use?
 
@@ -13277,6 +13335,89 @@ Status: No official answer known.
 - `True`: Yes, every value.
 
 Status: The text itself settles it. No official answer known.
+
+### Does a second tested cell keep its value, or is the whole table calculated from the pivot?
+
+[Where a hybrid heat pump leaves the hot water to its boiler](components/hot-water-table-of-a-hybrid-heat-pump.yaml), `entered-cells-beside-the-pivot` · Aims 1 and 2 and the last kind of test, p. 1432, with step 2, p. 1433
+
+- `kept` **(chosen)**: It keeps its value, as in the general sheet. If its COP is below 2.3, it loses its power like any other cell.
+- `from-the-pivot`: Every cell but the pivot is calculated. Enter only the pivot in heat-pump-performance-table.
+
+Status: No official answer known.
+
+### While the heat pump warms the tank with almost no power, can it heat the rooms in the same hour?
+
+[Where a hybrid heat pump leaves the hot water to its boiler](components/hot-water-table-of-a-hybrid-heat-pump.yaml), `hour-of-a-heat-pump-that-is-left-out` · Step 3, p. 1434, with Eqs. 1293, 1319 and 1320, pp. 813 and 818
+
+- `busy` **(chosen)**: No. The tank asks for more than the few watt-hours that it can give, so its hot water takes the whole hour. The boiler heats the rooms.
+- `free`: Yes. The heat pump is out of use for hot water and has the whole hour for the rooms.
+
+Status: No official answer known. Two judges who saw only the pages chose this apart from each other, 85 and 78 % sure.
+
+### What if the maker gives narrower limits for heating, for example no work below 5 °C outdoors or above 55 °C in the water?
+
+[Outdoor temperature below which a hybrid heat pump leaves the heating to its boiler](components/limits-of-a-hybrid-heat-pump.yaml), `limits-of-the-maker` · Theta_Max_Av and Theta_min_am, p. 1432, with 16.4.3.4, p. 1434, and p. 814
+
+- `those-of-the-sheet` **(chosen)**: They do not count. The two values of this sheet take their place.
+- `the-narrower`: The narrower limit counts on each side. Give heat-pump-in-an-hour the higher of the two outdoor temperatures and the lower of the two water temperatures.
+
+Status: No official answer known. Two judges who saw only the pages chose this apart from each other, both 72 % sure.
+
+### Is the COP in the formula the one that was entered, or the one after the correction for its proof?
+
+[Outdoor temperature below which a hybrid heat pump leaves the heating to its boiler](components/limits-of-a-hybrid-heat-pump.yaml), `corrected-or-entered-cop` · COPpivot, p. 1432, with Eq. 1238, p. 763, and p. 1433
+
+- `corrected` **(chosen)**: The corrected one, which the calculation uses. A tested value that is not certified has lost a tenth, and a declared one a fifth or more, because it stops at 3.5 (p. 763).
+- `entered`: The one that was entered. Pass that. A machine without a certificate then works in colder weather than its COP in the calculation justifies.
+
+Status: No official answer known.
+
+### Is it the pivot COP for heating or that for hot water?
+
+[Outdoor temperature below which a hybrid heat pump leaves the heating to its boiler](components/limits-of-a-hybrid-heat-pump.yaml), `pivot-of-which-service` · COPpivot, p. 1432. A heat pump for both has two tables
+
+- `heating` **(chosen)**: That for heating.
+- `hot-water`: That for hot water, at 7 °C outdoors and 45 °C. Pass that.
+
+Status: No official answer known.
+
+### Which departure temperature counts if a house has two networks, for example a warm floor and radiators, or none that is entered?
+
+[Outdoor temperature below which a hybrid heat pump leaves the heating to its boiler](components/limits-of-a-hybrid-heat-pump.yaml), `several-networks` · θdep_dim_ch, p. 1432, with Table 95, p. 571
+
+- `highest` **(chosen)**: The highest. With a constant return temperature, for which the design departure is not entered, it is the design return plus the design drop.
+- `each-its-own`: That of each network. The heat pump then has a limit for each, which the general sheet cannot use.
+
+Status: No official answer known.
+
+### How do the heat pump and the boiler share the heating above the limit?
+
+[Outdoor temperature below which a hybrid heat pump leaves the heating to its boiler](components/limits-of-a-hybrid-heat-pump.yaml), `heat-pump-first` · 16.4.2, p. 1430, and 16.4.3.2, p. 1431, with p. 654
+
+- `heat-pump-then-boiler` **(chosen)**: The heat pump gives what it can, and the boiler the rest in the same hour.
+- `never-together`: One of them works in an hour. If the heat pump is too weak, the boiler gives everything.
+- `by-their-power`: Both together, each by its nominal power.
+
+Status: No official answer known. The pages lead to the choice.
+
+### If the heat pump warms the tank first, where does the boiler add its heat?
+
+[Outdoor temperature below which a hybrid heat pump leaves the heating to its boiler](components/limits-of-a-hybrid-heat-pump.yaml), `boiler-in-or-after-the-tank` · Kind 3 on p. 1431, and p. 1434, with Tableau 291, p. 1155
+
+- `in-the-tank` **(chosen)**: In the same tank, as a backup inside (type 1 of the table).
+- `in-a-second-tank`: In a second tank behind the first (type 2).
+- `after-the-tank`: Behind the tank, in the water that flows to the taps (type 3).
+
+Status: No official answer known. Two judges who saw only the pages chose this apart from each other, 75 and 78 % sure.
+
+### What holds for a product outside the limits of the sheet, for example a heat pump of 8 kW?
+
+[Outdoor temperature below which a hybrid heat pump leaves the heating to its boiler](components/limits-of-a-hybrid-heat-pump.yaml), `outside-the-scope` · 16.4.2, p. 1430
+
+- `other-rules` **(chosen)**: This sheet does not hold. Describe the heat pump and the boiler as two separate machines, with the limits of the maker.
+- `refused`: It cannot be calculated at all.
+
+Status: No official answer known.
 
 ### What happens if a building is outside the limits?
 
@@ -21681,6 +21822,24 @@ Status: The definition settles it. No official answer known.
 - `of-all`: Of all. Divide it by the number of machines before you enter it.
 
 Status: The equation settles it. No official answer known.
+
+### Is the COP compared with 2.3 before or after a tested value without a certificate loses its tenth?
+
+[Where a hybrid heat pump leaves the hot water to its boiler](components/hot-water-table-of-a-hybrid-heat-pump.yaml), `cop-that-is-compared` · {Performance(i,j)}ecs in step 3, p. 1434, with the lists on pp. 750 and 1436
+
+- `before` **(chosen)**: Before. The table that is entered decides.
+- `after`: After. The COP that the calculation uses decides.
+
+Status: The definition of the name settles it. For the limit of the heating we take the COP after the correction, see the reading corrected-or-entered-cop of limits-of-a-hybrid-heat-pump. No official answer known.
+
+### Does a tested COP without a certificate lose its tenth once or twice?
+
+[Where a hybrid heat pump leaves the hot water to its boiler](components/hot-water-table-of-a-hybrid-heat-pump.yaml), `tenth-counted-once-or-twice` · Step 2, p. 1433: the table is calculated by 8.23.3.4.1, and the number 2 of its proof is kept
+
+- `once` **(chosen)**: Once.
+- `twice`: Twice, first when the table is filled with Eqs. 1238, 1256 and 1257 and again when the general sheet reads it with the number 2.
+
+Status: The text itself settles it. No official answer known.
 
 ### Is it the temperature of the weather file, or the one corrected for the altitude of the house?
 

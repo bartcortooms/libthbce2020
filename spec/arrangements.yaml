@@ -21,6 +21,7 @@ second-of-two-tanks: 'Two tanks stand in a row for the same water, and this is t
 four-equal-zones: 'The four zones of the tank are equally large. So it is without a backup heater inside, and with one that warms half of the tank (f_aux = 0.5, p. 1091).'
 heater-without-a-tank: 'The heater gives its heat for this service at once and not to a tank. Ask it for heating and for hot water apart: a boiler can warm a tank for one of them and serve the other directly (pp. 667 and 1156). The word is then true of its results for the other one only, and of the generation for that service. It is also true of a cascade whose last heater gives its heat at once behind a tank. For cooling it is always true.'
 heat-pump-without-limits: 'The heater is a heat pump, and no lack of extracted air limits its power.'
+hybrid-heat-pump: 'The heater is the heat pump of a hybrid product: a small electric heat pump and a gas or oil boiler with one control (sheet 16.4, p. 1430). The boiler of the product is not meant, nor a heat pump and a boiler that were bought apart.'
 co2-heat-pump: 'The heater is a CO2 heat pump of sheet 16.5. It makes hot water only and takes in water at the temperature of the mains (p. 1443). The one of sheet 16.21 is not meant.'
 on-the-return-of-the-heating: 'The heater is a heat pump water heater of sheet 16.12, which takes its heat from the water that comes back from a floor heating or another loop of 20 to 35 °C (p. 1590). A heat pump on the water loop of a building is not meant.'
 burns-wood: The cogeneration unit burns wood.

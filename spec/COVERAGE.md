@@ -1,6 +1,6 @@
 # What of Annexe III is covered
 
-**2,382 of 3,387 equation numbers are cited (about 70 %). 15 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**2,382 of 3,387 equation numbers are cited (about 70 %). 14 of the 124 sheets in the table have nothing: no component and no cited equation.**
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026. STATUS.md may not list the newest components yet.
 
@@ -125,7 +125,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 16.1 | Windows that preheat fresh air (Ridoret) | 1410–1416 | 13 of 13 | [air-warming-window-factors](components/air-warming-window-factors.yaml), [air-warming-window-flow](components/air-warming-window-flow.yaml) | – | Every numbered equation is cited. Table 343, a rule for the product, stands in words only. |
 | 16.2 | Chimney heat exchanger on a wood stove (Poujoulat) | 1417–1428 | 0 of 3 | – | 2567–2569 | Nothing written yet. |
 | 16.3 | Heat pumps for three uses (Aldes T.One, Hitachi Triple C) | 1429–1429 | 0 of 1 | – | 2570 | Nothing written. The sheet refers to 8.23 and sets one parameter. |
-| 16.4 | Hybrid heat pumps, electric and gas | 1430–1436 | none | – | – | Nothing written. Rules for the data, with formulas that have no numbers. |
+| 16.4 | Hybrid heat pumps, electric and gas | 1430–1436 | none | [hot-water-table-of-a-hybrid-heat-pump](components/hot-water-table-of-a-hybrid-heat-pump.yaml), [limits-of-a-hybrid-heat-pump](components/limits-of-a-hybrid-heat-pump.yaml) | – | Rules for the data, with formulas that have no numbers. The machine itself is a heat pump of 8.23 and a boiler of 8.19. |
 | 16.5 | CO₂ heat pumps for hot water | 1437–1447 | 2 of 12 | [co2-heat-pump-performance-table](components/co2-heat-pump-performance-table.yaml) | 2571, 2574–2582 | Nothing is missing. The other numbers repeat equations of the electric heat pump (8.23), whose components are used with this table. The electric element for breakdowns (p. 1438) is not calculated. |
 | 16.6 | Heat pumps on extracted air for heating and hot water (NIBE) | 1448–1472 | 0 of 21 | [extract-air-heat-pump-at-full-load](components/extract-air-heat-pump-at-full-load.yaml), [extract-air-heat-pump-part-load-data](components/extract-air-heat-pump-part-load-data.yaml), [extract-air-heat-pump-performance-table](components/extract-air-heat-pump-performance-table.yaml), [extract-air-heat-pump-source](components/extract-air-heat-pump-source.yaml) | 2583–2603 | The numbered equations repeat those of the electric heat pump (8.23), whose components are used with the tables of this sheet. Finding the pivot between two tests at other air flows is left to the caller. |
 | 16.7 | Heat source of the NIBE heat pumps | 1473–1480 | 2 of 10 | [extract-air-heat-pump-source](components/extract-air-heat-pump-source.yaml) | 2604–2607, 2610–2613 | The other numbers repeat the sources of 8.26 or are named in a text. |
@@ -165,7 +165,7 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 Counted on 23 December 2026.
 
 - The equation numbers of the Annexe run from 1 to 3,387. 834 of them are in part 16.
-- 2,382 are cited by at least one of the 265 components, about 70 %.
+- 2,382 are cited by at least one of the 267 components, about 70 %.
 
 A script takes the numbers at the right margin of the PDF’s text, sheet by sheet, and compares them with the single numbers, lists and ranges under `eq` in each component.
 

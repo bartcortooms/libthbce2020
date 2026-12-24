@@ -134,7 +134,6 @@ untaken:
       heat-pump-air-source-fans: [W_aux_am]
       heat-pump-extract-air-limit: [Pech_source_amont_maxi]
       heat-pump-part-load-data: [Taux_util]
-      heat-pump-performance-table: [COP_pivot]
       heat-pump-soil-source: [theta_f]
       heat-pump-source-pumps: [W_aux_am]
       heat-pump-water-source: [theta_f]

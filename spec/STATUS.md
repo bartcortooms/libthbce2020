@@ -108,6 +108,8 @@ Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA
 | [gas-engine-heat-pump-in-an-hour](components/gas-engine-heat-pump-in-an-hour.yaml) | 1371–1401 | One reader, 127 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [gas-engine-heat-pump-part-load-data](components/gas-engine-heat-pump-part-load-data.yaml) | 1369 | One reader, 10 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [gas-engine-heat-pump-power-tables](components/gas-engine-heat-pump-power-tables.yaml) | 1367, 1368, 1370 | Two readers of the tables, 141 cases | Yes, then corrected | 0 | Python, agrees | Has none |
+| [hot-water-table-of-a-hybrid-heat-pump](components/hot-water-table-of-a-hybrid-heat-pump.yaml) | None with a number | One reader, 12 cases | Yes, then corrected | 2 of 376 | Python, agrees | Has none |
+| [limits-of-a-hybrid-heat-pump](components/limits-of-a-hybrid-heat-pump.yaml) | None with a number | One reader, 8 cases | Yes, then corrected | 3 of 93 | Python, agrees | Has none |
 | [limits-of-a-water-heater-on-solar-panels](components/limits-of-a-water-heater-on-solar-panels.yaml) | None with a number | One reader, 24 cases | Yes, then corrected | 1 of 29, without effect | Python, agrees | Has none |
 | [solar-air-degree-hours](components/solar-air-degree-hours.yaml) | None with a number | One reader, 1 case | Yes, then corrected | 0 of 16 | Python, agrees | Has none |
 | [solar-air-ducts](components/solar-air-ducts.yaml) | 3296–3298, 3301, 3302 | One reader, 9 cases | Yes, then corrected | 6 of 220: the test for a length of 0 | Python, agrees | Has none |
