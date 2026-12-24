@@ -35,6 +35,22 @@ class Buildings(unittest.TestCase):
                 self.assertAlmostEqual(total('heating asked'), total('heating given'), places=3)
                 self.assertEqual(count.get('gas of the boiler, kWh'), count.get('gas of the home, kWh'))
 
+    def test_the_power_found_gives_the_temperatures_promised(self):
+        '''heating-and-cooling-need predicts what group-heat-balance then finds. A trial power for another floor area breaks this, and nothing else shows it.'''
+        first, compared = lambda x: x[0] if isinstance(x, list) else x, 0
+        for name in NAMES:
+            for part, one in results(name).items():
+                for kind, hour in one['hours'].items():
+                    found = {row['step']: row['results'] for row in hour['expected']}
+                    for step, need in found.items():
+                        balance = found.get(step.replace('heating-and-cooling-need', 'group-heat-balance') + '/real-power')
+                        if step.startswith('heating-and-cooling-need@') and balance:
+                            for n, key in enumerate(f'theta_{x}_{when}' for when in ('mean', 'end') for x in ('i', 's', 'mq', 'rm')):
+                                with self.subTest(name, calculation=part, hour=kind, value=key):
+                                    self.assertAlmostEqual(first(balance[key]), need['theta'][n + n // 4], places=6)
+                            compared += 1
+        self.assertGreater(compared, 10)
+
     def test_an_office(self):
         found = results('office-with-electric-radiators')
         year = lambda part, step, key: found[part]['year'][step][key]

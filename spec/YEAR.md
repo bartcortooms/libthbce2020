@@ -397,7 +397,7 @@ As in the Bbio, compare the hours of a day from the state that the file gives fo
 
 ## A new building
 
-The file `order.yaml` is for the known homes. This is how to make the order and the given values for another one. An AI agent went this way on 24 December 2026, for the boiler of [`year/buildings`](year/buildings), without its order, its rules and its results. All results then agreed with the published ones to 1e-9. On the same day it put together a house that nobody had calculated: two storeys, a floor heating below and radiators above, and one heat pump for the rooms and a tank. Below it is called the two-storey house. Its own program and `join.py` then gave the same Cep and the same DH, but only after one mistake in its order was found. Both were still wrong: both had the trial power of the known home, 1000 W, in their data. The right values are a Cep of 46.43 and a DH of 481.00. So two programs that agree say nothing about data that they share. That tests the way and the fit of the parts. It does not test a reading.
+The file `order.yaml` is for the known homes. This is how to make the order and the given values for another one. An AI agent went this way on 24 December 2026, for the boiler of [`year/buildings`](year/buildings), without its order, its rules and its results. All results then agreed with the published ones to 1e-9. On the same day it put together a house that nobody had calculated: [`house-with-floor-heating-and-radiators`](year/buildings/house-with-floor-heating-and-radiators.yaml), with two storeys and one heat pump for the rooms and a tank. Below it is called the two-storey house. Its own program, written before it saw the answer of `join.py`, and `join.py` then gave the same Cep and the same DH, but only after one mistake in its order was found. Both were still wrong: both had the trial power of the known home, 1000 W, in their data. The right values are a Cep of 46.43 and a DH of 481.00. So two programs that agree say nothing about data that they share. That tests the way and the fit of the parts. It does not test a reading.
 
 **1. Take the nearest known home.** Its rooms, emitters, pipes, ventilation and taps stay. Take its steps up to `extract-fan` as they are. You only have to order the equipment. These are the nearest for some equipment:
 
@@ -418,7 +418,7 @@ The file `order.yaml` is for the known homes. This is how to make the order and 
 | `house.json`: areas and volume | `A_gr`, `A_z`, `SU_gr`, `SHAB_gr`, `V`, `Nb_lgt`, and the walls, bridges and windows |
 | `house.json`: heights | `h_zone`, `h_plancher`, `dz_ouv`. The last runs from the bottom of the lowest window to the top of the highest one in the home, so over both storeys |
 | `house.json`: air of the Bbio | The four `q_spec_…`, which depend on the number of main rooms, bathrooms and toilets |
-| `house-cep.json` and `house-dh.json`: air | The flows of the outlets, one for each, `M` and `M_prime` of the inlets, and the two powers of extract-fan |
+| `house-cep.json` and `house-dh.json`: air | The flows of the outlets, one for each, `M` and `M_prime` of the inlets, and the two powers of extract-fan. The inlets count in the Bbio too. Without them there the two-storey house has 56.0 in place of 59.0, and nothing stops |
 | `house-cep.json`: areas and heights | `h_sp`, the height of the ceiling, for each emitter. `A_l` of electricity-of-appliances, `A_gr` of pipes-between-groups, and in a home with a stove `S_A`, `S_B` and `S_SDB` |
 | `house-cep.json`: pipes | `L_vc`, `L_hvc`, `q_nom_ch`, `q_resid`, `q_resid_ds` and `P_aux_ch`. Those for cooling are in `house-cooled.json` |
 | `house-cep.json`: hot water | `Nb_lgt_e`, `App_ecs` (the largest bath or shower), and the volume and losses of the tank |
@@ -431,7 +431,7 @@ Values for each m² or m³ stay as they are, such as `Q_4Pa_mesure`.
 
 **3. List the calculations.** One line for each component, thing and run. Some run once for the heating and once for the hot water, such as generation-control. Others run once for both, such as generation-totals. `runs` and `how_to_use` say so.
 
-A floor heating and radiators in one group are two emitters on two networks. temperatures-of-the-heating-pipes and losses-of-the-heating-pipes run once for each network, and each run gets the demand of its own emitter only. pipes-between-groups then runs once, with a list of two in the same order everywhere. Both elements take the restart and the temperature of the one group.
+A floor heating and radiators in one group are two emitters on two networks. temperatures-of-the-heating-pipes and losses-of-the-heating-pipes run once for each network, and each run gets the demand of its own emitter only. pipes-between-groups then runs once, with a list of two in the same order everywhere. Both elements take the restart and the temperature of the one group. The links add up what belongs to one group, so these lists need rules: see `given` of the two-storey house.
 
 **4. Put them in order.** `how_to_use` gives the order inside a group of components, such as a tank. Between groups the links decide: a link without `step` needs a source higher up.
 
@@ -586,6 +586,19 @@ The calculation stops by itself if the coils have the wrong `sens`, if a unit th
 **How far to trust it.** An AI agent wrote a second program from this folder. It got the building and the state at the start of nine hours, but no results and no order. The nine hours agreed at once. The years of Th-D and Th-C did not: it found a Cep of 112.394 and we had 112.284. **The second program was right.** Ours gave extra-ventilation of the unit for both sides the temperature of the east side twice, and never that of the west side. The nine hours could not show it, because their start values came from the same program. After the repair the 30 million hourly results that both programs give agree to 5e-9, and all results of the years to 1e-8. So compare whole years too, not single hours alone. This shows that the parts fit. It does not show that a reading is right.
 
 The cooling lump sum is 0 here, because the groups are cooled. So nothing tests the way from the DH to the Cep.
+
+### What one change does to an ordinary house
+
+The two-storey house has 108 m², a heat pump, shutters, and its large windows to the south. Each row changes one thing and nothing else, not even the size of the heat pump. Less is better in all three columns. House, weather and timetables are invented, so the numbers say nothing about a real house, nor whether it meets the limits. All come from the calculation, none is estimated. Two programs agree on the first two rows. The one in Go alone gave the next three, and `join.py` alone the last.
+
+| Change | Bbio, points | Cep, kWh/m² | DH, °C·h |
+| --- | --- | --- | --- |
+| None | 59.0 | 46.4 | 481 |
+| 5 cm less insulation (0.035 W/(m·K)) in walls, roof and floor | 75.5 | 52.5 | 529 |
+| The house turned round, so its large windows face north | 70.1 | 49.4 | 463 |
+| No shutters | 58.5 | 48.0 | 653 |
+| Air inlets of 120 m³/h in place of 60 | 62.5 | 47.0 | 482 |
+| In place of the heat pump the gas boiler and its 300 L tank of `boiler-with-one-tank-for-both-services` | 59.0 | 62.3 | 495 |
 
 ## What a builder still has to decide
 
