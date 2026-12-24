@@ -23,7 +23,10 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(' '))
   describe(name, () => {
     let browser
     beforeAll(async () => {
-      browser = await playwright[name].launch()
+      // A machine without a graphics card: Firefox then leaves WebGL out, unless it is told not to.
+      browser = await playwright[name].launch(
+        name === 'firefox' ? { firefoxUserPrefs: { 'webgl.force-enabled': true, 'webgl.disabled': false } } : {}
+      )
     }, 60000)
     afterAll(() => browser?.close())
     for (const [width, height] of [
@@ -47,22 +50,27 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(' '))
           )
         await calculated()
         expect(await page.locator('#tab-bbio').innerText()).toMatch(/71,7/)
-        const models = page.locator('.half canvas.model')
-        expect(await models.count()).toBe(2)
+        // Asked of the browser itself, not of the page: without WebGL the house has to be there in lines.
+        const drawsModels = await page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl2'))),
+          models = page.locator('.half canvas.model')
+        console.info(name, browser.version(), drawsModels ? 'with WebGL' : 'without WebGL')
+        expect(await models.count()).toBe(drawsModels ? 2 : 0)
+        expect(await page.locator('.half svg.house3d').count()).toBe(drawsModels ? 0 : 2)
         for (const model of await models.all()) expect((await model.evaluate(inkOf)).share).toBeGreaterThan(0.04)
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
 
         await page.getByRole('button', { name: 'Une heure', exact: true }).click()
+        expect(await page.locator('.heliodon').count()).toBe(drawsModels ? 1 : 0)
         const lit = new Set()
         await page.locator('#year-band').focus()
-        for (let i = 0; i < 24; i++) {
+        for (let i = 0; drawsModels && i < 24; i++) {
           await page.keyboard.press('ArrowDown')
           await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
           lit.add((await page.locator('.heliodon canvas').evaluate(inkOf)).sum)
         }
-        expect(lit.size).toBeGreaterThan(3)
+        if (drawsModels) expect(lit.size).toBeGreaterThan(3)
         await page.getByRole('button', { name: 'EN', exact: true }).click()
-        expect(await page.locator('.heliodon figcaption').innerText()).toMatch(/Follow the sun/)
+        if (drawsModels) expect(await page.locator('.heliodon figcaption').innerText()).toMatch(/Follow the sun/)
         expect(errors).toEqual([])
         await context.close()
       })
