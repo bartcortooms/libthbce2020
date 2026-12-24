@@ -80,7 +80,7 @@ readings:
   hour-of-the-stale-air:
     kind: contradiction
     question: Some air handling units calculate their hour twice, before and after the heating and cooling of the rooms. Which stale air does the heat pump get?
-    where: Eq. 1407, p. 919, with Figure 72, p. 358, and p. 388
+    where: Eq. 1407, p. 919, with Figure 72, p. 358, and pp. 388 and 389
     options:
       last-result:
         says: That of the second calculation if there is one, with the mean temperature of the rooms in this hour.
@@ -91,17 +91,17 @@ readings:
     chosen: last-result
     because: >
       Figure 72 lists the temperature and the flow of the stale air once, among the results after both calculations. Against it, the recalculated values
-      have a name of their own (p. 388), and the sheet of the source does not use it. Pages 1708 and 1712 give a heat pump in a ventilation unit the
+      have names of their own (pp. 388 and 389), and the sheet of the source does not use them. Pages 1708 and 1712 give a heat pump in a ventilation unit the
       recalculated values. The systems of extract-fan and balanced-ventilation-of-a-dwelling have one calculation only, with the rooms at the end of the
       hour before. The input decides, so no formula changes. Page 348 calls this one output of the unit the temperature « utilisée pour les machines
       thermodynamiques sur air extrait ».
     status: >
-      Figure 72 speaks for the chosen option, the names on p. 388 for the other. For balanced-ventilation-with-a-heat-pump the text says it. For the units of results-of-an-air-handling-unit it does not. No official answer known.
+      Figure 72 speaks for the chosen option, the names on pp. 388 and 389 for the other. For balanced-ventilation-with-a-heat-pump the text says it. For the units of results-of-an-air-handling-unit it does not. No official answer known.
     doubt:
       level: medium
       sign: inferred-both-ways
       would_choose: first-result
-      against: 'Page 388 gives the values of the second calculation a name of their own. The sheet that gives the heat pump its air (p. 919) does not use that name.'
+      against: 'Pages 388 and 389 give the values of the second calculation names of their own. The sheet that gives the heat pump its air (p. 919) does not use them.'
   air-of-a-heated-room:
     kind: wording
     question: What is the temperature for a heat pump water heater that stands in a heated room and takes its heat from the air there?

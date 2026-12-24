@@ -247,7 +247,7 @@ readings:
           Pcomp_pc: Pabs_pc - W_aux_0
     chosen: the-part-of-this-use
     because: >
-      Three flowcharts print it so. The machine at full load uses all of its power at rest, so taking off less leaves a compressor that is a little too strong, and that part is counted twice while it runs. The error is at most a quarter of the power at rest for each use, so at most half in an hour with both, and 0 if one use takes the whole hour. Page 1575 and the general sheet (Eq. 1300, p. 816) take off all of it.
+      Three flowcharts print it so. The machine at full load uses all of its power at rest, so taking off less leaves a compressor that is a little too strong, and that part is counted twice while it runs. Without the cost of the starts the error is at most a quarter of the power at rest for each use, so at most half in an hour with both, and 0 if one use takes the whole hour. The starts add at most 0.04 of that power. Page 1575 and the general sheet (Eq. 1300, p. 816) take off all of it.
     status: No official answer known.
     doubt:
       level: medium

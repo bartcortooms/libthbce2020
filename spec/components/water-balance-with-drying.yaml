@@ -309,7 +309,7 @@ readings:
         effect: not-calculated
     chosen: not-given
     because: >
-      No equation of the sheet gives or uses it. Page 388 uses it for a unit of type 3 or 4 that takes in air of the rooms again. See the reading mean-humidity-of-the-hour of stale-air-of-an-air-unit. The mean of Eq. 835 is another one. It counts only the time of the drying, and is 0 without drying. Sheet
+      No equation of the sheet gives or uses it. Page 388 uses it in the second calculation of a unit of type 3 or 4. See the reading mean-humidity-of-the-hour of stale-air-of-an-air-unit. The mean of Eq. 835 is another one. It counts only the time of the drying, and is 0 without drying. Sheet
       6.3 does ask for it (p. 388). A caller of that part of the sheet needs one of the other two options.
     status: No official answer known. No result here depends on it.
   which-share:

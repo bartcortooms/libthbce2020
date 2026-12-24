@@ -36,7 +36,7 @@ inputs:
 
 runs:
   neutral: { page: 358, meaning: 'the first calculation of the hour, before the needs of the rooms are known: "Modélisation en hypothèse zone neutre". A unit of type 1 has no other. The name is ours' }
-  active: { page: '358, 387', meaning: 'the second calculation, of an hour in which a unit of type 3 or 4 heats or cools the rooms. Leave it out in other hours. The name is ours' }
+  active: { page: '358, 387', meaning: 'the second calculation, of an hour in which a unit of type 3 or 4 heats or cools the rooms. Leave it out in other hours, such as those with stronger ventilation (p. 387). The name is ours' }
 
 equations:
   theta_souf_mel:

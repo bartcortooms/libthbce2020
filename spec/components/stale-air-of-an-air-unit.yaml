@@ -47,10 +47,10 @@ state:
 
 runs:
   neutral: { page: 358, meaning: 'the first calculation of the hour, before the needs of the rooms are known: "Modélisation en hypothèse zone neutre". A unit of type 1 has no other. The name is ours' }
-  active: { page: '358, 387', meaning: 'the second calculation, of an hour in which a unit of type 3 or 4 heats or cools the rooms. Leave it out in other hours. The name is ours' }
+  active: { page: '358, 387', meaning: 'the second calculation, of an hour in which a unit of type 3 or 4 heats or cools the rooms. Leave it out in other hours, such as those with stronger ventilation (p. 387). The name is ours' }
 
 equations:
-  theta_i_air: { unit: degC, per: group, basis: 'Eqs. 469 to 471, p. 374, and p. 388', is: "theta_i_moy if calcul == 'second' else theta_i_fin", meaning: 'temperature of the air of the rooms that counts: at the end of the hour before, or in the second calculation the mean of this hour. The name is ours' }
+  theta_i_air: { unit: degC, per: group, basis: 'Eqs. 470 and 471, p. 374, and p. 388', is: "theta_i_moy if calcul == 'second' else theta_i_fin", meaning: 'temperature of the air of the rooms that counts: at the end of the hour before, or in the second calculation the mean of this hour. The name is ours' }
   omega_i_air: { unit: '1', per: group, basis: 'Eq. 473, p. 374, and p. 388', is: "(omega_i_fin + omega_i_end) / 2 if calcul == 'second' else omega_i_fin", meaning: 'its humidity. See the reading mean-humidity-of-the-hour. The name is ours' }
   A_cond_rep_ext: { unit: m**2, per: group, basis: 'Described without a formula in Table 61, p. 348, and on p. 360. See the reading ducts-outside', is: (1 - Ratfuitevc_rep) * A_cond_rep, meaning: area of the extract ducts outside the heated volume }
   H_cond_rep_ext: { unit: W/K, per: group, eq: '395', page: 360, is: A_cond_rep_ext / (R_rep + R_surface), meaning: heat that these ducts lose per kelvin }
@@ -116,13 +116,22 @@ readings:
         says: That at the end of the hour before, as in the first calculation.
         sets:
           omega_i_air: omega_i_fin
+      end-of-this-hour:
+        says: That at the end of this hour, as a mean over the rooms.
+        sets:
+          omega_i_air: "omega_i_end if calcul == 'second' else omega_i_fin"
       over-the-whole-hour:
         says: The mean over the hour, along the curve of the balance of water.
         effect: not-calculated
     chosen: mean-of-start-and-end
     because: >
-      Page 388 asks for ωi,moy(h) in place of the value at the end of the hour before, and Table 89 lists it as a result, but no equation gives it. The mean of both ends is the simplest that uses the values that exist. It counts for air that the unit blows in again, and for water that evaporates in the stale air.
+      Page 388 asks for ωi,moy(h) in place of the value at the end of the hour before, and Table 89 lists it as a result, but no equation gives it. The mean of both ends is the simplest that uses the values that exist. It counts for air that the unit blows in again, and for water that evaporates in the stale air. Page 358 speaks of the mean of the hour and sets it apart from the value at the end of the hour before. Against it, Table 89 describes the symbol as a mean « à la fin du temps h ». Two judges who saw only the pages chose this apart from each other, 68 and 65 % sure.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: end-of-this-hour
+      against: 'Table 89 (p. 545) describes ωi,g,moy(h) as « Humidité absolue intérieure moyenne du groupe à la fin du temps h ».'
   hour-without-air:
     kind: gap
     question: What do the equations give in an hour in which the unit draws out no air at all?
@@ -215,7 +224,7 @@ readings:
           theta_i_bypass: sum_over(group, theta_i_air) / count(group) if q_m_rep_groupes == 0 else sum_over(group, q_m_rep_cond_g * theta_i_air) / q_m_rep_groupes
     chosen: end-of-the-hour-before
     because: >
-      Page 389 calls the paragraph identical and replaces only the temperature of the fresh air. Equation 494 prints θi,fin(h−1). Page 388 names the mean of this hour for the paragraph on the air drawn out, and not here. The new flows are the weights. Two judges who saw only the pages chose this apart from each other, 82 and 84 % sure.
+      Page 389 calls the paragraph identical and replaces only the temperature of the fresh air. Equation 494 prints θi,fin(h−1). Page 388 names the mean of this hour for the paragraph on the air drawn out, and not here. Against it, p. 358 takes the hour before in the first calculation only because the mean of this hour is not known yet. The new flows are the weights. Two judges who saw only the pages chose this apart from each other, 82 and 84 % sure.
     status: Read in the text of p. 389.
   ducts-outside:
     kind: wording

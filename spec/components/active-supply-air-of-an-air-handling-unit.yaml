@@ -4,7 +4,7 @@ version: 0.1.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
-  section: 6.3.3.5.1 and 6.3.3.5.8.1 to 6.3.3.5.8.4, Eqs. 571, 582 to 597 and 601
+  section: 6.3.3.5.1, 6.3.3.5.2.2 and 6.3.3.5.8.1 to 6.3.3.5.8.4, Eqs. 571, 575, 576, 582 to 597 and 601
   sheet: 6.3 C_VEN_CTA et Double_flux
 summary: >
   An air handling unit that heats or cools the rooms must blow in air of the right temperature. A unit with a constant flow (type 3) does so for the whole hour and changes the temperature. A unit with a variable flow (type 4) blows in air of a fixed temperature for a part of the hour. This component gives that part and the temperature that the air must have behind the coil, with the losses of the ducts.
@@ -35,7 +35,7 @@ inputs:
   q_m_sou_cond_g: { unit: kg/s, per: group, from: active-flows-of-an-air-handling-unit, run: active, meaning: 'mass that passes the supply fan for the group (Eq. 573)' }
   q_m_rep_cond_g: { unit: kg/s, per: group, from: active-flows-of-an-air-handling-unit, run: active, meaning: 'mass that passes the extract fan for the group, negative (Eq. 577). See the reading mean-of-the-rooms' }
   H_cond_sou_ext: { unit: W/K, per: group, from: supply-ducts-of-an-air-unit, run: neutral, meaning: 'heat that the supply ducts outside the heated volume lose per kelvin (Eq. 395, p. 360)' }
-  theta_lnc: { unit: degC, per: group, from: stale-air-of-an-air-unit, run: active, meaning: 'temperature around these ducts, calculated again (p. 388)' }
+  theta_lnc: { unit: degC, per: group, from: stale-air-of-an-air-unit, run: active, meaning: 'temperature around these ducts, calculated again (p. 388). See the reading temperature-around-the-ducts' }
   theta_souf2: { unit: degC, from: supply-fan-of-an-air-unit, run: active, meaning: 'air behind the supply fan, calculated again (p. 389)' }
   omega_souf2: { unit: '1', from: supply-fan-of-an-air-unit, run: active, meaning: its humidity }
   theta_nom: { unit: degC, meaning: 'type 4: temperature at the outlets that the project gives, printed θsou_nom_chaud for the run heating and θsou,nom,froid for cooling. Equation 591 prints the second with (h), but it is a datum of the project. We saw no default. Type 3: any number' }
@@ -82,7 +82,7 @@ readings:
           P_sys_max: C_souf * (theta_choisi - theta_i_unite) - P_ZN
     chosen: as-for-heating
     because: >
-      Reasons A and C. For the part τ of the hour the rooms get the air of the second calculation and for the rest that of the first (Eq. 614, p. 395). That covers the need only with the minus sign. Example: nominal air brings −4000 W, the first calculation −1000 W and the need is −1500 Wh. With the minus sign the unit works half the hour: 0.5 × 4000 + 0.5 × 1000 = 2500 W, which is 1000 + 1500. As printed it works 0.3 of the hour and brings 1900 W, so 600 Wh of the need are lost. Equation 584 has the minus sign too: at a full hour its need is the heat of the air less PZN. Against it, Eq. 592 is printed clearly.
+      Reasons A and C. Page 395 divides the hour into a part τ in active mode and the rest in neutral mode (Eq. 614, for the fans). So the rooms get the air of the second calculation for the part τ and that of the first for the rest. That covers the need only with the minus sign. Example: nominal air brings −4000 W, the first calculation −1000 W and the need is −1500 Wh. With the minus sign the unit works half the hour: 0.5 × 4000 + 0.5 × 1000 = 2500 W, which is 1000 + 1500. As printed it works 0.3 of the hour and brings 1900 W, so 600 Wh of the need are lost. Equation 584 has the minus sign too: at a full hour its need is the heat of the air less PZN. Against it, Eq. 592 is printed clearly.
       Two judges who saw only the pages chose this apart from each other, 87 and 90 % sure.
     status: Shown by the balance of heat. No official correction known.
     doubt:
@@ -108,14 +108,13 @@ readings:
           tau: "1 if type_centrale == '3' or depasse == 1 else (Q_besoin / one_hour / P_sys_max if Q_besoin != 0 else 0)"
     chosen: whole-hour-by-the-need
     because: >
-      Reason C. The equations set the time to 1, and the sentence above them speaks of the nominal flow, « on considère qu’on fonctionne à débit nominal ». At the nominal temperature too, the coil would give several times the need, and that heat would reach no balance of the rooms. The generation still has what was left over on its own account (Eq. 1028, p. 677). For every other whole hour the pages take the temperature that covers the need (Eqs. 583 and 584). Against it, p. 390 imposes the nominal temperature on this kind of unit, and names Eq. 583 only for a need that is too large.
-      Two judges who saw only the pages chose this apart from each other, 56 and 60 % sure.
+      Reason C. The equations set the time to 1, and the sentence above them speaks of the nominal flow, « on considère qu’on fonctionne à débit nominal ». At the nominal temperature too, the unit would add more than the need, such as twice the need if half the hour is enough, and that heat would reach no balance of the rooms. The generation still has what was left over on its own account (Eq. 1028, p. 677). For every other whole hour the pages take the temperature that covers the need (Eqs. 583 and 584). Against it, p. 390 imposes the nominal temperature on this kind of unit, and names Eq. 583 only for a need that is too large. Page 391 repeats that condition for heating directly below Eq. 588. Two judges who saw only the pages chose this apart from each other, 56 and 60 % sure.
     status: No official answer known.
     doubt:
       level: high
       sign: second-reader
       would_choose: whole-hour-at-the-nominal-temperature
-      against: 'Page 390 says of a unit with a variable flow: « La température de soufflage aux bouches est imposée à sa valeur nominale ». Equation 583 replaces it only « lorsque le taux de charge est supérieur à 1 ».'
+      against: 'Page 390 says of a unit with a variable flow: « La température de soufflage aux bouches est imposée à sa valeur nominale ». Equation 583 replaces it only « lorsque le taux de charge est supérieur à 1 ». Page 391 repeats this directly below Eq. 588, which is for energy left over.'
   mean-of-the-rooms:
     kind: wording
     question: Which temperature stands for the rooms of all groups?
@@ -169,7 +168,7 @@ readings:
           theta_souf_CHFR: '(theta_bouches * q_m_sou_cond - sum_over(group, q_m_sou_cond_g * theta_lnc * (1 - expH))) / sum_over(group, q_m_sou_cond_g * expH)'
     chosen: as-printed
     because: >
-      The equation is clear and can be calculated. Both are the same if all ducts lose the same part of their heat, and with common ducts the difference is a hundredth of a kelvin. Two judges who saw only the pages chose this apart from each other, 56 and 80 % sure.
+      The equation is clear and can be calculated. Both are the same if all ducts lose the same part of their heat, and otherwise the difference is small. Example: two groups with 0.2 and 0.4 kg/s, whose ducts lose 30 and 10 W/K, 35 °C at the outlets and 5 °C around the ducts give 0.11 K. Two judges who saw only the pages chose this apart from each other, 56 and 80 % sure.
     status: Followed as printed.
   group-without-air:
     kind: gap
@@ -199,8 +198,33 @@ readings:
           trop_chaud: "trop_chaud_1 + 1 if type_centrale == '4' and sens == 'heating' and Q_besoin > 0 and theta_souf_CHFR > theta_max else 0"
     chosen: both-types
     because: >
-      The paragraph serves both types, and names no type where p. 390 does so. The check, whether the coil can reach the temperature, matters most for a constant flow, whose temperature follows the need without a limit. Against it, p. 615 uses « DAV » for a variable flow only. Two judges who saw only the pages chose this apart from each other, 80 and 70 % sure.
+      The paragraph serves both types, and names no type where p. 390 does so. The check, whether the coil can reach the temperature, matters most for a constant flow, whose temperature follows the need without a limit. Against it, p. 342 uses « DAV » for a variable flow, and p. 615 names it beside another kind of unit whose air follows the need. Two judges who saw only the pages chose this apart from each other, 80 and 70 % sure, and two more who had p. 342 too, 82 and 75 %.
     status: No official answer known. It changes no energy, only the message.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: variable-flow-only
+      against: 'The message is about « la DAV » (p. 393), and p. 342 uses « CTA DAV » for units with a variable flow.'
+  temperature-around-the-ducts:
+    kind: contradiction
+    question: Which temperature around the ducts tells how warm the air reaches the outlets if the coil does nothing?
+    where: θLnc in the formula without a visible number between Eqs. 589 and 591, p. 391, against pp. 388 and 392
+    options:
+      calculated-again:
+        says: That of the second calculation, as in Eq. 595.
+      of-the-first-calculation:
+        says: That of the first calculation (Eq. 471, p. 374), as the symbol without a mark says.
+        effect: not-calculated
+    chosen: calculated-again
+    because: >
+      Reason A. Page 388 lists this temperature among those that are calculated again. The formula has the mark (rec.) on the flows and on the temperature behind the fan, and Eq. 595 (p. 392), which goes the same way back, has it on this one too. With two temperatures a coil that does nothing could get a small need. It matters only for a unit with a variable flow that cools.
+      Two judges who saw only the pages chose this apart from each other, 88 and 75 % sure.
+    status: Settled by pp. 388 and 392 against a missing mark.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: of-the-first-calculation
+      against: 'The formula (p. 391) prints θLnc(h) without the mark (rec.) that the flows and the temperature behind the fan have.'
   hours-in-a-row:
     kind: wording
     question: Does the count of hours start again after an hour without heating?

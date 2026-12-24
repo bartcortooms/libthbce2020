@@ -5,7 +5,7 @@
   {"name": "the second draw starts from the first",
    "question": "Where do tank-draw and tank-zones find the temperatures for the second draw of an hour?",
    "rule": "step: run is the last run for this tank, whatever its name (FORMAT.md, Time)",
-   "where": "Eq. 1773 (p. 1093) and Eqs. 1793 to 1796 (p. 1105)",
+   "where": "Eqs. 1773 and 1776 (pp. 1093 and 1094) and Eqs. 1793 to 1797 (pp. 1105 and 1106)",
    "because": "A tank of 100 L has four zones of 25 L, at 30, 40, 50 and 60 °C. Cold water has 10 °C. The first draw takes the whole top zone: 25 * 1.163 * (60 - 10) = 1453.75 Wh. All water moves up by one zone, so the zones are 10, 30, 40 and 50 °C. Of the 1918.95 Wh asked, 465.2 Wh are missing. The top is now at 50 °C, so that takes 465.2 / (1.163 * 40) = 10 L. In each zone 10 of the 25 L then come from the zone below. The tank has lost what was asked: 25 * 1.163 * (180 - 114) = 1918.95 Wh, with the sums of the four temperatures before and after.",
    "before": {
     "end-of-the-last-hour": {"step": "tank-zones@heating", "results": {"theta_b1": 30, "theta_b2": 40, "theta_b3": 50, "theta_b4": 60}}},

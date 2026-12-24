@@ -120,7 +120,7 @@ readings:
       first-calculation:
         says: That of the air blown in by the first calculation of this hour.
       hour-before:
-        says: That of the hour before, as in Eq. 574 and in the first calculation (Eq. 421, p. 365).
+        says: That of the hour before, as in Eq. 574 and in the first calculation (Eqs. 423 to 425, pp. 365 and 366).
         sets:
           q_m_sou_cond_g: 1 / s_per_h * rho_air_souffle_1 * q_souCH_cond
       warm-air:

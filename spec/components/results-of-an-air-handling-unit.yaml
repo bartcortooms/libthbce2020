@@ -31,7 +31,7 @@ inputs:
   Pvent_sou: { unit: W, from: active-flows-of-an-air-handling-unit, run: active, meaning: the same for the supply fan }
   W_ech: { unit: W, from: exchanger-of-an-air-unit, run: neutral, meaning: 'electricity of the exchanger in the first calculation. See the reading motor-of-the-exchanger' }
   W_ech_rec: { unit: W, from: exchanger-of-an-air-unit.W_ech, run: active, meaning: 'the same in the second calculation (p. 389)' }
-  W_aux_adiab_ZN: { unit: W, from: evaporative-cooler-of-an-air-unit.W_aux_adiab, run: neutral, meaning: 'electricity of the pump that sprays water into the stale air, in the first calculation (Eq. 566, p. 386). 0 without one' }
+  W_aux_adiab_ZN: { unit: W, from: evaporative-cooler-of-an-air-unit.W_aux_adiab, run: neutral, meaning: 'electricity of the pump for evaporative cooling, in the first calculation (Eq. 566, p. 386). 0 without one' }
   W_aux_adiab_rec: { unit: W, from: evaporative-cooler-of-an-air-unit.W_aux_adiab, run: active, meaning: 'the same in the second calculation (Eq. 615, p. 395)' }
   W_elec_PH_S: { unit: Wh, from: ground-water-loop, run: flow-of-this-hour, collect: { own: unit }, meaning: 'part of this unit in the electricity of the pump of a ground water loop, in the first calculation. 0 without one' }
   W_elec_PH_S_rec: { unit: Wh, from: ground-water-loop.W_elec_PH_S, run: flow-of-the-second-calculation, collect: { own: unit }, meaning: 'the same in the second calculation (p. 389)' }
@@ -74,10 +74,10 @@ equations:
   W_aux_v_gr: { unit: W, per: group, eq: '618', page: 395, is: q_m_sou_cond_g / q_m_sou_cond * W_unite if active == 1 else W_aux_v_gr_ZN, meaning: 'part of each group in the electricity of the unit, by the air blown in' }
   q_m_air_extrait: { unit: kg/s, basis: 'Figure 72, p. 358, and p. 388', is: q_m_air_extrait_rec if active == 1 else q_m_air_extrait_ZN, meaning: 'mass of stale air that the unit throws out, for a heat pump that uses it. See the reading extracted-air-of-the-hour' }
   T_air_extrait: { unit: degC, basis: 'Figure 72, p. 358, and p. 389', is: T_air_extrait_rec if active == 1 else T_air_extrait_ZN, meaning: its temperature }
-  theta_souf_mel: { unit: degC, basis: 'Figure 72, p. 358, and p. 389', is: theta_souf_mel_rec if active == 1 else theta_souf_mel_ZN, meaning: 'supply air behind the mixing box, for the pipes to the unit. See the reading values-for-the-pipes' }
-  theta_an: { unit: degC, basis: 'Figure 72, p. 358, and p. 389', is: theta_an_rec if active == 1 else theta_an_ZN, meaning: 'fresh air as it reached the unit, for the pipes to the unit. See the reading values-for-the-pipes' }
+  theta_souf_mel: { unit: degC, basis: 'p. 389, which calculates it again. Figure 72 does not list it', is: theta_souf_mel_rec if active == 1 else theta_souf_mel_ZN, meaning: 'supply air behind the mixing box, for the pipes to the unit. See the reading values-for-the-pipes' }
+  theta_an: { unit: degC, basis: 'p. 389, which calculates it again. Figure 72 does not list it', is: theta_an_rec if active == 1 else theta_an_ZN, meaning: 'fresh air as it reached the unit, for the pipes to the unit. See the reading values-for-the-pipes' }
   Q_ag: { unit: Wh, basis: 'Figure 72, p. 358, and p. 389', is: Q_ag_rec if active == 1 else Q_ag_ZN, meaning: 'heat against frost in this hour. See the reading frost-heat-of-the-hour' }
-  q_spec_souffle: { unit: m**3/h, per: group, basis: 'Figure 72, p. 358, and p. 387', is: q_spec_souCH if active == 1 else q_spec_souffle_ZN, meaning: 'volume blown into the group, for the pipes to the unit. See the reading values-for-the-pipes' }
+  q_spec_souffle: { unit: m**3/h, per: group, basis: 'p. 387, and Figure 72, p. 358, which lists the mass', is: q_spec_souCH if active == 1 else q_spec_souffle_ZN, meaning: 'volume blown into the group, for the pipes to the unit. See the reading values-for-the-pipes' }
   q_m_air_neuf: { unit: kg/s, basis: 'p. 364, « calculés à la fin du pas de temps précédent »', is: q_m_air_neuf_rec if active == 1 else q_m_air_neuf_ZN, meaning: 'fresh air that entered the unit in this hour, for a ground duct or a ground water loop in the next one. See the reading values-for-the-next-hour' }
   poids_ch: { unit: '1', basis: 'Ours. Both parts together are τ', is: 'part_ch / max(1, part_ch + part_fr)', meaning: 'part of the hour in which the unit blows in the air that it warmed' }
   poids_fr: { unit: '1', basis: The same for cold, is: 'part_fr / max(1, part_ch + part_fr)', meaning: part in which it blows in the air that it cooled }
@@ -90,7 +90,7 @@ readings:
   motor-of-the-exchanger:
     kind: wording
     question: Which electricity of the exchanger counts in an hour with a second calculation?
-    where: Wéch(h) without the mark (rec.) in Eq. 618, p. 395, against p. 389
+    where: Wech(h) without the mark (rec.) in Eq. 618, p. 395, against p. 389
     options:
       first-calculation:
         says: That of the first calculation, as the symbol says.
@@ -119,7 +119,7 @@ readings:
           q_m_air_extrait: tau * q_m_air_extrait_rec + (1 - tau) * q_m_air_extrait_ZN
           T_air_extrait: '(tau * q_m_air_extrait_rec * T_air_extrait_rec + (1 - tau) * q_m_air_extrait_ZN * T_air_extrait_ZN) / q_m_air_extrait if q_m_air_extrait > 0 else (T_air_extrait_rec if active == 1 else T_air_extrait_ZN)'
     chosen: second-calculation
-    because: Figure 72 has both among the results that the second calculation gives again, and pp. 388 and 389 share out only electricity by the time. Two judges who saw only the pages chose this apart from each other, 62 and 77 % sure.
+    because: Figure 72 has both among the results after the second calculation, pp. 388 and 389 calculate both again without a weight by time, and p. 395 takes a mean by time for electricity only. Two judges who saw only the pages chose this apart from each other, 62 and 77 % sure.
     status: Read in the figure.
   frost-heat-of-the-hour:
     kind: contradiction
@@ -153,9 +153,16 @@ readings:
           q_spec_souffle: tau * q_spec_souCH + (1 - tau) * q_spec_souffle_ZN
           theta_souf_mel: tau * theta_souf_mel_rec + (1 - tau) * theta_souf_mel_ZN
           theta_an: tau * theta_an_rec + (1 - tau) * theta_an_ZN
+      first-calculation:
+        says: They are those of the first calculation, as the symbols without a mark say.
+        with: { results-of-an-air-handling-unit: { frost-heat-of-the-hour: first-calculation } }
+        sets:
+          q_spec_souffle: q_spec_souffle_ZN
+          theta_souf_mel: theta_souf_mel_ZN
+          theta_an: theta_an_ZN
     chosen: second-calculation
     because: >
-      Pages 387 and 389 calculate all three again, and Figure 72 lists the flow among the results after that. The heat and cold that the pipes carry arise only while the unit works at the active flow (Eq. 940, p. 615), so the coil meets this air. The pages write a mean by time for electricity only (p. 395). Against it, Table 103 (p. 611) has the mark (rec) on the energies and not on these three. Two judges who saw only the pages chose this apart from each other, 82 and 74 % sure.
+      Pages 387 and 389 calculate all three again, and Figure 72 lists the mass flow among the results after that. The heat and cold of the coils arise only while the unit works at the active flow (Eq. 940, p. 615), so the coil meets this air. That does not hold for the heat against frost, which the first calculation has too (Eq. 508, p. 379), and the temperature of the fresh air counts for that heat only (Eq. 952). The pages write a mean by time for electricity only (p. 395). Against it, Table 103 (p. 611) has the mark (rec) on the heat and cold of the coils and not on these three. Two judges who saw only the pages chose this apart from each other, 82 and 74 % sure. Asked for each value, two more were 90 and 80 % sure for the flow, 85 and 85 % for the air behind the mixing box, and 68 and 70 % for the fresh air.
     status: No official answer known.
   air-for-the-balance-of-water:
     kind: gap
@@ -168,7 +175,7 @@ readings:
         says: The air of the second calculation, for the whole hour.
         sets:
           q_m_spec_souffle: q_m_sou_spec_g if active == 1 else q_m_spec_ZN
-          omega_air_souffle: '(poids_ch * omega_ch + poids_fr * omega_fr) / (poids_ch + poids_fr) if poids_ch + poids_fr > 0 else omega_ZN'
+          omega_air_souffle: '(poids_ch * omega_ch + poids_fr * omega_fr) / (poids_ch + poids_fr) if poids_ch + poids_fr > 0 else ((chauffe * omega_ch + refroidit * omega_fr) / (chauffe + refroidit) if active == 1 else omega_ZN)'
       first-calculation:
         says: The air of the first calculation, as if no coil had dried it.
         sets:
@@ -179,8 +186,8 @@ readings:
         effect: not-calculated
     chosen: both-parts
     because: >
-      No page says it. Equation 829 balances the air that enters. The unit blows in the active flow for the part τ of the hour and the neutral one for the rest, and p. 395 weights the electricity of the fans and pumps in the same way (Eqs. 614 and 617). Figure 72 (p. 358) lists the flow into the group among the results after the second calculation. With the air of the first calculation the water would stay in the room although Eq. 610 charges the cold that takes it out. With the last option the air could hold less than no water, if the active flow is much larger than the neutral one.
-      Against it, Figure 72 lists no humidity there, and its first part feeds the calculation of the rooms from the first calculation. Two judges who saw only the pages chose this apart from each other, 48 and 60 % sure.
+      No page says it. Equation 829 balances the air that enters. The unit blows in the active flow for the part τ of the hour and the neutral one for the rest, and p. 395 weights the electricity of the fans and pumps in the same way (Eqs. 614 and 617). Equation 613 gives the humidity of the second calculation for each outlet, and p. 358 says that this phase calculates the humidity again. Figure 72 (p. 358) lists the flow into the group among the results after the second calculation. With the air of the first calculation the water would stay in the room although Eq. 610 charges the cold that takes it out. With the last option the air could hold less than no water, if the active flow is much larger than the neutral one.
+      Against it, Figure 72 lists no humidity there, and its first part feeds the calculation of the rooms from the first calculation. The sheet of ventilation units with a heat pump, built in the same way, lists the humidity only among the results before the needs (p. 1712). Two judges who saw only the pages chose this apart from each other, 48 and 60 % sure.
     status: No official answer known.
     doubt:
       level: medium
@@ -190,7 +197,7 @@ readings:
   time-of-heat-and-cold:
     kind: gap
     question: How long does the unit move its active flow in an hour in which it both heats and cools?
-    where: τCH/FR in Eqs. 614 to 618, p. 395, which has one value
+    where: τCH/FR in Eqs. 614 and 617 and in the equation without a number below 617, p. 395, which has one value
     options:
       sum:
         says: The sum of both times, and an hour at most.
@@ -202,12 +209,12 @@ readings:
           poids_fr: part_fr / (part_ch + part_fr) * tau if part_ch + part_fr > 0 else 0
     chosen: sum
     because: >
-      Page 390 calls the share the time of working in active mode. One air stream cannot be warm and cold at once, so the times come one after the other. In a unit with a constant flow both are the same. If the times add up to more than an hour, the unit asks for the heat and the cold of both runs all the same, and only the air is shared out over the hour. The rooms then get less dried air than the coil dried.
+      Page 390 calls the share the time of working in active mode. One air stream cannot be warm and cold at once, so the times come one after the other. In a unit with a constant flow both are the same. If the times add up to more than an hour, the unit asks for the heat and the cold of both runs all the same, and only the air is shared out over the hour. The rooms then get less dried air than the coil dried. In dwellings, for units with a heat pump, p. 1722 lets cooling go first in such an hour. This sheet has no such rule.
     status: No official answer known.
   values-for-the-next-hour:
     kind: gap
     question: Which of the two calculations gives the values of « h−1 » that the next hour uses?
-    where: Eqs. 413 to 417, p. 364, Eqs. 419 to 429 and 449, pp. 365 to 371
+    where: Eqs. 413 to 417, p. 364, Eqs. 419 to 429, 433 and 449, pp. 365 to 371, the ratio below Eq. 467, p. 374, and Eq. 574, p. 387
     options:
       last-flow-and-first-density:
         says: The fresh air through a ground duct or a ground water loop is that of the second calculation, if there was one. The density of the air blown in and the flows that the control keeps are those of the first.
@@ -258,4 +265,4 @@ properties:
 accuracy:
   absolute: '1e-9'
   relative: 'yes'
-  basis: Sums, products, quotients and exponentials. Nothing is rounded.
+  basis: Sums, products and quotients. Nothing is rounded.

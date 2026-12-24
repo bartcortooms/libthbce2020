@@ -9,7 +9,7 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 235 |
-| Contradictions | Two places in the text disagree | 1027 |
+| Contradictions | Two places in the text disagree | 1028 |
 | Gaps | The text does not say what to do, or leaves something undefined | 824 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 930 |
 
@@ -2480,6 +2480,15 @@ Status: Shown by the balance of heat. No official correction known.
 - `as-long-as-needed`: It works for the part of the hour that covers the need.
 
 Status: No official answer known.
+
+### Which temperature around the ducts tells how warm the air reaches the outlets if the coil does nothing?
+
+[Air that an air handling unit blows in while it heats or cools](components/active-supply-air-of-an-air-handling-unit.yaml), `temperature-around-the-ducts` · θLnc in the formula without a visible number between Eqs. 589 and 591, p. 391, against pp. 388 and 392
+
+- `calculated-again` **(chosen)**: That of the second calculation, as in Eq. 595.
+- `of-the-first-calculation`: That of the first calculation (Eq. 471, p. 374), as the symbol without a mark says.
+
+Status: Settled by pp. 388 and 392 against a missing mark.
 
 ### Does a cool day in the middle of the season belong to the period?
 
@@ -7563,8 +7572,8 @@ Status: No official answer known.
 
 [Outdoor air that passes through a buried duct](components/ground-duct.yaml), `flow-of-which-hour` · Eq. 722, p. 437, which prints h, against pp. 364 and 409, and against p. 376
 
-- `as-the-unit-asks` **(chosen)**: Both, in the order of the sheet of the unit. For a balanced unit first the flow of the hour before (Eq. 414) and then that of this hour (Eq. 488). For a unit that only blows air in, the flow of the hour before (Eq. 658). These two runs do this.
-- `this-hour`: That of this hour, always. Use only the run flow-of-this-hour.
+- `as-the-unit-asks` **(chosen)**: Both, in the order of the sheet of the unit. For a balanced unit first the flow of the hour before (Eq. 414) and then that of this hour (Eq. 488). For a unit that only blows air in, the flow of the hour before (Eq. 658). The first two runs do this. A unit that calculates the hour a second time takes the temperature once more, with its new flow (p. 389).
+- `this-hour`: That of this hour, always. Leave out the run flow-of-the-previous-hour.
 
 Status: Settled by pp. 364, 376 and 409 for one unit, except for the first hour.
 
@@ -7836,12 +7845,12 @@ Status: No official answer known. It does not matter for extraction alone.
 
 ### Some air handling units calculate their hour twice, before and after the heating and cooling of the rooms. Which stale air does the heat pump get?
 
-[Temperature of the air that a heat pump draws on](components/heat-pump-air-source.yaml), `hour-of-the-stale-air` · Eq. 1407, p. 919, with Figure 72, p. 358, and p. 388
+[Temperature of the air that a heat pump draws on](components/heat-pump-air-source.yaml), `hour-of-the-stale-air` · Eq. 1407, p. 919, with Figure 72, p. 358, and pp. 388 and 389
 
 - `last-result` **(chosen)**: That of the second calculation if there is one, with the mean temperature of the rooms in this hour.
 - `first-result`: Always that of the first, with the rooms at the end of the hour before.
 
-Status: Figure 72 speaks for the chosen option, the names on p. 388 for the other. For balanced-ventilation-with-a-heat-pump the text says it. For the units of results-of-an-air-handling-unit it does not. No official answer known.
+Status: Figure 72 speaks for the chosen option, the names on pp. 388 and 389 for the other. For balanced-ventilation-with-a-heat-pump the text says it. For the units of results-of-an-air-handling-unit it does not. No official answer known.
 
 ### How do several machines on air share the electricity of the fan?
 
@@ -13171,6 +13180,7 @@ Status: Read in the figure.
 
 - `second-calculation` **(chosen)**: The flow of the groups, the temperature behind the mixing box and that of the fresh air are those of the second calculation.
 - `by-the-time`: They are the mean of both calculations, each for its part of the hour.
+- `first-calculation`: They are those of the first calculation, as the symbols without a mark say.
 
 Status: No official answer known.
 
@@ -13187,7 +13197,7 @@ Status: No official answer known.
 
 ### How long does the unit move its active flow in an hour in which it both heats and cools?
 
-[Results of an hour of an air handling unit that follows the need of the rooms](components/results-of-an-air-handling-unit.yaml), `time-of-heat-and-cold` · τCH/FR in Eqs. 614 to 618, p. 395, which has one value
+[Results of an hour of an air handling unit that follows the need of the rooms](components/results-of-an-air-handling-unit.yaml), `time-of-heat-and-cold` · τCH/FR in Eqs. 614 and 617 and in the equation without a number below 617, p. 395, which has one value
 
 - `sum` **(chosen)**: The sum of both times, and an hour at most.
 - `longest`: The longer of the two.
@@ -13196,7 +13206,7 @@ Status: No official answer known.
 
 ### Which of the two calculations gives the values of « h−1 » that the next hour uses?
 
-[Results of an hour of an air handling unit that follows the need of the rooms](components/results-of-an-air-handling-unit.yaml), `values-for-the-next-hour` · Eqs. 413 to 417, p. 364, Eqs. 419 to 429 and 449, pp. 365 to 371
+[Results of an hour of an air handling unit that follows the need of the rooms](components/results-of-an-air-handling-unit.yaml), `values-for-the-next-hour` · Eqs. 413 to 417, p. 364, Eqs. 419 to 429, 433 and 449, pp. 365 to 371, the ratio below Eq. 467, p. 374, and Eq. 574, p. 387
 
 - `last-flow-and-first-density` **(chosen)**: The fresh air through a ground duct or a ground water loop is that of the second calculation, if there was one. The density of the air blown in and the flows that the control keeps are those of the first.
 - `always-the-first`: All are those of the first calculation.
@@ -16230,6 +16240,7 @@ Status: No official answer known.
 
 - `mean-of-start-and-end` **(chosen)**: The mean of the humidity at the start and at the end of the hour.
 - `end-of-the-hour-before`: That at the end of the hour before, as in the first calculation.
+- `end-of-this-hour`: That at the end of this hour, as a mean over the rooms.
 - `over-the-whole-hour`: The mean over the hour, along the curve of the balance of water.
 
 Status: No official answer known.
@@ -21256,7 +21267,7 @@ Status: Followed as printed.
 [Flows and fans of an air handling unit while it heats or cools](components/active-flows-of-an-air-handling-unit.yaml), `density-of-the-warm-air` · ρair_souffle(h) in Eq. 573, p. 387
 
 - `first-calculation` **(chosen)**: That of the air blown in by the first calculation of this hour.
-- `hour-before`: That of the hour before, as in Eq. 574 and in the first calculation (Eq. 421, p. 365).
+- `hour-before`: That of the hour before, as in Eq. 574 and in the first calculation (Eqs. 423 to 425, pp. 365 and 366).
 - `warm-air`: That of the air blown in by the second calculation. The flow then follows from its own result.
 
 Status: Read in the symbols.
@@ -21575,7 +21586,7 @@ Status: Pages 348 and 369 settle it: a mean weighted by the extracted flows. The
 
 ### Which electricity of the exchanger counts in an hour with a second calculation?
 
-[Results of an hour of an air handling unit that follows the need of the rooms](components/results-of-an-air-handling-unit.yaml), `motor-of-the-exchanger` · Wéch(h) without the mark (rec.) in Eq. 618, p. 395, against p. 389
+[Results of an hour of an air handling unit that follows the need of the rooms](components/results-of-an-air-handling-unit.yaml), `motor-of-the-exchanger` · Wech(h) without the mark (rec.) in Eq. 618, p. 395, against p. 389
 
 - `first-calculation` **(chosen)**: That of the first calculation, as the symbol says.
 - `by-the-time`: That of both calculations, each for its part of the hour, like the fans and the pumps.
