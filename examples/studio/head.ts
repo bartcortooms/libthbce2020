@@ -1,22 +1,7 @@
-// The top of the page: what the house achieves, what the visitor changed, and the three figures that open the pictures.
+// The top of the page: what the house achieves, and the three figures that open the pictures.
 import { h, el, fill } from './dom.ts'
 import { L, n, signed, fixed, language, setLanguage } from './i18n.ts'
-import {
-  state,
-  ahead,
-  go,
-  change,
-  undoAll,
-  fromHere,
-  giveBack,
-  shown,
-  reference,
-  changes,
-  draw,
-  emit,
-  onScreen,
-  stale
-} from './store.ts'
+import { state, ahead, go, shown, reference, draw, emit, onScreen, stale } from './store.ts'
 import { phone } from './screen.ts'
 import { figuresOf, mains, names, digits, visible, tightest, asOne, verdict, allowanceFrom } from './figures.ts'
 import { figuresFor } from './results.ts'
@@ -34,10 +19,8 @@ import { describedAs, nameOf, otherHouse } from './houses.ts'
 import { howFar, standsOf, type Stand } from './estimate.ts'
 import { undecided, yearsOf } from './own-range.ts'
 import { companions } from './side.ts'
-import { trialBrief } from './trial.ts'
-import type { Figure, Figures, Judged, Nearest, NeedRun, Run, View } from './types.ts'
+import type { Figure, Figures, Judged, Nearest, NeedRun, Run } from './types.ts'
 import type { Path } from './budget.ts'
-import type { Change } from './changes.ts'
 import type { Child } from './dom.ts'
 
 const link = (text: string, act: () => void, title?: string) =>
@@ -342,39 +325,6 @@ const origin = () => [
   link(L('Origine et limites', 'Origin and limits'), () => go({ sheet: 'origin' }))
 ]
 
-/** What the visitor changed. One change is named on the line. Several open from their number, so the picture stays in its place. */
-function changed(list: Change[]) {
-  const items = h(
-    'ul',
-    { 'aria-label': L('Vos changements', 'Your changes') },
-    list.map(item =>
-      h(
-        'li',
-        { title: [item.label, item.text, item.detail].filter(Boolean).join(' · ') },
-        h('span', h('b', item.label), ' ', item.text),
-        h(
-          'button',
-          {
-            type: 'button',
-            'aria-label': L('Annuler : ', 'Undo: ') + item.label,
-            title: L('Annuler ce changement', 'Undo this change'),
-            onclick: () => (state.trial ? giveBack() : change(item.back))
-          },
-          '✕'
-        )
-      )
-    )
-  )
-  const all = list.length > 1 ? link(L('Tout annuler', 'Undo all'), undoAll) : null
-  return phone() || list.length < 2
-    ? [items, all]
-    : h(
-        'details.pop.several',
-        { open: el('verdict').querySelector<HTMLDetailsElement>('.several')?.open },
-        h('summary', L(`${list.length} changements`, `${list.length} changes`)),
-        h('div.readings', items, all)
-      )
-}
 /** The headline alone, when a new figure changes what it says. Nothing beside it is drawn again. */
 export function renderHeadline() {
   const line = document.getElementById('headline'),
@@ -382,47 +332,6 @@ export function renderHeadline() {
   if (line && line.textContent !== words) line.textContent = words
 }
 export function renderVerdict() {
-  const { trial } = state,
-    list = state.describing ? [] : changes(),
-    before = state.before,
-    comparing = before && state.run && before !== state.run
-  const switcher = comparing
-    ? h(
-        'div.seg.small',
-        { role: 'group', 'aria-label': L('Maison montrée', 'House shown') },
-        [
-          ['before', L('Avant', 'Before')],
-          ['after', L('Après', 'After')]
-        ].map(([side, label]) =>
-          h(
-            'button',
-            {
-              type: 'button',
-              'aria-pressed': String((state.side === 'before') === (side === 'before')),
-              onclick: () => go({ side: side as View['side'] })
-            },
-            label
-          )
-        )
-      )
-    : null
-  const mine = list.length
-    ? h(
-        'div.changes',
-        changed(list),
-        switcher,
-        comparing && !state.busy && !trial
-          ? link(
-              L('Repartir d’ici', 'Start from here'),
-              fromHere,
-              L(
-                'Les prochains écarts se mesureront depuis cette maison.',
-                'The next differences will be measured from this house.'
-              )
-            )
-          : null
-      )
-    : null
   fill(
     el('verdict'),
     state.warning
@@ -440,12 +349,11 @@ export function renderVerdict() {
     h(
       'div.verdictLine',
       h('h1#headline', { tabindex: -1 }, title(current())),
-      mine,
-      mine ? null : h('p', { class: subject().example === 'custom' ? '' : 'place' }, about()),
+      h('p', { class: subject().example === 'custom' ? '' : 'place' }, about()),
       otherHouse(),
       details(state.busy ? undefined : reference(), shown()),
-      // Nothing stands beside the picture: the way to the two companions, and the answer to a trial.
-      phone() || state.beside ? null : h('div.openers', trial ? trialBrief() : null, companions('.second'))
+      // Nothing stands beside the picture: the way to the two companions.
+      phone() || state.beside ? null : h('div.openers', companions('.second'))
     )
   )
 }

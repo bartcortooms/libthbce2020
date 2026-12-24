@@ -12,6 +12,7 @@ import { accounts, renderNumbers } from './numbers.ts'
 import { answerLine, attend, trialBrief, trialPanel } from './trial.ts'
 import { studyOnScreen, studySide } from './study.ts'
 import { alone, ownEntry } from './houses.ts'
+import { changeBar } from './changed.ts'
 import { ownSummary } from './own-form.ts'
 import { rangeProbes } from './own-range.ts'
 import { phone } from './screen.ts'
@@ -204,6 +205,8 @@ const choice = (small: boolean) =>
   )
 /** The accounts, under the entry to the visitor's house. On a phone the bar at the foot has that entry. */
 const accountsHere = (small: boolean) => [small || !alone() ? null : h('section.entryHere', ownEntry()), accounts]
+/** What was changed, over the list and over the accounts. On a phone it stands over the picture, which stays in sight. */
+const changesHere = (small: boolean, setting: string) => (small || setting ? null : changeBar())
 export function renderSide() {
   const small = phone(),
     open = small && state.sheet === 'house',
@@ -225,6 +228,7 @@ export function renderSide() {
   fill(
     root,
     choice(small),
+    changesHere(small, setting),
     h('div.sideScroll', over, calc ? accountsHere(small) : setting ? panel(setting) : house(root)),
     open ? null : answer
   )

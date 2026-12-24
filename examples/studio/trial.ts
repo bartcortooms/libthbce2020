@@ -3,6 +3,7 @@
 import { el, h } from './dom.ts'
 import { L, rich } from './i18n.ts'
 import { fromHere, giveBack, go, keep, stale, state } from './store.ts'
+import { beforeAfter } from './before-after.ts'
 import { causeOf } from './causes.ts'
 import { fall } from './fall.ts'
 import { available, figuresOf, names, tightest } from './figures.ts'
@@ -149,6 +150,7 @@ export function trialBrief() {
         L('Pourquoi ?', 'Why?')
       )
     ),
+    phone() ? null : beforeAfter(),
     replies(null)
   )
 }
@@ -188,6 +190,8 @@ export function trialPanel() {
     cause ? h('p.cause', rich(cause.words)) : years ? without() : coming(Boolean(line)),
     both ? (endLine(trial.to) ?? endLine(trial.from)) : null,
     both ? fall(both[0], both[1], fig) : null,
+    // On a phone it stands over the picture.
+    phone() ? null : beforeAfter(),
     replies(cause?.look ? lookAt(cause.look, both![0]) : null)
   )
 }

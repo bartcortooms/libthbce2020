@@ -4,6 +4,8 @@ import { el, fill, h, tooltip } from './dom.ts'
 import { L } from './i18n.ts'
 import { ahead, backToShown, change, go, houseBefore, reference, retry, shown, stale, state } from './store.ts'
 import { backTo } from './houses.ts'
+import { beforeNote } from './before-after.ts'
+import { changeOver } from './changed.ts'
 import { caveats } from './changes.ts'
 import { drawnEnd } from './ends.ts'
 import { available, mains, names } from './figures.ts'
@@ -15,7 +17,7 @@ import { fitFirstScreen, forgetWords } from './first-screen.ts'
 import { ownForm } from './own-form.ts'
 import { whyNodes } from './reasons.ts'
 import { endReplay } from './replay.ts'
-import { breadth, isNarrow } from './screen.ts'
+import { breadth, isNarrow, phone } from './screen.ts'
 import { studyLead, studyOnScreen, studyPicture, whosePicture } from './study.ts'
 import { adds } from './sum.ts'
 import { movedNote } from './uncounted.ts'
@@ -119,7 +121,7 @@ export function renderStage() {
   }
   if (!available(run, state.fig)) {
     leave()
-    fill(root, absent(run))
+    fill(root, changeOver(), absent(run))
     return renderYear(run)
   }
   if (state.near && state.hour === undefined) state.hour = jumps(run)[0][1]
@@ -142,14 +144,24 @@ export function renderStage() {
     }
     if (study) (parts[0] as Element).querySelector('h2')?.after(whosePicture())
   }
-  const note = movedNote()
-  if (note) (parts[0] as Element).querySelector('div')?.append(note)
+  const notes = [movedNote(), beforeNote()].filter(note => note !== null)
+  ;(parts[0] as Element).querySelector('div')?.append(...notes)
   // What a difference also includes is said under the picture it is read in.
-  const notes = [
+  const under = [
     ...(other ? caveats(other, run) : []),
     drawnEnd(run.inputs) || (other ? drawnEnd(other.inputs) : '')
   ].filter(Boolean)
-  fill(root, studyLead(), parts, state.near ? adds(run) : null, notes.length ? h('p.caveat', notes.join(' ')) : null)
+  // On a computer it stands beside the title: a change leaves the picture where it is.
+  const over = changeOver()
+  if (over && !phone()) (parts[0] as Element).append(over)
+  fill(
+    root,
+    phone() ? over : null,
+    studyLead(),
+    parts,
+    state.near ? adds(run) : null,
+    under.length ? h('p.caveat', under.join(' ')) : null
+  )
   renderYear(run, other)
   if (state.near || !fitFirstScreen(root)) steady(root)
 }
