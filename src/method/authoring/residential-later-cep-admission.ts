@@ -340,6 +340,29 @@ export function composedHeatingFloor(stage: InstallationGraphStage): Residential
   };
 }
 
+/**
+ * AMB-093, Annexe IV §§1.3.3 and 1.5.2. A wall of a higher heated level can have the attic of a lower roof behind it. It shares
+ * the reduction of that attic with the ceiling below, which the roof inventory recomputes from the declared areas.
+ */
+function assessWallBehindAttic(wall: Building['envelope']['walls'][number], path: string,
+  attics: NonNullable<ResidentialCepAssembledEnvelope2026['nonSolarizedAttics']>, roofs: Building['envelope']['roofs']): Reason | undefined {
+  const owners = attics.filter(item => Array.isArray(item?.walls) && item.walls.some(entry => entry?.wallId === wall.id && entry.wallPath === path));
+  const ceiling = roofs.find(roof => roof.id === owners[0]?.roofId);
+  if (owners.length !== 1 || owners[0].atticId !== wall.bufferSpaceId || ceiling?.bufferSpaceId !== wall.bufferSpaceId ||
+      wall.inclination !== 90 || wall.isInterior === true || wall.mixedGroundVoid !== undefined || wall.bFactor !== undefined || wall.opaqueSolar !== undefined) {
+    return boundary([path, 'cep.thermalInputRoute.nonSolarizedAttics'],
+      'A wall behind an attic needs one attic that lists it, with a ceiling below that attic and no competing selector.');
+  }
+  const declared = wall.declaredEffectiveBoundary;
+  if (declared?.kind !== 'DECLARED_EFFECTIVE' || declared.factorSource !== 'DECLARED' || declared.bSolar !== 0 || declared.bVoute !== 0 ||
+      declared.sfE === undefined || declared.bTherm !== ceiling.declaredEffectiveBoundary?.bTherm) {
+    return mismatch([`${path}.declaredEffectiveBoundary`],
+      'A wall behind a non-solarized attic receives neither sun nor sky and has the thermal reduction of its ceiling.');
+  }
+  return undefined;
+}
+
+
 /** Check assembled envelope declarations against the heating emission and actual floor. */
 export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating: ResidentialHeatingFloor,
   soilProvenance?: SlabSoilConductivityProvenance[], physicalBuilding?: Building): Reason | undefined {
@@ -405,6 +428,13 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
   for (const wall of walls) {
     const index = envelope.walls.indexOf(wall);
     const path = `building.envelope.walls[${index}]`;
+    if (wall.bufferSpaceId !== undefined) {
+      const refused = assessWallBehindAttic(wall, path, atticEntries, roofs);
+      if (refused !== undefined) return refused;
+      const missing = sourceFor(`${path}.uValue`, wall.id);
+      if (missing !== undefined) return missing;
+      continue;
+    }
     if (wall.inclination !== 90 || wall.isInterior === true || wall.bufferSpaceId !== undefined ||
         wall.mixedGroundVoid !== undefined || wall.declaredEffectiveBoundary !== undefined ||
         (wall.bFactor !== undefined && wall.bFactor !== 1) ||

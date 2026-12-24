@@ -119,7 +119,9 @@ export interface ResidentialCepAssembledEnvelope2026 {
   };
   /** Optional for the flat-roof route; mandatory for each selected non-solarized attic roof. */
   nonSolarizedAttics?: Array<({ roofId: string; roofPath: string; atticId: string;
-    solarized: false; dhwHeatRejection: 0 } & (
+    solarized: false; dhwHeatRejection: 0;
+    /** AMB-093: walls of a higher heated level with this attic behind them. Its areas Aiu contain them. */
+    walls?: { wallId: string; wallPath: string }[] } & (
     { method?: 'EXPLICIT_LOSSES'; losses: UnheatedBufferLossInput; table?: never } |
     { method: 'DEFAULT_TABLE'; table: Omit<AtticBFactorSelectorInput, 'buildingId' | 'atticId'>; losses?: never }
   ))>;

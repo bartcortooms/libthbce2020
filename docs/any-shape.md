@@ -47,17 +47,38 @@ console.log(report.bbio.value, report.dh.value, report.cep.value)
 | Part | Choice |
 | --- | --- |
 | Outline | A rectangle or an L with right angles, turned by any angle |
-| Levels | One, or two with the same outline |
+| Levels | One, or two. The upper floor has the same outline, or a smaller one of its own |
 | Roof | Flat, an unheated attic under slopes of one pitch, or heated rooms under a centred gable |
+| Lower roof | Beside a smaller upper floor: flat, or an unheated attic |
 | Sides | Outside, or a party wall with a heated neighbour |
 | Shade | A long wall or a row of trees in front of a side, at a distance and a height |
 | Openings | Vertical, placed on a side of a level |
 
-Heated rooms under the slopes need a rectangle, a ground floor below them and slopes that face the cardinal points. They have no roof windows. Any other shape is refused with a reason: `compileShape` and `measureShape` throw `HouseInputError`, and nothing is replaced by the nearest shape.
+Heated rooms under the slopes need a rectangle, a ground floor of the same outline below them and slopes that face the cardinal points. They have no roof windows. Any other shape is refused with a reason: `compileShape` and `measureShape` throw `HouseInputError`, and nothing is replaced by the nearest shape.
+
+### An upper floor smaller than the ground floor
+
+The upper level then gives its own `outline` and `sides`, in the coordinates of the ground floor, and its openings name these sides. `shape.outline` and `shape.sides` stay those of the ground floor. `shape.lowerRoof` covers the rest.
+
+```js
+const smaller = structuredClone(shape)
+smaller.levels[1].outline = [{ xM: 0, yM: 0 }, { xM: 5.7, yM: 0 }, { xM: 5.7, yM: 9.7 }, { xM: 0, yM: 9.7 }]
+smaller.levels[1].sides = [side('up-south'), side('up-east'), side('up-north'), { id: 'up-west', beyond: 'HEATED_NEIGHBOUR' }]
+smaller.levels[1].habitableM2 = 40
+smaller.levels[1].openings[0].sideId = 'up-south'
+smaller.lowerRoof = { kind: 'FLAT' }
+console.table(measureShape(smaller).step)
+```
+
+Its constructions are declared like the others: `envelope.lowerRoof` for a flat roof, `lowerCeiling` and `lowerAttic` for an attic, and the junctions `lowerWallRoof` (outer wall and lower roof) and `roofStep` (the foot of an upper wall that stands on the ceiling below). The library copies none of them from the upper roof.
+
+A lower attic also needs what an outline cannot tell: `outerM2`, the area of its slopes and gables, and `wallsBehind`, the area of each upper wall that the attic hides. A roof that leans against the upper floor hides much of it. One with its ridge across hides a triangle.
+
+These are refused: an upper floor above the open air, a wall that steps back by less than its own thickness, and heated rooms under the slopes above a larger ground floor.
 
 ## How it is calculated
 
-No equation of the method is written here. The compact route first authors and checks a rectangle with the same floor area, perimeter, levels, roof, openings and equipment. An L always has such a rectangle, because it is less compact than any rectangle. The slab, the volume, the roof, the lengths of the horizontal junctions and all that concerns the equipment are then right. `declareShape` replaces the walls, the openings, the masks and the inside corner by those of the real outline, and returns a `StudyDeclaration` for `compileDeclaration`.
+No equation of the method is written here. The compact route first authors and checks a rectangle with the same floor area, perimeter, levels, roof, openings and equipment. An L always has such a rectangle, because it is less compact than any rectangle. The slab, the volume, the roof, the lengths of the horizontal junctions and all that concerns the equipment are then right. With a smaller upper floor, the volume, the roofs and the junctions between the levels are replaced too. `declareShape` replaces the walls, the openings, the masks and the inside corner by those of the real outline, and returns a `StudyDeclaration` for `compileDeclaration`.
 
 | Quantity | How it is found |
 | --- | --- |
@@ -67,9 +88,12 @@ No equation of the method is written here. The compact route first authors and c
 | Shade in front of a side | 36 azimuthal sectors for the walls and windows of that side ([AMB-085](choices-envelope.md)) |
 | Party wall | Not a loss surface ([AMB-084](choices-envelope.md)) |
 | Attic | Outer area = floor area / cos(pitch) + one triangle for each free end of the roof |
+| Lower roof | The interior area of the ground floor that is not under the upper floor and its walls (Annexe IV §1.3.5, Figure 5) |
+| Foot of an upper wall | Its interior length is a roof step where the ground floor continues outside it, and a junction with the floor between the levels where it does not |
+| Lower attic | Its own coefficient b, from its ceiling and the upper walls behind it ([AMB-093](choices-envelope.md)) |
 | Low floor and mean height | From 1.80 m under the slopes, for the ceilings of the regulation |
 
-[Tests](../tests/any-shape.test.js) hold each shape that another route also knows against that route: the rectangle with every example installation, two storeys under a flat roof, an attic and a heated gable, and the drawn L with a shaded window. All three figures agree to better than 1 part in 100,000. Most agree to the last bit. The rest comes from the order in which equal areas are added: the control thresholds of a year carry a difference in the sixteenth digit to the sixth. The areas, volume and lengths of an L of two storeys under an attic are held against values worked out by hand.
+[Tests](../tests/any-shape.test.js) hold each shape that another route also knows against that route: the rectangle with every example installation, two storeys under a flat roof, an attic and a heated gable, and the drawn L with a shaded window. All three figures agree to better than 1 part in 100,000. Most agree to the last bit. The rest comes from the order in which equal areas are added: the control thresholds of a year carry a difference in the sixteenth digit to the sixth. The areas, volume and lengths of an L of two storeys under an attic are held against values worked out by hand. [Other tests](../tests/shape-levels.test.js) do the same for smaller upper floors, and hold one over the end of a rectangle against the same house [drawn level by level](drawing.md).
 
 ## What stays with the caller
 
@@ -119,4 +143,4 @@ The 15 importable single houses were changed from the study to the form one grou
 - **DH and Cep were not split in steps.** The import carries no equipment. With the glazing of the study the DH gap falls from +59 to +39 % (A) and from +72 to +42 % (B). The setting of automatic shutters alone moves DH by 78 % of the study in the median of the single houses, so without it no closer figure can be given.
 - **Hot water** alone adds about 20 % of the Cep,nr of the study in four of the five dossiers. The form asks what heats the water. It assumes the product and a tank of 200 L, and does not ask its size: 150 or 300 L moves the Cep of the house at the start by 5 % at most. The five houses with a pellet stove were calculated with a heat pump, since the page refuses a stove above 100 m². Their Cep and Cep,nr are not like for like.
 - **The rows** cannot be imported, so the cause of their low Bbio is not established. The rows with automatic shutters and those with manual ones are both below the study.
-- **What the form lacks** for these 34 buildings: an upper floor smaller than the ground floor (19, judged by the areas), an unheated space against a wall (12), roof windows (7).
+- **What the form lacks** for these 34 buildings: an upper floor smaller than the ground floor (19, judged by the areas; the library calculates it, the form does not ask it yet), an unheated space against a wall (12), roof windows (7).

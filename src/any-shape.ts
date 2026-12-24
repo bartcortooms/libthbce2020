@@ -8,7 +8,10 @@ import { HouseInputError, invalid, requireKeys, snapshot } from './input.js'
 import { compile, compileDeclaration, declaration, type Study } from './study.js'
 import { deriveResidentialHouseGeometry, HouseGeometryError, type DerivedHouseBay, type DerivedHouseFace, type ResidentialHouseGeometry }
   from './method/authoring/residential-house-geometry.js'
+import { selectAtticBFactor } from './method/core/building/attic-b-factor.js'
+import { expressCalculatedOpaqueUValue } from './method/core/building/opaque-surface-resistance.js'
 import { annexAzimuthToOrientation, orientationToRepositoryAzimuth, repositoryToAnnexAzimuth } from './method/core/solar/orientation-conventions.js'
+import { stepBetween, type LevelPlan, type ShapeStep, type StepFault } from './shape-step.js'
 
 /** A point of the plan in metres. With no rotation x runs east and y north. */
 export interface ShapePoint { xM: number, yM: number }
@@ -49,6 +52,12 @@ export interface ShapeLevel {
   habitableM2: number
   mainRooms: number
   openings: ShapeOpening[]
+  /**
+   * Of an upper floor that is smaller than the ground floor: its own exterior corners, in the coordinates of the ground
+   * floor, with its own sides. Both or neither. The openings of the level then name these sides. Such a house needs `lowerRoof`.
+   */
+  outline?: ShapePoint[]
+  sides?: ShapeSide[]
 }
 
 export type ShapeRoof =
@@ -58,6 +67,18 @@ export type ShapeRoof =
   /** Rooms up to a centred ridge, along x or y of the plan, between two gables. */
   | { kind: 'HEATED_GABLE', pitchDegrees: number, ridgeAlong: 'x' | 'y' }
 
+/** What covers the part of the ground floor that is not under the upper floor. */
+export type ShapeLowerRoof =
+  | { kind: 'FLAT' }
+  /** AMB-093. The outline does not tell how these slopes run, so the caller gives what depends on it. */
+  | {
+    kind: 'UNHEATED_ATTIC'
+    /** The envelope of this attic towards the outside: its slopes and its gables, without the wall of the upper floor. */
+    outerM2: number
+    /** For each side of the upper floor that rises above this roof, the interior area of wall that has the attic behind it. It can be 0. */
+    wallsBehind: { sideId: string, areaM2: number }[]
+  }
+
 /** The volume of a house. A form, a plan editor or an import can each write it. */
 export interface HouseShape {
   /** Exterior corners, counterclockwise, without repeating the first. A rectangle or an L with right angles. */
@@ -66,11 +87,14 @@ export interface HouseShape {
   /** From the exterior face to the interior face that the method measures. */
   wallThicknessM: number
   sides: ShapeSide[]
-  /** Ground floor first. Each level has the whole outline. */
+  /** Ground floor first. An upper floor has the whole outline, unless it gives its own. */
   levels: [ShapeLevel] | [ShapeLevel, ShapeLevel]
   /** Between two levels. */
   intermediateFloorM?: number
+  /** Above the top level. */
   roof: ShapeRoof
+  /** Only with an upper floor that has its own outline. */
+  lowerRoof?: ShapeLowerRoof
   source: string
 }
 
@@ -93,6 +117,10 @@ export interface ShapeEnvelope {
   ceiling?: { uValue: number, source: string }
   /** The attic itself. Its share of areas comes from the shape. */
   attic?: { aiuInsulation: 'INSULATED' | 'NON_INSULATED', aueInsulation: 'INSULATED' | 'NON_INSULATED', uvUe: number, source: string }
+  /** The same three for the lower roof beside a smaller upper floor. */
+  lowerRoof?: ShapeEnvelope['roof']
+  lowerCeiling?: ShapeEnvelope['ceiling']
+  lowerAttic?: ShapeEnvelope['attic']
   slab: Envelope['slab']
   windowTypes: Record<string, ShapeWindowType>
   junctions: {
@@ -102,6 +130,10 @@ export interface ShapeEnvelope {
     insideCorner?: ShapeJunction
     intermediateFloor?: ShapeJunction
     ridge?: ShapeJunction
+    /** The outer wall of the ground floor with the lower roof. */
+    lowerWallRoof?: ShapeJunction
+    /** The foot of a wall of the upper floor that stands on the ceiling of the ground floor. */
+    roofStep?: ShapeJunction
   }
 }
 
@@ -115,9 +147,9 @@ type Shaped<T> = T extends House ? Omit<T, 'geometry' | 'envelope' | 'limits'> &
 export type ShapedHouse = Shaped<House>
 
 export interface ShapeSurfaces {
-  /** Interior footprint of one level. */
+  /** Interior footprint of the ground floor. */
   footprintM2: number
-  /** Interior perimeter, party walls included. */
+  /** Interior perimeter of the ground floor, party walls included. */
   perimeterM: number
   habitableM2: number
   volumeM3: number
@@ -127,7 +159,7 @@ export interface ShapeSurfaces {
   grossWallsM2: number
   partyWallsM2: number
   windowsM2: number
-  /** Flat roof, ceiling under the attic, or both slopes. */
+  /** Flat roof, ceiling under the attic, or both slopes, above the top level. */
   roofM2: number
   /** The interior height at the ridge above the upper floor. */
   ridgeHeightM?: number
@@ -138,6 +170,17 @@ export interface ShapeSurfaces {
   bridgesM: { wallFloor: number, wallRoof: number, outsideCorners: number, insideCorners: number, intermediateFloor: number, ridge: number }
   /** Envelope of the unheated attic towards the outside. */
   atticOuterM2?: number
+  /** Only when the upper floor is smaller than the ground floor. */
+  step?: {
+    upperFootprintM2: number
+    upperPerimeterM: number
+    /** Interior area of the ground floor that is not under the upper floor and its walls. */
+    lowerRoofM2: number
+    /** Wall of the upper floor with the lower attic behind it. */
+    wallBehindAtticM2: number
+    lowerWallRoofM: number
+    roofStepM: number
+  }
 }
 
 export const isShaped = (input: unknown): input is ShapedHouse =>
@@ -145,7 +188,19 @@ export const isShaped = (input: unknown): input is ShapedHouse =>
 
 interface Face extends Pick<DerivedHouseFace, 'orientation' | 'nearMasks'> { side: ShapeSide, level: number, grossM2: number, centreM: number }
 interface Bay extends Pick<DerivedHouseBay, 'orientation' | 'nearMasks' | 'areaM2'> { side: ShapeSide, opening: ShapeOpening, centreM: number }
-interface Dimensions { surfaces: ShapeSurfaces, widthM: number, depthM: number, faces: Face[], bays: Bay[], hosted: { eavesM: number, ridgeM: number } | undefined }
+interface Dimensions {
+  surfaces: ShapeSurfaces, widthM: number, depthM: number, faces: Face[], bays: Bay[]
+  /** Per side of the upper floor, its wall with the lower attic behind it. */
+  behindM2: Map<string, number> | undefined
+  hosted: { eavesM: number, ridgeM: number } | undefined
+}
+interface Plan { outline: ShapePoint[], sides: ShapeSide[] }
+
+/** The outline of a level: its own, or that of the house. */
+const planOf = (shape: HouseShape, index: number): Plan => {
+  const { outline, sides } = shape.levels[index]!
+  return outline && sides ? { outline, sides } : shape
+}
 
 const without = <T extends object, K extends string>(value: T, ...keys: K[]) =>
   Object.fromEntries(Object.entries(value).filter(([key]) => !keys.includes(key as K))) as Omit<T, K>
@@ -159,9 +214,10 @@ const refuse = (path: string, message: string): never => {
 
 /** One level with the checks, inside dimensions and re-entrant masks of the drawn houses (Annexe IV §1.3.5, Annexe III §3.2.3.11). */
 function dimension(shape: HouseShape, index: number, heightM: number, openings: readonly ShapeOpening[]) {
+  const { outline, sides } = planOf(shape, index)
   const level: ResidentialHouseGeometry = {
-    kind: 'ORTHOGONAL_SINGLE_LEVEL', id: 'level-' + index, exteriorVertices: shape.outline,
-    faces: shape.sides.map(({ id }) => ({ id, constructionId: 'wall', inwardOffsetM: shape.wallThicknessM, offsetSource: shape.source })),
+    kind: 'ORTHOGONAL_SINGLE_LEVEL', id: 'level-' + index, exteriorVertices: outline,
+    faces: sides.map(({ id }) => ({ id, constructionId: 'wall', inwardOffsetM: shape.wallThicknessM, offsetSource: shape.source })),
     bays: openings.map(({ sideId, ...bay }) => ({ ...bay, faceId: sideId })),
     rotationClockwiseDegrees: shape.rotationClockwiseDegrees, interiorHeightM: heightM, exteriorHeightM: heightM + (shape.intermediateFloorM ?? 0),
     continuity: { kind: 'CONTINUOUS_OFFSET_JUNCTIONS', source: shape.source }
@@ -177,7 +233,7 @@ function dimension(shape: HouseShape, index: number, heightM: number, openings: 
   }
 }
 
-const before = ({ sides }: HouseShape, i: number) => (i + sides.length - 1) % sides.length
+const before = ({ sides }: Plan, i: number) => (i + sides.length - 1) % sides.length
 /** The vertex where the plan of an L turns the other way. The side with the same index starts there. */
 function insideCornerOf(outline: readonly ShapePoint[]): number | undefined {
   const at = outline.findIndex((here, i) => {
@@ -187,12 +243,13 @@ function insideCornerOf(outline: readonly ShapePoint[]): number | undefined {
   return at < 0 ? undefined : at
 }
 
-function checkSides(shape: HouseShape) {
-  if (!Array.isArray(shape.sides) || !Array.isArray(shape.outline) || shape.sides.length !== shape.outline.length) {
-    invalid('shape.sides', 'Declare one side for each edge of the outline.')
+function checkSides(plan: Plan, at: string) {
+  const { outline, sides } = plan
+  if (!Array.isArray(sides) || !Array.isArray(outline) || sides.length !== outline.length) {
+    invalid(at + '.sides', 'Declare one side for each edge of the outline.')
   }
-  for (const [i, side] of shape.sides.entries()) {
-    const path = 'shape.sides[' + i + ']', { obstacle } = side
+  for (const [i, side] of sides.entries()) {
+    const path = at + '.sides[' + i + ']', { obstacle } = side
     requireKeys(side, ['id', 'beyond', 'obstacle'], path)
     if (side.beyond !== 'OUTSIDE' && side.beyond !== 'HEATED_NEIGHBOUR') invalid(path + '.beyond', 'Choose OUTSIDE or HEATED_NEIGHBOUR.')
     if (!obstacle) continue
@@ -200,22 +257,40 @@ function checkSides(shape: HouseShape) {
     if (side.beyond === 'HEATED_NEIGHBOUR') invalid(path + '.obstacle', 'A party wall receives no sun: leave out the obstacle.')
     if (!positive(obstacle.distanceM) || !positive(obstacle.heightM)) invalid(path + '.obstacle', 'Declare a positive distance and height in metres.')
   }
-  const inside = insideCornerOf(shape.outline)
-  if (inside !== undefined && shape.sides[inside]!.beyond !== shape.sides[before(shape, inside)]!.beyond) {
-    invalid('shape.sides', 'A neighbour in the inside corner of an L touches both of its sides.')
+  const inside = insideCornerOf(outline)
+  if (inside !== undefined && sides[inside]!.beyond !== sides[before(plan, inside)]!.beyond) {
+    invalid(at + '.sides', 'A neighbour in the inside corner of an L touches both of its sides.')
   }
-  if (shape.sides.every(side => side.beyond === 'HEATED_NEIGHBOUR')) invalid('shape.sides', 'At least one side must face outside.')
+  if (sides.every(side => side.beyond === 'HEATED_NEIGHBOUR')) invalid(at + '.sides', 'At least one side must face outside.')
+}
+
+/** An upper floor with its own outline comes with its sides and with the roof beside it. */
+function checkUpperOutline(shape: HouseShape) {
+  const [ground, upper] = shape.levels, { lowerRoof } = shape, path = 'shape.levels[1]'
+  if (ground.outline || ground.sides) invalid('shape.levels[0]', 'The outline and the sides of the ground floor are those of the shape.')
+  if (!upper?.outline && !upper?.sides) {
+    if (lowerRoof) invalid('shape.lowerRoof', 'A lower roof needs an upper floor with its own outline.')
+    return
+  }
+  if (!upper.outline || !upper.sides) return invalid(path, 'Declare the outline of the upper floor together with its sides.')
+  checkSides(upper as Plan, path)
+  if (shape.roof.kind === 'HEATED_GABLE') refuse('shape.roof', 'Heated rooms under the slopes are calculated over the whole ground floor only.')
+  if (!lowerRoof) return invalid('shape.lowerRoof', 'Declare the roof over the part of the ground floor that is not under the upper floor.')
+  if (lowerRoof.kind === 'FLAT') return requireKeys(lowerRoof, ['kind'], 'shape.lowerRoof')
+  if (lowerRoof.kind !== 'UNHEATED_ATTIC') invalid('shape.lowerRoof.kind', 'Choose FLAT or UNHEATED_ATTIC.')
+  requireKeys(lowerRoof, ['kind', 'outerM2', 'wallsBehind'], 'shape.lowerRoof')
+  if (!positive(lowerRoof.outerM2)) invalid('shape.lowerRoof.outerM2', 'Declare the area of the slopes and gables of the lower attic.')
+  if (!Array.isArray(lowerRoof.wallsBehind)) invalid('shape.lowerRoof.wallsBehind', 'List the walls of the upper floor that rise above the lower roof.')
 }
 
 function checkLevels(shape: HouseShape) {
-  if (!Array.isArray(shape.levels) || ![1, 2].includes(shape.levels.length)) refuse('shape.levels', 'One or two heated levels are calculated.')
   for (const [i, level] of shape.levels.entries()) {
     const path = 'shape.levels[' + i + ']'
-    requireKeys(level, ['heightM', 'habitableM2', 'mainRooms', 'openings'], path)
+    requireKeys(level, ['heightM', 'habitableM2', 'mainRooms', 'openings', 'outline', 'sides'], path)
     if (!positive(level.heightM) || !positive(level.habitableM2)) invalid(path, 'Declare a positive height and habitable area.')
     if (!Array.isArray(level.openings)) invalid(path + '.openings', 'List the openings, or an empty list.')
     for (const opening of level.openings) {
-      if (shape.sides.find(side => side.id === opening.sideId)?.beyond === 'HEATED_NEIGHBOUR') invalid(path + '.openings', 'A party wall has no window.')
+      if (planOf(shape, i).sides.find(side => side.id === opening.sideId)?.beyond === 'HEATED_NEIGHBOUR') invalid(path + '.openings', 'A party wall has no window.')
     }
   }
   if (shape.levels.length === 2 && !positive(shape.intermediateFloorM)) invalid('shape.intermediateFloorM', 'Declare the thickness of the floor between the levels.')
@@ -235,11 +310,13 @@ function checkRoof(shape: HouseShape) {
 }
 
 function checkShape(shape: HouseShape) {
-  requireKeys(shape, ['outline', 'rotationClockwiseDegrees', 'wallThicknessM', 'sides', 'levels', 'intermediateFloorM', 'roof', 'source'], 'shape')
+  requireKeys(shape, ['outline', 'rotationClockwiseDegrees', 'wallThicknessM', 'sides', 'levels', 'intermediateFloorM', 'roof', 'lowerRoof', 'source'], 'shape')
   if (typeof shape.source !== 'string' || !shape.source.trim()) invalid('shape.source', 'Say where the dimensions come from.')
-  checkSides(shape)
-  checkLevels(shape)
+  checkSides(shape, 'shape')
+  if (!Array.isArray(shape.levels) || ![1, 2].includes(shape.levels.length)) refuse('shape.levels', 'One or two heated levels are calculated.')
   checkRoof(shape)
+  checkUpperOutline(shape)
+  checkLevels(shape)
 }
 
 /** A window of a gable wall stays below both slopes. */
@@ -261,10 +338,10 @@ const isAlong = (outline: readonly ShapePoint[], i: number, axis: 'x' | 'y') => 
 
 /** Every wall and opening of every level, with its height above the ground floor. A gable goes up to the ridge. */
 function lift(shape: HouseShape, gable: Extract<ShapeRoof, { kind: 'HEATED_GABLE' }> | undefined, span: number, rise: number) {
-  const { outline, sides } = shape
   const faces: Face[] = [], bays: Bay[] = []
   let elevation = 0
   for (const [index, level] of shape.levels.entries()) {
+    const { outline, sides } = planOf(shape, index)
     const under = gable && index === shape.levels.length - 1 ? gable : undefined
     const isGable = (sideId: string) => under !== undefined && !isAlong(outline, sides.findIndex(side => side.id === sideId), under.ridgeAlong)
     const plain = dimension(shape, index, level.heightM, level.openings.filter(({ sideId }) => !isGable(sideId)))
@@ -286,16 +363,71 @@ function lift(shape: HouseShape, gable: Extract<ShapeRoof, { kind: 'HEATED_GABLE
   return { faces, bays }
 }
 
+type Level = ReturnType<typeof dimension>
+/** The interior corners before rotation, from the exterior ones and the ends of the opposed faces. */
+function levelPlan(shape: HouseShape, index: number, { faces }: Level): LevelPlan {
+  const { outline } = planOf(shape, index)
+  const interior = outline.map((from, i) => {
+    const to = outline[(i + 1) % outline.length]!, length = Math.hypot(to.xM - from.xM, to.yM - from.yM), { opposingStartM } = faces[i]!
+    const x = (to.xM - from.xM) / length, y = (to.yM - from.yM) / length
+    return { xM: from.xM + x * opposingStartM - y * shape.wallThicknessM, yM: from.yM + y * opposingStartM + x * shape.wallThicknessM }
+  })
+  return { exterior: outline, interior, opposed: faces.map(face => ({ startM: face.opposingStartM, endM: face.opposingEndM })) }
+}
+
+const faults: Record<StepFault, string> = {
+  OVERHANG: 'The upper floor must stand on the ground floor everywhere. Rooms above the open air are not calculated.',
+  NO_LOWER_ROOF: 'The upper floor covers the whole ground floor: leave out its outline, its sides and the lower roof.',
+  NARROW: 'A wall of the upper floor stands above the outer wall of the ground floor, or steps back by the thickness of a wall or more.'
+}
+
+/** AMB-093. Where the upper floor steps back, and what the lower attic hides of its walls. */
+function stepOf(shape: HouseShape, ground: Level, upper: Level): ShapeStep & { behindM2: Map<string, number> } {
+  const step = stepBetween(levelPlan(shape, 0, ground), levelPlan(shape, 1, upper), shape.wallThicknessM)
+  if (typeof step === 'string') return refuse('shape.levels[1].outline', faults[step])
+  const { sides } = planOf(shape, 1), { lowerRoof } = shape, behindM2 = new Map<string, number>()
+  const above = sides.flatMap((side, i) => step.stepsM[i]! > 0 ? [{ side, lengthM: step.stepsM[i]! }] : [])
+  for (const { side } of above) if (side.beyond === 'HEATED_NEIGHBOUR') invalid('shape.levels[1].sides', 'Side ' + side.id + ' rises above the lower roof, so it has no neighbour.')
+  if (lowerRoof?.kind !== 'UNHEATED_ATTIC') return { ...step, behindM2 }
+  const path = 'shape.lowerRoof.wallsBehind'
+  for (const [i, entry] of lowerRoof.wallsBehind.entries()) {
+    requireKeys(entry, ['sideId', 'areaM2'], path + '[' + i + ']')
+    const wall = above.find(({ side }) => side.id === entry.sideId)
+    if (!wall || behindM2.has(entry.sideId)) invalid(path + '[' + i + ']', 'Name each side of the upper floor above the lower roof once.')
+    const mostM2 = wall!.lengthM * shape.levels[1]!.heightM
+    if (!Number.isFinite(entry.areaM2) || entry.areaM2 < 0 || entry.areaM2 > mostM2 + 1e-9) {
+      invalid(path + '[' + i + '].areaM2', 'Declare between 0 and ' + mostM2.toFixed(2) + ' m² for side ' + entry.sideId + '.')
+    }
+    behindM2.set(entry.sideId, entry.areaM2)
+  }
+  const missing = above.find(({ side }) => !behindM2.has(side.id))
+  if (missing) invalid(path, 'Say how much of the wall of side ' + missing.side.id + ' the lower attic hides. It can be 0.')
+  if (lowerRoof.outerM2 < step.lowerRoofM2) invalid('shape.lowerRoof.outerM2', 'The slopes cover the ' + step.lowerRoofM2.toFixed(2) + ' m² of ceiling below them.')
+  return { ...step, behindM2 }
+}
+
+/** The vertical junctions of a level. Two party walls that meet have no outside corner. A corner with one of them keeps its bridge. */
+function cornersOf({ sides }: Plan, { junctions }: Level) {
+  const count = (kind: string) => junctions.filter(junction => junction.kind === kind &&
+    junction.faceIds.some(id => sides.find(side => side.id === id)?.beyond === 'OUTSIDE')).length
+  return { outside: count('CONVEX_VERTICAL'), inside: count('REENTRANT_VERTICAL') }
+}
+
+/** The rectangle with the area and the perimeter of a level. An L has one, because it is less compact than any rectangle. */
+function hostSides(outline: readonly ShapePoint[], { floorAreaM2, groundPerimeterM, faces }: Level) {
+  const quarter = groundPerimeterM / 4, spread = Math.sqrt(Math.max(0, quarter * quarter - floorAreaM2))
+  const alongX = faces.find((_, i) => isAlong(outline, i, 'x'))!.interiorLengthM
+  const alongY = faces.find((_, i) => isAlong(outline, i, 'y'))!.interiorLengthM
+  const [widthM, depthM] = outline.length === 4 ? [alongX, alongY] : [quarter + spread, quarter - spread]
+  return { alongX, alongY, widthM, depthM }
+}
+
 function measure(shape: HouseShape): Dimensions {
   checkShape(shape)
-  const { outline, sides, roof } = shape
+  const { outline, roof } = shape
   const ground = dimension(shape, 0, shape.levels[0].heightM, shape.levels[0].openings)
   const footprintM2 = ground.floorAreaM2, perimeterM = ground.groundPerimeterM
-  // The rectangle with this area and this perimeter. An L has one, because it is less compact than any rectangle.
-  const quarter = perimeterM / 4, spread = Math.sqrt(Math.max(0, quarter * quarter - footprintM2))
-  const alongX = ground.faces.find((_, i) => isAlong(outline, i, 'x'))!.interiorLengthM
-  const alongY = ground.faces.find((_, i) => isAlong(outline, i, 'y'))!.interiorLengthM
-  const [widthM, depthM] = outline.length === 4 ? [alongX, alongY] : [quarter + spread, quarter - spread]
+  const { alongX, alongY, widthM, depthM } = hostSides(outline, ground)
 
   const gable = roof.kind === 'HEATED_GABLE' ? roof : undefined
   const span = gable?.ridgeAlong === 'y' ? alongX : alongY, ridgeLength = gable?.ridgeAlong === 'y' ? alongY : alongX
@@ -307,31 +439,50 @@ function measure(shape: HouseShape): Dimensions {
   const heights = shape.levels.map(level => level === top && gable ? (Math.max(lowCeilingM, top.heightM) + top.heightM + rise) / 2 : level.heightM)
   const habitableM2 = sum(shape.levels.map(level => level.habitableM2))
   const outsideOnly = faces.filter(({ side }) => side.beyond === 'OUTSIDE')
-  // Two party walls that meet have no outside corner. A corner with one of them keeps its bridge.
-  const corners = ground.junctions.filter(({ kind, faceIds }) => kind.endsWith('VERTICAL') &&
-    faceIds.some(id => sides.find(side => side.id === id)?.beyond === 'OUTSIDE'))
-  const count = (kind: string) => corners.filter(corner => corner.kind === kind).length
-  const pitch = 'pitchDegrees' in roof ? roof.pitchDegrees * radians : 0
+  const corners = cornersOf(shape, ground)
+  const upperPlan = shape.levels[1]?.outline ? dimension(shape, 1, top.heightM, []) : undefined
+  const topPlan = upperPlan ?? ground, topM2 = topPlan.floorAreaM2
   const surfaces: ShapeSurfaces = {
     footprintM2, perimeterM, habitableM2, volumeM3: footprintM2 * heightM + footprintM2 * rise / 2,
     walls: outsideOnly.map(face => ({ sideId: face.side.id, level: face.level, grossM2: face.grossM2, netM2: netOf(face, bays, shape) })),
     grossWallsM2: sum(outsideOnly.map(face => face.grossM2)), partyWallsM2: sum(faces.filter(({ side }) => side.beyond !== 'OUTSIDE').map(face => face.grossM2)),
-    windowsM2: sum(bays.map(bay => bay.areaM2)), roofM2: gable ? 2 * ridgeLength * Math.hypot(span / 2, rise) : footprintM2,
+    windowsM2: sum(bays.map(bay => bay.areaM2)), roofM2: gable ? 2 * ridgeLength * Math.hypot(span / 2, rise) : topM2,
     ...(gable ? { ridgeHeightM: top.heightM + rise } : {}), lowFloorM2: 2 * lowWidth * ridgeLength,
     meanHeightM: sum(shape.levels.map((level, i) => level.habitableM2 * heights[i]!)) / habitableM2,
     bridgesM: {
       wallFloor: perimeterM, wallRoof: perimeterM, ridge: 0, intermediateFloor: shape.levels.length === 2 ? perimeterM : 0,
-      outsideCorners: count('CONVEX_VERTICAL') * heightM, insideCorners: count('REENTRANT_VERTICAL') * heightM,
+      outsideCorners: corners.outside * heightM, insideCorners: corners.inside * heightM,
       ...(gable ? { wallRoof: 2 * ridgeLength + 4 * Math.hypot(span / 2, rise), ridge: ridgeLength } : {})
     },
-    // Slopes of one pitch cover a plan of area A with A / cos(pitch). Each free end of a wing adds its triangle.
-    ...(roof.kind === 'UNHEATED_ATTIC' ? { atticOuterM2: footprintM2 / Math.cos(pitch) + sum(gableEnds(outline, ground.faces.map(face => face.interiorLengthM))
-      .map(width => width * width / 4 * Math.tan(pitch))) } : {})
+    ...(roof.kind === 'UNHEATED_ATTIC' ? { atticOuterM2: atticOuter(planOf(shape, shape.levels.length - 1), topPlan, roof.pitchDegrees * radians) } : {})
   }
-  if (top.habitableM2 > footprintM2 - surfaces.lowFloorM2 + 1e-9 || shape.levels.some(level => level.habitableM2 > footprintM2 + 1e-9)) {
+  const step = upperPlan && stepOf(shape, ground, topPlan)
+  if (step) Object.assign(surfaces, stepped(shape, surfaces, step, ground, topPlan))
+  checkHabitable(shape, footprintM2, topM2 - surfaces.lowFloorM2)
+  return { surfaces, widthM, depthM, faces, bays, behindM2: step?.behindM2, hosted: gable ? { eavesM: top.heightM, ridgeM: top.heightM + rise } : undefined }
+}
+
+function checkHabitable({ levels }: HouseShape, footprintM2: number, topM2: number) {
+  if (levels.at(-1)!.habitableM2 > topM2 + 1e-9 || levels.some(level => level.habitableM2 > footprintM2 + 1e-9)) {
     invalid('shape.levels', 'The habitable area of a level cannot exceed its floor under at least 1.80 m of height.')
   }
-  return { surfaces, widthM, depthM, faces, bays, hosted: gable ? { eavesM: top.heightM, ridgeM: top.heightM + rise } : undefined }
+}
+
+/** Slopes of one pitch cover a plan of area A with A / cos(pitch). Each free end of a wing adds its triangle. */
+const atticOuter = ({ outline }: Plan, { floorAreaM2, faces }: Level, pitch: number) => floorAreaM2 / Math.cos(pitch) +
+  sum(gableEnds(outline, faces.map(face => face.interiorLengthM)).map(width => width * width / 4 * Math.tan(pitch)))
+
+/** What a smaller upper floor changes in the measures of a house with one outline. */
+function stepped(shape: HouseShape, { bridgesM }: ShapeSurfaces, step: ReturnType<typeof stepOf>, ground: Level, upper: Level): Partial<ShapeSurfaces> {
+  const [lowerM, upperM] = shape.levels.map(level => level.heightM) as [number, number]
+  const below = cornersOf(shape, ground), above = cornersOf(planOf(shape, 1), upper), roofStepM = sum(step.stepsM)
+  return {
+    volumeM3: ground.floorAreaM2 * lowerM + upper.floorAreaM2 * upperM,
+    bridgesM: { ...bridgesM, wallRoof: upper.groundPerimeterM, intermediateFloor: Math.max(0, upper.groundPerimeterM - roofStepM),
+      outsideCorners: below.outside * lowerM + above.outside * upperM, insideCorners: below.inside * lowerM + above.inside * upperM },
+    step: { upperFootprintM2: upper.floorAreaM2, upperPerimeterM: upper.groundPerimeterM, lowerRoofM2: step.lowerRoofM2,
+      wallBehindAtticM2: sum([...step.behindM2.values()]), lowerWallRoofM: sum(step.lowerEdgesM), roofStepM }
+  }
 }
 
 /** The widths of the two free ends of the roof: the short sides of a rectangle, or the end of each wing of an L. */
@@ -365,6 +516,15 @@ function horizonOf(side: ShapeSide, centreM: number): object[] {
 
 const facades = ['SOUTH', 'WEST', 'NORTH', 'EAST'] as const
 
+/** The inside corners with a bridge: one over the whole height, or one for each level with its own outline. */
+function insideCornersOf(shape: HouseShape): { plan: Plan, level: number, at: number, lengthM: number }[] {
+  const own = shape.levels.some(level => level.outline), heights = shape.levels.map(level => level.heightM)
+  return (own ? heights : [sum(heights)]).flatMap((lengthM, level) => {
+    const plan = planOf(shape, level), at = insideCornerOf(plan.outline)
+    return at === undefined || plan.sides[at]!.beyond !== 'OUTSIDE' ? [] : [{ plan, level, at, lengthM }]
+  })
+}
+
 /** The rectangle that the compact route authors: every quantity that does not depend on the corners is already the real one. */
 function hostOf(house: ShapedHouse, { surfaces, widthM, depthM, bays, hosted }: Dimensions): House {
   const { shape, envelope, limits, ...rest } = house
@@ -381,7 +541,7 @@ function hostOf(house: ShapedHouse, { surfaces, widthM, depthM, bays, hosted }: 
       upper: { eavesHeightM: hosted.eavesM, ridgeHeightM: hosted.ridgeM, shabM2: upper.habitableM2, mainRooms: upper.mainRooms, source } }
       : { ...common, ...total, storeys: 2, levels: levels.map(level => ({ interiorHeightM: level.heightM })), intermediateFloor: { thicknessM: shape.intermediateFloorM! } }
   const need = <T>(value: T | undefined, name: string): T => value ?? invalid('envelope.' + name, 'This shape needs ' + name + '.')
-  const lengths = surfaces.bridgesM
+  const lengths = surfaces.bridgesM, { step } = surfaces
   const bridge = (junction: () => ShapeJunction, lengthM: number) => lengthM ? [{ ...junction(), lengthM }] : []
   const covering = shape.roof.kind === 'FLAT' ? { roofBoundary: { kind: 'EXTERIOR_FLAT_ROOF' }, roof: need(roof, 'roof') }
     : shape.roof.kind === 'HEATED_GABLE' ? { roofBoundary: { kind: 'OCCUPIED_GABLE' }, roof: { slopes: [need(roof, 'roof'), need(roof, 'roof')] } }
@@ -400,10 +560,13 @@ function hostOf(house: ShapedHouse, { surfaces, widthM, depthM, bays, hosted }: 
       bridges: [
         ...bridge(() => junctions.wallRoof, lengths.wallRoof), ...bridge(() => junctions.wallFloor, lengths.wallFloor),
         ...bridge(() => junctions.outsideCorner, lengths.outsideCorners),
-        ...bridge(() => need(junctions.insideCorner, 'junctions.insideCorner'), lengths.insideCorners),
-        ...bridge(() => need(junctions.ridge, 'junctions.ridge'), lengths.ridge)
+        ...insideCornersOf(shape).flatMap(({ lengthM }) => bridge(() => need(junctions.insideCorner, 'junctions.insideCorner'), lengthM)),
+        ...bridge(() => need(junctions.ridge, 'junctions.ridge'), lengths.ridge),
+        ...bridge(() => need(junctions.lowerWallRoof, 'junctions.lowerWallRoof'), step?.lowerWallRoofM ?? 0),
+        ...bridge(() => need(junctions.roofStep, 'junctions.roofStep'), step?.roofStepM ?? 0)
       ],
-      ...(upper ? { intermediateFloorJunction: need(junctions.intermediateFloor, 'junctions.intermediateFloor') } : {})
+      // An upper floor that stands back on every side has none. `placeStep` then takes this one out again.
+      ...(upper ? { intermediateFloorJunction: lengths.intermediateFloor ? need(junctions.intermediateFloor, 'junctions.intermediateFloor') : junctions.roofStep } : {})
     }
   } as unknown as House
 }
@@ -419,13 +582,17 @@ const claim = (inputPath: string, componentId: string, source: string): Claim =>
   ({ inputPath, componentId, basis: 'SOURCE_DECLARATION', source, description: 'Operand of the described shape at ' + inputPath + '.' })
 
 /** The walls of the real outline take the place of the four of the rectangle. A party wall is not among them (Annexe IV §1.3.3). */
-function placeWalls(target: StudyDeclaration, house: ShapedHouse, { faces, bays }: Dimensions) {
+function placeWalls(target: StudyDeclaration, house: ShapedHouse, { faces, bays, behindM2 }: Dimensions) {
   const { envelope } = target.building, { wall } = house.envelope, prefix = target.building.id + '-'
   const model = envelope.walls[0]!
   const claims: Claim[] = []
-  envelope.walls = faces.filter(({ side }) => side.beyond === 'OUTSIDE').map((face, i) => {
+  const exposed = faces.filter(({ side }) => side.beyond === 'OUTSIDE').map(face => {
+    // What the lower attic hides of a wall comes with that attic, in `placeStep`.
+    const hidden = face.level === 1 ? behindM2?.get(face.side.id) ?? 0 : 0
+    return { face, hidden, area: netOf(face, bays, house.shape) - hidden }
+  }).filter(({ hidden, area }) => !hidden || Math.abs(area) > 1e-9)
+  envelope.walls = exposed.map(({ face, area }, i) => {
     const id = prefix + face.side.id + '-' + face.level
-    const area = netOf(face, bays, house.shape)
     if (!(area > 0)) invalid('shape.levels[' + face.level + '].openings', 'The windows of side ' + face.side.id + ' leave no wall.')
     const path = 'building.envelope.walls[' + i + '].'
     claims.push(...['uValue', 'opaqueSolar.colorClass'].map(field => claim(path + field, id, wall.source)),
@@ -470,22 +637,82 @@ function placeWindows(target: StudyDeclaration, house: ShapedHouse, { bays }: Di
  * Annexe III §3.2.3: a vertical thermal bridge is a receiver 0.30 m wide with its own near masks. The one of an inside
  * corner stands at the start of the side after it, beside the whole length of the side before.
  */
-function placeInsideCorner(target: StudyDeclaration, { shape }: ShapedHouse, { surfaces, faces }: Dimensions) {
-  const at = insideCornerOf(shape.outline)
-  if (at === undefined || !surfaces.bridgesM.insideCorners) return
-  // The host wrote the bridges in this order: roof, floor, outside corners, inside corner.
-  const bridges = target.building.envelope.linearThermalBridges, index = surfaces.bridgesM.outsideCorners ? 3 : 2, bridge = bridges[index]!
-  const corner = shape.outline[at]!, from = shape.outline.at(at - 1)!
-  const { sfC, sfE } = bridge.radiation as { sfC: number, sfE: number }
-  // A wall is vertical, so its bearing is never the horizontal one.
-  const orientation = faces.find(({ side }) => side === shape.sides[at])!.orientation as Parameters<typeof orientationToRepositoryAzimuth>[0]
-  bridge.radiation = {
-    mode: 'DETAILED', sfC, sfE, annexAzimuth: repositoryToAnnexAzimuth(orientationToRepositoryAzimuth(orientation)), inclination: 90, exposure: { kind: 'EXTERIOR' },
-    masks: { kind: 'NEAR_AND_AZIMUTHAL', profile: 'VERTICAL', azimuthalMasks: [],
-      nearMasks: [{ kind: 'vertical-left', depth: Math.hypot(corner.xM - from.xM, corner.yM - from.yM), clearance: 0, width: 0.3 }] }
-  } as typeof bridge.radiation
-  const path = 'building.envelope.linearThermalBridges[' + index + '].radiation.'
-  target.assumptions.push(...['annexAzimuth', 'inclination', 'masks'].map(field => claim(path + field, bridge.id, shape.source)))
+function placeInsideCorners(target: StudyDeclaration, { shape }: ShapedHouse, { surfaces, faces }: Dimensions) {
+  for (const [order, { plan, level, at }] of insideCornersOf(shape).entries()) {
+    // The host wrote the bridges in this order: roof, floor, outside corners, inside corners.
+    const index = (surfaces.bridgesM.outsideCorners ? 3 : 2) + order, bridge = target.building.envelope.linearThermalBridges[index]!
+    const corner = plan.outline[at]!, from = plan.outline.at(at - 1)!
+    const { sfC, sfE } = bridge.radiation as { sfC: number, sfE: number }
+    // A wall is vertical, so its bearing is never the horizontal one.
+    const orientation = faces.find(face => face.side === plan.sides[at] && face.level === level)!.orientation as Parameters<typeof orientationToRepositoryAzimuth>[0]
+    bridge.radiation = {
+      mode: 'DETAILED', sfC, sfE, annexAzimuth: repositoryToAnnexAzimuth(orientationToRepositoryAzimuth(orientation)), inclination: 90, exposure: { kind: 'EXTERIOR' },
+      masks: { kind: 'NEAR_AND_AZIMUTHAL', profile: 'VERTICAL', azimuthalMasks: [],
+        nearMasks: [{ kind: 'vertical-left', depth: Math.hypot(corner.xM - from.xM, corner.yM - from.yM), clearance: 0, width: 0.3 }] }
+    } as typeof bridge.radiation
+    const path = 'building.envelope.linearThermalBridges[' + index + '].radiation.'
+    target.assumptions.push(...['annexAzimuth', 'inclination', 'masks'].map(field => claim(path + field, bridge.id, shape.source)))
+  }
+}
+
+type Roof = StudyDeclaration['building']['envelope']['roofs'][number]
+type Wall = StudyDeclaration['building']['envelope']['walls'][number]
+type Attic = NonNullable<ShapeEnvelope['attic']>
+
+/** Table 48 factors of a surface with an unheated space behind it: neither sun nor sky (Annexe III Eqs. 112 and 113). */
+const sheltered = (bTherm: number) => ({ kind: 'DECLARED_EFFECTIVE', azimuthalMasks: [], nearMasks: [], factorSource: 'DECLARED',
+  bTherm, bSolar: 0, bVoute: 0, sfC: 0, sfE: 0 })
+
+/**
+ * AMB-093. The roofs of a house whose upper floor is smaller. Each attic has its own coefficient b (Annexe IV §1.5.2), from the
+ * surfaces between it and the heated rooms: its ceiling, and for the lower one the walls of the upper floor behind it.
+ */
+function placeStep(target: StudyDeclaration, house: ShapedHouse, { surfaces, behindM2, faces }: Dimensions, route: Route | undefined) {
+  const { step } = surfaces, { shape, envelope: constructions } = house
+  if (!step || !shape.lowerRoof) return
+  const { building } = target, { envelope } = building, model = envelope.walls[0]!, groupId = model.groupId, prefix = building.id + '-'
+  const roofs: Roof[] = [], attics: object[] = [], claims: Claim[] = []
+  const need = <T>(value: T | undefined, name: string): T => value ?? invalid('envelope.' + name, 'This shape needs ' + name + '.')
+  const addFlat = (id: string, areaM2: number, { uValue, colorClass, source }: NonNullable<ShapeEnvelope['roof']>) => {
+    const path = 'building.envelope.roofs[' + roofs.length + '].'
+    roofs.push({ id, name: id, groupId, area: areaM2, inclination: 0, orientation: 'H', uValue,
+      opaqueSolar: { exposure: 'EXTERIOR', azimuthalMasks: [], nearMasks: [], factorSource: 'COLOR_CLASS', colorClass, bSolar: 1 } } as unknown as Roof)
+    claims.push(...['uValue', 'opaqueSolar.colorClass'].map(field => claim(path + field, id, source)), claim(path + 'opaqueSolar.bSolar', id, shape.source))
+  }
+  const addAttic = (id: string, atticId: string, areaM2: number, outerM2: number, ceiling: NonNullable<ShapeEnvelope['ceiling']>, attic: Attic, hiddenM2 = 0) => {
+    const roofPath = 'building.envelope.roofs[' + roofs.length + ']', entry = 'cep.thermalInputRoute.nonSolarizedAttics[' + attics.length + ']'
+    const table = atticOf(attic, areaM2 + hiddenM2, outerM2).selector as Omit<Parameters<typeof selectAtticBFactor>[0], 'buildingId' | 'atticId'>
+    const b = selectAtticBFactor({ ...table, buildingId: building.id, atticId }).value
+    roofs.push({ id, name: id, groupId, area: areaM2, inclination: 0, orientation: 'H', uValue: ceiling.uValue, underAttic: true, bufferSpaceId: atticId,
+      declaredEffectiveBoundary: sheltered(b) } as unknown as Roof)
+    const walls = hiddenM2 ? [...behindM2!].filter(([, hidden]) => hidden > 0).map(([sideId, hidden]) => {
+      const wallId = prefix + sideId + '-1-attic', wallPath = 'building.envelope.walls[' + envelope.walls.length + ']'
+      // Annexe IV §1.3.2, Table 1, note 2: beside an unheated space the interior resistance 0.13 also takes the place of 0.04.
+      const { uValue } = expressCalculatedOpaqueUValue(1 / (1 / constructions.wall.uValue + 0.13 - 0.04), wallId)
+      envelope.walls.push({ id: wallId, name: sideId, groupId, area: hidden, inclination: 90, uValue, bufferSpaceId: atticId,
+        orientation: faces.find(face => face.level === 1 && face.side.id === sideId)!.orientation, declaredEffectiveBoundary: sheltered(b) } as unknown as Wall)
+      claims.push(claim(wallPath + '.uValue', wallId, constructions.wall.source))
+      return { wallId, wallPath }
+    }) : []
+    attics.push({ roofId: id, roofPath, atticId, solarized: false, dhwHeatRejection: 0, method: 'DEFAULT_TABLE', table, ...(walls.length ? { walls } : {}) })
+    claims.push(claim(roofPath + '.uValue', id, ceiling.source))
+    if (route) claims.push(...['aiuInsulation', 'aueInsulation', 'ratioSource', 'uvSource'].map(field => claim(entry + '.table.' + field, id, attic.source)))
+  }
+  const { lowerRoof, roof } = shape
+  if (roof.kind === 'FLAT') addFlat(prefix + 'upper-roof', surfaces.roofM2, need(constructions.roof, 'roof'))
+  else addAttic(prefix + 'upper-ceiling', 'unheated-attic', surfaces.roofM2, surfaces.atticOuterM2!, need(constructions.ceiling, 'ceiling'), need(constructions.attic, 'attic'))
+  if (lowerRoof.kind === 'FLAT') addFlat(prefix + 'lower-roof', step.lowerRoofM2, need(constructions.lowerRoof, 'lowerRoof'))
+  else addAttic(prefix + 'lower-ceiling', 'unheated-lower-attic', step.lowerRoofM2, lowerRoof.outerM2, need(constructions.lowerCeiling, 'lowerCeiling'),
+    need(constructions.lowerAttic, 'lowerAttic'), step.wallBehindAtticM2)
+  envelope.roofs = roofs
+  if (route) Object.assign(route, { nonSolarizedAttics: attics })
+  building.zones[0]!.groups[0]!.volume = surfaces.volumeM3 as typeof building.zones[0]['groups'][0]['volume']
+  // The host gave the junction with the floor between the levels, its last one, the whole perimeter of the ground floor.
+  const last = envelope.linearThermalBridges.length - 1, gone = surfaces.bridgesM.intermediateFloor ? [] : ['building.envelope.linearThermalBridges[' + last + '].']
+  if (gone.length) envelope.linearThermalBridges.pop()
+  else envelope.linearThermalBridges[last]!.length = surfaces.bridgesM.intermediateFloor as typeof envelope.linearThermalBridges[0]['length']
+  gone.push('building.envelope.roofs[', 'cep.thermalInputRoute.nonSolarizedAttics[')
+  target.assumptions = [...target.assumptions.filter(({ inputPath }) => !gone.some(start => inputPath.startsWith(start))), ...claims]
 }
 
 const bearings = { S: 0, W: 90, N: 180, E: 270 }
@@ -502,7 +729,8 @@ export function declareShape(input: ShapedHouse, climate: Climate): StudyDeclara
   const route = target.cep && 'thermalInputRoute' in target.cep ? target.cep.thermalInputRoute : undefined
   placeWalls(target, house, dimensions)
   placeWindows(target, house, dimensions, route)
-  placeInsideCorner(target, house, dimensions)
+  placeInsideCorners(target, house, dimensions)
+  placeStep(target, house, dimensions, route)
   if (house.shape.roof.kind === 'HEATED_GABLE') for (const roof of target.building.envelope.roofs) {
     const bearing = bearings[roof.orientation as keyof typeof bearings] + house.shape.rotationClockwiseDegrees
     roof.orientation = annexAzimuthToOrientation(bearing % 360) as typeof roof.orientation
