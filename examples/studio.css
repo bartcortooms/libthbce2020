@@ -313,7 +313,8 @@ svg .note { font-size: 12.5px; font-weight: 600; }
 .stepper { display: flex; align-items: center; gap: 6px; }
 /* The dates and the lengths keep their room: beside them a long name of a peak ends in dots. */
 .timeHead h2, .stepper, .peaks .play { flex: none; } .peaks { min-width: 0; } .peaks .chip { min-width: 34px; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 1400px) { .timeHead { column-gap: 10px; } .timeHead h2 { font-size: 16px; } .peaks .chip { padding-inline: 6px; } .widths button { padding-inline: 7px !important; } .widths .long { display: none; } .widths .short { display: inline !important; } }
+@media (max-width: 1400px) { .timeHead { column-gap: 10px; } .widths .long { display: none; } .widths .short { display: inline !important; } }
+@media (min-width: 960px) and (max-width: 1400px) { .timeHead h2 { font-size: 16px; } .peaks .chip { padding-inline: 6px; } .widths button { padding-inline: 7px !important; } }
 .widths { font-size: 13px; } .widths button { padding: 3px 10px; } .widths .short { display: none; }
 .stripFoot { margin-top: 9px; }
 .bandHead { display: flex; align-items: center; gap: 4px 16px; min-height: 22px; flex-wrap: wrap; font-size: 12.5px; }
@@ -456,7 +457,7 @@ small.foot { display: block; color: var(--faint); margin-top: 10px; }
 .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; }
 .accounts .src, .src { font-size: 12px; color: var(--faint); margin-top: 6px; }
 .checks { margin-top: 18px; border-top: 1px solid var(--rule); }
-summary { cursor: pointer; }
+summary { cursor: pointer; } #sheet .fold[open] > summary { margin-bottom: 8px; }
 .checks > details + details { border-top: 1px solid var(--hair); }
 .checks summary { list-style: none; display: flex; gap: 4px 10px; align-items: baseline; padding: 8px 0; }
 .checks summary::-webkit-details-marker { display: none; }

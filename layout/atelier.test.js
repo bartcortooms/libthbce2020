@@ -1226,6 +1226,43 @@ describe('Before the picture is ready', () => {
   )
 })
 
+describe('A year that cannot be calculated', () => {
+  it('is judged by nothing, says so and leads back or on', { timeout: 60000 }, async () => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }),
+      page = await context.newPage()
+    page.setDefaultTimeout(10000)
+    // The calculation stops as when the browser has no memory left for it.
+    await page.addInitScript(() => {
+      window.stopped = true
+      const send = Worker.prototype.postMessage
+      Worker.prototype.postMessage = function (...message) {
+        if (window.stopped) setTimeout(() => this.onerror?.({ message: 'No memory left' }))
+        else send.apply(this, message)
+      }
+    })
+    await page.goto(address)
+    const again = page.getByRole('button', { name: 'Réessayer' })
+    await again.waitFor()
+    expect(await page.locator('.absent').innerText()).toContain('No memory left.')
+    await page.evaluate(() => (window.stopped = false))
+    await again.click()
+    await calculated(page)
+    const line = await page.locator('h1').innerText()
+    await page.locator('[data-key="set-wall"]').click()
+    await page.evaluate(() => (window.stopped = true))
+    await page.locator('#aside input[type="range"]').fill('0.27')
+    const back = page.getByRole('button', { name: 'Revenir à la maison d’avant' })
+    await back.waitFor()
+    // The figures on screen are still those of the house before, and so is the headline.
+    expect(await page.locator('h1').innerText()).toBe(line)
+    await sound(page, 'a failed change')
+    await back.click()
+    await calculated(page)
+    expect(await page.locator('#busy').innerText()).toBe('')
+    await context.close()
+  })
+})
+
 describe('While a year is calculated', () => {
   const places = page =>
       page.evaluate(() =>
@@ -1870,7 +1907,7 @@ describe('The year chooses the time', () => {
     expect(await page.locator('.stageHead p').innerText()).toMatch(/^Du 13 mars au 3 juin d’une année type/)
     await beside(page, 'calc')
     expect(await page.locator('#numbers').innerText()).toMatch(/Du 13 mars au 3 juin, la maison fait/)
-    expect(await page.locator('.sum > p').innerText()).toContain('Sur l’année entière')
+    expect(await page.locator('.sum').innerText()).toContain('Sur l’année entière')
     // The frame moves with its length: 83 days.
     await drag(page, await spot(page, 100), await spot(page, 130))
     await becomes(page, 'Du 12 avril au 3 juillet')

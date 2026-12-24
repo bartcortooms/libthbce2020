@@ -19,7 +19,7 @@ export function giveWordsBack() {
 export const forgetWords = () => (moved = [])
 
 /** What gives way, in this order. The link to the accounts and what the bar covers stay beside the bar. */
-const words = ['.sum > p', '.stageHead p:not(.ours)', '.flowLead', '.studySays p', '.caveat', '.largest']
+const words = ['.sum > p', '.largest', '.stageHead p:not(.ours)', '.flowLead', '.studySays p', '.caveat']
 const last = ['.sum']
 /** Fits the year on the first screen and says so, or leaves all as it is where it cannot fit. */
 export function fitFirstScreen(root: HTMLElement) {
@@ -43,12 +43,13 @@ export function fitFirstScreen(root: HTMLElement) {
     node.replaceWith(place)
     moved.push({ node, place })
   }
-  // Without the bar of a study there can be room again for the sentence on its largest loss.
-  const back = moved.at(-1)?.node.matches('.sum') && moved.find(({ node }) => node.matches('.largest'))
+  // What gave way after the largest loss can have left room enough for it.
+  const at = moved.findIndex(({ node }) => node.matches('.largest')),
+    back = state.beside !== 'calc' && at < moved.length - 1 ? moved[at] : undefined
   if (back) {
     back.place.replaceWith(back.node)
     if (over() > -spare) back.node.replaceWith(back.place)
-    else moved.splice(moved.indexOf(back), 1)
+    else moved.splice(at, 1)
   }
   if (over() > 0) {
     giveWordsBack()
