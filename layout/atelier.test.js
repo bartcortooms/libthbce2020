@@ -2071,6 +2071,36 @@ describe('The figure as a picture or as its calculation', () => {
     expect(errors).toEqual([])
     await close()
   })
+  it(
+    'lights the part of the picture that a part of the sum stands for, and only that',
+    { timeout: 60000 },
+    async () => {
+      const { page, errors, close } = await visit(widths[3])
+      const lit = () =>
+          page
+            .locator('#image svg .on[data-part]')
+            .evaluateAll(all => [...new Set(all.map(node => node.dataset.part))].sort()),
+        point = tone => page.locator(`#sum-parts [data-tone="${tone}"]`).hover()
+      expect(await lit()).toEqual([])
+      for (const tone of ['heating', 'cooling']) {
+        await point(tone)
+        expect(await lit()).toEqual([tone])
+        // Both seasons step back as one, with their names, also the one that has nothing of it.
+        expect(await page.locator('#image svg.flow:not(.lit)').count()).toBe(0)
+      }
+      // Lighting is in the sum and not in the balance of the house.
+      await point('sun')
+      expect(await lit()).toEqual([])
+      expect(await page.locator('#sum-parts.lit').count()).toBe(0)
+      await page.locator('#tab-cep').click()
+      await point('use-heating')
+      expect(await lit()).toContain('use-heating')
+      await page.locator('.judgesHere').hover()
+      expect(await lit()).toEqual([])
+      expect(errors).toEqual([])
+      await close()
+    }
+  )
   it('shows every other series of the year on the first screen', { timeout: 90000 }, async () => {
     for (const size of [
       [1024, 768],

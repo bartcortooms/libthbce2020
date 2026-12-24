@@ -1,7 +1,8 @@
 // The two houses in words: their names, what they are, the menu that leads from one to the other and to one's own, and the
 // notes in the corner when one was replaced, found again or cannot be kept.
 import { h, el } from './dom.ts'
-import { cross } from './controls.ts'
+import { cross, menu } from './controls.ts'
+import type { Item } from './controls.ts'
 import type { Child } from './dom.ts'
 import { L, n } from './i18n.ts'
 import { state, go, draw, hush, show, putBack, onScreen, openHouses } from './store.ts'
@@ -122,38 +123,25 @@ export const entrySheet = (): { body: Child[] } => ({
 })
 const way = (title: string, words: string, button: Child) =>
   h('div.way', h('div.wayText', h('h3', title), h('p', words)), h('div.wayButtons', button))
-const item = (key: string, name: Child, words: Child, act: () => void, on?: boolean) =>
-  h(
-    'button.item',
-    {
-      type: 'button',
-      'data-key': key,
-      'aria-current': on ? 'true' : undefined,
-      onclick: () => {
-        el('verdict').querySelector('.houses')?.removeAttribute('open')
-        act()
-      }
-    },
-    h('b', name),
-    words ? h('small', words) : null
-  )
 /** The house before the last one that was opened, for whoever wants it back. */
-function tookPlace() {
+function tookPlace(): Item[] {
   const { told } = state,
     left = told?.what === 'replaced' ? told.houses[0] : undefined
-  return left
-    ? item(
-        'take-back',
-        left.id
-          ? L('Reprendre celle d’avant', 'Take back the previous one')
-          : L('Reprendre l’exemple modifié', 'Take back the changed example'),
-        natureOf(left),
-        () => {
-          putBack()
-          toHeadline()
-        }
-      )
-    : null
+  if (!left) return []
+  return [
+    {
+      key: 'take-back',
+      icon: 'back',
+      name: left.id
+        ? L('Reprendre celle d’avant', 'Take back the previous one')
+        : L('Reprendre l’exemple modifié', 'Take back the changed example'),
+      words: natureOf(left),
+      act() {
+        putBack()
+        toHeadline()
+      }
+    }
+  ]
 }
 /**
  * Which house the page is about, over all that is said of it. The one place to go to the other house, to describe one or
@@ -162,48 +150,56 @@ function tookPlace() {
 export function houseMenu() {
   const mine = !alone(),
     here = onScreen(),
-    { example } = state.inputs
+    { example } = state.inputs,
+    house = openHouses().find(({ id }) => id === here.id)!,
+    // What is assumed stands under the headline, with the way to answer it.
+    nature = example === 'mine' ? measureOf(state.inputs) : natureOf(house),
+    choices = openHouses()
+      // The house of the visitor first: it is what they came for.
+      .toReversed()
+      .map(house => ({
+        key: 'house-' + (house.id ? 'mine' : 'example'),
+        name: nameOf(house),
+        words: natureOf(house),
+        chosen: house.id === state.house,
+        act: () => (house.id === state.house ? undefined : reach(house.id))
+      })),
+    actions: Item[] = [
+      {
+        key: 'entry',
+        icon: 'add',
+        name: mine
+          ? L('Décrire une autre maison', 'Describe another house')
+          : L('Décrire votre maison', 'Describe your house'),
+        words: mine
+          ? L('Elle prend la place de la vôtre', 'It takes the place of yours')
+          : L('Ses mesures, et ce que vous en savez', 'Its measurements, and what you know of it'),
+        act: describeNew
+      },
+      {
+        key: 'own-file',
+        icon: 'file',
+        name: L('Ouvrir une étude RE2020', 'Open an RE2020 study'),
+        words: L('Le fichier RSEE, en .xml', 'The RSEE file, in .xml'),
+        act: () => go({ sheet: 'open' })
+      },
+      ...tookPlace()
+    ]
+  if (example === 'mine' && !state.describing)
+    actions.unshift({
+      key: 'own',
+      icon: 'write',
+      name: L('Modifier la description', 'Edit the description'),
+      act: openMine
+    })
   return [
-    h(
-      'details.pop.houses',
-      { open: el('verdict').querySelector<HTMLDetailsElement>('.houses')?.open },
-      h('summary', { 'data-key': 'houses' }, nameOf(openHouses().find(({ id }) => id === here.id)!)),
-      h(
-        'div.menu',
-        // The house of the visitor first: it is what they came for.
-        openHouses()
-          .toReversed()
-          .map(house => [
-            item(
-              'house-' + (house.id ? 'mine' : 'example'),
-              nameOf(house),
-              natureOf(house),
-              () => (house.id === state.house ? undefined : reach(house.id)),
-              house.id === state.house
-            ),
-            house.id === state.house && example === 'mine' && !state.describing
-              ? item('own', L('Modifier la description', 'Edit the description'), null, openMine)
-              : null
-          ]),
-        h('hr'),
-        item(
-          'entry',
-          mine
-            ? L('Décrire une autre maison', 'Describe another house')
-            : L('Décrire votre maison', 'Describe your house'),
-          mine
-            ? L('Elle prend la place de la vôtre', 'It takes the place of yours')
-            : L('Ses mesures, et ce que vous en savez', 'Its measurements, and what you know of it'),
-          describeNew
-        ),
-        item(
-          'own-file',
-          L('Ouvrir une étude RE2020', 'Open an RE2020 study'),
-          L('Le fichier RSEE, en .xml', 'The RSEE file, in .xml'),
-          () => go({ sheet: 'open' })
-        ),
-        tookPlace()
-      )
+    menu(
+      'houses',
+      'houses' + (mine ? ' wide' : ''),
+      [h('b', nameOf(house)), mine && !phone() ? h('span', nature) : null],
+      // One house is no choice.
+      mine ? choices : [],
+      actions
     ),
     // The example is where one starts. The step from it to one's own house stays in sight.
     mine || phone()
