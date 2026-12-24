@@ -243,7 +243,7 @@ area-that-gives-the-adults-in-flats:
   follows: dwellings-only
   members:
     occupants-and-internal-gains.circulation-in-collective-housing: { dwellings-only: dwelling-rooms, whole-group: whole-zone }
-    hot-water-needs.area-of-collective-housing: { dwellings-only: dwellings-only, whole-group: whole-group, otherwise: 'Equation 1682 (p. 1055) and Table 276 (p. 1050) print the useful area of the group. The sentence on p. 1055 that calls the two calculations identical makes an exception for the area, so the sheets need not agree.' }
+    hot-water-needs.area-of-collective-housing: { dwellings-only: dwellings-only, whole-group: whole-group }
 
 months-of-the-calendar-or-of-the-timetables:
   question: 'The timetables have months of exactly 4 or 5 weeks. When the text says January, does it mean that month or the one of the calendar?'

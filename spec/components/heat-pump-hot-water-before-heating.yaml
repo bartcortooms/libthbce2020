@@ -12,7 +12,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per hour for the hot water of a machine that also heats, before its heating and after heat-pump-at-full-load for hot water. Use it all year, also in summer, when the machine makes hot water only. A machine that never heats rooms is for heat-pump-in-an-hour.
-  Such a machine takes its heat from outdoor air, ground water, brine or the soil (Table 148, p. 760).
+  Such a machine takes its heat from outdoor air, ground water, brine or the soil (Table 148, p. 760). The machine of sheet 16.6 takes it from extracted air, alone or mixed with outdoor air: extract-air-heat-pump-source and extract-air-heat-pump-at-full-load come before this component.
   Then give tau_charge to demand-on-one-of-several-heaters as R_fonctecs. It gives back the part of the hour that is left, and heat-pump-in-an-hour does the heating with that part.
   Add phi_rejet to that of the heating: the sum goes to the source in the next hour (Eq. 1338, p. 821). If the machine did not heat, this value is the sum.
   Q_cons already contains the power at rest that belongs to the hot water. Never add W_aux_pro to it. For a tank give Q_fou to tank-zones, and Q_cons and W_aux_pro to tank-totals: see the reading second-result.
@@ -29,14 +29,14 @@ inputs:
   en_service: { unit: '1', from: [heater-that-takes-turns.appel, generation-control, tank-thermostat], take: one, serves: {}, run: { generation-control: hot-water, heater-that-takes-turns: hot-water }, only_with: { heater-that-takes-turns.appel: heater-without-a-tank, generation-control: heater-without-a-tank }, meaning: '1 if the machine is in service for hot water in this hour. 0 if it is not, and then nothing may be asked and nothing is used here. For a tank it is 1 in every hour. See the reading rest-hours-of-a-tank of heat-pump-in-an-hour' }
   i_ecs_seule: { unit: '1', from: [demand-on-one-of-several-heaters, heater-that-takes-turns], take: one, serves: {}, run: { demand-on-one-of-several-heaters: hot-water, heater-that-takes-turns: hot-water }, meaning: '1 if the machine can only make hot water in this hour, because it is outside the heating season. 0 in the season, also in an hour without demand for heating. For a machine that warms a tank, and has no such run, enter 1 when Aut_ch of season-of-a-generation is 0, and 0 otherwise (p. 675)' }
   R_dim: { unit: '1', meaning: 'number of equal machines (p. 752)' }
-  theta_amont: { unit: degC, from: [heat-pump-air-source, heat-pump-water-source, heat-pump-soil-source], take: one, serves: {}, meaning: 'temperature of the source: of the air before the machine, of the water (mean of in and out) or of the soil. It counts only for the limits of use' }
+  theta_amont: { unit: degC, from: [heat-pump-air-source, extract-air-heat-pump-source, heat-pump-water-source, heat-pump-soil-source], take: one, serves: {}, meaning: 'temperature of the source: of the air before the machine, of the water (mean of in and out) or of the soil. It counts only for the limits of use' }
   theta_aval: { unit: degC, from: [temperature-of-a-generation.theta_aval_ecs, exchanger-of-a-tank-heater], take: one, serves: {}, run: base, only_with: { temperature-of-a-generation.theta_aval_ecs: heater-without-a-tank, exchanger-of-a-tank-heater: main-heater }, meaning: 'temperature on the side of the hot water, the same as in the last run of heat-pump-at-full-load for it in this hour. It counts only for the limits of use. See the reading temperature-that-is-tested' }
-  Pabs_pc: { unit: W, from: heat-pump-at-full-load, meaning: 'electric power that one machine absorbs at full load, from its run for hot water' }
-  Pfou_pc_brut: { unit: W, from: heat-pump-at-full-load, meaning: 'heat that one machine gives then (Eq. 1289, p. 813)' }
+  Pabs_pc: { unit: W, from: [heat-pump-at-full-load, extract-air-heat-pump-at-full-load], take: one, serves: {}, meaning: 'electric power that one machine absorbs at full load, from its run for hot water' }
+  Pfou_pc_brut: { unit: W, from: [heat-pump-at-full-load, extract-air-heat-pump-at-full-load], take: one, serves: {}, meaning: 'heat that one machine gives then (Eq. 1289, p. 813)' }
   Lim_theta: { unit: choice, one_of: [none, either, both], meaning: 'whether the maker sets limits of use (p. 751): 0 none, 1 the machine stops if one of the two temperatures is past its limit, 2 only if both are' }
   theta_min_am: { unit: degC, meaning: 'lowest temperature of the source at which the machine works. No effect with none, for example 0. If the maker limits only the other one, take either and give −50 here' }
   theta_max_av: { unit: degC, meaning: 'highest temperature on the side of the heat. No effect with none, for example 0. If the maker limits only the source, take either and give 100 here' }
-  W_aux_0: { unit: W, from: heat-pump-part-load-data, meaning: 'power that one machine uses at rest. It is the same machine as for the heating, so the same value' }
+  W_aux_0: { unit: W, from: [heat-pump-part-load-data, extract-air-heat-pump-part-load-data], take: one, serves: {}, meaning: 'power that one machine uses at rest. It is the same machine as for the heating, so the same value' }
 
 runs:
   hot-water: { meaning: 'for hot water, the only use of this component. The name is ours' }

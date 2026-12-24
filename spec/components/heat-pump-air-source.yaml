@@ -15,6 +15,7 @@ summary: >
   temperature of that air. The method calls it the upstream temperature. There is no calculation of frost on the machine: the sheet has none.
 how_often: { is: hour }
 how_to_use: >
+  Not for the machine of sheet 16.6, which can mix extracted air with outdoor air: that is extract-air-heat-pump-source.
   Run it once per source and per hour, before the full-load performance of the heat pump. All machines on the same source get the same temperature (Eq. 1440, p. 926, and Eq. 1008, p. 671).
   theta_amont then goes to three places: the table of performances (Eqs. 1283 to 1288, pp. 811 and 812), the limits of use of the machine (Eq. 1296, p. 814), and for extract air heat-pump-extract-air-limit.
   Sources of water or ground (pp. 919 to 925 and 930 to 934) are not here but in heat-pump-water-source and heat-pump-soil-source, nor the mixture of extract and outdoor air of one product (p. 1479). A heat pump that cools rooms uses the same three formulas.

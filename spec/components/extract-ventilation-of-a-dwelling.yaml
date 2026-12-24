@@ -78,7 +78,7 @@ inputs:
   Qvarep_spec: { unit: m**3/h, per: terminal, meaning: 'the value Qvarepspec of the assessment (p. 332). Table 56 does not list it. By note 4 on p. 337 it is an equivalent mean flow. Used with assessment only. If it holds for all outlets together, describe them as one' }
   n_manual: { unit: '1', per: terminal, meaning: 'number of manual devices that switch this outlet to the high flow. Give 1 if nothing is known (Table 57, p. 336). If one device switches all outlets, count for each outlet the devices of all (note 3, p. 337). The name is ours' }
   n_timed: { unit: '1', per: terminal, meaning: 'the same for devices that switch back by themselves. If an assessment gives other hours (note 3, p. 337), give 0 for n_manual and those hours divided by 7 here: the number need not be whole' }
-  composants: { unit: choice, per: terminal, one_of: [default, self-regulating, evaluation], meaning: 'line of Table 58: default, certified self-regulating, or certified humidity-controlled with an assessment' }
+  composants: { unit: choice, per: terminal, one_of: [default, self-regulating, evaluation], meaning: 'line of Table 58: default, certified self-regulating, or certified humidity-controlled with an assessment. See the reading components-that-are-certified' }
   Cdep_eval: { unit: '1', per: terminal, meaning: Cdep in the assessment. Used with evaluation only }
   Cletres: { unit: choice, one_of: [A, B, C, DEF], meaning: 'airtightness class of the ducts, DEF if unknown. See the reading class-D' }
   pression: { unit: choice, one_of: [high, low], meaning: 'pressure in the ducts by Table 60 (p. 340). low is for mechanical extraction at low pressure, the system of sheet 6.4 (p. 396). All other extraction by a fan is high. The name is ours. See the reading low-pressure-fan' }
@@ -476,6 +476,27 @@ readings:
     because: >
       Equation 775 has no comparison with the normal flow. Against it, p. 461 describes the function as raising the flows. The same sentence joins that to the bypass with "et/ou", so a function without a higher flow is possible too. The project should then give the flow that the fans really move.
     status: The equation supports the choice.
+  components-that-are-certified:
+    kind: gap
+    question: Which components must be certified for the lower excess of 1.15?
+    where: Table 58, p. 338
+    options:
+      outlets:
+        says: The outlets. Each outlet that is certified self-regulating has 1.15, whatever the fan and the air inlets are.
+      whole-system:
+        says: All of them, with the fan and the air inlets. No formula changes. The caller gives default if one is not certified, and the flow is then 13 % higher.
+        effect: elsewhere
+        in: caller
+    chosen: outlets
+    because: >
+      Page 329 calls Cdep the coefficient of the outlet, and p. 328 lists it among its data. Eq. 412 multiplies the flow of that outlet. The line of the table speaks of self-regulating components, which a fan is not, and only the line for humidity-controlled ones speaks of the system.
+      Against it, p. 338 gives the design of the installation as one reason for the excess, and the table says "composants" without saying which. balanced-ventilation-flows makes the same choice in excess-of-the-inlets.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: whole-system
+      against: 'Page 338 explains the excess by the design of the installation and the spread of its components, in the plural, and does not name the outlets.'
 
 domain:
   - { require: SHAB_gr >= 0, because: an area is not negative }

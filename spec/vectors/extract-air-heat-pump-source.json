@@ -1,0 +1,3073 @@
+{
+ "component": "extract-air-heat-pump-source",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-source-mixture",
+   "why": "mixture, normal hour. The reader starts from a density of 1.19 kg/m³: dry air of this temperature has it",
+   "origin": "independent-reading",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 3.7,
+    "T_air_extrait": 20.4,
+    "q_m_air_extrait": 0.043,
+    "theta_i_fin": [
+     21.45378151260504
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 9.90686674669868,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "Qm_total": 0.115694444444444
+   }
+  },
+  {
+   "id": "reader-source-mixture-P20-B",
+   "why": "same with 0.0972. The reader starts from a density of 1.19 kg/m³: dry air of this temperature has it",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-flow": "the-rounded-number"
+   },
+   "given": {
+    "air": "mixed",
+    "theta_ext": 3.7,
+    "T_air_extrait": 20.4,
+    "q_m_air_extrait": 0.043,
+    "theta_i_fin": [
+     21.45378151260504
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 9.90828578344918,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "Qm_total": 0.115668
+   }
+  },
+  {
+   "id": "reader-source-id3",
+   "why": "extracted air only: temperature outside has no effect. The reader starts from a density of 1.19 kg/m³: dry air of this temperature has it",
+   "origin": "independent-reading",
+   "given": {
+    "air": "extract",
+    "theta_ext": 3.7,
+    "T_air_extrait": 20.4,
+    "q_m_air_extrait": 0.043,
+    "theta_i_fin": [
+     21.45378151260504
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 20.4,
+    "matrice": "extract"
+   }
+  },
+  {
+   "id": "reader-source-edge-5-P4-M",
+   "why": "theta_ext exactly -5. The reader starts from a density of 1.19 kg/m³: dry air of this temperature has it",
+   "origin": "independent-reading",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -5.0,
+    "T_air_extrait": 20.4,
+    "q_m_air_extrait": 0.043,
+    "theta_i_fin": [
+     21.45378151260504
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 4.44038415366146,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "Qm_total": 0.115694444444444
+   }
+  },
+  {
+   "id": "reader-source-edge-5-P4-E",
+   "why": "theta_ext exactly -5. The reader starts from a density of 1.19 kg/m³: dry air of this temperature has it",
+   "origin": "independent-reading",
+   "readings": {
+    "exactly-at-the-limits": "it-does-not"
+   },
+   "given": {
+    "air": "mixed",
+    "theta_ext": -5.0,
+    "T_air_extrait": 20.4,
+    "q_m_air_extrait": 0.043,
+    "theta_i_fin": [
+     21.45378151260504
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 20.4,
+    "matrice": "extract"
+   }
+  },
+  {
+   "id": "reader-source-edge10-P4-M",
+   "why": "theta_ext exactly 10. The reader starts from a density of 1.19 kg/m³: dry air of this temperature has it",
+   "origin": "independent-reading",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 10.0,
+    "T_air_extrait": 20.4,
+    "q_m_air_extrait": 0.043,
+    "theta_i_fin": [
+     21.45378151260504
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 13.8653541416567,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "Qm_total": 0.115694444444444
+   }
+  },
+  {
+   "id": "reader-source-edge10-P4-E",
+   "why": "theta_ext exactly 10. The reader starts from a density of 1.19 kg/m³: dry air of this temperature has it",
+   "origin": "independent-reading",
+   "readings": {
+    "exactly-at-the-limits": "it-does-not"
+   },
+   "given": {
+    "air": "mixed",
+    "theta_ext": 10.0,
+    "T_air_extrait": 20.4,
+    "q_m_air_extrait": 0.043,
+    "theta_i_fin": [
+     21.45378151260504
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 20.4,
+    "matrice": "extract"
+   }
+  },
+  {
+   "id": "reader-source-below",
+   "why": "theta_ext just below -5. The reader starts from a density of 1.19 kg/m³: dry air of this temperature has it",
+   "origin": "independent-reading",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -5.01,
+    "T_air_extrait": 20.4,
+    "q_m_air_extrait": 0.043,
+    "theta_i_fin": [
+     21.45378151260504
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 20.4,
+    "matrice": "extract"
+   }
+  },
+  {
+   "id": "reader-source-above",
+   "why": "theta_ext just above 10. The reader starts from a density of 1.19 kg/m³: dry air of this temperature has it",
+   "origin": "independent-reading",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 10.01,
+    "T_air_extrait": 20.4,
+    "q_m_air_extrait": 0.043,
+    "theta_i_fin": [
+     21.45378151260504
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 20.4,
+    "matrice": "extract"
+   }
+  },
+  {
+   "id": "reader-source-over-350-P21-A",
+   "why": "extraction above 350 m3/h: negative outdoor share, source warmer than the extracted air. The reader starts from a density of 1.2 kg/m³: dry air of this temperature has it",
+   "origin": "independent-reading",
+   "readings": {
+    "more-extracted-air-than-the-total": "as-printed"
+   },
+   "given": {
+    "air": "mixed",
+    "theta_ext": 1.5,
+    "T_air_extrait": 19.6,
+    "q_m_air_extrait": 0.131,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 21.8237142857143,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "Qm_total": 0.116666666666667
+   }
+  },
+  {
+   "id": "reader-source-over-350-P21-B",
+   "why": "same, outdoor share held at zero. The reader starts from a density of 1.2 kg/m³: dry air of this temperature has it",
+   "origin": "independent-reading",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 1.5,
+    "T_air_extrait": 19.6,
+    "q_m_air_extrait": 0.131,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 19.6,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "Qm_total": 0.116666666666667
+   }
+  },
+  {
+   "id": "mixture-in-winter",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 4,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.035,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 8.8,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "rho_melange": 1.2,
+    "Qm_total": 0.11666666666666667,
+    "melange": 1,
+    "Qm_ext": 0.08166666666666667,
+    "theta_melange": 8.8
+   }
+  },
+  {
+   "id": "the-same-machine-on-extracted-air-alone",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 4,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.035,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 20,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "rho_melange": 1.2,
+    "Qm_total": 0.11666666666666667,
+    "melange": 0,
+    "Qm_ext": 0.08166666666666667,
+    "theta_melange": 8.8
+   }
+  },
+  {
+   "id": "humid-and-warmer-rooms",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 4,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.035,
+    "theta_i_fin": [
+     21.5
+    ],
+    "omega_i_fin": [
+     0.008
+    ]
+   },
+   "expect": {
+    "theta_amont": 8.86452440385591,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1840828664430756
+    ],
+    "rho_melange": 1.1840828664430756,
+    "Qm_total": 0.11511916757085457,
+    "melange": 1,
+    "Qm_ext": 0.08011916757085456,
+    "theta_melange": 8.86452440385591
+   }
+  },
+  {
+   "id": "colder-than-minus-5",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -5.1,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.035,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 20,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "rho_melange": 1.2,
+    "Qm_total": 0.11666666666666667,
+    "melange": 0,
+    "Qm_ext": 0.08166666666666667,
+    "theta_melange": 2.43
+   }
+  },
+  {
+   "id": "exactly-minus-5",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -5,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.035,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 2.5,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "rho_melange": 1.2,
+    "Qm_total": 0.11666666666666667,
+    "melange": 1,
+    "Qm_ext": 0.08166666666666667,
+    "theta_melange": 2.5
+   }
+  },
+  {
+   "id": "just-above-minus-5",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -4.9,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.035,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 2.57,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "rho_melange": 1.2,
+    "Qm_total": 0.11666666666666667,
+    "melange": 1,
+    "Qm_ext": 0.08166666666666667,
+    "theta_melange": 2.57
+   }
+  },
+  {
+   "id": "just-below-10",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 9.9,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.035,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 12.93,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "rho_melange": 1.2,
+    "Qm_total": 0.11666666666666667,
+    "melange": 1,
+    "Qm_ext": 0.08166666666666667,
+    "theta_melange": 12.93
+   }
+  },
+  {
+   "id": "exactly-10",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 10,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.035,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 13,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "rho_melange": 1.2,
+    "Qm_total": 0.11666666666666667,
+    "melange": 1,
+    "Qm_ext": 0.08166666666666667,
+    "theta_melange": 13
+   }
+  },
+  {
+   "id": "warmer-than-10",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 10.1,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.035,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 20,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "rho_melange": 1.2,
+    "Qm_total": 0.11666666666666667,
+    "melange": 0,
+    "Qm_ext": 0.08166666666666667,
+    "theta_melange": 13.07
+   }
+  },
+  {
+   "id": "summer",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 31,
+    "T_air_extrait": 27.5,
+    "q_m_air_extrait": 0.035,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 27.5,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "rho_melange": 1.2,
+    "Qm_total": 0.11666666666666667,
+    "melange": 0,
+    "Qm_ext": 0.08166666666666667,
+    "theta_melange": 29.95
+   }
+  },
+  {
+   "id": "no-extracted-air-while-it-mixes",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 4,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 4,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "rho_melange": 1.2,
+    "Qm_total": 0.11666666666666667,
+    "melange": 1,
+    "Qm_ext": 0.11666666666666667,
+    "theta_melange": 4
+   }
+  },
+  {
+   "id": "all-air-is-extracted-air",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 4,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.117,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 20,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "rho_melange": 1.2,
+    "Qm_total": 0.11666666666666667,
+    "melange": 1,
+    "Qm_ext": 0,
+    "theta_melange": 20
+   }
+  },
+  {
+   "id": "more-extracted-air-than-350-m3",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 4,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.15,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 20,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "rho_melange": 1.2,
+    "Qm_total": 0.11666666666666667,
+    "melange": 1,
+    "Qm_ext": 0,
+    "theta_melange": 20
+   }
+  },
+  {
+   "id": "two-groups",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 4,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.035,
+    "theta_i_fin": [
+     18,
+     22.4
+    ],
+    "omega_i_fin": [
+     0.006,
+     0.009
+    ]
+   },
+   "expect": {
+    "theta_amont": 8.841288620078764,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1997603681325775,
+     1.1797713855046554
+    ],
+    "rho_melange": 1.1897658768186166,
+    "Qm_total": 0.1156716824684766,
+    "melange": 1,
+    "Qm_ext": 0.08067168246847661,
+    "theta_melange": 8.841288620078764
+   }
+  },
+  {
+   "id": "refused-no-group",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 4,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.035,
+    "theta_i_fin": [],
+    "omega_i_fin": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-flow",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 4,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": -0.035,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-humidity",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 4,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.035,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     -0.001
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 2.4,
+    "T_air_extrait": 16.2,
+    "q_m_air_extrait": 0.011,
+    "theta_i_fin": [
+     19,
+     16.2,
+     19
+    ],
+    "omega_i_fin": [
+     0,
+     0.0051,
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 16.2,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2,
+     1.2078809686714471,
+     1.2
+    ],
+    "rho_melange": 1.202626989557149,
+    "Qm_total": 0.11692206842916728,
+    "melange": 0,
+    "Qm_ext": 0.10592206842916727,
+    "theta_melange": 3.6983006718869516
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 10,
+    "T_air_extrait": 19.5,
+    "q_m_air_extrait": 0.021,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 11.71,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "rho_melange": 1.2,
+    "Qm_total": 0.11666666666666667,
+    "melange": 1,
+    "Qm_ext": 0.09566666666666666,
+    "theta_melange": 11.71
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 8.9,
+    "T_air_extrait": 15.8,
+    "q_m_air_extrait": 0.011,
+    "theta_i_fin": [
+     21.8,
+     25.8,
+     19
+    ],
+    "omega_i_fin": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 9.55764232479232,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1886024423337855,
+     1.1726907630522088,
+     1.2
+    ],
+    "rho_melange": 1.187097735128665,
+    "Qm_total": 0.11541227980417575,
+    "melange": 1,
+    "Qm_ext": 0.10441227980417575,
+    "theta_melange": 9.55764232479232
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 2.9,
+    "T_air_extrait": 28.9,
+    "q_m_air_extrait": 0.125,
+    "theta_i_fin": [
+     16.6
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 28.9,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2099447513812154
+    ],
+    "rho_melange": 1.2099447513812154,
+    "Qm_total": 0.11763351749539595,
+    "melange": 1,
+    "Qm_ext": 0,
+    "theta_melange": 28.9
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": -3.9,
+    "T_air_extrait": 14.3,
+    "q_m_air_extrait": 0.012,
+    "theta_i_fin": [
+     21.4
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 14.3,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.190217391304348
+    ],
+    "rho_melange": 1.190217391304348,
+    "Qm_total": 0.11571557971014493,
+    "melange": 0,
+    "Qm_ext": 0.10371557971014493,
+    "theta_melange": -2.012613698630137
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -0.2,
+    "T_air_extrait": 15.6,
+    "q_m_air_extrait": 0.105,
+    "theta_i_fin": [
+     18.7
+    ],
+    "omega_i_fin": [
+     0.0047
+    ]
+   },
+   "expect": {
+    "theta_amont": 14.04591197716486,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1978173125983318
+    ],
+    "rho_melange": 1.1978173125983318,
+    "Qm_total": 0.11645446094706004,
+    "melange": 1,
+    "Qm_ext": 0.01145446094706004,
+    "theta_melange": 14.04591197716486
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 6.9,
+    "T_air_extrait": 16.6,
+    "q_m_air_extrait": 0.109,
+    "theta_i_fin": [
+     27.1
+    ],
+    "omega_i_fin": [
+     0.0037
+    ]
+   },
+   "expect": {
+    "theta_amont": 16.234901172199354,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.164992056549377
+    ],
+    "rho_melange": 1.164992056549377,
+    "Qm_total": 0.11326311660896721,
+    "melange": 1,
+    "Qm_ext": 0.004263116608967209,
+    "theta_melange": 16.234901172199354
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 8,
+    "T_air_extrait": 18.5,
+    "q_m_air_extrait": 0.142,
+    "theta_i_fin": [
+     19,
+     19
+    ],
+    "omega_i_fin": [
+     0,
+     0.0033
+    ]
+   },
+   "expect": {
+    "theta_amont": 18.5,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2,
+     1.1975980398528245
+    ],
+    "rho_melange": 1.1987990199264122,
+    "Qm_total": 0.11654990471506786,
+    "melange": 1,
+    "Qm_ext": 0,
+    "theta_melange": 18.5
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 6.9,
+    "T_air_extrait": 24.4,
+    "q_m_air_extrait": 0.06,
+    "theta_i_fin": [
+     17,
+     19,
+     27.6
+    ],
+    "omega_i_fin": [
+     0.0093,
+     0.0045,
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 15.991101874056657,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2015248787284223,
+     1.1967308814944542,
+     1.1656686626746506
+    ],
+    "rho_melange": 1.187974807632509,
+    "Qm_total": 0.1154975507420495,
+    "melange": 1,
+    "Qm_ext": 0.05549755074204949,
+    "theta_melange": 15.991101874056657
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 10,
+    "T_air_extrait": 23.4,
+    "q_m_air_extrait": 0.125,
+    "theta_i_fin": [
+     17.3
+    ],
+    "omega_i_fin": [
+     0.0106
+    ]
+   },
+   "expect": {
+    "theta_amont": 23.4,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1993563120174433
+    ],
+    "rho_melange": 1.1993563120174433,
+    "Qm_total": 0.11660408589058475,
+    "melange": 1,
+    "Qm_ext": 0,
+    "theta_melange": 23.4
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 22.1,
+    "T_air_extrait": 22,
+    "q_m_air_extrait": 0.121,
+    "theta_i_fin": [
+     19,
+     19,
+     29.2
+    ],
+    "omega_i_fin": [
+     0,
+     0,
+     0.0092
+    ]
+   },
+   "expect": {
+    "theta_amont": 22,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2,
+     1.2,
+     1.153087223903084
+    ],
+    "rho_melange": 1.1843624079676947,
+    "Qm_total": 0.11514634521908143,
+    "melange": 0,
+    "Qm_ext": 0,
+    "theta_melange": 22
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": -3.2,
+    "T_air_extrait": 24.4,
+    "q_m_air_extrait": 0.087,
+    "theta_i_fin": [
+     17.1
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 24.4,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2078593588417788
+    ],
+    "rho_melange": 1.2078593588417788,
+    "Qm_total": 0.11743077099850627,
+    "melange": 0,
+    "Qm_ext": 0.030430770998506263,
+    "theta_melange": 17.24779217221135
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -5,
+    "T_air_extrait": 27.5,
+    "q_m_air_extrait": 0.09,
+    "theta_i_fin": [
+     17.1
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 19.90829256360078,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2078593588417788
+    ],
+    "rho_melange": 1.2078593588417788,
+    "Qm_total": 0.11743077099850627,
+    "melange": 1,
+    "Qm_ext": 0.027430770998506264,
+    "theta_melange": 19.90829256360078
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 10,
+    "T_air_extrait": 28.4,
+    "q_m_air_extrait": 0.096,
+    "theta_i_fin": [
+     19,
+     18.6
+    ],
+    "omega_i_fin": [
+     0.0109,
+     0.0061
+    ]
+   },
+   "expect": {
+    "theta_amont": 25.20785668083281,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1921616430072892,
+     1.1972198583563554
+    ],
+    "rho_melange": 1.1946907506818223,
+    "Qm_total": 0.1161504896496216,
+    "melange": 1,
+    "Qm_ext": 0.020150489649621607,
+    "theta_melange": 25.20785668083281
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 8,
+    "T_air_extrait": 26.9,
+    "q_m_air_extrait": 0.072,
+    "theta_i_fin": [
+     19,
+     19,
+     19.1
+    ],
+    "omega_i_fin": [
+     0.0036,
+     0.0067,
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 26.9,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.197380937988171,
+     1.195149699635144,
+     1.1995891817870592
+    ],
+    "rho_melange": 1.1973732731367914,
+    "Qm_total": 0.11641129044385472,
+    "melange": 0,
+    "Qm_ext": 0.04441129044385472,
+    "theta_melange": 19.689587795234647
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": -5,
+    "T_air_extrait": 16.3,
+    "q_m_air_extrait": 0.048,
+    "theta_i_fin": [
+     26.9,
+     23.6,
+     19.5
+    ],
+    "omega_i_fin": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 16.3,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1683894631543847,
+     1.1813890761968981,
+     1.197948717948718
+    ],
+    "rho_melange": 1.1825757524333336,
+    "Qm_total": 0.11497264259768522,
+    "melange": 0,
+    "Qm_ext": 0.06697264259768522,
+    "theta_melange": 3.8925502354295225
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -3.6,
+    "T_air_extrait": 27.8,
+    "q_m_air_extrait": 0.081,
+    "theta_i_fin": [
+     22.5
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 18.461879647749512,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.185786802030457
+    ],
+    "rho_melange": 1.185786802030457,
+    "Qm_total": 0.1152848279751833,
+    "melange": 1,
+    "Qm_ext": 0.034284827975183306,
+    "theta_melange": 18.461879647749512
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 10,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.036,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 13.085714285714285,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "rho_melange": 1.2,
+    "Qm_total": 0.11666666666666667,
+    "melange": 1,
+    "Qm_ext": 0.08066666666666666,
+    "theta_melange": 13.085714285714285
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 5.4,
+    "T_air_extrait": 28.5,
+    "q_m_air_extrait": 0.144,
+    "theta_i_fin": [
+     29.6
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 28.5,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1579643093192333
+    ],
+    "rho_melange": 1.1579643093192333,
+    "Qm_total": 0.11257986340603657,
+    "melange": 0,
+    "Qm_ext": 0,
+    "theta_melange": 28.5
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -9.4,
+    "T_air_extrait": 15.9,
+    "q_m_air_extrait": 0.101,
+    "theta_i_fin": [
+     15.8
+    ],
+    "omega_i_fin": [
+     0.0075
+    ]
+   },
+   "expect": {
+    "theta_amont": 15.9,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2078137834712142
+    ],
+    "rho_melange": 1.2078137834712142,
+    "Qm_total": 0.11742634005970137,
+    "melange": 0,
+    "Qm_ext": 0.016426340059701366,
+    "theta_melange": 12.360875785627364
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 1.9,
+    "T_air_extrait": 28.1,
+    "q_m_air_extrait": 0.138,
+    "theta_i_fin": [
+     17.5,
+     18.1,
+     19
+    ],
+    "omega_i_fin": [
+     0,
+     0.0116,
+     0.0083
+    ]
+   },
+   "expect": {
+    "theta_amont": 28.1,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2061962134251292,
+     1.1953517932866626,
+     1.1940066908689262
+    ],
+    "rho_melange": 1.198518232526906,
+    "Qm_total": 0.11652260594011586,
+    "melange": 0,
+    "Qm_ext": 0,
+    "theta_melange": 28.1
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -5,
+    "T_air_extrait": 17.4,
+    "q_m_air_extrait": 0.03,
+    "theta_i_fin": [
+     25.2
+    ],
+    "omega_i_fin": [
+     0.0093
+    ]
+   },
+   "expect": {
+    "theta_amont": 0.9153521366469912,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1684849591926307
+    ],
+    "rho_melange": 1.1684849591926307,
+    "Qm_total": 0.1136027043659502,
+    "melange": 1,
+    "Qm_ext": 0.0836027043659502,
+    "theta_melange": 0.9153521366469912
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -5,
+    "T_air_extrait": 24.3,
+    "q_m_air_extrait": 0.034,
+    "theta_i_fin": [
+     29.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": {
+    "theta_amont": 3.8834008720042545,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.153457861360336
+    ],
+    "rho_melange": 1.153457861360336,
+    "Qm_total": 0.11214173652114377,
+    "melange": 1,
+    "Qm_ext": 0.07814173652114378,
+    "theta_melange": 3.8834008720042545
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 10,
+    "T_air_extrait": 15,
+    "q_m_air_extrait": 0.147,
+    "theta_i_fin": [
+     28.2,
+     18.9,
+     24.4
+    ],
+    "omega_i_fin": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 15,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1633466135458168,
+     1.2004110996916753,
+     1.1782111634162744
+    ],
+    "rho_melange": 1.180656292217922,
+    "Qm_total": 0.11478602841007576,
+    "melange": 1,
+    "Qm_ext": 0,
+    "theta_melange": 15
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 34.2,
+    "T_air_extrait": 28.6,
+    "q_m_air_extrait": 0.107,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 28.6,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "rho_melange": 1.2,
+    "Qm_total": 0.11666666666666667,
+    "melange": 0,
+    "Qm_ext": 0.009666666666666667,
+    "theta_melange": 29.064
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 10,
+    "T_air_extrait": 15.7,
+    "q_m_air_extrait": 0.11,
+    "theta_i_fin": [
+     29.4
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 15.7,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1587301587301588
+    ],
+    "rho_melange": 1.1587301587301588,
+    "Qm_total": 0.11265432098765432,
+    "melange": 0,
+    "Qm_ext": 0.002654320987654321,
+    "theta_melange": 15.565698630136986
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -6.9,
+    "T_air_extrait": 18,
+    "q_m_air_extrait": 0.143,
+    "theta_i_fin": [
+     19,
+     18,
+     27.8
+    ],
+    "omega_i_fin": [
+     0.0059,
+     0.0051,
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 18,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1957233912329026,
+     1.2004095399992527,
+     1.1648936170212767
+    ],
+    "rho_melange": 1.1870088494178106,
+    "Qm_total": 0.1154036381378427,
+    "melange": 0,
+    "Qm_ext": 0,
+    "theta_melange": 18
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 4.9,
+    "T_air_extrait": 21.8,
+    "q_m_air_extrait": 0.026,
+    "theta_i_fin": [
+     24.5,
+     19
+    ],
+    "omega_i_fin": [
+     0.0071,
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 8.7095021510336,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1727734900564935,
+     1.2
+    ],
+    "rho_melange": 1.1863867450282466,
+    "Qm_total": 0.11534315576663509,
+    "melange": 1,
+    "Qm_ext": 0.0893431557666351,
+    "theta_melange": 8.7095021510336
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 10,
+    "T_air_extrait": 18.7,
+    "q_m_air_extrait": 0.087,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 18.7,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "rho_melange": 1.2,
+    "Qm_total": 0.11666666666666667,
+    "melange": 0,
+    "Qm_ext": 0.029666666666666668,
+    "theta_melange": 16.487714285714286
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 22.8,
+    "T_air_extrait": 26.6,
+    "q_m_air_extrait": 0.108,
+    "theta_i_fin": [
+     17.5,
+     19
+    ],
+    "omega_i_fin": [
+     0.0058,
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 26.6,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.201969707539393,
+     1.2
+    ],
+    "rho_melange": 1.2009848537696963,
+    "Qm_total": 0.11676241633872049,
+    "melange": 0,
+    "Qm_ext": 0.008762416338720484,
+    "theta_melange": 26.314829624709507
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -5,
+    "T_air_extrait": 28.8,
+    "q_m_air_extrait": 0.106,
+    "theta_i_fin": [
+     17.6
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 25.5624759295499,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2057811424638678
+    ],
+    "rho_melange": 1.2057811424638678,
+    "Qm_total": 0.11722872218398715,
+    "melange": 1,
+    "Qm_ext": 0.011228722183987154,
+    "theta_melange": 25.5624759295499
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 17.7,
+    "T_air_extrait": 15,
+    "q_m_air_extrait": 0.071,
+    "theta_i_fin": [
+     16.6
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 15,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2099447513812154
+    ],
+    "rho_melange": 1.2099447513812154,
+    "Qm_total": 0.11763351749539595,
+    "melange": 0,
+    "Qm_ext": 0.046633517495395946,
+    "theta_melange": 16.07036242661448
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 8.2,
+    "T_air_extrait": 18,
+    "q_m_air_extrait": 0.035,
+    "theta_i_fin": [
+     19,
+     19,
+     15.6
+    ],
+    "omega_i_fin": [
+     0,
+     0.0072,
+     0.0123
+    ]
+   },
+   "expect": {
+    "theta_amont": 18,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2,
+     1.1947918841459944,
+     1.2052076686432538
+    ],
+    "rho_melange": 1.1999998509297494,
+    "Qm_total": 0.11666665217372563,
+    "melange": 0,
+    "Qm_ext": 0.08166665217372564,
+    "theta_melange": 11.140000365222159
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 5.5,
+    "T_air_extrait": 21,
+    "q_m_air_extrait": 0.092,
+    "theta_i_fin": [
+     18.1,
+     19
+    ],
+    "omega_i_fin": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 21,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2037100652696668,
+     1.2
+    ],
+    "rho_melange": 1.2018550326348334,
+    "Qm_total": 0.11684701706171992,
+    "melange": 0,
+    "Qm_ext": 0.024847017061719913,
+    "theta_melange": 17.703991474140675
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 10,
+    "T_air_extrait": 22.1,
+    "q_m_air_extrait": 0.029,
+    "theta_i_fin": [
+     19,
+     16.5,
+     19
+    ],
+    "omega_i_fin": [
+     0.0062,
+     0.0077,
+     0.0051
+    ]
+   },
+   "expect": {
+    "theta_amont": 22.1,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1955080854356546,
+     1.2047492717841886,
+     1.1962985484239128
+    ],
+    "rho_melange": 1.1988519685479186,
+    "Qm_total": 0.1165550524977143,
+    "melange": 0,
+    "Qm_ext": 0.08755505249771431,
+    "theta_melange": 13.010594500027198
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 10,
+    "T_air_extrait": 16.7,
+    "q_m_air_extrait": 0.137,
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.0135
+    ]
+   },
+   "expect": {
+    "theta_amont": 16.7,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1882969561891237
+    ],
+    "rho_melange": 1.1882969561891237,
+    "Qm_total": 0.11552887074060925,
+    "melange": 1,
+    "Qm_ext": 0,
+    "theta_melange": 16.7
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 10,
+    "T_air_extrait": 15.4,
+    "q_m_air_extrait": 0.045,
+    "theta_i_fin": [
+     26.9,
+     20.9,
+     26.7
+    ],
+    "omega_i_fin": [
+     0.0036,
+     0,
+     0.0035
+    ]
+   },
+   "expect": {
+    "theta_amont": 12.127312336556408,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.165839392772744,
+     1.1922422592718611,
+     1.1666878824674656
+    ],
+    "rho_melange": 1.1749231781706904,
+    "Qm_total": 0.11422864232215045,
+    "melange": 1,
+    "Qm_ext": 0.06922864232215044,
+    "theta_melange": 12.127312336556408
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 10,
+    "T_air_extrait": 17.3,
+    "q_m_air_extrait": 0.072,
+    "theta_i_fin": [
+     19,
+     19
+    ],
+    "omega_i_fin": [
+     0.0134,
+     0.0097
+    ]
+   },
+   "expect": {
+    "theta_amont": 17.3,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1904018159742458,
+     1.1930113139127896
+    ],
+    "rho_melange": 1.1917065649435177,
+    "Qm_total": 0.11586036048061978,
+    "melange": 0,
+    "Qm_ext": 0.043860360480619774,
+    "theta_melange": 14.536495465918374
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 10,
+    "T_air_extrait": 19.4,
+    "q_m_air_extrait": 0.057,
+    "theta_i_fin": [
+     20.3
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 14.613017808219178,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1946812137742926
+    ],
+    "rho_melange": 1.1946812137742926,
+    "Qm_total": 0.11614956245027844,
+    "melange": 1,
+    "Qm_ext": 0.05914956245027844,
+    "theta_melange": 14.613017808219178
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 14.4,
+    "T_air_extrait": 23.4,
+    "q_m_air_extrait": 0.09,
+    "theta_i_fin": [
+     19,
+     19
+    ],
+    "omega_i_fin": [
+     0.0135,
+     0.0111
+    ]
+   },
+   "expect": {
+    "theta_amont": 23.4,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1903317112510914,
+     1.192020344736072
+    ],
+    "rho_melange": 1.1911760279935817,
+    "Qm_total": 0.115808780499376,
+    "melange": 0,
+    "Qm_ext": 0.025808780499375992,
+    "theta_melange": 21.39428831309008
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -2.9,
+    "T_air_extrait": 20.9,
+    "q_m_air_extrait": 0.047,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 6.688,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "rho_melange": 1.2,
+    "Qm_total": 0.11666666666666667,
+    "melange": 1,
+    "Qm_ext": 0.06966666666666667,
+    "theta_melange": 6.688
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -5,
+    "T_air_extrait": 15.5,
+    "q_m_air_extrait": 0.036,
+    "theta_i_fin": [
+     15.3,
+     26.2,
+     25.8
+    ],
+    "omega_i_fin": [
+     0,
+     0.0051,
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 1.4047020477453271,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2154006243496358,
+     1.1675106154404498,
+     1.1726907630522088
+    ],
+    "rho_melange": 1.185200667614098,
+    "Qm_total": 0.11522784268470398,
+    "melange": 1,
+    "Qm_ext": 0.07922784268470398,
+    "theta_melange": 1.4047020477453271
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 4.4,
+    "T_air_extrait": 28.3,
+    "q_m_air_extrait": 0.079,
+    "theta_i_fin": [
+     19,
+     26.2
+    ],
+    "omega_i_fin": [
+     0,
+     0.0055
+    ]
+   },
+   "expect": {
+    "theta_amont": 28.3,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2,
+     1.167229778052513
+    ],
+    "rho_melange": 1.1836148890262563,
+    "Qm_total": 0.1150736697664416,
+    "melange": 0,
+    "Qm_ext": 0.03607366976644159,
+    "theta_melange": 20.80774995559078
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -5,
+    "T_air_extrait": 18.3,
+    "q_m_air_extrait": 0.01,
+    "theta_i_fin": [
+     23
+    ],
+    "omega_i_fin": [
+     0.0135
+    ]
+   },
+   "expect": {
+    "theta_amont": -2.9590553194496607,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.174246147585536
+    ],
+    "rho_melange": 1.174246147585536,
+    "Qm_total": 0.11416281990414934,
+    "melange": 1,
+    "Qm_ext": 0.10416281990414933,
+    "theta_melange": -2.9590553194496607
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -1,
+    "T_air_extrait": 17.9,
+    "q_m_air_extrait": 0.076,
+    "theta_i_fin": [
+     24
+    ],
+    "omega_i_fin": [
+     0.006
+    ]
+   },
+   "expect": {
+    "theta_amont": 11.568365487513276,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1755227849379801
+    ],
+    "rho_melange": 1.1755227849379801,
+    "Qm_total": 0.11428693742452584,
+    "melange": 1,
+    "Qm_ext": 0.03828693742452584,
+    "theta_melange": 11.568365487513276
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 3.4,
+    "T_air_extrait": 17.4,
+    "q_m_air_extrait": 0.017,
+    "theta_i_fin": [
+     15.7
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 5.416945205479452,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2137166608936611
+    ],
+    "rho_melange": 1.2137166608936611,
+    "Qm_total": 0.11800023092021707,
+    "melange": 1,
+    "Qm_ext": 0.10100023092021707,
+    "theta_melange": 5.416945205479452
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -1.1,
+    "T_air_extrait": 22.7,
+    "q_m_air_extrait": 0.014,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 1.756,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "rho_melange": 1.2,
+    "Qm_total": 0.11666666666666667,
+    "melange": 1,
+    "Qm_ext": 0.10266666666666667,
+    "theta_melange": 1.756
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 7.3,
+    "T_air_extrait": 27.2,
+    "q_m_air_extrait": 0.027,
+    "theta_i_fin": [
+     17.3
+    ],
+    "omega_i_fin": [
+     0.0105
+    ]
+   },
+   "expect": {
+    "theta_amont": 11.907626885011876,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1994274761464416
+    ],
+    "rho_melange": 1.1994274761464416,
+    "Qm_total": 0.1166110046253485,
+    "melange": 1,
+    "Qm_ext": 0.0896110046253485,
+    "theta_melange": 11.907626885011876
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 2.8,
+    "T_air_extrait": 27.3,
+    "q_m_air_extrait": 0.101,
+    "theta_i_fin": [
+     22.7
+    ],
+    "omega_i_fin": [
+     0.0132
+    ]
+   },
+   "expect": {
+    "theta_amont": 27.3,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1756452173935084
+    ],
+    "rho_melange": 1.1756452173935084,
+    "Qm_total": 0.11429884057992443,
+    "melange": 0,
+    "Qm_ext": 0.013298840579924432,
+    "theta_melange": 24.44938845787928
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -5,
+    "T_air_extrait": 21.9,
+    "q_m_air_extrait": 0.108,
+    "theta_i_fin": [
+     25.3
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 20.438977299412915,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.174656386188401
+    ],
+    "rho_melange": 1.174656386188401,
+    "Qm_total": 0.1142027042127612,
+    "melange": 1,
+    "Qm_ext": 0.006202704212761203,
+    "theta_melange": 20.438977299412915
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": -5,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.098,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 20,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "rho_melange": 1.2,
+    "Qm_total": 0.11666666666666667,
+    "melange": 0,
+    "Qm_ext": 0.018666666666666668,
+    "theta_melange": 16
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 10,
+    "T_air_extrait": 23.2,
+    "q_m_air_extrait": 0.071,
+    "theta_i_fin": [
+     29.4
+    ],
+    "omega_i_fin": [
+     0.0089
+    ]
+   },
+   "expect": {
+    "theta_amont": 23.2,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1525305266753894
+    ],
+    "rho_melange": 1.1525305266753894,
+    "Qm_total": 0.11205157898232952,
+    "melange": 0,
+    "Qm_ext": 0.04105157898232952,
+    "theta_melange": 18.364005295702224
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 21.4,
+    "T_air_extrait": 26.4,
+    "q_m_air_extrait": 0.099,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0.0125
+    ]
+   },
+   "expect": {
+    "theta_amont": 26.4,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1910337541253226
+    ],
+    "rho_melange": 1.1910337541253226,
+    "Qm_total": 0.1157949483177397,
+    "melange": 0,
+    "Qm_ext": 0.016794948317739703,
+    "theta_melange": 25.674797883597883
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -4.9,
+    "T_air_extrait": 15.5,
+    "q_m_air_extrait": 0.047,
+    "theta_i_fin": [
+     19.6
+    ],
+    "omega_i_fin": [
+     0.0047
+    ]
+   },
+   "expect": {
+    "theta_amont": 3.358663832631018,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1941329804679883
+    ],
+    "rho_melange": 1.1941329804679883,
+    "Qm_total": 0.11609626198994331,
+    "melange": 1,
+    "Qm_ext": 0.06909626198994331,
+    "theta_melange": 3.358663832631018
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -12.9,
+    "T_air_extrait": 14.3,
+    "q_m_air_extrait": 0.049,
+    "theta_i_fin": [
+     28.3
+    ],
+    "omega_i_fin": [
+     0.0035
+    ]
+   },
+   "expect": {
+    "theta_amont": 14.3,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1604923942100878
+    ],
+    "rho_melange": 1.1604923942100878,
+    "Qm_total": 0.11282564943709188,
+    "melange": 0,
+    "Qm_ext": 0.06382564943709187,
+    "theta_melange": -1.0870832860294903
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -5,
+    "T_air_extrait": 28.9,
+    "q_m_air_extrait": 0.08,
+    "theta_i_fin": [
+     28.5
+    ],
+    "omega_i_fin": [
+     0.0034
+    ]
+   },
+   "expect": {
+    "theta_amont": 19.051589473629193,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1597926687315951
+    ],
+    "rho_melange": 1.1597926687315951,
+    "Qm_total": 0.11275762057112731,
+    "melange": 1,
+    "Qm_ext": 0.03275762057112731,
+    "theta_melange": 19.051589473629193
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 10,
+    "T_air_extrait": 23.1,
+    "q_m_air_extrait": 0.035,
+    "theta_i_fin": [
+     19,
+     19.5
+    ],
+    "omega_i_fin": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 23.1,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2,
+     1.197948717948718
+    ],
+    "rho_melange": 1.198974358974359,
+    "Qm_total": 0.11656695156695157,
+    "melange": 0,
+    "Qm_ext": 0.08156695156695157,
+    "theta_melange": 13.933361847733105
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 16,
+    "T_air_extrait": 19.9,
+    "q_m_air_extrait": 0.052,
+    "theta_i_fin": [
+     24.2,
+     26.8,
+     19
+    ],
+    "omega_i_fin": [
+     0.0097,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 19.9,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1721376300892818,
+     1.1687791861240828,
+     1.2
+    ],
+    "rho_melange": 1.1803056054044547,
+    "Qm_total": 0.11475193385876645,
+    "melange": 0,
+    "Qm_ext": 0.06275193385876644,
+    "theta_melange": 17.767290477645464
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -0.5,
+    "T_air_extrait": 24.5,
+    "q_m_air_extrait": 0.109,
+    "theta_i_fin": [
+     29.3,
+     19
+    ],
+    "omega_i_fin": [
+     0,
+     0.0083
+    ]
+   },
+   "expect": {
+    "theta_amont": 23.322473643910207,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1591134634469071,
+     1.1940066908689262
+    ],
+    "rho_melange": 1.1765600771579166,
+    "Qm_total": 0.11438778527924189,
+    "melange": 1,
+    "Qm_ext": 0.005387785279241891,
+    "theta_melange": 23.322473643910207
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": 10,
+    "T_air_extrait": 22.1,
+    "q_m_air_extrait": 0.127,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0.0116
+    ]
+   },
+   "expect": {
+    "theta_amont": 22.1,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1916674898142037
+    ],
+    "rho_melange": 1.1916674898142037,
+    "Qm_total": 0.11585656150971424,
+    "melange": 0,
+    "Qm_ext": 0,
+    "theta_melange": 22.1
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 10,
+    "T_air_extrait": 16.6,
+    "q_m_air_extrait": 0.071,
+    "theta_i_fin": [
+     24,
+     20.2,
+     19
+    ],
+    "omega_i_fin": [
+     0.0092,
+     0.0084,
+     0.0123
+    ]
+   },
+   "expect": {
+    "theta_amont": 14.069131806960945,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1732759564428015,
+     1.1890489432053704,
+     1.191174428665901
+    ],
+    "rho_melange": 1.184499776104691,
+    "Qm_total": 0.11515970045462272,
+    "melange": 1,
+    "Qm_ext": 0.04415970045462272,
+    "theta_melange": 14.069131806960945
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -5,
+    "T_air_extrait": 22.6,
+    "q_m_air_extrait": 0.122,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0.0033
+    ]
+   },
+   "expect": {
+    "theta_amont": 22.6,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1975980398528245
+    ],
+    "rho_melange": 1.1975980398528245,
+    "Qm_total": 0.11643314276346906,
+    "melange": 1,
+    "Qm_ext": 0,
+    "theta_melange": 22.6
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 10,
+    "T_air_extrait": 15.1,
+    "q_m_air_extrait": 0.089,
+    "theta_i_fin": [
+     25.9,
+     29.1
+    ],
+    "omega_i_fin": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 14.003710856107402,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1722984275677484,
+     1.159880834160874
+    ],
+    "rho_melange": 1.1660896308643112,
+    "Qm_total": 0.11336982522291913,
+    "melange": 1,
+    "Qm_ext": 0.02436982522291914,
+    "theta_melange": 14.003710856107402
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 7.1,
+    "T_air_extrait": 20.3,
+    "q_m_air_extrait": 0.097,
+    "theta_i_fin": [
+     19,
+     19
+    ],
+    "omega_i_fin": [
+     0.0065,
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 18.096423946025293,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1952929854416652,
+     1.2
+    ],
+    "rho_melange": 1.1976464927208326,
+    "Qm_total": 0.11643785345896984,
+    "melange": 1,
+    "Qm_ext": 0.01943785345896984,
+    "theta_melange": 18.096423946025293
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -5,
+    "T_air_extrait": 17.9,
+    "q_m_air_extrait": 0.054,
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 5.599428571428572,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "rho_melange": 1.2,
+    "Qm_total": 0.11666666666666667,
+    "melange": 1,
+    "Qm_ext": 0.06266666666666666,
+    "theta_melange": 5.599428571428572
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 10,
+    "T_air_extrait": 14.2,
+    "q_m_air_extrait": 0.101,
+    "theta_i_fin": [
+     25.1
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 13.711957534246576,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1754444817175445
+    ],
+    "rho_melange": 1.1754444817175445,
+    "Qm_total": 0.11427932461142794,
+    "melange": 1,
+    "Qm_ext": 0.013279324611427933,
+    "theta_melange": 13.711957534246576
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -1.5,
+    "T_air_extrait": 24.5,
+    "q_m_air_extrait": 0.024,
+    "theta_i_fin": [
+     21.4
+    ],
+    "omega_i_fin": [
+     0.0045
+    ]
+   },
+   "expect": {
+    "theta_amont": 3.9072631095413106,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1869749232214015
+    ],
+    "rho_melange": 1.1869749232214015,
+    "Qm_total": 0.11540033975763626,
+    "melange": 1,
+    "Qm_ext": 0.09140033975763626,
+    "theta_melange": 3.9072631095413106
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "air": "extract",
+    "theta_ext": -1.1,
+    "T_air_extrait": 21,
+    "q_m_air_extrait": 0.026,
+    "theta_i_fin": [
+     15,
+     16.8
+    ],
+    "omega_i_fin": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 21,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.2166666666666666,
+     1.2091097308488612
+    ],
+    "rho_melange": 1.212888198757764,
+    "Qm_total": 0.11791968599033817,
+    "melange": 0,
+    "Qm_ext": 0.09191968599033816,
+    "theta_melange": 3.7728080911535016
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 4.8,
+    "T_air_extrait": 19.3,
+    "q_m_air_extrait": 0.13,
+    "theta_i_fin": [
+     25.4,
+     15.2
+    ],
+    "omega_i_fin": [
+     0.0048,
+     0.0035
+    ]
+   },
+   "expect": {
+    "theta_amont": 19.3,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.170852099593702,
+     1.2132420484923645
+    ],
+    "rho_melange": 1.1920470740430331,
+    "Qm_total": 0.11589346553196156,
+    "melange": 1,
+    "Qm_ext": 0,
+    "theta_melange": 19.3
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 10,
+    "T_air_extrait": 29.1,
+    "q_m_air_extrait": 0.099,
+    "theta_i_fin": [
+     23.1
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_amont": 26.435288356164385,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1833839918946303
+    ],
+    "rho_melange": 1.1833839918946303,
+    "Qm_total": 0.11505122143420016,
+    "melange": 1,
+    "Qm_ext": 0.016051221434200156,
+    "theta_melange": 26.435288356164385
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -12.3,
+    "T_air_extrait": 19.6,
+    "q_m_air_extrait": 0.057,
+    "theta_i_fin": [
+     19.9
+    ],
+    "omega_i_fin": [
+     0.01
+    ]
+   },
+   "expect": {
+    "theta_amont": 19.6,
+    "matrice": "extract"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1891334559470097
+    ],
+    "rho_melange": 1.1891334559470097,
+    "Qm_total": 0.11561019710595927,
+    "melange": 0,
+    "Qm_ext": 0.05861019710595927,
+    "theta_melange": 3.4278513964774953
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": -4.5,
+    "T_air_extrait": 15.9,
+    "q_m_air_extrait": 0.096,
+    "theta_i_fin": [
+     28.1,
+     24.1,
+     19
+    ],
+    "omega_i_fin": [
+     0,
+     0,
+     0.0133
+    ]
+   },
+   "expect": {
+    "theta_amont": 12.601689334665075,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.1637329790767188,
+     1.1794008751262202,
+     1.190471942794897
+    ],
+    "rho_melange": 1.1778685989992788,
+    "Qm_total": 0.11451500268048542,
+    "melange": 1,
+    "Qm_ext": 0.018515002680485424,
+    "theta_melange": 12.601689334665075
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "air": "mixed",
+    "theta_ext": 10,
+    "T_air_extrait": 23.3,
+    "q_m_air_extrait": 0.045,
+    "theta_i_fin": [
+     19,
+     19,
+     19
+    ],
+    "omega_i_fin": [
+     0.0069,
+     0,
+     0.0042
+    ]
+   },
+   "expect": {
+    "theta_amont": 15.141491427307125,
+    "matrice": "mixed"
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.195006505078392,
+     1.2,
+     1.1969473591085764
+    ],
+    "rho_melange": 1.1973179547289894,
+    "Qm_total": 0.11640591226531842,
+    "melange": 1,
+    "Qm_ext": 0.07140591226531842,
+    "theta_melange": 15.141491427307125
+   }
+  }
+ ]
+}

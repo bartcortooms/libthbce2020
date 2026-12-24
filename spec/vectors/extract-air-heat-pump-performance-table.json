@@ -1,0 +1,12288 @@
+{
+ "component": "extract-air-heat-pump-performance-table",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-matrix-1",
+   "why": "whole matrix from the pivot: heating, mixture, pivot declare",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 3.35,
+    "Val_Pabs_melange": 1.27,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_melange": [
+     2.948,
+     2.68,
+     2.144,
+     1.7152,
+     1.37216
+    ],
+    "Pabs_melange": [
+     1.3843,
+     1.27,
+     1.143,
+     1.045845,
+     0.95171895
+    ],
+    "Pabs_pivot_melange": 1.27
+   }
+  },
+  {
+   "id": "reader-matrix-2",
+   "why": "whole matrix from the pivot: heating, extracted air, pivot justifie",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     3.7,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "justified",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0.94,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_air_extrait": [
+     3.663,
+     3.33,
+     2.664,
+     2.1312,
+     1.70496
+    ],
+    "Pabs_air_extrait": [
+     1.0246,
+     0.94,
+     0.846,
+     0.77409,
+     0.7044219
+    ],
+    "Pabs_pivot_air_extrait": 0.94
+   }
+  },
+  {
+   "id": "reader-matrix-3",
+   "why": "whole matrix from the pivot: hot water, mixture, pivot certifie",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     2.71,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "certified",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0.63,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_melange": [
+     4.878,
+     4.336,
+     3.794,
+     3.252,
+     2.71,
+     2.168,
+     1.626
+    ],
+    "Pabs_melange": [
+     0.882,
+     0.819,
+     0.756,
+     0.693,
+     0.63,
+     0.567,
+     0.504
+    ],
+    "Pabs_pivot_melange": 0.63
+   }
+  },
+  {
+   "id": "reader-matrix-4",
+   "why": "whole matrix from the pivot: hot water, extracted air, pivot declare (0.8 x 3.6 = 2.88 is capped at 2.64)",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 3.6,
+    "Val_Pabs_air_extrait": 0.77,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_air_extrait": [
+     4.752,
+     4.224,
+     3.696,
+     3.168,
+     2.64,
+     2.112,
+     1.584
+    ],
+    "Pabs_air_extrait": [
+     1.078,
+     1.001,
+     0.924,
+     0.847,
+     0.77,
+     0.693,
+     0.616
+    ],
+    "Pabs_pivot_air_extrait": 0.77
+   }
+  },
+  {
+   "id": "reader-default-ecs-P2-A",
+   "why": "no data at all: default pivots, hot water, mixture",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_melange": [
+     3.5424,
+     3.1488,
+     2.7552,
+     2.3616,
+     1.968,
+     1.5744,
+     1.1808
+    ],
+    "Pabs_melange": [
+     0.84,
+     0.78,
+     0.72,
+     0.66,
+     0.6,
+     0.54,
+     0.48
+    ],
+    "Pabs_pivot_melange": 0.6
+   }
+  },
+  {
+   "id": "reader-default-ecs-P2-B",
+   "why": "no data at all: default pivots, hot water, mixture",
+   "origin": "independent-reading",
+   "readings": {
+    "values-of-the-maker": "the-cop-itself"
+   },
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_melange": [
+     4.428,
+     3.936,
+     3.444,
+     2.952,
+     2.46,
+     1.968,
+     1.476
+    ],
+    "Pabs_melange": [
+     0.84,
+     0.78,
+     0.72,
+     0.66,
+     0.6,
+     0.54,
+     0.48
+    ],
+    "Pabs_pivot_melange": 0.6
+   }
+  },
+  {
+   "id": "reader-default-heating-mel",
+   "why": "no data: default pivot and default Pabs, heating, mixture",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_melange": [
+     2.464,
+     2.24,
+     1.792,
+     1.4336,
+     1.14688
+    ],
+    "Pabs_melange": [
+     1.417,
+     1.3,
+     1.17,
+     1.07055,
+     0.9742005
+    ],
+    "Pabs_pivot_melange": 1.3
+   }
+  },
+  {
+   "id": "reader-mixed-status-P1-A",
+   "why": "certified pivot and justified second point; 51 and 60 follow the corrected 42.5",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     3.6,
+     2.95,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "certified",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0.95,
+     0.88,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_air_extrait": [
+     3.96,
+     3.6,
+     2.655,
+     2.124,
+     1.6992
+    ],
+    "Pabs_air_extrait": [
+     1.0355,
+     0.95,
+     0.88,
+     0.8052,
+     0.732732
+    ],
+    "Pabs_pivot_air_extrait": 0.95
+   }
+  },
+  {
+   "id": "reader-mixed-status-P1-B",
+   "why": "same, filling from entered values, entered cells corrected afterwards",
+   "origin": "independent-reading",
+   "readings": {
+    "filling-from-corrected-values": "before"
+   },
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     3.6,
+     2.95,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "certified",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0.95,
+     0.88,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_air_extrait": [
+     3.96,
+     3.6,
+     2.655,
+     2.36,
+     1.888
+    ],
+    "Pabs_air_extrait": [
+     1.0355,
+     0.95,
+     0.88,
+     0.8052,
+     0.732732
+    ],
+    "Pabs_pivot_air_extrait": 0.95
+   }
+  },
+  {
+   "id": "reader-default-ch-ext",
+   "why": "No data at all, extracted air alone. Not in the list of the reader: his program gave it afterwards, unchanged",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_air_extrait": [
+     2.728,
+     2.48,
+     1.984,
+     1.5872,
+     1.26976
+    ],
+    "Pabs_air_extrait": [
+     0.981,
+     0.9,
+     0.81,
+     0.74115,
+     0.6744465
+    ]
+   }
+  },
+  {
+   "id": "reader-default-ecs-ext",
+   "why": "No data at all, extracted air alone. Not in the list of the reader: his program gave it afterwards, unchanged",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_air_extrait": [
+     3.8016,
+     3.3792,
+     2.9568,
+     2.5344,
+     2.112,
+     1.6896,
+     1.2672
+    ],
+    "Pabs_air_extrait": [
+     1.022,
+     0.949,
+     0.876,
+     0.803,
+     0.73,
+     0.657,
+     0.584
+    ]
+   }
+  },
+  {
+   "id": "reader-three-rows-mel",
+   "why": "Three certified rows: the warmest one starts from the entered 51 °C. Not in the list of the reader: his program gave it afterwards, unchanged",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     3.4,
+     2.7,
+     2.05,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "certified",
+     "certified",
+     "certified",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     1.21,
+     1.1,
+     0.97,
+     0
+    ]
+   },
+   "expect": {
+    "COP_melange": [
+     3.74,
+     3.4,
+     2.7,
+     2.05,
+     1.64
+    ],
+    "Pabs_melange": [
+     1.3189,
+     1.21,
+     1.1,
+     0.97,
+     0.8827
+    ]
+   }
+  },
+  {
+   "id": "reader-three-rows-ext",
+   "why": "Three certified rows: the warmest one starts from the entered 51 °C. Not in the list of the reader: his program gave it afterwards, unchanged",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     3.4,
+     2.7,
+     2.05,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "certified",
+     "certified",
+     "certified",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     1.21,
+     1.1,
+     0.97,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_air_extrait": [
+     3.74,
+     3.4,
+     2.7,
+     2.05,
+     1.64
+    ],
+    "Pabs_air_extrait": [
+     1.3189,
+     1.21,
+     1.1,
+     0.97,
+     0.8827
+    ]
+   }
+  },
+  {
+   "id": "reader-pivot-over-flow",
+   "why": "pivot of the project between tests at two flows, declared. The reader found the pivot between the two tests: COP and power are his",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 3.38,
+    "Val_Pabs_air_extrait": 0.876,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.876
+   },
+   "intermediate": {
+    "COP_pivot_ex": 2.704
+   }
+  },
+  {
+   "id": "heating-without-data",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.9,
+    "Pabs_pivot_melange": 1.3,
+    "COP_air_extrait": [
+     2.728,
+     2.48,
+     1.984,
+     1.5872,
+     1.26976
+    ],
+    "COP_melange": [
+     2.464,
+     2.24,
+     1.792,
+     1.4336,
+     1.14688
+    ],
+    "Pabs_air_extrait": [
+     0.981,
+     0.9,
+     0.81,
+     0.74115,
+     0.6744465
+    ],
+    "Pabs_melange": [
+     1.417,
+     1.3,
+     1.17,
+     1.07055,
+     0.9742005
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3,
+     5
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 2.48,
+    "COP_brut_ex": 2.48,
+    "COP_42_5_ex": 1.984,
+    "COP_51_ex": 1.5872,
+    "Pabs_42_5_ex": 0.81,
+    "Pabs_51_ex": 0.74115,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.24,
+    "COP_brut_mel": 2.24,
+    "COP_42_5_mel": 1.792,
+    "COP_51_mel": 1.4336,
+    "Pabs_42_5_mel": 1.17,
+    "Pabs_51_mel": 1.07055
+   }
+  },
+  {
+   "id": "hot-water-without-data",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.73,
+    "Pabs_pivot_melange": 0.6,
+    "COP_air_extrait": [
+     3.8016,
+     3.3792,
+     2.9568,
+     2.5344,
+     2.112,
+     1.6896,
+     1.2672
+    ],
+    "COP_melange": [
+     3.5424,
+     3.1488,
+     2.7552,
+     2.3616,
+     1.968,
+     1.5744,
+     1.1808
+    ],
+    "Pabs_air_extrait": [
+     1.022,
+     0.949,
+     0.876,
+     0.803,
+     0.73,
+     0.657,
+     0.584
+    ],
+    "Pabs_melange": [
+     0.84,
+     0.78,
+     0.72,
+     0.66,
+     0.6,
+     0.54,
+     0.48
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 2.112,
+    "COP_brut_ex": 2.112,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 1.968,
+    "COP_brut_mel": 1.968,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "declared-below-the-cap",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 3.5,
+    "Val_Pabs_air_extrait": 0.8,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 3,
+    "Val_Pabs_melange": 1.2,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.8,
+    "Pabs_pivot_melange": 1.2,
+    "COP_air_extrait": [
+     3.08,
+     2.8,
+     2.24,
+     1.792,
+     1.4336
+    ],
+    "COP_melange": [
+     2.64,
+     2.4,
+     1.92,
+     1.536,
+     1.2288
+    ],
+    "Pabs_air_extrait": [
+     0.872,
+     0.8,
+     0.72,
+     0.6588,
+     0.599508
+    ],
+    "Pabs_melange": [
+     1.308,
+     1.2,
+     1.08,
+     0.9882,
+     0.899262
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3,
+     5
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 2.8,
+    "COP_brut_ex": 2.8,
+    "COP_42_5_ex": 2.24,
+    "COP_51_ex": 1.792,
+    "Pabs_42_5_ex": 0.72,
+    "Pabs_51_ex": 0.6588,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.4,
+    "COP_brut_mel": 2.4,
+    "COP_42_5_mel": 1.92,
+    "COP_51_mel": 1.536,
+    "Pabs_42_5_mel": 1.08,
+    "Pabs_51_mel": 0.9882
+   }
+  },
+  {
+   "id": "declared-above-the-cap",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 4.5,
+    "Val_Pabs_air_extrait": 0.8,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 4,
+    "Val_Pabs_melange": 1.2,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.8,
+    "Pabs_pivot_melange": 1.2,
+    "COP_air_extrait": [
+     3.41,
+     3.1,
+     2.48,
+     1.984,
+     1.5872
+    ],
+    "COP_melange": [
+     3.08,
+     2.8,
+     2.24,
+     1.792,
+     1.4336
+    ],
+    "Pabs_air_extrait": [
+     0.872,
+     0.8,
+     0.72,
+     0.6588,
+     0.599508
+    ],
+    "Pabs_melange": [
+     1.308,
+     1.2,
+     1.08,
+     0.9882,
+     0.899262
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3,
+     5
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 3.1,
+    "COP_brut_ex": 3.1,
+    "COP_42_5_ex": 2.48,
+    "COP_51_ex": 1.984,
+    "Pabs_42_5_ex": 0.72,
+    "Pabs_51_ex": 0.6588,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.8,
+    "COP_brut_mel": 2.8,
+    "COP_42_5_mel": 2.24,
+    "COP_51_mel": 1.792,
+    "Pabs_42_5_mel": 1.08,
+    "Pabs_51_mel": 0.9882
+   }
+  },
+  {
+   "id": "declared-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 3,
+    "Val_Pabs_air_extrait": 0.7,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 3.2,
+    "Val_Pabs_melange": 0.55,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.7,
+    "Pabs_pivot_melange": 0.55,
+    "COP_air_extrait": [
+     4.32,
+     3.84,
+     3.36,
+     2.88,
+     2.4,
+     1.92,
+     1.44
+    ],
+    "COP_melange": [
+     4.428,
+     3.936,
+     3.444,
+     2.952,
+     2.46,
+     1.968,
+     1.476
+    ],
+    "Pabs_air_extrait": [
+     0.98,
+     0.91,
+     0.84,
+     0.77,
+     0.7,
+     0.63,
+     0.56
+    ],
+    "Pabs_melange": [
+     0.77,
+     0.715,
+     0.66,
+     0.605,
+     0.55,
+     0.495,
+     0.44
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 2.4,
+    "COP_brut_ex": 2.4,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.46,
+    "COP_brut_mel": 2.46,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "only-the-pivot-measured",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     3,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "certified",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0.8,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.8,
+    "Pabs_pivot_melange": 1.3,
+    "COP_air_extrait": [
+     3.3,
+     3,
+     2.4,
+     1.92,
+     1.536
+    ],
+    "COP_melange": [
+     2.464,
+     2.24,
+     1.792,
+     1.4336,
+     1.14688
+    ],
+    "Pabs_air_extrait": [
+     0.872,
+     0.8,
+     0.72,
+     0.6588,
+     0.599508
+    ],
+    "Pabs_melange": [
+     1.417,
+     1.3,
+     1.17,
+     1.07055,
+     0.9742005
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3,
+     5
+    ],
+    "n_ex": 1,
+    "COP_corr_ex": [
+     0,
+     3,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 3,
+    "COP_brut_ex": 3,
+    "COP_42_5_ex": 2.4,
+    "COP_51_ex": 1.92,
+    "Pabs_42_5_ex": 0.72,
+    "Pabs_51_ex": 0.6588,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.24,
+    "COP_brut_mel": 2.24,
+    "COP_42_5_mel": 1.792,
+    "COP_51_mel": 1.4336,
+    "Pabs_42_5_mel": 1.17,
+    "Pabs_51_mel": 1.07055
+   }
+  },
+  {
+   "id": "pivot-justified",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     3,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "justified",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0.8,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     3,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "certified",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0.8,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.8,
+    "Pabs_pivot_melange": 0.8,
+    "COP_air_extrait": [
+     2.97,
+     2.7,
+     2.16,
+     1.728,
+     1.3824
+    ],
+    "COP_melange": [
+     3.3,
+     3,
+     2.4,
+     1.92,
+     1.536
+    ],
+    "Pabs_air_extrait": [
+     0.872,
+     0.8,
+     0.72,
+     0.6588,
+     0.599508
+    ],
+    "Pabs_melange": [
+     0.872,
+     0.8,
+     0.72,
+     0.6588,
+     0.599508
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3,
+     5
+    ],
+    "n_ex": 1,
+    "COP_corr_ex": [
+     0,
+     2.7,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 2.7,
+    "COP_brut_ex": 3,
+    "COP_42_5_ex": 2.16,
+    "COP_51_ex": 1.728,
+    "Pabs_42_5_ex": 0.72,
+    "Pabs_51_ex": 0.6588,
+    "n_mel": 1,
+    "COP_corr_mel": [
+     0,
+     3,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 3,
+    "COP_brut_mel": 3,
+    "COP_42_5_mel": 2.4,
+    "COP_51_mel": 1.92,
+    "Pabs_42_5_mel": 0.72,
+    "Pabs_51_mel": 0.6588
+   }
+  },
+  {
+   "id": "three-rows-measured",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     3.4,
+     2.9,
+     2.2,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "certified",
+     "justified",
+     "certified",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0.8,
+     0.75,
+     0.7,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     3,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "certified",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0.8,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.8,
+    "Pabs_pivot_melange": 0.8,
+    "COP_air_extrait": [
+     3.74,
+     3.4,
+     2.61,
+     2.2,
+     1.76
+    ],
+    "COP_melange": [
+     3.3,
+     3,
+     2.4,
+     1.92,
+     1.536
+    ],
+    "Pabs_air_extrait": [
+     0.872,
+     0.8,
+     0.75,
+     0.7,
+     0.637
+    ],
+    "Pabs_melange": [
+     0.872,
+     0.8,
+     0.72,
+     0.6588,
+     0.599508
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3,
+     5
+    ],
+    "n_ex": 3,
+    "COP_corr_ex": [
+     0,
+     3.4,
+     2.61,
+     2.2,
+     0
+    ],
+    "COP_pivot_ex": 3.4,
+    "COP_brut_ex": 3.4,
+    "COP_42_5_ex": 2.61,
+    "COP_51_ex": 2.2,
+    "Pabs_42_5_ex": 0.75,
+    "Pabs_51_ex": 0.7,
+    "n_mel": 1,
+    "COP_corr_mel": [
+     0,
+     3,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 3,
+    "COP_brut_mel": 3,
+    "COP_42_5_mel": 2.4,
+    "COP_51_mel": 1.92,
+    "Pabs_42_5_mel": 0.72,
+    "Pabs_51_mel": 0.6588
+   }
+  },
+  {
+   "id": "all-rows-measured",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     4,
+     3.4,
+     2.9,
+     2.2,
+     1.9
+    ],
+    "COR_air_extrait": [
+     "justified",
+     "certified",
+     "justified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0.88,
+     0.8,
+     0.75,
+     0.7,
+     0.6
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     3.4,
+     2.9,
+     2.2,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "certified",
+     "justified",
+     "certified",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0.8,
+     0.75,
+     0.7,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.8,
+    "Pabs_pivot_melange": 0.8,
+    "COP_air_extrait": [
+     3.6,
+     3.4,
+     2.61,
+     2.2,
+     1.9
+    ],
+    "COP_melange": [
+     3.74,
+     3.4,
+     2.61,
+     2.2,
+     1.76
+    ],
+    "Pabs_air_extrait": [
+     0.88,
+     0.8,
+     0.75,
+     0.7,
+     0.6
+    ],
+    "Pabs_melange": [
+     0.872,
+     0.8,
+     0.75,
+     0.7,
+     0.637
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3,
+     5
+    ],
+    "n_ex": 5,
+    "COP_corr_ex": [
+     3.6,
+     3.4,
+     2.61,
+     2.2,
+     1.9
+    ],
+    "COP_pivot_ex": 3.4,
+    "COP_brut_ex": 3.4,
+    "COP_42_5_ex": 2.61,
+    "COP_51_ex": 2.2,
+    "Pabs_42_5_ex": 0.75,
+    "Pabs_51_ex": 0.7,
+    "n_mel": 3,
+    "COP_corr_mel": [
+     0,
+     3.4,
+     2.61,
+     2.2,
+     0
+    ],
+    "COP_pivot_mel": 3.4,
+    "COP_brut_mel": 3.4,
+    "COP_42_5_mel": 2.61,
+    "COP_51_mel": 2.2,
+    "Pabs_42_5_mel": 0.75,
+    "Pabs_51_mel": 0.7
+   }
+  },
+  {
+   "id": "two-rows-for-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     3.1,
+     2.8,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "certified",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0.8,
+     0.7,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.7,
+    "Pabs_pivot_melange": 0.6,
+    "COP_air_extrait": [
+     4.536,
+     4.032,
+     3.528,
+     3.1,
+     2.52,
+     2.016,
+     1.512
+    ],
+    "COP_melange": [
+     3.5424,
+     3.1488,
+     2.7552,
+     2.3616,
+     1.968,
+     1.5744,
+     1.1808
+    ],
+    "Pabs_air_extrait": [
+     0.98,
+     0.91,
+     0.84,
+     0.8,
+     0.7,
+     0.63,
+     0.56
+    ],
+    "Pabs_melange": [
+     0.84,
+     0.78,
+     0.72,
+     0.66,
+     0.6,
+     0.54,
+     0.48
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 2,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     3.1,
+     2.52,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 2.52,
+    "COP_brut_ex": 2.8,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 1.968,
+    "COP_brut_mel": 1.968,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "mixture-measured-and-extracted-air-not",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     3.1,
+     2.8,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "certified",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0.8,
+     0.7,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.73,
+    "Pabs_pivot_melange": 0.7,
+    "COP_air_extrait": [
+     3.8016,
+     3.3792,
+     2.9568,
+     2.5344,
+     2.112,
+     1.6896,
+     1.2672
+    ],
+    "COP_melange": [
+     4.536,
+     4.032,
+     3.528,
+     3.1,
+     2.52,
+     2.016,
+     1.512
+    ],
+    "Pabs_air_extrait": [
+     1.022,
+     0.949,
+     0.876,
+     0.803,
+     0.73,
+     0.657,
+     0.584
+    ],
+    "Pabs_melange": [
+     0.98,
+     0.91,
+     0.84,
+     0.8,
+     0.7,
+     0.63,
+     0.56
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 2.112,
+    "COP_brut_ex": 2.112,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 2,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     3.1,
+     2.52,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.52,
+    "COP_brut_mel": 2.8,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "mixture-justified-only-at-the-pivot",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     3,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0.7,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.73,
+    "Pabs_pivot_melange": 0.7,
+    "COP_air_extrait": [
+     3.8016,
+     3.3792,
+     2.9568,
+     2.5344,
+     2.112,
+     1.6896,
+     1.2672
+    ],
+    "COP_melange": [
+     4.86,
+     4.32,
+     3.78,
+     3.24,
+     2.7,
+     2.16,
+     1.62
+    ],
+    "Pabs_air_extrait": [
+     1.022,
+     0.949,
+     0.876,
+     0.803,
+     0.73,
+     0.657,
+     0.584
+    ],
+    "Pabs_melange": [
+     0.98,
+     0.91,
+     0.84,
+     0.77,
+     0.7,
+     0.63,
+     0.56
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 2.112,
+    "COP_brut_ex": 2.112,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 1,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     2.7,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.7,
+    "COP_brut_mel": 3,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "rows-in-another-order",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "60",
+     "32.5",
+     "23.5",
+     "51",
+     "42.5"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     3.4,
+     0,
+     2.2,
+     2.9
+    ],
+    "COR_air_extrait": [
+     "none",
+     "certified",
+     "none",
+     "certified",
+     "justified"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0.8,
+     0,
+     0.7,
+     0.75
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 3.5,
+    "Val_Pabs_melange": 0.8,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.8,
+    "Pabs_pivot_melange": 0.8,
+    "COP_air_extrait": [
+     1.76,
+     3.4,
+     3.74,
+     2.2,
+     2.61
+    ],
+    "COP_melange": [
+     1.4336,
+     2.8,
+     3.08,
+     1.792,
+     2.24
+    ],
+    "Pabs_air_extrait": [
+     0.637,
+     0.8,
+     0.872,
+     0.7,
+     0.75
+    ],
+    "Pabs_melange": [
+     0.599508,
+     0.8,
+     0.872,
+     0.6588,
+     0.72
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     5,
+     1,
+     4,
+     3,
+     2
+    ],
+    "n_ex": 3,
+    "COP_corr_ex": [
+     0,
+     3.4,
+     0,
+     2.2,
+     2.61
+    ],
+    "COP_pivot_ex": 3.4,
+    "COP_brut_ex": 3.4,
+    "COP_42_5_ex": 2.61,
+    "COP_51_ex": 2.2,
+    "Pabs_42_5_ex": 0.75,
+    "Pabs_51_ex": 0.7,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.8,
+    "COP_brut_mel": 2.8,
+    "COP_42_5_mel": 2.24,
+    "COP_51_mel": 1.792,
+    "Pabs_42_5_mel": 0.72,
+    "Pabs_51_mel": 0.6588
+   }
+  },
+  {
+   "id": "measured-cop-above-the-largest-useful-value",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     4.2,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "certified",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0.8,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.8,
+    "Pabs_pivot_melange": 1.3,
+    "COP_air_extrait": [
+     4.62,
+     4.2,
+     3.36,
+     2.688,
+     2.1504
+    ],
+    "COP_melange": [
+     2.464,
+     2.24,
+     1.792,
+     1.4336,
+     1.14688
+    ],
+    "Pabs_air_extrait": [
+     0.872,
+     0.8,
+     0.72,
+     0.6588,
+     0.599508
+    ],
+    "Pabs_melange": [
+     1.417,
+     1.3,
+     1.17,
+     1.07055,
+     0.9742005
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3,
+     5
+    ],
+    "n_ex": 1,
+    "COP_corr_ex": [
+     0,
+     4.2,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 4.2,
+    "COP_brut_ex": 4.2,
+    "COP_42_5_ex": 3.36,
+    "COP_51_ex": 2.688,
+    "Pabs_42_5_ex": 0.72,
+    "Pabs_51_ex": 0.6588,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.24,
+    "COP_brut_mel": 2.24,
+    "COP_42_5_mel": 1.792,
+    "COP_51_mel": 1.4336,
+    "Pabs_42_5_mel": 1.17,
+    "Pabs_51_mel": 1.07055
+   }
+  },
+  {
+   "id": "refused-row-missing",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-row-twice",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "51"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-row-of-the-other-use",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "55"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-row-out-of-order",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     3,
+     0,
+     2,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "certified",
+     "none",
+     "certified",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0.8,
+     0,
+     0.7,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-row-of-the-mixture-out-of-order",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     3,
+     0,
+     0,
+     2
+    ],
+    "COR_melange": [
+     "none",
+     "certified",
+     "none",
+     "none",
+     "certified"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0.8,
+     0,
+     0,
+     0.7
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-measured-without-the-pivot",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     3,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "certified",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0.8,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-measured-without-any-row",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-mixture-measured-without-any-row",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-row-entered-for-a-declared-machine",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 3,
+    "Val_Pabs_air_extrait": 0.8,
+    "Performance_air_extrait": [
+     0,
+     3,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "certified",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0.8,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-mixture-entered-for-a-default-machine",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     3,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "certified",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0.8,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-declared-without-cop",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0.8,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-declared-without-power",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 3,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-mixture-declared-without-cop",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0.8,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-mixture-declared-without-power",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 3,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-cop",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": -1,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-power",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": -1,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-cop-of-the-mixture",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": -1,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-power-of-the-mixture",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": -1,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-measured-cop-without-power",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     3,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "certified",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-measured-power-without-cop",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "certified",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0.8,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-mixture-cop-without-power",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     3,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "certified",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-mixture-power-without-cop",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "certified",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0.8,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-cop-without-status",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     3,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-power-without-status",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-cop-of-the-mixture-without-status",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     3,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-power-of-the-mixture-without-status",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     2.23,
+     3.08,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "certified",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0.77,
+     1.74,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.73,
+    "Pabs_pivot_melange": 1.74,
+    "COP_air_extrait": [
+     3.8016,
+     3.3792,
+     2.9568,
+     2.5344,
+     2.112,
+     1.6896,
+     1.2672
+    ],
+    "COP_melange": [
+     4.9896,
+     4.4352,
+     3.8808,
+     2.23,
+     2.772,
+     2.2176,
+     1.6632
+    ],
+    "Pabs_air_extrait": [
+     1.022,
+     0.949,
+     0.876,
+     0.803,
+     0.73,
+     0.657,
+     0.584
+    ],
+    "Pabs_melange": [
+     2.436,
+     2.262,
+     2.088,
+     0.77,
+     1.74,
+     1.566,
+     1.392
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 2.112,
+    "COP_brut_ex": 2.112,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 2,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     2.23,
+     2.772,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.772,
+    "COP_brut_mel": 3.08,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 1.68,
+    "Val_Pabs_air_extrait": 1.1,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 2.99,
+    "Val_Pabs_melange": 1.65,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.1,
+    "Pabs_pivot_melange": 1.65,
+    "COP_air_extrait": [
+     1.4784,
+     1.344,
+     1.0752,
+     0.86016,
+     0.688128
+    ],
+    "COP_melange": [
+     2.6312,
+     2.392,
+     1.9136,
+     1.53088,
+     1.224704
+    ],
+    "Pabs_air_extrait": [
+     1.199,
+     1.1,
+     0.99,
+     0.90585,
+     0.8243235
+    ],
+    "Pabs_melange": [
+     1.7985,
+     1.65,
+     1.485,
+     1.358775,
+     1.23648525
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3,
+     5
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 1.344,
+    "COP_brut_ex": 1.344,
+    "COP_42_5_ex": 1.0752,
+    "COP_51_ex": 0.86016,
+    "Pabs_42_5_ex": 0.99,
+    "Pabs_51_ex": 0.90585,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.392,
+    "COP_brut_mel": 2.392,
+    "COP_42_5_mel": 1.9136,
+    "COP_51_mel": 1.53088,
+    "Pabs_42_5_mel": 1.485,
+    "Pabs_51_mel": 1.358775
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     3.47,
+     3.57,
+     4.2,
+     2.13,
+     1.69,
+     3.14
+    ],
+    "COR_air_extrait": [
+     "none",
+     "justified",
+     "justified",
+     "justified",
+     "justified",
+     "certified",
+     "justified"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0.4,
+     0.56,
+     1.47,
+     1.48,
+     0.96,
+     1.37
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.48,
+    "Pabs_pivot_melange": 0.6,
+    "COP_air_extrait": [
+     3.4506,
+     3.123,
+     3.213,
+     3.78,
+     1.917,
+     1.69,
+     2.826
+    ],
+    "COP_melange": [
+     3.5424,
+     3.1488,
+     2.7552,
+     2.3616,
+     1.968,
+     1.5744,
+     1.1808
+    ],
+    "Pabs_air_extrait": [
+     2.072,
+     0.4,
+     0.56,
+     1.47,
+     1.48,
+     0.96,
+     1.37
+    ],
+    "Pabs_melange": [
+     0.84,
+     0.78,
+     0.72,
+     0.66,
+     0.6,
+     0.54,
+     0.48
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 6,
+    "COP_corr_ex": [
+     0,
+     3.123,
+     3.213,
+     3.78,
+     1.917,
+     1.69,
+     2.826
+    ],
+    "COP_pivot_ex": 1.917,
+    "COP_brut_ex": 2.13,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 1.968,
+    "COP_brut_mel": 1.968,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     3.17,
+     2.6,
+     2.96,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "justified",
+     "certified",
+     "certified",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     1.49,
+     1.04,
+     0.73,
+     0,
+     0
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 3.15,
+    "Val_Pabs_melange": 1.62,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.73,
+    "Pabs_pivot_melange": 1.62,
+    "COP_air_extrait": [
+     5.328,
+     4.736,
+     2.853,
+     2.6,
+     2.96,
+     2.368,
+     1.776
+    ],
+    "COP_melange": [
+     4.428,
+     3.936,
+     3.444,
+     2.952,
+     2.46,
+     1.968,
+     1.476
+    ],
+    "Pabs_air_extrait": [
+     1.022,
+     0.949,
+     1.49,
+     1.04,
+     0.73,
+     0.657,
+     0.584
+    ],
+    "Pabs_melange": [
+     2.268,
+     2.106,
+     1.944,
+     1.782,
+     1.62,
+     1.458,
+     1.296
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 3,
+    "COP_corr_ex": [
+     0,
+     0,
+     2.853,
+     2.6,
+     2.96,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 2.96,
+    "COP_brut_ex": 2.96,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.46,
+    "COP_brut_mel": 2.46,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     2.5,
+     2.28,
+     2.42,
+     1.67,
+     1.99,
+     1.88
+    ],
+    "COR_air_extrait": [
+     "none",
+     "justified",
+     "certified",
+     "certified",
+     "certified",
+     "certified",
+     "justified"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0.59,
+     0.61,
+     0.41,
+     0.9,
+     1.01,
+     0.68
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.9,
+    "Pabs_pivot_melange": 0.6,
+    "COP_air_extrait": [
+     3.006,
+     2.25,
+     2.28,
+     2.42,
+     1.67,
+     1.99,
+     1.692
+    ],
+    "COP_melange": [
+     3.5424,
+     3.1488,
+     2.7552,
+     2.3616,
+     1.968,
+     1.5744,
+     1.1808
+    ],
+    "Pabs_air_extrait": [
+     1.26,
+     0.59,
+     0.61,
+     0.41,
+     0.9,
+     1.01,
+     0.68
+    ],
+    "Pabs_melange": [
+     0.84,
+     0.78,
+     0.72,
+     0.66,
+     0.6,
+     0.54,
+     0.48
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 6,
+    "COP_corr_ex": [
+     0,
+     2.25,
+     2.28,
+     2.42,
+     1.67,
+     1.99,
+     1.692
+    ],
+    "COP_pivot_ex": 1.67,
+    "COP_brut_ex": 1.67,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 1.968,
+    "COP_brut_mel": 1.968,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 2.21,
+    "Val_Pabs_air_extrait": 1.65,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     3.95,
+     4.33,
+     1.7,
+     4.09,
+     1.77,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "certified",
+     "justified",
+     "justified",
+     "justified",
+     "certified",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     1.11,
+     1.17,
+     1.18,
+     0.87,
+     1.69,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.65,
+    "Pabs_pivot_melange": 0.87,
+    "COP_air_extrait": [
+     3.1824,
+     2.8288,
+     2.4752,
+     2.1216,
+     1.768,
+     1.4144,
+     1.0608
+    ],
+    "COP_melange": [
+     6.6258,
+     3.95,
+     3.897,
+     1.53,
+     3.681,
+     1.77,
+     2.2086
+    ],
+    "Pabs_air_extrait": [
+     2.31,
+     2.145,
+     1.98,
+     1.815,
+     1.65,
+     1.485,
+     1.32
+    ],
+    "Pabs_melange": [
+     1.218,
+     1.11,
+     1.17,
+     1.18,
+     0.87,
+     1.69,
+     0.696
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 1.768,
+    "COP_brut_ex": 1.768,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 5,
+    "COP_corr_mel": [
+     0,
+     3.95,
+     3.897,
+     1.53,
+     3.681,
+     1.77,
+     0
+    ],
+    "COP_pivot_mel": 3.681,
+    "COP_brut_mel": 4.09,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     4.24,
+     4.16,
+     1.53,
+     4.25,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "justified",
+     "certified",
+     "certified",
+     "certified",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0.84,
+     0.44,
+     0.35,
+     1.14,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     2.63,
+     2.21,
+     3.88,
+     3.75,
+     4.35,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "certified",
+     "certified",
+     "justified",
+     "justified",
+     "certified",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     1.66,
+     1.6,
+     0.3,
+     0.6,
+     0.64,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.35,
+    "Pabs_pivot_melange": 0.6,
+    "COP_air_extrait": [
+     2.754,
+     2.448,
+     3.816,
+     4.16,
+     1.53,
+     4.25,
+     0.918
+    ],
+    "COP_melange": [
+     6.075,
+     2.63,
+     2.21,
+     3.492,
+     3.375,
+     4.35,
+     2.025
+    ],
+    "Pabs_air_extrait": [
+     0.49,
+     0.455,
+     0.84,
+     0.44,
+     0.35,
+     1.14,
+     0.28
+    ],
+    "Pabs_melange": [
+     0.84,
+     1.66,
+     1.6,
+     0.3,
+     0.6,
+     0.64,
+     0.48
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 4,
+    "COP_corr_ex": [
+     0,
+     0,
+     3.816,
+     4.16,
+     1.53,
+     4.25,
+     0
+    ],
+    "COP_pivot_ex": 1.53,
+    "COP_brut_ex": 1.53,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 5,
+    "COP_corr_mel": [
+     0,
+     2.63,
+     2.21,
+     3.492,
+     3.375,
+     4.35,
+     0
+    ],
+    "COP_pivot_mel": 3.375,
+    "COP_brut_mel": 3.75,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 3.16,
+    "Val_Pabs_air_extrait": 1,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     3.65,
+     3.26,
+     4.34,
+     3.92,
+     0
+    ],
+    "COR_melange": [
+     "certified",
+     "certified",
+     "certified",
+     "certified",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     1.16,
+     0.67,
+     1.29,
+     0.64,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1,
+    "Pabs_pivot_melange": 0.67,
+    "COP_air_extrait": [
+     2.7808,
+     2.528,
+     2.0224,
+     1.61792,
+     1.294336
+    ],
+    "COP_melange": [
+     3.65,
+     3.26,
+     4.34,
+     3.92,
+     3.136
+    ],
+    "Pabs_air_extrait": [
+     1.09,
+     1,
+     0.9,
+     0.8235,
+     0.749385
+    ],
+    "Pabs_melange": [
+     1.16,
+     0.67,
+     1.29,
+     0.64,
+     0.5824
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3,
+     5
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 2.528,
+    "COP_brut_ex": 2.528,
+    "COP_42_5_ex": 2.0224,
+    "COP_51_ex": 1.61792,
+    "Pabs_42_5_ex": 0.9,
+    "Pabs_51_ex": 0.8235,
+    "n_mel": 4,
+    "COP_corr_mel": [
+     3.65,
+     3.26,
+     4.34,
+     3.92,
+     0
+    ],
+    "COP_pivot_mel": 3.26,
+    "COP_brut_mel": 3.26,
+    "COP_42_5_mel": 4.34,
+    "COP_51_mel": 3.92,
+    "Pabs_42_5_mel": 1.29,
+    "Pabs_51_mel": 0.64
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "25",
+     "65",
+     "15",
+     "35",
+     "45",
+     "55",
+     "5"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     3.62,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "certified",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     1.59,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     3.57,
+     3.16,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "certified",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0.99,
+     1.1,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.59,
+    "Pabs_pivot_melange": 1.1,
+    "COP_air_extrait": [
+     5.068,
+     2.172,
+     5.792,
+     4.344,
+     3.62,
+     2.896,
+     6.516
+    ],
+    "COP_melange": [
+     3.9816,
+     1.7064,
+     4.5504,
+     3.57,
+     2.844,
+     2.2752,
+     5.1192
+    ],
+    "Pabs_air_extrait": [
+     1.908,
+     1.272,
+     2.067,
+     1.749,
+     1.59,
+     1.431,
+     2.226
+    ],
+    "Pabs_melange": [
+     1.32,
+     0.88,
+     1.43,
+     0.99,
+     1.1,
+     0.99,
+     1.54
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     3,
+     6,
+     5,
+     2,
+     1,
+     4,
+     7
+    ],
+    "n_ex": 1,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     3.62,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 3.62,
+    "COP_brut_ex": 3.62,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 2,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     3.57,
+     2.844,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.844,
+    "COP_brut_mel": 3.16,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     3.84,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "certified",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     1.74,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 2.96,
+    "Val_Pabs_melange": 0.91,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.74,
+    "Pabs_pivot_melange": 0.91,
+    "COP_air_extrait": [
+     4.224,
+     3.84,
+     3.072,
+     2.4576,
+     1.96608
+    ],
+    "COP_melange": [
+     2.6048,
+     2.368,
+     1.8944,
+     1.51552,
+     1.212416
+    ],
+    "Pabs_air_extrait": [
+     1.8966,
+     1.74,
+     1.566,
+     1.43289,
+     1.3039299
+    ],
+    "Pabs_melange": [
+     0.9919,
+     0.91,
+     0.819,
+     0.749385,
+     0.68194035
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3,
+     5
+    ],
+    "n_ex": 1,
+    "COP_corr_ex": [
+     0,
+     3.84,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 3.84,
+    "COP_brut_ex": 3.84,
+    "COP_42_5_ex": 3.072,
+    "COP_51_ex": 2.4576,
+    "Pabs_42_5_ex": 1.566,
+    "Pabs_51_ex": 1.43289,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.368,
+    "COP_brut_mel": 2.368,
+    "COP_42_5_mel": 1.8944,
+    "COP_51_mel": 1.51552,
+    "Pabs_42_5_mel": 0.819,
+    "Pabs_51_mel": 0.749385
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "55",
+     "35",
+     "5",
+     "25",
+     "65",
+     "15",
+     "45"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 3.1,
+    "Val_Pabs_air_extrait": 1.49,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     3.34,
+     3.16,
+     0,
+     3.83,
+     0,
+     0,
+     1.67
+    ],
+    "COR_melange": [
+     "justified",
+     "certified",
+     "none",
+     "justified",
+     "none",
+     "none",
+     "certified"
+    ],
+    "Pabs_melange_saisi": [
+     1.66,
+     0.99,
+     0,
+     1.78,
+     0,
+     0,
+     1.25
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.49,
+    "Pabs_pivot_melange": 1.25,
+    "COP_air_extrait": [
+     1.984,
+     2.976,
+     4.464,
+     3.472,
+     1.488,
+     3.968,
+     2.48
+    ],
+    "COP_melange": [
+     3.006,
+     3.16,
+     3.006,
+     3.447,
+     1.002,
+     2.672,
+     1.67
+    ],
+    "Pabs_air_extrait": [
+     1.341,
+     1.639,
+     2.086,
+     1.788,
+     1.192,
+     1.937,
+     1.49
+    ],
+    "Pabs_melange": [
+     1.66,
+     0.99,
+     1.75,
+     1.78,
+     1,
+     1.625,
+     1.25
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     2,
+     7,
+     3,
+     6,
+     5,
+     1
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 2.48,
+    "COP_brut_ex": 2.48,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 4,
+    "COP_corr_mel": [
+     3.006,
+     3.16,
+     0,
+     3.447,
+     0,
+     0,
+     1.67
+    ],
+    "COP_pivot_mel": 1.67,
+    "COP_brut_mel": 1.67,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     2.6,
+     1.58,
+     2.49,
+     2.14,
+     2.66,
+     2.79,
+     3.76
+    ],
+    "COR_air_extrait": [
+     "justified",
+     "justified",
+     "justified",
+     "certified",
+     "certified",
+     "justified",
+     "justified"
+    ],
+    "Pabs_air_extrait_saisi": [
+     1.2,
+     1.13,
+     0.64,
+     1.18,
+     1.09,
+     1.34,
+     0.73
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 2.79,
+    "Val_Pabs_melange": 1.36,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.09,
+    "Pabs_pivot_melange": 1.36,
+    "COP_air_extrait": [
+     2.34,
+     1.422,
+     2.241,
+     2.14,
+     2.66,
+     2.511,
+     3.384
+    ],
+    "COP_melange": [
+     4.0176,
+     3.5712,
+     3.1248,
+     2.6784,
+     2.232,
+     1.7856,
+     1.3392
+    ],
+    "Pabs_air_extrait": [
+     1.2,
+     1.13,
+     0.64,
+     1.18,
+     1.09,
+     1.34,
+     0.73
+    ],
+    "Pabs_melange": [
+     1.904,
+     1.768,
+     1.632,
+     1.496,
+     1.36,
+     1.224,
+     1.088
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 7,
+    "COP_corr_ex": [
+     2.34,
+     1.422,
+     2.241,
+     2.14,
+     2.66,
+     2.511,
+     3.384
+    ],
+    "COP_pivot_ex": 2.66,
+    "COP_brut_ex": 2.66,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.232,
+    "COP_brut_mel": 2.232,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     2.13,
+     3.14,
+     2.78,
+     4.28,
+     2.06,
+     2.23,
+     2.16
+    ],
+    "COR_air_extrait": [
+     "justified",
+     "justified",
+     "justified",
+     "justified",
+     "certified",
+     "justified",
+     "justified"
+    ],
+    "Pabs_air_extrait_saisi": [
+     1.55,
+     0.85,
+     1.22,
+     0.62,
+     0.61,
+     0.89,
+     0.95
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.61,
+    "Pabs_pivot_melange": 0.6,
+    "COP_air_extrait": [
+     1.917,
+     2.826,
+     2.502,
+     3.852,
+     2.06,
+     2.007,
+     1.944
+    ],
+    "COP_melange": [
+     3.5424,
+     3.1488,
+     2.7552,
+     2.3616,
+     1.968,
+     1.5744,
+     1.1808
+    ],
+    "Pabs_air_extrait": [
+     1.55,
+     0.85,
+     1.22,
+     0.62,
+     0.61,
+     0.89,
+     0.95
+    ],
+    "Pabs_melange": [
+     0.84,
+     0.78,
+     0.72,
+     0.66,
+     0.6,
+     0.54,
+     0.48
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 7,
+    "COP_corr_ex": [
+     1.917,
+     2.826,
+     2.502,
+     3.852,
+     2.06,
+     2.007,
+     1.944
+    ],
+    "COP_pivot_ex": 2.06,
+    "COP_brut_ex": 2.06,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 1.968,
+    "COP_brut_mel": 1.968,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "42.5",
+     "60",
+     "32.5",
+     "23.5",
+     "51"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     3.63,
+     0,
+     3.51,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "justified",
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     1.08,
+     0,
+     1.38,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     2.49,
+     4.25,
+     1.72,
+     2.09,
+     1.62
+    ],
+    "COR_melange": [
+     "justified",
+     "justified",
+     "justified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_melange_saisi": [
+     0.44,
+     1.69,
+     1.66,
+     1.28,
+     0.98
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.38,
+    "Pabs_pivot_melange": 1.66,
+    "COP_air_extrait": [
+     3.267,
+     2.09088,
+     3.159,
+     3.4749,
+     2.6136
+    ],
+    "COP_melange": [
+     2.241,
+     3.825,
+     1.548,
+     1.881,
+     1.62
+    ],
+    "Pabs_air_extrait": [
+     1.08,
+     0.899262,
+     1.38,
+     1.5042,
+     0.9882
+    ],
+    "Pabs_melange": [
+     0.44,
+     1.69,
+     1.66,
+     1.28,
+     0.98
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     2,
+     5,
+     1,
+     4,
+     3
+    ],
+    "n_ex": 2,
+    "COP_corr_ex": [
+     3.267,
+     0,
+     3.159,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 3.159,
+    "COP_brut_ex": 3.51,
+    "COP_42_5_ex": 3.267,
+    "COP_51_ex": 2.6136,
+    "Pabs_42_5_ex": 1.08,
+    "Pabs_51_ex": 0.9882,
+    "n_mel": 5,
+    "COP_corr_mel": [
+     2.241,
+     3.825,
+     1.548,
+     1.881,
+     1.62
+    ],
+    "COP_pivot_mel": 1.548,
+    "COP_brut_mel": 1.72,
+    "COP_42_5_mel": 2.241,
+    "COP_51_mel": 1.62,
+    "Pabs_42_5_mel": 0.44,
+    "Pabs_51_mel": 0.98
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 2.63,
+    "Val_Pabs_air_extrait": 0.73,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 2.63,
+    "Val_Pabs_melange": 1.46,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.73,
+    "Pabs_pivot_melange": 1.46,
+    "COP_air_extrait": [
+     3.7872,
+     3.3664,
+     2.9456,
+     2.5248,
+     2.104,
+     1.6832,
+     1.2624
+    ],
+    "COP_melange": [
+     3.7872,
+     3.3664,
+     2.9456,
+     2.5248,
+     2.104,
+     1.6832,
+     1.2624
+    ],
+    "Pabs_air_extrait": [
+     1.022,
+     0.949,
+     0.876,
+     0.803,
+     0.73,
+     0.657,
+     0.584
+    ],
+    "Pabs_melange": [
+     2.044,
+     1.898,
+     1.752,
+     1.606,
+     1.46,
+     1.314,
+     1.168
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 2.104,
+    "COP_brut_ex": 2.104,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.104,
+    "COP_brut_mel": 2.104,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "35",
+     "25",
+     "45",
+     "55",
+     "65",
+     "5",
+     "15"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     3.04,
+     4.23,
+     4.29,
+     2.79,
+     2.11,
+     1.75,
+     4.07
+    ],
+    "COR_air_extrait": [
+     "certified",
+     "certified",
+     "certified",
+     "justified",
+     "justified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_air_extrait_saisi": [
+     1.36,
+     1.51,
+     1.55,
+     1.61,
+     0.45,
+     0.72,
+     1.46
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     4.29,
+     3.28,
+     4.1,
+     2.12,
+     2.17,
+     0,
+     3.26
+    ],
+    "COR_melange": [
+     "justified",
+     "certified",
+     "justified",
+     "certified",
+     "justified",
+     "none",
+     "justified"
+    ],
+    "Pabs_melange_saisi": [
+     1.24,
+     0.44,
+     0.47,
+     1.37,
+     0.61,
+     0,
+     1.72
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.55,
+    "Pabs_pivot_melange": 0.47,
+    "COP_air_extrait": [
+     3.04,
+     4.23,
+     4.29,
+     2.511,
+     1.899,
+     1.575,
+     4.07
+    ],
+    "COP_melange": [
+     3.861,
+     3.28,
+     3.69,
+     2.12,
+     1.953,
+     6.642,
+     2.934
+    ],
+    "Pabs_air_extrait": [
+     1.36,
+     1.51,
+     1.55,
+     1.61,
+     0.45,
+     0.72,
+     1.46
+    ],
+    "Pabs_melange": [
+     1.24,
+     0.44,
+     0.47,
+     1.37,
+     0.61,
+     0.658,
+     1.72
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     2,
+     3,
+     1,
+     4,
+     6,
+     7,
+     5
+    ],
+    "n_ex": 7,
+    "COP_corr_ex": [
+     3.04,
+     4.23,
+     4.29,
+     2.511,
+     1.899,
+     1.575,
+     4.07
+    ],
+    "COP_pivot_ex": 4.29,
+    "COP_brut_ex": 4.29,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 6,
+    "COP_corr_mel": [
+     3.861,
+     3.28,
+     3.69,
+     2.12,
+     1.953,
+     0,
+     2.934
+    ],
+    "COP_pivot_mel": 3.69,
+    "COP_brut_mel": 4.1,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     1.65,
+     3.72,
+     1.96,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "certified",
+     "certified",
+     "certified",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0.6,
+     1.79,
+     0.49,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.49,
+    "Pabs_pivot_melange": 0.6,
+    "COP_air_extrait": [
+     3.528,
+     3.136,
+     1.65,
+     3.72,
+     1.96,
+     1.568,
+     1.176
+    ],
+    "COP_melange": [
+     3.5424,
+     3.1488,
+     2.7552,
+     2.3616,
+     1.968,
+     1.5744,
+     1.1808
+    ],
+    "Pabs_air_extrait": [
+     0.686,
+     0.637,
+     0.6,
+     1.79,
+     0.49,
+     0.441,
+     0.392
+    ],
+    "Pabs_melange": [
+     0.84,
+     0.78,
+     0.72,
+     0.66,
+     0.6,
+     0.54,
+     0.48
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 3,
+    "COP_corr_ex": [
+     0,
+     0,
+     1.65,
+     3.72,
+     1.96,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 1.96,
+    "COP_brut_ex": 1.96,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 1.968,
+    "COP_brut_mel": 1.968,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "60",
+     "51",
+     "42.5",
+     "23.5",
+     "32.5"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 1.56,
+    "Val_Pabs_air_extrait": 1.33,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     2.09,
+     2.47,
+     3.83,
+     3.85,
+     2.14
+    ],
+    "COR_melange": [
+     "certified",
+     "certified",
+     "justified",
+     "justified",
+     "justified"
+    ],
+    "Pabs_melange_saisi": [
+     0.85,
+     0.98,
+     1.09,
+     1.07,
+     0.62
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.33,
+    "Pabs_pivot_melange": 0.62,
+    "COP_air_extrait": [
+     0.638976,
+     0.79872,
+     0.9984,
+     1.3728,
+     1.248
+    ],
+    "COP_melange": [
+     2.09,
+     2.47,
+     3.447,
+     3.465,
+     1.926
+    ],
+    "Pabs_air_extrait": [
+     0.99668205,
+     1.095255,
+     1.197,
+     1.4497,
+     1.33
+    ],
+    "Pabs_melange": [
+     0.85,
+     0.98,
+     1.09,
+     1.07,
+     0.62
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     5,
+     3,
+     2,
+     4,
+     1
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 1.248,
+    "COP_brut_ex": 1.248,
+    "COP_42_5_ex": 0.9984,
+    "COP_51_ex": 0.79872,
+    "Pabs_42_5_ex": 1.197,
+    "Pabs_51_ex": 1.095255,
+    "n_mel": 5,
+    "COP_corr_mel": [
+     2.09,
+     2.47,
+     3.447,
+     3.465,
+     1.926
+    ],
+    "COP_pivot_mel": 1.926,
+    "COP_brut_mel": 2.14,
+    "COP_42_5_mel": 3.447,
+    "COP_51_mel": 2.47,
+    "Pabs_42_5_mel": 1.09,
+    "Pabs_51_mel": 0.98
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "42.5",
+     "32.5",
+     "60",
+     "51"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     3.44,
+     2.86,
+     1.61,
+     0,
+     3.68
+    ],
+    "COR_air_extrait": [
+     "justified",
+     "justified",
+     "justified",
+     "none",
+     "certified"
+    ],
+    "Pabs_air_extrait_saisi": [
+     1.35,
+     0.61,
+     0.67,
+     0,
+     1.51
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     3.09,
+     1.86,
+     1.88,
+     0,
+     3.98
+    ],
+    "COR_melange": [
+     "certified",
+     "certified",
+     "justified",
+     "none",
+     "justified"
+    ],
+    "Pabs_melange_saisi": [
+     0.52,
+     1.37,
+     1.15,
+     0,
+     1.75
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.67,
+    "Pabs_pivot_melange": 1.15,
+    "COP_air_extrait": [
+     3.096,
+     2.574,
+     1.449,
+     2.944,
+     3.68
+    ],
+    "COP_melange": [
+     3.09,
+     1.86,
+     1.692,
+     2.8656,
+     3.582
+    ],
+    "Pabs_air_extrait": [
+     1.35,
+     0.61,
+     0.67,
+     1.3741,
+     1.51
+    ],
+    "Pabs_melange": [
+     0.52,
+     1.37,
+     1.15,
+     1.5925,
+     1.75
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     2,
+     1,
+     5,
+     3
+    ],
+    "n_ex": 4,
+    "COP_corr_ex": [
+     3.096,
+     2.574,
+     1.449,
+     0,
+     3.68
+    ],
+    "COP_pivot_ex": 1.449,
+    "COP_brut_ex": 1.61,
+    "COP_42_5_ex": 2.574,
+    "COP_51_ex": 3.68,
+    "Pabs_42_5_ex": 0.61,
+    "Pabs_51_ex": 1.51,
+    "n_mel": 4,
+    "COP_corr_mel": [
+     3.09,
+     1.86,
+     1.692,
+     0,
+     3.582
+    ],
+    "COP_pivot_mel": 1.692,
+    "COP_brut_mel": 1.88,
+    "COP_42_5_mel": 1.86,
+    "COP_51_mel": 3.582,
+    "Pabs_42_5_mel": 1.37,
+    "Pabs_51_mel": 1.75
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     2.5,
+     2.31,
+     2.28,
+     3.8,
+     0
+    ],
+    "COR_air_extrait": [
+     "justified",
+     "certified",
+     "justified",
+     "justified",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0.96,
+     1.01,
+     0.68,
+     0.58,
+     0
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 4.39,
+    "Val_Pabs_melange": 0.46,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.01,
+    "Pabs_pivot_melange": 0.46,
+    "COP_air_extrait": [
+     2.25,
+     2.31,
+     2.052,
+     3.42,
+     2.736
+    ],
+    "COP_melange": [
+     3.08,
+     2.8,
+     2.24,
+     1.792,
+     1.4336
+    ],
+    "Pabs_air_extrait": [
+     0.96,
+     1.01,
+     0.68,
+     0.58,
+     0.5278
+    ],
+    "Pabs_melange": [
+     0.5014,
+     0.46,
+     0.414,
+     0.37881,
+     0.3447171
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3,
+     5
+    ],
+    "n_ex": 4,
+    "COP_corr_ex": [
+     2.25,
+     2.31,
+     2.052,
+     3.42,
+     0
+    ],
+    "COP_pivot_ex": 2.31,
+    "COP_brut_ex": 2.31,
+    "COP_42_5_ex": 2.052,
+    "COP_51_ex": 3.42,
+    "Pabs_42_5_ex": 0.68,
+    "Pabs_51_ex": 0.58,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.8,
+    "COP_brut_mel": 2.8,
+    "COP_42_5_mel": 2.24,
+    "COP_51_mel": 1.792,
+    "Pabs_42_5_mel": 0.414,
+    "Pabs_51_mel": 0.37881
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "15",
+     "65",
+     "5",
+     "45",
+     "35",
+     "25",
+     "55"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     3.06,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "justified",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     1.49,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     2.81,
+     1.56,
+     0,
+     3.73,
+     2.57,
+     3.74,
+     3.16
+    ],
+    "COR_melange": [
+     "certified",
+     "justified",
+     "none",
+     "certified",
+     "justified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_melange_saisi": [
+     0.48,
+     1.66,
+     0,
+     0.74,
+     0.43,
+     1.6,
+     0.89
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.49,
+    "Pabs_pivot_melange": 0.74,
+    "COP_air_extrait": [
+     4.4064,
+     1.6524,
+     4.9572,
+     2.754,
+     3.3048,
+     3.8556,
+     2.2032
+    ],
+    "COP_melange": [
+     2.81,
+     1.404,
+     6.714,
+     3.73,
+     2.313,
+     3.366,
+     3.16
+    ],
+    "Pabs_air_extrait": [
+     1.937,
+     1.192,
+     2.086,
+     1.49,
+     1.639,
+     1.788,
+     1.341
+    ],
+    "Pabs_melange": [
+     0.48,
+     1.66,
+     1.036,
+     0.74,
+     0.43,
+     1.6,
+     0.89
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     5,
+     6,
+     7,
+     1,
+     2,
+     3,
+     4
+    ],
+    "n_ex": 1,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     2.754,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 2.754,
+    "COP_brut_ex": 3.06,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 6,
+    "COP_corr_mel": [
+     2.81,
+     1.404,
+     0,
+     3.73,
+     2.313,
+     3.366,
+     3.16
+    ],
+    "COP_pivot_mel": 3.73,
+    "COP_brut_mel": 3.73,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "45",
+     "55",
+     "25",
+     "35",
+     "5",
+     "15",
+     "65"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     2.34,
+     0,
+     2.07,
+     1.53,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "justified",
+     "none",
+     "justified",
+     "certified",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     1.27,
+     0,
+     1.03,
+     0.67,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     4.11,
+     0,
+     0,
+     3.05,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "certified",
+     "none",
+     "none",
+     "certified",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0.35,
+     0,
+     0,
+     0.68,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.27,
+    "Pabs_pivot_melange": 0.35,
+    "COP_air_extrait": [
+     2.106,
+     1.6848,
+     1.863,
+     1.53,
+     3.7908,
+     3.3696,
+     1.2636
+    ],
+    "COP_melange": [
+     4.11,
+     3.288,
+     5.754,
+     3.05,
+     7.398,
+     6.576,
+     2.466
+    ],
+    "Pabs_air_extrait": [
+     1.27,
+     1.143,
+     1.03,
+     0.67,
+     1.778,
+     1.651,
+     1.016
+    ],
+    "Pabs_melange": [
+     0.35,
+     0.315,
+     0.42,
+     0.68,
+     0.49,
+     0.455,
+     0.28
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     1,
+     4,
+     3,
+     2,
+     7,
+     5,
+     6
+    ],
+    "n_ex": 3,
+    "COP_corr_ex": [
+     2.106,
+     0,
+     1.863,
+     1.53,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 2.106,
+    "COP_brut_ex": 2.34,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 2,
+    "COP_corr_mel": [
+     4.11,
+     0,
+     0,
+     3.05,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 4.11,
+    "COP_brut_mel": 4.11,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 3.43,
+    "Val_Pabs_air_extrait": 1.6,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 4.42,
+    "Val_Pabs_melange": 1.56,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.6,
+    "Pabs_pivot_melange": 1.56,
+    "COP_air_extrait": [
+     4.752,
+     4.224,
+     3.696,
+     3.168,
+     2.64,
+     2.112,
+     1.584
+    ],
+    "COP_melange": [
+     4.428,
+     3.936,
+     3.444,
+     2.952,
+     2.46,
+     1.968,
+     1.476
+    ],
+    "Pabs_air_extrait": [
+     2.24,
+     2.08,
+     1.92,
+     1.76,
+     1.6,
+     1.44,
+     1.28
+    ],
+    "Pabs_melange": [
+     2.184,
+     2.028,
+     1.872,
+     1.716,
+     1.56,
+     1.404,
+     1.248
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 2.64,
+    "COP_brut_ex": 2.64,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.46,
+    "COP_brut_mel": 2.46,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     3.28,
+     3.99,
+     3.26,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "certified",
+     "justified",
+     "justified",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0.76,
+     1.37,
+     1.56,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     1.63,
+     4.25,
+     4.08,
+     3.96,
+     0
+    ],
+    "COR_melange": [
+     "certified",
+     "certified",
+     "justified",
+     "justified",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0.67,
+     1.64,
+     0.83,
+     1.35,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.76,
+    "Pabs_pivot_melange": 1.64,
+    "COP_air_extrait": [
+     3.608,
+     3.28,
+     3.591,
+     2.934,
+     2.3472
+    ],
+    "COP_melange": [
+     1.63,
+     4.25,
+     3.672,
+     3.564,
+     2.8512
+    ],
+    "Pabs_air_extrait": [
+     0.8284,
+     0.76,
+     1.37,
+     1.56,
+     1.4196
+    ],
+    "Pabs_melange": [
+     0.67,
+     1.64,
+     0.83,
+     1.35,
+     1.2285
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3,
+     5
+    ],
+    "n_ex": 3,
+    "COP_corr_ex": [
+     0,
+     3.28,
+     3.591,
+     2.934,
+     0
+    ],
+    "COP_pivot_ex": 3.28,
+    "COP_brut_ex": 3.28,
+    "COP_42_5_ex": 3.591,
+    "COP_51_ex": 2.934,
+    "Pabs_42_5_ex": 1.37,
+    "Pabs_51_ex": 1.56,
+    "n_mel": 4,
+    "COP_corr_mel": [
+     1.63,
+     4.25,
+     3.672,
+     3.564,
+     0
+    ],
+    "COP_pivot_mel": 4.25,
+    "COP_brut_mel": 4.25,
+    "COP_42_5_mel": 3.672,
+    "COP_51_mel": 3.564,
+    "Pabs_42_5_mel": 0.83,
+    "Pabs_51_mel": 1.35
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 1.58,
+    "Val_Pabs_air_extrait": 0.72,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     2.89,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "certified",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0.95,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.72,
+    "Pabs_pivot_melange": 0.95,
+    "COP_air_extrait": [
+     2.2752,
+     2.0224,
+     1.7696,
+     1.5168,
+     1.264,
+     1.0112,
+     0.7584
+    ],
+    "COP_melange": [
+     5.202,
+     4.624,
+     4.046,
+     3.468,
+     2.89,
+     2.312,
+     1.734
+    ],
+    "Pabs_air_extrait": [
+     1.008,
+     0.936,
+     0.864,
+     0.792,
+     0.72,
+     0.648,
+     0.576
+    ],
+    "Pabs_melange": [
+     1.33,
+     1.235,
+     1.14,
+     1.045,
+     0.95,
+     0.855,
+     0.76
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 1.264,
+    "COP_brut_ex": 1.264,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 1,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     2.89,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.89,
+    "COP_brut_mel": 2.89,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     2.37,
+     2.57,
+     2.24,
+     2.42,
+     4.4,
+     2.77
+    ],
+    "COR_air_extrait": [
+     "none",
+     "justified",
+     "justified",
+     "justified",
+     "justified",
+     "certified",
+     "justified"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     1.36,
+     1.43,
+     1.4,
+     1.07,
+     1.56,
+     1.77
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     2.74,
+     4.49,
+     3.47,
+     3.47,
+     3.98,
+     4.42,
+     3.04
+    ],
+    "COR_melange": [
+     "certified",
+     "certified",
+     "certified",
+     "certified",
+     "justified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_melange_saisi": [
+     0.83,
+     0.52,
+     0.57,
+     1.03,
+     1.43,
+     0.66,
+     1.71
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.07,
+    "Pabs_pivot_melange": 1.43,
+    "COP_air_extrait": [
+     3.9204,
+     2.133,
+     2.313,
+     2.016,
+     2.178,
+     4.4,
+     2.493
+    ],
+    "COP_melange": [
+     2.74,
+     4.49,
+     3.47,
+     3.47,
+     3.582,
+     4.42,
+     3.04
+    ],
+    "Pabs_air_extrait": [
+     1.498,
+     1.36,
+     1.43,
+     1.4,
+     1.07,
+     1.56,
+     1.77
+    ],
+    "Pabs_melange": [
+     0.83,
+     0.52,
+     0.57,
+     1.03,
+     1.43,
+     0.66,
+     1.71
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 6,
+    "COP_corr_ex": [
+     0,
+     2.133,
+     2.313,
+     2.016,
+     2.178,
+     4.4,
+     2.493
+    ],
+    "COP_pivot_ex": 2.178,
+    "COP_brut_ex": 2.42,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 7,
+    "COP_corr_mel": [
+     2.74,
+     4.49,
+     3.47,
+     3.47,
+     3.582,
+     4.42,
+     3.04
+    ],
+    "COP_pivot_mel": 3.582,
+    "COP_brut_mel": 3.98,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 1.54,
+    "Val_Pabs_air_extrait": 0.65,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     4.05,
+     4.34,
+     3.06,
+     2.87,
+     1.81,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "justified",
+     "justified",
+     "justified",
+     "certified",
+     "justified",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     1.6,
+     0.78,
+     0.95,
+     1.44,
+     1.38,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.65,
+    "Pabs_pivot_melange": 1.44,
+    "COP_air_extrait": [
+     2.2176,
+     1.9712,
+     1.7248,
+     1.4784,
+     1.232,
+     0.9856,
+     0.7392
+    ],
+    "COP_melange": [
+     5.166,
+     3.645,
+     3.906,
+     2.754,
+     2.87,
+     1.629,
+     1.722
+    ],
+    "Pabs_air_extrait": [
+     0.91,
+     0.845,
+     0.78,
+     0.715,
+     0.65,
+     0.585,
+     0.52
+    ],
+    "Pabs_melange": [
+     2.016,
+     1.6,
+     0.78,
+     0.95,
+     1.44,
+     1.38,
+     1.152
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 1.232,
+    "COP_brut_ex": 1.232,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 5,
+    "COP_corr_mel": [
+     0,
+     3.645,
+     3.906,
+     2.754,
+     2.87,
+     1.629,
+     0
+    ],
+    "COP_pivot_mel": 2.87,
+    "COP_brut_mel": 2.87,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     3.82,
+     3.75,
+     1.51,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "justified",
+     "certified",
+     "certified",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0.87,
+     1.7,
+     0.55,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     1.67,
+     4.23,
+     2.91,
+     1.71,
+     3.93
+    ],
+    "COR_melange": [
+     "certified",
+     "certified",
+     "certified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_melange_saisi": [
+     1.63,
+     1.07,
+     1.44,
+     1.04,
+     0.72
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.87,
+    "Pabs_pivot_melange": 1.07,
+    "COP_air_extrait": [
+     3.7818,
+     3.438,
+     3.75,
+     1.51,
+     1.208
+    ],
+    "COP_melange": [
+     1.67,
+     4.23,
+     2.91,
+     1.71,
+     3.93
+    ],
+    "Pabs_air_extrait": [
+     0.9483,
+     0.87,
+     1.7,
+     0.55,
+     0.5005
+    ],
+    "Pabs_melange": [
+     1.63,
+     1.07,
+     1.44,
+     1.04,
+     0.72
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3,
+     5
+    ],
+    "n_ex": 3,
+    "COP_corr_ex": [
+     0,
+     3.438,
+     3.75,
+     1.51,
+     0
+    ],
+    "COP_pivot_ex": 3.438,
+    "COP_brut_ex": 3.82,
+    "COP_42_5_ex": 3.75,
+    "COP_51_ex": 1.51,
+    "Pabs_42_5_ex": 1.7,
+    "Pabs_51_ex": 0.55,
+    "n_mel": 5,
+    "COP_corr_mel": [
+     1.67,
+     4.23,
+     2.91,
+     1.71,
+     3.93
+    ],
+    "COP_pivot_mel": 4.23,
+    "COP_brut_mel": 4.23,
+    "COP_42_5_mel": 2.91,
+    "COP_51_mel": 1.71,
+    "Pabs_42_5_mel": 1.44,
+    "Pabs_51_mel": 1.04
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "25",
+     "65",
+     "5",
+     "15",
+     "45",
+     "35",
+     "55"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     3.64,
+     0,
+     0,
+     0,
+     3.37,
+     3.27,
+     2.1
+    ],
+    "COR_air_extrait": [
+     "justified",
+     "none",
+     "none",
+     "none",
+     "certified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_air_extrait_saisi": [
+     1.42,
+     0,
+     0,
+     0,
+     1.71,
+     0.97,
+     1.46
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 3.32,
+    "Val_Pabs_melange": 0.35,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.71,
+    "Pabs_pivot_melange": 0.35,
+    "COP_air_extrait": [
+     3.276,
+     2.022,
+     6.066,
+     5.392,
+     3.37,
+     3.27,
+     2.1
+    ],
+    "COP_melange": [
+     3.444,
+     1.476,
+     4.428,
+     3.936,
+     2.46,
+     2.952,
+     1.968
+    ],
+    "Pabs_air_extrait": [
+     1.42,
+     1.368,
+     2.394,
+     2.223,
+     1.71,
+     0.97,
+     1.46
+    ],
+    "Pabs_melange": [
+     0.42,
+     0.28,
+     0.49,
+     0.455,
+     0.35,
+     0.385,
+     0.315
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     3,
+     6,
+     7,
+     5,
+     1,
+     2,
+     4
+    ],
+    "n_ex": 4,
+    "COP_corr_ex": [
+     3.276,
+     0,
+     0,
+     0,
+     3.37,
+     3.27,
+     2.1
+    ],
+    "COP_pivot_ex": 3.37,
+    "COP_brut_ex": 3.37,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.46,
+    "COP_brut_mel": 2.46,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "65",
+     "15",
+     "5",
+     "25",
+     "55",
+     "35",
+     "45"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 4.47,
+    "Val_Pabs_air_extrait": 0.65,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 4.4,
+    "Val_Pabs_melange": 0.49,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.65,
+    "Pabs_pivot_melange": 0.49,
+    "COP_air_extrait": [
+     1.584,
+     4.224,
+     4.752,
+     3.696,
+     2.112,
+     3.168,
+     2.64
+    ],
+    "COP_melange": [
+     1.476,
+     3.936,
+     4.428,
+     3.444,
+     1.968,
+     2.952,
+     2.46
+    ],
+    "Pabs_air_extrait": [
+     0.52,
+     0.845,
+     0.91,
+     0.78,
+     0.585,
+     0.715,
+     0.65
+    ],
+    "Pabs_melange": [
+     0.392,
+     0.637,
+     0.686,
+     0.588,
+     0.441,
+     0.539,
+     0.49
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     6,
+     5,
+     7,
+     3,
+     4,
+     2,
+     1
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 2.64,
+    "COP_brut_ex": 2.64,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.46,
+    "COP_brut_mel": 2.46,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     1.65,
+     2.3,
+     1.68,
+     4.44,
+     3.41,
+     3.29,
+     1.83
+    ],
+    "COR_air_extrait": [
+     "certified",
+     "justified",
+     "certified",
+     "justified",
+     "certified",
+     "justified",
+     "justified"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0.56,
+     1.24,
+     0.69,
+     0.42,
+     1.34,
+     1.62,
+     1.27
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     3.65,
+     1.58,
+     3.15,
+     2.61,
+     3.22,
+     2.54
+    ],
+    "COR_melange": [
+     "none",
+     "certified",
+     "justified",
+     "certified",
+     "justified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     1.54,
+     1.79,
+     1.73,
+     0.48,
+     1.07,
+     1.75
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.34,
+    "Pabs_pivot_melange": 0.48,
+    "COP_air_extrait": [
+     1.65,
+     2.07,
+     1.68,
+     3.996,
+     3.41,
+     2.961,
+     1.647
+    ],
+    "COP_melange": [
+     4.2282,
+     3.65,
+     1.422,
+     3.15,
+     2.349,
+     3.22,
+     2.54
+    ],
+    "Pabs_air_extrait": [
+     0.56,
+     1.24,
+     0.69,
+     0.42,
+     1.34,
+     1.62,
+     1.27
+    ],
+    "Pabs_melange": [
+     0.672,
+     1.54,
+     1.79,
+     1.73,
+     0.48,
+     1.07,
+     1.75
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 7,
+    "COP_corr_ex": [
+     1.65,
+     2.07,
+     1.68,
+     3.996,
+     3.41,
+     2.961,
+     1.647
+    ],
+    "COP_pivot_ex": 3.41,
+    "COP_brut_ex": 3.41,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 6,
+    "COP_corr_mel": [
+     0,
+     3.65,
+     1.422,
+     3.15,
+     2.349,
+     3.22,
+     2.54
+    ],
+    "COP_pivot_mel": 2.349,
+    "COP_brut_mel": 2.61,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "15",
+     "5",
+     "65",
+     "55",
+     "35",
+     "25",
+     "45"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3.71
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "certified"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1.56
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 4.15,
+    "Val_Pabs_melange": 0.53,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.56,
+    "Pabs_pivot_melange": 0.53,
+    "COP_air_extrait": [
+     5.936,
+     6.678,
+     2.226,
+     2.968,
+     4.452,
+     5.194,
+     3.71
+    ],
+    "COP_melange": [
+     3.936,
+     4.428,
+     1.476,
+     1.968,
+     2.952,
+     3.444,
+     2.46
+    ],
+    "Pabs_air_extrait": [
+     2.028,
+     2.184,
+     1.248,
+     1.404,
+     1.716,
+     1.872,
+     1.56
+    ],
+    "Pabs_melange": [
+     0.689,
+     0.742,
+     0.424,
+     0.477,
+     0.583,
+     0.636,
+     0.53
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     5,
+     7,
+     6,
+     4,
+     2,
+     3,
+     1
+    ],
+    "n_ex": 1,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3.71
+    ],
+    "COP_pivot_ex": 3.71,
+    "COP_brut_ex": 3.71,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.46,
+    "COP_brut_mel": 2.46,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     1.71,
+     3.4,
+     2.02,
+     4.16,
+     2.2
+    ],
+    "COR_air_extrait": [
+     "certified",
+     "certified",
+     "certified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_air_extrait_saisi": [
+     1.19,
+     1.03,
+     1.53,
+     0.71,
+     1.71
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 2.86,
+    "Val_Pabs_melange": 1.03,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.03,
+    "Pabs_pivot_melange": 1.03,
+    "COP_air_extrait": [
+     1.71,
+     3.4,
+     2.02,
+     4.16,
+     2.2
+    ],
+    "COP_melange": [
+     2.5168,
+     2.288,
+     1.8304,
+     1.46432,
+     1.171456
+    ],
+    "Pabs_air_extrait": [
+     1.19,
+     1.03,
+     1.53,
+     0.71,
+     1.71
+    ],
+    "Pabs_melange": [
+     1.1227,
+     1.03,
+     0.927,
+     0.848205,
+     0.77186655
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3,
+     5
+    ],
+    "n_ex": 5,
+    "COP_corr_ex": [
+     1.71,
+     3.4,
+     2.02,
+     4.16,
+     2.2
+    ],
+    "COP_pivot_ex": 3.4,
+    "COP_brut_ex": 3.4,
+    "COP_42_5_ex": 2.02,
+    "COP_51_ex": 4.16,
+    "Pabs_42_5_ex": 1.53,
+    "Pabs_51_ex": 0.71,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.288,
+    "COP_brut_mel": 2.288,
+    "COP_42_5_mel": 1.8304,
+    "COP_51_mel": 1.46432,
+    "Pabs_42_5_mel": 0.927,
+    "Pabs_51_mel": 0.848205
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "42.5",
+     "32.5",
+     "51",
+     "60",
+     "23.5"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 2.05,
+    "Val_Pabs_air_extrait": 1.48,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     1.98,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "justified",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     1.5,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.48,
+    "Pabs_pivot_melange": 1.5,
+    "COP_air_extrait": [
+     1.312,
+     1.64,
+     1.0496,
+     0.83968,
+     1.804
+    ],
+    "COP_melange": [
+     1.4256,
+     1.782,
+     1.14048,
+     0.912384,
+     1.9602
+    ],
+    "Pabs_air_extrait": [
+     1.332,
+     1.48,
+     1.21878,
+     1.1090898,
+     1.6132
+    ],
+    "Pabs_melange": [
+     1.35,
+     1.5,
+     1.23525,
+     1.1240775,
+     1.635
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     2,
+     1,
+     3,
+     5,
+     4
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 1.64,
+    "COP_brut_ex": 1.64,
+    "COP_42_5_ex": 1.312,
+    "COP_51_ex": 1.0496,
+    "Pabs_42_5_ex": 1.332,
+    "Pabs_51_ex": 1.21878,
+    "n_mel": 1,
+    "COP_corr_mel": [
+     0,
+     1.782,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 1.782,
+    "COP_brut_mel": 1.98,
+    "COP_42_5_mel": 1.4256,
+    "COP_51_mel": 1.14048,
+    "Pabs_42_5_mel": 1.35,
+    "Pabs_51_mel": 1.23525
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 3.5,
+    "Val_Pabs_air_extrait": 0.7,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 3.13,
+    "Val_Pabs_melange": 1.26,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.7,
+    "Pabs_pivot_melange": 1.26,
+    "COP_air_extrait": [
+     4.752,
+     4.224,
+     3.696,
+     3.168,
+     2.64,
+     2.112,
+     1.584
+    ],
+    "COP_melange": [
+     4.428,
+     3.936,
+     3.444,
+     2.952,
+     2.46,
+     1.968,
+     1.476
+    ],
+    "Pabs_air_extrait": [
+     0.98,
+     0.91,
+     0.84,
+     0.77,
+     0.7,
+     0.63,
+     0.56
+    ],
+    "Pabs_melange": [
+     1.764,
+     1.638,
+     1.512,
+     1.386,
+     1.26,
+     1.134,
+     1.008
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 2.64,
+    "COP_brut_ex": 2.64,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.46,
+    "COP_brut_mel": 2.46,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 3.71,
+    "Val_Pabs_air_extrait": 0.6,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "default",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.6,
+    "Pabs_pivot_melange": 1.3,
+    "COP_air_extrait": [
+     3.2648,
+     2.968,
+     2.3744,
+     1.89952,
+     1.519616
+    ],
+    "COP_melange": [
+     2.464,
+     2.24,
+     1.792,
+     1.4336,
+     1.14688
+    ],
+    "Pabs_air_extrait": [
+     0.654,
+     0.6,
+     0.54,
+     0.4941,
+     0.449631
+    ],
+    "Pabs_melange": [
+     1.417,
+     1.3,
+     1.17,
+     1.07055,
+     0.9742005
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3,
+     5
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 2.968,
+    "COP_brut_ex": 2.968,
+    "COP_42_5_ex": 2.3744,
+    "COP_51_ex": 1.89952,
+    "Pabs_42_5_ex": 0.54,
+    "Pabs_51_ex": 0.4941,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.24,
+    "COP_brut_mel": 2.24,
+    "COP_42_5_mel": 1.792,
+    "COP_51_mel": 1.4336,
+    "Pabs_42_5_mel": 1.17,
+    "Pabs_51_mel": 1.07055
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "default",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     3.04,
+     2.8,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "certified",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     1.39,
+     1.76,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.73,
+    "Pabs_pivot_melange": 1.76,
+    "COP_air_extrait": [
+     3.8016,
+     3.3792,
+     2.9568,
+     2.5344,
+     2.112,
+     1.6896,
+     1.2672
+    ],
+    "COP_melange": [
+     4.536,
+     4.032,
+     3.528,
+     3.04,
+     2.52,
+     2.016,
+     1.512
+    ],
+    "Pabs_air_extrait": [
+     1.022,
+     0.949,
+     0.876,
+     0.803,
+     0.73,
+     0.657,
+     0.584
+    ],
+    "Pabs_melange": [
+     2.464,
+     2.288,
+     2.112,
+     1.39,
+     1.76,
+     1.584,
+     1.408
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 2.112,
+    "COP_brut_ex": 2.112,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 2,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     3.04,
+     2.52,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.52,
+    "COP_brut_mel": 2.8,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     3.66,
+     1.7,
+     4.29,
+     1.84,
+     2.45,
+     2.74
+    ],
+    "COR_air_extrait": [
+     "none",
+     "justified",
+     "certified",
+     "certified",
+     "justified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0.39,
+     0.36,
+     0.91,
+     1.27,
+     1.37,
+     0.89
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     2.9,
+     2.8,
+     1.68,
+     2.45,
+     2.57,
+     4.04
+    ],
+    "COR_melange": [
+     "none",
+     "certified",
+     "certified",
+     "certified",
+     "certified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     1.68,
+     1.13,
+     1.72,
+     0.55,
+     0.59,
+     1.37
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.27,
+    "Pabs_pivot_melange": 0.55,
+    "COP_air_extrait": [
+     2.9808,
+     3.294,
+     1.7,
+     4.29,
+     1.656,
+     2.45,
+     2.74
+    ],
+    "COP_melange": [
+     4.41,
+     2.9,
+     2.8,
+     1.68,
+     2.45,
+     2.57,
+     4.04
+    ],
+    "Pabs_air_extrait": [
+     1.778,
+     0.39,
+     0.36,
+     0.91,
+     1.27,
+     1.37,
+     0.89
+    ],
+    "Pabs_melange": [
+     0.77,
+     1.68,
+     1.13,
+     1.72,
+     0.55,
+     0.59,
+     1.37
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 6,
+    "COP_corr_ex": [
+     0,
+     3.294,
+     1.7,
+     4.29,
+     1.656,
+     2.45,
+     2.74
+    ],
+    "COP_pivot_ex": 1.656,
+    "COP_brut_ex": 1.84,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 6,
+    "COP_corr_mel": [
+     0,
+     2.9,
+     2.8,
+     1.68,
+     2.45,
+     2.57,
+     4.04
+    ],
+    "COP_pivot_mel": 2.45,
+    "COP_brut_mel": 2.45,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "15",
+     "45",
+     "35",
+     "65",
+     "55",
+     "25",
+     "5"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 1.57,
+    "Val_Pabs_air_extrait": 0.39,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     3.46,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "justified",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     1.51,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.39,
+    "Pabs_pivot_melange": 1.51,
+    "COP_air_extrait": [
+     2.0096,
+     1.256,
+     1.5072,
+     0.7536,
+     1.0048,
+     1.7584,
+     2.2608
+    ],
+    "COP_melange": [
+     4.9824,
+     3.114,
+     3.7368,
+     1.8684,
+     2.4912,
+     4.3596,
+     5.6052
+    ],
+    "Pabs_air_extrait": [
+     0.507,
+     0.39,
+     0.429,
+     0.312,
+     0.351,
+     0.468,
+     0.546
+    ],
+    "Pabs_melange": [
+     1.963,
+     1.51,
+     1.661,
+     1.208,
+     1.359,
+     1.812,
+     2.114
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     5,
+     1,
+     2,
+     6,
+     4,
+     3,
+     7
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 1.256,
+    "COP_brut_ex": 1.256,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 1,
+    "COP_corr_mel": [
+     0,
+     3.114,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 3.114,
+    "COP_brut_mel": 3.46,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 3.77,
+    "Val_Pabs_air_extrait": 0.66,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     4.41,
+     4.1,
+     3.51,
+     4.38,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "justified",
+     "justified",
+     "justified",
+     "justified",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     1.2,
+     0.32,
+     0.43,
+     0.51,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.66,
+    "Pabs_pivot_melange": 0.43,
+    "COP_air_extrait": [
+     4.752,
+     4.224,
+     3.696,
+     3.168,
+     2.64,
+     2.112,
+     1.584
+    ],
+    "COP_melange": [
+     5.6862,
+     5.0544,
+     3.969,
+     3.69,
+     3.159,
+     3.942,
+     1.8954
+    ],
+    "Pabs_air_extrait": [
+     0.924,
+     0.858,
+     0.792,
+     0.726,
+     0.66,
+     0.594,
+     0.528
+    ],
+    "Pabs_melange": [
+     0.602,
+     0.559,
+     1.2,
+     0.32,
+     0.43,
+     0.51,
+     0.344
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 2.64,
+    "COP_brut_ex": 2.64,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 4,
+    "COP_corr_mel": [
+     0,
+     0,
+     3.969,
+     3.69,
+     3.159,
+     3.942,
+     0
+    ],
+    "COP_pivot_mel": 3.159,
+    "COP_brut_mel": 3.51,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     2.74,
+     2.38,
+     2.37,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "certified",
+     "certified",
+     "certified",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     1.72,
+     0.65,
+     1.79,
+     0
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 4.37,
+    "Val_Pabs_melange": 0.98,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.72,
+    "Pabs_pivot_melange": 0.98,
+    "COP_air_extrait": [
+     3.014,
+     2.74,
+     2.38,
+     2.37,
+     1.896
+    ],
+    "COP_melange": [
+     3.08,
+     2.8,
+     2.24,
+     1.792,
+     1.4336
+    ],
+    "Pabs_air_extrait": [
+     1.8748,
+     1.72,
+     0.65,
+     1.79,
+     1.6289
+    ],
+    "Pabs_melange": [
+     1.0682,
+     0.98,
+     0.882,
+     0.80703,
+     0.7343973
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3,
+     5
+    ],
+    "n_ex": 3,
+    "COP_corr_ex": [
+     0,
+     2.74,
+     2.38,
+     2.37,
+     0
+    ],
+    "COP_pivot_ex": 2.74,
+    "COP_brut_ex": 2.74,
+    "COP_42_5_ex": 2.38,
+    "COP_51_ex": 2.37,
+    "Pabs_42_5_ex": 0.65,
+    "Pabs_51_ex": 1.79,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 2.8,
+    "COP_brut_mel": 2.8,
+    "COP_42_5_mel": 2.24,
+    "COP_51_mel": 1.792,
+    "Pabs_42_5_mel": 0.882,
+    "Pabs_51_mel": 0.80703
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     2.13,
+     2.91,
+     2.39,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "justified",
+     "certified",
+     "justified",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0.53,
+     0.92,
+     1.08,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     2.66,
+     4.44,
+     3.89,
+     3.29,
+     0
+    ],
+    "COR_melange": [
+     "certified",
+     "certified",
+     "certified",
+     "certified",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0.79,
+     1.2,
+     1.14,
+     0.95,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.53,
+    "Pabs_pivot_melange": 1.2,
+    "COP_air_extrait": [
+     2.1087,
+     1.917,
+     2.91,
+     2.151,
+     1.7208
+    ],
+    "COP_melange": [
+     2.66,
+     4.44,
+     3.89,
+     3.29,
+     2.632
+    ],
+    "Pabs_air_extrait": [
+     0.5777,
+     0.53,
+     0.92,
+     1.08,
+     0.9828
+    ],
+    "Pabs_melange": [
+     0.79,
+     1.2,
+     1.14,
+     0.95,
+     0.8645
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3,
+     5
+    ],
+    "n_ex": 3,
+    "COP_corr_ex": [
+     0,
+     1.917,
+     2.91,
+     2.151,
+     0
+    ],
+    "COP_pivot_ex": 1.917,
+    "COP_brut_ex": 2.13,
+    "COP_42_5_ex": 2.91,
+    "COP_51_ex": 2.151,
+    "Pabs_42_5_ex": 0.92,
+    "Pabs_51_ex": 1.08,
+    "n_mel": 4,
+    "COP_corr_mel": [
+     2.66,
+     4.44,
+     3.89,
+     3.29,
+     0
+    ],
+    "COP_pivot_mel": 4.44,
+    "COP_brut_mel": 4.44,
+    "COP_42_5_mel": 3.89,
+    "COP_51_mel": 3.29,
+    "Pabs_42_5_mel": 1.14,
+    "Pabs_51_mel": 0.95
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "32.5",
+     "42.5",
+     "51",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     2.23,
+     4.19,
+     3.34,
+     3.85,
+     0
+    ],
+    "COR_air_extrait": [
+     "certified",
+     "certified",
+     "justified",
+     "certified",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     1.08,
+     0.72,
+     0.79,
+     1.36,
+     0
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 1.54,
+    "Val_Pabs_melange": 0.85,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.72,
+    "Pabs_pivot_melange": 0.85,
+    "COP_air_extrait": [
+     2.23,
+     4.19,
+     3.006,
+     3.85,
+     3.08
+    ],
+    "COP_melange": [
+     1.3552,
+     1.232,
+     0.9856,
+     0.78848,
+     0.630784
+    ],
+    "Pabs_air_extrait": [
+     1.08,
+     0.72,
+     0.79,
+     1.36,
+     1.2376
+    ],
+    "Pabs_melange": [
+     0.9265,
+     0.85,
+     0.765,
+     0.699975,
+     0.63697725
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3,
+     5
+    ],
+    "n_ex": 4,
+    "COP_corr_ex": [
+     2.23,
+     4.19,
+     3.006,
+     3.85,
+     0
+    ],
+    "COP_pivot_ex": 4.19,
+    "COP_brut_ex": 4.19,
+    "COP_42_5_ex": 3.006,
+    "COP_51_ex": 3.85,
+    "Pabs_42_5_ex": 0.79,
+    "Pabs_51_ex": 1.36,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 1.232,
+    "COP_brut_mel": 1.232,
+    "COP_42_5_mel": 0.9856,
+    "COP_51_mel": 0.78848,
+    "Pabs_42_5_mel": 0.765,
+    "Pabs_51_mel": 0.699975
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "23.5",
+     "51",
+     "32.5",
+     "42.5",
+     "60"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     4.32,
+     1.92,
+     2.18,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "certified",
+     "certified",
+     "certified",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0.64,
+     1.79,
+     1.8,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     3.85,
+     3.07,
+     2.73,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "justified",
+     "certified",
+     "justified",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0.83,
+     1.03,
+     0.64,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.79,
+    "Pabs_pivot_melange": 1.03,
+    "COP_air_extrait": [
+     2.112,
+     4.32,
+     1.92,
+     2.18,
+     3.456
+    ],
+    "COP_melange": [
+     3.377,
+     3.465,
+     3.07,
+     2.457,
+     2.772
+    ],
+    "Pabs_air_extrait": [
+     1.9511,
+     0.64,
+     1.79,
+     1.8,
+     0.5824
+    ],
+    "Pabs_melange": [
+     1.1227,
+     0.83,
+     1.03,
+     0.64,
+     0.7553
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     3,
+     1,
+     2,
+     5
+    ],
+    "n_ex": 3,
+    "COP_corr_ex": [
+     0,
+     4.32,
+     1.92,
+     2.18,
+     0
+    ],
+    "COP_pivot_ex": 1.92,
+    "COP_brut_ex": 1.92,
+    "COP_42_5_ex": 2.18,
+    "COP_51_ex": 4.32,
+    "Pabs_42_5_ex": 1.8,
+    "Pabs_51_ex": 0.64,
+    "n_mel": 3,
+    "COP_corr_mel": [
+     0,
+     3.465,
+     3.07,
+     2.457,
+     0
+    ],
+    "COP_pivot_mel": 3.07,
+    "COP_brut_mel": 3.07,
+    "COP_42_5_mel": 2.457,
+    "COP_51_mel": 3.465,
+    "Pabs_42_5_mel": 0.64,
+    "Pabs_51_mel": 0.83
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "55",
+     "35",
+     "15",
+     "5",
+     "45",
+     "25",
+     "65"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 2.15,
+    "Val_Pabs_air_extrait": 1.51,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     4.12,
+     1.97,
+     2.36,
+     2.75,
+     2.99,
+     1.68,
+     2.56
+    ],
+    "COR_melange": [
+     "justified",
+     "certified",
+     "justified",
+     "justified",
+     "certified",
+     "justified",
+     "justified"
+    ],
+    "Pabs_melange_saisi": [
+     0.35,
+     0.7,
+     1.62,
+     1.58,
+     0.95,
+     1.77,
+     0.4
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.51,
+    "Pabs_pivot_melange": 0.95,
+    "COP_air_extrait": [
+     1.376,
+     2.064,
+     2.752,
+     3.096,
+     1.72,
+     2.408,
+     1.032
+    ],
+    "COP_melange": [
+     3.708,
+     1.97,
+     2.124,
+     2.475,
+     2.99,
+     1.512,
+     2.304
+    ],
+    "Pabs_air_extrait": [
+     1.359,
+     1.661,
+     1.963,
+     2.114,
+     1.51,
+     1.812,
+     1.208
+    ],
+    "Pabs_melange": [
+     0.35,
+     0.7,
+     1.62,
+     1.58,
+     0.95,
+     1.77,
+     0.4
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     2,
+     5,
+     7,
+     1,
+     3,
+     6
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 1.72,
+    "COP_brut_ex": 1.72,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 7,
+    "COP_corr_mel": [
+     3.708,
+     1.97,
+     2.124,
+     2.475,
+     2.99,
+     1.512,
+     2.304
+    ],
+    "COP_pivot_mel": 2.99,
+    "COP_brut_mel": 2.99,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "theta_aval": [
+     "60",
+     "51",
+     "32.5",
+     "42.5",
+     "23.5"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 3.75,
+    "Val_Pabs_air_extrait": 0.67,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     2.19,
+     3.45,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "certified",
+     "certified",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     1.68,
+     1.11,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.67,
+    "Pabs_pivot_melange": 1.68,
+    "COP_air_extrait": [
+     1.536,
+     1.92,
+     3,
+     2.4,
+     3.3
+    ],
+    "COP_melange": [
+     2.208,
+     2.76,
+     2.19,
+     3.45,
+     2.409
+    ],
+    "Pabs_air_extrait": [
+     0.50208795,
+     0.551745,
+     0.67,
+     0.603,
+     0.7303
+    ],
+    "Pabs_melange": [
+     0.9242415,
+     1.01565,
+     1.68,
+     1.11,
+     1.8312
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     5,
+     3,
+     1,
+     2,
+     4
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 3,
+    "COP_brut_ex": 3,
+    "COP_42_5_ex": 2.4,
+    "COP_51_ex": 1.92,
+    "Pabs_42_5_ex": 0.603,
+    "Pabs_51_ex": 0.551745,
+    "n_mel": 2,
+    "COP_corr_mel": [
+     0,
+     0,
+     2.19,
+     3.45,
+     0
+    ],
+    "COP_pivot_mel": 2.19,
+    "COP_brut_mel": 2.19,
+    "COP_42_5_mel": 3.45,
+    "COP_51_mel": 2.76,
+    "Pabs_42_5_mel": 1.11,
+    "Pabs_51_mel": 1.01565
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     4.15,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "certified",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0.9,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     2.4,
+     3.19,
+     1.59,
+     2,
+     2.43,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "certified",
+     "certified",
+     "justified",
+     "justified",
+     "justified",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0.95,
+     1.51,
+     1.58,
+     1.34,
+     1.17,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.9,
+    "Pabs_pivot_melange": 1.34,
+    "COP_air_extrait": [
+     7.47,
+     6.64,
+     5.81,
+     4.98,
+     4.15,
+     3.32,
+     2.49
+    ],
+    "COP_melange": [
+     3.24,
+     2.4,
+     3.19,
+     1.431,
+     1.8,
+     2.187,
+     1.08
+    ],
+    "Pabs_air_extrait": [
+     1.26,
+     1.17,
+     1.08,
+     0.99,
+     0.9,
+     0.81,
+     0.72
+    ],
+    "Pabs_melange": [
+     1.876,
+     0.95,
+     1.51,
+     1.58,
+     1.34,
+     1.17,
+     1.072
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 1,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     4.15,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 4.15,
+    "COP_brut_ex": 4.15,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 5,
+    "COP_corr_mel": [
+     0,
+     2.4,
+     3.19,
+     1.431,
+     1.8,
+     2.187,
+     0
+    ],
+    "COP_pivot_mel": 1.8,
+    "COP_brut_mel": 2,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "measured",
+    "Val_COP_air_extrait": 0,
+    "Val_Pabs_air_extrait": 0,
+    "Performance_air_extrait": [
+     2.25,
+     3.79,
+     3.54,
+     3.56,
+     4.31,
+     1.68,
+     1.98
+    ],
+    "COR_air_extrait": [
+     "justified",
+     "certified",
+     "certified",
+     "justified",
+     "certified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_air_extrait_saisi": [
+     1.68,
+     0.96,
+     1.07,
+     1.16,
+     0.9,
+     0.98,
+     0.64
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 2.36,
+    "Val_Pabs_melange": 0.38,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 0.9,
+    "Pabs_pivot_melange": 0.38,
+    "COP_air_extrait": [
+     2.025,
+     3.79,
+     3.54,
+     3.204,
+     4.31,
+     1.512,
+     1.98
+    ],
+    "COP_melange": [
+     3.3984,
+     3.0208,
+     2.6432,
+     2.2656,
+     1.888,
+     1.5104,
+     1.1328
+    ],
+    "Pabs_air_extrait": [
+     1.68,
+     0.96,
+     1.07,
+     1.16,
+     0.9,
+     0.98,
+     0.64
+    ],
+    "Pabs_melange": [
+     0.532,
+     0.494,
+     0.456,
+     0.418,
+     0.38,
+     0.342,
+     0.304
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 7,
+    "COP_corr_ex": [
+     2.025,
+     3.79,
+     3.54,
+     3.204,
+     4.31,
+     1.512,
+     1.98
+    ],
+    "COP_pivot_ex": 4.31,
+    "COP_brut_ex": 4.31,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 1.888,
+    "COP_brut_mel": 1.888,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 2.78,
+    "Val_Pabs_air_extrait": 1.1,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "declared",
+    "Val_COP_melange": 2.27,
+    "Val_Pabs_melange": 0.88,
+    "Performance_melange": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.1,
+    "Pabs_pivot_melange": 0.88,
+    "COP_air_extrait": [
+     4.0032,
+     3.5584,
+     3.1136,
+     2.6688,
+     2.224,
+     1.7792,
+     1.3344
+    ],
+    "COP_melange": [
+     3.2688,
+     2.9056,
+     2.5424,
+     2.1792,
+     1.816,
+     1.4528,
+     1.0896
+    ],
+    "Pabs_air_extrait": [
+     1.54,
+     1.43,
+     1.32,
+     1.21,
+     1.1,
+     0.99,
+     0.88
+    ],
+    "Pabs_melange": [
+     1.232,
+     1.144,
+     1.056,
+     0.968,
+     0.88,
+     0.792,
+     0.704
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 2.224,
+    "COP_brut_ex": 2.224,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 0,
+    "COP_corr_mel": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 1.816,
+    "COP_brut_mel": 1.816,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "theta_aval": [
+     "5",
+     "15",
+     "25",
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Statut_air_extrait": "declared",
+    "Val_COP_air_extrait": 2.04,
+    "Val_Pabs_air_extrait": 1.3,
+    "Performance_air_extrait": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_air_extrait": [
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_air_extrait_saisi": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Statut_melange": "measured",
+    "Val_COP_melange": 0,
+    "Val_Pabs_melange": 0,
+    "Performance_melange": [
+     0,
+     0,
+     3.04,
+     3.96,
+     4.14,
+     0,
+     0
+    ],
+    "COR_melange": [
+     "none",
+     "none",
+     "justified",
+     "certified",
+     "certified",
+     "none",
+     "none"
+    ],
+    "Pabs_melange_saisi": [
+     0,
+     0,
+     1.18,
+     1.13,
+     1.04,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pivot_air_extrait": 1.3,
+    "Pabs_pivot_melange": 1.04,
+    "COP_air_extrait": [
+     2.9376,
+     2.6112,
+     2.2848,
+     1.9584,
+     1.632,
+     1.3056,
+     0.9792
+    ],
+    "COP_melange": [
+     7.452,
+     6.624,
+     2.736,
+     3.96,
+     4.14,
+     3.312,
+     2.484
+    ],
+    "Pabs_air_extrait": [
+     1.82,
+     1.69,
+     1.56,
+     1.43,
+     1.3,
+     1.17,
+     1.04
+    ],
+    "Pabs_melange": [
+     1.456,
+     1.352,
+     1.18,
+     1.13,
+     1.04,
+     0.936,
+     0.832
+    ]
+   },
+   "intermediate": {
+    "rang_l": [
+     7,
+     5,
+     3,
+     2,
+     1,
+     4,
+     6
+    ],
+    "n_ex": 0,
+    "COP_corr_ex": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_ex": 1.632,
+    "COP_brut_ex": 1.632,
+    "COP_42_5_ex": 0,
+    "COP_51_ex": 0,
+    "Pabs_42_5_ex": 0,
+    "Pabs_51_ex": 0,
+    "n_mel": 3,
+    "COP_corr_mel": [
+     0,
+     0,
+     2.736,
+     3.96,
+     4.14,
+     0,
+     0
+    ],
+    "COP_pivot_mel": 4.14,
+    "COP_brut_mel": 4.14,
+    "COP_42_5_mel": 0,
+    "COP_51_mel": 0,
+    "Pabs_42_5_mel": 0,
+    "Pabs_51_mel": 0
+   }
+  }
+ ]
+}

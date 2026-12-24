@@ -1,6 +1,6 @@
 id: hot-water-needs
 title: Hot water that the dwellings of a group need in one hour
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -50,7 +50,7 @@ constants:
 
 inputs:
   Usage_zone: { unit: choice, one_of: [house, collective], meaning: 'use of the zone: houses, attached or not (use 1), or collective housing (use 2)' }
-  A_gr: { unit: m**2, meaning: 'useful floor area of the group (Table 276, p. 1050). The sheet does not say which area that is for a dwelling. Page 16 names the habitable area as the reference area of residential buildings, and Table 271 (p. 1043) speaks of the total area. See also the reading area-of-collective-housing' }
+  A_gr: { unit: m**2, meaning: 'useful floor area of the group (Table 276, p. 1050). For a house pass the living area, see the reading area-of-a-house. Table 271 (p. 1043) speaks of the total area. For flats pass the area of the flats, without halls and stairs, see the reading area-of-collective-housing' }
   Rat_eme: { unit: '1', per: emitter, meaning: 'share of that area which the emitter serves. The shares of a group add up to 1 (Eq. 1673, p. 1046)' }
   Nb_lgt_e: { unit: '1', per: emitter, meaning: 'number of dwellings that the emitter serves. Printed Nb_maison for houses and Nb_lgt-e or Nb_logement for collective housing. See the reading dwelling-with-two-systems' }
   corr_e: { unit: '1', per: emitter, from: hot-water-taps, meaning: 'correction for the taps, showers and baths (Eq. 1678, p. 1048). Below 1 they save water, above 1 they use more. For dwellings the tables of sheet 9.5 give 0.8928 to 1.02' }
@@ -145,23 +145,28 @@ readings:
     where: Eqs. 1682 and 1687, pp. 1055–1056, against Eqs. 33 and 34, p. 60
     options:
       whole-group:
-        says: Yes. The area is the useful area of the group, as Table 276 and Eq. 1682 print.
+        says: Yes. The area is the useful area of the group, as Table 276 and Eq. 1682 print. To calculate it, pass that area as A_gr.
+        effect: elsewhere
+        in: caller
       dwellings-only:
         says: >
           No. Only the area of the dwellings counts, as in the scenarios, where Eq. 33 multiplies by the share of the
-          dwelling room. To calculate it, pass the area of the dwellings as A_gr. A_gr_em is then smaller too, and
+          dwelling room. Pass the area of the dwellings as A_gr. A_gr_em is then smaller too, and
           sheet 9.7 may need the whole area.
-        effect: elsewhere
-        in: caller
-    chosen: whole-group
+    chosen: dwellings-only
     because: >
-      Equation 1682 (p. 1055) and Table 276 (p. 1050) take the useful area of the group, and p. 1045 insists that the areas served by the emitters of a group add up to that useful area. Page 1055 does call the calculation of the adults identical to that of the scenarios, but the same sentence makes an exception for the area and the number of dwellings, which are those of the emitter. So it does not carry over the habitable area of p. 60.
-      The two sheets need not agree. occupants-and-internal-gains counts the people whose heat warms the flats, by Eqs. 33 and 34, and this sheet a number that only sets the hot water. Each prints its own area. A group of flats of 60 m² with 10 % circulation has 3.8 % more adults this way. In a house both options agree.
-      Against it, Figure 179 (p. 1022) offers a habitable area of the emitter as an input, which no equation uses.
+      Page 19 says of this very quantity, for houses and flats, that the weekly need links the number of people to the habitable area. Page 1055 calls the calculation of the adults identical to that of the scenarios, and there Eqs. 33 and 34 (p. 60) leave the circulation out. Page 1056 calls the result the average area of a dwelling, and halls are no part of one.
+      Against it, Eq. 1682 (p. 1055) and Table 276 (p. 1050) take the useful area of the group, and p. 1045 insists that the areas served by the emitters of a group add up to that useful area. The sentence on p. 1055 also makes an exception for the area and the number of dwellings, which are those of the emitter. We read that as the level of the calculation, not as another kind of area.
+      A group of flats of 60 m² with 10 % circulation has 3.8 % more adults with the other option. The shares of the emitters still add up to 1. Figure 179 (p. 1022) offers a habitable area of the emitter as an input, which no equation uses.
     in_2012: >
       The same two calculations: Eqs. 1414 and 1419, pp. 946–947, with the useful area, Eqs. 25 and 26, p. 66, with the
       habitable area, and Figure 137, p. 913, with the same unused input. It does not settle the question.
-    status: The equations of this sheet. No official answer known on why the two sheets differ. No effect unless the group contains circulation areas.
+    status: Settled by pp. 19, 60 and 1055 together, against the name in Table 276. No official answer known. No effect unless the group contains circulation areas.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: whole-group
+      against: 'Table 276 (p. 1050) and Eq. 1682 (p. 1055) print the useful area of the group, and p. 1045 wants the areas served to add up to it.'
   dwelling-with-two-systems:
     kind: gap
     question: How are dwellings counted when one dwelling has two hot water systems, or lies in two groups?
@@ -266,6 +271,27 @@ readings:
       comes from the weather files.
     in_2012: Page 41 prints the same correction, and p. 942 the same description.
     status: The text itself, read as a whole.
+  area-of-a-house:
+    kind: contradiction
+    question: Does the hot water of a house follow from its living area or from its useful area?
+    where: Page 19 against Table 276, p. 1050, and Eq. 1682, p. 1055
+    options:
+      living:
+        says: From its living area. Pass it as A_gr.
+      useful:
+        says: From the useful area of the group, also with rooms that are not living area. Pass that as A_gr. With 15 m² of such rooms, a house of 100 m² needs 5.7 % more hot water.
+        effect: elsewhere
+        in: caller
+    chosen: living
+    because: >
+      Page 19 speaks of this very quantity: for houses and flats the weekly need is calculated « en reliant la densité d'occupation à la surface habitable ». Its examples on pp. 20 and 22 are a house of 90 m² living area. Page 16 makes the living area the reference area of homes, and p. 533 describes a dwelling as one group with that area.
+      Against it, Table 276 names the useful area of the group, but with one name for all uses. Eq. 32 (p. 60) also takes the useful area for the people in a house, see useful-or-habitable-area-of-a-house in occupants-and-internal-gains. Both areas are the same in a house without rooms that do not count as living area.
+    status: Settled by p. 19. No official answer known on the name in Table 276.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: useful
+      against: 'Table 276 (p. 1050) calls the area the useful area of the group, and Eq. 1682 uses it.'
 
 domain:
   - { require: A_gr >= 0, because: an area is not negative. Table 276 allows 0 }

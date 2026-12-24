@@ -34,6 +34,8 @@ tanks-or-heaters-in-the-homes: 'A central production also has tanks or backup he
 not-in-the-homes: 'This tank or heater is not one of those in the groups of a central production (p. 1338). In any other building the word is true of all tanks and heaters.'
 not-on-a-shared-solar-loop: The tank is not one of several on one solar loop.
 not-behind-a-central-solar-tank: The tank does not stand in a home that a central solar tank feeds.
+counts-electricity: 'This is the calculation for electricity. What shares out the energy of a generation is calculated once for each kind of energy.'
+counts-the-fuel-of-this-heater: 'This is the calculation for another kind than electricity, and this heater, or the heater of this tank, uses that kind: gas, oil, coal, wood or the heat of a network.'
 modules-for-hot-water-only: The substations or modules in the flats make hot water and do not heat.
 panels-on-the-building: The solar panels are on this building.
 panels-on-the-plot: The solar panels are on the plot and not on a building.

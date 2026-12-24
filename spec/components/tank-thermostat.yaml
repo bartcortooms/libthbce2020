@@ -186,6 +186,28 @@ readings:
       sign: inferred-both-ways
       would_choose: switched-off
       against: 'Pages 674 and 678 switch off the heaters for hot water outside its period. A tank stands first in a chain of heaters (p. 673) and counts as one of them (p. 674), and p. 678 switches off all heaters of the chain.'
+  service-that-the-heater-is-called-for:
+    kind: gap
+    question: For which service does a tank for hot water and heating call its heater?
+    where: Eq. 1945, p. 1149, and the third step on p. 1160, with the demands for hot water and for heating of the heaters, for example p. 695
+    options:
+      hot-water:
+        says: Hot water, in every hour of the year, for the whole of Q_req_sto_base. Nothing is asked for the heating. tank-totals shares afterwards what the heater used (Eq. 1960).
+      by-season:
+        says: The heating in its season, and hot water in the rest of the year.
+        effect: elsewhere
+        in: caller
+      divided:
+        says: Both, in proportion to what was drawn for each.
+        effect: elsewhere
+        in: caller
+    chosen: hot-water
+    because: >
+      The page has one demand, one temperature and one call, and names no service. For the solar tank that serves both, p. 1222 lets the backup work for hot water only (Eq. 2127), and p. 1237 books the heat for the tank to hot water (Eq. 2149). Such a tank is kept at 55 °C or more because of the hot water (p. 1156).
+      A heater that is called for the heating is off outside the heating season (pp. 677 and 680), and the tank would then make no hot water in summer. A division cannot be calculated in an hour in which nothing is drawn and the tank still loses heat, and it counts the rest of a boiler twice.
+      Against it, those two pages are about solar tanks, and in winter most of the heat is for the rooms. For a heat pump the service decides which table is used.
+      A heater that only warms such a tank is then one for hot water alone, so id_fougen is hot-water, also in winter.
+    status: No official answer known. Two judges, who saw only the official documents, chose the same.
   condition-for-one-heater:
     kind: wording
     question: Does the condition of Eq. 1814 also hold for the main heater of a tank that another heater follows, with a second tank or without?

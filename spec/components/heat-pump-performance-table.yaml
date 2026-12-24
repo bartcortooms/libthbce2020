@@ -565,8 +565,7 @@ readings:
     chosen: heat-after-correction
     because: >
       The page gives no formula and no symbol. It says "at 7 °C", which is the column of the pivot. The same rule for the powers calls it the thermal power (pp. 765 and 767), so it is heat and not electricity.
-      The corrected COP times the power absorbed is the heat that the calculation gives this machine at the pivot, and it exists for every status. The page does not say that the correction counts, nor
-      whether several identical machines count together. The options differ only for large machines, far above that of a house.
+      The corrected COP times the power absorbed is the heat that the calculation gives this machine at the pivot, and it exists for every status. The page does not say that the correction counts. For several identical machines see the reading several-machines-and-100-kW. The options differ only for large machines, far above that of a house.
     in_2012: The same two headings without a formula (pp. 724, 730 and 731).
     status: No official answer known.
   exactly-100-kW:
@@ -853,6 +852,20 @@ readings:
       The equation takes the smaller of the reduced COP and the cap. The words on p. 756 name the reduction first and add the cap, which agrees. So for heating a declared COP of 4.4 counts as 3.5 and the default as 2.8. That difference is in the text.
     in_2012: The same formula (p. 724).
     status: The equation settles it. No official answer known.
+  several-machines-and-100-kW:
+    kind: gap
+    question: Do several equal machines count together for the 100 kW?
+    where: The two headings of Table 151, p. 763, and of Table 154, p. 766, with Rdim on p. 752
+    options:
+      each-alone:
+        says: No. The power of one machine is compared.
+      together:
+        says: Yes, the power of one machine times their number. Not calculated here, because this component does not get that number.
+        effect: not-calculated
+    chosen: each-alone
+    because: >
+      Page 748 makes the calculation for one machine, and the table is a property of that machine. Rdim only divides the demand and multiplies the results. Where the text means the sum it says total nominal power (pp. 635 and 660). No page speaks for the other option. It matters only for large plants.
+    status: The pages lead to the choice. No official answer known.
 
 domain:
   - { require: 'count(row) == N_aval[Sys_Thermo]', because: 'the list holds all rows of the printed table, also the empty ones' }

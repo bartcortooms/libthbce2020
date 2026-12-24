@@ -22,7 +22,7 @@ things:
     part_of: tank
     words: [heats-rooms, makes-hot-water, main-heater, heat-pump-without-limits]
     words_for: { heating: [heater-without-a-tank, in-a-cascade] }
-    runs: { heat-pump-in-an-hour: [heating, hot-water], heat-pump-at-full-load: all, yearly-efficiency-of-a-heater: all, exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], demand-on-one-of-several-heaters: [heating] }
+    runs: { heat-pump-in-an-hour: [heating, hot-water], heat-pump-at-full-load: [heating, hot-water], yearly-efficiency-of-a-heater: all, exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], demand-on-one-of-several-heaters: [heating] }
   boiler:
     is: "a gas boiler: second of the cascade for the rooms, backup inside the tank"
     part_of: tank
@@ -85,7 +85,7 @@ expected:
   - { input: exchanger-of-a-tank-heater@boiler/backup.theta_injecte_base, from: without-effect, page: 1098, because: 'without effect: heat enters through an exchanger; pipes are not allowed with a backup inside' }
   - { input: exchanger-of-a-tank-heater@pump/base.theta_b_moy_ech, from: tank-temperature-at-the-exchanger@pump/base.theta_b_moy_ech, page: 1149 }
   - { input: exchanger-of-a-tank-heater@boiler/backup.theta_b_moy_ech, from: tank-temperature-at-the-exchanger@boiler/backup.theta_b_moy_ech, page: 1149 }
-  - { input: exchanger-of-a-tank-heater@pump/base.P_max, from: heat-pump-at-full-load@pump.Pfou_pc_brut, page: 813 }
+  - { input: exchanger-of-a-tank-heater@pump/base.P_max, from: heat-pump-at-full-load@pump/hot-water.Pfou_pc_brut, page: 813 }
   - { input: demand-on-one-of-several-heaters@pump/heating.Q_rest_prec, from: nothing, page: 678, because: 'without effect: the first of the cascade takes the whole demand' }
   - { input: demand-on-one-of-several-heaters@boiler/heating.Q_rest_prec, from: heat-pump-in-an-hour@pump/heating.Q_rest, page: '679, 681' }
   - { input: demand-on-one-of-several-heaters@pump/heating.R_fonctecs, from: heat-pump-in-an-hour@pump/hot-water.tau_charge, page: 818, because: 'for hot water the load is the part of the hour at full power' }
@@ -111,3 +111,31 @@ expected:
   - { input: tank-temperature-at-the-exchanger@boiler/backup.V_2, from: tank-losses@tank.V_z, page: 1091, because: 'the backup warms half of the tank, so the four zones are equal' }
   - { input: tank-temperature-at-the-exchanger@boiler/backup.V_3, from: tank-losses@tank.V_z, page: 1091, because: 'the backup warms half of the tank, so the four zones are equal' }
   - { input: tank-temperature-at-the-exchanger@boiler/backup.V_4, from: tank-losses@tank.V_z, page: 1091, because: 'the backup warms half of the tank, so the four zones are equal' }
+  - { input: tank-totals@tank.W_aux_pro, from: heat-pump-in-an-hour@pump/hot-water.W_aux_pro, page: '1163, 820', because: 'Eq. 1960 adds Waux_pro of the main heater to the electricity, so this is the value it names (Eq. 1337). Its Qcons already contains Waux0 (Eq. 1303, 1327), so read literally the auxiliaries of an electric heat pump count twice' }
+  - { input: tank-totals-with-a-backup@tank.phi_vc_ap, from: combustion-boiler@boiler.phi_vc, page: '1151, 1163, 708', because: 'the losses of the backup are those of its generator sheet; that sheet gives one value for both services' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.theta_entrant, from: hot-water-pipes-between-groups@building.theta_entrant_prim_e, page: '1093, 1159', because: 'mean by flow of cold water and return of the loop, Eq. 1951' }
+  - { input: tank-zones@tank/base|heating.theta_entrant, from: without-effect, page: '1093, 1097', because: 'no water is drawn in these steps; Eq. 1786 does not use the entering temperature' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.theta_entrant, from: hot-water-pipes-between-groups@building.theta_entrant_prim_e, page: '1105, 1159' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.theta_depart_aval_ECS, from: hot-water-pipes-between-groups@building.theta_depart_prim_e, page: '1101, 1105, 1079' }
+  - { input: tank-thermostat@tank.theta_c_base, from: setpoint-of-a-tank@tank.theta_c_base, page: 1156, because: 'tank for hot water only: both setpoints are 55 degC, Eq. 1948' }
+  - { input: tank-thermostat-of-a-backup@tank.theta_c_ap, from: setpoint-of-a-backup@tank.theta_c_ap, page: 1156, because: 'tank for hot water only: both setpoints are 55 degC, Eq. 1948' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_1, from: nothing, page: 1159, because: '0: the draws are calculated without the losses' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_2, from: nothing, page: 1159, because: '0: the draws are calculated without the losses' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_3, from: nothing, page: 1159, because: '0: the draws are calculated without the losses' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_4, from: nothing, page: 1159, because: '0: the draws are calculated without the losses' }
+  - { input: tank-zones@tank/base.phi_pertes_1, from: tank-losses@tank.phi_pertes_1, page: '1097, 1187', because: 'losses count once, in the step of the main heater' }
+  - { input: tank-zones@tank/base.phi_pertes_2, from: tank-losses@tank.phi_pertes_2, page: '1097, 1187' }
+  - { input: tank-zones@tank/base.phi_pertes_3, from: tank-losses@tank.phi_pertes_3, page: '1097, 1187' }
+  - { input: tank-zones@tank/base.phi_pertes_4, from: tank-losses@tank.phi_pertes_4, page: '1097, 1187' }
+  - { input: tank-zones@tank/heating.phi_pertes_1, from: nothing, page: '1097, 1207', because: '0: already counted in the step of the main heater; printed for solar assemblies, the note on p. 1097 allows it in general' }
+  - { input: tank-zones@tank/heating.phi_pertes_2, from: nothing, page: '1097, 1207', because: '0: already counted in the step of the main heater' }
+  - { input: tank-zones@tank/heating.phi_pertes_3, from: nothing, page: '1097, 1207', because: '0: already counted in the step of the main heater' }
+  - { input: tank-zones@tank/heating.phi_pertes_4, from: nothing, page: '1097, 1207', because: '0: already counted in the step of the main heater' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.V_z, from: passes-of-a-tank@tank.V_z_min, page: '1105, 1156, 1091', because: 'all four zones are equal here, f_aux = 0.5' }
+  - { input: heat-pump-at-full-load@pump/heating.theta_aval, from: temperature-of-a-generation@generation.theta_aval_ch, page: '671, 672, 1156', because: 'for the rooms the pump works directly, so with the temperature of the generation' }
+  - { input: heat-pump-at-full-load@pump/hot-water.theta_aval, from: exchanger-of-a-tank-heater@pump/base.theta_aval, page: '671, 1149, 1161', because: 'a heater of a tank sees the tank through the exchanger' }
+  - { input: generation-totals@generation.W_rechauffe, from: hot-water-pipes-between-groups@building.W_rechauffe, page: 688, because: 'Eq. 1057: the generation that supplies the loop' }
+  - { input: tank-thermostat-of-a-backup@tank.V_1, from: tank-losses@tank.V_z, page: 1091, because: 'V/4 for each zone without a backup, or with one that warms half of the tank' }
+  - { input: tank-thermostat-of-a-backup@tank.V_2, from: tank-losses@tank.V_z, page: 1091, because: 'V/4 for each zone without a backup, or with one that warms half of the tank' }
+  - { input: tank-thermostat-of-a-backup@tank.V_3, from: tank-losses@tank.V_z, page: 1091, because: 'V/4 for each zone without a backup, or with one that warms half of the tank' }
+  - { input: tank-thermostat-of-a-backup@tank.V_4, from: tank-losses@tank.V_z, page: 1091, because: 'V/4 for each zone without a backup, or with one that warms half of the tank' }

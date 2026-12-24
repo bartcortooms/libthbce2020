@@ -35,7 +35,7 @@ state:
   phi_rejet_gnr_previous:
     unit: W
     per: generator
-    from: [heat-pump-in-an-hour.phi_rejet, gas-absorption-heat-pump-in-an-hour.phi_rejet, heat-pump-hot-water-before-heating.phi_rejet]
+    from: [heat-pump-in-an-hour.phi_rejet, gas-absorption-heat-pump-in-an-hour.phi_rejet, gas-engine-heat-pump-in-an-hour.phi_rejet, heat-pump-hot-water-before-heating.phi_rejet]
     take: all
     collect: { sum: run }
     meaning: 'heat that the machine gave to the source in the hour before (Eq. 1338, p. 821, in Wh for the hour, the same number). Negative when it heats rooms or water, positive when it cools rooms'

@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 191 |
-| Contradictions | Two places in the text disagree | 654 |
-| Gaps | The text does not say what to do, or leaves something undefined | 826 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 397 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 199 |
+| Contradictions | Two places in the text disagree | 685 |
+| Gaps | The text does not say what to do, or leaves something undefined | 859 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 406 |
 
 ## Errors
 
@@ -675,6 +675,27 @@ Status: Units. It changes no temperature.
 
 Status: Units. It changes no temperature.
 
+### Does a share at rest with less proof become smaller or larger?
+
+[What a heat pump on extracted air uses at rest, and how it works below full load](components/extract-air-heat-pump-part-load-data.yaml), `correction-of-the-share-at-rest` · The list for Statut_Taux_Ch, p. 1471, against p. 808
+
+- `smaller` **(chosen)**: Smaller, 0.9 times if justified and 0.8 times if declared, as printed.
+- `larger`: Larger, 1.1 times if justified, as in sheet 8.23. For declared we take 1.2 by the same step. No page has that number.
+- `larger-by-division`: Larger, divided by 0.9 if justified and by 0.8 if declared. The printed factors then lower the quality of the machine and not the number.
+
+In 2012: A justified share is multiplied by 1.1 (p. 791).
+
+Status: No official answer known.
+
+### Is the whole sum in the formula for the mixture divided by the total flow, or only its second part?
+
+[Air that a heat pump draws on when it mixes extracted air with outdoor air](components/extract-air-heat-pump-source.yaml), `brackets-of-the-mixture` · The formula for θamont, p. 1479
+
+- `whole-sum` **(chosen)**: The whole sum. The result is the mean of the two temperatures, weighted by the flows.
+- `second-part-only`: Only the outdoor part, as the printed brackets allow. Degrees times a flow are then added to degrees. This cannot be calculated.
+
+Status: The units settle it. No official answer known.
+
 ### Over what is the power of the fan divided?
 
 [Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `division-over-the-groups` · Eq. 642, p. 407
@@ -737,6 +758,15 @@ Status: The text itself settles it. No official answer known.
 
 Status: Shown from the page itself. No official correction known.
 
+### What electricity does a machine use at part load if it needs more at rest than at full load?
+
+[Heat or cold, gas and electricity of a gas absorption heat pump in one hour](components/gas-absorption-heat-pump-in-an-hour.yaml), `more-electricity-at-rest` · The line on Paux, p. 885, with LRrel in Eq. 1344, p. 884
+
+- `full-load-power` **(chosen)**: That of full load, as soon as it works.
+- `ever-less`: The equation goes on beyond the lowest load without stops, and the power falls below that of full load.
+
+Status: No official answer known.
+
 ### From which power does the default for the losses rise, for a machine that heats or makes hot water, 10 or 20 kW?
 
 [Fixed data of a gas absorption heat pump for part load and rest](components/gas-absorption-heat-pump-part-load-data.yaml), `losses-of-a-medium-machine` · The third line of Eq. 1365, p. 888
@@ -756,6 +786,51 @@ Status: No official correction known. The previous official text says from 20 kW
 - `not-defined`: ValCOP, as printed. This sheet has no such table, so it cannot be calculated.
 
 Status: Shown from the page itself. No official correction known.
+
+### Does a machine that cools water work worse when the outdoor air is cooler than 25 °C?
+
+[Performance of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-gue-table.yaml), `cooling-in-cool-air` · Table 239, p. 905, lines (15, 25) and (5, 15)
+
+- `as-printed` **(chosen)**: Yes. Its EER falls to 0.82 times the one at 25 °C, and then to 0.78 times that.
+- `better`: No, it rises as for every other machine that cools. The table would need other numbers, so this cannot be calculated.
+
+Status: No official correction known.
+
+### What is still missing when the machine can give all that is asked?
+
+[Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `nothing-is-missing` · Eq. 1378, p. 909
+
+- `nothing` **(chosen)**: Nothing, 0.
+- `less-than-nothing`: The difference, which is then below 0.
+
+Status: No official correction known.
+
+### What electricity does a machine use at part load if it needs more at rest than at full load?
+
+[Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `more-electricity-at-rest` · Eq. 1388, p. 910
+
+- `full-load-power` **(chosen)**: That of full load, as soon as it works.
+- `ever-less`: The equation goes on beyond the lowest load without stops, and the power falls below that of full load.
+
+Status: No official answer known.
+
+### Does a value for hot water without a certificate go up or down?
+
+[Gas, electricity and heat for hot water of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-power-tables.yaml), `direction-of-the-correction` · The list on hot water, p. 898
+
+- `up` **(chosen)**: Up, by 10 percent if it was tested and by 20 percent if it is only declared.
+- `down`: Down by the same shares, like every other performance without a certificate.
+
+Status: No official correction known.
+
+### How much electricity does the outdoor unit of a machine that heats air need at −15 °C?
+
+[Gas, electricity and heat for hot water of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-power-tables.yaml), `electricity-in-hard-frost` · Tables 236, pp. 903 and 904, lines (−7, 7) and (−15, −7)
+
+- `a-third-twice` **(chosen)**: 0.3 times that at −7 °C, which is 0.3 times that at 7 °C. So 9 percent.
+- `a-third-once`: 0.3 times that at 7 °C, the same as at −7 °C.
+
+Status: No official correction known.
 
 ### Over what is the power of the fan divided?
 
@@ -4107,6 +4182,158 @@ Status: The equation and the figure agree. No official answer known.
 
 Status: The equation supports the choice. No official answer known.
 
+### Which of the two tables for hot water has the factors of Table 375?
+
+[What a heat pump on extracted air gives and uses at full load in one hour](components/extract-air-heat-pump-at-full-load.yaml), `title-of-table-375` · The title of Table 375, p. 1466, against its place and its numbers
+
+- `the-mixture` **(chosen)**: The table for the mixture, whose section it closes.
+- `extracted-air`: The table for extracted air, as its title says. The mixture then has no factors. This cannot be calculated.
+
+Status: The text itself settles it. No official answer known.
+
+### How are the values for part load corrected if they are certified, justified or declared?
+
+[What a heat pump on extracted air uses at rest, and how it works below full load](components/extract-air-heat-pump-part-load-data.yaml), `correction-of-a-measured-value` · The list for Statut_Fonctionnement_Ch, p. 1470, against the lines below it, pp. 1470 and 1471
+
+- `the-same-for-all` **(chosen)**: The smallest load gets 0.05 more and Ccp is multiplied by 0.9, whatever the proof.
+- `by-the-proof`: Ccp is multiplied by 1, 0.9 or 0.8, as in the list. The smallest load gets 0.05 more.
+- `both`: Ccp is multiplied by the factor of the list and by 0.9.
+- `certified-stays`: A certified value is not corrected, as in sheet 8.23. The others get 0.05 more and 0.9 times.
+
+In 2012: The same two corrections, but for a justified value only. A certified one is used as it is (p. 791).
+
+Status: No official answer known.
+
+### Which numbers of the status for part load stand for a declared value and for no data?
+
+[What a heat pump on extracted air uses at rest, and how it works below full load](components/extract-air-heat-pump-part-load-data.yaml), `numbers-of-the-status` · Page 1470 against the list of inputs, p. 1451
+
+- `as-page-1470` **(chosen)**: 2 is declared and 3 is default. A declared value can be used.
+- `as-page-1451`: 2 is default, and there is no declared value. Pass default for the number 2, and never declared.
+
+Status: No official answer known.
+
+### Does the electricity of a machine that switches on and off contain the power at rest?
+
+[What a heat pump on extracted air uses at rest, and how it works below full load](components/extract-air-heat-pump-part-load-data.yaml), `power-at-rest-while-it-cycles` · Eq. 2591, p. 1470, against the list of three parts on p. 1467 and Eq. 2587, p. 1469
+
+- `it-does` **(chosen)**: Yes, as in sheet 8.23.
+- `as-printed`: No. Below the smallest load only the compressor and its losses at each start count. This would need another formula in heat-pump-in-an-hour, so it is not calculated here.
+
+In 2012: The same equation has the power at rest (Eq. 1220, p. 789).
+
+Status: No official answer known.
+
+### After hot water, is only the heat reduced to the time that is left, or the electricity too?
+
+[What a heat pump on extracted air uses at rest, and how it works below full load](components/extract-air-heat-pump-part-load-data.yaml), `powers-in-the-time-left` · Page 1462 with Eq. 2583, p. 1468, against Eq. 1293, p. 813
+
+- `both` **(chosen)**: Both. That is what heat-pump-in-an-hour does.
+- `heat-only`: Only the heat. A machine at full load in the half hour that is left then uses the electricity of a full hour.
+
+Status: The text itself settles it. No official answer known.
+
+### When are the data for part load checked, and against which power?
+
+[What a heat pump on extracted air uses at rest, and how it works below full load](components/extract-air-heat-pump-part-load-data.yaml), `check-of-the-data` · The warning on p. 1468 against Eq. 1282, p. 810
+
+- `each-hour` **(chosen)**: In each hour, against the power absorbed at full load then. heat-pump-in-an-hour refuses an hour that fails.
+- `once-too`: Also once before the year, against 0.3 times the power at the pivot, as for other machines. This is not calculated here.
+
+In 2012: The same warning with the power of the hour (p. 787).
+
+Status: No official answer known.
+
+### Can the lost time of a start be another value than 0.5 minutes?
+
+[What a heat pump on extracted air uses at rest, and how it works below full load](components/extract-air-heat-pump-part-load-data.yaml), `lost-time-of-a-start` · Pages 1451 and 1469 against sheet 8.23, p. 808
+
+- `entered` **(chosen)**: Yes, if it was fitted to tests at part load. Otherwise it is 0.5.
+- `fixed`: No. It is always 0.5 minutes, as for other heat pumps.
+
+Status: No official answer known.
+
+### Can values that were measured with air at other temperatures than the pivot be entered?
+
+[Performance at full load of a heat pump on extracted air, alone or mixed with outdoor air](components/extract-air-heat-pump-performance-table.yaml), `other-temperatures-of-the-air` · Pages 1449, 1453 and 1456 against pp. 1455 and 1456 and Tables 365, 368, 373 and 376, pp. 1459, 1461, 1465 and 1466
+
+- `pivot-column-only` **(chosen)**: No. Only the column of the pivot is entered. All others follow from it with the printed factors.
+- `any-column`: Yes, in the printed order of priority, as for other machines. An entered cell then replaces the calculated one. This is not calculated here, because every cell of four tables would need an input of its own.
+
+Status: No official answer known.
+
+### Does the table for the mixture start from air at 15 or at 20 °C?
+
+[Performance at full load of a heat pump on extracted air, alone or mixed with outdoor air](components/extract-air-heat-pump-performance-table.yaml), `pivot-of-the-mixture` · Page 1458 against the title of Table 366, p. 1460
+
+- `at-15` **(chosen)**: At 15 °C, the fourth column.
+- `at-20`: At 20 °C. The factors for the temperature of the air then have no base, because all compare with 15 °C. This cannot be calculated.
+
+Status: The text itself settles it. No official answer known.
+
+### Can the maker declare values for other rows than that of the pivot?
+
+[Performance at full load of a heat pump on extracted air, alone or mixed with outdoor air](components/extract-air-heat-pump-performance-table.yaml), `declared-values-outside-the-pivot` · Page 1455 against pp. 1456 and 1457
+
+- `only-the-pivot` **(chosen)**: No. Only the pivot can be declared. The other rows then get their default.
+- `every-row`: Yes, reduced by a fifth like the pivot. This is not calculated here.
+
+Status: The text itself settles it. No official answer known.
+
+### Does the default power change by 1 % for each degree of the air, or as in the tables?
+
+[Performance at full load of a heat pump on extracted air, alone or mixed with outdoor air](components/extract-air-heat-pump-performance-table.yaml), `power-per-degree` · Page 1456 against Tables 367, 370, 375 and 378
+
+- `as-the-tables` **(chosen)**: As in the tables. At 0 °C the mixture then gives 0.30 of the power at 15 °C.
+- `one-percent`: By 1 % for each degree. At 0 °C the mixture would give 0.85. This is not calculated here.
+
+Status: The tables settle it. No official answer known.
+
+### What is the power absorbed at the pivot if nothing is known about the machine?
+
+[Performance at full load of a heat pump on extracted air, alone or mixed with outdoor air](components/extract-air-heat-pump-performance-table.yaml), `default-power` · Page 1456 against p. 1454 and the values below Tables 363, 364, 371 and 372
+
+- `printed-value` **(chosen)**: The value that is printed with the table, for example 0.9 kW.
+- `always-entered`: There is no default. The power must be entered, also if the COP is not known. Pass declared with the largest useful COP, which gives the default COP after the reduction, and the power of the machine.
+
+Status: No official answer known.
+
+### Do the tables of sheet 8.23 for hot water from extracted air hold for this machine?
+
+[Performance at full load of a heat pump on extracted air, alone or mixed with outdoor air](components/extract-air-heat-pump-performance-table.yaml), `tables-of-the-general-sheet` · The first sentence of 16.6.4.5, p. 1463, against pp. 1463 to 1467
+
+- `those-printed-here` **(chosen)**: No. The largest value and the factors printed in sheet 16.6 hold.
+- `those-of-sheet-8.23`: Yes, for extracted air alone. Use heat-pump-performance-table with dhw-extract, and heat-pump-at-full-load.
+
+Status: The text itself settles it. No official answer known.
+
+### Is the total flow 350/3600 or 0.0972 times the density?
+
+[Air that a heat pump draws on when it mixes extracted air with outdoor air](components/extract-air-heat-pump-source.yaml), `rounded-flow` · The formula for Qmtotal, p. 1479
+
+- `the-fraction` **(chosen)**: 350/3600, which is 0.09722.
+- `the-rounded-number`: 0.0972.
+
+Status: No official answer known.
+
+### Is the share of extracted air in the mixture calculated from the flows, or entered as a property of the machine?
+
+[Air that a heat pump draws on when it mixes extracted air with outdoor air](components/extract-air-heat-pump-source.yaml), `share-of-extracted-air` · The formula for θamont, p. 1479, against Part_air_extrait in Table 361, p. 1449
+
+- `from-the-flows` **(chosen)**: From the flows. The rest of the 350 m³/h is outdoor air.
+- `as-entered`: A fixed percentage, entered for the machine. It would be one more input. This is not calculated here.
+
+Status: The formula settles it. No official answer known.
+
+### Can this machine work on outdoor air alone?
+
+[Air that a heat pump draws on when it mixes extracted air with outdoor air](components/extract-air-heat-pump-source.yaml), `outdoor-air-alone` · Eq. 2607, p. 1478, against p. 1457
+
+- `False` **(chosen)**: No. It takes extracted air, alone or mixed.
+- `yes`: Yes, with the temperature of the outdoor air. No table of performance is printed for it, so this cannot be calculated.
+
+Status: The text itself settles it. No official answer known.
+
 ### Does Cvent_g include the fan of a ground duct?
 
 [Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `fan-of-a-ground-duct` · Table 64, pp. 401 and 404, against Eq. 646, p. 408
@@ -4225,6 +4452,123 @@ Status: No official answer known. The previous official text says on and off.
 In 2012: The same sentence and the same title (p. 859).
 
 Status: The equation settles it. No official answer known.
+
+### Do the GUE and the gas change when the outdoor air is colder than −3 °C?
+
+[What a heat pump with a gas engine gives and uses at full load in one hour](components/gas-engine-heat-pump-at-full-load.yaml), `air-colder-than-minus-3` · The sentence on θam,ms, pp. 899 and 902, against the tables and p. 908
+
+- `between-the-columns` **(chosen)**: Yes, as everywhere else, between the columns at 2, −7 and −15 °C.
+- `constant`: No. Below −3 °C they keep the value that they have there, at four ninths of the way from −7 to 2 °C. The electricity still changes, because the sentence does not name it.
+
+Status: No official answer known.
+
+### What is the largest useful GUE of a machine that works on water?
+
+[Performance of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-gue-table.yaml), `largest-useful-value` · Pages 897, 898 and 904 against the lists on pp. 894 and 895
+
+- `of-the-parts` **(chosen)**: 1.3 for heating and 1.0 for cooling.
+- `of-the-list`: 1.51 for heating, and for cooling 0.7 or 1.0 by the type of cycle, as the list of names says. This is not calculated here.
+
+Status: The text itself settles it. No official answer known.
+
+### Which number names a machine that works on water, and which one a machine that works on air?
+
+[Performance of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-gue-table.yaml), `numbers-of-the-machines` · The lists on pp. 891 and 894 and the headings on pp. 898, 901, 904 and 906
+
+- `of-the-headings` **(chosen)**: 1 is water and 2 is air.
+- `of-the-inputs`: 2 is water and 3 is air, as the list of inputs on p. 891 says.
+
+Status: The text itself settles it. No official answer known.
+
+### Do these sheets also hold for a machine that heats or cools water?
+
+[Performance of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-gue-table.yaml), `machines-on-water` · The introduction, p. 890, and the start of the part on part load, p. 908, against the tables on pp. 899 to 907
+
+- `both-kinds` **(chosen)**: Yes, all steps.
+- `air-only`: No. The words name machines from outdoor air to the air of the rooms only. This is not calculated here.
+
+Status: The tables settle it. No official answer known.
+
+### Is the gas that the starts cost part of the gas that is counted?
+
+[Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `gas-of-the-starts` · Eqs. 1392 and 1393, p. 910, against Eqs. 1386, 1387 and 1398 and the names on pp. 893 to 895
+
+- `counted` **(chosen)**: Yes. All gas of the machine counts, Pabs,LR.
+- `left-out`: No. Only the gas of steady running counts, Pgaz,LR.
+
+Status: No official answer known.
+
+### Is the gas that the starts cost part of the heat that goes to the outdoor air?
+
+[Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `starts-and-the-source` · Eqs. 1399 and 1400, p. 911, against Eq. 1386 and the same lines for other machines, pp. 820 and 887
+
+- `counted` **(chosen)**: Yes. Both lines take all gas of the machine, Pabs,LR.
+- `left-out`: No. Only the gas of steady running counts, Pgaz,LR.
+
+Status: No official answer known.
+
+### What electricity does a machine at rest use if that is more than at full load?
+
+[Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `power-without-any-load` · Eq. 1388, p. 910, against the meaning of Paux,0 on pp. 893, 895 and 898
+
+- `power-at-rest` **(chosen)**: Its power at rest, always.
+- `smaller-of-the-two`: The smaller of its powers at rest and at full load, as the equation gives for a load of 0.
+
+Status: Other official pages settle it. No official correction known.
+
+### Between its lowest and its full speed, does the gas change along a straight line, or the GUE?
+
+[Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `straight-line-of-the-gas` · The sentence above Eq. 1379, p. 909, against Eq. 1379
+
+- `of-the-gue` **(chosen)**: The GUE, as the equation says.
+- `of-the-gas`: The gas, as the sentence says.
+
+Status: The equation settles it. No official answer known.
+
+### Do the starts of the engine also give heat for hot water?
+
+[Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `gas-behind-the-heat-for-hot-water` · Eq. 1389, p. 910, against the efficiency on p. 894
+
+- `steady-running-only` **(chosen)**: No. The heat follows from the gas of steady running, Pgaz,LR.
+- `all-gas`: Yes. It follows from all gas, Pabs,LR.
+
+Status: No official answer known.
+
+### Is the electric power proportional to the load?
+
+[Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `power-in-between` · The sentence above Eq. 1388, p. 910, against the equation
+
+- `as-the-equation` **(chosen)**: No. It starts from the power at rest and reaches that of full load at the lowest load without stops.
+- `proportional`: Yes, up to full load. This is not calculated here.
+
+Status: The equation settles it. No official answer known.
+
+### How does an engine work of which nothing is known?
+
+[Part-load data of a heat pump with a gas engine](components/gas-engine-heat-pump-part-load-data.yaml), `engine-by-default` · Fonct_moteur in the list on p. 892
+
+- `on-off` **(chosen)**: It only goes on and off, as the words say.
+- `variable`: Its speed changes, as other defaults of the sheet suggest.
+
+Status: The words settle it. No official answer known.
+
+### With which gas are the electric powers of a machine that heats water compared?
+
+[Gas, electricity and heat for hot water of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-power-tables.yaml), `gas-at-the-pivot` · Eq. 1368, p. 898, with the text above Eq. 1367, p. 897
+
+- `at-the-pivot` **(chosen)**: With the gas at its pivot, at 7 and 32.5 °C.
+- `in-the-fourth-row`: With the gas at 7 and 51 °C, cell (4,4) of its table. Then give that cell to gas-engine-heat-pump-part-load-data too, for Eq. 1369.
+
+Status: The definition settles it. No official answer known.
+
+### Is the limit for a declared electric power a smallest or a largest value?
+
+[Gas, electricity and heat for hot water of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-power-tables.yaml), `limit-on-a-declared-power` · The list on p. 897, which says plafonnée, with the name of the limit
+
+- `smallest` **(chosen)**: A smallest one. The calculation uses at least 3 percent of the gas.
+- `largest`: A largest one, as the verb says.
+
+Status: No official answer known.
 
 ### Does Cvent_g include the fan of a ground duct?
 
@@ -5691,12 +6035,12 @@ Status: No official answer known.
 
 [Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `area-of-collective-housing` · Eqs. 1682 and 1687, pp. 1055–1056, against Eqs. 33 and 34, p. 60
 
-- `whole-group` **(chosen)**: Yes. The area is the useful area of the group, as Table 276 and Eq. 1682 print.
-- `dwellings-only`: No. Only the area of the dwellings counts, as in the scenarios, where Eq. 33 multiplies by the share of the dwelling room. To calculate it, pass the area of the dwellings as A_gr. A_gr_em is then smaller too, and sheet 9.7 may need the whole area.
+- `whole-group`: Yes. The area is the useful area of the group, as Table 276 and Eq. 1682 print. To calculate it, pass that area as A_gr.
+- `dwellings-only` **(chosen)**: No. Only the area of the dwellings counts, as in the scenarios, where Eq. 33 multiplies by the share of the dwelling room. Pass the area of the dwellings as A_gr. A_gr_em is then smaller too, and sheet 9.7 may need the whole area.
 
 In 2012: The same two calculations: Eqs. 1414 and 1419, pp. 946–947, with the useful area, Eqs. 25 and 26, p. 66, with the habitable area, and Figure 137, p. 913, with the same unused input. It does not settle the question.
 
-Status: The equations of this sheet. No official answer known on why the two sheets differ. No effect unless the group contains circulation areas.
+Status: Settled by pp. 19, 60 and 1055 together, against the name in Table 276. No official answer known. No effect unless the group contains circulation areas.
 
 ### Are the two factors of the timetable numbers between 0 and 1 or beyond, or indicators that are 0 or 1?
 
@@ -5719,6 +6063,15 @@ Status: The official workbook settles it.
 In 2012: The printed values for houses (p. 1176) add up to 1.001, and no correction is asked for either. A second note on p. 948, which 2020 left out, explains that the seasonal factors average 1 over the year without holidays.
 
 Status: No official answer known.
+
+### Does the hot water of a house follow from its living area or from its useful area?
+
+[Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `area-of-a-house` · Page 19 against Table 276, p. 1050, and Eq. 1682, p. 1055
+
+- `living` **(chosen)**: From its living area. Pass it as A_gr.
+- `useful`: From the useful area of the group, also with rooms that are not living area. Pass that as A_gr. With 15 m² of such rooms, a house of 100 m² needs 5.7 % more hot water.
+
+Status: Settled by p. 19. No official answer known on the name in Table 276.
 
 ### Which share of the demand has a group that asks for no hot water in an hour in which others do?
 
@@ -8613,6 +8966,15 @@ In 2012: Eqs. 348 and 352 with Table 38, pp. 246–247, count it twice too.
 
 Status: No official answer known. Two editions agree.
 
+### Do noise and the risk of burglary also reduce what an automatic control opens?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `noise-and-an-automatic-control` · Eq. 246 against the sentence on the automatic control, p. 264, with Table 42, p. 261
+
+- `people-only` **(chosen)**: No. Cpr stands in the part of the equation for opening by hand only.
+- `control-too`: Yes, in the hours with people, with the same Cpr. Without people the control opens as printed.
+
+Status: The equation supports the choice. No official answer known.
+
 ### Are January and February those of the calendar or those of the scenarios?
 
 [Losses of a group in winter and its air flows in use](components/winter-and-occupation-means.yaml), `months-of-the-calendar` · Eq. 2404, p. 1362, which prints m = 1 and 2, against Eqs. 2407 and 2408, which print IMOIS ≤ 2
@@ -10971,6 +11333,15 @@ In 2012: Eqs. 862 and 863, p. 517, have no condition either.
 
 Status: No official answer known. The balance of heat supports the choice.
 
+### Which surface resistance R_si does R_i contain for a heated floor?
+
+[One equivalent heating emitter for a group](components/equivalent-emitter-of-a-group.yaml), `surface-resistance-in-the-back-loss` · Eq. 795, p. 517
+
+- `same-as-in-the-floor` **(chosen)**: The one that U_e contains, for heat that goes down through a floor, usually 0.17 m² K/W.
+- `heat-going-up`: The one for heat that goes up from the floor into the room, usually 0.10 m² K/W. The loss is then smaller by 0.07 × U_e, for example 1.4 % of the heat with a U_e of 0.2.
+
+Status: No official answer known.
+
 ### How does a mass per hour and a height give a power?
 
 [Electricity of the escalators of a building in one hour, and the share of each zone](components/escalators.yaml), `mass-on-the-escalator` · Eq. 2321, p. 1316, against Eqs. 2311 to 2314, p. 1314
@@ -11226,6 +11597,125 @@ Status: No official answer known. Such settings are probably a mistake of the pr
 
 Status: No official answer known.
 
+### How are the values between the cells of the tables found?
+
+[What a heat pump on extracted air gives and uses at full load in one hour](components/extract-air-heat-pump-at-full-load.yaml), `steps-between-the-cells` · Sections 16.6.4.3 to 16.6.4.5, pp. 1457 to 1467
+
+- `as-sheet-8.23` **(chosen)**: On straight lines, once for the COP and once for the power, as for other heat pumps. Outside the table the nearest value holds.
+- `heat-instead-of-the-cop`: On straight lines for the heat given and for the power. No page says this, so it is not calculated here.
+
+Status: No official answer known.
+
+### To which power does the share at rest refer?
+
+[What a heat pump on extracted air uses at rest, and how it works below full load](components/extract-air-heat-pump-part-load-data.yaml), `nominal-power` · Pabs_nom, pp. 1470 and 1471
+
+- `pivot-of-the-heating` **(chosen)**: To the power at the pivot for heating, of the mixture for a machine that can mix.
+- `always-extracted-air`: To the power at the pivot for heating with extracted air alone, for every machine.
+- `full-load-of-the-hour`: To the power absorbed at full load in each hour. The power at rest would then change with the weather. This is not calculated here.
+
+Status: No official answer known. No effect on a machine that never mixes.
+
+### What holds for radiators or a heated floor in the structure?
+
+[What a heat pump on extracted air uses at rest, and how it works below full load](components/extract-air-heat-pump-part-load-data.yaml), `heavier-emitters` · Table 379, p. 1470, and Typo_Emetteur_Ch, p. 1452
+
+- `default-for-water` **(chosen)**: Six minutes, the value for water distribution by default. Pass type 3.
+- `as-sheet-8.23`: The 32 and 19 minutes of Table 216 (p. 809). They would be two more rows. This is not calculated here.
+
+Status: The text itself settles it. No official answer known.
+
+### What if the correction lifts the smallest load above 1?
+
+[What a heat pump on extracted air uses at rest, and how it works below full load](components/extract-air-heat-pump-part-load-data.yaml), `smallest-load-above-full-load` · The lines on LRcontmin, p. 1470, with its bounds on p. 1451
+
+- `refuse` **(chosen)**: The data are refused.
+- `at-most-1`: The smallest load is 1. This is not calculated here.
+
+Status: No official answer known.
+
+### Do the empty rows start from an entered COP before or after its correction for the status?
+
+[Performance at full load of a heat pump on extracted air, alone or mixed with outdoor air](components/extract-air-heat-pump-performance-table.yaml), `filling-from-corrected-values` · The lines « si … = 0 », pp. 1459, 1461, 1465 and 1466, with Table 362, p. 1457
+
+- `after` **(chosen)**: After it. An empty row next to a justified value is then a tenth lower too.
+- `before`: Before it. Only the entered cells are corrected.
+
+Status: No official answer known.
+
+### Does each of the two tables have its own measured or declared values?
+
+[Performance at full load of a heat pump on extracted air, alone or mixed with outdoor air](components/extract-air-heat-pump-performance-table.yaml), `data-of-two-tables` · The list of inputs, p. 1450, against pp. 1458 and 1459
+
+- `each-its-own` **(chosen)**: Yes. A machine that can mix has a pivot for each table.
+- `one-for-both`: No. One set of values serves both tables. Enter it twice.
+
+Status: No official answer known. No effect on a machine that never mixes.
+
+### What is the pivot if the home has more or less extracted air than in any test?
+
+[Performance at full load of a heat pump on extracted air, alone or mixed with outdoor air](components/extract-air-heat-pump-performance-table.yaml), `flow-outside-the-tests` · Pages 1454, 1455 and 1459
+
+- `not-possible` **(chosen)**: The tests must enclose the flow of the home. Otherwise use the default.
+- `extend-the-line`: The line through the two nearest tests goes on.
+- `nearest-test`: The nearest test holds.
+
+Status: No official answer known.
+
+### Does the machine mix in outdoor air when it is exactly −5 or 10 °C outside?
+
+[Air that a heat pump draws on when it mixes extracted air with outdoor air](components/extract-air-heat-pump-source.yaml), `exactly-at-the-limits` · The conditions on pp. 1458 and 1479
+
+- `it-mixes` **(chosen)**: Yes. Only below −5 °C and above 10 °C does it use extracted air alone.
+- `it-does-not`: No. It mixes only strictly between the two.
+
+Status: No official answer known.
+
+### What reaches the machine if the ventilation extracts more air than the 350 m³/h of the mixture?
+
+[Air that a heat pump draws on when it mixes extracted air with outdoor air](components/extract-air-heat-pump-source.yaml), `more-extracted-air-than-the-total` · The formula for θamont, p. 1479
+
+- `extracted-air-alone` **(chosen)**: No outdoor air is added, and the machine gets air at the temperature of the extracted air.
+- `as-printed`: The flow of outdoor air is below 0. The mixture is then warmer than the extracted air while it is colder outside.
+
+Status: No official answer known.
+
+### Which density counts if the ventilation draws air from several groups?
+
+[Air that a heat pump draws on when it mixes extracted air with outdoor air](components/extract-air-heat-pump-source.yaml), `density-of-several-groups` · ρi,g,prev in the formula for Qmtotal, p. 1479, and on p. 1476
+
+- `mean` **(chosen)**: The mean of the groups.
+- `densest`: The highest one, that of the coldest group.
+
+Status: No official answer known. No effect with one group.
+
+### Do 350 m³/h pass each machine, or all machines on the source together?
+
+[Air that a heat pump draws on when it mixes extracted air with outdoor air](components/extract-air-heat-pump-source.yaml), `flow-of-several-machines` · The formula for Qmtotal, p. 1479, with Eq. 2609
+
+- `all-together` **(chosen)**: All together. Several machines share the flow.
+- `each-machine`: Each machine. With two machines the outdoor part is larger and the mixture colder. This is not calculated here.
+
+Status: No official answer known. No effect with one machine.
+
+### Does the outdoor temperature also decide which table holds for hot water?
+
+[Air that a heat pump draws on when it mixes extracted air with outdoor air](components/extract-air-heat-pump-source.yaml), `table-for-hot-water` · Section 16.6.4.5.1, pp. 1463 and 1464, against p. 1458
+
+- `same-rule` **(chosen)**: Yes, the same limits as for heating.
+- `by-the-machine`: No. A machine that can mix always uses the table for the mixture for hot water, also when it gets extracted air alone.
+
+Status: No official answer known.
+
+### Does the small flow of extracted air limit the heat that this machine gives, as in sheet 8.26?
+
+[Air that a heat pump draws on when it mixes extracted air with outdoor air](components/extract-air-heat-pump-source.yaml), `limit-of-the-air` · Sheet 16.7, pp. 1473 to 1480, against pp. 813 and 929
+
+- `no-limit` **(chosen)**: No. Do not run heat-pump-extract-air-limit, and enter outdoor for air of heat-pump-in-an-hour, the word for a source without a limit.
+- `limit-for-hot-water`: Yes for hot water, at least when the machine gets extracted air alone. It needs the lowest temperature to which the machine cools the air, which sheets 16.6 and 16.7 do not have. This is not calculated here.
+
+Status: No official answer known.
+
 ### Which calculations use this sheet?
 
 [Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `calculations-that-use-it` · §6.5.1, p. 400, which names only the calculation of the C. No page of the sheet names Th-B or Th-D
@@ -11311,8 +11801,8 @@ Status: No official answer known.
 
 [Performance of a gas absorption heat pump at full load, for all pairs of temperatures](components/gas-absorption-heat-pump-gue-table.yaml), `hot-water-of-a-hot-machine` · The list Syst_Thermo_ECS on p. 823, which names classic machines on outdoor air and brine, and machines on water
 
-- `not-covered` **(chosen)**: None. The sheet has no such use for these machines, and this component does not offer it.
-- `the-classic-table`: The table for hot water of the classic machine with the same source. The user then chooses hot-water-air-water or hot-water-brine-water.
+- `the-classic-table` **(chosen)**: The table for hot water of the classic machine with the same source. Choose hot-water-air-water or hot-water-brine-water as the machine for that use.
+- `not-covered`: None. Such a machine then makes no hot water in the calculation.
 
 In 2012: Pages 836 and 843 had an entry for each, with the table of the heating.
 
@@ -11333,8 +11823,8 @@ Status: No official answer known. No effect on a machine that has served no othe
 
 [Heat or cold, gas and electricity of a gas absorption heat pump in one hour](components/gas-absorption-heat-pump-in-an-hour.yaml), `power-at-rest-of-two-uses` · The lines on a load of 0, p. 885, with p. 886 for hot water, against p. 819 on electric machines
 
-- `each-run-its-own` **(chosen)**: As printed. Every run that is called counts it, for the time that the machine has in that run.
-- `once-per-machine`: Only one run counts it, in the heating season the run for heating, as p. 819 says for electric machines. This is not calculated here.
+- `once-per-machine` **(chosen)**: No. The run for hot water leaves it to the other run, for the part of the hour that hot water leaves free. Only a machine that can do nothing else in this hour counts it with the hot water.
+- `each-run-its-own`: Yes. Every run that is called counts it, for the time that the machine has in that run.
 
 Status: No official answer known.
 
@@ -11401,8 +11891,8 @@ Status: No official answer known.
 
 [Gas and electricity of a gas absorption heat pump at full load, for all pairs of temperatures](components/gas-absorption-heat-pump-power-tables.yaml), `measured-gue-without-electricity` · Page 830, which asks for the gas beside each measured GUE, and Statut_Paux_pivot on p. 824
 
-- `refused` **(chosen)**: No result. Measured values are complete, or the machine counts as not measured.
-- `default-for-the-electricity`: The electricity takes the declared value or the default at the pivot, beside a measured GUE. This is not calculated here.
+- `default-for-the-electricity` **(chosen)**: A declared value or the default at the pivot, with the gas that was measured there.
+- `refused`: No result. Measured values are complete, or the machine counts as not measured.
 
 Status: No official answer known.
 
@@ -11416,6 +11906,142 @@ Status: No official answer known.
 In 2012: The same line is missing (p. 823).
 
 Status: Shown from the figure. No official correction known.
+
+### What holds for temperatures outside the table?
+
+[What a heat pump with a gas engine gives and uses at full load in one hour](components/gas-engine-heat-pump-at-full-load.yaml), `below-the-table` · Page 908, which refers to sheet 8.23
+
+- `nearest-value` **(chosen)**: The value at the edge of the table stays.
+- `extend-the-line`: The line through the last two temperatures goes on. This is not calculated here.
+
+Status: The text itself settles it. No official answer known.
+
+### Must the heat for hot water be taken off the heat that goes to the outdoor air?
+
+[Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `heat-for-hot-water-and-the-source` · Eqs. 1399 and 1400, p. 911, with Eqs. 1389 and 1401
+
+- `stays-in` **(chosen)**: No. It is only on offer. If no tank takes it, it leaves with the air that cools the engine.
+- `taken-off`: Yes. A machine that heats then takes that much more from the air, and one that cools gives that much less to it.
+
+Status: No official answer known.
+
+### Is there an outdoor temperature at which this machine stops?
+
+[Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `limits-of-use` · Page 908, which refers to sheet 8.23, and the inputs on pp. 890 to 893
+
+- `none` **(chosen)**: No. Outside its tables the machine works as at their edge.
+- `as-other-heat-pumps`: Yes, with limits set by the maker, as for electric machines (p. 814). This is not calculated here.
+
+Status: No official answer known.
+
+### In which run does a machine that heats and cools use its power at rest, on days when both are in season?
+
+[Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `rest-of-a-reversible-machine` · Eq. 1388, p. 910, with pp. 676 to 680 and 819
+
+- `heating-unless-it-cools` **(chosen)**: In that for heating, but in an hour with a demand for cooling in that for cooling. For cooling, pass 1 for en_service only if cooling is in season and either something is asked or heating is not in season. In that hour pass 0 to the heating.
+- `both`: In both runs, in every hour in which both are in season. Pass 1 to both.
+
+Status: No official answer known.
+
+### What happens to the heat for hot water after this sheet?
+
+[Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `who-takes-the-heat` · Eq. 1401 and the words below it, p. 911
+
+- `left-to-the-caller` **(chosen)**: It is available for the tank in the next hour. This component only gives the number.
+- `in-the-tank`: It warms the tank by an equation of its own. No page has one, so this cannot be calculated.
+
+Status: No official answer known.
+
+### Does a machine that is not called in this hour use its electricity at rest?
+
+[Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `electricity-out-of-season` · Eqs. 1388 and 1397, pp. 910 and 911, with pp. 676 and 677
+
+- `nothing` **(chosen)**: No. It is switched off.
+- `power-at-rest-all-year`: Yes, in every hour of the year.
+
+Status: No official answer known.
+
+### Does the electricity of the machine stand in the table of consumptions?
+
+[Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `electricity-in-the-table` · Eq. 1393, p. 910, which fills the gas only, and p. 893
+
+- `in-column-50` **(chosen)**: Yes, under electricity and the use of this run.
+- `only-apart`: No, only in Waux,pro.
+
+Status: No official answer known.
+
+### Do 2 minutes also hold for a machine that heats or cools water?
+
+[Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `starts-of-a-machine-on-water` · The numbers behind Eq. 1384, p. 909, and the list on p. 892
+
+- `two-minutes` **(chosen)**: Yes, for every machine of this sheet.
+- `by-the-emitters`: No. The time follows from the inertia of the emitters, as for absorption machines (p. 885). This is not calculated here.
+
+Status: No official answer known.
+
+### Has every machine its own pump for hot water, and for which use does its electricity count?
+
+[Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `pump-for-hot-water` · Pages 892 and 910, with Eq. 1397, p. 911
+
+- `one-each-with-this-run` **(chosen)**: One for each machine, and it counts with the use of this run.
+- `one-for-all`: One for all machines together.
+- `under-hot-water`: One for each, but its electricity counts for hot water. This is not calculated here.
+
+Status: The equation settles the number. No official answer known.
+
+### Does a value for Ccp count for an engine that only goes on and off?
+
+[Part-load data of a heat pump with a gas engine](components/gas-engine-heat-pump-part-load-data.yaml), `performance-of-an-on-off-engine` · Pages 892 and 897
+
+- `False`: No. Its lowest load without stops is full load, so the ratio is 1.
+- `yes-if-entered`: Yes, if one was entered.
+
+Status: No official answer known.
+
+### Does a machine that heats or cools water have indoor units with electricity of their own?
+
+[Part-load data of a heat pump with a gas engine](components/gas-engine-heat-pump-part-load-data.yaml), `indoor-units-of-a-machine-on-water` · Eq. 1369, p. 898, and the names on pp. 893 and 895
+
+- `default-for-all` **(chosen)**: By default every machine has them, with 6 percent of its gas. A user who knows better declares the power, which can be 0.
+- `none`: No. Declare 0 for such a machine.
+
+Status: No official answer known.
+
+### What holds if the lowest load is more than 1 after its correction?
+
+[Part-load data of a heat pump with a gas engine](components/gas-engine-heat-pump-part-load-data.yaml), `minimum-load-above-full-load` · The addition of 0.05, p. 897
+
+- `refused` **(chosen)**: No result. The machine would never work without stops, so it should be entered as on-off.
+- `one`: It is then 1. This is not calculated here.
+
+Status: No official answer known.
+
+### Does a power at rest count that the maker only declares?
+
+[Part-load data of a heat pump with a gas engine](components/gas-engine-heat-pump-part-load-data.yaml), `power-at-rest-that-is-only-declared` · The list on p. 893 against that on p. 898
+
+- `default` **(chosen)**: No. Only a certified or justified value counts, and otherwise the default. Pass default.
+- `as-entered`: Yes, unchanged. Pass known.
+
+Status: No official answer known.
+
+### May the GUE be measured and the electricity not?
+
+[Gas, electricity and heat for hot water of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-power-tables.yaml), `measured-gue-without-electricity` · Pages 892, 896 and 897
+
+- `each-its-own-status` **(chosen)**: Yes. The electricity then takes a declared value or the default at the pivot.
+- `always-together`: No, such a machine counts as not measured. The user then gives none for the GUE too.
+
+Status: No official answer known.
+
+### Does the largest useful part for hot water also limit a value that was tested?
+
+[Gas, electricity and heat for hot water of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-power-tables.yaml), `cap-on-a-tested-part` · The list on hot water, p. 898
+
+- `False`: No. It limits a declared value only.
+- `True`: Yes, every value.
+
+Status: The text itself settles it. No official answer known.
 
 ### Which calculations use this sheet?
 
@@ -11652,6 +12278,15 @@ Status: No official answer known.
 - `at-the-usual-pressure`: Yes, at the pressure of Table 60.
 
 Status: The pages lead to the choice. No official answer known.
+
+### Which components must be certified for the lower excess of 1.15?
+
+[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `components-that-are-certified` · Table 58, p. 338
+
+- `outlets` **(chosen)**: The outlets. Each outlet that is certified self-regulating has 1.15, whatever the fan and the air inlets are.
+- `whole-system`: All of them, with the fan and the air inlets. No formula changes. The caller gives default if one is not certified, and the flow is then 13 % higher.
+
+Status: No official answer known.
 
 ### Does the cold that dries the air count in the need that sets the speed?
 
@@ -12902,6 +13537,15 @@ In 2012: The same gap (pp. 724, 730 and 731).
 
 Status: No official answer known.
 
+### Do several equal machines count together for the 100 kW?
+
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `several-machines-and-100-kW` · The two headings of Table 151, p. 763, and of Table 154, p. 766, with Rdim on p. 752
+
+- `each-alone` **(chosen)**: No. The power of one machine is compared.
+- `together`: Yes, the power of one machine times their number. Not calculated here, because this component does not get that number.
+
+Status: The pages lead to the choice. No official answer known.
+
 ### How much of the electricity goes into the hot water, so that the source gives less?
 
 [Hot water in one hour from a heat pump that also heats the rooms](components/heat-pump-hot-water-before-heating.yaml), `heat-from-the-source` · Pcomp,LR and Pcompma,LR in Eq. 1333, p. 820, which pp. 817 and 818 do not give for this way of working
@@ -13446,7 +14090,8 @@ Status: No official answer known.
 
 [Small substations in the flats that make hot water at once](components/hot-water-substation-of-a-dwelling.yaml), `where-the-recovered-heat-goes` · Eq. 2873, p. 1537, with Eqs. 2359 to 2365 of sheet 11.1, pp. 1338 and 1339, which recovered-losses holds
 
-- `straight-to-the-group` **(chosen)**: Share it over the groups by floor area. Add all of it to what recovered-losses gives, half to phi_recup_conv and half to phi_recup_rad.
+- `straight-to-the-group`: Share it over the groups by floor area. Add all of it to what recovered-losses gives, half to phi_recup_conv and half to phi_recup_rad.
+- `as-a-loss-of-the-shared-pipes` **(chosen)**: Add it to phi_pertes_vc_prim_e of recovered-losses, for the network that feeds the modules. Eq. 2361 shares it by floor area and takes 60 % of it, so 30 % of what the modules lose reaches the rooms.
 - `as-decentralised-water-heaters`: Pass the share of the group to recovered-losses as phi_dec_vc_gnr. Eq. 2359 takes 60 % of it, so 30 % of what the modules lose reaches the rooms.
 - `as-a-loss-of-the-generation`: Add it to the losses of the generation, phi_vc_tot. Eq. 2362 takes 60 % of it too.
 
@@ -15260,6 +15905,16 @@ In 2012: Table 1, p. 39, has the same minimum, and Eqs. 14 and 16, pp. 52 and 54
 
 Status: No official answer known.
 
+### Which height has a vertical thermal bridge under an overhang?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `height-of-a-thermal-bridge` · Page 39, against Eqs. 20 and 21, pp. 44 and 46
+
+- `its-length` **(chosen)**: Its own length, from the bottom to the top of the junction. Pass it as h_p.
+- `as-its-width`: 0.30 m, the width that p. 39 gives it. An overhang then shades it like a strip just below. Pass 0.3 as h_p.
+- `not-shaded`: None. An overhang does not shade a bridge. Pass a depth of 0 for it.
+
+Status: The pages lead to the choice. No official answer known.
+
 ### Does a tank that has reached its highest temperature still get its share?
 
 [One solar loop shared by the tanks of several homes](components/shared-solar-loop.yaml), `tank-that-is-full` · The first sentences of step 2 and Eq. 2008, p. 1186
@@ -15973,6 +16628,16 @@ Status: No official answer known. No effect without a coil.
 - `switched-off`: Yes, if en_service of generation-control is 0 for every service of the tank. Pass 0 to the heater instead of Q_req_sto_base, and 0 for en_service to a heat pump. The tank then cools, and is heated again on the first day with a demand.
 
 Status: No official answer known.
+
+### For which service does a tank for hot water and heating call its heater?
+
+[Thermostat and permitted hours of a storage tank](components/tank-thermostat.yaml), `service-that-the-heater-is-called-for` · Eq. 1945, p. 1149, and the third step on p. 1160, with the demands for hot water and for heating of the heaters, for example p. 695
+
+- `hot-water` **(chosen)**: Hot water, in every hour of the year, for the whole of Q_req_sto_base. Nothing is asked for the heating. tank-totals shares afterwards what the heater used (Eq. 1960).
+- `by-season`: The heating in its season, and hot water in the rest of the year.
+- `divided`: Both, in proportion to what was drawn for each.
+
+Status: No official answer known. Two judges, who saw only the official documents, chose the same.
 
 ### Must Eq. 1814 hold as well as Eq. 1813, or is one of them enough?
 
@@ -18606,6 +19271,15 @@ Status: The equations and the table settle it. Someone who enters the time on a 
 
 Status: The equations support the choice.
 
+### Is 2.64 or 2.46 for hot water the COP to use for this machine, or the largest useful value that still gets the reduction?
+
+[Performance at full load of a heat pump on extracted air, alone or mixed with outdoor air](components/extract-air-heat-pump-performance-table.yaml), `values-of-the-maker` · The values below Tables 371 and 372, pp. 1463 and 1464, against Table 362, p. 1457
+
+- `largest-useful-value` **(chosen)**: The largest useful value. Without any data the COP is 0.8 times that.
+- `the-cop-itself`: The COP at the pivot of these two products, used as it stands if nothing else is known.
+
+Status: The symbol settles it. No official answer known.
+
 ### Is Dugd in Eq. 640 one number for the system or one for each outlet?
 
 [Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `hours-at-the-high-flow` · Eq. 640, p. 407, which prints Dugd with the index s of the system and takes the largest over the outlets
@@ -18799,6 +19473,78 @@ Status: No official answer known.
 - `never-less`: No. The default is the least that can count.
 
 Status: The equations settle it. No official answer known.
+
+### At which outdoor temperature does the heat for hot water begin while the machine heats?
+
+[What a heat pump with a gas engine gives and uses at full load in one hour](components/gas-engine-heat-pump-at-full-load.yaml), `third-column-for-hot-water` · The notes marked * on pp. 899 and 902, against Table 233, p. 901
+
+- `from-5` **(chosen)**: Above 5 °C. The third column stands for 5 °C in this table only.
+- `from-2`: Above 2 °C, as in the other tables.
+
+Status: The text itself settles it. No official answer known.
+
+### At which water temperature is the pivot of a machine that heats water?
+
+[Performance of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-gue-table.yaml), `pivot-of-a-machine-on-water` · Figure 169 and the text below it, p. 899
+
+- `at-32-5` **(chosen)**: At 32.5 °C, with air of 7 °C.
+- `at-51`: In the fourth row, at 51 °C, where Eq. 1368 takes the gas of the pivot (p. 898). This is not calculated here.
+
+Status: The text itself settles it. No official answer known.
+
+### Does the largest useful GUE also limit measured values?
+
+[Performance of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-gue-table.yaml), `cap-on-other-cells` · Table 230, p. 896, and the list on p. 894
+
+- `declared-pivot-only` **(chosen)**: No. Only a pivot that is declared.
+- `all-cells`: Every cell. This is not calculated here.
+
+Status: The text itself settles it. No official answer known.
+
+### Do empty cells start from a measured GUE before or after its reduction?
+
+[Performance of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-gue-table.yaml), `correction-before-the-defaults` · Pages 896 and 900
+
+- `after` **(chosen)**: After it. A justified value loses a tenth, and the cells that start from it do too.
+- `before`: Before it. This is not calculated here.
+
+Status: No official answer known.
+
+### Which of the two equations for the heat of the source is for which use?
+
+[Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `which-line-for-which-use` · Eqs. 1399 and 1400, p. 911
+
+- `by-the-sign` **(chosen)**: The first for heating, where the machine takes heat from the air, and the second for cooling.
+- `as-they-stand`: They have no words beside them, so the second would replace the first in every hour. This is not calculated here.
+
+Status: Shown from the balance. No official answer known.
+
+### Up to which temperature does the engine give heat for hot water?
+
+[Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `five-degrees-below-the-limit` · Eq. 1390 and the sentence below it, p. 910
+
+- `five-degrees-below` **(chosen)**: Up to 70 °C, 5 degrees below the largest temperature. It then stops at once, at a quarter of its heat.
+- `up-to-the-limit`: Up to 75 °C, where the second line of the equation gives 0. This is not calculated here.
+
+Status: The text itself settles it. No official answer known.
+
+### Is the electricity of the machine already in the GUE at its lowest load?
+
+[Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `electricity-inside-the-gue` · The words above Eq. 1372, p. 908
+
+- `gas-only` **(chosen)**: No. The GUE is heat for each unit of gas, and Eq. 1388 gives the electricity.
+- `with-the-auxiliaries`: Yes. The words speak of the engine and its auxiliaries together, so the electricity would count twice. This is not calculated here.
+
+Status: The definition settles it. No official answer known.
+
+### Is Paux,uint,pc the power of the indoor units of one machine, or of all of them in the building?
+
+[Part-load data of a heat pump with a gas engine](components/gas-engine-heat-pump-part-load-data.yaml), `indoor-units-of-one-machine` · Pages 893, 895 and 908, with Eq. 1397, p. 911
+
+- `of-one-machine` **(chosen)**: Of those that one machine serves. All equal machines together have it as many times as there are machines.
+- `of-all`: Of all. Divide it by the number of machines before you enter it.
+
+Status: The equation settles it. No official answer known.
 
 ### Is Dugd in Eq. 640 one number for the system or one for each inlet?
 

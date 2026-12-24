@@ -190,8 +190,8 @@ readings:
     in_2012: On and off, without a number (p. 861). The default for the lowest load is 1 for such a burner (p. 862). Page 888 no longer says so.
     status: No official answer known. The previous official text says on and off.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: judged-again
       would_choose: continuous
       against: 'Page 887 prints the number 1 with its full meaning, continuous or cycling.'
   running-time-at-which-power:

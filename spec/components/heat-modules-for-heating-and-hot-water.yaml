@@ -15,7 +15,7 @@ how_to_use: >
   The equations for hot water (Eqs. 2619 to 2640, pp. 1490 to 1492, and Eqs. 2707 to 2728, pp. 1508 to 1510) are those of hot-water-substation-of-a-dwelling. Take only the inputs named here from it. Its other results are for modules that only make hot water: its losses, heat, return, flow, electricity and Mod_circ are replaced by those of this component. Never add the two.
   Then run pipes-to-the-hot-water-substations for the shared pipes, whose equations are the same for both sheets, and demand-of-the-heat-modules-by-service, which passes the heat to the generation as heating or as hot water.
   The sheet is for blocks of flats and for houses (p. 1482). A pump in a module is described with the heating network of the group (pp. 1500 and 1521), and its electricity comes from losses-of-the-heating-pipes. It is not in C_aux_gene, which holds the electronics only.
-  For phi_recup see the reading where-the-recovered-heat-goes of hot-water-substation-of-a-dwelling: share it over the groups by floor area. For C_aux_gene see demand-of-the-heat-modules-by-service.
+  For phi_recup see the reading where-the-recovered-heat-goes of hot-water-substation-of-a-dwelling: it is added to the losses of the shared pipes. For C_aux_gene see demand-of-the-heat-modules-by-service.
   The page says that the departure is the highest temperature that the groups need, or the lowest setpoint of the generation (p. 1488), and its equations use the entered value: see the reading departure-temperature of hot-water-substation-of-a-dwelling.
   Th-BCE 2012 has no sheet on heat modules, so no reading here has an in_2012.
 

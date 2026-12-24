@@ -594,7 +594,7 @@ readings:
     chosen: whenever-hot
     because: >
       Eqs. 203 and 204 print two conditions and no season. The paragraph speaks of a new row in the tables after a hot day, and there such rows stand under summer only.
-      But it also calls the period itself a season. It keeps the light limits without saying of which row, and no equation changes saison_GPM.
+      But it also calls the period itself a season. It keeps the light limits without saying of which row, and no equation changes saison_GPM. Page 180 lists an input Isperiode_chaude(h), but no equation or table uses it.
     in_2012: Page 287 has another rule for summer comfort, without seasons or hot days.
     status: No official answer known.
     doubt:
