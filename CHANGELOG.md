@@ -2,6 +2,21 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.5.0
+
+### Calculated results
+
+- **A house whose upper floor is smaller than its ground floor** is calculated by `compileShape`, with a flat roof or an unheated attic over the rest of the ground floor. It was refused before. (AMB-093)
+
+The 21 examples keep their results.
+
+### Declarations and interface
+
+Added:
+
+- An upper `ShapeLevel` accepts its own `outline` and `sides`, `HouseShape` a `lowerRoof`, and `ShapeEnvelope` the constructions and junctions of that roof ([how to describe it](docs/any-shape.md#an-upper-floor-smaller-than-the-ground-floor)). `measureShape` then returns `step`. Shapes without them are read as before.
+- An attic of `cep.thermalInputRoute.nonSolarizedAttics` accepts `walls`, the walls of a higher level behind it.
+
 ## 0.4.0
 
 Before this release, commits of 23 and 24 December 2026 called themselves 0.4.0, 0.5.0 and 0.6.0. A report or a file saved with one of those does not identify one calculation.
