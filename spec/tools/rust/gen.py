@@ -487,6 +487,14 @@ class Gen:
                 if set(serves) - set(links):
                     raise Untranslatable(f'{n}: serves names {set(serves) - set(links)}, which is no source')
                 serves = [serves.get(l, []) for l in links]
+                if names := item.get('names'):
+                    # a run here that takes a run with another name is a source of its own, for that run alone
+                    parts = []
+                    for l, r, m, s in zip(links, runs, more, serves):
+                        here = [n for n in s or self.d.get('runs') or ('heating', 'cooling', 'hot-water') if r == 'same' and n in names]
+                        rest = [n for n in s or self.d.get('runs') or ('heating', 'cooling', 'hot-water') if n not in here]
+                        parts += [(l, names[n], m, [n]) for n in here] + ([(l, r, m, rest if here else s)] if rest or not here else [])
+                    links, runs, more, serves = map(list, zip(*parts))
                 only = item.get('only_with') or {}
                 only = {k if '.' in k else f'{k}.{n}': v for k, v in only.items()} if isinstance(only, dict) else {l: only for l in links}
                 if set(only) - set(links):

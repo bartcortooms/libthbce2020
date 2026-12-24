@@ -36,7 +36,7 @@ things:
     is: 'the heat pump on waste water, the only heater of the tank'
     part_of: tank
     words: [makes-hot-water, main-heater, heat-pump-without-limits, not-in-a-cascade]
-    runs: { waste-water-heat-pump-performance-table: all, waste-water-heat-pump-limit: all, waste-water-heat-pump-pump: all, heat-pump-part-load-data: all, heat-pump-at-full-load: [hot-water], heat-pump-in-an-hour: [hot-water], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: all }
+    runs: { waste-water-heat-pump-performance-table: all, waste-water-heat-pump-limit: all, waste-water-heat-pump-pump: all, heat-pump-part-load-data: all, heat-pump-at-full-load: [hot-water], heat-pump-in-an-hour: [hot-water], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: [heater], electricity-of-one-machine: all }
   vat:
     is: 'the vat of waste water with its exchangers and the small buffer tank of the heat pump'
     part_of: water-generation
@@ -195,3 +195,7 @@ expected:
   - { input: heat-of-several-heaters@radiator-generation/heating.Q_req_tot_ar, from: generation-control@radiator-generation/heating.Q_req_tot_ar, page: '677', because: 'Eq. 1028, the heating run of the same generation' }
   - { input: heat-of-several-heaters@radiator-generation/heating.Q_fou, from: joule-generator@radiators/heating.Q_fou, page: '677, 692', because: 'the only heater' }
   - { input: heat-of-several-heaters@radiator-generation/heating.Q_cef_50, from: joule-generator@radiators/heating.Q_cef_1_50, page: '688, 693', because: 'the only heater, which only heats rooms' }
+  - { input: electricity-of-one-machine@pump.Q_cef_ch, from: nothing, page: '657, 687', because: 'this machine does not heat the rooms, so it is never called for heating' }
+  - { input: electricity-of-one-machine@pump.W_aux_pro_ch, from: nothing, page: '657, 687', because: 'this machine does not heat the rooms, so it is never called for heating' }
+  - { input: electricity-of-one-machine@pump.Q_cef_fr, from: nothing, page: '657, 687', because: 'this machine does not cool, so it is never called for cooling' }
+  - { input: electricity-of-one-machine@pump.W_aux_pro_fr, from: nothing, page: '657, 687', because: 'this machine does not cool, so it is never called for cooling' }

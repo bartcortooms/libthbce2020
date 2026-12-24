@@ -35,13 +35,13 @@ things:
     with: [probes]
     words: [heats-rooms, cools-rooms, heater-without-a-tank, heat-pump-without-limits]
     words_for: { heating: [in-a-cascade], cooling: [not-in-a-cascade] }
-    runs: { heat-pump-at-full-load: [heating, cooling], heat-pump-in-an-hour: [heating, cooling], demand-on-a-machine-that-cools: all, demand-on-one-of-several-heaters: [heating], heat-moved-between-rooms: all, source-electricity-by-use: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: all }
+    runs: { heat-pump-at-full-load: [heating, cooling], heat-pump-in-an-hour: [heating, cooling], demand-on-a-machine-that-cools: all, demand-on-one-of-several-heaters: [heating], heat-moved-between-rooms: all, source-electricity-by-use: all, electricity-of-one-machine: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: [heater] }
   boiler:
     is: 'the gas boiler, second of the cascade'
     part_of: generation
     after: machine
     words: [heats-rooms, heater-without-a-tank, in-a-cascade, heater-before-this-one]
-    runs: { demand-on-one-of-several-heaters: [heating], combustion-boiler: all, boiler-performance: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: all }
+    runs: { demand-on-one-of-several-heaters: [heating], combustion-boiler: all, boiler-performance: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: [heater] }
 
 has_none:
   - { components: [return-from-emitters-cooled-by-the-ground], page: '984, 986', because: 'no floors or ceilings here are cooled by the ground without a machine. The sheet is for groups without cooling' }
@@ -131,3 +131,5 @@ expected:
   - { input: heat-pump-in-an-hour@machine/cooling.theta_aval, from: [demand-and-temperature-for-cooling@generation.theta_aval_fr], page: '672, 679', because: 'temperature of the generation for cooling in this hour, not theta_moy of the pipes' }
   - { input: combustion-boiler@boiler.theta_aval_ecs, from: without-effect, page: '704, 707', because: 'no hot water in any hour, so Eqs. 1083 to 1106 for hot water play no part; theta_aval_ecs of temperature-of-a-generation would be the source' }
   - { input: combustion-boiler@boiler.theta_aval_ch, from: [temperature-of-a-generation@generation.theta_aval_ch], page: '671-672, 680', because: 'all heaters of a generation work at the same temperature' }
+  - { input: electricity-of-one-machine@machine.Q_cef_ecs, from: nothing, page: '657, 687', because: 'this machine makes no hot water, so it is never called for it' }
+  - { input: electricity-of-one-machine@machine.W_aux_pro_ecs, from: nothing, page: '657, 687', because: 'this machine makes no hot water, so it is never called for it' }

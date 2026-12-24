@@ -1,6 +1,6 @@
 id: heating-and-cooling-need
 title: Heat or cold that a group needs in one hour
-version: 0.3.2
+version: 0.3.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -116,6 +116,7 @@ equations:
   phi_crois: { unit: W, eq: '807', page: 523, is: 'a_0 + a_1 * theta_ic if i_clim == 1 else max(a_0 + a_1 * theta_ic, 0 * a_0)', meaning: 'power that brings the sensed temperature to the setpoint, negative for cooling' }
   phi_crois_ch: { unit: W, eq: '808', page: 523, is: 'max(0 * phi_crois, phi_crois)', meaning: heating power }
   phi_crois_fr: { unit: W, eq: '808', page: 523, is: 'min(0 * phi_crois, phi_crois)', meaning: 'cooling power, zero or negative' }
+  phi_crois_raf: { unit: W, eq: '807, 808', page: '523, 978', is: 'min(0 * a_0, a_0 + a_1 * theta_ic)', meaning: 'the same for a group that the ground cools without a machine. Page 978 calculates its need by the straight line of the group as if it had a cooling system, so i_clim does not count here. The need of the group itself stays without this cold. The name is that of emitter-cooled-by-the-ground' }
   phi_util:
     { unit: W, eq: '809', page: 524, is: phi_crois if (theta_sd_eq_fr > theta_ifr and Aut_fr_pro == 1) or (theta_sd_eq_ch < theta_ich and Aut_ch_pro == 1) else 0 * phi_crois,
       meaning: 'power that is given once the season is applied. Eq. 809 writes θsd,fr and θsd,ch, which it does not define. We take the sensed temperatures of Eq. 801. See the readings setpoint-to-reach and too-cold-and-too-warm' }
@@ -134,7 +135,7 @@ equations:
     { unit: degC, per: temperature, eq: '825, 826', page: 528, is: theta_0_0 + phi_sys_conv / phi_essai * (theta_10_0 - theta_0_0) + phi_sys_rad / phi_essai * (theta_0_10 - theta_0_0) - (delta_op if temperature_kind == 'operative' else 0 * delta_op),
       meaning: 'the temperature with the power that is given. In four of the ten lines the first plus sign is not printed. See the reading missing-plus-signs.' }
 
-outputs: [Q_sys_ch, Q_sys_fr, Q_sys_ch_brut, Q_sys_fr_brut, phi_sys_conv, phi_sys_rad, theta, Q_sys_ch_em, Q_sys_fr_em, id_bch, id_bfr]
+outputs: [Q_sys_ch, Q_sys_fr, Q_sys_ch_brut, Q_sys_fr_brut, phi_sys_conv, phi_sys_rad, theta, Q_sys_ch_em, Q_sys_fr_em, id_bch, id_bfr, phi_crois_raf]
 
 readings:
   emitter-in-summer-comfort:
@@ -269,6 +270,7 @@ readings:
           theta_sd_eq_ch: P_sd_eq_ch * theta_i_fin + (1 - P_sd_eq_ch) * theta_rm_fin
           theta_sd_eq_fr: P_sd_eq_fr * theta_i_fin + (1 - P_sd_eq_fr) * theta_rm_fin
           phi_crois: "max(0 * a_0, a_0 + a_1 * theta_ic) if sollicite == 'heating' or i_clim == 0 else (min(0 * a_0, a_0 + a_1 * theta_ic) if sollicite == 'cooling' else 0 * a_0)"
+          phi_crois_raf: "min(0 * a_0, a_0 + a_1 * theta_ic) if sollicite == 'cooling' else 0 * a_0"
     chosen: mean
     because: >
       Eqs. 801 and 804 print the means, and pp. 504 and 522 speak of the mean temperature that the sensor sees. Table 81 says start for θsd_eq,ch and θsd_eq,fr and end for θsd_0 and θsd_10, although all are the same

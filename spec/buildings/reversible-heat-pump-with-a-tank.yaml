@@ -15,8 +15,8 @@ things:
   generation:
     is: 'the generation of heat and cold'
     part_of: building
-    words: [heats-rooms, cools-rooms, heats-or-cools, makes-hot-water, not-in-a-cascade]
-    words_for: { heating: [heater-without-a-tank], cooling: [heater-without-a-tank] }
+    words: [heats-rooms, cools-rooms, heats-or-cools, makes-hot-water]
+    words_for: { heating: [heater-without-a-tank, in-a-cascade], cooling: [heater-without-a-tank, not-in-a-cascade], hot-water: [not-in-a-cascade] }
     runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: all, temperature-of-a-generation: all, generation-totals: all, demand-and-temperature-for-cooling: all, heat-of-several-heaters: [heating] }
   tank:
     is: 'a storage tank for hot water only'
@@ -26,9 +26,9 @@ things:
   pump:
     is: 'the heat pump: it serves the rooms at once and is the only heater of the tank'
     part_of: tank
-    words: [heats-rooms, cools-rooms, heats-or-cools, makes-hot-water, main-heater, heat-pump-without-limits, not-in-a-cascade]
-    words_for: { heating: [heater-without-a-tank], cooling: [heater-without-a-tank] }
-    runs: { heat-pump-air-source: all, heat-pump-at-full-load: [heating, cooling, hot-water], heat-pump-hot-water-before-heating: all, heat-pump-in-an-hour: [heating, cooling], demand-on-a-machine-that-cools: all, demand-on-one-of-several-heaters: [heating], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], source-electricity-by-use: all, heat-pump-air-source-fans: all }
+    words: [heats-rooms, cools-rooms, heats-or-cools, makes-hot-water, main-heater, heat-pump-without-limits]
+    words_for: { heating: [heater-without-a-tank, in-a-cascade], cooling: [heater-without-a-tank, not-in-a-cascade], hot-water: [not-in-a-cascade] }
+    runs: { heat-pump-air-source: all, heat-pump-at-full-load: [heating, cooling, hot-water], heat-pump-hot-water-before-heating: all, heat-pump-in-an-hour: [heating, cooling], demand-on-a-machine-that-cools: all, demand-on-one-of-several-heaters: [heating], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], source-electricity-by-use: all, electricity-of-one-machine: all, heat-pump-air-source-fans: all }
 
 has_none:
   - { components: [losses-of-the-pipes-to-an-air-handling-unit, pipes-to-an-air-handling-unit], page: '568, 610', because: 'no air handling unit here has coils that a generation supplies, so there are no pipes to one' }
@@ -52,7 +52,7 @@ left_out:
 
 expected:
   - { input: losses-of-the-cooling-pipes@group.Q_sys_fr_em, from: cooling-need-with-drying@group.Q_sys_fr_tot_em, page: '529, 587', because: 'the cold of the emitters, with that which dries the air (Eq. 828)' }
-  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_2_50, generation-totals@generation.Q_cef_gen_3_50], zero: [tank-totals@tank.Q_cef_3_engen], page: '688, 1389', because: 'one group, so the results are taken at once: the electricity of a generation as one sum, and beside it each fuel and the pump of a solar loop' }
+  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_2_50, generation-totals@generation.Q_cef_gen_3_50], zero: [heat-of-several-heaters@generation/heating.Q_cef_engen_compte, tank-totals@tank.Q_cef_3_engen], page: '688, 1389', because: 'one group, so the results are taken at once: the electricity of a generation as one sum, and beside it each fuel and the pump of a solar loop' }
   - { input: energy-use-of-a-zone-or-building@building.W_aux_ds, from: [losses-of-the-heating-pipes@group.W_aux_ds, losses-of-the-cooling-pipes@group.W_aux_ds], page: '586, 587, 1390' }
   - { input: cep-of-a-building@building.Q_imp, from: [own-electricity-of-a-building@building.W_elec_IMP, energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ch_bois, energy-use-of-a-zone-or-building@building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building@building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building@building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building@building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building@building.Q_cef_fr_bois, energy-use-of-a-zone-or-building@building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building@building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building@building.Q_cef_ecs_reseau], page: '1366, 1394', because: 'electricity once, as what is imported of it for each use, and the other kinds as they are used' }
   - { input: recovered-losses@group.phi_pertes_vc_ds, from: [losses-of-the-heating-pipes@group.phi_pertes_vc_ds, losses-of-the-cooling-pipes@group.phi_pertes_vc_ds], page: 1338 }
@@ -78,7 +78,7 @@ expected:
   - { input: heat-pump-hot-water-before-heating@pump/hot-water.Q_req, from: exchanger-of-a-tank-heater@pump/base.Q_req, page: 1149 }
   - { input: heat-pump-in-an-hour@pump/heating.Q_req, from: demand-on-one-of-several-heaters@pump/heating.Q_req, page: '677, 680' }
   - { input: heat-pump-in-an-hour@pump/cooling.Q_req, from: demand-on-a-machine-that-cools@pump.Q_req, page: 679 }
-  - { input: demand-on-a-machine-that-cools@pump.Q_rest_prec, from: nothing, page: 679, because: '0: the only machine that cools' }
+  - { input: demand-on-a-machine-that-cools@pump.Q_rest_prec, from: nothing, page: '678', because: '0: the only machine that cools' }
   - { input: heating-and-cooling-need@group.Aut_ch_pro, from: running-season-of-a-group@group.Aut_ch_eff, page: '524, 506, 555', because: 'for the energy use the effective season counts, not that of the group alone' }
   - { input: heating-and-cooling-need@group.Aut_fr_pro, from: running-season-of-a-group@group.Aut_fr_eff, page: '524, 506, 555' }
   - { input: generation-control@generation/heating.i_a_refroidi, from: demand-on-a-machine-that-cools@pump.i_a_refroidi, page: 680 }

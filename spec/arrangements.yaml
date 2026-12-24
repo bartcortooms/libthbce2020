@@ -13,7 +13,7 @@ hot-water-only: 'This tank makes hot water and serves nothing else. Of a loop of
 heating-draws-from-the-tank: 'The water of the heating comes from this tank, alone or beside hot water, so the last draw of an hour is the run rooms-4. Not meant is a coil in the tank that warms the rooms.'
 
 on-a-water-loop: 'The machine is a heat pump on the water loop of the building (type 507). It is asked by demand-on-heat-pumps-of-a-water-loop and not by the control of other generations.'
-for-a-water-loop: 'This heater, cooler or tower keeps a water loop at its temperature (p. 637). Its energy counts for the heating or cooling of the rooms, so heats-rooms or cools-rooms is true of it too.'
+for-a-water-loop: 'This heater, cooler or tower keeps a water loop at its temperature (p. 637). Its energy counts for the heating or cooling of the rooms, so heats-rooms or cools-rooms is true of it too. It is asked of the heater, also where its generation takes something.'
 
 main-heater: 'The heater is the only or the main one of its tank, not a backup. Where a tank takes something from its heater, it is asked of that heater.'
 backup-heater: 'The heater is the backup of its tank: inside it, or in a second tank behind it. Of a tank that the sun warms, the only heater is both: its main heater, because the energy goes to tank-totals, and its backup, because the thermostat of the backup asks it. Where a tank takes something from its heater, it is asked of that heater.'
@@ -40,8 +40,8 @@ taps-by-default: 'The building has no hot water, and the project has no hot wate
 
 heater-before-this-one: 'The generation is a cascade, or its heaters take turns, and this is not its first heater. The link then means the result of the heater just before this one, never that of this one.'
 other-heaters-beside-this-one: The generation has more heaters and is no cascade. The link then means their results.
-not-in-a-cascade: The generation has one heater for this service, or several that are no cascade.
-in-a-cascade: The generation has several heaters for this service, and they are a cascade.
+not-in-a-cascade: 'For this service the generation has no order of priority, or its heaters take turns, or one heater works alone and in-a-cascade is not true.'
+in-a-cascade: 'The heaters of the generation work one after another for this service (idtype_priorite = 2, p. 674). A generation with a tank is always a cascade (pp. 667 and 673). So for heating it is also true with a single heater, if the generation has a tank for the rooms or for hot water. What it gives in an hour of a restart (p. 670) then does not count, which is ours: see the reading only-heater-in-a-restart of heat-of-several-heaters. For hot water from a single heater the page makes no difference, and we take the other word.'
 emitters-without-pipes: 'The emitters of the group give their heat without pipes with water, such as electric radiators. A group with several networks is not meant: add up its networks.'
 air-unit-pipes-that-heat: 'These pipes bring warm water to the coils of an air handling unit (sheet 8.11), and not to heat emitters. In a list of networks it is asked of each network.'
 air-unit-pipes-that-cool: 'These pipes bring cold water to the coil of an air handling unit (sheet 8.11), and not to emitters in the rooms. In a list of networks it is asked of each network.'

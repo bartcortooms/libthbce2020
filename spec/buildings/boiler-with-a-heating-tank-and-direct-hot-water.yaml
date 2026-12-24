@@ -9,20 +9,21 @@ things:
   generation:
     is: "the heat generation of the home"
     part_of: building
-    words: [heats-rooms, makes-hot-water, not-in-a-cascade]
-    words_for: { hot-water: [heater-without-a-tank] }
+    words: [heats-rooms, makes-hot-water]
+    words_for: { hot-water: [heater-without-a-tank, not-in-a-cascade], heating: [in-a-cascade] }
     runs: { generation-control: all, temperature-of-a-generation: all, generation-totals: all, recovered-losses: all, heat-of-several-heaters: [heating, hot-water] }
   tank:
     is: "a buffer tank for the heating only"
     part_of: generation
-    words: [heating-draws-from-the-tank, heats-rooms, rooms-only, four-equal-zones, not-in-a-cascade, not-on-a-shared-solar-loop, not-behind-a-central-solar-tank]
+    words: [heating-draws-from-the-tank, heats-rooms, rooms-only, four-equal-zones, not-on-a-shared-solar-loop, not-behind-a-central-solar-tank]
+    words_for: { heating: [in-a-cascade] }
     runs: { tank-losses: all, tank-zones: [rooms-1, rooms-2, rooms-3, rooms-4, heating], tank-draw: [rooms-1, rooms-2, rooms-3, rooms-4], tank-totals: all, setpoint-of-a-tank: all, tank-thermostat: all, passes-of-a-tank: all, heating-water-at-a-tank: all }
   boiler:
     is: "a gas boiler, the only heater of the tank. It also makes hot water at once"
     part_of: tank
-    words: [heats-rooms, makes-hot-water, main-heater, not-in-a-cascade]
-    words_for: { hot-water: [heater-without-a-tank] }
-    runs: { combustion-boiler: all, boiler-performance: all, yearly-efficiency-of-a-heater: all, exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], yearly-energy-of-a-generation: all }
+    words: [heats-rooms, makes-hot-water, main-heater]
+    words_for: { hot-water: [heater-without-a-tank, not-in-a-cascade], heating: [in-a-cascade] }
+    runs: { combustion-boiler: all, boiler-performance: all, yearly-efficiency-of-a-heater: all, exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], yearly-energy-of-a-generation: [heater] }
 
 has_none:
   - { components: [losses-of-the-pipes-to-an-air-handling-unit, pipes-to-an-air-handling-unit], page: '568, 610', because: 'no air handling unit here has coils that a generation supplies, so there are no pipes to one' }
@@ -51,7 +52,7 @@ expected:
   - { input: generation-totals@generation.Q_cef_1_50, from: [heat-of-several-heaters@generation/heating.Q_cef_50_compte], page: '670, 688' }
   - { input: generation-totals@generation.Q_cef_3_50, from: [heat-of-several-heaters@generation/hot-water.Q_cef_50_compte], page: '670, 688' }
   - { input: generation-totals@generation.phi_vc, from: [tank-totals@tank.phi_vc_gnr], page: '688, 708, 1163', because: 'it already holds the whole loss of the boiler, for both services, so the boiler is not added' }
-  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_3_50, combustion-boiler@boiler.Q_cef_3_engen, tank-totals@tank.Q_cef_1_engen], zero: [generation-totals@generation.Q_cef_gen_2_50], page: '688, 1389', because: 'one group, so the results are taken at once: the electricity of a generation as one sum, and beside it each fuel and the pump of a solar loop' }
+  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_3_50, combustion-boiler@boiler.Q_cef_3_engen, heat-of-several-heaters@generation/heating.Q_cef_engen_compte], zero: [generation-totals@generation.Q_cef_gen_2_50], page: '670, 673, 688, 1389', because: 'one group, so the results are taken at once: the electricity of a generation as one sum, and beside it each fuel and the pump of a solar loop. For a cascade with one heater see the reading only-heater-in-a-restart of heat-of-several-heaters' }
   - { input: recovered-losses@generation.phi_dec_vc_sto, from: nothing, page: '1338, 688', because: 'empty: the tank belongs to the generation, its loss comes in through the total of the generation' }
   - { input: recovered-losses@generation.phi_dec_vc_gnr, from: nothing, page: '1338, 1339', because: 'empty: only for a central production with heaters in the homes' }
   - { input: tank-zones@tank/rooms-1|rooms-2|rooms-3|rooms-4.Q_inj_1, from: nothing, page: 1104, because: '0: the heat is put in after the last draw' }
@@ -92,10 +93,10 @@ expected:
   - { input: tank-draw@tank/rooms-1|rooms-2|rooms-3|rooms-4.theta_entrant, from: heating-water-at-a-tank@tank.theta_entrant_ch, page: '1160, 1105' }
   - { input: tank-thermostat@tank.theta_c_base, from: setpoint-of-a-tank@tank.theta_c_base, page: 1156 }
   - { input: tank-draw@tank/rooms-1|rooms-2|rooms-3|rooms-4.V_z, from: passes-of-a-tank@tank.V_z_min, page: '1159, 1091', because: 'The volume of a pass may not be above that of the smallest zone. The four zones are equal in a tank without a backup.' }
-  - { input: tank-zones@tank/rooms-1|rooms-2|rooms-3|rooms-4.phi_pertes_1, from: nothing, page: '1104, 1159', because: '0: the temperatures after a draw are worked out without the losses, which count once, in the last step.' }
-  - { input: tank-zones@tank/rooms-1|rooms-2|rooms-3|rooms-4.phi_pertes_2, from: nothing, page: '1104, 1159', because: '0: the temperatures after a draw are worked out without the losses, which count once, in the last step.' }
-  - { input: tank-zones@tank/rooms-1|rooms-2|rooms-3|rooms-4.phi_pertes_3, from: nothing, page: '1104, 1159', because: '0: the temperatures after a draw are worked out without the losses, which count once, in the last step.' }
-  - { input: tank-zones@tank/rooms-1|rooms-2|rooms-3|rooms-4.phi_pertes_4, from: nothing, page: '1104, 1159', because: '0: the temperatures after a draw are worked out without the losses, which count once, in the last step.' }
+  - { input: tank-zones@tank/rooms-1|rooms-2|rooms-3|rooms-4.phi_pertes_1, from: nothing, page: '1104, 1160', because: '0: the temperatures after a draw are worked out without the losses, which count once, in the last step.' }
+  - { input: tank-zones@tank/rooms-1|rooms-2|rooms-3|rooms-4.phi_pertes_2, from: nothing, page: '1104, 1160', because: '0: the temperatures after a draw are worked out without the losses, which count once, in the last step.' }
+  - { input: tank-zones@tank/rooms-1|rooms-2|rooms-3|rooms-4.phi_pertes_3, from: nothing, page: '1104, 1160', because: '0: the temperatures after a draw are worked out without the losses, which count once, in the last step.' }
+  - { input: tank-zones@tank/rooms-1|rooms-2|rooms-3|rooms-4.phi_pertes_4, from: nothing, page: '1104, 1160', because: '0: the temperatures after a draw are worked out without the losses, which count once, in the last step.' }
   - { input: tank-zones@tank/heating.phi_pertes_1, from: tank-losses@tank.phi_pertes_1, page: 1097, because: 'The losses count in the last step of the hour.' }
   - { input: tank-zones@tank/heating.phi_pertes_2, from: tank-losses@tank.phi_pertes_2, page: 1097, because: 'The losses count in the last step of the hour.' }
   - { input: tank-zones@tank/heating.phi_pertes_3, from: tank-losses@tank.phi_pertes_3, page: 1097, because: 'The losses count in the last step of the hour.' }

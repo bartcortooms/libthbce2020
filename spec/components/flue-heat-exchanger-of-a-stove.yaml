@@ -1,6 +1,6 @@
 id: flue-heat-exchanger-of-a-stove
 title: Heat exchanger in the flue of a wood stove, which warms air for the bedrooms
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -69,7 +69,7 @@ tables:
 
 inputs:
   poele: { unit: choice, one_of: [wood-with-thermostat, wood-by-hand], meaning: 'kind of wood stove, as in emitter-shares-with-a-stove. wood-with-thermostat is the stove that p. 1423 calls régulé, wood-by-hand the other one' }
-  P_poele: { unit: kW, meaning: 'nominal power of the stove (pp. 1418 and 1422). The name is ours. It is P_ngen of wood-stove in its run for the stove' }
+  P_poele: { unit: kW, meaning: 'nominal power of the stove (pp. 1418 and 1422). The name is ours. It is entered, as for the stove itself in its own run' }
   conduit: { unit: choice, one_of: [TI, IG, PGI], meaning: 'kind of flue: Therminox (TI), Inox-Galva (IG) or Poêle à Granulés Inox (PGI), a flue for pellet stoves (p. 1417)' }
   Tf_nom: { unit: degC, meaning: 'mean temperature of the smoke at the nominal power of the stove, from its declaration of performance (p. 1421). The sheet has no value for a stove without one. See the reading units-of-the-pair' }
   S_B: { unit: m**2, meaning: 'floor area of part B, the same as in emitter-shares-with-a-stove: the other rooms that the stove serves, without the bathrooms (pp. 533, 534 and 1423)' }
@@ -83,7 +83,7 @@ inputs:
   montage: { unit: choice, one_of: [confort, alliance, sunwood], meaning: 'what moves the air (pp. 1417 and 1418). confort (CONFORT+): a fan R2E of its own takes air of the room. alliance: the supply fan of the balanced ventilation. sunwood: the fan Modul-R of a system that also draws warm air from under solar panels' }
   position: { unit: choice, one_of: ['2', '3', '4', '5', '6'], meaning: 'setting of the fan R2E: 70, 95, 120, 140 or 160 m³/h (Table 349, p. 1422). Only for confort. See the reading setting-between-two-columns' }
   P_Modul_R: { unit: W, meaning: 'largest electric power of the fan Modul-R. Only for sunwood. The sheet gives no value. The name is ours' }
-  P_sou_base: { unit: W, meaning: 'electric power of the supply fan of the balanced ventilation at the normal flow, without the increase: Pvent_base_sou of balanced-ventilation-of-a-dwelling as the project gives it. Only for alliance. The name is ours' }
+  P_sou_base: { unit: W, meaning: 'electric power of the supply fan of the balanced ventilation at the normal flow, as the project gives it, before the increase of 10 % (p. 1421). Only for alliance. The name is ours' }
   P_sou_pointe: { unit: W, meaning: the same at the high flow }
 
 equations:

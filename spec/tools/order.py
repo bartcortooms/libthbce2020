@@ -18,7 +18,7 @@ import sys
 
 import yaml
 
-from thspec import ROOT, Component, runs_of, serves
+from thspec import ROOT, Component, run_there, runs_of, serves
 
 FOLDER = ROOT / 'year'
 GROUPS = ('first-hour', 'midnight', 'nine')
@@ -229,7 +229,7 @@ class Sources:
             for run, more in runs_of(item, source):
                 if not all(self.true(word, tag, item.get('per')) for word in more):
                     continue
-                run = now if run == 'same' else run
+                run = run_there(item, run, now)
                 near = [join(thing, run), run] if run and component(source).get('runs') else [tag, thing, '']
                 tags = [t for t in near if t in self.all[source]][:1]
                 tags = tags or [t for t in self.all[source] if (not run or t.split('/')[-1] == run) and self.belongs(t, tag, item.get('per'))]

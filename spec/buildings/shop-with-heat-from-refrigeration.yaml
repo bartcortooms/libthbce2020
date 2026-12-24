@@ -39,7 +39,7 @@ things:
     part_of: generation
     after: [refrigeration]
     words: [heats-rooms, heater-without-a-tank, in-a-cascade, heater-before-this-one]
-    runs: { combustion-boiler: all, boiler-performance: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: all, demand-on-one-of-several-heaters: [heating] }
+    runs: { combustion-boiler: all, boiler-performance: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: [heater], demand-on-one-of-several-heaters: [heating] }
 
 has_none:
   - { components: [losses-of-the-pipes-to-an-air-handling-unit, pipes-to-an-air-handling-unit], page: '568, 610', because: 'no air handling unit here has coils that a generation supplies, so there are no pipes to one' }

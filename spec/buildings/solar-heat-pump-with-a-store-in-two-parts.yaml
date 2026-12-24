@@ -67,9 +67,9 @@ expected:
   - { input: generation-totals@generation.W_rechauffe, from: [hot-water-pipes-between-groups@building.W_rechauffe], page: '687-688, 1080' }
   - { input: generation-totals@generation.phi_vc, from: [combustion-boiler@boiler.phi_vc], page: '688, 708, 1163' }
   - { input: generation-totals@generation.phi_vc_sto, from: [two-part-store-totals@store.phi_vc_sto], page: '688, 1163, 1551' }
-  - { input: two-part-store-zones@store/draw-1.Q_fou_strat, from: nothing, page: '1571, 1574' }
+  - { input: two-part-store-zones@store/draw-1.Q_fou_strat, from: nothing, page: '1571, 1573', because: 'step 1 only draws water. The heat of the heat pump comes in step 7' }
   - { input: two-part-store-zones@store/draw-1.Q_fou_stock, from: nothing, page: '1571, 1574' }
-  - { input: two-part-store-zones@store/draw-1.Q_fou_app, from: nothing, page: '1571, 1573' }
+  - { input: two-part-store-zones@store/draw-1.Q_fou_app, from: nothing, page: '1571, 1574', because: 'step 1 only draws water. The heat of the backup comes in step 10' }
   - { input: two-part-store-zones@store/draw-next.Q_fou_strat, from: nothing, page: '1571, 1574' }
   - { input: two-part-store-zones@store/draw-next.Q_fou_stock, from: nothing, page: '1571, 1574' }
   - { input: two-part-store-zones@store/draw-next.Q_fou_app, from: nothing, page: '1571, 1573' }
@@ -122,7 +122,7 @@ expected:
   - { input: two-part-store-heat-pump@strategic-part/strategic-tank.Q_req_sto, from: [two-part-store-demand@strategic-part/strategic-tank.Q_req_sto], page: '1572, 1575' }
   - { input: two-part-store-heat-pump@strategic-part/strategic-tank.Pabs_pc, from: [heat-pump-at-full-load@strategic-part/hot-water.Pabs_pc], page: '1575, 812-813' }
   - { input: two-part-store-heat-pump@strategic-part/strategic-tank.Pfou_pc_brut, from: [heat-pump-at-full-load@strategic-part/hot-water.Pfou_pc_brut], page: '1575, 812-813' }
-  - { input: two-part-store-heat-pump@strategic-part/strategic-tank.R_puis_dispo, from: nothing, page: '1558, 1559, 1575 and 1576' }
+  - { input: two-part-store-heat-pump@strategic-part/strategic-tank.R_puis_dispo, from: without-effect, page: '1575, 1576', because: 'the strategic tank comes first and has the whole hour. What it leaves is a result of this run' }
   - { input: two-part-store-heat-pump@strategic-part/strategic-tank.phi_sout_strat, from: nothing, page: '1575 and 1576' }
   - { input: two-part-store-heat-pump@stock-part/stock-tank.Q_req_sto, from: [two-part-store-demand@stock-part/stock-tank.Q_req_sto], page: '1573, 1576' }
   - { input: two-part-store-heat-pump@stock-part/stock-tank.Pabs_pc, from: [heat-pump-at-full-load@stock-part/hot-water.Pabs_pc], page: '1576, 812-813' }

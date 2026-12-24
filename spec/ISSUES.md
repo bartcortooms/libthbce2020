@@ -8,7 +8,7 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 249 |
 | Contradictions | Two places in the text disagree | 860 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1193 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1194 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 524 |
 
 ## Errors
@@ -13496,6 +13496,15 @@ Status: No official answer known.
 - `keep-the-area`: No. An area given by the project stays.
 
 Status: The sentence on p. 465. No official answer known.
+
+### A machine makes hot water and heats in the same hour. Does its power at rest count once or twice among its auxiliaries?
+
+[Electricity of one heat pump, with its fans or pumps outside](components/electricity-of-one-machine.yaml), `power-at-rest-of-two-calls` · Eq. 1054, p. 687, with pp. 675 to 680, against p. 819
+
+- `each-call` **(chosen)**: As often as the machine is called. The pages add the Waux,pro of each call.
+- `once`: Once, the largest of the calls.
+
+Status: No official answer known.
 
 ### If several equal heat pumps warm one tank, is the power of the element that of one element, or does each machine have one?
 

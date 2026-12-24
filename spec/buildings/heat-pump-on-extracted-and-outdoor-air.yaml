@@ -20,8 +20,8 @@ things:
   generation:
     is: 'the generation of heat'
     part_of: building
-    words: [heats-rooms, makes-hot-water, not-in-a-cascade]
-    words_for: { heating: [heater-without-a-tank] }
+    words: [heats-rooms, makes-hot-water]
+    words_for: { heating: [heater-without-a-tank, in-a-cascade], hot-water: [not-in-a-cascade] }
     runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: [heating, hot-water], temperature-of-a-generation: all, generation-totals: all, heat-of-several-heaters: [heating] }
   tank:
     is: 'a storage tank for hot water only'
@@ -32,9 +32,9 @@ things:
     is: 'the heat pump: it serves the rooms at once and is the only heater of the tank'
     part_of: tank
     with: [ventilation]
-    words: [heats-rooms, makes-hot-water, main-heater, heat-pump-without-limits, not-in-a-cascade]
-    words_for: { heating: [heater-without-a-tank] }
-    runs: { extract-air-heat-pump-performance-table: [heating, hot-water], extract-air-heat-pump-source: all, extract-air-heat-pump-at-full-load: [heating, hot-water], extract-air-heat-pump-part-load-data: all, heat-pump-hot-water-before-heating: all, demand-on-one-of-several-heaters: [heating], heat-pump-in-an-hour: [heating], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], source-electricity-by-use: all, heat-pump-air-source-fans: all }
+    words: [heats-rooms, makes-hot-water, main-heater, heat-pump-without-limits]
+    words_for: { heating: [heater-without-a-tank, in-a-cascade], hot-water: [not-in-a-cascade] }
+    runs: { extract-air-heat-pump-performance-table: [heating, hot-water], extract-air-heat-pump-source: all, extract-air-heat-pump-at-full-load: [heating, hot-water], extract-air-heat-pump-part-load-data: all, heat-pump-hot-water-before-heating: all, demand-on-one-of-several-heaters: [heating], heat-pump-in-an-hour: [heating], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], source-electricity-by-use: all, electricity-of-one-machine: all, heat-pump-air-source-fans: all }
 
 has_none:
   - { components: [losses-of-the-pipes-to-an-air-handling-unit, pipes-to-an-air-handling-unit], page: '568, 610', because: 'no air handling unit here has coils that a generation supplies, so there are no pipes to one' }
@@ -62,6 +62,7 @@ expected:
   - generation-totals@generation.Q_cef_gen_1_50
   - generation-totals@generation.Q_cef_gen_3_50
   zero:
+  - heat-of-several-heaters@generation/heating.Q_cef_engen_compte
   - generation-totals@generation.Q_cef_gen_2_50
   - tank-totals@tank.Q_cef_3_engen
   page: 1389
@@ -384,3 +385,5 @@ expected:
 - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|heating.Q_inj_ap, from: nothing, page: '1097, 1155', because: 'the tank has no backup' }
 - { input: tank-totals@tank.Q_w_sto_unit_report_ch, from: nothing, page: '1156, 1160', because: 'the tank is for hot water only (Id_fousto = 3), so the second step, for the rooms, is not done' }
 - { input: tank-totals@tank.phi_vc_base, from: nothing, page: '748', because: 'the page announces such losses of a heat pump, but no equation gives them. We take 0: see the reading losses-to-the-rooms of heat-pump-in-an-hour' }
+- { input: electricity-of-one-machine@pump.Q_cef_fr, from: nothing, page: '657, 687', because: 'this machine does not cool, so it is never called for cooling' }
+- { input: electricity-of-one-machine@pump.W_aux_pro_fr, from: nothing, page: '657, 687', because: 'this machine does not cool, so it is never called for cooling' }

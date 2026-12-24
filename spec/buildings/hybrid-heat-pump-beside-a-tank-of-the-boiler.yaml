@@ -21,14 +21,14 @@ things:
     is: 'the heat pump of the hybrid product: first for the rooms. It has no part in the hot water'
     part_of: generation
     words: [heats-rooms, heat-pump-without-limits, hybrid-heat-pump, heater-without-a-tank, in-a-cascade]
-    runs: { limits-of-a-hybrid-heat-pump: all, heat-pump-performance-table: [heating], heat-pump-part-load-data: [heating], heat-pump-air-source: all, heat-pump-at-full-load: [heating], heat-pump-in-an-hour: [heating], demand-on-one-of-several-heaters: [heating], yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: all, source-electricity-by-use: all, heat-pump-air-source-fans: all }
+    runs: { limits-of-a-hybrid-heat-pump: all, heat-pump-performance-table: [heating], heat-pump-part-load-data: [heating], heat-pump-air-source: all, heat-pump-at-full-load: [heating], heat-pump-in-an-hour: [heating], demand-on-one-of-several-heaters: [heating], yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: [heater], source-electricity-by-use: all, electricity-of-one-machine: all, heat-pump-air-source-fans: all }
   boiler:
     is: 'the condensing gas boiler of the hybrid product: second for the rooms, and the only heater of the tank'
     part_of: tank
     after: pump
     words: [heats-rooms, makes-hot-water, main-heater]
     words_for: { heating: [heater-without-a-tank, in-a-cascade, heater-before-this-one] }
-    runs: { combustion-boiler: all, boiler-performance: all, demand-on-one-of-several-heaters: [heating], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: all }
+    runs: { combustion-boiler: all, boiler-performance: all, demand-on-one-of-several-heaters: [heating], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: [heater] }
 
 has_none:
   - { components: [losses-of-the-pipes-to-an-air-handling-unit, pipes-to-an-air-handling-unit], page: '568, 610', because: 'no air handling unit here has coils that a generation supplies, so there are no pipes to one' }
@@ -133,3 +133,7 @@ expected:
   - { input: heat-pump-in-an-hour@pump/heating.Lim_theta, from: limits-of-a-hybrid-heat-pump@pump.Lim_theta, page: '1431' }
   - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.Q_req_CH, from: nothing, page: '1159, 1160', because: 'the tank is for hot water only (Id_fousto = 3), so nothing is asked for the rooms' }
   - { input: tank-totals@tank.Q_w_sto_unit_report_ch, from: nothing, page: '1156, 1160', because: 'the tank is for hot water only (Id_fousto = 3), so the second step, for the rooms, is not done' }
+  - { input: electricity-of-one-machine@pump.Q_cef_fr, from: nothing, page: '657, 687', because: 'this machine does not cool, so it is never called for cooling' }
+  - { input: electricity-of-one-machine@pump.Q_cef_ecs, from: nothing, page: '657, 687', because: 'this machine makes no hot water, so it is never called for it' }
+  - { input: electricity-of-one-machine@pump.W_aux_pro_fr, from: nothing, page: '657, 687', because: 'this machine does not cool, so it is never called for cooling' }
+  - { input: electricity-of-one-machine@pump.W_aux_pro_ecs, from: nothing, page: '657, 687', because: 'this machine makes no hot water, so it is never called for it' }

@@ -1,6 +1,6 @@
 id: temperature-of-a-generation
 title: Temperature at which the heaters must work
-version: 0.3.1
+version: 0.3.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -48,7 +48,7 @@ inputs:
   theta_max_ch: { unit: degC, per: dp, from: [demand-of-the-heat-modules-by-service, pipes-between-groups, pipes-to-an-air-handling-unit], take: one, meaning: 'average water temperature of the network under design conditions (Eq. 900, p. 597). With air it is 0 °C and counts for nothing' }
   theta_moy: { unit: degC, per: dp, from: [demand-of-the-heat-modules-by-service.theta_moy_ch, pipes-between-groups, losses-of-the-pipes-to-an-air-handling-unit], take: one, meaning: 'average water temperature of the network in this hour (Eq. 921, p. 608). No effect with air' }
   theta_i_aval_eq: { unit: degC, per: dp, from: [balanced-ventilation-with-recirculated-air, balanced-ventilation-with-a-heat-pump, pipes-between-groups, pipes-to-an-air-handling-unit], take: one, meaning: 'air temperature that heaters on this network see (Eq. 898, p. 595). No effect with water' }
-  Q_req_tot_ar_ch: { unit: Wh, from: generation-control.Q_req_tot_ar, run: heating, meaning: 'demand of this hour with what was left over (Eq. 1014, p. 673), of the run for heating. It must contain only heat that was not given: see the reading what-is-carried-over of generation-control. With the whole demand of the hour before in it, the temperature would be kept after every hour with demand. A remainder of rounding is harmless, because it asks for almost no heat. See the reading order-of-the-demand' }
+  Q_req_tot_ar_ch: { unit: Wh, from: generation-control.Q_req_tot_ar, run: heating, meaning: 'demand of this hour with what was left over (Eq. 1014, p. 673), of the run for heating. It must contain only heat that was not given: see the reading what-is-carried-over of generation-control. With the whole demand of the hour before in it, the temperature would be kept after every hour with demand. A remainder of rounding is harmless, because it asks for almost no heat. No effect with networks of air, so also with a water loop, whose networks are fictitious (p. 664): enter the demand of this hour there. Only an option of the reading rest-with-air looks at it: for that one add what the heater of the loop could not give in the hour before (p. 643). See the reading order-of-the-demand' }
 
 state:
   theta_aval_ch_1: { unit: degC, from: temperature-of-a-generation.theta_aval_ch, meaning: 'theta_aval_ch of the hour before', initial: { is: 50, because: 'The text gives none. Any value will do: it counts only if heat was left over, and generation-control starts without any. See the reading hour-before-outside-the-season' } }

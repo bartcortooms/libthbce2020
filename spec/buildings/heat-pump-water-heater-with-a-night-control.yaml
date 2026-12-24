@@ -36,7 +36,7 @@ things:
     is: 'the heat pump on outdoor air, the main heater of the tank'
     part_of: tank
     words: [makes-hot-water, main-heater, heat-pump-without-limits, not-in-a-cascade]
-    runs: { heat-pump-performance-table: [hot-water], heat-pump-part-load-data: [hot-water], heat-pump-air-source: all, heat-pump-at-full-load: [hot-water], heat-pump-in-an-hour: [hot-water], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], source-electricity-by-use: all, heat-pump-air-source-fans: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: all }
+    runs: { heat-pump-performance-table: [hot-water], heat-pump-part-load-data: [hot-water], heat-pump-air-source: all, heat-pump-at-full-load: [hot-water], heat-pump-in-an-hour: [hot-water], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], source-electricity-by-use: all, electricity-of-one-machine: all, heat-pump-air-source-fans: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: [heater] }
   element:
     is: 'the electric element in the tank'
     part_of: tank
@@ -230,3 +230,7 @@ expected:
   - { input: heat-pump-in-an-hour@pump/hot-water.theta_amont, from: [heat-pump-air-source@pump.theta_amont], page: 919, because: 'The upstream temperature of a machine on outdoor air is that of the outdoor air (Eq. 1405), given by the sheet on the sources of heat pumps, and Eq. 1008 (p. 671) hands it to the heater.' }
   - { input: heat-pump-in-an-hour@pump/hot-water.theta_aval, from: [exchanger-of-a-tank-heater@pump/base.theta_aval], page: 1149, because: 'The downstream temperature of a tank heater is that of the tank raised for the exchanger (also p. 1161), not the one of the generation, which excludes heaters tied to a tank (p. 671).' }
   - { input: exchanger-of-a-tank-heater@pump/base.P_max, from: [heat-pump-at-full-load@pump/hot-water.Pfou_pc_brut], page: 813, because: 'Eq. 1289 gives the heat of one machine at full load at the temperatures of the hour. The pages print no formula for this input, and it is circular with theta_aval, so it needs a first full-load run in the same hour at the tank temperature, or else the value of the hour before.' }
+  - { input: electricity-of-one-machine@pump.Q_cef_ch, from: nothing, page: '657, 687', because: 'this machine does not heat the rooms, so it is never called for heating' }
+  - { input: electricity-of-one-machine@pump.W_aux_pro_ch, from: nothing, page: '657, 687', because: 'this machine does not heat the rooms, so it is never called for heating' }
+  - { input: electricity-of-one-machine@pump.Q_cef_fr, from: nothing, page: '657, 687', because: 'this machine does not cool, so it is never called for cooling' }
+  - { input: electricity-of-one-machine@pump.W_aux_pro_fr, from: nothing, page: '657, 687', because: 'this machine does not cool, so it is never called for cooling' }

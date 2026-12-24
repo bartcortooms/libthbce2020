@@ -16,7 +16,7 @@ things:
     part_of: generation
     words: [heats-rooms, cools-rooms, heats-or-cools, on-a-water-loop]
     words_for: { heating: [heater-without-a-tank] }
-    runs: { demand-on-heat-pumps-of-a-water-loop: all, heat-pump-at-full-load: [heating, cooling], heat-pump-in-an-hour: [heating, cooling], source-electricity-by-use: all }
+    runs: { demand-on-heat-pumps-of-a-water-loop: all, heat-pump-at-full-load: [heating, cooling], heat-pump-in-an-hour: [heating, cooling], source-electricity-by-use: all, electricity-of-one-machine: all }
   boiler:
     is: "the gas boiler of the loop"
     part_of: generation
@@ -67,8 +67,10 @@ expected:
   - { input: cooling-tower-on-a-water-loop@tower.theta_es_tour, from: cooling-tower-water@tower.theta_es_tour, page: 643 }
   - { input: generation-totals@generation.Q_cef_1_50, from: [heat-pump-in-an-hour@pump/heating.Q_cef_1_50, combustion-boiler@boiler.Q_cef_1_50], page: '640, 642' }
   - { input: generation-totals@generation.Q_cef_2_50, from: [heat-pump-in-an-hour@pump/cooling.Q_cef_2_50, cooling-tower-on-a-water-loop@tower.Q_cef_2_50], page: '639, 644' }
-  - { input: temperature-of-a-generation@generation.Q_req_tot_ar_ch, from: [pipes-between-groups@building.Q_sys_ch, combustion-boiler@boiler.Q_rest_ch], no_link: true, page: '643, 673', because: 'Eq. 1014 adds what the generation still missed in the hour before, and in a loop that is the rest of its boiler (p. 643). generation-control adds up another rest' }
-  - { input: generation-totals@generation.Q_rep_ch, from: combustion-boiler@boiler.Q_rest_ch, no_link: true, page: '643', because: 'in a loop the heat still missing is what its boiler could not give' }
+  - { input: temperature-of-a-generation@generation.Q_req_tot_ar_ch, from: without-effect, page: '664, 671 to 673', because: 'the networks of a water loop are fictitious and the heat pumps warm air (p. 664). Their temperature then comes from Eq. 1012 alone, which does not look at what was left over. Eq. 1014 would add the rest of the boiler (p. 643)' }
+  - { input: generation-totals@generation.Q_rep_ch, from: [combustion-boiler@boiler.Q_rest_ch, balance-of-a-water-loop@generation.Q_attente_chaud], page: '642, 643, 688', because: 'in a loop the heat still missing is what its boiler could not give, or what waits while the boiler is switched off' }
   - { input: generation-totals@generation.Q_rep_ecs, from: nothing, page: '688', because: 'hot water is left out' }
   - { input: generation-totals@generation.Q_cef_3_50, from: nothing, page: '637, 688', because: 'the loop makes no hot water: idfonction is 1 or 2' }
   - { input: combustion-boiler@boiler.Q_req_ecs, from: nothing, page: '637', because: 'the boiler of a loop only heats (idfougen = 1)' }
+  - { input: electricity-of-one-machine@pump.Q_cef_ecs, from: nothing, page: '657, 687', because: 'this machine makes no hot water, so it is never called for it' }
+  - { input: electricity-of-one-machine@pump.W_aux_pro_ecs, from: nothing, page: '657, 687', because: 'this machine makes no hot water, so it is never called for it' }

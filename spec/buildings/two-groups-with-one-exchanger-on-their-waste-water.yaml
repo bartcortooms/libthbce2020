@@ -54,6 +54,7 @@ things:
     words_for: { heating: [heater-without-a-tank] }
     runs: { combustion-boiler: all, boiler-performance: all, yearly-efficiency-of-a-heater: all, exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], yearly-energy-of-a-generation: all }
 has_none:
+  - { components: [electricity-of-one-machine], page: '637, 948', because: 'no heat pump works in this boiler room, so none stands on a water loop' }
   - { components: [losses-of-the-pipes-to-an-air-handling-unit, pipes-to-an-air-handling-unit], page: '568, 610', because: 'no air handling unit here has coils that a generation supplies, so there are no pipes to one' }
   - { components: [exchanger-for-cooling-with-the-ground], page: '963', because: 'no exchanger here takes cold from the ground or from ground water beside a machine' }
   - { components: [tank-draw-through-a-coil, tank-draw-through-a-coil-with-a-separate-backup], page: '1093, 1094', because: 'no coil in the tank takes heat out: the hot water itself is drawn, which Eq. 1773 counts by its volume' }

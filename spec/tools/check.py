@@ -11,7 +11,7 @@ import sys
 from fractions import Fraction
 
 from doubts import all_faults, doubt_faults
-from thspec import ROOT, SERVICES, Component, SpecError, SpecFault, run_of, runs_of, serves, elements, evaluate, jobs_in, parse_unit, read_yaml, real, side_by_side, words_in
+from thspec import ENERGY, ROOT, SERVICES, Component, SpecError, SpecFault, run_of, run_there, runs_of, serves, elements, evaluate, jobs_in, parse_unit, read_yaml, real, side_by_side, words_in
 import samples
 
 
@@ -244,8 +244,33 @@ def serving(component):
         if run_of(item, source) == 'same' and 'serves' in item and isinstance(item['serves'], dict) and path.exists():
             theirs = Component.beside(path.stem).data.get('runs') or {}
             faults += [f'{component.id}: {name}: {source} has no run {run}, so serves must leave it out of that run' for run in runs or SERVICES
-                       if run not in theirs and serves(item, name, source, output, run)]
-    return faults, missing
+                       if run not in theirs and run not in (item.get('names') or {}) and serves(item, name, source, output, run)]
+    return faults + names_of_runs(component), missing
+
+
+def names_of_runs(component):
+    """What is wrong with `names`: the run of a source for a run here that has another name."""
+    faults, runs = [], list(component.data.get('runs') or SERVICES)
+    for name, item in {**component.data['inputs'], **(component.data.get('state') or {})}.items():
+        if 'names' not in item:
+            continue
+        label, names = f'{component.id}: {name}: names', item['names']
+        if not isinstance(names, dict) or not names:
+            faults.append(f'{label} gives the run of the source for a run here')
+            continue
+        sources = [(source, output) for other, _, source, output in component.links() if other == name and run_of(item, source) == 'same' and (ROOT / 'components' / f'{source}.yaml').exists()]
+        if not sources:
+            faults.append(f'{label} belongs to run: same')
+        for here, there in names.items():
+            if here not in runs:
+                faults.append(f'{label}: the runs here are {", ".join(runs)}, and not {here}')
+            elif here == there:
+                faults.append(f'{label}: {here} has the same name: leave it out')
+            elif sources and not any(serves(item, name, source, output, here) for source, output in sources):
+                faults.append(f'{label}: no source with run: same serves {here}')
+            faults += [f'{label}: {source} has no run {there}' for source, output in sources
+                       if serves(item, name, source, output, here) and there not in (Component.beside(source).data.get('runs') or SERVICES)]
+    return faults
 
 
 # These run only in the arrangement that a `meaning` names, so without it there is no result to follow
@@ -315,6 +340,30 @@ def circles(component):
             if often in HOW_OFTEN and often != 'year-end' and path.exists() and (Component.beside(path.stem).data.get('how_often') or {}).get('is') == 'year-end'], []
 
 
+# The result of a whole year that was calculated before this one. A link means a result of the same calculation
+EARLIER_CALCULATION = {'solar-air-heating-need.Cef_ch'}
+NAME_OF_A_COMPONENT = re.compile(r'(?<![\w.-])[a-z]+(?:-[a-z]+)+(?![\w-])')
+
+
+def in_words(component):
+    """Energy whose `meaning` names the component that calculates it, and that has no `from`. A program that follows the links would never bring it.
+
+    The name of a component beside an entered value that it has too is no source."""
+    faults = []
+    for name, item in {**component.data['inputs'], **(component.data.get('state') or {})}.items():
+        if item.get('from') or item['unit'] not in ENERGY or f'{component.id}.{name}' in EARLIER_CALCULATION:
+            continue
+        words = {name, *re.findall(r'\w+', item.get('meaning', ''))}
+        for source in dict.fromkeys(NAME_OF_A_COMPONENT.findall(item.get('meaning', ''))):
+            if source == component.id or not (ROOT / 'components' / f'{source}.yaml').exists():
+                continue
+            data = Component.beside(source).data
+            entered = {key for key, given in data['inputs'].items() if not given.get('from')}
+            if words & set(data['outputs']) or (data.get('how_often') or {}).get('is') != 'once' and not words & entered:
+                faults.append(f'{component.id}: {name}: the meaning names {source} as the source of this energy, and there is no `from`')
+    return faults, []
+
+
 def joins(component):
     """The same for `collect`: how a link takes values from a list of another kind."""
     faults, missing = [], []
@@ -351,7 +400,7 @@ def doubts(component):
 
 def notation(component):
     """What is wrong, and what is missing."""
-    found = [part(component) for part in (options, times, joins, how_often, serving, arranged, circles, doubts)]
+    found = [part(component) for part in (options, times, joins, in_words, how_often, serving, arranged, circles, doubts)]
     return [text for faults, _ in found for text in faults], [text for _, missing in found for text in missing]
 
 

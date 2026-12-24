@@ -68,7 +68,7 @@ things:
     is: 'the gas boiler, the only heater of the boiler room'
     part_of: boiler-room
     words: [heats-rooms, heater-without-a-tank, not-in-a-cascade]
-    runs: { combustion-boiler: all, boiler-performance: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: all }
+    runs: { combustion-boiler: all, boiler-performance: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: [heater] }
   gas-of-the-boiler-room:
     is: 'the gas that the boiler room uses, to be shared between the floors'
     part_of: boiler-room
@@ -113,6 +113,7 @@ things:
     runs: { demand-shares-of-a-generation: [cooling] }
 
 has_none:
+  - { components: [electricity-of-one-machine], page: '637, 948', because: 'no heat pump works here, so none stands on a water loop' }
   - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
   - { components: [fans-of-the-emitters], page: '524', because: 'the emitters are radiators, without fans. The page speaks of fan coils and other emitters in ducts or cases' }
   - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }

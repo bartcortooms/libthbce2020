@@ -21,8 +21,8 @@ things:
     is: 'the generation of heat, cold and hot water'
     part_of: building
     with: [unit]
-    words: [heats-rooms, cools-rooms, heats-or-cools, makes-hot-water, not-in-a-cascade]
-    words_for: { heating: [heater-without-a-tank], cooling: [heater-without-a-tank] }
+    words: [heats-rooms, cools-rooms, heats-or-cools, makes-hot-water]
+    words_for: { heating: [heater-without-a-tank, in-a-cascade], cooling: [heater-without-a-tank, not-in-a-cascade], hot-water: [not-in-a-cascade] }
     runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: all, temperature-of-a-generation: all, generation-totals: all, demand-and-temperature-for-cooling: all, heat-of-several-heaters: [heating] }
   tank:
     is: 'the storage tank for hot water, with an electric backup element inside that warms half of it (f_aux = 0.5)'
@@ -33,8 +33,8 @@ things:
     is: 'the two heat pumps of the unit as one machine (sheet 16.19): it serves the rooms at once and is the main heater of the tank'
     part_of: tank
     with: [unit]
-    words: [heats-rooms, cools-rooms, heats-or-cools, makes-hot-water, main-heater, heat-pump-without-limits, not-in-a-cascade]
-    words_for: { heating: [heater-without-a-tank], cooling: [heater-without-a-tank] }
+    words: [heats-rooms, cools-rooms, heats-or-cools, makes-hot-water, main-heater, heat-pump-without-limits]
+    words_for: { heating: [heater-without-a-tank, in-a-cascade], cooling: [heater-without-a-tank, not-in-a-cascade], hot-water: [not-in-a-cascade] }
     runs: { heat-pump-air-source: all, compact-unit-air-for-hot-water: all, heat-pump-at-full-load: [heating, cooling, hot-water], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], compact-unit-in-an-hour: all, demand-on-a-machine-that-cools: all, demand-on-one-of-several-heaters: [heating] }
   element:
     is: 'the electric element in the tank'
@@ -66,13 +66,13 @@ left_out:
 
 expected:
   - { input: balanced-ventilation-with-a-heat-pump@unit.Q_sys_fr, from: cooling-need-with-drying@group.Q_sys_fr_tot_em, page: '529, 1710', because: 'the cold of the rooms, with that which dries the air (Eq. 828), before the unit calculates it again' }
-  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_2_50, generation-totals@generation.Q_cef_gen_3_50], zero: [tank-totals-with-a-backup@tank.Q_cef_3_engen_ap, tank-totals@tank.Q_cef_3_engen], page: '1389, 1390', because: 'one generation, one group, electricity only' }
+  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_2_50, generation-totals@generation.Q_cef_gen_3_50], zero: [heat-of-several-heaters@generation/heating.Q_cef_engen_compte, tank-totals-with-a-backup@tank.Q_cef_3_engen_ap, tank-totals@tank.Q_cef_3_engen], page: '1389, 1390', because: 'one generation, one group, electricity only' }
   - { input: energy-use-of-a-zone-or-building@building.W_ventmoy, from: balanced-ventilation-with-a-heat-pump@unit.W_aux_v_gr_recalcule, page: '1390, 1713, 1722, 1725', because: 'replaces the first pass, do not add both' }
   - { input: own-electricity-of-a-building@building.W_elec_cons, from: [energy-use-of-a-zone-or-building@building.W_elec_cons_ch, energy-use-of-a-zone-or-building@building.W_elec_cons_fr, energy-use-of-a-zone-or-building@building.W_elec_cons_ecs, energy-use-of-a-zone-or-building@building.W_elec_cons_ecl, energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist, electricity-of-appliances@building.W_cef_mobilier], zero: [energy-use-of-a-zone-or-building@building.W_elec_cons_depl], page: '1390, 1391, 1392, 1394', because: 'one item for each use, no totals; no lift in one home' }
   - { input: own-electricity-of-a-building@building.W_elec_tous_usages_autre, from: nothing, page: 1393, because: 'no other building shares the panels' }
   - { input: cep-of-a-building@building.Q_imp, from: own-electricity-of-a-building@building.W_elec_IMP, zero: [energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ch_bois, energy-use-of-a-zone-or-building@building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building@building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building@building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building@building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building@building.Q_cef_fr_bois, energy-use-of-a-zone-or-building@building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building@building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building@building.Q_cef_ecs_reseau], page: '1366, 1367, 1394', because: 'every use that W_elec_IMP holds, not W_elec_tous_usages_IMP, which has the plug loads' }
   - { input: recovered-losses@group.phi_dec_vc_sto, from: nothing, page: '1196, 1338', because: 'only for decentralised tanks of shared systems; this tank goes through phi_vc_tot' }
-  - { input: recovered-losses@group.phi_dec_vc_gnr, from: nothing, page: '1196, 1338', because: 'the same; these heaters go through phi_vc_tot' }
+  - { input: recovered-losses@group.phi_dec_vc_gnr, from: nothing, page: '1338', because: 'only for a central production with tanks or backup heaters in the homes (Eq. 2359). There is none' }
   - { input: pipes-between-groups@group.Q_sys_ch_ds, from: balanced-ventilation-with-a-heat-pump@unit.Q_sys_ch_recalcule, page: '585, 1722, 1725', because: 'the pipes of the group are fictive and lose nothing; the need after the unit is recalculated' }
   - { input: heating-and-cooling-need@group.Aut_ch_pro, from: running-season-of-a-group@group.Aut_ch_eff, page: '524, 554, 555', because: 'the effective season in Th-C' }
   - { input: heating-and-cooling-need@group.Aut_fr_pro, from: running-season-of-a-group@group.Aut_fr_eff, page: '524, 554, 555', because: 'the effective season in Th-C' }

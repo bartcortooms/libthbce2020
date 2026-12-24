@@ -1,6 +1,6 @@
 id: balanced-ventilation-with-recirculated-air
 title: Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -57,7 +57,7 @@ inputs:
   A_cond_recyclage_saisi: { unit: m**2, meaning: 'outer area of these ducts, inside and outside the heated volume (Table 401, p. 1711). No effect if it is not known, for example 0' }
   R_recyclage: { unit: m**2*K/W, meaning: thermal resistance of the part of these ducts outside the heated volume }
   Ratvc_recyclage: { unit: '1', meaning: 'share of the area of these ducts in the heated volume, 0 to 1 (Table 401, p. 1711)' }
-  Pvent_rep_modeCH: { unit: W, meaning: 'power of the extract fan while the unit heats (Table 401, p. 1711), without the part that overcomes the resistance of the coil of the heat pump: see balanced-ventilation-with-a-heat-pump' }
+  Pvent_rep_modeCH: { unit: W, meaning: 'power of the extract fan while the unit heats (Table 401, p. 1711), without the part that overcomes the resistance of the coil of the heat pump. That part is in the tested power of the machine (pp. 1704 and 1705)' }
   Pvent_sou_modeCH: { unit: W, meaning: the same for the supply fan }
   Pvent_rep_modeFR: { unit: W, meaning: 'power of the extract fan while it cools, or 0' }
   Pvent_sou_modeFR: { unit: W, meaning: 'the same for the supply fan, or 0' }

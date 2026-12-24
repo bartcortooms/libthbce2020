@@ -9,7 +9,8 @@ things:
   generation:
     is: 'the generation of the home: the tank with its two machines'
     part_of: building
-    words: [heats-rooms, makes-hot-water, not-in-a-cascade]
+    words: [heats-rooms, makes-hot-water]
+    words_for: { heating: [in-a-cascade], hot-water: [not-in-a-cascade] }
     runs: { generation-control: all, temperature-of-a-generation: all, generation-totals: all, recovered-losses: all, heat-of-several-heaters: [heating] }
   tank:
     is: 'the tank with a cold bottom and a hot top (sheet 16.21)'
@@ -54,7 +55,7 @@ expected:
   - { input: generation-totals@generation.Q_rep_ch, from: [heat-of-several-heaters@generation/heating.Q_rep], page: 677, because: 'Eq. 1028: the demand less what the heaters gave' }
   - { input: generation-totals@generation.Q_cef_3_50, from: [cold-store-totals@tank.Q_cef_3_50], page: 1811, because: 'Qcef(3;50) of the assembly: p. 1811 in the heating season, p. 1804 when idEcs_seul = 1' }
   - { input: generation-totals@generation.phi_vc_sto, from: [cold-store-totals@tank.phi_vc_sto], page: 1804, because: 'phi_vc = Pe, added to the generation by Eq. 1058 (p. 688) if it stands in the heated volume' }
-  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_3_50], zero: [generation-totals@generation.Q_cef_gen_2_50], page: 1389, because: 'Eq. 2497; one group, so its share is the whole generation (p. 948). Only electricity; no cooling here' }
+  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_3_50], zero: [generation-totals@generation.Q_cef_gen_2_50, heat-of-several-heaters@generation/heating.Q_cef_engen_compte], page: 1389, because: 'Eq. 2497; one group, so its share is the whole generation (p. 948). Only electricity; no cooling here' }
   - { input: cold-store-zones@tank/draw-1|draw-2|draw-3|draw-4.Q_inj_3, from: nothing, page: 1805, because: 'step E1 only moves water; no heat is injected' }
   - { input: cold-store-zones@tank/hot-water.Q_inj_3, from: [cold-store-water-heat-pump@water-machine/hot-water.Q_fou_ball], page: 1807, because: 'step E5: T3 rises by Qfou_ball_PAC_Eau_Eau - Pe3. Zero outside the heating season, when the machine is off (p. 1804)' }
   - { input: cold-store-zones@tank/co2-hot-water.Q_inj_3, from: nothing, page: 1808, because: 'step E8: the heat enters as a volume Vb of water at the set temperature in zone 4, not as heat in zone 3' }
@@ -129,7 +130,7 @@ expected:
   - { input: generation-totals@generation.Q_rep_ecs, from: nothing, page: '675, 688', because: 'no hot water, or it comes from a tank, whose rest does not count: see the reading rest-of-a-tank of generation-totals' }
   - { input: cold-store-zones@tank/draw-1|draw-2|draw-3|draw-4|co2-hot-water|rooms|co2-rooms.Q_sout, from: nothing, page: '1807, 1813', because: 'the heat pump takes heat from zone 1 in the steps E5 and C4 only, the runs hot-water and heating' }
   - { input: cold-store-zones@tank/draw-1|draw-2|draw-3|draw-4|hot-water|rooms|heating.Q_fou_ball_CO2, from: nothing, page: '1808, 1815', because: 'the CO2 machine gives its heat in the steps after these: E8 and C7' }
-  - { input: cold-store-zones@tank/co2-rooms.Q_fou_ball_CO2, from: cold-store-co2-heat-pump@co2-machine/heating.Q_fou_ball, no_link: true, page: '1811, 1815', because: 'the link is that of the hot water, and a link names one run of its source. The meaning of the input says this one' }
+  - { input: cold-store-zones@tank/co2-rooms.Q_fou_ball_CO2, from: cold-store-co2-heat-pump@co2-machine/heating.Q_fou_ball, page: '1811, 1815' }
   - { input: cold-store-water-heat-pump@water-machine/hot-water.Q_rest_ch_avant, from: without-effect, page: '1807', because: 'the heat that the rooms miss counts in the run for heating only' }
   - { input: generation-totals@generation.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }
   - { input: recovered-losses@generation.phi_dec_vc_gnr, from: nothing, page: '1338', because: 'only for a central production with tanks or backup heaters in the homes (Eq. 2359). There is none' }

@@ -3087,6 +3087,32 @@
     "part_repos_fr": 0,
     "part_repos_ch": 1
    }
+  },
+  {
+   "id": "random-103",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "all-three",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_a_refroidi": 0,
+    "tau_charge_fr": 0,
+    "tau_charge_ecs": 0.494,
+    "R_fonctecs": 0.494,
+    "tau_charge_ch": 1,
+    "R_pui_dispo": 0.506
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0.494,
+    "part_aux_ch": 0.506
+   },
+   "intermediate": {
+    "Rat_ecs": 0.494,
+    "part_repos_fr": 0,
+    "part_repos_ch": 1
+   }
   }
  ]
 }

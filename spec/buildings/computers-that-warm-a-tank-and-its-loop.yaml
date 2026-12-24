@@ -26,7 +26,7 @@ things:
     is: 'the boiler with computers, the main heater of the tank'
     part_of: tank
     words: [makes-hot-water, main-heater]
-    runs: { tank-temperature-at-the-exchanger: [base], exchanger-of-a-tank-heater: [base], boiler-with-computers: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: all }
+    runs: { tank-temperature-at-the-exchanger: [base], exchanger-of-a-tank-heater: [base], boiler-with-computers: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: [heater] }
   element:
     is: 'the electric element in the upper half of the tank'
     part_of: tank
@@ -45,7 +45,7 @@ has_none:
 
 left_out:
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'whether the building has a lift or an escalator is not described. Its electricity would come on top' }
-  - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes, losses-of-the-heating-pipes, losses-of-the-cooling-pipes, pumps-of-cooling-with-the-ground, fans-of-the-emitters, emitter-cooled-by-the-ground], page: '585, 608', because: 'the rooms have another generation, which is not described' }
+  - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes, losses-of-the-heating-pipes, losses-of-the-cooling-pipes, pumps-of-cooling-with-the-ground, fans-of-the-emitters, emitter-cooled-by-the-ground], page: '524, 585, 608, 986', because: 'the rooms have another generation, which is not described. Its pipes, pumps and fans would add losses and electricity' }
 
 expected:
   - { input: generation-totals@generation.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }
@@ -124,9 +124,9 @@ expected:
   - { input: tank-thermostat-of-a-backup@tank.V_4, from: [tank-losses@tank.V_z], page: '1091, 1110', because: 'half of the tank is warmed, so the four zones are equal' }
   - { input: tank-totals@tank.theta_c_base, from: [setpoint-of-a-backup@tank.theta_c_ap], page: '1162' }
   - { input: tank-totals@tank.Q_req_CH, from: nothing, page: '1155-1156' }
-  - { input: tank-totals@tank.phi_vc_base, from: nothing, page: '1163, 1674' }
+  - { input: tank-totals@tank.phi_vc_base, from: nothing, page: '1163, 1674', because: 'Table 397 lists no loss to the rooms among the results of these boilers' }
   - { input: tank-totals@tank.Q_req_ECS, from: [generation-control@generation/hot-water.Q_req], page: '673, 1152, 1159' }
-  - { input: tank-totals@tank.W_aux_pro, from: nothing, page: '1163, 1674', because: '0: the auxiliaries are in Q_cons already' }
+  - { input: tank-totals@tank.W_aux_pro, from: nothing, page: '1163, 1674, 1675', because: '0: the auxiliaries are in Q_cons already (Eq. 3151)' }
   - { input: tank-totals-with-a-backup@tank.Q_req_CH, from: nothing, page: '1155-1156' }
   - { input: tank-totals-with-a-backup@tank.Q_req_ECS, from: [generation-control@generation/hot-water.Q_req], page: '1152, 1163' }
   - { input: tank-totals-with-a-backup@tank.Q_cons_ap, from: [joule-generator@element/hot-water.Q_cons], page: '1163, 692' }
@@ -159,3 +159,4 @@ expected:
   - { input: tank-thermostat-of-a-backup@tank.theta_b3_base, from: [tank-zones@tank/base.theta_b3], page: '1110, 1161' }
   - { input: tank-thermostat-of-a-backup@tank.theta_b4_base, from: [tank-zones@tank/base.theta_b4], page: '1110, 1161' }
   - { input: yearly-efficiency-of-a-heater@computers.Q_fou_ch, from: nothing, page: '942, 1672', because: 'these boilers never heat rooms' }
+  - { input: yearly-efficiency-of-a-heater@computers.W_aux, from: nothing, page: '1674, 1675', because: 'Table 397 lists no Waux,pro among the results of these boilers, and Qcons holds the auxiliaries (Eq. 3151). See the reading standby-as-an-auxiliary of boiler-with-computers' }

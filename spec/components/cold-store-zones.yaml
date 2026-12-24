@@ -1,6 +1,6 @@
 id: cold-store-zones
 title: Temperatures in a tank with a cold reserve after each step of the hour
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -30,7 +30,7 @@ inputs:
   phi_pertes_2: { unit: W, from: cold-store-losses, serves: { cold-store-losses: hot-water }, meaning: the same for zone 2 }
   phi_pertes_3: { unit: W, from: cold-store-losses, serves: { cold-store-losses: hot-water }, meaning: the same for zone 3 }
   phi_pertes_4: { unit: W, from: cold-store-losses, serves: { cold-store-losses: hot-water }, meaning: the same for zone 4 }
-  Q_fou_ball_CO2: { unit: Wh, from: cold-store-co2-heat-pump.Q_fou_ball, run: hot-water, serves: { cold-store-co2-heat-pump.Q_fou_ball: co2-hot-water }, meaning: 'heat that the CO2 heat pump gives to the tank. The link is that of co2-hot-water. In co2-rooms it is the run heating. 0 in the other runs' }
+  Q_fou_ball_CO2: { unit: Wh, from: cold-store-co2-heat-pump.Q_fou_ball, run: same, names: { co2-hot-water: hot-water, co2-rooms: heating }, serves: { cold-store-co2-heat-pump.Q_fou_ball: [co2-hot-water, co2-rooms] }, meaning: 'heat that the CO2 heat pump gives to the tank: that of its run hot-water in co2-hot-water (step E8, p. 1808), and that of its run heating in co2-rooms (step C7, p. 1815). 0 in the other runs' }
 
 runs:
   draw-1: { page: 1805, meaning: 'the first draw for hot water, step E1. The names of the runs are ours' }

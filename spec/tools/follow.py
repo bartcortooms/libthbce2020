@@ -17,12 +17,12 @@ from functools import cache
 
 import yaml
 
-from thspec import ROOT, Component, read_yaml, runs_of, serves
+from thspec import ENERGY, ROOT, Component, read_yaml, run_there, runs_of, serves
 
 SERVICES = {'heating': 'heats-rooms', 'cooling': 'cools-rooms', 'hot-water': 'makes-hot-water'}
 # How a name says its service: Q_sys_ch, Q_fou_ECS, Q_cef_3_50
 NAMES = {'heating': r'_ch(?![a-z])|_CH(?![A-Z])|_1_(40|50|60|engen)|^rooms-', 'cooling': r'_fr(?![a-z])|_2_(50|60)', 'hot-water': r'ecs|ECS|_3_(50|60|engen)|_e_|^draw-'}
-# Where a tank takes something from its heaters, these are asked of the heater
+# Where a tank or a generation takes something from its heaters, these are asked of the heater
 OF_THE_HEATER = {'main-heater', 'backup-heater', 'for-a-water-loop'}
 # and these are always asked of the tank, also where its heater takes something
 OF_THE_TANK = {'rooms-only', 'hot-water-only', 'backup-in-the-tank', 'four-equal-zones', 'heating-draws-from-the-tank', 'not-on-a-shared-solar-loop', 'not-behind-a-central-solar-tank'}
@@ -37,8 +37,6 @@ OF_THE_GENERATION = {'in-a-cascade', 'not-in-a-cascade'}
 BELONGS = {'taps-on-this-system', 'taps-draining-to-this-tank', 'networks-of-this-group', 'networks-on-this-shared-network', 'systems-of-this-group', 'in-this-generation', 'machine-on-this-source', 'borders-this-space',
            'part-of-this-whole', 'for-the-same-whole'}
 OF_A_PAIR = {'emitter-on-this-network', 'loop-of-this-tank'} | BELONGS
-# In these units an input is energy, if a component calculates it during the year. What is found once, before the first hour, is data
-ENERGY = {'Wh', 'kWh', 'W', 'kW', 'Wh/m**2', 'kWh/m**2'}
 # The network of an air handling unit (sheet 8.11). It asks for heat or cold beside the rooms, also where it is part of them (pp. 656 and 668)
 AIR_UNIT = 'pipes-to-an-air-handling-unit'
 # What runs for the rooms, which are no network although they have pipes, and for the heaters
@@ -276,7 +274,7 @@ class Building:
             if run and not serves(item, name, source, output, run):
                 continue
             words = listed(given.get(link)) if isinstance(given, dict) else listed(given)
-            wanted = [(run if r == 'same' else r, more) for r, more in runs_of(item, source)]
+            wanted = [(run_there(item, r, run), more) for r, more in runs_of(item, source)]
             before = listed(self.things[thing].get('after')) if 'heater-before-this-one' in words else None
             if before is not None:
                 near = [t for one in before for t in (one, *self.above(one)) if t not in self.above(thing) or t in self.running('tank-totals')]

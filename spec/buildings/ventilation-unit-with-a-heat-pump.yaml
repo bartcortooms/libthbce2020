@@ -28,7 +28,7 @@ things:
     part_of: rooms-generation
     with: [unit]
     words: [heats-rooms, heater-without-a-tank]
-    runs: { heat-pump-air-source: all, heat-pump-at-full-load: all, heat-pump-extract-air-limit: all, heat-pump-in-an-hour: [heating], source-electricity-by-use: all, heat-pump-air-source-fans: all }
+    runs: { heat-pump-air-source: all, heat-pump-at-full-load: all, heat-pump-extract-air-limit: all, heat-pump-in-an-hour: [heating], source-electricity-by-use: all, electricity-of-one-machine: all, heat-pump-air-source-fans: all }
   water-generation:
     is: 'the generation for hot water'
     part_of: building
@@ -141,7 +141,7 @@ expected:
   - { input: generation-totals@water-generation.Nb_sousdim_ch_1, from: generation-totals@water-generation.Nb_sousdim_ch, page: 688, because: 'Its own result of the hour before.' }
   - { input: generation-totals@rooms-generation.phi_vc_sto, from: nothing, page: 688, because: 'Empty list: this generation has no tank.' }
   - { input: temperature-of-a-generation@rooms-generation.theta_aval_ch_1, from: without-effect, page: 672, because: 'The network is of the kind on air: Eq. 1012 does not use the hour before. It would be its own theta_aval_ch.' }
-  - { input: temperature-of-a-generation@water-generation.theta_aval_ch_1, from: without-effect, page: 671, because: 'This generation does not heat rooms. It would be its own theta_aval_ch.' }
+  - { input: temperature-of-a-generation@water-generation.theta_aval_ch_1, from: without-effect, page: '672', because: 'This generation does not heat rooms. It would be its own theta_aval_ch.' }
   - { input: tank-losses@tank.theta_amb, from: air-around-the-generation@water-generation.theta_amb, page: '670, 1092, 1156', because: 'The tank stands where its generation stands.' }
   - { input: tank-totals@tank.theta_c_base, from: setpoint-of-a-tank@tank.theta_c_base, page: 1162 }
   - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.theta_entrant, from: hot-water-pipes-between-groups@group.theta_entrant_prim_e, page: '1159, 1105', because: 'Eq. 1951: mean of cold water and returning loop water by their flows.' }
@@ -177,3 +177,7 @@ expected:
   - { input: group-gains@group/without-power|convective-power|radiant-power.phi_sys_rad, from: nothing, page: '319', because: 'these three runs take 0 or a trial power of 10 W per m², which the page gives, and nothing from the emitters' }
   - { input: tank-totals@tank.Q_w_sto_unit_report_ch, from: nothing, page: '1156, 1160', because: 'the tank is for hot water only (Id_fousto = 3), so the second step, for the rooms, is not done' }
   - { input: tank-totals@tank.phi_vc_base, from: nothing, page: '692', because: 'an electric element has no losses' }
+  - { input: electricity-of-one-machine@pump.Q_cef_fr, from: nothing, page: '657, 687', because: 'this machine does not cool, so it is never called for cooling' }
+  - { input: electricity-of-one-machine@pump.Q_cef_ecs, from: nothing, page: '657, 687', because: 'this machine makes no hot water, so it is never called for it' }
+  - { input: electricity-of-one-machine@pump.W_aux_pro_fr, from: nothing, page: '657, 687', because: 'this machine does not cool, so it is never called for cooling' }
+  - { input: electricity-of-one-machine@pump.W_aux_pro_ecs, from: nothing, page: '657, 687', because: 'this machine makes no hot water, so it is never called for it' }

@@ -112,7 +112,6 @@
   1051: { page: 685, kind: setting, of: [1019, 1025, 1041], compare: differs, in: heater-that-takes-turns.id_fonction, reading: heater-that-takes-turns.service-of-the-first-call }
   1052: { page: 687, kind: repeats, of: 1034, compare: names }
   1053: { page: 687, kind: says, in: heat-pump-source-pumps.W_aux_am_gnr, prints: 'For all generators 1 to N on source SA: [Waux,am(gnr)(h)] = CalculAuxAmont(SA)([tau_charge(gnr)(h)])' }
-  1054: { page: 687, kind: used, in: yearly-efficiency-of-a-heater.W_aux, prints: 'Waux(gnr,gr)(h) += Waux,am(gnr)(h)' }
 
 '8.20':
   1122: { page: 716, kind: missing, prints: 'Default of warm-air heaters: Rpint = C + D x Log Pn, in % (Table 126: C = 77 standard, 83 condensing, D empty)', note: 'Warm-air heaters (types 106 and 107), mostly in halls and workshops. Rare in a home' }
@@ -268,7 +267,7 @@
   2014: { page: 1188, kind: repeats, of: 1033, compare: differs, in: [heat-of-several-heaters, demand-on-one-of-several-heaters], reading: heat-of-several-heaters.heat-under-the-name-of-cooling }
   2015: { page: 1189, kind: repeats, of: 1034, compare: names }
   2016: { page: 1190, kind: says, of: 1053, compare: identical, in: [heat-pump-source-pumps.W_aux_am_gnr, heat-pump-air-source-fans.W_aux_am_gnr] }
-  2017: { page: 1190, kind: repeats, of: 1054, compare: names, in: yearly-efficiency-of-a-heater.W_aux }
+  2017: { page: 1190, kind: repeats, of: 1054, compare: names, in: electricity-of-one-machine.W_aux }
   2018: { page: 1190, kind: repeats, of: 1055, compare: differs, reading: source-electricity-by-use.heating-booked-as-cooling }
   2019: { page: 1192, kind: repeats, of: 1059, compare: differs, reading: generation-totals.hour-of-a-restart }
   2020: { page: 1192, kind: repeats, of: 1060, compare: names }

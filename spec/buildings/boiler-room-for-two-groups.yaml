@@ -21,8 +21,8 @@ things:
   generation:
     is: 'the boiler room'
     part_of: building
-    words: [heats-rooms, makes-hot-water, not-in-a-cascade]
-    words_for: { heating: [heater-without-a-tank] }
+    words: [heats-rooms, makes-hot-water]
+    words_for: { heating: [heater-without-a-tank, in-a-cascade], hot-water: [not-in-a-cascade] }
     runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: all, temperature-of-a-generation: all, generation-totals: all, heat-of-several-heaters: [heating] }
   electricity:
     is: 'the electricity that the boiler room uses, to be shared'
@@ -46,8 +46,9 @@ things:
     part_of: tank
     words: [heats-rooms, makes-hot-water, main-heater]
     words_for: { heating: [heater-without-a-tank] }
-    runs: { combustion-boiler: all, boiler-performance: all, yearly-efficiency-of-a-heater: all, exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], yearly-energy-of-a-generation: all }
+    runs: { combustion-boiler: all, boiler-performance: all, yearly-efficiency-of-a-heater: all, exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], yearly-energy-of-a-generation: [heater] }
 has_none:
+  - { components: [electricity-of-one-machine], page: '637, 948', because: 'no heat pump works in this boiler room, so none stands on a water loop' }
   - { components: [exchanger-for-cooling-with-the-ground], page: '963', because: 'no exchanger here takes cold from the ground or from ground water beside a machine' }
   - { components: [tank-draw-through-a-coil, tank-draw-through-a-coil-with-a-separate-backup], page: '1093, 1094', because: 'no coil in the tank takes heat out: the hot water itself is drawn, which Eq. 1773 counts by its volume' }
   - { components: [tank-warmed-through-pipes], page: '1097, 1156', because: 'the heater gives its heat inside the tank, in the lowest zone (Eq. 1947), and not through water that enters higher up' }
@@ -69,7 +70,7 @@ expected:
   - { input: generation-totals@generation.Q_cef_3_50, from: [tank-totals@tank.Q_cef_3_50], page: '688, 1163', because: 'the tank reports what its boiler used (Eq. 1960). The heater in the loop is no heater of the generation; Eq. 1057 adds it apart' }
   - { input: generation-totals@generation.phi_vc, from: [tank-totals@tank.phi_vc_gnr], page: '688, 1163', because: 'Eq. 1962: the tank already reports the losses of its boiler, which are one figure for both services' }
   - { input: generation-totals@generation.phi_vc_sto, from: [tank-totals@tank.phi_vc_sto], page: '688, 1163', because: 'Eq. 1058, 1961' }
-  - { input: energy-of-a-generation-by-group@gas/heating.Q_cef, from: [combustion-boiler@boiler.Q_cef_1_engen], zero: [tank-totals@tank.Q_cef_1_engen], page: '688, 708, 1156', because: 'the boiler heats the rooms at once' }
+  - { input: energy-of-a-generation-by-group@gas/heating.Q_cef, from: [heat-of-several-heaters@generation/heating.Q_cef_engen_compte], zero: [tank-totals@tank.Q_cef_1_engen], page: '670, 673, 688', because: 'the gas for the rooms, of which that of an hour of a restart does not count. For a cascade with one heater see the reading only-heater-in-a-restart of heat-of-several-heaters' }
   - { input: energy-of-a-generation-by-group@gas/hot-water.Q_cef, from: [tank-totals@tank.Q_cef_3_engen], page: '688, 1163', because: 'the tank reports the gas of its boiler (Eq. 1960)' }
   - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.Q_inj_1, from: nothing, page: '1104, 1159', because: '0: no heat is given to the tank during the draws' }
   - { input: tank-zones@tank/heating.Q_inj_1, from: combustion-boiler@boiler.Q_fou_ecs, page: '1097, 1151, 1156', because: 'the boiler as heater of the tank, in zone 1 (Eq. 1786, 1946, 1947)' }

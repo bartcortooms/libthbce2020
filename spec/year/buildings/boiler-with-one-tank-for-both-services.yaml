@@ -50,7 +50,7 @@ order:
     - electricity-of-appliances@building
     - energy-use-of-a-zone-or-building@building
     - own-electricity-of-a-building@building
-  end: [cooling-lump-sum@building, cep-of-a-building@building, yearly-energy-of-a-generation@boiler, yearly-efficiency-of-a-heater@boiler]
+  end: [cooling-lump-sum@building, cep-of-a-building@building, yearly-energy-of-a-generation@boiler/heater, yearly-efficiency-of-a-heater@boiler]
 given:
   # each draw starts from what the draw before it left. The links hold for the first draw of each service
   - { input: tank-draw@tank/draw-2|draw-3|draw-4|rooms-2|rooms-3|rooms-4.theta_b1_before, is: '[tank-zones@tank.theta_b1]' }
@@ -64,14 +64,14 @@ given:
   - { input: tank-totals@tank.Q_req_CH, is: '0 if [heat-of-several-heaters@generation/heating.hors_compte][0] == 1 else [generation-control@generation/heating.Q_req]' }
   # the words of poste and energie in data stand in this order
   - input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr
-    is: 'all_of([generation-totals@generation.Q_cef_gen_1_50], [generation-totals@generation.Q_cef_gen_3_50], [tank-totals@tank.Q_cef_1_engen], [tank-totals@tank.Q_cef_3_engen])'
+    is: 'all_of([generation-totals@generation.Q_cef_gen_1_50], [generation-totals@generation.Q_cef_gen_3_50], [heat-of-several-heaters@generation/heating.Q_cef_engen_compte], [tank-totals@tank.Q_cef_3_engen])'
   # all eight uses, also the cooling that this generation does not have: the place in the list says which use it is
   - input: own-electricity-of-a-building@building.W_elec_cons
     is: 'all_of([energy-use-of-a-zone-or-building@building.W_elec_cons_ch], [energy-use-of-a-zone-or-building@building.W_elec_cons_fr], [energy-use-of-a-zone-or-building@building.W_elec_cons_ecs], [energy-use-of-a-zone-or-building@building.W_elec_cons_ecl], [energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent], [energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist], [energy-use-of-a-zone-or-building@building.W_elec_cons_depl], [electricity-of-appliances@building.W_cef_mobilier])'
   # sums over the year, one amount for each word of poste and energie
   - input: cep-of-a-building@building.Q_imp
     is: "all_of(year('own-electricity-of-a-building@building.W_elec_IMP'), year('energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz'), year('energy-use-of-a-zone-or-building@building.Q_cef_ecs_gaz'))"
-  - input: yearly-energy-of-a-generation@boiler.Q_cef
+  - input: yearly-energy-of-a-generation@boiler/heater.Q_cef
     is: "all_of(year('combustion-boiler@boiler.Q_cef_1_engen'), year('combustion-boiler@boiler.Q_cef_3_engen'), year('combustion-boiler@boiler.Q_cef_1_50'), year('combustion-boiler@boiler.Q_cef_3_50'))"
   - { input: yearly-efficiency-of-a-heater@boiler.W_aux, is: "hours('combustion-boiler@boiler.W_aux_pro')" }
 hours:      # the three hours of the .json file: the first after hour `after` in which `first_with` holds, neither at 9 h nor at the start of a day

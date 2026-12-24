@@ -21,7 +21,7 @@ things:
     is: 'the heat pump with a gas engine'
     part_of: machine-generation
     words: [heats-rooms, cools-rooms, heats-or-cools, heater-without-a-tank, not-in-a-cascade]
-    runs: { heat-pump-air-source: all, gas-engine-heat-pump-at-full-load: [heating, cooling], gas-engine-heat-pump-in-an-hour: [heating, cooling], demand-on-a-machine-that-cools: all, source-electricity-by-use: all, heat-pump-air-source-fans: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: all }
+    runs: { heat-pump-air-source: all, gas-engine-heat-pump-at-full-load: [heating, cooling], gas-engine-heat-pump-in-an-hour: [heating, cooling], demand-on-a-machine-that-cools: all, source-electricity-by-use: all, electricity-of-one-machine: all, heat-pump-air-source-fans: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: [heater] }
   water-generation:
     is: 'the generation for hot water'
     part_of: building
@@ -53,7 +53,7 @@ has_none:
   - { components: [tank-warmed-through-pipes], page: '1097, 1156', because: 'the heater gives its heat inside the tank, in the lowest zone (Eq. 1947), and not through water that enters higher up' }
   - { components: [exchanger-for-hot-water-in-an-hour, tank-that-keeps-a-loop-warm], page: '1138', because: 'no exchanger for hot water stands beside the tank, so there is no pump for one' }
   - { components: [tank-draw-for-heating-through-an-exchanger], page: '1118, 1120', because: 'no exchanger for the heating stands beside the tank, so there is no pump for one' }
-  - { components: [fans-of-the-emitters], page: '908', because: 'the fans of the indoor units are in the power of the machine: see the reading fans-of-the-indoor-units of gas-engine-heat-pump-in-an-hour' }
+  - { components: [fans-of-the-emitters], page: '908', because: 'the fans of the indoor units are in the power of the machine (Eq. 1371): gas-engine-heat-pump-part-load-data has them' }
 
 left_out:
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'whether the building has a lift or an escalator is not described. Its electricity would come on top' }
@@ -140,3 +140,5 @@ expected:
   - { input: generation-totals@water-generation.W_aux_am_gnr, from: nothing, page: '687', because: 'the fans belong to the machine of the other generation. An electric element has no source' }
   - { input: tank-totals@tank.Q_w_sto_unit_report_ch, from: nothing, page: '1156, 1160', because: 'the tank is for hot water only (Id_fousto = 3), so the second step, for the rooms, is not done' }
   - { input: tank-totals@tank.phi_vc_base, from: nothing, page: '692', because: 'an electric element has no losses' }
+  - { input: electricity-of-one-machine@machine.Q_cef_ecs, from: nothing, page: '657, 687', because: 'this machine makes no hot water, so it is never called for it' }
+  - { input: electricity-of-one-machine@machine.W_aux_pro_ecs, from: nothing, page: '657, 687', because: 'this machine makes no hot water, so it is never called for it' }

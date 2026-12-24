@@ -1,6 +1,6 @@
 id: heat-moved-between-rooms
 title: What a machine that heats some rooms while it cools others uses in one hour
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -57,12 +57,14 @@ equations:
   tau_charge_ch: { unit: '1', eq: '979', page: 652, is: tau_charge_appel if travaille_en_chaud == 1 else 0 * tau_charge_appel, meaning: 'load of the machine for heating. The name is ours: the page has one load for both' }
   tau_charge_fr: { unit: '1', eq: '979', page: 651, is: 0 * tau_charge_froid if travaille_en_chaud == 1 else tau_charge_froid, meaning: 'the same for cooling. Of the two one is always 0, and their sum is the printed τcharge' }
   W_aux_pro: { unit: Wh, eq: '979', page: '651, 652', is: W_aux_pro_appel if travaille_en_chaud == 1 else W_aux_pro_fr, meaning: 'power at rest in this hour, already in Q_cons. The page also puts it in Waux, the sum of all auxiliaries' }
+  W_aux_pro_chaud: { unit: Wh, eq: '979', page: 652, is: W_aux_pro_appel if travaille_en_chaud == 1 else 0 * W_aux_pro_appel, meaning: 'the part of it that belongs to the heating. The name is ours, for the components that count each service apart' }
+  W_aux_pro_froid: { unit: Wh, eq: '979', page: 651, is: 0 * W_aux_pro_fr if travaille_en_chaud == 1 else W_aux_pro_fr, meaning: 'the part that belongs to the cooling. Of the two one is always 0' }
   eta_eff_ch: { unit: '1', eq: '979', page: 652, is: eta_eff_appel if travaille_en_chaud == 1 else 0 * eta_eff_appel, meaning: 'COP for heating. See the reading efficiency-of-heat-that-costs-nothing' }
   froid_a_la_source: { unit: Wh, eq: '979', page: 652, is: -Q_fou_fr, meaning: 'what the cold given to the rooms changes in the heat at the source, printed − Qfou_fr. The name is ours. See the reading cold-in-the-heat-at-the-source' }
   phi_rejet: { unit: W, eq: '979', page: 652, is: "phi_rejet_appel + froid_a_la_source / one_hour if travaille_en_chaud == 1 else phi_rejet_froid - Q_fou_ch / one_hour", meaning: 'heat that the machine gives to the air, the water or the soil, for both services together. Negative if it takes heat there' }
   phi_rejet_ecart: { unit: W, basis: 'Ours, for the components that add up phi_rejet of all runs', is: phi_rejet - phi_rejet_froid - phi_rejet_appel, meaning: 'what has to be added to phi_rejet of the two runs of heat-pump-in-an-hour to get phi_rejet from here' }
 
-outputs: [phi_rejet_expCH, Q_cef_1_50, Q_cef_2_50, Q_cons, Q_fou_ch, Q_rest, tau_charge_ch, tau_charge_fr, W_aux_pro, eta_eff_ch, phi_rejet, phi_rejet_ecart]
+outputs: [phi_rejet_expCH, Q_cef_1_50, Q_cef_2_50, Q_cons, Q_fou_ch, Q_rest, tau_charge_ch, tau_charge_fr, W_aux_pro, W_aux_pro_chaud, W_aux_pro_froid, eta_eff_ch, phi_rejet, phi_rejet_ecart]
 
 readings:
   cold-in-the-heat-at-the-source:
@@ -310,6 +312,10 @@ properties:
   - name: heat that costs nothing has no efficiency
     when: travaille_en_chaud == 0
     zero: eta_eff_ch
+  - name: the power at rest belongs to one of the two services
+    zero: W_aux_pro_chaud + W_aux_pro_froid - W_aux_pro
+  - name: never both at once
+    zero: W_aux_pro_chaud * W_aux_pro_froid
   - name: the power at rest is part of the electricity
     true: W_aux_pro <= Q_cons * (1 + 1e-8)
   - name: at most one service has a load
@@ -317,7 +323,7 @@ properties:
   - name: the heat that can be used is at least the cold and at most the cold and all electricity
     true: 'phi_rejet_expCH >= Q_fou_fr * (1 - 1e-9) - rounding * Q_cons_fr and phi_rejet_expCH <= (Q_fou_fr + Q_cons_fr) * (1 + 1e-9)'
   - name: twice the machines with twice the demand give twice of everything
-    scale: { by: '2', of: [Q_fou_fr, Q_cons_fr, W_aux_pro_fr, phi_rejet_froid, Q_req, Q_fou_appel, Q_cons_appel, W_aux_pro_appel, Q_rest_appel, phi_rejet_appel], grows: [phi_rejet_expCH, Q_cef_1_50, Q_cef_2_50, Q_cons, Q_fou_ch, Q_rest, W_aux_pro, phi_rejet, phi_rejet_ecart] }
+    scale: { by: '2', of: [Q_fou_fr, Q_cons_fr, W_aux_pro_fr, phi_rejet_froid, Q_req, Q_fou_appel, Q_cons_appel, W_aux_pro_appel, Q_rest_appel, phi_rejet_appel], grows: [phi_rejet_expCH, Q_cef_1_50, Q_cef_2_50, Q_cons, Q_fou_ch, Q_rest, W_aux_pro, W_aux_pro_chaud, W_aux_pro_froid, phi_rejet, phi_rejet_ecart] }
   - name: more cold leaves more heat for the rooms
     rises: { by: '100', of: [Q_fou_fr], outputs: [phi_rejet_expCH] }
 
