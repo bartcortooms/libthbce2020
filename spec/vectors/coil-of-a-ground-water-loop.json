@@ -1,0 +1,2733 @@
+{
+ "component": "coil-of-a-ground-water-loop",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-df-two-groups",
+   "why": "balanced unit, two groups, warming and cooling (399, 401, 402, 404, 406, 407)",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.6,
+    "P_fr": 1.1,
+    "q_souf_cond": [
+     210.0,
+     165.0
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.636182902584493,
+    "epsilon_batt_PH_fr": 0.437375745526839
+   }
+  },
+  {
+   "id": "reader-df-two-groups-literal-units",
+   "why": "the same, P1",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.6,
+    "P_fr": 1.1,
+    "q_souf_cond": [
+     210.0,
+     165.0
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.000176717472940137,
+    "epsilon_batt_PH_fr": 0.000121493262646344
+   },
+   "readings": {
+    "seconds-or-hours": "as-printed"
+   }
+  },
+  {
+   "id": "reader-df-two-groups-cp-1004",
+   "why": "the same, P2",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.6,
+    "P_fr": 1.1,
+    "q_souf_cond": [
+     210.0,
+     165.0
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.637450199203187,
+    "epsilon_batt_PH_fr": 0.438247011952191
+   },
+   "readings": {
+    "heat-capacity-of-the-air": "of-the-loop"
+   }
+  },
+  {
+   "id": "reader-df-stronger-in-summer",
+   "why": "balanced unit, three groups, stronger ventilation given in kg/s (403)",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.75,
+    "P_fr": 3.9,
+    "q_souf_cond": [
+     180.0,
+     120.0,
+     95.5
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.31
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.659758264571861,
+    "epsilon_batt_PH_fr": 0.625280574616815
+   }
+  },
+  {
+   "id": "reader-df-stronger-from-outlets",
+   "why": "stronger ventilation built from the outlets and their leaks, P4a (403 with 775)",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 2.1,
+    "P_fr": 4.4,
+    "q_souf_cond": [
+     240.0,
+     190.0
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.357
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.728189005501872,
+    "epsilon_batt_PH_fr": 0.612571072166441
+   }
+  },
+  {
+   "id": "reader-df-stronger-smaller",
+   "why": "stronger ventilation below the flow in occupation: used all the same, P9",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.75,
+    "P_fr": 1.3,
+    "q_souf_cond": [
+     180.0,
+     120.0,
+     95.5
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.1
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.659758264571861,
+    "epsilon_batt_PH_fr": 0.646123260437376
+   }
+  },
+  {
+   "id": "reader-cta-constant-flow",
+   "why": "air handling unit type 2: flow of the active mode (400, 405); q_souf_cond is a decoy",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 7.5,
+    "P_fr": 6.2,
+    "q_souf_cond": [
+     1500.0,
+     900.0
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.465954274353877,
+    "epsilon_batt_PH_fr": 0.385188866799205
+   }
+  },
+  {
+   "id": "reader-cta-type-3-literal-units",
+   "why": "type 3, P1",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 7.5,
+    "P_fr": 6.2,
+    "q_souf_cond": [
+     1500.0,
+     900.0
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.000129431742876077,
+    "epsilon_batt_PH_fr": 0.000106996907444224
+   },
+   "readings": {
+    "seconds-or-hours": "as-printed"
+   }
+  },
+  {
+   "id": "reader-cta-type-4-stronger",
+   "why": "type 4 with stronger ventilation: 400 in warming, 403 in cooling",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 7.5,
+    "P_fr": 13.0,
+    "q_souf_cond": [
+     1500.0,
+     900.0
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 1.05
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.465954274353877,
+    "epsilon_batt_PH_fr": 0.615355486130834
+   }
+  },
+  {
+   "id": "reader-cta-fresh-air-above-1",
+   "why": "P3 decides whether the input is accepted: accepted as printed",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 12.0,
+    "P_fr": 6.2,
+    "q_souf_cond": [
+     1500.0,
+     900.0
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.745526838966203,
+    "epsilon_batt_PH_fr": 0.385188866799205
+   }
+  },
+  {
+   "id": "reader-sf-supply",
+   "why": "supply-only unit, two groups (628 to 634)",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 0.9,
+    "P_fr": 0.75,
+    "q_souf_cond": [
+     88.0,
+     132.5
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.608593337931594,
+    "epsilon_batt_PH_fr": 0.507161114942995
+   }
+  },
+  {
+   "id": "reader-sf-supply-literal-units",
+   "why": "the same, P1",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 0.9,
+    "P_fr": 0.75,
+    "q_souf_cond": [
+     88.0,
+     132.5
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.000169053704980998,
+    "epsilon_batt_PH_fr": 0.000140878087484165
+   },
+   "readings": {
+    "seconds-or-hours": "as-printed"
+   }
+  },
+  {
+   "id": "reader-sf-supply-stronger",
+   "why": "supply-only unit with stronger ventilation (631)",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 0.9,
+    "P_fr": 1.9,
+    "q_souf_cond": [
+     88.0,
+     132.5
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.145
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.608593337931594,
+    "epsilon_batt_PH_fr": 0.651264824844039
+   }
+  },
+  {
+   "id": "reader-sf-exhaust-declared",
+   "why": "exhaust-only unit with declared powers: no supply air, P6",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 0.9,
+    "P_fr": 0.75,
+    "q_souf_cond": [
+     0.0,
+     0.0
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-sf-default",
+   "why": "default (635); the powers are ignored",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 9.0,
+    "P_fr": 9.0,
+    "q_souf_cond": [
+     88.0,
+     132.5
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   }
+  },
+  {
+   "id": "reader-df-default",
+   "why": "default (408), powers absent",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 0.0,
+    "P_fr": 0.0,
+    "q_souf_cond": [
+     210.0,
+     165.0
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   }
+  },
+  {
+   "id": "reader-df-default-no-air",
+   "why": "default with no air: no flow is needed, P6",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 0.0,
+    "P_fr": 0.0,
+    "q_souf_cond": [
+     0.0,
+     0.0
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   }
+  },
+  {
+   "id": "reader-exactly-1",
+   "why": "both exactly 1: q = 0.2 kg/s, accepted (strict comparison), P5",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 4.024,
+    "P_fr": 4.024,
+    "q_souf_cond": [
+     450.0,
+     150.0
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 1.0,
+    "epsilon_batt_PH_fr": 1.0
+   }
+  },
+  {
+   "id": "reader-exactly-1-cp-1004",
+   "why": "the same, P2 decides whether it is accepted",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 4.024,
+    "P_fr": 4.024,
+    "q_souf_cond": [
+     450.0,
+     150.0
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": "refused",
+   "readings": {
+    "heat-capacity-of-the-air": "of-the-loop"
+   }
+  },
+  {
+   "id": "reader-warming-above-1",
+   "why": "only warming above 1: refused, P5",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 4.3,
+    "P_fr": 2.5,
+    "q_souf_cond": [
+     450.0,
+     150.0
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-cooling-above-1",
+   "why": "only cooling above 1: refused",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 2.5,
+    "P_fr": 4.0241,
+    "q_souf_cond": [
+     450.0,
+     150.0
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-cooling-saved-by-stronger",
+   "why": "the power of the previous case is accepted with stronger ventilation",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 2.5,
+    "P_fr": 4.0241,
+    "q_souf_cond": [
+     450.0,
+     150.0
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.35
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.621272365805169,
+    "epsilon_batt_PH_fr": 0.57144277193979
+   }
+  },
+  {
+   "id": "reader-no-power",
+   "why": "both powers zero: efficiency 0, P7",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 0.0,
+    "P_fr": 0.0,
+    "q_souf_cond": [
+     210.0,
+     165.0
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.0,
+    "epsilon_batt_PH_fr": 0.0
+   }
+  },
+  {
+   "id": "reader-warming-only-coil",
+   "why": "no cooling power",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.6,
+    "P_fr": 0.0,
+    "q_souf_cond": [
+     210.0,
+     165.0
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.636182902584493,
+    "epsilon_batt_PH_fr": 0.0
+   }
+  },
+  {
+   "id": "reader-no-air",
+   "why": "no air with powers: refused, P6",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.6,
+    "P_fr": 1.1,
+    "q_souf_cond": [
+     0.0,
+     0.0
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-no-stronger-air",
+   "why": "stronger ventilation declared with zero flow: refused, P6",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.75,
+    "P_fr": 3.9,
+    "q_souf_cond": [
+     180.0,
+     120.0,
+     95.5
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-no-air-no-power",
+   "why": "0/0: refused, P6",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 0.0,
+    "P_fr": 0.0,
+    "q_souf_cond": [
+     0.0,
+     0.0
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-one-group-without-air",
+   "why": "a group without supply adds nothing",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.6,
+    "P_fr": 1.1,
+    "q_souf_cond": [
+     210.0,
+     0.0,
+     165.0
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.636182902584493,
+    "epsilon_batt_PH_fr": 0.437375745526839
+   }
+  },
+  {
+   "id": "reader-negative-power",
+   "why": "P_fr below its minimum",
+   "origin": "independent-reading",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.6,
+    "P_fr": -1.0,
+    "q_souf_cond": [
+     210.0,
+     165.0
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "by-default",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 1,
+    "P_fr": 0.8,
+    "q_souf_cond": [
+     200
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.06666666666666667,
+    "q_m_AN_ete": 0.06666666666666667,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "by-default-with-numbers-that-do-not-count",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 99,
+    "P_fr": 99,
+    "q_souf_cond": [
+     0
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0,
+    "q_m_AN_ete": 0,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "from-the-power",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1,
+    "P_fr": 0.8,
+    "q_souf_cond": [
+     200
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.7455268389662028,
+    "epsilon_batt_PH_fr": 0.5964214711729622
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.06666666666666667,
+    "q_m_AN_ete": 0.06666666666666667,
+    "theta_air_out_batt_ch": 4.9105367793240555,
+    "theta_air_out_batt_fr": 18.071570576540754
+   }
+  },
+  {
+   "id": "two-groups",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1,
+    "P_fr": 0.8,
+    "q_souf_cond": [
+     120,
+     80
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.7455268389662028,
+    "epsilon_batt_PH_fr": 0.5964214711729622
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.06666666666666667,
+    "q_m_AN_ete": 0.06666666666666667,
+    "theta_air_out_batt_ch": 4.9105367793240555,
+    "theta_air_out_batt_fr": 18.071570576540754
+   }
+  },
+  {
+   "id": "stronger-ventilation-in-summer",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1,
+    "P_fr": 1.8,
+    "q_souf_cond": [
+     200
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.15
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.7455268389662028,
+    "epsilon_batt_PH_fr": 0.5964214711729622
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.06666666666666667,
+    "q_m_AN_ete": 0.15,
+    "theta_air_out_batt_ch": 4.9105367793240555,
+    "theta_air_out_batt_fr": 18.071570576540754
+   }
+  },
+  {
+   "id": "stronger-ventilation-that-is-not-there",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1,
+    "P_fr": 0.8,
+    "q_souf_cond": [
+     200
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.15
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.7455268389662028,
+    "epsilon_batt_PH_fr": 0.5964214711729622
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.06666666666666667,
+    "q_m_AN_ete": 0.06666666666666667,
+    "theta_air_out_batt_ch": 4.9105367793240555,
+    "theta_air_out_batt_fr": 18.071570576540754
+   }
+  },
+  {
+   "id": "coil-without-power",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 0,
+    "P_fr": 0,
+    "q_souf_cond": [
+     200
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0,
+    "epsilon_batt_PH_fr": 0
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.06666666666666667,
+    "q_m_AN_ete": 0.06666666666666667,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "refused-more-warming-than-the-air-can-take",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.4,
+    "P_fr": 0.8,
+    "q_souf_cond": [
+     200
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-cooling-than-the-air-can-take",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1,
+    "P_fr": 1.4,
+    "q_souf_cond": [
+     200
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-air",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1,
+    "P_fr": 0.8,
+    "q_souf_cond": [
+     0
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-stronger-air",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1,
+    "P_fr": 0.8,
+    "q_souf_cond": [
+     200
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-warming",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": -1,
+    "P_fr": 0.8,
+    "q_souf_cond": [
+     200
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-cooling",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1,
+    "P_fr": -1,
+    "q_souf_cond": [
+     200
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-flow",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1,
+    "P_fr": 0.8,
+    "q_souf_cond": [
+     200,
+     -10
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-stronger-air",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 1,
+    "P_fr": 0.8,
+    "q_souf_cond": [
+     200
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": -1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 5.7,
+    "P_fr": 0.63,
+    "q_souf_cond": [
+     747,
+     741
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 1.3036
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.496,
+    "q_m_AN_ete": 1.3036,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.99,
+    "P_fr": 4.43,
+    "q_souf_cond": [
+     607,
+     276,
+     767
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 1.2387
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.17983011024760528,
+    "epsilon_batt_PH_fr": 0.400325320802458
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.55,
+    "q_m_AN_ete": 0.55,
+    "theta_air_out_batt_ch": -6.403397795047894,
+    "theta_air_out_batt_fr": 21.99349358395084
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 4.43,
+    "P_fr": 3.83,
+    "q_souf_cond": [
+     128,
+     858
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.6112
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.66991559769174,
+    "epsilon_batt_PH_fr": 0.5791821081623847
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.32866666666666666,
+    "q_m_AN_ete": 0.32866666666666666,
+    "theta_air_out_batt_ch": 3.3983119538348006,
+    "theta_air_out_batt_fr": 18.416357836752304
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 8.53,
+    "P_fr": 6.55,
+    "q_souf_cond": [
+     560,
+     633,
+     750
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.7838
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.6545902147587966,
+    "epsilon_batt_PH_fr": 0.5026454755768017
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.6476666666666666,
+    "q_m_AN_ete": 0.6476666666666666,
+    "theta_air_out_batt_ch": 3.0918042951759337,
+    "theta_air_out_batt_fr": 19.947090488463967
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 0.73,
+    "P_fr": 2.73,
+    "q_souf_cond": [
+     793
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.7076
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.2643333333333333,
+    "q_m_AN_ete": 0.7076,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 4.31,
+    "P_fr": 12.76,
+    "q_souf_cond": [
+     630,
+     125
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.6807
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.8511842850183666,
+    "epsilon_batt_PH_fr": 0.931680374634812
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.25166666666666665,
+    "q_m_AN_ete": 0.6807,
+    "theta_air_out_batt_ch": 7.0236857003673325,
+    "theta_air_out_batt_fr": 11.366392507303761
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 0.26,
+    "P_fr": 1.31,
+    "q_souf_cond": [
+     172
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.102
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.22539183503629387,
+    "epsilon_batt_PH_fr": 0.6383269013370756
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.05733333333333333,
+    "q_m_AN_ete": 0.102,
+    "theta_air_out_batt_ch": -5.4921632992741225,
+    "theta_air_out_batt_fr": 17.23346197325849
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 4.93,
+    "P_fr": 0.71,
+    "q_souf_cond": [
+     845
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.8299
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.2816666666666667,
+    "q_m_AN_ete": 0.2816666666666667,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 0.9,
+    "P_fr": 0.25,
+    "q_souf_cond": [
+     234
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.2005
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.573482183820156,
+    "epsilon_batt_PH_fr": 0.06197230581597696
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.078,
+    "q_m_AN_ete": 0.2005,
+    "theta_air_out_batt_ch": 1.4696436764031198,
+    "theta_air_out_batt_fr": 28.760553883680462
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 0.98,
+    "P_fr": 0.9,
+    "q_souf_cond": [
+     234
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.1215
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.6244583779375031,
+    "epsilon_batt_PH_fr": 0.3681614019586187
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.078,
+    "q_m_AN_ete": 0.1215,
+    "theta_air_out_batt_ch": 2.4891675587500637,
+    "theta_air_out_batt_fr": 22.636771960827627
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 3.24,
+    "P_fr": 2.51,
+    "q_souf_cond": [
+     520
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.4143
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.9290411377886527,
+    "epsilon_batt_PH_fr": 0.7197201406942958
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.17333333333333334,
+    "q_m_AN_ete": 0.17333333333333334,
+    "theta_air_out_batt_ch": 8.580822755773054,
+    "theta_air_out_batt_fr": 15.605597186114085
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 2.85,
+    "P_fr": 1.16,
+    "q_souf_cond": [
+     543
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.2717
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.7825972342739145,
+    "epsilon_batt_PH_fr": 0.21219755445977065
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.181,
+    "q_m_AN_ete": 0.2717,
+    "theta_air_out_batt_ch": 5.65194468547829,
+    "theta_air_out_batt_fr": 25.756048910804587
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 2.26,
+    "P_fr": 0.6,
+    "q_souf_cond": [
+     489
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.3403
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.6891168327458561,
+    "epsilon_batt_PH_fr": 0.08763171777445816
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.163,
+    "q_m_AN_ete": 0.3403,
+    "theta_air_out_batt_ch": 3.782336654917123,
+    "theta_air_out_batt_fr": 28.247365644510836
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.27,
+    "P_fr": 4.57,
+    "q_souf_cond": [
+     895
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.6959
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.21157968390772683,
+    "epsilon_batt_PH_fr": 0.761353665715206
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.29833333333333334,
+    "q_m_AN_ete": 0.29833333333333334,
+    "theta_air_out_batt_ch": -5.768406321845464,
+    "theta_air_out_batt_fr": 14.77292668569588
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 2.02,
+    "P_fr": 2.83,
+    "q_souf_cond": [
+     439,
+     67
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.2157
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.5952427726133319,
+    "epsilon_batt_PH_fr": 0.8339292309384798
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.16866666666666666,
+    "q_m_AN_ete": 0.16866666666666666,
+    "theta_air_out_batt_ch": 1.9048554522666374,
+    "theta_air_out_batt_fr": 13.321415381230404
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 0.16,
+    "P_fr": 2.65,
+    "q_souf_cond": [
+     479,
+     313
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.3179
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.030122296523886982,
+    "epsilon_batt_PH_fr": 0.49890053617687813
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.264,
+    "q_m_AN_ete": 0.264,
+    "theta_air_out_batt_ch": -9.397554069522261,
+    "theta_air_out_batt_fr": 20.02198927646244
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 1.34,
+    "P_fr": 4.12,
+    "q_souf_cond": [
+     699
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.4977
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.233,
+    "q_m_AN_ete": 0.233,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 5.32,
+    "P_fr": 1.86,
+    "q_souf_cond": [
+     101,
+     334,
+     603
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.6519
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.7642009216378033,
+    "epsilon_batt_PH_fr": 0.267183028993668
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.346,
+    "q_m_AN_ete": 0.346,
+    "theta_air_out_batt_ch": 5.284018432756064,
+    "theta_air_out_batt_fr": 24.65633942012664
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.94,
+    "P_fr": 1.98,
+    "q_souf_cond": [
+     99,
+     236
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.1602
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.863475861250408,
+    "epsilon_batt_PH_fr": 0.881279487255571
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.11166666666666666,
+    "q_m_AN_ete": 0.11166666666666666,
+    "theta_air_out_batt_ch": 7.26951722500816,
+    "theta_air_out_batt_fr": 12.374410254888579
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 4.74,
+    "P_fr": 1.42,
+    "q_souf_cond": [
+     270,
+     432,
+     794
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.75
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.49866666666666665,
+    "q_m_AN_ete": 0.49866666666666665,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 5.26,
+    "P_fr": 10.71,
+    "q_souf_cond": [
+     172,
+     165,
+     516
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.7125
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.9194539678692207,
+    "epsilon_batt_PH_fr": 0.7470963691535001
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.2843333333333333,
+    "q_m_AN_ete": 0.7125,
+    "theta_air_out_batt_ch": 8.389079357384416,
+    "theta_air_out_batt_fr": 15.05807261693
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 5.89,
+    "P_fr": 6.44,
+    "q_souf_cond": [
+     839,
+     671
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.6949
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.5816096796703224,
+    "epsilon_batt_PH_fr": 0.6359195818466683
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.5033333333333333,
+    "q_m_AN_ete": 0.5033333333333333,
+    "theta_air_out_batt_ch": 1.6321935934064487,
+    "theta_air_out_batt_fr": 17.281608363066635
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.89,
+    "P_fr": 2.62,
+    "q_souf_cond": [
+     507,
+     107,
+     679
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 1.2144
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.21794984155392472,
+    "epsilon_batt_PH_fr": 0.10722882729970637
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.431,
+    "q_m_AN_ete": 1.2144,
+    "theta_air_out_batt_ch": -5.641003168921506,
+    "theta_air_out_batt_fr": 27.855423454005873
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 0.24,
+    "P_fr": 3.47,
+    "q_souf_cond": [
+     174,
+     208,
+     196
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.3849
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.061912263443560094,
+    "epsilon_batt_PH_fr": 0.8951481422881397
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.19266666666666668,
+    "q_m_AN_ete": 0.19266666666666668,
+    "theta_air_out_batt_ch": -8.761754731128798,
+    "theta_air_out_batt_fr": 12.097037154237206
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.04,
+    "P_fr": 11.4,
+    "q_souf_cond": [
+     75,
+     800,
+     181
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 1.0264
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.14684619555394904,
+    "epsilon_batt_PH_fr": 0.5520268877770013
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.352,
+    "q_m_AN_ete": 1.0264,
+    "theta_air_out_batt_ch": -7.06307608892102,
+    "theta_air_out_batt_fr": 18.959462244459974
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.26,
+    "P_fr": 1.81,
+    "q_souf_cond": [
+     325,
+     587
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.7447
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.20600083708276656,
+    "epsilon_batt_PH_fr": 0.2959218373966726
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.304,
+    "q_m_AN_ete": 0.304,
+    "theta_air_out_batt_ch": -5.8799832583446685,
+    "theta_air_out_batt_fr": 24.081563252066548
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 2.74,
+    "P_fr": 7.16,
+    "q_souf_cond": [
+     445,
+     318
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.5218
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.5354504688774301,
+    "epsilon_batt_PH_fr": 0.6819946552955171
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.25433333333333336,
+    "q_m_AN_ete": 0.5218,
+    "theta_air_out_batt_ch": 0.7090093775486009,
+    "theta_air_out_batt_fr": 16.360106894089657
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.3,
+    "P_fr": 3.95,
+    "q_souf_cond": [
+     82,
+     347
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.2521
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.45183444785830473,
+    "epsilon_batt_PH_fr": 0.7787467972805767
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.143,
+    "q_m_AN_ete": 0.2521,
+    "theta_air_out_batt_ch": -0.9633110428339057,
+    "theta_air_out_batt_fr": 14.425064054388464
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 0.29,
+    "P_fr": 2.11,
+    "q_souf_cond": [
+     391
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.1918
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.11058965897708378,
+    "epsilon_batt_PH_fr": 0.8046351049711958
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.13033333333333333,
+    "q_m_AN_ete": 0.13033333333333333,
+    "theta_air_out_batt_ch": -7.788206820458324,
+    "theta_air_out_batt_fr": 13.907297900576083
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 1.92,
+    "P_fr": 1.98,
+    "q_souf_cond": [
+     892
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.5849
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.29733333333333334,
+    "q_m_AN_ete": 0.29733333333333334,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 2.01,
+    "P_fr": 3.24,
+    "q_souf_cond": [
+     325
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.3099
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.9221593515828108,
+    "epsilon_batt_PH_fr": 0.5196314850490474
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.10833333333333334,
+    "q_m_AN_ete": 0.3099,
+    "theta_air_out_batt_ch": 8.443187031656217,
+    "theta_air_out_batt_fr": 19.607370299019053
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 9.51,
+    "P_fr": 9.39,
+    "q_souf_cond": [
+     686,
+     244,
+     568
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.5996
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.9465901520118276,
+    "epsilon_batt_PH_fr": 0.7783519032569095
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.49933333333333335,
+    "q_m_AN_ete": 0.5996,
+    "theta_air_out_batt_ch": 8.93180304023655,
+    "theta_air_out_batt_fr": 14.43296193486181
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 4.82,
+    "P_fr": 20.98,
+    "q_souf_cond": [
+     594,
+     408,
+     842
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 1.3428
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.6146666666666667,
+    "q_m_AN_ete": 1.3428,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 3.28,
+    "P_fr": 6.43,
+    "q_souf_cond": [
+     393,
+     697
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.6896
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.4486840425337881,
+    "epsilon_batt_PH_fr": 0.8795848760647127
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.36333333333333334,
+    "q_m_AN_ete": 0.36333333333333334,
+    "theta_air_out_batt_ch": -1.026319149324238,
+    "theta_air_out_batt_fr": 12.408302478705748
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.56,
+    "P_fr": 5.01,
+    "q_souf_cond": [
+     172,
+     351,
+     489
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.8557
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.22984621912792022,
+    "epsilon_batt_PH_fr": 0.738159972968513
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.3373333333333333,
+    "q_m_AN_ete": 0.3373333333333333,
+    "theta_air_out_batt_ch": -5.403075617441596,
+    "theta_air_out_batt_fr": 15.236800540629739
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 3.04,
+    "P_fr": 1.88,
+    "q_souf_cond": [
+     702
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.3764
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.6456984588197312,
+    "epsilon_batt_PH_fr": 0.3993135205858864
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.234,
+    "q_m_AN_ete": 0.234,
+    "theta_air_out_batt_ch": 2.9139691763946236,
+    "theta_air_out_batt_fr": 22.01372958828227
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.28,
+    "P_fr": 0.13,
+    "q_souf_cond": [
+     192,
+     102
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.1568
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.6491662271270338,
+    "epsilon_batt_PH_fr": 0.04120684058911835
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.098,
+    "q_m_AN_ete": 0.1568,
+    "theta_air_out_batt_ch": 2.9833245425406743,
+    "theta_air_out_batt_fr": 29.175863188217633
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 0.78,
+    "P_fr": 0.87,
+    "q_souf_cond": [
+     172
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.0846
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.05733333333333333,
+    "q_m_AN_ete": 0.0846,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 0.47,
+    "P_fr": 1.15,
+    "q_souf_cond": [
+     230
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.1796
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.07666666666666666,
+    "q_m_AN_ete": 0.1796,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 0.05,
+    "P_fr": 5.66,
+    "q_souf_cond": [
+     765,
+     517
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.705
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.005815341957614686,
+    "epsilon_batt_PH_fr": 0.6582967096019825
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.42733333333333334,
+    "q_m_AN_ete": 0.42733333333333334,
+    "theta_air_out_batt_ch": -9.883693160847706,
+    "theta_air_out_batt_fr": 16.83406580796035
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 0.33,
+    "P_fr": 7.06,
+    "q_souf_cond": [
+     422,
+     864
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 1.0166
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.42866666666666664,
+    "q_m_AN_ete": 0.42866666666666664,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 6.25,
+    "P_fr": 5.17,
+    "q_souf_cond": [
+     451,
+     441,
+     633
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 1.0807
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.5083333333333333,
+    "q_m_AN_ete": 1.0807,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 2.02,
+    "P_fr": 2.17,
+    "q_souf_cond": [
+     512
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.4065
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.5882672713717694,
+    "epsilon_batt_PH_fr": 0.26532074465873884
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.17066666666666666,
+    "q_m_AN_ete": 0.4065,
+    "theta_air_out_batt_ch": 1.7653454274353877,
+    "theta_air_out_batt_fr": 24.693585106825225
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 3.84,
+    "P_fr": 5.15,
+    "q_souf_cond": [
+     699
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.5919
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.819119617061579,
+    "epsilon_batt_PH_fr": 0.4324450324577287
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.233,
+    "q_m_AN_ete": 0.5919,
+    "theta_air_out_batt_ch": 6.38239234123158,
+    "theta_air_out_batt_fr": 21.351099350845427
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 2.02,
+    "P_fr": 4.36,
+    "q_souf_cond": [
+     221,
+     319
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.2301
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.18,
+    "q_m_AN_ete": 0.2301,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 3.73,
+    "P_fr": 2.35,
+    "q_souf_cond": [
+     606,
+     411
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.5736
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.5468662948562314,
+    "epsilon_batt_PH_fr": 0.344540427054194
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.339,
+    "q_m_AN_ete": 0.339,
+    "theta_air_out_batt_ch": 0.9373258971246269,
+    "theta_air_out_batt_fr": 23.10919145891612
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 0.38,
+    "P_fr": 1.54,
+    "q_souf_cond": [
+     438
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.282
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.12936082137313107,
+    "epsilon_batt_PH_fr": 0.5242517497753206
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.146,
+    "q_m_AN_ete": 0.146,
+    "theta_air_out_batt_ch": -7.4127835725373785,
+    "theta_air_out_batt_fr": 19.514965004493586
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 2.35,
+    "P_fr": 4.71,
+    "q_souf_cond": [
+     838
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.6094
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.41813557794047174,
+    "epsilon_batt_PH_fr": 0.838050456212605
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.2793333333333333,
+    "q_m_AN_ete": 0.2793333333333333,
+    "theta_air_out_batt_ch": -1.6372884411905655,
+    "theta_air_out_batt_fr": 13.238990875747898
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 0.03,
+    "P_fr": 1.99,
+    "q_souf_cond": [
+     556
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.2554
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.008045253657908664,
+    "epsilon_batt_PH_fr": 0.3872613963828618
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.18533333333333332,
+    "q_m_AN_ete": 0.2554,
+    "theta_air_out_batt_ch": -9.839094926841828,
+    "theta_air_out_batt_fr": 22.254772072342764
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 6.55,
+    "P_fr": 12.42,
+    "q_souf_cond": [
+     495,
+     525,
+     331
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 1.0481
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.7229016721285905,
+    "epsilon_batt_PH_fr": 0.5889669140959983
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.4503333333333333,
+    "q_m_AN_ete": 1.0481,
+    "theta_air_out_batt_ch": 4.458033442571808,
+    "theta_air_out_batt_fr": 18.22066171808003
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 0.58,
+    "P_fr": 4.28,
+    "q_souf_cond": [
+     516
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.3572
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.16759905682185955,
+    "epsilon_batt_PH_fr": 0.595530957591517
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.172,
+    "q_m_AN_ete": 0.3572,
+    "theta_air_out_batt_ch": -6.648018863562809,
+    "theta_air_out_batt_fr": 18.08938084816966
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 3.41,
+    "P_fr": 14.71,
+    "q_souf_cond": [
+     682,
+     368,
+     874
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 1.1043
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.6413333333333333,
+    "q_m_AN_ete": 1.1043,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 0.02,
+    "P_fr": 0.94,
+    "q_souf_cond": [
+     337
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.2878
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.11233333333333333,
+    "q_m_AN_ete": 0.11233333333333333,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 4.71,
+    "P_fr": 17.11,
+    "q_souf_cond": [
+     876,
+     802
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.9146
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.4185257939846025,
+    "epsilon_batt_PH_fr": 0.9298027709535484
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.5593333333333333,
+    "q_m_AN_ete": 0.9146,
+    "theta_air_out_batt_ch": -1.6294841203079498,
+    "theta_air_out_batt_fr": 11.403944580929034
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 1.84,
+    "P_fr": 1.62,
+    "q_souf_cond": [
+     608,
+     595
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.857
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.401,
+    "q_m_AN_ete": 0.857,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 5.06,
+    "P_fr": 5.36,
+    "q_souf_cond": [
+     674,
+     392,
+     385
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 1.0864
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.5199677195270829,
+    "epsilon_batt_PH_fr": 0.5507958451907439
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.4836666666666667,
+    "q_m_AN_ete": 0.4836666666666667,
+    "theta_air_out_batt_ch": 0.399354390541657,
+    "theta_air_out_batt_fr": 18.984083096185124
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 8.92,
+    "P_fr": 3.33,
+    "q_souf_cond": [
+     786,
+     194,
+     481
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.6774
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.9103489943297096,
+    "epsilon_batt_PH_fr": 0.3398500169414723
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.487,
+    "q_m_AN_ete": 0.487,
+    "theta_air_out_batt_ch": 8.206979886594192,
+    "theta_air_out_batt_fr": 23.202999661170555
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.26,
+    "P_fr": 1.69,
+    "q_souf_cond": [
+     411
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.1677
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.4571113465194236,
+    "epsilon_batt_PH_fr": 0.6131096631887507
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.137,
+    "q_m_AN_ete": 0.137,
+    "theta_air_out_batt_ch": -0.8577730696115279,
+    "theta_air_out_batt_fr": 17.737806736224986
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 0.98,
+    "P_fr": 5.33,
+    "q_souf_cond": [
+     849
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.8271
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.17211220310644965,
+    "epsilon_batt_PH_fr": 0.32028840137749254
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.283,
+    "q_m_AN_ete": 0.8271,
+    "theta_air_out_batt_ch": -6.557755937871007,
+    "theta_air_out_batt_fr": 23.59423197245015
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 2.74,
+    "P_fr": 4.18,
+    "q_souf_cond": [
+     381,
+     127
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.4308
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.804229739672203,
+    "epsilon_batt_PH_fr": 0.48225041579676997
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.16933333333333334,
+    "q_m_AN_ete": 0.4308,
+    "theta_air_out_batt_ch": 6.08459479344406,
+    "theta_air_out_batt_fr": 20.3549916840646
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.26,
+    "P_fr": 0.95,
+    "q_souf_cond": [
+     603
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.4578
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.3115634550903534,
+    "epsilon_batt_PH_fr": 0.23490895423479027
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.201,
+    "q_m_AN_ete": 0.201,
+    "theta_air_out_batt_ch": -3.768730898192932,
+    "theta_air_out_batt_fr": 25.301820915304194
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.06,
+    "P_fr": 1.11,
+    "q_souf_cond": [
+     806
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.5142
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.1960939080159243,
+    "epsilon_batt_PH_fr": 0.20534362065818487
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.26866666666666666,
+    "q_m_AN_ete": 0.26866666666666666,
+    "theta_air_out_batt_ch": -6.078121839681514,
+    "theta_air_out_batt_fr": 25.893127586836304
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 0.86,
+    "P_fr": 9.65,
+    "q_souf_cond": [
+     756
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.6418
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.252,
+    "q_m_AN_ete": 0.6418,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 2.8,
+    "P_fr": 11.49,
+    "q_souf_cond": [
+     675,
+     84,
+     284
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.9829
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.3476666666666667,
+    "q_m_AN_ete": 0.9829,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 3.69,
+    "P_fr": 3.15,
+    "q_souf_cond": [
+     702
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.4362
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.7837589845542132,
+    "epsilon_batt_PH_fr": 0.669062547790182
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.234,
+    "q_m_AN_ete": 0.234,
+    "theta_air_out_batt_ch": 5.675179691084264,
+    "theta_air_out_batt_fr": 16.61874904419636
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 5.87,
+    "P_fr": 4.54,
+    "q_souf_cond": [
+     785,
+     728
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 1.0254
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.5043333333333333,
+    "q_m_AN_ete": 0.5043333333333333,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 2.85,
+    "P_fr": 9.73,
+    "q_souf_cond": [
+     175,
+     823,
+     846
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.7687
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.6146666666666667,
+    "q_m_AN_ete": 0.6146666666666667,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 0.17,
+    "P_fr": 0.15,
+    "q_souf_cond": [
+     254
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.2384
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.08466666666666667,
+    "q_m_AN_ete": 0.08466666666666667,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "default",
+    "P_ch": 1.21,
+    "P_fr": 1.39,
+    "q_souf_cond": [
+     245
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 0.1561
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.65,
+    "epsilon_batt_PH_fr": 0.65
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.08166666666666667,
+    "q_m_AN_ete": 0.1561,
+    "theta_air_out_batt_ch": -10,
+    "theta_air_out_batt_fr": 30
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 6,
+    "P_fr": 13.12,
+    "q_souf_cond": [
+     547,
+     763,
+     248
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 1.2216
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.574218361206318,
+    "epsilon_batt_PH_fr": 0.5337978676728106
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.5193333333333333,
+    "q_m_AN_ete": 1.2216,
+    "theta_air_out_batt_ch": 1.4843672241263586,
+    "theta_air_out_batt_fr": 19.324042646543788
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.05,
+    "P_fr": 16.83,
+    "q_souf_cond": [
+     887,
+     855
+    ],
+    "Type_Surventilation_PH": "yes",
+    "q_m_sou_rafnoc_cond": 1.6116
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.08987407358375579,
+    "epsilon_batt_PH_fr": 0.5190376726979893
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.5806666666666667,
+    "q_m_AN_ete": 1.6116,
+    "theta_air_out_batt_ch": -8.202518528324884,
+    "theta_air_out_batt_fr": 19.619246546040216
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.92,
+    "P_fr": 0.88,
+    "q_souf_cond": [
+     313
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.3058
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.9146399557924021,
+    "epsilon_batt_PH_fr": 0.4192099797381843
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.10433333333333333,
+    "q_m_AN_ete": 0.10433333333333333,
+    "theta_air_out_batt_ch": 8.292799115848043,
+    "theta_air_out_batt_fr": 21.615800405236314
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 4.4,
+    "P_fr": 0.35,
+    "q_souf_cond": [
+     449,
+     807
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.6904
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.5223436451355561,
+    "epsilon_batt_PH_fr": 0.04155006268123742
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.4186666666666667,
+    "q_m_AN_ete": 0.4186666666666667,
+    "theta_air_out_batt_ch": 0.4468729027111218,
+    "theta_air_out_batt_fr": 29.16899874637525
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 2.43,
+    "P_fr": 0.1,
+    "q_souf_cond": [
+     469
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.3543
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.7725501998668967,
+    "epsilon_batt_PH_fr": 0.03179218929493402
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.15633333333333332,
+    "q_m_AN_ete": 0.15633333333333332,
+    "theta_air_out_batt_ch": 5.451003997337934,
+    "theta_air_out_batt_fr": 29.36415621410132
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Type_eff_echangeur_PH": "from-the-power",
+    "P_ch": 1.47,
+    "P_fr": 1.02,
+    "q_souf_cond": [
+     285
+    ],
+    "Type_Surventilation_PH": "no",
+    "q_m_sou_rafnoc_cond": 0.2703
+   },
+   "expect": {
+    "epsilon_batt_PH_ch": 0.7690697917756618,
+    "epsilon_batt_PH_fr": 0.5336402636810714
+   },
+   "intermediate": {
+    "q_m_AN_hiv": 0.095,
+    "q_m_AN_ete": 0.095,
+    "theta_air_out_batt_ch": 5.381395835513237,
+    "theta_air_out_batt_fr": 19.327194726378572
+   }
+  }
+ ]
+}

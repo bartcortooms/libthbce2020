@@ -99,7 +99,8 @@
     "Q_req_ECS": 0,
     "Q_w_sto_unit_report": 0,
     "phi_vc_base": 0,
-    "W_circ_prim": 0
+    "W_circ_prim": 0,
+    "W_circ_prim_ch": 0
    }
   }
  },

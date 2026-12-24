@@ -15,7 +15,7 @@ summary: >
   This component says how hard a heat pump worked in one hour for all its services together, and which part of that electricity belongs to each.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per hour for each heat pump, after its hot water, its cooling and its heating. Give tau_charge_gnr to heat-pump-air-source-fans or heat-pump-source-pumps, which return the electricity W_aux_am_gnr of this machine.
+  Run it once per hour for each heat pump, after its hot water, its cooling and its heating. Give tau_charge_gnr to heat-pump-air-source-fans, heat-pump-source-pumps or cooling-tower-electricity, which return the electricity W_aux_am_gnr of this machine.
   Multiply that by part_aux_ch and add it to the electricity for heating, by part_aux_ecs and add it to the electricity for hot water, and by part_aux_fr and add it to that for cooling (Eq. 1055, p. 687). generation-totals does this. hours-at-each-load counts the hours of tau_charge_gnr. Eq. 1054 (p. 687) also adds it to the auxiliaries of the machine, which is a result of its own: do not count it twice.
   A machine has the load 0 for every service that it does not have. Outside its seasons all three parts of a machine without hot water are 0.
 

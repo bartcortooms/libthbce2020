@@ -14,7 +14,8 @@ how_to_use: >
   Run it once per hour for a tank of heating water that makes hot water through an exchanger, inside the tank or beside it. qv_aval, theta_retour_aval and theta_depart_aval go to tank-draw-through-a-coil, or to exchanger-for-hot-water-in-an-hour and tank-draw-through-an-exchanger. t_puis is only for the pump of an exchanger beside the tank (p. 1131).
   Run it in every hour, also without a draw, so that it remembers the last one.
   With several identical tanks, give each its share of the water: see the reading several-tanks.
-  Left out: networks with a loop, whose heating is calculated apart (§9.12.3.2.4.2), and cold water that used water has warmed.
+  It is the same with a loop, whose heating is calculated apart (§9.12.3.2.4.2), see tank-that-keeps-a-loop-warm.
+  Left out: cold water that used water has warmed.
 
 constants:
   theta_puisage: { unit: degC, value: '40', eq: '1866', page: 1130, meaning: 'temperature of the water at the tap. The name is ours' }

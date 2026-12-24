@@ -380,8 +380,8 @@ readings:
     doubt:
       level: medium
       sign: medium-confidence
-      would_choose: as-printed
-      against: 'Equation 3271 (p. 1732) is explicit and has no weights for the flows, and the page gives no limit.'
+      would_choose: same-heat
+      against: 'The page gives no limit (Eq. 3271, p. 1732).'
   status-of-the-efficiency:
     kind: gap
     question: Does a justified efficiency lose a tenth here, as in the hourly calculation?

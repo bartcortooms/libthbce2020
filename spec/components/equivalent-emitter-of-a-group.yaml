@@ -27,7 +27,7 @@ how_to_use: >
   the text gives both the variations of one of them: of the second in base with backup, of the first in backup for cold weather. For both, then enter appliance, spatial_source,
   class_em, h_sp, levels, delta_vs_own, temporal_source, full_stop, stove_control and delta_vt_own of that one. These inputs serve for the variations only.
 
-  Cooling is not covered. It has the same Eqs. 796 to 798, with other tables (84, 86 and part of 87), negative variations in time, and no presence detection.
+  Cooling is in equivalent-cooling-emitter-of-a-group. It has the same Eqs. 796 to 798, with other tables (84, 86 and part of 87), negative variations in time, and no presence detection.
 
 indexes:
   emitter: 'a heating emitter of the group (index em): a kind of appliance with the rooms that it serves. Leave out an emitter that only cools. See the reading emitters-that-only-cool'

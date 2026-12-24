@@ -1,0 +1,5849 @@
+{
+ "component": "cooling-tower-electricity",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-tower-01-hour-1",
+   "why": "wet tower, one machine, three hours; first hour has no heat before it; full, half and small load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 2200.0,
+    "W_aux_am": 3700.0,
+    "W_aux_am_gnr": [
+     3700.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-01-hour-2",
+   "why": "wet tower, one machine, three hours; first hour has no heat before it; full, half and small load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.5
+    ],
+    "phi_rejet_gnr_previous": [
+     112000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 750.0,
+    "W_vent_tour": 1100.0,
+    "W_aux_am": 1850.0,
+    "W_aux_am_gnr": [
+     1850.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-01-hour-3",
+   "why": "wet tower, one machine, three hours; first hour has no heat before it; full, half and small load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.08
+    ],
+    "phi_rejet_gnr_previous": [
+     55000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 120.0,
+    "W_vent_tour": 176.0,
+    "W_aux_am": 296.0,
+    "W_aux_am_gnr": [
+     296.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-01-on-or-off-hour-1",
+   "why": "wet tower, one machine, three hours; first hour has no heat before it; full, half and small load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 2200.0,
+    "W_aux_am": 3700.0,
+    "W_aux_am_gnr": [
+     3700.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-01-on-or-off-hour-2",
+   "why": "wet tower, one machine, three hours; first hour has no heat before it; full, half and small load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.5
+    ],
+    "phi_rejet_gnr_previous": [
+     112000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 1100.0,
+    "W_aux_am": 2600.0,
+    "W_aux_am_gnr": [
+     2600.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-01-on-or-off-hour-3",
+   "why": "wet tower, one machine, three hours; first hour has no heat before it; full, half and small load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.08
+    ],
+    "phi_rejet_gnr_previous": [
+     55000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 176.0,
+    "W_aux_am": 1676.0,
+    "W_aux_am_gnr": [
+     1676.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-02-hour-1",
+   "why": "dry tower, one machine, three hours",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 2200.0,
+    "W_aux_am": 3700.0,
+    "W_aux_am_gnr": [
+     3700.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-02-hour-2",
+   "why": "dry tower, one machine, three hours",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.5
+    ],
+    "phi_rejet_gnr_previous": [
+     112000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 750.0,
+    "W_vent_tour": 1100.0,
+    "W_aux_am": 1850.0,
+    "W_aux_am_gnr": [
+     1850.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-02-hour-3",
+   "why": "dry tower, one machine, three hours",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.08
+    ],
+    "phi_rejet_gnr_previous": [
+     55000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 120.0,
+    "W_vent_tour": 176.0,
+    "W_aux_am": 296.0,
+    "W_aux_am_gnr": [
+     296.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-02-on-or-off-hour-1",
+   "why": "dry tower, one machine, three hours",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 2200.0,
+    "W_aux_am": 3700.0,
+    "W_aux_am_gnr": [
+     3700.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-02-on-or-off-hour-2",
+   "why": "dry tower, one machine, three hours",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.5
+    ],
+    "phi_rejet_gnr_previous": [
+     112000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 1100.0,
+    "W_aux_am": 2600.0,
+    "W_aux_am_gnr": [
+     2600.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-02-on-or-off-hour-3",
+   "why": "dry tower, one machine, three hours",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.08
+    ],
+    "phi_rejet_gnr_previous": [
+     55000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 176.0,
+    "W_aux_am": 1676.0,
+    "W_aux_am_gnr": [
+     1676.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-03-hour-1",
+   "why": "wet tower, two machines of different power, load shifts from one to the other; shares follow the hour before",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.7,
+     0.2
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 800.0,
+    "W_vent_tour": 1173.33333333333,
+    "W_aux_am": 1973.33333333333,
+    "W_aux_am_gnr": [
+     1315.55555555556,
+     657.777777777778
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-03-hour-2",
+   "why": "wet tower, two machines of different power, load shifts from one to the other; shares follow the hour before",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.9,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     80000,
+     11000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 900.0,
+    "W_vent_tour": 1320.0,
+    "W_aux_am": 2220.0,
+    "W_aux_am_gnr": [
+     1951.64835164835,
+     268.351648351648
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-03-hour-3",
+   "why": "wet tower, two machines of different power, load shifts from one to the other; shares follow the hour before",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.4,
+     0.95
+    ],
+    "phi_rejet_gnr_previous": [
+     103000,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 875.0,
+    "W_vent_tour": 1283.33333333333,
+    "W_aux_am": 2158.33333333333,
+    "W_aux_am_gnr": [
+     2158.33333333333,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-03-hour-4",
+   "why": "wet tower, two machines of different power, load shifts from one to the other; shares follow the hour before",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0,
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     46000,
+     54000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 300.0,
+    "W_vent_tour": 440.0,
+    "W_aux_am": 740.0,
+    "W_aux_am_gnr": [
+     340.4,
+     399.6
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-03-on-or-off-hour-1",
+   "why": "wet tower, two machines of different power, load shifts from one to the other; shares follow the hour before",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.7,
+     0.2
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 1173.33333333333,
+    "W_aux_am": 2673.33333333333,
+    "W_aux_am_gnr": [
+     1782.22222222222,
+     891.111111111111
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-03-on-or-off-hour-2",
+   "why": "wet tower, two machines of different power, load shifts from one to the other; shares follow the hour before",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.9,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     80000,
+     11000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 1320.0,
+    "W_aux_am": 2820.0,
+    "W_aux_am_gnr": [
+     2479.12087912088,
+     340.879120879121
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-03-on-or-off-hour-3",
+   "why": "wet tower, two machines of different power, load shifts from one to the other; shares follow the hour before",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.4,
+     0.95
+    ],
+    "phi_rejet_gnr_previous": [
+     103000,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 1283.33333333333,
+    "W_aux_am": 2783.33333333333,
+    "W_aux_am_gnr": [
+     2783.33333333333,
+     0.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-03-on-or-off-hour-4",
+   "why": "wet tower, two machines of different power, load shifts from one to the other; shares follow the hour before",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0,
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     46000,
+     54000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 440.0,
+    "W_aux_am": 1940.0,
+    "W_aux_am_gnr": [
+     892.4,
+     1047.6
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-04-hour-1",
+   "why": "dry tower, two machines, same loads as the previous case",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.7,
+     0.2
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 800.0,
+    "W_vent_tour": 1173.33333333333,
+    "W_aux_am": 1973.33333333333,
+    "W_aux_am_gnr": [
+     1315.55555555556,
+     657.777777777778
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-04-hour-2",
+   "why": "dry tower, two machines, same loads as the previous case",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.9,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     80000,
+     11000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 900.0,
+    "W_vent_tour": 1320.0,
+    "W_aux_am": 2220.0,
+    "W_aux_am_gnr": [
+     1951.64835164835,
+     268.351648351648
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-04-hour-3",
+   "why": "dry tower, two machines, same loads as the previous case",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.4,
+     0.95
+    ],
+    "phi_rejet_gnr_previous": [
+     103000,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 875.0,
+    "W_vent_tour": 1283.33333333333,
+    "W_aux_am": 2158.33333333333,
+    "W_aux_am_gnr": [
+     2158.33333333333,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-04-hour-4",
+   "why": "dry tower, two machines, same loads as the previous case",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0,
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     46000,
+     54000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 300.0,
+    "W_vent_tour": 440.0,
+    "W_aux_am": 740.0,
+    "W_aux_am_gnr": [
+     340.4,
+     399.6
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-04-on-or-off-hour-1",
+   "why": "dry tower, two machines, same loads as the previous case",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.7,
+     0.2
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 1173.33333333333,
+    "W_aux_am": 2673.33333333333,
+    "W_aux_am_gnr": [
+     1782.22222222222,
+     891.111111111111
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-04-on-or-off-hour-2",
+   "why": "dry tower, two machines, same loads as the previous case",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.9,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     80000,
+     11000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 1320.0,
+    "W_aux_am": 2820.0,
+    "W_aux_am_gnr": [
+     2479.12087912088,
+     340.879120879121
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-04-on-or-off-hour-3",
+   "why": "dry tower, two machines, same loads as the previous case",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.4,
+     0.95
+    ],
+    "phi_rejet_gnr_previous": [
+     103000,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 1283.33333333333,
+    "W_aux_am": 2783.33333333333,
+    "W_aux_am_gnr": [
+     2783.33333333333,
+     0.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-04-on-or-off-hour-4",
+   "why": "dry tower, two machines, same loads as the previous case",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0,
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     46000,
+     54000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 440.0,
+    "W_aux_am": 1940.0,
+    "W_aux_am_gnr": [
+     892.4,
+     1047.6
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-05-hour-1",
+   "why": "one machine that rests for two hours and starts again; pump and fan at rest",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 900.0,
+    "W_vent_tour": 1320.0,
+    "W_aux_am": 2220.0,
+    "W_aux_am_gnr": [
+     2220.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-05-hour-2",
+   "why": "one machine that rests for two hours and starts again; pump and fan at rest",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     66000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0.0,
+    "W_vent_tour": 0.0,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-05-hour-3",
+   "why": "one machine that rests for two hours and starts again; pump and fan at rest",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0.0,
+    "W_vent_tour": 0.0,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-05-hour-4",
+   "why": "one machine that rests for two hours and starts again; pump and fan at rest",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.45
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 675.0,
+    "W_vent_tour": 990.0,
+    "W_aux_am": 1665.0,
+    "W_aux_am_gnr": [
+     1665.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-05-on-or-off-hour-1",
+   "why": "one machine that rests for two hours and starts again; pump and fan at rest",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 1320.0,
+    "W_aux_am": 2820.0,
+    "W_aux_am_gnr": [
+     2820.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-05-on-or-off-hour-2",
+   "why": "one machine that rests for two hours and starts again; pump and fan at rest",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     66000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0.0,
+    "W_vent_tour": 0.0,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-05-on-or-off-hour-3",
+   "why": "one machine that rests for two hours and starts again; pump and fan at rest",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0.0,
+    "W_vent_tour": 0.0,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-05-on-or-off-hour-4",
+   "why": "one machine that rests for two hours and starts again; pump and fan at rest",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.45
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 990.0,
+    "W_aux_am": 2490.0,
+    "W_aux_am_gnr": [
+     2490.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-06-hour-1",
+   "why": "two machines, both rest and restart; after rest shares follow nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.6,
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 750.0,
+    "W_vent_tour": 1100.0,
+    "W_aux_am": 1850.0,
+    "W_aux_am_gnr": [
+     1233.33333333333,
+     616.666666666667
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-06-hour-2",
+   "why": "two machines, both rest and restart; after rest shares follow nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     66000,
+     17000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0.0,
+    "W_vent_tour": 0.0,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-06-hour-3",
+   "why": "two machines, both rest and restart; after rest shares follow nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.45,
+     0.8
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 850.0,
+    "W_vent_tour": 1246.66666666667,
+    "W_aux_am": 2096.66666666667,
+    "W_aux_am_gnr": [
+     1397.77777777778,
+     698.888888888889
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-06-hour-4",
+   "why": "two machines, both rest and restart; after rest shares follow nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     50000,
+     45000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 500.0,
+    "W_vent_tour": 733.333333333333,
+    "W_aux_am": 1233.33333333333,
+    "W_aux_am_gnr": [
+     649.122807017544,
+     584.210526315789
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-06-on-or-off-hour-1",
+   "why": "two machines, both rest and restart; after rest shares follow nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.6,
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 1100.0,
+    "W_aux_am": 2600.0,
+    "W_aux_am_gnr": [
+     1733.33333333333,
+     866.666666666667
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-06-on-or-off-hour-2",
+   "why": "two machines, both rest and restart; after rest shares follow nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     66000,
+     17000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0.0,
+    "W_vent_tour": 0.0,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-06-on-or-off-hour-3",
+   "why": "two machines, both rest and restart; after rest shares follow nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.45,
+     0.8
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 1246.66666666667,
+    "W_aux_am": 2746.66666666667,
+    "W_aux_am_gnr": [
+     1831.11111111111,
+     915.555555555556
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-06-on-or-off-hour-4",
+   "why": "two machines, both rest and restart; after rest shares follow nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     50000,
+     45000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 733.333333333333,
+    "W_aux_am": 2233.33333333333,
+    "W_aux_am_gnr": [
+     1175.43859649123,
+     1057.89473684211
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-07-hour-1",
+   "why": "one machine ran the hour before and rests now, the other the reverse",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.8,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 800.0,
+    "W_vent_tour": 1173.33333333333,
+    "W_aux_am": 1973.33333333333,
+    "W_aux_am_gnr": [
+     1315.55555555556,
+     657.777777777778
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-07-hour-2",
+   "why": "one machine ran the hour before and rests now, the other the reverse",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0,
+     0.8
+    ],
+    "phi_rejet_gnr_previous": [
+     89000,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 400.0,
+    "W_vent_tour": 586.666666666667,
+    "W_aux_am": 986.666666666667,
+    "W_aux_am_gnr": [
+     986.666666666667,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-07-on-or-off-hour-1",
+   "why": "one machine ran the hour before and rests now, the other the reverse",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.8,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 1173.33333333333,
+    "W_aux_am": 2673.33333333333,
+    "W_aux_am_gnr": [
+     1782.22222222222,
+     891.111111111111
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-07-on-or-off-hour-2",
+   "why": "one machine ran the hour before and rests now, the other the reverse",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0,
+     0.8
+    ],
+    "phi_rejet_gnr_previous": [
+     89000,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 586.666666666667,
+    "W_aux_am": 2086.66666666667,
+    "W_aux_am_gnr": [
+     2086.66666666667,
+     0.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-08-hour-1",
+   "why": "two generators, one made of two identical machines (Rdim = 2)",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     40000,
+     60000
+    ],
+    "tau_charge_gnr": [
+     0.9,
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 810.0,
+    "W_vent_tour": 1188.0,
+    "W_aux_am": 1998.0,
+    "W_aux_am_gnr": [
+     799.2,
+     1198.8
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-08-hour-2",
+   "why": "two generators, one made of two identical machines (Rdim = 2)",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     40000,
+     60000
+    ],
+    "tau_charge_gnr": [
+     0.25,
+     0.85
+    ],
+    "phi_rejet_gnr_previous": [
+     90000,
+     22000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 915.0,
+    "W_vent_tour": 1342.0,
+    "W_aux_am": 2257.0,
+    "W_aux_am_gnr": [
+     1813.66071428571,
+     443.339285714286
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-08-on-or-off-hour-1",
+   "why": "two generators, one made of two identical machines (Rdim = 2)",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     40000,
+     60000
+    ],
+    "tau_charge_gnr": [
+     0.9,
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 1188.0,
+    "W_aux_am": 2688.0,
+    "W_aux_am_gnr": [
+     1075.2,
+     1612.8
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-08-on-or-off-hour-2",
+   "why": "two generators, one made of two identical machines (Rdim = 2)",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     40000,
+     60000
+    ],
+    "tau_charge_gnr": [
+     0.25,
+     0.85
+    ],
+    "phi_rejet_gnr_previous": [
+     90000,
+     22000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 1342.0,
+    "W_aux_am": 2842.0,
+    "W_aux_am_gnr": [
+     2283.75,
+     558.25
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-09-hour-1",
+   "why": "first hour of a second cooling season with heat left from the previous season",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.3,
+     0.1
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 350.0,
+    "W_vent_tour": 513.333333333333,
+    "W_aux_am": 863.333333333333,
+    "W_aux_am_gnr": [
+     575.555555555556,
+     287.777777777778
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-09-hour-2",
+   "why": "first hour of a second cooling season with heat left from the previous season",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.35,
+     0.2
+    ],
+    "phi_rejet_gnr_previous": [
+     33000,
+     5600
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 450.0,
+    "W_vent_tour": 660.0,
+    "W_aux_am": 1110.0,
+    "W_aux_am_gnr": [
+     948.963730569948,
+     161.036269430052
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-09-on-or-off-hour-1",
+   "why": "first hour of a second cooling season with heat left from the previous season",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.3,
+     0.1
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 513.333333333333,
+    "W_aux_am": 2013.33333333333,
+    "W_aux_am_gnr": [
+     1342.22222222222,
+     671.111111111111
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-09-on-or-off-hour-2",
+   "why": "first hour of a second cooling season with heat left from the previous season",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     45000
+    ],
+    "tau_charge_gnr": [
+     0.35,
+     0.2
+    ],
+    "phi_rejet_gnr_previous": [
+     33000,
+     5600
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 660.0,
+    "W_aux_am": 2160.0,
+    "W_aux_am_gnr": [
+     1846.63212435233,
+     313.367875647668
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-10-hour-1",
+   "why": "setpoint exactly equal to the uncontrolled water temperature, dry tower: both arms of MAX (1435) agree",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.7
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1050.0,
+    "W_vent_tour": 1540.0,
+    "W_aux_am": 2590.0,
+    "W_aux_am_gnr": [
+     2590.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-10-on-or-off-hour-1",
+   "why": "setpoint exactly equal to the uncontrolled water temperature, dry tower: both arms of MAX (1435) agree",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.7
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 1540.0,
+    "W_aux_am": 3040.0,
+    "W_aux_am_gnr": [
+     3040.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-11-hour-1",
+   "why": "dry tower just below and just above the setpoint (1435)",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.7
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1050.0,
+    "W_vent_tour": 1540.0,
+    "W_aux_am": 2590.0,
+    "W_aux_am_gnr": [
+     2590.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-11-hour-2",
+   "why": "dry tower just below and just above the setpoint (1435)",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.7
+    ],
+    "phi_rejet_gnr_previous": [
+     78000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1050.0,
+    "W_vent_tour": 1540.0,
+    "W_aux_am": 2590.0,
+    "W_aux_am_gnr": [
+     2590.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-11-on-or-off-hour-1",
+   "why": "dry tower just below and just above the setpoint (1435)",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.7
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 1540.0,
+    "W_aux_am": 3040.0,
+    "W_aux_am_gnr": [
+     3040.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-11-on-or-off-hour-2",
+   "why": "dry tower just below and just above the setpoint (1435)",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.7
+    ],
+    "phi_rejet_gnr_previous": [
+     78000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 1540.0,
+    "W_aux_am": 3040.0,
+    "W_aux_am_gnr": [
+     3040.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-12-hour-1",
+   "why": "wet tower on both sides of the setpoint (1433)",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 600.0,
+    "W_vent_tour": 880.0,
+    "W_aux_am": 1480.0,
+    "W_aux_am_gnr": [
+     1480.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-12-hour-2",
+   "why": "wet tower on both sides of the setpoint (1433)",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.5
+    ],
+    "phi_rejet_gnr_previous": [
+     44000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 750.0,
+    "W_vent_tour": 1100.0,
+    "W_aux_am": 1850.0,
+    "W_aux_am_gnr": [
+     1850.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-12-on-or-off-hour-1",
+   "why": "wet tower on both sides of the setpoint (1433)",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 880.0,
+    "W_aux_am": 2380.0,
+    "W_aux_am_gnr": [
+     2380.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-12-on-or-off-hour-2",
+   "why": "wet tower on both sides of the setpoint (1433)",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.5
+    ],
+    "phi_rejet_gnr_previous": [
+     44000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 1100.0,
+    "W_aux_am": 2600.0,
+    "W_aux_am_gnr": [
+     2600.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-13-hour-1",
+   "why": "air saturated at th_ext (to rounding): last line of 1428 is 0/0, 1429 is regular",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 450.0,
+    "W_vent_tour": 660.0,
+    "W_aux_am": 1110.0,
+    "W_aux_am_gnr": [
+     1110.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-13-on-or-off-hour-1",
+   "why": "air saturated at th_ext (to rounding): last line of 1428 is 0/0, 1429 is regular",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 660.0,
+    "W_aux_am": 2160.0,
+    "W_aux_am_gnr": [
+     2160.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-14-hour-1",
+   "why": "air above saturation: wet-bulb temperature comes out above th_ext",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 450.0,
+    "W_vent_tour": 660.0,
+    "W_aux_am": 1110.0,
+    "W_aux_am_gnr": [
+     1110.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-14-hour-2",
+   "why": "air above saturation: wet-bulb temperature comes out above th_ext",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.35
+    ],
+    "phi_rejet_gnr_previous": [
+     33000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 525.0,
+    "W_vent_tour": 770.0,
+    "W_aux_am": 1295.0,
+    "W_aux_am_gnr": [
+     1295.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-14-on-or-off-hour-1",
+   "why": "air above saturation: wet-bulb temperature comes out above th_ext",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 660.0,
+    "W_aux_am": 2160.0,
+    "W_aux_am_gnr": [
+     2160.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-14-on-or-off-hour-2",
+   "why": "air above saturation: wet-bulb temperature comes out above th_ext",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.35
+    ],
+    "phi_rejet_gnr_previous": [
+     33000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 770.0,
+    "W_aux_am": 2270.0,
+    "W_aux_am_gnr": [
+     2270.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-15-hour-1",
+   "why": "completely dry air, w_ext = 0",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.65
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 975.0,
+    "W_vent_tour": 1430.0,
+    "W_aux_am": 2405.0,
+    "W_aux_am_gnr": [
+     2405.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-15-on-or-off-hour-1",
+   "why": "completely dry air, w_ext = 0",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.65
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 1430.0,
+    "W_aux_am": 2930.0,
+    "W_aux_am_gnr": [
+     2930.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-16-hour-1",
+   "why": "frost: wet-bulb temperature below 0 C, low setpoint",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.2
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 300.0,
+    "W_vent_tour": 440.0,
+    "W_aux_am": 740.0,
+    "W_aux_am_gnr": [
+     740.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-16-hour-2",
+   "why": "frost: wet-bulb temperature below 0 C, low setpoint",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.2
+    ],
+    "phi_rejet_gnr_previous": [
+     21000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 300.0,
+    "W_vent_tour": 440.0,
+    "W_aux_am": 740.0,
+    "W_aux_am_gnr": [
+     740.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-16-on-or-off-hour-1",
+   "why": "frost: wet-bulb temperature below 0 C, low setpoint",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.2
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 440.0,
+    "W_aux_am": 1940.0,
+    "W_aux_am_gnr": [
+     1940.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-16-on-or-off-hour-2",
+   "why": "frost: wet-bulb temperature below 0 C, low setpoint",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.2
+    ],
+    "phi_rejet_gnr_previous": [
+     21000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 440.0,
+    "W_aux_am": 1940.0,
+    "W_aux_am_gnr": [
+     1940.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-17-hour-1",
+   "why": "load around 0.3, where the floor of the other pumps lies (not printed for the tower)",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.29
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 435.0,
+    "W_vent_tour": 638.0,
+    "W_aux_am": 1073.0,
+    "W_aux_am_gnr": [
+     1073.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-17-hour-2",
+   "why": "load around 0.3, where the floor of the other pumps lies (not printed for the tower)",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     31900
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 450.0,
+    "W_vent_tour": 660.0,
+    "W_aux_am": 1110.0,
+    "W_aux_am_gnr": [
+     1110.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-17-hour-3",
+   "why": "load around 0.3, where the floor of the other pumps lies (not printed for the tower)",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.31
+    ],
+    "phi_rejet_gnr_previous": [
+     33000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 465.0,
+    "W_vent_tour": 682.0,
+    "W_aux_am": 1147.0,
+    "W_aux_am_gnr": [
+     1147.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-17-on-or-off-hour-1",
+   "why": "load around 0.3, where the floor of the other pumps lies (not printed for the tower)",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.29
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 638.0,
+    "W_aux_am": 2138.0,
+    "W_aux_am_gnr": [
+     2138.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-17-on-or-off-hour-2",
+   "why": "load around 0.3, where the floor of the other pumps lies (not printed for the tower)",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     31900
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 660.0,
+    "W_aux_am": 2160.0,
+    "W_aux_am_gnr": [
+     2160.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-17-on-or-off-hour-3",
+   "why": "load around 0.3, where the floor of the other pumps lies (not printed for the tower)",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.31
+    ],
+    "phi_rejet_gnr_previous": [
+     33000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 682.0,
+    "W_aux_am": 2182.0,
+    "W_aux_am_gnr": [
+     2182.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-18-hour-1",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.12
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 180.0,
+    "W_vent_tour": 264.0,
+    "W_aux_am": 444.0,
+    "W_aux_am_gnr": [
+     444.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-18-hour-2",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     13000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 2200.0,
+    "W_aux_am": 3700.0,
+    "W_aux_am_gnr": [
+     3700.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-18-hour-3",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     111000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0.0,
+    "W_vent_tour": 0.0,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-18-on-or-off-hour-1",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.12
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 264.0,
+    "W_aux_am": 1764.0,
+    "W_aux_am_gnr": [
+     1764.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-18-on-or-off-hour-2",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     13000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 2200.0,
+    "W_aux_am": 3700.0,
+    "W_aux_am_gnr": [
+     3700.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-18-on-or-off-hour-3",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     111000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0.0,
+    "W_vent_tour": 0.0,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-19-hour-1",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.12
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 180.0,
+    "W_vent_tour": 264.0,
+    "W_aux_am": 444.0,
+    "W_aux_am_gnr": [
+     444.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-19-hour-2",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     13000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 2200.0,
+    "W_aux_am": 3700.0,
+    "W_aux_am_gnr": [
+     3700.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-19-hour-3",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     111000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0.0,
+    "W_vent_tour": 0.0,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-19-on-or-off-hour-1",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.12
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 264.0,
+    "W_aux_am": 1764.0,
+    "W_aux_am_gnr": [
+     1764.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-19-on-or-off-hour-2",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     13000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 2200.0,
+    "W_aux_am": 3700.0,
+    "W_aux_am_gnr": [
+     3700.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-19-on-or-off-hour-3",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     111000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0.0,
+    "W_vent_tour": 0.0,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-20-hour-1",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.12
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 180.0,
+    "W_vent_tour": 264.0,
+    "W_aux_am": 444.0,
+    "W_aux_am_gnr": [
+     444.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-20-hour-2",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     13000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 2200.0,
+    "W_aux_am": 3700.0,
+    "W_aux_am_gnr": [
+     3700.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-20-hour-3",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     111000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0.0,
+    "W_vent_tour": 0.0,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-20-on-or-off-hour-1",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.12
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 264.0,
+    "W_aux_am": 1764.0,
+    "W_aux_am_gnr": [
+     1764.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-20-on-or-off-hour-2",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     13000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 2200.0,
+    "W_aux_am": 3700.0,
+    "W_aux_am_gnr": [
+     3700.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-20-on-or-off-hour-3",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     111000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0.0,
+    "W_vent_tour": 0.0,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-21-hour-1",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.12
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 180.0,
+    "W_vent_tour": 264.0,
+    "W_aux_am": 444.0,
+    "W_aux_am_gnr": [
+     444.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-21-hour-2",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     13000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 2200.0,
+    "W_aux_am": 3700.0,
+    "W_aux_am_gnr": [
+     3700.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-21-hour-3",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     111000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0.0,
+    "W_vent_tour": 0.0,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-21-on-or-off-hour-1",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.12
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 264.0,
+    "W_aux_am": 1764.0,
+    "W_aux_am_gnr": [
+     1764.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-21-on-or-off-hour-2",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     13000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 2200.0,
+    "W_aux_am": 3700.0,
+    "W_aux_am_gnr": [
+     3700.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-21-on-or-off-hour-3",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     111000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0.0,
+    "W_vent_tour": 0.0,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-22-hour-1",
+   "why": "tower with no approach: Dth_tour = 0 (its minimum), pump without electricity",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 0,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.55
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0.0,
+    "W_vent_tour": 1210.0,
+    "W_aux_am": 1210.0,
+    "W_aux_am_gnr": [
+     1210.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-23-hour-1",
+   "why": "Dth_Cond_FR and Dth_Evap_CH not given: default 5 K",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.9
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1350.0,
+    "W_vent_tour": 1980.0,
+    "W_aux_am": 3330.0,
+    "W_aux_am_gnr": [
+     3330.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-23-hour-2",
+   "why": "Dth_Cond_FR and Dth_Evap_CH not given: default 5 K",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.95
+    ],
+    "phi_rejet_gnr_previous": [
+     100000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1425.0,
+    "W_vent_tour": 2090.0,
+    "W_aux_am": 3515.0,
+    "W_aux_am_gnr": [
+     3515.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-23-on-or-off-hour-1",
+   "why": "Dth_Cond_FR and Dth_Evap_CH not given: default 5 K",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.9
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 1980.0,
+    "W_aux_am": 3480.0,
+    "W_aux_am_gnr": [
+     3480.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-23-on-or-off-hour-2",
+   "why": "Dth_Cond_FR and Dth_Evap_CH not given: default 5 K",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.95
+    ],
+    "phi_rejet_gnr_previous": [
+     100000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 2090.0,
+    "W_aux_am": 3590.0,
+    "W_aux_am_gnr": [
+     3590.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-24-hour-1",
+   "why": "machine with P_ngen = 0 beside one with power: ratio 0, load ignored",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.5
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 750.0,
+    "W_vent_tour": 1100.0,
+    "W_aux_am": 1850.0,
+    "W_aux_am_gnr": [
+     1850.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-24-hour-2",
+   "why": "machine with P_ngen = 0 beside one with power: ratio 0, load ignored",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.5
+    ],
+    "phi_rejet_gnr_previous": [
+     55000,
+     900
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 750.0,
+    "W_vent_tour": 1100.0,
+    "W_aux_am": 1850.0,
+    "W_aux_am_gnr": [
+     1820.21466905188,
+     29.7853309481216
+    ]
+   }
+  },
+  {
+   "id": "reader-tower-24-on-or-off-hour-1",
+   "why": "machine with P_ngen = 0 beside one with power: ratio 0, load ignored",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.5
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 1100.0,
+    "W_aux_am": 2600.0,
+    "W_aux_am_gnr": [
+     2600.0,
+     0.0
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-24-on-or-off-hour-2",
+   "why": "machine with P_ngen = 0 beside one with power: ratio 0, load ignored",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000,
+     0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.5
+    ],
+    "phi_rejet_gnr_previous": [
+     55000,
+     900
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1500.0,
+    "W_vent_tour": 1100.0,
+    "W_aux_am": 2600.0,
+    "W_aux_am_gnr": [
+     2558.13953488372,
+     41.8604651162791
+    ]
+   },
+   "readings": {
+    "pumps-that-follow-the-load": "on-or-off"
+   }
+  },
+  {
+   "id": "reader-tower-28-hour-1",
+   "why": "must be refused: negative pump power",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": -10,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.5
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-tower-29-hour-1",
+   "why": "must be refused: negative fan power",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": -10,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     0.5
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-tower-30-hour-1",
+   "why": "must be refused: no machine",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [],
+    "tau_charge_gnr": [
+     0.5
+    ],
+    "phi_rejet_gnr_previous": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-tower-31-hour-1",
+   "why": "must be refused: all nominal powers zero",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     0
+    ],
+    "tau_charge_gnr": [
+     0.5
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-tower-33-hour-1",
+   "why": "must be refused: load below 0",
+   "origin": "independent-reading",
+   "given": {
+    "P_pompes_tour": 1500,
+    "P_vent_tour": 2200,
+    "P_ngen": [
+     90000
+    ],
+    "tau_charge_gnr": [
+     -0.1
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "one-machine",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 400,
+    "P_vent_tour": 900,
+    "P_ngen": [
+     50000
+    ],
+    "tau_charge_gnr": [
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     30000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 160,
+    "W_vent_tour": 360,
+    "W_aux_am": 520,
+    "W_aux_am_gnr": [
+     520
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 50000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 30000,
+    "phi_rejet_abs": 30000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.4
+   }
+  },
+  {
+   "id": "full-load",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 400,
+    "P_vent_tour": 900,
+    "P_ngen": [
+     50000
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     60000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 400,
+    "W_vent_tour": 900,
+    "W_aux_am": 1300,
+    "W_aux_am_gnr": [
+     1300
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 50000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 60000,
+    "phi_rejet_abs": 60000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 1
+   }
+  },
+  {
+   "id": "no-load",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 400,
+    "P_vent_tour": 900,
+    "P_ngen": [
+     50000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     30000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 50000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 30000,
+    "phi_rejet_abs": 30000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0
+   }
+  },
+  {
+   "id": "tower-without-fans",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 400,
+    "P_vent_tour": 0,
+    "P_ngen": [
+     50000
+    ],
+    "tau_charge_gnr": [
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     30000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 160,
+    "W_vent_tour": 0,
+    "W_aux_am": 160,
+    "W_aux_am_gnr": [
+     160
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 50000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 30000,
+    "phi_rejet_abs": 30000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.4
+   }
+  },
+  {
+   "id": "first-hour",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 400,
+    "P_vent_tour": 900,
+    "P_ngen": [
+     50000
+    ],
+    "tau_charge_gnr": [
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 160,
+    "W_vent_tour": 360,
+    "W_aux_am": 520,
+    "W_aux_am_gnr": [
+     520
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 50000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 0.4
+   }
+  },
+  {
+   "id": "two-machines",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 400,
+    "P_vent_tour": 900,
+    "P_ngen": [
+     60000,
+     20000
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     36000,
+     24000
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 250,
+    "W_vent_tour": 562.5,
+    "W_aux_am": 812.5,
+    "W_aux_am_gnr": [
+     487.5,
+     325
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 80000,
+    "Rat_Pngen": [
+     0.75,
+     0.25
+    ],
+    "phi_rejet": 60000,
+    "phi_rejet_abs": 60000,
+    "Rat_Phirejet": [
+     0.6,
+     0.4
+    ],
+    "tau_charge": 0.625
+   }
+  },
+  {
+   "id": "two-machines-after-an-hour-of-rest",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 400,
+    "P_vent_tour": 900,
+    "P_ngen": [
+     60000,
+     20000
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 250,
+    "W_vent_tour": 562.5,
+    "W_aux_am": 812.5,
+    "W_aux_am_gnr": [
+     609.375,
+     203.125
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 80000,
+    "Rat_Pngen": [
+     0.75,
+     0.25
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0,
+     0
+    ],
+    "tau_charge": 0.625
+   }
+  },
+  {
+   "id": "machine-that-rested-pays-nothing",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 400,
+    "P_vent_tour": 900,
+    "P_ngen": [
+     60000,
+     20000
+    ],
+    "tau_charge_gnr": [
+     0,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     36000,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 100,
+    "W_vent_tour": 225,
+    "W_aux_am": 325,
+    "W_aux_am_gnr": [
+     325,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 80000,
+    "Rat_Pngen": [
+     0.75,
+     0.25
+    ],
+    "phi_rejet": 36000,
+    "phi_rejet_abs": 36000,
+    "Rat_Phirejet": [
+     1,
+     0
+    ],
+    "tau_charge": 0.25
+   }
+  },
+  {
+   "id": "one-heated-and-one-cooled",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 400,
+    "P_vent_tour": 900,
+    "P_ngen": [
+     60000,
+     20000
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     200,
+     -300
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 250,
+    "W_vent_tour": 562.5,
+    "W_aux_am": 812.5,
+    "W_aux_am_gnr": [
+     325,
+     487.5
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 80000,
+    "Rat_Pngen": [
+     0.75,
+     0.25
+    ],
+    "phi_rejet": -100,
+    "phi_rejet_abs": 500,
+    "Rat_Phirejet": [
+     0.4,
+     0.6
+    ],
+    "tau_charge": 0.625
+   }
+  },
+  {
+   "id": "heating-and-cooling-cancel",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 400,
+    "P_vent_tour": 900,
+    "P_ngen": [
+     60000,
+     20000
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     300,
+     -300
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 250,
+    "W_vent_tour": 562.5,
+    "W_aux_am": 812.5,
+    "W_aux_am_gnr": [
+     406.25,
+     406.25
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 80000,
+    "Rat_Pngen": [
+     0.75,
+     0.25
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 600,
+    "Rat_Phirejet": [
+     0.5,
+     0.5
+    ],
+    "tau_charge": 0.625
+   }
+  },
+  {
+   "id": "refused-negative-pump",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": -1,
+    "P_vent_tour": 900,
+    "P_ngen": [
+     50000
+    ],
+    "tau_charge_gnr": [
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     30000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-fan",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 400,
+    "P_vent_tour": -1,
+    "P_ngen": [
+     50000
+    ],
+    "tau_charge_gnr": [
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     30000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-nominal-power",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 400,
+    "P_vent_tour": 900,
+    "P_ngen": [
+     50000,
+     -500
+    ],
+    "tau_charge_gnr": [
+     0.4,
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     30000,
+     1000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-nominal-power",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 400,
+    "P_vent_tour": 900,
+    "P_ngen": [
+     0
+    ],
+    "tau_charge_gnr": [
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     30000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-load",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 400,
+    "P_vent_tour": 900,
+    "P_ngen": [
+     50000
+    ],
+    "tau_charge_gnr": [
+     -0.1
+    ],
+    "phi_rejet_gnr_previous": [
+     30000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 0,
+    "P_vent_tour": 2025,
+    "P_ngen": [
+     17000,
+     34000,
+     38000
+    ],
+    "tau_charge_gnr": [
+     0.89,
+     0.73,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     48740,
+     3974,
+     14993
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0,
+    "W_vent_tour": 908.9747191011236,
+    "W_aux_am": 908.9747191011236,
+    "W_aux_am_gnr": [
+     654.3404346520857,
+     53.3514338799218,
+     201.28285056911614
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 89000,
+    "Rat_Pngen": [
+     0.19101123595505617,
+     0.38202247191011235,
+     0.42696629213483145
+    ],
+    "phi_rejet": 67707,
+    "phi_rejet_abs": 67707,
+    "Rat_Phirejet": [
+     0.7198664835245986,
+     0.05869407889878447,
+     0.22143943757661688
+    ],
+    "tau_charge": 0.44887640449438204
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 0,
+    "P_vent_tour": 3800,
+    "P_ngen": [
+     40000,
+     60000,
+     24000
+    ],
+    "tau_charge_gnr": [
+     0.51,
+     1,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     26932,
+     36283
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0,
+    "W_vent_tour": 3199.3548387096776,
+    "W_aux_am": 3199.3548387096776,
+    "W_aux_am_gnr": [
+     0,
+     1363.0471330559049,
+     1836.3077056537725
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 124000,
+    "Rat_Pngen": [
+     0.3225806451612903,
+     0.4838709677419355,
+     0.1935483870967742
+    ],
+    "phi_rejet": 63215,
+    "phi_rejet_abs": 63215,
+    "Rat_Phirejet": [
+     0,
+     0.4260381238630072,
+     0.5739618761369928
+    ],
+    "tau_charge": 0.8419354838709677
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 1317,
+    "P_vent_tour": 2498,
+    "P_ngen": [
+     65000
+    ],
+    "tau_charge_gnr": [
+     0.82
+    ],
+    "phi_rejet_gnr_previous": [
+     60563
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1079.94,
+    "W_vent_tour": 2048.36,
+    "W_aux_am": 3128.3,
+    "W_aux_am_gnr": [
+     3128.3
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 65000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 60563,
+    "phi_rejet_abs": 60563,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.82
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "P_ngen": [
+     87000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     69447
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 87000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 69447,
+    "phi_rejet_abs": 69447,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 2785,
+    "P_vent_tour": 3492,
+    "P_ngen": [
+     11000
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     21193
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 2785,
+    "W_vent_tour": 3492,
+    "W_aux_am": 6277,
+    "W_aux_am_gnr": [
+     6277
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 11000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 21193,
+    "phi_rejet_abs": 21193,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 1
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 2283,
+    "P_vent_tour": 1330,
+    "P_ngen": [
+     13000
+    ],
+    "tau_charge_gnr": [
+     0.46
+    ],
+    "phi_rejet_gnr_previous": [
+     30959
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1050.18,
+    "W_vent_tour": 611.8,
+    "W_aux_am": 1661.98,
+    "W_aux_am_gnr": [
+     1661.98
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 13000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 30959,
+    "phi_rejet_abs": 30959,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.46
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 1259,
+    "P_vent_tour": 979,
+    "P_ngen": [
+     87000
+    ],
+    "tau_charge_gnr": [
+     0.62
+    ],
+    "phi_rejet_gnr_previous": [
+     83607
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 780.58,
+    "W_vent_tour": 606.98,
+    "W_aux_am": 1387.56,
+    "W_aux_am_gnr": [
+     1387.56
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 87000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 83607,
+    "phi_rejet_abs": 83607,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.62
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 1875,
+    "P_vent_tour": 711,
+    "P_ngen": [
+     55000
+    ],
+    "tau_charge_gnr": [
+     0.83
+    ],
+    "phi_rejet_gnr_previous": [
+     53389
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1556.25,
+    "W_vent_tour": 590.13,
+    "W_aux_am": 2146.38,
+    "W_aux_am_gnr": [
+     2146.38
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 55000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 53389,
+    "phi_rejet_abs": 53389,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.83
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 1020,
+    "P_vent_tour": 3509,
+    "P_ngen": [
+     40000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 40000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 0
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 1564,
+    "P_vent_tour": 468,
+    "P_ngen": [
+     63000,
+     74000,
+     49000
+    ],
+    "tau_charge_gnr": [
+     0.95,
+     0.48,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     11692,
+     13887,
+     17592
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1213.9498924731183,
+    "W_vent_tour": 363.25354838709677,
+    "W_aux_am": 1577.203440860215,
+    "W_aux_am_gnr": [
+     427.1539373778146,
+     507.3457687620348,
+     642.7037347203656
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 186000,
+    "Rat_Pngen": [
+     0.3387096774193548,
+     0.3978494623655914,
+     0.26344086021505375
+    ],
+    "phi_rejet": 43171,
+    "phi_rejet_abs": 43171,
+    "Rat_Phirejet": [
+     0.2708299552940631,
+     0.32167427208079497,
+     0.40749577262514186
+    ],
+    "tau_charge": 0.7761827956989247
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 2720,
+    "P_vent_tour": 0,
+    "P_ngen": [
+     76000
+    ],
+    "tau_charge_gnr": [
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     36498
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1632,
+    "W_vent_tour": 0,
+    "W_aux_am": 1632,
+    "W_aux_am_gnr": [
+     1632
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 76000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 36498,
+    "phi_rejet_abs": 36498,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.6
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "P_ngen": [
+     25000,
+     61000,
+     48000
+    ],
+    "tau_charge_gnr": [
+     0,
+     0,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     44929,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 134000,
+    "Rat_Pngen": [
+     0.1865671641791045,
+     0.4552238805970149,
+     0.3582089552238806
+    ],
+    "phi_rejet": 44929,
+    "phi_rejet_abs": 44929,
+    "Rat_Phirejet": [
+     1,
+     0,
+     0
+    ],
+    "tau_charge": 0
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 2737,
+    "P_vent_tour": 0,
+    "P_ngen": [
+     29000,
+     38000,
+     31000
+    ],
+    "tau_charge_gnr": [
+     1,
+     1,
+     0.76
+    ],
+    "phi_rejet_gnr_previous": [
+     72045,
+     36635,
+     53313
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 2529.2114285714288,
+    "W_vent_tour": 0,
+    "W_aux_am": 2529.2114285714288,
+    "W_aux_am_gnr": [
+     1124.8451314033853,
+     571.985583856798,
+     832.3807133112454
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 98000,
+    "Rat_Pngen": [
+     0.29591836734693877,
+     0.3877551020408163,
+     0.3163265306122449
+    ],
+    "phi_rejet": 161993,
+    "phi_rejet_abs": 161993,
+    "Rat_Phirejet": [
+     0.4447414394449143,
+     0.22615174729772275,
+     0.32910681325736296
+    ],
+    "tau_charge": 0.9240816326530612
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 336,
+    "P_vent_tour": 381,
+    "P_ngen": [
+     35000,
+     30000,
+     34000
+    ],
+    "tau_charge_gnr": [
+     0,
+     0,
+     0.99
+    ],
+    "phi_rejet_gnr_previous": [
+     82583,
+     27922,
+     21563
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 114.24,
+    "W_vent_tour": 129.54,
+    "W_aux_am": 243.78,
+    "W_aux_am_gnr": [
+     152.4372576248599,
+     51.540306205893934,
+     39.80243616924614
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 99000,
+    "Rat_Pngen": [
+     0.35353535353535354,
+     0.30303030303030304,
+     0.3434343434343434
+    ],
+    "phi_rejet": 132068,
+    "phi_rejet_abs": 132068,
+    "Rat_Phirejet": [
+     0.6253066602053488,
+     0.2114213889814338,
+     0.16327195081321744
+    ],
+    "tau_charge": 0.34
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 1846,
+    "P_vent_tour": 1667,
+    "P_ngen": [
+     20000
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     11463
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1846,
+    "W_vent_tour": 1667,
+    "W_aux_am": 3513,
+    "W_aux_am_gnr": [
+     3513
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 20000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 11463,
+    "phi_rejet_abs": 11463,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 1
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 500,
+    "P_vent_tour": 429,
+    "P_ngen": [
+     10000
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 500,
+    "W_vent_tour": 429,
+    "W_aux_am": 929,
+    "W_aux_am_gnr": [
+     929
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 10000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 1
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 1064,
+    "P_vent_tour": 0,
+    "P_ngen": [
+     22000
+    ],
+    "tau_charge_gnr": [
+     0.53
+    ],
+    "phi_rejet_gnr_previous": [
+     83001
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 563.92,
+    "W_vent_tour": 0,
+    "W_aux_am": 563.92,
+    "W_aux_am_gnr": [
+     563.92
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 22000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 83001,
+    "phi_rejet_abs": 83001,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.53
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 0,
+    "P_vent_tour": 2234,
+    "P_ngen": [
+     38000,
+     50000,
+     41000
+    ],
+    "tau_charge_gnr": [
+     0.03,
+     0,
+     0.14
+    ],
+    "phi_rejet_gnr_previous": [
+     6957,
+     39995,
+     69825
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0,
+    "W_vent_tour": 119.14666666666666,
+    "W_aux_am": 119.14666666666666,
+    "W_aux_am_gnr": [
+     7.098173099154799,
+     40.806588055296274,
+     71.2419055122156
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 129000,
+    "Rat_Pngen": [
+     0.29457364341085274,
+     0.3875968992248062,
+     0.3178294573643411
+    ],
+    "phi_rejet": 116777,
+    "phi_rejet_abs": 116777,
+    "Rat_Phirejet": [
+     0.05957508756005035,
+     0.342490387661954,
+     0.5979345247779957
+    ],
+    "tau_charge": 0.05333333333333334
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 2216,
+    "P_vent_tour": 1354,
+    "P_ngen": [
+     24000,
+     74000,
+     61000
+    ],
+    "tau_charge_gnr": [
+     1,
+     0,
+     0.23
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     3098,
+     64953
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 530.0281761006289,
+    "W_vent_tour": 323.85295597484276,
+    "W_aux_am": 853.8811320754717,
+    "W_aux_am_gnr": [
+     0,
+     38.8726653123365,
+     815.0084667631352
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 159000,
+    "Rat_Pngen": [
+     0.1509433962264151,
+     0.46540880503144655,
+     0.3836477987421384
+    ],
+    "phi_rejet": 68051,
+    "phi_rejet_abs": 68051,
+    "Rat_Phirejet": [
+     0,
+     0.04552468001939722,
+     0.9544753199806028
+    ],
+    "tau_charge": 0.23918238993710692
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 0,
+    "P_vent_tour": 3901,
+    "P_ngen": [
+     21000,
+     90000,
+     62000
+    ],
+    "tau_charge_gnr": [
+     0.28,
+     0.69,
+     0.98
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0,
+     32343
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0,
+    "W_vent_tour": 2902.9753757225435,
+    "W_aux_am": 2902.9753757225435,
+    "W_aux_am_gnr": [
+     0,
+     0,
+     2902.9753757225435
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 173000,
+    "Rat_Pngen": [
+     0.12138728323699421,
+     0.5202312138728323,
+     0.3583815028901734
+    ],
+    "phi_rejet": 32343,
+    "phi_rejet_abs": 32343,
+    "Rat_Phirejet": [
+     0,
+     0,
+     1
+    ],
+    "tau_charge": 0.7441618497109826
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 317,
+    "P_vent_tour": 0,
+    "P_ngen": [
+     80000
+    ],
+    "tau_charge_gnr": [
+     0.1
+    ],
+    "phi_rejet_gnr_previous": [
+     53337
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 31.7,
+    "W_vent_tour": 0,
+    "W_aux_am": 31.7,
+    "W_aux_am_gnr": [
+     31.7
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 80000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 53337,
+    "phi_rejet_abs": 53337,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.1
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 2537,
+    "P_vent_tour": 261,
+    "P_ngen": [
+     21000,
+     42000
+    ],
+    "tau_charge_gnr": [
+     1,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     25711,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 2537,
+    "W_vent_tour": 261,
+    "W_aux_am": 2798,
+    "W_aux_am_gnr": [
+     2798,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 63000,
+    "Rat_Pngen": [
+     0.3333333333333333,
+     0.6666666666666666
+    ],
+    "phi_rejet": 25711,
+    "phi_rejet_abs": 25711,
+    "Rat_Phirejet": [
+     1,
+     0
+    ],
+    "tau_charge": 1
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 1513,
+    "P_vent_tour": 1586,
+    "P_ngen": [
+     46000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     32277
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 46000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 32277,
+    "phi_rejet_abs": 32277,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 0,
+    "P_vent_tour": 908,
+    "P_ngen": [
+     74000
+    ],
+    "tau_charge_gnr": [
+     0.9
+    ],
+    "phi_rejet_gnr_previous": [
+     3241
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0,
+    "W_vent_tour": 817.2,
+    "W_aux_am": 817.2,
+    "W_aux_am_gnr": [
+     817.2
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 74000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 3241,
+    "phi_rejet_abs": 3241,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.9
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "P_ngen": [
+     90000,
+     25000
+    ],
+    "tau_charge_gnr": [
+     0.2,
+     0.16
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 115000,
+    "Rat_Pngen": [
+     0.782608695652174,
+     0.21739130434782608
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0,
+     0
+    ],
+    "tau_charge": 0.19130434782608696
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 0,
+    "P_vent_tour": 1649,
+    "P_ngen": [
+     25000
+    ],
+    "tau_charge_gnr": [
+     0.95
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0,
+    "W_vent_tour": 1566.55,
+    "W_aux_am": 1566.55,
+    "W_aux_am_gnr": [
+     1566.55
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 25000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 0.95
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 2558,
+    "P_vent_tour": 1414,
+    "P_ngen": [
+     32000,
+     76000
+    ],
+    "tau_charge_gnr": [
+     1,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     44572
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 2558,
+    "W_vent_tour": 1414,
+    "W_aux_am": 3972,
+    "W_aux_am_gnr": [
+     0,
+     3972
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 108000,
+    "Rat_Pngen": [
+     0.2962962962962963,
+     0.7037037037037037
+    ],
+    "phi_rejet": 44572,
+    "phi_rejet_abs": 44572,
+    "Rat_Phirejet": [
+     0,
+     1
+    ],
+    "tau_charge": 1
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 1645,
+    "P_vent_tour": 0,
+    "P_ngen": [
+     47000,
+     23000
+    ],
+    "tau_charge_gnr": [
+     0.51,
+     0.86
+    ],
+    "phi_rejet_gnr_previous": [
+     53884,
+     57890
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1028.125,
+    "W_vent_tour": 0,
+    "W_aux_am": 1028.125,
+    "W_aux_am_gnr": [
+     495.63840875337735,
+     532.4865912466227
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 70000,
+    "Rat_Pngen": [
+     0.6714285714285714,
+     0.32857142857142857
+    ],
+    "phi_rejet": 111774,
+    "phi_rejet_abs": 111774,
+    "Rat_Phirejet": [
+     0.48207991124948557,
+     0.5179200887505144
+    ],
+    "tau_charge": 0.625
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 0,
+    "P_vent_tour": 511,
+    "P_ngen": [
+     67000
+    ],
+    "tau_charge_gnr": [
+     0.77
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0,
+    "W_vent_tour": 393.47,
+    "W_aux_am": 393.47,
+    "W_aux_am_gnr": [
+     393.47
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 67000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 0.77
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 2486,
+    "P_vent_tour": 0,
+    "P_ngen": [
+     58000,
+     12000,
+     66000
+    ],
+    "tau_charge_gnr": [
+     0.16,
+     0.83,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     24943,
+     0,
+     2517
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1558.1370588235295,
+    "W_vent_tour": 0,
+    "W_aux_am": 1558.1370588235295,
+    "W_aux_am_gnr": [
+     1415.3172854419263,
+     0,
+     142.8197733816032
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 136000,
+    "Rat_Pngen": [
+     0.4264705882352941,
+     0.08823529411764706,
+     0.4852941176470588
+    ],
+    "phi_rejet": 27460,
+    "phi_rejet_abs": 27460,
+    "Rat_Phirejet": [
+     0.908339402767662,
+     0,
+     0.09166059723233795
+    ],
+    "tau_charge": 0.6267647058823529
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 2614,
+    "P_vent_tour": 0,
+    "P_ngen": [
+     52000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     57817
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 52000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 57817,
+    "phi_rejet_abs": 57817,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 1024,
+    "P_vent_tour": 417,
+    "P_ngen": [
+     27000,
+     11000
+    ],
+    "tau_charge_gnr": [
+     0,
+     0.94
+    ],
+    "phi_rejet_gnr_previous": [
+     74784,
+     39117
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 278.6357894736842,
+    "W_vent_tour": 113.46789473684211,
+    "W_aux_am": 392.1036842105263,
+    "W_aux_am_gnr": [
+     257.4435862722891,
+     134.66009793823721
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 38000,
+    "Rat_Pngen": [
+     0.7105263157894737,
+     0.2894736842105263
+    ],
+    "phi_rejet": 113901,
+    "phi_rejet_abs": 113901,
+    "Rat_Phirejet": [
+     0.6565701793662918,
+     0.3434298206337082
+    ],
+    "tau_charge": 0.27210526315789474
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 1189,
+    "P_vent_tour": 1498,
+    "P_ngen": [
+     75000
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     14383
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1189,
+    "W_vent_tour": 1498,
+    "W_aux_am": 2687,
+    "W_aux_am_gnr": [
+     2687
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 75000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 14383,
+    "phi_rejet_abs": 14383,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 1
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 1679,
+    "P_vent_tour": 1123,
+    "P_ngen": [
+     69000,
+     47000
+    ],
+    "tau_charge_gnr": [
+     0,
+     0.69
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     67636
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 469.3962931034483,
+    "W_vent_tour": 313.95594827586206,
+    "W_aux_am": 783.3522413793104,
+    "W_aux_am_gnr": [
+     0,
+     783.3522413793104
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 116000,
+    "Rat_Pngen": [
+     0.5948275862068966,
+     0.4051724137931034
+    ],
+    "phi_rejet": 67636,
+    "phi_rejet_abs": 67636,
+    "Rat_Phirejet": [
+     0,
+     1
+    ],
+    "tau_charge": 0.27956896551724136
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 884,
+    "P_vent_tour": 3953,
+    "P_ngen": [
+     70000,
+     54000,
+     65000
+    ],
+    "tau_charge_gnr": [
+     0.15,
+     0,
+     0.39
+    ],
+    "phi_rejet_gnr_previous": [
+     19998,
+     74487,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 167.67936507936508,
+    "W_vent_tour": 749.8150793650793,
+    "W_aux_am": 917.4944444444444,
+    "W_aux_am_gnr": [
+     194.19012435836376,
+     723.3043200860807,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 189000,
+    "Rat_Pngen": [
+     0.37037037037037035,
+     0.2857142857142857,
+     0.3439153439153439
+    ],
+    "phi_rejet": 94485,
+    "phi_rejet_abs": 94485,
+    "Rat_Phirejet": [
+     0.2116526432767106,
+     0.7883473567232894,
+     0
+    ],
+    "tau_charge": 0.18968253968253967
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 2510,
+    "P_vent_tour": 2053,
+    "P_ngen": [
+     68000
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     41340
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 2510,
+    "W_vent_tour": 2053,
+    "W_aux_am": 4563,
+    "W_aux_am_gnr": [
+     4563
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 68000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 41340,
+    "phi_rejet_abs": 41340,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 1
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 2983,
+    "P_vent_tour": 0,
+    "P_ngen": [
+     79000
+    ],
+    "tau_charge_gnr": [
+     0.27
+    ],
+    "phi_rejet_gnr_previous": [
+     44110
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 805.41,
+    "W_vent_tour": 0,
+    "W_aux_am": 805.41,
+    "W_aux_am_gnr": [
+     805.41
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 79000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 44110,
+    "phi_rejet_abs": 44110,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0.27
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 2431,
+    "P_vent_tour": 1125,
+    "P_ngen": [
+     76000,
+     27000
+    ],
+    "tau_charge_gnr": [
+     0,
+     0.08
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 50.98019417475728,
+    "W_vent_tour": 23.59223300970874,
+    "W_aux_am": 74.57242718446602,
+    "W_aux_am_gnr": [
+     55.02431520407202,
+     19.548111980394005
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 103000,
+    "Rat_Pngen": [
+     0.7378640776699029,
+     0.2621359223300971
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0,
+     0
+    ],
+    "tau_charge": 0.020970873786407766
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 118,
+    "P_vent_tour": 0,
+    "P_ngen": [
+     26000,
+     51000
+    ],
+    "tau_charge_gnr": [
+     0.57,
+     0.22
+    ],
+    "phi_rejet_gnr_previous": [
+     26954,
+     47030
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 39.905454545454546,
+    "W_vent_tour": 0,
+    "W_aux_am": 39.905454545454546,
+    "W_aux_am_gnr": [
+     14.5384356322743,
+     25.367018913180246
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 77000,
+    "Rat_Pngen": [
+     0.33766233766233766,
+     0.6623376623376623
+    ],
+    "phi_rejet": 73984,
+    "phi_rejet_abs": 73984,
+    "Rat_Phirejet": [
+     0.36432201557093424,
+     0.6356779844290658
+    ],
+    "tau_charge": 0.3381818181818182
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 0,
+    "P_vent_tour": 0,
+    "P_ngen": [
+     25000,
+     81000
+    ],
+    "tau_charge_gnr": [
+     1,
+     0.12
+    ],
+    "phi_rejet_gnr_previous": [
+     15443,
+     65951
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 106000,
+    "Rat_Pngen": [
+     0.2358490566037736,
+     0.7641509433962265
+    ],
+    "phi_rejet": 81394,
+    "phi_rejet_abs": 81394,
+    "Rat_Phirejet": [
+     0.18973142983512298,
+     0.810268570164877
+    ],
+    "tau_charge": 0.32754716981132076
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 775,
+    "P_vent_tour": 0,
+    "P_ngen": [
+     19000,
+     31000
+    ],
+    "tau_charge_gnr": [
+     0,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     87276
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 480.5,
+    "W_vent_tour": 0,
+    "W_aux_am": 480.5,
+    "W_aux_am_gnr": [
+     0,
+     480.5
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 50000,
+    "Rat_Pngen": [
+     0.38,
+     0.62
+    ],
+    "phi_rejet": 87276,
+    "phi_rejet_abs": 87276,
+    "Rat_Phirejet": [
+     0,
+     1
+    ],
+    "tau_charge": 0.62
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 2178,
+    "P_vent_tour": 0,
+    "P_ngen": [
+     28000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     88545
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 28000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 88545,
+    "phi_rejet_abs": 88545,
+    "Rat_Phirejet": [
+     1
+    ],
+    "tau_charge": 0
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 1904,
+    "P_vent_tour": 3758,
+    "P_ngen": [
+     62000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 0,
+    "W_vent_tour": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 62000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "tau_charge": 0
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 1799,
+    "P_vent_tour": 204,
+    "P_ngen": [
+     62000,
+     77000,
+     20000
+    ],
+    "tau_charge_gnr": [
+     0.67,
+     1,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0,
+     13119
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 1567.506037735849,
+    "W_vent_tour": 177.74943396226416,
+    "W_aux_am": 1745.2554716981133,
+    "W_aux_am_gnr": [
+     0,
+     0,
+     1745.2554716981133
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 159000,
+    "Rat_Pngen": [
+     0.389937106918239,
+     0.48427672955974843,
+     0.12578616352201258
+    ],
+    "phi_rejet": 13119,
+    "phi_rejet_abs": 13119,
+    "Rat_Phirejet": [
+     0,
+     0,
+     1
+    ],
+    "tau_charge": 0.8713207547169811
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "P_pompes_tour": 770,
+    "P_vent_tour": 839,
+    "P_ngen": [
+     10000,
+     10000,
+     20000
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.63,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     87693,
+     0
+    ]
+   },
+   "expect": {
+    "W_pompes_tour": 217.525,
+    "W_vent_tour": 237.0175,
+    "W_aux_am": 454.5425,
+    "W_aux_am_gnr": [
+     0,
+     454.5425,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 40000,
+    "Rat_Pngen": [
+     0.25,
+     0.25,
+     0.5
+    ],
+    "phi_rejet": 87693,
+    "phi_rejet_abs": 87693,
+    "Rat_Phirejet": [
+     0,
+     1,
+     0
+    ],
+    "tau_charge": 0.2825
+   }
+  }
+ ]
+}

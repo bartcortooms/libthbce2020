@@ -23,7 +23,7 @@ how_to_use: >
   In each hour, first do the run flow-of-the-previous-hour. A unit that just blows air in uses its result, if no balanced unit shares the duct. A balanced unit uses it to find its flow, and then takes theta_an of the run flow-of-this-hour for all that follows. If both kinds share the duct, both take that second result. See the readings
   flow-of-which-hour and several-units.
   For a duct without a bypass see the reading duct-without-a-bypass, which says what to give. For its electricity see the reading fan-of-the-duct.
-  Not covered: the duct with a water loop of sheet 6.9. Table 69 also lists the season of cooling and a class of altitude, which no formula of the sheet uses.
+  The water loop of sheet 6.9 is in ground-water-loop. Table 69 also lists the season of cooling and a class of altitude, which no formula of the sheet uses.
 
 indexes:
   unit: { meaning: a ventilation unit that takes its fresh air from this duct }

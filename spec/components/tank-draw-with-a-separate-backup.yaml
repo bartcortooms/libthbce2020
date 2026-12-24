@@ -15,15 +15,16 @@ summary: >
   Like tank-draw, this component takes the water of one hour in up to four passes and does one of them. It says how much water leaves the tank, how much energy is still missing, and what the heater behind the tank must supply.
 how_often: { is: hour }
 how_to_use: >
-  Use it in the place of tank-draw for a tank followed by an instantaneous heater. The text describes that twice, and installation says which. one-tank is the solar water heater of a single house: Type_prod_stockage 3 of sheet 9.14 (p. 1155), with the equations of sheet 9.10. shared-loop is the collective one, with shared collectors and a tank in each home: Type_PCAD 2 of sheet 9.16 (Eq. 1979, p. 1178). For a backup heater inside the tank use neither.
+  Use it in the place of tank-draw for a tank followed by an instantaneous heater. The text describes that twice, and installation says which. one-tank is the solar water heater of a single house, or any other tank with a separate heater behind it: Type_prod_stockage 3 of sheet 9.14 (p. 1155), with the equations of sheet 9.10. shared-loop is the collective one, with shared collectors and a tank in each home: Type_PCAD 2 of sheet 9.16 (Eq. 1979, p. 1178). For a backup heater inside the tank use neither.
   A tank that serves the heating does the runs rooms-1 to rooms-4 with heating as service, after draw-1 to draw-4 or in their place, as in tank-draw. Only one-tank does that. After rooms-4, tank-totals gives Q_rest_CH, what the tanks leave to the heater behind them: demand-on-one-of-several-heaters takes it, with the tank before that heater in the cascade.
   Run it four times per hour and service, each time followed by the run of the same name of tank-zones, which gives the temperatures after the pass. No heat and no losses count yet (pp. 1159 and 1184). All four passes can always be done: once the loop has been left, or nothing is missing, a pass draws nothing.
   After draw-4, Q_w_sto_unit_report is what one tank leaves to the heater behind it in this hour, and Q_rest_ECS the same for all the tanks together. After the other passes neither is final. Give a heater with its own power the first, and multiply its results by the number of tanks (note on p. 1190). Or give the second to all these heaters as one, with the power of all of them, and do not multiply.
   A heater that is too weak leaves a rest of its own, which this component does not see. For shared-loop, add the rest of the heater in the hour before to Q_w_sto_unit_report when you ask it for heat. Otherwise that heat is lost. generation-control does this if it gets Q_rest_ECS as the demand, see demand-on-shared-solar-tanks. For one-tank do not add it: it is in Q_req_ECS already. See the reading rest-of-the-heater.
-  Then the sun warms the tank: solar-loop, and tank-zones in the run heating.
+  Then the tank is warmed, by the sun with solar-loop, or by its main heater with tank-thermostat and the component of that heater. After that comes tank-zones in the run heating.
   All results but Q_rest_ECS are for one tank.
   The first pass for the heating starts from what the hot water has left, see first-pass-for-the-heating in tank-draw. What serves only the other service must still be given, as there.
-  Left out: a tank with an exchanger for the hot water (p. 1108) and shared networks with a loop (Eq. 1951, p. 1159).
+  A tank of heating water that makes hot water has tank-draw-through-a-coil-with-a-separate-backup or tank-draw-through-an-exchanger-with-a-separate-backup.
+  Left out: shared networks with a loop (Eq. 1951, p. 1159).
 
 constants:
   rho_w: { unit: kg/L, value: '1', table: '294', page: 1176, meaning: density of water }
@@ -41,7 +42,7 @@ inputs:
   theta_depart_aval_ch: { unit: degC, from: heating-water-at-a-tank, meaning: 'temperature that the water must have when it leaves for the heating networks, printed θdépart,aval,ch (Eq. 1792, p. 1105). No effect for hot water' }
   z_p_ch: { unit: '1', meaning: 'zone from which the heating takes its water, from 1 at the bottom to 4 at the top, printed zp,ch, as in tank-draw. No effect for hot water, for example 4' }
   V_z: { unit: L, from: tank-losses, meaning: 'volume of the smallest zone. See the reading zones-of-a-tank-for-preheating' }
-  Q_report_before: { unit: Wh, from: tank-draw-with-a-separate-backup.Q_w_sto_unit_report, run: draw-1, step: run, meaning: 'energy still missing after the pass before, printed Q_w_sto_unit_report(i−1). The link is that of draw-2. draw-3 takes it from draw-2, and draw-4 from draw-3. No effect in the first pass' }
+  Q_report_before: { unit: Wh, from: tank-draw-with-a-separate-backup.Q_w_sto_unit_report, run: draw-1, step: run, meaning: 'energy still missing after the pass before, printed Q_w_sto_unit_report(i−1). The link is that of draw-2. draw-3 takes it from draw-2, and draw-4 from draw-3, and rooms-2 to rooms-4 do the same among themselves. No effect in the first pass' }
   V_p_before: { unit: L, from: tank-draw-with-a-separate-backup.V_p_h, run: draw-1, step: run, meaning: 'water drawn in the earlier passes of this hour, in the same way. No effect in the first pass. The name is ours' }
   boucle_before: { unit: choice, one_of: [goes-on, left], from: tank-draw-with-a-separate-backup.boucle, run: draw-1, step: run, meaning: 'whether an earlier pass has left the loop, in the same way. No effect in the first pass. The name is ours' }
 

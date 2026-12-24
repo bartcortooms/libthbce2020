@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 156 |
-| Contradictions | Two places in the text disagree | 573 |
-| Gaps | The text does not say what to do, or leaves something undefined | 762 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 351 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 166 |
+| Contradictions | Two places in the text disagree | 592 |
+| Gaps | The text does not say what to do, or leaves something undefined | 778 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 368 |
 
 ## Errors
 
@@ -219,6 +219,15 @@ Status: Shown from the units. The level and the area are settled by p. 1395.
 
 Status: Shown from the equations. The share of each zone has no official answer known.
 
+### Is the flow of fresh air divided by 3600?
+
+[Coil that passes the heat or cold of the ground to fresh air](components/coil-of-a-ground-water-loop.yaml), `seconds-or-hours` · Eqs. 399, 400, 404 and 405, pp. 361 and 362, and Eqs. 628 and 632, p. 406
+
+- `as-printed`: No. The volume in an hour times the density is used as if it were the mass in a second.
+- `per-second` **(chosen)**: Yes. The flow is then in kg/s.
+
+Status: Shown from the units. No official correction known.
+
 ### Which two electric powers does a boiler between part load and full load lie between?
 
 [Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `electricity-when-modulating` · Eq. 1096, p. 706, against Eqs. 1093, 1095 and 1097, pp. 705–706
@@ -289,6 +298,17 @@ In 2012: Nothing comparable was found.
 
 Status: Shown from the equations and Table 335.
 
+### Which cells does the first step fill, and from which one?
+
+[Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `cells-of-the-first-step` · The numbers of the cells in Eqs. 1267 (p. 799), 1271 (p. 803), 1273 (p. 805) and 1275 (p. 807), against Figures 134, 136, 137 and 138
+
+- `column-of-the-pivot` **(chosen)**: All cells of the column with the pivot, each from the pivot, with the coefficient of its own temperature.
+- `as-the-numbers-say`: The cells with the printed numbers. Some rows of the column of the pivot then stay empty, and the second step has nothing to start from. Without measured values this gives no usable table. It is not calculated here.
+
+In 2012: The same numbers for the first and the two middle ones, with the column first throughout. In that order they are right (pp. 774, 781 and 784). The fourth kind is new.
+
+Status: Shown from the page itself. No official correction known.
+
 ### Which cell gets the coefficient of 32 °C for a machine that cools the air of the rooms?
 
 [Performance of an electric cooling machine at full load, for all pairs of temperatures](components/cooling-machine-performance-table.yaml), `cell-at-32-degrees` · The second line of Eq. 1265, p. 797, against the words above it and Figure 133, p. 796
@@ -299,6 +319,17 @@ Status: Shown from the equations and Table 335.
 In 2012: The equation prints the same numbers (p. 771), but there the column comes first. (4,3) was then column 4 and row 3, the right cell. Its other cells were turned round for 2020.
 
 Status: Shown from the page itself. No official correction known.
+
+### How is the electricity divided if one machine heated and another cooled in the hour before?
+
+[Pumps and fans of a cooling tower](components/cooling-tower-electricity.yaml), `heat-in-both-directions` · Eqs. 1403 and 1404, p. 919, with Eq. 1452, p. 928
+
+- `as-printed`: By the heat with its sign. With −300 W and +200 W the shares are 3 and −2, so one machine uses negative electricity.
+- `by-amount` **(chosen)**: By the amount of heat, without the sign. The shares are then 0.6 and 0.4.
+
+In 2012: Eqs. 1249 and 1250 (p. 871) and 1298 (p. 880) are the same.
+
+Status: Shown from the equations. No official correction known.
 
 ### Do the coolers follow the cooling networks or the heating networks?
 
@@ -462,6 +493,15 @@ Status: The repetition is shown. No official answer known on what was meant.
 - `share-of-the-year` **(chosen)**: The mass of the year times that share.
 
 Status: Algebra, with the lines around Eq. 2320. No official answer known.
+
+### What does the factor 3600 in the number of transfer units do?
+
+[Plate exchanger between a tank and the heating networks in one hour](components/exchanger-for-heating-in-an-hour.yaml), `factor-3600` · Eq. 1825, p. 1117, against Eq. 1852, p. 1122
+
+- `left-out` **(chosen)**: Nothing. Leave it out.
+- `as-printed`: Keep it. Every exchanger is then almost perfect.
+
+Status: Units. No official answer known.
 
 ### What does the factor 3600 in the number of transfer units do?
 
@@ -666,6 +706,17 @@ Status: No official answer known. The previous official text prints the same fac
 In 2012: The control of 2012 (pp. 470–471) does not look at this temperature.
 
 Status: Settled by p. 432.
+
+### What if the air carries more heat per kelvin than the water?
+
+[Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `ratio-of-the-flows` · Eq. 738 with Eq. 739, p. 445, against Eq. 415, p. 364, and the balance that Eqs. 741 and 742 rest on
+
+- `as-printed`: The smaller of the two is divided by the larger, whichever it is.
+- `air-over-water` **(chosen)**: The air is always divided by the water, so that the water gives the heat that the air takes. If that would be more than the water can give, both get what it can give at most.
+- `air-over-water-without-a-limit`: The air is always divided by the water, and nothing else changes. With very little water it leaves the coils warmer than the air that warms it.
+- `part-of-the-smaller-flow`: The efficiency counts for the smaller of the two flows, on both sides. This also closes the balance.
+
+Status: Shown from the balance. No official correction known. No effect while the water carries more heat per kelvin than the air.
 
 ### How much sunlight reaches the light walls?
 
@@ -1446,6 +1497,34 @@ In 2012: Sheet 5.2 goes from the preliminaries straight to the direct irradiance
 
 Status: Geometry. No official answer known.
 
+### Does the water of the tank leave the exchanger cooler or warmer than it enters?
+
+[Heat that a tank gives to the rooms through an exchanger beside it](components/tank-draw-for-heating-through-an-exchanger.yaml), `water-that-has-given-heat` · Eq. 1831, p. 1118, against Eqs. 1833 and 1835, and Eq. 1844, p. 1119
+
+- `cooler` **(chosen)**: Cooler, by the heat that it gives.
+- `as-printed`: Warmer. The page has a plus.
+
+Status: Conservation of energy. No official answer known.
+
+### How much water does the pump take from a tank that is only lukewarm?
+
+[Heat that a tank gives to the rooms through an exchanger beside it](components/tank-draw-for-heating-through-an-exchanger.yaml), `volume-of-lukewarm-water` · Eq. 1846, p. 1119, as Eq. 1917, p. 1141
+
+- `while-the-demand-lasts` **(chosen)**: Its flow, for the part of the hour in which the networks need heat. That is the heat asked divided by what they can carry in an hour, and at most an hour.
+- `one-hour`: Its flow for a whole hour, however little heat is asked.
+- `one-hour-at-most-the-demand`: For a whole hour, but no more than what gives the heat asked. The heater behind the tank then often gets nothing to do.
+
+Status: Units, and conservation of energy. No official answer known. No effect if the networks carry exactly what is asked.
+
+### Which equations hold for a warm tank with a separate heater behind it?
+
+[Heat that a tank gives to the rooms through an exchanger beside it](components/tank-draw-for-heating-through-an-exchanger.yaml), `equations-of-a-warm-tank` · The first case on p. 1119, which names Eqs. 1894 to 1899
+
+- `those-of-this-sheet` **(chosen)**: Eqs. 1831 to 1836, as without that heater.
+- `those-of-hot-water`: Eqs. 1894 to 1899, which are in the sheet on hot water.
+
+Status: The context settles it.
+
 ### Can the water leave a zone warmer than the zone itself?
 
 [Heat that a coil for hot water takes from a tank of heating water](components/tank-draw-through-a-coil.yaml), `water-warmer-than-the-tank` · Eqs. 1934 and 1936, p. 1144
@@ -1454,6 +1533,25 @@ Status: Geometry. No official answer known.
 - `as-printed`: Yes, if the coil is large or the water runs slowly.
 
 Status: Conservation of energy and the direction of heat. No official answer known.
+
+### Can the water leave a zone warmer than the zone itself?
+
+[Hot water that a coil in a tank warms first and a separate heater completes](components/tank-draw-through-a-coil-with-a-separate-backup.yaml), `water-warmer-than-the-tank` · Eqs. 1934 and 1936, p. 1144
+
+- `never` **(chosen)**: No. It is warmed at most to the temperature of the zone.
+- `as-printed`: Yes, if the coil is large or the water runs slowly.
+
+Status: Conservation of energy and the direction of heat. No official answer known.
+
+### How much water does the pump take from a tank that is only lukewarm?
+
+[Hot water that an exchanger beside a tank warms first and a separate heater completes](components/tank-draw-through-an-exchanger-with-a-separate-backup.yaml), `volume-of-lukewarm-water` · Eq. 1917, p. 1141, as Eq. 1846, p. 1119
+
+- `while-the-water-runs` **(chosen)**: Its flow, for the time in which the hot water that is asked runs through the exchanger.
+- `one-hour`: Its flow for a whole hour, however little water is asked. Leave out the pass if nothing is missing, because it would still draw.
+- `time-of-the-draws`: Its flow for t_puis, the time of the draws of the hour.
+
+Status: Units, and conservation of energy. No official answer known.
 
 ### What is drawn for heating networks that need water exactly as warm as it comes back, from a zone of the same temperature?
 
@@ -2578,6 +2676,59 @@ In 2012: Nothing comparable was found.
 
 Status: Settled by the edition.
 
+### How much does a machine on ground water absorb when that water is at 22.5 °C?
+
+[Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `power-with-warm-ground-water` · Tables 212 and 215, pp. 805 and 807, against p. 758
+
+- `as-in-the-tables`: 1.10 times the power at the pivot, although it is 0.95 times at 17.5 °C.
+- `rule-of-one-per-cent` **(chosen)**: 0.90 times, by the rule of 1 % for each degree.
+
+In 2012: The table for ground water and room air prints 1.10 too (p. 785).
+
+Status: No official answer known.
+
+### How much does a machine that cools fresh air absorb when that air is at 45 °C?
+
+[Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `power-with-hot-fresh-air` · Table 203, p. 799, against p. 758
+
+- `as-in-the-table` **(chosen)**: 1.2 times the power at 35 °C.
+- `rule-of-one-per-cent`: 1.1 times, by the rule of 1 % for each degree.
+
+In 2012: The table prints 1.2 too (p. 775).
+
+Status: No official answer known.
+
+### In which order are rows and columns entered for a machine from extracted air to fresh air?
+
+[Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `order-of-entry-with-extracted-air` · Figure 134 against Table 201, p. 798
+
+- `as-in-the-figure` **(chosen)**: Rows: 35, 25, 45, 15 and 5 °C. Columns: 27, 32, 22 and 37 °C.
+- `as-in-the-table`: Rows: 35, 25, 15, 5 and 45 °C. Columns: 27, 22, 32 and 37 °C.
+
+In 2012: The figure and the table have the order of the figure of 2020 (p. 773).
+
+Status: No official answer known.
+
+### Does the table grow from the column or from the row of the pivot?
+
+[Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `order-of-filling` · The sentence above Eq. 1267 against that equation, p. 799, and the same on pp. 801, 803, 805 and 807
+
+- `column-first` **(chosen)**: First the column of the pivot, with the coefficients of the downstream temperatures. Then every row, starting from that column.
+- `row-first`: First the row of the pivot, with the coefficients of the upstream temperatures. Then every column, starting from that row. It differs only if some cells beside the pivot are entered and others not. This is not calculated here.
+
+In 2012: The same order in the equations (pp. 774, 778, 781 and 784).
+
+Status: The equations settle it. No official answer known.
+
+### Can the pivot be a declared EER while other cells are certified or justified?
+
+[Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `declared-pivot-beside-measured-cells` · The last sentence on Statut_données_PC = 1, p. 757, against the figure on p. 758 and Eq. 1238, p. 763
+
+- `not-possible` **(chosen)**: No. With measured values the pivot is one of them. A declared EER counts only if nothing was measured.
+- `possible`: Yes. The declared pivot, reduced and capped, then stands beside the measured cells. This is not calculated here. A table without a measured pivot is refused.
+
+Status: The equation settles it. No official answer known.
+
 ### Does the table grow from the column or from the row of the pivot?
 
 [Performance of an electric cooling machine at full load, for all pairs of temperatures](components/cooling-machine-performance-table.yaml), `order-of-filling` · The sentence above Eq. 1263 against that equation, p. 795, and the same on p. 797
@@ -3252,6 +3403,15 @@ Status: No official answer known.
 - `d-is-up`: H_d.
 
 Status: Settled by p. 1316.
+
+### If there are several identical tanks, does all the water of the networks run through each exchanger, or a share?
+
+[Plate exchanger between a tank and the heating networks in one hour](components/exchanger-for-heating-in-an-hour.yaml), `several-tanks` · Eq. 1808, p. 1108, against Eq. 1956, p. 1160
+
+- `share-of-one-tank` **(chosen)**: A share. Divide the flow by the number of tanks.
+- `all-the-water`: All of it, the total flow that Eq. 1808 names.
+
+Status: Conservation of mass. No official answer known. No effect with one tank.
 
 ### By which flow is the effectiveness in the test divided?
 
@@ -3972,6 +4132,42 @@ Status: Settled by Eq. 721. No result depends on it.
 In 2012: Eq. 835, p. 464, is the same formula.
 
 Status: No official answer known. The previous official text prints the same phase.
+
+### Which limit applies outside the heating season?
+
+[Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `limit-outside-the-heating-season` · Eq. 747, p. 447, against the text above it, p. 446 and Figure 2
+
+- `as-printed`: That of winter, as Eq. 747 prints it.
+- `summer` **(chosen)**: That of summer.
+
+Status: No official correction known. The text of pp. 446 and 447 is clear.
+
+### Outside the heating season, does the pump run above the limit or below it?
+
+[Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `side-of-the-summer-limit` · Table 71, p. 442, against Eq. 747, Figure 2 and the text of p. 447
+
+- `above` **(chosen)**: Above it.
+- `below`: Below it. The table calls it the temperature above which the pump may stop.
+
+Status: Settled by pp. 446 and 447.
+
+### Is the flow of the pump in m³/h or in m³/s?
+
+[Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `unit-of-the-flow` · Table 71, p. 441, against Eqs. 737, 743 and 745, pp. 445 and 446
+
+- `per-hour` **(chosen)**: In m³/h.
+- `per-second`: In m³/s, as the table says. Multiply it by 3600 before it is given here.
+
+Status: The equations settle it.
+
+### Does the control look at the outdoor temperature of this hour or of the hour before?
+
+[Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `hour-of-the-control` · Eqs. 746 and 747, p. 447, against Figure 2, p. 446
+
+- `this-hour` **(chosen)**: Of this hour.
+- `hour-before`: Of the hour before, as the axis of the figure says. This is not calculated here.
+
+Status: The equations settle it. No official correction known.
 
 ### Is the capacity of Table 53 per m² or times m²?
 
@@ -6625,6 +6821,33 @@ In 2012: Neither table gives a value (pp. 934 and 950).
 
 Status: No official answer known. Medium confidence.
 
+### What is still missing if a pass finds the tank too cool?
+
+[Heat that a tank gives to the rooms through an exchanger beside it](components/tank-draw-for-heating-through-an-exchanger.yaml), `rest-of-a-tank-that-is-too-cool` · Eq. 1840, p. 1119, against Eqs. 1835 and 1798
+
+- `what-was-left` **(chosen)**: What the pass before left, or in the first pass what is asked of one tank.
+- `demand-of-the-hour`: The whole demand of the hour, as printed.
+
+Status: Conservation of energy, and the other sheet. No official answer known. No effect in the first pass with one tank.
+
+### How long does the pump run in an hour with several passes?
+
+[Heat that a tank gives to the rooms through an exchanger beside it](components/tank-draw-for-heating-through-an-exchanger.yaml), `pump-of-an-hour` · Eqs. 1836, 1842 and 1850, pp. 1118 to 1120
+
+- `one-hour-if-any-pass-takes-water` **(chosen)**: One hour if any pass took water, and otherwise not at all.
+- `last-pass-decides`: Each pass writes the value of the hour anew. If the last one finds the tank too cool, the pump has not run.
+
+Status: The text supports it. No official answer known. It is small, 50 Wh for a pump of 50 W.
+
+### How warm is the water that the pump sends back into the tank?
+
+[Heat that a tank gives to the rooms through an exchanger beside it](components/tank-draw-for-heating-through-an-exchanger.yaml), `water-that-enters-the-tank` · Eq. 1832, p. 1118, against p. 1093 and Eq. 1955, p. 1160
+
+- `from-the-exchanger` **(chosen)**: As warm as it leaves the exchanger, theta_retour_ballon.
+- `from-the-networks`: As warm as the water that comes back from the networks. Pass theta_entrant_ch to tank-zones.
+
+Status: Conservation of energy, and the equation for this case. No official answer known.
+
 ### By which flow is the heat divided to find how far the water of the tank cools?
 
 [Water that an exchanger for hot water draws from a tank of heating water](components/tank-draw-through-an-exchanger.yaml), `which-flow-cools` · Eqs. 1894 and 1895, p. 1136, against Eqs. 1915, p. 1141, 1844, p. 1119, and 1831, p. 1118
@@ -6664,6 +6887,33 @@ Status: No official answer known. The effect is small.
 ### What is still missing if a later pass finds the top of the tank too cool?
 
 [Water that an exchanger for hot water draws from a tank of heating water](components/tank-draw-through-an-exchanger.yaml), `rest-of-a-stopped-draw` · Eq. 1903, p. 1137, against Eq. 1899
+
+- `what-was-left` **(chosen)**: What the pass before left.
+- `demand-of-the-hour`: The whole demand of the hour, as Eq. 1903 prints it.
+
+Status: Conservation of energy. No official answer known.
+
+### By which flow is the heat divided to find how far the water of the tank cools?
+
+[Hot water that an exchanger beside a tank warms first and a separate heater completes](components/tank-draw-through-an-exchanger-with-a-separate-backup.yaml), `which-flow-cools` · Eqs. 1894 and 1895, p. 1136, against Eq. 1915, p. 1141
+
+- `flow-of-the-tank-side` **(chosen)**: By the flow on the side of the tank, for warm and for lukewarm water. That water gives the heat.
+- `as-printed`: By that flow for lukewarm water, and by the flow of the hot water for water that is warm enough.
+
+Status: Conservation of energy, and the other equations. No official answer known.
+
+### With a pump of constant speed, from which temperature does the water of a warm tank cool?
+
+[Hot water that an exchanger beside a tank warms first and a separate heater completes](components/tank-draw-through-an-exchanger-with-a-separate-backup.yaml), `water-after-the-valve` · Eq. 1894, p. 1136, with the sentence above it, against Eq. 1831, p. 1118
+
+- `after-the-valve` **(chosen)**: From theta_entree_ech, the temperature after the valve that mixes cooler water into it. Lukewarm water needs no valve.
+- `as-printed`: From the temperature of the top of the tank.
+
+Status: The text and the other sheet. No official answer known.
+
+### What is still missing if a later pass finds the tank no warmer than the cold water?
+
+[Hot water that an exchanger beside a tank warms first and a separate heater completes](components/tank-draw-through-an-exchanger-with-a-separate-backup.yaml), `rest-of-a-stopped-draw` · Eq. 1903, p. 1137, against Eqs. 1899 and 1803
 
 - `what-was-left` **(chosen)**: What the pass before left.
 - `demand-of-the-hour`: The whole demand of the hour, as Eq. 1903 prints it.
@@ -6768,6 +7018,24 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### How warm is the water that comes back into the tank after it has warmed the loop?
+
+[Heat that a tank of heating water gives to a hot water loop](components/tank-that-keeps-a-loop-warm.yaml), `water-that-comes-back` · Eq. 1910, p. 1139, against the words above it and Table 286 (p. 1125)
+
+- `as-the-loop` **(chosen)**: As warm as the water that comes back from the loop.
+- `as-printed`: As warm as the water that left the exchanger in the last pass of the draws, printed θsortie_ech(h).
+
+Status: No official answer known.
+
+### With several identical tanks, does each give the whole heat of the loop or its share?
+
+[Heat that a tank of heating water gives to a hot water loop](components/tank-that-keeps-a-loop-warm.yaml), `share-of-a-tank` · Eqs. 1883 and 1910, pp. 1135 and 1139, against Eq. 1952, p. 1159
+
+- `its-share` **(chosen)**: Its share.
+- `the-whole`: The whole, as the equations are printed.
+
+Status: No official answer known. With one tank both are the same.
+
 ### Does the thermostat look at the water before or after the draws of the hour?
 
 [Thermostat and permitted hours of a storage tank](components/tank-thermostat.yaml), `before-or-after-the-draw` · The introduction of §9.10.3.2, p. 1109, against §9.10.3.2.2, p. 1109, and Eqs. 1813 and 1814, p. 1110
@@ -6798,6 +7066,15 @@ Status: No official answer known.
 - `as-printed`: Use the number as it is. The result is the same, but the units do not agree, so this is not calculated here. A time step lasts one hour, so a loss in W and its heat in Wh have the same number.
 
 Status: Units. It changes no result with a time step of one hour.
+
+### At which temperature does the backup keep a tank of heating water that only makes hot water for several homes?
+
+[Thermostat of a backup heater inside a storage tank](components/tank-thermostat-of-a-backup.yaml), `backup-in-heating-water` · Table 288 and the sentence above it, p. 1133, against Eq. 1948, p. 1156
+
+- `by-the-table` **(chosen)**: At 60 °C, like the main heater. That is theta_cons of coil-for-hot-water or exchanger-for-hot-water. The message about a cool tank (Eq. 1959, p. 1162) compares with it too.
+- `always-55`: At 55 °C, and only the main heater at 60 °C. Take theta_c_ap of setpoint-of-a-backup here and in tank-totals.
+
+Status: No official answer known. Two judges, who saw only the official documents, chose the same with 75 to 86 % confidence. No effect for one home or below 500 L, where both say 55 °C.
 
 ### Does the backup have to make up for the losses of the hour, which the tank has already lost?
 
@@ -8606,6 +8883,29 @@ Status: No official answer known.
 
 - `any-restart` **(chosen)**: Yes. A group has one mark for both.
 - `cooling-only`: No. Pass 1 only if the restart in the group is one of cooling.
+
+Status: No official answer known.
+
+### If a generator stands for several equal machines, are Pngen and the powers of the tower those of one or of all?
+
+[Pumps and fans of a cooling tower](components/cooling-tower-electricity.yaml), `equal-machines` · Eqs. 1402, p. 919, 1449 and 1450, p. 928, against Eq. 1018, p. 674
+
+- `all-of-them` **(chosen)**: Of all of them. Multiply the values of one machine by their number.
+- `one-machine`: Of one machine, as Eq. 1402 has no Rdim.
+
+In 2012: Eqs. 1248 (p. 871), 1295 and 1296 (p. 880) have no such number either.
+
+Status: No official answer known. No effect with one machine.
+
+### Which difference applies if the machine rested in the hour before, or took heat from the water?
+
+[Temperature of the water from a cooling tower](components/cooling-tower-water.yaml), `difference-after-an-hour-of-rest` · Eq. 1436 and the two lines below it, p. 925
+
+- `as-in-cooling` **(chosen)**: That of a machine that cools, as in the equation. Only after an hour in which heat was taken from the water, the first line below it holds.
+- `none`: None. The machine then works at the temperature of the water that comes from the tower.
+- `always-as-in-cooling`: That of a machine that cools, in every hour. The two lines below the equation are then not used.
+
+In 2012: Equation 1282 (p. 876) has ΔθCond_FR, and no lines below it.
 
 Status: No official answer known.
 
@@ -10697,6 +10997,34 @@ Status: No official answer known.
 In 2012: Eq. 1254 (p. 872) has the same symbol.
 
 Status: No official answer known. It matters on a few days around the end of a month.
+
+### When does a unit with stronger ventilation in summer blow more air because of the loop?
+
+[Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `stronger-ventilation-with-the-pump` · Page 440, against sheet 6.12, pp. 466 to 468, and Eq. 419, p. 365
+
+- `by-its-own-rule` **(chosen)**: When the rule for stronger ventilation says so. The loop does not start it.
+- `whenever-the-pump-runs`: In every hour outside the heating season in which the pump runs, as p. 440 suggests. Your caller then gives the larger flow.
+
+Status: No official answer known. No effect without stronger ventilation.
+
+### Does the electricity of the pump count for a unit that only blows air in?
+
+[Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `pump-of-a-unit-that-only-blows-air-in` · Pages 409 and 448, against Eqs. 645 and 646
+
+- `added` **(chosen)**: Yes. Add it to the electricity of the fan.
+- `left-out`: No. Those equations hold the fan only.
+
+Status: Settled by p. 448, although no equation of that sheet shows it.
+
+### What if the pump runs in an hour in which no unit takes air?
+
+[Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `pump-without-air` · Eqs. 746 to 749, pp. 447 and 448
+
+- `equal-parts` **(chosen)**: It uses its electricity, and the units share it equally.
+- `nothing`: No unit pays for it, so it is not counted.
+- `pump-rests`: The pump stops when there is no air.
+
+Status: No official answer known. No effect while air flows, as in homes, whose ventilation always runs.
 
 ### Is a mass flow that of dry air or of moist air?
 
@@ -14154,6 +14482,16 @@ In 2012: Table 1, p. 39, has the same minimum, and Eqs. 1, 2, 5, 7 and 10, pp. 4
 
 Status: No official answer known.
 
+### What if more heat is owed than the water of the networks can carry in this hour?
+
+[Heat that a tank gives to the rooms through an exchanger beside it](components/tank-draw-for-heating-through-an-exchanger.yaml), `more-than-the-networks-carry` · Eq. 1831, p. 1118, with Eqs. 1828 and 1829
+
+- `only-what-they-carry` **(chosen)**: Give what warms all their water of the hour to the temperature it must have, over all passes together. The rest stays owed.
+- `each-pass-by-itself`: The same limit for each pass, as if each had an hour of its own.
+- `as-printed`: Give all of it. The page has no limit.
+
+Status: Conservation of energy for the limit itself. Medium confidence that it holds for the hour and not for each pass. No official answer known. No effect in an hour in which nothing was owed before.
+
 ### After how many passes does the hour end if heat is still missing?
 
 [Heat that a coil for hot water takes from a tank of heating water](components/tank-draw-through-a-coil.yaml), `number-of-passes` · §9.12.3.3.4.1, pp. 1143 to 1145, with Figure 190, p. 1129, and p. 1159, against Eq. 1905, p. 1137
@@ -14171,6 +14509,42 @@ Status: No official answer known.
 - `demand-of-the-hour`: Every pass starts from the demand of the hour. The same heat is then given again.
 
 Status: The text settles it.
+
+### After how many passes does the hour end if heat is still missing?
+
+[Hot water that a coil in a tank warms first and a separate heater completes](components/tank-draw-through-a-coil-with-a-separate-backup.yaml), `number-of-passes` · pp. 1145 and 1146, with Eq. 1950, p. 1157, and p. 1159
+
+- `four` **(chosen)**: After four. The heater behind the tank gives what is left.
+- `until-nothing-is-missing`: Only when nothing is missing. Go on with the same formulas after draw-4.
+
+Status: The text supports it. No official answer known.
+
+### Does the draw end after a pass whose water left the coil too cool?
+
+[Hot water that a coil in a tank warms first and a separate heater completes](components/tank-draw-through-a-coil-with-a-separate-backup.yaml), `passes-of-lukewarm-water` · 9.12.3.3.5, pp. 1145 and 1146, against Eq. 1920, p. 1141
+
+- `goes-on` **(chosen)**: No. The next pass treats the heat that no pass has treated yet, and each pass leaves its part to the heater.
+- `stops`: Yes, as for an exchanger beside the tank. Leave out the later passes. The heater gives Q_reste of that pass.
+
+Status: The text supports it. No official answer known. Two judges, who saw only the official documents, chose the same with 88 and 90 % confidence.
+
+### If a zone cannot give its whole share, is that heat asked again in the next pass, or is it for the heater?
+
+[Hot water that a coil in a tank warms first and a separate heater completes](components/tank-draw-through-a-coil-with-a-separate-backup.yaml), `balance-of-a-pass` · Eqs. 1940, p. 1145, and 1942 and 1943, p. 1146
+
+- `for-the-heater` **(chosen)**: For the heater, whether the water leaves the coil warm enough or not.
+- `asked-again`: In a pass whose water is warm enough it is asked again, as without a separate heater.
+
+Status: The text supports it. No official answer known. It hardly ever matters.
+
+### What happens if the top of the tank is no warmer than the water that enters the exchanger?
+
+[Hot water that an exchanger beside a tank warms first and a separate heater completes](components/tank-draw-through-an-exchanger-with-a-separate-backup.yaml), `tank-that-is-no-warmer` · The cases on p. 1141, with Eqs. 1900 to 1904, p. 1137
+
+- `nothing-drawn` **(chosen)**: Nothing is drawn, the draw stops, and the heater gives all that is missing.
+- `coldest-case-as-lukewarm`: The page has no such case. Go on with that of lukewarm water, which would cool the hot water.
+
+Status: The text supports it.
 
 ### Are the four zones equal if the backup heater stands outside the tank?
 
@@ -14231,6 +14605,62 @@ Status: No official answer known.
 - `one-zone`: 0, an exchanger in one zone.
 
 Status: No official answer known.
+
+### When does the upper zone hold too little to warm the loop, so that nothing is drawn?
+
+[Heat that a tank of heating water gives to a hot water loop](components/tank-that-keeps-a-loop-warm.yaml), `enough-in-the-upper-zone` · The sentence between Eqs. 1910 and 1911, p. 1139
+
+- `heat-of-the-zone` **(chosen)**: When the water of the top zone, cooled to the temperature of the return, gives less than the loop needs.
+- `any-warmer-water`: Only when it is not warmer than the return. The volume then has no limit.
+- `one-zone-at-most`: Never, as long as it is warmer. At most one zone is drawn, and the rest is left over.
+- `warm-enough-to-deliver`: When it is colder than the water that must leave for the loop, as for a draw (Eq. 1892).
+
+Status: No official answer known.
+
+### How long does the pump warm the loop in an hour in which nobody draws water?
+
+[Heat that a tank of heating water gives to a hot water loop](components/tank-that-keeps-a-loop-warm.yaml), `pump-in-an-hour-without-a-draw` · Eq. 1912, p. 1139, with Eqs. 1868 and 1872, p. 1131
+
+- `as-printed` **(chosen)**: The hour less the time of one draw, 0.74 h, because Eq. 1868 never counts less than one.
+- `the-whole-hour`: The whole hour. The pump does not work for draws that do not exist.
+
+Status: No official answer known.
+
+### Does Eq. 1912 count a pump when the hot water is made by a coil inside the tank?
+
+[Heat that a tank of heating water gives to a hot water loop](components/tank-that-keeps-a-loop-warm.yaml), `pump-with-a-coil` · p. 1145, against pp. 1126 and 1142
+
+- `no-pump` **(chosen)**: No. Pass 0 as Pw_circ_prim_RB.
+- `as-beside-the-tank`: Yes, if the project gives a power for it. Pass that power.
+
+Status: No official answer known.
+
+### Does the pump count for the loop if the tank gives it no heat, because an electric heater in the loop does?
+
+[Heat that a tank of heating water gives to a hot water loop](components/tank-that-keeps-a-loop-warm.yaml), `pump-without-heat-for-the-loop` · Eq. 1912, p. 1139, with Eq. 1746, p. 1080
+
+- `not-counted` **(chosen)**: No.
+- `counted`: Yes, in every hour of a network with a loop. The equation has no such condition.
+
+Status: No official answer known.
+
+### Does the pump also run when the tank is too cool to warm the loop?
+
+[Heat that a tank of heating water gives to a hot water loop](components/tank-that-keeps-a-loop-warm.yaml), `pump-of-a-tank-that-is-too-cool` · Eq. 1912, p. 1139, with p. 1137
+
+- `it-runs` **(chosen)**: Yes.
+- `it-stands-still`: No.
+
+Status: The text supports it. No official answer known.
+
+### Does the water that a tank gives to a loop of hot water switch the heater on, as a draw does?
+
+[Thermostat and permitted hours of a storage tank](components/tank-thermostat.yaml), `water-for-a-loop` · Eqs. 1799 and 1813, pp. 1106 and 1110, with p. 1139
+
+- `counts` **(chosen)**: Yes.
+- `does-not-count`: No. Leave V_p of tank-that-keeps-a-loop-warm out of V_p_h.
+
+Status: No official answer known. No effect without a loop.
 
 ### Does hot water that a coil in the tank makes switch the heater on, though no water leaves the tank?
 
@@ -14304,11 +14734,11 @@ Status: No official answer known.
 
 Status: No official answer known.
 
-### Where does the electricity of the pump between the tank and an exchanger for hot water count?
+### Where does the electricity of the pump between the tank and an exchanger beside it count?
 
-[What a storage tank gave, used and lost](components/tank-totals.yaml), `pump-of-an-exchanger` · Eq. 1913, p. 1139, against Eq. 1960, p. 1163
+[What a storage tank gave, used and lost](components/tank-totals.yaml), `pump-of-an-exchanger` · Eq. 1913, p. 1139, and Eqs. 1836 and 1850, pp. 1118 and 1120, against Eq. 1960, p. 1163
 
-- `with-the-hot-water` **(chosen)**: With the hot water, once for each tank.
+- `with-its-use` **(chosen)**: With the use that the exchanger serves, hot water or heating, once for each tank.
 - `not-counted`: Nowhere, as Eq. 1960 does not name it.
 
 Status: No official answer known. No effect without such an exchanger.
@@ -16065,6 +16495,33 @@ Status: Settled by Annexe II.
 
 Status: Settled by p. 1371.
 
+### Which heat capacity of air belongs in the power of the coil?
+
+[Coil that passes the heat or cold of the ground to fresh air](components/coil-of-a-ground-water-loop.yaml), `heat-capacity-of-the-air` · Cp,air in Eqs. 401, 406, 629 and 633, which Tables 61 and 64 do not list
+
+- `of-this-sheet` **(chosen)**: That of these sheets, printed Cpa, 1006 J/(kg.K) (pp. 352 and 403).
+- `of-the-loop`: 1004 J/(kg.K), the constant with exactly this name in the sheet of the loop (p. 443).
+
+Status: No official answer known. The efficiency changes by 0.2 %.
+
+### For a unit that also blows air of the rooms back, is the flow all the air that it blows or only the fresh air?
+
+[Coil that passes the heat or cold of the ground to fresh air](components/coil-of-a-ground-water-loop.yaml), `all-air-or-fresh-air` · The sentence above Eq. 399, p. 361, against Eqs. 400 and 405
+
+- `all-air` **(chosen)**: All the air that the unit blows for heating, as the equations have it.
+- `fresh-air`: The fresh air only, as the sentence says. Your caller then gives that flow instead.
+
+Status: No official answer known.
+
+### With stronger ventilation in summer, does the coil get the air of its own unit or of all units on the loop?
+
+[Coil that passes the heat or cold of the ground to fresh air](components/coil-of-a-ground-water-loop.yaml), `units-on-one-loop` · qm_sou_rafnoc_cond in Tables 61 and 64, pp. 348 and 404, against Eqs. 403 and 631 and the sentence below Eq. 407
+
+- `own-unit` **(chosen)**: The air of its own unit.
+- `all-units`: That of all units on the loop together, as the tables say.
+
+Status: No official answer known. No effect with one unit.
+
 ### What is the loss at rest if the air is warmer than the water?
 
 [Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `water-colder-than-the-air` · Eq. 1080, p. 704
@@ -16172,6 +16629,42 @@ In 2012: Nothing comparable was found.
 
 Status: Settled by p. 1383. FAQ RE2020 010, 027 and 032 of the ministry, all last changed on 20 June 2024, are evidence for what counts as cooling. None of them speaks of the lump sum.
 
+### Which kind is a machine whose water runs through pipes in the ground?
+
+[Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `pipes-in-the-ground` · Pages 804 and 806 against p. 800 and the list of kinds, p. 749
+
+- `by-the-liquid` **(chosen)**: With antifreeze it is a machine on water or brine (4 or 5). With plain water that is taken from the ground it is one on ground water (6 or 7).
+- `always-as-ground-water`: Always as ground water, because pp. 804 and 806 add "captage" to it.
+
+Status: No official answer known.
+
+### Is the power absorbed corrected for its status, as the EER is?
+
+[Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `power-without-a-reduction` · Page 799 and the same sentence on pp. 801, 803, 805 and 807, against p. 758
+
+- `as-it-is` **(chosen)**: No. The power is used as it was measured or declared.
+- `like-the-EER`: Yes. A justified or declared power is changed by the same factor. This is not calculated here.
+
+Status: Page 758 settles it.
+
+### Does the largest useful EER also limit the cells beside the pivot?
+
+[Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `cap-on-other-cells` · Val_util_max on p. 755, against p. 756 and Eq. 1238, p. 763
+
+- `only-a-declared-pivot` **(chosen)**: No. It limits a declared EER at the pivot, and gives the default there. Cells that are calculated from the pivot, and measured cells, can be higher.
+- `every-cell`: Yes. No cell of the table counts for more. EER_pivot is then the value before this limit.
+
+Status: The equation settles it. No official answer known.
+
+### Is a declared EER capped before or after it is reduced by 20 %?
+
+[Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `cap-and-reduction` · Page 756 against Eq. 1238, p. 763
+
+- `after` **(chosen)**: After. The EER used can reach the largest useful value itself.
+- `before`: Before. A declared EER then never counts for more than the default.
+
+Status: The equation settles it. No official answer known.
+
 ### Does the largest useful EER also limit the cells beside the pivot?
 
 [Performance of an electric cooling machine at full load, for all pairs of temperatures](components/cooling-machine-performance-table.yaml), `cap-on-other-cells` · Val_util_max on p. 755, against p. 756 and Eq. 1238, p. 763
@@ -16202,6 +16695,37 @@ Status: The equation settles it. No official answer known.
 In 2012: Eq. 891, p. 526, prints the same sum.
 
 Status: Settled by p. 550.
+
+### How do several machines share the electricity of one tower?
+
+[Pumps and fans of a cooling tower](components/cooling-tower-electricity.yaml), `how-machines-share-the-tower` · Eq. 1452, p. 928
+
+- `heat-of-the-hour-before` **(chosen)**: By the heat that each gave to the water in the hour before, and by nominal power only if none gave any.
+- `load-of-this-hour`: By what each gives in this hour, its nominal power times its load.
+
+In 2012: Eq. 1298 (p. 880) is the same.
+
+Status: The equation settles it. No effect with one machine.
+
+### Does Ppompes_tour hold the whole power of the pumps?
+
+[Pumps and fans of a cooling tower](components/cooling-tower-electricity.yaml), `part-of-the-pump` · Table 243, p. 915, with pp. 758 and 913
+
+- `only-the-pipes` **(chosen)**: No, only the part that overcomes the resistance of the pipes.
+- `whole-pump`: Yes, also the part for the condenser inside the machine.
+
+Status: The table settles it.
+
+### Do the pumps run at full power whenever a machine runs?
+
+[Pumps and fans of a cooling tower](components/cooling-tower-electricity.yaml), `pumps-that-follow-the-load` · The introduction, p. 912, against Eq. 1449, p. 928
+
+- `in-proportion` **(chosen)**: No. Their electricity is in proportion to the load.
+- `on-or-off`: Yes. They use their full power in every hour with a load above 0.
+
+In 2012: Eq. 1295 (p. 880) is the same. Page 864 draws the conclusion itself, that these pumps have the load of the machine because they work when it works.
+
+Status: The equation settles it.
 
 ### Does it matter that the generation stands outside the heated volume, although convectors stand in the rooms?
 
@@ -17019,6 +17543,24 @@ Status: The text around the equations settles it.
 In 2012: The same sentence and formula (p. 872).
 
 Status: The text settles it.
+
+### Does the exponent of Eq. 745 change with the season?
+
+[Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `exponent-in-the-season` · The sentence above Eq. 745, pp. 445 and 446
+
+- `one-exponent` **(chosen)**: No. It is 0.30 for water that cools and for water that warms.
+- `by-season`: Yes. It is 0.40 in the heating season, when the ground warms the water, as in a well-known pair of formulas.
+
+Status: The equation settles it.
+
+### If the units on one loop have different seasons, which efficiency has the coil of each?
+
+[Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `season-of-the-coil` · Eq. 740, p. 445, with the sentence above it
+
+- `own-season` **(chosen)**: That of the season of its own unit.
+- `season-of-the-loop`: That of the loop, which is in its heating season if one unit is.
+
+Status: No official answer known. No effect with one unit, or with the efficiency by default.
 
 ### Which area does Eq. 317 multiply?
 
@@ -18600,6 +19142,33 @@ In 2012: Eq. 1481 (p. 981) prints “more than”.
 
 Status: The text itself settles it for this tank.
 
+### In a later pass, does the water of the tank cool by the rest that is still missing, or as in the first pass?
+
+[Heat that a tank gives to the rooms through an exchanger beside it](components/tank-draw-for-heating-through-an-exchanger.yaml), `cooling-in-a-later-pass` · Eq. 1831, p. 1118
+
+- `by-the-rest` **(chosen)**: By the rest, spread over the whole hour again. A small rest hardly cools it.
+- `as-much-as-the-networks-need`: Always by what a full flow of the networks takes, for a part of the hour.
+
+Status: The text itself settles it.
+
+### When is a tank with a separate heater behind it too cool to help?
+
+[Heat that a tank gives to the rooms through an exchanger beside it](components/tank-draw-for-heating-through-an-exchanger.yaml), `tank-that-is-no-warmer` · The third case on p. 1120
+
+- `no-warmer-than-the-networks` **(chosen)**: When its water is no warmer than the water that comes back from the networks.
+- `below-the-temperature-asked`: Whenever it is below theta_entree_ech, as the condition reads. The second case would then never apply.
+
+Status: The order of the cases settles it.
+
+### Does the draw also stop after one pass of lukewarm water if the zone was too small for all of it?
+
+[Hot water that an exchanger beside a tank warms first and a separate heater completes](components/tank-draw-through-an-exchanger-with-a-separate-backup.yaml), `one-pass-of-lukewarm-water` · Eq. 1920, p. 1141
+
+- `stops` **(chosen)**: Yes. The heater gives the rest, though the tank still holds lukewarm water.
+- `goes-on`: No. Another pass follows while the top is warmer than the cold water.
+
+Status: The text itself settles it.
+
 ### Which number multiplies the energy that is left?
 
 [Water drawn from a tank that a separate heater completes](components/tank-draw-with-a-separate-backup.yaml), `two-names-for-the-number` · Eq. 2010, p. 1187, against Eq. 1985, p. 1180, and Table 294, p. 1172. Eq. 1953, p. 1159
@@ -18641,6 +19210,24 @@ Status: The text itself settles it.
 - `of-the-zone`: Of the zone in which it starts. Multiply it by the share of that zone in the tank and pass the result.
 
 In 2012: The same formulas and drawing (p. 974).
+
+Status: The text itself settles it.
+
+### Does a tank with a coil give the heat for the loop as water that leaves and comes back, or as heat out of its upper zones?
+
+[Heat that a tank of heating water gives to a hot water loop](components/tank-that-keeps-a-loop-warm.yaml), `water-or-heat-from-a-tank-with-a-coil` · p. 1145, with p. 1139 and Table 286, p. 1127
+
+- `water` **(chosen)**: As water, like a tank with an exchanger beside it.
+- `heat`: As heat, like the draws through a coil. The zones that give it are not named.
+
+Status: The text itself settles it.
+
+### In the next hour, who takes the heat that the loop did not get?
+
+[Heat that a tank of heating water gives to a hot water loop](components/tank-that-keeps-a-loop-warm.yaml), `heat-left-over-for-the-loop` · Eqs. 1883 and 1911, pp. 1135 and 1139
+
+- `the-draws` **(chosen)**: The draws. It is a part of the demand like any other heat that was left over.
+- `the-loop`: The pass for the loop of that hour, with the heat that it needs then.
 
 Status: The text itself settles it.
 

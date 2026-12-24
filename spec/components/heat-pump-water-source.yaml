@@ -17,7 +17,7 @@ how_often: { is: hour }
 how_to_use: >
   Run it once per source and per hour, before the full-load performance of the heat pump, in the place of heat-pump-air-source. All machines on the same source get the same temperature (Eq. 1440, p. 926, and Eq. 1008, p. 671).
   theta_amont goes to heat-pump-at-full-load and to the limits of use of the machine. For ground water behind an exchanger run heat-pump-ground-water-exchanger first. The electricity of the pumps is in heat-pump-source-pumps.
-  Refrigerant pipes in the soil are another kind of source, with its own sheet: heat-pump-soil-source. A cooling tower serves machines that only cool (p. 927) and is not here (Eqs. 1428 to 1436, pp. 924 and 925).
+  Refrigerant pipes in the soil are another kind of source, with its own sheet: heat-pump-soil-source. A cooling tower serves machines that only cool (p. 927) and has its own component, cooling-tower-water (Eqs. 1428 to 1436, pp. 924 and 925).
   Cooling a building with the ground and no machine is sheet 8.31, and not here either.
 
 indexes:

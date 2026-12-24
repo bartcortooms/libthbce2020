@@ -1,0 +1,245 @@
+id: tank-that-keeps-a-loop-warm
+title: Heat that a tank of heating water gives to a hot water loop
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.12.3.2.4.2 and 9.12.3.2.4.3 (Eqs. 1906 and 1909 to 1913), also for 9.12.3.3.4.2 and 9.12.3.3.4.3
+  sheet: 9.12 C_STO_Accumulateur_ECS en eau technique
+summary: >
+  In many blocks of flats hot water runs through a loop all day, so that every tap has it at once. The loop loses heat, and the tank must make up for that even when nobody draws water.
+  After the draws of the hour, this component takes the heat for the loop out of the top of the tank in one last pass. It also adds up the electricity of the pump and what the tank still owes, and it warns if heat is owed for more than twelve hours on end.
+how_often: { is: hour }
+how_to_use: >
+  It is for a tank of heating water that makes hot water through an exchanger beside it or a coil inside it. For a tank of hot water itself the loop only changes the water that enters (Eq. 1951, p. 1159), see theta_entrant_prim_e of hot-water-pipes-between-groups.
+  The order of an hour: (1) the passes draw-1 to draw-4 of tank-draw-through-an-exchanger or tank-draw-through-a-coil, which leave the heat for the loop out (Eq. 1883). (2) This component. (3) tank-zones in the run loop, with V_p and theta_entrant from here, heating as service, z_p and z_inj from here as z_p_ch and z_inj_ch, and no heat and no losses. (4) The heating, if the tank serves it too, then the thermostat, the heater and the losses, as without a loop.
+  V_p counts as water drawn for tank-thermostat, like that of the draws (its reading water-for-a-loop). Q_w_sto_unit_report and W_circ_prim go to tank-totals, in the place of those of the draws and of exchanger-for-hot-water-in-an-hour.
+  Without a loop, or with an electric heater in the loop, Q_rechauf_boucle is 0. The component then only passes on what the draws left, and counts the hours.
+  A separate heater behind the tank gives what is left over in the same hour. The count of hours and the message then have no meaning (p. 1141).
+  Two tanks in a row (p. 1140, only with an exchanger beside them): the water leaves the top of the second tank. If the loop has a connection of its own, it comes back in zone 1 of the second tank and not in zone 3, and the first does not move. Give 0 as Is_retour_boucle_separe then, and run only the second tank. Otherwise it comes back in zone 1 of the first, as after a draw, and two-tanks-in-series gives what passes between them. V_z is then V_z_min of passes-of-a-tank.
+  Results are for one tank, or one pair of tanks.
+
+constants:
+  rho_e: { unit: kg/m**3, value: '998', table: '286', page: 1128, meaning: density of water in this sheet }
+  c_e: { unit: Wh/(kg*K), value: '1.163', table: '286', page: 1128, meaning: specific heat of water }
+  L_per_m3: { unit: L/m**3, value: '1000', basis: Units, meaning: litres in a cubic metre }
+  one_hour: { unit: h, value: '1', table: '286', page: 1128, meaning: 'length of a time step, printed th' }
+  z_top: { unit: '1', value: '4', basis: 'Figure 193, p. 1132', meaning: 'the top zone, from which the water leaves. The name is ours' }
+  z_commun: { unit: '1', value: '1', table: '287', page: 1133, meaning: 'zone in which the water comes back if the loop uses the connection of the draws. The name is ours' }
+  z_separe: { unit: '1', value: '3', table: '287', page: '1133, 1139', meaning: 'zone in which it comes back through a connection of its own. The name is ours' }
+  limite_heures: { unit: '1', value: '12', section: 9.12.3.2.4.3, page: '1140, 1145', meaning: 'number of hours on end in which heat may be owed. The name is ours' }
+
+inputs:
+  Q_rechauf_boucle: { unit: Wh, from: hot-water-pipes-between-groups, meaning: 'heat that all the tanks together give to the loop in this hour, printed Qwrechauboucle (Table 286, p. 1125). It is what the loop loses, if no electric heater makes up for that. 0 without a loop' }
+  Q_req_ECS: { unit: Wh, from: generation-control.Q_req, run: hot-water, meaning: 'heat asked of all the tanks for hot water in this hour, with that for the loop and with what was left over. No effect with the readings that we follow' }
+  Nb_assembl: { unit: '1', meaning: 'number of identical tanks, as in tank-draw' }
+  Q_report_puisage: { unit: Wh, from: [tank-draw-through-an-exchanger-with-a-separate-backup.Q_w_sto_unit_report, tank-draw-through-a-coil-with-a-separate-backup.Q_reste, tank-draw-through-a-coil.Q_w_sto_unit_report, tank-draw-through-an-exchanger.Q_w_sto_unit_report], take: one, run: draw-4, meaning: 'heat that one tank could not give to the draws of this hour, printed Qw,sto,unit,report(i−1) in Eq. 1911. The name is ours' }
+  theta_retour_boucle: { unit: degC, from: hot-water-pipes-between-groups.theta_retour_prim_e, meaning: 'temperature of the water that comes back from the loop, printed θretour,boucleECS (Table 286, p. 1125). No effect without a loop' }
+  Is_retour_boucle_separe: { unit: '1', meaning: '1 if the loop has a connection of its own in the upper part of the tank, 0 if its water comes back where that of the draws does (Table 286, p. 1126). No effect without a loop' }
+  V_z: { unit: L, from: tank-losses, meaning: 'volume of a zone. The four are equal (Eqs. 1875 and 1922, pp. 1132 and 1142)' }
+  t_puis: { unit: h, from: flow-of-hot-water-draws, meaning: 'time during which water is drawn in this hour' }
+  Pw_circ_prim_RB: { unit: W, meaning: 'power of the pump between tank and exchanger while it warms the loop (Table 286, p. 1126). 0 without such a pump, as with a coil inside the tank' }
+  W_circ_prim_puis: { unit: Wh, from: exchanger-for-hot-water-in-an-hour.W_circ_prim, meaning: 'electricity of that pump for the draws, printed Wcirc,prim,puis. 0 with a coil inside the tank' }
+  theta_b4_before: { unit: degC, from: tank-zones.theta_b4, run: draw-4, meaning: 'temperature of the top zone after the last pass of the draws of this hour, printed θb[zp](i−1). draw-4 is the last if there are four passes, see passes-of-a-tank' }
+
+state:
+  nbh_suite_1: { unit: '1', from: tank-that-keeps-a-loop-warm.nbh_suite, meaning: nbh_suite of the hour before, initial: { is: 0, because: 'Nothing is owed before the calculation starts' } }
+
+equations:
+  Q_boucle_unit: { unit: Wh, eq: '1883', page: 1135, is: Q_rechauf_boucle, meaning: 'heat for the loop asked of one tank. The name is ours. See the reading share-of-a-tank' }
+  Q_dispo: { unit: Wh, basis: 'The energy available in the upper zone, p. 1139', is: V_z / L_per_m3 * rho_e * c_e * (theta_b4_before - theta_retour_boucle), meaning: 'heat that the top zone gives when water from the loop takes its place. The name is ours. See the reading enough-in-the-upper-zone' }
+  assez: { unit: '1', basis: 'The sentence between Eqs. 1910 and 1911, p. 1139', is: 1 if Q_dispo >= Q_boucle_unit else 0, meaning: '1 if the top of the tank holds enough. The name is ours' }
+  V_p:
+    unit: L
+    eq: '1909, 1910'
+    page: 1139
+    is: min(Q_boucle_unit / (rho_e * c_e * (theta_b4_before - theta_retour_boucle)) * L_per_m3, V_z) if Q_boucle_unit > 0 and assez == 1 else 0 * V_z
+    meaning: 'water that leaves the top of the tank for the loop, printed Vpuisage(i). See the reading water-that-comes-back. The limit of one zone only cuts what rounding adds'
+  Q_report_boucle: { unit: Wh, basis: 'Qw,sto,unit,report(iRB), p. 1139. The name is ours', is: 0 * Q_boucle_unit if assez == 1 else Q_boucle_unit, meaning: 'heat for the loop that the tank could not give: all of it or nothing' }
+  Q_w_sto_unit_report: { unit: Wh, eq: '1906, 1911', page: '1137, 1139', is: Q_report_puisage + Q_report_boucle, meaning: 'heat that one tank still owes at the end of the hour' }
+  theta_entrant: { unit: degC, basis: 'The words of p. 1139', is: theta_retour_boucle, meaning: 'temperature of the water that takes its place in the tank' }
+  z_p: { unit: '1', eq: '1909', page: 1139, is: z_top, meaning: zone from which the water leaves }
+  z_inj: { unit: '1', basis: 'Table 287, p. 1133, and p. 1139', is: z_separe if Is_retour_boucle_separe == 1 else z_commun, meaning: 'zone in which it comes back, printed zretour,ech_boucle' }
+  duree_puisage: { unit: h, basis: 'tpuis of Eq. 1912, p. 1139. The name is ours', is: t_puis, meaning: 'time taken off the hour of the pump for the draws. See the reading pump-in-an-hour-without-a-draw' }
+  W_circ_prim_RB: { unit: Wh, eq: '1912', page: 1139, is: Pw_circ_prim_RB * (one_hour - duree_puisage) if Q_rechauf_boucle > 0 else 0 * Pw_circ_prim_RB * one_hour, meaning: 'electricity of the pump while it warms the loop: the rest of the hour. See the reading pump-of-a-tank-that-is-too-cool' }
+  W_circ_prim: { unit: Wh, eq: '1913', page: 1139, is: W_circ_prim_puis + W_circ_prim_RB, meaning: electricity of the pump in this hour }
+  nbh_suite: { unit: '1', basis: '§9.12.3.2.4.3, p. 1140, and §9.12.3.3.4.3, p. 1145. The name is ours', is: nbh_suite_1 + 1 if Q_w_sto_unit_report > 0 else 0, meaning: number of hours on end in which heat is owed }
+  alerte_suite: { unit: '1', basis: '§9.12.3.2.4.3, p. 1140, and §9.12.3.3.4.3, p. 1145. The name is ours', is: 1 if nbh_suite > limite_heures else 0, meaning: '1 if the calculation must stop with an error message, because heat was owed for more than 12 hours on end' }
+
+outputs: [V_p, theta_entrant, z_p, z_inj, Q_w_sto_unit_report, W_circ_prim_RB, W_circ_prim, nbh_suite, alerte_suite]
+
+readings:
+  water-that-comes-back:
+    kind: contradiction
+    question: How warm is the water that comes back into the tank after it has warmed the loop?
+    where: Eq. 1910, p. 1139, against the words above it and Table 286 (p. 1125)
+    options:
+      as-the-loop:
+        says: As warm as the water that comes back from the loop.
+      as-printed:
+        says: As warm as the water that left the exchanger in the last pass of the draws, printed θsortie_ech(h).
+        effect: not-calculated
+    chosen: as-the-loop
+    because: >
+      (B) In an hour without a draw there is no such pass, and after a pass that was stopped the exchanger is as warm as the room (Eq. 1900, p. 1137). (A) Page 1139 leaves the exchanger out of this pass and says that the water enters at a temperature close to that of the return of the loop. Table 286 lists that temperature as an input, and no equation uses it. Against it, the symbol is printed clearly. If the zone holds enough, the heat is the same in both. The volume and the zones are not.
+    status: No official answer known.
+  enough-in-the-upper-zone:
+    kind: gap
+    question: When does the upper zone hold too little to warm the loop, so that nothing is drawn?
+    where: The sentence between Eqs. 1910 and 1911, p. 1139
+    options:
+      heat-of-the-zone:
+        says: When the water of the top zone, cooled to the temperature of the return, gives less than the loop needs.
+      any-warmer-water:
+        says: Only when it is not warmer than the return. The volume then has no limit.
+        sets:
+          assez: 1 if theta_b4_before > theta_retour_boucle else 0
+          V_p: Q_boucle_unit / (rho_e * c_e * (theta_b4_before - theta_retour_boucle)) * L_per_m3 if Q_boucle_unit > 0 and assez == 1 else 0 * V_z
+      one-zone-at-most:
+        says: Never, as long as it is warmer. At most one zone is drawn, and the rest is left over.
+        sets:
+          assez: 1 if theta_b4_before > theta_retour_boucle else 0
+          Q_report_boucle: Q_boucle_unit - V_p / L_per_m3 * rho_e * c_e * (theta_b4_before - theta_retour_boucle) if assez == 1 else Q_boucle_unit
+      warm-enough-to-deliver:
+        says: When it is colder than the water that must leave for the loop, as for a draw (Eq. 1892).
+        effect: not-calculated
+    chosen: heat-of-the-zone
+    because: >
+      The sentence speaks of the energy available in the upper zone, and this is that energy. The pass then never takes more than one zone, the limit that p. 1105 sets for every pass. Without a limit the zones would become colder than the water that enters. One zone at most contradicts the sentence, which draws nothing at all. Against it, the page prints no formula.
+    status: No official answer known.
+  share-of-a-tank:
+    kind: contradiction
+    question: With several identical tanks, does each give the whole heat of the loop or its share?
+    where: Eqs. 1883 and 1910, pp. 1135 and 1139, against Eq. 1952, p. 1159
+    options:
+      its-share:
+        says: Its share.
+        sets:
+          Q_boucle_unit: Q_rechauf_boucle / Nb_assembl
+      the-whole:
+        says: The whole, as the equations are printed.
+        effect: as-printed
+    chosen: its-share
+    because: >
+      (C) Eq. 1952 divides the demand, with the heat for the loop in it, by the number of tanks. If the whole were taken off that share, less than 0 would be left for the draws of an hour in which nobody draws, and the tanks together would give the loop its heat several times. It may also be that the page means the share already. The result is then the same.
+    status: No official answer known. With one tank both are the same.
+  pump-in-an-hour-without-a-draw:
+    kind: gap
+    question: How long does the pump warm the loop in an hour in which nobody draws water?
+    where: Eq. 1912, p. 1139, with Eqs. 1868 and 1872, p. 1131
+    options:
+      as-printed:
+        says: The hour less the time of one draw, 0.74 h, because Eq. 1868 never counts less than one.
+      the-whole-hour:
+        says: The whole hour. The pump does not work for draws that do not exist.
+        sets:
+          duree_puisage: t_puis if Q_req_ECS > Q_rechauf_boucle else 0 * t_puis
+    chosen: as-printed
+    because: >
+      Eqs. 1868, 1872 and 1912 can be calculated in every hour and have no exception. Against it, p. 1134 applies the draws only to hours with hot water, and exchanger-for-hot-water-in-an-hour then counts no pump for them (its reading pump-without-a-draw). So the pump stands still for a quarter of such an hour, although the loop needs heat all the time. That is odd, but nothing in the text contradicts it.
+    status: No official answer known.
+  water-or-heat-from-a-tank-with-a-coil:
+    kind: wording
+    question: Does a tank with a coil give the heat for the loop as water that leaves and comes back, or as heat out of its upper zones?
+    where: p. 1145, with p. 1139 and Table 286, p. 1127
+    options:
+      water:
+        says: As water, like a tank with an exchanger beside it.
+      heat:
+        says: As heat, like the draws through a coil. The zones that give it are not named.
+        effect: not-calculated
+    chosen: water
+    because: >
+      Page 1145 calls the approach identical and refers to the paragraph for the exchanger, which prints a volume. Against it, Table 286 lists a quantity of heat taken from the upper part of the tank for the loop, no water leaves such a tank for the draws, and no equation uses that quantity.
+    status: The text itself settles it.
+  pump-with-a-coil:
+    kind: gap
+    question: Does Eq. 1912 count a pump when the hot water is made by a coil inside the tank?
+    where: p. 1145, against pp. 1126 and 1142
+    options:
+      no-pump:
+        says: No. Pass 0 as Pw_circ_prim_RB.
+      as-beside-the-tank:
+        says: Yes, if the project gives a power for it. Pass that power.
+        effect: elsewhere
+        in: caller
+    chosen: no-pump
+    because: >
+      Page 1142 says that a coil needs no pump of its own, and Table 286 describes this power as that of the pump of the exchanger. Against it, p. 1145 calls the approach identical to that of an exchanger beside the tank, and the table lists the power with the loop and not with the exchanger. The pump of the loop itself counts in hot-water-pipes-between-groups in both cases.
+    status: No official answer known.
+  pump-without-heat-for-the-loop:
+    kind: gap
+    question: Does the pump count for the loop if the tank gives it no heat, because an electric heater in the loop does?
+    where: Eq. 1912, p. 1139, with Eq. 1746, p. 1080
+    options:
+      not-counted:
+        says: No.
+      counted:
+        says: Yes, in every hour of a network with a loop. The equation has no such condition.
+        effect: not-calculated
+    chosen: not-counted
+    because: >
+      This pump moves water between the tank and the exchanger. If the tank has nothing to give to the loop, there is no pass for it, and so no work for the pump. Against it, p. 1139 applies the paragraph to every network with a loop.
+    status: No official answer known.
+  heat-left-over-for-the-loop:
+    kind: wording
+    question: In the next hour, who takes the heat that the loop did not get?
+    where: Eqs. 1883 and 1911, pp. 1135 and 1139
+    options:
+      the-draws:
+        says: The draws. It is a part of the demand like any other heat that was left over.
+      the-loop:
+        says: The pass for the loop of that hour, with the heat that it needs then.
+        effect: not-calculated
+    chosen: the-draws
+    because: >
+      Eq. 1911 adds the two rests to one, and Eq. 1883 takes only the heat for the loop of the hour itself off the demand. Against it, the page calculates the loop apart. No heat is lost either way.
+    status: The text itself settles it.
+  pump-of-a-tank-that-is-too-cool:
+    kind: gap
+    question: Does the pump also run when the tank is too cool to warm the loop?
+    where: Eq. 1912, p. 1139, with p. 1137
+    options:
+      it-runs:
+        says: Yes.
+      it-stands-still:
+        says: No.
+        sets:
+          W_circ_prim_RB: Pw_circ_prim_RB * (one_hour - duree_puisage) if V_p > 0 else 0 * Pw_circ_prim_RB * one_hour
+    chosen: it-runs
+    because: Eq. 1912 has no such condition, and for the draws p. 1137 says that the pump counts whether the tank could give the heat or not.
+    status: The text supports it. No official answer known.
+
+domain:
+  - { require: Q_rechauf_boucle >= 0 and Q_report_puisage >= 0, because: 'the loop asks for heat. A loop colder than the rooms would give heat to the tank, and the sheet has nothing for that' }
+  - { require: Q_req_ECS >= Q_rechauf_boucle, because: 'the heat for the loop is a part of what is asked (Eq. 1752, pp. 1081 and 1082)' }
+  - { require: Nb_assembl >= 1 and Nb_assembl == floor(Nb_assembl), because: it is a number of tanks }
+  - { require: V_z > 0, because: a zone holds water }
+  - { require: t_puis >= 0 and t_puis <= one_hour, because: it is a part of an hour }
+  - { require: Is_retour_boucle_separe == 0 or Is_retour_boucle_separe == 1, because: 'Table 286 (p. 1126) gives these values' }
+  - { require: Pw_circ_prim_RB >= 0 and W_circ_prim_puis >= 0, because: a pump uses electricity }
+  - { require: nbh_suite_1 >= 0, because: it is a number of hours }
+
+properties:
+  - name: the heat for the loop leaves the tank or is left over
+    zero: Q_boucle_unit - V_p / L_per_m3 * rho_e * c_e * (theta_b4_before - theta_retour_boucle) - (Q_w_sto_unit_report - Q_report_puisage)
+  - name: a pass never takes more than one zone
+    true: V_p >= 0 and V_p <= V_z
+  - name: a tank that is no warmer than the loop gives nothing
+    when: theta_b4_before <= theta_retour_boucle
+    true: V_p == 0
+  - name: a tank gives all the heat for the loop or none
+    true: Q_report_boucle == Q_boucle_unit or Q_report_boucle * 1000000000 <= Q_boucle_unit
+  - name: without a loop nothing changes
+    when: Q_rechauf_boucle == 0
+    true: V_p == 0 and Q_w_sto_unit_report == Q_report_puisage and W_circ_prim == W_circ_prim_puis
+  - name: draws all hour leave no time to warm the loop, and none leave the whole hour
+    when: Q_rechauf_boucle > 0
+    true: W_circ_prim_RB >= 0 and W_circ_prim_RB <= Pw_circ_prim_RB * one_hour
+  - name: the hours on end grow by one or start again
+    true: nbh_suite == 0 or nbh_suite == nbh_suite_1 + 1
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Double precision. The heat of the zone and the heat asked can only be compared to its last digits, and at equality a program may draw a whole zone or nothing. No test case lies there. nbh_suite counts every rest above 0. A rest that is only rounding, such as 1e-12 Wh from the draws, must not count.

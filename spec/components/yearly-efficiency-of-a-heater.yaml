@@ -35,7 +35,7 @@ inputs:
   C_ef_ch: { unit: Wh, from: yearly-energy-of-a-generation, meaning: 'final energy of this heater for heating in the year, all kinds together (Eqs. 1494 and 1495, p. 951)' }
   C_ef_fr: { unit: Wh, from: yearly-energy-of-a-generation, meaning: 'final energy of this heater for cooling in the year, all kinds together (Eqs. 1501 and 1502, p. 952)' }
   C_ef_ecs: { unit: Wh, from: yearly-energy-of-a-generation, meaning: 'final energy of this heater for hot water in the year, all kinds together (Eqs. 1508 and 1509, p. 953)' }
-  W_aux: { unit: Wh, per: hour, meaning: 'electricity of all auxiliaries of the heater in this hour, for all services, printed with gnr above: W_aux_pro of the heater, and for a heat pump also W_aux_am_gnr of heat-pump-air-source-fans or heat-pump-source-pumps (Eq. 1054, p. 687)' }
+  W_aux: { unit: Wh, per: hour, meaning: 'electricity of all auxiliaries of the heater in this hour, for all services, printed with gnr above: W_aux_pro of the heater, and for a heat pump also W_aux_am_gnr of heat-pump-air-source-fans, heat-pump-source-pumps or cooling-tower-electricity (Eq. 1054, p. 687)' }
 
 equations:
   Q_fou_3postes: { unit: Wh, eq: '1521', page: 956, is: 'sum_over(hour, Q_fou_ch + Q_fou_fr + Q_fou_ecs)', meaning: 'heat and cold that the heater gave in the year, added up' }

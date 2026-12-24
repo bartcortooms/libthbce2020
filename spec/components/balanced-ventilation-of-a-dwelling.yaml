@@ -23,7 +23,7 @@ how_to_use: >
   W_aux_v_gr is the electricity of ventilation of each group (Eq. 570). Do not count W_vent and W_ech as well: they are its parts. The heat of the fans is already in the temperatures.
   T_air_extrait and q_m_air_extrait serve a heat pump that works on the air that leaves the unit. Without one they change nothing. If the heat pump stands in the unit and warms the fresh air, run balanced-ventilation-with-a-heat-pump after the demand of the hour is known. Its results then replace these, and it takes theta_souf2 and delta_bypass.
   Sheets 6.1 and 6.5 also give Hvent (Eqs. 382 and 655). Sheet 6.3 has no formula for it, so this component does not give it.
-  Not covered: a coil against frost (Eqs. 507 and 508), other coils, humidifiers, a ground duct (the component ground-duct gives its air), and an exchanger described by its UA value (Eqs. 499 to 505).
+  Not covered: a coil against frost (Eqs. 507 and 508), other coils, humidifiers, a ground duct or a ground water loop (the components ground-duct and ground-water-loop give their air), and an exchanger described by its UA value (Eqs. 499 to 505).
 
 indexes:
   group: { meaning: a group of rooms that the unit serves }
@@ -174,7 +174,7 @@ equations:
     meaning: 'temperature at which the air enters the group, after the supply ducts, printed θair,souffle with the index of the group. The leaks take air away and do not change the temperature'
   rho_air_souffle: { unit: kg/m**3, per: group, eq: '564', page: 385, is: rho_dry(T_air_souffle), meaning: 'density of that air, for Eq. 420 in the next hour' }
   W_vent: { unit: W, eq: 565 and 780, page: '385, 469', is: Pvent_rep + Pvent_sou, meaning: 'electricity of the fans. Table 61 has Wh, which is the same number for one hour' }
-  W_aux_v_gr: { unit: W, per: group, eq: '570', page: 386, is: q_m_sou_cond_g / q_m_sou_cond * (W_vent + W_ech), meaning: 'the part of each group in the electricity of the unit, by the air blown in. The equation also adds the pumps of humidifiers and of a ground duct, which are 0 here' }
+  W_aux_v_gr: { unit: W, per: group, eq: '570', page: 386, is: q_m_sou_cond_g / q_m_sou_cond * (W_vent + W_ech), meaning: 'the part of each group in the electricity of the unit, by the air blown in. The equation also adds humidifiers and the pump of a ground water loop, which are not in this result. For that pump see energy-use-of-a-zone-or-building' }
   rho_int: { unit: kg/m**3, per: group, eq: '132', page: 142, is: 'rho_moist(theta_i_fin, omega_i_fin)', meaning: density of the air of the group as sheet 5.6 has it }
   rho_air_souff_56: { unit: kg/m**3, per: group, eq: '133', page: 142, is: 'rho_moist(T_air_souffle, omega_air_souffle)', meaning: 'density of the air blown in as sheet 5.6 has it. The name is ours' }
   q_m_spec_repris: { unit: kg/s, per: group, eq: '156', page: 155, is: rho_int * s_per_h**(-1) * q_spec_repris, meaning: 'mass flow drawn out of the group, negative. See the reading mass-flow-of-the-group' }
@@ -346,8 +346,8 @@ readings:
     doubt:
       level: medium
       sign: medium-confidence
-      would_choose: as-printed
-      against: 'Equations 512 and 513 (p. 380) are explicit and have no weights for the flows, and the sheet gives no limit for an exchanger with a fixed efficiency.'
+      would_choose: same-heat
+      against: 'The sheet gives no limit for an exchanger with a fixed efficiency (Eqs. 512 and 513, p. 380).'
   efficiency-at-unequal-flows:
     kind: wording
     question: Does Eq. 505, which lowers the efficiency if more air is blown in than drawn out, also hold for the simplified method?

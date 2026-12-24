@@ -1,0 +1,4420 @@
+{
+ "component": "cooling-tower-water",
+ "version": "0.1.1",
+ "absolute": 1e-06,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-tower-01-hour-1",
+   "why": "wet tower, one machine, three hours; first hour has no heat before it; full, half and small load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 31,
+    "we": 0.0121,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 6,
+    "delta_theta_Evap_CH": 4,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 25.3489632897614,
+    "theta_amont": 28.3489632897614,
+    "theta_as": 21.3489632897614
+   }
+  },
+  {
+   "id": "reader-tower-01-hour-2",
+   "why": "wet tower, one machine, three hours; first hour has no heat before it; full, half and small load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 28.5,
+    "we": 0.0125,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 6,
+    "delta_theta_Evap_CH": 4,
+    "phi_rejet_gnr_previous": [
+     112000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 24.8915235508547,
+    "theta_amont": 27.8915235508547,
+    "theta_as": 20.8915235508547
+   }
+  },
+  {
+   "id": "reader-tower-01-hour-3",
+   "why": "wet tower, one machine, three hours; first hour has no heat before it; full, half and small load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 24,
+    "we": 0.0118,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 6,
+    "delta_theta_Evap_CH": 4,
+    "phi_rejet_gnr_previous": [
+     55000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 22.9753907883431,
+    "theta_amont": 25.9753907883431,
+    "theta_as": 18.9753907883431
+   }
+  },
+  {
+   "id": "reader-tower-01-none-hour-1",
+   "why": "wet tower, one machine, three hours; first hour has no heat before it; full, half and small load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 31,
+    "we": 0.0121,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 6,
+    "delta_theta_Evap_CH": 4,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 25.3489632897614,
+    "theta_amont": 25.3489632897614,
+    "theta_as": 21.3489632897614
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-01-none-hour-2",
+   "why": "wet tower, one machine, three hours; first hour has no heat before it; full, half and small load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 28.5,
+    "we": 0.0125,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 6,
+    "delta_theta_Evap_CH": 4,
+    "phi_rejet_gnr_previous": [
+     112000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 24.8915235508547,
+    "theta_amont": 27.8915235508547,
+    "theta_as": 20.8915235508547
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-01-none-hour-3",
+   "why": "wet tower, one machine, three hours; first hour has no heat before it; full, half and small load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 24,
+    "we": 0.0118,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 6,
+    "delta_theta_Evap_CH": 4,
+    "phi_rejet_gnr_previous": [
+     55000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 22.9753907883431,
+    "theta_amont": 25.9753907883431,
+    "theta_as": 18.9753907883431
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-02-hour-1",
+   "why": "dry tower, one machine, three hours",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 31,
+    "we": 0.0121,
+    "delta_theta_tour": 7,
+    "theta_es_tour_consigne": 30,
+    "delta_theta_Cond_FR": 6,
+    "delta_theta_Evap_CH": 4,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 38.0,
+    "theta_amont": 41.0
+   }
+  },
+  {
+   "id": "reader-tower-02-hour-2",
+   "why": "dry tower, one machine, three hours",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 28.5,
+    "we": 0.0125,
+    "delta_theta_tour": 7,
+    "theta_es_tour_consigne": 30,
+    "delta_theta_Cond_FR": 6,
+    "delta_theta_Evap_CH": 4,
+    "phi_rejet_gnr_previous": [
+     112000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 35.5,
+    "theta_amont": 38.5
+   }
+  },
+  {
+   "id": "reader-tower-02-hour-3",
+   "why": "dry tower, one machine, three hours",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 21,
+    "we": 0.0118,
+    "delta_theta_tour": 7,
+    "theta_es_tour_consigne": 30,
+    "delta_theta_Cond_FR": 6,
+    "delta_theta_Evap_CH": 4,
+    "phi_rejet_gnr_previous": [
+     55000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 30.0,
+    "theta_amont": 33.0
+   }
+  },
+  {
+   "id": "reader-tower-02-none-hour-1",
+   "why": "dry tower, one machine, three hours",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 31,
+    "we": 0.0121,
+    "delta_theta_tour": 7,
+    "theta_es_tour_consigne": 30,
+    "delta_theta_Cond_FR": 6,
+    "delta_theta_Evap_CH": 4,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 38.0,
+    "theta_amont": 38.0
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-02-none-hour-2",
+   "why": "dry tower, one machine, three hours",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 28.5,
+    "we": 0.0125,
+    "delta_theta_tour": 7,
+    "theta_es_tour_consigne": 30,
+    "delta_theta_Cond_FR": 6,
+    "delta_theta_Evap_CH": 4,
+    "phi_rejet_gnr_previous": [
+     112000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 35.5,
+    "theta_amont": 38.5
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-02-none-hour-3",
+   "why": "dry tower, one machine, three hours",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 21,
+    "we": 0.0118,
+    "delta_theta_tour": 7,
+    "theta_es_tour_consigne": 30,
+    "delta_theta_Cond_FR": 6,
+    "delta_theta_Evap_CH": 4,
+    "phi_rejet_gnr_previous": [
+     55000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 30.0,
+    "theta_amont": 33.0
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-03-hour-1",
+   "why": "wet tower, two machines of different power, load shifts from one to the other; shares follow the hour before",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 30,
+    "we": 0.013,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 25.6873620528836,
+    "theta_amont": 28.1873620528836,
+    "theta_as": 21.6873620528836
+   }
+  },
+  {
+   "id": "reader-tower-03-hour-2",
+   "why": "wet tower, two machines of different power, load shifts from one to the other; shares follow the hour before",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 32,
+    "we": 0.0135,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     80000,
+     11000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 26.600892478572,
+    "theta_amont": 29.100892478572,
+    "theta_as": 22.600892478572
+   }
+  },
+  {
+   "id": "reader-tower-03-hour-3",
+   "why": "wet tower, two machines of different power, load shifts from one to the other; shares follow the hour before",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 33,
+    "we": 0.013,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     103000,
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 26.5456572425073,
+    "theta_amont": 29.0456572425073,
+    "theta_as": 22.5456572425073
+   }
+  },
+  {
+   "id": "reader-tower-03-hour-4",
+   "why": "wet tower, two machines of different power, load shifts from one to the other; shares follow the hour before",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 29,
+    "we": 0.0128,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     46000,
+     54000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 25.2539506280581,
+    "theta_amont": 27.7539506280581,
+    "theta_as": 21.2539506280581
+   }
+  },
+  {
+   "id": "reader-tower-03-none-hour-1",
+   "why": "wet tower, two machines of different power, load shifts from one to the other; shares follow the hour before",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 30,
+    "we": 0.013,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 25.6873620528836,
+    "theta_amont": 25.6873620528836,
+    "theta_as": 21.6873620528836
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-03-none-hour-2",
+   "why": "wet tower, two machines of different power, load shifts from one to the other; shares follow the hour before",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 32,
+    "we": 0.0135,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     80000,
+     11000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 26.600892478572,
+    "theta_amont": 29.100892478572,
+    "theta_as": 22.600892478572
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-03-none-hour-3",
+   "why": "wet tower, two machines of different power, load shifts from one to the other; shares follow the hour before",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 33,
+    "we": 0.013,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     103000,
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 26.5456572425073,
+    "theta_amont": 29.0456572425073,
+    "theta_as": 22.5456572425073
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-03-none-hour-4",
+   "why": "wet tower, two machines of different power, load shifts from one to the other; shares follow the hour before",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 29,
+    "we": 0.0128,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     46000,
+     54000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 25.2539506280581,
+    "theta_amont": 27.7539506280581,
+    "theta_as": 21.2539506280581
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-04-hour-1",
+   "why": "dry tower, two machines, same loads as the previous case",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 30,
+    "we": 0.013,
+    "delta_theta_tour": 6,
+    "theta_es_tour_consigne": 28,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 36.0,
+    "theta_amont": 38.5
+   }
+  },
+  {
+   "id": "reader-tower-04-hour-2",
+   "why": "dry tower, two machines, same loads as the previous case",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 32,
+    "we": 0.0135,
+    "delta_theta_tour": 6,
+    "theta_es_tour_consigne": 28,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     80000,
+     11000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 38.0,
+    "theta_amont": 40.5
+   }
+  },
+  {
+   "id": "reader-tower-04-hour-3",
+   "why": "dry tower, two machines, same loads as the previous case",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 33,
+    "we": 0.013,
+    "delta_theta_tour": 6,
+    "theta_es_tour_consigne": 28,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     103000,
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 39.0,
+    "theta_amont": 41.5
+   }
+  },
+  {
+   "id": "reader-tower-04-hour-4",
+   "why": "dry tower, two machines, same loads as the previous case",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 29,
+    "we": 0.0128,
+    "delta_theta_tour": 6,
+    "theta_es_tour_consigne": 28,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     46000,
+     54000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 35.0,
+    "theta_amont": 37.5
+   }
+  },
+  {
+   "id": "reader-tower-04-none-hour-1",
+   "why": "dry tower, two machines, same loads as the previous case",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 30,
+    "we": 0.013,
+    "delta_theta_tour": 6,
+    "theta_es_tour_consigne": 28,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 36.0,
+    "theta_amont": 36.0
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-04-none-hour-2",
+   "why": "dry tower, two machines, same loads as the previous case",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 32,
+    "we": 0.0135,
+    "delta_theta_tour": 6,
+    "theta_es_tour_consigne": 28,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     80000,
+     11000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 38.0,
+    "theta_amont": 40.5
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-04-none-hour-3",
+   "why": "dry tower, two machines, same loads as the previous case",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 33,
+    "we": 0.013,
+    "delta_theta_tour": 6,
+    "theta_es_tour_consigne": 28,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     103000,
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 39.0,
+    "theta_amont": 41.5
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-04-none-hour-4",
+   "why": "dry tower, two machines, same loads as the previous case",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 29,
+    "we": 0.0128,
+    "delta_theta_tour": 6,
+    "theta_es_tour_consigne": 28,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     46000,
+     54000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 35.0,
+    "theta_amont": 37.5
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-05-hour-1",
+   "why": "one machine that rests for two hours and starts again; pump and fan at rest",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 29,
+    "we": 0.011,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.9466486831925,
+    "theta_amont": 26.4466486831925,
+    "theta_as": 19.9466486831925
+   }
+  },
+  {
+   "id": "reader-tower-05-hour-2",
+   "why": "one machine that rests for two hours and starts again; pump and fan at rest",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27,
+    "we": 0.011,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     66000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.3196322312534,
+    "theta_amont": 25.8196322312534,
+    "theta_as": 19.3196322312534
+   }
+  },
+  {
+   "id": "reader-tower-05-hour-3",
+   "why": "one machine that rests for two hours and starts again; pump and fan at rest",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 26,
+    "we": 0.0105,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 22.6116437208477,
+    "theta_amont": 25.1116437208477,
+    "theta_as": 18.6116437208477
+   }
+  },
+  {
+   "id": "reader-tower-05-hour-4",
+   "why": "one machine that rests for two hours and starts again; pump and fan at rest",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 28,
+    "we": 0.0112,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.7853711565851,
+    "theta_amont": 26.2853711565851,
+    "theta_as": 19.7853711565851
+   }
+  },
+  {
+   "id": "reader-tower-05-none-hour-1",
+   "why": "one machine that rests for two hours and starts again; pump and fan at rest",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 29,
+    "we": 0.011,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.9466486831925,
+    "theta_amont": 23.9466486831925,
+    "theta_as": 19.9466486831925
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-05-none-hour-2",
+   "why": "one machine that rests for two hours and starts again; pump and fan at rest",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27,
+    "we": 0.011,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     66000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.3196322312534,
+    "theta_amont": 25.8196322312534,
+    "theta_as": 19.3196322312534
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-05-none-hour-3",
+   "why": "one machine that rests for two hours and starts again; pump and fan at rest",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 26,
+    "we": 0.0105,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 22.6116437208477,
+    "theta_amont": 22.6116437208477,
+    "theta_as": 18.6116437208477
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-05-none-hour-4",
+   "why": "one machine that rests for two hours and starts again; pump and fan at rest",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 28,
+    "we": 0.0112,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.7853711565851,
+    "theta_amont": 23.7853711565851,
+    "theta_as": 19.7853711565851
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-06-hour-1",
+   "why": "two machines, both rest and restart; after rest shares follow nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 29,
+    "we": 0.011,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.9466486831925,
+    "theta_amont": 26.4466486831925,
+    "theta_as": 19.9466486831925
+   }
+  },
+  {
+   "id": "reader-tower-06-hour-2",
+   "why": "two machines, both rest and restart; after rest shares follow nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27,
+    "we": 0.011,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     66000,
+     17000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.3196322312534,
+    "theta_amont": 25.8196322312534,
+    "theta_as": 19.3196322312534
+   }
+  },
+  {
+   "id": "reader-tower-06-hour-3",
+   "why": "two machines, both rest and restart; after rest shares follow nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 28,
+    "we": 0.0112,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.7853711565851,
+    "theta_amont": 26.2853711565851,
+    "theta_as": 19.7853711565851
+   }
+  },
+  {
+   "id": "reader-tower-06-hour-4",
+   "why": "two machines, both rest and restart; after rest shares follow nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 28.4,
+    "we": 0.0112,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     50000,
+     45000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.9098000237537,
+    "theta_amont": 26.4098000237537,
+    "theta_as": 19.9098000237537
+   }
+  },
+  {
+   "id": "reader-tower-06-none-hour-1",
+   "why": "two machines, both rest and restart; after rest shares follow nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 29,
+    "we": 0.011,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.9466486831925,
+    "theta_amont": 23.9466486831925,
+    "theta_as": 19.9466486831925
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-06-none-hour-2",
+   "why": "two machines, both rest and restart; after rest shares follow nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27,
+    "we": 0.011,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     66000,
+     17000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.3196322312534,
+    "theta_amont": 25.8196322312534,
+    "theta_as": 19.3196322312534
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-06-none-hour-3",
+   "why": "two machines, both rest and restart; after rest shares follow nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 28,
+    "we": 0.0112,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.7853711565851,
+    "theta_amont": 23.7853711565851,
+    "theta_as": 19.7853711565851
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-06-none-hour-4",
+   "why": "two machines, both rest and restart; after rest shares follow nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 28.4,
+    "we": 0.0112,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     50000,
+     45000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.9098000237537,
+    "theta_amont": 26.4098000237537,
+    "theta_as": 19.9098000237537
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-07-hour-1",
+   "why": "one machine ran the hour before and rests now, the other the reverse",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 29,
+    "we": 0.011,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.9466486831925,
+    "theta_amont": 26.4466486831925,
+    "theta_as": 19.9466486831925
+   }
+  },
+  {
+   "id": "reader-tower-07-hour-2",
+   "why": "one machine ran the hour before and rests now, the other the reverse",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 30,
+    "we": 0.0114,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     89000,
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 24.5480544553505,
+    "theta_amont": 27.0480544553505,
+    "theta_as": 20.5480544553505
+   }
+  },
+  {
+   "id": "reader-tower-07-none-hour-1",
+   "why": "one machine ran the hour before and rests now, the other the reverse",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 29,
+    "we": 0.011,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.9466486831925,
+    "theta_amont": 23.9466486831925,
+    "theta_as": 19.9466486831925
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-07-none-hour-2",
+   "why": "one machine ran the hour before and rests now, the other the reverse",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 30,
+    "we": 0.0114,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     89000,
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 24.5480544553505,
+    "theta_amont": 27.0480544553505,
+    "theta_as": 20.5480544553505
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-08-hour-1",
+   "why": "two generators, one made of two identical machines (Rdim = 2)",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 30,
+    "we": 0.012,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 24.9815139710343,
+    "theta_amont": 27.4815139710343,
+    "theta_as": 20.9815139710343
+   }
+  },
+  {
+   "id": "reader-tower-08-hour-2",
+   "why": "two generators, one made of two identical machines (Rdim = 2)",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 31,
+    "we": 0.0122,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     90000,
+     22000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 25.4194950175614,
+    "theta_amont": 27.9194950175614,
+    "theta_as": 21.4194950175614
+   }
+  },
+  {
+   "id": "reader-tower-08-none-hour-1",
+   "why": "two generators, one made of two identical machines (Rdim = 2)",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 30,
+    "we": 0.012,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 24.9815139710343,
+    "theta_amont": 24.9815139710343,
+    "theta_as": 20.9815139710343
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-08-none-hour-2",
+   "why": "two generators, one made of two identical machines (Rdim = 2)",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 31,
+    "we": 0.0122,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     90000,
+     22000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 25.4194950175614,
+    "theta_amont": 27.9194950175614,
+    "theta_as": 21.4194950175614
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-09-hour-1",
+   "why": "first hour of a second cooling season with heat left from the previous season",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 26,
+    "we": 0.0102,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 22.3753287845227,
+    "theta_amont": 24.8753287845227,
+    "theta_as": 18.3753287845227
+   }
+  },
+  {
+   "id": "reader-tower-09-hour-2",
+   "why": "first hour of a second cooling season with heat left from the previous season",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27,
+    "we": 0.0104,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     33000,
+     5600
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 22.857549815612,
+    "theta_amont": 25.357549815612,
+    "theta_as": 18.857549815612
+   }
+  },
+  {
+   "id": "reader-tower-09-none-hour-1",
+   "why": "first hour of a second cooling season with heat left from the previous season",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 26,
+    "we": 0.0102,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 22.3753287845227,
+    "theta_amont": 22.3753287845227,
+    "theta_as": 18.3753287845227
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-09-none-hour-2",
+   "why": "first hour of a second cooling season with heat left from the previous season",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27,
+    "we": 0.0104,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     33000,
+     5600
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 22.857549815612,
+    "theta_amont": 25.357549815612,
+    "theta_as": 18.857549815612
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-10-hour-1",
+   "why": "setpoint exactly equal to the uncontrolled water temperature, dry tower: both arms of MAX (1435) agree",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 28,
+    "we": 0.01,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 33,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 33.0,
+    "theta_amont": 35.5
+   }
+  },
+  {
+   "id": "reader-tower-10-none-hour-1",
+   "why": "setpoint exactly equal to the uncontrolled water temperature, dry tower: both arms of MAX (1435) agree",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 28,
+    "we": 0.01,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 33,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 33.0,
+    "theta_amont": 33.0
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-11-hour-1",
+   "why": "dry tower just below and just above the setpoint (1435)",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 27.999,
+    "we": 0.01,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 33,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 33.0,
+    "theta_amont": 35.5
+   }
+  },
+  {
+   "id": "reader-tower-11-hour-2",
+   "why": "dry tower just below and just above the setpoint (1435)",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 28.001,
+    "we": 0.01,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 33,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     78000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 33.001,
+    "theta_amont": 35.501
+   }
+  },
+  {
+   "id": "reader-tower-11-none-hour-1",
+   "why": "dry tower just below and just above the setpoint (1435)",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 27.999,
+    "we": 0.01,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 33,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 33.0,
+    "theta_amont": 33.0
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-11-none-hour-2",
+   "why": "dry tower just below and just above the setpoint (1435)",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 28.001,
+    "we": 0.01,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 33,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     78000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 33.001,
+    "theta_amont": 35.501
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-12-hour-1",
+   "why": "wet tower on both sides of the setpoint (1433)",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 22,
+    "we": 0.0095,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 21,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 21.0,
+    "theta_amont": 23.5,
+    "theta_as": 16.4419341716265
+   }
+  },
+  {
+   "id": "reader-tower-12-hour-2",
+   "why": "wet tower on both sides of the setpoint (1433)",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 26,
+    "we": 0.013,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 21,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     44000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 24.4982942672521,
+    "theta_amont": 26.9982942672521,
+    "theta_as": 20.4982942672521
+   }
+  },
+  {
+   "id": "reader-tower-12-none-hour-1",
+   "why": "wet tower on both sides of the setpoint (1433)",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 22,
+    "we": 0.0095,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 21,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 21.0,
+    "theta_amont": 21.0,
+    "theta_as": 16.4419341716265
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-12-none-hour-2",
+   "why": "wet tower on both sides of the setpoint (1433)",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 26,
+    "we": 0.013,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 21,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     44000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 24.4982942672521,
+    "theta_amont": 26.9982942672521,
+    "theta_as": 20.4982942672521
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-13-hour-1",
+   "why": "air saturated at th_ext (to rounding): last line of 1428 is 0/0, 1429 is regular",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 20,
+    "we": 0.014836933929123781,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 24.0,
+    "theta_amont": 26.5,
+    "theta_as": 20.0
+   }
+  },
+  {
+   "id": "reader-tower-13-none-hour-1",
+   "why": "air saturated at th_ext (to rounding): last line of 1428 is 0/0, 1429 is regular",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 20,
+    "we": 0.014836933929123781,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 24.0,
+    "theta_amont": 24.0,
+    "theta_as": 20.0
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-14-hour-1",
+   "why": "air above saturation: wet-bulb temperature comes out above th_ext",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 20,
+    "we": 0.0165,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 15,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 25.1944142845807,
+    "theta_amont": 27.6944142845807,
+    "theta_as": 21.1944142845807
+   }
+  },
+  {
+   "id": "reader-tower-14-hour-2",
+   "why": "air above saturation: wet-bulb temperature comes out above th_ext",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 21,
+    "we": 0.0165,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 15,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     33000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 25.4895524660393,
+    "theta_amont": 27.9895524660393,
+    "theta_as": 21.4895524660393
+   }
+  },
+  {
+   "id": "reader-tower-14-none-hour-1",
+   "why": "air above saturation: wet-bulb temperature comes out above th_ext",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 20,
+    "we": 0.0165,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 15,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 25.1944142845807,
+    "theta_amont": 25.1944142845807,
+    "theta_as": 21.1944142845807
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-14-none-hour-2",
+   "why": "air above saturation: wet-bulb temperature comes out above th_ext",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 21,
+    "we": 0.0165,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 15,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     33000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 25.4895524660393,
+    "theta_amont": 27.9895524660393,
+    "theta_as": 21.4895524660393
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-15-hour-1",
+   "why": "completely dry air, w_ext = 0",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 35,
+    "we": 0,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 10,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 16.5574913275443,
+    "theta_amont": 19.0574913275443,
+    "theta_as": 12.5574913275443
+   }
+  },
+  {
+   "id": "reader-tower-15-none-hour-1",
+   "why": "completely dry air, w_ext = 0",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 35,
+    "we": 0,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 10,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 16.5574913275443,
+    "theta_amont": 16.5574913275443,
+    "theta_as": 12.5574913275443
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-16-hour-1",
+   "why": "frost: wet-bulb temperature below 0 C, low setpoint",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": -6,
+    "we": 0.0011,
+    "delta_theta_tour": 3,
+    "theta_es_tour_consigne": -20,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": -5.23445322749564,
+    "theta_amont": -2.73445322749564,
+    "theta_as": -8.23445322749564
+   }
+  },
+  {
+   "id": "reader-tower-16-hour-2",
+   "why": "frost: wet-bulb temperature below 0 C, low setpoint",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 1.5,
+    "we": 0.0025,
+    "delta_theta_tour": 3,
+    "theta_es_tour_consigne": -20,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     21000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 2.02612720286327,
+    "theta_amont": 4.52612720286327,
+    "theta_as": -0.973872797136731
+   }
+  },
+  {
+   "id": "reader-tower-16-none-hour-1",
+   "why": "frost: wet-bulb temperature below 0 C, low setpoint",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": -6,
+    "we": 0.0011,
+    "delta_theta_tour": 3,
+    "theta_es_tour_consigne": -20,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": -5.23445322749564,
+    "theta_amont": -5.23445322749564,
+    "theta_as": -8.23445322749564
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-16-none-hour-2",
+   "why": "frost: wet-bulb temperature below 0 C, low setpoint",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 1.5,
+    "we": 0.0025,
+    "delta_theta_tour": 3,
+    "theta_es_tour_consigne": -20,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     21000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 2.02612720286327,
+    "theta_amont": 4.52612720286327,
+    "theta_as": -0.973872797136731
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-17-hour-1",
+   "why": "load around 0.3, where the floor of the other pumps lies (not printed for the tower)",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27,
+    "we": 0.0115,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.6982471402398,
+    "theta_amont": 26.1982471402398,
+    "theta_as": 19.6982471402398
+   }
+  },
+  {
+   "id": "reader-tower-17-hour-2",
+   "why": "load around 0.3, where the floor of the other pumps lies (not printed for the tower)",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27,
+    "we": 0.0115,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     31900
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.6982471402398,
+    "theta_amont": 26.1982471402398,
+    "theta_as": 19.6982471402398
+   }
+  },
+  {
+   "id": "reader-tower-17-hour-3",
+   "why": "load around 0.3, where the floor of the other pumps lies (not printed for the tower)",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27,
+    "we": 0.0115,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     33000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.6982471402398,
+    "theta_amont": 26.1982471402398,
+    "theta_as": 19.6982471402398
+   }
+  },
+  {
+   "id": "reader-tower-17-none-hour-1",
+   "why": "load around 0.3, where the floor of the other pumps lies (not printed for the tower)",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27,
+    "we": 0.0115,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.6982471402398,
+    "theta_amont": 23.6982471402398,
+    "theta_as": 19.6982471402398
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-17-none-hour-2",
+   "why": "load around 0.3, where the floor of the other pumps lies (not printed for the tower)",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27,
+    "we": 0.0115,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     31900
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.6982471402398,
+    "theta_amont": 26.1982471402398,
+    "theta_as": 19.6982471402398
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-17-none-hour-3",
+   "why": "load around 0.3, where the floor of the other pumps lies (not printed for the tower)",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27,
+    "we": 0.0115,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     33000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.6982471402398,
+    "theta_amont": 26.1982471402398,
+    "theta_as": 19.6982471402398
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-18-hour-1",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27,
+    "we": 0.0115,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.6982471402398,
+    "theta_amont": 26.1982471402398,
+    "theta_as": 19.6982471402398
+   }
+  },
+  {
+   "id": "reader-tower-18-hour-2",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 30,
+    "we": 0.0118,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     13000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 24.8378747000641,
+    "theta_amont": 27.3378747000641,
+    "theta_as": 20.8378747000641
+   }
+  },
+  {
+   "id": "reader-tower-18-hour-3",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 25,
+    "we": 0.0115,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     111000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.0652301425592,
+    "theta_amont": 25.5652301425592,
+    "theta_as": 19.0652301425592
+   }
+  },
+  {
+   "id": "reader-tower-18-none-hour-1",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27,
+    "we": 0.0115,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.6982471402398,
+    "theta_amont": 23.6982471402398,
+    "theta_as": 19.6982471402398
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-18-none-hour-2",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 30,
+    "we": 0.0118,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     13000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 24.8378747000641,
+    "theta_amont": 27.3378747000641,
+    "theta_as": 20.8378747000641
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-18-none-hour-3",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 25,
+    "we": 0.0115,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     111000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.0652301425592,
+    "theta_amont": 25.5652301425592,
+    "theta_as": 19.0652301425592
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-19-hour-1",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27,
+    "we": 0.0115,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.6982471402398,
+    "theta_amont": 26.1982471402398,
+    "theta_as": 19.6982471402398
+   }
+  },
+  {
+   "id": "reader-tower-19-hour-2",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 30,
+    "we": 0.0118,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     13000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 24.8378747000641,
+    "theta_amont": 27.3378747000641,
+    "theta_as": 20.8378747000641
+   }
+  },
+  {
+   "id": "reader-tower-19-hour-3",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 25,
+    "we": 0.0115,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     111000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.0652301425592,
+    "theta_amont": 25.5652301425592,
+    "theta_as": 19.0652301425592
+   }
+  },
+  {
+   "id": "reader-tower-19-none-hour-1",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27,
+    "we": 0.0115,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.6982471402398,
+    "theta_amont": 23.6982471402398,
+    "theta_as": 19.6982471402398
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-19-none-hour-2",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 30,
+    "we": 0.0118,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     13000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 24.8378747000641,
+    "theta_amont": 27.3378747000641,
+    "theta_as": 20.8378747000641
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-19-none-hour-3",
+   "why": "control of collection pumps id_gest_captage=1, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 25,
+    "we": 0.0115,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     111000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.0652301425592,
+    "theta_amont": 25.5652301425592,
+    "theta_as": 19.0652301425592
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-20-hour-1",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27,
+    "we": 0.0115,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.6982471402398,
+    "theta_amont": 26.1982471402398,
+    "theta_as": 19.6982471402398
+   }
+  },
+  {
+   "id": "reader-tower-20-hour-2",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 30,
+    "we": 0.0118,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     13000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 24.8378747000641,
+    "theta_amont": 27.3378747000641,
+    "theta_as": 20.8378747000641
+   }
+  },
+  {
+   "id": "reader-tower-20-hour-3",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 25,
+    "we": 0.0115,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     111000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.0652301425592,
+    "theta_amont": 25.5652301425592,
+    "theta_as": 19.0652301425592
+   }
+  },
+  {
+   "id": "reader-tower-20-none-hour-1",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27,
+    "we": 0.0115,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.6982471402398,
+    "theta_amont": 23.6982471402398,
+    "theta_as": 19.6982471402398
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-20-none-hour-2",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 30,
+    "we": 0.0118,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     13000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 24.8378747000641,
+    "theta_amont": 27.3378747000641,
+    "theta_as": 20.8378747000641
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-20-none-hour-3",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=1: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 25,
+    "we": 0.0115,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     111000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.0652301425592,
+    "theta_amont": 25.5652301425592,
+    "theta_as": 19.0652301425592
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-21-hour-1",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27,
+    "we": 0.0115,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.6982471402398,
+    "theta_amont": 26.1982471402398,
+    "theta_as": 19.6982471402398
+   }
+  },
+  {
+   "id": "reader-tower-21-hour-2",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 30,
+    "we": 0.0118,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     13000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 24.8378747000641,
+    "theta_amont": 27.3378747000641,
+    "theta_as": 20.8378747000641
+   }
+  },
+  {
+   "id": "reader-tower-21-hour-3",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 25,
+    "we": 0.0115,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     111000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.0652301425592,
+    "theta_amont": 25.5652301425592,
+    "theta_as": 19.0652301425592
+   }
+  },
+  {
+   "id": "reader-tower-21-none-hour-1",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27,
+    "we": 0.0115,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.6982471402398,
+    "theta_amont": 23.6982471402398,
+    "theta_as": 19.6982471402398
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-21-none-hour-2",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 30,
+    "we": 0.0118,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     13000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 24.8378747000641,
+    "theta_amont": 27.3378747000641,
+    "theta_as": 20.8378747000641
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-21-none-hour-3",
+   "why": "control of collection pumps id_gest_captage=2, id_gest_pompe_captage_cont_var=2: not used by 1449 to 1451 (8.26.3.4.2.1 is for types 1, 3, 4, 5); small, full and no load",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 25,
+    "we": 0.0115,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     111000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 23.0652301425592,
+    "theta_amont": 25.5652301425592,
+    "theta_as": 19.0652301425592
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-22-hour-1",
+   "why": "tower with no approach: Dth_tour = 0 (its minimum), pump without electricity",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27,
+    "we": 0.0115,
+    "delta_theta_tour": 0,
+    "theta_es_tour_consigne": 12,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 19.6982471402398,
+    "theta_amont": 22.1982471402398,
+    "theta_as": 19.6982471402398
+   }
+  },
+  {
+   "id": "reader-tower-22-none-hour-1",
+   "why": "tower with no approach: Dth_tour = 0 (its minimum), pump without electricity",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27,
+    "we": 0.0115,
+    "delta_theta_tour": 0,
+    "theta_es_tour_consigne": 12,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 19.6982471402398,
+    "theta_amont": 19.6982471402398,
+    "theta_as": 19.6982471402398
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-23-hour-1",
+   "why": "Dth_Cond_FR and Dth_Evap_CH not given: default 5 K",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 33,
+    "we": 0.0142,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 27.3415239549503,
+    "theta_amont": 29.8415239549503,
+    "theta_as": 23.3415239549503
+   }
+  },
+  {
+   "id": "reader-tower-23-hour-2",
+   "why": "Dth_Cond_FR and Dth_Evap_CH not given: default 5 K",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 34,
+    "we": 0.0145,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     100000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 27.8065331349421,
+    "theta_amont": 30.3065331349421,
+    "theta_as": 23.8065331349421
+   }
+  },
+  {
+   "id": "reader-tower-23-none-hour-1",
+   "why": "Dth_Cond_FR and Dth_Evap_CH not given: default 5 K",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 33,
+    "we": 0.0142,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 27.3415239549503,
+    "theta_amont": 27.3415239549503,
+    "theta_as": 23.3415239549503
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-23-none-hour-2",
+   "why": "Dth_Cond_FR and Dth_Evap_CH not given: default 5 K",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 34,
+    "we": 0.0145,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     100000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 27.8065331349421,
+    "theta_amont": 30.3065331349421,
+    "theta_as": 23.8065331349421
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-24-hour-1",
+   "why": "machine with P_ngen = 0 beside one with power: ratio 0, load ignored",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 30,
+    "we": 0.012,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 24.9815139710343,
+    "theta_amont": 27.4815139710343,
+    "theta_as": 20.9815139710343
+   }
+  },
+  {
+   "id": "reader-tower-24-hour-2",
+   "why": "machine with P_ngen = 0 beside one with power: ratio 0, load ignored",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 30,
+    "we": 0.012,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     55000,
+     900
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 24.9815139710343,
+    "theta_amont": 27.4815139710343,
+    "theta_as": 20.9815139710343
+   }
+  },
+  {
+   "id": "reader-tower-24-none-hour-1",
+   "why": "machine with P_ngen = 0 beside one with power: ratio 0, load ignored",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 30,
+    "we": 0.012,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 24.9815139710343,
+    "theta_amont": 24.9815139710343,
+    "theta_as": 20.9815139710343
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-24-none-hour-2",
+   "why": "machine with P_ngen = 0 beside one with power: ratio 0, load ignored",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 30,
+    "we": 0.012,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     55000,
+     900
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 24.9815139710343,
+    "theta_amont": 27.4815139710343,
+    "theta_as": 20.9815139710343
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-27-hour-1",
+   "why": "must be refused: negative approach",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 30,
+    "we": 0.012,
+    "delta_theta_tour": -1,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-tower-36-accepted-hour-1",
+   "why": "machine that takes heat from the tower (negative heat): refused in the main reading, since towers serve cold only (p. 927)",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 8,
+    "we": 0.005,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 6,
+    "delta_theta_Evap_CH": 4,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 22.0,
+    "theta_amont": 22.0,
+    "theta_as": 5.99993123782881
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-36-accepted-hour-2",
+   "why": "machine that takes heat from the tower (negative heat): refused in the main reading, since towers serve cold only (p. 927)",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 8,
+    "we": 0.005,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 6,
+    "delta_theta_Evap_CH": 4,
+    "phi_rejet_gnr_previous": [
+     -40000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 22.0,
+    "theta_amont": 20.0,
+    "theta_as": 5.99993123782881
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "none"
+   }
+  },
+  {
+   "id": "reader-tower-36-as-printed-hour-1",
+   "why": "machine that takes heat from the tower (negative heat): refused in the main reading, since towers serve cold only (p. 927)",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 8,
+    "we": 0.005,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 6,
+    "delta_theta_Evap_CH": 4,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 22.0,
+    "theta_amont": 25.0,
+    "theta_as": 5.99993123782881
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "always-as-in-cooling"
+   }
+  },
+  {
+   "id": "reader-tower-36-as-printed-hour-2",
+   "why": "machine that takes heat from the tower (negative heat): refused in the main reading, since towers serve cold only (p. 927)",
+   "origin": "independent-reading",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 8,
+    "we": 0.005,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 22,
+    "delta_theta_Cond_FR": 6,
+    "delta_theta_Evap_CH": 4,
+    "phi_rejet_gnr_previous": [
+     -40000
+    ]
+   },
+   "expect": {
+    "theta_es_tour": 22.0,
+    "theta_amont": 25.0,
+    "theta_as": 5.99993123782881
+   },
+   "readings": {
+    "difference-after-an-hour-of-rest": "always-as-in-cooling"
+   }
+  },
+  {
+   "id": "wet-tower-on-a-hot-afternoon",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 34,
+    "we": 0.012,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 20,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     60000
+    ]
+   },
+   "expect": {
+    "theta_as": 22.149079765911896,
+    "theta_es_tour": 27.149079765911896,
+    "theta_amont": 29.649079765911896
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 27.149079765911896,
+    "phi_rejet": 60000,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "dry-tower-on-a-hot-afternoon",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 34,
+    "we": 0.012,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 20,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     60000
+    ]
+   },
+   "expect": {
+    "theta_as": 22.149079765911896,
+    "theta_es_tour": 39,
+    "theta_amont": 41.5
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 39,
+    "phi_rejet": 60000,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "air-of-a-table-of-moist-air",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 30,
+    "we": 0.0106,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 20,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     60000
+    ]
+   },
+   "expect": {
+    "theta_as": 19.957983678383492,
+    "theta_es_tour": 24.957983678383492,
+    "theta_amont": 27.457983678383492
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 24.957983678383492,
+    "phi_rejet": 60000,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "set-temperature-holds",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 18,
+    "we": 0.008,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 26,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     60000
+    ]
+   },
+   "expect": {
+    "theta_as": 13.620554150577421,
+    "theta_es_tour": 26,
+    "theta_amont": 28.5
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 18.620554150577423,
+    "phi_rejet": 60000,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "dry-tower-at-the-set-temperature",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 15,
+    "we": 0.008,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 26,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     60000
+    ]
+   },
+   "expect": {
+    "theta_as": 12.430718126488847,
+    "theta_es_tour": 26,
+    "theta_amont": 28.5
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 20,
+    "phi_rejet": 60000,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "after-an-hour-of-rest",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 28,
+    "we": 0.011,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 20,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_as": 19.634956119067084,
+    "theta_es_tour": 24.634956119067084,
+    "theta_amont": 27.134956119067084
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 24.634956119067084,
+    "phi_rejet": 0,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "machine-that-heated",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 12,
+    "we": 0.006,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 20,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 3,
+    "phi_rejet_gnr_previous": [
+     -20000
+    ]
+   },
+   "expect": {
+    "theta_as": 9.062876966099786,
+    "theta_es_tour": 20,
+    "theta_amont": 18.5
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 14.062876966099786,
+    "phi_rejet": -20000,
+    "delta_theta_cond": -3
+   }
+  },
+  {
+   "id": "air-that-holds-more-than-it-can",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 10,
+    "we": 0.009,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 5,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     20000
+    ]
+   },
+   "expect": {
+    "theta_as": 11.367719356098924,
+    "theta_es_tour": 16.367719356098924,
+    "theta_amont": 18.867719356098924
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 16.367719356098924,
+    "phi_rejet": 20000,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "air-without-water",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 35,
+    "we": 0,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 5,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     20000
+    ]
+   },
+   "expect": {
+    "theta_as": 12.557491327544316,
+    "theta_es_tour": 17.557491327544316,
+    "theta_amont": 20.057491327544316
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 17.557491327544316,
+    "phi_rejet": 20000,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "humidity-below-zero",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": -12,
+    "we": -0.001,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": -40,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     20000
+    ]
+   },
+   "expect": {
+    "theta_as": -16.969205672207863,
+    "theta_es_tour": -11.969205672207863,
+    "theta_amont": -9.469205672207863
+   },
+   "intermediate": {
+    "theta_es_tour_cont": -11.969205672207863,
+    "phi_rejet": 20000,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "frost",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": -5,
+    "we": 0.002,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": -40,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     20000
+    ]
+   },
+   "expect": {
+    "theta_as": -5.962929751041379,
+    "theta_es_tour": -0.9629297510413796,
+    "theta_amont": 1.5370702489586205
+   },
+   "intermediate": {
+    "theta_es_tour_cont": -0.9629297510413796,
+    "phi_rejet": 20000,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "no-difference-at-all",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 25,
+    "we": 0.01,
+    "delta_theta_tour": 0,
+    "theta_es_tour_consigne": 20,
+    "delta_theta_Cond_FR": 0,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     20000
+    ]
+   },
+   "expect": {
+    "theta_as": 17.884428950791538,
+    "theta_es_tour": 20,
+    "theta_amont": 20
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 17.884428950791538,
+    "phi_rejet": 20000,
+    "delta_theta_cond": 0
+   }
+  },
+  {
+   "id": "two-machines",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 28,
+    "we": 0.011,
+    "delta_theta_tour": 4,
+    "theta_es_tour_consigne": 20,
+    "delta_theta_Cond_FR": 6,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     20000,
+     0
+    ]
+   },
+   "expect": {
+    "theta_as": 19.634956119067084,
+    "theta_es_tour": 23.634956119067084,
+    "theta_amont": 26.634956119067084
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 23.634956119067084,
+    "phi_rejet": 20000,
+    "delta_theta_cond": 6
+   }
+  },
+  {
+   "id": "no-difference-in-heating",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 12,
+    "we": 0.006,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 20,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 0,
+    "phi_rejet_gnr_previous": [
+     -20000
+    ]
+   },
+   "expect": {
+    "theta_as": 9.062876966099786,
+    "theta_es_tour": 20,
+    "theta_amont": 20
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 14.062876966099786,
+    "phi_rejet": -20000,
+    "delta_theta_cond": 0
+   }
+  },
+  {
+   "id": "no-machine",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 28,
+    "we": 0.011,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 20,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": []
+   },
+   "expect": {
+    "theta_as": 19.634956119067084,
+    "theta_es_tour": 33,
+    "theta_amont": 35.5
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 33,
+    "phi_rejet": 0,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "refused-negative-approach",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 28,
+    "we": 0.011,
+    "delta_theta_tour": -1,
+    "theta_es_tour_consigne": 20,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     20000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-difference",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 28,
+    "we": 0.011,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 20,
+    "delta_theta_Cond_FR": -1,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     20000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-difference-in-heating",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 28,
+    "we": 0.011,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 20,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": -1,
+    "phi_rejet_gnr_previous": [
+     20000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-too-hot",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 60,
+    "we": 0.011,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 20,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     20000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-too-cold",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": -50,
+    "we": 0.0001,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 20,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     20000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-humidity-in-grams",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 28,
+    "we": 11,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 20,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     20000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-humidity-at-the-limit",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 28,
+    "we": 0.1,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 20,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     20000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-humidity-far-below-zero",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 28,
+    "we": -0.01,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 20,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     20000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 7.5,
+    "we": 0.002,
+    "delta_theta_tour": 1.5,
+    "theta_es_tour_consigne": 25.1,
+    "delta_theta_Cond_FR": 7.3,
+    "delta_theta_Evap_CH": 1,
+    "phi_rejet_gnr_previous": [
+     77157
+    ]
+   },
+   "expect": {
+    "theta_as": 1.810474346352102,
+    "theta_es_tour": 25.1,
+    "theta_amont": 28.75
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 9,
+    "phi_rejet": 77157,
+    "delta_theta_cond": 7.3
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 5.9,
+    "we": 0.00254,
+    "delta_theta_tour": 0.5,
+    "theta_es_tour_consigne": 21.9,
+    "delta_theta_Cond_FR": 2.2,
+    "delta_theta_Evap_CH": 5.4,
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_as": 1.663129651556658,
+    "theta_es_tour": 21.9,
+    "theta_amont": 23
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 6.4,
+    "phi_rejet": 0,
+    "delta_theta_cond": 2.2
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 22,
+    "we": 0.00553,
+    "delta_theta_tour": 2.1,
+    "theta_es_tour_consigne": 26.5,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 6.2,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_as": 12.825642345435996,
+    "theta_es_tour": 26.5,
+    "theta_amont": 29
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 24.1,
+    "phi_rejet": 0,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 38.6,
+    "we": 0.00748,
+    "delta_theta_tour": 2.1,
+    "theta_es_tour_consigne": 25.1,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 3.5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_as": 20.27699390638328,
+    "theta_es_tour": 40.7,
+    "theta_amont": 43.2
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 40.7,
+    "phi_rejet": 0,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 22.4,
+    "we": 0.01025,
+    "delta_theta_tour": 6.2,
+    "theta_es_tour_consigne": 20,
+    "delta_theta_Cond_FR": 2.4,
+    "delta_theta_Evap_CH": 6.1,
+    "phi_rejet_gnr_previous": [
+     0,
+     2185
+    ]
+   },
+   "expect": {
+    "theta_as": 17.208838559689553,
+    "theta_es_tour": 23.408838559689553,
+    "theta_amont": 24.608838559689552
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 23.408838559689553,
+    "phi_rejet": 2185,
+    "delta_theta_cond": 2.4
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 20.5,
+    "we": 0.00741,
+    "delta_theta_tour": 0.2,
+    "theta_es_tour_consigne": 26.9,
+    "delta_theta_Cond_FR": 1.8,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_as": 14.032239390377699,
+    "theta_es_tour": 26.9,
+    "theta_amont": 27.8
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 14.232239390377698,
+    "phi_rejet": 0,
+    "delta_theta_cond": 1.8
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 21.2,
+    "we": 0.01534,
+    "delta_theta_tour": 2.8,
+    "theta_es_tour_consigne": 24.6,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_as": 20.731928439584628,
+    "theta_es_tour": 24.6,
+    "theta_amont": 27.1
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 23.53192843958463,
+    "phi_rejet": 0,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 8.7,
+    "we": 0.00084,
+    "delta_theta_tour": 0.8,
+    "theta_es_tour_consigne": 24.7,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 7.8,
+    "phi_rejet_gnr_previous": [
+     0,
+     9446
+    ]
+   },
+   "expect": {
+    "theta_as": 0.8472050797376177,
+    "theta_es_tour": 24.7,
+    "theta_amont": 27.2
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 9.5,
+    "phi_rejet": 9446,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 16.4,
+    "we": 0.00915,
+    "delta_theta_tour": 2.6,
+    "theta_es_tour_consigne": 26.3,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     58553
+    ]
+   },
+   "expect": {
+    "theta_as": 14.077148188969582,
+    "theta_es_tour": 26.3,
+    "theta_amont": 28.8
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 16.677148188969582,
+    "phi_rejet": 58553,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 28.2,
+    "we": 0.01763,
+    "delta_theta_tour": 5.9,
+    "theta_es_tour_consigne": 32,
+    "delta_theta_Cond_FR": 5.6,
+    "delta_theta_Evap_CH": 2.5,
+    "phi_rejet_gnr_previous": [
+     52585
+    ]
+   },
+   "expect": {
+    "theta_as": 24.24027131818069,
+    "theta_es_tour": 32,
+    "theta_amont": 34.8
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 30.14027131818069,
+    "phi_rejet": 52585,
+    "delta_theta_cond": 5.6
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 32.7,
+    "we": 0.02895,
+    "delta_theta_tour": 6.5,
+    "theta_es_tour_consigne": 15.3,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 6.2,
+    "phi_rejet_gnr_previous": [
+     51127
+    ]
+   },
+   "expect": {
+    "theta_as": 31.37365036426854,
+    "theta_es_tour": 37.87365036426854,
+    "theta_amont": 40.37365036426854
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 37.87365036426854,
+    "phi_rejet": 51127,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 5.8,
+    "we": 0.00148,
+    "delta_theta_tour": 7.5,
+    "theta_es_tour_consigne": 15.6,
+    "delta_theta_Cond_FR": 0.4,
+    "delta_theta_Evap_CH": 7.1,
+    "phi_rejet_gnr_previous": [
+     29951,
+     0
+    ]
+   },
+   "expect": {
+    "theta_as": 0.0834398842726082,
+    "theta_es_tour": 15.6,
+    "theta_amont": 15.8
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 7.583439884272608,
+    "phi_rejet": 29951,
+    "delta_theta_cond": 0.4
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 26.8,
+    "we": 0.01173,
+    "delta_theta_tour": 1.2,
+    "theta_es_tour_consigne": 11.2,
+    "delta_theta_Cond_FR": 6.7,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_as": 19.808237752611255,
+    "theta_es_tour": 21.008237752611258,
+    "theta_amont": 24.358237752611256
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 21.008237752611258,
+    "phi_rejet": 0,
+    "delta_theta_cond": 6.7
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 33.7,
+    "we": 0.01987,
+    "delta_theta_tour": 5.5,
+    "theta_es_tour_consigne": 15.1,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 2.8,
+    "phi_rejet_gnr_previous": [
+     1788
+    ]
+   },
+   "expect": {
+    "theta_as": 26.95141392621224,
+    "theta_es_tour": 32.45141392621224,
+    "theta_amont": 34.95141392621224
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 32.45141392621224,
+    "phi_rejet": 1788,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 13.8,
+    "we": 0.00367,
+    "delta_theta_tour": 5.7,
+    "theta_es_tour_consigne": 10.5,
+    "delta_theta_Cond_FR": 0.9,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     58895
+    ]
+   },
+   "expect": {
+    "theta_as": 7.237805271181227,
+    "theta_es_tour": 12.937805271181228,
+    "theta_amont": 13.387805271181227
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 12.937805271181228,
+    "phi_rejet": 58895,
+    "delta_theta_cond": 0.9
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 9.4,
+    "we": 0.00394,
+    "delta_theta_tour": 8.8,
+    "theta_es_tour_consigne": 15.3,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 0.6,
+    "phi_rejet_gnr_previous": [
+     58441
+    ]
+   },
+   "expect": {
+    "theta_as": 5.393809591140616,
+    "theta_es_tour": 15.3,
+    "theta_amont": 17.8
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 14.193809591140615,
+    "phi_rejet": 58441,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 25.2,
+    "we": 0.01307,
+    "delta_theta_tour": 5.6,
+    "theta_es_tour_consigne": 29.5,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 7.6,
+    "phi_rejet_gnr_previous": [
+     62572
+    ]
+   },
+   "expect": {
+    "theta_as": 20.305297400387204,
+    "theta_es_tour": 29.5,
+    "theta_amont": 32
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 25.905297400387205,
+    "phi_rejet": 62572,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 28.6,
+    "we": 0.02076,
+    "delta_theta_tour": 7.8,
+    "theta_es_tour_consigne": 19.7,
+    "delta_theta_Cond_FR": 0.4,
+    "delta_theta_Evap_CH": 1.7,
+    "phi_rejet_gnr_previous": [
+     36656
+    ]
+   },
+   "expect": {
+    "theta_as": 26.220146479796767,
+    "theta_es_tour": 36.4,
+    "theta_amont": 36.6
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 36.4,
+    "phi_rejet": 36656,
+    "delta_theta_cond": 0.4
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 25.3,
+    "we": 0.01127,
+    "delta_theta_tour": 5.5,
+    "theta_es_tour_consigne": 27.8,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_as": 18.984267338102004,
+    "theta_es_tour": 27.8,
+    "theta_amont": 30.3
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 24.484267338102004,
+    "phi_rejet": 0,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 5.2,
+    "we": 0.00552,
+    "delta_theta_tour": 5,
+    "theta_es_tour_consigne": 16.3,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 3,
+    "phi_rejet_gnr_previous": [
+     83201,
+     0
+    ]
+   },
+   "expect": {
+    "theta_as": 5.230516747371572,
+    "theta_es_tour": 16.3,
+    "theta_amont": 18.8
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 10.230516747371572,
+    "phi_rejet": 83201,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 22.4,
+    "we": 0.01267,
+    "delta_theta_tour": 8.8,
+    "theta_es_tour_consigne": 30.4,
+    "delta_theta_Cond_FR": 4.3,
+    "delta_theta_Evap_CH": 5.2,
+    "phi_rejet_gnr_previous": [
+     0,
+     77970
+    ]
+   },
+   "expect": {
+    "theta_as": 19.130343122331304,
+    "theta_es_tour": 30.4,
+    "theta_amont": 32.55
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 27.930343122331305,
+    "phi_rejet": 77970,
+    "delta_theta_cond": 4.3
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 37.4,
+    "we": 0.00553,
+    "delta_theta_tour": 8.3,
+    "theta_es_tour_consigne": 27.6,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     71901
+    ]
+   },
+   "expect": {
+    "theta_as": 18.389915799811774,
+    "theta_es_tour": 45.7,
+    "theta_amont": 48.2
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 45.7,
+    "phi_rejet": 71901,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 10.9,
+    "we": 0.0064,
+    "delta_theta_tour": 8.7,
+    "theta_es_tour_consigne": 24.5,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 1.8,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_as": 9.006846598159772,
+    "theta_es_tour": 24.5,
+    "theta_amont": 27
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 17.70684659815977,
+    "phi_rejet": 0,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 16.3,
+    "we": 0.00995,
+    "delta_theta_tour": 3.8,
+    "theta_es_tour_consigne": 19.1,
+    "delta_theta_Cond_FR": 5.6,
+    "delta_theta_Evap_CH": 2.4,
+    "phi_rejet_gnr_previous": [
+     54706,
+     57519
+    ]
+   },
+   "expect": {
+    "theta_as": 14.769033198299478,
+    "theta_es_tour": 19.1,
+    "theta_amont": 21.9
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 18.56903319829948,
+    "phi_rejet": 112225,
+    "delta_theta_cond": 5.6
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 18.9,
+    "we": 0.00465,
+    "delta_theta_tour": 3.2,
+    "theta_es_tour_consigne": 12.5,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 3.1,
+    "phi_rejet_gnr_previous": [
+     19195,
+     24871
+    ]
+   },
+   "expect": {
+    "theta_as": 10.648368668090882,
+    "theta_es_tour": 22.1,
+    "theta_amont": 24.6
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 22.1,
+    "phi_rejet": 44066,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 35.8,
+    "we": 0.00534,
+    "delta_theta_tour": 2.9,
+    "theta_es_tour_consigne": 28,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 4.3,
+    "phi_rejet_gnr_previous": [
+     12856
+    ]
+   },
+   "expect": {
+    "theta_as": 17.70509497946219,
+    "theta_es_tour": 28,
+    "theta_amont": 30.5
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 20.605094979462187,
+    "phi_rejet": 12856,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 37.1,
+    "we": 0.00688,
+    "delta_theta_tour": 1.4,
+    "theta_es_tour_consigne": 21.7,
+    "delta_theta_Cond_FR": 0.7,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     82370
+    ]
+   },
+   "expect": {
+    "theta_as": 19.3559362866923,
+    "theta_es_tour": 38.5,
+    "theta_amont": 38.85
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 38.5,
+    "phi_rejet": 82370,
+    "delta_theta_cond": 0.7
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 27.6,
+    "we": 0.0094,
+    "delta_theta_tour": 6.7,
+    "theta_es_tour_consigne": 21.2,
+    "delta_theta_Cond_FR": 2.1,
+    "delta_theta_Evap_CH": 6.3,
+    "phi_rejet_gnr_previous": [
+     0,
+     44112
+    ]
+   },
+   "expect": {
+    "theta_as": 18.266246841369732,
+    "theta_es_tour": 24.966246841369735,
+    "theta_amont": 26.016246841369732
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 24.966246841369735,
+    "phi_rejet": 44112,
+    "delta_theta_cond": 2.1
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 34.6,
+    "we": 0.01699,
+    "delta_theta_tour": 1.6,
+    "theta_es_tour_consigne": 16.3,
+    "delta_theta_Cond_FR": 7.3,
+    "delta_theta_Evap_CH": 1.5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_as": 25.50347560758578,
+    "theta_es_tour": 27.10347560758578,
+    "theta_amont": 30.75347560758578
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 27.10347560758578,
+    "phi_rejet": 0,
+    "delta_theta_cond": 7.3
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 19.7,
+    "we": 0.00956,
+    "delta_theta_tour": 5.9,
+    "theta_es_tour_consigne": 27.5,
+    "delta_theta_Cond_FR": 5.9,
+    "delta_theta_Evap_CH": 7.4,
+    "phi_rejet_gnr_previous": [
+     78465
+    ]
+   },
+   "expect": {
+    "theta_as": 15.673010211803257,
+    "theta_es_tour": 27.5,
+    "theta_amont": 30.45
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 21.573010211803258,
+    "phi_rejet": 78465,
+    "delta_theta_cond": 5.9
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 32.3,
+    "we": 0.01747,
+    "delta_theta_tour": 3,
+    "theta_es_tour_consigne": 13,
+    "delta_theta_Cond_FR": 5.5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     79836
+    ]
+   },
+   "expect": {
+    "theta_as": 25.208044256634203,
+    "theta_es_tour": 28.208044256634203,
+    "theta_amont": 30.958044256634203
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 28.208044256634203,
+    "phi_rejet": 79836,
+    "delta_theta_cond": 5.5
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 39.1,
+    "we": 0.03422,
+    "delta_theta_tour": 6.1,
+    "theta_es_tour_consigne": 15,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     87038
+    ]
+   },
+   "expect": {
+    "theta_as": 34.880397249261875,
+    "theta_es_tour": 45.2,
+    "theta_amont": 47.7
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 45.2,
+    "phi_rejet": 87038,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 31.2,
+    "we": 0.00409,
+    "delta_theta_tour": 2.2,
+    "theta_es_tour_consigne": 18.3,
+    "delta_theta_Cond_FR": 7.4,
+    "delta_theta_Evap_CH": 0.5,
+    "phi_rejet_gnr_previous": [
+     81263
+    ]
+   },
+   "expect": {
+    "theta_as": 15.002776656253843,
+    "theta_es_tour": 18.3,
+    "theta_amont": 22
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 17.202776656253842,
+    "phi_rejet": 81263,
+    "delta_theta_cond": 7.4
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 12.5,
+    "we": 0.00374,
+    "delta_theta_tour": 2.1,
+    "theta_es_tour_consigne": 23.5,
+    "delta_theta_Cond_FR": 4.9,
+    "delta_theta_Evap_CH": 7.8,
+    "phi_rejet_gnr_previous": [
+     80525,
+     12427
+    ]
+   },
+   "expect": {
+    "theta_as": 6.692069154011095,
+    "theta_es_tour": 23.5,
+    "theta_amont": 25.95
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 14.6,
+    "phi_rejet": 92952,
+    "delta_theta_cond": 4.9
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "dry",
+    "theta_ext": 32.5,
+    "we": 0.01678,
+    "delta_theta_tour": 0.9,
+    "theta_es_tour_consigne": 26.2,
+    "delta_theta_Cond_FR": 5,
+    "delta_theta_Evap_CH": 0.1,
+    "phi_rejet_gnr_previous": [
+     68643
+    ]
+   },
+   "expect": {
+    "theta_as": 24.839832388087622,
+    "theta_es_tour": 33.4,
+    "theta_amont": 35.9
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 33.4,
+    "phi_rejet": 68643,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 30.5,
+    "we": 0.01732,
+    "delta_theta_tour": 3.6,
+    "theta_es_tour_consigne": 24.8,
+    "delta_theta_Cond_FR": 4.2,
+    "delta_theta_Evap_CH": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_as": 24.6522499674285,
+    "theta_es_tour": 28.2522499674285,
+    "theta_amont": 30.3522499674285
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 28.2522499674285,
+    "phi_rejet": 0,
+    "delta_theta_cond": 4.2
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "id_tour": "wet",
+    "theta_ext": 11.3,
+    "we": 0.00082,
+    "delta_theta_tour": 7.8,
+    "theta_es_tour_consigne": 23.2,
+    "delta_theta_Cond_FR": 2.2,
+    "delta_theta_Evap_CH": 4.6,
+    "phi_rejet_gnr_previous": [
+     38085,
+     35743
+    ]
+   },
+   "expect": {
+    "theta_as": 2.2949459610064706,
+    "theta_es_tour": 23.2,
+    "theta_amont": 24.3
+   },
+   "intermediate": {
+    "theta_es_tour_cont": 10.09494596100647,
+    "phi_rejet": 73828,
+    "delta_theta_cond": 2.2
+   }
+  }
+ ]
+}

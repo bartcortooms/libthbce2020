@@ -1,15 +1,20 @@
 from samples import pick
 
 
+def asked(rng, most):
+    whole = '0' if rng.random() < 0.1 else pick(rng, 50, most, 0)
+    return {'Q_req_ECS': whole, 'Q_rechauf_boucle': rng.choice(['0', '0', whole, str(round(float(whole) * rng.random()))])}
+
+
 def draw(rng):
     water = sorted((pick(rng, 15, 65) for _ in range(4)), key=float) if rng.random() < 0.5 else sorted((pick(rng, 52, 66) for _ in range(4)), key=float)
-    return {'passage': 'later' if rng.random() < 0.4 else 'first', 'Q_req_ECS': '0' if rng.random() < 0.1 else pick(rng, 50, 5000, 0), 'Nb_assembl': rng.choice(['1', '1', '1', '2']), 'qv_aval': pick(rng, 0.2, 0.9, 3),
+    return {'passage': 'later' if rng.random() < 0.4 else 'first', **asked(rng, 5000), 'Nb_assembl': rng.choice(['1', '1', '1', '2']), 'qv_aval': pick(rng, 0.2, 0.9, 3),
             'theta_retour_aval': pick(rng, 5, 20), 'theta_depart_aval': rng.choice(['53', '53', '48', '55']), 'UA_ech_z': rng.choice([pick(rng, 100, 700, 0), pick(rng, 700, 3000, 0)]), 'V_z': rng.choice(['50', '75', '125', pick(rng, 20, 200, 0)]),
             'Q_report_before': '0' if rng.random() < 0.2 else pick(rng, 50, 4000, 0), **{f'theta_b{i + 1}_before': t for i, t in enumerate(water)}}
 
 
 # 200 L hold 464.27 Wh for 2 degrees.
-HOT = {'passage': 'first', 'Q_req_ECS': '1500', 'Nb_assembl': '1', 'qv_aval': '0.24', 'theta_retour_aval': '12', 'theta_depart_aval': '53', 'UA_ech_z': '371', 'V_z': '50', 'Q_report_before': '0',
+HOT = {'passage': 'first', 'Q_req_ECS': '1500', 'Q_rechauf_boucle': '0', 'Nb_assembl': '1', 'qv_aval': '0.24', 'theta_retour_aval': '12', 'theta_depart_aval': '53', 'UA_ech_z': '371', 'V_z': '50', 'Q_report_before': '0',
        'theta_b1_before': '55', 'theta_b2_before': '55', 'theta_b3_before': '55', 'theta_b4_before': '55'}
 USED = {**HOT, 'passage': 'later', 'Q_report_before': '900', 'theta_b1_before': '50', 'theta_b2_before': '54', 'theta_b3_before': '55', 'theta_b4_before': '55'}
 LARGE = {**HOT, 'UA_ech_z': '1500'}
@@ -19,6 +24,12 @@ NAMED = {
     'second-pass': USED,
     'last-bit': {**USED, 'Q_report_before': '120'},
     'nothing-asked': {**HOT, 'Q_req_ECS': '0'},
+    'a-loop-takes-a-part': {**HOT, 'Q_rechauf_boucle': '600'},
+    'only-the-loop-asks': {**HOT, 'Q_rechauf_boucle': '1500'},
+    'two-tanks-with-a-loop': {**HOT, 'Q_rechauf_boucle': '600', 'Nb_assembl': '2'},
+    'a-loop-has-no-effect-in-a-later-pass': {**USED, 'Q_rechauf_boucle': '600'},
+    'refused-loop-that-asks-more-than-all': {**HOT, 'Q_rechauf_boucle': '1501'},
+    'refused-loop-that-gives-heat': {**HOT, 'Q_rechauf_boucle': '-1'},
     'nothing-left': {**USED, 'Q_report_before': '0'},
     'tank-too-cool': {**HOT, 'theta_b1_before': '20', 'theta_b2_before': '30', 'theta_b3_before': '45', 'theta_b4_before': '52'},
     'two-tanks': {**HOT, 'Nb_assembl': '2'},

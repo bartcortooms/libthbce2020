@@ -37,7 +37,7 @@ constants:
   one_day: { unit: h, value: '24', section: 3.1.3, page: 31, meaning: number of hours in a day }
 
 inputs:
-  theta_c_ap: { unit: degC, from: setpoint-of-a-backup, meaning: 'temperature that the backup aims at, printed θc_ap. 55 °C for a tank that serves hot water only (Eq. 1948, p. 1156, and Eq. 1982, p. 1179)' }
+  theta_c_ap: { unit: degC, from: [coil-for-hot-water.theta_cons, exchanger-for-hot-water.theta_cons, setpoint-of-a-backup.theta_c_ap], take: one, only_with: { coil-for-hot-water.theta_cons: hot-water-only, exchanger-for-hot-water.theta_cons: hot-water-only }, meaning: 'temperature that the backup aims at, printed θc_ap. 55 °C for a tank that serves hot water only (Eq. 1948, p. 1156, and Eq. 1982, p. 1179), but theta_cons if it holds heating water: 60 °C for several homes (Table 288, p. 1133). See the reading backup-in-heating-water. For the backup of a solar tank take 55' }
   type_prod_stockage: { unit: choice, one_of: [backup-inside, second-tank], meaning: 'the arrangement, as in passes-of-a-tank (Table 291, p. 1155): backup-inside for a backup in the same tank as the main heater, second-tank for one in a tank of its own. Printed Type_prod_stockage. It decides whether the losses of the hour are still to come' }
   type_gest_ap: { unit: choice, one_of: [permanent, night, day], meaning: 'hours at which the backup may work (Table 284, p. 1101): 0 always, 1 at night only, 2 by day only. It may differ from that of the base (p. 1109)' }
   hleg: { unit: h, from: legal-time.Hleg_deb, meaning: 'legal time at the start of the hour, a whole number from 0 to 23. 24 is accepted too and counts as 0' }
@@ -49,7 +49,7 @@ inputs:
   V_2: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 2 }
   V_3: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 3 }
   V_4: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 4 }
-  V_p_h: { unit: L, from: tank-draw.V_p, collect: { sum: run }, meaning: 'water drawn in this hour, printed Vp(h): the sum over all passes, for hot water and for the heating, as in tank-thermostat. See the reading draws-that-count there' }
+  V_p_h: { unit: L, from: [tank-draw-for-heating-through-an-exchanger.V_p, tank-draw-through-a-coil.V_p_coil, tank-draw-through-an-exchanger.V_p, tank-draw.V_p], take: all, collect: { sum: run }, meaning: 'water drawn in this hour, printed Vp(h): the sum over all passes, for hot water and for the heating, as in tank-thermostat. Add V_p of tank-that-keeps-a-loop-warm for a loop of hot water. See the readings draws-that-count and water-for-a-loop there' }
   theta_b1_base: { unit: degC, from: tank-zones.theta_b1, run: base, meaning: 'temperature of zone 1 after the heat of the base and the losses of this hour, the last pass before the backup (p. 1161), printed θbz(i−1). The link is for a backup in the same tank. For a second tank, take the temperatures after its last draw. The names with base are ours' }
   theta_b2_base: { unit: degC, from: tank-zones.theta_b2, run: base, meaning: the same for zone 2 }
   theta_b3_base: { unit: degC, from: tank-zones.theta_b3, run: base, meaning: the same for zone 3 }
@@ -122,6 +122,23 @@ equations:
 outputs: [f_p, i_active_ap, Q_req_sto_ap, theta_reg]
 
 readings:
+  backup-in-heating-water:
+    kind: contradiction
+    question: At which temperature does the backup keep a tank of heating water that only makes hot water for several homes?
+    where: Table 288 and the sentence above it, p. 1133, against Eq. 1948, p. 1156
+    options:
+      by-the-table:
+        says: At 60 °C, like the main heater. That is theta_cons of coil-for-hot-water or exchanger-for-hot-water. The message about a cool tank (Eq. 1959, p. 1162) compares with it too.
+      always-55:
+        says: At 55 °C, and only the main heater at 60 °C. Take theta_c_ap of setpoint-of-a-backup here and in tank-totals.
+        effect: elsewhere
+        in: caller
+    chosen: by-the-table
+    because: >
+      Page 1133 says that for tanks of heating water the conventional setpoint is changed, and gives 60 °C for several homes. The setpoint that it changes is that of Eq. 1948, which prints one value for the main heater and the backup together. Page 1162 takes the setpoint of the backup for the message.
+      Against it, Eq. 1948 prints 55 °C for every tank for hot water only and says that nobody can change it, and p. 1133 speaks of one heater and does not name the backup. A backup at 55 °C would also respect the rule that the main heater is set at least as high (p. 1156).
+      It holds for a backup inside the tank and for one in a second tank. A coil is refused with a second tank (p. 1142).
+    status: No official answer known. Two judges, who saw only the official documents, chose the same with 75 to 86 % confidence. No effect for one home or below 500 L, where both say 55 °C.
   losses-already-taken:
     kind: contradiction
     question: Does the backup have to make up for the losses of the hour, which the tank has already lost?

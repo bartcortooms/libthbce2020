@@ -1452,6 +1452,7 @@ order-of-filling-the-performance-table:
   members:
     heat-pump-performance-table.order-of-filling: { column-first: column-first, row-first: row-first }
     cooling-machine-performance-table.order-of-filling: { column-first: column-first, row-first: row-first }
+    cooling-machine-on-water-table.order-of-filling: { column-first: column-first, row-first: row-first }
 
 declared-main-point-beside-measured-values:
   question: 'May the main point of the performance table be a value that only the maker declares, while other cells have measured values?'
@@ -1462,6 +1463,7 @@ declared-main-point-beside-measured-values:
   members:
     heat-pump-performance-table.declared-pivot-beside-measured-cells: { not-possible: not-possible, possible: possible }
     cooling-machine-performance-table.declared-pivot-beside-measured-cells: { not-possible: not-possible, possible: possible }
+    cooling-machine-on-water-table.declared-pivot-beside-measured-cells: { not-possible: not-possible, possible: possible }
 
 highest-useful-performance:
   question: 'The text sets a highest useful value for the performance of a heat pump. Does it limit the whole table?'
@@ -1472,6 +1474,7 @@ highest-useful-performance:
   members:
     heat-pump-performance-table.cap-on-other-cells: { main-point-only: only-a-declared-pivot, every-cell: every-cell }
     cooling-machine-performance-table.cap-on-other-cells: { main-point-only: only-a-declared-pivot, every-cell: every-cell }
+    cooling-machine-on-water-table.cap-on-other-cells: { main-point-only: only-a-declared-pivot, every-cell: every-cell }
 
 limit-before-or-after-the-reduction:
   question: 'A declared performance is lowered and also limited to a highest value. Which comes first?'
@@ -1482,6 +1485,7 @@ limit-before-or-after-the-reduction:
   members:
     heat-pump-performance-table.cap-and-reduction: { reduction-first: after, limit-first: before }
     cooling-machine-performance-table.cap-and-reduction: { reduction-first: after, limit-first: before }
+    cooling-machine-on-water-table.cap-and-reduction: { reduction-first: after, limit-first: before }
 
 when-a-heat-pump-stops-at-its-limits:
   question: 'A heat pump has a temperature limit on the side of its source and one on the side of the heat. When does it stop?'
@@ -1525,6 +1529,16 @@ limit-of-the-air-and-time-left:
     heat-pump-in-an-hour.air-limit-in-the-time-left: { air-first: both, time-first: air-of-the-whole-hour }
     heat-pump-extract-air-limit.time-left-after-hot-water: { air-first: whole-hour, time-first: time-left }
 
+limit-of-the-ground-duct-or-loop-in-summer:
+  question: 'A duct or a water loop in the ground has one temperature limit for winter and one for summer. Which one holds outside the heating season?'
+  answers:
+    of-summer: 'That of summer, as the text and the figures say.'
+    of-winter: 'That of winter, as both equations are printed.'
+  follows: of-summer
+  members:
+    ground-duct.limit-outside-the-heating-season: { of-summer: summer, of-winter: as-printed }
+    ground-water-loop.limit-outside-the-heating-season: { of-summer: summer, of-winter: as-printed }
+
 machines-that-heat-and-cool-at-one-source:
   question: 'Machines share a fan or pump at their source, and one heats while another cools. Does the share of each follow the size of its heat, or the heat with its sign?'
   answers:
@@ -1534,6 +1548,7 @@ machines-that-heat-and-cool-at-one-source:
   members:
     heat-pump-air-source-fans.heat-in-both-directions: { by-size: by-amount, with-its-sign: as-printed }
     heat-pump-source-pumps.heat-in-both-directions: { by-size: by-amount, with-its-sign: as-printed }
+    cooling-tower-electricity.heat-in-both-directions: { by-size: by-amount, with-its-sign: as-printed }
 
 division-of-the-fan-or-pump-at-the-source:
   question: 'Several machines share a fan or pump at their source. How is its electricity divided in an hour?'
@@ -1545,6 +1560,7 @@ division-of-the-fan-or-pump-at-the-source:
   members:
     heat-pump-air-source-fans.how-machines-share-the-fan: { heat-of-the-hour-before: heat-of-the-hour-before, load-of-this-hour: load-of-this-hour, nominal-power: nominal-power }
     heat-pump-source-pumps.how-machines-share-the-pumps: { heat-of-the-hour-before: heat-of-the-hour-before, load-of-this-hour: load-of-this-hour }
+    cooling-tower-electricity.how-machines-share-the-tower: { heat-of-the-hour-before: heat-of-the-hour-before, load-of-this-hour: load-of-this-hour }
 
 heat-pump-on-the-air-of-a-heated-room:
   question: 'Indoor air as a source of heat means the air of an unheated space. What about a machine that stands in a heated room?'

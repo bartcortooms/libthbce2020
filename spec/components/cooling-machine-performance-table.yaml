@@ -17,7 +17,7 @@ summary: >
 how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once per machine, before the first hour of the year, for machines that give their heat to the outdoor air and cool water (floors, ceilings, fan coils) or the air of the rooms. A reversible machine has another pair of tables for heating: heat-pump-performance-table.
-  Machines that cool fresh air with the stale air, or that give their heat to water, are left out (pp. 798 to 807).
+  Machines that cool fresh air with the stale air, or that give their heat to water, are in cooling-machine-on-water-table (pp. 798 to 808).
   A list holds one value for each row of the printed table, in any order. Columns 1 to 5 are 5, 15, 25, 35 and 45 °C outside (table T_amont).
   heat-pump-at-full-load then finds the values of each hour, with the EER in place of the COP, N_amont = 5 and 0 for column 6. Pabs_pivot goes to heat-pump-part-load-data. For the power at rest of a machine that also heats, that component takes the pivot of the table for heating instead (p. 808). The names of the inputs are those of heat-pump-performance-table. The sheet adds _fr to them.
 
