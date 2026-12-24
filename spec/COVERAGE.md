@@ -181,7 +181,7 @@ Read the counts with care:
 
 The order is our estimate of how often houses and flats have it. It does not come from statistics.
 
-1. **A year with several groups or with cooling.** [YEAR.md](YEAR.md) joins the components for the Bbio, the Cep and the degree-hours of one zone with one group, without cooling equipment.
+1. **A year with several groups or zones.** [YEAR.md](YEAR.md) joins the components for one zone with one group, also with a machine that cools or with a buffer tank.
 2. **A tank for heating with a second heater** (9.14).
 3. **Hot water made through technical water in blocks with a loop** (9.12), and the exchanger of 9.11.
 4. **Heaters that take turns** (8.17).

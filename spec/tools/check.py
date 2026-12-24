@@ -116,7 +116,7 @@ WINDOWS = ('year', 'month', 'day-before', 'nine-to-nine')
 COLLECT = ('own', 'each', 'sum')
 TAKE = ('one', 'all')
 HOW_OFTEN = ('once', 'hour', 'day', 'day-at-nine', 'month', 'year-end', 'called')
-SERVICES = ('heating', 'hot-water')
+SERVICES = ('heating', 'cooling', 'hot-water')
 
 
 def options(component):

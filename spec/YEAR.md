@@ -199,7 +199,7 @@ We then planted 14 faults in the joining. `expected.json` notices 12:
 
 The same house with equipment, in the calculation Th-C: extract ventilation with air inlets, water radiators on an electric heat pump on outdoor air, and a tank for hot water. In run `element` an electric element heats the tank, in run `heat-pump` a second heat pump does. There is no cooling, no backup heater and no solar panel.
 
-This part and the next say only what differs from the Bbio above. The formulas, pages and first values are in the components. [`tools/rust/`](tools/rust) calculates both years, `year.py` does not.
+This part and the next say only what differs from the Bbio above. The formulas, pages and first values are in the components. [`tools/rust/`](tools/rust) calculates both years, `year.py` does not. [Two more homes](#two-more-homes) follow below, one with cooling and one with a tank for the heating.
 
 ### Before the first hour
 
@@ -224,7 +224,7 @@ This part and the next say only what differs from the Bbio above. The formulas, 
 Heating and hot water take nothing from each other within an hour, so their order has no effect. All their components run in every hour, also out of season. The generation for heating then has `en_service` 0 and is asked for nothing.
 
 - **Operative temperatures.** Those that windows and seasons use later are those in `theta` of heating-and-cooling-need, with the variations of the emitter taken off. The run `real-power` gives them without that. In the list `temperature_kind` only `theta_op_mean` and `theta_op_end` are `operative`.
-- **The four draws.** The first takes what is asked in this hour, each later one what the draw before it could not give. What is missing after the fourth waits for the next hour. The losses count once, in the run `heating`.
+- **The four draws.** The first takes what is asked in this hour, each later one what the draw before it could not give, from the zones as that draw left them. In this house the first always suffices, so its results do not show an error here. `run.sh` therefore also calculates a tank of 100 L, whose heat must balance. What is missing after the fourth waits for the next hour. The losses count once, in the run `heating`.
 - **The heater of the tank** is joule-generator in run `element`. In run `heat-pump` it is, in this order:
   1. heat-pump-air-source and tank-temperature-at-the-exchanger;
   2. heat-pump-at-full-load, with `theta_b_moy_ech` as `theta_aval`;
@@ -234,6 +234,8 @@ Heating and hot water take nothing from each other within an hour, so their orde
 - **Rounding** needs care here, more than anywhere else: see [the rules](#rounding).
 
 **Once a year,** add up the eight results `W_elec_IMP` of own-electricity-of-a-building, each for its use. Then cooling-lump-sum and cep-of-a-building, with the areas of reference-area. The plugs do not count in the Cep.
+
+**For each month,** energy-by-use-and-kind and monthly-needs-with-equipment take the sums of its hours, with the month `IMOIS` of legal-time. The lump sum for cooling belongs to the year alone (**ours**), so the twelve months and the lump sum make the year. The Rust program prints this table for every year of energy use, in the lines that begin with `month.`.
 
 ### The data and the results
 
@@ -262,6 +264,60 @@ Two things look wrong and are not faults of a program:
 
 - **The rooms are warm before the heat is made.** heating-and-cooling-need knows no limit of the heat pump. After an absence it asks for 16.7 kW and the heat pump gives 5.7 kW. The rest is made in the hours after it.
 - **The tank sometimes gives nothing for an hour.** It may cool to just below 53 °C, and a draw needs more than that. The water is drawn later. This happens in 3 hours with the element and in 182 with the heat pump.
+
+### Two more homes
+
+The house of run `element`, each time with one other piece of equipment. The two files hold only what differs from `house-cep.json`, in the same parts. `cooling` holds the inputs of the heat pump in its run for cooling. [`expected-homes.json`](year/expected-homes.json) has the results, with the months and three or four days hour by hour.
+
+| | `element` | `cooled` | `buffer` |
+| --- | --- | --- | --- |
+| Data | `house-cep.json` | [`house-cooled.json`](year/house-cooled.json) | [`house-buffer.json`](year/house-buffer.json) |
+| What differs | | Fan coils, and the heat pump also cools | A tank of 200 L between the heat pump and the radiators, connected by pipes at its top and bottom |
+| Heating | 13.846 | 12.677 | 18.382 |
+| Cooling | 0.702 (lump sum) | 2.992 | 0.759 (lump sum) |
+| Hot water | 16.978 | 16.979 | 16.979 |
+| Light | 2.088 | 2.113 | 2.088 |
+| Fans | 1.387 | 3.354 | 1.387 |
+| Pumps | 0.389 | 0.446 | 0.376 |
+| **Cep** | **81.397** | **88.692** | **91.934** |
+| `DH` of its own summer year | 496.699 | 496.698 | 508.819 |
+
+**A link goes before a value in a house file.** `house-cep.json` gives 0 for what its house does not have, and in another home a component may calculate it. The value then counts only in the runs that no link serves. `given_by_a_link` in the two files lists the values that no longer count, and `run.sh` checks the list. With 0 for the heat of the fans in `phi_vent_loc_vc` the Cep of `cooled` would be 0.66 higher.
+
+**The hour of `cooled`.** Before the year also equivalent-cooling-emitter-of-a-group, cooling-machine-performance-table and heat-pump-part-load-data for cooling. In the hour:
+
+1. After the run `real-power`: fans-of-the-emitters, cooling-coils-of-the-emitters, water-balance-with-drying in place of water-balance-of-a-group, cooling-need-with-drying.
+2. The heating pipes, then the same three components for the cooling pipes. demand-of-a-group-on-the-generators gets two networks.
+3. Cooling first: demand-and-temperature-for-cooling, demand-on-a-machine-that-cools, heat-pump-at-full-load, heat-pump-in-an-hour. Then generation-control and the run for heating.
+
+The summer year has no cooling (`i_clim` 0), so it leaves all of this out.
+
+**The hour of `buffer`,** after generation-control for the heating:
+
+1. heating-water-at-a-tank, air-around-the-generation and tank-losses. heat-of-several-heaters tells in a first pass whether the tank is called at all.
+2. tank-draw and tank-zones four times, in the runs `rooms-1` to `rooms-4`. Then tank-thermostat.
+3. The heat pump in the five steps of [the hot water](#one-hour-1), with the zones after `rooms-4`.
+4. tank-warmed-through-pipes, tank-zones in the run `heating`, tank-totals, heat-of-several-heaters, generation-totals.
+
+A link that names `draw-4` or the run `hot-water` stands for `rooms-4` and `heating` here, as `meaning` says. The rounding rule for 55 °C holds for this tank too.
+
+**What looks odd, and why**
+
+| What | Where it comes from | The other choice gives |
+| --- | --- | --- |
+| `cooled`: the windows stay shut during the whole cooling season, though 47 % of the cold is made while it is cooler outdoors | Page 255 says it in words, and no equation has it. Our choice: `cooled-groups` of window-opening, doubt medium | Windows open as in the equations: Cep +0.604 |
+| `cooled`: the fans run at 90 W in every hour of a restart, in 216 hours without any need | The page is clear: high speed is imposed in a restart (pp. 524 and 525). No doubt | Those hours count for 0.45 of the Cep |
+| `cooled`: 193 of these hours are restarts of the heating, some of them in warm weather | Our choice: `limit-for-the-fixed-hours` of restart-of-heating, doubt high | No restart above 15 °C outdoors: Cep −0.181 |
+| `cooled`: on day 183 the windows shut at 9 h, and the cooling starts on the next day in UTC | Page 88 changes the season of the group at 9 h, p. 554 that of the equipment in the first hour of a day. Our choice: `hour-of-the-change` of season-of-a-generation, doubt high. That the windows follow the group is part of `cooled-groups` | Equipment at 9 h: Cep +0.011. Windows with the equipment: −0.059 |
+| `buffer`: the tank gives nothing in the 904 hours of a restart | A tank needs a cascade (p. 673), whose last heater does not count in a restart (p. 670). Our choice for a single heater: `only-heater-in-a-restart` of heat-of-several-heaters, doubt high | It counts: Cep +1.531 |
+| `buffer`: heat is owed for hours while the tank is warm | All draws of an hour come before the heat pump warms the tank, so an hour gives at most its content: about 7 kWh, and often less because its lowest zone is still cool. After an absence the rooms ask for more | |
+| `buffer`: the heat pump warms the tank all summer, 80 kWh of electricity | Our choice: `days-without-hot-water` of tank-thermostat, doubt medium | Switched off: Cep −1.764, before the lower `DH` |
+
+The tank costs more than the heat that it loses: the heat pump works for water of 55 °C and not for the 25 to 50 °C of the radiators.
+
+**How far to trust them.** Each home was calculated by the Rust program and by an AI agent that had only this folder, without programs or results of the new home. For `cooled`, 536 results of each of the 8760 hours agree within 4e-11. For `buffer` the two first differed: the Rust program had left out the cascade, and the agent had read it in the components. Then 538 of 541 results agree within 2e-10, with one and the same Cep. The other three are what the thermostat of the tank asks in hours in which the tank is not called, where one program kept it and the other wrote 0. Without the cascade both had found 93.466 on their own. In both homes the heat of the year balances to less than 0.001 Wh. As before, this shows that the parts fit, not that a reading is right. The option for the switched-off tank (−1.764) was calculated by the agent alone, and those for the hour of the change by the Rust program alone.
+
+Not tested by these homes: heat and cold asked in the same hour, and cold that stays owed. Neither happens here.
 
 ## The year of summer comfort and its DH
 
@@ -307,7 +363,7 @@ As in the Bbio, compare the hours of a day from the state that the file gives fo
 
 **How far to trust them.** Two programs, written apart from each other, give the same Cep, the same DH and the same hours to rounding. They share the components and the order of the steps above, so this shows that the parts fit, not that a reading or a rule of ours is right. For the `DH` of the energy house one of them let the heating restart, which the reading `other-calculations` of restart-of-heating excludes. That gives 496.712 instead of 496.699.
 
-On 23 December 2026 an AI agent built all four years again from this folder alone, with the results and the programs removed. Every total agreed to rounding. It had to guess in about ten places and guessed as we do. This page, the data and [`given.json`](year/given.json) now answer those questions. Nobody has built the years from the corrected text yet.
+On 23 December 2026 an AI agent built the first four years again from this folder alone, with the results and the programs removed. Every total agreed to rounding. It had to guess in about ten places and guessed as we do. This page, the data and [`given.json`](year/given.json) now answer those questions. Nobody has built the years from the corrected text yet.
 
 Not shown: one invented house in one invented year. No published Cep or DH has been compared.
 

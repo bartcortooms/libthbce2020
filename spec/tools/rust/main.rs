@@ -4,6 +4,7 @@
 //!   rows=ADDRESS,ADDRESS                    these results of every hour too
 //!   reached                                 how often each other option gives another result in its component, with the inputs of this year
 //!   given                                   every input that no link and no file gives here, with its value, or `varies`
+//!   names                                   the address of every result, for rows=
 //!   refusals                                in how many hours these options are refused, each hour taken beside the year with the chosen readings
 #![allow(non_snake_case, non_camel_case_types, non_upper_case_globals, unused, clippy::all)]
 mod links;
@@ -45,7 +46,7 @@ fn year(args: &[String]) -> links::Go<()> {
     let read = |n: &str| std::fs::read_to_string(format!("{}/{n}.txt", args[1])).map(|t| forever(&t)).map_err(|e| format!("{n}: {e}"));
     let files = Files::read(read("tables")?, read("weather")?);
     let mut w = World::new(read("house")?, all::ALL);
-    let (mut rows, mut options, mut refusals) = (vec![], vec![], false);
+    let (mut rows, mut options, mut refusals, mut names) = (vec![], vec![], false, false);
     for a in &args[2..] {
         match a.split_once('=') {
             Some(("rows", l)) => rows = l.split(',').collect(),
@@ -57,6 +58,7 @@ fn year(args: &[String]) -> links::Go<()> {
             }
             None if a == "reached" => w.reached = Some(Default::default()),
             None if a == "refusals" => refusals = true,
+            None if a == "names" => names = true,
             None if a == "given" => w.given = Some(Default::default()),
             None => return Err(format!("{a}?")),
         }
@@ -77,6 +79,8 @@ fn year(args: &[String]) -> links::Go<()> {
     }
     if refusals { println!("{refused} hours, first {first}"); return Ok(()); }
     for (k, v) in y.end()? { println!("{k} = {}", text(&v)); }
+    if y.w.given.is_some() { for k in y.w.not_taken() { println!("not-taken {k}"); } }
+    if names { for k in y.w.names() { println!("name {k}"); } }
     for (k, (v, varies)) in y.w.given.iter().flatten() { println!("given {k} {}", if *varies { "varies".into() } else { text(v) }); }
     if let Some(all) = &y.w.reached { for ((c, r, o), n) in all { println!("reached {c} {r} {o} {n}"); } }
     if y.w.reached.is_some() && run.summer() { for (c, r, o) in year::CALLER { println!("reached {c} {r} {o} 1"); } }

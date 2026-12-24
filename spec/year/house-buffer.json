@@ -1,0 +1,101 @@
+{
+ "about": "The house of house-cep.json, run element, with a buffer tank of 200 L between the heat pump and the radiators. The heat pump is connected to it by pipes at the top and the bottom. Only what differs. The names of the parts are those of that file. Everything is invented.",
+ "house": {
+  "cooling-lump-sum": {
+   "DH": [508.8]
+  }
+ },
+ "heating": {
+  "heat-of-several-heaters": {
+   "id_fonction": "heating",
+   "id_type_priorite": "cascade",
+   "id_priorite": [1]
+  },
+  "air-around-the-generation": {
+   "collecteurs_partages": "no",
+   "position": "inside",
+   "b_therm": 1
+  },
+  "setpoint-of-a-tank": {
+   "id_fou_sto": "heating",
+   "theta_c_saisi": 55,
+   "theta_max_ch": 50
+  },
+  "tank-losses": {
+   "V_tot": 200,
+   "Statut_UA": "certified",
+   "UA_S": 1.8,
+   "position": "other-tank"
+  },
+  "tank-draw": {
+   "Nb_assembl": 1,
+   "service": "heating",
+   "z_p_ch": 4
+  },
+  "tank-zones": {
+   "theta_max": 90,
+   "service": "heating",
+   "z_p_ch": 4,
+   "z_inj_ch": 1
+  },
+  "tank-thermostat": {
+   "type_gest_base": "permanent",
+   "z_reg_base": 2,
+   "Statut_dtheta": "default",
+   "dtheta_base": 0
+  },
+  "tank-temperature-at-the-exchanger": {
+   "z_ech": 1,
+   "hrel_ech": 0
+  },
+  "exchanger-of-a-tank-heater": {
+   "Type_Raccordement_Base": "pipes",
+   "R_dim": 1,
+   "origine_UA_hx": "unknown",
+   "UA_hx_saisi": 0,
+   "V_tot": 200
+  },
+  "tank-totals": {
+   "Id_pos_gen": 1,
+   "Nb_assembl": 1,
+   "id_fou_sto": "heating",
+   "id_engen": "electricity"
+  }
+ },
+ "not_there": {
+  "about": "What says that something is absent, and values without effect here.",
+  "heating": {
+   "setpoint-of-a-tank": {
+    "theta_max_ecs": 0
+   },
+   "tank-draw": {
+    "Q_req_ECS": 0,
+    "theta_depart_aval_ECS": 53
+   },
+   "tank-zones": {
+    "z_ap": 3,
+    "theta_entrant": 10,
+    "V_p": 0,
+    "Q_inj_1": 0,
+    "Q_inj_2": 0,
+    "Q_inj_3": 0,
+    "Q_inj_4": 0,
+    "Q_inj_ap": 0,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0
+   },
+   "heat-of-several-heaters": {
+    "Q_cef_engen": [0]
+   },
+   "tank-totals": {
+    "Q_req_ECS": 0,
+    "Q_w_sto_unit_report": 0,
+    "phi_vc_base": 0,
+    "W_circ_prim": 0
+   }
+  }
+ },
+ "given_by_a_link": ["generation-totals#heating.phi_vc", "generation-totals#heating.phi_vc_sto"]
+}

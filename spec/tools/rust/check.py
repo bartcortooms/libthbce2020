@@ -1,6 +1,7 @@
 """Compares the program with everything the specification can compare: check.py SPEC PROGRAM FOLDER
-First the written cases of every component, with their own tolerances. Then the four years against expected.json, expected-cep.json and expected-dh.json,
-the DH that the energy use takes against two more summer years, and what the program gives itself in all six against given.json."""
+First the written cases of every component, with their own tolerances. Then the six years against expected.json, expected-cep.json, expected-dh.json and
+expected-homes.json, the DH that the energy use takes against four more summer years, and what the program gives itself in all ten against given.json.
+Last a smaller tank, from which a draw takes more than one zone."""
 import json
 import subprocess
 import sys
@@ -72,8 +73,15 @@ OF |= {'theta_op_mean': 'heating-and-cooling-need.theta#4', 'theta_op_end': 'hea
        'Q_fou_ch': 'heat-pump-in-an-hour@heating.Q_fou', 'Q_cons_ch': 'heat-pump-in-an-hour@heating.Q_cons', 'phi_rejet_ch': 'heat-pump-in-an-hour@heating.phi_rejet', 'Q_req_ECS': 'generation-control@hot-water.Q_req',
        'Q_cons_ecs': 'tank-totals@hot-water.Q_cef_3_50', 'theta_aval_ecs': 'exchanger-of-a-tank-heater@hot-water/base.theta_aval', 'COP_pc_ecs': 'heat-pump-at-full-load@hot-water.COP_pc',
        'phi_rejet_ecs': 'heat-pump-in-an-hour@hot-water.phi_rejet', 'Q_inj_1': 'heat-pump-in-an-hour@hot-water.Q_fou'}
+# two more homes: with cooling, and with a tank for the heating
+OF |= {k: f'{component}.{k}' for component, names in {
+    'fans-of-the-emitters': 'W_vent_loc_tot', 'cooling-coils-of-the-emitters': 'theta_batt', 'cooling-need-with-drying': 'Q_sys_fr_tot', 'losses-of-the-cooling-pipes': 'Q_sys_fr_ds',
+    'demand-and-temperature-for-cooling@heating': 'Q_req_tot_ar_fr theta_aval_fr', 'tank-thermostat@heating': 'Q_req_sto_base', 'exchanger-of-a-tank-heater@heating/base': 'theta_aval'}.items() for k in names.split()}
+OF |= {'Aut_fr_eff': 'running-season-of-a-group.Aut_fr_eff', 'theta_dep_fr': 'temperatures-of-the-cooling-pipes.theta_dep', 'EER': 'heat-pump-at-full-load@heating/cooling.COP_pc', 'Q_fou_fr': 'heat-pump-in-an-hour@heating/cooling.Q_fou',
+       'Q_cons_fr': 'heat-pump-in-an-hour@heating/cooling.Q_cons', 'hors_compte': 'heat-of-several-heaters@heating.hors_compte', 'Q_fou_CH': 'tank-totals@heating.Q_fou_CH', 'phi_pertes_ch': 'tank-losses@heating.phi_pertes',
+       **{f'theta_b{z}_rooms': f'tank-zones@heating/rooms-4.theta_b{z}' for z in range(1, 5)}, **{f'theta_b{z}_ch': f'tank-zones@heating.theta_b{z}' for z in range(1, 5)}}
 MONTHS = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365]
-expected = {name: json.loads((spec / 'year' / f'{name}.json').read_text()) for name in ('expected', 'expected-cep', 'expected-dh')}
+expected = {name: json.loads((spec / 'year' / f'{name}.json').read_text()) for name in ('expected', 'expected-cep', 'expected-dh', 'expected-homes')}
 
 
 def compare_given(run, lines):
@@ -93,6 +101,9 @@ def compare_given(run, lines):
             fail(f'{run}: {name} is {found[name]} and in given.json {listed[name]}')
 
 
+untaken = {}
+
+
 def year(run, whole, common):
     """`whole` is what the file says of this run, `common` what it says of all its runs."""
     data.write(spec, folder / run, run)
@@ -103,7 +114,8 @@ def year(run, whole, common):
         return fail(f'{run}: {done.stderr[-300:]}')
     (folder / f'{run}.txt').write_text(' '.join(columns) + '\n' + done.stdout)      # kept: 8760 hours, then the results of the year
     compare_given(run, done.stdout.splitlines())
-    lines = [l for l in done.stdout.splitlines() if not l.startswith('given ')]
+    untaken[run] = {l[10:] for l in done.stdout.splitlines() if l.startswith('not-taken ')} - {l.split(' ')[1].replace('@', '#') for l in done.stdout.splitlines() if l.startswith('given ')}
+    lines = [l for l in done.stdout.splitlines() if not l.startswith(('given ', 'not-taken '))]
     rows = [[float(x) for x in l.split()] for l in lines[:8760]]
     result = {k: [float(x) for x in v.split(',')] for k, v in (l.split(' = ') for l in lines[8760:])}
 
@@ -123,6 +135,10 @@ def year(run, whole, common):
     size = len(whole['changes_of_season']['rows'][0])
     if [c[:size] for n, c in enumerate(changes) if n == 0 or c[1:size] != changes[n - 1][1:size]] != whole['changes_of_season']['rows']:
         fail(f'{run} changes of season: {changes}')
+    if 'O_Cef_annuel' in result:       # the twelve months and the lump sum for cooling make the year
+        for k in ('ch', 'fr', 'ecs', 'ecl', 'auxvent', 'auxdist'):
+            lump = 0 if k != 'fr' else result['O_Cef_annuel'][0] - sum(result['month.O_Cef'])
+            near(f'{k}, its months together', sum(result.get(f'month.O_Cef_{k}', [0])) + lump, result[f'O_Cef_imp_{k}_annuel'][0], limits['year'])
     for d, v in whole.get('DH_of_the_days', {}).items():
         near(f'DH of day {d}', sum(result['DH_h'][24 * int(d) - 24:24 * int(d)]), v, limits['DH'])
     watts = common.get('watt_columns', ['Q_sys_ch', 'Q_sys_fr'])
@@ -134,14 +150,19 @@ def year(run, whole, common):
     print(f'{run}: {main} {result[main][0]!r}, largest difference {worst:.1e} of what is allowed')
 
 
-bbio, cep, dh = expected.values()
+bbio, cep, dh, homes = expected.values()
 year('bbio', bbio, bbio)
 for run in ('element', 'heat-pump'):
     year(run, cep['runs'][run], cep)
 year('dh', dh, dh)
+for run, whole in homes['runs'].items():
+    year(run, whole, {**homes, **whole})
+    listed = json.loads((spec / 'year' / f'house-{run}.json').read_text())['given_by_a_link']
+    if untaken.get(run, set()) - untaken.get('element', set()) != set(listed):
+        fail(f'{run}: the values of house-cep.json that a link gives here are not those of given_by_a_link: {sorted((untaken.get(run, set()) - untaken.get("element", set())) ^ set(listed))}')
 # the lump sum for cooling in the energy use takes the discomfort of that same house, which a summer year of its own gives
-given = json.loads((spec / 'year' / 'house-cep.json').read_text())['house']['cooling-lump-sum']['DH'][0]
-for run in ('dh-element', 'dh-heat-pump'):
+for run, file in (('dh-element', 'cep'), ('dh-heat-pump', 'cep'), ('dh-cooled', 'cooled'), ('dh-buffer', 'buffer')):
+    given = json.loads((spec / 'year' / f'house-{file}.json').read_text())['house']['cooling-lump-sum']['DH'][0]
     data.write(spec, folder / run, run)
     done = subprocess.run([program, 'year', run, folder / run, 'given'], capture_output=True, text=True)
     if done.returncode == 0:
@@ -150,6 +171,19 @@ for run in ('dh-element', 'dh-heat-pump'):
     found = [float(l[5:]) for l in done.stdout.splitlines() if l.startswith('DH = ')]
     print(f'{run}: DH {found[0]!r}' if found else done.stderr[-300:])
     if not found or round(found[0], 1) != given:
-        fail(f'{run}: DH is {given} in house-cep.json')
+        fail(f'{run}: DH is {given} in house-{file}.json')
+# a tank of 100 L, so that hot water is drawn from the second zone too: the heat that goes in must come out, get lost or stay
+data.write(spec, folder / 'small-tank', 'element')
+house = folder / 'small-tank' / 'house.txt'
+text = house.read_text()
+house.write_text(text.replace('tank-losses#hot-water V_tot S 200\n', 'tank-losses#hot-water V_tot S 100\n'))
+wanted = ['joule-generator@hot-water.Q_fou', 'tank-totals@hot-water.Q_fou_ECS', 'tank-losses@hot-water.phi_pertes', 'tank-draw@hot-water/draw-2.V_p', *(f'tank-zones@hot-water/heating.theta_b{z}' for z in range(1, 5))]
+done = subprocess.run([program, 'year', 'element', folder / 'small-tank', 'rows=' + ','.join(wanted)], capture_output=True, text=True)
+rows = [[float(x) for x in l.split()] for l in done.stdout.splitlines()[:8760]]
+heat, out, lost, second = (sum(r[n] for r in rows) for n in range(4)) if rows else (0, 0, 0, 0)
+rest = heat - out - lost - 25 * 1.163 * (sum(rows[-1][4:]) - 4 * 50) if rows else 0
+print(f'tank of 100 L: {second:.0f} L in the second draw, balance {rest:.1e} Wh of {heat:.0f}')
+if house.read_text() == text or second < 1 or not abs(rest) < 1e-3:
+    fail('the heat of a small tank does not balance, or it has no second draw')
 print(f'{wrong} wrong' if wrong else 'all as expected')
 sys.exit(wrong > 0)

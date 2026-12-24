@@ -1,5 +1,5 @@
 """Writes the house, the timetables and the weather of a run as plain lines for the program: data.py SPEC FOLDER RUN [HOUSE]
-RUN is bbio, element, heat-pump, dh, dh-element or dh-heat-pump, HOUSE one of HOUSES. A line of house.txt: scope, input, L for a list or S, values.
+RUN is bbio, element, heat-pump, cooled, buffer, dh, or dh- and one of the four houses with equipment, HOUSE one of HOUSES. A line of house.txt: scope, input, L for a list or S, values.
 Scopes: * the house, w0 an element, a component, or component#use."""
 import json
 import math
@@ -55,12 +55,18 @@ def write(spec, folder, run, house='base'):
         return json.loads((Path(spec) / 'year' / f'{name}.json').read_text())
     H, S, W, C, D = map(read, ('house', 'scenarios', 'weather', 'house-cep', 'house-dh'))
     summer, heater = run.startswith('dh'), run.removeprefix('dh-')
+    other = None
+    if heater in ('cooled', 'buffer'):      # the run element with a few differences
+        other, heater = read(f'house-{heater}'), 'element'
     equations = {}
     for k, v in W['equations'].items():
         if summer and k == 'c':
             equations |= D['weather']['new_equation']
         equations[k] = D['weather']['changed_equations'].get(k, v) if summer else v
     HOUSES[house](H, D, equations)
+    new = {} if other is None or summer else other.get('replaced', {})      # some of them belong to each window
+    for d in (H['house'], H['bbio'], H['every_wall'], H['every_bridge'], H['every_window'], C['replaced']):
+        d.update({k: v for k, v in new.items() if k in d and k != 'about'})
 
     def elements(kind, common):
         return [{**common, 'beta': x.get('beta_k', x.get('beta_b')), **({'alpha': x['alpha_b']} if 'alpha_b' in x else {}), **x} for x in ({**common, **e} for e in H[kind])]
@@ -76,9 +82,12 @@ def write(spec, folder, run, house='base'):
     if len(files) == 2:
         there = {**C['house'], **C['not_there']['house']}
         files[0] = {'house': {k: v for k, v in D['house'].items() if k not in there}, 'not_there': {}}
-    for file in files:
+    if files:
         parts.append(('*', (D if summer else C)['replaced']))
-        for part, use in [('house', ''), ('heating', '#heating'), ('hot-water', '#hot-water'), (heater, '#hot-water')]:
+    if other:
+        files.append(other)
+    for file in files:
+        for part, use in [('house', ''), ('heating', '#heating'), ('cooling', '#heating/cooling'), ('hot-water', '#hot-water'), (heater, '#hot-water')]:
             for d in (file.get(part, {}), file['not_there'].get(part, {})):
                 parts += [(component + use, values) for component, values in d.items()]
     text = lambda x: repr(x) if isinstance(x, float) else str(x).replace(' ', '~')

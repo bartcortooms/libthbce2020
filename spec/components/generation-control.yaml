@@ -24,7 +24,7 @@ how_to_use: >
   An electric tank (type 502 in Table 111, p. 666) is not such a heater. The steps on pp. 674 to 677 are for heaters that give their heat at once (p. 674), and a tank needs a cascade, in which it comes first (p. 673).
   The hot-water run is still needed, but it then says what is asked of the tank and not of its element. Give Q_req to tank-draw, whose how_to_use has the order of the hour, as Q_req_ECS (Figure 198, p. 1158, and Eq. 1952, p. 1159). Take for Q_fou_1 the heat that the tank gave, Q_fou_ECS of tank-totals (Eq. 1954, p. 1159).
   Calculate the tank in every hour, also when Q_req is 0, because it loses heat. What its element is asked follows from the temperatures in the tank (tank-thermostat). Never give Q_req of this run to joule-generator for an element in a tank.
-  A tank that holds water for the heating works in the same way with the run for heating: Q_req goes to tank-draw as Q_req_CH, and Q_fou_CH of tank-totals comes back (Eqs. 1956 and 1958, p. 1160).
+  A tank that holds water for the heating works in the same way with the run for heating: Q_req goes to tank-draw as Q_req_CH, and Q_fou_CH of tank-totals comes back (Eqs. 1956 and 1958, p. 1160). It comes back through heat-of-several-heaters, also if the tank is the only heater, because a generation with a tank is always a cascade (p. 673). mode-of-a-single-heater chooses for a heater without a tank.
   See the reading hot-water-that-a-tank-could-not-give.
 
   Several heaters for one service, such as a heat pump with a backup, in cascade (pp. 678–681) or sharing the demand (Eqs. 1017 and 1018, p. 674), are in demand-on-one-of-several-heaters and heat-of-several-heaters. Then only the demand comes from here, and Q_req goes to no heater.

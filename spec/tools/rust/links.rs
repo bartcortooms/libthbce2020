@@ -87,6 +87,8 @@ pub struct World {
     pub month: (i64, i64), pub nine: i64,
     /// Every input that came with the call, and every first value that has only a name, if this is asked: its first value, and whether it changed.
     pub given: Option<std::collections::BTreeMap<String, (Val, bool)>>,
+    /// The values of the data that a calculation took.
+    taken: std::cell::RefCell<HashSet<(String, &'static str)>>,
 }
 
 fn join(a: &str, b: &str) -> String { if a.is_empty() || a == b { b.into() } else if b.is_empty() { a.into() } else { format!("{a}/{b}") } }
@@ -109,7 +111,7 @@ impl World {
         World {
             parts: all.iter().map(|c| (c.name, *c)).collect(), data, slots: vec![], ids: HashMap::new(), plans: HashMap::new(), changed: vec![], slow: all.iter().filter(|c| c.often != "hour").map(|c| c.name).collect(),
             watched: all.iter().flat_map(|c| c.inputs).filter(|i| !i.window.is_empty() || i.step == "day").flat_map(|i| i.from).map(|l| l.to_string()).collect(),
-            order: 0, h: 0, options: HashMap::new(), reached: None, hourly: HashMap::new(), members: HashMap::new(), own: HashMap::new(), first: HashMap::new(), month: (0, 0), nine: 0, given: None,
+            order: 0, h: 0, options: HashMap::new(), reached: None, hourly: HashMap::new(), members: HashMap::new(), own: HashMap::new(), first: HashMap::new(), month: (0, 0), nine: 0, given: None, taken: Default::default(),
         }
     }
     fn id(&mut self, key: &str) -> usize {
@@ -129,7 +131,7 @@ impl World {
         let (usage, own) = tag.split_once('/').unwrap_or((tag, tag));
         let tags = if run == "same" { if runs.contains(&own) { vec![join(usage, own), own.into()] } else { vec![] } }
             else if runs.contains(&run) { vec![join(usage, run), run.into()] }
-            else { vec![usage.into(), String::new()] };
+            else { vec![tag.into(), usage.into(), String::new()] };
         tags.iter().find_map(|t| self.ids.get(&address(of, t, out)).copied().filter(|i| good(&self.slots[*i])))
     }
     fn resolve(&self, c: &'static Component, tag: &str, i: &Input, picked: Option<&[&'static str]>) -> Source {
@@ -137,7 +139,9 @@ impl World {
         let me = address(c.name, tag, i.name);
         let now = tag.rsplit('/').next().unwrap();
         let serves = |n: usize| i.serves[n].is_empty() || i.serves[n].contains(&now);
-        if i.step == "run" && picked.is_none() {
+        // links that all hold for other runs give nothing, also no first value: `meaning` says what to take, and the call must bring it
+        let elsewhere = picked.is_none() && !i.from.is_empty() && (0..i.from.len()).all(|n| !serves(n));
+        if i.step == "run" && picked.is_none() && !elsewhere {
             return Source::LastRun(i.from.iter().enumerate().filter(|(n, _)| serves(*n)).flat_map(|(_, l)| {
                 let (of, out) = l.split_once('.').unwrap();
                 let runs = self.parts[of].runs;
@@ -169,10 +173,14 @@ impl World {
             if i.step == "day" { return Source::DayBefore(ids[0]); }
             return if i.state { Source::Before(ids, i.step == "2 hours") } else { Source::Now(ids) };
         }
-        let of = |scope: &str| self.data.get(scope).and_then(|d| d.get(i.name)).cloned();
-        if let Some(v) = of(usage).or_else(|| of(&format!("{}#{usage}", c.name))).or_else(|| of(c.name)) { return Source::Fixed(v); }
+        let of = |scope: &str| {
+            let v = self.data.get(scope).and_then(|d| d.get(i.name)).cloned();
+            if v.is_some() { self.taken.borrow_mut().insert((scope.into(), i.name)); }
+            v
+        };
+        if let Some(v) = of(usage).or_else(|| of(&format!("{}#{tag}", c.name))).or_else(|| of(&format!("{}#{usage}", c.name))).or_else(|| of(c.name)) { return Source::Fixed(v); }
         if self.hourly.contains_key(i.name) { return Source::Hourly; }
-        if i.state && i.window.is_empty() && !i.first.is_empty() { return Source::First; }
+        if i.state && i.window.is_empty() && !i.first.is_empty() && !elsewhere { return Source::First; }
         if let Some(v) = of("*") { return Source::Fixed(v); }
         if !i.window.is_empty() { return Source::Fixed(Val::V(vec![])); }     // a list over time before its first entry
         Source::Missing
@@ -205,7 +213,7 @@ impl World {
             if s.at != self.h && !s.slow { panic!("hour {}: {me}.{} reads {} of hour {}", self.h, i.name, s.key, s.at); }
             s.now.clone().unwrap()
         };
-        let first = || i.first.parse().ok().or_else(|| self.first.get(i.first).copied()).map(Val::N);
+        let first = || if i.choice { Some(Val::W(i.first)) } else { i.first.parse().ok().or_else(|| self.first.get(i.first).copied()).map(Val::N) };
         let v = match s {
             Source::Fixed(v) => return Some(v.clone()),
             Source::Hourly => return Some(self.hourly[i.name].clone()),
@@ -288,6 +296,17 @@ impl World {
     }
     pub fn get(&self, key: &str) -> f64 { self.val(key).n() }
     pub fn has(&self, key: &str) -> bool { self.ids.get(part(key).0).map_or(false, |i| self.slots[*i].now.is_some()) }
+    /// The values of the data for one component that ran, which a link or the caller always gave instead.
+    pub fn not_taken(&self) -> Vec<String> {
+        let taken = self.taken.borrow();
+        let ran: HashSet<&str> = self.plans.keys().map(|k| k.0).collect();
+        let mut all: Vec<String> = self.data.iter().filter(|(scope, _)| ran.contains(scope.split('#').next().unwrap()))
+            .flat_map(|(scope, d)| d.keys().filter(|k| !taken.iter().any(|t| t.0 == *scope && t.1 == k.as_str())).map(move |k| format!("{scope}.{k}"))).collect();
+        all.sort();
+        all
+    }
+    /// The address of every result so far.
+    pub fn names(&self) -> Vec<&str> { self.slots.iter().filter(|s| s.now.is_some()).map(|s| &s.key[..]).collect() }
     pub fn outputs(&self, name: &str) -> &'static [&'static str] { self.parts[name].outputs }
     /// A value of the data: "k5.alpha", "*.A_gr".
     pub fn data(&self, key: &str) -> Option<&Val> { let (scope, name) = key.split_once('.').unwrap(); self.data.get(scope)?.get(name) }

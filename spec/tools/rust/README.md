@@ -1,6 +1,6 @@
 # The specification as a Rust program
 
-`gen.py` turns every component of `spec/components` into a Rust module. It is written from [FORMAT.md](../../FORMAT.md) alone and knows no component by name. The program then calculates the years of the invented house in [YEAR.md](../../YEAR.md): the Bbio, the energy use with two water heaters, and the summer comfort.
+`gen.py` turns every component of `spec/components` into a Rust module. It is written from [FORMAT.md](../../FORMAT.md) alone and knows no component by name. The program then calculates the years of the invented house in [YEAR.md](../../YEAR.md): the Bbio, the energy use with two water heaters, the summer comfort, and [two more homes](../../YEAR.md#two-more-homes) with cooling and with a tank for the heating.
 
 It needs Python 3 with PyYAML and **a Rust compiler** (`rustc`, 2021 edition). It uses no crates and nothing else of this repository needs it.
 
@@ -8,7 +8,7 @@ It needs Python 3 with PyYAML and **a Rust compiler** (`rustc`, 2021 edition). I
 spec/tools/rust/run.sh       # after any change of the specification
 ```
 
-This translates everything again, compiles it, and compares it with the specification: every written case of every component, the four years with `expected.json`, `expected-cep.json` and `expected-dh.json`, the `DH` in `house-cep.json` with two more summer years, and what `year.rs` gives by itself with `given.json`. It ends with an error if anything differs. It takes a few minutes on two cores and less than 1.5 GB of memory. All it makes is in `build/`.
+This translates everything again, compiles it, and compares it with the specification: every written case of every component, the six years with `expected.json`, `expected-cep.json`, `expected-dh.json` and `expected-homes.json`, the `DH` that four of them take with four more summer years, and what `year.rs` gives by itself with `given.json`. It ends with an error if anything differs. It takes a few minutes on two cores and less than 1.5 GB of memory. All it makes is in `build/`.
 
 - **A result was meant to change:** renew the `expected` files too.
 - **A component is new in the year, or asks for a new value:** `year.rs` or the house must follow, and `given.json` if `year.rs` gives it. The error names the component and the input.
@@ -18,7 +18,7 @@ cd spec/tools/rust
 build/thbce year dh build/data/dh                                                    # one year
 build/thbce year dh build/data/dh summer-degree-hours.end-or-mean=mean               # with another option, or several
 build/thbce year dh build/data/dh rows=outdoor-climate.T_e,window-opening@w0.Rouv_b  # and these results of every hour
-build/thbce year dh build/data/dh given                                              # what year.rs gives by itself
+build/thbce year dh build/data/dh given                                              # what year.rs gives by itself, and which values of the data nothing took
 python3 effects.py ../.. build/thbce build/data dh base heavy                        # what every option does, for two houses. Minutes
 ```
 
@@ -35,7 +35,7 @@ python3 effects.py ../.. build/thbce build/data dh base heavy                   
 - **That a reading is right.** It calculates what the components say. If one misreads the text, so does this program.
 - **That the order of the steps is right.** `year.rs` follows YEAR.md, and so do the other programs.
 - **Anything about a real house or the official engine.** One invented house, invented weather, and no comparison with an official result.
-- **Components outside the four years.** Only their written cases are compared.
+- **Components outside these years.** Only their written cases are compared.
 - **The effect of an option without a formula.** It is refused by name. `effects.py` lists it as not calculated: unknown, not zero.
 
 Numbers are 64-bit floats, so a value exactly at a limit can fall on the other side. The summer year also stops if a small warmth, carried along without weather or people, grows threefold: that test and its limit are ours, not the method's.

@@ -1,0 +1,197 @@
+{
+ "about": "The house of house-cep.json, run element, whose heat pump also cools. Only what differs. The names of the parts are those of that file: heating is the generation that heats, and here also cools. cooling holds the same machine as it cools. Everything is invented.",
+ "replaced": {
+  "about": "In the energy use only. In the summer comfort a group with cooling counts as one without (p. 1399): i_clim 0 and cooled no stay.",
+  "i_clim": 1,
+  "cooled": "yes"
+ },
+ "house": {
+  "equivalent-emitter-of-a-group": {
+   "convection": ["warm-air"],
+   "class_em": ["B2"]
+  },
+  "equivalent-cooling-emitter-of-a-group": {
+   "Rat_s_fr": [1],
+   "Rat_t_fr": [1],
+   "convection": ["cold-air"],
+   "spatial_source": ["class"],
+   "class_em": ["B"],
+   "h_sp": [2.5],
+   "delta_vs_own": [0],
+   "temporal_source": ["default"],
+   "full_stop": ["yes"],
+   "delta_vt_own": [0]
+  },
+  "heating-and-cooling-need": {
+   "id_em_froid": [1]
+  },
+  "restart-of-heating": {
+   "Type_pgrm_fr": "1"
+  },
+  "fans-of-the-emitters": {
+   "id_em_chaud": [1],
+   "id_em_froid": [1],
+   "Gest_VCV": ["automatic-with-stop"],
+   "i_spv": [0],
+   "P_VCV_GV": [90],
+   "P_VCV_MV": [60],
+   "P_VCV_PV": [35],
+   "P_VCV_SPV": [0],
+   "Q_v_recirc_GV": [1500],
+   "Q_v_recirc_MV": [1100],
+   "Q_v_recirc_PV": [750]
+  },
+  "cooling-coils-of-the-emitters": {
+   "batterie": ["modulated"],
+   "id_type": ["hydraulic"],
+   "id_gest_fr": ["constant-departure"],
+   "theta_dep_dim_fr": [7],
+   "theta_ret_dim_fr": [12],
+   "dtheta_em_dim_fr": [-5]
+  },
+  "temperatures-of-the-cooling-pipes": {
+   "id_debit_fr": "variable",
+   "id_gest_fr": "constant-departure",
+   "id_circ_fr": "constant-pressure",
+   "theta_dep_dim_fr": 7,
+   "theta_ret_dim_fr": 12,
+   "dtheta_em_dim_fr": -5,
+   "q_nom_fr": 1.0,
+   "q_resid": 0.05,
+   "id_fonction_dp": "cooling",
+   "id_type_dp": "individual"
+  },
+  "losses-of-the-cooling-pipes": {
+   "b_therm": 1,
+   "L_vc": 40,
+   "L_hvc": 0,
+   "U_moyen_vc_fr": 0.25,
+   "U_moyen_hvc_fr": 0,
+   "P_aux_fr": 30
+  },
+  "cooling-pipes-between-groups": {
+   "id_type": "water",
+   "A_gr": [100],
+   "q_resid_ds": [0.05],
+   "theta_dep_dim_fr": [7],
+   "theta_ret_dim_fr": [12],
+   "dtheta_em_dim_fr": [-5]
+  },
+  "running-season-of-a-group": {
+   "id_desservi_fr": [1, 0]
+  },
+  "energy-use-of-a-zone-or-building": {
+   "poste": ["ch", "fr", "ecs"],
+   "energie": ["elec", "elec", "elec"]
+  },
+  "cooling-lump-sum": {
+   "DH": [496.7],
+   "Groupe_is_climatise": [1]
+  }
+ },
+ "heating": {
+  "season-of-a-generation": {
+   "id_desservi_fr": [1]
+  },
+  "demand-and-temperature-for-cooling": {
+   "id_type": "water",
+   "id_gestion_fr": "as-the-networks"
+  },
+  "demand-on-a-machine-that-cools": {
+   "id_type_priorite": "without-priority",
+   "id_fougen": "heating-and-cooling",
+   "id_priorite_fr": 1,
+   "R_dim": 1,
+   "P_ngen_fr": 5900
+  },
+  "heat-pump-part-load-data": {
+   "several_uses": "yes",
+   "Typo_emetteur": "3"
+  },
+  "source-electricity-by-use": {
+   "id_fougen": "heating-and-cooling"
+  }
+ },
+ "cooling": {
+  "cooling-machine-performance-table": {
+   "Sys_Thermo_Fr": "cooling-water",
+   "Statut_donnees": "measured",
+   "Statut_val_pivot": "declared",
+   "Val_EER": 0,
+   "Val_Pabs": 0,
+   "M_aval": 2,
+   "M_amont": 2,
+   "theta_aval": ["9.5", "20.5", "15", "26", "4"],
+   "Performance_1": [0, 0, 0, 0, 0],
+   "Performance_2": [0, 0, 0, 0, 0],
+   "Performance_3": [3.9, 5.2, 0, 0, 0],
+   "Performance_4": [3.1, 4.2, 0, 0, 0],
+   "Performance_5": [0, 0, 0, 0, 0],
+   "Pabs_1": [0, 0, 0, 0, 0],
+   "Pabs_2": [0, 0, 0, 0, 0],
+   "Pabs_3": [1.7, 1.75, 0, 0, 0],
+   "Pabs_4": [1.9, 1.95, 0, 0, 0],
+   "Pabs_5": [0, 0, 0, 0, 0],
+   "COR_1": ["none", "none", "none", "none", "none"],
+   "COR_2": ["none", "none", "none", "none", "none"],
+   "COR_3": ["certified", "certified", "none", "none", "none"],
+   "COR_4": ["certified", "certified", "none", "none", "none"],
+   "COR_5": ["none", "none", "none", "none", "none"]
+  },
+  "heat-pump-part-load-data": {
+   "usage": "cooling",
+   "several_uses": "yes",
+   "Statut_taux": "certified",
+   "Taux": 0.01,
+   "Statut_fonct_part": "declared",
+   "Fonc_compr": "continuous",
+   "Statut_fonct_continu": "certified",
+   "LRcontmin": 0.3,
+   "Ccp": 1.1,
+   "Typo_emetteur": "3"
+  },
+  "heat-pump-at-full-load": {
+   "N_amont": 5,
+   "Val_theta_aval": [9.5, 20.5, 15.0, 26.0, 4.0],
+   "Val_theta_amont_1": 5,
+   "Val_theta_amont_2": 15,
+   "Val_theta_amont_3": 25,
+   "Val_theta_amont_4": 35,
+   "Val_theta_amont_5": 45,
+   "Val_theta_amont_6": 0
+  },
+  "heat-pump-in-an-hour": {
+   "id_fougen": "cooling",
+   "air": "outdoor",
+   "R_dim": 1,
+   "Pfou_source_amont_maxi": 0,
+   "Lim_theta": "either",
+   "theta_min_am": 0,
+   "theta_max_av": 0,
+   "theta_max_am": 46,
+   "theta_min_av": 5
+  }
+ },
+ "not_there": {
+  "about": "What says that something is absent, and values without effect here.",
+  "heating": {
+   "demand-and-temperature-for-cooling": {
+    "theta_wm_fr": 10
+   },
+   "demand-on-a-machine-that-cools": {
+    "id_priorite_fr_autre": [],
+    "R_dim_autre": [],
+    "P_ngen_fr_autre": [],
+    "Q_rest_prec": 0,
+    "R_fonctecs": 0
+   }
+  },
+  "cooling": {
+   "heat-pump-at-full-load": {
+    "COP_util_6": [0, 0, 0, 0, 0],
+    "Pabs_util_6": [0, 0, 0, 0, 0]
+   }
+  }
+ },
+ "given_by_a_link": ["energy-use-of-a-zone-or-building.W_vent_loc_tot", "generation-totals#heating.Q_cef_2_50", "heating-and-cooling-need.P_em_eq_fr", "heating-and-cooling-need.P_sd_eq_fr", "heating-and-cooling-need.Rat_eff_fr", "heating-and-cooling-need.delta_vs_eq_fr", "heating-and-cooling-need.delta_vt_eq_fr", "recovered-losses.phi_vent_loc_vc", "source-electricity-by-use#heating.R_pui_dispo", "source-electricity-by-use.i_a_refroidi", "source-electricity-by-use.tau_charge_fr"]
+}
