@@ -15,13 +15,10 @@ function inertia (g) {
     const type = CLASSES.indexOf(name)
     return type === 0 ? { type, capacityPerArea: custom } : { type }
   }
-  // A known difference: the library has 250 for the two-week class light, as Table 54 prints it (the option annexe-iii of the reading
-  // capacity-of-the-class-light), and the specification 260. The rest is compared with 260.
-  const twoWeeks = g.inertia_seq === 'light' ? { type: 0, capacityPerArea: 260 } : selected(g.inertia_seq, g.C_ms_surf_custom)
   return resolveDhGroupInertia({
     area: g.A_gr,
     daily: { inertiaClass: 0, customInertia: { Amq_surf: g.A_mq_surf, Cmq_surf: g.C_mq_surf } },
-    sequential: twoWeeks,
+    sequential: selected(g.inertia_seq, g.C_ms_surf_custom),
     annual: selected(g.inertia_ann, g.C_ma_surf_custom),
     sequentialExchangeAreaRatio: g.A_ms_surf,
     annualExchangeAreaRatio: g.A_ma_surf
@@ -46,12 +43,10 @@ function libraryMeans (g) {
   return ['sequential', 'annual'].map(kind => celsius(history.getHistoryMean(kind, g.hour)))
 }
 
-// A known difference: the library follows Eqs. 329 and 330 as printed even if the resistance is negative. The specification
-// then lets nothing flow. The slow masses of those groups are compared with the cases of the printed option.
-const PRINTED = 'slow-mass-with-more-exchange-area'
+// A known difference, the reading slow-mass-with-more-exchange-area: with a negative resistance and heat to store the library
+// refuses the group, and the specification lets nothing flow.
 const negative = given => given.A_ms_surf > given.A_mq_surf || given.A_ma_surf > given.A_mq_surf
-const comparable = ({ given, expect: wanted, readings }) => wanted !== 'refused' &&
-  (readings ? readings[PRINTED] === 'as-printed' && Object.keys(readings).length === 1 : !negative(given))
+const comparable = ({ given, expect: wanted, readings }) => wanted !== 'refused' && !readings && !negative(given)
 
 describe('the heat stored over two weeks and over the year', () => {
   const { absolute, cases: all } = cases('long-heat-storage')
@@ -94,12 +89,15 @@ describe('the heat stored over two weeks and over the year', () => {
     })
   }
 
-  // As printed, the resistance of these regular classes is negative and the slow mass runs away.
-  it('stops within a day for a daily class medium with a two-week class heavy', () => {
+  it('refuses a daily class medium with a two-week class heavy, and says why', () => {
     const { given } = all.find(item => item.id === 'two-week-mass-with-more-exchange-area')
-    const { sequential } = inertia(given)
-    expect(sequential.conductanceDifference).toBeLessThan(0)
-    let temperature = 18
-    expect(() => { for (let hour = 1; hour <= 24; hour++) temperature = step(sequential, temperature, 19).end }).toThrow('outside valid range')
+    expect(() => inertia(given)).toThrow('larger exchange area')
+  })
+
+  // Issue 128. Two heavy walls on each level give these classes. Both have 260, so the two weeks add nothing.
+  it('accepts a daily class heavy with a two-week class light', () => {
+    const { sequential } = resolveDhGroupInertia({ area: 100, daily: { inertiaClass: 4 }, sequential: { type: 3 }, annual: { type: 1 },
+      sequentialExchangeAreaRatio: 2, annualExchangeAreaRatio: 3 })
+    expect(sequential.capacityDifference).toBe(0)
   })
 })

@@ -37,10 +37,10 @@ The synthetic year gives these results. Both houses score **109.29 Bbio points**
 
 | House | Hot-water gas (kWh) | Total gas (kWh) | Total electricity (kWh) | Final energy (kWh) | Cep and Cep,nr (kWhep/m²) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Combi | 1,744.49 | 5,578.37 | 539.92 | 6,118.29 | 99.64 |
+| Combi | 1,503.26 | 5,385.19 | 520.56 | 5,905.74 | 96.51 |
 | Electric panels and dedicated heater | 2,462.77 | 2,462.77 | 3,945.35 | 6,408.12 | 161.70 |
 
-The combi burns about 3,834 kWh of gas for space heating. The dedicated heater uses about 718 kWh more gas for hot water, even though its house buys much less gas overall. The two houses have different emitters and heat gains, so this is a comparison of complete installations.
+The combi burns about 3,882 kWh of gas for space heating. The dedicated heater uses about 960 kWh more gas for hot water, even though its house buys much less gas overall. The two houses have different emitters and heat gains, so this is a comparison of complete installations.
 
 The annual service records use Wh. Divide by 1,000 once. Water heat measures what the generator supplied, including pipe losses. The water electricity column measures its auxiliaries. The radiator pump has its own `electricity.consumed.distributionAuxiliary` entry. The [energy guide](energy.md) explains how to follow a request across hours.
 
@@ -48,7 +48,7 @@ The annual service records use Wh. Divide by 1,000 once. Water heat measures wha
 
 Under Annexe III §8.19.3.3–4, the [combi boiler](../src/method/core/generation/shared-natural-gas-condensing-boiler.ts) serves hot water first. If that uses a quarter of the hour, the radiators have three quarters of the hour at the capacity corrected for heating water temperature. The two services keep separate records of unserved heat. With the dedicated water heater the electric panels have their own capacity.
 
-The combi uses a 6.3 kW intermediate point and the model's conventional efficiencies, standby loss and auxiliaries. The boiler standby convention matters. The [implementation](../src/method/core/generation/natural-gas-condensing-boiler.ts) uses the Th-BCE 2012 §10.18.3 Eq. 1188 fan-assisted expression, which differs from the printed 2020 Eq. 1074. For this 21 kW example it gives about 215 W at a 30 K difference. The model interpolates the auxiliary powers at standby, intermediate and nominal load. It keeps the individual service accounts even when both services run during one hour.
+The combi uses a 6.3 kW intermediate point and the model's conventional efficiencies, standby loss and auxiliaries. The boiler standby convention matters. The [implementation](../src/method/core/generation/natural-gas-condensing-boiler.ts) uses the Th-BCE 2012 §10.18.3 Eq. 1188 fan-assisted expression, which differs from the printed 2020 Eq. 1074. For this 21 kW example it gives about 215 W at a 30 K difference. The model interpolates the auxiliary powers at standby, intermediate and nominal load. When both services can run in one hour, hot water counts its own running time at full load and heating the time that is left, so the boiler rests only once ([AMB-098](choices-equipment.md)).
 
 ## Why can a small draw cost so much gas?
 

@@ -45,8 +45,8 @@ function boiler (given) {
  * That is a rearranged input. For heating only the sign matters, so it gets 1 Wh or -1 Wh.
  */
 function before (given) {
-  const full = given.P_ngen * 1000 * (given.R_pn + 0.2 * (70 - given.theta_aval_cr_ecs_1)) / given.R_pn
-  const fullRooms = given.P_ngen * 1000 * (given.R_pn + 0.2 * (70 - given.theta_aval_cr_ch_1)) / given.R_pn
+  const full = given.P_ngen * 1000 * Math.min(100, given.R_pn + 0.2 * (70 - given.theta_aval_cr_ecs_1)) / given.R_pn
+  const fullRooms = given.P_ngen * 1000 * Math.min(100, given.R_pn + 0.2 * (70 - given.theta_aval_cr_ch_1)) / given.R_pn
   const rooms = Math.sign(given.Q_fou_ch_1)
   return {
     ...owner,
@@ -69,25 +69,14 @@ function hour (given) {
   })
 }
 
-// The library knows one condensing boiler for natural gas. Here it follows the print, and in every other reading the chosen option.
-const LIBRARY = { 'rest-counted-twice': 'as-printed', 'efficiency-above-100': 'as-printed' }
-const followed = (readings = {}) => Object.entries(readings).every(([reading, option]) => LIBRARY[reading] === option)
+// The library knows one condensing boiler for natural gas. It follows the chosen option of every reading.
 const comparable = cases.filter(({ given, readings }) =>
-  followed(readings) && given.type_chaudiere === 'condensing' && given.R_dim === 1 && given.PCSI === 1.11)
+  !readings && given.type_chaudiere === 'condensing' && given.R_dim === 1 && given.PCSI === 1.11)
 // See the reading part-load-power-above-full-power: the library refuses such a boiler.
-const correctedPower = (power, efficiency, reference, water) => power * (efficiency + 0.2 * (reference - Math.max(30, water))) / efficiency
+const correctedPower = (power, efficiency, reference, water) => power * Math.min(100, efficiency + 0.2 * (reference - Math.max(30, water))) / efficiency
 const invertedPowers = ({ given }) => [given.theta_aval_ecs, given.theta_aval_ch].some(water =>
   correctedPower(given.P_int, given.R_pint, 33, water) >= correctedPower(given.P_ngen, given.R_pn, 70, water))
 const calculated = comparable.filter(item => item.expect !== 'refused' && !invertedPowers(item))
-// See the reading hour-taken-by-hot-water: page 677 does not call the boiler for heating then.
-const takenByHotWater = ({ given, expect: wanted }) => given.Aut_ch === 1 && given.id_fougen === 'both' && wanted.R_fonctecs === 1
-// A known difference, the reading rest-counted-twice: hot water and heating in one hour share its losses and electricity at rest in the specification, and not in the library.
-const sharesTheHour = ({ given, expect: wanted, readings }) => !readings?.['rest-counted-twice'] && given.id_fougen === 'both' && given.Aut_ch === 1 && wanted.Q_fou_ecs > 0
-// A known difference, the reading efficiency-above-100: the library lets the correction for cool water pass 100 %, and so loses less.
-const aboveAHundred = ({ given, readings }) => !readings?.['efficiency-above-100'] && [given.theta_aval_ecs, given.theta_aval_ch].some(water =>
-  given.R_pn + 0.2 * (70 - Math.max(30, water)) > 100 || given.R_pint + 0.2 * (33 - Math.max(30, water)) > 100)
-const differs = item => sharesTheHour(item) || aboveAHundred(item)
-
 function agreesOnTheHeat (found, wanted) {
   near(found.ecs.suppliedEnergy, wanted.Q_fou_ecs, 'Q_fou_ecs')
   near(found.heating.suppliedEnergy, wanted.Q_fou_ch, 'Q_fou_ch')
@@ -109,32 +98,30 @@ function agrees (found, wanted) {
 }
 
 describe('a gas boiler', () => {
-  it.each(calculated.filter(item => !takenByHotWater(item) && !differs(item)))('agrees on $id', ({ given, expect: wanted }) => {
+  // Issue 124. One hour at rest at 30 K loses 200 W, and hot water of 1 Wh leaves practically all of it to heating.
+  it('counts the rest of an hour once when it makes hot water in the heating season', () => {
+    const { given } = calculated.find(item => item.given.id_fougen === 'both')
+    const case124 = { ...given, Aut_ch: 1, id_encl: 1, Q_req_ecs: 1, Q_req_ch: 0, theta_aval_ecs: 50, theta_amb: 20, Q_po_30: 200, Wveille: 20 }
+    const found = hour(case124)
+    expect(found.thermalLossEnergy).toBeCloseTo(200, 0)
+    expect(found.auxiliaryEnergy).toBeCloseTo(20, 1)
+    expect(found.ecs.auxiliaryEnergy).toBeLessThan(0.1)
+  })
+
+  // Issue 125. 97 % at 70 °C would be 104 % at 35 °C.
+  it('gives no more heat than the gas holds when the water is cool', () => {
+    const { given } = calculated.find(item => item.given.id_fougen === 'both')
+    const found = hour({ ...given, P_ngen: 20, P_int: 6, R_pn: 97, R_pint: 99.5, Aut_ch: 1, Q_req_ecs: 0, Q_req_ch: 20000, theta_aval_ch: 35 })
+    expect(found.heating.correctedEfficiencies.nominalPercentPCS).toBe(100)
+    expect(found.gasEnergy * 1.11).toBeGreaterThanOrEqual(found.suppliedEnergy)
+  })
+
+  it.each(calculated)('agrees on $id', ({ given, expect: wanted }) => {
     const found = hour(given)
     agrees(found, wanted)
     near(found.auxiliaryEnergy, wanted.W_aux_pro, 'W_aux_pro')
     near(found.heating.auxiliaryEnergy, wanted.Q_cef_1_50, 'Q_cef_1_50')
     near(found.componentAmbientEnergy, wanted.phi_vc, 'phi_vc')
-  })
-
-  it.each(calculated.filter(takenByHotWater))('adds an hour of standby electricity to heating on $id', ({ given, expect: wanted }) => {
-    const found = hour(given)
-    agrees(found, wanted)
-    near(found.heating.auxiliaryEnergy, wanted.Q_cef_1_50 + given.Wveille, 'Q_cef_1_50')
-    near(found.auxiliaryEnergy, wanted.W_aux_pro + given.Wveille, 'W_aux_pro')
-  })
-
-  // The gas, the electricity and the losses of these hours are compared in the cases that name the option as-printed.
-  it.each(calculated.filter(item => sharesTheHour(item) && !takenByHotWater(item)))('gives the same heat on $id, where only the losses and the electricity at rest differ', ({ given, expect: wanted }) => {
-    agreesOnTheHeat(hour(given), wanted)
-  })
-
-  it.each(calculated.filter(aboveAHundred))('gives the same heat with a smaller loss on $id, where the specification stops at 100 %', ({ given, expect: wanted }) => {
-    const found = hour(given)
-    near(found.suppliedEnergy, wanted.Q_fou, 'Q_fou')
-    near(found.remainingEnergy, wanted.Q_rest_ecs + wanted.Q_rest_ch, 'Q_rest')
-    expect(found.thermalLossEnergy).toBeLessThan(wanted.Q_pertes)
-    expect(found.gasEnergy).toBeLessThan(wanted.Q_cons)
   })
 
   it.each(comparable.filter(item => item.expect !== 'refused' && invertedPowers(item)))('refuses the calculated $id', ({ given }) => {
