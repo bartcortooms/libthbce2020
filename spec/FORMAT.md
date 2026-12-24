@@ -181,6 +181,37 @@ Of a sum, or a list of all sources, without a word for what belongs, `tools/foll
 
 Use a line for a heater, because new kinds of heaters join the links, and a row for a thing that the building lacks altogether. What a person enters, such as areas and nominal powers, is only counted, and `--nothing` lists it. An input without any `from` is not checked.
 
+### Buildings with data
+
+Three buildings also have every value and three hours of results, for generations that no known home has: [`year/buildings/`](year/buildings). `NAME.yaml` has the data, `NAME.json` the results. The things and links are those of `buildings/NAME.yaml`. Two programs, the second written from this folder without the results, agree on every value to 1e-6. That shows that the parts fit, not that a reading is right.
+
+| Field | Meaning |
+| --- | --- |
+| `home`, `rooms` | The known home whose rooms, emitters, pipes, ventilation and taps this building has. `rooms` names the things here that stand for them, with their values and with the entries of `given.json` for that home. For every other thing nothing of the home counts, not its equipment, `not_there` or `given.json`. A result of the rooms stands at the thing whose `runs` name the component, otherwise at the last of `rooms` |
+| `runs`, `things` | Components and things beside those of `buildings/NAME.yaml`. A table of a machine is a thing of its own for each use, because a machine has several |
+| `order` | As in [`order.yaml`](year/order.yaml), for the equipment. The steps of the home come first: of `once` those without an @, and of `hour` all that stand before `extract-fan`. `midnight` stands where the home has season-of-a-generation and running-season-of-a-group. Everything else of the home is left out, `end` too. `ahead` stays, because restart-of-heating needs it. `without` takes away one more step |
+| `given` | Rules that come before the links, as in `given.json`. See below |
+| `data` | Values with their `source`: a page, or `invented`. The address `at` is a thing, or thing/run. A value here comes before every value of the home, for the rooms too |
+| `hours`, `checks` | Which three hours the results show, and what is counted over the year, with the rules of [`checks.json`](year/checks.json) |
+
+In a formula of `given`, `[component@thing/run.name]` is a result of this hour. `[tank-zones@tank.name]`, without the run, is what the last run left. A result with one number for each heater or group is a list, also if there is one: `[name][0]` is its first number. **A list is never equal to a number,** so `[name] == 1` is false without a warning in most languages. **Where the data give a word for each element of a list,** as `poste` does, a rule names the results in that order. The order of the links means nothing. `all_of` makes one list, `year('…')` is the sum over the year and `hours('…')` has its 8760 values.
+
+| Key in `given` | Meaning |
+| --- | --- |
+| `is` | The value |
+| `first_pass` | The value for the first of two calculations of a step in one hour. In the second one the links count. The second result is the one that others take |
+| `all_0`, `if` | This calculation is left out in an hour in which `if` is true, and all its results are 0 |
+| `for`, `takes` | For every link of this calculation the source is the thing or run named here, whatever the words of `only_with` say |
+
+In the results `start` has every input that comes from an earlier hour, `standing` what was calculated earlier in the day and still holds, and `expected` the calculations of the hour in their order, those of the equipment with their inputs. So an hour can be tested alone. A sum over runs of the hour before stands in `start` as one number, so such an hour does not test how it is made. An input with `per: hour` at the end of the year has 8760 values, also without a rule.
+
+**First compare the heat of each tank:** what the heaters give it in the year is what it gives plus its losses, here within 4 kWh. If the state of tank-zones is taken from the run `heating` alone, the Cep of the boiler is 26.7 instead of 82.9, while the heat asked and given still agree. **Then the heating:** given and asked are equal. With `[hors_compte] == 1`, without `[0]`, the tank gives 7145 kWh where 4505 are asked, and the Cep is 108.3.
+
+```sh
+python3 spec/tools/join.py boiler-with-one-tank-for-both-services --hours      # the three hours. Without --hours also the year, in about two minutes
+python3 spec/tools/join.py boiler-with-one-tank-for-both-services --sources    # where every input comes from, and what has no value or is used by nothing
+```
+
 ### Time
 
 A state holds the result of the hour before. `step` says so where it is another one: `2 hours`, `day` for the day before, or `run` for the last run made before this one, whenever that was. An input with `step: run` takes it from an earlier run too. It has an `initial` if there can be none.

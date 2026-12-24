@@ -37,7 +37,7 @@ constants:
 
 inputs:
   type_chaudiere: { unit: choice, one_of: [classic, condensing], meaning: 'kind of boiler (Table 115, p. 699). The name is ours. See the reading low-temperature-boiler' }
-  id_fougen: { unit: choice, one_of: [heating, hot-water, both], meaning: 'what the boiler is for: 1, 3 or 4 (Table 114, p. 695, and p. 665)' }
+  id_fougen: { unit: choice, one_of: [heating, hot-water, both], meaning: 'what the boiler is for: 1, 3 or 4 (Table 114, p. 695, and p. 665). hot-water for a boiler that only warms a tank, also if that tank heats the rooms too: see the reading service-that-the-heater-is-called-for of tank-thermostat. With both, tank-totals would not get what the boiler uses at rest' }
   R_dim: { unit: '1', meaning: 'number of equal boilers (Table 114, p. 695). 1 if nothing else is known' }
   id_pos_gen: { unit: '1', meaning: '1 if the boiler is in the heated volume, 0 if not (Table 114, p. 695)' }
   id_pertes_parois: { unit: choice, one_of: [no-fan, fan, flue-damper], meaning: 'what keeps air from passing through the boiler at rest (Table 121, p. 708): nothing (1), a fan in the path of the air or the flue gas (2), or a damper in the flue (3). See the reading fan-and-damper' }

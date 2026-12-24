@@ -444,7 +444,7 @@ python3 spec/tools/order.py                                      # against the l
 python3 spec/tools/order.py --year buffer --hour 2 --sources     # one hour written out, and where each link goes. Hour 0 is before the year, 8761 its end
 ```
 
-`run.sh` compares the order with every calculation of the Rust program in all fourteen years, and `order.py --with-year.py` with those of `year.py`. For another building the order must be made anew. The file is an example, and the check of the links shows what comes too late.
+`run.sh` compares the order with every calculation of the Rust program in all fourteen years, and `order.py --with-year.py` with those of `year.py`. For another building the order must be made anew. Three buildings have one, with their data: see [FORMAT.md](FORMAT.md#buildings-with-data). The file is an example, and the check of the links shows what comes too late.
 
 ## Comparing the years of energy use and summer comfort
 
@@ -494,8 +494,8 @@ In exact arithmetic none of these rules would be needed. The limit of 1e-9 is **
 | What | Rule | When |
 | --- | --- | --- |
 | The sums `MG_dh_ch`, `MG_dh_fr`, `MG_bch` and `MG_bfr` of season-running-sums | Between −1e-9 and 0 they become 0, also for the next day. A lower one is an error, not rounding | At 9 h, before season-of-the-day |
-| `Q_w_sto_unit_report` of tank-draw | Within 1e-9 Wh of 0, on either side, it becomes 0 | After each of the four draws, so also before the next hour |
+| `Q_w_sto_unit_report` of tank-draw | Within 1e-9 Wh of 0, on either side, it becomes 0 | After every draw, also those for the rooms, so also before the next hour |
 | `Q_fou_ECS` of tank-totals, and `Q_rep_ch`, which is `Q_req_tot_ar` less `Q_fou` | The same | At the end of the hour |
-| `theta_b1` to `theta_b4` of tank-zones | Within 1e-9 °C of 55 °C they become 55 | After the run `heating`, all four zones. Not after a draw |
+| `theta_b1` to `theta_b4` of tank-zones | Within 1e-9 °C of the setpoint of the tank (`theta_c_base`, or `theta_c_ap` if the sun is the main heater. 55 °C in the known homes) they take its value | After the run `heating`, all four zones. Not after a draw |
 
 The last one matters. A tank that was heated completely stands exactly at the limit of the thermostat, and floating-point numbers can put it a trace below. Without the rule the heater starts an hour earlier or later: an earlier version of these years then had a Cep 0.016 lower in run `element` and 0.012 lower in run `heat-pump`.

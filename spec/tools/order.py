@@ -233,6 +233,8 @@ class Sources:
                 near = [join(thing, run), run] if run and component(source).get('runs') else [tag, thing, '']
                 tags = [t for t in near if t in self.all[source]][:1]
                 tags = tags or [t for t in self.all[source] if (not run or t.split('/')[-1] == run) and self.belongs(t, tag, item.get('per'))]
+                if not tags and (item.get('collect') or {}).get('sum') == 'run':        # every run of this thing
+                    tags = [t for t in self.all[source] if t.startswith(f'{thing}/')]
                 if tags:
                     found.append((source, output, sorted(tags)))
             if found and item.get('take') != 'all' and not every:
