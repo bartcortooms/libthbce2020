@@ -205,6 +205,20 @@ export function assessResidentialPlanarBridgeInputs(request: ResidentialHouseReq
   return undefined;
 }
 
+/**
+ * AMB-097. A window stands upright, or lies in an inclined roof: Annexe III Eqs. 207–208 give its U and Eq. 252 counts it leeward
+ * below 60°. Its assembled Sw has then no contour factor (Annexe IV §3.3.2.3.2), and near masks are for vertical bays only.
+ * A slope is declared net of its windows, so its gross area is theirs and its own.
+ */
+type Slope = Building['envelope']['roofs'][number];
+const liesIn = (window: Window, slope: Slope) => window.inclination === slope.inclination && window.orientation === slope.orientation;
+const admittedTilt = (window: Window, roofs: readonly Slope[]) => window.inclination === 90 ||
+  (window.inclination > 0 && window.inclination < 60 && window.revealNearMask?.kind === 'none' && roofs.some(roof => liesIn(window, roof)));
+const equalSlopes = (first: Slope, second: Slope, windows: readonly Window[]) => {
+  const gross = (slope: Slope) => windows.filter(window => liesIn(window, slope)).reduce((total, { area }) => total + area, slope.area as number);
+  return first.area === second.area || Math.abs(gross(first) - gross(second)) <= 1e-9 * gross(first);
+};
+
 /** Closed key set of one `equivalentMaskBays` declaration. */
 const EQUIVALENT_MASK_BAY_KEYS = ['windowId', 'windowPath', 'solarFactorBasis', 'protectedFactorBasis'];
 /**
@@ -502,8 +516,8 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
       (first.orientation === Orientation.EAST && second.orientation === Orientation.WEST) ||
       (first.orientation === Orientation.NORTH && second.orientation === Orientation.SOUTH) ||
       (first.orientation === Orientation.SOUTH && second.orientation === Orientation.NORTH);
-    if (!opposite || first.inclination !== second.inclination || first.area !== second.area)
-      return mismatch([gablePath, 'building.envelope.roofs'], 'The centred equal-eave gable requires equal actual slope areas/inclinations and opposite cardinal orientations.');
+    if (!opposite || first.inclination !== second.inclination || !equalSlopes(first, second, windows))
+      return mismatch([gablePath, 'building.envelope.roofs'], 'The centred equal-eave gable requires equal actual slope areas, windows included, equal inclinations and opposite cardinal orientations.');
   }
   for (const roof of roofs) {
     const index = envelope.roofs.indexOf(roof);
@@ -710,7 +724,7 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
   for (const window of windows) {
     const index = envelope.windows.indexOf(window);
     const path = `building.envelope.windows[${index}]`;
-    if ((window.type !== undefined && window.type !== 'window') || window.inclination !== 90 ||
+    if ((window.type !== undefined && window.type !== 'window') || !admittedTilt(window, roofs) ||
         window.nonSolarizedBuffer !== undefined ||
         (window.buffered === true && (physicalBuilding?.id !== request.building.id || solarized?.ownsInterface(window.id) !== true)) ||
         (window.bFactor !== undefined && window.bFactor !== 1) ||
