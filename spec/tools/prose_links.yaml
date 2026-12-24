@@ -67,6 +67,9 @@ untaken:
   - reason: 'Another result of the same component is made from it, and that one is taken or is final. It is an output so that a reader can follow the figure'
     inside: yes   # checked: another equation of the same component uses it
     results:
+      variable-tank-losses: [Pe_zB, Pe_zH]
+      variable-tank-draw: [V_p]
+      variable-tank-refill: [V_c]
       waste-water-heat-pump-limit: [P_max_source_act]
       waste-water-heat-pump-pump: [C_pompe]
       waste-water-heat-pump-performance-table: [COP_pivot]

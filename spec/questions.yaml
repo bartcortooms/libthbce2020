@@ -977,6 +977,7 @@ hot-water-equipment-in-a-warmer-room:
     hot-water-substation-of-a-dwelling.surroundings-warmer-than-the-module: { as-printed: as-printed, not-below-zero: not-below-0 }
     refrigeration-tank-losses.losses-of-a-cold-tank: { as-printed: it-can, not-below-zero: never-below-0 }
     tank-losses.air-warmer-than-the-water: { as-printed: as-printed, not-below-zero: not-below-0 }
+    variable-tank-losses.air-warmer-than-the-water: { as-printed: as-printed, not-below-zero: not-below-0 }
 
 use-that-carries-the-electricity-of-equipment:
   question: 'Heaters and hot water equipment use some electricity for controls, fans and pumps. Under which use does it count?'
@@ -1214,6 +1215,7 @@ hot-water-that-a-tank-could-not-give:
   follows: the-generation
   members:
     tank-draw.energy-left-over: { the-generation: the-generation, the-tank: the-tank, nobody: nobody }
+    variable-tank-draw.energy-left-over: { the-generation: the-generation, the-tank: the-tank }
     generation-control.hot-water-that-a-tank-could-not-give: { the-generation: asked-again, nobody: dropped }
 
 heat-booked-as-cooling:
@@ -2385,3 +2387,13 @@ cuts-of-the-internet-for-boilers-with-computers:
   members:
     boiler-with-computers.cut-off-of-the-internet: { 'no': 'no', 'yes': 'yes' }
     loop-heater-with-computers.cut-off-of-the-internet: { 'no': 'no', 'yes': 'yes' }
+
+lukewarm-water-before-another-heater:
+  question: 'A heater behind the tank finishes warming the hot water. After lukewarm water has left the tank, does it give more water in the same hour?'
+  answers:
+    stops: 'No. The heater behind it supplies all that is still missing.'
+    goes-on: 'Yes, until nothing is missing or four draws are done.'
+  follows: stops
+  members:
+    tank-draw-with-a-separate-backup.leaving-the-loop: { stops: stops, goes-on: goes-on }
+    variable-tank-draw.after-lukewarm-water: { stops: stops, goes-on: goes-on }

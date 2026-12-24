@@ -1,6 +1,6 @@
 {
  "component": "heat-pump-in-an-hour",
- "version": "0.1.7",
+ "version": "0.1.8",
  "absolute": 1e-09,
  "relative": true,
  "cases": [

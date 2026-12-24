@@ -600,6 +600,48 @@
   2975: { page: 1605, kind: repeats, of: 1331, compare: names }
   2976: { page: 1605, kind: repeats, of: 1333, compare: identical }
 
+'16.13':
+  2978: { page: 1610, kind: says, in: hot-water-needs.Rat_eme, prints: 'Σ Ratem−e = 1 over the emitters of the group, as Eq. 1673' }
+  2979: { page: 1610, kind: repeats, of: 1682, compare: identical }
+  2980: { page: 1610, kind: says, in: hot-water-taps, prints: 'M_part = [Part_autre ; Part_mit_thermo ; Part_tempo], as Eq. 1675' }
+  2981: { page: 1610, kind: repeats, of: 1676, compare: identical }
+  2982: { page: 1610, kind: repeats, of: 1677, compare: differs, reading: hot-water-taps.other-buildings }
+  2983: { page: 1611, kind: repeats, of: 1678, compare: names }
+  2984: { page: 1611, kind: repeats, of: 1678, compare: names }
+  2985: { page: 1611, kind: used, of: 1681, compare: identical }
+  2986: { page: 1611, kind: repeats, of: 1687, compare: identical }
+  2987: { page: 1611, kind: repeats, of: 1688, compare: identical }
+  2988: { page: 1611, kind: repeats, of: 1689, compare: names }
+  2990: { page: 1612, kind: repeats, of: 1691, compare: identical }
+  2991: { page: 1612, kind: repeats, of: 1692, compare: identical }
+  2992: { page: 1612, kind: used, in: hot-water-needs.V_uw_em, prints: 'Vuw_hor_corr(h) = Vuw_hebdo_corr × ah' }
+  2999: { page: 1618, kind: start, in: waste-water-tank.theta_z_GW_1, prints: 'θz_GW(0) = 33' }
+  3015: { page: 1625, kind: says, in: waste-water-vat-heat, prints: 'Pcuve = Σ over the four waters of (θXX − θamontPAC) × hXX × ∫ SXX(t). The first step towards Eq. 3024' }
+  3016: { page: 1625, kind: says, in: waste-water-vat-heat, prints: 'the same with Séch taken out of the integral' }
+  3017: { page: 1625, kind: says, in: waste-water-vat-heat, prints: 'hXX × Séch = UAéchangeur' }
+  3018: { page: 1625, kind: says, in: waste-water-vat-start, prints: 'CthermXX = ∫ SXX(t) / Séch. The definition of what Eqs. 3041 to 3044 calculate' }
+  3019: { page: 1625, kind: says, in: waste-water-vat-heat, prints: 'Pcuve = UAéchangeur × Σ (θXX − θamontPAC) × CthermXX' }
+  3020: { page: 1626, kind: says, in: waste-water-vat-heat, prints: 'the same with the sum split in two' }
+  3021: { page: 1626, kind: says, in: waste-water-vat-start, prints: 'Σ ∫ SXX(t) = Séch' }
+  3022: { page: 1626, kind: says, in: waste-water-vat-start, prints: 'Σ CthermXX = 1' }
+  3025: { page: 1626, kind: repeats, of: 3018, compare: identical, in: waste-water-vat-start }
+  3026: { page: 1626, kind: says, in: waste-water-vat-start, prints: 'CthermXX = ∫ SXX(t) / SXX,max × SXX,max / Séch' }
+  3027: { page: 1627, kind: says, in: waste-water-vat-start, prints: 'TauxPrésenceXX = ∫ SXX(t) / SXX,max' }
+  3028: { page: 1627, kind: says, in: waste-water-vat-start, prints: 'SXX(t) / SXX,max ≅ VXX(t) / VXX,max' }
+  3029: { page: 1627, kind: says, in: waste-water-vat-start, prints: 'TauxPrésencePS = 1/2 × min(1; Véch / VERS), 0 without waste water. Eq. 3042 contains it' }
+  3030: { page: 1627, kind: says, in: waste-water-vat-start, prints: 'TauxPrésenceNR = TauxPrésencePS' }
+  3031: { page: 1627, kind: says, in: waste-water-vat-start, prints: 'TauxPrésenceNS = 1/2 + |1/2 − 1 / (1 + Véch / VNS)|, 0 if VNS = 0. Eq. 3044 contains it' }
+  3032: { page: 1627, kind: says, in: waste-water-vat-start, prints: 'CsurfMaxXX = SXX,max / Séch' }
+  3033: { page: 1627, kind: says, in: waste-water-vat-start, prints: 'CsurfMaxPR = VPR / Véch. Eq. 3041 contains it' }
+  3034: { page: 1627, kind: says, in: waste-water-vat-start, prints: 'CsurfMaxPS = VPS / Véch. Eq. 3042 contains it' }
+  3035: { page: 1627, kind: says, in: waste-water-vat-start, prints: 'CsurfMaxNR = CsurfMaxPS' }
+  3036: { page: 1628, kind: repeats, of: 3035, compare: identical, in: waste-water-vat-start }
+  3037: { page: 1628, kind: says, in: waste-water-vat-start, prints: 'CsurfMaxNS = min(VNS / Véch; 1). Eq. 3044 contains it' }
+  3038: { page: 1628, kind: repeats, of: 3026, compare: identical, in: waste-water-vat-start }
+  3039: { page: 1628, kind: says, in: waste-water-vat-start, prints: 'CthermXX = TauxPrésenceXX × CsurfMaxXX. Eqs. 3041 to 3044 are this product' }
+  3045: { page: 1629, kind: says, in: waste-water-vat-start, prints: 'Σ CthermXX = 1 for every R' }
+  3132: { page: 1662, kind: repeats, of: 3100, compare: differs, in: variable-tank-refill.theta_zB, reading: variable-tank-refill.mixing-in-the-lower-half }
+
 '16.18':
   3185: { page: 1717, kind: repeats, of: [393, 391], compare: differs, reading: balanced-ventilation-of-a-dwelling.powers-of-the-supply-fan }
   3189: { page: 1718, kind: says, of: 3205, compare: differs, reading: balanced-ventilation-with-a-heat-pump.flow-of-the-supply-fan }

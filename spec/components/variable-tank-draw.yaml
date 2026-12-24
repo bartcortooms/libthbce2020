@@ -1,0 +1,251 @@
+id: variable-tank-draw
+title: Hot water drawn from a tank with a changing level
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.13.8 (Eqs. 3101 to 3114, pp. 1652 to 1656) and 16.13.9.3.3.1 (Eqs. 3125 to 3128, p. 1661)'
+  sheet: 16.13 C_GEN_PAC_sur_eaux_grises
+summary: >
+  In the system Facteur 7 the hot water leaves the tank at the bottom, and no cold water takes its place: the level falls. The method sees the water as two equal halves, one above the other, and takes the water of one hour in up to four passes, each of at most one half of what is there.
+  This component does one pass. It gives the water drawn, the energy that is still missing, and the level and the temperatures after it.
+how_often: { is: hour }
+how_to_use: >
+  Run it four times per hour. variable-tank-losses has the order of the hour. The first pass starts from the level and the temperatures at the end of the hour before, and each next pass from those of the pass before.
+  All four passes can always be done: after a pass with lukewarm water, or when nothing is missing, a pass draws nothing and changes nothing.
+  After draw-4, Q_w_sto_unit_report is what one tank leaves to the heater behind it (tank-totals gives that for all tanks as Q_rest_ECS), and V_z, theta_zB and theta_zH go to variable-tank-losses, and V_z to variable-tank-demand and variable-tank-refill too.
+  Lukewarm water is drawn too, once per hour. The heater behind the tank adds what it lacks.
+
+constants:
+  rho_w: { unit: kg/L, value: '1', page: 1652, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', page: 1652, meaning: specific heat of water }
+
+inputs:
+  passage: { unit: choice, one_of: [first, later], meaning: 'whether this is the first pass of the hour or one of the next three. The name is ours, as in tank-draw' }
+  Q_req_ECS: { unit: Wh, from: generation-control.Q_req, run: hot-water, meaning: 'energy asked of all the tanks in this hour, with what the heaters left over from earlier hours, printed Qreq_ecs (p. 1647). See the reading energy-left-over. No effect in a later pass' }
+  V_tot: { unit: L, meaning: 'volume of the whole tank (p. 1651), the same as in variable-tank-losses. It gives the level before the first hour of the year' }
+  Nb_assembl: { unit: '1', meaning: 'number of identical tanks, each with its heat pump, printed nbassembl (p. 1648). Page 1606 lists at least two tanks for the system' }
+  theta_cw: { unit: degC, from: outdoor-climate, meaning: 'temperature of the cold water. See the reading cold-water-or-water-of-the-loop' }
+  theta_max_gen: { unit: degC, from: hot-water-pipes-between-groups.theta_depart_prim_e, meaning: 'highest temperature of the networks for hot water on this generation, printed θmaxgen (p. 1652). Without shared pipes pass the value of the project, or 53, as in tank-draw' }
+  Q_report_before: { unit: Wh, from: variable-tank-draw.Q_w_sto_unit_report, run: draw-1, step: run, meaning: 'energy still missing after the pass before. The link is that of draw-2. draw-3 takes it from draw-2, and draw-4 from draw-3. No effect in the first pass' }
+  V_p_before: { unit: L, from: variable-tank-draw.V_p_h, run: draw-1, step: run, meaning: 'water drawn in the earlier passes of this hour, in the same way. No effect in the first pass. The name is ours' }
+  boucle_before: { unit: choice, one_of: [goes-on, left], from: variable-tank-draw.boucle, run: draw-1, step: run, meaning: 'whether an earlier pass has ended the draw, in the same way.  No effect in the first pass' }
+
+state:
+  V_z_before: { unit: L, from: variable-tank-refill.V_z_fin, serves: { variable-tank-refill.V_z_fin: [draw-1] }, meaning: 'hot water in the tank before this pass. The link is that of the first pass. The next ones take V_z of the pass before', initial: { is: V_tot, because: 'See the reading level-at-the-start' } }
+  theta_zB_before: { unit: degC, from: variable-tank-refill.theta_zB, serves: { variable-tank-refill.theta_zB: [draw-1] }, meaning: 'temperature of the lower half of it, from which the water is drawn. The next passes take theta_zB of the pass before', initial: { is: 55, because: 'pp. 1651 and 1660' } }
+  theta_zH_before: { unit: degC, from: variable-tank-refill.theta_zH, serves: { variable-tank-refill.theta_zH: [draw-1] }, meaning: 'the same for the upper half', initial: { is: 55, because: 'pp. 1651 and 1660' } }
+
+runs:
+  draw-1: { page: 1654, meaning: 'the first pass. passage is first' }
+  draw-2: { page: 1655, meaning: 'the second. passage is later' }
+  draw-3: { page: 1655, meaning: the third in the same way }
+  draw-4: { page: '1653, 1655', meaning: 'the fourth and last, because Nbiter_vp is 4. The names of the runs are ours, as in tank-draw' }
+
+equations:
+  Q_w_sto_unit: { unit: Wh, eq: '1804, 1952, 3101', page: '1107, 1159, 1654', is: Q_req_ECS / Nb_assembl if passage == 'first' else Q_report_before, meaning: 'energy to draw in this pass from one tank, printed Qw_sto_unit(i)' }
+  eau:
+    unit: choice
+    one_of: [warm, lukewarm, not-drawn]
+    eq: '3102, 3104, 3106, 3108, 3110, 3112'
+    page: '1654, 1655'
+    is: >
+      'not-drawn' if (passage == 'later' and boucle_before == 'left') or theta_zB_before <= theta_cw
+      else ('warm' if theta_zB_before >= theta_max_gen else 'lukewarm')
+    meaning: 'what the lower half holds: water warm enough for the networks, water that needs the heater behind the tank, or water that is no warmer than the cold water. The names are ours. See the reading exactly-at-a-limit'
+  ecart: { unit: K, eq: '3102, 3104, 3108, 3110', page: '1654, 1655', is: theta_zB_before - theta_cw if eau == 'warm' else theta_max_gen - theta_cw, meaning: 'difference of temperature by which the energy is divided. For lukewarm water it is that of the water at the taps, so the volume does not follow from the temperature of the tank (p. 1655). The name is ours. See the reading temperature-in-a-later-pass' }
+  V_p: { unit: L, eq: '3102, 3104, 3106, 3108, 3110, 3112', page: '1654, 1655', is: 'min(Q_w_sto_unit / (rho_w * c_w * ecart), V_z_before / 2) if eau != ''not-drawn'' else 0 * V_z_before', meaning: 'water drawn in this pass, at most one half of what is there' }
+  Q_w_sto_unit_report: { unit: Wh, eq: '3103, 3105, 3107, 3109, 3111, 3113', page: '1654, 1655', is: Q_w_sto_unit - rho_w * c_w * V_p * (theta_zB_before - theta_cw), meaning: 'energy still missing after this pass' }
+  boucle: { unit: choice, one_of: [goes-on, left], basis: 'The sentences on p. 1107, and those on pp. 1653 and 1654. The name is ours', is: "'left' if eau == 'lukewarm' or (passage == 'later' and boucle_before == 'left') else 'goes-on'", meaning: 'whether another pass may draw. See the reading after-lukewarm-water' }
+  V_p_h: { unit: L, eq: '3114', page: 1656, is: V_p if passage == 'first' else V_p_before + V_p, meaning: 'water drawn from one tank in this hour so far. After draw-4 it is Vp(h)' }
+  V_z: { unit: L, eq: '3125, 3126', page: 1661, is: V_z_before - V_p, meaning: 'hot water that is left. Each half has a half of it' }
+  theta_zB:
+    unit: degC
+    eq: '3127'
+    page: 1661
+    is: >
+      ((V_z / 2 - V_p / 2) * theta_zB_before + V_p / 2 * theta_zH_before) / (V_z / 2) if V_z > 0 else theta_zB_before
+    meaning: 'temperature of the lower half after the draw. Water of the upper half has come down. An empty tank keeps its last number. See the reading volume-before-or-after'
+  theta_zH: { unit: degC, eq: '3128', page: 1661, is: theta_zH_before, meaning: 'temperature of the upper half, which a draw does not change' }
+
+outputs: [V_p, Q_w_sto_unit_report, boucle, V_p_h, V_z, theta_zB, theta_zH]
+
+readings:
+  level-at-the-start:
+    kind: gap
+    question: How much hot water is in the tank before the first hour of the year?
+    where: 'Pages 1651 and 1660, which give only the temperature, with p. 1658'
+    options:
+      full:
+        says: 'The tank is full.'
+      empty:
+        says: 'The tank is empty.'
+        effect: elsewhere
+        in: caller
+    chosen: full
+    because: 'A temperature of 55 °C at the start, in both halves, is that of a tank that the machine has filled. An empty one would divide by 0 in Eq. 3123 in the first hour. Against it, the waste water tank of the same system starts empty (p. 1619), and p. 1651 lists the two volumes among the values of the project. Two judges who saw only the pages chose this, both 70 % sure. The difference is one filling in a year.'
+    status: No official answer known.
+  after-lukewarm-water:
+    kind: contradiction
+    question: Does the draw go on after a pass with lukewarm water?
+    where: 'Pages 1653 to 1655, against pp. 1107 and 1185'
+    options:
+      stops:
+        says: 'No. The heater behind the tank supplies all that is still missing.'
+      goes-on:
+        says: 'Yes, until nothing is missing or four passes are done.'
+        sets:
+          boucle: "'goes-on'"
+    chosen: stops
+    because: 'Page 1649 takes over the sheet on the control of tanks. For a tank with this kind of heater behind it, p. 1107 of that sheet says that the loop is interrupted after a pass with lukewarm water, and p. 1185 that it is left. The text and the drawing on p. 1655 agree: the volume does not depend on the temperature of the tank, and the heater is needed. If the draw went on, more water would leave the tank than runs at the taps, and hardly anything would be left for the heater. With water of 50 °C, networks that need 55, cold water of 10 and a demand of 10 kWh it would be 0.0015 instead of 1.11 kWh. Against it, p. 1649 has the volume that is drawn calculated in this sheet, which prints no such sentence and goes on as long as energy is missing (p. 1654). It may be left out on purpose. Two judges who saw only the pages chose this, 75 and 80 % sure.'
+    status: No official answer known. The same choice as in tank-draw-with-a-separate-backup.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: goes-on
+      against: 'The loop of this sheet goes on as long as energy is missing (pp. 1653 and 1654), and the sentence that ends it elsewhere is not printed here.'
+  temperature-in-a-later-pass:
+    kind: error
+    question: By which temperature is the energy of a later pass divided when the water is warm enough?
+    where: 'Eq. 3108 against Eq. 3109 and its condition, p. 1655'
+    options:
+      pass-before:
+        says: 'By that after the pass before, θz_B(i−1), from which the water is drawn.'
+      start-of-the-hour:
+        says: 'By that at the start of the hour, θz_B(h−1), as Eq. 3108 prints.'
+        effect: not-calculated
+    chosen: pass-before
+    because: 'The condition above Eq. 3108 and the energy in Eq. 3109 have θz_B(i−1), and p. 1653 says that the volume and the temperatures are calculated anew in each pass. The sheet on tanks prints (i−1) at the same place (Eq. 1805, p. 1107).'
+    status: No official correction known.
+  exactly-at-a-limit:
+    kind: gap
+    question: What is drawn if the water is exactly as warm as the networks need, or as the cold water?
+    where: 'The conditions on pp. 1654 and 1655, which leave out both'
+    options:
+      as-the-sheet-on-tanks:
+        says: 'As warm as the networks need is warm enough. As cold as the cold water is not drawn.'
+      both-as-lukewarm:
+        says: 'Both count as lukewarm, as in the sheet on shared solar collectors. Then the draw ends after the pass, and water as cold as the cold water runs out too.'
+        sets:
+          eau: >
+            'not-drawn' if (passage == 'later' and boucle_before == 'left') or theta_zB_before < theta_cw
+            else ('warm' if theta_zB_before > theta_max_gen else 'lukewarm')
+    chosen: as-the-sheet-on-tanks
+    because: 'Eqs. 1801 and 1803 (pp. 1106 and 1107) of the sheet on tanks decide both, and this sheet, which has the volume calculated here (p. 1649), says nothing. The sheet on shared solar collectors has the other sign at both (Eqs. 2001 and 2005, pp. 1184 and 1185). At the upper limit both formulas give the same volume, but after lukewarm water the draw ends, which matters if one half of the water is not enough. On the lower limit two judges who saw only the pages were divided.'
+    status: No official answer known. It hardly ever happens.
+  volume-before-or-after:
+    kind: wording
+    question: Is the volume of the lower half in Eq. 3127 that before the draw or after it?
+    where: 'Eqs. 3125 to 3127, p. 1661'
+    options:
+      after:
+        says: 'After it.'
+      before:
+        says: 'Before it.'
+        sets:
+          theta_zB: ((V_z_before / 2 - V_p / 2) * theta_zB_before + V_p / 2 * theta_zH_before) / (V_z_before / 2) if V_z_before > 0 else theta_zB_before
+    chosen: after
+    because: 'Eqs. 3125 and 3126 give the new volumes first. With them the balance is exact: all of the draw comes from the bottom, and half as much water moves down from the upper half. With the volumes before it heat would appear or vanish.'
+    status: The balance settles it.
+  whole-or-half:
+    kind: wording
+    question: To which volume is one pass limited?
+    where: 'Eqs. 3102, 3104, 3108 and 3110, pp. 1654 and 1655, with p. 1653 and Eqs. 3125 and 3126, p. 1661'
+    options:
+      half-of-what-is-there:
+        says: 'To one half of the water that is in the tank before this pass.'
+      half-at-the-start-of-the-hour:
+        says: 'To one half of the water at the start of the hour, in every pass. Two passes would then empty the tank, and a third would take water that is not there.'
+        effect: not-calculated
+    chosen: half-of-what-is-there
+    because: 'Page 1653 limits a pass to the smallest zone, and Eq. 3126 makes the two zones one half each of the water that is left after a pass. The page uses one name for both: Vz is the volume of a zone in Eqs. 3102 and 3119 and all the water in Eqs. 3125, 3126, 3130 and 3133. So the four passes of an hour can take at most 15/16 of the water, 937.5 of 1000 L.'
+    status: The equations settle it.
+  no-heater-behind-the-tank:
+    kind: gap
+    question: What happens to the energy that is still missing if the system has no other heater?
+    where: 'Page 1606, against pp. 1647 and 1648'
+    options:
+      to-the-next-hour:
+        says: 'It is asked again in the next hour, as for any generation. The passes stay the same.'
+      as-a-tank-without-a-backup:
+        says: 'The same, but such a tank gives no lukewarm water, as in Eqs. 1793 to 1798.'
+        effect: not-calculated
+    chosen: to-the-next-hour
+    because: 'Page 1606 says that the system can produce everything without another heater, but this sheet has equations only for a tank with a separate heater behind it (pp. 1648 and 1655). For the energy that is left, p. 1106 takes it to the next hour for tanks without such a heater, and Eq. 1016 (p. 673) for every generation: generation-control adds it.'
+    status: No official answer known.
+  energy-left-over:
+    kind: contradiction
+    question: Does the tank add the energy that could not be given in the hour before?
+    where: 'Qw_sto_unit_report(h), p. 1651, against Eq. 3101, p. 1654'
+    options:
+      the-generation:
+        says: 'No. Q_req_ECS contains it already.'
+      the-tank:
+        says: 'Yes, in its first pass. Pass the demand of this hour alone, with what draw-4 left in the hour before.'
+        effect: elsewhere
+        in: caller
+    chosen: the-generation
+    because: 'Eq. 3101 adds nothing. What this tank cannot give, the heater behind it gives in the same hour, if there is one: see the reading no-heater-behind-the-tank. Only what that heater lacks goes to the next hour, through generation-control: see the reading rest-of-the-heater of tank-draw-with-a-separate-backup.'
+    status: The same choice as for other tanks. No official answer known.
+  cold-water-or-water-of-the-loop:
+    kind: contradiction
+    question: Does the tank count its energy from the cold water, also if a loop brings warmer water back?
+    where: 'Eqs. 3102 to 3113, pp. 1654 and 1655, against Eq. 1951, p. 1159'
+    options:
+      cold-water:
+        says: 'From the cold water, as printed.'
+      mixture:
+        says: 'From the mixture of cold water and water of the loop, as in the sheet on tanks. Pass theta_entrant_prim_e of hot-water-pipes-between-groups.'
+        effect: elsewhere
+        in: caller
+    chosen: cold-water
+    because: 'All equations of this sheet print θcw, and its tables list no other. Nothing flows back into this tank: the water that fills it is cold water that the machine has heated (Eq. 3115). Page 1606 leaves the loop to the backup.'
+    status: No official answer known. No effect without a loop.
+
+domain:
+  - { require: V_z_before >= 0 and V_z_before <= V_tot * 1.000000001, because: 'the water is a part of the tank. The rest is for rounding' }
+  - { require: Q_req_ECS >= 0 and Q_report_before >= 0, because: 'a tank is asked for heat. Pass 0 if rounding left a rest just below 0' }
+  - { require: V_tot > 0, because: a tank has a volume }
+  - { require: Nb_assembl >= 1 and floor(Nb_assembl) == Nb_assembl, because: 'it is a number of tanks, from 1 (p. 1648)' }
+  - { require: theta_cw < theta_max_gen, because: 'the water is heated, and the volume is found by dividing by the difference' }
+  - { require: V_p_before >= 0, because: it is a volume }
+
+properties:
+  - name: after lukewarm water nothing more is drawn
+    when: passage == 'later' and boucle_before == 'left'
+    true: V_p == 0 and boucle == 'left' and Q_w_sto_unit_report == Q_w_sto_unit
+  - name: lukewarm water gives the volume that runs at the taps
+    when: theta_zB_before > theta_cw and theta_zB_before < theta_max_gen and passage == 'first' and Q_w_sto_unit <= rho_w * c_w * V_z_before / 2 * (theta_max_gen - theta_cw)
+    zero: rho_w * c_w * V_p * (theta_max_gen - theta_cw) - Q_w_sto_unit
+  - name: the tank loses the heat that it gives
+    zero: rho_w * c_w * (V_z_before / 2 * ((theta_zB_before - theta_cw) + (theta_zH_before - theta_cw)) - V_z / 2 * ((theta_zB - theta_cw) + (theta_zH - theta_cw))) - (Q_w_sto_unit - Q_w_sto_unit_report)
+  - name: water that leaves is water that is no longer there
+    zero: V_z_before - V_z - V_p
+  - name: the hour starts to count at its first pass
+    when: passage == 'first'
+    true: V_p_h == V_p
+  - name: no pass takes more than one half
+    true: V_p >= 0 and 2 * V_p <= V_z_before
+  - name: nothing asked, nothing drawn
+    when: Q_w_sto_unit == 0
+    true: V_p == 0 and theta_zB == theta_zB_before and Q_w_sto_unit_report == 0
+  - name: water that is warm enough and plenty leaves nothing to do
+    when: (passage == 'first' or boucle_before == 'goes-on') and theta_zB_before >= theta_max_gen and rho_w * c_w * V_z_before / 2 * (theta_zB_before - theta_cw) >= Q_w_sto_unit
+    zero: Q_w_sto_unit_report
+  - name: the rest is never negative and never more than what was asked
+    true: 1000000000 * Q_w_sto_unit_report >= -Q_w_sto_unit and Q_w_sto_unit_report <= Q_w_sto_unit
+  - name: the lower half ends between the two temperatures
+    true: theta_zB >= min(theta_zB_before, theta_zH_before) and theta_zB <= max(theta_zB_before, theta_zH_before)
+  - name: water as cold as the cold water stays in the tank
+    when: theta_zB_before <= theta_cw
+    zero: V_p
+  - name: only differences of temperature matter
+    shift: { by: '3', of: [theta_cw, theta_max_gen, theta_zB_before, theta_zH_before], outputs: [theta_zB, theta_zH] }
+  - name: twice the tanks for twice the demand
+    when: passage == 'first'
+    scale: { by: '2', of: [Q_req_ECS, Nb_assembl] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 249 |
-| Contradictions | Two places in the text disagree | 860 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1194 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 524 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 250 |
+| Contradictions | Two places in the text disagree | 870 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1205 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 530 |
 
 ## Errors
 
@@ -2346,6 +2346,15 @@ Status: Shown from the same step. No official correction known.
 
 - `per-area` **(chosen)**: W/(m²K).
 - `as-printed`: W/(m.K). Then Formula 7 gives no loss in W/K. Not calculated here.
+
+Status: No official correction known.
+
+### By which temperature is the energy of a later pass divided when the water is warm enough?
+
+[Hot water drawn from a tank with a changing level](components/variable-tank-draw.yaml), `temperature-in-a-later-pass` · Eq. 3108 against Eq. 3109 and its condition, p. 1655
+
+- `pass-before` **(chosen)**: By that after the pass before, θz_B(i−1), from which the water is drawn.
+- `start-of-the-hour`: By that at the start of the hour, θz_B(h−1), as Eq. 3108 prints.
 
 Status: No official correction known.
 
@@ -10427,6 +10436,97 @@ Status: Answered by FAQ RE2020 004 of the ministry (last changed on 8 October 20
 - `fixed`: It has the factor of the tables all year, as an input of unglazed-buffer-space.
 
 Status: No official answer known.
+
+### Does the draw go on after a pass with lukewarm water?
+
+[Hot water drawn from a tank with a changing level](components/variable-tank-draw.yaml), `after-lukewarm-water` · Pages 1653 to 1655, against pp. 1107 and 1185
+
+- `stops` **(chosen)**: No. The heater behind the tank supplies all that is still missing.
+- `goes-on`: Yes, until nothing is missing or four passes are done.
+
+Status: No official answer known. The same choice as in tank-draw-with-a-separate-backup.
+
+### Does the tank add the energy that could not be given in the hour before?
+
+[Hot water drawn from a tank with a changing level](components/variable-tank-draw.yaml), `energy-left-over` · Qw_sto_unit_report(h), p. 1651, against Eq. 3101, p. 1654
+
+- `the-generation` **(chosen)**: No. Q_req_ECS contains it already.
+- `the-tank`: Yes, in its first pass. Pass the demand of this hour alone, with what draw-4 left in the hour before.
+
+Status: The same choice as for other tanks. No official answer known.
+
+### Does the tank count its energy from the cold water, also if a loop brings warmer water back?
+
+[Hot water drawn from a tank with a changing level](components/variable-tank-draw.yaml), `cold-water-or-water-of-the-loop` · Eqs. 3102 to 3113, pp. 1654 and 1655, against Eq. 1951, p. 1159
+
+- `cold-water` **(chosen)**: From the cold water, as printed.
+- `mixture`: From the mixture of cold water and water of the loop, as in the sheet on tanks. Pass theta_entrant_prim_e of hot-water-pipes-between-groups.
+
+Status: No official answer known. No effect without a loop.
+
+### Do the losses follow the temperatures at the start of the hour or at its end?
+
+[Heat that a hot water tank with a changing level loses](components/variable-tank-losses.yaml), `temperature-of-the-losses` · Eqs. 3120 and 3121 against the list, both p. 1660
+
+- `start-of-the-hour` **(chosen)**: At its start, so at the end of the hour before, as the list says.
+- `end-of-the-hour`: At its end, as the index (h) of the equations. They would depend on themselves.
+
+Status: The page settles it.
+
+### Does the water cool before hot water is drawn from it, or after the last draw?
+
+[Heat that a hot water tank with a changing level loses](components/variable-tank-losses.yaml), `loss-before-the-draw` · Pages 1653 and 1660, against the place of Eqs. 3123 and 3124, pp. 1660 and 1661
+
+- `after` **(chosen)**: After the last draw, and before the machine fills the tank.
+- `before`: Before the first draw, which then starts from the cooled water.
+
+Status: No official answer known.
+
+### Which number says that the tank stands in the heated volume?
+
+[Heat that a hot water tank with a changing level loses](components/variable-tank-losses.yaml), `number-for-the-place` · Idpos_gen, p. 1648, against pp. 1153 and 1163
+
+- `one` **(chosen)**: The 1, as in the sheet on tanks.
+- `zero`: The 0, as this sheet prints. In Eq. 1961 it would then make the losses of a tank inside vanish. Pass 0 for a tank inside and 1 for one outside.
+
+Status: The equation settles it. The words of both pages mean the same.
+
+### How much of the new water stays in the lower half?
+
+[Hot water that fills a tank with a changing level](components/variable-tank-refill.yaml), `mixing-in-the-lower-half` · Eq. 3100, p. 1650, against Eq. 3132, p. 1662
+
+- `all-that-fits` **(chosen)**: All of it, or as much as the lower half then holds, as in Eq. 3100.
+- `half-of-it`: Half of it, beside all the water that was there, as in Eq. 3132.
+
+Status: The balance settles it. No official correction known. Two judges who saw only the pages agree, both 90 % sure.
+
+### From which level and temperatures does the refill start?
+
+[Hot water that fills a tank with a changing level](components/variable-tank-refill.yaml), `state-before-the-refill` · Eqs. 3099 and 3100, p. 1650, against Eqs. 3130 and 3131, p. 1661
+
+- `after-draw-and-losses` **(chosen)**: From those after the draws and the losses of this hour, with the halves as they are before the new water.
+- `hour-before`: From those at the end of the hour before, (h−1), as Eqs. 3099 and 3100 print. The water that was drawn in this hour would then still be there.
+
+Status: The balance settles it.
+
+### Is Vc the water that is missing in the tank, or what the machine really brings?
+
+[Hot water that fills a tank with a changing level](components/variable-tank-refill.yaml), `what-comes-in` · Vc, p. 1652, against Eq. 3129, p. 1661
+
+- `what-the-machine-heated` **(chosen)**: What the machine brings, from the heat that it gave.
+- `what-is-missing`: What is missing. The tank is then full after every hour, however weak the machine is.
+
+Status: The equation settles it. With the other option hot water would come from nowhere.
+
+### Is the water always heated to 55 °C, or to a setpoint of the project?
+
+[Hot water that fills a tank with a changing level](components/variable-tank-refill.yaml), `setpoint-of-the-water` · Eq. 1948, p. 1156, and Eq. 3129, p. 1661, against θc_base, p. 1651
+
+- `fifty-five` **(chosen)**: Always to 55 °C, by Eq. 1948. setpoint-of-a-tank gives it.
+- `entered`: To the setpoint of the project, in all equations. Pass that value here and in variable-tank-demand.
+- `both`: The heat that is asked follows the setpoint of the project, and the volume in Eq. 3129 follows 55 °C. Pass the setpoint of the project here and in variable-tank-demand.
+
+Status: No official answer known. No effect at 55 °C.
 
 ### In the summer comfort calculation, does Table 34 hold on every day of the adaptive comfort period, or only after a hot day?
 
@@ -22011,6 +22111,106 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### At which temperature of the hot water does the machine work?
+
+[Heat that fills a tank with a changing level again](components/variable-tank-demand.yaml), `temperature-for-the-machine` · Taval, p. 1649, with θaval, p. 1634
+
+- `mean` **(chosen)**: At the mean of the setpoint and the cold water, as printed.
+- `setpoint`: At the setpoint, at which the water leaves the machine.
+
+Status: The page settles it.
+
+### Does the machine get cold water, or water that the static preheater has already warmed?
+
+[Heat that fills a tank with a changing level again](components/variable-tank-demand.yaml), `static-preheater` · Page 1606, with Eq. 3115, p. 1656, and Taval, p. 1649
+
+- `cold-water` **(chosen)**: Cold water, as printed. The preheater does not count apart.
+- `preheated`: Preheated water. No page says how warm it is.
+
+Status: No official answer known.
+
+### Can the machine be kept off by day, as for other tanks?
+
+[Heat that fills a tank with a changing level again](components/variable-tank-demand.yaml), `hours-of-the-heater` · The sentence above Eq. 3115, p. 1656, against pp. 1109 to 1112
+
+- `at-any-hour` **(chosen)**: No. It starts as soon as the tank is not full.
+- `programme`: Yes, by the kinds of control of the sheet on tanks.
+
+Status: No official answer known.
+
+### How much hot water is in the tank before the first hour of the year?
+
+[Hot water drawn from a tank with a changing level](components/variable-tank-draw.yaml), `level-at-the-start` · Pages 1651 and 1660, which give only the temperature, with p. 1658
+
+- `full` **(chosen)**: The tank is full.
+- `empty`: The tank is empty.
+
+Status: No official answer known.
+
+### What is drawn if the water is exactly as warm as the networks need, or as the cold water?
+
+[Hot water drawn from a tank with a changing level](components/variable-tank-draw.yaml), `exactly-at-a-limit` · The conditions on pp. 1654 and 1655, which leave out both
+
+- `as-the-sheet-on-tanks` **(chosen)**: As warm as the networks need is warm enough. As cold as the cold water is not drawn.
+- `both-as-lukewarm`: Both count as lukewarm, as in the sheet on shared solar collectors. Then the draw ends after the pass, and water as cold as the cold water runs out too.
+
+Status: No official answer known. It hardly ever happens.
+
+### What happens to the energy that is still missing if the system has no other heater?
+
+[Hot water drawn from a tank with a changing level](components/variable-tank-draw.yaml), `no-heater-behind-the-tank` · Page 1606, against pp. 1647 and 1648
+
+- `to-the-next-hour` **(chosen)**: It is asked again in the next hour, as for any generation. The passes stay the same.
+- `as-a-tank-without-a-backup`: The same, but such a tank gives no lukewarm water, as in Eqs. 1793 to 1798.
+
+Status: No official answer known.
+
+### By what is the loss coefficient multiplied for each status?
+
+[Heat that a hot water tank with a changing level loses](components/variable-tank-losses.yaml), `factor-for-each-status` · Eq. 3118, p. 1659, with pp. 1657 and 1658, and Eqs. 1766 to 1768, pp. 1091 and 1092
+
+- `as-the-sheet-on-tanks` **(chosen)**: Certified by 1, justified by 1.1, declared by 1.2. The default of Eq. 3116 stays as it is.
+- `declared-only`: Only a declared one, by 1.2. A justified one stays as it is.
+- `default-too`: All that is not certified or justified by 1.2, also the default.
+
+Status: No official answer known.
+
+### Do the losses follow the water that was there at the start of the hour, or what is left after the draws?
+
+[Heat that a hot water tank with a changing level loses](components/variable-tank-losses.yaml), `volume-of-the-losses` · Eqs. 3119, 3123 and 3124, pp. 1660 and 1661
+
+- `after-the-draws` **(chosen)**: What is left.
+- `start-of-the-hour`: What was there at the start. The water that is left then gives up all of this heat.
+
+Status: No official answer known.
+
+### Can the water take heat from air that is warmer?
+
+[Heat that a hot water tank with a changing level loses](components/variable-tank-losses.yaml), `air-warmer-than-the-water` · Eqs. 3120 and 3121, p. 1660, with the range of Pez, p. 1658
+
+- `as-printed` **(chosen)**: Yes. The loss is then negative and warms the water.
+- `not-below-0`: No. A loss is never below 0.
+
+Status: No official answer known. It hardly ever happens. The machine never warms the water again that is in the tank, so in a full tank without a draw it slowly goes towards the temperature of the air.
+
+### Does the electricity of the compressor for the air in the tank count?
+
+[Hot water that fills a tank with a changing level](components/variable-tank-refill.yaml), `electricity-of-the-air-compressor` · Pages 1606 and 1649
+
+- `left-out` **(chosen)**: No. No page gives it.
+- `counted`: Yes, but no formula or power is printed.
+
+Status: No official answer known. The system then looks a little better than it is.
+
+### Do the two halves mix if the lower one is the warmer?
+
+[Hot water that fills a tank with a changing level](components/variable-tank-refill.yaml), `warm-water-below` · The list on p. 1660, against 9.9.3.2.2.2, p. 1094
+
+- `stay-apart` **(chosen)**: No. They keep the temperatures of the equations.
+- `mix`: Yes, as in the sheet on tanks.
+
+Status: No official answer known. The heat in the tank is the same.
+
 ### Does Table 34 also hold when the group is not in its cooling season?
 
 [How far venetian blinds are lowered](components/venetian-blinds.yaml), `outside-the-cooling-season` · §5.9.3.6, pp. 216 and 217
@@ -28155,6 +28355,60 @@ Status: Settled for Formula 4. No use of the lower limit −5 is known.
 - `inside-and-outside`: One inside and one outside value, as for a wall to the outside.
 
 Status: Settled by the note.
+
+### Does the machine also heat the water again that has cooled in the tank?
+
+[Heat that fills a tank with a changing level again](components/variable-tank-demand.yaml), `water-that-became-cooler` · Eq. 3115, p. 1656
+
+- `only-the-missing-volume` **(chosen)**: No. It only fills what is missing.
+- `up-to-the-setpoint`: Yes, up to the setpoint, as for other tanks.
+
+Status: The equation settles it.
+
+### Is the machine called when all the water is less than the tank holds, or when one half of it is?
+
+[Heat that fills a tank with a changing level again](components/variable-tank-demand.yaml), `whole-tank-or-half` · Vz < Vtot, p. 1656, with Eq. 3115
+
+- `all-the-water` **(chosen)**: All the water. A full tank does not call the machine.
+- `one-half`: One half. Even a full tank then always calls the machine, and asks it for nothing.
+
+Status: The equation settles it.
+
+### Is the volume of the lower half in Eq. 3127 that before the draw or after it?
+
+[Hot water drawn from a tank with a changing level](components/variable-tank-draw.yaml), `volume-before-or-after` · Eqs. 3125 to 3127, p. 1661
+
+- `after` **(chosen)**: After it.
+- `before`: Before it.
+
+Status: The balance settles it.
+
+### To which volume is one pass limited?
+
+[Hot water drawn from a tank with a changing level](components/variable-tank-draw.yaml), `whole-or-half` · Eqs. 3102, 3104, 3108 and 3110, pp. 1654 and 1655, with p. 1653 and Eqs. 3125 and 3126, p. 1661
+
+- `half-of-what-is-there` **(chosen)**: To one half of the water that is in the tank before this pass.
+- `half-at-the-start-of-the-hour`: To one half of the water at the start of the hour, in every pass. Two passes would then empty the tank, and a third would take water that is not there.
+
+Status: The equations settle it.
+
+### Does the part of the tank that is filled with compressed air lose heat too?
+
+[Heat that a hot water tank with a changing level loses](components/variable-tank-losses.yaml), `part-with-air` · The sentence above Eq. 3119, p. 1659
+
+- `only-the-water` **(chosen)**: No. Only the water loses heat, in proportion to its volume.
+- `the-whole-tank`: Yes. The coefficient counts for the whole tank, with the temperature of the water.
+
+Status: The equations settle it.
+
+### Is the volume of the tank that of one tank, or of all the tanks of the system together?
+
+[Heat that a hot water tank with a changing level loses](components/variable-tank-losses.yaml), `one-tank-or-all` · Vtot, p. 1657, with pp. 1606 and 1648
+
+- `one` **(chosen)**: Of one. nbassembl counts the equal tanks, each with its machines.
+- `all`: Of all together, as one tank. Pass the sums of the volume and of UA_S, 1 for Nb_assembl, and the heat of all the machines.
+
+Status: No official answer known.
 
 ### Which values hold in the summer comfort calculation outside the adaptive comfort period?
 
