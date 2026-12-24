@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 162 |
-| Contradictions | Two places in the text disagree | 587 |
-| Gaps | The text does not say what to do, or leaves something undefined | 777 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 366 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 166 |
+| Contradictions | Two places in the text disagree | 591 |
+| Gaps | The text does not say what to do, or leaves something undefined | 778 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 368 |
 
 ## Errors
 
@@ -493,6 +493,15 @@ Status: The repetition is shown. No official answer known on what was meant.
 - `share-of-the-year` **(chosen)**: The mass of the year times that share.
 
 Status: Algebra, with the lines around Eq. 2320. No official answer known.
+
+### What does the factor 3600 in the number of transfer units do?
+
+[Plate exchanger between a tank and the heating networks in one hour](components/exchanger-for-heating-in-an-hour.yaml), `factor-3600` · Eq. 1825, p. 1117, against Eq. 1852, p. 1122
+
+- `left-out` **(chosen)**: Nothing. Leave it out.
+- `as-printed`: Keep it. Every exchanger is then almost perfect.
+
+Status: Units. No official answer known.
 
 ### What does the factor 3600 in the number of transfer units do?
 
@@ -1487,6 +1496,34 @@ Status: No official answer known.
 In 2012: Sheet 5.2 goes from the preliminaries straight to the direct irradiance (p. 47) and has no such angle there.
 
 Status: Geometry. No official answer known.
+
+### Does the water of the tank leave the exchanger cooler or warmer than it enters?
+
+[Heat that a tank gives to the rooms through an exchanger beside it](components/tank-draw-for-heating-through-an-exchanger.yaml), `water-that-has-given-heat` · Eq. 1831, p. 1118, against Eqs. 1833 and 1835, and Eq. 1844, p. 1119
+
+- `cooler` **(chosen)**: Cooler, by the heat that it gives.
+- `as-printed`: Warmer. The page has a plus.
+
+Status: Conservation of energy. No official answer known.
+
+### How much water does the pump take from a tank that is only lukewarm?
+
+[Heat that a tank gives to the rooms through an exchanger beside it](components/tank-draw-for-heating-through-an-exchanger.yaml), `volume-of-lukewarm-water` · Eq. 1846, p. 1119, as Eq. 1917, p. 1141
+
+- `while-the-demand-lasts` **(chosen)**: Its flow, for the part of the hour in which the networks need heat. That is the heat asked divided by what they can carry in an hour, and at most an hour.
+- `one-hour`: Its flow for a whole hour, however little heat is asked.
+- `one-hour-at-most-the-demand`: For a whole hour, but no more than what gives the heat asked. The heater behind the tank then often gets nothing to do.
+
+Status: Units, and conservation of energy. No official answer known. No effect if the networks carry exactly what is asked.
+
+### Which equations hold for a warm tank with a separate heater behind it?
+
+[Heat that a tank gives to the rooms through an exchanger beside it](components/tank-draw-for-heating-through-an-exchanger.yaml), `equations-of-a-warm-tank` · The first case on p. 1119, which names Eqs. 1894 to 1899
+
+- `those-of-this-sheet` **(chosen)**: Eqs. 1831 to 1836, as without that heater.
+- `those-of-hot-water`: Eqs. 1894 to 1899, which are in the sheet on hot water.
+
+Status: The context settles it.
 
 ### Can the water leave a zone warmer than the zone itself?
 
@@ -3366,6 +3403,15 @@ Status: No official answer known.
 - `d-is-up`: H_d.
 
 Status: Settled by p. 1316.
+
+### If there are several identical tanks, does all the water of the networks run through each exchanger, or a share?
+
+[Plate exchanger between a tank and the heating networks in one hour](components/exchanger-for-heating-in-an-hour.yaml), `several-tanks` · Eq. 1808, p. 1108, against Eq. 1956, p. 1160
+
+- `share-of-one-tank` **(chosen)**: A share. Divide the flow by the number of tanks.
+- `all-the-water`: All of it, the total flow that Eq. 1808 names.
+
+Status: Conservation of mass. No official answer known. No effect with one tank.
 
 ### By which flow is the effectiveness in the test divided?
 
@@ -6774,6 +6820,33 @@ Status: No official answer known for 2020. The previous official text gives it t
 In 2012: Neither table gives a value (pp. 934 and 950).
 
 Status: No official answer known. Medium confidence.
+
+### What is still missing if a pass finds the tank too cool?
+
+[Heat that a tank gives to the rooms through an exchanger beside it](components/tank-draw-for-heating-through-an-exchanger.yaml), `rest-of-a-tank-that-is-too-cool` · Eq. 1840, p. 1119, against Eqs. 1835 and 1798
+
+- `what-was-left` **(chosen)**: What the pass before left, or in the first pass what is asked of one tank.
+- `demand-of-the-hour`: The whole demand of the hour, as printed.
+
+Status: Conservation of energy, and the other sheet. No official answer known. No effect in the first pass with one tank.
+
+### How long does the pump run in an hour with several passes?
+
+[Heat that a tank gives to the rooms through an exchanger beside it](components/tank-draw-for-heating-through-an-exchanger.yaml), `pump-of-an-hour` · Eqs. 1836, 1842 and 1850, pp. 1118 to 1120
+
+- `one-hour-if-any-pass-takes-water` **(chosen)**: One hour if any pass took water, and otherwise not at all.
+- `last-pass-decides`: Each pass writes the value of the hour anew. If the last one finds the tank too cool, the pump has not run.
+
+Status: The text supports it. No official answer known. It is small, 50 Wh for a pump of 50 W.
+
+### How warm is the water that the pump sends back into the tank?
+
+[Heat that a tank gives to the rooms through an exchanger beside it](components/tank-draw-for-heating-through-an-exchanger.yaml), `water-that-enters-the-tank` · Eq. 1832, p. 1118, against p. 1093 and Eq. 1955, p. 1160
+
+- `from-the-exchanger` **(chosen)**: As warm as it leaves the exchanger, theta_retour_ballon.
+- `from-the-networks`: As warm as the water that comes back from the networks. Pass theta_entrant_ch to tank-zones.
+
+Status: Conservation of energy, and the equation for this case. No official answer known.
 
 ### By which flow is the heat divided to find how far the water of the tank cools?
 
@@ -14400,6 +14473,16 @@ In 2012: Table 1, p. 39, has the same minimum, and Eqs. 1, 2, 5, 7 and 10, pp. 4
 
 Status: No official answer known.
 
+### What if more heat is owed than the water of the networks can carry in this hour?
+
+[Heat that a tank gives to the rooms through an exchanger beside it](components/tank-draw-for-heating-through-an-exchanger.yaml), `more-than-the-networks-carry` · Eq. 1831, p. 1118, with Eqs. 1828 and 1829
+
+- `only-what-they-carry` **(chosen)**: Give what warms all their water of the hour to the temperature it must have, over all passes together. The rest stays owed.
+- `each-pass-by-itself`: The same limit for each pass, as if each had an hour of its own.
+- `as-printed`: Give all of it. The page has no limit.
+
+Status: Conservation of energy for the limit itself. Medium confidence that it holds for the hour and not for each pass. No official answer known. No effect in an hour in which nothing was owed before.
+
 ### After how many passes does the hour end if heat is still missing?
 
 [Heat that a coil for hot water takes from a tank of heating water](components/tank-draw-through-a-coil.yaml), `number-of-passes` · §9.12.3.3.4.1, pp. 1143 to 1145, with Figure 190, p. 1129, and p. 1159, against Eq. 1905, p. 1137
@@ -14642,11 +14725,11 @@ Status: No official answer known.
 
 Status: No official answer known.
 
-### Where does the electricity of the pump between the tank and an exchanger for hot water count?
+### Where does the electricity of the pump between the tank and an exchanger beside it count?
 
-[What a storage tank gave, used and lost](components/tank-totals.yaml), `pump-of-an-exchanger` · Eq. 1913, p. 1139, against Eq. 1960, p. 1163
+[What a storage tank gave, used and lost](components/tank-totals.yaml), `pump-of-an-exchanger` · Eq. 1913, p. 1139, and Eqs. 1836 and 1850, pp. 1118 and 1120, against Eq. 1960, p. 1163
 
-- `with-the-hot-water` **(chosen)**: With the hot water, once for each tank.
+- `with-its-use` **(chosen)**: With the use that the exchanger serves, hot water or heating, once for each tank.
 - `not-counted`: Nowhere, as Eq. 1960 does not name it.
 
 Status: No official answer known. No effect without such an exchanger.
@@ -19049,6 +19132,24 @@ Status: The equation. No official answer known.
 In 2012: Eq. 1481 (p. 981) prints “more than”.
 
 Status: The text itself settles it for this tank.
+
+### In a later pass, does the water of the tank cool by the rest that is still missing, or as in the first pass?
+
+[Heat that a tank gives to the rooms through an exchanger beside it](components/tank-draw-for-heating-through-an-exchanger.yaml), `cooling-in-a-later-pass` · Eq. 1831, p. 1118
+
+- `by-the-rest` **(chosen)**: By the rest, spread over the whole hour again. A small rest hardly cools it.
+- `as-much-as-the-networks-need`: Always by what a full flow of the networks takes, for a part of the hour.
+
+Status: The text itself settles it.
+
+### When is a tank with a separate heater behind it too cool to help?
+
+[Heat that a tank gives to the rooms through an exchanger beside it](components/tank-draw-for-heating-through-an-exchanger.yaml), `tank-that-is-no-warmer` · The third case on p. 1120
+
+- `no-warmer-than-the-networks` **(chosen)**: When its water is no warmer than the water that comes back from the networks.
+- `below-the-temperature-asked`: Whenever it is below theta_entree_ech, as the condition reads. The second case would then never apply.
+
+Status: The order of the cases settles it.
 
 ### Does the draw also stop after one pass of lukewarm water if the zone was too small for all of it?
 

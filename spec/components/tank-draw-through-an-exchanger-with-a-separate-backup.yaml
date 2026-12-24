@@ -18,7 +18,7 @@ how_to_use: >
   The pump of the exchanger is in exchanger-for-hot-water-in-an-hour. It counts the time of the draws also if the tank only warms the water a little (Eqs. 1907 and 1908, p. 1137). For heating, Eq. 1850 (p. 1120) counts the whole hour instead.
 
 constants:
-  rho_e: { unit: kg/m**3, value: '998', table: '286', page: 1128, meaning: 'density of water in this sheet. Eqs. 1899 and 1919 print ρw, for the same water. tank-zones uses 1 kg/L, which changes the temperatures by 0.2 % of their fall and loses no heat' }
+  rho_e: { unit: kg/m**3, value: '998', table: '286', page: 1128, meaning: 'density of water in this sheet. Eqs. 1899 and 1919 print ρw, for the same water. tank-zones uses 1 kg/L, so the tank loses 0.2 % more heat than is counted here' }
   c_e: { unit: Wh/(kg*K), value: '1.163', table: '286', page: 1128, meaning: specific heat of water }
   L_per_m3: { unit: L/m**3, value: '1000', basis: Units, meaning: litres in a cubic metre }
   one_hour: { unit: h, value: '1', table: '286', page: 1128, meaning: 'length of a time step, printed th' }

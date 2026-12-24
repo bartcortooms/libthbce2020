@@ -21,6 +21,7 @@ def draw(rng):
         'Q_w_sto_unit_report': str(left),
         'Q_cons': str(used),
         'W_circ_prim': '0' if use == 'heating' or rng.random() < 0.6 else str(rng.randint(1, 60)),
+        'W_circ_prim_ch': '0' if use == 'hot-water' or rng.random() < 0.6 else str(rng.randint(1, 60)),
         'W_aux_pro': str(rng.choice((0, 0, used, rng.randint(0, min(used, 90))))),
         'phi_pertes': pick(rng, -5, 120),
         'Id_pos_gen': rng.choice('01'),
@@ -31,7 +32,7 @@ def draw(rng):
 
 
 ORDINARY = {'id_fou_sto': 'hot-water', 'id_engen': 'electricity', 'theta_c_base': '55', 'Q_req_CH': '0', 'Q_w_sto_unit_report_ch': '0', 'phi_vc_base': '0',
-            'Q_req_ECS': '1500', 'Nb_assembl': '1', 'Q_w_sto_unit_report': '0', 'Q_cons': '1800', 'W_aux_pro': '0', 'W_circ_prim': '0', 'phi_pertes': '56', 'Id_pos_gen': '1',
+            'Q_req_ECS': '1500', 'Nb_assembl': '1', 'Q_w_sto_unit_report': '0', 'Q_cons': '1800', 'W_aux_pro': '0', 'W_circ_prim': '0', 'W_circ_prim_ch': '0', 'phi_pertes': '56', 'Id_pos_gen': '1',
             'theta_b4': '55', 'nbh_report_e_1': '3', 'nbh_temp_sto_insuff_1': '5'}
 
 BUFFER = {**ORDINARY, 'id_fou_sto': 'heating', 'theta_c_base': '45', 'Q_req_ECS': '0', 'Q_req_CH': '4000', 'theta_b4': '45', 'Q_cons': '1300', 'W_aux_pro': '30'}
@@ -42,7 +43,12 @@ NAMED = {
     'pump-of-an-exchanger': {**ORDINARY, 'W_circ_prim': '12'},
     'pumps-of-two-tanks-for-both': {**BOTH, 'Nb_assembl': '2', 'W_circ_prim': '12'},
     'pump-beside-a-boiler': {**BOTH, **BOILER, 'W_circ_prim': '12'},
+    'pump-of-an-exchanger-for-the-rooms': {**BUFFER, 'W_circ_prim_ch': '45'},
+    'pumps-for-the-rooms-and-the-hot-water-with-two-tanks': {**BOTH, 'Nb_assembl': '2', 'W_circ_prim': '12', 'W_circ_prim_ch': '45'},
+    'pump-for-the-rooms-beside-a-boiler': {**BUFFER, **BOILER, 'W_circ_prim_ch': '45'},
     'refused-negative-pump': {**ORDINARY, 'W_circ_prim': '-1'},
+    'refused-negative-pump-for-the-rooms': {**BUFFER, 'W_circ_prim_ch': '-1'},
+    'refused-pump-for-the-rooms-of-a-tank-for-hot-water': {**ORDINARY, 'W_circ_prim_ch': '45'},
     'refused-pump-of-a-buffer': {**BUFFER, 'W_circ_prim': '12'},
     'buffer-with-a-heat-pump': BUFFER,
     'buffer-that-leaves-a-rest': {**BUFFER, 'Q_w_sto_unit_report_ch': '700', 'theta_b4': '36'},

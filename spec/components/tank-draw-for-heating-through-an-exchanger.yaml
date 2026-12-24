@@ -1,0 +1,335 @@
+id: tank-draw-for-heating-through-an-exchanger
+title: Heat that a tank gives to the rooms through an exchanger beside it
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.11.3.3 and 9.11.3.4, with 9.14.3.2.2 (Eq. 1956)
+  sheet: 9.11 C_STO_échangeur_ballon
+summary: >
+  A pump sends water from a storage tank through a plate exchanger, which warms the water of the radiators, and back into the tank.
+  This component does one of up to four passes of an hour. It says how much water is taken, how cool it comes back, how much heat is still missing, and what the pump uses.
+how_often: { is: hour }
+how_to_use: >
+  Use it in the place of tank-draw, or of tank-draw-with-a-separate-backup, for the runs rooms-1 to rooms-4 if a plate exchanger stands between the tank and the heating networks. First run heating-water-at-a-tank and exchanger-for-heating-in-an-hour. Then do four times this component and tank-zones in the run of the same name, with heating as service, and with V_p and theta_retour_ballon from here. The water comes back in zone z_inj_ch (p. 1093). See the reading water-that-enters-the-tank.
+  Four passes hold for a tank with one heater or with a separate one, and for a backup inside that warms half of the tank (Eq. 1950, p. 1157). For any other tank passes-of-a-tank gives the number: do the passes after the fourth like the fourth.
+  All passes can always be done: once the draw has been stopped, or nothing is left to give, a pass takes nothing.
+  After rooms-4, Q_w_sto_unit_report is what one tank could not give, and W_circ_prim the electricity of its pump. Both go to tank-totals. What is missing is asked again in the next hour. With a separate heater behind the tank, that heater gives it in this hour.
+  The heat of an hour is limited to what warms all the water of the networks to its temperature. After hours in which too little was given, more can be owed. The rest then stays owed, although the tank is warm. A separate heater gets that rest too, and it cannot pass it on either.
+  Left out: two tanks in a row (p. 1162), a coil in the tank (Eqs. 1851 to 1865), and an exchanger for hot water, for which see tank-draw-through-an-exchanger.
+
+constants:
+  rho_w: { unit: kg/m**3, value: '998', table: '285', page: 1116, meaning: 'density of water in this sheet. tank-zones uses 1 kg/L, so the tank loses 0.2 % more heat than is counted here' }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '285', page: 1116, meaning: specific heat of water }
+  one_hour: { unit: h, value: '1', table: '285', page: 1116, meaning: 'length of a time step, printed th. Eqs. 1831, 1833 and 1846 leave it out, and the units need it' }
+  L_per_m3: { unit: L/m**3, value: '1000', basis: Units, meaning: litres in a cubic metre }
+
+inputs:
+  passage: { unit: choice, one_of: [first, later], meaning: 'whether this is the first pass of the hour, as in tank-draw. The name is ours' }
+  appoint: { unit: choice, one_of: [separate, other], meaning: 'separate if an instantaneous heater stands behind the exchanger (Type_prod_stockage 3, p. 1155), so that lukewarm water is useful too. other for every other tank. The name and the words are ours' }
+  Q_req_CH: { unit: Wh, from: generation-control.Q_req, run: heating, meaning: 'heat for the rooms asked of all the identical tanks together in this hour, with what was owed. It is the same in all passes of the hour' }
+  Nb_assembl: { unit: '1', meaning: 'number of identical tanks, as in exchanger-for-heating-in-an-hour. 1 in a house' }
+  qv_unit: { unit: m**3/h, from: exchanger-for-heating-in-an-hour, meaning: 'flow of the networks through the exchanger of one tank, printed qv_aval' }
+  theta_entrant: { unit: degC, from: heating-water-at-a-tank.theta_entrant_ch, meaning: 'temperature of the water that comes back from the networks and enters the exchanger' }
+  qv_prim: { unit: m**3/h, meaning: 'flow of the pump between the tank and its exchanger, as in exchanger-for-heating-in-an-hour' }
+  eps_eff: { unit: '1', from: exchanger-for-heating-in-an-hour, meaning: effectiveness of the exchanger in this hour }
+  theta_entree_ech: { unit: degC, from: exchanger-for-heating-in-an-hour, meaning: 'temperature that the water of the tank must have when it enters the exchanger (Eq. 1829). Eq. 1843 uses the same symbol for the temperature that it has' }
+  Pw_circ_prim: { unit: W, meaning: 'power of the pump between the tank and its exchanger (Table 285, p. 1115). The sheet gives no default' }
+  z_p_ch: { unit: '1', meaning: 'zone from which the heating takes its water, from 1 at the bottom to 4 at the top, printed zp,ch, as in tank-draw' }
+  V_z: { unit: L, from: tank-losses, meaning: 'volume of the smallest zone, printed Vz,min' }
+  Q_report_before: { unit: Wh, from: tank-draw-for-heating-through-an-exchanger.Q_w_sto_unit_report, run: rooms-1, step: run, meaning: 'heat still missing after the pass before, for one tank. Pass 0 if rounding left it just below 0. The link is that of rooms-2. rooms-3 takes it from rooms-2, and rooms-4 from rooms-3. No effect in the first pass' }
+  puisage_before: { unit: choice, one_of: [goes-on, stopped], from: tank-draw-for-heating-through-an-exchanger.puisage, run: rooms-1, step: run, meaning: 'whether an earlier pass has stopped the draw, in the same way. No effect in the first pass. The name is ours' }
+  W_circ_prim_before: { unit: Wh, from: tank-draw-for-heating-through-an-exchanger.W_circ_prim, run: rooms-1, step: run, meaning: 'electricity of the pump after the pass before, in the same way. No effect in the first pass. The name is ours' }
+
+runs:
+  rooms-1: { page: '1118, 1160', meaning: 'the first pass for the heating. passage is first. It starts from the temperatures that the last draw of hot water left, or from the end of the previous hour if the tank makes no hot water' }
+  rooms-2: { page: '1118, 1160', meaning: 'the second. passage is later, and the tank is as rooms-1 of tank-zones left it' }
+  rooms-3: { page: '1118, 1160', meaning: the third in the same way }
+  rooms-4: { page: '1118, 1157', meaning: 'the fourth and last (Eq. 1950). The names of the runs are ours, and those of tank-draw' }
+
+state:
+  theta_b1_before: { unit: degC, from: tank-zones.theta_b1, serves: { tank-zones.theta_b1: rooms-1 }, run: heating, step: run, meaning: 'temperature of zone 1, at the bottom, before this pass. It counts only if the heating takes its water there. The link holds for rooms-1 if the tank makes no hot water. The next passes take it from the run of tank-zones before them', initial: { is: 50, because: note on p. 1092 } }
+  theta_b2_before: { unit: degC, from: tank-zones.theta_b2, serves: { tank-zones.theta_b2: rooms-1 }, run: heating, step: run, meaning: 'the same for zone 2', initial: { is: 50, because: note on p. 1092 } }
+  theta_b3_before: { unit: degC, from: tank-zones.theta_b3, serves: { tank-zones.theta_b3: rooms-1 }, run: heating, step: run, meaning: 'the same for zone 3', initial: { is: 50, because: note on p. 1092 } }
+  theta_b4_before: { unit: degC, from: tank-zones.theta_b4, serves: { tank-zones.theta_b4: rooms-1 }, run: heating, step: run, meaning: 'the same for zone 4, at the top', initial: { is: 50, because: note on p. 1092 } }
+
+equations:
+  theta_sortie_ballon: { unit: degC, eq: '1830, 1843', page: '1118, 1119', is: theta_b4_before if z_p_ch == 4 else (theta_b3_before if z_p_ch == 3 else (theta_b2_before if z_p_ch == 2 else theta_b1_before)), meaning: 'temperature of the zone from which the water is taken, before this pass. The words under Eq. 1834 name it after the pass, which cannot be meant: it depends on what is taken' }
+  Q_w_sto_unit_h: { unit: Wh, eq: '1956', page: 1160, is: Q_req_CH / Nb_assembl, meaning: 'heat asked of one tank in this hour, printed Qw_sto_unit(h)' }
+  Q_w_sto_unit: { unit: Wh, eq: '1793, 1796', page: '1105, 1106', is: Q_w_sto_unit_h if passage == 'first' else Q_report_before, meaning: 'heat still missing at the start of this pass, printed Qw_sto_unit(i), and Qreq(i) in Eq. 1835' }
+  qv_min: { unit: m**3/h, eq: '1829, 1844', page: '1118, 1119', is: 'min(qv_unit, qv_prim)', meaning: 'the smaller of the two flows. The name is ours' }
+  Q_ech_max: { unit: Wh, basis: 'Ours, from Eqs. 1827 to 1829: what the exchanger passes in an hour if the water of the tank enters as warm as asked', is: eps_eff * qv_min * one_hour * rho_w * c_w * (theta_entree_ech - theta_entrant), meaning: 'heat that brings all the water of the networks of this hour to the temperature it must have. The name is ours' }
+  Q_a_donner: { unit: Wh, eq: '1831', page: 1118, is: Q_w_sto_unit, meaning: 'heat that this pass tries to give. The name is ours. See the reading more-than-the-networks-carry' }
+  eau:
+    unit: choice
+    one_of: [warm, lukewarm, too-cool, nothing-to-give]
+    basis: 'The cases of pp. 1118 to 1120. The names are ours'
+    is: >
+      'nothing-to-give' if (passage == 'later' and puisage_before == 'stopped') or Q_a_donner == 0
+      else ('warm' if theta_sortie_ballon >= theta_entree_ech
+      else ('lukewarm' if appoint == 'separate' and theta_sortie_ballon > theta_entrant else 'too-cool'))
+    meaning: 'warm: the tank alone suffices, unless its warm water runs out. lukewarm: the heater behind it must help. too-cool: nothing is taken. nothing-to-give: the draw has been stopped, or no heat is left to give. See the reading tank-that-is-no-warmer'
+  theta_retour_ballon:
+    unit: degC
+    eq: '1831, 1832, 1837, 1844, 1845'
+    page: '1118, 1119'
+    is: >
+      theta_entree_ech + Q_a_donner / (qv_prim * one_hour * rho_w * c_w) if eau == 'warm'
+      else (theta_sortie_ballon - eps_eff * qv_min / qv_prim * (theta_sortie_ballon - theta_entrant) if eau == 'lukewarm' else theta_sortie_ballon)
+    meaning: 'temperature at which the water leaves the exchanger and comes back to the tank. If nothing is taken it has no effect. It is then that of the zone, where Eq. 1837 prints that of the air around the tank. See the reading water-that-has-given-heat'
+  duree: { unit: h, basis: 'Missing in Eq. 1846, p. 1119. The name is ours', is: one_hour, meaning: 'time for which the pump takes lukewarm water. See the reading volume-of-lukewarm-water' }
+  V_puisage:
+    unit: L
+    eq: '1833, 1838, 1846'
+    page: '1118, 1119'
+    is: >
+      qv_prim * one_hour * L_per_m3 * (theta_entree_ech - theta_retour_ballon) / (theta_sortie_ballon - theta_retour_ballon) if eau == 'warm'
+      else (qv_prim * duree * L_per_m3 if eau == 'lukewarm' else 0 * V_z)
+    meaning: 'water to take from the tank. A valve mixes water that comes back into warm water, so that it enters the exchanger with theta_entree_ech'
+  V_p: { unit: L, eq: '1834, 1839, 1847', page: '1118, 1119', is: 'min(V_puisage, V_z)', meaning: 'water taken in this pass, at most one zone, and given back at once' }
+  Q_w_sto_unit_report: { unit: Wh, eq: '1835, 1840, 1848', page: '1118, 1119, 1120', is: Q_req_CH if eau == 'too-cool' else Q_w_sto_unit - V_p / L_per_m3 * rho_w * c_w * (theta_sortie_ballon - theta_retour_ballon), meaning: 'heat still missing after this pass, printed Qrest(i) and Qw_sto_unit_report(i). See the reading rest-of-a-tank-that-is-too-cool' }
+  puisage: { unit: choice, one_of: [goes-on, stopped], eq: '1841, 1849', page: '1119, 1120', is: "'goes-on' if eau == 'warm' else 'stopped'", meaning: 'whether another pass may follow, printed ArretPuisage. One pass of lukewarm water is the last' }
+  W_circ_prim:
+    unit: Wh
+    eq: '1836, 1842, 1850'
+    page: '1118, 1119, 1120'
+    is: >
+      Pw_circ_prim * one_hour if eau == 'warm' or eau == 'lukewarm'
+      else (W_circ_prim_before if passage == 'later' and eau == 'nothing-to-give' else 0 * Pw_circ_prim * one_hour)
+    meaning: 'electricity of the pump of one tank in this hour, so far. See the reading pump-of-an-hour'
+
+outputs: [theta_retour_ballon, V_p, Q_w_sto_unit_report, puisage, W_circ_prim]
+
+readings:
+  water-that-has-given-heat:
+    kind: error
+    question: Does the water of the tank leave the exchanger cooler or warmer than it enters?
+    where: Eq. 1831, p. 1118, against Eqs. 1833 and 1835, and Eq. 1844, p. 1119
+    options:
+      cooler:
+        says: Cooler, by the heat that it gives.
+        sets:
+          theta_retour_ballon: >
+            theta_entree_ech - Q_a_donner / (qv_prim * one_hour * rho_w * c_w) if eau == 'warm'
+            else (theta_sortie_ballon - eps_eff * qv_min / qv_prim * (theta_sortie_ballon - theta_entrant) if eau == 'lukewarm' else theta_sortie_ballon)
+      as-printed:
+        says: Warmer. The page has a plus.
+        effect: as-printed
+    chosen: cooler
+    because: >
+      (C) The water gives heat, so it cools. With a minus, Eqs. 1833 to 1835 give exactly the heat asked. With the plus the tank would take heat out of the networks, and what is missing would double in each pass. Eq. 1844 of the same sheet has a minus.
+    status: Conservation of energy. No official answer known.
+  more-than-the-networks-carry:
+    kind: gap
+    question: What if more heat is owed than the water of the networks can carry in this hour?
+    where: Eq. 1831, p. 1118, with Eqs. 1828 and 1829
+    options:
+      only-what-they-carry:
+        says: Give what warms all their water of the hour to the temperature it must have, over all passes together. The rest stays owed.
+        sets:
+          Q_a_donner: 'max(0 * Q_w_sto_unit, min(Q_w_sto_unit, Q_ech_max - (Q_w_sto_unit_h - Q_w_sto_unit)))'
+      each-pass-by-itself:
+        says: The same limit for each pass, as if each had an hour of its own.
+        sets:
+          Q_a_donner: 'min(Q_w_sto_unit, Q_ech_max)'
+      as-printed:
+        says: Give all of it. The page has no limit.
+        effect: as-printed
+    chosen: only-what-they-carry
+    because: >
+      (C) Without a limit the water of the tank would come back colder than the water that cools it. An example: 9000 Wh asked, networks from 30 to 40 °C with 0.4 m³/h, 0.5 m³/h from the tank, and effectiveness 0.8. The equation gives 27.0 °C. With the limit, 4643 Wh, it is 34.5 °C, exactly what this exchanger can do.
+      The passes divide one hour, and the water of the networks flows only once in it. Against it, the page says nothing of a limit, and Eq. 1831 treats each pass as a whole hour. With each-pass-by-itself no pass is impossible, but four of them can give four times what the networks carry.
+    status: Conservation of energy for the limit itself. Medium confidence that it holds for the hour and not for each pass. No official answer known. No effect in an hour in which nothing was owed before.
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: each-pass-by-itself
+      against: 'Eq. 1831 (p. 1118) divides the heat of each pass by the flow of a whole hour, so it treats every pass as an hour. Nothing on pp. 1117 to 1120 limits the passes together.'
+  cooling-in-a-later-pass:
+    kind: wording
+    question: In a later pass, does the water of the tank cool by the rest that is still missing, or as in the first pass?
+    where: Eq. 1831, p. 1118
+    options:
+      by-the-rest:
+        says: By the rest, spread over the whole hour again. A small rest hardly cools it.
+      as-much-as-the-networks-need:
+        says: Always by what a full flow of the networks takes, for a part of the hour.
+        sets:
+          theta_retour_ballon: >
+            theta_entree_ech - Q_ech_max / (qv_prim * one_hour * rho_w * c_w) if eau == 'warm'
+            else (theta_sortie_ballon - eps_eff * qv_min / qv_prim * (theta_sortie_ballon - theta_entrant) if eau == 'lukewarm' else theta_sortie_ballon)
+          V_puisage: >
+            qv_prim * one_hour * L_per_m3 * Q_a_donner / Q_ech_max * (theta_entree_ech - theta_retour_ballon) / (theta_sortie_ballon - theta_retour_ballon) if eau == 'warm'
+            else (qv_prim * duree * L_per_m3 if eau == 'lukewarm' else 0 * V_z)
+    chosen: by-the-rest
+    because: >
+      Eq. 1831 names the heat of the pass, Qw_sto_unit(i), and Eq. 1796 makes that the rest. The heat of each pass is right in both. Against it, more water moves through the tank and mixes it more: just at theta_entree_ech a pass moves the flow of a whole hour, however little is asked.
+    status: The text itself settles it.
+  rest-of-a-tank-that-is-too-cool:
+    kind: contradiction
+    question: What is still missing if a pass finds the tank too cool?
+    where: Eq. 1840, p. 1119, against Eqs. 1835 and 1798
+    options:
+      what-was-left:
+        says: What the pass before left, or in the first pass what is asked of one tank.
+        sets:
+          Q_w_sto_unit_report: Q_w_sto_unit - V_p / L_per_m3 * rho_w * c_w * (theta_sortie_ballon - theta_retour_ballon)
+      demand-of-the-hour:
+        says: The whole demand of the hour, as printed.
+        effect: as-printed
+    chosen: what-was-left
+    because: >
+      (C) The heat that earlier passes gave would be asked again, and each of several tanks would owe the demand of all. (A) Eqs. 1798 and 1803 (pp. 1106 and 1107) keep what was left. tank-draw-through-an-exchanger has the same choice for Eq. 1903.
+    status: Conservation of energy, and the other sheet. No official answer known. No effect in the first pass with one tank.
+  pump-of-an-hour:
+    kind: contradiction
+    question: How long does the pump run in an hour with several passes?
+    where: Eqs. 1836, 1842 and 1850, pp. 1118 to 1120
+    options:
+      one-hour-if-any-pass-takes-water:
+        says: One hour if any pass took water, and otherwise not at all.
+        sets:
+          W_circ_prim: >
+            Pw_circ_prim * one_hour if eau == 'warm' or eau == 'lukewarm'
+            else (W_circ_prim_before if passage == 'later' else 0 * Pw_circ_prim * one_hour)
+      last-pass-decides:
+        says: Each pass writes the value of the hour anew. If the last one finds the tank too cool, the pump has not run.
+        effect: as-printed
+    chosen: one-hour-if-any-pass-takes-water
+    because: >
+      (A) Page 1118 counts the pump over the time step, not over the pass, and Eq. 1836 has done so when Eq. 1842 comes. A pass that takes nothing does not undo what the pump did. Four passes are not four hours either. The hour is whole also if lukewarm water runs for a part of it: Eq. 1850 prints it so. In an hour without a demand there is no pass, so the pump rests. Against it, the last equation in the order of the page is the one that stays.
+    status: The text supports it. No official answer known. It is small, 50 Wh for a pump of 50 W.
+  volume-of-lukewarm-water:
+    kind: error
+    question: How much water does the pump take from a tank that is only lukewarm?
+    where: Eq. 1846, p. 1119, as Eq. 1917, p. 1141
+    options:
+      while-the-demand-lasts:
+        says: Its flow, for the part of the hour in which the networks need heat. That is the heat asked divided by what they can carry in an hour, and at most an hour.
+        sets:
+          duree: "min(one_hour, Q_a_donner / Q_ech_max * one_hour) if eau == 'lukewarm' else one_hour"
+      one-hour:
+        says: Its flow for a whole hour, however little heat is asked.
+        effect: as-printed
+      one-hour-at-most-the-demand:
+        says: For a whole hour, but no more than what gives the heat asked. The heater behind the tank then often gets nothing to do.
+        sets:
+          duree: "min(one_hour, Q_a_donner / (eps_eff * qv_min * rho_w * c_w * (theta_sortie_ballon - theta_entrant))) if eau == 'lukewarm' else one_hour"
+    chosen: while-the-demand-lasts
+    because: >
+      (C) The page sets a volume equal to a flow, so a time is missing. With a whole hour, a small demand would leave less than nothing for the heater. With this time the tank and the heater give the same water its heat one after the other, as in tank-draw-through-an-exchanger-with-a-separate-backup. Eqs. 1802 and 1806 (p. 1107) size the draw in the same way without an exchanger, for the heating too. An example: 1000 Wh asked, networks from 35 to 45 °C with 0.4 m³/h, 0.5 m³/h from a tank at 44 °C, and effectiveness 0.8. The tank gives 720 Wh and the heater 280 Wh. With a whole hour the tank would give 3343 Wh.
+      Against it, the water of the networks flows the whole hour here, other than hot water. A whole hour is then the literal time, and the heat could simply be cut to what is asked. The tank would then give all of it, although it is too cool to reach the temperature that must leave.
+    status: Units, and conservation of energy. No official answer known. No effect if the networks carry exactly what is asked.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: one-hour-at-most-the-demand
+      against: 'Table 285 (p. 1116) gives this sheet a time step of one hour, and Eq. 1850 (p. 1120) counts the pump for all of it. The volume of a whole hour is then the flow times that hour.'
+  equations-of-a-warm-tank:
+    kind: error
+    question: Which equations hold for a warm tank with a separate heater behind it?
+    where: The first case on p. 1119, which names Eqs. 1894 to 1899
+    options:
+      those-of-this-sheet:
+        says: Eqs. 1831 to 1836, as without that heater.
+      those-of-hot-water:
+        says: Eqs. 1894 to 1899, which are in the sheet on hot water.
+        effect: not-calculated
+    chosen: those-of-this-sheet
+    because: >
+      (A) The page says that the tank alone suffices, and this sheet has its own equations for that. The others start from the flows and the temperatures of hot water. The heat of a pass is the same unless the zone limits the water.
+    status: The context settles it.
+  water-that-enters-the-tank:
+    kind: contradiction
+    question: How warm is the water that the pump sends back into the tank?
+    where: Eq. 1832, p. 1118, against p. 1093 and Eq. 1955, p. 1160
+    options:
+      from-the-exchanger:
+        says: As warm as it leaves the exchanger, theta_retour_ballon.
+      from-the-networks:
+        says: As warm as the water that comes back from the networks. Pass theta_entrant_ch to tank-zones.
+        effect: elsewhere
+        in: tank-zones
+    chosen: from-the-exchanger
+    because: >
+      (A) Eq. 1832 says it for this very exchanger, and p. 1117 calls it the temperature that enters the tank. Figure 198 (p. 1158) shows the same. (C) With the temperature of the networks the tank would lose more heat than they get. An example: 100 L taken at 55 °C, back from the exchanger at 37.3 °C, and networks at 30 °C. They get 2051 Wh, but the tank would lose 2902 Wh.
+      Against it, the heading on p. 1093 names a draw through an exchanger too, and its line for the heating makes no exception.
+    status: Conservation of energy, and the equation for this case. No official answer known.
+  tank-that-is-no-warmer:
+    kind: wording
+    question: When is a tank with a separate heater behind it too cool to help?
+    where: The third case on p. 1120
+    options:
+      no-warmer-than-the-networks:
+        says: When its water is no warmer than the water that comes back from the networks.
+      below-the-temperature-asked:
+        says: Whenever it is below theta_entree_ech, as the condition reads. The second case would then never apply.
+        effect: not-calculated
+    chosen: no-warmer-than-the-networks
+    because: >
+      The case starts with “Sinon”, after the case of a tank that is warmer than the networks. The page then names Eqs. 1836 to 1842. Eq. 1836 lets the pump run and Eq. 1842 stops it, so 1837 to 1842 must be meant, as on p. 1119.
+    status: The order of the cases settles it.
+
+domain:
+  - { require: Q_req_CH >= 0 and Q_report_before >= 0, because: a tank is asked for heat and not for cold }
+  - { require: "passage == 'first' or Q_report_before * Nb_assembl <= Q_req_CH * (1 + 1 / 1000000000)", because: 'what is still missing is a part of what was asked. The billionth is ours, for rounding' }
+  - { require: Nb_assembl >= 1 and floor(Nb_assembl) == Nb_assembl, because: it is a number of tanks }
+  - { require: z_p_ch == 1 or z_p_ch == 2 or z_p_ch == 3 or z_p_ch == 4, because: the tank has four zones }
+  - { require: qv_unit >= 0 and qv_prim > 0 and V_z > 0, because: 'the networks flow or stand still, the pump moves water, and a zone holds some' }
+  - { require: eps_eff >= 0 and eps_eff <= 1, because: 'an exchanger passes a part of the greatest possible heat, and 0 before water has flowed for the first time' }
+  - { require: qv_unit > 0 or eps_eff == 0, because: 'without flow nothing passes. exchanger-for-heating-in-an-hour gives 0 then' }
+  - { require: theta_entrant <= theta_entree_ech, because: 'the networks are heated. exchanger-for-heating-in-an-hour guarantees it' }
+  - { require: Pw_circ_prim >= 0 and W_circ_prim_before >= 0, because: a pump uses electricity }
+
+properties:
+  - name: heat is either given or still missing
+    zero: Q_w_sto_unit - Q_w_sto_unit_report - V_p / L_per_m3 * rho_w * c_w * (theta_sortie_ballon - theta_retour_ballon)
+  - name: the exchanger passes no more than either of the two flows can carry
+    true: Q_ech_max <= qv_unit * one_hour * rho_w * c_w * (theta_entree_ech - theta_entrant) and Q_ech_max <= qv_prim * one_hour * rho_w * c_w * (theta_entree_ech - theta_entrant)
+  - name: a pass takes at most one zone
+    true: V_p >= 0 and V_p <= V_z
+  - name: the heat missing never grows and never falls below nothing, apart from rounding
+    true: Q_w_sto_unit_report <= Q_w_sto_unit and Q_w_sto_unit_report * 1000000000 >= 0 * Q_w_sto_unit - Q_w_sto_unit
+  - name: all passes together give at most what the networks carry
+    true: Q_w_sto_unit_h - Q_w_sto_unit_report <= max(Q_ech_max, Q_w_sto_unit_h - Q_w_sto_unit) + Q_w_sto_unit_h / 1000000000
+  - name: the water comes back cooler than it left the tank, but not colder than that of the networks
+    when: V_p > 0
+    true: theta_retour_ballon <= theta_sortie_ballon and theta_retour_ballon + (theta_entree_ech - theta_entrant) / 1000000000 >= theta_entrant
+  - name: a warm tank with a zone that is large enough gives all that can be given
+    when: eau == 'warm' and V_p < V_z
+    zero: Q_w_sto_unit - Q_w_sto_unit_report - Q_a_donner
+  - name: a lukewarm tank gives the part of the heat that its temperature allows
+    when: eau == 'lukewarm' and V_p < V_z
+    zero: (Q_w_sto_unit - Q_w_sto_unit_report) * (theta_entree_ech - theta_entrant) - Q_a_donner * (theta_sortie_ballon - theta_entrant)
+  - name: without a separate heater a tank below the temperature asked gives nothing
+    when: appoint == 'other' and theta_sortie_ballon < theta_entree_ech
+    true: V_p == 0 and puisage == 'stopped'
+  - name: with one too, if it is no warmer than the networks
+    when: theta_sortie_ballon <= theta_entrant and theta_entrant < theta_entree_ech
+    true: V_p == 0 and puisage == 'stopped'
+  - name: after the draw has been stopped nothing changes
+    when: passage == 'later' and puisage_before == 'stopped'
+    true: V_p == 0 and Q_w_sto_unit_report == Q_report_before and W_circ_prim == W_circ_prim_before and puisage == 'stopped'
+  - name: networks that have never flowed get nothing
+    when: qv_unit == 0
+    true: V_p == 0 and puisage == 'stopped'
+  - name: once the networks have all that they carry, the draw stops
+    when: Q_w_sto_unit_h - Q_w_sto_unit >= Q_ech_max
+    true: V_p == 0 and puisage == 'stopped'
+  - name: the water leaves the zone that the project says
+    true: (z_p_ch != 1 or theta_sortie_ballon == theta_b1_before) and (z_p_ch != 2 or theta_sortie_ballon == theta_b2_before) and (z_p_ch != 3 or theta_sortie_ballon == theta_b3_before)
+  - name: the pump runs for an hour if water is taken
+    when: V_p > 0
+    true: W_circ_prim == Pw_circ_prim * one_hour
+  - name: and not at all if the first pass takes none
+    when: passage == 'first' and V_p == 0
+    true: W_circ_prim == 0
+  - name: twice the tank, the flows and the heat give twice the water
+    scale: { by: '2', of: [V_z, qv_unit, qv_prim, Q_req_CH, Q_report_before], grows: [V_p, Q_w_sto_unit_report] }
+  - name: only differences of temperature matter
+    shift: { by: '-3', of: [theta_b1_before, theta_b2_before, theta_b3_before, theta_b4_before, theta_entrant, theta_entree_ech], outputs: [theta_retour_ballon] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: 'Rounding only. A program in double precision may leave 1e-12 Wh, or as little below 0, where the exact rest is 0. Take that for 0 before the next pass, or puisage may say goes-on where nothing is left. Where the zone is within 1e-12 °C of theta_entree_ech or theta_entrant it may take the other case.'

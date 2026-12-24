@@ -1,0 +1,104 @@
+id: exchanger-for-heating-in-an-hour
+title: Plate exchanger between a tank and the heating networks in one hour
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.11.3.2 and the start of 9.11.3.3
+  sheet: 9.11 C_STO_échangeur_ballon
+summary: >
+  A plate exchanger can stand between a storage tank and the pipes of the heating. The water of the tank and that of the radiators then never mix.
+  This component says for one hour which part of the greatest possible heat the exchanger passes, and how warm the water of the tank must be when it enters.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour, after heating-water-at-a-tank and before the passes of tank-draw-for-heating-through-an-exchanger. All results are for one tank and its exchanger.
+  Sheet 9.12 has its own equations for hot water: see exchanger-for-hot-water-in-an-hour. This one is for the heating (p. 1114, and p. 1108).
+  In an hour in which the networks stand still but heat is owed, heating-water-at-a-tank keeps the flow and the temperatures of the last hour with flow (p. 1108), and this component uses them.
+  Before water has flowed for the first time qv_aval is 0. Nothing can be given then, and eps_eff is 0.
+
+constants:
+  rho_w: { unit: kg/m**3, value: '998', table: '285', page: 1116, meaning: 'density of water in this sheet, printed ρw in the table and ρe in Eq. 1825' }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '285', page: 1116, meaning: specific heat of water }
+
+inputs:
+  qv_aval: { unit: m**3/h, from: heating-water-at-a-tank, meaning: 'flow in all the heating networks together (Eq. 1808, p. 1108)' }
+  theta_entrant: { unit: degC, from: heating-water-at-a-tank.theta_entrant_ch, meaning: 'temperature of the water that comes back from the networks and enters the exchanger. Eq. 1829 prints it once as θretour,aval and once as θentrant' }
+  theta_depart_aval: { unit: degC, from: heating-water-at-a-tank.theta_depart_aval_ch, meaning: temperature that the water must have when it leaves for the networks }
+  Nb_assembl: { unit: '1', meaning: 'number of identical tanks, each with its exchanger, as in tank-draw. 1 in a house' }
+  UA_ech: { unit: W/K, meaning: 'heat that the exchanger of one tank passes for each degree, at its nominal flows (Table 285, p. 1114). The sheet gives no default' }
+  qv_prim: { unit: m**3/h, meaning: 'flow of the pump between the tank and its exchanger, always the same (Table 285, p. 1115)' }
+
+equations:
+  qv_unit: { unit: m**3/h, eq: '1808', page: 1108, is: qv_aval, meaning: 'flow of the networks through the exchanger of one tank. The name is ours. See the reading several-tanks' }
+  qv_min: { unit: m**3/h, eq: '1825', page: 1117, is: 'min(qv_unit, qv_prim)', meaning: 'the smaller of the two flows. The name is ours' }
+  NUT: { unit: '1', eq: '1825', page: 1117, is: 3600 * UA_ech / (rho_w * c_w * qv_min) if qv_unit > 0 else 0 * UA_ech / (rho_w * c_w * qv_prim), meaning: 'number of transfer units in this hour. See the reading factor-3600' }
+  R_d: { unit: '1', eq: '1826', page: 1118, is: 'qv_min / max(qv_unit, qv_prim)', meaning: ratio of the two flows }
+  eps_eff: { unit: '1', eq: '1827, 1828', page: 1118, is: NUT / (NUT + 1) if R_d == 1 else (1 - exp(-NUT * (1 - R_d))) / (1 - R_d * exp(-NUT * (1 - R_d))), meaning: 'effectiveness in this hour, for two flows in opposite directions. 0 without flow' }
+  theta_entree_ech: { unit: degC, eq: '1829', page: 1118, is: theta_entrant + qv_unit / (eps_eff * qv_min) * (theta_depart_aval - theta_entrant) if qv_unit > 0 else theta_depart_aval, meaning: 'temperature that the water of the tank must have when it enters the exchanger. Without flow it has no effect' }
+
+outputs: [qv_unit, eps_eff, theta_entree_ech]
+
+readings:
+  several-tanks:
+    kind: contradiction
+    question: If there are several identical tanks, does all the water of the networks run through each exchanger, or a share?
+    where: Eq. 1808, p. 1108, against Eq. 1956, p. 1160
+    options:
+      share-of-one-tank:
+        says: A share. Divide the flow by the number of tanks.
+        sets:
+          qv_unit: qv_aval / Nb_assembl
+      all-the-water:
+        says: All of it, the total flow that Eq. 1808 names.
+        effect: as-printed
+    chosen: share-of-one-tank
+    because: >
+      (C) Eq. 1956 gives each tank its part of the heat, and the same water cannot run through several exchangers beside each other. flow-of-hot-water-draws has the same reading for hot water. Against it, Eq. 1808 speaks of the total flow in the networks.
+    status: Conservation of mass. No official answer known. No effect with one tank.
+  factor-3600:
+    kind: error
+    question: What does the factor 3600 in the number of transfer units do?
+    where: Eq. 1825, p. 1117, against Eq. 1852, p. 1122
+    options:
+      left-out:
+        says: Nothing. Leave it out.
+        sets:
+          NUT: UA_ech / (rho_w * c_w * qv_min) if qv_unit > 0 else 0 * UA_ech / (rho_w * c_w * qv_prim)
+      as-printed:
+        says: Keep it. Every exchanger is then almost perfect.
+        effect: as-printed
+    chosen: left-out
+    because: >
+      (C) With flows in m³/h and the specific heat in Wh, the units are right without it. It belongs to a specific heat in joules. Eq. 1852 for a coil in the same sheet has no such factor. For hot water the factor stands in two equations and cancels out. Here UA_ech is entered, and it does not.
+    status: Units. No official answer known.
+
+domain:
+  - { require: qv_aval >= 0 and qv_prim > 0, because: 'water flows from the networks or stands still, and the pump moves water' }
+  - { require: UA_ech > 0, because: an exchanger passes heat }
+  - { require: Nb_assembl >= 1 and floor(Nb_assembl) == Nb_assembl, because: it is a number of tanks }
+  - { require: theta_entrant <= theta_depart_aval, because: 'networks that heat send back water that is not warmer than what they got. Both are equal in pipes at rest' }
+
+properties:
+  - name: an exchanger passes a part of the greatest possible heat
+    true: eps_eff >= 0 and eps_eff <= 1
+  - name: water that enters as warm as asked warms the water of the networks to the temperature it must have
+    when: qv_aval > 0
+    zero: eps_eff * qv_min * (theta_entree_ech - theta_entrant) - qv_unit * (theta_depart_aval - theta_entrant)
+  - name: the water of the tank must be at least as warm as what leaves for the networks
+    true: theta_entree_ech + 0.000000001 * (theta_depart_aval - theta_entrant) >= theta_depart_aval
+  - name: the tanks together serve all the water of the networks
+    zero: qv_unit * Nb_assembl - qv_aval
+  - name: networks that stand still take nothing
+    when: qv_aval == 0
+    true: eps_eff == 0 and qv_unit == 0 and theta_entree_ech == theta_depart_aval
+  - name: a larger exchanger needs no warmer tank
+    rises: { by: '-50', of: [UA_ech], outputs: [theta_entree_ech] }
+  - name: only differences of temperature matter
+    shift: { by: '4', of: [theta_entrant, theta_depart_aval], outputs: [theta_entree_ech] }
+  - name: twice the flows through twice the exchanger change no temperature
+    scale: { by: '2', of: [qv_aval, qv_prim, UA_ech], grows: [qv_unit] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: 'Rounding. Where the two flows are almost equal, Eq. 1828 divides two small numbers and loses digits: at a difference of one part in a million about 1e-10 is left. Take Eq. 1827 only if they are exactly equal, as the page says.'
