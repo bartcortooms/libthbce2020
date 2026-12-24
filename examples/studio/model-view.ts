@@ -131,6 +131,7 @@ const table = /* glsl */ `
 uniform vec3 colour;
 uniform float day;
 uniform float reach;
+uniform vec2 rim;
 uniform vec2 plan[24];
 uniform int corners;
 varying vec3 vWay;
@@ -151,7 +152,7 @@ float apart(vec2 p) {
 }
 void main() {
   float far = length(vSpot.xy) / reach;
-  float fallen = day * (1. - getShadowMask()) * .3 * (1. - smoothstep(1.25, 1.85, far));
+  float fallen = day * (1. - getShadowMask()) * .3 * (1. - smoothstep(rim.x, rim.y, far));
   // Close to the house the table sees less sky.
   float close = .2 * exp(-max(0., apart(vSpot.xy)) * 1.9);
   float dark = 1. - (1. - fallen) * (1. - close);
@@ -210,6 +211,8 @@ interface Part {
 }
 /** The three-dimensional scene of one house. */
 function build(model: Model, rotation: number) {
+  /** Where a long shadow fades out, in times the radius of the house: at the horizon when that is drawn. */
+  const rim = new Vector2(1.25, 1.85)
   const scene = new Scene(),
     plot = new Group(),
     house = new Group(),
@@ -268,6 +271,7 @@ function build(model: Model, rotation: number) {
         ...shared,
         colour: { value: triple(palette.ink) },
         reach: { value: model.radius },
+        rim: { value: rim },
         plan: { value: plan },
         corners: { value: Math.min(24, outline.length) }
       },
@@ -297,7 +301,7 @@ function build(model: Model, rotation: number) {
   camera.updateProjectionMatrix()
   scene.add(sun, sun.target)
   sun.target.position.set(0, 0, model.top / 2)
-  return { scene, house, plot, sun, shared, parts }
+  return { scene, house, plot, sun, shared, parts, rim }
 }
 /** Towards the sun, with x to the east and y to the north. */
 export const wayTo = ([height, from]: Sun) =>
@@ -439,6 +443,7 @@ export function modelView(massing: Massing) {
         canvas.style.height = tall + 'px'
       }
       ;[width, height, box, dome] = [wide, tall, place, around]
+      if (dome) made.rim.set(dome * 0.7, dome)
     },
     draw({ azimuth, tilt = 27, sun, shut: closed = 0, colour, on }: Sight) {
       const gl = context()

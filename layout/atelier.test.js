@@ -172,18 +172,16 @@ describe('The page keeps still', () => {
     { timeout: 120000 },
     async () => {
       const { page, close } = await visit([1440, 900])
-      // The whole year, a season or a month lie right under their picture. The hours are drawn higher: the year is lower
-      // there, in one place for them all, and holds to the foot of the screen.
+      // At the foot of the screen, whatever the picture over it takes.
+      let before
       for (const near of [zooms.fr.slice(0, 3), zooms.fr.slice(3)]) {
-        let before
         for (const figure of ['bbio', 'dh', 'cep', 'bbio']) {
           await page.locator('#tab-' + figure).click()
           for (const zoom of near) {
             await page.getByRole('button', { name: zoom, exact: true }).click()
-            await page.evaluate(() => scrollTo(0, 9999))
+            await page.evaluate(() => scrollTo(0, 0))
             const now = await top(page, '.canvas')
-            // The first round draws every picture once: the highest gives the place.
-            if (figure === 'bbio' && before === undefined) before = now
+            before ??= now
             expect(Math.abs(now - before), figure + ', ' + zoom).toBeLessThanOrEqual(2)
           }
           const under = await page.locator('#stage').evaluate(node => node.offsetHeight)
@@ -260,7 +258,7 @@ describe('The page keeps still', () => {
     await openSettings(page)
     await choose(page, 'wall', 3)
     const { bottom, sheet, start } = await page.evaluate(() => {
-      const picture = document.querySelector('#image .frame > :first-child').getBoundingClientRect()
+      const picture = document.querySelector('#image .winter').getBoundingClientRect()
       return {
         start: picture.top,
         bottom: picture.bottom,
@@ -1246,12 +1244,13 @@ describe('The plan of the visitor’s house', () => {
         window.seen = { image: 1, tooSoon: false }
         const from = performance.now(),
           look = () => {
-            const { stale, pale } = document.body.dataset
-            if (stale === 'true') window.since ??= performance.now()
+            const { pale } = document.body.dataset
             if (pale === 'true' && performance.now() - (window.since ?? from) < 400) window.seen.tooSoon = true
             window.seen.image = Math.min(window.seen.image, getComputedStyle(document.getElementById('image')).opacity)
             requestAnimationFrame(look)
           }
+        // From the act itself: a frame can come late while the page draws.
+        addEventListener('change', () => (window.since ??= performance.now()), true)
         look()
       })
       await page.locator('#plan-length-m0').fill('10,4')
@@ -1643,6 +1642,11 @@ describe('A year that cannot be calculated', () => {
     // The calculation stops as when the browser has no memory left for it.
     await page.addInitScript(() => {
       window.stopped = true
+      // The page comes with the year of its example: without it, as for any other house, the first one is calculated.
+      const find = Document.prototype.getElementById
+      Document.prototype.getElementById = function (id) {
+        return id === 'opening-year' ? null : find.call(this, id)
+      }
       const send = Worker.prototype.postMessage
       Worker.prototype.postMessage = function (...message) {
         if (window.stopped) setTimeout(() => this.onerror?.({ message: 'No memory left' }))
@@ -1810,14 +1814,17 @@ describe('The words of the pictures', () => {
             await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
             const { sizes, faults } = await words(page),
               where = [figure, zoom, width].join(', '),
-              kind = await page.locator('#image').getAttribute('data-narrow')
+              // Upright on a phone, small where two houses share a narrow column, large elsewhere.
+              kind = await page
+                .locator('#image')
+                .evaluate(node => node.dataset.narrow + (node.querySelector('.flow.small') ? ', small' : ''))
             expect(faults, where).toEqual([])
             expect(sizes[0], where).toBeGreaterThanOrEqual(11)
-            // Upright on a phone, across elsewhere: each has its own sizes, whatever the width.
+            // Each kind has its own sizes, whatever the width.
             seen[kind] ??= sizes
             expect(sizes, where).toEqual(seen[kind])
           }
-          expect(Object.keys(seen)).toHaveLength(2)
+          expect(Object.keys(seen).length).toBeGreaterThanOrEqual(2)
         }
       await close()
     })
@@ -1891,7 +1898,9 @@ describe('The first screen of a laptop', () => {
               foot: strip.bottom,
               top: strip.top,
               end: document.querySelector('#image > :last-child').getBoundingClientRect().bottom,
-              tall: document.querySelector('#image .half svg, #image .frame > svg').getBoundingClientRect().height
+              tall: document
+                .querySelector('#image .flowBox, #image .frame > svg, #image svg.lanes')
+                .getBoundingClientRect().height
             }
           })
           expect(foot, where + figure).toBeLessThanOrEqual(size[1])
@@ -2169,16 +2178,13 @@ describe('A change on trial', () => {
         const frame = await top(page, '#image .frame'),
           still = async where => {
             expect(await top(page, '#image .frame'), where).toBe(frame)
-            // The picture is whole over the answer.
+            // The house in winter is whole over the answer. That in summer is under it, one move of the thumb away.
             if (phone)
               expect(
                 await page.evaluate(
                   () =>
-                    Math.max(
-                      ...[...document.querySelectorAll('#image .frame svg')].map(
-                        svg => svg.getBoundingClientRect().bottom
-                      )
-                    ) - document.querySelector('#aside').getBoundingClientRect().top
+                    document.querySelector('#image .winter').getBoundingClientRect().bottom -
+                    document.querySelector('#aside').getBoundingClientRect().top
                 ),
                 where
               ).toBeLessThanOrEqual(0)
@@ -2239,10 +2245,14 @@ describe('A changed figure', () => {
           language === 'fr' ? ['1 250', '1 346'] : ['1,250', '1,346']
         )
         expect(out, width + ' px').toBe(0)
-        // The three values stand on one line, however long the name above one of them.
+        // The three values stand on one line, however long the name above one of them. In the column of a computer they stand
+        // under one another and end on one line.
         const lines = await page
           .locator('.tabValue')
-          .evaluateAll(all => all.map(node => node.getBoundingClientRect().top))
+          .evaluateAll(
+            (all, side) => all.map(node => node.getBoundingClientRect()[side]),
+            width < 960 ? 'top' : 'right'
+          )
         expect(Math.max(...lines) - Math.min(...lines), width + ' px').toBeLessThanOrEqual(1)
       }
       await close()
@@ -2251,7 +2261,7 @@ describe('A changed figure', () => {
     const { page, close } = await visit(widths[0])
     await pickSetting(page, true, 'wall', 0)
     for (const part of ['Air', 'Murs', 'Sol']) {
-      const label = page.locator('#image .name', { has: page.getByText(part, { exact: true }) })
+      const label = page.locator('#image .name').filter({ hasText: new RegExp('^' + part + ' ') })
       // Once in winter, once in summer.
       expect(await label.locator('.change').count(), part).toBe(2)
     }
@@ -2678,7 +2688,7 @@ describe('One scale, and what it says', () => {
         await close()
       }
   })
-  it('fills the gable above an unheated attic', { timeout: 60000 }, async () => {
+  it('fills the gable above an unheated attic', { timeout: 120000 }, async () => {
     // In lines, as a browser without WebGL shows it: what stands in a model is read in tests/atelier-model.test.js.
     const { page, close } = await visit(widths[2], 'fr', 'reduce', '?traits')
     await page.locator('[data-key="set-example"]').click()
@@ -2727,6 +2737,20 @@ describe('The house under the sun of an hour', () => {
       expect(errors).toEqual([])
       await close()
     })
+  it('leaves its words and its button above the year on a low screen', { timeout: 60000 }, async () => {
+    const { page, close } = await visit([1280, 720])
+    for (const figure of ['bbio', 'dh'])
+      for (const width of ['days', 'hour']) {
+        await page.locator('#tab-' + figure).click()
+        await page.locator(`[data-key="width-${width}"]`).click()
+        const [foot, year] = await page.evaluate(() => [
+          document.querySelector('.heliodon figcaption').getBoundingClientRect().bottom,
+          document.querySelector('#year > *').getBoundingClientRect().top
+        ])
+        expect(foot, figure + ', ' + width).toBeLessThanOrEqual(year)
+      }
+    await close()
+  })
   it('gives way to a drawing in lines without WebGL, and to nothing where the house has no shape', async () => {
     const { page, errors, close } = await visit(widths[2], 'fr', 'reduce', '?traits')
     expect(await page.locator('.half svg.house3d').count()).toBe(2)

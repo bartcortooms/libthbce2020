@@ -429,6 +429,22 @@ export function flowPicture({
     const change = item.value - Math.max(0, (item.enters ? 1 : -1) * (before[item.id] ?? 0))
     return Math.abs(change) >= 1 ? signed(change, 0) : undefined
   }
+  /**
+   * Where the amount and the change of a band stand when they leave the line of its name. Where the picture is small a
+   * longer line would run into the house or over its band. What changed then stands on the band, or under a thin one, and
+   * beside the house so does an amount that has no room. In a low picture, as on a phone, the next name follows at once
+   * under a thin band: there the change ends the line.
+   */
+  function linesOf(item: Stream, side: Side, words: string, { room, y }: { room: number; y: number }) {
+    if (!small || side === 'up' || side === 'down') return {}
+    const next = {
+        x: side === 'left' ? from + 10 : to - 10,
+        y: room > 17 ? item.at + 4.5 : item.at + room / 2 + 13
+      },
+      beside = Math.abs(y - level) < house.width * 0.36
+    if (beside && (words + ' ' + n(item.value, 0)).length * 6.7 > house.x + 6) return { amount: next }
+    return room > 17 || H > 250 ? { change: next } : {}
+  }
   /** The name and the amount over the end of a band, or beside the head of an upright one. */
   function label(item: Stream, side: Side, words: string) {
     const change = changeOf(item),
@@ -441,26 +457,13 @@ export function flowPicture({
         down: [mid + room / 2 + gap + 2, low - 3, 'start']
       }[side] as [number, number, 'start' | 'end'],
       node = text(x, y, words + (small ? '' : wayOf(item.id, item.enters)) + ' ', 'word', anchor)
-    // Where the picture is small a longer line would run into the house or over its band. What changed then stands on the
-    // band, or under a thin one, and beside the house so does an amount that has no room.
-    const amount = n(item.value, 0) + (small ? '' : ' kWh'),
-      flat = small && (side === 'left' || side === 'right'),
-      beside = flat && Math.abs(y - level) < house.width * 0.36,
-      apart = beside && (words + ' ' + amount).length * 6.7 > house.x + 6,
-      next = {
-        x: x + (side === 'left' ? 10 : -10),
-        y: room > 17 ? item.at + 4.5 : item.at + room / 2 + 13
-      }
-    node.append(s('tspan.val', apart ? next : {}, amount))
-    if (change)
-      node.append(
-        s(
-          // On the red of heating and the blue of cooling the words are white.
-          'tspan.change' + (flat && isNeed(item.id) && item.size > 17 ? '.onNeed' : ''),
-          flat && !apart ? next : { dx: small ? 4 : 6 },
-          change
-        )
-      )
+    const { amount, change: moved } = linesOf(item, side, words, { room, y })
+    node.append(s('tspan.val', amount ?? {}, n(item.value, 0) + (small ? '' : ' kWh')))
+    if (change) {
+      // On the red of heating and the blue of cooling the words are white.
+      const onNeed = moved && isNeed(item.id) && item.size > 17 ? '.onNeed' : ''
+      node.append(s('tspan.change' + onNeed, moved ?? { dx: small ? 4 : 6 }, change))
+    }
     return node
   }
   /** One stream: its band, how wide it was, and its name. */

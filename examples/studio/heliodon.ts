@@ -29,26 +29,24 @@ const shutOf = (run: Run, warm: boolean): Series | undefined =>
   (warm ? run.curves.summer?.shut : undefined) ?? run.curves.need?.shut ?? run.curves.summer?.shut
 
 function wordsOf([height, from]: Sun, shut: number, hasShutters: boolean) {
-  const sun =
-    height > 0.5
-      ? L(
-          `Soleil à ${n(height, 0)}° de haut, au ${windOf(from)}. Nuages non dessinés.`,
-          `Sun ${n(height, 0)}° high, in the ${windOf(from)}. Clouds are not drawn.`
-        )
-          .replace('au est', 'à l’est')
-          .replace('au ouest', 'à l’ouest')
-      : L('Le soleil est couché', 'The sun is down')
-  const share = Math.round(100 * shut)
-  return [
-    sun,
-    !hasShutters
-      ? ''
-      : share < 1
-        ? L('Volets ouverts', 'Shutters open')
-        : share > 98
-          ? L('Volets fermés', 'Shutters closed')
-          : L(`Volets fermés à ${share}\u00a0%`, `Shutters ${share}% closed`)
-  ].filter(Boolean)
+  const up = height > 0.5,
+    share = Math.round(100 * shut)
+  const sun = up
+    ? L(`Soleil à ${n(height, 0)}° de haut, au ${windOf(from)}`, `Sun ${n(height, 0)}° high, in the ${windOf(from)}`)
+        .replace('au est', 'à l’est')
+        .replace('au ouest', 'à l’ouest')
+    : L('Le soleil est couché', 'The sun is down')
+  const shutters = !hasShutters
+    ? ''
+    : share < 1
+      ? L('Volets ouverts', 'Shutters open')
+      : share > 98
+        ? L('Volets fermés', 'Shutters closed')
+        : L(`Volets fermés à ${share}\u00a0%`, `Shutters ${share}% closed`)
+  // What the drawing leaves out, as long as there is a sun to hide.
+  return [sun, [shutters, up ? L('Nuages non dessinés', 'Clouds not drawn') : ''].filter(Boolean).join('. ')].filter(
+    Boolean
+  )
 }
 
 interface Asked {

@@ -66,7 +66,7 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
     const model = heliodon({
       run,
       W: second,
-      H: Math.round(Math.min(low ? 180 : 280, second * 0.62)),
+      H: Math.round(Math.min(low ? 140 : 280, second * 0.62)),
       hour,
       warm: state.fig === 'dh',
       rows: dayRows(hour),

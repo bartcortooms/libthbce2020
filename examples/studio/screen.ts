@@ -30,12 +30,14 @@ export const toHeadline = () =>
 const wide = 880
 /** The picture of the whole year, which leaves room for its sum and for the year under it. */
 const ofYear = () => document.body.dataset.near === '0'
-/** The picture is drawn narrow on a phone, and wherever its column is no wider than one. That of the year takes less. */
-export const isNarrow = () => el('stage').clientWidth < (phone() ? wide : ofYear() ? 640 : 740)
+/** The least room in which a picture is laid out across: with less it stands upright, and none is ever scaled down. */
+const across = () => (ofYear() ? 600 : 740)
+/** The picture is drawn narrow on a phone, and wherever its column is no wider than one. */
+export const isNarrow = () => (phone() ? el('stage').clientWidth < wide : el('image').clientWidth < across())
 /** The width a picture is drawn at: the width it has, so that its words keep one size and its shapes take the rest. */
 export const breadth = (narrow: boolean) => {
   const has = el('image').clientWidth
-  return narrow ? Math.max(330, Math.min(840, has)) : Math.max(ofYear() ? 600 : 790, Math.min(1720, has))
+  return narrow ? Math.max(330, Math.min(840, has)) : Math.max(across(), Math.min(1720, has))
 }
 /** The height of a picture of the year. On a computer its sum and the year under it stay on the first screen: `least` is what it has at any height. */
 export const roomFor = (least: number, wanted: number) =>

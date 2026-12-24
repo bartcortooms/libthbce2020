@@ -70,7 +70,10 @@ function steady(root: HTMLElement) {
   }
   root.style.minHeight = ''
   if (narrow) return
-  tallest = Math.max(tallest, root.offsetHeight)
+  // The year stands at the foot of the screen under every picture, also under one that leaves room.
+  const strip = document.querySelector('.strip')?.getBoundingClientRect(),
+    spare = strip ? innerHeight - scrollY - strip.bottom : 0
+  tallest = Math.max(tallest, root.offsetHeight + Math.max(0, Math.floor(spare)))
   root.style.minHeight = tallest + 'px'
 }
 
