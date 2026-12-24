@@ -52,3 +52,4 @@ export { importRsee, inspectRsee, rseeResults, RseeImportError, type RseeImport,
   type RseeUnrecognised, type RseeCoverage, type RseeVerdict, type RseeDifference } from './rsee.js'
 export { importRseeSummer, type RseeSummerImport, type RseeSummerNote, type RseeSummerCode } from './rsee-summer.js'
 export { importRseeEnergy, type RseeEnergyImport, type RseeEnergyOptions, type RseeEnergyNote, type RseeEnergyCode } from './rsee-energy.js'
+export type { CarPark, CarParkFanSpeed, CarParkHours, CarParkInstallation, CarParkUse } from './method/core/car-park.js'

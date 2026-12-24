@@ -17,6 +17,17 @@ Th-B calculates [bioclimatic needs](bbio.md), Th-C follows the energy consumed b
   - **End of the heating season.** The 672-hour test adds the heat asked of both generations, each at its own entry: radiators with pipe losses, electric emitter without. Previous shortfalls are left out, as in AMB-061.
   - **Restart after a setback.** The electric emitter is the only generator of its generation, so its electricity is counted during a restart, by the same exception as AMB-081. This choice adds about 0.3 % to the electricity of an example house whose electric emitter serves 7 % of the floor. Applied to the letter, the exclusion would supply heat that nobody accounts for. A backup in the heat pump's own generation stays excluded.
 - **AMB-090 · Status of the auxiliary power in a study file** (§8.23.3.6.1, Eqs. 1277 and 1278). A study file gives the auxiliary power of a heat pump as a share, *Taux*, with a status. The calculation text reads 0 as certified, 1 as justified and 2 as the default of 0.02. The Titre V nomenclature that has the field name `Statut_Taux_Ch` also gives 0 for certified. One other table (§8.23.2) gives 0 for the default. `importRseeEnergy` follows the first two and says so. On the synthetic house of the tests, with a certified share of 0.015, the default would raise Cep by 2 %.
+- **AMB-091 · Car parks in a study file** (§§10.3.2 and 10.4.2, Tableaux 320 and 322). The tables name the variables but not every code of the file.
+  - `Type_Parking` 0 is read as interior and 1 as exterior. `Pec_ins` is read in kW, like the other powers of a study file, although the table gives W.
+  - `IsParamEclHdDefaut` and the other flags of that kind are read as 1 for the default and 0 for the written value, as Tableau 320 says. The sentence above Eq. 2326 says the opposite for the fans. With the default for detection, the hours written in the file are not used, because the default is no detection.
+  - Hours of detection are read as pairs of a first and a last legal hour, the last excluded, so `0 24` is the whole day. Any other code in `Type_PlagDse` or `Type_PlagDwe` is refused.
+- **AMB-092 · What the car park adds to a house** (§§10.3.3, 10.4.3 and 13.2, Eqs. 2327–2354, 2510 and 2511).
+  - **Share.** §10.3.3.7 shares over the zones « du bâtiment », §10.3.3.8 and §10.4.3 over « des zones ». A car park belongs to the project, so the share is SREF of the house over SREF of all zones of the project, whatever the use of the car park.
+  - **Use.** Its light counts as lighting and its fans as ventilation, as Eqs. 2510 and 2511 print. A study file can write them under the movement of occupants instead. Cep and Cep,nr are the same either way.
+  - **Movements at 8 o'clock.** The text above Tableau 321 sets them to zero from 0:00 to 8:00, and the table has a column 8 with a value. The table is followed: only with that column do the movements of a day add up to 2 for each place of a dwelling and 7.5 for a shop.
+  - **Opening hours.** { 9 ; 18 } means 9:00 to 19:00 and { 0 ; 23 } the whole day, as the words beside them say.
+  - **Closed car parks.** A light that stays on while the car park is closed runs at full power, also in daylight (Eq. 2353 as printed). The fans of a shop follow the movements on Sunday too, because §10.3 looks at the calendar of open days only, and that has no closed day.
+  - **Fans above the high speed.** The power is not capped (Eq. 2342 as printed).
 
 ## Domestic hot water and storage
 
