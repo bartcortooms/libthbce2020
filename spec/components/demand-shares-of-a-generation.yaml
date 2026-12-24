@@ -21,7 +21,8 @@ how_to_use: >
   With one group every share is 1, and this component can be left out.
   The sum over the groups is 1 only if the shares of the groups in each shared network add up to 1.
   For heating and cooling Q_req_gr is the part of this generation in Q_req_gen_ch and Q_req_gen_fr of demand-of-a-group-on-the-generators, which adds up all generations of a group for its seasons. That component needs no share of the demand. This one gives it, because the energy that is used without any demand must be shared too.
-  Left out: the share of heating and hot water together (Eq. 1492, p. 950), which serves cogeneration, and solar tanks for both uses (Eq. 1520, p. 955).
+  The share of heating and hot water together (Eq. 1492, p. 950) is in electricity-of-a-generation-by-group.
+  Left out: solar tanks for both uses (Eq. 1520, p. 955).
 
 indexes:
   dp: 'shared networks between this generation and the groups, for this service, printed dp, or dp-e for hot water'

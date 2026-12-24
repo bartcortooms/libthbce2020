@@ -1,0 +1,5127 @@
+{
+ "component": "gas-absorption-heat-pump-part-load-data",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-114-justified-heating-exchanger-0",
+   "why": "test values corrected",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.42,
+    "Pabs_pivot": 25200,
+    "Statut_LR": "justified",
+    "LRcontmin": 0.47,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.97,
+    "Statut_Paux0": "justified",
+    "Val_Paux0": 41,
+    "Statut_Pertes": "justified",
+    "Val_Pertes40": 1040,
+    "Statut_Rdtcomb": "justified",
+    "Val_Rdtcomb": 0.94,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.57,
+    "Ccp_util": 0.873,
+    "Paux0": 45.1,
+    "Pertes40": 1144,
+    "Rdtcomb": 0.893,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   }
+  },
+  {
+   "id": "reader-115-justified-hot-water-exchanger-0",
+   "why": "test values corrected",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "hot-water-brine-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.08,
+    "Pabs_pivot": 24100,
+    "Statut_LR": "justified",
+    "LRcontmin": 0.47,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.97,
+    "Statut_Paux0": "justified",
+    "Val_Paux0": 41,
+    "Statut_Pertes": "justified",
+    "Val_Pertes40": 1040,
+    "Statut_Rdtcomb": "justified",
+    "Val_Rdtcomb": 0.94,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "LRcontmin_util": 0.57,
+    "Ccp_util": 0.873,
+    "Paux0": 45.1,
+    "Pertes40": 1144,
+    "Rdtcomb": 0.846,
+    "D_eq": 2.9,
+    "D_fou0": 6
+   },
+   "readings": {
+    "running-time-for-hot-water": "of-the-emitters"
+   }
+  },
+  {
+   "id": "reader-116-justified-heating-exchanger-1",
+   "why": "test values corrected",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.42,
+    "Pabs_pivot": 25200,
+    "Statut_LR": "justified",
+    "LRcontmin": 0.47,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.97,
+    "Statut_Paux0": "justified",
+    "Val_Paux0": 41,
+    "Statut_Pertes": "justified",
+    "Val_Pertes40": 1040,
+    "Statut_Rdtcomb": "justified",
+    "Val_Rdtcomb": 0.94,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.57,
+    "Ccp_util": 0.873,
+    "Paux0": 45.1,
+    "Pertes40": 1144,
+    "Rdtcomb": 0.914,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   }
+  },
+  {
+   "id": "reader-117-justified-hot-water-exchanger-1",
+   "why": "test values corrected",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "hot-water-brine-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.08,
+    "Pabs_pivot": 24100,
+    "Statut_LR": "justified",
+    "LRcontmin": 0.47,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.97,
+    "Statut_Paux0": "justified",
+    "Val_Paux0": 41,
+    "Statut_Pertes": "justified",
+    "Val_Pertes40": 1040,
+    "Statut_Rdtcomb": "justified",
+    "Val_Rdtcomb": 0.94,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "LRcontmin_util": 0.57,
+    "Ccp_util": 0.873,
+    "Paux0": 45.1,
+    "Pertes40": 1144,
+    "Rdtcomb": 0.893,
+    "D_eq": 2.9,
+    "D_fou0": 6
+   },
+   "readings": {
+    "running-time-for-hot-water": "of-the-emitters"
+   }
+  },
+  {
+   "id": "reader-118-justified-hot-water-exchanger-1-p20b",
+   "why": "test values corrected",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "hot-water-brine-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.08,
+    "Pabs_pivot": 24100,
+    "Statut_LR": "justified",
+    "LRcontmin": 0.47,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.97,
+    "Statut_Paux0": "justified",
+    "Val_Paux0": 41,
+    "Statut_Pertes": "justified",
+    "Val_Pertes40": 1040,
+    "Statut_Rdtcomb": "justified",
+    "Val_Rdtcomb": 0.89,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "LRcontmin_util": 0.57,
+    "Ccp_util": 0.873,
+    "Paux0": 45.1,
+    "Pertes40": 1144,
+    "Rdtcomb": 0.8455,
+    "D_eq": 2.9,
+    "D_fou0": 6
+   },
+   "readings": {
+    "running-time-for-hot-water": "of-the-emitters"
+   }
+  },
+  {
+   "id": "reader-119-justified-cooling",
+   "why": "test values corrected",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 0.64,
+    "Pabs_pivot": 27500,
+    "Statut_LR": "justified",
+    "LRcontmin": 0.47,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.97,
+    "Statut_Paux0": "justified",
+    "Val_Paux0": 41,
+    "Statut_Pertes": "justified",
+    "Val_Pertes40": 1040,
+    "Statut_Rdtcomb": "justified",
+    "Val_Rdtcomb": 0.94,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "LRcontmin_util": 0.57,
+    "Ccp_util": 0.873,
+    "Paux0": 45.1,
+    "Pertes40": 1144,
+    "Rdtcomb": 0.893,
+    "D_eq": 0.5,
+    "D_fou0": 6
+   }
+  },
+  {
+   "id": "reader-121-justified-lrcontmin-above-1-p17b",
+   "why": "measured 0.95 + 0.1",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.42,
+    "Pabs_pivot": 25200,
+    "Statut_LR": "justified",
+    "LRcontmin": 0.95,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.97,
+    "Statut_Paux0": "justified",
+    "Val_Paux0": 41,
+    "Statut_Pertes": "justified",
+    "Val_Pertes40": 1040,
+    "Statut_Rdtcomb": "justified",
+    "Val_Rdtcomb": 0.94,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 0.873,
+    "Paux0": 45.1,
+    "Pertes40": 1144,
+    "Rdtcomb": 0.893,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "readings": {
+    "minimum-load-above-full-load": "capped"
+   }
+  },
+  {
+   "id": "reader-122-default-heating-exchanger-0",
+   "why": "default values, small machine beyond 20 kW",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.42,
+    "Pabs_pivot": 25200,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 41.2149473684211,
+    "Pertes40": 1212.12210526316,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   }
+  },
+  {
+   "id": "reader-123-default-hot-water-exchanger-0",
+   "why": "default values",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "hot-water-brine-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.08,
+    "Pabs_pivot": 24100,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "LRcontmin_util": 0.65,
+    "Ccp_util": 0.75,
+    "Paux0": 34.2830526315789,
+    "Pertes40": 1203.42547368421,
+    "Rdtcomb": 0.8,
+    "D_eq": 2.9,
+    "D_fou0": 6
+   },
+   "readings": {
+    "running-time-for-hot-water": "of-the-emitters"
+   }
+  },
+  {
+   "id": "reader-124-default-heating-exchanger-1",
+   "why": "default values, small machine beyond 20 kW",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.42,
+    "Pabs_pivot": 25200,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 41.2149473684211,
+    "Pertes40": 1212.12210526316,
+    "Rdtcomb": 0.935,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   }
+  },
+  {
+   "id": "reader-125-default-hot-water-exchanger-1",
+   "why": "default values",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "hot-water-brine-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.08,
+    "Pabs_pivot": 24100,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "LRcontmin_util": 0.65,
+    "Ccp_util": 0.75,
+    "Paux0": 34.2830526315789,
+    "Pertes40": 1203.42547368421,
+    "Rdtcomb": 0.92,
+    "D_eq": 2.9,
+    "D_fou0": 6
+   },
+   "readings": {
+    "running-time-for-hot-water": "of-the-emitters"
+   }
+  },
+  {
+   "id": "reader-126-default-burner-p16b",
+   "why": "default burner, words against code",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "on-off",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.42,
+    "Pabs_pivot": 25200,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 41.2149473684211,
+    "Pertes40": 1212.12210526316,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   }
+  },
+  {
+   "id": "reader-127-default-large-heating",
+   "why": "default values between the limits, two machines",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.42,
+    "Pabs_pivot": 100000,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 116.684210526316,
+    "Pertes40": 2497.89473684211,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   }
+  },
+  {
+   "id": "reader-128-default-large-heating-p18b",
+   "why": "default values between the limits, two machines",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.42,
+    "Pabs_pivot": 100000,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 116.684210526316,
+    "Pertes40": 2376.84210526316,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "readings": {
+    "losses-of-a-medium-machine": "from-twenty"
+   }
+  },
+  {
+   "id": "reader-130-default-large-heating-p19b",
+   "why": "default values between the limits, two machines",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.42,
+    "Pabs_pivot": 100000,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 86.8421052631579,
+    "Pertes40": 1989.47368421053,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "readings": {
+    "nominal-power": "gas-at-the-pivot"
+   }
+  },
+  {
+   "id": "reader-132-default-large-hot-water",
+   "why": "default values between the limits, two machines",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "hot-water-brine-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.08,
+    "Pabs_pivot": 100000,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "LRcontmin_util": 0.65,
+    "Ccp_util": 0.75,
+    "Paux0": 92.5263157894737,
+    "Pertes40": 2294.94736842105,
+    "Rdtcomb": 0.8,
+    "D_eq": 2.9,
+    "D_fou0": 6
+   },
+   "readings": {
+    "running-time-for-hot-water": "of-the-emitters"
+   }
+  },
+  {
+   "id": "reader-133-default-large-hot-water-p18b",
+   "why": "default values between the limits, two machines",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "hot-water-brine-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.08,
+    "Pabs_pivot": 100000,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "LRcontmin_util": 0.65,
+    "Ccp_util": 0.75,
+    "Paux0": 92.5263157894737,
+    "Pertes40": 2161.78947368421,
+    "Rdtcomb": 0.8,
+    "D_eq": 2.9,
+    "D_fou0": 6
+   },
+   "readings": {
+    "running-time-for-hot-water": "of-the-emitters",
+    "losses-of-a-medium-machine": "from-twenty"
+   }
+  },
+  {
+   "id": "reader-135-default-large-cooling",
+   "why": "default values between the limits, two chillers",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 0.64,
+    "Pabs_pivot": 100000,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 169.333333333333,
+    "Pertes40": 2207.36842105263,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 6
+   }
+  },
+  {
+   "id": "reader-136-default-large-cooling-p19b",
+   "why": "default values between the limits, two chillers",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 0.64,
+    "Pabs_pivot": 100000,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 283.333333333333,
+    "Pertes40": 3078.94736842105,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 6
+   },
+   "readings": {
+    "nominal-power": "gas-at-the-pivot"
+   }
+  },
+  {
+   "id": "reader-138-default-heating-pnom-9",
+   "why": "default values about the limits of (1364), (1365)",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1,
+    "Pabs_pivot": 9000,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   }
+  },
+  {
+   "id": "reader-139-default-heating-pnom-15",
+   "why": "default values about the limits of (1364), (1365)",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1,
+    "Pabs_pivot": 15000,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   }
+  },
+  {
+   "id": "reader-140-default-heating-pnom-15-p18b",
+   "why": "default values about the limits of (1364), (1365)",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1,
+    "Pabs_pivot": 15000,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "readings": {
+    "losses-of-a-medium-machine": "from-twenty"
+   }
+  },
+  {
+   "id": "reader-142-default-heating-pnom-20",
+   "why": "default values about the limits of (1364), (1365)",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1,
+    "Pabs_pivot": 20000,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   }
+  },
+  {
+   "id": "reader-143-default-heating-pnom-20-p18b",
+   "why": "default values about the limits of (1364), (1365)",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1,
+    "Pabs_pivot": 20000,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "readings": {
+    "losses-of-a-medium-machine": "from-twenty"
+   }
+  },
+  {
+   "id": "reader-145-default-heating-pnom-20-5",
+   "why": "default values about the limits of (1364), (1365)",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1,
+    "Pabs_pivot": 20500.0,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30.3552631578947,
+    "Pertes40": 1027.10526315789,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   }
+  },
+  {
+   "id": "reader-146-default-heating-pnom-20-5-p18b",
+   "why": "default values about the limits of (1364), (1365)",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1,
+    "Pabs_pivot": 20500.0,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30.3552631578947,
+    "Pertes40": 906.052631578947,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "readings": {
+    "losses-of-a-medium-machine": "from-twenty"
+   }
+  },
+  {
+   "id": "reader-148-default-heating-pnom-399-5",
+   "why": "default values about the limits of (1364), (1365)",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1,
+    "Pabs_pivot": 399500.0,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 299.644736842105,
+    "Pertes40": 5615,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   }
+  },
+  {
+   "id": "reader-149-default-heating-pnom-399-5-p18b",
+   "why": "default values about the limits of (1364), (1365)",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1,
+    "Pabs_pivot": 399500.0,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 299.644736842105,
+    "Pertes40": 5493.94736842105,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "readings": {
+    "losses-of-a-medium-machine": "from-twenty"
+   }
+  },
+  {
+   "id": "reader-151-default-heating-pnom-400",
+   "why": "default values about the limits of (1364), (1365)",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1,
+    "Pabs_pivot": 400000,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 300,
+    "Pertes40": 5500,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   }
+  },
+  {
+   "id": "reader-152-default-cooling-pnom-10",
+   "why": "default values about the limits of (1364), (1365)",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1,
+    "Pabs_pivot": 10000,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 6
+   }
+  },
+  {
+   "id": "reader-153-default-cooling-pnom-20",
+   "why": "default values about the limits of (1364), (1365)",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1,
+    "Pabs_pivot": 20000,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 1142.10526315789,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 6
+   }
+  },
+  {
+   "id": "reader-154-default-cooling-pnom-199-5",
+   "why": "default values about the limits of (1364), (1365)",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1,
+    "Pabs_pivot": 199500.0,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 598.416666666667,
+    "Pertes40": 5487.8947368421,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 6
+   }
+  },
+  {
+   "id": "reader-155-default-cooling-pnom-200",
+   "why": "default values about the limits of (1364), (1365)",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1,
+    "Pabs_pivot": 200000,
+    "Statut_LR": "default",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 1,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 600,
+    "Pertes40": 5500,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 6
+   }
+  },
+  {
+   "id": "reader-table-227-ch1",
+   "why": "the numbers of Table 227 and Figure 167 for this machine",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.42,
+    "Pabs_pivot": 25200,
+    "Statut_LR": "justified",
+    "LRcontmin": 0.47,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.97,
+    "Statut_Paux0": "justified",
+    "Val_Paux0": 41,
+    "Statut_Pertes": "justified",
+    "Val_Pertes40": 1040,
+    "Statut_Rdtcomb": "justified",
+    "Val_Rdtcomb": 0.94,
+    "Typo_emetteur": "1"
+   },
+   "expect": {
+    "D_eq": 0.5,
+    "D_fou0": 32
+   }
+  },
+  {
+   "id": "reader-table-227-ch2",
+   "why": "the numbers of Table 227 and Figure 167 for this machine",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water-hot",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.42,
+    "Pabs_pivot": 25200,
+    "Statut_LR": "justified",
+    "LRcontmin": 0.47,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.97,
+    "Statut_Paux0": "justified",
+    "Val_Paux0": 41,
+    "Statut_Pertes": "justified",
+    "Val_Pertes40": 1040,
+    "Statut_Rdtcomb": "justified",
+    "Val_Rdtcomb": 0.94,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "D_eq": 0.5,
+    "D_fou0": 19
+   }
+  },
+  {
+   "id": "reader-table-227-ch3",
+   "why": "the numbers of Table 227 and Figure 167 for this machine",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-brine-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.42,
+    "Pabs_pivot": 25200,
+    "Statut_LR": "justified",
+    "LRcontmin": 0.47,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.97,
+    "Statut_Paux0": "justified",
+    "Val_Paux0": 41,
+    "Statut_Pertes": "justified",
+    "Val_Pertes40": 1040,
+    "Statut_Rdtcomb": "justified",
+    "Val_Rdtcomb": 0.94,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "D_eq": 1.3,
+    "D_fou0": 6
+   }
+  },
+  {
+   "id": "reader-table-227-ch4",
+   "why": "the numbers of Table 227 and Figure 167 for this machine",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-brine-water-hot",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.42,
+    "Pabs_pivot": 25200,
+    "Statut_LR": "justified",
+    "LRcontmin": 0.47,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.97,
+    "Statut_Paux0": "justified",
+    "Val_Paux0": 41,
+    "Statut_Pertes": "justified",
+    "Val_Pertes40": 1040,
+    "Statut_Rdtcomb": "justified",
+    "Val_Rdtcomb": 0.94,
+    "Typo_emetteur": "4"
+   },
+   "expect": {
+    "D_eq": 1.3,
+    "D_fou0": 2
+   }
+  },
+  {
+   "id": "reader-table-227-ch5",
+   "why": "the numbers of Table 227 and Figure 167 for this machine",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-water-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.42,
+    "Pabs_pivot": 25200,
+    "Statut_LR": "justified",
+    "LRcontmin": 0.47,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.97,
+    "Statut_Paux0": "justified",
+    "Val_Paux0": 41,
+    "Statut_Pertes": "justified",
+    "Val_Pertes40": 1040,
+    "Statut_Rdtcomb": "justified",
+    "Val_Rdtcomb": 0.94,
+    "Typo_emetteur": "1"
+   },
+   "expect": {
+    "D_eq": 1.3,
+    "D_fou0": 32
+   }
+  },
+  {
+   "id": "reader-table-227-ecs1",
+   "why": "the numbers of Table 227 and Figure 167 for this machine",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "hot-water-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.42,
+    "Pabs_pivot": 25200,
+    "Statut_LR": "justified",
+    "LRcontmin": 0.47,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.97,
+    "Statut_Paux0": "justified",
+    "Val_Paux0": 41,
+    "Statut_Pertes": "justified",
+    "Val_Pertes40": 1040,
+    "Statut_Rdtcomb": "justified",
+    "Val_Rdtcomb": 0.94,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "D_eq": 2.1
+   }
+  },
+  {
+   "id": "reader-table-227-ecs2",
+   "why": "the numbers of Table 227 and Figure 167 for this machine",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "hot-water-brine-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.42,
+    "Pabs_pivot": 25200,
+    "Statut_LR": "justified",
+    "LRcontmin": 0.47,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.97,
+    "Statut_Paux0": "justified",
+    "Val_Paux0": 41,
+    "Statut_Pertes": "justified",
+    "Val_Pertes40": 1040,
+    "Statut_Rdtcomb": "justified",
+    "Val_Rdtcomb": 0.94,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "D_eq": 2.9
+   }
+  },
+  {
+   "id": "reader-table-227-ecs3",
+   "why": "the numbers of Table 227 and Figure 167 for this machine",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "hot-water-water-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.42,
+    "Pabs_pivot": 25200,
+    "Statut_LR": "justified",
+    "LRcontmin": 0.47,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.97,
+    "Statut_Paux0": "justified",
+    "Val_Paux0": 41,
+    "Statut_Pertes": "justified",
+    "Val_Pertes40": 1040,
+    "Statut_Rdtcomb": "justified",
+    "Val_Rdtcomb": 0.94,
+    "Typo_emetteur": "4"
+   },
+   "expect": {
+    "D_eq": 2.9
+   }
+  },
+  {
+   "id": "reader-table-227-fr1",
+   "why": "the numbers of Table 227 and Figure 167 for this machine",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.42,
+    "Pabs_pivot": 25200,
+    "Statut_LR": "justified",
+    "LRcontmin": 0.47,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.97,
+    "Statut_Paux0": "justified",
+    "Val_Paux0": 41,
+    "Statut_Pertes": "justified",
+    "Val_Pertes40": 1040,
+    "Statut_Rdtcomb": "justified",
+    "Val_Rdtcomb": 0.94,
+    "Typo_emetteur": "1"
+   },
+   "expect": {
+    "D_eq": 0.5,
+    "D_fou0": 32
+   }
+  },
+  {
+   "id": "reader-table-227-fr2",
+   "why": "the numbers of Table 227 and Figure 167 for this machine",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "cooling-tower",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.42,
+    "Pabs_pivot": 25200,
+    "Statut_LR": "justified",
+    "LRcontmin": 0.47,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.97,
+    "Statut_Paux0": "justified",
+    "Val_Paux0": 41,
+    "Statut_Pertes": "justified",
+    "Val_Pertes40": 1040,
+    "Statut_Rdtcomb": "justified",
+    "Val_Rdtcomb": 0.94,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "D_eq": 1.5,
+    "D_fou0": 19
+   }
+  },
+  {
+   "id": "reader-mixed-m1",
+   "why": "certified, tested and default values in one machine",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 24000.0,
+    "Statut_LR": "certified",
+    "LRcontmin": 0.42,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.96,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 47.0,
+    "Statut_Pertes": "certified",
+    "Val_Pertes40": 1230.0,
+    "Statut_Rdtcomb": "certified",
+    "Val_Rdtcomb": 0.93,
+    "Typo_emetteur": "1"
+   },
+   "expect": {
+    "LRcontmin_util": 0.42,
+    "Ccp_util": 0.864,
+    "Paux0": 37.10526315789474,
+    "Pertes40": 1230.0,
+    "Rdtcomb": 0.93,
+    "D_eq": 0.5,
+    "D_fou0": 32.0
+   }
+  },
+  {
+   "id": "reader-mixed-m2",
+   "why": "certified, tested and default values in one machine",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 28000.0,
+    "Statut_LR": "justified",
+    "LRcontmin": 0.37,
+    "Statut_Ccp": "default",
+    "Ccp": 0.98,
+    "Statut_Paux0": "certified",
+    "Val_Paux0": 53.0,
+    "Statut_Pertes": "justified",
+    "Val_Pertes40": 1310.0,
+    "Statut_Rdtcomb": "certified",
+    "Val_Rdtcomb": 0.97,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.47,
+    "Ccp_util": 0.9,
+    "Paux0": 53.0,
+    "Pertes40": 1441.0,
+    "Rdtcomb": 0.97,
+    "D_eq": 0.5,
+    "D_fou0": 19.0
+   }
+  },
+  {
+   "id": "reader-mixed-m3",
+   "why": "certified, tested and default values in one machine",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-brine-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 40000.0,
+    "Statut_LR": "default",
+    "LRcontmin": 0.33,
+    "Statut_Ccp": "certified",
+    "Ccp": 0.94,
+    "Statut_Paux0": "justified",
+    "Val_Paux0": 61.0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 1410.0,
+    "Statut_Rdtcomb": "justified",
+    "Val_Rdtcomb": 0.99,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.94,
+    "Paux0": 67.1,
+    "Pertes40": 1384.2105263157894,
+    "Rdtcomb": 0.969,
+    "D_eq": 1.3,
+    "D_fou0": 6.0
+   }
+  },
+  {
+   "id": "reader-mixed-m4",
+   "why": "certified, tested and default values in one machine",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "heating-brine-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 48000.0,
+    "Statut_LR": "certified",
+    "LRcontmin": 0.51,
+    "Statut_Ccp": "default",
+    "Ccp": 0.97,
+    "Statut_Paux0": "justified",
+    "Val_Paux0": 57.0,
+    "Statut_Pertes": "certified",
+    "Val_Pertes40": 1530.0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 0.88,
+    "Typo_emetteur": "4"
+   },
+   "expect": {
+    "LRcontmin_util": 0.51,
+    "Ccp_util": 0.9,
+    "Paux0": 62.7,
+    "Pertes40": 1530.0,
+    "Rdtcomb": 0.8,
+    "D_eq": 1.3,
+    "D_fou0": 2.0
+   }
+  },
+  {
+   "id": "reader-mixed-m5",
+   "why": "certified, tested and default values in one machine",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "hot-water-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 20000.0,
+    "Statut_LR": "certified",
+    "LRcontmin": 0.44,
+    "Statut_Ccp": "certified",
+    "Ccp": 0.91,
+    "Statut_Paux0": "certified",
+    "Val_Paux0": 43.0,
+    "Statut_Pertes": "justified",
+    "Val_Pertes40": 1170.0,
+    "Statut_Rdtcomb": "certified",
+    "Val_Rdtcomb": 0.92,
+    "Typo_emetteur": "1"
+   },
+   "expect": {
+    "LRcontmin_util": 0.44,
+    "Ccp_util": 0.91,
+    "Paux0": 43.0,
+    "Pertes40": 1287.0,
+    "Rdtcomb": 0.92,
+    "D_eq": 2.1,
+    "D_fou0": 26.0
+   }
+  },
+  {
+   "id": "reader-mixed-m6",
+   "why": "certified, tested and default values in one machine",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "hot-water-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 36000.0,
+    "Statut_LR": "justified",
+    "LRcontmin": 0.39,
+    "Statut_Ccp": "default",
+    "Ccp": 0.93,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 49.0,
+    "Statut_Pertes": "certified",
+    "Val_Pertes40": 1270.0,
+    "Statut_Rdtcomb": "justified",
+    "Val_Rdtcomb": 0.96,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.49,
+    "Ccp_util": 0.75,
+    "Paux0": 47.76315789473684,
+    "Pertes40": 1270.0,
+    "Rdtcomb": 0.912,
+    "D_eq": 2.1,
+    "D_fou0": 26.0
+   }
+  },
+  {
+   "id": "reader-mixed-m7",
+   "why": "certified, tested and default values in one machine",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "hot-water-brine-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 22400.0,
+    "Statut_LR": "default",
+    "LRcontmin": 0.36,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.95,
+    "Statut_Paux0": "certified",
+    "Val_Paux0": 59.0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 1330.0,
+    "Statut_Rdtcomb": "certified",
+    "Val_Rdtcomb": 0.98,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "LRcontmin_util": 0.65,
+    "Ccp_util": 0.855,
+    "Paux0": 59.0,
+    "Pertes40": 1229.6842105263158,
+    "Rdtcomb": 0.98,
+    "D_eq": 2.9,
+    "D_fou0": 26.0
+   }
+  },
+  {
+   "id": "reader-mixed-m8",
+   "why": "certified, tested and default values in one machine",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 56000.0,
+    "Statut_LR": "certified",
+    "LRcontmin": 0.47,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.92,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 67.0,
+    "Statut_Pertes": "justified",
+    "Val_Pertes40": 1450.0,
+    "Statut_Rdtcomb": "certified",
+    "Val_Rdtcomb": 0.87,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.47,
+    "Ccp_util": 0.828,
+    "Paux0": 188.33333333333334,
+    "Pertes40": 1595.0,
+    "Rdtcomb": 0.87,
+    "D_eq": 0.5,
+    "D_fou0": 19.0
+   }
+  },
+  {
+   "id": "reader-mixed-m9",
+   "why": "certified, tested and default values in one machine",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "cooling-tower",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 72000.0,
+    "Statut_LR": "justified",
+    "LRcontmin": 0.41,
+    "Statut_Ccp": "certified",
+    "Ccp": 0.99,
+    "Statut_Paux0": "justified",
+    "Val_Paux0": 71.0,
+    "Statut_Pertes": "default",
+    "Val_Pertes40": 1550.0,
+    "Statut_Rdtcomb": "justified",
+    "Val_Rdtcomb": 0.89,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "LRcontmin_util": 0.51,
+    "Ccp_util": 0.99,
+    "Paux0": 78.1,
+    "Pertes40": 2836.842105263158,
+    "Rdtcomb": 0.8455,
+    "D_eq": 1.5,
+    "D_fou0": 6.0
+   }
+  },
+  {
+   "id": "reader-mixed-m10",
+   "why": "certified, tested and default values in one machine",
+   "origin": "independent-reading",
+   "given": {
+    "machine": "cooling-tower",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 88000.0,
+    "Statut_LR": "default",
+    "LRcontmin": 0.38,
+    "Statut_Ccp": "default",
+    "Ccp": 0.9,
+    "Statut_Paux0": "certified",
+    "Val_Paux0": 73.0,
+    "Statut_Pertes": "certified",
+    "Val_Pertes40": 1610.0,
+    "Statut_Rdtcomb": "default",
+    "Val_Rdtcomb": 0.86,
+    "Typo_emetteur": "4"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 73.0,
+    "Pertes40": 1610.0,
+    "Rdtcomb": 0.8,
+    "D_eq": 1.5,
+    "D_fou0": 2.0
+   }
+  },
+  {
+   "id": "default-heating-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "default-heating-air-water-hot",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water-hot",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "default-heating-brine-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-brine-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.8,
+    "D_eq": 1.3,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "default-heating-brine-water-hot",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-brine-water-hot",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.8,
+    "D_eq": 1.3,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "default-heating-water-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-water-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.8,
+    "D_eq": 1.3,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "default-hot-water-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "hot-water-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.65,
+    "Ccp_util": 0.75,
+    "Paux0": 30,
+    "Pertes40": 990,
+    "Rdtcomb": 0.8,
+    "D_eq": 2.1,
+    "D_fou0": 26
+   },
+   "intermediate": {
+    "usage": "hot-water",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 990,
+    "Rdt_justifie": 0.81,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "default-hot-water-brine-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "hot-water-brine-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.65,
+    "Ccp_util": 0.75,
+    "Paux0": 30,
+    "Pertes40": 990,
+    "Rdtcomb": 0.8,
+    "D_eq": 2.9,
+    "D_fou0": 26
+   },
+   "intermediate": {
+    "usage": "hot-water",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 990,
+    "Rdt_justifie": 0.81,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "default-hot-water-water-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "hot-water-water-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.65,
+    "Ccp_util": 0.75,
+    "Paux0": 30,
+    "Pertes40": 990,
+    "Rdtcomb": 0.8,
+    "D_eq": 2.9,
+    "D_fou0": 26
+   },
+   "intermediate": {
+    "usage": "hot-water",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 990,
+    "Rdt_justifie": 0.81,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "default-cooling-air",
+   "origin": "evaluator",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 1093.6842105263158,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "cooling",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 1093.6842105263158,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "default-cooling-tower",
+   "origin": "evaluator",
+   "given": {
+    "machine": "cooling-tower",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 1093.6842105263158,
+    "Rdtcomb": 0.8,
+    "D_eq": 1.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "cooling",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 1093.6842105263158,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "default-with-exchanger-heating-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.935,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.87,
+    "Rdt_def": 0.935
+   }
+  },
+  {
+   "id": "default-with-exchanger-heating-air-water-hot",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water-hot",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.905,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.87,
+    "Rdt_def": 0.905
+   }
+  },
+  {
+   "id": "default-with-exchanger-heating-brine-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-brine-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.935,
+    "D_eq": 1.3,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.87,
+    "Rdt_def": 0.935
+   }
+  },
+  {
+   "id": "default-with-exchanger-heating-brine-water-hot",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-brine-water-hot",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.905,
+    "D_eq": 1.3,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.87,
+    "Rdt_def": 0.905
+   }
+  },
+  {
+   "id": "default-with-exchanger-heating-water-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-water-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.905,
+    "D_eq": 1.3,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.87,
+    "Rdt_def": 0.905
+   }
+  },
+  {
+   "id": "default-with-exchanger-hot-water-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "hot-water-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.65,
+    "Ccp_util": 0.75,
+    "Paux0": 30,
+    "Pertes40": 990,
+    "Rdtcomb": 0.92,
+    "D_eq": 2.1,
+    "D_fou0": 26
+   },
+   "intermediate": {
+    "usage": "hot-water",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 990,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.92
+   }
+  },
+  {
+   "id": "default-with-exchanger-hot-water-brine-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "hot-water-brine-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.65,
+    "Ccp_util": 0.75,
+    "Paux0": 30,
+    "Pertes40": 990,
+    "Rdtcomb": 0.92,
+    "D_eq": 2.9,
+    "D_fou0": 26
+   },
+   "intermediate": {
+    "usage": "hot-water",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 990,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.92
+   }
+  },
+  {
+   "id": "default-with-exchanger-hot-water-water-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "hot-water-water-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.65,
+    "Ccp_util": 0.75,
+    "Paux0": 30,
+    "Pertes40": 990,
+    "Rdtcomb": 0.92,
+    "D_eq": 2.9,
+    "D_fou0": 26
+   },
+   "intermediate": {
+    "usage": "hot-water",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 990,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.92
+   }
+  },
+  {
+   "id": "default-with-exchanger-cooling-air",
+   "origin": "evaluator",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 1093.6842105263158,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "cooling",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 1093.6842105263158,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "default-with-exchanger-cooling-tower",
+   "origin": "evaluator",
+   "given": {
+    "machine": "cooling-tower",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 1093.6842105263158,
+    "Rdtcomb": 0.8,
+    "D_eq": 1.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "cooling",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 1093.6842105263158,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "justified-heating-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "justified",
+    "Statut_Ccp": "justified",
+    "Statut_Paux0": "justified",
+    "Statut_Pertes": "justified",
+    "Statut_Rdtcomb": "justified",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.5,
+    "Ccp_util": 0.855,
+    "Paux0": 27.5,
+    "Pertes40": 660,
+    "Rdtcomb": 0.855,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "justified-hot-water-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "hot-water-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "justified",
+    "Statut_Ccp": "justified",
+    "Statut_Paux0": "justified",
+    "Statut_Pertes": "justified",
+    "Statut_Rdtcomb": "justified",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.5,
+    "Ccp_util": 0.855,
+    "Paux0": 27.5,
+    "Pertes40": 660,
+    "Rdtcomb": 0.81,
+    "D_eq": 2.1,
+    "D_fou0": 26
+   },
+   "intermediate": {
+    "usage": "hot-water",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 990,
+    "Rdt_justifie": 0.81,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "justified-cooling-air",
+   "origin": "evaluator",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "justified",
+    "Statut_Ccp": "justified",
+    "Statut_Paux0": "justified",
+    "Statut_Pertes": "justified",
+    "Statut_Rdtcomb": "justified",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.5,
+    "Ccp_util": 0.855,
+    "Paux0": 27.5,
+    "Pertes40": 660,
+    "Rdtcomb": 0.855,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "cooling",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 1093.6842105263158,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "justified-with-exchanger-heating-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "justified",
+    "Statut_Ccp": "justified",
+    "Statut_Paux0": "justified",
+    "Statut_Pertes": "justified",
+    "Statut_Rdtcomb": "justified",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.5,
+    "Ccp_util": 0.855,
+    "Paux0": 27.5,
+    "Pertes40": 660,
+    "Rdtcomb": 0.87,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.87,
+    "Rdt_def": 0.935
+   }
+  },
+  {
+   "id": "justified-with-exchanger-hot-water-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "hot-water-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "justified",
+    "Statut_Ccp": "justified",
+    "Statut_Paux0": "justified",
+    "Statut_Pertes": "justified",
+    "Statut_Rdtcomb": "justified",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.5,
+    "Ccp_util": 0.855,
+    "Paux0": 27.5,
+    "Pertes40": 660,
+    "Rdtcomb": 0.855,
+    "D_eq": 2.1,
+    "D_fou0": 26
+   },
+   "intermediate": {
+    "usage": "hot-water",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 990,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.92
+   }
+  },
+  {
+   "id": "justified-with-exchanger-cooling-air",
+   "origin": "evaluator",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "justified",
+    "Statut_Ccp": "justified",
+    "Statut_Paux0": "justified",
+    "Statut_Pertes": "justified",
+    "Statut_Rdtcomb": "justified",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.5,
+    "Ccp_util": 0.855,
+    "Paux0": 27.5,
+    "Pertes40": 660,
+    "Rdtcomb": 0.855,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "cooling",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 1093.6842105263158,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "certified",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "certified",
+    "Statut_Ccp": "certified",
+    "Statut_Paux0": "certified",
+    "Statut_Pertes": "certified",
+    "Statut_Rdtcomb": "certified",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 0.95,
+    "Paux0": 25,
+    "Pertes40": 600,
+    "Rdtcomb": 0.9,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "on-off",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "on-off",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "on-off-with-certified-values",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "on-off",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "certified",
+    "Statut_Ccp": "certified",
+    "Statut_Paux0": "certified",
+    "Statut_Pertes": "certified",
+    "Statut_Rdtcomb": "certified",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 25,
+    "Pertes40": 600,
+    "Rdtcomb": 0.9,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-8-kw-heating-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 6400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 8,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-8-kw-hot-water-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "hot-water-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 6400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.65,
+    "Ccp_util": 0.75,
+    "Paux0": 30,
+    "Pertes40": 990,
+    "Rdtcomb": 0.8,
+    "D_eq": 2.1,
+    "D_fou0": 26
+   },
+   "intermediate": {
+    "usage": "hot-water",
+    "P_nom": 8,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 990,
+    "Rdt_justifie": 0.81,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-8-kw-cooling-air",
+   "origin": "evaluator",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 6400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "cooling",
+    "P_nom": 8,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-10-kw-heating-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 8000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 10,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-10-kw-hot-water-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "hot-water-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 8000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.65,
+    "Ccp_util": 0.75,
+    "Paux0": 30,
+    "Pertes40": 990,
+    "Rdtcomb": 0.8,
+    "D_eq": 2.1,
+    "D_fou0": 26
+   },
+   "intermediate": {
+    "usage": "hot-water",
+    "P_nom": 10,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 990,
+    "Rdt_justifie": 0.81,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-10-kw-cooling-air",
+   "origin": "evaluator",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 8000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "cooling",
+    "P_nom": 10,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-15-kw-heating-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 12000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 15,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-15-kw-hot-water-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "hot-water-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 12000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.65,
+    "Ccp_util": 0.75,
+    "Paux0": 30,
+    "Pertes40": 990,
+    "Rdtcomb": 0.8,
+    "D_eq": 2.1,
+    "D_fou0": 26
+   },
+   "intermediate": {
+    "usage": "hot-water",
+    "P_nom": 15,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 990,
+    "Rdt_justifie": 0.81,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-15-kw-cooling-air",
+   "origin": "evaluator",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 12000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 1021.0526315789474,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "cooling",
+    "P_nom": 15,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 1021.0526315789474,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-20-kw-heating-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 16000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 20,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-20-kw-hot-water-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "hot-water-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 16000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.65,
+    "Ccp_util": 0.75,
+    "Paux0": 30,
+    "Pertes40": 990,
+    "Rdtcomb": 0.8,
+    "D_eq": 2.1,
+    "D_fou0": 26
+   },
+   "intermediate": {
+    "usage": "hot-water",
+    "P_nom": 20,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 990,
+    "Rdt_justifie": 0.81,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-20-kw-cooling-air",
+   "origin": "evaluator",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 16000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 1142.1052631578948,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "cooling",
+    "P_nom": 20,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 1142.1052631578948,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-21-kw-heating-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 16800,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30.710526315789473,
+    "Pertes40": 1033.157894736842,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 21,
+    "Paux0_defaut": 30.710526315789473,
+    "P_depart": 10,
+    "Pertes40_defaut": 1033.157894736842,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-21-kw-hot-water-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "hot-water-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 16800,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.65,
+    "Ccp_util": 0.75,
+    "Paux0": 30.710526315789473,
+    "Pertes40": 1136.4736842105262,
+    "Rdtcomb": 0.8,
+    "D_eq": 2.1,
+    "D_fou0": 26
+   },
+   "intermediate": {
+    "usage": "hot-water",
+    "P_nom": 21,
+    "Paux0_defaut": 30.710526315789473,
+    "P_depart": 10,
+    "Pertes40_defaut": 1136.4736842105262,
+    "Rdt_justifie": 0.81,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-21-kw-cooling-air",
+   "origin": "evaluator",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 16800,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 33.166666666666664,
+    "Pertes40": 1166.3157894736842,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "cooling",
+    "P_nom": 21,
+    "Paux0_defaut": 33.166666666666664,
+    "P_depart": 10,
+    "Pertes40_defaut": 1166.3157894736842,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-120-kw-heating-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 96000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 101.05263157894737,
+    "Pertes40": 2231.5789473684213,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 120,
+    "Paux0_defaut": 101.05263157894737,
+    "P_depart": 10,
+    "Pertes40_defaut": 2231.5789473684213,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-120-kw-hot-water-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "hot-water-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 96000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.65,
+    "Ccp_util": 0.75,
+    "Paux0": 101.05263157894737,
+    "Pertes40": 2454.7368421052633,
+    "Rdtcomb": 0.8,
+    "D_eq": 2.1,
+    "D_fou0": 26
+   },
+   "intermediate": {
+    "usage": "hot-water",
+    "P_nom": 120,
+    "Paux0_defaut": 101.05263157894737,
+    "P_depart": 10,
+    "Pertes40_defaut": 2454.7368421052633,
+    "Rdt_justifie": 0.81,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-120-kw-cooling-air",
+   "origin": "evaluator",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 96000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 346.6666666666667,
+    "Pertes40": 3563.157894736842,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "cooling",
+    "P_nom": 120,
+    "Paux0_defaut": 346.6666666666667,
+    "P_depart": 10,
+    "Pertes40_defaut": 3563.157894736842,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-200-kw-heating-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 160000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 157.89473684210526,
+    "Pertes40": 3200,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 200,
+    "Paux0_defaut": 157.89473684210526,
+    "P_depart": 10,
+    "Pertes40_defaut": 3200,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-200-kw-hot-water-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "hot-water-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 160000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.65,
+    "Ccp_util": 0.75,
+    "Paux0": 157.89473684210526,
+    "Pertes40": 3520,
+    "Rdtcomb": 0.8,
+    "D_eq": 2.1,
+    "D_fou0": 26
+   },
+   "intermediate": {
+    "usage": "hot-water",
+    "P_nom": 200,
+    "Paux0_defaut": 157.89473684210526,
+    "P_depart": 10,
+    "Pertes40_defaut": 3520,
+    "Rdt_justifie": 0.81,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-200-kw-cooling-air",
+   "origin": "evaluator",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 160000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 600,
+    "Pertes40": 5500,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "cooling",
+    "P_nom": 200,
+    "Paux0_defaut": 600,
+    "P_depart": 10,
+    "Pertes40_defaut": 5500,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-300-kw-heating-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 240000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 228.94736842105263,
+    "Pertes40": 4410.526315789473,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 300,
+    "Paux0_defaut": 228.94736842105263,
+    "P_depart": 10,
+    "Pertes40_defaut": 4410.526315789473,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-300-kw-hot-water-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "hot-water-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 240000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.65,
+    "Ccp_util": 0.75,
+    "Paux0": 228.94736842105263,
+    "Pertes40": 4851.578947368421,
+    "Rdtcomb": 0.8,
+    "D_eq": 2.1,
+    "D_fou0": 26
+   },
+   "intermediate": {
+    "usage": "hot-water",
+    "P_nom": 300,
+    "Paux0_defaut": 228.94736842105263,
+    "P_depart": 10,
+    "Pertes40_defaut": 4851.578947368421,
+    "Rdt_justifie": 0.81,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-300-kw-cooling-air",
+   "origin": "evaluator",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 240000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 600,
+    "Pertes40": 5500,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "cooling",
+    "P_nom": 300,
+    "Paux0_defaut": 600,
+    "P_depart": 10,
+    "Pertes40_defaut": 5500,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-399-kw-heating-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 319200,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 299.2894736842105,
+    "Pertes40": 5608.9473684210525,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 399,
+    "Paux0_defaut": 299.2894736842105,
+    "P_depart": 10,
+    "Pertes40_defaut": 5608.9473684210525,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-399-kw-hot-water-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "hot-water-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 319200,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.65,
+    "Ccp_util": 0.75,
+    "Paux0": 299.2894736842105,
+    "Pertes40": 6169.8421052631575,
+    "Rdtcomb": 0.8,
+    "D_eq": 2.1,
+    "D_fou0": 26
+   },
+   "intermediate": {
+    "usage": "hot-water",
+    "P_nom": 399,
+    "Paux0_defaut": 299.2894736842105,
+    "P_depart": 10,
+    "Pertes40_defaut": 6169.8421052631575,
+    "Rdt_justifie": 0.81,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-399-kw-cooling-air",
+   "origin": "evaluator",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 319200,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 600,
+    "Pertes40": 5500,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "cooling",
+    "P_nom": 399,
+    "Paux0_defaut": 600,
+    "P_depart": 10,
+    "Pertes40_defaut": 5500,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-400-kw-heating-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 320000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 300,
+    "Pertes40": 5500,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 400,
+    "Paux0_defaut": 300,
+    "P_depart": 10,
+    "Pertes40_defaut": 5500,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-400-kw-hot-water-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "hot-water-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 320000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.65,
+    "Ccp_util": 0.75,
+    "Paux0": 300,
+    "Pertes40": 6050,
+    "Rdtcomb": 0.8,
+    "D_eq": 2.1,
+    "D_fou0": 26
+   },
+   "intermediate": {
+    "usage": "hot-water",
+    "P_nom": 400,
+    "Paux0_defaut": 300,
+    "P_depart": 10,
+    "Pertes40_defaut": 6050,
+    "Rdt_justifie": 0.81,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-400-kw-cooling-air",
+   "origin": "evaluator",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 320000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 600,
+    "Pertes40": 5500,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "cooling",
+    "P_nom": 400,
+    "Paux0_defaut": 600,
+    "P_depart": 10,
+    "Pertes40_defaut": 5500,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-500-kw-heating-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 400000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 300,
+    "Pertes40": 5500,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 500,
+    "Paux0_defaut": 300,
+    "P_depart": 10,
+    "Pertes40_defaut": 5500,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-500-kw-hot-water-air-water",
+   "origin": "evaluator",
+   "given": {
+    "machine": "hot-water-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 400000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.65,
+    "Ccp_util": 0.75,
+    "Paux0": 300,
+    "Pertes40": 6050,
+    "Rdtcomb": 0.8,
+    "D_eq": 2.1,
+    "D_fou0": 26
+   },
+   "intermediate": {
+    "usage": "hot-water",
+    "P_nom": 500,
+    "Paux0_defaut": 300,
+    "P_depart": 10,
+    "Pertes40_defaut": 6050,
+    "Rdt_justifie": 0.81,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "power-500-kw-cooling-air",
+   "origin": "evaluator",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 400000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 600,
+    "Pertes40": 5500,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "cooling",
+    "P_nom": 500,
+    "Paux0_defaut": 600,
+    "P_depart": 10,
+    "Pertes40_defaut": 5500,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "medium-size",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 96000,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 101.05263157894737,
+    "Pertes40": 2231.5789473684213,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 120,
+    "Paux0_defaut": 101.05263157894737,
+    "P_depart": 10,
+    "Pertes40_defaut": 2231.5789473684213,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "emitter-1",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "1"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 32
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "emitter-3",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 6
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "emitter-4",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "4"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 0.9,
+    "Paux0": 30,
+    "Pertes40": 900,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 2
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "highest-justified-minimum-load",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "justified",
+    "Statut_Ccp": "justified",
+    "Statut_Paux0": "justified",
+    "Statut_Pertes": "justified",
+    "Statut_Rdtcomb": "justified",
+    "LRcontmin": 0.9,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 0.855,
+    "Paux0": 27.5,
+    "Pertes40": 660,
+    "Rdtcomb": 0.855,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "nothing-used-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "certified",
+    "Statut_Ccp": "certified",
+    "Statut_Paux0": "certified",
+    "Statut_Pertes": "certified",
+    "Statut_Rdtcomb": "certified",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 0,
+    "Val_Pertes40": 0,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 0.95,
+    "Paux0": 0,
+    "Pertes40": 0,
+    "Rdtcomb": 0.9,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 18,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "refused-justified-minimum-load-above-1",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "justified",
+    "Statut_Ccp": "justified",
+    "Statut_Paux0": "justified",
+    "Statut_Pertes": "justified",
+    "Statut_Rdtcomb": "justified",
+    "LRcontmin": 0.95,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-minimum-load-of-0",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-minimum-load-above-1",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "certified",
+    "Statut_Ccp": "certified",
+    "Statut_Paux0": "certified",
+    "Statut_Pertes": "certified",
+    "Statut_Rdtcomb": "certified",
+    "LRcontmin": 1.1,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-ccp-of-0",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-power-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": -1,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-losses",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": -1,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-gas",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 0,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-gue-of-0",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 0,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "2"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-efficiency-of-0",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "default",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0,
+    "Typo_emetteur": "2"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-efficiency-that-becomes-0",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.25,
+    "Pabs_pivot": 14400,
+    "Statut_LR": "justified",
+    "Statut_Ccp": "justified",
+    "Statut_Paux0": "justified",
+    "Statut_Pertes": "justified",
+    "Statut_Rdtcomb": "justified",
+    "LRcontmin": 0.4,
+    "Ccp": 0.95,
+    "Val_Paux0": 25,
+    "Val_Pertes40": 600,
+    "Val_Rdtcomb": 0.1,
+    "Typo_emetteur": "2"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water-hot",
+    "Fonc_brul": "on-off",
+    "Idechangeur": "no",
+    "GUE_pivot": 0.59,
+    "Pabs_pivot": 851525,
+    "Statut_LR": "default",
+    "Statut_Ccp": "certified",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.34,
+    "Ccp": 0.9,
+    "Val_Paux0": 244,
+    "Val_Pertes40": 2051,
+    "Val_Rdtcomb": 0.9,
+    "Typo_emetteur": "4"
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 300,
+    "Pertes40": 5500,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 2
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 502.39975,
+    "Paux0_defaut": 300,
+    "P_depart": 10,
+    "Pertes40_defaut": 5500,
+    "Rdt_justifie": 0.855,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-brine-water-hot",
+    "Fonc_brul": "on-off",
+    "Idechangeur": "yes",
+    "GUE_pivot": 0.95,
+    "Pabs_pivot": 20421,
+    "Statut_LR": "justified",
+    "Statut_Ccp": "certified",
+    "Statut_Paux0": "justified",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.84,
+    "Ccp": 1.14,
+    "Val_Paux0": 98,
+    "Val_Pertes40": 2154,
+    "Val_Rdtcomb": 0.95,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 107.8,
+    "Pertes40": 900,
+    "Rdtcomb": 0.905,
+    "D_eq": 1.3,
+    "D_fou0": 6
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 19.39995,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.925,
+    "Rdt_def": 0.905
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "on-off",
+    "Idechangeur": "no",
+    "GUE_pivot": 1.52,
+    "Pabs_pivot": 5461,
+    "Statut_LR": "certified",
+    "Statut_Ccp": "default",
+    "Statut_Paux0": "justified",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "certified",
+    "LRcontmin": 0.4,
+    "Ccp": 0.86,
+    "Val_Paux0": 62,
+    "Val_Pertes40": 4066,
+    "Val_Rdtcomb": 1.01,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 68.2,
+    "Pertes40": 900,
+    "Rdtcomb": 1.01,
+    "D_eq": 0.5,
+    "D_fou0": 6
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 8.30072,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.9595,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-brine-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 0.99,
+    "Pabs_pivot": 14949,
+    "Statut_LR": "certified",
+    "Statut_Ccp": "justified",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "justified",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.47,
+    "Ccp": 1.15,
+    "Val_Paux0": 177,
+    "Val_Pertes40": 2113,
+    "Val_Rdtcomb": 0.77,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.47,
+    "Ccp_util": 1.035,
+    "Paux0": 30,
+    "Pertes40": 2324.3,
+    "Rdtcomb": 0.8,
+    "D_eq": 1.3,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 14.79951,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.7315,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "no",
+    "GUE_pivot": 0.51,
+    "Pabs_pivot": 1050588,
+    "Statut_LR": "default",
+    "Statut_Ccp": "justified",
+    "Statut_Paux0": "certified",
+    "Statut_Pertes": "justified",
+    "Statut_Rdtcomb": "justified",
+    "LRcontmin": 0.72,
+    "Ccp": 1.2,
+    "Val_Paux0": 228,
+    "Val_Pertes40": 1211,
+    "Val_Rdtcomb": 0.8,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 1.08,
+    "Paux0": 228,
+    "Pertes40": 1332.1,
+    "Rdtcomb": 0.76,
+    "D_eq": 0.5,
+    "D_fou0": 19
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 535.79988,
+    "Paux0_defaut": 300,
+    "P_depart": 10,
+    "Pertes40_defaut": 5500,
+    "Rdt_justifie": 0.76,
+    "Rdt_def": 0.8
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-brine-water-hot",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.36,
+    "Pabs_pivot": 241397,
+    "Statut_LR": "justified",
+    "Statut_Ccp": "certified",
+    "Statut_Paux0": "certified",
+    "Statut_Pertes": "justified",
+    "Statut_Rdtcomb": "certified",
+    "LRcontmin": 0.47,
+    "Ccp": 0.93,
+    "Val_Paux0": 381,
+    "Val_Pertes40": 4900,
+    "Val_Rdtcomb": 1.08,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "LRcontmin_util": 0.57,
+    "Ccp_util": 0.93,
+    "Paux0": 381,
+    "Pertes40": 5390,
+    "Rdtcomb": 1.08,
+    "D_eq": 1.3,
+    "D_fou0": 6
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 328.29992,
+    "Paux0_defaut": 249.05520631578946,
+    "P_depart": 10,
+    "Pertes40_defaut": 4753.104294736842,
+    "Rdt_justifie": 1.068,
+    "Rdt_def": 0.905
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-brine-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.43,
+    "Pabs_pivot": 255245,
+    "Statut_LR": "justified",
+    "Statut_Ccp": "certified",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "justified",
+    "LRcontmin": 0.68,
+    "Ccp": 0.99,
+    "Val_Paux0": 170,
+    "Val_Pertes40": 517,
+    "Val_Rdtcomb": 0.79,
+    "Typo_emetteur": "1"
+   },
+   "expect": {
+    "LRcontmin_util": 0.78,
+    "Ccp_util": 0.99,
+    "Paux0": 275.131827631579,
+    "Pertes40": 5197.372657894737,
+    "Rdtcomb": 0.749,
+    "D_eq": 1.3,
+    "D_fou0": 32
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 365.00035,
+    "Paux0_defaut": 275.131827631579,
+    "P_depart": 10,
+    "Pertes40_defaut": 5197.372657894737,
+    "Rdt_justifie": 0.749,
+    "Rdt_def": 0.935
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-water-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.17,
+    "Pabs_pivot": 16752,
+    "Statut_LR": "default",
+    "Statut_Ccp": "certified",
+    "Statut_Paux0": "default",
+    "Statut_Pertes": "certified",
+    "Statut_Rdtcomb": "justified",
+    "LRcontmin": 0.84,
+    "Ccp": 1.07,
+    "Val_Paux0": 391,
+    "Val_Pertes40": 952,
+    "Val_Rdtcomb": 0.95,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "LRcontmin_util": 0.7,
+    "Ccp_util": 1.07,
+    "Paux0": 30,
+    "Pertes40": 952,
+    "Rdtcomb": 0.925,
+    "D_eq": 1.3,
+    "D_fou0": 6
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 19.59984,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.925,
+    "Rdt_def": 0.905
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "machine": "heating-water-water",
+    "Fonc_brul": "on-off",
+    "Idechangeur": "yes",
+    "GUE_pivot": 0.62,
+    "Pabs_pivot": 31452,
+    "Statut_LR": "justified",
+    "Statut_Ccp": "certified",
+    "Statut_Paux0": "justified",
+    "Statut_Pertes": "certified",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.38,
+    "Ccp": 0.69,
+    "Val_Paux0": 390,
+    "Val_Pertes40": 3902,
+    "Val_Rdtcomb": 0.85,
+    "Typo_emetteur": "1"
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 429,
+    "Pertes40": 3902,
+    "Rdtcomb": 0.905,
+    "D_eq": 1.3,
+    "D_fou0": 32
+   },
+   "intermediate": {
+    "usage": "heating",
+    "P_nom": 19.50024,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 900,
+    "Rdt_justifie": 0.815,
+    "Rdt_def": 0.905
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "machine": "hot-water-air-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.32,
+    "Pabs_pivot": 248561,
+    "Statut_LR": "justified",
+    "Statut_Ccp": "justified",
+    "Statut_Paux0": "certified",
+    "Statut_Pertes": "justified",
+    "Statut_Rdtcomb": "justified",
+    "LRcontmin": 0.74,
+    "Ccp": 0.72,
+    "Val_Paux0": 179,
+    "Val_Pertes40": 4601,
+    "Val_Rdtcomb": 0.92,
+    "Typo_emetteur": "1"
+   },
+   "expect": {
+    "LRcontmin_util": 0.84,
+    "Ccp_util": 0.648,
+    "Paux0": 179,
+    "Pertes40": 5061.1,
+    "Rdtcomb": 0.874,
+    "D_eq": 2.1,
+    "D_fou0": 26
+   },
+   "intermediate": {
+    "usage": "hot-water",
+    "P_nom": 328.10052,
+    "Paux0_defaut": 248.91352736842106,
+    "P_depart": 10,
+    "Pertes40_defaut": 5225.759555789474,
+    "Rdt_justifie": 0.874,
+    "Rdt_def": 0.92
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "machine": "hot-water-water-water",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 1.49,
+    "Pabs_pivot": 397517,
+    "Statut_LR": "certified",
+    "Statut_Ccp": "certified",
+    "Statut_Paux0": "certified",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "justified",
+    "LRcontmin": 0.45,
+    "Ccp": 0.61,
+    "Val_Paux0": 285,
+    "Val_Pertes40": 867,
+    "Val_Rdtcomb": 0.76,
+    "Typo_emetteur": "4"
+   },
+   "expect": {
+    "LRcontmin_util": 0.45,
+    "Ccp_util": 0.61,
+    "Paux0": 285,
+    "Pertes40": 6050,
+    "Rdtcomb": 0.722,
+    "D_eq": 2.9,
+    "D_fou0": 26
+   },
+   "intermediate": {
+    "usage": "hot-water",
+    "P_nom": 592.30033,
+    "Paux0_defaut": 300,
+    "P_depart": 10,
+    "Pertes40_defaut": 6050,
+    "Rdt_justifie": 0.722,
+    "Rdt_def": 0.92
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "machine": "cooling-air",
+    "Fonc_brul": "continuous",
+    "Idechangeur": "yes",
+    "GUE_pivot": 0.54,
+    "Pabs_pivot": 21296,
+    "Statut_LR": "certified",
+    "Statut_Ccp": "justified",
+    "Statut_Paux0": "certified",
+    "Statut_Pertes": "default",
+    "Statut_Rdtcomb": "default",
+    "LRcontmin": 0.2,
+    "Ccp": 1.2,
+    "Val_Paux0": 111,
+    "Val_Pertes40": 1769,
+    "Val_Rdtcomb": 1.05,
+    "Typo_emetteur": "1"
+   },
+   "expect": {
+    "LRcontmin_util": 0.2,
+    "Ccp_util": 1.08,
+    "Paux0": 111,
+    "Pertes40": 936.3119157894737,
+    "Rdtcomb": 0.8,
+    "D_eq": 0.5,
+    "D_fou0": 32
+   },
+   "intermediate": {
+    "usage": "cooling",
+    "P_nom": 11.49984,
+    "Paux0_defaut": 30,
+    "P_depart": 10,
+    "Pertes40_defaut": 936.3119157894737,
+    "Rdt_justifie": 0.9975,
+    "Rdt_def": 0.8
+   }
+  }
+ ]
+}

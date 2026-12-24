@@ -1,0 +1,710 @@
+id: gas-absorption-heat-pump-gue-table
+title: Performance of a gas absorption heat pump at full load, for all pairs of temperatures
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.24.3.1 and the first part of 8.24.3.3.1 to 8.24.3.3.5, 8.24.3.4.1 to 8.24.3.4.3, 8.24.3.5.1 and 8.24.3.5.2
+  sheet: 8.24, gas heat pumps with absorption
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  An absorption heat pump burns gas to drive its circuit. It takes heat from the air, the ground or water, and gives it to the house together with the heat of the gas. Some of these machines cool instead.
+  Its performance is the GUE: the heat given, or the heat taken out when it cools, divided by the energy of the gas. It depends on two temperatures, that of the source (upstream, the columns) and that of the water that is heated or cooled (downstream, the rows).
+  One cell of the table, the pivot, is always filled. This component corrects the values that were entered, according to their proof, and completes all other cells with printed coefficients.
+how_often: { is: once, page: 828 }
+how_to_use: >
+  Run it once per machine and per use, before the first hour of the year. A machine that heats rooms and makes hot water has a table for each, and so has one that also cools.
+  The gas and the electricity of the same cells are in gas-absorption-heat-pump-power-tables. The table goes to gas-absorption-heat-pump-at-full-load. Machines with a gas engine are on another sheet (8.25), and electric ones in heat-pump-performance-table.
+  Give all rows of the printed table, also the empty ones. Lists have one value for each row, in the same order everywhere.
+indexes: { row: downstream temperatures of the table }
+
+constants:
+  f_justified: { unit: '1', value: '0.9', section: 8.24.3.1, page: '828, 831', meaning: 'factor on a GUE that was tested and not certified. The names of the numbers in this list are ours' }
+  f_declared: { unit: '1', value: '0.8', section: 8.24.3.1, page: '828, 831', meaning: 'factor on a GUE that is only declared by the maker, and on the largest useful value to get the default' }
+
+tables:
+  Val_util_max:
+    unit: '1'
+    by: [machine, Type_cycle_FR]
+    table: 217
+    page: '825, 826'
+    meaning: 'largest useful GUE at the pivot when nothing was measured. For cooling it depends on the cycle'
+    values:
+      heating-air-water: { none: '1.51' }
+      heating-air-water-hot: { none: '1.51' }
+      heating-brine-water: { none: '1.51' }
+      heating-brine-water-hot: { none: '1.51' }
+      heating-water-water: { none: '1.65' }
+      hot-water-air-water: { none: '1.13' }
+      hot-water-brine-water: { none: '1.13' }
+      hot-water-water-water: { none: '1.13' }
+      cooling-air: { single: '0.7', double: '1.0' }
+      cooling-tower: { single: '0.7', double: '1.0' }
+  N_aval:
+    unit: '1'
+    by: [machine]
+    table: Figures 140, 143, 146, 149, 152, 155, 158, 161 and 164
+    page: '831, 838, 843, 848, 854, 859, 864, 870, 871, 877'
+    meaning: number of rows of the printed table
+    values: { heating-air-water: '4', heating-air-water-hot: '5', heating-brine-water: '4', heating-brine-water-hot: '5', heating-water-water: '5', hot-water-air-water: '5', hot-water-brine-water: '5', hot-water-water-water: '5', cooling-air: '5', cooling-tower: '5' }
+  N_amont:
+    unit: '1'
+    by: [machine]
+    table: Figures 140, 143, 146, 149, 152, 155, 158, 161 and 164
+    page: '831, 838, 843, 848, 854, 859, 864, 870, 871, 877'
+    meaning: number of columns
+    values: { heating-air-water: '5', heating-air-water-hot: '5', heating-brine-water: '5', heating-brine-water-hot: '5', heating-water-water: '4', hot-water-air-water: '5', hot-water-brine-water: '5', hot-water-water-water: '4', cooling-air: '5', cooling-tower: '5' }
+  rang_aval:
+    unit: '1'
+    by: [machine, theta_aval]
+    table: Figures 140, 143, 146, 149, 152, 155, 158, 161 and 164 with Tables 218 to 226
+    page: '831, 838, 843, 848, 854, 859, 864, 870, 871, 877'
+    meaning: 'order in which the rows are entered, printed priorité. 1 is the pivot. The table of a machine that makes hot water from water is the one for heating (p. 870)'
+    values:
+      heating-air-water: { '30': '4', '35': '3', '45': '1', '50': '2' }
+      heating-air-water-hot: { '30': '4', '35': '3', '45': '1', '50': '5', '60': '2' }
+      heating-brine-water: { '30': '3', '35': '4', '45': '1', '50': '2' }
+      heating-brine-water-hot: { '30': '3', '35': '4', '45': '1', '50': '5', '60': '2' }
+      heating-water-water: { '30': '4', '35': '3', '45': '1', '50': '5', '60': '2' }
+      hot-water-air-water: { '30': '5', '35': '4', '45': '3', '50': '2', '60': '1' }
+      hot-water-brine-water: { '30': '5', '35': '4', '45': '3', '50': '2', '60': '1' }
+      hot-water-water-water: { '30': '4', '35': '3', '45': '1', '50': '5', '60': '2' }
+      cooling-air: { '4': '5', '9.5': '1', '15': '3', '20.5': '2', '26': '4' }
+      cooling-tower: { '4': '5', '9.5': '1', '15': '3', '20.5': '2', '26': '4' }
+  rang_amont:
+    unit: '1'
+    by: [machine, column]
+    table: Figures 140, 143, 146, 149, 152, 155, 158, 161 and 164 with Tables 218 to 226
+    page: '831, 838, 843, 848, 854, 859, 864, 870, 871, 877'
+    meaning: 'the same for the columns. Column 1 is the coldest source. The 0 for a column that does not exist is ours'
+    values:
+      heating-air-water: { '1': '5', '2': '2', '3': '3', '4': '1', '5': '4' }
+      heating-air-water-hot: { '1': '5', '2': '2', '3': '3', '4': '1', '5': '4' }
+      heating-brine-water: { '1': '1', '2': '2', '3': '3', '4': '4', '5': '5' }
+      heating-brine-water-hot: { '1': '1', '2': '2', '3': '3', '4': '4', '5': '5' }
+      heating-water-water: { '1': '2', '2': '1', '3': '3', '4': '4', '5': '0' }
+      hot-water-air-water: { '1': '5', '2': '2', '3': '3', '4': '1', '5': '4' }
+      hot-water-brine-water: { '1': '1', '2': '2', '3': '3', '4': '4', '5': '5' }
+      hot-water-water-water: { '1': '2', '2': '1', '3': '3', '4': '4', '5': '0' }
+      cooling-air: { '1': '5', '2': '4', '3': '3', '4': '1', '5': '2' }
+      cooling-tower: { '1': '4', '2': '3', '3': '2', '4': '1', '5': '5' }
+  pas_aval:
+    unit: '1'
+    by: [machine, theta_aval]
+    table: Figures 140, 143, 146, 149, 152, 155, 158, 161 and 164
+    page: '831, 838, 843, 848, 854, 859, 864, 870, 871, 877'
+    meaning: 'how many rows lie between this row and the pivot: below 0 for colder water, above 0 for warmer water. It says from which row the default starts. The table is ours, read from the order of the rows'
+    values:
+      heating-air-water: { '30': '-2', '35': '-1', '45': '0', '50': '1' }
+      heating-air-water-hot: { '30': '-2', '35': '-1', '45': '0', '50': '1', '60': '2' }
+      heating-brine-water: { '30': '-2', '35': '-1', '45': '0', '50': '1' }
+      heating-brine-water-hot: { '30': '-2', '35': '-1', '45': '0', '50': '1', '60': '2' }
+      heating-water-water: { '30': '-2', '35': '-1', '45': '0', '50': '1', '60': '2' }
+      hot-water-air-water: { '30': '-4', '35': '-3', '45': '-2', '50': '-1', '60': '0' }
+      hot-water-brine-water: { '30': '-4', '35': '-3', '45': '-2', '50': '-1', '60': '0' }
+      hot-water-water-water: { '30': '-2', '35': '-1', '45': '0', '50': '1', '60': '2' }
+      cooling-air: { '4': '-1', '9.5': '0', '15': '1', '20.5': '2', '26': '3' }
+      cooling-tower: { '4': '-1', '9.5': '0', '15': '1', '20.5': '2', '26': '3' }
+  j_pivot:
+    unit: '1'
+    by: [machine]
+    table: Figures 140, 143, 146, 149, 152, 155, 158, 161 and 164
+    page: '831, 838, 843, 848, 854, 859, 864, 870, 871, 877'
+    meaning: number of the column with the pivot
+    values: { heating-air-water: '4', heating-air-water-hot: '4', heating-brine-water: '1', heating-brine-water-hot: '1', heating-water-water: '2', hot-water-air-water: '4', hot-water-brine-water: '1', hot-water-water-water: '2', cooling-air: '4', cooling-tower: '4' }
+  Cnnav_GUE:
+    unit: '1'
+    by: [machine, theta_aval]
+    table: Figures 140, 143, 146, 149, 152, 155, 158, 161 and 164
+    page: '831, 838, 843, 848, 854, 859, 864, 870, 871, 877'
+    meaning: 'GUE of a row divided by the GUE of the next row on the way to the pivot, in the column of the pivot. The pivot has none'
+    values:
+      heating-air-water: { '30': '1.05', '35': '1.15', '50': '0.95' }
+      heating-air-water-hot: { '30': '1.05', '35': '1.15', '50': '0.95', '60': '0.8' }
+      heating-brine-water: { '30': '1.05', '35': '1.1', '50': '1' }
+      heating-brine-water-hot: { '30': '1.05', '35': '1.1', '50': '1', '60': '0.85' }
+      heating-water-water: { '30': '1.05', '35': '1.05', '50': '0.95', '60': '0.95' }
+      hot-water-air-water: { '30': '1.05', '35': '1.05', '45': '1.05', '50': '1.15' }
+      hot-water-brine-water: { '30': '1.05', '35': '1.1', '45': '1.1', '50': '1.1' }
+      hot-water-water-water: { '30': '1.05', '35': '1.05', '50': '0.95', '60': '0.95' }
+      cooling-air: { '4': '0.9', '15': '1.1', '20.5': '1.1', '26': '1.1' }
+      cooling-tower: { '4': '0.95', '15': '1.05', '20.5': '1.1', '26': '1.05' }
+  Cnnam_GUE:
+    unit: '1'
+    by: [machine, column]
+    table: Figures 140, 143, 146, 149, 152, 155, 158, 161 and 164
+    page: '831, 838, 843, 848, 854, 859, 864, 870, 871, 877'
+    meaning: 'GUE of a column divided by the GUE of the next column on the way to the pivot. The 1 for the column of the pivot is ours, and so is the 0 for a column that does not exist'
+    values:
+      heating-air-water: { '1': '0.9', '2': '0.85', '3': '0.95', '4': '1', '5': '1.15' }
+      heating-air-water-hot: { '1': '0.9', '2': '0.85', '3': '0.95', '4': '1', '5': '1.15' }
+      heating-brine-water: { '1': '1', '2': '1.05', '3': '1.05', '4': '1.05', '5': '1.05' }
+      heating-brine-water-hot: { '1': '1', '2': '1.05', '3': '1.05', '4': '1.05', '5': '1.05' }
+      heating-water-water: { '1': '0.95', '2': '1', '3': '1.05', '4': '1.05', '5': '0' }
+      hot-water-air-water: { '1': '0.8', '2': '0.9', '3': '0.9', '4': '1', '5': '1.1' }
+      hot-water-brine-water: { '1': '1', '2': '1.02', '3': '1.03', '4': '1.03', '5': '1.03' }
+      hot-water-water-water: { '1': '0.95', '2': '1', '3': '1.05', '4': '1.05', '5': '0' }
+      cooling-air: { '1': '1.15', '2': '1.15', '3': '1.2', '4': '1', '5': '0.8' }
+      cooling-tower: { '1': '1.1', '2': '1.15', '3': '1.1', '4': '1', '5': '0.9' }
+  j_crit:
+    unit: '1'
+    by: [machine]
+    table: GUE_Crit
+    page: '832, 838, 843, 849, 854, 860, 864, 870, 872, 878'
+    meaning: column of the critical cell
+    values: { heating-air-water: '4', heating-air-water-hot: '4', heating-brine-water: '2', heating-brine-water-hot: '2', heating-water-water: '2', hot-water-air-water: '4', hot-water-brine-water: '2', hot-water-water-water: '2', cooling-air: '4', cooling-tower: '3' }
+  place_crit:
+    unit: '1'
+    by: [machine, theta_aval]
+    table: GUE_Crit and the equations below it
+    page: '832, 838, 843, 849, 854, 860, 864, 870, 872, 878'
+    meaning: 'place of the row in the critical zone, where the GUE no longer improves: 2 is the row of the critical cell, 1 another row of the zone, 0 a row outside it. The numbers are ours'
+    values:
+      heating-air-water: { '30': '1', '35': '2', '45': '0', '50': '0' }
+      heating-air-water-hot: { '30': '1', '35': '2', '45': '0', '50': '0', '60': '0' }
+      heating-brine-water: { '30': '1', '35': '2', '45': '0', '50': '0' }
+      heating-brine-water-hot: { '30': '1', '35': '2', '45': '0', '50': '0', '60': '0' }
+      heating-water-water: { '30': '1', '35': '2', '45': '0', '50': '0', '60': '0' }
+      hot-water-air-water: { '30': '1', '35': '2', '45': '0', '50': '0', '60': '0' }
+      hot-water-brine-water: { '30': '1', '35': '2', '45': '0', '50': '0', '60': '0' }
+      hot-water-water-water: { '30': '1', '35': '2', '45': '0', '50': '0', '60': '0' }
+      cooling-air: { '4': '0', '9.5': '0', '15': '2', '20.5': '1', '26': '1' }
+      cooling-tower: { '4': '0', '9.5': '2', '15': '1', '20.5': '1', '26': '1' }
+
+inputs:
+  machine: { unit: choice, one_of: [heating-air-water, heating-air-water-hot, heating-brine-water, heating-brine-water-hot, heating-water-water, hot-water-air-water, hot-water-brine-water, hot-water-water-water, cooling-air, cooling-tower], meaning: 'type of machine and use. For heating Syst_Thermo_CH = 1 to 5: outdoor air to water, the same for high temperatures, brine to water, the same for high temperatures, ground or surface water to water. For hot water Syst_Thermo_ECS = 1 to 3: outdoor air, brine or water. For cooling Syst_Thermo_FR = 1, which gives its heat to outdoor air, and 2, which gives it to the water of a cooling tower' }
+  Type_cycle_FR: { unit: choice, one_of: [none, single, double], meaning: 'for cooling: cycle with single effect or GAX (1), or with double effect (2) (p. 825). It has no default (p. 887). Take none for the other uses' }
+  Statut_donnees: { unit: choice, one_of: [measured, none], meaning: 'whether certified or justified values exist: 1 is measured, 2 is none (p. 824)' }
+  Statut_val_pivot: { unit: choice, one_of: [declared, default], meaning: 'without measured values: whether the maker declares a GUE at the pivot (1) or not (2) (p. 824). No effect if Statut_donnees is measured' }
+  Val_GUE: { unit: '1', meaning: 'GUE at the pivot that the maker declares, before any correction, printed ValGUEchpivot, ValGUEfrpivot or ValECSpivot. No effect in the other cases, for example 0' }
+  M_aval: { unit: '1', meaning: 'number of rows for which values are entered. They are the first ones in the printed order (table rang_aval). No effect without measured values, for example 1' }
+  M_amont: { unit: '1', meaning: 'the same for the columns (table rang_amont)' }
+  theta_aval: { unit: choice, per: row, one_of: ['4', '9.5', '15', '20.5', '26', '30', '35', '45', '50', '60'], meaning: 'downstream temperature of the row in °C: the mean of the water that leaves and returns (p. 829)' }
+  Performance_1: { unit: '1', per: row, meaning: 'GUE measured at full load, at the temperature of this row and of column 1, before any correction. 0 if the cell is empty, or if the machine has no such column. gas-absorption-heat-pump-at-full-load has the temperature of each column' }
+  Performance_2: { unit: '1', per: row, meaning: 'the same for column 2' }
+  Performance_3: { unit: '1', per: row, meaning: 'the same for column 3' }
+  Performance_4: { unit: '1', per: row, meaning: 'the same for column 4' }
+  Performance_5: { unit: '1', per: row, meaning: 'the same for column 5. For hot water it may be a value measured with a warmer source. See the reading hot-water-in-summer' }
+  COR_1: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'status of the GUE in column 1, printed ValCOR: certified (1), justified (2), or none for an empty cell (p. 829)' }
+  COR_2: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for column 2' }
+  COR_3: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for column 3' }
+  COR_4: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for column 4' }
+  COR_5: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for column 5' }
+
+equations:
+  rang_l:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      rang_aval[machine, theta_aval]
+    meaning: 'place of the row in the order in which rows are entered. The row of the pivot has 1'
+  pas_l:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      pas_aval[machine, theta_aval]
+    meaning: 'how many rows lie between this row and the pivot'
+  place_l:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      place_crit[machine, theta_aval]
+    meaning: 'place of this row in the critical zone'
+  saisi_1:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      1 if Statut_donnees == 'measured' and rang_l <= M_aval and rang_amont[machine, '1'] <= M_amont else 0
+    meaning: '1 if the user must enter the cell of this row in column 1, and 0 if it must be empty. Entered cells always form complete rows and columns (p. 829)'
+  saisi_2:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      1 if Statut_donnees == 'measured' and rang_l <= M_aval and rang_amont[machine, '2'] <= M_amont else 0
+    meaning: 'the same for column 2'
+  saisi_3:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      1 if Statut_donnees == 'measured' and rang_l <= M_aval and rang_amont[machine, '3'] <= M_amont else 0
+    meaning: 'the same for column 3'
+  saisi_4:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      1 if Statut_donnees == 'measured' and rang_l <= M_aval and rang_amont[machine, '4'] <= M_amont else 0
+    meaning: 'the same for column 4'
+  saisi_5:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      1 if Statut_donnees == 'measured' and rang_l <= M_aval and N_amont[machine] == 5 and rang_amont[machine, '5'] <= M_amont else 0
+    meaning: 'the same for column 5'
+  GUE_corr_1:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831, 859, 871, 872'
+    is: >
+      Performance_1 if COR_1 == 'certified' else f_justified * Performance_1
+    meaning: 'GUE that was entered in column 1, after the correction for its status, or 0 if the cell is empty. See the reading numbers-of-the-status'
+  GUE_corr_2:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831, 859, 871, 872'
+    is: >
+      Performance_2 if COR_2 == 'certified' else f_justified * Performance_2
+    meaning: 'the same for column 2'
+  GUE_corr_3:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831, 859, 871, 872'
+    is: >
+      Performance_3 if COR_3 == 'certified' else f_justified * Performance_3
+    meaning: 'the same for column 3'
+  GUE_corr_4:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831, 859, 871, 872'
+    is: >
+      Performance_4 if COR_4 == 'certified' else f_justified * Performance_4
+    meaning: 'the same for column 4'
+  GUE_corr_5:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831, 859, 871, 872'
+    is: >
+      Performance_5 if COR_5 == 'certified' else f_justified * Performance_5
+    meaning: 'the same for column 5'
+  GUE_corr_p:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      GUE_corr_1 if j_pivot[machine] == 1 else (GUE_corr_2 if j_pivot[machine] == 2 else GUE_corr_4)
+    meaning: 'GUE that was entered in the column of the pivot, after correction, or 0. The name is ours, like all names below that the page does not print'
+  GUE_pivot:
+    unit: '1'
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831, 859, 871, 872'
+    is: >
+      sum_over(row, GUE_corr_p if rang_l == 1 else 0) if Statut_donnees == 'measured'
+      else (min(f_declared * Val_GUE, Val_util_max[machine, Type_cycle_FR]) if Statut_val_pivot == 'declared'
+      else f_declared * Val_util_max[machine, Type_cycle_FR])
+    meaning: 'GUE at the pivot that the calculation uses. The sum picks the row of the pivot. Only a declared GUE is capped. See the reading cap-on-other-cells'
+  GUE_f1:
+    unit: '1'
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      sum_over(row, (GUE_corr_p if GUE_corr_p > 0 else GUE_pivot * Cnnav_GUE[machine, theta_aval]) if pas_l == -1 else 0)
+    meaning: 'GUE in the column of the pivot, one row below it, with colder water. 0 if there is no such row'
+  GUE_f2:
+    unit: '1'
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      sum_over(row, (GUE_corr_p if GUE_corr_p > 0 else GUE_f1 * (1 if place_l == 1 and j_crit[machine] == j_pivot[machine] else Cnnav_GUE[machine, theta_aval])) if pas_l == -2 else 0)
+    meaning: 'the same two rows below. In the critical zone it is that of the critical cell, the row before it'
+  GUE_f3:
+    unit: '1'
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      sum_over(row, (GUE_corr_p if GUE_corr_p > 0 else GUE_f2 * Cnnav_GUE[machine, theta_aval]) if pas_l == -3 else 0)
+    meaning: 'the same three rows below'
+  GUE_f4:
+    unit: '1'
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      sum_over(row, (GUE_corr_p if GUE_corr_p > 0 else GUE_f3 * (1 if place_l == 1 and j_crit[machine] == j_pivot[machine] else Cnnav_GUE[machine, theta_aval])) if pas_l == -4 else 0)
+    meaning: 'the same four rows below'
+  GUE_c1:
+    unit: '1'
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      sum_over(row, (GUE_corr_p if GUE_corr_p > 0 else GUE_pivot * Cnnav_GUE[machine, theta_aval]) if pas_l == 1 else 0)
+    meaning: 'the same one row above the pivot, with warmer water'
+  GUE_c2:
+    unit: '1'
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      sum_over(row, (GUE_corr_p if GUE_corr_p > 0 else GUE_c1 * (1 if place_l == 1 and j_crit[machine] == j_pivot[machine] else Cnnav_GUE[machine, theta_aval])) if pas_l == 2 else 0)
+    meaning: 'the same two rows above'
+  GUE_c3:
+    unit: '1'
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      sum_over(row, (GUE_corr_p if GUE_corr_p > 0 else (GUE_c1 if place_l == 1 and j_crit[machine] == j_pivot[machine] else GUE_c2 * Cnnav_GUE[machine, theta_aval])) if pas_l == 3 else 0)
+    meaning: 'the same three rows above. For a machine that cools with outdoor air it is that of the critical cell (4,3), two rows before it, also if the row between them was entered'
+  GUE_col:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      GUE_pivot if pas_l == 0 else (GUE_f1 if pas_l == -1 else (GUE_f2 if pas_l == -2 else (GUE_f3 if pas_l == -3 else (GUE_f4 if pas_l == -4
+      else (GUE_c1 if pas_l == 1 else (GUE_c2 if pas_l == 2 else GUE_c3))))))
+    meaning: 'GUE of this row in the column of the pivot, which is completed first'
+  GUE_crit:
+    unit: '1'
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      sum_over(row, (GUE_col if j_crit[machine] == j_pivot[machine] else (GUE_corr_2 if j_crit[machine] == 2 and GUE_corr_2 > 0
+      else (GUE_corr_3 if j_crit[machine] == 3 and GUE_corr_3 > 0 else GUE_col * (Cnnam_GUE[machine, '2'] if j_crit[machine] == 2 else Cnnam_GUE[machine, '3'])))) if place_l == 2 else 0)
+    meaning: 'GUE of the critical cell, printed GUE_Crit'
+  GUE_zone:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      GUE_crit if machine == 'cooling-air' or machine == 'cooling-tower' else (GUE_col if j_crit[machine] == j_pivot[machine]
+      else (GUE_corr_2 if GUE_corr_2 > 0 else GUE_crit))
+    meaning: 'what an empty cell of this row takes in the critical zone: for cooling the critical cell itself, for heating and hot water the cell of this row in the column of the critical cell. See the reading value-in-the-critical-zone'
+  zone_g:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      1 if place_l > 0 and (machine == 'cooling-air' or machine == 'cooling-tower') else 0
+    meaning: '1 if the zone of this row lies in columns 1 to 3, as for cooling'
+  zone_d:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      1 if place_l > 0 and zone_g == 0 else 0
+    meaning: '1 if it lies beyond the column of the pivot, with a warmer source, as for heating and hot water'
+  GUE_g3:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      GUE_corr_3 if GUE_corr_3 > 0 else (GUE_zone if zone_g == 1 else GUE_col * Cnnam_GUE[machine, '3'])
+    meaning: 'GUE in column 3 for a machine whose pivot is in column 4. The rows are completed from the pivot outwards. No effect for other machines, as for the next one'
+  GUE_g2:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      GUE_col if j_pivot[machine] == 2 else (GUE_corr_2 if GUE_corr_2 > 0 else (GUE_zone if zone_g == 1 else GUE_g3 * Cnnam_GUE[machine, '2']))
+    meaning: 'GUE in column 2 for a machine whose pivot is in column 2 or 4'
+  GUE_util_1:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      GUE_col if j_pivot[machine] == 1 else (GUE_corr_1 if GUE_corr_1 > 0 else (GUE_zone if zone_g == 1 else GUE_g2 * Cnnam_GUE[machine, '1']))
+    meaning: 'GUE in column 1 at full load, printed {ValGUE(1,Ilign)}. An entered value is kept'
+  GUE_util_2:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      GUE_g2 if j_pivot[machine] != 1 else (GUE_corr_2 if GUE_corr_2 > 0 else (GUE_zone if zone_d == 1 else GUE_col * Cnnam_GUE[machine, '2']))
+    meaning: 'the same for column 2'
+  GUE_util_3:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      GUE_g3 if j_pivot[machine] == 4 else (GUE_corr_3 if GUE_corr_3 > 0 else (GUE_zone if zone_d == 1 else GUE_util_2 * Cnnam_GUE[machine, '3']))
+    meaning: 'the same for column 3'
+  GUE_util_4:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      GUE_col if j_pivot[machine] == 4 else (GUE_corr_4 if GUE_corr_4 > 0 else (GUE_zone if zone_d == 1 else GUE_util_3 * Cnnam_GUE[machine, '4']))
+    meaning: 'the same for column 4'
+  GUE_util_5:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '831 to 832, 838, 843 to 844, 848 to 850, 854 to 855, 859 to 860, 864 to 865, 870, 871 to 873, 877 to 878'
+    is: >
+      0 if N_amont[machine] == 4 else (GUE_corr_5 if GUE_corr_5 > 0 else (GUE_zone if zone_d == 1 else GUE_util_4 * Cnnam_GUE[machine, '5']))
+    meaning: 'the same for column 5. 0 if the machine has no such column'
+
+outputs: [GUE_pivot, GUE_util_1, GUE_util_2, GUE_util_3, GUE_util_4, GUE_util_5]
+
+readings:
+  value-in-the-critical-zone:
+    kind: contradiction
+    question: Which value do the empty cells of the critical zone take, and where is that zone for a machine that cools?
+    where: The sentence on the critical temperatures against the equations below it, pp. 832, 838, 843 to 844, 849 to 850, 854, 860, 864 to 865, 872 and 878
+    options:
+      lines-of-the-equations:
+        says: The value and the cells of the equations. For heating and hot water a cell takes the value of its own row in the critical column. For cooling the zone lies at cool sources and warm water, and every cell takes the critical one.
+      critical-cell-for-all:
+        says: The same cells, but all of them take the value of the critical cell itself.
+        sets:
+          GUE_zone: GUE_crit
+      nearest-measured-cell:
+        says: A cell takes the value of the nearest cell that was measured, also beside the critical column. The page says that the Cnn go on from step to step (p. 832). This is not calculated here.
+        effect: not-calculated
+      zone-of-the-words:
+        says: The cells that the sentence names, also for cooling. There they have a warm source and cold water, and one of them is the pivot. This cannot be calculated.
+        effect: not-calculated
+    chosen: lines-of-the-equations
+    because: >
+      The sentence says that in the zone all GUE without measured values equal that of the critical cell. The equations do the same as long as nothing was measured at 30 °C. If (4,1) was entered, they copy it to (5,1), as the measured value nearest to it.
+      For cooling the sentence repeats the words of the heating, a source above and water below the critical temperatures. From the critical cell (4,3) that zone would contain the pivot (4,2), from which the critical cell itself is calculated. The equations go the other way, to cool sources and warm water.
+      The result is odd. By default a machine that cools with outdoor air of 5 °C has 1.59 times the GUE of the pivot for water at 9.5 °C, and only 1.1 times it for warmer water, which should be easier to cool. The equations say so.
+      One row for hot water looks odd too. A machine that makes hot water from brine has by default 1.05 times the critical row at 30 °C and −2.5 °C, and only 1.02 times it for warmer brine, because the zone begins in the second column. The page prints it so (p. 865).
+    in_2012: The same sentence and the same equations (pp. 802 and 852).
+    status: The equations settle it. No official answer known.
+  names-of-coefficients-with-a-tower:
+    kind: error
+    question: Which coefficients are meant where the equations for a machine with a cooling tower name two that do not exist?
+    where: ValGUEfr(4,5), ValGUEfr(3,1) and ValGUEfr(3,2), p. 878, against Figure 164, p. 877
+    options:
+      those-of-the-figure:
+        says: Cnnav(26, 20.5) for the row at 26 °C, 1.05, and Cnnam(22.5, 32.5) for the column at 22.5 °C, 1.1.
+      not-defined:
+        says: The names as printed, Cnnav(20.5, 26) and Cnnav(22.5, 32.5). No table has them, so this cannot be calculated.
+        effect: not-calculated
+    chosen: those-of-the-figure
+    because: >
+      Figure 164 prints one coefficient beside each row and one below each column. Its names 26/20.5 and 22.5/32.5 have the same two temperatures. The printed Cnnav(22.5, 32.5) compares two columns, and so must be the coefficient of the source. The same steps for a machine with outdoor air (pp. 872 and 873) have the names in the right order.
+    in_2012: The same names (p. 852).
+    status: Shown from the page itself. No official correction known.
+  numbers-of-the-status:
+    kind: error
+    question: Which status keeps a measured GUE as it is, and which reduces it?
+    where: The two lines on ValCOR, pp. 831, 859 and 871, whose numbers are missing, against p. 829
+    options:
+      one-is-certified:
+        says: 1 is certified and keeps the value. 2 is justified and takes nine tenths of it.
+      not-defined:
+        says: The lines as printed have nothing after the equals sign. This cannot be calculated.
+        effect: not-calculated
+    chosen: one-is-certified
+    because: Page 829 defines the matrix with 1 for a certified and 2 for a justified value, and p. 828 gives the factor 0.9 to the justified ones. The first line keeps the value and the second multiplies it by 0.9.
+    in_2012: Page 849 still prints 1 and 2 in the same two lines, for the electricity of a machine that cools.
+    status: The text itself settles it. No official answer known.
+  largest-value-for-hot-water-from-water:
+    kind: contradiction
+    question: Which largest useful GUE holds for a machine that makes hot water from ground or surface water, 1.13 or the 1.65 of the heating?
+    where: Syst_Thermo_ECS = 3, p. 826, against p. 870
+    options:
+      of-hot-water:
+        says: 1.13. The page on hot water takes the table and its coefficients from the heating, and the largest value stays the one that is printed for hot water.
+      of-the-heating:
+        says: 1.65. The matrix is that of the heating, and with it the pivot at 45 °C.
+        sets:
+          GUE_pivot: >
+            sum_over(row, GUE_corr_p if rang_l == 1 else 0) if Statut_donnees == 'measured'
+            else (min(f_declared * Val_GUE, Val_util_max['heating-water-water' if machine == 'hot-water-water-water' else machine, Type_cycle_FR]) if Statut_val_pivot == 'declared'
+            else f_declared * Val_util_max['heating-water-water' if machine == 'hot-water-water-water' else machine, Type_cycle_FR])
+    chosen: of-hot-water
+    because: >
+      Page 826 names this machine and gives it 1.13. Page 870 says that the matrix is the one of the heating and that the same rules apply, and does not speak of the largest value.
+      The other two tables for hot water have their pivot at 60 °C, where a GUE of 1.13 fits. This one has it at 45 °C, where the same machine reaches 1.65 for heating. So the default for hot water, 0.90, is low: from 1.32 at 45 °C the coefficients of the heating give 1.19 at 60 °C.
+    in_2012: Page 844 takes the table from the heating too. We did not look at the page with the largest values.
+    status: No official answer known. No effect with measured values.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: of-the-heating
+      against: 'Page 870 takes the whole matrix from the heating and says that the same rules apply. Its pivot is at 45 °C and not at 60 °C like those of the other machines for hot water.'
+  hot-water-of-a-hot-machine:
+    kind: gap
+    question: Which table does a machine for high temperatures take when it makes hot water?
+    where: The list Syst_Thermo_ECS on p. 823, which names classic machines on outdoor air and brine, and machines on water
+    options:
+      not-covered:
+        says: None. The sheet has no such use for these machines, and this component does not offer it.
+      the-classic-table:
+        says: The table for hot water of the classic machine with the same source. The user then chooses hot-water-air-water or hot-water-brine-water.
+        effect: elsewhere
+        in: caller
+    chosen: not-covered
+    because: The list has no entry for them, and pp. 859 to 870 do not name them. We do not choose for the user.
+    in_2012: Pages 836 and 843 had an entry for each, with the table of the heating.
+    status: No official answer known.
+  hot-water-in-summer:
+    kind: wording
+    question: What happens to a GUE for hot water that was measured with a source warmer than the table?
+    where: The sentences on hot water all year, pp. 860 and 865
+    options:
+      in-the-last-column:
+        says: It takes the place of the value in the last column, at 20 °C, or 17.5 °C for brine. Enter it there. The temperature of the column stays.
+      a-column-of-its-own:
+        says: The table gets a sixth column at that temperature. This is not calculated here.
+        effect: not-calculated
+      moves-the-column:
+        says: The last column moves to that temperature, for example 35 °C.
+        effect: elsewhere
+        in: gas-absorption-heat-pump-at-full-load
+    chosen: in-the-last-column
+    because: >
+      The page says that the GUE of the calculation at 20 °C is replaced by the one at 35 °C. So the value changes and the temperature does not. Above 20 °C the last column holds in any case. Between 7 and 20 °C this makes the machine a little better than it was measured. The next words, that the Cnn stays equal to the one at 35 °C beyond it, add nothing to this.
+      The input decides, so no formula changes.
+    status: No official answer known.
+  names-of-the-heating-in-the-lines-for-hot-water:
+    kind: error
+    question: Which matrix do the lines for hot water with outdoor air test, that of hot water or that of the heating?
+    where: The lines for the column at 20 °C, p. 860, which test ValGUEch and fill ValGUEecs
+    options:
+      of-hot-water:
+        says: That of hot water. A cell is completed if it is empty itself.
+      of-the-heating:
+        says: That of the heating, as printed. A measured GUE for hot water at 20 °C is lost if the heating has none there, and an empty one stays empty if the heating has one. This is not calculated here.
+        effect: not-calculated
+    chosen: of-hot-water
+    because: >
+      The two matrices have other pivots, and a machine that only makes hot water has no matrix for the heating at all. The other columns on the same page test the matrix that they fill, and so do the lines for brine (p. 865).
+      The page also calls the value at the pivot by two names, ValECS and ValGUE (p. 859). It is one value, calculated in the line before.
+    status: Shown from the page itself. No official correction known.
+  table-of-hot-water-from-water:
+    kind: wording
+    question: Which table of the heating does a machine take that makes hot water from ground or surface water?
+    where: Section 8.24.3.4.3, p. 870, which names a machine from water to water for high temperatures
+    options:
+      from-ground-water:
+        says: The one of the machine that heats with ground or surface water (Syst_Thermo_CH = 5).
+      from-brine:
+        says: The one of the machine on brine for high temperatures (Syst_Thermo_CH = 4), the only other one on a liquid whose title has these last words. This is not calculated here.
+        effect: not-calculated
+    chosen: from-ground-water
+    because: No machine has exactly the printed name. The page says that the table goes up to 60 °C for the water and 17.5 °C for the source, and that the machine works from water to water. That is number 5, whose table reaches 60 °C as well (p. 854).
+    in_2012: Page 843 uses the same words for the machine on brine for high temperatures, and p. 844 repeats them for the machine on water. So they may be a copy that was never adapted.
+    status: The text itself settles it. No official answer known.
+  correction-before-the-defaults:
+    kind: wording
+    question: Do empty cells start from a measured GUE before or after its reduction?
+    where: The steps on pp. 831 and 832, with p. 828
+    options:
+      after:
+        says: After it. If the pivot is justified and not certified, all cells that follow from it are lower by a tenth too.
+      before:
+        says: Before it. Only the measured cells themselves are reduced. This is not calculated here.
+        effect: not-calculated
+    chosen: after
+    because: The page corrects the matrix first, under the same names, and then completes it from those names. A cell that is only estimated would otherwise count for more than the test beside it.
+    status: The order of the lines settles it. No official answer known.
+  cap-on-other-cells:
+    kind: wording
+    question: Does the largest useful GUE also limit the cells beside the pivot?
+    where: Val_util_max on p. 825, with pp. 828 and 831
+    options:
+      only-a-declared-pivot:
+        says: No. It limits a declared GUE at the pivot, and gives the default there. Measured cells, and cells that are calculated from the pivot, can be higher.
+      every-cell:
+        says: Yes. No cell of the table counts for more. This is not calculated here.
+        effect: not-calculated
+    chosen: only-a-declared-pivot
+    because: Page 825 calls it the largest value for the pivot of a machine without certified or justified values, and p. 831 uses it nowhere else. The same choice as in heat-pump-performance-table.
+    status: The text itself settles it. No official answer known.
+  declared-pivot-beside-measured-cells:
+    kind: contradiction
+    question: Can the pivot be a declared GUE while other cells are certified or justified?
+    where: The last sentence on Statut_données = 1, p. 829, against the equations on pp. 831 and 871
+    options:
+      not-possible:
+        says: No. With measured values the pivot is one of them. A declared GUE counts only if nothing was measured.
+      possible:
+        says: Yes. The declared pivot, reduced and capped, stands beside the measured cells. This is not calculated here, and a table without a measured pivot is refused.
+        effect: not-calculated
+    chosen: not-possible
+    because: >
+      Page 829 says that the user cannot enter a declared value for another cell than the pivot, which suggests that the pivot itself can be declared there. But the equations use a declared pivot only where nothing was measured, and the list of temperatures that must be entered starts with the pivot. The same choice as in heat-pump-performance-table.
+    status: The equations settle it. No official answer known.
+
+domain:
+  - { require: 'count(row) == N_aval[machine]', because: 'the list holds all rows of the printed table, also the empty ones' }
+  - { require: distinct(rang_l), because: 'each row must be there once. A temperature that is not in the printed table of this machine has no rank and is refused' }
+  - { require: "Type_cycle_FR != 'none' if machine == 'cooling-air' or machine == 'cooling-tower' else Type_cycle_FR == 'none'", because: 'the cycle is needed for cooling and has no default (p. 887). It has no meaning for the other uses' }
+  - { require: "M_aval == floor(M_aval) and M_aval >= 1 and M_aval <= N_aval[machine]", because: 'it counts rows, and the pivot is always there' }
+  - { require: "M_amont == floor(M_amont) and M_amont >= 1 and M_amont <= N_amont[machine]", because: 'it counts columns, and the pivot is always there' }
+  - { require: Val_GUE >= 0, because: 'a machine does not give less than nothing' }
+  - { require: "Val_GUE > 0 or Statut_donnees == 'measured' or Statut_val_pivot == 'default'", because: 'a GUE of 0 stands for an empty cell' }
+  - { require: "(Performance_1 > 0 and COR_1 != 'none') if saisi_1 == 1 else (Performance_1 == 0 and COR_1 == 'none')", per: row, because: 'measured values fill complete rows and columns in the printed order, and all other cells are empty (pp. 829 and 831)' }
+  - { require: "(Performance_2 > 0 and COR_2 != 'none') if saisi_2 == 1 else (Performance_2 == 0 and COR_2 == 'none')", per: row, because: 'the same for column 2' }
+  - { require: "(Performance_3 > 0 and COR_3 != 'none') if saisi_3 == 1 else (Performance_3 == 0 and COR_3 == 'none')", per: row, because: 'the same for column 3' }
+  - { require: "(Performance_4 > 0 and COR_4 != 'none') if saisi_4 == 1 else (Performance_4 == 0 and COR_4 == 'none')", per: row, because: 'the same for column 4' }
+  - { require: "(Performance_5 > 0 and COR_5 != 'none') if saisi_5 == 1 else (Performance_5 == 0 and COR_5 == 'none')", per: row, because: 'the same for column 5' }
+
+properties:
+  - name: a certified GUE is used as it is, and a justified one loses a tenth
+    per: row
+    true: >
+      (COR_1 == 'none' or 10 * GUE_util_1 == (10 if COR_1 == 'certified' else 9) * Performance_1) and (COR_2 == 'none' or 10 * GUE_util_2 == (10 if COR_2 == 'certified' else 9) * Performance_2) and (COR_3 == 'none' or 10 * GUE_util_3 == (10 if COR_3 == 'certified' else 9) * Performance_3) and (COR_4 == 'none' or 10 * GUE_util_4 == (10 if COR_4 == 'certified' else 9) * Performance_4) and (COR_5 == 'none' or 10 * GUE_util_5 == (10 if COR_5 == 'certified' else 9) * Performance_5)
+  - name: the pivot stands in its own cell of the table
+    per: row
+    when: rang_l == 1
+    true: GUE_pivot == (GUE_util_1 if j_pivot[machine] == 1 else (GUE_util_2 if j_pivot[machine] == 2 else GUE_util_4))
+  - name: the default is four fifths of the largest useful value
+    when: Statut_donnees == 'none' and Statut_val_pivot == 'default'
+    zero: 5 * GUE_pivot - 4 * Val_util_max[machine, Type_cycle_FR]
+  - name: a declared GUE loses a fifth and never exceeds the largest useful value
+    when: Statut_donnees == 'none' and Statut_val_pivot == 'declared'
+    true: >
+      GUE_pivot <= Val_util_max[machine, Type_cycle_FR] and 5 * GUE_pivot <= 4 * Val_GUE and (5 * GUE_pivot == 4 * Val_GUE or GUE_pivot == Val_util_max[machine, Type_cycle_FR])
+  - name: every cell of the printed table is filled
+    per: row
+    true: GUE_util_1 > 0 and GUE_util_2 > 0 and GUE_util_3 > 0 and GUE_util_4 > 0 and (GUE_util_5 > 0) == (N_amont[machine] == 5)
+  - name: without measured values a warmer source never makes heating or hot water worse, but for one row of the machine on brine
+    per: row
+    when: "Statut_donnees == 'none' and machine != 'cooling-air' and machine != 'cooling-tower' and (machine != 'hot-water-brine-water' or place_l != 1)"
+    true: GUE_util_1 <= GUE_util_2 and GUE_util_2 <= GUE_util_3 and GUE_util_3 <= GUE_util_4 and (GUE_util_4 <= GUE_util_5 or N_amont[machine] == 4)
+  - name: without measured values a machine works no better at 30 °C than at 35 °C once the source is warm
+    per: row
+    when: "Statut_donnees == 'none' and place_l > 0 and machine != 'cooling-air' and machine != 'cooling-tower'"
+    true: GUE_util_4 == GUE_crit and (GUE_util_5 == GUE_crit or N_amont[machine] == 4)
+  - name: without measured values a machine that cools warm water does it equally well with every cool source
+    per: row
+    when: "Statut_donnees == 'none' and place_l > 0 and zone_g == 1"
+    true: GUE_util_1 == GUE_crit and GUE_util_2 == GUE_crit and GUE_util_3 == GUE_crit
+  - name: twice the measured GUE doubles all of them
+    when: "Statut_donnees == 'measured'"
+    scale: { by: '2', of: [Performance_1, Performance_2, Performance_3, Performance_4, Performance_5], grows: [GUE_pivot, GUE_util_1, GUE_util_2, GUE_util_3, GUE_util_4, GUE_util_5] }
+  - name: a better declared GUE never makes the machine worse
+    rises: { by: '1', of: [Val_GUE] }
+  - name: what the maker declares has no effect beside measured values
+    when: Statut_donnees == 'measured'
+    scale: { by: '3', of: [Val_GUE] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed.

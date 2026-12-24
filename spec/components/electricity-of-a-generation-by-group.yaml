@@ -1,0 +1,123 @@
+id: electricity-of-a-generation-by-group
+title: Electricity made in a boiler room, shared among the groups that it serves
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.29.3.2, Eqs. 1492 and 1493, with Eq. 1058 of 8.17.3.9
+  sheet: 8.29 C_GEN_Calculs génération, and 8.17 C_GEN_Gestion/régulation de la génération
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A cogeneration unit makes electricity while it heats several groups of rooms. This component adds up what all machines of a boiler room made in an hour and gives each group its part.
+  The part follows what the group asked for in that hour, for heating and hot water together. If nobody asked for anything, the floor areas decide.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each generation (heaters that work together, p. 653) with a cogeneration unit, after demand-shares-of-a-generation has been run for each group and service.
+  Give Q_ef_prelec of the groups of a building to own-electricity-of-a-building, one element for each generation and group. There it lowers the electricity that is imported. Do not take it off anything before.
+  With one group it is the whole electricity. The sum over the groups is what the machines made, so the result of a building that has the generation for itself does not depend on the shares.
+  This is the part of heating and hot water together. The fuel is shared for each service apart, in energy-of-a-generation-by-group.
+  Left out: the totals of the month and the year by machine, generation and group, and their primary energy (Eqs. 1515 to 1519, pp. 954 and 955). They are results to show.
+
+indexes:
+  gnr: { meaning: 'one heater of the generation, or a number of equal ones. Heaters that make no electricity can be left out' }
+  dp: { meaning: 'one shared network for heating between the generation and the groups' }
+  dp_e: { meaning: 'one shared network for hot water between them, printed dp-e' }
+  group: { meaning: 'one group of rooms that the generation serves' }
+
+inputs:
+  Q_prelec: { unit: Wh, per: gnr, from: cogeneration-unit, meaning: 'electricity that the machine made in this hour. 0 for a machine that was not switched on. A machine at each of several equal tanks reports for one tank: multiply by the number of tanks (Nb_assembl of tank-totals)' }
+  Q_req_gr_ch: { unit: Wh, per: group, from: demand-shares-of-a-generation.Q_req_gr, run: heating, only_with: heats-rooms, meaning: 'what the group asks of this generation for heating (Eq. 1002, p. 669). 0 without heating' }
+  Q_req_gr_ecs: { unit: Wh, per: group, from: demand-shares-of-a-generation.Q_req_gr, run: hot-water, only_with: makes-hot-water, meaning: 'the same for hot water (Eq. 1004). 0 without hot water' }
+  Rat_bes_ch: { unit: '1', per: group, from: demand-shares-of-a-generation.Rat_bes, run: heating, only_with: heats-rooms, meaning: 'share of the group in the demand for heating (Eq. 999, p. 669). In an hour without that demand it follows the floor areas, and only then it counts here. 0 without heating' }
+  Rat_bes_ecs: { unit: '1', per: group, from: demand-shares-of-a-generation.Rat_bes, run: hot-water, only_with: makes-hot-water, meaning: 'the same for hot water (Eq. 1001)' }
+  A_dess_ch: { unit: m**2, per: dp, meaning: 'floor area that the shared heating network serves (p. 656), A_dess of demand-shares-of-a-generation in its run for heating. An empty list without heating' }
+  A_dess_ecs: { unit: m**2, per: dp_e, meaning: 'the same for hot water. An empty list without hot water' }
+
+equations:
+  Q_prelec_tot: { unit: Wh, eq: '1058', page: 688, is: 'sum_over(gnr, Q_prelec)', meaning: 'electricity that the whole generation made' }
+  Q_req_tot_sr: { unit: Wh, eq: '1492', page: 950, is: 'sum_over(group, Q_req_gr_ch + Q_req_gr_ecs)', meaning: 'all that is asked of the generation in this hour for both services, without what was left over from earlier hours. The page takes it from Eqs. 993 and 995 (p. 668). It is the sum over all groups. The condition of Eq. 1492 writes it without « gen », and is read as this divisor' }
+  A_ch: { unit: m**2, eq: '1492', page: 950, is: 'sum_over(dp, A_dess_ch)', meaning: 'floor area served with heating. The name is ours' }
+  A_ecs: { unit: m**2, eq: '1492', page: 950, is: 'sum_over(dp_e, A_dess_ecs)', meaning: 'floor area served with hot water. The page also writes dp for these networks, which are dp-e on p. 656' }
+  Rat_pelec:
+    unit: '1'
+    per: group
+    eq: '1492'
+    page: 950
+    is: >
+      (Q_req_gr_ch + Q_req_gr_ecs) / Q_req_tot_sr if Q_req_tot_sr > 0
+      else (A_ch * Rat_bes_ch + A_ecs * Rat_bes_ecs) / (A_ch + A_ecs)
+    meaning: 'share of the group in the electricity. The page prints the second line as a sum over the networks, of the area times the share of the group in the network. For each service that is its area times Rat_bes (Eqs. 990 to 1001, pp. 666 to 669). See the reading two-names-for-the-share'
+  Q_ef_prelec: { unit: Wh, per: group, eq: '1493', page: 950, is: Q_prelec_tot * Rat_pelec, meaning: 'electricity made that counts for the group' }
+
+outputs: [Q_prelec_tot, Rat_pelec, Q_ef_prelec]
+
+readings:
+  two-names-for-the-share:
+    kind: wording
+    question: Is the share in Eq. 1493 that of Eq. 1492?
+    where: Eq. 1493 against Eq. 1492, p. 950
+    options:
+      the-same:
+        says: Yes. Ratbes_ch+ecs is another name for Ratpelec, also in an hour without demand.
+      the-sum-of-two-shares:
+        says: No. It is the share in heating and the share in hot water, added up.
+        sets:
+          Q_ef_prelec: Q_prelec_tot * (Rat_bes_ch + Rat_bes_ecs)
+    chosen: the-same
+    because: The sentence above the equations shares the electricity by the needs for heating and hot water together, which is Eq. 1492. The table calls the first the part of the group in the needs for heating and hot water together (p. 942), and the second its part in the electricity (p. 947). Nothing else uses Ratpelec. The sum of the two shares would give a generation for both services twice what it made.
+    in_2012: Page 896 has the same sentence.
+    status: The text itself settles it.
+
+domain:
+  - { require: count(group) >= 1, because: a generation serves something }
+  - { require: Q_prelec >= 0, per: gnr, because: 'a machine makes electricity or none. What it uses is counted apart' }
+  - { require: Q_req_gr_ch >= 0 and Q_req_gr_ecs >= 0, per: group, because: a group asks for heat or for nothing }
+  - { require: Rat_bes_ch >= 0 and Rat_bes_ch <= 1 + 1e-9 and Rat_bes_ecs >= 0 and Rat_bes_ecs <= 1 + 1e-9, per: group, because: 'they are shares. The billionth is for rounding' }
+  - { require: A_dess_ch >= 0, per: dp, because: it is a floor area }
+  - { require: A_dess_ecs >= 0, per: dp_e, because: it is a floor area }
+  - { require: A_ch + A_ecs > 0, because: 'Eq. 1492 divides by it without a demand. A generation always has a network, if only a fictive one (p. 657), and that serves rooms' }
+  - { require: 'abs(sum_over(group, Rat_bes_ch) - 1) <= 1e-9 or A_ch == 0', because: 'the shares of all groups make up the whole. If they do not, a group is missing or counts twice' }
+  - { require: 'abs(sum_over(group, Rat_bes_ecs) - 1) <= 1e-9 or A_ecs == 0', because: the same for hot water }
+
+properties:
+  - name: the parts of the groups give back what was made
+    when: "(sum_over(group, Rat_bes_ch) == 1 or A_ch == 0) and (sum_over(group, Rat_bes_ecs) == 1 or A_ecs == 0)"
+    zero: 'sum_over(group, Q_ef_prelec) - sum_over(gnr, Q_prelec)'
+  - name: with any demand a group that asks for nothing gets nothing
+    per: group
+    when: Q_req_gr_ch == 0 and Q_req_gr_ecs == 0 and Q_req_tot_sr > 0
+    true: Q_ef_prelec == 0
+  - name: with any demand the electricity is shared as the whole demand
+    per: group
+    when: Q_req_tot_sr > 0
+    zero: Q_ef_prelec * Q_req_tot_sr - (Q_req_gr_ch + Q_req_gr_ecs) * Q_prelec_tot
+  - name: the whole demand is that for heating and that for hot water
+    zero: Q_req_tot_sr - sum_over(group, Q_req_gr_ch) - sum_over(group, Q_req_gr_ecs)
+  - name: no share is negative or above the whole
+    per: group
+    true: Rat_pelec >= 0 and Rat_pelec <= 1 + 1e-8
+  - name: without demand a generation for heating alone follows the shares for heating
+    per: group
+    when: Q_req_tot_sr == 0 and A_ecs == 0
+    zero: Rat_pelec - Rat_bes_ch
+  - name: without demand one that only makes hot water follows the shares for hot water
+    per: group
+    when: Q_req_tot_sr == 0 and A_ch == 0
+    zero: Rat_pelec - Rat_bes_ecs
+  - name: with demand the floor area has no effect
+    when: Q_req_tot_sr > 0
+    scale: { by: '2', of: [A_dess_ch] }
+  - name: twice the electricity is twice the part of every group
+    scale: { by: '2', of: [Q_prelec], grows: [Q_prelec_tot, Q_ef_prelec] }
+  - name: twice the demand everywhere changes nothing
+    scale: { by: '2', of: [Q_req_gr_ch, Q_req_gr_ecs], grows: [] }
+  - name: the unit of the area has no effect
+    scale: { by: '3', of: [A_dess_ch, A_dess_ecs], grows: [] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

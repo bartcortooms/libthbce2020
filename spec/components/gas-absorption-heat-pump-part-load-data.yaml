@@ -1,0 +1,324 @@
+id: gas-absorption-heat-pump-part-load-data
+title: Fixed data of a gas absorption heat pump for part load and rest
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.24.3.6.2.2 and 8.24.3.6.4.1
+  sheet: 8.24, gas heat pumps with absorption
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A machine seldom works at full load. Some burners can go down to a lower power, others only go on and off, and every start and every pause costs some gas. This component prepares the fixed numbers that describe this: the smallest load without stops, the performance at that load, the losses of the hot machine while it stands still, and the electricity that it uses at rest.
+  Each number is certified, or tested and then corrected, or a printed default.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once per machine and per use, before the first hour of the year. The results are for one machine and go to gas-absorption-heat-pump-in-an-hour. An input without effect must still be allowed, for example 1.
+  Each of the five measured numbers has a status of its own. A value that is only declared by the maker counts as default, because p. 888 gives the defaults to all values that are neither certified nor justified.
+
+constants:
+  d_LR: { unit: '1', value: '0.1', eq: '1357', page: 887, meaning: 'added to a minimum load that was tested and not certified. The names of all these numbers are ours' }
+  f_Ccp: { unit: '1', value: '0.9', eq: '1358', page: 887, meaning: 'factor on Ccp in the same case' }
+  f_Paux0: { unit: '1', value: '1.1', eq: '1359', page: 887, meaning: 'factor on the electric power at rest in the same case' }
+  f_Pertes: { unit: '1', value: '1.1', eq: '1360', page: 887, meaning: 'factor on the losses in the same case' }
+  f_Rdt: { unit: '1', value: '0.95', eq: '1361', page: '887, 888', meaning: 'factor on the efficiency of the burner for heating without an exchanger, for cooling, and for hot water with an exchanger' }
+  f_Rdt_ecs: { unit: '1', value: '0.9', eq: '1361', page: 888, meaning: 'the same for hot water without an exchanger. It applies to the efficiency measured for heating' }
+  a_Rdt: { unit: '1', value: '1.1', eq: '1361', page: 888, meaning: 'factor for heating with an exchanger' }
+  b_Rdt: { unit: '1', value: '0.12', eq: '1361', page: 888, meaning: 'taken off after that factor' }
+  LR_defaut: { unit: '1', value: '0.7', eq: '1362', page: 888, meaning: 'default for the minimum load, for heating and cooling' }
+  LR_defaut_ecs: { unit: '1', value: '0.65', eq: '1362', page: 888, meaning: 'the same for hot water' }
+  Ccp_defaut: { unit: '1', value: '0.9', eq: '1363', page: 888, meaning: 'default for Ccp, for heating and cooling' }
+  Ccp_defaut_ecs: { unit: '1', value: '0.75', eq: '1363', page: 888, meaning: 'the same for hot water' }
+  W_petit: { unit: W, value: '30', eq: '1364', page: 888, meaning: 'default for the electric power at rest of a small machine' }
+  W_grand: { unit: W, value: '300', eq: '1364', page: 888, meaning: 'the same for a large machine that heats or makes hot water' }
+  W_grand_fr: { unit: W, value: '600', eq: '1364', page: 888, meaning: 'the same for a large machine that cools' }
+  P_petit: { unit: kW, value: '20', eq: '1364, 1365', page: 888, meaning: 'nominal power up to which a machine counts as small' }
+  P_petit_fr: { unit: kW, value: '10', eq: '1365', page: 888, meaning: 'the same for the losses of a machine that cools. The equation prints 10 for the losses of a machine that heats as well. See the reading losses-of-a-medium-machine' }
+  P_grand: { unit: kW, value: '400', eq: '1364, 1365', page: 888, meaning: 'nominal power from which a machine that heats or makes hot water counts as large' }
+  P_grand_fr: { unit: kW, value: '200', eq: '1364, 1365', page: 888, meaning: 'the same for a machine that cools' }
+  Q_petit: { unit: W, value: '900', eq: '1365', page: 888, meaning: 'default for the losses of a small machine' }
+  Q_grand: { unit: W, value: '5500', eq: '1365', page: 888, meaning: 'the same for a large machine' }
+  f_ecs: { unit: '1', value: '1.1', eq: '1365', page: 888, meaning: 'factor on the default for the losses when the machine makes hot water' }
+  Rdt_defaut: { unit: '1', value: '0.8', eq: '1366', page: 889, meaning: 'default for the efficiency of the burner without an exchanger, and for cooling' }
+  Rdt_ch: { unit: '1', value: '1.1', eq: '1366', page: 889, meaning: 'first number of the default for heating with an exchanger' }
+  k_ch: { unit: 1/K, value: '0.003', eq: '1366', page: 889, meaning: 'what each degree of the flow temperature takes off it. The page prints 0.003 without a unit' }
+  dT_depart: { unit: K, value: '5', eq: '1366', page: 889, meaning: 'from the mean temperature of the water to the one that leaves' }
+  theta_ref: { unit: degC, value: '0', basis: 'The equation multiplies a number of °C', meaning: 'zero of the scale in the default for heating with an exchanger' }
+  Rdt_ecs: { unit: '1', value: '0.92', eq: '1366', page: 889, meaning: 'default for hot water with an exchanger' }
+  W_per_kW: { unit: W/kW, value: '1000', basis: 'The gas is in W (p. 824) and Pnom in kW (p. 888)', meaning: from kilowatts to watts }
+  D_ecs: { unit: '1', value: '26', table: '216', page: 809, meaning: 'Dfou0 for hot water, in minutes, from the sheet of the electric machines. See the reading running-time-for-hot-water' }
+
+tables:
+  T227:
+    unit: '1'
+    by: [machine]
+    table: '227'
+    page: 885
+    meaning: 'Deq in minutes: one value for outdoor air and one for brine and water, for each use'
+    values: { heating-air-water: '0.5', heating-air-water-hot: '0.5', heating-brine-water: '1.3', heating-brine-water-hot: '1.3', heating-water-water: '1.3', hot-water-air-water: '2.1', hot-water-brine-water: '2.9', hot-water-water-water: '2.9', cooling-air: '0.5', cooling-tower: '1.5' }
+  F167:
+    unit: '1'
+    by: [Typo_emetteur]
+    table: Figure 167
+    page: 885
+    meaning: 'Dfou0 for heating and cooling, in minutes'
+    values: { '1': '32', '2': '19', '3': '6', '4': '2' }
+  theta_aval_max:
+    unit: degC
+    by: [machine]
+    table: Figures 140, 143, 146, 149, 152, 155, 158, 161 and 164
+    page: '831, 838, 843, 848, 854, 859, 864, 870, 871, 877'
+    meaning: 'highest downstream temperature in the table of the machine, printed Valθaval(Nθaval). Only the machines for heating need it'
+    values: { heating-air-water: '50', heating-air-water-hot: '60', heating-brine-water: '50', heating-brine-water-hot: '60', heating-water-water: '60', hot-water-air-water: '60', hot-water-brine-water: '60', hot-water-water-water: '60', cooling-air: '26', cooling-tower: '26' }
+
+inputs:
+  machine: { unit: choice, one_of: [heating-air-water, heating-air-water-hot, heating-brine-water, heating-brine-water-hot, heating-water-water, hot-water-air-water, hot-water-brine-water, hot-water-water-water, cooling-air, cooling-tower], meaning: 'type of machine and use, as in gas-absorption-heat-pump-gue-table' }
+  Fonc_brul: { unit: choice, one_of: [continuous, on-off], meaning: 'whether the burner can go down to a lower power (1) or only goes on and off (2) (p. 823). Take on-off if nothing is known. See the reading burner-by-default' }
+  Idechangeur: { unit: choice, one_of: ['no', 'yes'], meaning: 'whether an exchanger takes heat for the water out of the fumes (p. 823). The default is no (p. 887). No effect for cooling' }
+  GUE_pivot: { unit: '1', from: gas-absorption-heat-pump-gue-table, meaning: 'GUE at the pivot of the same table. It serves only for the nominal power' }
+  Pabs_pivot: { unit: W, from: gas-absorption-heat-pump-power-tables, meaning: 'gas at the pivot, for the same purpose' }
+  Statut_LR: { unit: choice, one_of: [certified, justified, default], meaning: 'where LRcontmin comes from. No effect for a burner that only goes on and off' }
+  LRcontmin: { unit: '1', meaning: 'smallest load at which the burner runs without stopping, as a share of full load, before any correction. It is measured at the temperatures of the pivot (p. 883). No effect in the other cases, for example 1' }
+  Statut_Ccp: { unit: choice, one_of: [certified, justified, default], meaning: 'the same for Ccp' }
+  Ccp: { unit: '1', meaning: 'GUE at that load divided by the one at full load, before any correction, printed CcpLRcontmin. No effect in the other cases, for example 1' }
+  Statut_Paux0: { unit: choice, one_of: [certified, justified, default], meaning: 'the same for Paux0' }
+  Val_Paux0: { unit: W, meaning: 'electric power of one machine at rest, before any correction. No effect with default, for example 0' }
+  Statut_Pertes: { unit: choice, one_of: [certified, justified, default], meaning: 'the same for the losses' }
+  Val_Pertes40: { unit: W, meaning: 'losses of one machine during its pauses, measured when it is 40 K warmer than the air around it (p. 824), before any correction. No effect with default, for example 0' }
+  Statut_Rdtcomb: { unit: choice, one_of: [certified, justified, default], meaning: 'the same for the efficiency of the burner' }
+  Val_Rdtcomb: { unit: '1', meaning: 'efficiency of the burner at the pivot, on the lower heating value (PCI, p. 824), before any correction. If it is justified, for hot water and without an exchanger, enter the one that was measured for heating (p. 888). No effect with default, for example 1' }
+  Typo_emetteur: { unit: choice, one_of: ['1', '2', '3', '4'], meaning: 'how heavy the emitters are: 1 floor or ceiling built into the structure, 2 radiators or ceiling of medium inertia, 3 fan coils, or floor or ceiling of low inertia, 4 air (p. 825). Type 3 is also the default for water (p. 885). No effect for hot water, which p. 825 calls 5' }
+
+equations:
+  usage: { unit: choice, one_of: [heating, hot-water, cooling], basis: 'Idfonction, p. 823. The name is ours', is: "'cooling' if machine == 'cooling-air' or machine == 'cooling-tower' else ('hot-water' if machine == 'hot-water-air-water' or machine == 'hot-water-brine-water' or machine == 'hot-water-water-water' else 'heating')", meaning: use of the machine }
+  P_nom: { unit: kW, basis: 'Eqs. 1364 and 1365, p. 888, which use Pnom without saying what it is', is: GUE_pivot * Pabs_pivot / W_per_kW, meaning: 'nominal power of one machine, taken as the heat or cold that it gives at the pivot. See the reading nominal-power' }
+  LRcontmin_util:
+    unit: '1'
+    eq: '1357, 1362'
+    page: '887, 888, with 824 and 884'
+    is: >
+      1 if Fonc_brul == 'on-off' else (LRcontmin if Statut_LR == 'certified' else (LRcontmin + d_LR if Statut_LR == 'justified'
+      else (LR_defaut_ecs if usage == 'hot-water' else LR_defaut)))
+    meaning: 'smallest load without stops that the calculation uses. 1 for a burner that only goes on and off'
+  Ccp_util:
+    unit: '1'
+    eq: '1358, 1363'
+    page: '887, 888'
+    is: >
+      1 if Fonc_brul == 'on-off' else (Ccp if Statut_Ccp == 'certified' else (f_Ccp * Ccp if Statut_Ccp == 'justified'
+      else (Ccp_defaut_ecs if usage == 'hot-water' else Ccp_defaut)))
+    meaning: 'ratio of the GUE at that load to the one at full load. See the reading performance-of-an-on-off-burner'
+  Paux0_defaut:
+    unit: W
+    eq: '1364'
+    page: 888
+    is: >
+      W_petit if P_nom <= P_petit else ((W_grand_fr if P_nom >= P_grand_fr else W_petit + (W_grand_fr - W_petit) / (P_grand_fr - P_petit) * (P_nom - P_petit)) if usage == 'cooling'
+      else (W_grand if P_nom >= P_grand else W_petit + (W_grand - W_petit) / (P_grand - P_petit) * (P_nom - P_petit)))
+    meaning: 'default for the electric power at rest, on a straight line between a small and a large machine. The name is ours'
+  Paux0: { unit: W, eq: '1359, 1364', page: '887, 888', is: "Val_Paux0 if Statut_Paux0 == 'certified' else (f_Paux0 * Val_Paux0 if Statut_Paux0 == 'justified' else Paux0_defaut)", meaning: 'electric power of one machine at rest' }
+  P_depart: { unit: kW, eq: '1365', page: 888, is: P_petit_fr, meaning: 'the number 10 that the equation takes off the nominal power, for heating as for cooling. The name is ours' }
+  Pertes40_defaut:
+    unit: W
+    eq: '1365'
+    page: 888
+    is: >
+      (Q_petit if P_nom <= P_petit_fr else (Q_grand if P_nom >= P_grand_fr else Q_petit + (Q_grand - Q_petit) / (P_grand_fr - P_petit_fr) * (P_nom - P_petit_fr))) if usage == 'cooling'
+      else (f_ecs if usage == 'hot-water' else 1) * (Q_petit if P_nom <= P_petit else (Q_grand if P_nom >= P_grand else Q_petit + (Q_grand - Q_petit) / (P_grand - P_petit) * (P_nom - P_depart)))
+    meaning: 'default for the losses. See the reading losses-of-a-medium-machine. The name is ours'
+  Pertes40: { unit: W, eq: '1360, 1365', page: '887, 888', is: "Val_Pertes40 if Statut_Pertes == 'certified' else (f_Pertes * Val_Pertes40 if Statut_Pertes == 'justified' else Pertes40_defaut)", meaning: 'losses of one machine while its burner is off, if it is 40 K warmer than the air around it, printed Pertes40°C' }
+  Rdt_justifie:
+    unit: '1'
+    eq: '1361'
+    page: '887, 888'
+    is: >
+      f_Rdt * Val_Rdtcomb if usage == 'cooling' or (usage == 'heating' and Idechangeur == 'no') or (usage == 'hot-water' and Idechangeur == 'yes') else (a_Rdt * Val_Rdtcomb - b_Rdt if usage == 'heating' else f_Rdt_ecs * Val_Rdtcomb)
+    meaning: 'efficiency of the burner that was tested, after its correction. The name is ours'
+  Rdt_def:
+    unit: '1'
+    eq: '1366'
+    page: '888, 889'
+    is: >
+      Rdt_defaut if usage == 'cooling' or Idechangeur == 'no' else (Rdt_ecs if usage == 'hot-water' else Rdt_ch - k_ch * (theta_aval_max[machine] + dT_depart - theta_ref))
+    meaning: 'its default. The name is ours'
+  Rdtcomb: { unit: '1', eq: '1361, 1366', page: '887 to 889', is: "Val_Rdtcomb if Statut_Rdtcomb == 'certified' else (Rdt_justifie if Statut_Rdtcomb == 'justified' else Rdt_def)", meaning: 'efficiency of the burner that the calculation uses. The gas that makes up for the losses is divided by it' }
+  D_eq: { unit: '1', basis: 'Table 227, p. 885', is: 'T227[machine]', meaning: 'lost time of each start, in minutes. Only its ratio to D_fou0 is used later' }
+  D_fou0: { unit: '1', basis: 'Figure 167, p. 885', is: "D_ecs if usage == 'hot-water' else F167[Typo_emetteur]", meaning: 'time that the burner runs when the load comes close to 0: the time to warm the water of the circuit, in minutes' }
+
+outputs: [LRcontmin_util, Ccp_util, Paux0, Pertes40, Rdtcomb, D_eq, D_fou0]
+
+readings:
+  losses-of-a-medium-machine:
+    kind: error
+    question: From which power does the default for the losses rise, for a machine that heats or makes hot water, 10 or 20 kW?
+    where: The third line of Eq. 1365, p. 888
+    options:
+      from-ten:
+        says: From 10 kW, as printed. The losses jump from 900 to 1021 W just above 20 kW, and fall from 5621 to 5500 W at 400 kW.
+      from-twenty:
+        says: From 20 kW, on a straight line between the two values of the lines above.
+        sets:
+          P_depart: "P_petit_fr if usage == 'cooling' else P_petit"
+    chosen: from-ten
+    because: >
+      The equation is clear and can be calculated, and the result is possible. But it looks like a slip. The line divides by 400 − 20, so it is meant to begin at 20, as in Eq. 1364 just above, whose lines all meet. The 10 belongs to the machine that cools, whose losses stand below it with 200 − 10.
+      We looked at pp. 822 to 889 for another passage on these losses. Page 885 refers to this one, and none contradicts the number. So the print stays. The difference is 121 W of losses for every power between 20 and 400 kW, and nothing up to 20 kW, as in most houses.
+    in_2012: The words ask for a linear interpolation between 20 and 400 kW, without an equation (p. 862).
+    status: No official correction known. The previous official text says from 20 kW.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: from-twenty
+      against: 'The line divides by 400 − 20 and so should begin at 20. As printed the losses jump at both ends. The method of 2012 asks for an interpolation between 20 and 400 kW.'
+  burner-by-default:
+    kind: contradiction
+    question: How does a burner work of which nothing is known?
+    where: The first default on p. 887, with the meaning of Fonc_brûl on pp. 823 and 884
+    options:
+      on-off:
+        says: It only goes on and off, as the words say.
+      continuous:
+        says: It can go down to a lower power, as the number 1 behind the words says.
+        effect: elsewhere
+        in: caller
+    chosen: on-off
+    because: >
+      The words of p. 887 say on and off, and then print “Fonc_brûl = 1” with its meaning, continuous or cycling. On pp. 823 and 884 on and off is number 2. The word is more likely to be right than the number, and a default is normally the worse of the two. The input decides, so no formula changes.
+      With the other defaults on and off is not always the worse one: at small loads the GUE of a burner with 0.90 at its lowest load can be lower.
+    in_2012: On and off, without a number (p. 861). The default for the lowest load is 1 for such a burner (p. 862). Page 888 no longer says so.
+    status: No official answer known. The previous official text says on and off.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: continuous
+      against: 'Page 887 prints the number 1 with its full meaning, continuous or cycling.'
+  running-time-at-which-power:
+    kind: contradiction
+    question: Do the printed running times hold for a burner at full power or at its lowest one?
+    where: Figure 167 and the sentence above it, p. 885
+    options:
+      as-they-are:
+        says: They are used as they are for every burner.
+      converted:
+        says: They hold for full power, as the title says. At the lowest power the same water takes longer to warm, so they are divided by the minimum load.
+        sets:
+          D_fou0: "(D_ecs if usage == 'hot-water' else F167[Typo_emetteur]) / LRcontmin_util"
+    chosen: as-they-are
+    because: >
+      The sentence says that Dfou0 is calculated from the heat at the lowest load, and that the table gives its values. The title says at full power. No line converts one into the other, and Eq. 1345 uses Dfou0 as it stands. The number of starts would fall by three tenths with the default minimum load.
+      A burner that only goes on and off has one power, and both options agree.
+    in_2012: The same sentence and the same title (p. 859).
+    status: The equation settles it. No official answer known.
+  running-time-for-hot-water:
+    kind: gap
+    question: How long does the burner run at the smallest loads when the machine makes hot water?
+    where: Figure 167, p. 885, which has no value for hot water, with Typo_émetteur = 5 on p. 825
+    options:
+      of-the-electric-machines:
+        says: 26 minutes, as for hot water in the sheet of the electric heat pumps.
+      of-the-emitters:
+        says: The value of the emitters of the heating, as if the figure held for every use.
+        sets:
+          D_fou0: F167[Typo_emetteur]
+      nothing-defined:
+        says: The figure has no value, so a machine that makes hot water and goes on and off cannot be calculated.
+        effect: not-calculated
+    chosen: of-the-electric-machines
+    because: >
+      Table 227 has a lost time of each start for hot water, and p. 886 says that part load for hot water is calculated as for heating. So a running time is needed. The figure lists emitters only, and the list of inputs has a type 5 for hot water that the figure forgets.
+      Table 216 (p. 809) has the same four values for the same emitters and adds one line, 26 minutes for hot water. The quantity has the same name and the same definition there (p. 809). With it a start costs 2.1 or 2.9 minutes in 26.
+      Against it, p. 809 says that electric machines with several uses do not use the value. That concerns when it is needed, not what it is.
+    in_2012: Page 859 has the same figure without hot water.
+    status: No official answer known.
+  performance-of-an-on-off-burner:
+    kind: gap
+    question: Does a burner that only goes on and off lose performance at its lowest load?
+    where: The defaults for Ccp on pp. 887 and 888, which name no kind of burner
+    options:
+      no:
+        says: No. Its lowest load without stops is full load, so the ratio is 1.
+      default-loss:
+        says: Yes, the same default as for every other burner, on top of the cost of the pauses.
+        sets:
+          Ccp_util: >
+            Ccp if Statut_Ccp == 'certified' else (f_Ccp * Ccp if Statut_Ccp == 'justified'
+            else (Ccp_defaut_ecs if usage == 'hot-water' else Ccp_defaut))
+    chosen: 'no'
+    because: Ccp is the GUE at the lowest load divided by the GUE at full load (p. 824). For this burner they are the same load, so any other number would contradict the GUE that was measured. The default would cost up to 11 percent more gas for heating and 33 percent for hot water.
+    in_2012: Page 862 has the same defaults for Ccp without an exception. It makes one for the lowest load, which is 1 for such a burner.
+    status: No official answer known.
+  nominal-power:
+    kind: gap
+    question: What is Pnom, on which the defaults for the power at rest and for the losses depend?
+    where: Eqs. 1364 and 1365, p. 888
+    options:
+      heat-at-the-pivot:
+        says: The heat or cold that one machine gives at full load at the temperatures of the pivot.
+      gas-at-the-pivot:
+        says: The gas that it burns there.
+        sets:
+          P_nom: Pabs_pivot / W_per_kW
+    chosen: heat-at-the-pivot
+    because: >
+      The sheet does not define the name. The pages on the control of the generators use the nominal power for what a generator can give, and share the demand by it (pp. 657, 658 and 674). The sheet writes Pabs and Pgazcons for the gas. The same choice as in heat-pump-performance-table. It matters above 20 kW, or 10 kW for the losses of a machine that cools.
+      Page 674 says that a generator has one nominal power for heating and hot water. A machine with both uses has two pivots here, and this component takes that of the use.
+    status: No official answer known.
+  minimum-load-above-full-load:
+    kind: gap
+    question: What holds if the minimum load is more than 1 after its correction?
+    where: Eq. 1357, p. 887, with the bounds on p. 824
+    options:
+      refused:
+        says: The value is not allowed. The data are refused.
+      capped:
+        says: It counts as 1.
+        sets:
+          LRcontmin_util: >
+            1 if Fonc_brul == 'on-off' else min(1, LRcontmin if Statut_LR == 'certified' else (LRcontmin + d_LR if Statut_LR == 'justified'
+            else (LR_defaut_ecs if usage == 'hot-water' else LR_defaut)))
+    chosen: refused
+    because: Page 824 gives 1 as the largest value and no rule for more. It concerns a tested minimum load above 0.9, which no burner that can go down has. The same choice as in heat-pump-part-load-data.
+    status: No official answer known.
+
+domain:
+  - { require: GUE_pivot > 0 and Pabs_pivot > 0, because: 'the machine burns gas and gives heat or cold at the pivot' }
+  - { require: LRcontmin > 0 and LRcontmin <= 1, because: 'it is a share of full load (p. 824), and the calculation of the hour divides by it' }
+  - { require: LRcontmin_util <= 1, because: 'a corrected minimum load cannot lie above full load. See the reading minimum-load-above-full-load' }
+  - { require: Ccp > 0, because: the machine gives heat at its lowest load }
+  - { require: Val_Paux0 >= 0 and Val_Pertes40 >= 0, because: 'the lower bounds are 0 (p. 824)' }
+  - { require: Val_Rdtcomb > 0 and Rdtcomb > 0, because: 'the gas for the losses is divided by it' }
+
+properties:
+  - name: a burner that only goes on and off has one load, full load
+    when: "Fonc_brul == 'on-off'"
+    true: LRcontmin_util == 1 and Ccp_util == 1
+  - name: a certified value is used as it is
+    when: "Fonc_brul == 'continuous' and Statut_LR == 'certified' and Statut_Ccp == 'certified' and Statut_Paux0 == 'certified' and Statut_Pertes == 'certified' and Statut_Rdtcomb == 'certified'"
+    true: LRcontmin_util == LRcontmin and Ccp_util == Ccp and Paux0 == Val_Paux0 and Pertes40 == Val_Pertes40 and Rdtcomb == Val_Rdtcomb
+  - name: a tested value counts for less good than it was
+    when: "Fonc_brul == 'continuous' and Statut_LR == 'justified' and Statut_Ccp == 'justified' and Statut_Paux0 == 'justified' and Statut_Pertes == 'justified'"
+    true: LRcontmin_util > LRcontmin and Ccp_util < Ccp and Paux0 >= Val_Paux0 and Pertes40 >= Val_Pertes40
+  - name: a tested efficiency of 1.05 or less never becomes better
+    when: "Statut_Rdtcomb == 'justified' and Val_Rdtcomb <= 1.05"
+    true: Rdtcomb < Val_Rdtcomb
+  - name: the default for the power at rest lies between that of a small and of a large machine
+    when: "Statut_Paux0 == 'default'"
+    true: "Paux0 >= W_petit and Paux0 <= (W_grand_fr if usage == 'cooling' else W_grand)"
+  - name: the default for the losses of a small machine is 900 W, and a tenth more for hot water
+    when: "Statut_Pertes == 'default' and P_nom <= P_petit_fr"
+    true: "10 * Pertes40 == (11 if usage == 'hot-water' else 10) * Q_petit"
+  - name: the default for the losses of a large machine is 5500 W, and a tenth more for hot water
+    when: "Statut_Pertes == 'default' and P_nom >= P_grand"
+    true: "10 * Pertes40 == (11 if usage == 'hot-water' else 10) * Q_grand"
+  - name: a machine with a larger nominal power never uses less at rest by default
+    rises: { by: '5000', of: [Pabs_pivot], outputs: [Paux0] }
+  - name: hot water has a running time of its own, whatever the emitters are
+    when: "usage == 'hot-water'"
+    true: D_fou0 == 26 and (D_eq == 2.1 or D_eq == 2.9)
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: 'Rounding only. Every formula is closed. The default for the losses jumps at 20 and 400 kW, where rounding of the nominal power can decide which line holds. See the reading losses-of-a-medium-machine'

@@ -40,7 +40,7 @@ inputs:
   P_ond: { unit: W, per: field, from: solar-inverter, only_with: panels-on-the-building, meaning: 'power that the panels on the building give after the inverter (Eq. 2374, p. 1354)' }
   P_ond_projet: { unit: W, per: field_projet, from: solar-inverter.P_ond, only_with: panels-on-the-plot, meaning: 'the same for panels on the plot' }
   W_elec_tous_usages_autre: { unit: Wh, per: other, from: energy-use-of-a-zone-or-building.W_elec_tous_usages, only_with: other-buildings, meaning: 'electricity that the other building uses in this hour, with its plug loads. Never that of this building. Without other buildings the list is empty' }
-  Q_ef_prelec: { unit: Wh, per: generation, meaning: 'electricity that the generation makes, attributed to the group (Table 250, p. 947)' }
+  Q_ef_prelec: { unit: Wh, per: generation, from: electricity-of-a-generation-by-group, collect: { each: group }, meaning: 'electricity that the generation makes, attributed to the group (Table 250, p. 947). Zero or positive. Take the groups of this building only' }
 
 equations:
   W_elec_tous_usages: { unit: Wh, eq: '2518, 2519', page: 1392, is: 'sum_over(use, W_elec_cons)', meaning: 'electricity that the building uses, with the plug loads. The two equations add seven uses first and the plug loads after' }

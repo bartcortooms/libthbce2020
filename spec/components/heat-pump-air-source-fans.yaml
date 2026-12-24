@@ -35,7 +35,7 @@ state:
   phi_rejet_gnr_previous:
     unit: W
     per: generator
-    from: [heat-pump-in-an-hour.phi_rejet, heat-pump-hot-water-before-heating.phi_rejet]
+    from: [heat-pump-in-an-hour.phi_rejet, gas-absorption-heat-pump-in-an-hour.phi_rejet, heat-pump-hot-water-before-heating.phi_rejet]
     take: all
     collect: { sum: run }
     meaning: 'heat that the machine gave to the source in the hour before (Eq. 1338, p. 821, in Wh for the hour, the same number). Negative when it heats rooms or water, positive when it cools rooms'
@@ -171,7 +171,7 @@ readings:
     chosen: nothing-here
     because: >
       Page 926 gives 0 because the fans are part of the tested performance, and p. 912 says that tests of gas machines may include no auxiliaries at all. The reason fails there, but the electricity need not be lost: the sheet of a gas heat pump adds that of its auxiliaries itself (Eq. 1397, p. 911). Counting it here could count it twice.
-      No sheet of a gas heat pump is specified yet, so whether those auxiliaries include every fan is still to be checked. The inputs decide, so no formula changes.
+      For an absorption machine p. 830 says that its electricity holds all or part of what moves the air or water outside, depending on the machine. The inputs decide, so no formula changes.
     status: No official answer known. No effect on an electric machine.
   fan-of-the-ventilation:
     kind: gap

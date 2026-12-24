@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 173 |
-| Contradictions | Two places in the text disagree | 606 |
-| Gaps | The text does not say what to do, or leaves something undefined | 791 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 368 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 185 |
+| Contradictions | Two places in the text disagree | 628 |
+| Gaps | The text does not say what to do, or leaves something undefined | 810 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 386 |
 
 ## Errors
 
@@ -218,6 +218,63 @@ Status: Shown from the units. The level and the area are settled by p. 1395.
 - `as-the-other-energies` **(chosen)**: Add the hours of the year and divide by the area, as for every other energy. Give each kind of stove and fuel as an amount of its own, and O_Cef_imp holds the result. wood-by-heater-and-fuel gives the twelve sums.
 
 Status: Shown from the equations. The share of each zone has no official answer known.
+
+### Are the electric powers of the auxiliaries in kW or in W?
+
+[Efficiencies, powers and losses of a machine that makes heat and electricity](components/cogeneration-performance.yaml), `kilowatts-or-watts` · Table 135, pp. 728 and 729, and Tables 138 and 139, p. 734, against Eqs. 1197, 1210 and 1214, pp. 738, 741 and 742
+
+- `converted` **(chosen)**: They are entered in kW. The hourly equations need W, so this component multiplies by 1000.
+- `not-converted`: The number of kW goes into the hourly equations as if it were W. The auxiliaries of a machine of 10 kW would take 0.14 W at full load, and 15 W at rest.
+
+Status: No official answer known. The units decide.
+
+### How far is the machine between two known points of its load?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `place-between-two-points` · Eqs. 1207, 1211 and 1215, pp. 741 and 742, against Figure 116, p. 741, and pp. 727 and 738
+
+- `between-the-two-points` **(chosen)**: fx goes from 0 at the lower point to 1 at the upper one.
+- `as-printed`: fx is the load times the ratio of two powers, or the load itself.
+- `only-the-first`: Eq. 1207 is upside down, and the two others stand.
+
+Status: No official answer known. The figure decides.
+
+### What does an engine lose that gives heat and electricity?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `losses-from-two-efficiencies` · Eqs. 1195, 1198 and 1200, pp. 738 and 739, against the efficiencies in Table 135, pp. 728 and 729, and Eqs. 1176 and 1196
+
+- `what-the-fuel-has-left` **(chosen)**: The fuel less the heat and the electricity. The fuel is the heat divided by the thermal efficiency.
+- `as-printed`: 100 % divided by both efficiencies together, less 1, times the heat alone.
+
+Status: No official answer known. The energy balance decides.
+
+### Does a machine that burns fuel at rest lose heat?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `losses-at-rest` · Eq. 1219 against Eq. 1220 and the sentence above them, p. 742, with Eq. 1222
+
+- `what-it-burns` **(chosen)**: Yes, as much as its loss at rest, if it stays connected. A part of that warms the house.
+- `as-printed`: No. It burns fuel, and nothing comes of it.
+
+Status: No official answer known. Medium confidence.
+
+### How are fuel and electricity shared in an hour with both hot water and heating?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `who-bears-the-fuel` · Eq. 1224, p. 743, with Eq. 1055, p. 687
+
+- `by-the-heat-given`: In proportion to the heat that each service gets.
+- `by-the-time-of-hot-water` **(chosen)**: Hot water bears the part of the hour that it would take at full power, and heating the rest.
+- `by-its-part-of-the-load`: Hot water bears that part divided by the load of the hour, as in Eq. 1055.
+
+Status: No official answer known. Low confidence.
+
+### What is left over with several equal machines, the demand less the heat of one or of all?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `rest-of-several-machines` · Eqs. 1190 and 1194, pp. 737 and 738, with R_dim on p. 743
+
+- `heat-of-all` **(chosen)**: Of all.
+- `as-printed`: Of one, and the result is then multiplied by their number, as p. 743 asks for every energy.
+- `heat-of-one`: Of one, and the result is not multiplied.
+
+Status: No official answer known. The energy balance decides.
 
 ### Is the flow of fresh air divided by 3600?
 
@@ -578,6 +635,66 @@ Status: Shown from the equation. No official correction known.
 In 2012: Eqs. 773 and 774, p. 436, are the same.
 
 Status: Shown from the equations. No official correction known.
+
+### From which matrix does the GUE for hot water come, that of hot water or that of the heating?
+
+[What a gas absorption heat pump gives and uses at full load in one hour](components/gas-absorption-heat-pump-at-full-load.yaml), `table-for-hot-water` · The calculation of GUEecs_pc, pp. 861 and 866, which reads ValGUEch
+
+- `of-hot-water` **(chosen)**: That of hot water, ValGUEecs.
+- `of-the-heating`: That of the heating, as printed. Then the table for hot water has no use at all. This is not calculated here.
+
+Status: Shown from the pages themselves. No official correction known.
+
+### Which coefficients are meant where the equations for a machine with a cooling tower name two that do not exist?
+
+[Performance of a gas absorption heat pump at full load, for all pairs of temperatures](components/gas-absorption-heat-pump-gue-table.yaml), `names-of-coefficients-with-a-tower` · ValGUEfr(4,5), ValGUEfr(3,1) and ValGUEfr(3,2), p. 878, against Figure 164, p. 877
+
+- `those-of-the-figure` **(chosen)**: Cnnav(26, 20.5) for the row at 26 °C, 1.05, and Cnnam(22.5, 32.5) for the column at 22.5 °C, 1.1.
+- `not-defined`: The names as printed, Cnnav(20.5, 26) and Cnnav(22.5, 32.5). No table has them, so this cannot be calculated.
+
+In 2012: The same names (p. 852).
+
+Status: Shown from the page itself. No official correction known.
+
+### Which status keeps a measured GUE as it is, and which reduces it?
+
+[Performance of a gas absorption heat pump at full load, for all pairs of temperatures](components/gas-absorption-heat-pump-gue-table.yaml), `numbers-of-the-status` · The two lines on ValCOR, pp. 831, 859 and 871, whose numbers are missing, against p. 829
+
+- `one-is-certified` **(chosen)**: 1 is certified and keeps the value. 2 is justified and takes nine tenths of it.
+- `not-defined`: The lines as printed have nothing after the equals sign. This cannot be calculated.
+
+In 2012: Page 849 still prints 1 and 2 in the same two lines, for the electricity of a machine that cools.
+
+Status: The text itself settles it. No official answer known.
+
+### Which matrix do the lines for hot water with outdoor air test, that of hot water or that of the heating?
+
+[Performance of a gas absorption heat pump at full load, for all pairs of temperatures](components/gas-absorption-heat-pump-gue-table.yaml), `names-of-the-heating-in-the-lines-for-hot-water` · The lines for the column at 20 °C, p. 860, which test ValGUEch and fill ValGUEecs
+
+- `of-hot-water` **(chosen)**: That of hot water. A cell is completed if it is empty itself.
+- `of-the-heating`: That of the heating, as printed. A measured GUE for hot water at 20 °C is lost if the heating has none there, and an empty one stays empty if the heating has one. This is not calculated here.
+
+Status: Shown from the page itself. No official correction known.
+
+### From which power does the default for the losses rise, for a machine that heats or makes hot water, 10 or 20 kW?
+
+[Fixed data of a gas absorption heat pump for part load and rest](components/gas-absorption-heat-pump-part-load-data.yaml), `losses-of-a-medium-machine` · The third line of Eq. 1365, p. 888
+
+- `from-ten` **(chosen)**: From 10 kW, as printed. The losses jump from 900 to 1021 W just above 20 kW, and fall from 5621 to 5500 W at 400 kW.
+- `from-twenty`: From 20 kW, on a straight line between the two values of the lines above.
+
+In 2012: The words ask for a linear interpolation between 20 and 400 kW, without an equation (p. 862).
+
+Status: No official correction known. The previous official text says from 20 kW.
+
+### What do the lines for the gas test where they name ValCOP?
+
+[Gas and electricity of a gas absorption heat pump at full load, for all pairs of temperatures](components/gas-absorption-heat-pump-power-tables.yaml), `names-in-the-lines-for-the-gas` · The lines for the row of each column, pp. 835, 840 and 846
+
+- `the-gas` **(chosen)**: Whether the cell for the gas is empty.
+- `not-defined`: ValCOP, as printed. This sheet has no such table, so it cannot be calculated.
+
+Status: Shown from the page itself. No official correction known.
 
 ### Over what is the power of the fan divided?
 
@@ -2554,6 +2671,119 @@ Status: Settled by Annexe II.
 
 Status: Annexe II. No official answer known on which number of the timetable is meant.
 
+### Which status decides on the electric power of the auxiliaries of a machine with a burner?
+
+[Efficiencies, powers and losses of a machine that makes heat and electricity](components/cogeneration-performance.yaml), `status-of-the-auxiliaries` · type_valeur_Pwaux,chp_100+sup_100 in Table 135, p. 728, against §8.21.3.1.3, p. 733
+
+- `common` **(chosen)**: That of the two efficiencies, Statut_chp100sup100, with its factors.
+- `its-own`: One of its own, default or measured. A measured power then counts as entered, and the default is that of Eq. 1178 without a factor.
+
+Status: The text itself settles it.
+
+### Does natural gas have the number 0 or 1?
+
+[Efficiencies, powers and losses of a machine that makes heat and electricity](components/cogeneration-performance.yaml), `number-of-the-fuel` · type_combustible in Table 135, p. 728, against Table 136, p. 732
+
+- `by-its-name` **(chosen)**: Neither counts here. The fuel is given in words.
+- `by-its-number`: A number of the first table is looked up in the second. Gas has then no value, and LPG gets that of gas.
+
+Status: The text itself settles it.
+
+### By which greatest power is the heat for hot water divided to find its part of the hour?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `power-for-the-hot-water-time` · Eq. 1189, p. 737, with p. 740, against Table 135, p. 730, and p. 667
+
+- `at-the-hot-water-temperature` **(chosen)**: By that at the temperature for hot water, the one in Eq. 1188.
+- `at-the-mean-temperature`: By that at the mean temperature of the two services.
+- `at-most-the-hour`: The same, but never more than the whole hour.
+
+Status: No official answer known. Medium confidence.
+
+### Which efficiency corrects the least power of the engine for the temperature?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `least-power-without-a-burner` · Eq. 1187, p. 737, with the sentence above Eq. 1186 and p. 733
+
+- `with-the-burner-if-there-is-one` **(chosen)**: As printed, that of the engine with its burner. Without a burner that of the engine alone.
+- `always-the-engine-alone`: Always that of the engine alone, as in Eq. 1186.
+- `as-printed`: That of the engine with its burner, also without one. It has no value then. This option uses the efficiency of the engine with the temperature of Table 137 for the burner.
+
+Status: No official answer known.
+
+### Are the losses at rest divided by PCSI to find the fuel?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `fuel-for-losses-at-rest` · Eq. 1220 against Eq. 1216, p. 742
+
+- `not-divided` **(chosen)**: No, as printed.
+- `divided`: Yes, as in an hour in which the machine works.
+
+Status: No official answer known.
+
+### Does 0 or 1 mean a machine that stays connected to the pipes?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `number-of-the-connection` · idraccord_gnr, p. 727, against p. 742
+
+- `by-its-words` **(chosen)**: The words count. A machine that stays connected burns fuel at rest, one that is shut off does not.
+- `by-the-number`: The numbers of p. 727 go into Eq. 1220. A machine that is shut off then burns fuel at rest, and one that stays connected does not.
+
+Status: The text itself settles it.
+
+### Does heating or hot water bear what a machine uses in an hour without any demand?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `who-bears-the-rest` · Eq. 1224, p. 743, against pp. 667 and 724
+
+- `heating-in-its-season` **(chosen)**: Heating in the heating season, and hot water outside it or if the machine makes only that.
+- `always-hot-water`: Hot water, also for a machine that only heats rooms.
+
+Status: No official answer known.
+
+### Does the engine make electricity while it goes on and off below its least power?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `electricity-when-cycling` · Eq. 1205 and p. 741 against p. 740
+
+- `none` **(chosen)**: No, as printed.
+- `while-it-runs`: Yes, in proportion to the time that it runs.
+- `only-without-a-burner`: Only a machine without a burner of its own makes it, because nothing else can give the heat.
+
+In 2012: Eqs. 1195 and 1196, pp. 707 and 708, also give no electricity below a least load.
+
+Status: No official answer known. An equation, a sentence and two figures outweigh one sentence.
+
+### Does a machine work once in an hour with both services, or once for each of them?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `one-call-or-two` · Eqs. 1179, 1202 and 1203, pp. 736 and 739, with Eq. 1224, p. 743, against the steps on pp. 674, 675 and 677
+
+- `once` **(chosen)**: Once. The load is that of both services together, and it decides how the machine works.
+- `once-for-each`: Twice, each with its own load, and the results are added up.
+
+Status: No official answer known. The sheet of the machine decides.
+
+### Does warmer water make the machine better or worse?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `figure-of-the-correction` · Figure 114, p. 736, against Eqs. 1180 and 1182 and the note on p. 732
+
+- `worse` **(chosen)**: Worse, as the equations and the note say.
+- `better`: Better, as the rising line of the figure shows. The sign of the correction changes.
+
+Status: The text itself settles it.
+
+### Does the load or the heat given decide how the machine works, if the two services have water of different temperatures?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `load-or-heat` · The conditions and the factors on pp. 740 to 742, against the words above them on pp. 739 and 740 and Figures 115 and 116
+
+- `load` **(chosen)**: The load τcharge, the sum of the parts of the hour.
+- `heat-given`: The heat of both services for the greatest power at the mean temperature.
+
+Status: The text itself settles it.
+
+### Does an engine at exactly its least power make electricity?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `exactly-at-a-limit` · The conditions on p. 740 against those on p. 741
+
+- `not-yet` **(chosen)**: No. The lower range contains its end, as p. 741 prints.
+- `already`: Yes. Each range starts at its lower limit.
+
+Status: The text itself settles it.
+
 ### At which temperature is a tank of heating water kept if it only makes hot water?
 
 [How well a coil inside a tank of heating water heats the hot water](components/coil-for-hot-water.yaml), `setpoint-of-several-homes` · Table 288 and the sentence above it, p. 1133, against Eq. 1948, p. 1156, and Table 286, p. 1126
@@ -3578,6 +3808,114 @@ Status: The equation supports the choice. No official answer known.
 In 2012: Table 65, p. 434, says the same of Cvent_g, and Eq. 765, p. 436, leaves the fan out too.
 
 Status: No official correction known. No effect on a home without a ground duct.
+
+### Which value do the empty cells of the critical zone take, and where is that zone for a machine that cools?
+
+[Performance of a gas absorption heat pump at full load, for all pairs of temperatures](components/gas-absorption-heat-pump-gue-table.yaml), `value-in-the-critical-zone` · The sentence on the critical temperatures against the equations below it, pp. 832, 838, 843 to 844, 849 to 850, 854, 860, 864 to 865, 872 and 878
+
+- `lines-of-the-equations` **(chosen)**: The value and the cells of the equations. For heating and hot water a cell takes the value of its own row in the critical column. For cooling the zone lies at cool sources and warm water, and every cell takes the critical one.
+- `critical-cell-for-all`: The same cells, but all of them take the value of the critical cell itself.
+- `nearest-measured-cell`: A cell takes the value of the nearest cell that was measured, also beside the critical column. The page says that the Cnn go on from step to step (p. 832). This is not calculated here.
+- `zone-of-the-words`: The cells that the sentence names, also for cooling. There they have a warm source and cold water, and one of them is the pivot. This cannot be calculated.
+
+In 2012: The same sentence and the same equations (pp. 802 and 852).
+
+Status: The equations settle it. No official answer known.
+
+### Which largest useful GUE holds for a machine that makes hot water from ground or surface water, 1.13 or the 1.65 of the heating?
+
+[Performance of a gas absorption heat pump at full load, for all pairs of temperatures](components/gas-absorption-heat-pump-gue-table.yaml), `largest-value-for-hot-water-from-water` · Syst_Thermo_ECS = 3, p. 826, against p. 870
+
+- `of-hot-water` **(chosen)**: 1.13. The page on hot water takes the table and its coefficients from the heating, and the largest value stays the one that is printed for hot water.
+- `of-the-heating`: 1.65. The matrix is that of the heating, and with it the pivot at 45 °C.
+
+In 2012: Page 844 takes the table from the heating too. We did not look at the page with the largest values.
+
+Status: No official answer known. No effect with measured values.
+
+### Can the pivot be a declared GUE while other cells are certified or justified?
+
+[Performance of a gas absorption heat pump at full load, for all pairs of temperatures](components/gas-absorption-heat-pump-gue-table.yaml), `declared-pivot-beside-measured-cells` · The last sentence on Statut_données = 1, p. 829, against the equations on pp. 831 and 871
+
+- `not-possible` **(chosen)**: No. With measured values the pivot is one of them. A declared GUE counts only if nothing was measured.
+- `possible`: Yes. The declared pivot, reduced and capped, stands beside the measured cells. This is not calculated here, and a table without a measured pivot is refused.
+
+Status: The equations settle it. No official answer known.
+
+### At other temperatures than those of the pivot, does part load change the GUE by the same amount or by the same share?
+
+[Heat or cold, gas and electricity of a gas absorption heat pump in one hour](components/gas-absorption-heat-pump-in-an-hour.yaml), `slope-at-other-temperatures` · Eqs. 1341 and 1342 with the note below them, pp. 883 and 884
+
+- `same-amount` **(chosen)**: By the same amount. Acont is calculated once, from the GUE at the pivot, where the part load was measured.
+- `same-share`: By the same share. Acont is calculated in every hour with the GUE of that hour, so the GUE at the lowest load is always Ccp times the one at full load.
+
+In 2012: Page 858 has the same equation and the same note (Eq. 1234).
+
+Status: No official answer known.
+
+### What do the pauses cost when the load is close to 0?
+
+[Heat or cold, gas and electricity of a gas absorption heat pump in one hour](components/gas-absorption-heat-pump-in-an-hour.yaml), `losses-near-rest` · The words above Eq. 1345 against that equation, p. 884, and p. 885
+
+- `as-the-equation` **(chosen)**: Nearly the full losses. Only an hour without any demand costs nothing.
+- `nothing-near-zero`: Next to nothing, because the words say that this cost is 0 at a load of 0. No formula says how it would fall, so this cannot be calculated.
+
+In 2012: Page 858 has the same words and the same form (Eqs. 1236 and 1237).
+
+Status: The equation settles it. No official answer known.
+
+### Do the losses of a waiting machine change with the air around it?
+
+[Heat or cold, gas and electricity of a gas absorption heat pump in one hour](components/gas-absorption-heat-pump-in-an-hour.yaml), `losses-and-the-air-around` · Eq. 1346, p. 884, against the sentence on the losses of the pivot, p. 885
+
+- `with-the-air` **(chosen)**: Yes, as in the equation. They are the measured ones for 40 K, adapted to the air of this hour.
+- `always-the-same`: No. The losses of the pivot are used as they are.
+
+In 2012: The same sentence (p. 859). For a machine outdoors the losses followed the air, and for one indoors they were fixed at 40 K (p. 862).
+
+Status: The equation settles it. No official answer known.
+
+### Does a machine that is not called in this hour, as a machine that only heats in summer, use its electricity at rest?
+
+[Heat or cold, gas and electricity of a gas absorption heat pump in one hour](components/gas-absorption-heat-pump-in-an-hour.yaml), `electricity-out-of-season` · The lines on a load of 0, p. 885, and Eq. 1349, p. 886, with pp. 676 and 677
+
+- `nothing` **(chosen)**: No. It is switched off.
+- `power-at-rest-all-year`: Yes, in every hour of the year.
+
+In 2012: Page 859 has the same exception.
+
+Status: No official answer known.
+
+### With which temperature of the water are the limits compared, that of the words or that of the equation?
+
+[Heat or cold, gas and electricity of a gas absorption heat pump in one hour](components/gas-absorption-heat-pump-in-an-hour.yaml), `temperature-that-is-tested` · The words against the lines on Lim_Theta, pp. 837 and 876
+
+- `mean` **(chosen)**: That of the equation, θaval(h), the mean of flow and return.
+- `flow`: That of the words, the water that leaves the machine. Pass it as theta_aval here, and the mean to gas-absorption-heat-pump-at-full-load.
+
+Status: No official answer known.
+
+### How does a burner work of which nothing is known?
+
+[Fixed data of a gas absorption heat pump for part load and rest](components/gas-absorption-heat-pump-part-load-data.yaml), `burner-by-default` · The first default on p. 887, with the meaning of Fonc_brûl on pp. 823 and 884
+
+- `on-off` **(chosen)**: It only goes on and off, as the words say.
+- `continuous`: It can go down to a lower power, as the number 1 behind the words says.
+
+In 2012: On and off, without a number (p. 861). The default for the lowest load is 1 for such a burner (p. 862). Page 888 no longer says so.
+
+Status: No official answer known. The previous official text says on and off.
+
+### Do the printed running times hold for a burner at full power or at its lowest one?
+
+[Fixed data of a gas absorption heat pump for part load and rest](components/gas-absorption-heat-pump-part-load-data.yaml), `running-time-at-which-power` · Figure 167 and the sentence above it, p. 885
+
+- `as-they-are` **(chosen)**: They are used as they are for every burner.
+- `converted`: They hold for full power, as the title says. At the lowest power the same water takes longer to warm, so they are divided by the minimum load.
+
+In 2012: The same sentence and the same title (p. 859).
+
+Status: The equation settles it. No official answer known.
 
 ### Does Cvent_g include the fan of a ground duct?
 
@@ -8838,6 +9176,81 @@ Status: The sentence and Annexe II. No official answer known.
 
 Status: No official answer known.
 
+### Do the greatest values with declared or no data also hold for a condensing machine?
+
+[Efficiencies, powers and losses of a machine that makes heat and electricity](components/cogeneration-performance.yaml), `values-of-a-condensing-machine` · Table 138, p. 734, whose line indcondensation says « 0 » for every kind, with §8.21.3.1.3, p. 733
+
+- `the-same` **(chosen)**: Yes. The three values of the table hold for every machine of the kind.
+- `refused`: No. A condensing machine needs measured or certified values.
+- `as-a-standard-machine`: They hold, and the machine then counts as a standard one, also in Table 137.
+
+Status: No official answer known.
+
+### Which values does a combustion engine on wood have with declared or no data?
+
+[Efficiencies, powers and losses of a machine that makes heat and electricity](components/cogeneration-performance.yaml), `wood-in-a-combustion-engine` · Table 138, p. 734, with the fuels of Table 136, p. 732
+
+- `refused` **(chosen)**: None. It needs tested or certified values.
+- `as-the-others`: Those of the other fuels, 66 % and 24 %.
+
+Status: No official answer known.
+
+### What becomes of a certified value?
+
+[Efficiencies, powers and losses of a machine that makes heat and electricity](components/cogeneration-performance.yaml), `certified-values` · Status 3 in §8.21.3.1.3, p. 734
+
+- `as-entered` **(chosen)**: It is used as it is.
+- `at-most-the-table`: It is used, but no better than the tables allow.
+
+Status: No official answer known.
+
+### What if the correction for cool water brings heat and electricity above 100 % of the fuel?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `efficiencies-above-100` · Eqs. 1180 and 1182, p. 736, with Eqs. 1195, 1198 and 1200
+
+- `at-most-the-fuel` **(chosen)**: The thermal efficiency is at most what the electricity leaves, for the losses and for the power.
+- `as-printed`: Nothing happens. The losses are then negative.
+- `refused`: Such a machine is refused.
+
+Status: No official answer known. Medium confidence.
+
+### How warm is the water in a machine without any demand?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `temperature-at-rest` · Eq. 1179, p. 736, with Eqs. 1184 and 1220
+
+- `of-the-service-that-bears-it` **(chosen)**: As warm as for heating in the heating season, and else as for hot water.
+- `as-printed`: Zero divided by zero. There is no result.
+- `warmest`: As warm as for the warmer service of the machine.
+
+Status: No official answer known.
+
+### What is the load of heating in an hour that hot water takes completely?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `hour-taken-by-hot-water` · Eq. 1193, p. 738, with p. 677
+
+- `none` **(chosen)**: 0. The machine gives nothing to the rooms.
+- `as-printed`: Zero divided by zero. There is no result.
+
+Status: The text itself settles it.
+
+### How much does the pilot flame use?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `pilot-flame` · Pveilleuse in Eq. 1204, p. 741
+
+- `nothing` **(chosen)**: 0. The sheet knows no pilot flame.
+- `to-be-declared`: A power that the maker gives. Not calculated here.
+
+Status: No official answer known.
+
+### What does a machine use outside the periods of its services?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `hour-without-a-call` · §8.21.3.2.7, p. 742, with pp. 668, 674, 675 and 677
+
+- `nothing` **(chosen)**: Nothing. A machine for rooms uses nothing in summer.
+- `always-standby`: What a machine at rest uses, in every hour of the year.
+
+Status: The text itself settles it.
+
 ### What is Waux_min?
 
 [Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `undefined-electric-power` · Eqs. 1093 and 1096, pp. 705–706, against Table 114, p. 696
@@ -10432,6 +10845,116 @@ Status: No official answer known.
 In 2012: Page 382 has the same words on the flow of the fan, and p. 432 the same names of the powers.
 
 Status: No official answer known.
+
+### Which table does a machine for high temperatures take when it makes hot water?
+
+[Performance of a gas absorption heat pump at full load, for all pairs of temperatures](components/gas-absorption-heat-pump-gue-table.yaml), `hot-water-of-a-hot-machine` · The list Syst_Thermo_ECS on p. 823, which names classic machines on outdoor air and brine, and machines on water
+
+- `not-covered` **(chosen)**: None. The sheet has no such use for these machines, and this component does not offer it.
+- `the-classic-table`: The table for hot water of the classic machine with the same source. The user then chooses hot-water-air-water or hot-water-brine-water.
+
+In 2012: Pages 836 and 843 had an entry for each, with the table of the heating.
+
+Status: No official answer known.
+
+### What does the machine do for the heating or the cooling if hot water took a part of the hour?
+
+[Heat or cold, gas and electricity of a gas absorption heat pump in one hour](components/gas-absorption-heat-pump-in-an-hour.yaml), `hour-shared-with-hot-water` · The whole of §8.24.3.6, which has no such time, with pp. 675 to 677
+
+- `time-left` **(chosen)**: It works in the time that is left. Heat, gas and electricity count for that time.
+- `whole-hour`: As printed on this sheet, it can give its full power again, as if the hour were still free.
+
+In 2012: The pages that we looked at (pp. 857 to 862) have no such time either.
+
+Status: No official answer known. No effect on a machine that has served no other use in the hour.
+
+### Does a machine with two uses count its power at rest twice in an hour?
+
+[Heat or cold, gas and electricity of a gas absorption heat pump in one hour](components/gas-absorption-heat-pump-in-an-hour.yaml), `power-at-rest-of-two-uses` · The lines on a load of 0, p. 885, with p. 886 for hot water, against p. 819 on electric machines
+
+- `each-run-its-own` **(chosen)**: As printed. Every run that is called counts it, for the time that the machine has in that run.
+- `once-per-machine`: Only one run counts it, in the heating season the run for heating, as p. 819 says for electric machines. This is not calculated here.
+
+Status: No official answer known.
+
+### Does the electricity of the machine stand in the table of consumptions?
+
+[Heat or cold, gas and electricity of a gas absorption heat pump in one hour](components/gas-absorption-heat-pump-in-an-hour.yaml), `electricity-in-the-table` · Table 228 and Eqs. 1347 and 1349, p. 886
+
+- `under-its-use` **(chosen)**: Yes, in the column for electricity, under the use of the run.
+- `only-apart`: No. The table holds the gas only, and Waux,pro is a result of its own.
+
+Status: No official answer known.
+
+### Does the machine lose heat to the rooms that the calculation can use?
+
+[Heat or cold, gas and electricity of a gas absorption heat pump in one hour](components/gas-absorption-heat-pump-in-an-hour.yaml), `losses-to-the-rooms` · The list on p. 822, against pp. 883 to 889, and φvc on p. 675
+
+- `none` **(chosen)**: No. Pass 0 for phi_vc.
+- `losses-of-the-pauses`: Yes, Pertes during the pauses, if the machine stands in the heated volume.
+
+Status: No official answer known.
+
+### How long does the burner run at the smallest loads when the machine makes hot water?
+
+[Fixed data of a gas absorption heat pump for part load and rest](components/gas-absorption-heat-pump-part-load-data.yaml), `running-time-for-hot-water` · Figure 167, p. 885, which has no value for hot water, with Typo_émetteur = 5 on p. 825
+
+- `of-the-electric-machines` **(chosen)**: 26 minutes, as for hot water in the sheet of the electric heat pumps.
+- `of-the-emitters`: The value of the emitters of the heating, as if the figure held for every use.
+- `nothing-defined`: The figure has no value, so a machine that makes hot water and goes on and off cannot be calculated.
+
+In 2012: Page 859 has the same figure without hot water.
+
+Status: No official answer known.
+
+### Does a burner that only goes on and off lose performance at its lowest load?
+
+[Fixed data of a gas absorption heat pump for part load and rest](components/gas-absorption-heat-pump-part-load-data.yaml), `performance-of-an-on-off-burner` · The defaults for Ccp on pp. 887 and 888, which name no kind of burner
+
+- `False`: No. Its lowest load without stops is full load, so the ratio is 1.
+- `default-loss`: Yes, the same default as for every other burner, on top of the cost of the pauses.
+
+In 2012: Page 862 has the same defaults for Ccp without an exception. It makes one for the lowest load, which is 1 for such a burner.
+
+Status: No official answer known.
+
+### What is Pnom, on which the defaults for the power at rest and for the losses depend?
+
+[Fixed data of a gas absorption heat pump for part load and rest](components/gas-absorption-heat-pump-part-load-data.yaml), `nominal-power` · Eqs. 1364 and 1365, p. 888
+
+- `heat-at-the-pivot` **(chosen)**: The heat or cold that one machine gives at full load at the temperatures of the pivot.
+- `gas-at-the-pivot`: The gas that it burns there.
+
+Status: No official answer known.
+
+### What holds if the minimum load is more than 1 after its correction?
+
+[Fixed data of a gas absorption heat pump for part load and rest](components/gas-absorption-heat-pump-part-load-data.yaml), `minimum-load-above-full-load` · Eq. 1357, p. 887, with the bounds on p. 824
+
+- `refused` **(chosen)**: The value is not allowed. The data are refused.
+- `capped`: It counts as 1.
+
+Status: No official answer known.
+
+### What electricity does a machine use whose GUE and gas were measured, but not its electricity?
+
+[Gas and electricity of a gas absorption heat pump at full load, for all pairs of temperatures](components/gas-absorption-heat-pump-power-tables.yaml), `measured-gue-without-electricity` · Page 830, which asks for the gas beside each measured GUE, and Statut_Paux_pivot on p. 824
+
+- `refused` **(chosen)**: No result. Measured values are complete, or the machine counts as not measured.
+- `default-for-the-electricity`: The electricity takes the declared value or the default at the pivot, beside a measured GUE. This is not calculated here.
+
+Status: No official answer known.
+
+### Which electric power has a machine on brine for high temperatures in the row at 60 °C, if it was not measured?
+
+[Gas and electricity of a gas absorption heat pump at full load, for all pairs of temperatures](components/gas-absorption-heat-pump-power-tables.yaml), `step-that-is-missing` · ValPaux(1,5), which no line on p. 852 fills, with Figure 151, p. 851
+
+- `as-the-other-rows` **(chosen)**: That of the row at 50 °C, with the coefficient 1 that the figure prints beside the row.
+- `nothing`: Nothing. The cell stays 0, and with it the whole row, so the machine uses no electricity with water at 60 °C.
+
+In 2012: The same line is missing (p. 823).
+
+Status: Shown from the figure. No official correction known.
 
 ### Which calculations use this sheet?
 
@@ -16805,6 +17328,33 @@ Status: Settled by Annexe II.
 
 Status: Settled by p. 1371.
 
+### Which efficiency of the engine goes into the default for the engine with its burner?
+
+[Efficiencies, powers and losses of a machine that makes heat and electricity](components/cogeneration-performance.yaml), `engine-inside-the-default` · Eqs. 1176 and 1177, p. 734, with the sentence above them and the statuses on p. 733
+
+- `of-the-table` **(chosen)**: That of Table 138. The factor of the status comes after it.
+- `of-this-machine`: That of this engine, after its own status. A certified engine then also improves the default with the burner.
+
+Status: The text itself settles it.
+
+### What is the loss at rest if the air is warmer than the water?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `air-warmer-than-the-water` · Eq. 1184, p. 737
+
+- `no-loss` **(chosen)**: 0. Take the larger of 0 and the difference before raising it to the power 1.25.
+- `as-printed`: The larger of 0 and the power of a negative number. That number does not exist, so there is no result.
+
+Status: The text itself settles it.
+
+### Is the heat for the house multiplied twice by the number of machines?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `losses-of-several-machines` · Eq. 1222, p. 742, with the sentence on R_dim, p. 743
+
+- `once` **(chosen)**: No. It is that of one machine times their number.
+- `electricity-twice`: Yes for the electricity. Waux,pro is multiplied as an output, goes into Eq. 1222, and the result is multiplied again.
+
+Status: The text itself settles it.
+
 ### Which heat capacity of air belongs in the power of the coil?
 
 [Coil that passes the heat or cold of the ground to fresh air](components/coil-of-a-ground-water-loop.yaml), `heat-capacity-of-the-air` · Cp,air in Eqs. 401, 406, 629 and 633, which Tables 61 and 64 do not list
@@ -17247,6 +17797,17 @@ Status: The marks in the equations support the choice.
 
 Status: The sentence on p. 465.
 
+### Is the share in Eq. 1493 that of Eq. 1492?
+
+[Electricity made in a boiler room, shared among the groups that it serves](components/electricity-of-a-generation-by-group.yaml), `two-names-for-the-share` · Eq. 1493 against Eq. 1492, p. 950
+
+- `the-same` **(chosen)**: Yes. Ratbes_ch+ecs is another name for Ratpelec, also in an hour without demand.
+- `the-sum-of-two-shares`: No. It is the share in heating and the share in hot water, added up.
+
+In 2012: Page 896 has the same sentence.
+
+Status: The text itself settles it.
+
 ### In the alternating configuration, which system heats in cold weather?
 
 [How two heaters with linked controls share the same rooms](components/emitter-shares-of-linked-emitters.yaml), `which-one-is-the-first` · The table on p. 542, which has no numbers, with Figure 91, p. 539
@@ -17538,6 +18099,137 @@ Status: Read in the sheet. No other power fits.
 In 2012: Page 436 has the same sentence, and Table 65, p. 434, has W.
 
 Status: No effect with steps of one hour.
+
+### What holds for a source or water that is colder than the first temperature of the table?
+
+[What a gas absorption heat pump gives and uses at full load in one hour](components/gas-absorption-heat-pump-at-full-load.yaml), `below-the-table` · The procedure on p. 833
+
+- `nearest-value` **(chosen)**: The value at the edge of the table stays. It is the same rule as above the table.
+- `extend-the-line`: The line through the first two temperatures goes on. This is not calculated here.
+
+Status: The words of the page settle it. No official answer known.
+
+### Which interval does the loop choose for a temperature between two columns or rows?
+
+[What a gas absorption heat pump gives and uses at full load in one hour](components/gas-absorption-heat-pump-at-full-load.yaml), `loop-over-the-temperatures` · The loops on pp. 833 and 834
+
+- `the-interval-around-it` **(chosen)**: The first one whose upper end is not below the temperature. The loop then stops.
+- `the-last-interval`: The last one that passes the test, as if the loop went on. This is not calculated here.
+
+Status: The text itself settles it (pp. 828, 833 and 834). No official correction known.
+
+### Do all machines use the procedure of the machine that heats with outdoor air?
+
+[What a gas absorption heat pump gives and uses at full load in one hour](components/gas-absorption-heat-pump-at-full-load.yaml), `tables-of-another-machine` · The references on pp. 838 to 882
+
+- `the-same-procedure` **(chosen)**: Yes, each with the temperatures of its own table.
+- `its-temperatures-too`: Yes, also with the temperatures printed for that machine. This is not calculated here.
+
+Status: The text itself settles it. No official answer known.
+
+### What happens to a GUE for hot water that was measured with a source warmer than the table?
+
+[Performance of a gas absorption heat pump at full load, for all pairs of temperatures](components/gas-absorption-heat-pump-gue-table.yaml), `hot-water-in-summer` · The sentences on hot water all year, pp. 860 and 865
+
+- `in-the-last-column` **(chosen)**: It takes the place of the value in the last column, at 20 °C, or 17.5 °C for brine. Enter it there. The temperature of the column stays.
+- `a-column-of-its-own`: The table gets a sixth column at that temperature. This is not calculated here.
+- `moves-the-column`: The last column moves to that temperature, for example 35 °C.
+
+Status: No official answer known.
+
+### Which table of the heating does a machine take that makes hot water from ground or surface water?
+
+[Performance of a gas absorption heat pump at full load, for all pairs of temperatures](components/gas-absorption-heat-pump-gue-table.yaml), `table-of-hot-water-from-water` · Section 8.24.3.4.3, p. 870, which names a machine from water to water for high temperatures
+
+- `from-ground-water` **(chosen)**: The one of the machine that heats with ground or surface water (Syst_Thermo_CH = 5).
+- `from-brine`: The one of the machine on brine for high temperatures (Syst_Thermo_CH = 4), the only other one on a liquid whose title has these last words. This is not calculated here.
+
+In 2012: Page 843 uses the same words for the machine on brine for high temperatures, and p. 844 repeats them for the machine on water. So they may be a copy that was never adapted.
+
+Status: The text itself settles it. No official answer known.
+
+### Do empty cells start from a measured GUE before or after its reduction?
+
+[Performance of a gas absorption heat pump at full load, for all pairs of temperatures](components/gas-absorption-heat-pump-gue-table.yaml), `correction-before-the-defaults` · The steps on pp. 831 and 832, with p. 828
+
+- `after` **(chosen)**: After it. If the pivot is justified and not certified, all cells that follow from it are lower by a tenth too.
+- `before`: Before it. Only the measured cells themselves are reduced. This is not calculated here.
+
+Status: The order of the lines settles it. No official answer known.
+
+### Does the largest useful GUE also limit the cells beside the pivot?
+
+[Performance of a gas absorption heat pump at full load, for all pairs of temperatures](components/gas-absorption-heat-pump-gue-table.yaml), `cap-on-other-cells` · Val_util_max on p. 825, with pp. 828 and 831
+
+- `only-a-declared-pivot` **(chosen)**: No. It limits a declared GUE at the pivot, and gives the default there. Measured cells, and cells that are calculated from the pivot, can be higher.
+- `every-cell`: Yes. No cell of the table counts for more. This is not calculated here.
+
+Status: The text itself settles it. No official answer known.
+
+### When does a machine of the second kind stop, the one with a limit on both temperatures?
+
+[Heat or cold, gas and electricity of a gas absorption heat pump in one hour](components/gas-absorption-heat-pump-in-an-hour.yaml), `two-kinds-of-limit` · Lim_Theta on p. 824 and the third line of its tests, pp. 837 and 876
+
+- `both-passed` **(chosen)**: Only if both limits are passed in the same hour.
+- `either-passed`: If one of them is passed.
+
+Status: The text itself settles it. No official answer known.
+
+### What does a machine with limits give when the temperatures are within them?
+
+[Heat or cold, gas and electricity of a gas absorption heat pump in one hour](components/gas-absorption-heat-pump-in-an-hour.yaml), `limits-that-are-not-reached` · The tests of Lim_Theta, pp. 837 and 876
+
+- `as-without-limits` **(chosen)**: The same as a machine without limits.
+- `nothing-defined`: No line gives a result. This cannot be calculated.
+
+Status: The text itself settles it. No official answer known.
+
+### What does a machine that heats take from its source in an hour in which it burns more gas than it gives heat?
+
+[Heat or cold, gas and electricity of a gas absorption heat pump in one hour](components/gas-absorption-heat-pump-in-an-hour.yaml), `source-of-an-inefficient-hour` · Eq. 1355, p. 887
+
+- `nothing` **(chosen)**: Nothing, as printed. The losses do not warm the source.
+- `losses-to-the-source`: The surplus goes to the source.
+
+In 2012: The same equation (Eq. 1246, p. 861).
+
+Status: The equation settles it. No official answer known.
+
+### Does a machine between water and water use as much electricity by default as one with outdoor air?
+
+[Gas and electricity of a gas absorption heat pump at full load, for all pairs of temperatures](components/gas-absorption-heat-pump-power-tables.yaml), `electricity-of-a-machine-on-water` · Page 857, which refers to the procedure of the machine on outdoor air
+
+- `as-on-outdoor-air` **(chosen)**: Yes, 5 percent of the gas and at least 500 W.
+- `as-on-brine`: No, 2 percent of the gas and at least 250 W, like the other machines without a fan for heating (p. 847). This is not calculated here.
+
+Status: The text itself settles it. No official answer known.
+
+### Where does a value for hot water go that was measured with a source warmer than the table?
+
+[Gas and electricity of a gas absorption heat pump at full load, for all pairs of temperatures](components/gas-absorption-heat-pump-power-tables.yaml), `gas-and-electricity-in-summer` · The sentences on hot water all year, pp. 861, 863, 866 and 868
+
+- `in-the-last-column` **(chosen)**: It takes the place of the value in the last column, for the gas and the electricity as for the GUE. Enter it there.
+- `a-column-of-its-own`: The tables get a sixth column at that temperature. This is not calculated here.
+
+Status: The text itself settles it. No official answer known.
+
+### Has the electric power a status of its own in each cell, or that of the GUE?
+
+[Gas and electricity of a gas absorption heat pump at full load, for all pairs of temperatures](components/gas-absorption-heat-pump-power-tables.yaml), `status-of-the-electricity` · ValCOR in the lines on ValPaux, pp. 836 and 875, with pp. 829 and 830
+
+- `that-of-the-gue` **(chosen)**: That of the GUE. Both use the matrix ValCOR.
+- `its-own`: Its own. Then pass that status here, whatever the GUE has.
+
+Status: No official answer known.
+
+### Can a declared electric power count for less than the default?
+
+[Gas and electricity of a gas absorption heat pump at full load, for all pairs of temperatures](components/gas-absorption-heat-pump-power-tables.yaml), `default-against-a-declared-value` · The two lines on statut_Paux_pivot, pp. 836 and 875
+
+- `as-printed` **(chosen)**: Yes. It is raised by a fifth, and the only floor is a share of the gas.
+- `never-less`: No. The default is the least that can count.
+
+Status: The equations settle it. No official answer known.
 
 ### Is Dugd in Eq. 640 one number for the system or one for each inlet?
 

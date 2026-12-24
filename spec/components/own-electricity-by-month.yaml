@@ -36,7 +36,7 @@ inputs:
   E_elec_prod_coge: { unit: Wh, per: amount, from: own-electricity-of-a-building, meaning: 'electricity made together with heat' }
   E_elec_prod_PV_AC: { unit: Wh, per: amount, from: own-electricity-of-a-building, meaning: 'the part of the solar electricity that is used on site' }
   E_elec_prod_coge_AC: { unit: Wh, per: amount, from: own-electricity-of-a-building, meaning: 'the same for electricity made together with heat' }
-  Cef_tot_comb: { unit: Wh, per: fuel, meaning: 'final energy of the fuel that the cogeneration units of the building burn for heating and hot water, printed with cogé,bat above. It is the fuel, not the heat (p. 1395)' }
+  Cef_tot_comb: { unit: Wh, per: fuel, from: [cogeneration-unit.Q_cef_1_engen, cogeneration-unit.Q_cef_3_engen], take: all, meaning: 'final energy of the fuel that the cogeneration units of the building burn for heating and hot water, printed with cogé,bat above. It is the fuel, not the heat (p. 1395)' }
 
 equations:
   Wh_par_unite: { unit: Wh/kWh, eq: '2433 to 2436, 2465 to 2468', page: '1373, 1376', is: no_factor, meaning: 'watt-hours in the unit of the results. The name is ours' }
