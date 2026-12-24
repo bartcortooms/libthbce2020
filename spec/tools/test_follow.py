@@ -343,6 +343,19 @@ MADE_ELEMENTS = {name: SimpleNamespace(id=name, data={'inputs': {}, **yaml.load(
 }.items()}
 
 
+class WordsLeftOut(unittest.TestCase):
+    def test_a_generation_without_a_word_that_its_heaters_ask_for(self):
+        def left(change):
+            home = next(one for one in buildings() if one.name == 'pellet-boiler-and-sun-with-one-tank')
+            home.things = {name: {**item, 'words': list(item.get('words') or [])} for name, item in home.things.items()}
+            change(home.things)
+            return ' '.join(home.words_left_out())
+        self.assertEqual(left(lambda things: None), '')
+        self.assertIn('tank: burns-wood is missing', left(lambda things: things['tank']['words'].remove('burns-wood')))
+        self.assertIn('generation: heats-rooms is missing', left(lambda things: things['generation']['words'].remove('heats-rooms')))
+        self.assertIn('for heating it has one of', left(lambda things: things['generation'].update(words_for={'hot-water': ['not-in-a-cascade']})))
+
+
 @patch('follow.component_of', MADE_ELEMENTS.get)
 class SameElement(unittest.TestCase):
     """Two sources of a list: when a later one adds an element, when it repeats one, and when nobody can say."""

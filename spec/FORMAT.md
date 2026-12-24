@@ -155,7 +155,7 @@ What a person enters, such as areas and nominal powers, is only counted, and `--
 
 ### Buildings with data
 
-Some buildings also have every value and hours of results: [`year/buildings/`](year/buildings). Three of them have generations that no known home has. The others also have rooms of their own. `NAME.yaml` has the data, `NAME.json` the results. The things and links are those of `buildings/NAME.yaml`. Two programs, the second written from this folder without the results, agree on every value to 1e-6. That shows that the parts fit, not that a reading is right.
+Some buildings also have every value and hours of results: [`year/buildings/`](year/buildings). Most of them have generations that no known home has. The others also have rooms of their own. `NAME.yaml` has the data, `NAME.json` the results. The things and links are those of `buildings/NAME.yaml`. Two programs, the second written from this folder without the results, agree on every value to 1e-6. That shows that the parts fit, not that a reading is right.
 
 | Field | Meaning |
 | --- | --- |
@@ -201,6 +201,18 @@ In the results `start` has every input that comes from an earlier hour, `standin
 | The last 25 hours as in week 4 of December. They take week 1 of January, so an office that is closed at the end of December opens again for one day | Bbio −1.3, Cep −1.4 |
 | `theta_op_1` of window-opening from the first element of `theta`, not from the one that its text names | Bbio +0.2, DH +10 |
 | The period of adaptive comfort left at 0 | DH 0 |
+
+**What changes the results of the pellet boiler with a combined solar tank without a warning.** Its own DH is 525.5 and its Cep 65.7. `tools/test_heat_and_facts.py` finds all of these in the buildings here, except the first. For another program or building they are worth a look.
+
+| Mistake | Effect |
+| --- | --- |
+| In heat-of-several-heaters the heat stands in the order tank, boiler, and the energy in the order boiler, tank. A restart then leaves out the energy of the wrong one. `--sources` says it | Cep +0.5 |
+| In a restart the boiler does not count for the rooms, and what it loses for them still warms them | Cep −0.1 |
+| The boiler outside the heated volume, and its tank inside | DH −4, Cep +2.6 |
+| The efficiency of pellets, and the type of a gas boiler | Cep −3.3 |
+| Wood in the boiler, and gas in the list `energie` of cep-of-a-building | Cep the same, Cep,nr 65.7 instead of 14.7 |
+
+The same tests follow the heat through every tank, in each hour of the results: each run starts from what the run before it left, and what comes in less the losses is what the tank holds more. In this order hot water comes first, then the coil for the rooms, the sun and the boiler.
 
 ```sh
 python3 spec/tools/join.py boiler-with-one-tank-for-both-services --hours      # its hours. Without --hours also the year, in two minutes or more

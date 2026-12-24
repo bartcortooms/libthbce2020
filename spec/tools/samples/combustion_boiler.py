@@ -10,14 +10,14 @@ def draw(rng):
         # Nothing, a little, between part load and full load, or too much.
         return rng.choice(['0', pick(rng, 50, 3000, 0), pick(rng, 50, 3000, 0), pick(rng, 300 * power, 900 * power, 0), pick(rng, 1200 * power, 1800 * power, 0)])
     return {
-        'type_chaudiere': rng.choice(['classic', 'condensing']),
+        'type_chaudiere': rng.choice(['classic', 'condensing', 'wood']),
         'id_fougen': use,
         'R_dim': rng.choice(['1', '1', '2']),
         'id_pos_gen': rng.choice(['0', '1', '1']),
         'id_pertes_parois': rng.choice(['no-fan', 'fan', 'flue-damper']),
         'P_ngen': str(power),
         'P_int': str(round(0.3 * power, 2)),
-        'PCSI': rng.choice(['1.11', '1.11', '1.09', '1.07']),
+        'PCSI': rng.choice(['1.11', '1.11', '1.09', '1.08', '1.07']),
         'R_pn': pick(rng, 78, 91),
         'R_pint': pick(rng, 82, 99),
         'Q_po_30': pick(rng, 30, 300, 0),
@@ -51,8 +51,14 @@ SUMMER = {**BOTH, 'Aut_ch': '0', 'Q_req_ch': '0', 'theta_amb': '23', 'Q_fou_ch_1
 EXACT = {**ROOMS, 'R_pint': '80', 'theta_aval_ch': '70', 'R_pn': '80'}
 UNUSUAL = {**ROOMS, 'R_pn': '95', 'R_pint': '99.5', 'theta_aval_ch': '30'}
 
+# A pellet boiler. Its water is never colder than 70 °C.
+PELLETS = {**BOTH, 'type_chaudiere': 'wood', 'P_ngen': '15', 'P_int': '4.5', 'PCSI': '1.08', 'R_pn': '86.4', 'R_pint': '84.2', 'Q_po_30': '180', 'Wveille': '8', 'Waux_nom': '110', 'Waux_int': '60', 'theta_aval_cr_ecs_1': '70', 'theta_aval_cr_ch_1': '70'}
+
 # Cases chosen for a reason. The name says which.
 NAMED = {
+    'pellet-boiler': PELLETS,
+    'pellet-boiler-for-rooms-only-with-warmer-water': {**PELLETS, 'id_fougen': 'heating', 'Q_req_ecs': '0', 'R_fonctecs_1': '0', 'theta_aval_ch': '80', 'Q_req_ch': '9000'},
+    'pellet-boiler-at-rest': {**PELLETS, 'Q_req_ecs': '0', 'Q_req_ch': '0'},
     'rooms-and-hot-water': BOTH,
     'default-boiler-of-22-kW': {**BOTH, 'P_ngen': '22', 'P_int': '6.6', 'R_pn': '85.89', 'R_pint': '94', 'Q_po_30': '256', 'Wveille': '20', 'Waux_nom': '198', 'Waux_int': '37'},
     'rooms-only': ROOMS,

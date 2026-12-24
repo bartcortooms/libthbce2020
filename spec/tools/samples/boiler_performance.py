@@ -8,7 +8,8 @@ def draw(rng):
     # Half of the boilers have one kind of proof for everything, so that whole sets of defaults or of measurements occur.
     alike, all_known = rng.random() < 0.5, rng.choice(known)
     entered = {
-        'type_combustible': rng.choice(['natural-gas', 'lpg', 'oil']),
+        'type_combustible': rng.choice(['natural-gas', 'lpg', 'oil', 'logs', 'pellets', 'chips']),
+        'alim_bois': rng.choice(['manual-natural-draught', 'manual-fan', 'automatic-natural-draught', 'automatic-fan']),
         'P_ngen': power,
         'P_int': str(round(float(power) * rng.choice([0.2, 0.3, 0.4]), 2)),
         'statut_R_pn': rng.choice(status),
@@ -26,7 +27,7 @@ def draw(rng):
 
 
 KNOWN = {
-    'type_combustible': 'natural-gas', 'P_ngen': '24', 'P_int': '7.2',
+    'type_combustible': 'natural-gas', 'alim_bois': 'automatic-fan', 'P_ngen': '24', 'P_int': '7.2',
     'statut_R_pn': 'certified', 'R_pn_saisi': '88.2', 'statut_R_pint': 'certified', 'R_pint_saisi': '97.6',
     'statut_Q_po_30': 'measured', 'Q_po_30_saisi': '62', 'statut_Wveille': 'measured', 'Wveille_saisi': '3',
     'statut_Waux_nom': 'measured', 'Waux_nom_saisi': '105', 'statut_Waux_int': 'measured', 'Waux_int_saisi': '28',
@@ -44,6 +45,12 @@ NAMED = {
     'one-kilowatt-has-a-logarithm-of-0': {**UNKNOWN, 'P_ngen': '1', 'P_int': '0.3'},
     'default-with-lpg': {**UNKNOWN, 'type_combustible': 'lpg'},
     'default-with-oil': {**UNKNOWN, 'type_combustible': 'oil'},
+    'default-pellet-boiler': {**UNKNOWN, 'type_combustible': 'pellets', 'P_ngen': '15', 'P_int': '4.5'},
+    'default-log-boiler-without-a-fan': {**UNKNOWN, 'type_combustible': 'logs', 'alim_bois': 'manual-natural-draught'},
+    'default-log-boiler-with-a-fan': {**UNKNOWN, 'type_combustible': 'logs', 'alim_bois': 'manual-fan'},
+    'default-boiler-for-chips': {**UNKNOWN, 'type_combustible': 'chips', 'alim_bois': 'automatic-natural-draught', 'P_ngen': '60', 'P_int': '18'},
+    'default-boiler-for-chips-above-400-kW': {**UNKNOWN, 'type_combustible': 'chips', 'P_ngen': '500', 'P_int': '150'},
+    'certified-pellet-boiler': {**KNOWN, 'type_combustible': 'pellets', 'R_pn_saisi': '93.5', 'R_pint_saisi': '92'},
     'exactly-400-kW': {**UNKNOWN, 'P_ngen': '400', 'P_int': '120'},
     'above-400-kW': {**UNKNOWN, 'P_ngen': '500', 'P_int': '150'},
     'measured-loss-of-0': {**KNOWN, 'Q_po_30_saisi': '0', 'Wveille_saisi': '0', 'Waux_nom_saisi': '0', 'Waux_int_saisi': '0'},

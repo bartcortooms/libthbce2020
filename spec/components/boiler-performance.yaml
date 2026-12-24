@@ -1,6 +1,6 @@
 id: boiler-performance
-title: Efficiencies, losses and electric power of a gas or oil boiler
-version: 0.1.2
+title: Efficiencies, losses and electric power of a gas, oil or wood boiler
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -19,7 +19,7 @@ how_to_use: >
   It covers boilers for natural gas, LPG and fuel oil, condensing or not: the types 100, 101, 102, 200 and 201 of Table 111 (pp. 665–666). Table 115 (p. 699) numbers them 0 to 3 instead. The defaults do not depend on whether the boiler condenses: see the reading same-defaults-for-all.
   Each of the six values has its own status, so a boiler can have a certified efficiency and a default standby loss.
   Efficiencies are in percent of the higher heating value (PCS), as Table 114 (pp. 695–696) says: 88 and not 0.88, which would be accepted and would mean 0.88 %. A value on the lower heating value (PCI), which can be above 100, must first be divided by PCSI.
-  Left out: wood boilers. They have the PCSI 1.08 (p. 699), columns of their own in Tables 118 and 119 (p. 701) and two more inputs, the kind of wood and the way of loading (pp. 695, 696 and 702).
+  It also covers wood boilers (type 400) for logs, pellets or wood chips. Their default efficiencies and loss have columns of their own in Table 118 (p. 701), and their default electric powers depend on how they are loaded and on their fan (Table 119, pp. 701 and 702).
   Also left out: gas radiators, gas water heaters and warm-air heaters, which are in sheet 8.20 (pp. 710–728): see gas-radiator, gas-water-heater and warm-air-heater. Their efficiencies are on PCI, not on PCS as here. Which test standard each value must follow is in Table 117 (p. 700).
 
 constants:
@@ -28,14 +28,10 @@ constants:
   cent: { unit: '1', value: '100', eq: '1072, 1073', page: 701, meaning: 'the printed 100. See the reading percent-or-fraction' }
   P_limite: { unit: kW, value: '400', table: '118', page: 701, meaning: 'power at which the column of the table changes. The name is ours' }
   Wveille_def: { unit: W, value: '20', eq: '1075', page: 701, meaning: default electric power without load }
-  c7: { unit: W, value: '0', table: '119', page: 701, meaning: 'coefficient of Eq. 1076' }
-  c8: { unit: W, value: '45', table: '119', page: 701, meaning: 'coefficient of Eq. 1076, for a power of 1 kW' }
-  c9: { unit: W, value: '0', table: '119', page: 701, meaning: 'coefficient of Eq. 1077' }
-  c10: { unit: W, value: '15', table: '119', page: 701, meaning: 'coefficient of Eq. 1077, for a power of 1 kW' }
-  n: { unit: '1', value: '0.48', table: '119', page: 701, meaning: exponent of Eqs. 1076 and 1077 }
 
 inputs:
-  type_combustible: { unit: choice, one_of: [natural-gas, lpg, oil], meaning: 'fuel. LPG is butane or propane' }
+  type_combustible: { unit: choice, one_of: [natural-gas, lpg, oil, logs, pellets, chips], meaning: 'fuel. LPG is butane or propane. The last three are wood (TypeCombustibleBois, p. 695): logs (bûches), pellets (granulés) and wood chips (plaquettes)' }
+  alim_bois: { unit: choice, one_of: [manual-natural-draught, manual-fan, automatic-natural-draught, automatic-fan], meaning: 'how a wood boiler is loaded, by hand or by itself, and whether a fan moves its air, printed Alim_Chaudière_Bois, 0 to 3 (p. 696). It counts only for the default electric powers of a wood boiler (p. 702). No effect with gas or oil. The words are ours' }
   P_ngen: { unit: kW, meaning: 'useful nominal power of one boiler, in high-temperature operation (Table 114, p. 695, printed Pn_gen). The text names no smallest power. Not of all equal boilers together' }
   P_int: { unit: kW, meaning: 'useful power of one boiler at 30 % load, in low-temperature operation (Table 114, p. 696). See the reading unknown-intermediate-power' }
   statut_R_pn: { unit: choice, one_of: [certified, tested, declared, default], meaning: 'where R_pn comes from (p. 700): certified by an accredited body, measured by an independent accredited laboratory (justifiée), declared by the maker, or unknown. The name is ours, as are those of the other statuses' }
@@ -58,20 +54,38 @@ tables:
     table: '116'
     page: 699
     meaning: 'PCSI, the higher heating value divided by the lower one. The words are ours'
-    values: { natural-gas: '1.11', lpg: '1.09', oil: '1.07' }
+    values: { natural-gas: '1.11', lpg: '1.09', oil: '1.07', logs: '1.08', pellets: '1.08', chips: '1.08' }
   T118:
     unit: '1'
     by: [coefficient, colonne]
     table: '118'
     page: 701
-    meaning: 'coefficients of the defaults for gas and oil. The words for the columns are ours'
+    meaning: 'coefficients of the defaults. The words for the columns are ours. Pellets and wood chips share one (Granulés/plaquettes)'
     values:
-      c1: { up-to-400-kW: '94.0', above-400-kW: '96.6' }
-      c2: { up-to-400-kW: '1.0', above-400-kW: '0' }
-      c3: { up-to-400-kW: '103.0', above-400-kW: '105.6' }
-      c4: { up-to-400-kW: '1.0', above-400-kW: '0' }
-      c5: { up-to-400-kW: '4.0', above-400-kW: '4.0' }
-      c6: { up-to-400-kW: '-0.4', above-400-kW: '0' }
+      c1: { up-to-400-kW: '94.0', above-400-kW: '96.6', logs: '89', pellets-or-chips: '91' }
+      c2: { up-to-400-kW: '1.0', above-400-kW: '0', logs: '2.0', pellets-or-chips: '2.0' }
+      c3: { up-to-400-kW: '103.0', above-400-kW: '105.6', logs: '84', pellets-or-chips: '88' }
+      c4: { up-to-400-kW: '1.0', above-400-kW: '0', logs: '2.0', pellets-or-chips: '2.0' }
+      c5: { up-to-400-kW: '4.0', above-400-kW: '4.0', logs: '14.0', pellets-or-chips: '14.0' }
+      c6: { up-to-400-kW: '-0.4', above-400-kW: '0', logs: '-0.28', pellets-or-chips: '-0.28' }
+  T119:
+    unit: W
+    by: [coefficient, chargement]
+    table: '119'
+    page: 701
+    meaning: 'coefficients of the default electric powers, c8 and c10 for a power of 1 kW. The words for the columns are ours'
+    values:
+      c7: { gas-or-oil: '0', manual-natural-draught: '0', manual-fan: '74', automatic-natural-draught: '0', automatic-fan: '74' }
+      c8: { gas-or-oil: '45', manual-natural-draught: '0', manual-fan: '0.5', automatic-natural-draught: '10', automatic-fan: '10.5' }
+      c9: { gas-or-oil: '0', manual-natural-draught: '0', manual-fan: '74', automatic-natural-draught: '0', automatic-fan: '74' }
+      c10: { gas-or-oil: '15', manual-natural-draught: '0', manual-fan: '0.5', automatic-natural-draught: '10', automatic-fan: '10.5' }
+  T119_n:
+    unit: '1'
+    by: [chargement]
+    table: '119'
+    page: 701
+    meaning: 'exponent of Eqs. 1076 and 1077, printed n'
+    values: { gas-or-oil: '0.48', manual-natural-draught: '1', manual-fan: '1', automatic-natural-draught: '1', automatic-fan: '1' }
   retenue:
     unit: '1'
     by: [statut]
@@ -82,13 +96,15 @@ tables:
 
 equations:
   PCSI: { unit: '1', basis: 'Table 116, p. 699', is: 'T116[type_combustible]', meaning: higher heating value of the fuel divided by the lower one }
-  colonne: { unit: choice, one_of: [up-to-400-kW, above-400-kW], basis: 'The headings of Table 118, p. 701', is: "'up-to-400-kW' if P_ngen <= P_limite else 'above-400-kW'", meaning: 'column of Table 118. The name is ours' }
+  bois: { unit: '1', basis: 'Tables 115 and 116, p. 699', is: "1 if type_combustible == 'logs' or type_combustible == 'pellets' or type_combustible == 'chips' else 0", meaning: '1 for a wood boiler. The name is ours' }
+  colonne: { unit: choice, one_of: [up-to-400-kW, above-400-kW, logs, pellets-or-chips], basis: 'The headings of Table 118, p. 701', is: "('logs' if type_combustible == 'logs' else 'pellets-or-chips') if bois == 1 else ('up-to-400-kW' if P_ngen <= P_limite else 'above-400-kW')", meaning: 'column of Table 118. The power counts only for gas and oil. The name is ours' }
+  chargement: { unit: choice, one_of: [gas-or-oil, manual-natural-draught, manual-fan, automatic-natural-draught, automatic-fan], basis: 'The headings of Table 119, p. 701', is: "alim_bois if bois == 1 else 'gas-or-oil'", meaning: 'column of Table 119. The name is ours' }
   log_P: { unit: '1', eq: '1072, 1073', page: 701, is: log(P_ngen / one_kW) / log(10), meaning: 'the printed log(P_ngen). The name is ours. See the reading base-of-the-logarithm' }
   R_pn_def: { unit: '1', eq: '1072', page: 701, is: "(T118['c1', colonne] + T118['c2', colonne] * log_P) / (cent * PCSI)", meaning: 'default efficiency at nominal power, printed R_pn. The name is ours. See the reading percent-or-fraction' }
   R_pint_def: { unit: '1', eq: '1073', page: 701, is: "(T118['c3', colonne] + T118['c4', colonne] * log_P) / (cent * PCSI)", meaning: 'default efficiency at the power P_int, printed R_pint. It follows from the nominal power too' }
   Q_po_30_def: { unit: W, eq: '1074', page: 701, is: "W_per_kW * T118['c5', colonne] * (P_ngen / one_kW) ** T118['c6', colonne] * P_ngen", meaning: 'default loss while idle, printed Q_po_30. See the reading default-loss-while-idle' }
-  Waux_nom_def: { unit: W, eq: '1076', page: 701, is: c7 + c8 * (P_ngen / one_kW) ** n, meaning: 'default electric power at full load, printed Waux_nom' }
-  Waux_int_def: { unit: W, eq: '1077', page: 701, is: c9 + c10 * (P_int / one_kW) ** n, meaning: 'default electric power at the power P_int, printed Waux_int' }
+  Waux_nom_def: { unit: W, eq: '1076', page: 701, is: "T119['c7', chargement] + T119['c8', chargement] * (P_ngen / one_kW) ** T119_n[chargement]", meaning: 'default electric power at full load, printed Waux_nom' }
+  Waux_int_def: { unit: W, eq: '1077', page: 701, is: "T119['c9', chargement] + T119['c10', chargement] * (P_int / one_kW) ** T119_n[chargement]", meaning: 'default electric power at the power P_int, printed Waux_int' }
   R_pn: { unit: '1', basis: 'The four statuses on p. 700. The page gives no formula', is: "R_pn_def if statut_R_pn == 'default' else retenue[statut_R_pn] * R_pn_saisi", meaning: 'efficiency at nominal power, in percent on PCS' }
   R_pint: { unit: '1', basis: 'The same statuses, p. 700', is: "R_pint_def if statut_R_pint == 'default' else retenue[statut_R_pint] * R_pint_saisi", meaning: 'efficiency at the power P_int, in percent on PCS' }
   Q_po_30: { unit: W, basis: 'The two statuses on pp. 700–701', is: "Q_po_30_def if statut_Q_po_30 == 'default' else Q_po_30_saisi", meaning: loss while idle with water 30 K warmer than the air }
@@ -135,7 +151,7 @@ readings:
         effect: not-calculated
     chosen: percent
     because: >
-      An idle boiler burns what it loses (Eq. 1090, p. 705). As printed, a gas boiler of up to 32 kW would lose more than its nominal power with water 30 K warmer than the room, and one above 400 kW, where c6 is 0 (Table 118), four times that power. No burner can give that. The factor 1000 only turns kW into W, so nothing on the page makes c5 a share of the power. Divided by 100 the loss is 1.2 % of 22 kW, close to the older formula.
+      An idle boiler burns what it loses (Eq. 1090, p. 705). As printed, a gas boiler of up to 32 kW would lose more than its nominal power with water 30 K warmer than the room, and one above 400 kW, where c6 is 0 (Table 118), four times that power. No burner can give that. The factor 1000 only turns kW into W, so nothing on the page makes c5 a share of the power. Divided by 100 the loss is 1.2 % of 22 kW, close to the older formula. A pellet boiler of 15 kW would lose 98 kW as printed, and 984 W divided by 100.
       The other combustion sheet has the same kind of formula with / 100 printed (Eq. 1123, p. 716). Table 114 (p. 698) also limits QParrêt, a coefficient for the losses that no equation uses, to 1000 W. As printed even a boiler of 1 kW is above that.
       Against it, the page says nothing of a percentage, and Eqs. 1072 and 1073 do print a 100. The 2012 text shows what such a formula looked like for wood boilers, but had another one for gas.
     in_2012: Eq. 1190, p. 702, is the same formula for wood boilers, with c5 / 100, and its table gives c5 in %. For gas and oil Eq. 1188, p. 700, and Table 122, p. 701, hold the other law.
@@ -150,11 +166,11 @@ readings:
       value-at-400-kW:
         says: No. Above 400 kW the percentage stays that of 400 kW, as the efficiencies do.
         sets:
-          Q_po_30_def: "W_per_kW * T118['c5', 'up-to-400-kW'] * (min(P_ngen, P_limite) / one_kW) ** T118['c6', 'up-to-400-kW'] * P_ngen / cent"
+          Q_po_30_def: "W_per_kW * (T118['c5', colonne] * (P_ngen / one_kW) ** T118['c6', colonne] if bois == 1 else T118['c5', 'up-to-400-kW'] * (min(P_ngen, P_limite) / one_kW) ** T118['c6', 'up-to-400-kW']) * P_ngen / cent"
       misplaced-point:
         says: No. c5 should be 0.4 there. The loss is 1.6 kW just above 400 kW.
         sets:
-          Q_po_30_def: "W_per_kW * T118['c5', colonne] * (P_ngen / one_kW) ** T118['c6', colonne] * P_ngen / cent / (1 if P_ngen <= P_limite else 10)"
+          Q_po_30_def: "W_per_kW * T118['c5', colonne] * (P_ngen / one_kW) ** T118['c6', colonne] * P_ngen / cent / (10 if colonne == 'above-400-kW' else 1)"
     chosen: as-printed
     because: >
       The table prints 4.0 and 0, and we cannot show that a large boiler does not lose 4 %. But a misprint is likelier. The coefficients of the efficiencies above 400 kW are the values at 400 kW (94 + log 400 = 96.6). For the loss that would be 0.36, and 0.4 rounded. It does not matter for a house.
@@ -351,11 +367,17 @@ properties:
     scale: { by: '0.5', of: [R_pn_saisi, R_pint_saisi, Q_po_30_saisi, Wveille_saisi, Waux_nom_saisi, Waux_int_saisi] }
   - name: no boiler gives more heat than its fuel holds
     true: R_pn > 0 and R_pn < 100 and R_pint > 0 and R_pint < 100
-  - name: an idle boiler loses a small part of its power
-    when: "statut_Q_po_30 == 'default' and P_ngen >= 4 * one_kW"
+  - name: an idle gas or oil boiler loses a small part of its power
+    when: "statut_Q_po_30 == 'default' and P_ngen >= 4 * one_kW and bois == 0"
     true: Q_po_30 > 0 and Q_po_30 < P_ngen * W_per_kW / 20
-  - name: the fan of a default boiler works harder at full load
-    when: "statut_Waux_nom == 'default' and statut_Waux_int == 'default'"
+  - name: an idle wood boiler loses more, but still a small part
+    when: "statut_Q_po_30 == 'default' and P_ngen >= 4 * one_kW and bois == 1"
+    true: Q_po_30 > 0 and Q_po_30 < P_ngen * W_per_kW / 10
+  - name: a wood boiler that is loaded by hand and has no fan uses no electricity while it burns
+    when: "statut_Waux_nom == 'default' and statut_Waux_int == 'default' and chargement == 'manual-natural-draught'"
+    true: Waux_nom == 0 and Waux_int == 0
+  - name: the fan of any other default boiler works harder at full load
+    when: "statut_Waux_nom == 'default' and statut_Waux_int == 'default' and chargement != 'manual-natural-draught'"
     true: Waux_nom > Waux_int
   - name: a larger boiler has no lower default, except that the efficiencies printed above 400 kW are rounded
     when: P_ngen + 7 * one_kW <= P_limite or P_ngen > P_limite

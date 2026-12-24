@@ -372,6 +372,7 @@ untaken:
     results:
       results-of-an-air-handling-unit: [q_m_air_neuf]
       cold-from-making-hot-water: [C_ef_fr]
+      combustion-boiler: [phi_vc_ch]
       two-part-store-draw: [encore]
       grey-water-lift-pump: [Q_relevage_em]
       demand-of-the-heat-modules-by-service: [Rat_bes_gr]

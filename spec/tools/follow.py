@@ -25,7 +25,7 @@ NAMES = {'heating': r'_ch(?![a-z])|_CH(?![A-Z])|_1_(40|50|60|engen)|^rooms-', 'c
 # Where a tank or a generation takes something from its heaters, these are asked of the heater
 OF_THE_HEATER = {'main-heater', 'backup-heater', 'for-a-water-loop'}
 # and these are always asked of the tank, also where its heater takes something
-OF_THE_TANK = {'rooms-only', 'hot-water-only', 'backup-in-the-tank', 'four-equal-zones', 'heating-draws-from-the-tank', 'not-on-a-shared-solar-loop', 'not-behind-a-central-solar-tank'}
+OF_THE_TANK = {'rooms-only', 'hot-water-only', 'coil-for-the-rooms', 'backup-in-the-tank', 'four-equal-zones', 'heating-draws-from-the-tank', 'not-on-a-shared-solar-loop', 'not-behind-a-central-solar-tank'}
 # component@thing/run.name, and of an input also several runs: component@thing/run|run.name
 ADDRESS = re.compile(r'(?P<component>[\w-]+)@(?P<thing>[\w-]+)(/(?P<run>[\w|-]+))?\.(?P<name>\w+)')
 # and these of the network, where a tank or generation takes something from it
@@ -96,6 +96,19 @@ class Building:
     def load(cls, path):
         return cls(path.stem, read_yaml(path))
 
+    def words_left_out(self):
+        """Words that other words of the building ask for. Without them a link silently does not count, or two do."""
+        for thing, item in self.things.items():
+            words, above = set(listed(item.get('words'))), self.things.get(item.get('part_of') if isinstance(item.get('part_of'), str) else None, {})
+            if 'generation-control' in (item.get('runs') or {}):
+                for service, word in (('heating', 'heats-rooms'), ('hot-water', 'makes-hot-water')):
+                    here = words | set(listed((item.get('words_for') or {}).get(service)))
+                    if word in here and len(here & {'in-a-cascade', 'not-in-a-cascade'}) != 1:
+                        yield f'{thing}: for {service} it has one of the words in-a-cascade and not-in-a-cascade'
+            if {'generation-control', 'tank-totals'} & set(above.get('runs') or {}):
+                wanted = words & ({'heats-rooms', 'makes-hot-water', 'burns-wood'} if 'generation-control' in above['runs'] else {'burns-wood'})
+                yield from (f'{item["part_of"]}: {word} is missing, and {thing} has it' for word in sorted(wanted - set(listed(above.get('words')))))
+
     def faults(self):
         """What is wrong with the file itself."""
         found = []
@@ -111,6 +124,7 @@ class Building:
                 known = component_of(component).data.get('runs') or SERVICES
                 if runs != 'all' and not (listed(runs) and set(listed(runs)) <= set(known)):
                     found.append(f'{thing}: {component}: the runs are {", ".join(known)}')
+        found += self.words_left_out()
         for item in self.expected:
             label = item.get('input', '?')
             for one in [*spread(label), *(a for a in [*listed(item.get('from')), *listed(item.get('zero'))] if a not in ('nothing', 'without-effect'))]:
@@ -174,11 +188,15 @@ class Building:
             return list(self.things)
         return self.near(thing)
 
-    def joined(self, one, other):
+    def joined(self, one, other, component=None):
         """Whether two things stand for the same element of a list: the same thing, one a part of the other, or a network and what stands on it. The network of an air handling unit is always an element of its own."""
         if one == other:
             return True
         if {one, other} & self.running(AIR_UNIT):
+            return False
+        # a solar tank with a coil for the rooms and its boiler, which heats the rooms itself with what the coil leaves: two heaters of a cascade
+        coil, second = [{t for t in (one, other) if word in listed(self.things[t].get('words'))} for word in ('coil-for-the-rooms', 'heater-before-this-one')]
+        if component == 'heat-of-several-heaters' and coil and second - coil:
             return False
         return one in self.above(other) or other in self.above(one) or other in self.on_network(one) or one in self.on_network(other)
 
@@ -318,7 +336,7 @@ class Building:
             chosen, served = [], []
             for position in sorted({p for p, *_ in found}):
                 here = [(a, t) for p, a, t, has in found if p == position and has]
-                more = [(a, t) for a, t in here if not any(self.joined(t, other) for other in served)]
+                more = [(a, t) for a, t in here if not any(self.joined(t, other, component.id) for other in served)]
                 for a, t in here:
                     if without := self.half_served(t, served):
                         self.unclear.append(f'{label}: {a} holds for {", ".join(without)} too, and an earlier source, {" and ".join(chosen)}, only for a part. Say with only_with which one counts')
