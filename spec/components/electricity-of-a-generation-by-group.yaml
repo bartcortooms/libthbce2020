@@ -16,10 +16,11 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each generation (heaters that work together, p. 653) with a cogeneration unit, after demand-shares-of-a-generation has been run for each group and service.
+  Run it also for a generation with a solar tank for both uses: Eq. 1520 (p. 955) needs Rat_pelec. The list of machines may then be empty.
   Give Q_ef_prelec of the groups of a building to own-electricity-of-a-building, one element for each generation and group. There it lowers the electricity that is imported. Do not take it off anything before.
   With one group it is the whole electricity. The sum over the groups is what the machines made, so the result of a building that has the generation for itself does not depend on the shares.
   This is the part of heating and hot water together. The fuel is shared for each service apart, in energy-of-a-generation-by-group.
-  Left out: the totals of the month and the year by machine, generation and group, and their primary energy (Eqs. 1515 to 1519, pp. 954 and 955). They are results to show.
+  The totals of the month and the year by machine, generation and group, and their primary energy (Eqs. 1515 to 1519, pp. 954 and 955), are in yearly-production-of-a-generation. They are results to show.
 
 indexes:
   gnr: { meaning: 'one heater of the generation, or a number of equal ones. Heaters that make no electricity can be left out' }

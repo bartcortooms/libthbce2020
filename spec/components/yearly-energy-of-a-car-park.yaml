@@ -1,0 +1,55 @@
+id: yearly-energy-of-a-car-park
+title: Electricity of the fans and the light of a car park in a year
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 10.3.3.7 and 10.4.3.8, Eqs. 2346 and 2354
+  sheet: 10.3 C_VEN_Calcul des consommations de ventilation des parcs de stationnement fermés, and 10.4, light of car parks
+summary: >
+  How much electricity do the fans and the lamps of a car park use in a year? Both are the sum of the power over all hours.
+how_often: { is: year-end, because: Ours. It takes results of the whole year }
+how_to_use: >
+  Run it once for each car park at the end of the year, with one line per hour, from car-park-fans and car-park-light. The results of parts of a year add up.
+  They inform only. The electricity already reaches the building hour by hour, as W_cef_vent_park and W_cef_ecl_park (p. 1386): do not add these totals to it.
+  Page 1326 shares Event over the zones by S_RT, and p. 1333 the light by S_REF. For a zone, multiply by its part of the area, as car-park-fans and car-park-light do in each hour.
+
+indexes:
+  hour: { meaning: one hour of the simulated year, window: year }
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The equations add powers and give the results in Wh (pp. 1322 and 1329)' }
+
+inputs:
+  Pvent: { unit: W, per: hour, from: car-park-fans, meaning: 'mean power of the fans in the hour. 0 without fans' }
+  Pecapp: { unit: W, per: hour, from: car-park-light, meaning: 'mean power of the light in the hour. 0 without light' }
+
+equations:
+  Event: { unit: Wh, eq: '2346', page: 1326, is: 'sum_over(hour, Pvent) * one_hour', meaning: electricity of the fans }
+  Eec: { unit: Wh, eq: '2354', page: 1333, is: 'sum_over(hour, Pecapp) * one_hour', meaning: electricity of the light }
+
+outputs: [Event, Eec]
+
+readings: {}
+
+domain:
+  - { require: Pvent >= 0, per: hour, because: fans use electricity and make none }
+  - { require: Pecapp >= 0, per: hour, because: lamps use electricity and make none }
+
+properties:
+  - name: with a steady power the total is that power times the hours
+    when: max_over(hour, Pvent) == min_over(hour, Pvent) and max_over(hour, Pecapp) == min_over(hour, Pecapp)
+    zero: abs(Event - max_over(hour, Pvent) * count(hour) * one_hour) + abs(Eec - max_over(hour, Pecapp) * count(hour) * one_hour)
+  - name: a total is at least the highest power for one hour, and at most that power for all hours
+    true: >
+      Event <= max_over(hour, Pvent) * count(hour) * one_hour and Event >= max_over(hour, Pvent) * one_hour
+      and Eec <= max_over(hour, Pecapp) * count(hour) * one_hour and Eec >= max_over(hour, Pecapp) * one_hour
+  - name: twice the power of the fans is twice their electricity
+    scale: { by: '2', of: [Pvent], grows: [Event] }
+  - name: and so with the light
+    scale: { by: '2', of: [Pecapp], grows: [Eec] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

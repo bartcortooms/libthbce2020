@@ -246,6 +246,17 @@ things:
     with: [water-loop]
     words: [heats-rooms, cools-rooms, on-a-water-loop]
     runs: { heat-pump-in-an-hour: [heating, cooling] }
+  heating-collectors:
+    is: 'other solar collectors, which help the plant with the gas machine and not the hot water'
+    part_of: machine-plant
+    words: [heats-rooms]
+    runs: { solar-loop: all }
+  lower-part-of-the-water-plant:
+    is: 'the part of the lower flats in the solar heat of the plant for hot water, over the whole year'
+    part_of: lower
+    with: [water-plant, lower-collectors]
+    words: [makes-hot-water]
+    runs: { demand-shares-of-a-generation: [hot-water], yearly-production-of-a-generation: [group] }
 
 expected:
   - { input: temperatures-of-the-heating-pipes@lower-floor-pipes.Q_sys_ch_em, from: heating-and-cooling-need@lower-floor.Q_sys_ch_em, page: '574, 575', because: 'the emitters that this network supplies' }
@@ -294,3 +305,7 @@ expected:
   - { input: limits-of-a-water-heater-on-solar-panels@upper-collectors.Q_ecs, from: hot-water-needs@upper-taps.Q_w_gr, page: '1057, 1818', because: 'the hot water of these water heaters' }
   - { input: waste-water-of-dwellings@vat.V_uw, from: hot-water-needs@lower-taps.V_uw_em, page: 1612, because: 'only the taps that drain to this vat' }
   - { input: waste-water-of-dwellings@vat.Nadeq, from: hot-water-needs@lower-taps.N_adeq_em, page: '1611, 1612' }
+  - { input: yearly-production-of-a-generation@lower-part-of-the-water-plant/group.Q_sol, from: solar-loop@lower-collectors.Q_sol, page: 955, because: 'the loops of this generation. The other collectors belong to another one' }
+  - { input: yearly-production-of-a-generation@lower-part-of-the-water-plant/group.P_p, from: solar-loop@lower-collectors.P_p, page: 955 }
+  - { input: yearly-production-of-a-generation@lower-part-of-the-water-plant/group.Rat_bes_ecs, from: demand-shares-of-a-generation@lower-part-of-the-water-plant/hot-water.Rat_bes, page: '669, 955' }
+  - { input: yearly-production-of-a-generation@lower-part-of-the-water-plant/group.Rat_bes_ch, from: nothing, page: 955, because: 'this plant makes hot water only' }

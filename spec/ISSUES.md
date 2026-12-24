@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 251 |
-| Contradictions | Two places in the text disagree | 879 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1223 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 541 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 253 |
+| Contradictions | Two places in the text disagree | 885 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1224 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 543 |
 
 ## Errors
 
@@ -2174,6 +2174,28 @@ Status: No official answer known. The 2012 text agrees.
 In 2012: The method has Eq. 2543 with the setpoint of the hour (Eq. 50, p. 75) and no maximum.
 
 Status: The words of the page, and the Guide RE2020 of the ministries and Cerema, version of September 2026, p. 73. No official correction known.
+
+### Is the primary energy of a month made from the electricity of that month, or of the year?
+
+[Electricity and solar heat that a generation makes in a month or a year](components/yearly-production-of-a-generation.yaml), `primary-energy-of-a-month` · Eq. 1515, second line, p. 954, against Eq. 1517, p. 955
+
+- `of-the-month` **(chosen)**: Of the month.
+- `of-the-year`: Of the year, as Eq. 1515 prints: the name has no _m there. Every month would then have the primary energy of the whole year.
+
+In 2012: Eq. 1351 (p. 901) has the same line, and Eq. 1353 that of the generation with the month.
+
+Status: Settled by the other equations of the section.
+
+### Is the year of a generation the sum of its machines in one month, or in all twelve?
+
+[Electricity and solar heat that a generation makes in a month or a year](components/yearly-production-of-a-generation.yaml), `twelve-months` · Eq. 1518, first line, p. 955, against Eqs. 1516 and 1519
+
+- `all-twelve` **(chosen)**: In all twelve.
+- `one-month`: In one month, as Eq. 1518 prints with _m. It does not say which.
+
+In 2012: Eq. 1354 (p. 901) has the same line.
+
+Status: Settled by the other equations of the section.
 
 ### Is the height of the sun in radians or in degrees in the formula for the direct illuminance?
 
@@ -9559,6 +9581,69 @@ Status: The table of this sheet. No official answer known.
 In 2012: Eq. 51 (p. 76) has the strict sign. The three counts of this sheet do not exist.
 
 Status: The equations. No official answer known.
+
+### What is compared if a group has large rooms and ordinary rooms?
+
+[Hours of the year in which daylight is enough in a group of rooms](components/daylight-autonomy.yaml), `large-and-ordinary-rooms` · Eq. 785, p. 485, with Eqs. 783 and 784, p. 483
+
+- `sum` **(chosen)**: The sum of the daylight in both, as printed.
+- `ordinary-rooms`: That of the ordinary rooms alone.
+
+In 2012: Eq. 858 (p. 490) has one Einat, without the three kinds of windows.
+
+Status: No official answer known. It informs only.
+
+### Is daylight exactly at the threshold enough?
+
+[Hours of the year in which daylight is enough in a group of rooms](components/daylight-autonomy.yaml), `exactly-enough` · Eq. 785, p. 485, against the sentence above it and p. 477
+
+- `yes` **(chosen)**: Yes. The equation prints ≥.
+- `no`: No. The words say that it must pass the threshold.
+
+In 2012: Eq. 858 (p. 490) and its sentence are the same.
+
+Status: No official answer known. It hardly ever happens.
+
+### How does a large room count in the part of the floor with daylight?
+
+[Hours of the year in which daylight is enough in a group of rooms](components/daylight-autonomy.yaml), `each-room-once` · Taux_eclnat, p. 485, with the three areas of p. 482
+
+- `once` **(chosen)**: Once. Each of the three areas holds the rooms of its own kind, and every group has this part.
+- `in-every-area`: In each of the areas, because all three sums run over the whole group. The part can then be more than 1.
+- `only-with-large-rooms`: Only a group with large rooms has this part, as the words « Si baie de Type 1 et ou 0 » before the formula say.
+
+In 2012: Page 490 has one area, without kinds of rooms and without the condition.
+
+Status: No official answer known. It informs only.
+
+### Does daylight reach the whole floor of a large room without evenly spread roof windows?
+
+[Hours of the year in which daylight is enough in a group of rooms](components/daylight-autonomy.yaml), `part-of-a-large-room` · Ratioecl_nat, p. 482, with Table 77, p. 476
+
+- `as-described` **(chosen)**: As much as the project says. Only evenly spread roof windows, alone or with others, make it the whole floor.
+- `always-whole`: Always the whole floor. To calculate it, pass 1.
+
+Status: No official answer known. It informs only.
+
+### Is the second share the part of a deep room with daylight or without it?
+
+[Hours of the year in which daylight is enough in a group of rooms](components/daylight-autonomy.yaml), `back-of-a-deep-room` · Tauxfond_local, p. 485, against Table 77, p. 477
+
+- `without` **(chosen)**: Without. It is the back of the room, as the formula gives it.
+- `with`: With, as the words above the formula say.
+
+In 2012: Page 490 has the same formula, with nearly the same words.
+
+Status: The formula settles it.
+
+### Is the solar heat of a group that of an hour or of the year?
+
+[Electricity and solar heat that a generation makes in a month or a year](components/yearly-production-of-a-generation.yaml), `one-hour-or-the-year` · Eq. 1520, p. 955, against the table of symbols, p. 947
+
+- `the-year` **(chosen)**: Of the year: the products of all hours are added up.
+- `one-hour`: Of an hour, as the right side prints. Give the loops of one hour only.
+
+Status: The table of symbols settles it.
 
 ### What is the corrected height of the sun when it is behind a window?
 
@@ -19980,17 +20065,6 @@ In 2012: Nothing comparable was found.
 
 Status: No official answer known.
 
-### How much of the solar electricity belongs to one zone, and does the balance of a zone close?
-
-[Electricity that a building makes, uses itself and imports in one hour](components/own-electricity-of-a-building.yaml), `production-of-a-zone` · Eqs. 2532 to 2534 and 2536, p. 1394. The first two use a production of the zone that no equation gives
-
-- `not-calculated` **(chosen)**: Left out here. Multiply TAC by the production that you attribute to the zone. The imports of a zone do not need it.
-- `by-use`: Divide it by the electricity that each zone uses, as Eq. 2525 does between buildings. Not calculated here.
-
-In 2012: Eqs. 116 (p. 113) and 119 (p. 114) give both kinds of production for the building, the second as a sum over its groups.
-
-Status: No official answer known.
-
 ### Are the four zones of the second tank equal, although its heater is a backup?
 
 [Smallest zone of one or two tanks, and in how many passes their water is drawn](components/passes-of-a-tank.yaml), `zones-of-the-second-tank` · The list on p. 1091, with p. 1161
@@ -21084,6 +21158,25 @@ Status: Open for direct humidification. No official answer known.
 In 2012: Eq. 49 and Eq. 50 (p. 75) leave the same question.
 
 Status: No official answer known.
+
+### What is the share if light is never allowed by day?
+
+[Hours of the year in which daylight is enough in a group of rooms](components/daylight-autonomy.yaml), `never-used-by-day` · Taux_occ_einat_sup, p. 485, which then divides 0 by 0
+
+- `zero` **(chosen)**: 0.
+- `none`: None. The formula divides 0 by 0.
+
+Status: No official answer known.
+
+### How much of the solar electricity belongs to a zone?
+
+[Electricity that a zone of a building makes and that is used in the building](components/own-electricity-of-a-zone.yaml), `sun-of-a-zone` · Eqs. 2532 and 2533, p. 1394, with Eqs. 2523 to 2525, pp. 1392 and 1393, which are for the building
+
+- `by-use` **(chosen)**: A part in proportion to the electricity that the zone uses in the hour, with its plug loads. In an hour in which nobody uses any, none: the exports of the zones then lack it.
+- `by-area`: A part in proportion to its floor area.
+- `panels-of-the-zone`: What the panels on that zone make. No table links a panel to a zone.
+
+Status: No official answer known. The results of the building do not depend on it.
 
 ### At which moment of the hour does the position of the sun hold?
 
@@ -28040,6 +28133,24 @@ Status: The equation. No official answer known.
 In 2012: The method has neither the maximum nor the correction.
 
 Status: The equation. No official answer known.
+
+### Against which setpoint are the first warm hours counted?
+
+[Hours and degree-hours in which a group is too cold or too warm in a year](components/yearly-comfort-gaps.yaml), `setpoint-of-the-warm-hours` · Nbhinc_cons,fr in Table 7, p. 73, and DHinc_cons,fr on p. 74, with Eq. 59, p. 77
+
+- `cooling` **(chosen)**: The setpoint for cooling, θiifr.
+- `heating`: The setpoint for heating, as the words of the table say. Every hour above the heating setpoint would then count.
+
+Status: The equation settles it.
+
+### What is the share of a group for heating and hot water together?
+
+[Electricity and solar heat that a generation makes in a month or a year](components/yearly-production-of-a-generation.yaml), `share-for-both-uses` · Ratbes_ch+ecs in Eqs. 1493 and 1520, pp. 950 and 955, with Eq. 1492
+
+- `share-of-the-electricity` **(chosen)**: The share of Eq. 1492, which divides the electricity made.
+- `mean-of-both`: The mean of the shares for heating and for hot water.
+
+Status: The table of symbols settles it.
 
 ### Is water drawn if the top zone is exactly as warm as the water to deliver?
 

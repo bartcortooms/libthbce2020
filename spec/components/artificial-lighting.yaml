@@ -24,7 +24,7 @@ how_to_use: >
   phi_int_rad. The text does not state that light, lighting and heat belong to the same hour. It is assumed here.
   C_ECL_GR is the average power over the hour. With the time step of one hour its number is also the electricity in Wh. The lighting of car parks (sheet 10.4) and of the common areas of collective housing (sheet 7.2) is
   in car-park-light and light-of-common-parts. The hours of daylight autonomy (Eq. 785, p. 485) are counts made for information. They
-  need Einat_2, I_ecl, the indicator of day or night (Jour_astro) and a threshold of 300 lux (p. 476), and are not made here. In the PDF, green marks what the order of 19 March 2026 changed (legend, p. 1).
+  need Einat_2, I_ecl, the indicator of day or night (Jour_astro) and a threshold of 300 lux (p. 476), and are in daylight-autonomy. In the PDF, green marks what the order of 19 March 2026 changed (legend, p. 1).
   In this sheet that is a rule for shops (p. 481), two words on sports halls (p. 482) and the whole of Table 78
   (pp. 488–491), which has no row for dwellings. Nothing that this component uses is marked.
 

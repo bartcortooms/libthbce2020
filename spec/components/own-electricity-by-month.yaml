@@ -16,7 +16,7 @@ summary: >
 how_often: { is: year-end, because: Ours. It adds up the hours of a month or of the year. For a month it can run at its end }
 how_to_use: >
   Run it once for each month, with the hours of that month, and once for the year, with all hours. The amounts of twelve months add up to the year. The rates do not: that of the year is a quotient of the yearly amounts and not a mean of the months. The pages ask for the rates for the year only.
-  Give the four hourly results of own-electricity-of-a-building and the reference area of the building. For a zone give the electricity attributed to the zone and its own area. The pages have no formula for the solar electricity of a zone: see production-of-a-zone in that component.
+  Give the four hourly results of own-electricity-of-a-building and the reference area of the building. For a zone give the results of own-electricity-of-a-zone and its own area, and for the only zone of a building those of the building.
   The global rate of a cogeneration unit is a result of the building. Leave it out for a zone.
   Plug loads count among the uses here, although they are outside Cef: the hourly balance includes them (p. 1394). A zone has the rate of the whole building in each hour (Eqs. 2533 and 2534), so its part used on site can be more than what the zone uses.
   All results but the rates are final energy in kWh per m². Nothing is converted to primary energy. What is exported is taken off neither Cef nor Cep: they count what is imported.
@@ -32,10 +32,10 @@ constants:
 
 inputs:
   SREF: { unit: m**2, from: reference-area, meaning: 'reference area of the building, or of the zone (Eqs. 2414 and 2415, p. 1371)' }
-  E_elec_prod_PV: { unit: Wh, per: amount, from: own-electricity-of-a-building, meaning: 'electricity made by solar panels' }
-  E_elec_prod_coge: { unit: Wh, per: amount, from: own-electricity-of-a-building, meaning: 'electricity made together with heat' }
-  E_elec_prod_PV_AC: { unit: Wh, per: amount, from: own-electricity-of-a-building, meaning: 'the part of the solar electricity that is used on site' }
-  E_elec_prod_coge_AC: { unit: Wh, per: amount, from: own-electricity-of-a-building, meaning: 'the same for electricity made together with heat' }
+  E_elec_prod_PV: { unit: Wh, per: amount, from: [own-electricity-of-a-zone.E_elec_prod_PV_zn, own-electricity-of-a-building.E_elec_prod_PV], take: one, only_with: for-the-same-whole, meaning: 'electricity made by solar panels' }
+  E_elec_prod_coge: { unit: Wh, per: amount, from: [own-electricity-of-a-zone.E_elec_prod_coge_zn, own-electricity-of-a-building.E_elec_prod_coge], take: one, only_with: for-the-same-whole, meaning: 'electricity made together with heat' }
+  E_elec_prod_PV_AC: { unit: Wh, per: amount, from: [own-electricity-of-a-zone.E_elec_prod_PV_AC_zn, own-electricity-of-a-building.E_elec_prod_PV_AC], take: one, only_with: for-the-same-whole, meaning: 'the part of the solar electricity that is used on site' }
+  E_elec_prod_coge_AC: { unit: Wh, per: amount, from: [own-electricity-of-a-zone.E_elec_prod_coge_AC_zn, own-electricity-of-a-building.E_elec_prod_coge_AC], take: one, only_with: for-the-same-whole, meaning: 'the same for electricity made together with heat' }
   Cef_tot_comb: { unit: Wh, per: fuel, from: [cogeneration-unit.Q_cef_1_engen, cogeneration-unit.Q_cef_3_engen], take: all, only_with: part-of-this-whole, meaning: 'final energy of the fuel that the cogeneration units of the building burn for heating and hot water, printed with cogé,bat above. It is the fuel, not the heat (p. 1395)' }
 
 equations:

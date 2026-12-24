@@ -91,7 +91,7 @@ untaken:
       air-around-the-generation: [theta_amb_vc]
       air-warming-window-factors: [ETA_sp, ETA_ap, DSw2_sp_c, DSw2_sp_e, DSw2_ap, DSw3_sp, DSw3_ap]
       air-warming-window-flow: [Q_extrait, Q_def_etanch]
-      artificial-lighting: [Einat_2, C2]
+      artificial-lighting: [C2]
       balance-of-a-water-loop: [Q_transfert_BE, Q_sys_BE_ch, Q_sys_BE_fr]
       balanced-ventilation-of-a-dwelling: [W_ech]
       stale-air-of-an-air-unit: [theta_extr1]
@@ -101,8 +101,8 @@ untaken:
       balanced-ventilation-with-recirculated-air: [T_air_souffle_recalcule, q_m_spec_souffle_recalcule, W_vent_recalcule]
       buffer-space-heated-side: [H_et_th_int]
       pipes-inside-or-outside: [en_vc]
-      car-park-fans: [Rmvtpl, Pvent]
-      car-park-light: [Ouv, Det, Fh, Pecapp]
+      car-park-fans: [Rmvtpl]
+      car-park-light: [Ouv, Det, Fh]
       ceiling-fans: [Qv_air_br_p]
       central-solar-tank: [Q_contenue_centr, Q_dispo, Q_dispo_ens, Q_fou_ens]
       co2-heat-pump-performance-table: [COP_pivot]
@@ -113,7 +113,6 @@ untaken:
       cold-store-losses: [UA_S_util]
       cold-store-water-heat-pump: [Q_fou, Q_fou_inst]
       combustion-boiler: [Q_fou, Q_cons, Q_pertes]
-      comfort-gaps: [i_inconf_cons_ch, i_inconf_cons_fr, i_inconf_C1_fr, i_inconf_C2_fr, i_inconf_C3_fr]
       compact-unit-in-an-hour: [Q_cons]
       cooling-coils-of-the-emitters: [theta_batt_dim, theta_batt]
       cooling-lump-sum: [Cef_fr_elec_refroidissement]
@@ -130,7 +129,6 @@ untaken:
       demand-on-shared-solar-tanks: [Q_tot, Rat_surf]
       demand-shares-of-a-generation: [Q_req_tot_sr, Rat_bes_gen_dp]
       district-network-substation: [Q_cons, Q_ss, R_fonctecs]
-      electricity-of-a-generation-by-group: [Q_prelec_tot, Rat_pelec]
       element-beside-a-backup-heat-pump: [Q_fou_RE, Q_cons_RE]
       emitter-cooled-by-the-ground: [phi_utile_eff]
       emitter-shares-of-linked-emitters: [configuration]
@@ -207,7 +205,7 @@ untaken:
       solar-air-heat-and-fan: [P_systeme_pot, D_ventil]
       solar-air-share-of-heating: [Q_systeme, alpha]
       solar-inverter: [P_ACNOM, LIM, eta_OND]
-      solar-loop: [theta_comp, Q_sol_int, dtheta_ce, P_p]
+      solar-loop: [theta_comp, Q_sol_int, dtheta_ce]
       solar-panels: [mu, NOCT, U1, T_m]
       summer-comfort-limit: [theta_op_inc_max_C1, theta_op_conf_ch]
       sun-and-sky-on-a-surface: [E_Dn, E_di]
@@ -254,7 +252,7 @@ untaken:
       losses-of-a-zone: all
       monthly-needs-with-equipment: all
       own-electricity-by-month: all
-      own-electricity-of-a-building: [W_elec_tous_usages, E_elec_prod_tot, E_elec_prod_AC, TAC, TAP, W_elec_tous_usages_IMP]
+      own-electricity-of-a-building: [E_elec_prod_tot, E_elec_prod_AC, TAP, W_elec_tous_usages_IMP]
       ratio-psi: all
       summer-degree-hours: [DH_h, Nbh_inconf, Nbh_inconf_1C, Nbh_inconf_2C]
       winter-and-occupation-means: [H_v_def_hiver, Q_v_def_entr_moy, Q_v_def_sort_moy, Q_v_EA_entr_moy, Q_v_EA_sort_moy, Q_v_spec_entr_moy, Q_v_spec_sort_moy]
@@ -263,6 +261,11 @@ untaken:
       yearly-energy-of-a-generation: [C_ef_gaz, C_ef_fod, C_ef_cha, C_ef_boi, C_ef_ele, C_ef_rdch, C_ep_rdch, C_ef_rdfr, C_ep_rdfr, C_ep_ch, C_ep_fr, C_ep_ecs, C_ep_gaz, C_ep_fod, C_ep_cha, C_ep_boi, C_ep_ele, C_ef_rdc, C_ep_rdc]
   - reason: 'The text lists it as a result of its sheet, or it is a figure to show. No sheet and no component calculates with it'
     results:
+      daylight-autonomy: all
+      own-electricity-of-a-zone: [E_elec_prod_tot_zn, E_elec_prod_AC_zn]
+      yearly-comfort-gaps: all
+      yearly-energy-of-a-car-park: all
+      yearly-production-of-a-generation: all
       boiler-with-computers: [Q_rest]
       radiator-with-computers: [P_n_gen_ch, eta_eff]
       solar-heat-pump-in-an-hour: [COP_LR]
@@ -319,7 +322,7 @@ untaken:
       flue-heat-exchanger-of-a-stove: [Rat_ch_Ech]
       generation-control: [Q_rep_1]
       passes-of-a-tank: [Nb_iter_vp]
-      sun-and-sky-on-a-surface: [gamma_p_k, Jour_astro]
+      sun-and-sky-on-a-surface: [gamma_p_k]
       supply-fan: [H_vent]
       tank-warmed-through-pipes: [Q_sans_place]
       two-tanks-in-series: [Q_transfert]
@@ -376,6 +379,5 @@ untaken:
   - reason: 'With the chosen readings nothing uses it'
     results:
       artificial-lighting: [F_ecl_ne]
-      comfort-gaps: [dtheta_op_inc_C2_fr, dtheta_op_inc_C3_fr]
       summer-comfort-limit: [theta_op_inc_max_C2, theta_op_inc_max_C3]
       zone-schedules: [p_ch_s, p_fr_s]

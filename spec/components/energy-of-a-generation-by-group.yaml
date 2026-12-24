@@ -23,7 +23,7 @@ how_to_use: >
   Page 950 prints a damaged condition (“≠nr é”) for the first of its two cases. The second case is type 507 on a loop, so the first is every other type.
   The auxiliaries of a heater (Waux, Eqs. 1527 and 1528, p. 959) are a result of their own and are not shared: what a heater uses of electricity is already in its Qcef. See the reading electricity-at-the-source-once of generation-totals.
   The electricity that a cogeneration unit makes is shared in electricity-of-a-generation-by-group (Eqs. 1492 and 1493, p. 950).
-  Left out: the part of each group in the heat of a solar loop (Eq. 1520, p. 955).
+  The part of each group in the heat of a solar loop (Eq. 1520, p. 955) is in yearly-production-of-a-generation.
 
 indexes:
   gnr: { meaning: 'one heater, cooler or tank of the generation, or a subtotal of several' }

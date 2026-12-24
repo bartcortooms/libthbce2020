@@ -6,10 +6,6 @@
 
 '4.5':
   57: { page: 76, kind: repeats, of: 1, compare: differs, reading: running-mean-outdoor-temperature.first-hour-or-first-day }
-  62: { page: 78, kind: missing, prints: 'Yearly number of hours of cold discomfort: count of the hours in which Delta_theta_op_inc for cold is above 0', note: 'Reporting only: no other sheet uses it. Every building has it, homes too. comfort-gaps gives the hourly value' }
-  63: { page: 78, kind: missing, prints: 'Yearly number of hours of hot discomfort, four counts: against the set point, and for the categories C1, C2 and C3', note: 'As Eq. 62' }
-  64: { page: 79, kind: missing, prints: 'Yearly degree-hours of cold discomfort: sum of Delta_theta_op_inc for cold', note: 'As Eq. 62' }
-  65: { page: 79, kind: missing, prints: 'Yearly degree-hours of hot discomfort, four sums: against the set point, and for C1, C2 and C3', note: 'As Eq. 62' }
 
 '5.3':
   101: { page: 114, kind: setting, in: glazed-buffer-space-control.Aut_ouv_et, prints: 'id_surv = 1' }
@@ -48,7 +44,6 @@
 '7.1':
   782: { page: 481, kind: missing, prints: 'Th-B, uses other than homes: Pecl_tot = 2 x Eiref / 100 W/m2, Pecl_aux = 0, Gest_ecl = 2, Grad_ecl = 1, fr_Grad = 1', note: 'Light in every building other than homes. It changes Bbio. Homes have Eq. 781' }
   783: { page: 483, kind: missing, prints: 'Room of large volume: Einat = Einat(1) + Einat(0)', note: 'Daylight in rooms of large volume, in buildings other than homes' }
-  785: { page: 485, kind: missing, prints: 'Daylight autonomy: Nbh_occ_Einat_sup(h) = Nbh_occ_Einat_sup(h-1) + 1 if IEcl = 1, Jour_astro > 0 and the daylight reaches Seuil_auto_lumi; other counts and the shares follow', note: 'Counts over the year. Reporting only: no other sheet uses them. Every building has them, homes too' }
   787: { page: 486, kind: repeats, of: 789, compare: identical }
   788: { page: 487, kind: repeats, of: 790, compare: identical }
 
@@ -83,7 +78,7 @@
   976: { page: 645, kind: setting, in: balance-of-a-water-loop.Q_req_froid, prints: 'id_fonction = 2 (cooling)' }
 
 '8.17':
-  982: { page: 665, kind: missing, prints: 'theta_dist_ecs_max(gen) = max over the shared hot water networks (dp-e -> gen, id_fonction = 3) of theta_max_ecs(dp-e)', note: 'The highest temperature of the hot water networks. It only feeds the check of Eq. 985, and no equation or table gives its input θmax,ecs of a network.' }
+  982: { page: 665, kind: used, in: setpoint-of-a-tank.theta_max_ecs, prints: 'θdist_ecs_max(gen) = max over the shared hot water networks (dp-e → gen, id_fonction = 3) of θmax_ecs(dp-e)', note: 'The caller takes the highest. The draws from a tank need it too: tank-draw.theta_depart_aval_ECS and its like' }
   983: { page: 665, kind: says, in: temperature-of-a-generation, prints: 'Heaters (id_fougen 1, 4 or 5), check: if id_gestion_ch = 1 and not on air: theta_max(gnr) >= theta_wm_ch(gen) and theta_dist_ch_max(gen) <= theta_wm_ch(gen). If id_gestion_ch = 2 and not on air: theta_max(gnr) >= theta_dist_ch_max(gen)' }
   985: { page: 665, kind: says, in: temperature-of-a-generation, prints: 'Hot water generators (id_fougen 3 or 4), check: theta_max(gnr) >= theta_wm_ecs(gen) and theta_dist_ecs_max(gen) <= theta_wm_ecs(gen)' }
   986: { page: 665, kind: says, prints: 'Heaters that serve a water loop (id_fougen 1, 4 or 5), check: theta_min(gnr) >= theta_boucle_max', note: 'A check of a heater on a water loop. It prints θmin where θmax is probably meant, as in Eq. 983. It changes no result.' }
@@ -112,14 +107,6 @@
   1051: { page: 685, kind: setting, of: [1019, 1025, 1041], compare: differs, in: heater-that-takes-turns.id_fonction, reading: heater-that-takes-turns.service-of-the-first-call }
   1052: { page: 687, kind: repeats, of: 1034, compare: names }
   1053: { page: 687, kind: says, in: heat-pump-source-pumps.W_aux_am_gnr, prints: 'For all generators 1 to N on source SA: [Waux,am(gnr)(h)] = CalculAuxAmont(SA)([tau_charge(gnr)(h)])' }
-
-'8.29':
-  1515: { page: 954, kind: missing, of: 1517, compare: differs, note: 'Buildings with combined heat and power, which homes and blocks of flats can have but seldom do. A total to show: neither the Bbio, the Cep nor the DH uses it. The second line makes the primary energy of a month from the final energy of the year (no _m), so about 12 times too much. Eq. 1517 has it right.' }
-  1516: { page: 955, kind: missing, prints: 'Eef_prelec(gnr) = sum over 12 months of Eef_prelec_m(gnr) ; Eep_prelec(gnr) = Eef_prelec(gnr) . Coef_ep(50)', note: 'Buildings with combined heat and power, which homes and blocks of flats can have but seldom do. A total to show: neither the Bbio, the Cep nor the DH uses it.' }
-  1517: { page: 955, kind: missing, prints: 'Eef_prelec_m(gen) = sum over gnr of Eef_prelec_m(gnr) ; Eep_prelec_m(gen) = Eef_prelec_m(gen) . Coef_ep(50)', note: 'Buildings with combined heat and power, which homes and blocks of flats can have but seldom do. A total to show: neither the Bbio, the Cep nor the DH uses it.' }
-  1518: { page: 955, kind: missing, of: [1517, 1516], compare: differs, note: 'Buildings with combined heat and power, which homes and blocks of flats can have but seldom do. A total to show: neither the Bbio, the Cep nor the DH uses it. The year of the generation is printed as a sum of values of one month (_m), as in Eq. 1517, so about a twelfth. Eq. 1516 adds up the 12 months of one heater.' }
-  1519: { page: 955, kind: missing, prints: 'Eef_prelec(gen,gr) = sum over 8760 hours of Qef_prelec(gen,gr)(h) ; Eep_prelec(gen,gr) = Eef_prelec(gen,gr) . Coef_ep(50)', note: 'Buildings with combined heat and power, which homes and blocks of flats can have but seldom do. A total to show: neither the Bbio, the Cep nor the DH uses it.' }
-  1520: { page: 955, kind: missing, prints: 'Eep_sol_tot(gen,gr) = sum over the solar loops BS of the generation of Rat_bes(gen,gr)(h) . Qsol(BS)(h), with Rat_bes_ch if id_fou_sto = 1, Rat_bes_ecs if 3, Rat_bes_ch+ecs if 4 ; Eep_aux_tot(gen,gr) = Coef_ep(50) . (the same three sums with Pp(BS)(h))', note: 'Solar loops, for a result to show on the renewable share (p. 955). Homes can have them. Neither the Bbio, the Cep nor the DH uses it. The equation prints a yearly total without a sum over the hours.' }
 
 '8.30':
   1569: { page: 967, kind: setting, in: exchanger-for-cooling-with-the-ground.Is_Echangeur_Intermediaire, prints: 'Is_Echangeur_Intermediaire = 1 if there is a geocooling exchanger' }
@@ -405,21 +392,12 @@
 '10.2':
   2315: { page: 1315, kind: repeats, of: 2280, compare: identical }
 
-'10.3':
-  2346: { page: 1326, kind: missing, prints: 'Event = sum over the 8760 hours of Pvent(h)', note: 'Reporting only. car-park-fans says to add up the hours. The energy reaches the total hour by hour' }
-
-'10.4':
-  2354: { page: 1333, kind: missing, prints: 'Eec = sum over the hours of Pecapp(h)', note: 'Reporting only. car-park-light says to add up the hours. The energy reaches the total hour by hour' }
-
 '13.2':
   2412: { page: 1371, kind: repeats, of: 2375, compare: identical }
   2413: { page: 1371, kind: repeats, of: 2376, compare: identical }
 
 '13.4':
   2498: { page: 1389, kind: repeats, of: 824, compare: names, note: 'Eq. 824 has the name Qsys' }
-  2532: { page: 1394, kind: missing, prints: 'Zone: own electricity used = TAC of the building x E_prod-tot of the zone', note: 'For one zone of a building with solar panels or cogeneration. Reporting only: the totals of the building do not use it. See the reading production-of-a-zone of own-electricity-of-a-building' }
-  2533: { page: 1394, kind: missing, prints: 'Zone: own solar electricity used = TAC of the building x E_prod-PV of the zone', note: 'As Eq. 2532' }
-  2534: { page: 1394, kind: missing, prints: 'Zone: own cogenerated electricity used = TAC of the building x E_prod-coge of the zone', note: 'As Eq. 2532' }
   2541: { page: 1395, kind: repeats, of: 2455, compare: differs, note: 'Eq. 2455 is the rate over the year, in percent. This is the rate of one hour, as a fraction. Reporting only' }
 
 '13.5':

@@ -20,7 +20,7 @@ how_to_use: >
   for the W_elec_cons results of the same name, deplacement for W_elec_cons_depl, and mobilier for the plug loads.
   Each hour stands alone, and nothing is stored for the next. What one building does not use is not passed on to another.
   What is left of the production is exported (Eq. 2469, p. 1376). It changes nothing in Cep.
-  The totals of a month and of the year are in own-electricity-by-month.
+  The totals of a month and of the year are in own-electricity-by-month. The own electricity of one zone (Eqs. 2532 to 2534) is in own-electricity-of-a-zone. The imports of a zone do not need it.
   Eqs. 2539 to 2541 (p. 1395) are not calculated here. The rate of the year, Eq. 2455, is in own-electricity-by-month. They give the share of a generator of heat and electricity that counts for the building in the environmental impact. They leave much open. They are printed for one hour, and Table 337 (p. 1388) calls the
   result yearly. Eq. 2539 divides the fuel by the floor area, and Eq. 2541 adds it to electricity in Wh. The words speak of heat supplied, and the formula takes fuel. Eq. 2540 adds up generators, while Eq. 2539 seems to be for the whole building already. Nothing is said for
   a generator that is off, which gives 0 divided by 0.
@@ -146,28 +146,6 @@ readings:
       Without them, use, own electricity and import would not balance. Cep does not depend on this total.
     in_2012: Nothing comparable was found.
     status: No official answer known.
-  production-of-a-zone:
-    kind: gap
-    question: How much of the solar electricity belongs to one zone, and does the balance of a zone close?
-    where: Eqs. 2532 to 2534 and 2536, p. 1394. The first two use a production of the zone that no equation gives
-    options:
-      not-calculated:
-        says: Left out here. Multiply TAC by the production that you attribute to the zone. The imports of a zone do not need it.
-      by-use:
-        says: Divide it by the electricity that each zone uses, as Eq. 2525 does between buildings. Not calculated here.
-        effect: not-calculated
-    chosen: not-calculated
-    because: >
-      Eqs. 2520 to 2522 give the electricity made together with heat for a group, a zone and the building. Eqs. 2523 to 2525 give the solar electricity for the building only. Table 332 (p. 1366) lists that of a zone, without a formula.
-      The two rules for a zone differ. Eq. 2536 lowers its import by the electricity it uses, and Eqs. 2532 to 2534 give it own electricity by what it produces. So what a zone uses less what it imports is its own electricity only if production is divided by use. Eq. 2534 does not
-      divide it so. For the building, the sums over the zones agree, if the zones together have all its production.
-    in_2012: Eqs. 116 (p. 113) and 119 (p. 114) give both kinds of production for the building, the second as a sum over its groups.
-    status: No official answer known.
-    doubt:
-      level: medium
-      sign: inferred-both-ways
-      would_choose: by-use
-      against: 'No equation gives the solar production of a zone. Between buildings, Eq. 2525 (p. 1393) divides solar electricity by use, and only such a division makes the balance of a zone close.'
   all-production-or-what-is-used:
     kind: wording
     question: Does all production lower the electricity imported, or only what is used in the same hour?

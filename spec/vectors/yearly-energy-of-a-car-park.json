@@ -1,0 +1,2615 @@
+{
+ "component": "yearly-energy-of-a-car-park",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-c1-sref",
+   "why": "closed park, five hours stand for the year, light stays on when closed (Ex=1), detection",
+   "origin": "independent-reading",
+   "given": {
+    "Pvent": [
+     0,
+     115.5,
+     462,
+     231.25,
+     0
+    ],
+    "Pecapp": [
+     1875,
+     1875,
+     375,
+     1875,
+     375
+    ]
+   },
+   "expect": {
+    "Event": 808.75,
+    "Eec": 6375
+   }
+  },
+  {
+   "id": "reader-c2-ex0",
+   "why": "open park (Type=ext): no fans, Event = 0; light with the outdoor need, detection, an hour without need; last hour closed, Ex=0",
+   "origin": "independent-reading",
+   "given": {
+    "Pvent": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Pecapp": [
+     320,
+     252.8,
+     0,
+     23.04,
+     160,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 0,
+    "Eec": 755.84
+   }
+  },
+  {
+   "id": "reader-c2-ex1",
+   "why": "open park (Type=ext): no fans, Event = 0; light with the outdoor need, detection, an hour without need; last hour closed, Ex=1",
+   "origin": "independent-reading",
+   "given": {
+    "Pvent": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Pecapp": [
+     320,
+     252.8,
+     0,
+     23.04,
+     160,
+     320
+    ]
+   },
+   "expect": {
+    "Event": 0,
+    "Eec": 1075.84
+   }
+  },
+  {
+   "id": "three-hours",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     500,
+     0,
+     1200
+    ],
+    "Pecapp": [
+     300,
+     60,
+     300
+    ]
+   },
+   "expect": {
+    "Event": 1700,
+    "Eec": 660
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "no-fans",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     0
+    ],
+    "Pecapp": [
+     300,
+     30
+    ]
+   },
+   "expect": {
+    "Event": 0,
+    "Eec": 330
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-fans-that-make-electricity",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     -1
+    ],
+    "Pecapp": [
+     10
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-lamps-that-make-electricity",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     10
+    ],
+    "Pecapp": [
+     -1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-5",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     4074,
+     0,
+     3037.8,
+     978.5
+    ],
+    "Pecapp": [
+     0,
+     0,
+     157.1,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 8090.3,
+    "Eec": 157.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-6",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     688.7,
+     4086.4,
+     0,
+     3986,
+     0,
+     3624.3,
+     738.4,
+     4788.5,
+     2644.5
+    ],
+    "Pecapp": [
+     0,
+     0,
+     2899.1,
+     0,
+     0,
+     0,
+     0,
+     1815.2,
+     923,
+     1350.8
+    ]
+   },
+   "expect": {
+    "Event": 20556.8,
+    "Eec": 6988.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-7",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     4026.1,
+     592.1
+    ],
+    "Pecapp": [
+     0,
+     978.1,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 4618.2,
+    "Eec": 978.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-8",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     592.2,
+     592.2,
+     592.2,
+     592.2,
+     592.2,
+     592.2,
+     592.2,
+     592.2,
+     592.2,
+     592.2,
+     592.2
+    ],
+    "Pecapp": [
+     412.7,
+     412.7,
+     412.7,
+     412.7,
+     412.7,
+     412.7,
+     412.7,
+     412.7,
+     412.7,
+     412.7,
+     412.7
+    ]
+   },
+   "expect": {
+    "Event": 6514.2,
+    "Eec": 4539.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-9",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     1810.9,
+     0,
+     2277.4,
+     3701.2,
+     4221.6,
+     0,
+     3940,
+     1381,
+     0
+    ],
+    "Pecapp": [
+     807.6,
+     2270.9,
+     2855.2,
+     1241.7,
+     0,
+     0,
+     75.2,
+     1010.5,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 17332.1,
+    "Eec": 8261.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-10",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     3866.2,
+     1755.8,
+     0,
+     2535.9
+    ],
+    "Pecapp": [
+     1276.6,
+     729.1,
+     2007.1,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 8157.9,
+    "Eec": 4012.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-11",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     1046.7,
+     3784.7,
+     1077.2,
+     1492.6,
+     1002.5,
+     4188.3
+    ],
+    "Pecapp": [
+     0,
+     0,
+     1952.4,
+     0,
+     558.5,
+     2031.9,
+     1215.1
+    ]
+   },
+   "expect": {
+    "Event": 12592,
+    "Eec": 5757.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     4232.1,
+     0,
+     0,
+     0,
+     4134.3,
+     0,
+     3529.9,
+     0,
+     4943.8,
+     1095.9
+    ],
+    "Pecapp": [
+     0,
+     0,
+     0,
+     1296.7,
+     0,
+     576.8,
+     1552.3,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 17936,
+    "Eec": 3425.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     1415,
+     2394.9,
+     0,
+     0,
+     4593.9,
+     0,
+     1033.3,
+     0,
+     1987.1,
+     0,
+     1905
+    ],
+    "Pecapp": [
+     0,
+     1464.5,
+     0,
+     1661.5,
+     0,
+     0,
+     0,
+     2674,
+     79.4,
+     1034.8,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 13329.2,
+    "Eec": 6914.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0
+    ],
+    "Pecapp": [
+     0
+    ]
+   },
+   "expect": {
+    "Event": 0,
+    "Eec": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     2584.5,
+     0,
+     1073.5
+    ],
+    "Pecapp": [
+     2641.6,
+     1527.1,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 3658,
+    "Eec": 4168.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     973.7,
+     2653.5
+    ],
+    "Pecapp": [
+     2152.4,
+     323.2
+    ]
+   },
+   "expect": {
+    "Event": 3627.2,
+    "Eec": 2475.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     0,
+     0,
+     162.6,
+     0,
+     0,
+     0,
+     1906.1
+    ],
+    "Pecapp": [
+     0,
+     0,
+     0,
+     2768.8,
+     0,
+     882.3,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 2068.7,
+    "Eec": 3651.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     302.3,
+     2536.7,
+     858.2,
+     0,
+     0
+    ],
+    "Pecapp": [
+     793.7,
+     0,
+     0,
+     1282.8,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 3697.2,
+    "Eec": 2076.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     4489.1,
+     0,
+     0,
+     0,
+     3737.4,
+     257.4,
+     0,
+     2291.1,
+     0
+    ],
+    "Pecapp": [
+     0,
+     2836.9,
+     0,
+     0,
+     0,
+     447.2,
+     2077.5,
+     813.4,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 10775,
+    "Eec": 6175
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     2565,
+     1232.8,
+     4389.5,
+     1269.8,
+     0,
+     4776.9,
+     0,
+     4180.8,
+     0,
+     202.6,
+     0,
+     0
+    ],
+    "Pecapp": [
+     0,
+     0,
+     1348.4,
+     0,
+     0,
+     0,
+     0,
+     1892.8,
+     0,
+     0,
+     955.2,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 18617.4,
+    "Eec": 4196.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     24.5,
+     1843.5,
+     0,
+     888.1,
+     2748.9
+    ],
+    "Pecapp": [
+     2983.3,
+     600.8,
+     0,
+     1910.4,
+     1684.4
+    ]
+   },
+   "expect": {
+    "Event": 5505,
+    "Eec": 7178.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     802.2,
+     0,
+     395.8,
+     0,
+     0,
+     1505.2,
+     0,
+     3246.7,
+     3768.6
+    ],
+    "Pecapp": [
+     0,
+     0,
+     0,
+     0,
+     1998.6,
+     1703.8,
+     2384.6,
+     0,
+     1522.9,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 9718.5,
+    "Eec": 7609.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     2325.1,
+     4975.3,
+     0,
+     0,
+     2200.7,
+     0,
+     0,
+     2109.8
+    ],
+    "Pecapp": [
+     2157.5,
+     2404.3,
+     0,
+     118.5,
+     1343.9,
+     0,
+     1842.6,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 11610.9,
+    "Eec": 7866.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     0,
+     4361.1
+    ],
+    "Pecapp": [
+     0,
+     1489.9,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 4361.1,
+    "Eec": 1489.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     3195.7,
+     0,
+     0,
+     0,
+     0,
+     3052.7,
+     0,
+     366.6,
+     3265.8,
+     0
+    ],
+    "Pecapp": [
+     820.1,
+     0,
+     0,
+     0,
+     0,
+     760.9,
+     2643.4,
+     1100.1,
+     0,
+     434
+    ]
+   },
+   "expect": {
+    "Event": 9880.8,
+    "Eec": 5758.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     59.5,
+     2388.1
+    ],
+    "Pecapp": [
+     1042.2,
+     2882
+    ]
+   },
+   "expect": {
+    "Event": 2447.6,
+    "Eec": 3924.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     2597.2,
+     0,
+     79.7,
+     4956,
+     0,
+     144.5
+    ],
+    "Pecapp": [
+     1610.7,
+     0,
+     0,
+     0,
+     2652,
+     0,
+     1168.7
+    ]
+   },
+   "expect": {
+    "Event": 7777.4,
+    "Eec": 5431.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     788.5,
+     4409.7,
+     652.5,
+     0,
+     4796.1,
+     0,
+     0,
+     1065.6,
+     4354.7,
+     4244.6,
+     0,
+     4211.3
+    ],
+    "Pecapp": [
+     2049.4,
+     1140.2,
+     1309.8,
+     0,
+     1257.8,
+     0,
+     734.4,
+     0,
+     0,
+     1672.7,
+     2859.6,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 24523,
+    "Eec": 11023.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     530.8,
+     530.8,
+     530.8,
+     530.8,
+     530.8,
+     530.8,
+     530.8,
+     530.8,
+     530.8
+    ],
+    "Pecapp": [
+     332.9,
+     332.9,
+     332.9,
+     332.9,
+     332.9,
+     332.9,
+     332.9,
+     332.9,
+     332.9
+    ]
+   },
+   "expect": {
+    "Event": 4777.2,
+    "Eec": 2996.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     297.2,
+     297.2
+    ],
+    "Pecapp": [
+     188.3,
+     188.3
+    ]
+   },
+   "expect": {
+    "Event": 594.4,
+    "Eec": 376.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     374.1,
+     374.1,
+     374.1,
+     374.1,
+     374.1
+    ],
+    "Pecapp": [
+     214.6,
+     214.6,
+     214.6,
+     214.6,
+     214.6
+    ]
+   },
+   "expect": {
+    "Event": 1870.5,
+    "Eec": 1073
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     1970.4,
+     0,
+     1724.8
+    ],
+    "Pecapp": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 3695.2,
+    "Eec": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0
+    ],
+    "Pecapp": [
+     0
+    ]
+   },
+   "expect": {
+    "Event": 0,
+    "Eec": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     0,
+     0,
+     4886.4,
+     1595,
+     2093,
+     3032.6
+    ],
+    "Pecapp": [
+     1754.1,
+     0,
+     0,
+     0,
+     0,
+     530.9,
+     2915.9
+    ]
+   },
+   "expect": {
+    "Event": 11607,
+    "Eec": 5200.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     337.8,
+     0,
+     0,
+     3547.6,
+     0,
+     5.2,
+     0,
+     0,
+     3707.1,
+     0
+    ],
+    "Pecapp": [
+     0,
+     0,
+     0,
+     0,
+     2971.9,
+     0,
+     2085.6,
+     1053.4,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 7597.7,
+    "Eec": 6110.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     1935.5,
+     2638.5
+    ],
+    "Pecapp": [
+     2164.6,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 4574,
+    "Eec": 2164.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     862.7,
+     0,
+     4687.3,
+     2909.1,
+     0,
+     718.9,
+     0,
+     943.9
+    ],
+    "Pecapp": [
+     315.5,
+     2285.9,
+     1130.8,
+     2737.3,
+     0,
+     838.1,
+     0,
+     956.7,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 10121.9,
+    "Eec": 8264.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     4562.5,
+     1834.9,
+     0,
+     3902.2,
+     0,
+     2130.8,
+     4142,
+     1489.6,
+     0,
+     0,
+     1718.2
+    ],
+    "Pecapp": [
+     451.5,
+     0,
+     663.2,
+     1337.4,
+     714.9,
+     845.2,
+     0,
+     0,
+     0,
+     1191.5,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 19780.2,
+    "Eec": 5203.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     333.6,
+     333.6,
+     333.6,
+     333.6,
+     333.6,
+     333.6,
+     333.6,
+     333.6,
+     333.6,
+     333.6,
+     333.6,
+     333.6
+    ],
+    "Pecapp": [
+     589.4,
+     589.4,
+     589.4,
+     589.4,
+     589.4,
+     589.4,
+     589.4,
+     589.4,
+     589.4,
+     589.4,
+     589.4,
+     589.4
+    ]
+   },
+   "expect": {
+    "Event": 4003.2,
+    "Eec": 7072.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     0
+    ],
+    "Pecapp": [
+     1007,
+     2035.5
+    ]
+   },
+   "expect": {
+    "Event": 0,
+    "Eec": 3042.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     3711.5,
+     0,
+     574.8,
+     2097.8,
+     1447.4,
+     2247.3,
+     0
+    ],
+    "Pecapp": [
+     495.4,
+     0,
+     0,
+     609,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 10078.8,
+    "Eec": 1104.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     3721,
+     4109.7,
+     4936.2,
+     0
+    ],
+    "Pecapp": [
+     1923,
+     81.8,
+     1821.2,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 12766.9,
+    "Eec": 3826
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     4367.5
+    ],
+    "Pecapp": [
+     0
+    ]
+   },
+   "expect": {
+    "Event": 4367.5,
+    "Eec": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     0,
+     2845.1,
+     4969.9,
+     200.2,
+     1980.7,
+     2347.9
+    ],
+    "Pecapp": [
+     820.4,
+     731.8,
+     0,
+     0,
+     0,
+     1311,
+     1321.3
+    ]
+   },
+   "expect": {
+    "Event": 12343.8,
+    "Eec": 4184.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     1597.3,
+     3033.3,
+     0,
+     393,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Pecapp": [
+     557.8,
+     248.5,
+     0,
+     195,
+     0,
+     0,
+     1745.8,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 5023.6,
+    "Eec": 2747.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     679.5,
+     679.5,
+     679.5,
+     679.5,
+     679.5,
+     679.5
+    ],
+    "Pecapp": [
+     285.4,
+     285.4,
+     285.4,
+     285.4,
+     285.4,
+     285.4
+    ]
+   },
+   "expect": {
+    "Event": 4077,
+    "Eec": 1712.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     2788.3,
+     3978.5,
+     3524.8,
+     2309.1
+    ],
+    "Pecapp": [
+     0,
+     0,
+     2287.8,
+     1643.8
+    ]
+   },
+   "expect": {
+    "Event": 12600.7,
+    "Eec": 3931.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     0,
+     2675.5,
+     4384.8
+    ],
+    "Pecapp": [
+     2534.2,
+     1570.7,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 7060.3,
+    "Eec": 4104.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     4707.3,
+     0,
+     0,
+     0
+    ],
+    "Pecapp": [
+     0,
+     2779.6,
+     0,
+     1286.6
+    ]
+   },
+   "expect": {
+    "Event": 4707.3,
+    "Eec": 4066.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     821.2,
+     821.2,
+     821.2,
+     821.2,
+     821.2,
+     821.2,
+     821.2,
+     821.2
+    ],
+    "Pecapp": [
+     87.4,
+     87.4,
+     87.4,
+     87.4,
+     87.4,
+     87.4,
+     87.4,
+     87.4
+    ]
+   },
+   "expect": {
+    "Event": 6569.6,
+    "Eec": 699.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     0,
+     2073.4,
+     602.7,
+     0,
+     0
+    ],
+    "Pecapp": [
+     0,
+     0,
+     596.9,
+     0,
+     50.9,
+     2060.4
+    ]
+   },
+   "expect": {
+    "Event": 2676.1,
+    "Eec": 2708.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     4645.7,
+     0,
+     4596.3,
+     0,
+     0,
+     0,
+     0,
+     4370.7,
+     4919.5,
+     0,
+     0
+    ],
+    "Pecapp": [
+     0,
+     0,
+     2090.9,
+     0,
+     0,
+     0,
+     0,
+     2545.8,
+     0,
+     466.4,
+     2700,
+     1922.4
+    ]
+   },
+   "expect": {
+    "Event": 18532.2,
+    "Eec": 9725.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     0,
+     3635.9,
+     0
+    ],
+    "Pecapp": [
+     0,
+     0,
+     529.8,
+     2966.4
+    ]
+   },
+   "expect": {
+    "Event": 3635.9,
+    "Eec": 3496.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     0,
+     0,
+     1106.5,
+     0,
+     3523.8,
+     0,
+     0,
+     0,
+     0,
+     0,
+     4811.9
+    ],
+    "Pecapp": [
+     0,
+     0,
+     520.1,
+     1533.4,
+     0,
+     0,
+     0,
+     480.2,
+     1298.1,
+     0,
+     2633.7,
+     2471.7
+    ]
+   },
+   "expect": {
+    "Event": 9442.2,
+    "Eec": 8937.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     0,
+     111.1,
+     4981.3,
+     1859.2
+    ],
+    "Pecapp": [
+     1492.8,
+     0,
+     0,
+     2274.9,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 6951.6,
+    "Eec": 3767.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     4683.3,
+     3317.6,
+     0,
+     0,
+     0,
+     4383.7
+    ],
+    "Pecapp": [
+     1025.4,
+     0,
+     0,
+     2476.8,
+     1657,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 12384.6,
+    "Eec": 5159.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Pecapp": [
+     211.1,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 0,
+    "Eec": 211.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     1159.6,
+     0,
+     1652.6,
+     4918
+    ],
+    "Pecapp": [
+     0,
+     0,
+     1061.7,
+     930
+    ]
+   },
+   "expect": {
+    "Event": 7730.2,
+    "Eec": 1991.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     2859.9,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1011.9
+    ],
+    "Pecapp": [
+     0,
+     0,
+     0,
+     1799.7,
+     0,
+     982,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 3871.8,
+    "Eec": 2781.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     704.5,
+     704.5,
+     704.5,
+     704.5,
+     704.5,
+     704.5,
+     704.5,
+     704.5,
+     704.5
+    ],
+    "Pecapp": [
+     765.6,
+     765.6,
+     765.6,
+     765.6,
+     765.6,
+     765.6,
+     765.6,
+     765.6,
+     765.6
+    ]
+   },
+   "expect": {
+    "Event": 6340.5,
+    "Eec": 6890.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     2532.9,
+     0,
+     0,
+     2957.4,
+     0,
+     0,
+     1219.4,
+     4126.7,
+     1042.1
+    ],
+    "Pecapp": [
+     0,
+     2547.9,
+     1612.6,
+     2760.1,
+     1868.2,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 11878.5,
+    "Eec": 8788.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     1664.9,
+     2520.6,
+     1068,
+     0,
+     0,
+     402.3,
+     0
+    ],
+    "Pecapp": [
+     0,
+     1386.3,
+     543.3,
+     0,
+     204.8,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 5655.8,
+    "Eec": 2134.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     2165.2,
+     0,
+     0,
+     0,
+     1444.2,
+     0,
+     0,
+     0,
+     2196.1
+    ],
+    "Pecapp": [
+     2506.5,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1741,
+     1279.3,
+     2988.7
+    ]
+   },
+   "expect": {
+    "Event": 5805.5,
+    "Eec": 8515.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     3938.5,
+     1759.1,
+     3109.7,
+     0,
+     4997.8,
+     0,
+     0,
+     2274.9,
+     0,
+     0,
+     149.6
+    ],
+    "Pecapp": [
+     95.9,
+     1846.5,
+     0,
+     1885.7,
+     2857.9,
+     2493.3,
+     0,
+     0,
+     394.2,
+     273.9,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 16229.6,
+    "Eec": 9847.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     454.8,
+     454.8,
+     454.8,
+     454.8,
+     454.8,
+     454.8,
+     454.8,
+     454.8,
+     454.8,
+     454.8,
+     454.8,
+     454.8
+    ],
+    "Pecapp": [
+     158.5,
+     158.5,
+     158.5,
+     158.5,
+     158.5,
+     158.5,
+     158.5,
+     158.5,
+     158.5,
+     158.5,
+     158.5,
+     158.5
+    ]
+   },
+   "expect": {
+    "Event": 5457.6,
+    "Eec": 1902
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     1752,
+     4077.8,
+     0,
+     0
+    ],
+    "Pecapp": [
+     0,
+     638.8,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 5829.8,
+    "Eec": 638.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     1813.8,
+     1787.5
+    ],
+    "Pecapp": [
+     894.2,
+     2201.6
+    ]
+   },
+   "expect": {
+    "Event": 3601.3,
+    "Eec": 3095.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     436.6,
+     436.6
+    ],
+    "Pecapp": [
+     295.8,
+     295.8
+    ]
+   },
+   "expect": {
+    "Event": 873.2,
+    "Eec": 591.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     1906.4,
+     0,
+     2571,
+     0,
+     3210.3
+    ],
+    "Pecapp": [
+     0,
+     1834.7,
+     0,
+     2643.3,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 7687.7,
+    "Eec": 4478
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0
+    ],
+    "Pecapp": [
+     0
+    ]
+   },
+   "expect": {
+    "Event": 0,
+    "Eec": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     3625.2,
+     4953.9,
+     0,
+     2491.1,
+     0,
+     0,
+     3542.2,
+     0,
+     0,
+     0
+    ],
+    "Pecapp": [
+     0,
+     258.4,
+     271.8,
+     0,
+     0,
+     0,
+     2969.9,
+     1326.9,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 14612.4,
+    "Eec": 4827
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     3323.6,
+     3994.6,
+     0,
+     4434.7,
+     0
+    ],
+    "Pecapp": [
+     2727.4,
+     0,
+     906.1,
+     0,
+     810.8
+    ]
+   },
+   "expect": {
+    "Event": 11752.9,
+    "Eec": 4444.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     333.1,
+     333.1,
+     333.1,
+     333.1,
+     333.1,
+     333.1,
+     333.1,
+     333.1,
+     333.1,
+     333.1,
+     333.1
+    ],
+    "Pecapp": [
+     780.3,
+     780.3,
+     780.3,
+     780.3,
+     780.3,
+     780.3,
+     780.3,
+     780.3,
+     780.3,
+     780.3,
+     780.3
+    ]
+   },
+   "expect": {
+    "Event": 3664.1,
+    "Eec": 8583.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     0,
+     3701.8,
+     0,
+     0,
+     3100.1,
+     0,
+     0,
+     2367.9,
+     1023.9,
+     2999.8
+    ],
+    "Pecapp": [
+     2512.5,
+     2377.5,
+     1947.5,
+     0,
+     0,
+     2916.5,
+     0,
+     2723.7,
+     2497.7,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 13193.5,
+    "Eec": 14975.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     1695.5,
+     3580.7,
+     0,
+     0,
+     1926.8
+    ],
+    "Pecapp": [
+     0,
+     267.9,
+     792,
+     1276.4,
+     2946.4
+    ]
+   },
+   "expect": {
+    "Event": 7203,
+    "Eec": 5282.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     1320.9
+    ],
+    "Pecapp": [
+     1868.9
+    ]
+   },
+   "expect": {
+    "Event": 1320.9,
+    "Eec": 1868.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     3919,
+     0,
+     0,
+     0,
+     3432.2,
+     1280.7,
+     0,
+     1870.5
+    ],
+    "Pecapp": [
+     0,
+     1028.4,
+     0,
+     0,
+     1410.6,
+     0,
+     1151.4,
+     1206.9,
+     1355.6
+    ]
+   },
+   "expect": {
+    "Event": 10502.4,
+    "Eec": 6152.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     482.7,
+     0
+    ],
+    "Pecapp": [
+     1338.1,
+     969.5
+    ]
+   },
+   "expect": {
+    "Event": 482.7,
+    "Eec": 2307.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     2765.3,
+     0,
+     2289.6,
+     2981.1,
+     3599.8,
+     0,
+     1955.6,
+     0,
+     0,
+     0,
+     0,
+     1890.2
+    ],
+    "Pecapp": [
+     310.6,
+     0,
+     953.2,
+     0,
+     0,
+     1414.8,
+     1944.8,
+     1554.7,
+     0,
+     1710.7,
+     0,
+     2885.1
+    ]
+   },
+   "expect": {
+    "Event": 15481.6,
+    "Eec": 10773.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     3704.5,
+     71,
+     2651.6,
+     0,
+     0,
+     2015.5,
+     1038.6
+    ],
+    "Pecapp": [
+     0,
+     2377.2,
+     0,
+     0,
+     0,
+     0,
+     2610.6
+    ]
+   },
+   "expect": {
+    "Event": 9481.2,
+    "Eec": 4987.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     1786.1,
+     0,
+     3629.4,
+     0,
+     0,
+     0,
+     3324.1,
+     0,
+     4887.2
+    ],
+    "Pecapp": [
+     589.5,
+     0,
+     0,
+     0,
+     1958.8,
+     0,
+     0,
+     246.1,
+     533.8
+    ]
+   },
+   "expect": {
+    "Event": 13626.8,
+    "Eec": 3328.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     4905.1,
+     0,
+     3125,
+     3778.5
+    ],
+    "Pecapp": [
+     0,
+     0,
+     0,
+     1304,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 11808.6,
+    "Eec": 1304
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     678.1,
+     2992.9,
+     4192.9,
+     0,
+     3322,
+     558.4,
+     0,
+     0,
+     1328.4
+    ],
+    "Pecapp": [
+     2152.8,
+     0,
+     796.9,
+     0,
+     0,
+     2943.8,
+     105.6,
+     2438.7,
+     0,
+     1103.5
+    ]
+   },
+   "expect": {
+    "Event": 13072.7,
+    "Eec": 9541.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     0,
+     0,
+     0,
+     4275.7,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Pecapp": [
+     0,
+     709,
+     1775.6,
+     502,
+     756.3,
+     0,
+     0,
+     2477.8,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 4275.7,
+    "Eec": 6220.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     4902.8,
+     3124,
+     0
+    ],
+    "Pecapp": [
+     1062.1,
+     2148.5,
+     0,
+     0,
+     621.8,
+     731,
+     0,
+     1942.6,
+     2272.9,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 8026.8,
+    "Eec": 8778.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     4828.5,
+     1998.3
+    ],
+    "Pecapp": [
+     509.2,
+     0,
+     786.4,
+     0,
+     655.1,
+     664.5,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 6826.8,
+    "Eec": 2615.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     1992.9,
+     1322,
+     1103.9,
+     0,
+     0
+    ],
+    "Pecapp": [
+     0,
+     2659.4,
+     2398.2,
+     0,
+     1220.4
+    ]
+   },
+   "expect": {
+    "Event": 4418.8,
+    "Eec": 6278
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     2518,
+     0,
+     3318.7,
+     4254.4,
+     0,
+     1351.6,
+     193.1,
+     0,
+     4706.4,
+     0,
+     136.9,
+     0
+    ],
+    "Pecapp": [
+     0,
+     1802.5,
+     951.4,
+     1112,
+     0,
+     588.7,
+     0,
+     1316.8,
+     2089.2,
+     0,
+     0,
+     1972.1
+    ]
+   },
+   "expect": {
+    "Event": 16479.1,
+    "Eec": 9832.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     0,
+     0,
+     2408.3,
+     305.2,
+     289.8,
+     230,
+     2725.3,
+     1533.2,
+     3298.7,
+     0,
+     0
+    ],
+    "Pecapp": [
+     0,
+     0,
+     2105.3,
+     159.2,
+     0,
+     1049.2,
+     0,
+     2697.3,
+     0,
+     0,
+     0,
+     507.4
+    ]
+   },
+   "expect": {
+    "Event": 10790.5,
+    "Eec": 6518.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Pvent": [
+     0,
+     606.8,
+     4790.6
+    ],
+    "Pecapp": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Event": 5397.4,
+    "Eec": 0
+   },
+   "intermediate": {}
+  }
+ ]
+}

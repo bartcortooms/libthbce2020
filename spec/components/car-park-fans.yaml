@@ -17,7 +17,7 @@ how_to_use: >
   The defaults of Eq. 2326 come as a set. If only some of the numbers are known, no rule says what to do. Figure 211 (p. 1332) asks for them in two groups: Pvent600 for homes, the four others for the rest.
   An open car park, and one without fans, uses nothing here. Type is the same for the light (p. 1321). For a car park with a roof and open sides, give int without fans: ext means that the whole sky is visible (p. 1327). The auxiliary devices of the fans are not counted (p. 1318).
   Give Typeusage to car-park-light.
-  Table 320 lists the total of the year too, Event (Eq. 2346): add Pvent over all hours.
+  Table 320 lists the total of the year too, Event (Eq. 2346). It is in yearly-energy-of-a-car-park.
   Th-BCE 2012 has no sheet on this: a search of its text for car parks finds only their light, in two lists of lighting that it leaves out (pp. 19 and 480 of its PDF). So no reading here has an in_2012.
 
 indexes:

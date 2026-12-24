@@ -1,0 +1,118 @@
+id: yearly-comfort-gaps
+title: Hours and degree-hours in which a group is too cold or too warm in a year
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 4.5, Eqs. 62 to 65
+  sheet: 4.5 C_Ein_Indicateurs de confort
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  In how many hours of the year would people in a group of rooms be too cold or too warm if nothing heated or cooled them, and by how many degrees in all? Too cold is counted against the heating setpoint. Too warm is counted four times: against the cooling setpoint and against three limits that rise with the weather.
+  These totals inform only. No other sheet uses them.
+how_often: { is: year-end, because: Ours. It takes results of the whole year }
+how_to_use: >
+  Run it once per group at the end of the year, with one line per hour, from comfort-gaps. Hours in which nobody is there add nothing, so they may be left out. The results of parts of a year add up.
+  The sums are over all hours of the year (p. 79), and not over a season or the period of adaptive comfort. They follow the choices of comfort-gaps: a warm gap is half of the distance to its limit there, see its reading factor-of-the-warm-gap. So DHinc_cons_fr is about half of what the words of p. 79 suggest.
+  This is not the indicator DH that the regulation limits. That one is in summer-degree-hours, with another limit and only in the period of adaptive comfort.
+  The pages do not say for which calculation the totals are meant. Each calculation of the year has its own.
+
+indexes:
+  hour: { meaning: one hour of the simulated year, window: year }
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The equations add 1 and degrees for each hour, and Table 7 (pp. 73 and 74) gives the results in h and K.h' }
+
+inputs:
+  i_inconf_cons_ch: { unit: '1', per: hour, from: comfort-gaps, meaning: '1 in an hour beyond the heating setpoint, too cold, 0 in another occupied hour, −1 if nobody is there' }
+  i_inconf_cons_fr: { unit: '1', per: hour, from: comfort-gaps, meaning: '1 in an hour beyond the cooling setpoint, too warm, 0 in another occupied hour, −1 if nobody is there' }
+  i_inconf_C1_fr: { unit: '1', per: hour, from: comfort-gaps, meaning: '1 in an hour beyond the limit of category 1, too warm, 0 in another occupied hour, −1 if nobody is there' }
+  i_inconf_C2_fr: { unit: '1', per: hour, from: comfort-gaps, meaning: '1 in an hour beyond the limit of category 2, 0 in another occupied hour, −1 if nobody is there' }
+  i_inconf_C3_fr: { unit: '1', per: hour, from: comfort-gaps, meaning: '1 in an hour beyond the limit of category 3, 0 in another occupied hour, −1 if nobody is there' }
+  dtheta_op_inc_cons_ch: { unit: K, per: hour, from: comfort-gaps, meaning: 'gap of the hour to the heating setpoint, too cold. Never negative, and 0 without discomfort' }
+  dtheta_op_inc_cons_fr: { unit: K, per: hour, from: comfort-gaps, meaning: 'gap of the hour to the cooling setpoint, too warm. Never negative, and 0 without discomfort' }
+  dtheta_op_inc_C1_fr: { unit: K, per: hour, from: comfort-gaps, meaning: 'gap of the hour to the limit of category 1, too warm. Never negative, and 0 without discomfort' }
+  dtheta_op_inc_C2_fr: { unit: K, per: hour, from: comfort-gaps, meaning: 'gap of the hour to the limit of category 2. Never negative, and 0 without discomfort' }
+  dtheta_op_inc_C3_fr: { unit: K, per: hour, from: comfort-gaps, meaning: 'gap of the hour to the limit of category 3. Never negative, and 0 without discomfort' }
+
+equations:
+  Nbhinc_cons_ch: { unit: h, eq: '62', page: 78, is: 'sum_over(hour, 1 if i_inconf_cons_ch == 1 else 0) * one_hour', meaning: 'hours beyond the heating setpoint, too cold. The page prints a count that starts at 0' }
+  Nbhinc_cons_fr: { unit: h, eq: '63', page: 78, is: 'sum_over(hour, 1 if i_inconf_cons_fr == 1 else 0) * one_hour', meaning: 'hours beyond the cooling setpoint, too warm. The page prints a count that starts at 0' }
+  Nbhinc_C1_fr: { unit: h, eq: '63', page: 78, is: 'sum_over(hour, 1 if i_inconf_C1_fr == 1 else 0) * one_hour', meaning: 'hours beyond the limit of category 1, too warm. The page prints a count that starts at 0' }
+  Nbhinc_C2_fr: { unit: h, eq: '63', page: 78, is: 'sum_over(hour, 1 if i_inconf_C2_fr == 1 else 0) * one_hour', meaning: 'hours beyond the limit of category 2. The page prints a count that starts at 0' }
+  Nbhinc_C3_fr: { unit: h, eq: '63', page: 78, is: 'sum_over(hour, 1 if i_inconf_C3_fr == 1 else 0) * one_hour', meaning: 'hours beyond the limit of category 3. The page prints a count that starts at 0' }
+  DHinc_cons_ch: { unit: K*h, eq: '64', page: 79, is: 'sum_over(hour, dtheta_op_inc_cons_ch) * one_hour', meaning: 'degree-hours beyond the heating setpoint, too cold' }
+  DHinc_cons_fr: { unit: K*h, eq: '65', page: 79, is: 'sum_over(hour, dtheta_op_inc_cons_fr) * one_hour', meaning: 'degree-hours beyond the cooling setpoint, too warm' }
+  DHinc_C1_fr: { unit: K*h, eq: '65', page: 79, is: 'sum_over(hour, dtheta_op_inc_C1_fr) * one_hour', meaning: 'degree-hours beyond the limit of category 1, too warm' }
+  DHinc_C2_fr: { unit: K*h, eq: '65', page: 79, is: 'sum_over(hour, dtheta_op_inc_C2_fr) * one_hour', meaning: 'degree-hours beyond the limit of category 2' }
+  DHinc_C3_fr: { unit: K*h, eq: '65', page: 79, is: 'sum_over(hour, dtheta_op_inc_C3_fr) * one_hour', meaning: 'degree-hours beyond the limit of category 3' }
+
+outputs: [Nbhinc_cons_ch, Nbhinc_cons_fr, Nbhinc_C1_fr, Nbhinc_C2_fr, Nbhinc_C3_fr, DHinc_cons_ch, DHinc_cons_fr, DHinc_C1_fr, DHinc_C2_fr, DHinc_C3_fr]
+
+readings:
+  setpoint-of-the-warm-hours:
+    kind: wording
+    question: Against which setpoint are the first warm hours counted?
+    where: 'Nbhinc_cons,fr in Table 7, p. 73, and DHinc_cons,fr on p. 74, with Eq. 59, p. 77'
+    options:
+      cooling:
+        says: 'The setpoint for cooling, θiifr.'
+      heating:
+        says: 'The setpoint for heating, as the words of the table say. Every hour above the heating setpoint would then count.'
+        effect: not-calculated
+    chosen: cooling
+    because: 'The table prints the symbol θiifr beside the words, and Eq. 63 counts the indicator of Eq. 59, which compares with θiifr.'
+    status: The equation settles it.
+
+domain:
+  - { require: i_inconf_cons_ch == -1 or i_inconf_cons_ch == 0 or i_inconf_cons_ch == 1, per: hour, because: 'the indicator has these three values (Eqs. 56 and 59, pp. 75 and 77)' }
+  - { require: i_inconf_cons_fr == -1 or i_inconf_cons_fr == 0 or i_inconf_cons_fr == 1, per: hour, because: 'the indicator has these three values (Eqs. 56 and 59, pp. 75 and 77)' }
+  - { require: i_inconf_C1_fr == -1 or i_inconf_C1_fr == 0 or i_inconf_C1_fr == 1, per: hour, because: 'the indicator has these three values (Eqs. 56 and 59, pp. 75 and 77)' }
+  - { require: i_inconf_C2_fr == -1 or i_inconf_C2_fr == 0 or i_inconf_C2_fr == 1, per: hour, because: 'the indicator has these three values (Eqs. 56 and 59, pp. 75 and 77)' }
+  - { require: i_inconf_C3_fr == -1 or i_inconf_C3_fr == 0 or i_inconf_C3_fr == 1, per: hour, because: 'the indicator has these three values (Eqs. 56 and 59, pp. 75 and 77)' }
+  - { require: dtheta_op_inc_cons_ch == 0 or i_inconf_cons_ch == 1, per: hour, because: 'without discomfort there is no gap (Eqs. 60 and 61, p. 77)' }
+  - { require: dtheta_op_inc_cons_fr == 0 or i_inconf_cons_fr == 1, per: hour, because: 'without discomfort there is no gap (Eqs. 60 and 61, p. 77)' }
+  - { require: dtheta_op_inc_C1_fr == 0 or i_inconf_C1_fr == 1, per: hour, because: 'without discomfort there is no gap (Eqs. 60 and 61, p. 77)' }
+  - { require: dtheta_op_inc_C2_fr == 0 or i_inconf_C2_fr == 1, per: hour, because: 'without discomfort there is no gap (Eqs. 60 and 61, p. 77)' }
+  - { require: dtheta_op_inc_C3_fr == 0 or i_inconf_C3_fr == 1, per: hour, because: 'without discomfort there is no gap (Eqs. 60 and 61, p. 77)' }
+  - { require: dtheta_op_inc_cons_ch >= 0, per: hour, because: 'a gap is a size (Eqs. 60 and 61, p. 77)' }
+  - { require: dtheta_op_inc_cons_fr >= 0, per: hour, because: 'a gap is a size (Eqs. 60 and 61, p. 77)' }
+  - { require: dtheta_op_inc_C1_fr >= 0, per: hour, because: 'a gap is a size (Eqs. 60 and 61, p. 77)' }
+  - { require: dtheta_op_inc_C2_fr >= 0, per: hour, because: 'a gap is a size (Eqs. 60 and 61, p. 77)' }
+  - { require: dtheta_op_inc_C3_fr >= 0, per: hour, because: 'a gap is a size (Eqs. 60 and 61, p. 77)' }
+
+properties:
+  - name: no total is negative
+    true: Nbhinc_cons_ch >= 0 and DHinc_cons_ch >= 0 and Nbhinc_cons_fr >= 0 and DHinc_cons_fr >= 0 and Nbhinc_C1_fr >= 0 and DHinc_C1_fr >= 0 and Nbhinc_C2_fr >= 0 and DHinc_C2_fr >= 0 and Nbhinc_C3_fr >= 0 and DHinc_C3_fr >= 0
+  - name: no count is more than the number of hours given
+    true: Nbhinc_cons_ch <= count(hour) * one_hour and Nbhinc_cons_fr <= count(hour) * one_hour and Nbhinc_C1_fr <= count(hour) * one_hour and Nbhinc_C2_fr <= count(hour) * one_hour and Nbhinc_C3_fr <= count(hour) * one_hour
+  - name: the hours of cons ch that do not count are the rest
+    zero: count(hour) * one_hour - Nbhinc_cons_ch - sum_over(hour, 1 if i_inconf_cons_ch < 1 else 0) * one_hour
+  - name: the hours of cons fr that do not count are the rest
+    zero: count(hour) * one_hour - Nbhinc_cons_fr - sum_over(hour, 1 if i_inconf_cons_fr < 1 else 0) * one_hour
+  - name: the hours of C1 fr that do not count are the rest
+    zero: count(hour) * one_hour - Nbhinc_C1_fr - sum_over(hour, 1 if i_inconf_C1_fr < 1 else 0) * one_hour
+  - name: the hours of C2 fr that do not count are the rest
+    zero: count(hour) * one_hour - Nbhinc_C2_fr - sum_over(hour, 1 if i_inconf_C2_fr < 1 else 0) * one_hour
+  - name: the hours of C3 fr that do not count are the rest
+    zero: count(hour) * one_hour - Nbhinc_C3_fr - sum_over(hour, 1 if i_inconf_C3_fr < 1 else 0) * one_hour
+  - name: twice the gaps are twice the degree-hours
+    scale: { by: '2', of: [dtheta_op_inc_cons_ch, dtheta_op_inc_cons_fr, dtheta_op_inc_C1_fr, dtheta_op_inc_C2_fr, dtheta_op_inc_C3_fr], grows: [DHinc_cons_ch, DHinc_cons_fr, DHinc_C1_fr, DHinc_C2_fr, DHinc_C3_fr] }
+  - name: the degree-hours of cons ch are at least its largest gap for one hour, and at most that gap in every hour that counts
+    true: DHinc_cons_ch >= max_over(hour, dtheta_op_inc_cons_ch) * one_hour and DHinc_cons_ch <= max_over(hour, dtheta_op_inc_cons_ch) * Nbhinc_cons_ch
+  - name: the degree-hours of cons fr are at least its largest gap for one hour, and at most that gap in every hour that counts
+    true: DHinc_cons_fr >= max_over(hour, dtheta_op_inc_cons_fr) * one_hour and DHinc_cons_fr <= max_over(hour, dtheta_op_inc_cons_fr) * Nbhinc_cons_fr
+  - name: the degree-hours of C1 fr are at least its largest gap for one hour, and at most that gap in every hour that counts
+    true: DHinc_C1_fr >= max_over(hour, dtheta_op_inc_C1_fr) * one_hour and DHinc_C1_fr <= max_over(hour, dtheta_op_inc_C1_fr) * Nbhinc_C1_fr
+  - name: the degree-hours of C2 fr are at least its largest gap for one hour, and at most that gap in every hour that counts
+    true: DHinc_C2_fr >= max_over(hour, dtheta_op_inc_C2_fr) * one_hour and DHinc_C2_fr <= max_over(hour, dtheta_op_inc_C2_fr) * Nbhinc_C2_fr
+  - name: the degree-hours of C3 fr are at least its largest gap for one hour, and at most that gap in every hour that counts
+    true: DHinc_C3_fr >= max_over(hour, dtheta_op_inc_C3_fr) * one_hour and DHinc_C3_fr <= max_over(hour, dtheta_op_inc_C3_fr) * Nbhinc_C3_fr
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

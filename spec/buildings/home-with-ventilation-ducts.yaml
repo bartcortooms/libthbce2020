@@ -17,6 +17,11 @@ things:
     part_of: group
     words: []
     runs: { natural-draught-in-a-duct: all, natural-and-hybrid-ventilation: all }
+  rooms-in-a-year:
+    is: 'the same rooms over the whole year: how often they would be too cold or too warm, and how often daylight is enough'
+    part_of: group
+    words: []
+    runs: { comfort-gaps: all, yearly-comfort-gaps: all, daylight-autonomy: all }
 
 has_none:
   - { components: [losses-of-the-pipes-to-an-air-handling-unit, pipes-to-an-air-handling-unit], page: '568, 610', because: 'no air handling unit here has coils that a generation supplies, so there are no pipes to one' }
@@ -66,3 +71,9 @@ expected:
   - { input: group-heat-balance@group/without-power|convective-power|radiant-power|real-power.phi_mq_seq, from: nothing, page: '312', because: 'the calculation of the energy use (Th-C) leaves both kinds of slow storage out' }
   - { input: group-heat-balance@group/without-power|convective-power|radiant-power|real-power.phi_mq_ann, from: nothing, page: '312', because: 'the calculation of the energy use (Th-C) leaves both kinds of slow storage out' }
   - { input: recovered-losses@group.phi_dec_vc_gnr, from: nothing, page: '1338', because: 'only for a central production with tanks or backup heaters in the homes (Eq. 2359). This home has its own machine' }
+  - { input: comfort-gaps@rooms-in-a-year.theta_op_moy_0_0, from: group-heat-balance@group/without-power.theta_op_mean, page: '75, 311', because: 'the hour without power from the emitters' }
+  - { input: comfort-gaps@rooms-in-a-year.i_occ_zone, from: zone-schedules@building.i_occ_zone, page: 75 }
+  - { input: yearly-comfort-gaps@rooms-in-a-year.i_inconf_C1_fr, from: comfort-gaps@rooms-in-a-year.i_inconf_C1_fr, page: 78 }
+  - { input: yearly-comfort-gaps@rooms-in-a-year.dtheta_op_inc_cons_fr, from: comfort-gaps@rooms-in-a-year.dtheta_op_inc_cons_fr, page: 79 }
+  - { input: daylight-autonomy@rooms-in-a-year.Einat_2, from: artificial-lighting@group.Einat_2, page: 485 }
+  - { input: daylight-autonomy@rooms-in-a-year.I_ecl, from: zone-schedules@building.I_ecl, page: 485 }

@@ -20,7 +20,7 @@ how_to_use: >
   Run it once per group and per hour. Pass the gaps to season-day-totals, which says which of the warm ones counts. A warm gap is half of the distance to its limit, as Eq. 61 prints it, and a cold gap is the whole distance. First run group-heat-balance for this hour without any power from emitters, and give its
   theta_op_mean here as theta_op_moy_0_0. The running mean of Eq. 57 is that of running-mean-outdoor-temperature. The limits here are not those of
   summer-comfort-limit, which adds a maximum and a night and takes another setpoint: see the reading setpoint-of-the-limits. The sheet also counts the hours with a gap and adds up the gaps over the year (Eqs. 62 to 65,
-  pp. 78 and 79). We found no sheet that uses those totals, and they are left out here.
+  pp. 78 and 79). They are in yearly-comfort-gaps. We found no sheet that uses them.
   Pages 71 to 79 give the limits no range of validity and no season: they are calculated in every hour. The period of adaptive comfort (p. 32) is not an input here. It counts in season-of-the-day and in the summer comfort (p. 1399).
 
 constants:

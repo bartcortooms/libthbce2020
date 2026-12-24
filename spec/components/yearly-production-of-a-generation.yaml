@@ -1,0 +1,143 @@
+id: yearly-production-of-a-generation
+title: Electricity and solar heat that a generation makes in a month or a year
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.29.3.6 and 8.29.3.7, Eqs. 1515 to 1520
+  sheet: 8.29 C_GEN_Calculs génération
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Some boiler rooms make electricity together with heat, and some have solar collectors. This component adds up that electricity over a month or a year, for one machine, for the whole boiler room or for the part of one group. It also gives the solar heat that counts for a group, and the electricity of the solar pumps.
+  These are results to show. Cep does not use them.
+how_often: { is: year-end, because: Ours. It adds up the hours of the year. For a month it can run at its end }
+how_to_use: >
+  Run it for each machine that makes electricity (run heater), for each generation (run generation) and for each generation and group (run group). For a month give the hours of that month. The year is the sum of its months. The pages ask for months only for a machine and a generation, and for solar loops only for the group and the year.
+  The electricity made already lowers the import hour by hour in own-electricity-of-a-building. Do not take these totals off anything.
+  Solar heat counts in the run group only: in the other runs pass empty lists. For each loop of solar collectors of this generation and each hour give one element, with the use of its tank. The electricity of its pump is already in Cep, through solar-loop.
+  A single group has a share of 1. Collectors that are shared by tanks in the homes have yearly totals of their own (pp. 1191 and 1209).
+
+indexes:
+  hour: { meaning: one hour of the month or year, window: year }
+  boucle: { meaning: 'one loop of solar collectors in one hour, printed BS. May be empty' }
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Table 250 (p. 942) gives the electricity of the pump in Wh, and solar-loop its power in W' }
+  CoefEP_elec: { unit: '1', value: '2.3', table: '251', page: 948, meaning: 'primary energy for 1 kWh of electricity, number 50. The same as in yearly-energy-of-a-generation' }
+
+inputs:
+  Q_prelec: { unit: Wh, per: hour, from: [cogeneration-unit.Q_prelec, electricity-of-a-generation-by-group.Q_prelec_tot, electricity-of-a-generation-by-group.Q_ef_prelec], take: one, serves: { cogeneration-unit.Q_prelec: heater, electricity-of-a-generation-by-group.Q_prelec_tot: generation, electricity-of-a-generation-by-group.Q_ef_prelec: group }, collect: { own: group }, meaning: 'electricity made in the hour by the machine, by the whole generation, or by the generation for this group (Eq. 1493, p. 950). Zero or positive. An empty list or zeros without such a machine' }
+  id_fousto: { unit: choice, per: boucle, one_of: ['1', '3', '4'], meaning: 'use of the tank that the loop warms: 1 heating, 3 hot water, 4 both (p. 943). The table has a range of 1 to 4, but 2 has no meaning and no term in Eq. 1520' }
+  Q_sol: { unit: Wh, per: boucle, from: solar-loop, only_with: in-this-generation, serves: { solar-loop: group }, meaning: 'heat that the loop gives to the tank in the hour. Negative if it cools the tank' }
+  P_p: { unit: W, per: boucle, from: solar-loop, only_with: in-this-generation, serves: { solar-loop: group }, meaning: 'power of its pump in the hour' }
+  Rat_bes_ch: { unit: '1', per: boucle, from: demand-shares-of-a-generation.Rat_bes, run: heating, only_with: heats-rooms, serves: { demand-shares-of-a-generation.Rat_bes: group }, meaning: 'share of the group in the demand for heating in that hour (Eq. 999, p. 669). It has an effect for a tank for heating only' }
+  Rat_bes_ecs: { unit: '1', per: boucle, from: demand-shares-of-a-generation.Rat_bes, run: hot-water, only_with: makes-hot-water, serves: { demand-shares-of-a-generation.Rat_bes: group }, meaning: 'the same for hot water (Eq. 1001), for a tank for hot water' }
+  Rat_bes_ch_ecs: { unit: '1', per: boucle, from: electricity-of-a-generation-by-group.Rat_pelec, collect: { own: group }, serves: { electricity-of-a-generation-by-group.Rat_pelec: group }, meaning: 'the same for heating and hot water together, for a tank for both. It is the share of Eq. 1492 (p. 950). See the reading share-for-both-uses' }
+
+runs:
+  heater: { page: 954, meaning: 'for one machine. The names of the runs are ours' }
+  generation: { page: 955, meaning: 'for all machines of the generation' }
+  group: { page: 955, meaning: 'for the part of one group' }
+
+equations:
+  E_ef_prelec: { unit: Wh, eq: '1515 to 1519', page: '954, 955', is: 'sum_over(hour, Q_prelec)', meaning: 'final energy of the electricity made, printed Eef_prelec, with _m for a month. See the reading twelve-months' }
+  E_ep_prelec: { unit: Wh, eq: '1515 to 1519', page: '954, 955', is: E_ef_prelec * CoefEP_elec, meaning: 'the same as primary energy. See the reading primary-energy-of-a-month' }
+  Rat: { unit: '1', per: boucle, eq: '1520', page: 955, is: "Rat_bes_ch if id_fousto == '1' else (Rat_bes_ecs if id_fousto == '3' else Rat_bes_ch_ecs)", meaning: share of the group for this loop. The name is ours }
+  E_ep_sol_tot: { unit: Wh, eq: '1520', page: 955, is: 'sum_over(boucle, Rat * Q_sol)', meaning: 'solar heat that counts for the group in the year. The page calls it primary energy and has no factor. See the reading one-hour-or-the-year' }
+  E_ep_aux_tot: { unit: Wh, eq: '1520', page: 955, is: 'CoefEP_elec * sum_over(boucle, Rat * P_p * one_hour)', meaning: 'primary energy of the pumps of the loops that counts for the group' }
+
+outputs: [E_ef_prelec, E_ep_prelec, E_ep_sol_tot, E_ep_aux_tot]
+
+readings:
+  primary-energy-of-a-month:
+    kind: error
+    question: Is the primary energy of a month made from the electricity of that month, or of the year?
+    where: 'Eq. 1515, second line, p. 954, against Eq. 1517, p. 955'
+    options:
+      of-the-month:
+        says: Of the month.
+      of-the-year:
+        says: 'Of the year, as Eq. 1515 prints: the name has no _m there. Every month would then have the primary energy of the whole year.'
+        effect: not-calculated
+    chosen: of-the-month
+    because: 'Eq. 1517 has the same line for a generation, with the month on both sides. As printed, twelve months together would be twelve times the year of Eq. 1516.'
+    in_2012: 'Eq. 1351 (p. 901) has the same line, and Eq. 1353 that of the generation with the month.'
+    status: Settled by the other equations of the section.
+  twelve-months:
+    kind: error
+    question: Is the year of a generation the sum of its machines in one month, or in all twelve?
+    where: 'Eq. 1518, first line, p. 955, against Eqs. 1516 and 1519'
+    options:
+      all-twelve:
+        says: In all twelve.
+      one-month:
+        says: 'In one month, as Eq. 1518 prints with _m. It does not say which.'
+        effect: not-calculated
+    chosen: all-twelve
+    because: 'The heading says results of the year. Eq. 1516 adds up twelve months for one machine, and Eq. 1519 adds up 8760 hours for a group. The groups together must have what the generation makes.'
+    in_2012: Eq. 1354 (p. 901) has the same line.
+    status: Settled by the other equations of the section.
+  one-hour-or-the-year:
+    kind: contradiction
+    question: Is the solar heat of a group that of an hour or of the year?
+    where: 'Eq. 1520, p. 955, against the table of symbols, p. 947'
+    options:
+      the-year:
+        says: 'Of the year: the products of all hours are added up.'
+      one-hour:
+        says: 'Of an hour, as the right side prints. Give the loops of one hour only.'
+        effect: elsewhere
+        in: caller
+    chosen: the-year
+    because: 'The table of symbols calls the result the yearly total, and the left side has no (h). The hour stands in every product, so the sum over the hours is only not printed.'
+    status: The table of symbols settles it.
+  share-for-both-uses:
+    kind: wording
+    question: What is the share of a group for heating and hot water together?
+    where: 'Ratbes_ch+ecs in Eqs. 1493 and 1520, pp. 950 and 955, with Eq. 1492'
+    options:
+      share-of-the-electricity:
+        says: 'The share of Eq. 1492, which divides the electricity made.'
+      mean-of-both:
+        says: 'The mean of the shares for heating and for hot water.'
+        effect: not-calculated
+    chosen: share-of-the-electricity
+    because: 'No equation has the name Ratbes_ch+ecs on the left. Eq. 1493 uses it right after Eq. 1492 has calculated the share of the group in both demands together, which is what the table of symbols says of it (p. 942). See two-names-for-the-share of electricity-of-a-generation-by-group.'
+    status: The table of symbols settles it.
+
+domain:
+  - { require: Q_prelec >= 0, per: hour, because: a machine makes electricity or none }
+  - { require: P_p >= 0, per: boucle, because: a pump uses electricity }
+  - { require: Rat_bes_ch >= 0 and Rat_bes_ch <= 1.000000001, per: boucle, because: 'it is a share. The rest is for rounding' }
+  - { require: Rat_bes_ecs >= 0 and Rat_bes_ecs <= 1.000000001, per: boucle, because: 'it is a share. The rest is for rounding' }
+  - { require: Rat_bes_ch_ecs >= 0 and Rat_bes_ch_ecs <= 1.000000001, per: boucle, because: 'it is a share. The rest is for rounding' }
+
+properties:
+  - name: primary energy of electricity is 2.3 times final energy
+    zero: E_ep_prelec - 2.3 * E_ef_prelec
+  - name: a steady machine makes its electricity in every hour
+    when: count(hour) > 0 and max_over(hour, Q_prelec) == min_over(hour, Q_prelec)
+    zero: E_ef_prelec - count(hour) * max_over(hour, Q_prelec)
+  - name: a group with a share of 1 in everything has all solar heat
+    when: 'count(boucle) > 0 and min_over(boucle, Rat_bes_ch) == 1 and min_over(boucle, Rat_bes_ecs) == 1 and min_over(boucle, Rat_bes_ch_ecs) == 1'
+    zero: 'abs(E_ep_sol_tot - sum_over(boucle, Q_sol)) + abs(E_ep_aux_tot - 2.3 * sum_over(boucle, P_p) * one_hour)'
+  - name: a group that asks nothing has none
+    when: 'count(boucle) > 0 and max_over(boucle, Rat_bes_ch) == 0 and max_over(boucle, Rat_bes_ecs) == 0 and max_over(boucle, Rat_bes_ch_ecs) == 0'
+    zero: abs(E_ep_sol_tot) + E_ep_aux_tot
+  - name: the use of the tank says which share counts
+    zero: >
+      E_ep_sol_tot - sum_over(boucle, Rat_bes_ch * Q_sol if id_fousto == '1' else 0 * Q_sol) - sum_over(boucle, Rat_bes_ecs * Q_sol if id_fousto == '3' else 0 * Q_sol) - sum_over(boucle, Rat_bes_ch_ecs * Q_sol if id_fousto == '4' else 0 * Q_sol)
+  - name: twice the electricity made is twice its totals
+    scale: { by: '2', of: [Q_prelec], grows: [E_ef_prelec, E_ep_prelec] }
+  - name: twice the sun is twice the solar heat
+    scale: { by: '2', of: [Q_sol], grows: [E_ep_sol_tot] }
+  - name: twice the power of the pumps is twice their primary energy
+    scale: { by: '2', of: [P_p], grows: [E_ep_aux_tot] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

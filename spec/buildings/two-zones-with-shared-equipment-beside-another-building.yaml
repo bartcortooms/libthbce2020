@@ -26,12 +26,12 @@ things:
     is: 'the zone with the flats'
     part_of: building
     words: []
-    runs: { energy-use-of-a-zone-or-building: all, electricity-of-appliances: all, energy-by-use-and-kind: all, wood-by-heater-and-fuel: all, zone-air-balance: all }
+    runs: { energy-use-of-a-zone-or-building: all, electricity-of-appliances: all, energy-by-use-and-kind: all, wood-by-heater-and-fuel: all, zone-air-balance: all, own-electricity-of-a-zone: all, own-electricity-by-month: all }
   offices:
     is: 'the zone with the offices'
     part_of: building
     words: []
-    runs: { energy-use-of-a-zone-or-building: all, electricity-of-appliances: all, energy-by-use-and-kind: all, zone-air-balance: all }
+    runs: { energy-use-of-a-zone-or-building: all, electricity-of-appliances: all, energy-by-use-and-kind: all, zone-air-balance: all, own-electricity-of-a-zone: all }
   flats-group:
     is: 'the rooms of the flats, one group'
     part_of: flats
@@ -201,6 +201,26 @@ things:
     with: [store-room]
     words: [makes-hot-water]
     runs: { heat-pump-in-an-hour: [hot-water] }
+  first-car-park-in-a-year:
+    is: 'the car park under the block over the whole year'
+    part_of: offices-part-of-the-car-park
+    words: []
+    runs: { yearly-energy-of-a-car-park: all }
+  roof-car-park-in-a-year:
+    is: 'the car park on the roof over the whole year'
+    part_of: offices-part-of-the-roof-car-park
+    words: []
+    runs: { yearly-energy-of-a-car-park: all }
+  machine-in-a-year:
+    is: 'the electricity of the machine of the block over the whole year'
+    part_of: machine-for-both
+    words: []
+    runs: { yearly-production-of-a-generation: [heater] }
+  flats-part-of-the-machine:
+    is: 'the part of the flats in the electricity of that machine over the whole year, and the whole of it'
+    part_of: flats-group
+    words: []
+    runs: { yearly-production-of-a-generation: [group, generation] }
 
 expected:
   - { input: energy-use-of-a-zone-or-building@flats.Q_cef_gen_gr, from: [generation-totals@first-boiler-room.Q_cef_gen_1_50, generation-totals@first-boiler-room.Q_cef_gen_3_50, wood-stove@stove.Q_cef_1_40], page: '1389, 1390', because: 'a zone adds up what its own groups use. Neither generation cools' }
@@ -259,3 +279,22 @@ expected:
   - { input: unglazed-buffer-space@store-room.Phi_rejet_gnr_previous, from: heat-pump-in-an-hour@store-room-machine/hot-water.phi_rejet, page: '119, 821', because: 'only the machine that takes its heat from the store room' }
   - { input: energy-use-of-a-zone-or-building@flats.W_cef_escalators, from: escalators@flats-lift.W_cef_escalators, page: 1387 }
   - { input: energy-use-of-a-zone-or-building@offices.W_cef_ecl_parties_communes, from: light-of-common-parts@offices-lift.W_cef_ecl_parties_communes, page: 1387 }
+  - { input: yearly-energy-of-a-car-park@first-car-park-in-a-year.Pvent, from: car-park-fans@offices-part-of-the-car-park.Pvent, page: 1326, because: 'one car park at a time' }
+  - { input: yearly-energy-of-a-car-park@roof-car-park-in-a-year.Pvent, from: car-park-fans@offices-part-of-the-roof-car-park.Pvent, page: 1326 }
+  - { input: yearly-energy-of-a-car-park@roof-car-park-in-a-year.Pecapp, from: car-park-light@offices-part-of-the-roof-car-park.Pecapp, page: 1333 }
+  - { input: own-electricity-of-a-zone@flats.TAC, from: own-electricity-of-a-building@building.TAC, page: 1394, because: 'the share of the building of this zone, not of the neighbour' }
+  - { input: own-electricity-of-a-zone@flats.E_elec_prod_PV, from: own-electricity-of-a-building@building.E_elec_prod_PV, page: '1392, 1394' }
+  - { input: own-electricity-of-a-zone@flats.W_elec_tous_usages_bat, from: own-electricity-of-a-building@building.W_elec_tous_usages, page: 1392 }
+  - { input: own-electricity-of-a-zone@flats.W_elec_tous_usages_zn, from: energy-use-of-a-zone-or-building@flats.W_elec_tous_usages, page: 1391 }
+  - { input: own-electricity-of-a-zone@offices.W_elec_tous_usages_zn, from: energy-use-of-a-zone-or-building@offices.W_elec_tous_usages, page: 1391 }
+  - { input: own-electricity-of-a-zone@flats.Q_ef_prelec, from: electricity-of-a-generation-by-group@flats-group.Q_ef_prelec, page: 1392, because: 'Eq. 2521: the groups of this zone' }
+  - { input: own-electricity-of-a-zone@offices.Q_ef_prelec, from: electricity-of-a-generation-by-group@offices-group.Q_ef_prelec, page: 1392 }
+  - { input: own-electricity-by-month@flats.E_elec_prod_PV, from: own-electricity-of-a-zone@flats.E_elec_prod_PV_zn, page: '1366, 1373', because: 'the months of a zone take what is attributed to the zone' }
+  - { input: own-electricity-by-month@flats.E_elec_prod_coge_AC, from: own-electricity-of-a-zone@flats.E_elec_prod_coge_AC_zn, page: '1366, 1373' }
+  - { input: own-electricity-by-month@flats.E_elec_prod_PV_AC, from: own-electricity-of-a-zone@flats.E_elec_prod_PV_AC_zn, page: '1366, 1373' }
+  - { input: own-electricity-by-month@flats.E_elec_prod_coge, from: own-electricity-of-a-zone@flats.E_elec_prod_coge_zn, page: '1366, 1373' }
+  - { input: own-electricity-by-month@flats.Cef_tot_comb, from: nothing, page: '1366, 1375, 1395', because: 'Eq. 2455 stands among the results of a zone, but its fuel is that of the building, so the rate is calculated for the building only' }
+  - { input: own-electricity-by-month@building.E_elec_prod_PV, from: own-electricity-of-a-building@building.E_elec_prod_PV, page: '1366, 1376' }
+  - { input: yearly-production-of-a-generation@machine-in-a-year/heater.Q_prelec, from: cogeneration-unit@machine-for-both.Q_prelec, page: 954 }
+  - { input: yearly-production-of-a-generation@flats-part-of-the-machine/group.Q_prelec, from: electricity-of-a-generation-by-group@flats-group.Q_ef_prelec, page: 955 }
+  - { input: yearly-production-of-a-generation@flats-part-of-the-machine/generation.Q_prelec, from: electricity-of-a-generation-by-group@flats-group.Q_prelec_tot, page: 955 }
